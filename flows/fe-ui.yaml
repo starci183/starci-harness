@@ -14,10 +14,12 @@ guideline:
   - { know: "where a text lies in code, in which languages, and how a date, a number, money or a countdown is shown", where: code/fe/i18n, missing: stop }
   - { know: "how a screen is composed in code, and what may be styled by hand", where: code/fe/ui, missing: stop }
   - { know: "how a screen is cut into units, and what each half takes", where: code/fe/function, missing: stop }
-  - { know: "how any line of code is written: types, names, imports, comments, layout", where: code/shared, missing: stop }
+  - { know: "how any line of code is written: types, names, imports, comments, layout. A file under `packages/` also takes `project/package`, and one of a package that `hfs.json` names under `sides.nivoos` also `project/business-repo`",
+      where: code/shared, missing: stop }
   - { know: "how a screen and its parts are recorded in the gallery before the code; a gallery that keeps no shapes has a record of another kind (`media/screen-record`)",
       where: media/shape, missing: stop }
-  - { know: "what is looked for on the screen once it runs on dev", where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
+  - { know: "what follows the code, and in which order: the look on dev, the owner's OK, the pictures, and the review by another agent, a stage your plan names now",
+      where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
 steps:
   - do: look at the screen as it runs today and at its drawing on the canvas; where no drawing shows the change, or it leaves open what leads, what folds or what a part is for, settle that in the drawing first (`flows/design`)
   - do: "a value the screen shows is computed, filtered, sorted or mapped, or a form, a read or a route changes: that code lies in a `.ts` file, so `flows/fe-logic` belongs to the stage
@@ -27,6 +29,7 @@ steps:
       block and `--kind modal` or `--kind drawer` for an overlay; where any other file lies says `starci app slot <path>`"
   - do: code each drawn state with the components its note names, and put its words into the catalog of every locale
   - do: make the frames and the note of the canvas say what the code now draws, and set the page `built` in `design.json` in the same commit
+  - do: "a concept of the app (`.starcistacks/concepts/`) says otherwise once the change stands, as another price, limit, step or word: it is edited in the same change, by `flows/docs`"
   - do: "format, lint and typecheck what you touched, never the whole app; a front end has no specs: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app,
       then in `fe/` `starci npm exec -- eslint <files>`, for CSS `starci npm exec -- stylelint <files>`, and `starci npm exec -- tsc --noEmit -p apps/<app>` or `-p packages/<name>`; for
       a file of `packages/` the last two in the root of the app, with `-p packages/<name>`. Types have no form for single files, so it is the `tsconfig.json` they belong to. You edited

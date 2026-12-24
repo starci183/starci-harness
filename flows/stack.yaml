@@ -10,14 +10,13 @@ paths:
   - "<app>/{charts,terraform}/**"
   - "<app>/deploy/k3s/**"
 guideline:
-  - { know: "what an app may be made of, and how a unit and a remote service are declared for each environment", where: project/stacks, missing: stop }
+  - { know: "what an app may be made of, how a unit and a remote service are declared for each environment, and how a unit takes a shared service (`machine/shared-services`) or the monitoring (`machine/monitoring`) of its server",
+      where: project/stacks, missing: stop }
   - { know: "what a project is, its sides, and what is chosen once", where: project/shape, missing: stop }
   - { know: "how a secret is declared, who holds it, who may open it, and how it is renamed or rotated", where: project/secrets, missing: stop, cli: starci app secret audit }
   - { know: "how hosts and routes are declared, and which of them the ingress publishes", where: project/ingress, missing: stop }
   - { know: "which port each role takes, and what the stack does on a developer's machine", where: project/dev-stack, missing: stop, cli: "starci app stack doctor --env <dev unit>" }
   - { know: "who may start the shared stack, and when", where: lane/stack, missing: stop }
-  - { know: "which shared services a server offers, and how a unit takes one", where: machine/shared-services, missing: leave }
-  - { know: "what a server watches a unit with, and how the unit asks for it", where: machine/monitoring, missing: leave }
   - { know: "where each new file may lie", where: hfs, missing: stop, cli: "starci app slot <path>" }
 steps:
   - do: "a new app: `starci app scaffold <name>`, with `--without <side>` for a side it does not have; it writes the declaration, the sides and the managed files"

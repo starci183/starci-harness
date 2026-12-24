@@ -5,8 +5,8 @@ This checkout, the **harness**, holds how StarCi work is done. What the work is 
 1. **Read [contexts/index/main.md](contexts/index/main.md) whole.** It leads each job to its flow and each subject to its domain. It answers nothing itself.
 2. **Find the base context**: the business, the repository, the files, how it works today. Go round the repository, its `.starcistacks` and its code until it is clear
    ([where, and when it is clear](contexts/every-task/base-context.yaml)).
-3. **Cut the task into stages** ([how](contexts/every-task/stage.yaml)): another repository, another goal, or something that can only begin once the change is on `dev` is another stage.
-   Something is wrong and nobody knows where it comes from: the first stage only finds out ([cause](flows/cause.yaml)), the next one mends it.
+3. **Cut the task into stages** ([how](contexts/every-task/stage.yaml)): another repository, another goal, or something that can only begin once the change is on `dev` is another stage, as the release or the review
+   of a changed screen by another agent. Something is wrong and nobody knows where it comes from: the first stage only finds out ([cause](flows/cause.yaml)), the next one mends it.
 4. **Choose for each stage** one hook of `hooks/` and the flows of `flows/`. Go by the files that will change (`paths`) and by `when`, not by the words of the prompt; often it is several flows. The `when` in
    `hooks/start/` tells `worktree` from `small`; a stage that changes no file of a repository has only an end: `picture`, `report`, `release` or `healthy`. No flow fits: [flex](flows/flex.yaml).
    Whether a flow is needed may only show in the result of another, as `design` names the operations the code lacks: note it as possible, and take steps 5 and 6 for it when that result calls for it.
@@ -16,8 +16,8 @@ This checkout, the **harness**, holds how StarCi work is done. What the work is 
    touch your task, open their yaml files, write the row, and only then take the next line. `missing: stop` means nothing begins without an answer, `leave` that the rest may go on; `cli` is the command that does or
    checks that very thing.
 6. **The table stands in your plan** ([its form, with what counts as a row](contexts/every-task/needs.yaml)): the part, what must be known, where you found it, the result. Before the first edit each part of the
-   base context and every line has its row. The place of a line is a yaml file you opened, never a folder; the result is what it says for this task. A line the change does not touch says by which fact of the task, and lines
-   with the same fact share a row.
+   base context and every line has its row. The place of a line is a yaml file you opened, or its `cli` as you ran it, never a folder or its `about.yaml`; the result is what it says for this task. A line the change does not touch says by
+   which fact of the task, and lines with the same fact share a row.
 7. **Begin**: the steps of `hooks/start/<hook>.yaml`, once.
 8. **Do the flows** one after the other, in the order of their `after`. A result calls for another flow, or you touch a file of one: add it, with steps 5 and 6, before you go on.
 9. **End**: the steps of `hooks/end/<hook>.yaml`, once. The work failed or stops halfway: do what it says in `stopped`.

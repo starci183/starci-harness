@@ -3,8 +3,8 @@ paths: ["<app>/**/package.json", "<app>/**/package-lock.json"]
 after: [harness, grammar]
 guideline:
   - { know: "which library does the job, whether a new one may come in, and its exact version", where: package/stack, missing: stop }
-  - { know: "for a `@starci` package or the harness: from which registry it comes, which pins may be committed, and how an app goes back to npm. Any other library comes from npm alone: skip this line", where: package/registry, missing: stop }
-  - { know: "for a `@starci` package or the harness: how an app takes a version, and what is looked at after one of the Grammar. Any other library: skip this line", where: update/app, missing: stop, cli: starci app check }
+  - { know: "how an app takes a version of a `@starci` package or of the harness, what is looked at after one of the Grammar, from which registry it comes, which pins may be committed and how it goes back to npm (`package/registry`)",
+      where: update/app, missing: stop, cli: starci app check }
 steps:
   - do: "a library the app does not have yet: go through the rows of `contexts/package/stack/new-library.yaml` before you install. Only money or a licence waits for the owner"
   - do: "read the CHANGELOG from the version the app has to the one it takes. `App follow-up:` is the work list; of the Grammar note the `Look:` lines too, and the records in
