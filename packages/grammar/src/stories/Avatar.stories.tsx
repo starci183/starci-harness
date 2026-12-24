@@ -34,3 +34,28 @@ export const AvatarPlates: Story = {
 };
 
 AvatarPlates.parameters = { ...{ layout: 'padded' }, ...AvatarPlates.parameters };
+
+/* Both modes at 390. */
+const PHONE390 = {
+  parameters: { viewport: { options: { phone390: { name: 'Phone 390 x 844', styles: { width: '390px', height: '844px' }, type: 'mobile' } } } },
+  globals: { viewport: { value: 'phone390', isRotated: false } },
+} as const;
+
+/** The initials whose plate is the foreground colour stay a plate on a dark page. */
+const InitialsPlates = () => (
+  <G.Cluster gap="section" align="center">
+    <G.Avatar name="Tủ Sách" />
+    <G.Avatar name="Quán Sen" />
+    <G.Avatar name="Chợ Phiên" />
+  </G.Cluster>
+);
+export const InitialsPlatesLight: Story = {
+  parameters: { ...PHONE390.parameters },
+  globals: { ...PHONE390.globals, grammarTheme: 'light' },
+  render: () => <InitialsPlates />,
+};
+export const InitialsPlatesDark: Story = {
+  parameters: { ...PHONE390.parameters },
+  globals: { ...PHONE390.globals, grammarTheme: 'dark' },
+  render: () => <InitialsPlates />,
+};

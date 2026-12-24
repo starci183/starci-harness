@@ -2845,7 +2845,12 @@
 
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > :is(.starci-core-list-row-leading, .starci-core-list-row-copy) { grid-row: 1; }
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands]:is([data-grammar-trail="true"], [data-grammar-value="true"]) > .starci-core-list-row-leading { grid-row: 1 / span 2; align-self: start; }
-        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands]:has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-leading { align-self: start; }
+
+        /* A mark beside a title and its description is centred on those words in every row, whatever stands under them. */
+        :not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:not([data-grammar-diff], [data-grammar-diff-skeleton]):has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-leading {
+            grid-row: 1;
+            align-self: center;
+        }
 
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > :is(.starci-core-list-row-value, .starci-core-list-row-trail) {
             grid-column: var(--_row-copy-line) / -1;
@@ -4935,6 +4940,16 @@
             justify-content: space-between;
             gap: var(--grammar-inline-gap);
             padding: var(--grammar-inset);
+        }
+
+        /* The bar stands at the foot of the screen under a short page too: the flow shell is a column and the bar takes what is left above it. */
+        .starci-core-workspace-shell[data-grammar-workspace-viewport="flow"]:has(> .starci-core-workspace-shell-compact-navigation:not(:empty)) {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .starci-core-workspace-shell[data-grammar-workspace-viewport="flow"] > .starci-core-workspace-shell-compact-navigation {
+            margin-block-start: auto;
         }
 
         /* The app drew no bar here (an open chat room hands the phone's foot to its composer): no line, no ground, no room. */

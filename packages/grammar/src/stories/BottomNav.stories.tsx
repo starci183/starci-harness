@@ -539,3 +539,30 @@ const PhoneShell = ({ long = false }: { readonly long?: boolean }) => {
 export const BottomNav375: Story = { name: 'BottomNav: the labels fit (375)', ...at('phone375'), render: () => <PhoneShell /> };
 
 export const BottomNav360Long: Story = { name: 'BottomNav: a long label takes two lines (360)', ...at('phone360'), render: () => <PhoneShell long /> };
+
+/* Both modes at 390. */
+const PHONE390 = {
+  parameters: { viewport: { options: { phone390: { name: 'Phone 390 x 844', styles: { width: '390px', height: '844px' }, type: 'mobile' } } } },
+  globals: { viewport: { value: 'phone390', isRotated: false } },
+} as const;
+
+/** A flow shell under a page shorter than the screen: the bar still stands at the foot. */
+const ShortFlowPage = () => (
+  <G.WorkspaceShell
+    viewport="flow"
+    primaryLabel="Workspace content"
+    primary={<G.Page header={{ title: 'Overview' }}><G.Text>One line of page.</G.Text></G.Page>}
+    compactNavigation={<G.BottomNav items={PLACES} selectedKey="overview" onAction={() => undefined} />}
+    compactNavigationLabel="Workspace places"
+  />
+);
+export const ShortPageFootLight: Story = {
+  parameters: { ...PHONE390.parameters, grammar: { bleed: true } },
+  globals: { ...PHONE390.globals, grammarTheme: 'light' },
+  render: () => <ShortFlowPage />,
+};
+export const ShortPageFootDark: Story = {
+  parameters: { ...PHONE390.parameters, grammar: { bleed: true } },
+  globals: { ...PHONE390.globals, grammarTheme: 'dark' },
+  render: () => <ShortFlowPage />,
+};

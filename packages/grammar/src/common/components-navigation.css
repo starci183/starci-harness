@@ -841,6 +841,11 @@
         block-size: 100%;
         object-fit: cover;
     }
+
+    /* The foreground plate is drawn in the light foreground; on a dark page it turns over with the token: a light plate, dark letters. */
+    :is(.dark, [data-theme="dark"]) .starci-core-avatar-initials[data-grammar-avatar-plate="foreground"] {
+        filter: invert(1);
+    }
     /* @grammar-owner: Avatar */
 
     .starci-core-avatar-letters {

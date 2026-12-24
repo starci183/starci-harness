@@ -758,6 +758,9 @@
     .starci-core-alert-row-press { position: static; padding: 0; cursor: pointer; }
     .starci-core-alert-row-press::after { content: ""; position: absolute; inset: 0; }
     .starci-core-alert-row-press-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* The chevron belongs to the whole banner: halfway down it, however many lines the words take. */
+    .starci-core-alert > .starci-core-alert-actions:has(> .starci-core-alert-chevron),
+    .starci-core-alert > .starci-core-alert-actions > .starci-core-alert-chevron { align-self: center; }
 
     /* The glyph at its own 24px, no tile: HeroUI's p-1 goes, the 24px box rides 2px above the 20px title line so their centres meet. */
     .starci-core-alert .starci-core-alert-indicator {

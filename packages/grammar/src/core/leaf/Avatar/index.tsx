@@ -4,7 +4,7 @@ import { withRegionLoading } from "../../regionScope.js"
 import { Avatar as HeroAvatar } from "@heroui/react"
 import { createElement, isValidElement, useEffect, useId, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react"
 import { avatarDataUri } from "./dicebear.js"
-import { avatarHue, avatarInitials } from "./identity.js"
+import { AVATAR_PALETTE, avatarHue, avatarInitials } from "./identity.js"
 import { PlainPressable } from "../../PlainPressable.js"
 import { navigationClassName } from "../../navigationClassNames.js"
 import { Skeleton } from "../Skeleton/index.js"
@@ -102,7 +102,8 @@ export { CHANNEL_LOGOS } from "./channelLogos.js"
  */
 export const AvatarInitialsImage = ({ name, seed, text }: { readonly name: string; readonly seed?: string; readonly text?: string }) => {
     const imageSrc = useMemo(() => avatarDataUri(name, seed, text), [name, seed, text])
-    return <img alt="" aria-hidden="true" className="starci-core-avatar-initials" src={imageSrc} style={{ "--starci-avatar-initials-src": `url("${imageSrc}")` } as CSSProperties} />
+    const plate = AVATAR_PALETTE[avatarHue(seed ?? name)]?.token === "--foreground" ? "foreground" : undefined
+    return <img alt="" aria-hidden="true" className="starci-core-avatar-initials" data-grammar-avatar-plate={plate} src={imageSrc} style={{ "--starci-avatar-initials-src": `url("${imageSrc}")` } as CSSProperties} />
 }
 
 /** What an avatar with no image draws: the generated image, or, on an explicit plate `tone` (a named plate or the app's `slot`), the letters in CSS. */
