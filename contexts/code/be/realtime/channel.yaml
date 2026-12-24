@@ -2,7 +2,7 @@ ask: Which door does a realtime channel have?
 answer: One, with its spec, in `features/realtime/<channel>/transport/<protocol>/` beside `<channel>-<protocol>.module.ts`; no query, mutation or
   other route. Only an `api` app composes it.
 rows:
-  - { when: it is the app's first channel, then: "`realtime` joins `sides.be.kinds` of `hfs.json`: `code/be/folder/feature`" }
+  - { when: it is the app's first channel, then: "`realtime` joins `sides.be.kinds` and `sides.be.patterns` of `hfs.json`: `code/be/folder/feature`" }
   - { when: messages go both ways, then: "`<channel>.gateway.ts`, a socket gateway on `transports: [\"websocket\"]` alone: with polling every replica would need sticky sessions" }
   - { when: a GraphQL client needs a typed payload, then: "`<channel>.subscription.ts`" }
   - { when: anything else, then: "server-sent events: `<channel>.controller.ts` with one `@Sse` method" }

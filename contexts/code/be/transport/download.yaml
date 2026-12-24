@@ -1,6 +1,7 @@
 ask: How does a browser get a file the back end made?
 answer: The domain authorizes the read, and the member gets an address or the bytes; no answer of GraphQL carries a file.
 rows:
+  - { when: it holds personal data of a list, then: "first `code/be/transport/export`" }
   - when: making it takes longer than a request may
     then: "a job makes and stores it (`code/be/jobs/declaration`); the page shows its progress, then takes the address of the next row"
   - when: "the file is kept (an invoice, an upload, an export)"

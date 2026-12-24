@@ -14,6 +14,7 @@ rows:
   - when: "a client must learn of a change, and a person waits for it (`code/fe/data/refresh`)"
     then: "a push with resume: `code/be/realtime/resume`, `code/fe/realtime/push-to-cache`"
   - { when: a client writes before the answer, then: "an optimistic write with its rollback: `code/fe/data/write-command`" }
+  - { when: two columns must stay in step for a while, then: "a trigger, until the old one is dropped: `code/be/migration/rename-column`" }
   - { when: a backfill is needed, then: "a fenced job: `code/be/jobs/guarded-write`" }
   - when: history must rebuild the state
     then: "never: event sourcing is no mechanism here; keep current-state tables and an audit row where one is needed"

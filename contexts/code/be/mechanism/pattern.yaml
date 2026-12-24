@@ -3,5 +3,5 @@ answer: When `sides.be.patterns` of `hfs.json` names the pattern. An app that do
 rows:
   - when: the pattern is not named yet
     then: "the change that needs it names it and lays its platform folder down, in the same lane; it takes no lesser mechanism instead"
-  - { when: a trigger kind is used for the first time, then: "the same, in `sides.be.kinds`: `code/be/folder/feature`" }
+  - { when: a trigger kind is used for the first time, then: "its pattern and the kind itself: `code/be/folder/feature`" }
 held: [ "slot-undeclared: R01", "kind-declaration: R179", "proof-lane: R155" ]

@@ -4,6 +4,7 @@ answer: The folder is `<kind>/<name>/`, of a kind that `sides.be.kinds` of `hfs.
   allows; at most `ruleParams.common.featureFiles` files.
 rows:
   - when: it is the first feature of its kind (the first realtime channel, webhook, job)
-    then: the same change adds the kind to `sides.be.kinds`, with the patterns `kindPatterns` of `ruleParams.be` asks for it
+    then: "the same change adds two lines to `hfs.json`: the kind to `sides.be.kinds`, and the `pattern` its slot names to `sides.be.patterns`, which opens the
+      folder (`code/be/mechanism/pattern`)"
 why: The trigger decides which app composes the code, so an import across kinds shows in the path alone.
-held: [ "feature-layout: R29", "kind-declaration: R179", "kind-empty: R180", "feature-files: R292" ]
+held: [ "feature-layout: R29", "slot-undeclared: R01", "kind-declaration: R179", "kind-empty: R180", "feature-files: R292" ]

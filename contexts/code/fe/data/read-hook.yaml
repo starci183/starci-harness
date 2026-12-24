@@ -4,6 +4,7 @@ answer: >-
   `code/fe/error/kept` says and returns the field the feature reads. No unit fetches in an effect or runs its own timer.
 rows:
   - { when: a query, then: "`useSWR`" }
+  - { when: a list that loads more, then: "`useSWRInfinite`: `code/fe/data/load-more`" }
   - { when: an on-demand read, then: "`useSWRMutation`" }
 data: |
   export const QUERY_KNOWLEDGE_SWR_KEY = "QUERY_KNOWLEDGE_SWR"

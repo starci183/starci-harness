@@ -1,6 +1,7 @@
 ask: How is a table or a column dropped or changed in place?
 answer: In a migration named `*_contract_*`, after no code uses it any more; so also a rename, a changed type and a replaced constraint.
 rows:
+  - { when: a column gets another name or its values move to another column, then: "the steps of `code/be/migration/rename-column`" }
   - when: one migration must drop exact objects under another name
     then: an entry of `db.destructiveRulings` names them, accepted only while the same proof finds nobody using them
   - { when: something still reads the target, then: the drop waits in `db/pending/<name>/<kebab>.sql` }
