@@ -16,7 +16,7 @@ import { docsSitesFindings } from '../runtime/scripts/hfs/rules/docs-sites.mjs';
 import { depFindings } from '../runtime/scripts/hfs/rules/deps.mjs';
 import { pinFindings } from '../runtime/scripts/hfs/pin-findings.mjs';
 import { APP_SCOPE, createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { docsVariables } from '../sync/docs-sites.mjs';
+import { docsVariables } from '../managed/docs-sites.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
 // reason: hfs.json declarations are JSON trees the assertions build and judge.

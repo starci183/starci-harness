@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ESLint } from 'eslint';
 import ts from 'typescript';
 import { loadHfs, starciFeConfig } from '../../eslint-canon-fe/src/index.ts';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { addKind } from '../scaffold/add.mjs';
 import type { AddOptions } from '../scaffold/add.mjs';
 import { scaffoldApp, starterDeclaration } from '../scaffold/app.mjs';

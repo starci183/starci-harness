@@ -3,7 +3,7 @@
 // one entry per site at `docs/<site>/` of the app root (slot app.docs-site, declaredBy docs; its build output is slot app.docs-site-build). A site
 // is its own npm project, outside the root workspaces, built with one of two stacks, and carries the two locales, Vietnamese the default.
 // Pure and dependency-free: the declaration shape, the parsed list and what each stack needs (the files, the packages, where each locale lives),
-// which the tree rule (rules/docs-sites.mts), the slot resolver (slots.mts) and the managed ignore lines (sync/docs-sites.mts) all read.
+// which the tree rule (rules/docs-sites.mts), the slot resolver (slots.mts) and the managed ignore lines (managed/docs-sites.mts) all read.
 import { isPlainObject } from '../../engine/plain-object.mjs';
 
 /** The top-level key of hfs.json that declares the docs sites, and the name of the declared list the slot `app.docs-site` reads (`declaredBy`). */

@@ -12,7 +12,7 @@ import { levelOf } from '../runtime/scripts/lib/stack-units.mjs';
 // reason: the stack declaration and its quality services are YAML parsed from disk; each field is read where the CI text needs it
 type Declaration = any;
 
-/** The app source facts the CI text reads (sync/index.mts appSource). */
+/** The app source facts the CI text reads (managed/index.mts appSource). */
 interface CiSource { runtimeExample?: boolean; files?: string[]; read?: (file: string) => string; stack?: { imageEnvironments?: Record<string, unknown> } }
 
 // One command vocabulary for managed CI rendering and the runtime coverage gate.
@@ -244,7 +244,7 @@ const STANDARD = new URL('../runtime/knowledge/hfs/ci-standard.yaml', import.met
 
 /**
  * The command that builds the app's library workspaces (the fe packages and the root packages, LIBRARY_WORKSPACES): the managed
- * `build:modules` script, which sync renders exactly when the app has either (sync/index.mts appScripts) and which the managed typecheck, lint,
+ * `build:modules` script, which sync renders exactly when the app has either (managed/index.mts appScripts) and which the managed typecheck, lint,
  * test and build scripts already run first. A CI step that runs a check directly (the boot proof, the app check's lint, the Sonar analysis) reads the
  * packages' declared types from their dist, so it runs this first; an app with no root package renders no such step and no prefix.
  */
@@ -333,7 +333,7 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
   const audit = quality.audit;
   const lcovArtifact = 'coverage-lcov';
   // The root packages are built before every step that reads their types or compiles app code (BUILD_MODULES): an app without one renders as before.
-  // The libraries are the root packages and, when the fe side opens packages, the fe packages: `build:modules` builds both (sync/index.mts libraryWorkspaces).
+  // The libraries are the root packages and, when the fe side opens packages, the fe packages: `build:modules` builds both (managed/index.mts libraryWorkspaces).
   const libraries = rootPackages || packages;
   const modulesFirst = libraries ? `${BUILD_MODULES} && ` : '';
   const build = frontendBuild(source, app, modulesFirst, runner.use !== 'github' && runner.containerizedFrontend === true);

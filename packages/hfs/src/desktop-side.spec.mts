@@ -8,8 +8,8 @@ import { DESKTOP_CI_SECRETS, TAURI_CLI_VERSION, TAURI_ICONS, crateName, desktopO
 import { declarationShapeProblems } from '../runtime/scripts/hfs/declaration-shape.mjs';
 import { declaredAppSides, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { ciSecretBlock, buildArguments, desktopMain, initBlock, probeToolchain, resolveTarget, withCiSecrets, withDesktopSide, DESKTOP_USAGE, DesktopRefusal, type DesktopSeam } from '../desktop/cli.mjs';
-import { cargoToml, desktopVariables, indexHtml, libRs, releaseMatrix } from '../sync/desktop.mjs';
-import { renderTargets, type AppSourceFacts } from '../sync/index.mjs';
+import { cargoToml, desktopVariables, indexHtml, libRs, releaseMatrix } from '../managed/desktop.mjs';
+import { renderTargets, type AppSourceFacts } from '../managed/index.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
 // reason: hfs.json declarations are JSON trees the assertions build and judge.

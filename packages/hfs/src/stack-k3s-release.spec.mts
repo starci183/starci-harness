@@ -17,8 +17,8 @@ import { loadDeployConfig } from '../stack/config.mjs';
 import { stackContext } from '../stack/context.mjs';
 import { deployK3s, renderK3s, imageReferences } from '../stack/k3s.mjs';
 import { stackMain } from '../stack/cli.mjs';
-import { declaredStack, readDeclaredStack, stackWorkflowVariables } from '../sync/stack-images.mjs';
-import { deployableApps, retiredFiles } from '../sync/index.mjs';
+import { declaredStack, readDeclaredStack, stackWorkflowVariables } from '../managed/stack-images.mjs';
+import { deployableApps, retiredFiles } from '../managed/index.mjs';
 import { loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 

@@ -9,7 +9,7 @@ import path from 'node:path';
 import { byCodeUnit } from '../runtime/scripts/lib/list.mjs';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { NODE_IMAGE } from '../runtime/scripts/hfs/rules/docker.mjs';
-import { checkTargets, imageFiles, renderTargets, validateHfs } from '../sync/index.mjs';
+import { checkTargets, imageFiles, renderTargets, validateHfs } from '../managed/index.mjs';
 import { newImages } from '../scaffold/image.mjs';
 import { execForm, parseDockerfile, shellCommands, words } from '../runtime/scripts/lib/dockerfile.mjs';
 import { APP, PRESETS, appOf } from './helpers/hfs-cli-fixture.mjs';

@@ -97,7 +97,7 @@ rules:
     gates: [land, ci]
     failureCodes: ["HFS_GITIGNORE_BLOCK_DRIFT"]
     enforcers:
-      - {kind: hfs, id: gitignore-block-drift, at: packages/hfs/sync/managed.mjs}
+      - {kind: hfs, id: gitignore-block-drift, at: packages/hfs/managed/managed.mjs}
     proves:
       - packages/hfs/src/hfs-gitignore-block-drift.spec.mjs
     exemplifiedBy:
@@ -113,7 +113,7 @@ rules:
     gates: [land, ci]
     failureCodes: ["HFS_MANAGED_FILE_DRIFT"]
     enforcers:
-      - {kind: hfs, id: managed-file-drift, at: packages/hfs/sync/managed.mjs}
+      - {kind: hfs, id: managed-file-drift, at: packages/hfs/managed/managed.mjs}
     proves:
       - packages/hfs/src/hfs-managed-file-drift.spec.mjs
     exemplifiedBy:
@@ -129,7 +129,7 @@ rules:
     failureCodes: ["HFS_PLAINTEXT_SECRET"]
     enforcers:
       - {kind: hfs, id: plaintext-secret, at: scripts/hfs/rules/secrets.mjs}
-      - {kind: hfs, id: plaintext-secret-staged, at: packages/hfs/sync/hygiene.mjs}
+      - {kind: hfs, id: plaintext-secret-staged, at: packages/hfs/managed/hygiene.mjs}
     docs: [docs/legacy-managed-rule-coverage.md#r06-plaintext-secrets]
     templateNa: "Encrypted secrets are supplied by the app secret command; plaintext secret files are forbidden and are never scaffolded."
     proves: [packages/hfs/src/hfs-plaintext-secret.spec.mjs, packages/hfs/src/check-cache-secret-records.spec.mjs]
@@ -185,7 +185,7 @@ rules:
     gates: [land, ci]
     failureCodes: ["HFS_SONAR_CONFIG"]
     enforcers:
-      - {kind: hfs, id: sonar-config, at: packages/hfs/sync/managed.mjs}
+      - {kind: hfs, id: sonar-config, at: packages/hfs/managed/managed.mjs}
     proves:
       - packages/hfs/src/hfs-sonar-config.spec.mjs
     exemplifiedBy:
@@ -272,7 +272,7 @@ rules:
     gates: [land, ci]
     failureCodes: ["HFS_TOOL_CONFIG_LOCAL"]
     enforcers:
-      - {kind: hfs, id: tool-config-local, at: packages/hfs/sync/managed.mjs}
+      - {kind: hfs, id: tool-config-local, at: packages/hfs/managed/managed.mjs}
       - {kind: hfs, id: tool-config-forbidden, at: scripts/hfs/check.mjs}
     proves:
       - packages/hfs/src/hfs-tool-config-local.spec.mjs
@@ -293,7 +293,7 @@ rules:
     gates: [land, ci]
     failureCodes: ["HFS_RULE_OFF_WITHOUT_REPLACEMENT"]
     enforcers:
-      - {kind: hfs, id: rule-off-without-replacement, at: packages/hfs/sync/managed.mjs}
+      - {kind: hfs, id: rule-off-without-replacement, at: packages/hfs/managed/managed.mjs}
     proves:
       - packages/hfs/src/hfs-rule-off-without-replacement.spec.mjs
     exemplifiedBy:
@@ -322,7 +322,7 @@ rules:
     gates: [land, ci]
     failureCodes: ["HFS_FORMAT"]
     enforcers:
-      - {kind: hfs, id: format, at: packages/hfs/sync/format.mjs}
+      - {kind: hfs, id: format, at: packages/hfs/managed/format.mjs}
     proves:
       - packages/hfs/src/hfs-format.spec.mjs
     exemplifiedBy:
@@ -367,7 +367,7 @@ rules:
       - {kind: eslint-fe, id: no-type-assertion}
       - {kind: eslint-fe, id: no-non-null-assertion}
       - {kind: eslint-fe, id: no-explicit-any}
-      - {kind: hfs, id: ts-strict, at: packages/hfs/sync/ts-strict.mjs}
+      - {kind: hfs, id: ts-strict, at: packages/hfs/managed/ts-strict.mjs}
       - {kind: eslint-fe, id: no-double-cast}
     proves:
       - {path: packages/hfs/src/hfs-ts-strict.spec.mjs, codes: [HFS_TS_STRICT]}
@@ -2785,7 +2785,7 @@ rules:
     gates: [land, ci]
     failureCodes: ["HFS_COVERAGE_SCOPE_DRIFT"]
     enforcers:
-      - {kind: hfs, id: coverage-scope-drift, at: packages/hfs/sync/managed.mjs}
+      - {kind: hfs, id: coverage-scope-drift, at: packages/hfs/managed/managed.mjs}
     proves:
       - packages/hfs/src/coverage-scope-evidence.spec.mjs
     exemplifiedBy:
@@ -3978,7 +3978,7 @@ rules:
     failureCodes: ["HFS_BYPASS_MARKER"]
     enforcers:
       - {kind: hfs, id: bypass-markers, at: scripts/hfs/rules/bypass-markers.mjs}
-      - {kind: hfs, id: bypass-guard, at: packages/hfs/sync/hygiene.mjs}
+      - {kind: hfs, id: bypass-guard, at: packages/hfs/managed/hygiene.mjs}
     docs:
       - docs/hfs-authored-file-boundaries.md#r303
     templateNa: "A bypass is prohibited, so no template scaffolds one."

@@ -10,7 +10,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { checkAppRoot } from '../runtime/scripts/hfs/architecture/hfs.mjs';
 import { openHfs } from '../runtime/scripts/hfs/slots.mjs';
-import { runWorkHygiene } from '../sync/hygiene.mjs';
+import { runWorkHygiene } from '../managed/hygiene.mjs';
 import { starterDeclaration } from '../scaffold/app.mjs';
 
 /** The app declaration the package's own scaffold writes: the package proof carries no examples/ tree. */

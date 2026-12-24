@@ -125,7 +125,7 @@ function preflightShape(doc: Parsed, preflightIds: readonly string[], say: Parse
 
 /** The unit `<env>/<stack>` a preflight or deploy job calls its reusable workflow for. */
 const unitOf = (job: Parsed) => `${String(job.with?.environment)}/${String(job.with?.stack)}`;
-/** The condition that leaves such a job out: its unit is a key of the plan's JSON map of pending units (sync/stack-images.mts cutoverVariables). */
+/** The condition that leaves such a job out: its unit is a key of the plan's JSON map of pending units (managed/stack-images.mts cutoverVariables). */
 const notPending = (job: Parsed) => `!contains(needs.plan.outputs.cutover, '"${unitOf(job)}":')`;
 const READS_CUTOVER = /needs\.plan\.outputs\.cutover\b/u;
 const CUTOVER_VERB = /^npx --no-install starci app stack cutover$/u;

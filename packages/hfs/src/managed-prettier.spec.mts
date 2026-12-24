@@ -1,18 +1,18 @@
 // proves: HFS_FORMAT@sync
 // Every managed file passes the app's `prettier --check` (R19 HFS_FORMAT, the pre-commit hook) with the canon config as it is
 // rendered, so formatting a managed file never makes HFS_SYNC_DRIFT: the root eslint.config.mjs of the root packages and the managed
-// templates. The layout numbers of sync/canon-layout.mts are the canon config's own.
+// templates. The layout numbers of managed/canon-layout.mts are the canon config's own.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { CANON_INDENT, CANON_JSON_INDENT, CANON_PRINT_WIDTH, canonImport, canonJson, canonList } from '../sync/canon-layout.mjs';
-import { bundledPresets, renderRepo, writeTargets } from '../sync/index.mjs';
+import { CANON_INDENT, CANON_JSON_INDENT, CANON_PRINT_WIDTH, canonImport, canonJson, canonList } from '../managed/canon-layout.mjs';
+import { bundledPresets, renderRepo, writeTargets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
-import type { Prettier } from '../sync/format.mjs';
+import type { Prettier } from '../managed/format.mjs';
 
 /** A sync of a fixture app takes seconds; a test past two minutes is stuck (a git or prettier child that never answers) and fails at that, never holds the run. */
 const SPEC_TIMEOUT_MS = 120_000;

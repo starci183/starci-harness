@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { AppSourceFacts, RenderedTarget } from '../sync/index.mjs';
-import { appSource, imageFiles, renderTargets, validateHfs } from '../sync/index.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import type { AppSourceFacts, RenderedTarget } from '../managed/index.mjs';
+import { appSource, imageFiles, renderTargets, validateHfs } from '../managed/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { starterDeclaration } from '../scaffold/app.mjs';
 
 const starter = starterDeclaration('demo', undefined);

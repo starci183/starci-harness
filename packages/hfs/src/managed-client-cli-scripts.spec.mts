@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { appScripts, imageApps } from '../sync/index.mjs';
+import { appScripts, imageApps } from '../managed/index.mjs';
 import { loadSlotManifest, resolveAppDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 
 // The root scripts and the images of an app that holds a client cli beside its ops cli (BE-CLI-5): the root `cli` and `migrate`

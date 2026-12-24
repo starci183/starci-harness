@@ -7,7 +7,7 @@ import {
   loadSlotManifest,
   readRepoDeclaration,
 } from "../runtime/scripts/hfs/slots.mjs";
-import { render, TEMPLATES_DIR } from "../sync/index.mjs";
+import { render, TEMPLATES_DIR } from "../managed/index.mjs";
 import { ScaffoldError, pascalOf } from "./service.mjs";
 import { filesBelow, registerDomainService, registerPackageExports, registrationFiles } from "./package-exports.mjs";
 import { byCodeUnit } from "../report/order.mjs";

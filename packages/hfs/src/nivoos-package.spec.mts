@@ -26,8 +26,8 @@ import { createSlotResolver, declaredAppSides, loadSlotManifest, resolveRepoDecl
 import { declaredHfsView, declaredPackagesHfsView } from '../runtime/scripts/hfs/view.mjs';
 import { archFixture, findings as archFindings, runArch } from './helpers/hfs-arch-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
-import { appSource, renderTargets, type AppSourceFacts } from '../sync/index.mjs';
-import { formatFindings } from '../sync/format.mjs';
+import { appSource, renderTargets, type AppSourceFacts } from '../managed/index.mjs';
+import { formatFindings } from '../managed/format.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { createRequire } from 'node:module';
 

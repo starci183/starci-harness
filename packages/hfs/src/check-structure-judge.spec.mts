@@ -12,7 +12,7 @@ import { createDiskSession } from '../cache/session.mjs';
 import type { CacheRecord, FamilyReport } from '../cache/types.mjs';
 import type { HeavyNodeRequest } from '../runtime/scripts/api/node/run-node.mjs';
 import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { analysisNode, appRepo, FILES, PORTABLE } from './check-cache-structure-support.mjs';
 
 type Judge = (session: Parameters<typeof judgeStructure>[0], input: JudgeInput, analyses: Parameters<typeof judgeStructure>[2]) => Promise<PassResult>;

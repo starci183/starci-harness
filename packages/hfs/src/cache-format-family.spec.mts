@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { runFormatFamily, FORMAT_FOLDER } from '../cache/format-family.mjs';
 import { createFakeSession } from '../cache/fake-session.mjs';
 import { hashText } from '../cache/hash.mjs';
-import { batches, formatFindings, FORMAT_BATCH, FORMAT_CHILD_FILES, type Prettier } from '../sync/format.mjs';
+import { batches, formatFindings, FORMAT_BATCH, FORMAT_CHILD_FILES, type Prettier } from '../managed/format.mjs';
 import { familyLine } from '../cache/report.mjs';
 import type { HeavyNodeRequest } from '../runtime/scripts/api/node/run-node.mjs';
 import { nativeTestNode } from './fixtures/heavy-node.mts';

@@ -84,7 +84,7 @@
     "report/**",
     "runtime/**",
     "!runtime/.runtime/**",
-    "sync/**",
+    "managed/**",
     "templates/**",
     "!**/*.mts",
     "!**/*.cts",

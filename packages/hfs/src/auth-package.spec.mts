@@ -10,12 +10,12 @@ import path from 'node:path';
 import { loadSlotManifest } from '../runtime/scripts/hfs/slots.mjs';
 import { canonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { coreFeStackPackages, scaffoldApp } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
-import { renderRepo, writeTargets } from '../sync/index.mjs';
-import { managedFindings } from '../sync/managed.mjs';
+import { renderRepo, writeTargets } from '../managed/index.mjs';
+import { managedFindings } from '../managed/managed.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');

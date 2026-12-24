@@ -1,6 +1,6 @@
 // proves: HFS_WORK_AGENT_DATA
 // The managed .starciwork/.gitignore admits every folder path-findings admits under `app.starciwork`, so the commit hook's hygiene
-// (sync/hygiene.mts, HFS_WORK_AGENT_DATA) never refuses a file `starci app check` accepts. Live failure: .starciwork/prompts/**/*.md was a
+// (managed/hygiene.mts, HFS_WORK_AGENT_DATA) never refuses a file `starci app check` accepts. Live failure: .starciwork/prompts/**/*.md was a
 // declared slot (h-work-prompts) while this template still refused prompts/, so every prompt commit of StarCi Next was rejected.
 import test from 'node:test';
 import assert from 'node:assert/strict';

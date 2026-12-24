@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import ts from 'typescript';
 import { DataSource } from 'typeorm';
-import { renderTargets } from '../sync/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
 import { PRESETS, appOf, type AppDeclaration } from './helpers/hfs-cli-fixture.mjs';
 
 const require = createRequire(import.meta.url);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderReadmeBadges, badgeTokenNotices } from '../sync/readme-badges.mjs';
+import { renderReadmeBadges, badgeTokenNotices } from '../managed/readme-badges.mjs';
 import { badgeVisibilityNotices, verifyCi } from '../ci/verify.mjs';
 import type { Gh } from '../ci/github.mjs';
 import { secretHits, secretHitsInFile } from '../runtime/scripts/lib/secret-patterns.mjs';

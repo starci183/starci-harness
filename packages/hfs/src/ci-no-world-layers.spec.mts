@@ -6,7 +6,7 @@
 // and nothing the harness renders (the managed CI, the hooks, the package scripts the hooks call) runs one.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderTargets } from '../sync/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
 import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci-standard.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 

@@ -11,7 +11,7 @@
 // The contract layer is the app's own contract spec the be skeleton already ships (src/tests/contract/http-security/).
 import fs from 'node:fs';
 import path from 'node:path';
-import { TEMPLATES_DIR } from '../sync/index.mjs';
+import { TEMPLATES_DIR } from '../managed/index.mjs';
 import { ScaffoldError, camelOf, pascalOf } from './service.mjs';
 import { LEDGER_SCHEMA, databasesOf } from '../runtime/scripts/hfs/databases.mjs';
 

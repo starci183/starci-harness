@@ -335,7 +335,7 @@ declared runners. Coverage merges their repository-relative paths inside the job
 with the existing job-scoped identity. The choice is independent of `containerizedFrontend`.
 
 Where the jobs of the managed workflows (`ci.yml`, `images.yml`, `stack-deploy.yml`, `cache-verify.yml`) run is one declaration, `ci.runner` of
-`.starcistacks/application-stacks.yaml`, and the managed templates render every `runs-on` from it (`@starci/hfs` `sync/ci-runner.mts`). The workflows
+`.starcistacks/application-stacks.yaml`, and the managed templates render every `runs-on` from it (`@starci/hfs` `managed/ci-runner.mts`). The workflows
 themselves are the same text whatever it says.
 
 ```yaml
@@ -473,7 +473,7 @@ setup, `context deadline exceeded`, `error reading server preface: EOF`, `failed
   the release retag, the collect job) and the build. A failed attempt's output goes to a log (`tee`, so the job log shows it as before); if the last 200 lines match one of the patterns below the step prints
   `::warning::<what>: attempt N of 3 failed on a transient failure (<pattern>), waiting S s before attempt N+1`, waits 30 s, then 60 s, and runs again, at most **two extra
   attempts**. The loop is bounded and literal (`for delay in 0 30 60`), never `while true` with a sleep, which `HFS_DEPLOY_SCHEDULER` refuses in a deployment source; `stack-workflows-rules.spec.mts` runs every hfs rule over the rendered workflows. Anything else (a compile or type error, a failing test, a Dockerfile error, a missing tag) fails the step at the first attempt. The step keeps `set -euo pipefail` and its outputs.
-- *The list.* One constant, `TRANSIENT_FAILURE_PATTERNS` in `packages/hfs/sync/stack-images.mts` (extended regular expressions for `grep -E`):
+- *The list.* One constant, `TRANSIENT_FAILURE_PATTERNS` in `packages/hfs/managed/stack-images.mts` (extended regular expressions for `grep -E`):
   network `ECONNRESET`, `ETIMEDOUT`, `EAI_AGAIN`, `socket hang up`, `Connection reset by peer`, `Connection timed out`; the builder connection
   `context deadline exceeded`, `error reading server preface`, `failed to list workers`, `ssh: connect to host`, `kex_exchange_identification`, `Connection refused`, `Connection closed by`;
   the registry `HTTP status: 50[234]`, `50[234] (Bad Gateway|Service Unavailable|Gateway Time-?out)`, `toomanyrequests`, `429 Too Many Requests`. A new transient message is added to that constant and to this list (a spec checks both).
@@ -718,7 +718,7 @@ A bug a file read can find surfaces at the first gate, in seconds, never after a
 cost in one table (`packages/hfs/cache/gate-cost.mts`): a **static** gate only reads files and settles in seconds against the committed cache (the hfs rules, the
 plaintext secret scan, the managed-file sync, the declaration schemas, the docs paths, Prettier, the database rules, the ui-audit list), a **heavy** gate builds,
 boots, analyses the whole program or runs a suite. Every static gate runs at every level: the staged level of the commit for the rules a file alone decides (the
-secret scan and the bypass markers of `app check --staged`, `STAGED_FILE_RULES` of `sync/hygiene.mts`), the fast level of a landing on dev and its pre-push hook,
+secret scan and the bypass markers of `app check --staged`, `STAGED_FILE_RULES` of `managed/hygiene.mts`), the fast level of a landing on dev and its pre-push hook,
 and the main cut. Heavy gates run once at the main cut, except the two a red one of breaks dev for everyone at once, which the fast level runs scoped to the lane:
 types and the lane's own tests. The law: a release check that finds a finding of a static gate the fast level would not have run is a harness defect, fixed by
 declaring that gate's cost, never by a check for the one case; `check-static-level.spec.mts` asserts every static family is in the fast level, every step of the

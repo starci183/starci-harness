@@ -244,7 +244,7 @@ export function judge(cwd: string, files: readonly string[], parent: string | nu
 }
 
 // The scripts/housekeeping/ledger-hygiene.mjs of the checkout under judgment: the root git names for `cwd`, which carries
-// that script only when the repository IS a full StarCi runtime checkout (packages/hfs/sync/ sits 3 directories
+// that script only when the repository IS a full StarCi runtime checkout (packages/hfs/managed/ sits 3 directories
 // under such a root). A product repository — or a
 // bare repo — has no such file, so the section is silently absent wherever this module happens to be installed.
 const ledgerHygieneScript = (cwd: string): string | null => {

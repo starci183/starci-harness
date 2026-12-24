@@ -6,7 +6,7 @@ import path from 'node:path';
 import type { TestContext } from 'node:test';
 import type { LinterRunner, LinterSpec } from '../../lint/run.mjs';
 import type { CommandStep, StepResult } from '../../runtime/scripts/api/node/plan.mjs';
-import { bundledPresets } from '../../sync/index.mjs';
+import { bundledPresets } from '../../managed/index.mjs';
 import { main } from '../main.mjs';
 import { appRepo, write } from '../check-cache-structure-support.mjs';
 import { nativeCommand, orchestrateWith } from './orchestrate.mts';

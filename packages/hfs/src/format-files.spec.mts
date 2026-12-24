@@ -1,11 +1,11 @@
-// format-files.spec.mts - a generator's output is written as the app's own prettier prints it (formatFiles, sync/format.mts), so it passes the
+// format-files.spec.mts - a generator's output is written as the app's own prettier prints it (formatFiles, managed/format.mts), so it passes the
 // HFS_FORMAT check (R19) it ships with whatever the lengths of the names it filled in; an ignored, unknown or unparsable file is left as it is.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { formatFiles, type Prettier } from '../sync/format.mjs';
+import { formatFiles, type Prettier } from '../managed/format.mjs';
 
 /** A prettier double: it knows `.ts`, ignores `ignored/`, refuses a file holding `!!` and prints by collapsing runs of spaces. */
 const prettier: Prettier = {

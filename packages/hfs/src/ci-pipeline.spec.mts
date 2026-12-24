@@ -27,10 +27,10 @@ import { releaseProvenanceFindings } from '../runtime/scripts/hfs/rules/release-
 import { supplyChainFindings } from '../runtime/scripts/hfs/rules/supply-chain.mjs';
 import { workflowContextsFindings } from '../runtime/scripts/hfs/rules/workflow-contexts.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
-import { renderTargets } from '../sync/index.mjs';
-import { AGE_SHA256, AGE_VERSION } from '../sync/stack-images.mjs';
-import type { DeclaredStack } from '../sync/stack-images.mjs';
-import { declaredStack } from '../sync/stack-images.mjs';
+import { renderTargets } from '../managed/index.mjs';
+import { AGE_SHA256, AGE_VERSION } from '../managed/stack-images.mjs';
+import type { DeclaredStack } from '../managed/stack-images.mjs';
+import { declaredStack } from '../managed/stack-images.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 
 // reason: a workflow document is parsed-YAML-shaped data the cases read freely.

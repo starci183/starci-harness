@@ -17,7 +17,7 @@ import { appGalleryFindings } from '../runtime/scripts/hfs/rules/gallery.mjs';
 import { auditBrief, nextCycle, nextRound, parseScreen, PLACES, SCREEN_SCHEMA, stringifyYaml } from '../runtime/scripts/hfs/screen-yaml.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { uiAuditFindings } from '../cache/uiaudit-family.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { nativeOrchestrate } from './fixtures/orchestrate.mts';
 import { main } from './main.mjs';
 

@@ -11,7 +11,7 @@ import { prepareInputs } from '../cache/prepare.mjs';
 import { runAnalysesStep, runStructureStep, type AppPassParts, type AppRunInput } from '../cache/run.mjs';
 import type { CommandRun } from '../cache/steps.mjs';
 import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { analysisNode, appRepo, FILES, GENERATED, PORTABLE } from './check-cache-structure-support.mjs';
 
 const WITH_CODEGEN: Record<string, string> = { ...FILES, 'package.json': `${JSON.stringify({ name: 'demo', scripts: { codegen: 'node codegen.mjs' } })}\n` };

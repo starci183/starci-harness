@@ -7,9 +7,9 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { grammarLintFor, resolveGrammarFamily } from '../runtime/scripts/lib/grammar-lint.mjs';
 import { canonScope, installedLintConfig } from '../lint/run.mjs';
-import type { RenderedTarget } from '../sync/index.mjs';
-import { render, renderTargets, writeTargets } from '../sync/index.mjs';
-import { managedFindings } from '../sync/managed.mjs';
+import type { RenderedTarget } from '../managed/index.mjs';
+import { render, renderTargets, writeTargets } from '../managed/index.mjs';
+import { managedFindings } from '../managed/managed.mjs';
 import { starterDeclaration } from '../scaffold/app.mjs';
 import { PRESETS } from './helpers/hfs-cli-fixture.mjs';
 

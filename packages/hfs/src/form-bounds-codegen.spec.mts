@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { parse, print } from 'graphql';
 import type { DocumentNode } from 'graphql';
-import { render } from '../sync/index.mjs';
+import { render } from '../managed/index.mjs';
 import { INPUT_BOUNDS_VERSION, INPUT_BOUNDS_OPENAPI_EXTENSION } from '../emit/input-bounds.mjs';
 import { withInputBounds } from '../emit/graphql-input-bounds.mjs';
 import type { DocumentLike } from '../emit/graphql-input-bounds.mjs';

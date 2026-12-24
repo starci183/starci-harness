@@ -13,8 +13,8 @@ import { contractEmitFindingsAsync } from '../runtime/scripts/hfs/rules/contract
 import { loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { emitContractsAsync } from '../emit/contracts.mjs';
 import { summarize } from '../runtime/scripts/hfs/check-results.mjs';
-import { managedFindings } from '../sync/managed.mjs';
-import type { Presets } from '../sync/index.mjs';
+import { managedFindings } from '../managed/managed.mjs';
+import type { Presets } from '../managed/index.mjs';
 import { withRuleMemo, withRulePulse } from '../runtime/scripts/hfs/rule-memo.mjs';
 import { RecordSet, hostData, portableData, scopedStep } from './records.mjs';
 import { FILE_RULES_STEP, RULE_STEP_PREFIX, UNIT_STEP_PREFIX, createStructureMemo } from './structure-memo.mjs';

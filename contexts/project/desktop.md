@@ -73,7 +73,7 @@ desktop/
 .github/workflows/desktop-release.yml rendered: the release workflow
 ```
 
-The files follow from the declaration (`sync/desktop.mts`); `HFS_MANAGED_FILE_DRIFT` shows the lines that differ from it. To
+The files follow from the declaration (`managed/desktop.mts`); `HFS_MANAGED_FILE_DRIFT` shows the lines that differ from it. To
 change the app you change `hfs.json`, then apply those lines. The managed `.prettierignore` lists `desktop/` (the rendered files are byte-for-byte) and the managed
 `.gitignore` lists `target/` and `gen/`.
 

@@ -3,7 +3,7 @@
 // 11k-file back end on a 2-core runner ends by its own budget, never killed by a flat job timeout.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ciWorkflowCommands, eslintBudgetMinutes, lintJobTimeout } from '../sync/ci-commands.mjs';
+import { ciWorkflowCommands, eslintBudgetMinutes, lintJobTimeout } from '../managed/ci-commands.mjs';
 
 const CLI_ENV = { STARCI_ESLINT_TIMEOUT_MINUTES: '10', STARCI_ESLINT_MINUTES_PER_1000_FILES: '5' };
 const files = (side: string, count: number): string[] => Array.from({ length: count }, (_, index) => `${side}/src/file-${String(index)}.ts`);

@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { GIT_CAP_BYTES, GIT_SHARD_BYTES, copyRepositoryDeclared, dataBoundaryFindings, dataCopyFindings, dataDependencyFindings, dataInCodeFindings, formatPurpose } from '../runtime/scripts/hfs/rules/data-copies.mjs';
-import { judge } from '../sync/hygiene.mjs';
+import { judge } from '../managed/hygiene.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
 // reason: the fixtures are JSON documents of the copy format the assertions build and judge.

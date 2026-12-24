@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { main } from './main.mjs';
-import { bundledPresets, renderRepo } from '../sync/index.mjs';
+import { bundledPresets, renderRepo } from '../managed/index.mjs';
 import { nativeCommand, orchestrateWith, outcomeStep } from './fixtures/orchestrate.mts';
 
 const HARNESS = { version: '1.1.0-alpha.3' };

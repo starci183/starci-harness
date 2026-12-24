@@ -11,8 +11,8 @@ import path from 'node:path';
 import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci-standard.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
 import { stackMain } from '../stack/cli.mjs';
-import { renderTargets } from '../sync/index.mjs';
-import type { DeclaredStack, DeployEnvironment } from '../sync/stack-images.mjs';
+import { renderTargets } from '../managed/index.mjs';
+import type { DeclaredStack, DeployEnvironment } from '../managed/stack-images.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 

@@ -20,11 +20,11 @@ import { completedNode, incompleteReason } from '../runtime/scripts/api/node/run
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { activeProfile, familyModes, profileNotices } from '../runtime/scripts/hfs/branch-profile.mjs';
 import { matchesBranch, profileFor, profilePolicy, readBranchProfiles } from '../runtime/scripts/lib/stack-declaration.mjs';
-import { ciWorkflowCommands } from '../sync/ci-commands.mjs';
+import { ciWorkflowCommands } from '../managed/ci-commands.mjs';
 import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
 import { deployWorkflowFindings } from '../runtime/scripts/hfs/rules/deploy-workflow.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
-import { renderTargets } from '../sync/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 import { runLinter, type LinterRunner } from '../lint/run.mjs';

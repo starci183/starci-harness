@@ -2,7 +2,7 @@
 // from raw/ (contexts/project/stacks.md PROJECT-STACKS-13, "A standard may carry raw/ and an adapter"). One format for every project: the
 // committed output stays manifest.json, data/, blobs/ and index/; raw/ is what people author, adapter/ converts it through the git driver of
 // @starci/seed (renderStandard, runStandardAdapter). Judged in the copy repository's commit hook and CI (`starci app check --staged`,
-// sync/hygiene.mts) over what the index holds, and by the bring-up's seed step over a pinned commit (stack/standard-gate.mts):
+// managed/hygiene.mts) over what the index holds, and by the bring-up's seed step over a pinned commit (stack/standard-gate.mts):
 //   HFS_DATA_ADAPTER_DRIFT  the one code of R434; its message names which of these it is:
 //     - the adapter did not run, two runs over the same raw/ differ (a non-deterministic adapter), or its output and
 //       the committed manifest.json, data/, blobs/ or index/ differ: a hand edit of data/ in an adapter repository,

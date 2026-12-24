@@ -1,7 +1,7 @@
 // format-family.mts - `app check --format`: Prettier (HFS_FORMAT) over every tracked file, reused per file. A path whose content hash is
-// unchanged keeps its recorded verdict; changed and added paths are formatted again, in batches (sync/format.mts). The records are
+// unchanged keeps its recorded verdict; changed and added paths are formatted again, in batches (managed/format.mts). The records are
 // `check/format/`, sparse: a clean file is a record with its hash and no finding.
-import { formatFindings, formattable, FORMAT, type FormatFinding, type Prettier } from '../sync/format.mjs';
+import { formatFindings, formattable, FORMAT, type FormatFinding, type Prettier } from '../managed/format.mjs';
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { reconcile } from './jsonl.mjs';
 import { makeReport } from './report.mjs';

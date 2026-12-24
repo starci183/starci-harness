@@ -14,7 +14,7 @@ import type { VerbContext, VerbResult } from '../release/index.mjs';
 import { bareType, compareEngineCatalog, compareSchema, driftCheck, loadEntityColumns, migrationFiles } from '../db/drift.mjs';
 import type { DriftFinding, EngineCatalog, EntityColumn, SchemaColumn } from '../db/drift.mjs';
 import { normalizeRelease } from '../release/gate.mjs';
-import { ciWorkflowCommands } from '../sync/ci-commands.mjs';
+import { ciWorkflowCommands } from '../managed/ci-commands.mjs';
 
 const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'db-drift', 'app');
 

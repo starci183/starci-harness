@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { renderTargets, writeTargets } from '../sync/index.mjs';
-import { managedFindings } from '../sync/managed.mjs';
-import type { ManagedFinding } from '../sync/managed.mjs';
+import { renderTargets, writeTargets } from '../managed/index.mjs';
+import { managedFindings } from '../managed/managed.mjs';
+import type { ManagedFinding } from '../managed/managed.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 
 function synced(context: TestContext) {

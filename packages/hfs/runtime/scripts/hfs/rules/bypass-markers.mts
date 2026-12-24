@@ -51,7 +51,7 @@ const ownedElsewhere = (entry: Parsed): boolean => (entry.kind === 'rule-off' &&
 /**
  * The markers of one product file this rule owns: every marker, including inline disable and type-escape directives in TypeScript source
  * (eslint-disable, stylelint-disable, @ts-ignore, @ts-nocheck, @ts-expect-error), less the test markers of a TypeScript source file,
- * which the canon lint owns (R48). The tree rule and the staged guard of the pre-commit hook (sync/hygiene.mts) both read a file through it.
+ * which the canon lint owns (R48). The tree rule and the staged guard of the pre-commit hook (managed/hygiene.mts) both read a file through it.
  */
 export const productBypassHits = (file: string, text: string, idle: ReadonlySet<string>): Parsed[] => {
   const linted = LINTED_SOURCE.test(file);

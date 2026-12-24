@@ -3,7 +3,7 @@
 import { devProxyFiles } from './dev-proxy.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { appSource, imageFiles, loadHfs, validateHfs } from '../sync/index.mjs';
+import { appSource, imageFiles, loadHfs, validateHfs } from '../managed/index.mjs';
 
 /** Writes the missing Dockerfiles of the app at `repoRoot` (the folder of hfs.json); the app-relative paths written. */
 export function newImages({ repoRoot }: { repoRoot: string }): string[] {

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import type { Presets } from '../sync/index.mjs';
-import { renderTargets } from '../sync/index.mjs';
+import type { Presets } from '../managed/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci-standard.mjs';
 

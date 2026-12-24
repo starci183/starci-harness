@@ -2,9 +2,9 @@
 // lint jobs already ran every other rule, and the whole app check made the job run past its timeout (a reference app, 18m43s of 20).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderTargets } from '../sync/index.mjs';
-import type { Presets, RenderedTarget } from '../sync/index.mjs';
-import { ciWorkflowCommands } from '../sync/ci-commands.mjs';
+import { renderTargets } from '../managed/index.mjs';
+import type { Presets, RenderedTarget } from '../managed/index.mjs';
+import { ciWorkflowCommands } from '../managed/ci-commands.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 
 const report = 'be/coverage/lcov.info';

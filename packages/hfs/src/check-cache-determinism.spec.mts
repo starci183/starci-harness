@@ -22,7 +22,7 @@ import { hashFile } from '../cache/hash.mjs';
 import { CACHE_DIR } from '../cache/types.mjs';
 import { readTypeScriptProject } from '../runtime/scripts/hfs/typescript-programs.mjs';
 import { trackedFiles, type MachineFn } from '../runtime/scripts/hfs/check.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { analysisNode, structurePass } from './check-cache-structure-support.mjs';
 import { nativeTestNode } from './fixtures/heavy-node.mts';
 
