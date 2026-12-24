@@ -4,7 +4,7 @@ rows:
 - {row: font-1, when: 'the lowest support: meta, badges, chips, counts, times', then: '`caption`, `badge`'}
 - {row: font-2, when: a full supporting line, then: '`body`, muted'}
 - {row: font-3, when: ordinary reading, then: '`body`'}
-- {row: font-4, when: 'the page''s heading, one per document', then: '`title.page`, a `Heading` of level 1'}
+- {row: font-4, when: 'the page''s heading, one per document', then: 'the `title` of `Page`, or a bare `Heading` of level 1; each draws its own size. The role `title.page` is another one: the message of a whole empty or failed page'}
 - {row: font-5, when: the principal figure of a region, then: '`figure`'}
 - {row: font-6, when: a landing introduction, then: '`display.hero`'}
 held: [starci-grammar/no-raw-type-size]

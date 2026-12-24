@@ -1,7 +1,7 @@
 ask: What do the `PADDING-*` and `MARGIN-*` stamps of a component say?
 code: [PADDING-0, PADDING-1, PADDING-2, PADDING-3, PADDING-4, PADDING-5, PADDING-6, PADDING-7, PADDING-8, PADDING-9, MARGIN-0, MARGIN-1, MARGIN-2, MARGIN-3, MARGIN-4,
   MARGIN-5, MARGIN-6]
-answer: The clearance a boundary needs, not a step; `grammar/rule/space/space.inset` gives the step. `ui/structure/space/padding-stamps` to `ui/structure/space/padding-stamps`
+answer: The clearance a boundary needs, not a step; `grammar/rule/space/space.inset` gives the step. `MARGIN-0` to `MARGIN-6`
   are the same clearances, used as a named exception of placement.
 rows:
 - {row: padding-0, when: 'a child or the content owns the edge (a grouping container, a flush band, a list in a panel)', then: none}
