@@ -1,6 +1,7 @@
 ask: Which size does an avatar take?
 rows:
-  - { when: "it leads a row, or stands in a bar beside controls", then: "`md`, the height of a control" }
-  - { when: "it stands beside text, in a cell or in a chip", then: "`sm`" }
-  - { when: "it is alone: the identity being edited, or the one a page is about", then: "`lg`; never in a list, a group or a head" }
+  - { when: "it stands beside text, in a cell, in a chip or as a fact of a page's head", then: "`sm`" }
+  - { when: "it is the picture being edited, beside a name and picture setting, or a launcher that floats over a page", then: "`lg`, alone" }
+  - { when: "it leads a row, or stands in a bar, a page's head or a detail view", then: "`md`, the height of a control" }
+never: [ "`lg` in a list, a head or a group; an `AvatarGroup` has no `lg`" ]
 held: [types]
