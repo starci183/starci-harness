@@ -1,0 +1,17 @@
+# The three type laws of nesting. The measures below hold a Section's lines against its title and every
+# section-level heading to one type; a card, an Accordion item, a Disclosure, the weight and sibling lines across blocks are
+# measured on the live page by a type probe the app keeps; the static
+# half is lint:starci-grammar/type-nesting. A figure (a value) and the site's display roles are no lines of copy and are exempt.
+id: DNA-COMMON-TYPE-NESTED-NOT-LARGER
+scope: common
+role: root
+law: "Text inside a block (a Section, a card, an Accordion item, a Disclosure) is never larger than that block's own heading, in size or weight, at
+  any depth (ui/presentation.md T1)."
+measure:
+  kind: relation
+  select: '[data-component="Section"] :is([data-component="Text"]:not([data-role="figure"], [data-role^="display."]),
+    [data-component="Quote"]):not(.starci-core-section-header *)'
+  metric: font-size
+  op: "<="
+  ref: { within: '[data-component="Section"]', select: '.starci-core-section-title', metric: font-size }
+owner: ui/presentation.md

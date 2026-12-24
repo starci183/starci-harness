@@ -1,0 +1,5 @@
+id: shape
+ask: Which corner token may an app tune?
+setBy: app
+tokens: [ radius ]
+why: The primary corner knob. HeroUI's field-radius is the surface role, set by Common; an app has no other geometry hook.

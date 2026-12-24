@@ -1,0 +1,13 @@
+id: cluster
+title: Cluster
+ui: ui/composition.md
+renderers: [ Cluster ]
+variants:
+  gap: { values: [ identity, inline, row, section ], chosenBy: the relation between siblings }
+  align: { values: [ start, center, baseline, end ], chosenBy: the shared cross-axis alignment }
+  justify: { values: [ start, center, end, between ], chosenBy: the shared inline-axis alignment, preserved on each wrapped line }
+  wrap: { values: [ true, false ], chosenBy: whether the owning region permits additional lines }
+sizes: shared spacing scale
+states: []
+grammarMayChange: [ "nothing; spacing, source order and alignment are Common" ]
+dna: []

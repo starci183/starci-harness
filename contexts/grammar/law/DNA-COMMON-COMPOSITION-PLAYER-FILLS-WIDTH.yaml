@@ -1,0 +1,11 @@
+id: DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH
+scope: common
+role: composition-player
+law: "A CompositionPlayer's picture fills its frame's width: the app never sizes the player."
+measure:
+  kind: relation
+  select: '[data-component="CompositionPlayer"] .starci-composition-player-canvas'
+  metric: width
+  op: "="
+  ref: { within: '[data-component="CompositionPlayer"]', select: '.starci-composition-player-frame', metric: width }
+owner: contract roles.composition-player

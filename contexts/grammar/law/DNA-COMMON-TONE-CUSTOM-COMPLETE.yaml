@@ -1,0 +1,15 @@
+id: DNA-COMMON-TONE-CUSTOM-COMPLETE
+scope: common
+role: chip
+law: "An app-declared tone has all four tokens: on every element stamped data-grammar-tone-custom the four component variables (--grammar-tone,
+  -foreground, -soft, -soft-foreground) resolve to a colour, so a theme that declares a tone without one of its tokens is caught here (and throws in
+  development)."
+measure:
+  kind: style
+  select: '[data-grammar-tone-custom="true"]'
+  checks:
+    - { metric: --grammar-tone, op: set }
+    - { metric: --grammar-tone-foreground, op: set }
+    - { metric: --grammar-tone-soft, op: set }
+    - { metric: --grammar-tone-soft-foreground, op: set }
+owner: contract roles.chip

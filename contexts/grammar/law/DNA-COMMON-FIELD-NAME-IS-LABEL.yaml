@@ -1,0 +1,13 @@
+id: DNA-COMMON-FIELD-NAME-IS-LABEL
+scope: common
+role: [ input, select ]
+law: A field's accessible name is its visible label, never its placeholder.
+measure:
+  kind: a11y
+  select: ':is(input,textarea,[role="combobox"]):is([data-component="Input"] *,[data-component="Textarea"] *,[data-component="Select"]
+    *,[data-component="ComboBox"] *,[data-component="SearchField"] *,[data-component="NumberField"] *)'
+  metric: name
+  op: "="
+  value: { fixture: label }
+owner: contract roles.input; A11Y-1
+followUp: "no story declares the label fixture"

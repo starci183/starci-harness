@@ -1,0 +1,11 @@
+id: DNA-COMMON-SCROLL-STAGE-ACTIVE-ACCENT
+scope: common
+role: motion
+law: "The active step dot of a ScrollStage uses the brand accent token."
+measure:
+  kind: style
+  select: '[data-component="ScrollStage"] .starci-core-scroll-stage-dot[data-active="true"]'
+  metric: background-color
+  op: "="
+  value: { token: --accent }
+owner: contract roles.motion

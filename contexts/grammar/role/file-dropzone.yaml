@@ -1,0 +1,11 @@
+id: file-dropzone
+title: File dropzone
+ui: ui/components/upload.md
+renderers: [ FileDropzone ]
+slots:
+  - "prompt, accept, onFilesChange, label, description, errorMessage"
+  - "image: src, alt, progress, onRetry, labels (one picture; excludes multiple, icon and hideFileList)"
+variants: {}
+states: [ idle, drag-over, uploading, done, failed with retry, disabled, isLoading ]
+grammarMayChange: [ frame edge and ground ]
+dna: []

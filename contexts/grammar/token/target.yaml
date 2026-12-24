@@ -1,0 +1,5 @@
+id: target
+ask: Which tokens give a part drawn smaller than a finger its room?
+setBy: common
+tokens: [ --starci-core-control-min-size, --grammar-touch-size ]
+why: 40 and 44, the room of a part drawn smaller.

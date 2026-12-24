@@ -1,0 +1,12 @@
+id: pagination
+ask: What does HeroUI's Pagination ship, and where does the Grammar depart?
+component: Pagination
+wrappers:
+  - file: core/composite/Pagination/index.tsx
+    wraps: [ Pagination ]
+    overrides:
+      - { kind: style, target: "Pagination.Link:background", reason: "the current page paints its exclusive mark" }
+      - { kind: style, target: "Pagination.Link:color", reason: "the current page paints its exclusive mark" }
+      - kind: style
+        target: "Pagination.Summary:font"
+        reason: "table-footer pagination summary uses Grammar 12px caption type role"

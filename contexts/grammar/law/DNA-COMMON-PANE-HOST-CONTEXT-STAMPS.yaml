@@ -1,0 +1,7 @@
+id: DNA-COMMON-PANE-HOST-CONTEXT-STAMPS
+scope: common
+role: pane-grid
+law: "PaneSection and Tabs read PaneHostContext and self-stamp their host state (data-grammar-pane-host, data-grammar-tabs-host) instead of relying on
+  cross-component descendant overrides."
+measure: { kind: attr, select: '[data-component="PaneSection"][data-grammar-pane-host]', metric: data-component, op: "=", value: PaneSection }
+owner: contract roles.pane-grid

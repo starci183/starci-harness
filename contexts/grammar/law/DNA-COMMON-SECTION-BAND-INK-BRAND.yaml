@@ -1,0 +1,13 @@
+id: DNA-COMMON-SECTION-BAND-INK-BRAND
+scope: common
+role: section
+law: "On a brand band (Section sectionRole=brand, the --accent ground) every Heading, default and muted Text takes the band's own ink,
+  --accent-foreground (A21)."
+measure:
+  kind: style
+  select: '[data-component="Section"][data-grammar-section-role="brand"] :is([data-component="Heading"], [data-component="Text"][data-tone="default"],
+    [data-component="Text"][data-tone="muted"], .starci-core-section-title):not([data-component="SurfaceCard"] *)'
+  metric: color
+  op: "="
+  value: { token: --accent-foreground }
+owner: contract roles.section

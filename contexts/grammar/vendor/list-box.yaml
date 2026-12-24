@@ -1,0 +1,11 @@
+id: list-box
+ask: What does HeroUI's ListBox ship, and where does the Grammar depart?
+component: ListBox
+wrappers:
+  - file: core/branch/ListBox/index.tsx
+    wraps: [ Description, Header, Label, ListBox, Separator ]
+    overrides:
+      - kind: slot
+        target: ".list-box-item"
+        reason: "list-box option aligns with Grammar nested inset and 40px row height"
+  - { file: core/composite/Sidebar/index.tsx, wraps: [ Button, Description, Header, Label, ListBox, Separator ] }

@@ -1,0 +1,19 @@
+id: chip
+ask: What does HeroUI's Chip ship, and where does the Grammar depart?
+component: Chip
+wrappers:
+  - file: core/leaf/Badge/index.tsx
+    wraps: [ Chip ]
+    overrides:
+      - kind: style
+        target: "Chip.Root:color"
+        reason: "Core restores HeroUI's neutral chip ink on --default, which Common's warm neutral soft pair replaces"
+      - kind: slot
+        target: ".chip"
+        reason: "Grammar Badge uses --grammar-radius-pill and sentence-case caption scale (check:type)"
+      - kind: style
+        target: "Chip.Root:background"
+        reason: "EdgeSlotContext Badge straddling a graph node border paints opaque --surface mask (A14-02 / Q03)"
+      - kind: style
+        target: "Chip.Root:radius"
+        reason: "EdgeSlotContext Badge straddling a graph node border uses --grammar-radius-pill (A14-02 / Q03)"

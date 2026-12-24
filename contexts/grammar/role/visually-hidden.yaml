@@ -1,0 +1,13 @@
+id: visually-hidden
+title: VisuallyHidden
+ui: ui/components/fragment.md
+renderers: [ VisuallyHidden ]
+slots: [ "children: screen-reader-only text" ]
+variants:
+  as: { values: [ span, div ], chosenBy: semantic inline or block context, default: span }
+  live: { values: [ off, polite, assertive ], chosenBy: whether assistive technology announces updates }
+sizes: "1px clipped off-flow box"
+states: [ hidden visually, exposed to assistive technology ]
+grammarMayChange: [ "nothing: sr-only clipping is universal" ]
+dna: [ DNA-COMMON-VISUALLY-HIDDEN-CLIP ]
+lint: [ starci-grammar/tier-props ]

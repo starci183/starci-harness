@@ -1,0 +1,12 @@
+id: DNA-COMMON-NO-BOTTOM-TABS
+scope: common
+role: shell
+law: "The shell has no bottom tab bar of its own: a bottom bar of places is a BottomNav in WorkspaceShell compactNavigation (three to five places, its
+  more place a bottom sheet) and nowhere else; otherwise the navigation on a phone is the drawer."
+measure:
+  kind: count
+  context: { viewport: 375x812 }
+  select: 'document [data-component="BottomNav"]:not([data-grammar-workspace-compact-navigation] [data-component="BottomNav"])'
+  op: "="
+  value: 0
+owner: contract roles.shell; ui/components/bottom-nav.md

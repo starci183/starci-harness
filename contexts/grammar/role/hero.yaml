@@ -1,0 +1,23 @@
+id: hero
+title: Hero
+ui: ui/composition.md
+renderers: [ Hero ]
+slots:
+  - "headingLevel: 1 (opening hero, default) or 2 (closing band)"
+  - "breadcrumbs: optional HeroBreadcrumbs (label, items, onAction)"
+  - "eyebrow: optional short category Badge"
+  - "title: required display Heading"
+  - "description: optional muted lead Text"
+  - "primaryAction and secondaryAction: typed HeroAction (label, href or onPress, isDisabled, isPending, endArrow)"
+  - "note: optional muted caption Text under the actions"
+  - "supporting: optional ReactNode slot (checklist, status strip, search field, form)"
+  - "media: optional ReactNode slot beside the copy; when omitted, Hero centres itself automatically"
+variants:
+  hasMedia:
+    values: [ false, true ]
+    chosenBy: "derived from whether the caller passes media; Hero centres itself when false and splits copy beside media from 64rem when true (no align
+      look prop)"
+sizes: reading measure, responsive split and spacing owned by packages/grammar/src/common/components-hero.css and ramps.css
+states: [ with media (split), without media (centred), loading (skeleton parity via isLoading or loading region) ]
+grammarMayChange: [ "nothing; layout, auto-centring without media, measure and spacing are Common; child leaves carry family paint" ]
+dna: []

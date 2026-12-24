@@ -1,0 +1,12 @@
+id: DNA-COMMON-TOC-WIDE-RAIL
+scope: common
+role: sticky-aside-and-anchor-nav
+law: "Beside the column (the main-rail layout side by side) the same responsive TableOfContents is the rail: no bar, its list open."
+measure:
+  kind: style
+  context: { widths: [ 1920 ] }
+  op: "="
+  cases:
+    - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-bar', metric: display, value: none }
+    - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-fold', metric: display, value: flex }
+owner: ui/components/lesson.md

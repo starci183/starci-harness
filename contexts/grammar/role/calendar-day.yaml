@@ -1,0 +1,10 @@
+id: calendar-day
+title: CalendarDay
+ui: ui/components/calendar-day.md
+renderers: [ CalendarDay ]
+slots: [ "value: vendor-owned date-only CalendarDayValue", "label: full localized date", "isToday: authoritative current calendar date" ]
+variants: {}
+sizes: shared metadata ramp
+states: [ ordinary date, current date with aria-current date ]
+grammarMayChange: [ current-date emphasis through tokens ]
+dna: []

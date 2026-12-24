@@ -1,0 +1,6 @@
+id: DNA-COMMON-STEP-FRAME-SELECTED-ACCENT
+scope: common
+role: workflow-graph
+law: "The frame of a selected step card (stepCardFrame facts.isSelected) draws its line in the brand accent."
+measure: { kind: style, select: '.starci-step-frame[data-selected="true"]', metric: border-top-color, op: "=", value: { token: --accent } }
+owner: contract roles.workflow-graph

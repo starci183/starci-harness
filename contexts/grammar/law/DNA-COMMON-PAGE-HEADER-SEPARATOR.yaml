@@ -1,0 +1,8 @@
+id: DNA-COMMON-PAGE-HEADER-SEPARATOR
+scope: common
+role: page
+law: "The band ends in its own bottom border, which runs the band's full width at its bottom edge; no Divider is drawn beside it. The border is always
+  drawn: row 1's baseline, the toolbar tier's one closing hairline, or, in a band with no tab row and no toolbar, the divider between the header and
+  the content."
+measure: { kind: count, scope: '[data-component="PageHeader"]', select: '[data-component="Divider"]', op: "=", value: 0 }
+owner: ui/components/page-header.md

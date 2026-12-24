@@ -1,0 +1,7 @@
+id: DNA-COMMON-MOTION-TOKENS-BOUND
+scope: common
+role: motion
+law: "Every marketing motion token (durations, easing, distances, the marquee cycle and the story stage) resolves to a value on the family root, so no
+  piece reads an undefined step."
+measure: { kind: tokens, metric: { contract: tokens.motion }, op: set }
+owner: contract tokens.motion

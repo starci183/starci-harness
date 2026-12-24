@@ -1,0 +1,15 @@
+id: size
+ask: Which heights does a control have?
+owner: common
+steps:
+  md: the ONE control size (40px, the field height) of every control wherever it stands; a deprecated sm renders as md (lint one-control-size)
+  lg: a landing hero call to action only
+increments: equal # reference 40 / 48 px, held at every breakpoint; no step below 40
+control: a control inside a bar row; set only by the bar composition, rendered at md height, never passed by an app
+rule: every control is one height, 40, in one row or not (a toolbar, a page head, a form, a card, a drawer, a pane head, a phone)
+labels: badges, status dots and glyphs keep their own smaller scales
+target:
+  # drawn height and hit area are separate facts
+  floors: [ coarse, fine ] # values: ../ui/proof/thresholds.yaml target.coarse, target.fine
+  rule: a control is pressed where it is drawn, at 40; only a part drawn smaller takes a minimum size or an invisible area
+    (tokens.ownedByCommon.target), never a taller look

@@ -1,0 +1,11 @@
+id: DNA-COMMON-STEP-SEQUENCE-OTHERS-FADED
+scope: common
+role: step-sequence
+law: "Every step of a narrated StepSequence other than the current one fades to the Common faded opacity."
+measure:
+  kind: style
+  select: '[data-component="StepSequence"] .starci-core-step-sequence-item[data-grammar-step-current="false"]'
+  metric: opacity
+  op: "="
+  value: { token: --grammar-opacity-faded }
+owner: contract roles.step-sequence

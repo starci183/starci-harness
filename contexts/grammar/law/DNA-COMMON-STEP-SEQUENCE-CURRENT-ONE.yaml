@@ -1,0 +1,11 @@
+id: DNA-COMMON-STEP-SEQUENCE-CURRENT-ONE
+scope: common
+role: step-sequence
+law: "A narrated StepSequence (currentStepId) marks exactly one step aria-current=\"step\": the step the reader is on."
+measure:
+  kind: count
+  scope: '[data-component="StepSequence"]:has([data-grammar-step-current])'
+  select: 'li[aria-current="step"]'
+  op: "="
+  value: 1
+owner: contract roles.step-sequence

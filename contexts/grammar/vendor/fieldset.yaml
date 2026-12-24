@@ -1,0 +1,7 @@
+id: fieldset
+ask: What does HeroUI's Fieldset ship, and where does the Grammar depart?
+component: Fieldset
+wrappers:
+  - file: core/frame/Fieldset/index.tsx
+    wraps: [ Fieldset ]
+    overrides: [ { kind: style, target: "Fieldset.Actions:padding", reason: "fieldset actions row sits on Grammar spacing scale" } ]

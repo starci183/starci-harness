@@ -1,0 +1,48 @@
+id: video
+title: Video
+ui: ui/components/video.md
+renderers: [ Video ]
+slots:
+  - "title (the accessible name)"
+  - "sources: src or staticsKey with a type (video/mp4, video/webm, video/ogg, application/vnd.apple.mpegurl, application/x-mpegURL,
+    application/dash+xml), in order of preference"
+  - "poster: src or staticsKey"
+  - "tracks: WebVTT captions or subtitles, label, srcLang, isDefault (toggled from the controls bar when controls !== false)"
+  - "chapters: named timeline jump targets with per-chapter progress"
+  - "rates: playback speeds offered as a radiogroup when two or more are listed"
+  - "caption: optional note beneath the video"
+variants:
+  ratio: { values: [ "16:9", "9:16", "1:1" ], chosenBy: app by video.choose.ratio, default: "16:9" }
+  controls:
+    values: [ true, false ]
+    meaning:
+      true: "Grammar-owned play/pause, seek scrubber, mute, captions, playback speed and chapter controls plus poster play cue"
+      false: "bare video frame for ambient loops"
+    chosenBy: app by video.choose.behaviour
+    default: true
+  playback:
+    values: [ native, native-hls, hls.js, dash.js ]
+    chosenBy: "the grammar, from each source's type and the browser's capability; the first listed source that can play wins"
+  autoPlay: { meaning: "muted and inline by construction, skipped under reduced motion", chosenBy: app by video.choose.behaviour }
+  loading:
+    values: [ lazy, eager ]
+    meaning: { lazy: "no stream is requested until the box is within 200px of the viewport", eager: "attached at once" }
+    default: lazy
+states:
+  - idle (poster and play cue when controls !== false
+  - nothing requested)
+  - loading (shimmer over the poster)
+  - ready
+  - playing
+  - paused
+  - muted
+  - captions-on
+  - "error (in-place notice, controls disabled)"
+  - "unsupported (no listed source can play, controls disabled)"
+  - isLoading
+grammarMayChange:
+  - stage plate and border paint
+  - controls bar surface and border paint
+  - active chapter and rate accent tint
+  - notice paint
+  - radius from the theme token

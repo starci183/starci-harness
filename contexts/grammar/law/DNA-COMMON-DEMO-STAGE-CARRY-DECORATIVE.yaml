@@ -1,0 +1,7 @@
+id: DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE
+scope: common
+role: motion
+law: "A DemoStageCarry card is a picture of the card being moved: aria-hidden and inert, its live card stays the Board's (hidden there while its row
+  is carriedId)."
+measure: { kind: attr, select: '[data-component="DemoStageCarry"]', metric: aria-hidden, op: "=", value: "true" }
+owner: core/ext/demo

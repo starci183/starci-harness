@@ -1,0 +1,11 @@
+id: input-otp
+ask: What does HeroUI's InputOTP ship, and where does the Grammar depart?
+component: InputOTP
+wrappers:
+  - file: core/branch/OtpInput/index.tsx
+    wraps: [ InputOTP, Label ]
+    overrides:
+      - kind: slot
+        target: ".input-otp__slot"
+        rule: starci-grammar/one-control-size
+        reason: "each OTP cell aligns to Grammar control size and corner role"

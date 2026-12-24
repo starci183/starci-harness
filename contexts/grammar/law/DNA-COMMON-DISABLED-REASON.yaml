@@ -1,0 +1,11 @@
+id: DNA-COMMON-DISABLED-REASON
+scope: common
+role: button
+law: A disabled button's reason is its accessible description and shows in a tooltip on hover and keyboard focus; where no pointer can hover, it shows
+  as a helper line under the button.
+measure:
+  kind: interaction
+  select: '[data-component="Button"]:is([disabled],[data-disabled="true"],[aria-disabled="true"])'
+  act: [ focus ]
+  then: { select: 'document [role="tooltip"]', kind: text, metric: text, op: "=", value: { fixture: disabledReason } }
+owner: contract roles.button

@@ -1,0 +1,9 @@
+id: DNA-CORE-ACCENT-TEXT
+scope: core
+role: root
+law: "Where the accent is text other than a link (the soft accent pairing, a number on an accent tint) it reads the text-safe accent
+  --accent-soft-foreground, never the fill accent. A text Link is no accent at all: it is the foreground."
+measure: { kind: count, select: '*:not(:empty):not(a, a *)', where: { metric: color, op: "=", value: { token: --accent } }, op: "=", value: 0 }
+owner: grammar/core/README.md; owner overrule of P2 (links)
+followUp: "other components paint accent as text (a ring number, today in the Calendar, a step, a message status): rule on accent-as-text beyond
+  links. The current tab is the foreground and the section eyebrow is muted, so neither is accent"

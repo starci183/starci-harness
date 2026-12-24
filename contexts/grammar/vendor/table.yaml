@@ -1,0 +1,34 @@
+id: table
+ask: What does HeroUI's Table ship, and where does the Grammar depart?
+component: Table
+wrappers:
+  - file: core/branch/DataTable/index.tsx
+    wraps: [ Checkbox, Link, Table ]
+    delegates: { Table: [ ColumnResizer ] }
+    overrides:
+      - { kind: slot, target: ".table__header", reason: "flat Grammar table header anatomy (check:type: tables are flat)" }
+      - { kind: slot, target: ".table__body", reason: "flat Grammar table body anatomy" }
+      - { kind: slot, target: ".table__row", reason: "flat Grammar table row hairline separator and hover state" }
+      - { kind: slot, target: ".table__column", reason: "flat Grammar table column header alignment and spacing" }
+      - { kind: slot, target: ".table__cell", reason: "flat Grammar table cell alignment and spacing" }
+      - kind: style
+        target: "Table.Column:padding"
+        reason: "a header cell takes the container inset inline and the nested step in the block axis, on the spacing scale"
+      - kind: style
+        target: "Table.Column:font"
+        reason: "column header uses Grammar 12px small-name type role (check:type)"
+      - kind: style
+        target: "Table.Cell:padding"
+        reason: "a cell takes the container inset inline and the nested step in the block axis, a 40px row"
+      - { kind: style, target: "Table.Cell:font", reason: "table cell uses Grammar 14px UI body type role (check:type)" }
+      - { kind: style, target: "Table.Cell:color", reason: "table cell uses Grammar --foreground primary ink" }
+      - kind: style
+        target: "Table.Cell:background"
+        reason: "flat table cell inherits its host surface with no zebra fill (check:type)"
+      - { kind: style, target: "Table.Cell:border", reason: "flat table rows separate by a 1px --border hairline" }
+      - kind: style
+        target: "Table.ColumnResizer:content"
+        reason: "column resizer pseudo-element draws the resize hairline"
+      - kind: style
+        target: "Table.Footer:padding"
+        reason: "table footer aligns inline to the table bleed and separates from rows by --grammar-row-gap"

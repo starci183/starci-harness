@@ -1,0 +1,11 @@
+id: sticker-album
+title: Sticker album
+ui: grammar/offset-pop/components/objects.md
+renderers: [ StickerAlbum ]
+slots: [ "items: id, label, glyph, shape, tone (at most six)", earned, label, "labels: earned, missing" ]
+variants:
+  shape: { values: [ hexagon, diamond, circle, shield, burst ], chosenBy: "app: the sticker's identity in its chapter" }
+  tone: { values: [ accent, success, warning ], chosenBy: "app: the sticker's identity in its chapter" }
+states: [ none earned, some, all, loading ]
+grammarMayChange: [ "offset-pop only; Core has no album" ]
+dna: []

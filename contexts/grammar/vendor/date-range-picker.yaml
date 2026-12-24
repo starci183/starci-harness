@@ -1,0 +1,10 @@
+id: date-range-picker
+ask: What does HeroUI's DateRangePicker ship, and where does the Grammar depart?
+component: DateRangePicker
+wrappers:
+  - file: core/branch/DateRangePicker/index.tsx
+    wraps: [ DateField, DateRangePicker ]
+    overrides:
+      - kind: slot
+        target: ".date-range-picker__popover"
+        reason: "date-range-picker popover binds Grammar overlay corner role and surface elevation"

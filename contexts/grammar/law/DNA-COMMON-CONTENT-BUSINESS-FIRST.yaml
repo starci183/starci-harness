@@ -1,0 +1,9 @@
+id: DNA-COMMON-CONTENT-BUSINESS-FIRST
+scope: common
+role: card
+law: "A business app renders business concepts (what happened, to whom, what to do next), never system internals: no raw error or refusal code,
+  English engine text, internal id or jargon outside a collapsed \"Chi tiết kỹ thuật\" (owner: \"không render ngôn ngữ kĩ thuật trừ tính chất dự án\";
+  \"k muốn render kĩ thuật là nói concepts để fe sửa thôi\"; ui/content.md). Judged by the audit's tech-leak lens against the concept, with no word
+  list."
+measure: { kind: source, check: "review:ui/content.md tech-leak lens" }
+owner: ui/content.md

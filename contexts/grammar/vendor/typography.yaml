@@ -1,0 +1,4 @@
+id: typography
+ask: What does HeroUI's Typography ship, and where does the Grammar depart?
+component: Typography
+wrappers: [ { file: core/leaf/Heading/index.tsx, wraps: [ Typography ] } ]

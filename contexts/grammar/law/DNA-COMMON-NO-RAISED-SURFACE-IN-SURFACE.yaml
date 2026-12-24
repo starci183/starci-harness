@@ -1,0 +1,6 @@
+id: DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE
+scope: common
+role: card
+law: A card never stands inside another card; a Dialog, Drawer or Popover may host an object card with the same look, so the grammar has one depth.
+measure: { kind: count, select: '[data-grammar-surface-card] [data-grammar-surface-card]', op: "=", value: 0 }
+owner: ui/components/card.md; src/core/surfaceContext.tsx

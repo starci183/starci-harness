@@ -1,0 +1,13 @@
+id: charts
+title: Charts
+ui: ui/components/charts.md
+renderers: [ BarChart, LineChart, AreaChart, DonutChart, Sparkline ]
+slots:
+  - "data, xKey, yKey, ariaLabel, emptyLabel"
+  - "AreaChart: series, stacked"
+  - "DonutChart: data of label, value, tone; centerFigure, centerCaption, otherLabel, maxSegments, formatValue, formatShare, size"
+variants: { tone: { values: [ default, accent, info, success, warning, danger ], chosenBy: "app from the measure" } }
+states: [ loading (skeleton at the chart box), empty (the emptyLabel), ready ]
+grammarMayChange: [ series, area fill, segment, grid, axis and tooltip paint through tokens ]
+dna: [ DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY ]
+lint: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]

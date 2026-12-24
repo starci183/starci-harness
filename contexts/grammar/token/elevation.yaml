@@ -1,0 +1,4 @@
+id: elevation
+ask: Which token lifts a surface?
+setBy: app
+tokens: [ shadow-surface ]

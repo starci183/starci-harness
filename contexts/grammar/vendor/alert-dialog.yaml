@@ -1,0 +1,42 @@
+id: alert-dialog
+ask: What does HeroUI's AlertDialog ship, and where does the Grammar depart?
+component: AlertDialog
+wrappers:
+  - file: core/frame/AlertDialog/index.tsx
+    wraps: [ AlertDialog ]
+    delegates: { AlertDialog: [ CloseTrigger, Trigger ] }
+    overrides:
+      - kind: style
+        target: "AlertDialog.Heading:font"
+        reason: "Core restores HeroUI's own 16px heading, which Common's shared 14px title lock flattens"
+      - kind: style
+        target: "AlertDialog.Container:padding"
+        reason: "the backdrop holds the page gutter; the container adds no off-scale inset (components-spacing.css)"
+      - kind: style
+        target: "AlertDialog.Container:block-size"
+        reason: "overlay container fills the viewport to centre or anchor the dialog"
+      - kind: style
+        target: "AlertDialog.Dialog:padding"
+        reason: "an overlay holds its content at the Grammar overlay inset on every side (components-spacing.css)"
+      - kind: style
+        target: "AlertDialog.Dialog:radius"
+        reason: "overlay surface uses Grammar --grammar-radius-overlay corner role"
+      - kind: style
+        target: "AlertDialog.Dialog:border"
+        reason: "Decision 7 baseline lock mirrors overlay --border token in @layer starci-grammar-lock"
+      - kind: style
+        target: "AlertDialog.Dialog:margin"
+        reason: "command-palette dialog aligns cleanly near the top of the viewport"
+      - { kind: style, target: "AlertDialog.Dialog:block-size", reason: "command-palette dialog caps height to the viewport" }
+      - kind: style
+        target: "AlertDialog.Body:margin"
+        reason: "dialog body keeps the identity step inline as focus clearance (components-spacing.css)"
+      - kind: style
+        target: "AlertDialog.Body:padding"
+        reason: "dialog body keeps the identity step inline as focus clearance (components-spacing.css)"
+      - kind: style
+        target: "AlertDialog.Body:block-size"
+        reason: "dialog body is the single vertical scroll owner inside the viewport cap"
+      - kind: style
+        target: "AlertDialog.Footer:margin"
+        reason: "header, body and footer are spaced by the dialog row gap alone (components-spacing.css)"

@@ -1,0 +1,27 @@
+id: alert
+ask: What does HeroUI's Alert ship, and where does the Grammar depart?
+component: Alert
+wrappers:
+  - file: core/composite/Toast/index.tsx
+    wraps: [ Alert, Spinner ]
+    overrides:
+      - kind: style
+        target: "Alert.Root:padding"
+        reason: "a toast holds its content at the container inset, its close side one step less"
+  - file: core/composite/Alert/index.tsx
+    wraps: [ Alert, Spinner ]
+    overrides:
+      - kind: style
+        target: "Alert.Root:padding"
+        reason: "an alert holds its content at the container inset, the nested step inside a card"
+      - { kind: style, target: "Alert.Root:radius", reason: "alert surface uses Grammar --grammar-radius-surface corner role" }
+      - { kind: style, target: "Alert.Root:background", reason: "loading alert keeps neutral surface under shimmer" }
+      - { kind: style, target: "Alert.Root:shadow", reason: "loading alert suppresses elevation while pending" }
+      - { kind: style, target: "Alert.Indicator:color", reason: "alert icon inherits tone soft-foreground" }
+      - { kind: style, target: "Alert.Indicator:block-size", reason: "alert icon aligns to the first text line height" }
+      - { kind: style, target: "Alert.Indicator:padding", reason: "alert icon clears vendor inset" }
+      - { kind: style, target: "Alert.Title:color", reason: "alert title uses tone soft-foreground" }
+      - { kind: style, target: "Alert.Title:font", reason: "alert title uses Grammar 14px medium UI type role" }
+      - { kind: style, target: "Alert.Description:color", reason: "alert description uses tone soft-foreground" }
+      - { kind: style, target: "Alert.Description:font", reason: "alert description uses Grammar 14px body UI type role" }
+      - { kind: style, target: "Alert.Content:block-size", reason: "alert content aligns cleanly beside its icon" }

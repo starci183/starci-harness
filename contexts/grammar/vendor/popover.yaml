@@ -1,0 +1,15 @@
+id: popover
+ask: What does HeroUI's Popover ship, and where does the Grammar depart?
+component: Popover
+wrappers:
+  - file: core/PopoverPart.tsx
+    wraps: [ Popover ]
+    delegates: { Popover: [ Trigger ] }
+    overrides:
+      - kind: style
+        target: "Popover.Heading:font"
+        reason: "shares the title class; Core's 16px heading rule selects only a dialog or drawer, a popover title keeps 14px"
+      - { kind: slot, target: ".popover", reason: "popover surface binds Grammar overlay corner role and surface elevation" }
+      - kind: style
+        target: "Popover.Dialog:padding"
+        reason: "reaction picker popover hugs its emoji cells on the identity step"

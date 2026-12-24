@@ -1,0 +1,5 @@
+id: type
+ask: Which token sets the body typeface?
+setBy: app
+tokens: [ font-sans ]
+why: Sizes and ranks are Common's.

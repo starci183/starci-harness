@@ -1,0 +1,14 @@
+id: message-actions
+title: Message actions
+ui: ui/components/message-bubble.md
+renderers: [ MessageActions ]
+slots:
+  - "labels: the app's names for react, reply, more, the picker and each emoji"
+  - "onReact, onReply, onMore: the app persists and opens its full picker"
+  - "menu: the app's DropdownMenu entries"
+  - "reaction: the viewer's chosen emoji"
+variants: { side: { values: [ incoming, outgoing ], chosenBy: whose message it is (someone else's or an agent's is incoming), default: incoming } }
+sizes: "HeroUI Button ghost icon-only at the one control size (40), 16px icon; emoji 28px in 40px cells"
+states: [ hidden, "shown on hover, long press or keyboard focus inside", picker open, menu open, region loading draws nothing ]
+grammarMayChange: [ the rail's place and fade, the picker pill ]
+dna: []

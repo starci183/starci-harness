@@ -1,0 +1,11 @@
+id: DNA-COMMON-FRAME-CARD-ONE-PRIMARY
+scope: common
+role: card-keyboard
+law: "A chat message card has at most one primary action, the first; the others are secondary."
+measure:
+  kind: count
+  scope: '[data-component="MessageBubble"][data-grammar-bubble-content="card"]'
+  select: '[data-component="CardKeyboard"] [data-grammar-variant="primary"]'
+  op: "<="
+  value: 1
+owner: ui/components/message-bubble.md

@@ -1,0 +1,9 @@
+id: menu
+title: Menu
+ui: ui/components/menu.md
+renderers: [ DropdownMenu ]
+slots: [ sections, "items: label, description, shortcut, iconSource or mark, submenu" ]
+variants: { itemTone: { values: [ neutral, danger ], chosenBy: app from the consequence } }
+states: [ open, focused, selected, disabled ]
+grammarMayChange: [ item paint, "arrangement: indicator side, leading glyph size, separators" ]
+dna: [ DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-MENU-DANGER ]

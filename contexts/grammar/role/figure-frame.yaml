@@ -1,0 +1,15 @@
+id: figure-frame
+title: Figure frame
+ui: ui/components/editorial.md
+renderers: [ FigureFrame ]
+slots:
+  - "children (subject frame: ProductFrame, SurfaceCard, Image, Video, DataTable or CodeBlock)"
+  - "caption (required <figcaption>)"
+  - "label (optional reference prefix such as Figure 1)"
+  - "source (optional attribution)"
+  - "id (optional anchor)"
+variants: {}
+states: [ ready ]
+grammarMayChange: [ caption ink and label weight through tokens ]
+dna: []
+lint: [ starci-grammar/tier-props ]

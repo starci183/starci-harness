@@ -1,0 +1,4 @@
+id: breadcrumbs
+ask: What does HeroUI's Breadcrumbs ship, and where does the Grammar depart?
+component: Breadcrumbs
+wrappers: [ { file: core/composite/Breadcrumbs/index.tsx, wraps: [ Breadcrumbs ] } ]

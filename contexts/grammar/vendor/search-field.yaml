@@ -1,0 +1,23 @@
+id: search-field
+ask: What does HeroUI's SearchField ship, and where does the Grammar depart?
+component: SearchField
+wrappers:
+  - file: core/leaf/SearchField/index.tsx
+    wraps: [ SearchField, Spinner ]
+    overrides:
+      - kind: style
+        target: "SearchField.Group:shadow"
+        reason: "Core restores HeroUI's focus ring over --field-shadow, which Common's shadow lock removes"
+      - kind: slot
+        target: ".search-field__group"
+        rule: starci-grammar/one-control-size
+        reason: "search field group holds Grammar 40px control height and field corner role"
+      - kind: style
+        target: "SearchField.Group:block-size"
+        rule: starci-grammar/one-control-size
+        reason: "search field stands at the 40px control height"
+      - kind: style
+        target: "SearchField.Group:radius"
+        reason: "search field takes Grammar --grammar-radius-item corner role"
+      - { kind: style, target: "SearchField.Group:background", reason: "SchemaForm writing state paints secondary surface" }
+      - { kind: style, target: "SearchField.Group:border", reason: "SchemaForm missing-field state paints warning border" }

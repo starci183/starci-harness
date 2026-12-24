@@ -1,0 +1,11 @@
+id: progress-bar
+ask: What does HeroUI's ProgressBar ship, and where does the Grammar depart?
+component: ProgressBar
+wrappers:
+  - file: core/leaf/Progress/index.tsx
+    wraps: [ ProgressBar ]
+    overrides:
+      - { kind: slot, target: ".progress-bar__track", reason: "shared track geometry for ProgressBar and Meter" }
+      - kind: style
+        target: "ProgressBar.Track:background"
+        reason: "stepped progress track is transparent so equal segments read separately"

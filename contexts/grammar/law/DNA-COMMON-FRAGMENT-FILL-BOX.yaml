@@ -1,0 +1,9 @@
+id: DNA-COMMON-FRAGMENT-FILL-BOX
+scope: common
+role: fragment
+law: "Fragment box=\"fill\" renders a border-box block filling its host container in Grammar's own common layer with no paint, inset or radius."
+measure:
+  kind: style
+  select: '[data-component="Fragment"][data-grammar-fragment-box="fill"]'
+  checks: [ { metric: display, op: "=", value: block }, { metric: box-sizing, op: "=", value: border-box } ]
+owner: ui/components/fragment.md

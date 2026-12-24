@@ -1,0 +1,9 @@
+id: check-bar
+title: Check bar
+ui: grammar/offset-pop/components/keys.md
+renderers: [ CheckBar ]
+slots: [ actionLabel, title, message ]
+variants: { status: { values: [ idle, ready, checking, right, wrong ], chosenBy: app from where the question stands } }
+states: [ idle, ready, checking, right, wrong ]
+grammarMayChange: [ offset-pop only ]
+dna: []

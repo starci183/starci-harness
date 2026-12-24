@@ -1,0 +1,9 @@
+id: DNA-COMMON-TIER-SCALE-ORDERED
+scope: common
+role: tier-scale
+law: "TierScale renders an ordered list whose current rung carries aria-current=\"step\" and whose tentative rung draws a dashed border."
+measure:
+  kind: style
+  select: '[data-component="TierScale"] [data-grammar-tier-state="tentative"]'
+  checks: [ { metric: border-top-style, op: "=", value: dashed } ]
+owner: ui/components/data-views.md

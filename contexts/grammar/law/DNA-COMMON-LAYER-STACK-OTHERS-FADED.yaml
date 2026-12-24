@@ -1,0 +1,11 @@
+id: DNA-COMMON-LAYER-STACK-OTHERS-FADED
+scope: common
+role: motion
+law: "While a LayerStack singles out a layer (activeId), every other layer fades to the Common faded opacity (--grammar-opacity-faded)."
+measure:
+  kind: style
+  select: '[data-component="LayerStack"][data-grammar-layer-stack-active="true"] .starci-core-layer-stack-layer:not([data-active="true"])'
+  metric: opacity
+  op: "="
+  value: { token: --grammar-opacity-faded }
+owner: contract roles.motion

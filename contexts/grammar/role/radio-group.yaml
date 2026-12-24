@@ -1,0 +1,17 @@
+id: radio-group
+title: Radio group
+ui: ui/components/select.md
+renderers: [ RadioGroup ]
+slots:
+  - "options: value, label, description, logo (a core logo by name, any other of the registry by its constant, decorative beside the label), detail,
+    color, preview, disabledReason, isDisabled, reveal"
+  - "ownColor: label of the system colour picker swatch (colour options only)"
+  - "label, description, errorMessage (the Field contract)"
+variants:
+  shape:
+    values: [ plain, rows, segments, tiles, swatches, amounts, logos ]
+    chosenBy: "Grammar from the option facts (color, preview, detail, a sentence, a logo, two or three short labels); appearance plain or rows may force a
+      text shape"
+states: [ rest, chosen, focus-visible, disabled, locked with reason, invalid, isLoading ]
+grammarMayChange: [ card, tile, swatch and segment paint ]
+dna: []

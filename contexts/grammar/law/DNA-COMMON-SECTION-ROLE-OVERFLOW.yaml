@@ -1,0 +1,10 @@
+id: DNA-COMMON-SECTION-ROLE-OVERFLOW
+scope: common
+role: section
+law: "A top-level Section with sectionRole (content, callout, brand) never clips overflow (overflow-x and overflow-y stay visible), so sticky
+  descendants such as a legal or docs table of contents keep sticking."
+measure:
+  kind: style
+  select: '[data-component="Section"][data-grammar-section-role]'
+  checks: [ { metric: overflow-x, op: "=", value: visible }, { metric: overflow-y, op: "=", value: visible } ]
+owner: contract roles.section

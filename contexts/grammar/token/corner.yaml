@@ -1,0 +1,11 @@
+id: corner
+ask: Which corner roles does a component choose from?
+setBy: common
+tokens:
+  - --grammar-radius-round
+  - --grammar-radius-pill
+  - --grammar-radius-surface
+  - --grammar-radius-item
+  - --grammar-radius-overlay
+  - --grammar-radius-chip
+why: The six corner roles of Common's ramps.css; every component corner is one of them.

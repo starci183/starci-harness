@@ -1,0 +1,17 @@
+id: command-palette
+title: Command palette
+ui: ui/components/command-palette.md
+renderers: [ CommandPalette ]
+slots:
+  - "label: required title and field name"
+  - "query and onQueryChange: the app searches, the palette never filters"
+  - "groups: id, label, items of id, label, hint, source, shortcut, href, isDisabled"
+  - "empty: required notice"
+  - "isOpen, defaultOpen, onOpenChange"
+variants: {}
+sizes: a lg dialog standing at the top of the page; the screen below 40rem
+states: [ closed, open with results, no result, loading, failed ]
+grammarMayChange: [ "nothing; the placement, the field, the rows and the keyboard are Common" ]
+dna: []
+# 0.64.43: the items mode (items of id, label, hint, group, icon; onSelect; placeholder): the palette filters itself, accents ignored, letters in order (fuzzyScore); useHotkey binds any chord.
+

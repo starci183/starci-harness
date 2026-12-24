@@ -1,0 +1,6 @@
+id: DNA-COMMON-SCREEN-OWNER-REVIEWED
+scope: common
+role: card
+law: "A screen's screen.yaml is written only after the owner approves its look: land, dev test, a QA polish pass, the owner's OK, then screen.yaml."
+measure: { kind: source, check: "review:project/gallery.md PROJECT-GALLERY-10" }
+owner: ui/content.md

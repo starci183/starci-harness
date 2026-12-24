@@ -1,0 +1,9 @@
+id: diagram
+title: Diagram
+ui: ui/components/diagram.md
+renderers: [ MermaidDiagram ]
+slots: [ "MermaidDiagram: source, label, errorTitle" ]
+variants: { height: { values: [ sm, md, lg ], chosenBy: "app from the drawing" } }
+states: [ loading (skeleton at the reserved box), ready, error (title and the source as code, in the region) ]
+grammarMayChange: [ frame paint through tokens ]
+dna: []

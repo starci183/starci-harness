@@ -1,0 +1,7 @@
+id: DNA-COMMON-ONE-TOASTER
+scope: common
+role: alert
+law: A document holds at most one Toaster, inside the grammar root; a toast queue is drawn by one region, so further Toasters on the same queue render
+  nothing.
+measure: { kind: count, select: 'document [data-component="Toaster"]', op: "<=", value: 1 }
+owner: grammar/common.md#one-root

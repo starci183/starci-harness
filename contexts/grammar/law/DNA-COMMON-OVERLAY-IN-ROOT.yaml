@@ -1,0 +1,11 @@
+id: DNA-COMMON-OVERLAY-IN-ROOT
+scope: common
+role: [ dialog, menu, select ]
+law: Every open overlay (dialog, alert dialog, drawer, popover, menu, listbox popover, tooltip) renders inside the grammar root.
+measure:
+  kind: count
+  select: 'document
+    :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[role="tooltip"]):not(.grammar-common-root[data-grammar-family] *)'
+  op: "="
+  value: 0
+owner: grammar/common.md#one-root

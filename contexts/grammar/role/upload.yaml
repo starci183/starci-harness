@@ -1,0 +1,19 @@
+id: upload
+title: Upload
+ui: ui/components/upload.md
+renderers: [ Dropzone ]
+slots: [ "onFiles, accept, maxSize, maxFiles, multiple, folders, target, items, onRetry, labels" ]
+variants: {}
+states:
+  - loading (skeleton at the zone and rows)
+  - idle
+  - drag-over (info soft)
+  - rejected (danger soft
+  - the reasons in words)
+  - rows (waiting
+  - uploading with percent
+  - done
+  - error with retry)
+grammarMayChange: [ zone edge, soft surfaces and row paint through tokens ]
+dna: [ DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY ]
+lint: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]

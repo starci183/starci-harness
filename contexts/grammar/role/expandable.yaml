@@ -1,0 +1,10 @@
+id: expandable
+title: Expandable
+ui: grammars/common.md
+renderers: [ Expandable ]
+slots: [ "content (clamped prose)", "lines (1-12, default 3)" ]
+variants: {}
+states: [ closed (clamped to lines, toggle hidden when content fits), open (full prose shown) ]
+grammarMayChange: [ trigger link ink through tokens ]
+dna: []
+lint: [ starci-grammar/tier-props ]

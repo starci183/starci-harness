@@ -1,0 +1,12 @@
+id: radio-group
+ask: What does HeroUI's RadioGroup ship, and where does the Grammar depart?
+component: RadioGroup
+wrappers:
+  - file: core/composite/RadioGroup/index.tsx
+    wraps: [ Radio, RadioGroup ]
+    overrides:
+      - { kind: slot, target: "radio-content", reason: "radio label and description align to Grammar identity gap" }
+      - kind: style
+        target: "Radio.Control:shadow"
+        reason: "unselected and row-focused radio indicator keeps Grammar border ring"
+      - { kind: style, target: "Radio.Root:border", reason: "radio-rows appearance draws a card row border" }

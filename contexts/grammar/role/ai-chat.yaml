@@ -1,0 +1,21 @@
+id: ai-chat
+title: AI chat
+ui: ui/components/ai-chat.md
+renderers: [ AiChatThread ]
+slots: [ "messages, isRunning, onSend, onStop, onRetry, preview, onApprove, onRevise, labels, header, disabled" ]
+variants: {}
+states:
+  - empty (the app's empty words)
+  - conversation
+  - thinking (running mark)
+  - streaming (stop in place of send)
+  - tool call (running
+  - done
+  - error)
+  - preview (waiting
+  - approving
+  - approved)
+  - disabled (read-only composer)
+grammarMayChange: [ frame, column and tool row paint through tokens ]
+dna: [ DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY ]
+lint: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]

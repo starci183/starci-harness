@@ -1,0 +1,7 @@
+id: DNA-COMMON-AVATAR-ROW-GROUP
+scope: common
+role: avatar
+law: "Avatars that stand in a row or come from a list are one AvatarGroup: two Avatar elements as siblings, or an Avatar returned from a .map(),
+  outside an AvatarGroup is refused; the group shows max - 1 items and a +N tile."
+measure: { kind: source, check: "lint:starci-grammar/avatar-row-uses-group" }
+owner: ui/components/identity-mark.md

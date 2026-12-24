@@ -1,0 +1,18 @@
+id: alert
+title: Alert
+ui: ui/components/toast-alert.md
+renderers: [ Alert, Toaster, toastQueue ]
+slots: [ meta ]
+variants:
+  tone:
+    values: "PresentationState | accent | CustomTone"
+    chosenBy: "app from a settled fact; accent is brand-only (welcome, context strip, editorial callout) and never replaces meaning tones"
+  kind:
+    values: [ notice, callout ]
+    chosenBy: "app from the fact: notice (default) is a live status announcement; callout is a static contextual or editorial note (role=note, no default
+      status glyph unless leading is passed)"
+    default: notice
+  urgency: { values: [ polite, assertive ], chosenBy: tone }
+states: [ persistent (action or negative), timed, paused on hover or focus, callout (static note), isLoading ]
+grammarMayChange: [ tone paint, toast spacing ]
+dna: [ DNA-COMMON-ONE-TOASTER, DNA-COMMON-TOAST-TYPE, DNA-COMMON-RETRY-ONE-LOOK ]

@@ -1,0 +1,9 @@
+id: DNA-COMMON-TOAST-TYPE
+scope: common
+role: alert
+law: "A toast's title is one line at 14 / 500 and its description at most one line at 14 / 400, cut with an ellipsis, in every kind."
+measure:
+  kind: style
+  select: '[data-component="Toast"] .starci-core-toast-title'
+  checks: [ { metric: font-size, op: "=", value: { token: --grammar-text-md } }, { metric: font-weight, op: "=", value: 500 } ]
+owner: ui/components/toast-alert.md

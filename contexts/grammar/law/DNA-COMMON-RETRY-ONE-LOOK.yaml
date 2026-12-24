@@ -1,0 +1,15 @@
+id: DNA-COMMON-RETRY-ONE-LOOK
+scope: common
+role: [ empty-state, alert ]
+law: "\"Try again\" has one look wherever a read failed: the retry of an ErrorView (and of an EmptyNotice isError) and the action of a negative Alert
+  are the border look (in a banner the border rank painted in the banner tint), never the danger fill (a negative Alert's action is danger only when
+  it destroys: isDestructive). On Core the way out in a negative Alert is that same rank painted with the primary fill; a failed read is no Alert."
+measure:
+  kind: attr
+  metric: data-grammar-variant
+  op: "="
+  value: border
+  cases:
+    - { select: '[data-grammar-error="true"] [data-grammar-notice-actions] > [data-component="Button"]:not([href]):first-child' }
+    - select: '[data-component="Alert"][data-grammar-tone="negative"] [data-component="Button"]:not([data-grammar-variant="danger"])'
+owner: ui/components/empty-state.md; ui/components/toast-alert.md

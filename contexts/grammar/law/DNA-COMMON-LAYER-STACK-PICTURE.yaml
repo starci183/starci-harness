@@ -1,0 +1,11 @@
+id: DNA-COMMON-LAYER-STACK-PICTURE
+scope: common
+role: motion
+law: "A LayerStack is one picture: role img named by its label, every layer aria-hidden."
+measure:
+  kind: attr
+  op: "="
+  cases:
+    - { select: '[data-component="LayerStack"]', metric: role, value: img }
+    - { select: '[data-component="LayerStack"] .starci-core-layer-stack-layer', metric: aria-hidden, value: "true" }
+owner: contract roles.motion

@@ -1,0 +1,50 @@
+id: input
+ask: What does HeroUI's Input ship, and where does the Grammar depart?
+component: Input
+wrappers:
+  - file: core/branch/Input/index.tsx
+    wraps: [ ErrorMessage, Input, InputGroup, Label, TextField ]
+    delegates: { InputGroup: [ TextArea ] }
+    overrides:
+      - kind: style
+        target: "ErrorMessage.Root:color"
+        status: proposed
+        reason: "error text takes --danger-soft-foreground, as Field's does: --danger as text is under the 4.5:1 floor on the dark surface"
+      - kind: slot
+        target: ".input-group"
+        rule: starci-grammar/one-control-size
+        reason: "input group holds the 40px single-line field box and field corner role"
+      - kind: slot
+        target: ".input"
+        rule: starci-grammar/one-control-size
+        reason: "bare input holds the 40px single-line field box and field corner role"
+      - kind: style
+        target: "InputGroup.Root:block-size"
+        rule: starci-grammar/one-control-size
+        reason: "single-line field group stands at the 40px control height"
+      - kind: style
+        target: "InputGroup.Root:radius"
+        reason: "field frame takes Grammar --grammar-radius-item corner role"
+      - { kind: style, target: "InputGroup.Root:background", reason: "SchemaForm writing state paints secondary surface" }
+      - { kind: style, target: "InputGroup.Root:border", reason: "SchemaForm missing-field state paints warning border" }
+      - { kind: style, target: "InputGroup.Root:shadow", reason: "CopyField focus-visible paints Grammar focus ring" }
+      - kind: style
+        target: "InputGroup.Input:block-size"
+        rule: R320
+        reason: "a single-line field is as tall as an md control"
+      - kind: style
+        target: "InputGroup.Input:padding"
+        reason: "field inline padding follows Grammar spacing scale and mobile touch target"
+      - kind: style
+        target: "InputGroup.Input:background"
+        reason: "nested input inside InputGroup is transparent and keeps Grammar focus ground"
+      - kind: style
+        target: "InputGroup.Input:border"
+        reason: "nested input clears inner border and holds Grammar focus edge"
+      - { kind: style, target: "Input.Root:radius", reason: "field frame takes Grammar --grammar-radius-item corner role" }
+      - kind: style
+        target: "Input.Root:padding"
+        reason: "field inline padding follows Grammar spacing scale and mobile touch target"
+      - { kind: style, target: "Input.Root:background", reason: "input keeps Grammar focus ground" }
+      - { kind: style, target: "Input.Root:border", reason: "input holds Grammar focus edge" }
+      - { kind: style, target: "Input.Root:shadow", reason: "ComboBox and nested input clear duplicate vendor shadow" }

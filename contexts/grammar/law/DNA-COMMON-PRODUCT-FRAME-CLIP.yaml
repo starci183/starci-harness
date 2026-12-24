@@ -1,0 +1,11 @@
+id: DNA-COMMON-PRODUCT-FRAME-CLIP
+scope: common
+role: product-frame
+law: "A ProductFrame and its viewport clip their scaled stage so framed content never overflows its boundary."
+measure:
+  kind: style
+  op: "="
+  cases:
+    - { select: '[data-component="ProductFrame"]', metric: overflow, value: hidden }
+    - { select: '[data-component="ProductFrame"] [data-grammar-product-frame-viewport="true"]', metric: overflow, value: hidden }
+owner: contract roles.product-frame

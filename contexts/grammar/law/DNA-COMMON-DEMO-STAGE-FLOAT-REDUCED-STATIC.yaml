@@ -1,0 +1,12 @@
+id: DNA-COMMON-DEMO-STAGE-FLOAT-REDUCED-STATIC
+scope: common
+role: motion
+law: "Under reduced motion a DemoStage or DemoStageScene with float motion (@starci/grammar/core/ext/demo) runs no ambient animation."
+measure:
+  kind: style
+  context: { reducedMotion: reduce }
+  select: '[data-component="DemoStageScene"][data-grammar-demo-stage-motion="float"]'
+  metric: animation-name
+  op: "="
+  value: none
+owner: core/ext/demo

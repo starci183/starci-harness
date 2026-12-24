@@ -1,0 +1,46 @@
+id: modal
+ask: What does HeroUI's Modal ship, and where does the Grammar depart?
+component: Modal
+wrappers:
+  - file: core/frame/Dialog/index.tsx
+    wraps: [ Modal ]
+    delegates: { Modal: [ CloseTrigger, Trigger ] }
+    overrides:
+      - kind: style
+        target: "Modal.Heading:font"
+        reason: "Core restores HeroUI's own 16px heading, which Common's shared 14px title lock flattens"
+      - kind: slot
+        target: ".modal__dialog"
+        reason: "dialog surface binds Grammar overlay inset, radius and scroll ownership"
+      - { kind: slot, target: ".modal__dialog--full", reason: "full-size dialog fills the viewport cleanly" }
+      - kind: style
+        target: "Modal.Container:padding"
+        reason: "the backdrop holds the page gutter; the container adds no off-scale inset of its own"
+      - kind: style
+        target: "Modal.Container:block-size"
+        reason: "overlay container fills the viewport to centre the dialog"
+      - kind: style
+        target: "Modal.Dialog:padding"
+        reason: "an overlay holds its content at the container inset on every side"
+      - kind: style
+        target: "Modal.Dialog:radius"
+        reason: "dialog surface uses Grammar --grammar-radius-overlay corner role"
+      - kind: style
+        target: "Modal.Dialog:margin"
+        reason: "command-palette dialog aligns cleanly near the top of the viewport"
+      - { kind: style, target: "Modal.Dialog:border", reason: "image lightbox clears default dialog focus outline" }
+      - kind: style
+        target: "Modal.Body:margin"
+        reason: "the body keeps the identity step inline as focus clearance (components-spacing.css)"
+      - kind: style
+        target: "Modal.Body:padding"
+        reason: "the body keeps the identity step as focus clearance instead of an off-scale 3px offset"
+      - kind: style
+        target: "Modal.Body:block-size"
+        reason: "dialog body is the single vertical scroll owner inside the viewport cap"
+      - kind: style
+        target: "Modal.Footer:margin"
+        reason: "header, body and footer are spaced by the dialog row gap alone (components-spacing.css)"
+  - file: core/leaf/Image/ImageLightbox.tsx
+    wraps: [ Modal ]
+    delegates: { Modal: [ CloseTrigger, Trigger, Header, Heading, Body, Footer ] }

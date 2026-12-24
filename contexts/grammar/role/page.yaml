@@ -1,0 +1,28 @@
+id: page
+title: Page
+ui: ui/components/page-header.md
+renderers: [ Page ]
+slots:
+  - "header: the page header as data (breadcrumbs, title, description, meta, status, mark, actions, tabs: a tuple [views] or [views, filter] (row 2:
+    compact filter tabs with lead, end, chips, clear, collapse; the one-row object still accepted), toolbar: a ReactNode on the same tier when there
+    is no row 2); in bleed and panes the breadcrumbs alone"
+  - "children: the body; in panes exactly one PaneGrid"
+variants:
+  fill:
+    values: [ viewport, container ]
+    default: viewport
+    chosenBy: "app: viewport for a route page; container for a page standing in a bounded frame (a demo window, a framed preview), which fills its parent,
+      sets the compact page inset (--grammar-inset-open, 1.5rem), and never reads the window"
+    applies: "Page chrome bleed and panes"
+  chrome:
+    values: [ standard, bleed, panes, document ]
+    chosenBy: app from page-header.choose.head (bleed for an app surface; panes for a tabbed page of panes; document for a long scrolling site page)
+  header: { values: [ none, the page header band, the trail alone (bleed, panes and document only) ], chosenBy: app }
+  tabs: { values: [ none, page tabs on the separator ], chosenBy: app from tabs.choose.level:page }
+  toolbar: { values: [ none, row 2 of the tabs tuple, the toolbar slot ], chosenBy: app from tabs.choose.placement:toolbar }
+  measure: { values: [ reading, product, full ], chosenBy: app, equals: the header's content measure }
+sizes: none; controls in the header actions keep the ramp, a tab bar lands on md
+states: [ ready, skeleton (passed to the header band) ]
+grammarMayChange: [ the header band's paint, separator paint and weight, title weight ]
+dna: [ DNA-COMMON-PAGE-HEADER-ONE-H1, DNA-COMMON-PAGE-HEADER-SEPARATOR, DNA-COMMON-PAGE-CONTAINER-INSET ]
+lint: [ starci-grammar/pane-grid-page ]

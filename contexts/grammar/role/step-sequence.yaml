@@ -1,0 +1,40 @@
+id: step-sequence
+title: Step sequence
+ui: ui/scale.md
+renderers: [ StepSequence ]
+slots:
+  - "StepSequence: label (required ordered-list landmark name), steps (id, title, description, meta, facts, avatar {name, src, kind}; a chained stage
+    also gap, the hole before the next stage), relation (ordered, chained, cycle), orientation (horizontal, vertical), focalStepId, currentStepId (the
+    narrated step the reader is on), cycleNote, footerNote, isLoading; composes IconTile (step arm) via StepHostContext at row size on the existing
+    place ramp (item | row | head) and Avatar (md) for a step's owner"
+variants:
+  relation:
+    values: [ ordered, chained, cycle ]
+    default: ordered
+    chosenBy: "app from the fact about the sequence: independent ordered steps, chained stages linked in order, or a repeating cycle where the last step
+      feeds back into the first"
+    applies: StepSequence
+  orientation:
+    values: [ horizontal, vertical ]
+    default: horizontal
+    chosenBy: "app from reading axis on wide viewports; stacks automatically on narrow viewports"
+    applies: StepSequence
+sizes: "StepSequence composes IconTile (step arm) at --grammar-tile-row-size (40px) via StepHostContext with --grammar-radius-round; StepSequence uses
+  Common spacing roles and stacks to one column below 48rem"
+states:
+  - ready
+  - focal step marked with accent tone and border
+  - "narrated (currentStepId): the current step lit with the accent tile and edge and aria-current=step, every other step faded"
+  - chained connectors
+  - "gapped chain (a stage's gap stands as its own list item before the next stage)"
+  - cycle return closure
+  - step owner avatar
+  - loading with skeleton parity
+grammarMayChange: [ tile and card paint through HeroUI semantic tokens ]
+dna:
+  - DNA-COMMON-STEP-SEQUENCE-CURRENT-ONE
+  - DNA-COMMON-STEP-SEQUENCE-CURRENT-ACCENT
+  - DNA-COMMON-STEP-SEQUENCE-OTHERS-FADED
+  - DNA-COMMON-STEP-SEQUENCE-GAP-WARNING
+  - DNA-COMMON-STEP-SEQUENCE-GAP-BETWEEN
+  - DNA-COMMON-STEP-SEQUENCE-OWNER-AVATAR

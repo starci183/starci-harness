@@ -1,0 +1,29 @@
+id: card-keyboard
+title: Card keyboard
+ui: ui/components/message-bubble.md
+renderers: [ CardKeyboard ]
+slots:
+  - "placed only by the card face: MessageBubble content=card keyboard (CardKeyboardData) and replyKeyboard (CardKeyboardRows); an app never places
+    CardKeyboard itself"
+  - "rows: label (the group's accessible name), rows of 1 to 3 CardKeys (a longer row splits into rows of three)"
+  - "list: label, keys (one per row: label at the start, meta at the end)"
+  - "input: field (the app's Input, NumberField or DateField with isLabelHidden), send (the primary key)"
+  - "settled: line (the answered card's one muted line)"
+  - "CardKey: id, label, kind (primary, danger, plain), meta, opens (the arrow), onPress or href, isPending, isDisabled"
+variants:
+  kind:
+    values: [ rows, list, input, settled ]
+    chosenBy: "the card's state: keys it offers, a pick it asks for, a value it asks for, or an answer already taken"
+    compiler: a discriminated union
+  placement:
+    values: [ inside, attached ]
+    chosenBy: "the card face's prop: keyboard is inside, replyKeyboard is attached"
+    default: inside
+  key:
+    values: [ primary, danger, plain ]
+    chosenBy: "app from the answer: the card's one main answer, an answer that loses something, any other"
+    default: plain
+sizes: "every key at least --grammar-touch-size (44) tall; the keys of a row take equal shares"
+states: [ ready, pending key (label kept, busy), disabled key, settled line, nothing drawn when no key has words ]
+grammarMayChange: [ seam paint through --grammar-seam-width and --separator, key paint through the Button's looks ]
+dna: [ DNA-COMMON-FRAME-CARD-ONE-PRIMARY, DNA-COMMON-FRAME-CARD-MAX-ACTIONS ]

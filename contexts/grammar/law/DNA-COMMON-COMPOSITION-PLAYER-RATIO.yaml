@@ -1,0 +1,12 @@
+id: DNA-COMMON-COMPOSITION-PLAYER-RATIO
+scope: common
+role: composition-player
+law: "A CompositionPlayer's picture is as tall as its frame, which holds the composition's aspect ratio (compositionWidth by compositionHeight): the
+  box is never cropped or letterboxed."
+measure:
+  kind: relation
+  select: '[data-component="CompositionPlayer"] .starci-composition-player-canvas'
+  metric: height
+  op: "="
+  ref: { within: '[data-component="CompositionPlayer"]', select: '.starci-composition-player-frame', metric: height }
+owner: contract roles.composition-player

@@ -1,0 +1,12 @@
+id: DNA-COMMON-PAGE-CONTAINER-INSET
+scope: common
+role: page
+law: "A Page with fill=\"container\" owns its compact container inset (--grammar-inset-open, 1.5rem) on itself so its header band and outer panes
+  share the narrower edge without an app ever setting --grammar-page-inset inline."
+measure:
+  kind: style
+  select: '[data-component="Page"][data-grammar-page-fill="container"] > [data-component="PageHeader"] > .starci-core-page-header-body'
+  checks:
+    - { metric: padding-inline-start, op: "=", value: { token: --grammar-inset-open } }
+    - { metric: padding-inline-end, op: "=", value: { token: --grammar-inset-open } }
+owner: contract roles.page

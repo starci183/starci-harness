@@ -1,0 +1,4 @@
+id: time-field
+ask: What does HeroUI's TimeField ship, and where does the Grammar depart?
+component: TimeField
+wrappers: [ { file: core/leaf/TimeField/index.tsx, wraps: [ TimeField ] } ]

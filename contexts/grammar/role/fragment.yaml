@@ -1,0 +1,17 @@
+id: fragment
+title: Fragment
+ui: ui/components/fragment.md
+renderers: [ Fragment ]
+slots:
+  - "children: the app's own markup, code and libraries (its own plain div and CSS included)"
+  - "reason: required, why no Grammar component fits"
+variants: { box: { values: [ fill ], chosenBy: whether the external region must fill its host container in Grammar's own common layer } }
+states: []
+grammarMayChange: [ "nothing: it adds no paint, inset or radius" ]
+dna: [ DNA-COMMON-FRAGMENT-REASON, DNA-COMMON-FRAGMENT-FILL-BOX, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY ]
+lint:
+  - starci-grammar/fragment-has-reason
+  - starci-grammar/no-graph-or-animation-library
+  - starci-grammar/ext-boundary
+  - starci-grammar/fragment-only-library
+  - starci-grammar/fragment-css-import

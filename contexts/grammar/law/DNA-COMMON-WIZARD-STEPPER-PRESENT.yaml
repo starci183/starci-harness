@@ -1,0 +1,11 @@
+id: DNA-COMMON-WIZARD-STEPPER-PRESENT
+scope: common
+role: wizard
+law: "An active Wizard renders a Stepper inside its progress region."
+measure:
+  kind: attr
+  select: '[data-component="Wizard"][data-grammar-wizard-state="active"] [data-component="Stepper"]'
+  metric: data-component
+  op: "="
+  value: Stepper
+owner: contract roles.wizard

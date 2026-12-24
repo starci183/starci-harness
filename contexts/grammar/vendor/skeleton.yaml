@@ -1,0 +1,30 @@
+id: skeleton
+ask: What does HeroUI's Skeleton ship, and where does the Grammar depart?
+component: Skeleton
+wrappers:
+  - file: core/leaf/Skeleton/index.tsx
+    wraps: [ Skeleton ]
+    overrides:
+      - kind: slot
+        target: ".skeleton--shimmer"
+        reason: "skeleton shimmer respects reduced motion and Grammar surface tokens"
+      - kind: style
+        target: "Skeleton.Root:radius"
+        reason: "skeleton bones match the corner role of the surface or item they stand in for"
+      - kind: style
+        target: "Skeleton.Root:z-index"
+        reason: "media skeleton sits above unloaded image and below zoom trigger"
+      - kind: style
+        target: "Skeleton.Root:background"
+        reason: "skeleton placeholder paints from Grammar surface-secondary token"
+  - { file: core/leaf/Illustration/index.tsx, wraps: [ Skeleton ] }
+  - { file: core/leaf/Image/index.tsx, wraps: [ Skeleton ] }
+  - file: core/branch/Video/index.tsx
+    wraps: [ Skeleton ]
+    overrides:
+      - kind: role
+        target: "core/branch/Video/index.tsx:radiogroup"
+        reason: "playback-rate radio group inside Video transport popover (M18)"
+      - kind: role
+        target: "core/branch/Video/index.tsx:radio"
+        reason: "playback-rate radio option inside Video transport popover (M18)"

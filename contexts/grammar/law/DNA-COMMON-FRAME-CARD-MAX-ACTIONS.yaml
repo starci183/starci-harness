@@ -1,0 +1,11 @@
+id: DNA-COMMON-FRAME-CARD-MAX-ACTIONS
+scope: common
+role: card-keyboard
+law: "A chat message card draws at most three actions in one row."
+measure:
+  kind: count
+  scope: '[data-component="CardKeyboard"] .starci-core-card-keyboard-row'
+  select: '[data-component="Button"]'
+  op: "<="
+  value: 3
+owner: ui/components/message-bubble.md

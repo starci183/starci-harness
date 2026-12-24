@@ -1,0 +1,25 @@
+id: bento-grid
+title: Bento grid
+ui: ui/components/data-views.md
+renderers: [ BentoGrid, BentoCell ]
+slots:
+  - "BentoGrid: children (BentoCell items), label"
+  - "BentoCell: children (SurfaceCard or frame), span (2 | 3 | 4 | 6), isFeatured (every cell publishes BentoContext; SurfaceCard owns its featured
+    edge, CheckList and Meter their tile motion)"
+variants:
+  span: { values: [ 2, 3, 4, 6 ], chosenBy: relative column prominence on the 6-column desktop grid, default: 2 }
+  isFeatured:
+    values: [ false, true ]
+    chosenBy: whether this cell holds the featured item of the grid (communicated via BentoContext to SurfaceCard)
+    default: false
+sizes: "6-column desktop grid collapsing to 2-column tablet and 1-column mobile via container queries"
+states:
+  - default
+  - featured
+  - "moving parts (motion allowed: a CheckList of more than three rows slides through them in the track view, a Meter rises to its reading; reduced
+    motion: still and complete)"
+grammarMayChange:
+  - grid gap and responsive track breakpoints through tokens; SurfaceCard owns card chrome; the bento track view and loop (--grammar-bento-track-view
+  - --grammar-loop-bento-track)
+dna: [ DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT, DNA-COMMON-BENTO-CHECKLIST-TRACK, DNA-COMMON-BENTO-MOTION-REDUCED-STATIC ]
+lint: [ starci-grammar/tier-props ]

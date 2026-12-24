@@ -1,0 +1,4 @@
+id: checkbox-group
+ask: What does HeroUI's CheckboxGroup ship, and where does the Grammar depart?
+component: CheckboxGroup
+wrappers: [ { file: core/composite/CheckboxGroup/index.tsx, wraps: [ Checkbox, CheckboxGroup ], delegates: { Checkbox: [ Content ] } } ]

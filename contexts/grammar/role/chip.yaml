@@ -1,0 +1,32 @@
+id: chip
+title: Chip
+ui: ui/components/chip.md
+renderers: [ Badge, StatusDot, TagGroup, InlineStatus ]
+slots: [ "aria-label (a StatusDot)" ]
+variants:
+  tone: { values: [ neutral, accent, success, warning, danger, muted (Badge only) ], chosenBy: app from a settled fact }
+  kind:
+    values: [ status, count ]
+    default: status
+    chosenBy: "app or Grammar host: count draws the single compact tabular-numeral count pill (`Badge kind=\"count\"`), reading `OverlayCountContext` for
+      overlapping-icon backing, board headers, and avatar-group overflow"
+  emphasis: { values: [ soft, muted (no fill, muted ink) ], chosenBy: grammar from the tone }
+  statusDot: { values: [ echo, static ], chosenBy: app }
+  badgeDot:
+    values: [ dot, live ]
+    chosenBy: app
+    meaning: "Badge isDot is a status with its words; isLive makes it a live feed (the dot echoes, a polite live region)"
+  reorder: { values: [ none, TagGroup onReorder ], chosenBy: app }
+  add:
+    values: [ none, "TagGroup onAdd + addLabel" ]
+    chosenBy: app
+    meaning: "the place one more item of a set will stand: a dashed trailing pill with the plus and command at the end of TagGroup"
+sizes:
+  badge: below the ramp
+  statusDot: { steps: [ sm, md, lg ], default: md }
+  badgeDot: { steps: [ sm ], equals: the vendor Chip of the same size }
+  tagGroup: { steps: [ sm, md, lg ], default: md }
+  tagGroupAdd: { steps: [ md ], default: md }
+states: [ disabled, echo (StatusDot, off under reduced motion), { live (Badge isDot isLive: a polite live region }, the words carry the state) ]
+grammarMayChange: [ tone paint through tokens ]
+dna: [ DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-TONE-CUSTOM-COMPLETE ]

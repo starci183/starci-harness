@@ -1,0 +1,5 @@
+id: colour-extension
+ask: Which colour pair does the Grammar add to HeroUI's?
+setBy: app
+tokens: [ info, info-foreground ]
+why: The one pair HeroUI lacks. Each read falls back to accent, a family's theme.css sets both, an app may, and no gate needs it set.

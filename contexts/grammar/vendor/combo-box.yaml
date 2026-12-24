@@ -1,0 +1,10 @@
+id: combo-box
+ask: What does HeroUI's ComboBox ship, and where does the Grammar depart?
+component: ComboBox
+wrappers:
+  - file: core/branch/ComboBox/index.tsx
+    wraps: [ ComboBox, Input, ListBox, Spinner ]
+    overrides:
+      - kind: slot
+        target: ".combo-box__popover"
+        reason: "combo-box popover binds Grammar overlay corner role and surface elevation"

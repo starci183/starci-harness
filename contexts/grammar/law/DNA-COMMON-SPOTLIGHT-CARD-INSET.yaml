@@ -1,0 +1,12 @@
+id: DNA-COMMON-SPOTLIGHT-CARD-INSET
+scope: common
+role: card
+law: "A spotlight SurfaceCard (kind='spotlight') owns its open inset (--grammar-inset-open) and overlay corner radius (--grammar-radius-overlay)
+  without any look prop."
+measure:
+  kind: style
+  select: '.starci-core-surface[data-grammar-surface-kind="spotlight"] > .starci-core-surface-content'
+  checks:
+    - { metric: padding-top, op: "=", value: { token: --grammar-inset-open } }
+    - { metric: padding-left, op: "=", value: { token: --grammar-inset-open } }
+owner: grammar/contract.md

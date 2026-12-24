@@ -1,0 +1,10 @@
+id: card
+ask: What does HeroUI's Card ship, and where does the Grammar depart?
+component: Card
+wrappers:
+  - file: core/frame/SurfaceCard/index.tsx
+    wraps: [ Card ]
+    overrides:
+      - kind: slot
+        target: ".card"
+        reason: "Grammar SurfaceCard draws a 1px --border edge with no shadow (BOUNDARY-6, check:type)"

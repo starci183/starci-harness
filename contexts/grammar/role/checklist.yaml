@@ -1,0 +1,16 @@
+id: checklist
+title: CheckList
+ui: ui/components/list-table.md
+renderers: [ CheckList ]
+slots:
+  - "label (aria-label), items ({ id, label, description?, kind?, tone?, icon? }: icon, on an included item only, is the point's own glyph drawn on
+    the toned disc in place of the check, the icon bullet list of A21), tone, isLoading"
+variants: { kind: [ included, excluded ], tone: [ accent, success, info, warning, danger, neutral ] }
+states:
+  - ready
+  - in-surface (reads SurfaceHostContext and tightens gap automatically inside a SurfaceCard)
+  - loading (skeleton parity on known items
+  - or 3 shimmer rows when empty)
+  - empty (renders nothing)
+grammarMayChange: [ disc soft ground and ink through HeroUI tone tokens ]
+dna: [ DNA-COMMON-CHECKLIST-MARK-DISC, DNA-COMMON-CHECKLIST-ICON-DISC ]

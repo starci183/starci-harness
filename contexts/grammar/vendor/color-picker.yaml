@@ -1,0 +1,10 @@
+id: color-picker
+ask: What does HeroUI's ColorPicker ship, and where does the Grammar depart?
+component: ColorPicker
+wrappers:
+  - file: core/branch/ColorPicker/index.tsx
+    wraps: [ ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker ]
+    overrides:
+      - kind: style
+        target: "ColorPicker.Trigger:radius"
+        reason: "colour picker trigger uses Grammar --grammar-radius-item corner role"

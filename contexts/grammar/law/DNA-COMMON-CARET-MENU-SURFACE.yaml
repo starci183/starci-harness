@@ -1,0 +1,11 @@
+id: DNA-COMMON-CARET-MENU-SURFACE
+scope: common
+role: editor-menus
+law: "A CaretMenu uses the Common overlay background and surface corner radius."
+measure:
+  kind: style
+  select: '[data-component="CaretMenu"]'
+  checks:
+    - { metric: background-color, op: "=", value: { token: --overlay } }
+    - { metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
+owner: contract roles.editor-menus

@@ -1,0 +1,6 @@
+id: DNA-COMMON-PAGE-HEADER-ONE-H1
+scope: common
+role: page
+law: The page header holds exactly one heading, the page's h1.
+measure: { kind: count, scope: '[data-component="PageHeader"]', select: ':is(h1, h2, h3, h4, h5, h6)', op: "=", value: 1 }
+owner: ui/components/page-header.md; ui/presentation.md FONT-4

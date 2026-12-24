@@ -1,0 +1,8 @@
+id: link
+ask: What does HeroUI's Link ship, and where does the Grammar depart?
+component: Link
+wrappers:
+  - { file: core/frame/Section/FigureCells.tsx, wraps: [ Link ] }
+  - file: core/leaf/Link/index.tsx
+    wraps: [ Link ]
+    overrides: [ { kind: style, target: "Link.Root:color", reason: "the current navigation link paints its exclusive mark" } ]

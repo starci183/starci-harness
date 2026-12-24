@@ -1,0 +1,4 @@
+id: form
+ask: What does HeroUI's Form ship, and where does the Grammar depart?
+component: Form
+wrappers: [ { file: core/frame/Form/index.tsx, wraps: [ Form ] } ]

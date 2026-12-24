@@ -1,0 +1,7 @@
+id: tag-group
+ask: What does HeroUI's TagGroup ship, and where does the Grammar depart?
+component: TagGroup
+wrappers:
+  - file: core/composite/TagGroup/index.tsx
+    wraps: [ Button, Spinner, Tag, TagGroup ]
+    overrides: [ { kind: style, target: "Tag.Root:cursor", reason: "reorderable tag group sets grab/grabbing cursor on draggable tags" } ]

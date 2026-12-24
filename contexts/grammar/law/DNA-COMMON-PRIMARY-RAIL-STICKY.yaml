@@ -1,0 +1,10 @@
+id: DNA-COMMON-PRIMARY-RAIL-STICKY
+scope: common
+role: sticky-aside-and-anchor-nav
+law: "PrimaryRailLayout with isRailSticky pins the rail region in view while side by side and flows normally when stacked in one column."
+measure:
+  kind: style
+  context: { widths: [ 1920 ] }
+  select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"] > .starci-core-rail-region'
+  checks: [ { metric: position, op: "=", value: sticky } ]
+owner: ui/components/lesson.md

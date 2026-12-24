@@ -1,0 +1,12 @@
+id: tabs
+ask: What does HeroUI's Tabs ship, and where does the Grammar depart?
+component: Tabs
+wrappers:
+  - file: core/branch/Tabs/index.tsx
+    wraps: [ Tabs ]
+    overrides:
+      - kind: slot
+        target: ".tabs__list"
+        reason: "underline tab row aligns to Grammar 14px tab scale and content edge (check:type)"
+      - { kind: slot, target: ".tabs__tab", reason: "every tab uses Grammar 14px UI text and row-step padding (check:type)" }
+      - { kind: slot, target: ".tabs__indicator", reason: "underline tab indicator lies flush on the separator hairline" }

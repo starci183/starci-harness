@@ -1,0 +1,11 @@
+id: DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY
+scope: common
+role: chip
+law: An entity (a row, a card, a tile) carries at most one dotted Badge; a dot marks the live state of one system process.
+measure:
+  kind: count
+  scope: ':is([data-grammar-row="true"], [data-grammar-surface-card], [data-grammar-tile], [role="row"])'
+  select: '[data-grammar-badge-dot="true"]'
+  op: "<="
+  value: 1
+owner: contract roles.chip

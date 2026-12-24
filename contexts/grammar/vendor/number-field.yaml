@@ -1,0 +1,20 @@
+id: number-field
+ask: What does HeroUI's NumberField ship, and where does the Grammar depart?
+component: NumberField
+wrappers:
+  - file: core/leaf/NumberField/index.tsx
+    wraps: [ NumberField ]
+    overrides:
+      - kind: slot
+        target: ".number-field__group"
+        rule: starci-grammar/one-control-size
+        reason: "number field group holds Grammar 40px control height and field corner role"
+      - kind: style
+        target: "NumberField.Group:block-size"
+        rule: starci-grammar/one-control-size
+        reason: "number field stands at the 40px control height"
+      - kind: style
+        target: "NumberField.Group:radius"
+        reason: "number field takes Grammar --grammar-radius-item corner role"
+      - { kind: style, target: "NumberField.Group:background", reason: "SchemaForm writing state paints secondary surface" }
+      - { kind: style, target: "NumberField.Group:border", reason: "SchemaForm missing-field state paints warning border" }

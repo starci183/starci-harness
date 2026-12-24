@@ -1,0 +1,13 @@
+id: pick-row
+title: Pick row
+ui: grammar/offset-pop/components/keys.md
+renderers: [ PickRow ]
+slots:
+  - label
+  - "value (the chosen option's label)"
+  - "options: id, label, description, isDisabled, reason"
+  - "labels: question, empty, done, close"
+variants: none
+states: [ rest, pressed, focus-visible, disabled, skeleton ]
+grammarMayChange: [ offset-pop only ]
+dna: []

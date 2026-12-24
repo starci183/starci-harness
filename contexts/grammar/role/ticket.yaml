@@ -1,0 +1,16 @@
+id: ticket
+title: Ticket
+ui: grammar/offset-pop/components/objects.md
+renderers: [ Ticket, FinishScreen ]
+slots:
+  - title
+  - meta
+  - number
+  - kicker
+  - "action: label with onAction or href"
+  - "FinishScreen: title, ticket, album, earnedId, note, primaryAction, secondaryAction"
+  - "labels.used"
+variants: { isUsed: { values: [ false, true ], chosenBy: "app from the fact that it was entered", applies: Ticket } }
+states: [ ready, used, loading ]
+grammarMayChange: [ "offset-pop only; Core has no ticket" ]
+dna: []

@@ -1,0 +1,17 @@
+id: copy-field
+title: CopyField
+ui: ui/components/text-field.md
+renderers: [ CopyField ]
+slots: [ "control (the value and the copy action at its end)", "errorMessage (copyErrorLabel)", "action: copyLabel, copiedLabel" ]
+variants:
+  masked:
+    values: [ false, true ]
+    meaning:
+      false: "the value, truncated in the middle with the whole value in a tooltip"
+      true: "bullets and the last four characters (lastFour), or a longer text with its secret hidden (shown); the clear value comes only from onCopy"
+    chosenBy: app from the fact (a secret)
+  variant: { values: [ primary, secondary ], chosenBy: context }
+sizes: { steps: [ md ], default: md }
+states: [ rest, focus-visible, pending, copied (about 2s, announced politely), failed, disabled, skeleton ]
+grammarMayChange: [ the field frame's paint as Input's, the action glyph paint ]
+dna: []

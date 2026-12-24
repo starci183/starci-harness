@@ -1,0 +1,28 @@
+id: sticky-aside-and-anchor-nav
+title: Sticky aside and anchor nav
+ui: ui/components/lesson.md
+renderers: [ PrimaryRailLayout, TableOfContents ]
+slots: [ "PrimaryRailLayout: primary, rail, isRailSticky", "TableOfContents: title, items | groups, count per item, note, footer" ]
+variants:
+  isRailSticky: { values: [ false, true ], chosenBy: whether the rail stays pinned in view while the primary column scrolls }
+  kind:
+    values: [ rail, bar ]
+    chosenBy: "bar only where the outline is a bar at every width; a rail outline in the rail of a main-rail layout turns into the bar by itself once the
+      layout collapses"
+    default: rail
+sizes: "PrimaryRailLayout rail tracks from compact to wide; TableOfContents follows body and caption type roles"
+states:
+  - flow
+  - sticky beside primary
+  - stacked narrow
+  - active anchor with aria-current="location"
+  - "contents bar (a rail outline in a collapsed main-rail layout: the rail region leads the column and sticks for the layout's whole length, the bar
+    names the section in view, the list folds under it)"
+grammarMayChange: [ separator, active indicator and muted ink through tokens ]
+dna:
+  - DNA-COMMON-PRIMARY-RAIL-STICKY
+  - DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS
+  - DNA-COMMON-TOC-ACTIVE-LOCATION
+  - DNA-COMMON-TOC-COLLAPSED-BAR
+  - DNA-COMMON-TOC-WIDE-RAIL
+lint: [ starci-grammar/tier-props ]

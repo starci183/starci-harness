@@ -1,0 +1,6 @@
+id: DNA-COMMON-PLACED-GRAPH-READER-KEYED
+scope: common
+role: workflow-graph
+law: "Every item of a PlacedGraph reader list is keyed by its node or edge id (data-id), so the words of a step always name the same step."
+measure: { kind: count, scope: '[data-component="PlacedGraphReader"]', select: 'li:not([data-id])', op: "=", value: 0 }
+owner: contract roles.workflow-graph

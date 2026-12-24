@@ -1,0 +1,35 @@
+id: drawer
+ask: What does HeroUI's Drawer ship, and where does the Grammar depart?
+component: Drawer
+wrappers:
+  - file: core/frame/Drawer/index.tsx
+    wraps: [ Drawer ]
+    delegates: { Drawer: [ CloseTrigger, Trigger ] }
+    overrides:
+      - kind: style
+        target: "Drawer.Heading:font"
+        reason: "Core restores HeroUI's own 16px heading, which Common's shared 14px title lock flattens"
+      - { kind: slot, target: ".drawer__dialog", reason: "drawer surface binds Grammar overlay inset and scroll ownership" }
+      - { kind: slot, target: "drawer-handle-bar", reason: "bottom drawer drag handle bar uses Grammar muted token" }
+      - kind: style
+        target: "Drawer.Content:block-size"
+        reason: "drawer sheet spans full viewport height on desktop and capped height on phone"
+      - kind: style
+        target: "Drawer.Dialog:padding"
+        reason: "an overlay holds its content at the container inset on every side"
+      - kind: style
+        target: "Drawer.Dialog:background"
+        reason: "drawer hosting a ChatFrame paints --background so the sheet header and thread form one unified surface"
+      - kind: style
+        target: "Drawer.Body:margin"
+        reason: "the body keeps the identity step inline as focus clearance (components-spacing.css)"
+      - kind: style
+        target: "Drawer.Body:padding"
+        reason: "the body keeps the identity step as focus clearance instead of an off-scale 3px offset"
+      - kind: style
+        target: "Drawer.Body:block-size"
+        reason: "drawer body is the single vertical scroll owner inside the sheet"
+      - kind: style
+        target: "Drawer.Footer:margin"
+        reason: "header, body and footer are spaced by the drawer row gap alone (components-spacing.css)"
+  - { file: core/frame/PaneGrid/index.tsx, wraps: [ Drawer ] }

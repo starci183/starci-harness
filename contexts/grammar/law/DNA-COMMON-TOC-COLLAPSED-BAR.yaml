@@ -1,0 +1,19 @@
+id: DNA-COMMON-TOC-COLLAPSED-BAR
+scope: common
+role: sticky-aside-and-anchor-nav
+law: "On a phone a rail TableOfContents in a collapsed main-rail layout is the contents bar: its rail region sticks for the layout's whole length, the
+  bar is drawn, the rail title is not and the closed list stays folded."
+measure:
+  kind: style
+  context: { widths: [ 390 ] }
+  op: "="
+  cases:
+    - select: '[data-component="PrimaryRailLayout"] .starci-core-rail-region:has([data-grammar-toc-collapses="true"])'
+      metric: position
+      value: sticky
+    - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-bar', metric: display, value: flex }
+    - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-title', metric: display, value: none }
+    - select: '[data-grammar-toc-collapses="true"][data-grammar-toc-open="false"] > .starci-core-toc-fold'
+      metric: display
+      value: none
+owner: ui/components/lesson.md

@@ -1,0 +1,9 @@
+id: token-bank
+title: Token bank
+ui: grammar/offset-pop/components/keys.md
+renderers: [ TokenBank ]
+slots: [ label, "tokens: id, label", "value: ids in order", result, labels ]
+variants: { result: { values: [ right, wrong ], chosenBy: app from a settled grade } }
+states: [ rest, pressed, focus-visible, disabled, skeleton, graded ]
+grammarMayChange: [ offset-pop only ]
+dna: []
