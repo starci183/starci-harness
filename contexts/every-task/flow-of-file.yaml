@@ -2,7 +2,8 @@ ask: Which flow does a file of my plan belong to?
 answer: "The one whose `paths` hold it. Look through the `paths` of all flows, not only of those you chose; a folder stands for its files when one flow holds them all."
 rows:
   - { when: "`hfs.json`, `.starcistacks/application-stacks.yaml`, a `KEYS.md`", then: "`stack`, also for a ruling on a migration, a pattern or the key of a provider" }
-  - { when: "a `package.json` or a lockfile, wherever it lies", then: "`package`" }
+  - { when: "only the app's own `version` is raised, in its root `package.json` and the lockfile", then: "`release`: that is the request for one, and the release is the stage after it (`release/train/app-release`)" }
+  - { when: "any other change of a `package.json` or a lockfile, wherever it lies", then: "`package`" }
   - { when: "`.starcistacks/canvas/`, its `design.json` too", then: "`design`" }
   - { when: "`.starcistacks/concepts/`", then: "`docs`" }
   - when: "the `paths` of several flows hold it"

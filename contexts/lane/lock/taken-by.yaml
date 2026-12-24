@@ -1,4 +1,5 @@
 ask: "Who takes the locks?"
 answer: >-
   The commands of the harness themselves: an install, the gate of a lane and the landing. By hand a lane takes only the stack, for exactly the life
-  of one command. A script of an app installs, builds and runs its tools through the harness, so its locks and its memory are booked too.
+  of one command, and takes it anew for the next one; between two commands nobody holds it. A script of an app installs, builds and runs its tools
+  through the harness, so its locks and its memory are booked too.

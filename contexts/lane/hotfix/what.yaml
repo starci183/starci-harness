@@ -1,7 +1,10 @@
 ask: "When is a small fix made without a lane?"
-answer: >-
-  When the coordinator can make it from the chat, in the app's dev checkout, without having to think it through: a word, a CSS value, a one-line
-  bug, a typo in a seed, a value of the configuration. It lands on `dev` and restarts at once. A subagent never makes one, and a fix that needs
-  thought is a lane; so is a line that gives the app a new behaviour, as a poll or a limit, since a rule has to be looked up for it.
+answer: "When the coordinator can make it from the chat, in the app's dev checkout, without having to think it through. It lands on `dev` and restarts at once. A subagent never makes one."
+rows:
+  - { when: "a word, a CSS value, a typo in a seed, a bug of one line", then: "a hotfix" }
+  - { when: "a value that exists gets another one, and the new one was given: a setting, the number of a limit", then: "a hotfix; a concept or a text that names the old number changes with it" }
+  - { when: "the new number has to be found or weighed first", then: "a lane" }
+  - { when: "a line gives the app something it did not do before, as a poll, or a limit where there was none", then: "a lane, since a rule has to be looked up for it" }
+  - { when: "the fix needs thought for any other reason", then: "a lane" }
 held: ["the roles owner and coordinator of its verbs, `cli/src/core/hotfix`"]
 see: [lane/hotfix/limits]

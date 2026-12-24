@@ -21,6 +21,6 @@ steps:
   - do: "a concept of the app (`.starcistacks/concepts/`) that is no longer true or whole once the change stands is edited in the same commit, by `flows/docs`: which ones, and what the
       plan says of them, stands in `project/concept/change`"
   - do: "format, lint and typecheck what you touched, never the whole app; a front end has no specs: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app,
-      then in `fe/` `starci npm exec -- eslint <files>` and `starci npm exec -- tsc --noEmit -p apps/<app>` or `-p packages/<name>`; for a file of `packages/` the last two in the root of
-      the app, with `-p packages/<name>`. Types have no form for single files, so it is the `tsconfig.json` they belong to. You edited one of the app's own packages: whoever imports it
-      sees that only once it is built, which the commit hook and the gate do; what is red only for that, they judge"
+      then in `fe/` `starci npm exec -- eslint <files>` and `starci npm exec -- tsc --noEmit -p apps/<app>` or `-p packages/<name>`; for a file of `<app>/packages/` (not of
+      `fe/packages/`) the last two in the root of the app, with `-p packages/<name>`. Types have no form for single files, so it is the `tsconfig.json` they belong to. You edited one of
+      the app's own packages: whoever imports it sees that only once it is built, which the commit hook and the gate do; what is red only for that, they judge"

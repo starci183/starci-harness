@@ -14,7 +14,7 @@ guideline:
   - { know: "where a text lies in code, in which languages, and how a date, a number, money or a countdown is shown", where: code/fe/i18n, missing: stop }
   - { know: "how a screen is composed in code, and what may be styled by hand", where: code/fe/ui, missing: stop }
   - { know: "how a screen is cut into units, what each half takes, and what each shape owes", where: code/fe/function, missing: stop }
-  - { know: "how any line of code is written: types, names, imports, comments, layout. A file under `packages/` also takes `project/package`, and one of a package that `hfs.json` names under `sides.nivoos` also `project/business-repo`",
+  - { know: "how any line of code is written: types, names, imports, comments, layout. A file under `<app>/packages/` also takes `project/package`, and one of a package that `hfs.json` names under `sides.nivoos` also `project/business-repo`",
       where: code/shared, missing: stop }
   - { know: "how a screen and its parts, each dialog and drawer too, are recorded in the gallery before the code; a gallery that keeps no shapes has a record of another kind (`media/screen-record`)",
       where: media/shape, missing: stop }
@@ -40,7 +40,8 @@ steps:
       plan says of them, stands in `project/concept/change`"
   - do: "format, lint and typecheck what you touched, never the whole app; a front end has no specs: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app,
       then in `fe/` `starci npm exec -- eslint <files>`, for CSS `starci npm exec -- stylelint <files>`, and `starci npm exec -- tsc --noEmit -p apps/<app>` or `-p packages/<name>`; for
-      a file of `packages/` the last two in the root of the app, with `-p packages/<name>`. Types have no form for single files, so it is the `tsconfig.json` they belong to. You edited
-      one of the app's own packages: whoever imports it sees that only once it is built, which the commit hook and the gate do; what is red only for that, they judge"
+      a file of `<app>/packages/` (not of `fe/packages/`) the last two in the root of the app, with `-p packages/<name>`. Types have no form for single files, so it is the
+      `tsconfig.json` they belong to. You edited one of the app's own packages: whoever imports it sees that only once it is built, which the commit hook and the gate do; what is red
+      only for that, they judge"
   - do: "write down every route and state the change reaches; they are looked at once it stands on dev. The order of a visible change does not end there (`media/ui-change/order`): the
       owner's OK follows, then the pictures of the gallery and the review by another agent, a stage of its own with `flows/review`"
