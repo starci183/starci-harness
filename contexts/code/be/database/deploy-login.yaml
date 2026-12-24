@@ -5,7 +5,9 @@ rows:
     then: "the bring-up of the stack prepares and migrates; the app connects as `<db>_app`, with passwords derived for each role"
   - { when: on Swarm, then: "the deploy prepares as the container's own superuser, then migrates over its loopback" }
   - when: on Helm, or on a database outside
-    then: a hook job of lower weight than the migrate job prepares, with the ops `cli` image and `STARCI_DB_ARMED=1`; never SQL written by hand
+    then: "three steps in this order, also for a new and empty database: bootstrap as the superuser, migrate, bootstrap again for the grants that waited for a table
+      (`code/be/database/grants`). Each is a job of the ops `cli` image, on Helm a hook whose weight rises in that order; the bootstrap has `STARCI_DB_ARMED=1`. Never
+      SQL written by hand"
   - when: databases lie on several servers
     then: the job names those of its server; a selection that cannot be proven is refused (`DB_BOOTSTRAP_SELECTION`, `DB_BOOTSTRAP_SERVER`)
 held: [ "review: the harness holds it when it migrates" ]

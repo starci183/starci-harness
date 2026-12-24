@@ -1,2 +1,2 @@
-holds: entities, how a table is read and written, database functions, transactions, lists, databases and their injectors
+holds: entities, how a table is read and written, database functions, transactions, lists, objects of the storage, databases and their injectors
 slots: [be.persistence, be.platform.database.entities]

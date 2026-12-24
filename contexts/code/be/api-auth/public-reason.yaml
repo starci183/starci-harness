@@ -10,4 +10,4 @@ rows:
   - { when: "none of these fits (a contact form of a stranger)", then: "the door is not opened under another reason: ask for a new one, `update/harness/change-rule`" }
 why: A new reason opens a new kind of door in every app, so it is a change of the canon and not of one app.
 held: [ "R290: review", "public-needs-reason: R41" ]
-see: [ code/be/api-auth/default-deny, code/be/transport/rest-reason, code/be/webhooks/signed-route ]
+see: [ code/be/api-auth/private-link, code/be/api-auth/default-deny, code/be/transport/rest-reason, code/be/webhooks/signed-route ]

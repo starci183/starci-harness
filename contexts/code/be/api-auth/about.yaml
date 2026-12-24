@@ -1,2 +1,2 @@
-holds: who may call, sign-in, credentials, bounds and rate limits, pages of a list, the edge, health
+holds: who may call, sign-in, credentials, bounds and rate limits, pages of a list, links for a person without an account, the edge, health
 slots: [be.transport]

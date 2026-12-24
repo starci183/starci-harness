@@ -1,0 +1,21 @@
+ask: When may an object be removed from the storage?
+answer: When no row names its key any more, and by a job that the transaction which ended the last of these rows enqueued. So first read how the key is made and which
+  tables hold it.
+rows:
+  - when: the key carries the id of the one row that owns the object, and a fresh id for each object
+    then: "nobody else can name it, so it goes with its row. A new kind of file gets such a key"
+  - when: the key is made from the content (a hash and a file name), or a row that holds a key may be copied
+    then: "it is shared: it goes only when no row of any table that holds a key names it. An index of files counts for them only if every writer registers there, the
+      upload of a member too"
+  - when: a new row for the same content comes while the removal runs
+    then: "whoever names a shared key and whoever counts take the same `advisoryXactLock(manager, key)`. The count that finds none marks the key as going in that
+      transaction; a marked key is never named again, and the new content is stored under a new key with a fresh id"
+  - when: a person is erased
+    then: "their rows go, or lose what names them. An object only they had is really gone. One that other rows still name stays and carries the person nowhere: not as its
+      owner, contact or uploader, not in a name or a key only they gave it"
+  - when: the storage fails, or the transaction rolls back
+    then: "the job tries again until the object is gone, and a missing object counts as gone; after a rollback no job exists, so no row lost its object. Never a call inside
+      the transaction, never one try after it whose failure is only logged"
+why: A key made from content saves space and hides that two rows share one object; the first delete then breaks a file somebody else keeps.
+held: [ "no-external-call-in-transaction: R82, the call inside the transaction", "review: an integration spec with two rows on one key, one of them removed" ]
+see: [ code/be/persistence/outside-call, code/be/jobs/effect, code/be/function/race, code/be/transport/upload ]
