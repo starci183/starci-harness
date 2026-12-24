@@ -3,6 +3,7 @@ data:
   enforcerKinds:
     eslint-be: a rule of the plugin @starci/eslint-canon-be (id without the plugin prefix)
     eslint-fe: a universal rule of @starci/eslint-canon-fe (id without the plugin prefix)
+    grammar-lint: the Grammar package's own lint (packages/grammar/scripts/lint), run over the Grammar source
     eslint-grammar: a selected Grammar family rule sharing the common component API, resolved through the family canon binding (id without the plugin prefix; FE-RULE-OWNERSHIP)
     stylelint: a rule of the @starci/stylelint-canon package
     machine: a check of the architecture machine (scripts/hfs/architecture), which reads the import graph

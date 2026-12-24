@@ -6,5 +6,4 @@ data:
   enforcers:
     - {kind: eslint-be, id: owner-cycle}
     - {kind: eslint-fe, id: owner-cycle}
-    - {kind: runtime, id: runtime-cycles, at: scripts/hfs/runtime-rules/tier-direction.mjs}
   covers: code/arch-owner-cycle

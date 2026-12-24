@@ -24,5 +24,5 @@ rows:
   - { when: "R378, a branch profile lowers only the polish gates", then: "Lower only lint, sonar or codecov, on `dev`; keep every safety gate blocking and never declare main." }
   - { when: "R379, a report branch never raises lint (the lint ratchet, PROJECT-LINT-2)", then: "Fix the new lint findings of the files you touched; leave their older ones and every untouched file to the report." }
   - { when: "R387, a report branch never loosens new code: an ESLint error on a changed line and a predicted new-code coverage below main's minimum block (PROJECT-LINT-2)", then: "Fix the lint of the lines you changed and cover them with unit specs; old findings on untouched lines stay in the report." }
-  - { when: "R388, an app keeps main and dev", then: "Merge the work into dev, push dev, fast-forward main to dev and release with `release push`; never commit on main." }
+  - { when: "R388, an app keeps main and dev", then: "Merge the work into dev, push dev, fast-forward main to dev and release with a release push; never commit on main." }
 held: ["`contexts/hfs/rule`: the enforcers of each"]

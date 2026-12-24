@@ -1,6 +1,7 @@
 ask: Which enforcers report the codes of several rules?
 data:
   sharedEnforcers:
+    "hfs:stacks-shape": "one shape check reads the stack declaration and reports the code of the block at fault (R10 the shape, R378 the branch profile, R430 the gate block)"
     "eslint-be:infra-import-owner": "one rule over the ruleParams.be.infraOwners table: each library row reports its own rule's code (R90 the infrastructure libraries, R328 the identity libraries, R331 the S3 libraries)"
     "hfs:monorepo": "one module of the monorepo shape that reports each rule's own code"
     "hfs:cli": "one module of the cli feature that reports each rule's own code"
