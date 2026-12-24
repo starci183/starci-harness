@@ -170,12 +170,15 @@ function writeKind({ repoRoot, noun, name, options, now, manifest, repo, spec: d
   // A graphql door needs the GraphQL server's runtime peers; a rest door is served by the swagger-described controllers the starter already carries.
   const graphqlDoor = noun === 'api' && !rest ? ensureGraphqlPeers(repoRoot) : [];
   const registered = register({ declarationFile, spec: { patterns, trigger: spec.trigger, optionalSlots: noun === 'api' ? [rest ? REST_CONTRACT_SLOT : GRAPHQL_CONTRACT_SLOT] : [] } });
-  const notes = [...(bootstrapCreated.length ? [CLI_INSTALL] : []), ...(noun === 'api' && rest ? [REST_EMIT] : [])];
+  const notes = [...(bootstrapCreated.length ? [CLI_INSTALL] : []), ...(noun === 'api' && rest ? [REST_EMIT] : []), ...(noun === 'webhook' ? [WEBHOOK_BUS] : [])];
   return { created: [...bootstrapCreated, ...planned.map((file) => path.relative(repoRoot, file.absolute).replaceAll('\\', '/')), ...platformCreated, ...inboxCreated, ...queueBacking, ...queuesCli, ...graphqlDoor], registered, ...(notes.length ? { notes } : {}) };
 }
 
 /** The step a new rest door leaves the owner: the committed OpenAPI document gains its operation only from the emit (R23, R396). */
 const REST_EMIT = 'npm run contract:emit (contracts/<app>/openapi.json gains the new operation; R23 and R396 judge it), then starci app check';
+
+/** What the generated bus of a webhook is worth: its templates still send over pgmq, while the bus of an app is @starci/bus. */
+const WEBHOOK_BUS = 'platform/event-bus and the event_bus_* functions of the migration were laid down on pgmq, which no app uses: write that part by hand on @starci/bus, as contexts/code/be/event-bus/ says, before the migration runs';
 
 /** The contract the app's api apps serve (one kind per back end, R278). */
 const apiContract = (repo: RepoLike): ContractKind => contractOf(repo.sides.be.apps.find((entry) => entry.kind === 'api'));
