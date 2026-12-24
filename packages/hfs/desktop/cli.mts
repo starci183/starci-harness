@@ -208,7 +208,8 @@ async function initMain(argv: readonly string[], io: DesktopIo, seam: DesktopSea
 
 /** Writes the managed files the declaration adds and the app does not have yet; one that exists is never written, only named. */
 async function createMissingFiles(io: DesktopIo): Promise<CreatedFiles> {
-  const { checkTargets, renderRepo, writeTargets } = await import('../managed/index.mjs');
+  const { checkTargets, renderRepo } = await import('../managed/index.mjs');
+  const { writeTargets } = await import('../scaffold/write-targets.mjs');
   const { targets } = await renderRepo(io.cwd);
   const absent = targets.filter((target) => !fs.existsSync(path.join(io.cwd, target.path)));
   const created = writeTargets(io.cwd, absent);

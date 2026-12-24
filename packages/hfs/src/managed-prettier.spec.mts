@@ -1,6 +1,6 @@
 // proves: HFS_FORMAT@sync
 // Every managed file passes the app's `prettier --check` (R19 HFS_FORMAT, the pre-commit hook) with the canon config as it is
-// rendered, so formatting a managed file never makes HFS_SYNC_DRIFT: the root eslint.config.mjs of the root packages and the managed
+// rendered, so formatting a managed file never makes HFS_MANAGED_FILE_DRIFT: the root eslint.config.mjs of the root packages and the managed
 // templates. The layout numbers of managed/canon-layout.mts are the canon config's own.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +8,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { CANON_INDENT, CANON_JSON_INDENT, CANON_PRINT_WIDTH, canonImport, canonJson, canonList } from '../managed/canon-layout.mjs';
-import { bundledPresets, renderRepo, writeTargets } from '../managed/index.mjs';
+import { bundledPresets, renderRepo } from '../managed/index.mjs';
+import { writeTargets } from '../scaffold/write-targets.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';

@@ -107,7 +107,7 @@ test('check --staged is the pre-commit guard alone', async (t) => {
   fs.writeFileSync(path.join(root, 'hfs.json'), '{}\n');
   const unreadable = await run(['check', '--staged'], { cwd: root });
   assert.equal(unreadable.code, 2, 'a declaration nobody can read renders no template: the guard stops, it does not pass');
-  assert.match(unreadable.err, /^HFS_SYNC_HFS_INVALID: /);
+  assert.match(unreadable.err, /^HFS_MANAGED_HFS_INVALID: /);
 });
 
 test('the pre-commit guard refuses a managed file that differs from its template and prints the lines to edit, and writes nothing', async (t) => {

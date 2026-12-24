@@ -204,7 +204,8 @@ test('squash previews, proves, writes four outputs that replay green, and refuse
 });
 
 test('sync judges db/bootstrap.sql except the squash section, keeps that section on write, and flags a hand edit outside it', async (t) => {
-  const { checkTargets, hashOf, writtenContent } = await import('../managed/index.mjs');
+  const { checkTargets, hashOf } = await import('../managed/index.mjs');
+  const { writtenContent } = await import('../scaffold/write-targets.mjs');
   const root = app(t, CHAIN);
   // reason: the sync checks read path, mode, content and hash of a target; the render scope is not needed for this section judgement.
   const target = { path: 'db/bootstrap.sql', mode: 'section', content: BOOTSTRAP, hash: hashOf(BOOTSTRAP) } as RenderedTarget;

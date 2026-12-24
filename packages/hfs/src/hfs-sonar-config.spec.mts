@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { renderTargets, sonarScope, writeTargets } from '../managed/index.mjs';
+import { renderTargets, sonarScope } from '../managed/index.mjs';
+import { writeTargets } from '../scaffold/write-targets.mjs';
 import { managedFindings } from '../managed/managed.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 

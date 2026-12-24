@@ -10,7 +10,7 @@ import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
 import { allChildren, completedNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SyncError } from './index.mjs';
+import { ManagedError } from './index.mjs';
 
 export const FORMAT = 'HFS_FORMAT';
 const IGNORE_FILE = '.prettierignore';
@@ -28,13 +28,13 @@ export type FormatFinding = { code: string; level: 'error'; path: string; messag
 /** Lockfiles are written by npm, not by people: they are never formatted. */
 const LOCKFILES = new Set(['package-lock.json']);
 
-/** The repository's own prettier, or a SyncError when it is not installed. */
+/** The repository's own prettier, or a ManagedError when it is not installed. */
 export function loadPrettier(repoRoot: string): Prettier {
   const require = createRequire(path.join(repoRoot, 'package.json'));
   try {
     return require('prettier') as Prettier;
   } catch {
-    throw new SyncError('HFS_FORMAT_TOOL_MISSING', `prettier is not installed under ${repoRoot}; install the version knowledge/hfs/canon-pins.yaml pins, so the format check judges what the repository's own gates judge`);
+    throw new ManagedError('HFS_FORMAT_TOOL_MISSING', `prettier is not installed under ${repoRoot}; install the version knowledge/hfs/canon-pins.yaml pins, so the format check judges what the repository's own gates judge`);
   }
 }
 
@@ -121,7 +121,7 @@ async function inChild(execute: HeavyNodeRun | undefined, repoRoot: string, file
     if (ran.status !== 0) throw Object.assign(new Error(`${label} did not complete (exit ${String(ran.status)}): ${ran.stderr.trim().split('\n').slice(-5).join(' | ')}`), { code: 'HFS_NODE_INCOMPLETE' });
     const judged = JSON.parse(fs.readFileSync(answer, 'utf8')) as FormatAnswer;
     if ('findings' in judged) return judged.findings;
-    throw judged.code === 'HFS_FORMAT_TOOL_MISSING' ? new SyncError('HFS_FORMAT_TOOL_MISSING', judged.error) : new Error(judged.error);
+    throw judged.code === 'HFS_FORMAT_TOOL_MISSING' ? new ManagedError('HFS_FORMAT_TOOL_MISSING', judged.error) : new Error(judged.error);
   } finally { fs.rmSync(folder, { recursive: true, force: true }); }
 }
 

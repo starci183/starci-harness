@@ -31,7 +31,7 @@
 //   HFS_TS_STRICT (R22)           the root tsconfig.json drift (either profile), named by flag (ts-strict.mts) instead of by hash.
 import fs from 'node:fs';
 import path from 'node:path';
-import { SyncError, checkTargets, renderRepo, retiredFiles, retiredReason } from './index.mjs';
+import { ManagedError, checkTargets, renderRepo, retiredFiles, retiredReason } from './index.mjs';
 import type { Presets, RenderedTarget, SlotManifest, TargetCheck } from './index.mjs';
 import { parseYaml as bundledParseYaml } from '../runtime/engine/yaml.mjs';
 import { readDeclaredSonarGate, sonarGateName } from './sonar-key.mjs';
@@ -207,7 +207,7 @@ export async function managedFileFindings(repoRoot: string, { presets, parseYaml
 /**
  * The managed-file findings of the repository at `repoRoot` whose tracked paths are `tracked`. A repository whose hfs.json
  * is unreadable has none: the slot check reports the declaration. A missing preset or an unreadable stack declaration is
- * a SyncError the caller reports as a refusal.
+ * a ManagedError the caller reports as a refusal.
  */
 export async function managedFindings({ repoRoot, tracked, presets, parseYaml, manifest }: {
   repoRoot: string; tracked: readonly string[]; presets?: Presets | undefined; parseYaml?: ParseYaml | undefined; manifest?: SlotManifest | undefined;
@@ -216,7 +216,7 @@ export async function managedFindings({ repoRoot, tracked, presets, parseYaml, m
   try {
     rendered = await renderRepo(repoRoot, { presets, parseYaml, ...(manifest ? { manifest } : {}) });
   } catch (error) {
-    if (error instanceof SyncError && error.code === 'HFS_SYNC_HFS_INVALID') return [];
+    if (error instanceof ManagedError && error.code === 'HFS_MANAGED_HFS_INVALID') return [];
     throw error;
   }
   const { targets } = rendered;

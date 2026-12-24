@@ -338,5 +338,5 @@ test('no runtime builds a backing image: the matrix holds the app and job images
     assert.match(rendered.imageJobs ?? '', /static-assets/);
   }
   const named = declaredStack({ environments: { 'prod/app': { runtime: 'k3s', deploy: { kind: 'k3s', images: { storage: { app: 'storage' } } } } } });
-  assert.throws(() => deployableApps(app, undefined, named), /HFS_SYNC_STACK_IMAGE/);
+  assert.throws(() => deployableApps(app, undefined, named), /HFS_MANAGED_STACK_IMAGE/);
 });

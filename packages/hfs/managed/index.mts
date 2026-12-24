@@ -69,7 +69,7 @@ const BLOCK_BEGIN = '# >>> starci managed block >>>';
 const BLOCK_END = '# <<< starci managed block <<<';
 const HEADER = '# Managed by @starci/hfs: starci app check compares this file with its template.';
 
-export class SyncError extends Error {
+export class ManagedError extends Error {
   code: string;
 
   constructor(code: string, message: string) {
@@ -85,7 +85,7 @@ export type ResolvedApp = AppRepo;
 /** A slot of the slot manifest (knowledge/hfs/slots.yaml). */
 type ManifestSlot = Slot;
 export type { SlotManifest };
-/** A file sync manages, before it is rendered: its path (relative to its scope), template and mode. */
+/** A managed file, before it is rendered: its path (relative to its scope), template and mode. */
 export interface Target { path: string; template: string; mode: string; slot?: string; group?: string; markdown?: boolean }
 /** The markers around a managed block. */
 export interface Markers { begin: string; end: string }
@@ -174,7 +174,7 @@ export function signInAppOf(apps: readonly { name: string; kind: string; signIn?
   const next = apps.filter(entry => entry.kind === 'next');
   if (next.length === 0) return null;
   if (next.length === 1) return (next[0] as { name: string }).name;
-  throw new SyncError('HFS_SYNC_SIGN_IN_APP_AMBIGUOUS', `the fe side declares several next apps (${next.map(entry => entry.name).join(', ')}) and none is marked signIn: add "signIn": true to the one app that serves sign-in in hfs.json sides.fe.apps`);
+  throw new ManagedError('HFS_MANAGED_SIGN_IN_APP_AMBIGUOUS', `the fe side declares several next apps (${next.map(entry => entry.name).join(', ')}) and none is marked signIn: add "signIn": true to the one app that serves sign-in in hfs.json sides.fe.apps`);
 }
 
 function slotTargets(slot: ManifestSlot, scope: string, hasTemplate: (name: string) => boolean, enabled: (slot: ManifestSlot) => boolean, declares: (side: string) => boolean, needs: (fact: string) => boolean, feApps: readonly { name: string; kind: string; signIn?: boolean }[]): Target[] {
@@ -192,9 +192,9 @@ function slotTargets(slot: ManifestSlot, scope: string, hasTemplate: (name: stri
   const signIn = variants.some(file => file.includes(`apps/${SIGN_IN_APP}/`)) ? signInAppOf(feApps) : undefined;
   if (signIn === null) return [];
   return variants.map((file): Target => {
-    if (!literalFile(file)) throw new SyncError('HFS_SYNC_MANIFEST_MANAGED', `slot ${slot.id} names managedBy but its path ${slot.path} is not a list of literal files (${file})`);
+    if (!literalFile(file)) throw new ManagedError('HFS_MANAGED_MANIFEST_MANAGED', `slot ${slot.id} names managedBy but its path ${slot.path} is not a list of literal files (${file})`);
     const template = managedTemplate(scope, group, file, hasTemplate);
-    if (!template) throw new SyncError('HFS_SYNC_TEMPLATE_MISSING', `slot ${slot.id} manages ${file} for ${scope}, but templates/{${scope},common}/${group} has no template for it`);
+    if (!template) throw new ManagedError('HFS_MANAGED_TEMPLATE_MISSING', `slot ${slot.id} manages ${file} for ${scope}, but templates/{${scope},common}/${group} has no template for it`);
     return { path: signIn === undefined ? file : file.replace(`apps/${SIGN_IN_APP}/`, `apps/${signIn}/`), template, mode: MODE_OF_GROUP[group] ?? 'file', slot: slot.id, group };
   });
 }
@@ -217,7 +217,7 @@ export function targetsOf(scope: string, { manifest = loadSlotManifest() as Slot
   return [...listed, ...unlistedTargets(scope)];
 }
 
-const lf = (text: string): string => text.replace(/\r\n/g, '\n');
+export const lf = (text: string): string => text.replace(/\r\n/g, '\n');
 export const hashOf = (text: string): string => createHash('sha256').update(lf(text)).digest('hex');
 
 /**
@@ -229,7 +229,7 @@ export function validateHfs(hfs: unknown, manifest: SlotManifest = loadSlotManif
   try {
     return resolveAppDeclaration(manifest, hfs);
   } catch (error) {
-    throw new SyncError('HFS_SYNC_HFS_INVALID', `hfs.json is not a valid app declaration for manifest ${manifest.version}: ${(error as Error).message}`);
+    throw new ManagedError('HFS_MANAGED_HFS_INVALID', `hfs.json is not a valid app declaration for manifest ${manifest.version}: ${(error as Error).message}`);
   }
 }
 
@@ -247,12 +247,12 @@ export function render(text: string, vars: Record<string, string>, readTemplate:
   const presentLines = withPartials.replace(/^[ \t]*(?:\/\/ )?\{\{([A-Za-z]\w*)\}\}[ \t]*(?:\n|$)/gm,
     (line: string, key: string) => vars[key] === '' ? '' : line.replace(/^(\s*)\/\/ /, '$1'));
   return presentLines.replace(/\{\{([A-Za-z]\w*)\}\}/g, (_: string, key: string) => {
-    if (!Object.hasOwn(vars, key)) throw new SyncError('HFS_SYNC_TEMPLATE_VARIABLE', `template names {{${key}}}, which sync does not provide`);
+    if (!Object.hasOwn(vars, key)) throw new ManagedError('HFS_MANAGED_TEMPLATE_VARIABLE', `template names {{${key}}}, which the render does not provide`);
     return vars[key] as string;
   });
 }
 
-function trailingNewline(text: string): string {
+export function trailingNewline(text: string): string {
   let end = text.length;
   while (end > 0 && text[end - 1] === '\n') end -= 1;
   return text.slice(0, end) + '\n';
@@ -281,7 +281,7 @@ export async function loadPresets(root: string): Promise<Presets> {
   try {
     resolved = require.resolve(name);
   } catch {
-    throw new SyncError('HFS_SYNC_PRESET_MISSING', `${name} is not installed under ${root}; set it to the exact version in knowledge/hfs/canon-pins.yaml and reinstall`);
+    throw new ManagedError('HFS_MANAGED_PRESET_MISSING', `${name} is not installed under ${root}; set it to the exact version in knowledge/hfs/canon-pins.yaml and reinstall`);
   }
   return { sonarExclusions: require(resolved).sonarExclusions() };
 }
@@ -299,7 +299,7 @@ export function bundledPresets(): Presets {
   try {
     list = createRequire(import.meta.url)(fileURLToPath(BUNDLED_SONAR_EXCLUSIONS));
   } catch {
-    throw new SyncError('HFS_SYNC_PRESET_MISSING', '@starci/hfs ships no runtime/packages/jest-preset/sonar-exclusions.cjs; reinstall @starci/hfs at its published version');
+    throw new ManagedError('HFS_MANAGED_PRESET_MISSING', '@starci/hfs ships no runtime/packages/jest-preset/sonar-exclusions.cjs; reinstall @starci/hfs at its published version');
   }
   return { sonarExclusions: list.join(',') };
 }
@@ -580,7 +580,7 @@ export function imageApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts,
 function stackDockerfile(app: ResolvedApp, name: string, jobs: readonly string[] = []): string {
   if (jobs.includes(name)) return jobImageDockerfile(name);
   const side = (['be', 'fe'] as const).find(which => app.sides[which].apps.some(entry => entry.name === name));
-  if (!side) throw new SyncError('HFS_SYNC_STACK_IMAGE', `deploy.images names the app ${name}, which hfs.json does not declare under be or fe`);
+  if (!side) throw new ManagedError('HFS_MANAGED_STACK_IMAGE', `deploy.images names the app ${name}, which hfs.json does not declare under be or fe`);
   return dockerfilePath(side, name);
 }
 
@@ -846,7 +846,7 @@ function renderOnce(hfs: unknown, presets: Presets | null | undefined, { sonarKe
       const where = onSide(scope, target.path);
       if (target.mode === 'scripts') {
         const scripts = parseScripts(body);
-        if (!scripts) throw new SyncError('HFS_SYNC_TEMPLATE_VARIABLE', `the rendered ${target.template} has no scripts object`);
+        if (!scripts) throw new ManagedError('HFS_MANAGED_TEMPLATE_VARIABLE', `the rendered ${target.template} has no scripts object`);
         const content = scriptsText(scripts);
         return { path: where, scope, mode: 'scripts', content, hash: hashOf(content), scripts };
       }
@@ -858,8 +858,8 @@ function renderOnce(hfs: unknown, presets: Presets | null | undefined, { sonarKe
   });
 }
 
-// The part of a file sync manages: all of it, all of it but the verb's section, the marked block, or the scripts block as text.
-function managedPart(mode: string, text: string, markers: Markers = { begin: BLOCK_BEGIN, end: BLOCK_END }): string | null {
+// The managed part of a file: all of it, all of it but the verb's section, the marked block, or the scripts block as text.
+export function managedPart(mode: string, text: string, markers: Markers = { begin: BLOCK_BEGIN, end: BLOCK_END }): string | null {
   if (mode === 'file') return text;
   if (mode === 'section') return bootstrapSection(text).head;
   if (mode === 'scripts') {
@@ -887,57 +887,15 @@ export function checkTargets(root: string, targets: readonly RenderedTarget[]): 
   });
 }
 
-function insertAfterTitle(existing: string, content: string): string {
-  const title = /^# [^\n]*(?:\n|$)/m.exec(existing);
-  if (!title) return `${content}\n${existing}`;
-  const end = title.index + title[0].length;
-  const heading = trailingNewline(existing.slice(0, end));
-  return `${heading}\n${content}${existing.slice(end)}`;
-}
-
-/** Apply exactly one target to its whole file while preserving content outside the managed block or scripts. */
-export function writtenContent(target: RenderedTarget, existing: string | undefined): string {
-  if (target.mode === 'scripts') {
-    let pkg: Record<string, unknown> = {};
-    if (existing) {
-      try { pkg = JSON.parse(existing); } catch { throw new SyncError('HFS_SYNC_HFS_INVALID', `${target.path} is not valid JSON; fix it first`); }
-    }
-    return `${JSON.stringify({ ...pkg, scripts: target.scripts }, null, 2)}\n`;
-  }
-  if (target.mode === 'section') return `${target.content}${bootstrapSection(existing ?? '').section ?? ''}`;
-  if (target.mode === 'block' && existing) {
-    const current = managedPart('block', existing, target.markers);
-    if (current !== null) return existing.replace(current, () => target.content);
-    if (target.markdown) return insertAfterTitle(existing, target.content);
-    return `${target.content}\n${existing}`;
-  }
-  return target.content;
-}
-
-export function writeTargets(root: string, targets: readonly RenderedTarget[]): string[] {
-  const written: string[] = [];
-  for (const result of checkTargets(root, targets)) {
-    if (result.status === 'ok') continue;
-    const target = targets.find(candidate => candidate.path === result.path) as RenderedTarget;
-    const file = path.join(root, target.path);
-    const existing = fs.existsSync(file) ? lf(fs.readFileSync(file, 'utf8')) : '';
-    const next = writtenContent(target, existing);
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, next);
-    written.push(target.path);
-  }
-  return written;
-}
-
-/** The hfs.json object of the app at `root` (validated), or a SyncError. */
+/** The hfs.json object of the app at `root` (validated), or a ManagedError. */
 export function loadHfs(root: string, manifest: SlotManifest = loadSlotManifest()): Record<string, any> { // reason: hfs.json parsed from disk; validateHfs judges it below
   const file = path.join(root, 'hfs.json');
-  if (!fs.existsSync(file)) throw new SyncError('HFS_SYNC_HFS_INVALID', `${file} does not exist; starci app check runs at the app root`);
+  if (!fs.existsSync(file)) throw new ManagedError('HFS_MANAGED_HFS_INVALID', `${file} does not exist; starci app check runs at the app root`);
   let hfs: Record<string, any>;
   try {
     hfs = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (error) {
-    throw new SyncError('HFS_SYNC_HFS_INVALID', `${file} is not valid JSON: ${(error as Error).message}`);
+    throw new ManagedError('HFS_MANAGED_HFS_INVALID', `${file} is not valid JSON: ${(error as Error).message}`);
   }
   validateHfs(hfs, manifest);
   return hfs;
@@ -963,7 +921,7 @@ export async function renderRepo(root: string, { presets, parseYaml, manifest = 
   presets?: Presets | undefined; parseYaml?: ParseYaml | undefined; manifest?: SlotManifest;
 } = {}): Promise<{ hfs: Record<string, any>; targets: RenderedTarget[] }> { // reason: hfs is the parsed hfs.json
   const hfs = loadHfs(root, manifest);
-  const sonarKey = await readDeclaredSonarKey(root, { parseYaml, fail: (message: string) => { throw new SyncError('HFS_SYNC_SONAR_KEY', message); } });
+  const sonarKey = await readDeclaredSonarKey(root, { parseYaml, fail: (message: string) => { throw new ManagedError('HFS_MANAGED_SONAR_KEY', message); } });
   const installed = presets ?? await loadPresets(root);
   const source = appSource(root, { parseYaml });
   const settled = settleSource(source, renderTargets(hfs, installed, { sonarKey, manifest, source }));

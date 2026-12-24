@@ -119,7 +119,7 @@ import { PROFILE_GATES } from '../runtime/scripts/lib/stack-declaration.mjs';
 import {  HfsSlotsError, SIDES, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { runWorkHygiene } from '../managed/hygiene.mjs';
 import { managedFileFindings } from '../managed/managed.mjs';
-import { STYLE_GLOB, SyncError, bundledPresets } from '../managed/index.mjs';
+import { STYLE_GLOB, ManagedError, bundledPresets } from '../managed/index.mjs';
 import { emitContractsAsync } from '../emit/contracts.mjs';
 import { ScaffoldError, newService, newSpec } from '../scaffold/service.mjs';
 import { ScaffoldRefusal } from '../scaffold/scaffold-gate.mjs';
@@ -1262,7 +1262,7 @@ function dispatchMain(verb: string, givenArgv: string[], io: AppIo): Promise<num
 
 /** What `main` prints for a thrown error: the usage only after a usage error; a refusal or a tool failure prints its code and message alone. */
 function errorMessage(error: unknown): string {
-  if (error instanceof ScaffoldRefusal || error instanceof HfsSlotsError || error instanceof SyncError) return `${(error as Error).message}\n`;
+  if (error instanceof ScaffoldRefusal || error instanceof HfsSlotsError || error instanceof ManagedError) return `${(error as Error).message}\n`;
   if (error instanceof ScaffoldError || error instanceof SideRefusal || error instanceof DesktopRefusal) return `${(error as { code: string }).code}: ${(error as Error).message}\n`;
   if (error instanceof UsageError) return `starci app: ${error.message}\n${USAGE}`;
   if (error instanceof MigrateRefusal) return `starci app: ${error.code}: ${error.message}

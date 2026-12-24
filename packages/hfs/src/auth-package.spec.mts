@@ -14,7 +14,8 @@ import { bundledPresets } from '../managed/index.mjs';
 import { coreFeStackPackages, scaffoldApp } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
-import { renderRepo, writeTargets } from '../managed/index.mjs';
+import { renderRepo } from '../managed/index.mjs';
+import { writeTargets } from '../scaffold/write-targets.mjs';
 import { managedFindings } from '../managed/managed.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 
