@@ -2,18 +2,17 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.64.14 - 2026-12-24
-
-- The FE patterns' limitations now name `.starcistacks/concepts` as where business requirements and architecture live (the retired `.starciwork` folder moved there).
-- Changed: the README names the managed templates where it named `starci app sync`; no rule changes.
-## Unreleased
-
-- A rule cites its law in the `contexts/` page that states it; the package no longer ships `runtime/`. App follow-up: none.
-
 ## 0.64.18 - 2026-12-24
 
 - Changed: one Grammar lint package. `@starci/eslint-grammar-common`, `@starci/eslint-grammar-core` and `@starci/eslint-grammar-offset-pop` are this package, `@starci/eslint-grammar`; its factories are `grammarConfig` and `grammarPackagesConfig` and take the family from the hfs view (no `family` argument). Rules, ids, levels and finding codes are unchanged. There is no re-export under the old names.
   App follow-up: in the root `package.json`, remove `@starci/eslint-grammar-core` or `@starci/eslint-grammar-offset-pop` (every place, `overrides` included) and add `"@starci/eslint-grammar": "0.64.18"` to `devDependencies`. In `fe/eslint.config.mjs` write `import { grammarConfig } from "@starci/eslint-grammar"` for the `coreGrammarConfig` or `offsetPopGrammarConfig` import and `...grammarConfig({ hfs })` for its call. In the root `eslint.config.mjs` (an app with root packages) write `grammarPackagesConfig` from `@starci/eslint-grammar` for `coreGrammarPackagesConfig` or `offsetPopGrammarPackagesConfig`. The managed templates of the matching `@starci/hfs` print these files.
+- A rule cites its law in the `contexts/` page that states it; the package no longer ships `runtime/`. App follow-up: none.
+- The FE patterns' limitations now name `.starcistacks/concepts` as where business requirements and architecture live (the retired `.starciwork` folder moved there).
+- Changed: the README names the managed templates where it named `starci app sync`; no rule changes.
+
+## 0.64.14 - 2026-12-24
+
+- Changed: built and tested against @starci/hfs 6.18.79; no rule changes.
 
 ## 0.64.13 - 2026-12-24
 
