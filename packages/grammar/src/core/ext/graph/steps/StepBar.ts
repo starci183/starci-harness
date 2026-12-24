@@ -6,7 +6,7 @@ import type { LayoutPort } from "../layout.js"
 import { stepBarPorts, stepBarSize } from "./stepBarSize.js"
 
 /**
- * The bars of a step graph (owner 2026-12-02): `split` the thin hollow bar a switch's one exit drops into, each case leaving it on its own; `fork` the solid
+ * The bars of a step graph: `split` the thin hollow bar a switch's one exit drops into, each case leaving it on its own; `fork` the solid
  * bar a parallel step's branches leave at once; `join` the solid bar they meet at again, with the app's join words ("gộp: chờ đủ", "gộp: nhánh đầu tiên").
  */
 export type StepBarLook = "split" | "fork" | "join"

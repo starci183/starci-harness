@@ -6,7 +6,7 @@ import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Context } from "./lib/types.ts"
 
 /**
- * LINK PLACEMENT (LINK-PLACEMENT, owner 2026-12-03). The `link` look (a Button or IconButton that paints nothing) is ONLY for a button in a TIGHT spot:
+ * LINK PLACEMENT (LINK-PLACEMENT). The `link` look (a Button or IconButton that paints nothing) is ONLY for a button in a TIGHT spot:
  * a per-row or per-cell action repeated down a list or table, an action inside a narrow frame head (explorer head, side panel tab strip, pane head), an
  * action inside another control (attach, mic in an input or the composer), one of several same-kind icon actions side by side. Page header actions,
  * dialog and form footers, an empty state's call to action and a single row action a person must take now are `border` or `primary`.

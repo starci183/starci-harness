@@ -24,7 +24,7 @@ import { STEP_SHAPE, stepShapePorts, stepShapeSize } from "../core/ext/graph/ste
 import '../core/ext/graph/styles.css';
 
 /**
- * THE STEP GRAPH'S JUMPS AND ITS EDIT VIEW (owner 2026-12-02, final), on the Grammar's `StepCanvas` (the smallest xyflow host), as NIVO draws its top-down step graph: the
+ * THE STEP GRAPH'S JUMPS AND ITS EDIT VIEW (final), on the Grammar's `StepCanvas` (the smallest xyflow host), as NIVO draws its top-down step graph: the
  * parts are the nodes, every road a `StepWire` on the route `layoutLayered(..., { direction: "TB", density: "steps" })` gave it, every port a `StepPort`.
  * - Every road is the one solid 2px line; its words ("quá hạn", "Có", "Không", "rồi", "chưa") sit ON it, small bordered pills centred on the line.
  * - A road back to an earlier step is no long wire up the graph: `splitJumps` takes it out of the layout and gives its source an aside, `placeJumps`

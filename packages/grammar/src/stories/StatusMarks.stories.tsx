@@ -5,7 +5,7 @@ import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
 
 /*
- * THE STATUS-MARK RULE (0.55.0, owner "chốt"). (B) the round 40px tile, (A) the inline status: a bare glyph and its words, no plate.
+ * THE STATUS-MARK RULE (0.55.0). (B) the round 40px tile, (A) the inline status: a bare glyph and its words, no plate.
  * What the tile carries follows the reader's question:
  *   case 1 "how far along is it?" (the steps of ONE thing): the STATUS glyph in the state's tone; the step's name is the subject; time trails.
  *   case 2 "which thing is which?" (DIFFERENT things side by side): the SUBJECT icon on the state's plate; the status trails as (A).
@@ -117,7 +117,7 @@ export const WhichIsWhich: Story = {
   ),
 };
 
-/** The words of each run state in the owner's table (2026-11-30), and of the subject at rest. */
+/** The words of each run state in the run-state table, and of the subject at rest. */
 const ACTIVITY_WORDS: Readonly<Record<G.TileActivity, string>> = {
   running: 'Đang chạy', inProgress: 'Đang làm', needsYou: 'Chờ bạn', ask: 'Hỏi bạn', pending: 'Đang đợi', done: 'Xong', error: 'Lỗi', expired: 'Hết hạn', stopped: 'Đã dừng', idle: 'Chưa chạy',
 };
@@ -128,7 +128,7 @@ const ACTIVITY_BADGE: Readonly<Partial<Record<G.TileActivity, 'info' | 'warning'
 };
 
 /**
- * (C) The subject tile (0.64.1; the eight run states 0.64.17, the owner's run-state table of 2026-11-30, "ok sửa"): a workflow's own icon on ONE round
+ * (C) The subject tile (0.64.1; the eight run states 0.64.17, the run-state table): a workflow's own icon on ONE round
  * tile wherever it stands, toned by what its run is doing, each a soft pair: running blue with a blue arc spinning round it, needs-you amber pulsing
  * gently, ask pink, pending grey and still, done green, error the danger red, expired grey dimmed, stopped grey, and at rest grey. Motion only for
  * running and needs-you, still under reduced motion. The page head wears the 48 tile, a row the 40 one, a workflow named inside a sentence the 20.
@@ -180,7 +180,7 @@ export const SubjectTile: Story = {
 };
 
 /**
- * The Alert (owner: "alert nói rõ là icon 24 soft-foreground trên nền soft thôi mà? và button phải là màu tương ứng, ko phải border"): the bare 24px
+ * The Alert: the bare 24px
  * Heroicon in the soft foreground on the soft box, no tile; its action Button SOLID in the banner's tone. Every tone, each with an action.
  */
 export const AlertMarks: Story = {
@@ -324,7 +324,7 @@ export const EntitySummary: Story = {
 };
 
 /*
- * THE THREE STATUS GLYPHS (owner 2026-11-22, overview-v2): circle-check done, circle-x error, the plain circle waiting, skipped and not run (the
+ * THE THREE STATUS GLYPHS (overview-v2): circle-check done, circle-x error, the plain circle waiting, skipped and not run (the
  * colour tells them apart), spinning while running. The round 40px tile (B) carries their bare equivalents (no circle in a circle).
  */
 export const TileGlyphVariants: Story = {
@@ -346,7 +346,7 @@ export const TileGlyphVariants: Story = {
 };
 
 /*
- * THE ICON SIZE TABLE (owner 2026-11-23, ramps.css): an inline status mark is text-sized, 1em of the words it sits beside: 14 by its own 14px
+ * THE ICON SIZE TABLE (ramps.css): an inline status mark is text-sized, 1em of the words it sits beside: 14 by its own 14px
  * words, 12 inside a caption line; never a per-call size. An icon beside text, in a chip or a badge is 20.
  */
 export const IconSizes: Story = {
@@ -402,7 +402,7 @@ const StepList = ({ phases }: { readonly phases: ReadonlyArray<StepPhase> }) => 
 );
 
 /**
- * (D) The step tile (owner 2026-11-27 "icon tile cũng hỗ trợ số trong mình chứ? để làm step by step"): `IconTile step={n}`, the number on the
+ * (D) The step tile: `IconTile step={n}`, the number on the
  * identity plate, tabular, as tall as the glyph. A 3-step list in each of its three moments: the current step accent, a pending step neutral, a
  * finished step the status mark's check (`state="done"`). Then the row (40) and head (48) sizes, 1 to 12. Light, then dark.
  */
@@ -429,7 +429,7 @@ export const StepTiles: Story = {
 };
 
 /*
- * The item tile (0.64.9, owner 2026-11-28 "icon tile ở header thì full size, ở nội dung list thì 24"): a tile that leads a header keeps its 40
+ * The item tile (0.64.9): a tile that leads a header keeps its 40
  * or 48; a tile that leads one line of a list's content is the round 24. Not run at 24 is the empty circle alone.
  */
 export const ItemTiles: Story = {

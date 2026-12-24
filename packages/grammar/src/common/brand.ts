@@ -1,6 +1,5 @@
 /*
- * THE BRAND ACCENT (0.64.56, owner 2026-12-03: "workspace có chỉnh màu, brand logo, chỉnh theme"; "màu chính dùng input color của heroui nữa
- * nhé thích màu gì thì màu").
+ * THE BRAND ACCENT (0.64.56).
  *
  * An app may let a tenant pick ONE accent colour, any colour. The Grammar alone turns that one hex into every accent token it paints with,
  * in light AND dark mode, so no app ever writes a Grammar or HeroUI variable itself. This file is the pure part: colour maths (sRGB,

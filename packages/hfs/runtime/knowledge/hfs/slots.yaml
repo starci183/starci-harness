@@ -716,7 +716,7 @@ slots:
     profiles: [app]
     # Production delivery tooling for the app's own processes: compose files, Caddyfile, *.env.example and ops shell scripts.
     # An app keeps its encrypted custody in app.starcistacks; R06 scans every file here. deploy/k3s/ holds the one install script of a
-    # self-hosted distribution (R453, owner decision 2026-12-10); its shellcheck is the distribution check.
+    # self-hosted distribution (R453); its shellcheck is the distribution check.
     path: "deploy/"
     presence: optional
     tracked: tracked
@@ -726,7 +726,7 @@ slots:
   - id: app.dist-chart
     since: 3.44.0
     profiles: [app]
-    # The Helm chart of a self-hosted distribution (owner decision 2026-12-10, contexts/project/production.md "Infrastructure the project runs", R453): one chart per
+    # The Helm chart of a self-hosted distribution (contexts/project/production.md "Infrastructure the project runs", R453): one chart per
     # app at charts/<chart>/ (Chart.yaml, values.yaml, templates/), Helm 3, published as an OCI artifact. The app's own Swarm and compose environments stay in .starcistacks.
     path: "charts/<chart>/"
     presence: optional
@@ -998,7 +998,7 @@ slots:
     # `nivoos package build` writes, at packages/<package>/, authored with the nivoos SDK. It is a root workspace package (its own package.json) that no side imports and
     # whose seed `nivoos package check` proves (HFS_NIVOOS_PACKAGE_CHECK), whose source the SDK authoring lint profile judges (`lintProfile: nivoos` of
     # @starci/eslint-canon-be), whose every cell and flow has a spec beside it (HFS_NIVOOS_SPEC_MISSING) and whose logic the back end's unit run measures at the
-    # business bar (owner 2026-11-25, BE-TEST-13; its specs are not the canon's unit-beside kinds, so `tests` stays none). A folder of packages/ that depends on the SDK and is not declared is HFS_NIVOOS_UNDECLARED.
+    # business bar (BE-TEST-13; its specs are not the canon's unit-beside kinds, so `tests` stays none). A folder of packages/ that depends on the SDK and is not declared is HFS_NIVOOS_UNDECLARED.
     path: "packages/<package>/"
     declaredBy: nivoos
     lintProfile: nivoos

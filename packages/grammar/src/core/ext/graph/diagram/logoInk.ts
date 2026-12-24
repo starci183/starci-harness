@@ -116,7 +116,7 @@ export interface LogoPaint {
 }
 
 /**
- * The paint of a built-in logo (owner 2026-11-28: "logos render in their brand colours", Express drawn grey was the bug): the brand hex ALWAYS, never the
+ * The paint of a built-in logo ("logos render in their brand colours", Express drawn grey was the bug): the brand hex ALWAYS, never the
  * node's ink. On the plain chip while it keeps `LOGO_PLATE_BELOW` (2:1) against it, which every mid-tone brand does (Docker's blue, Redis's red on a
  * light chip); under it (Express and Next.js black on a dark chip, React and JavaScript pale on a light one) the chip becomes the inverse plate, the
  * foreground's tint, where the same hex stands out, provided it keeps that contrast there too. Undefined (the ink) only when neither surface holds it, when

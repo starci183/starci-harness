@@ -2,7 +2,7 @@
 
 Law module: `one-control-size.ts`. Finding code: `FE_ONE_CONTROL_SIZE`. Knowledge: `contexts/ui/scale.md#one-control-size`.
 
-Every Grammar control has ONE size, the field height 40 (`--starci-core-field-min-height`), wherever it stands: a page head, a toolbar, a form, a card, a drawer, a pane head, a phone, on the same row as other controls or not (owner 2026-12-02: "button cũng thế, k có button nhỏ hơn"). Since `@starci/grammar` 0.64.49 the deprecated `size="sm"` renders exactly as the default, so the attribute says nothing; this rule keeps a new small control from being written. The rendered half is the DNA law `DNA-COMMON-ONE-CONTROL-SIZE` ([scale](../../../contexts/ui/scale.md) "One control size").
+Every Grammar control has ONE size, the field height 40 (`--starci-core-field-min-height`), wherever it stands: a page head, a toolbar, a form, a card, a drawer, a pane head, a phone, on the same row as other controls or not. Since `@starci/grammar` 0.64.49 the deprecated `size="sm"` renders exactly as the default, so the attribute says nothing; this rule keeps a new small control from being written. The rendered half is the DNA law `DNA-COMMON-ONE-CONTROL-SIZE` ([scale](../../../contexts/ui/scale.md) "One control size").
 
 ## `starci-grammar/one-control-size`
 

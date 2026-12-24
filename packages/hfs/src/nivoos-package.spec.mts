@@ -172,7 +172,7 @@ test('a declared package at packages/<name>/ is no service root, while the same 
   assert.deepEqual(placed(['biz/package.json']), ['biz/package.json'], 'a folder of the app root with a manifest is a service root, declared or not');
 });
 
-test('the coverage: a declared package is measured but its barrels and type modules (owner 2026-11-25), a plain package keeps the barrel and type rules', () => {
+test('the coverage: a declared package is measured but its barrels and type modules, a plain package keeps the barrel and type rules', () => {
   const read = (file: string): string | null => (file === 'hfs.json' ? JSON.stringify(declarationOf({ be: BE, nivoos: NIVOOS })) : null);
   const scopes = declaredPackageScopes(read);
   assert.deepEqual(scopes('packages/biz'), ['src/**/index.ts', 'src/**/*.types.ts', 'src/**/*-types.ts']);

@@ -22,13 +22,13 @@ export type PageHeaderBreadcrumbs = {
 }
 
 /**
- * One row of page tabs written as an object, the shape before the tuple (owner 2026-12-02): it is row 1, exactly `[tabs]`. Kept so every app that
+ * One row of page tabs written as an object, the shape before the tuple: it is row 1, exactly `[tabs]`. Kept so every app that
  * passes `tabs: { label, items, ... }` keeps working; new code writes the tuple.
  */
 export type PageHeaderTabs = Omit<SecondaryTabsProps, "appearance" | "inset">
 
 /**
- * The header's tab rows (owner 2026-12-02): `tabs` is a tuple, `[views]` or `[views, filter]`, and a third row is a type error. Row 1 switches the whole
+ * The header's tab rows: `tabs` is a tuple, `[views]` or `[views, filter]`, and a third row is a type error. Row 1 switches the whole
  * page and stands flush on the header's line; row 2 narrows the view row 1 shows, as compact filter tabs on the toolbar tier (its `lead`, its `end`
  * controls, its chips and "Xoá lọc", its phone sheet). The header draws both, so they stick together, share the inset and close on ONE hairline; the
  * active view only supplies row 2's data. `toolbar` is the same tier for filters that are not tabs, only when there is no row 2.
@@ -97,7 +97,7 @@ const slot = (content: ReactNode, isLoading: boolean, shape: "text" | "block" = 
  * The page header band: the trail, the page heading with its mark, status and summary, the page's commands, the level-1 page tabs and the toolbar
  * tier, on a surface band across the primary region.
  *
- * THE BAND IS FIXED, THE BODY SCROLLS (owner 2026-12-02). The band is sticky under the app bar on the solid surface; everything in it (trail, title,
+ * THE BAND IS FIXED, THE BODY SCROLLS. The band is sticky under the app bar on the solid surface; everything in it (trail, title,
  * description, actions, tabs, toolbar) stays while the page body scrolls under it. Its rhythm is the header's own: 16 above the trail, 12 from the
  * description to the tabs, the tabs flush on the line (0), 8 to the toolbar and 8 under it. The lines:
  * - row 1 alone: the band's bottom border IS the tab baseline, one line edge to edge of the region (the strip is hosted and draws none; the tab
@@ -105,7 +105,7 @@ const slot = (content: ReactNode, isLoading: boolean, shape: "text" | "block" = 
  * - row 2 or a `toolbar`: row 1 stands on the tab row's own full-width edge; the toolbar tier follows, its compact tabs drawing no line of their
  *   own, and the band's bottom edge under it is its ONE closing hairline, always drawn;
  * - no tabs and no toolbar: the band's bottom border is the divider between the header and the content, always drawn, edge to edge of the
- *   region (owner 2026-12-11).
+ *   region.
  *
  * The band's content sits in a `PageContainer` of the page's measure, so its edges are the content's edges by construction. Place the header first in
  * the primary region, outside the page's `PageContainer`; it is a plain `div`, never `<header>`, because the page banner belongs to the app bar.
@@ -188,7 +188,7 @@ export const PageHeader = ({
                                 </h1>
                                 {status === undefined ? null : <div className="starci-core-page-header-status" data-contract="GAP-2" aria-hidden={isLoading || undefined}>{slot(status, isLoading)}</div>}
                             </div>
-                            {/* The description is the line under the heading, then the facts (owner 2026-11-28: what the page is about reads before its counts). */}
+                            {/* The description is the line under the heading, then the facts (what the page is about reads before its counts). */}
                             {description === undefined ? null : <div className="starci-core-page-header-description" data-contract="FONT-2 TONE-2" aria-hidden={isLoading || undefined}>{slot(description, isLoading)}</div>}
                             {meta === undefined ? null : <div className="starci-core-page-header-meta" data-contract="FONT-1 TONE-2" aria-hidden={isLoading || undefined}><HeaderMetaHost>{slot(meta, isLoading)}</HeaderMetaHost></div>}
                         </div>

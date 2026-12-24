@@ -79,13 +79,13 @@ export type ItemLeading =
      */
     | { readonly icon: IconSource; readonly activity: TileActivity; readonly size?: never; readonly avatar?: never; readonly position?: never; readonly state?: never; readonly step?: never; readonly image?: never }
     /**
-     * A row of a subject that has its own picture (owner 2026-12-02, a workflow's uploaded image): the picture round inside the 40 tile, the plate of its
+     * A row of a subject that has its own picture (a workflow's uploaded image): the picture round inside the 40 tile, the plate of its
      * `activity` (C) or `state` (B) showing round it as its ring (`IconTile image`), so the row keeps the state's colour. Still; the status trails as an `InlineStatus`.
      */
     | { readonly image: TileImage; readonly activity?: TileActivity; readonly state?: MarkState; readonly size?: never; readonly avatar?: never; readonly icon?: never; readonly position?: never; readonly step?: never }
     | { readonly position: number; readonly format?: "ordinal" | "hash"; readonly size?: never; readonly avatar?: never; readonly icon?: never; readonly step?: never; readonly image?: never }
     /**
-     * A row whose place in an order is its number (0.64.11, owner 2026-11-28, law `DNA-COMMON-ICON-TILE-SIZE-BY-ROLE`: "1,2,3 → size 20; chỉ có icon mới 40"):
+     * A row whose place in an order is its number (0.64.11, law `DNA-COMMON-ICON-TILE-SIZE-BY-ROLE`):
      * the number on the round 20 item tile (`IconTile step size="item"`, neutral, or `accent` for the reader's current one), even when the row is pressed.
      * The leading column keeps the 40 tile's width, so the titles of a list that mixes numbered rows with icon rows (a locked lesson's lock) stand in one column.
      */
@@ -234,7 +234,7 @@ export type FigureAction = {
 }
 
 /**
- * A flag on a figure (0.64.72, owner 2026-12-11: no dot, a chip under the value): a short soft chip in the figure's foot, in the app's words, saying what to do
+ * A flag on a figure (0.64.72: no dot, a chip under the value): a short soft chip in the figure's foot, in the app's words, saying what to do
  * ("Cần cập nhật", "Kiểm tra ngay"). `tone` is stated (the Grammar `Badge` soft pair). The app passes it only when the figure needs the reader's attention
  * (a count above zero); the label and the value stay neutral.
  */
@@ -244,7 +244,7 @@ export type FigureFlag = {
 }
 
 /**
- * A figure's change against its last period (0.64.71, owner 2026-12-11 "A đi"): signed words such as "+12%" or "−4%" in a soft chip right after the
+ * A figure's change against its last period (0.64.71): signed words such as "+12%" or "−4%" in a soft chip right after the
  * value (the Grammar `Badge`, a chip of the soft pair: the only place a soft ramp paints in a figure). `tone` is stated, never inferred from the
  * sign: `success` for a good change, `danger` for a bad one (a cost that rose), `neutral` for no change or one that is neither.
  */

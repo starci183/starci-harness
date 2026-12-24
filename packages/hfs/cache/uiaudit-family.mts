@@ -1,5 +1,5 @@
 // uiaudit-family.mts - the local UI audit list of `starci app check --env local` (`--gate uiaudit`, contexts/project/gallery.md PROJECT-GALLERY-8): every gallery screen the diff touches since the
-// base that carries no passed audit in its screen.yaml. A UX/UI to-do list, never a gate (owner 2026-11-27): main.mts skips it under `--env prod`. Diff-only by construction: a screen the diff does not touch (its source, or its own audited screen.yaml) is grandfathered and never read, so the
+// base that carries no passed audit in its screen.yaml. A UX/UI to-do list, never a gate: main.mts skips it under `--env prod`. Diff-only by construction: a screen the diff does not touch (its source, or its own audited screen.yaml) is grandfathered and never read, so the
 // gate costs the touched screens alone and stores no record (a record per touched screen would only be churn in every lane's committed cache). A screen is touched when
 //   - its route's source changed (the page and the feature folders it imports, the same screen-to-source mapping as the gallery coupling), or
 //   - a file its route's page reaches through imports changed (a shared composite, a hook, a module, a workspace package, an imported catalog: screen-reach.mts, the

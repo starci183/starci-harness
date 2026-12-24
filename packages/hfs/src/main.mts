@@ -795,7 +795,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   }
   if (session !== undefined && selected.has('uiaudit')) {
     bodies.set('uiaudit', async () => {
-      // The UI audit is a local UX/UI helper, never a gate (owner 2026-11-27): a prod run (the hook, CI, the release gate) does not judge it at all.
+      // The UI audit is a local UX/UI helper, never a gate: a prod run (the hook, CI, the release gate) does not judge it at all.
       if (env !== 'local') {
         found.set('uiaudit', []);
         said.set('uiaudit', ['  ui audit: a local UX/UI to-do list (`--env local`), not judged under --env prod: it never refuses a push, a tag or a release']);

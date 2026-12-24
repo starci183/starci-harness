@@ -726,7 +726,7 @@
 
     /* ---------------------------------------------------------------- alert banner */
     /*
-     * One look, the tone's soft pair, like a big chip (owner 2026-11-22: "alert nói rõ là icon 24 soft-foreground trên nền soft thôi mà?"): the row is
+     * One look, the tone's soft pair, like a big chip: the row is
      * `--<tone>-soft` at full strength and its glyph, title and description are all `--<tone>-soft-foreground`, in every tone; no tile, no plate, no
      * shadow, no border, the surface corner (`--grammar-radius-surface`), 12 by 16 inset and a 12 gap. The glyph is the original Heroicons 24 outline mark at its
      * native size and stroke, pulled up 2px onto the centre of the 20px title line; pending's spinner is 24px too. The copy is the label.item role:
@@ -815,7 +815,7 @@
     }
 
     /*
-     * THE ALERT ACTION LOOK (0.55.1, owner 2026-11-23, "Chốt, làm luôn"): a Button inside a banner, in its actions or anywhere in its copy, takes the
+     * THE ALERT ACTION LOOK (0.55.1): a Button inside a banner, in its actions or anywhere in its copy, takes the
      * BANNER'S TONE, never a white or neutral outline on the tint. The fill is one step stronger than the banner's soft background: a film of the banner's
      * ink (its `--<tone>-soft-foreground`) over it, 10% at rest and 16% on hover and press, so it reads in light and dark and on an app's own tone alike.
      * The label is that ink at the button label weight (500, the label.item role); the box keeps Grammar's pill, size and focus ring. Every one of them
@@ -1039,7 +1039,7 @@
     .starci-core-skeleton-placeholder[data-shape="text"]:empty { inline-size: min(100%, 8rem); block-size: 1lh; }
 
     /*
-     * No tone while loading (owner, 2026-11-21: "cái khung đỏ cũng bỏ nhe!!! cùng về plain nè"): a card, a region, an alert or a button that is loading drops its
+     * No tone while loading: a card, a region, an alert or a button that is loading drops its
      * tone, keeping only the plain neutral surface and border; a skeleton has no border or ring of its own.
      */
     /* @grammar-owner: Alert */

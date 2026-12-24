@@ -64,7 +64,7 @@ const TUBE_ROOM = 64
 const TAG_LINE = 18
 
 /**
- * The muted lines under an architecture node's name (owner 2026-11-28): its port first (`:4001`), then its detail (a database's tables, a service's
+ * The muted lines under an architecture node's name: its port first (`:4001`), then its detail (a database's tables, a service's
  * files), one line each; none for a node of no kind. The canvas draws the same lines (`ShapeNode`).
  */
 export const metaLines = (node: DiagramNode): readonly string[] =>
@@ -133,8 +133,8 @@ const DECISION_ENTRY = "entry"
 
 /**
  * The branches of each decision (a diamond with two or more edges out), by edge id: the port it leaves by. An if/else (two) leaves by a vertex of the
- * diamond, as a FlowGraph decision does (owner 2026-11-23: "if else mới rẽ nhánh"): the first branch written straight on in the flow (the end vertex), the
- * second out of the side vertex. A switch (three or more, owner 2026-11-23) fans its exits left to right in the order written, the first out of the side
+ * diamond, as a FlowGraph decision does: the first branch written straight on in the flow (the end vertex), the
+ * second out of the side vertex. A switch (three or more) fans its exits left to right in the order written, the first out of the side
  * vertex, the last out of the other, the ones between along the slanted sides, the middle of an odd count straight on (`switchAt`); the default ("Khác")
  * is the one written last. Each answer's words stand on its own edge at its port, never beside a sibling's on one shared stub. A loop's decision keeps
  * its other side vertex for the back edge that returns to it.
@@ -242,7 +242,7 @@ export const END_SPREAD = 16
 const END_SAME = 4
 
 /**
- * Every edge of a diagram is its own line (owner 2026-11-24: separate, coloured edges, no merge points): two edges never leave or enter a node at one
+ * Every edge of a diagram is its own line (separate, coloured edges, no merge points): two edges never leave or enter a node at one
  * point. `spread`: the ends that share a point on a side of a node (or stand closer than END_SPREAD) are spread along that side, END_SPREAD apart, in the
  * order of where their other ends lie, so no two cross there. `clear`: an end whose first run lies along another edge's run (two lines a few pixels apart)
  * slides clear of it, when its side has room. Each end's first run (square to the side) moves with it, and so do its words when they stand on that run;

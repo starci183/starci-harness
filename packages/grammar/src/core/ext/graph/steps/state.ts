@@ -19,7 +19,7 @@ export interface StepRunStatus {
 }
 
 /**
- * The status pill on a step's top edge (owner 2026-12-02, final): the core's InlineStatus (the state's glyph and the app's words, "Xong · <1s") in a
+ * The status pill on a step's top edge (final): the core's InlineStatus (the state's glyph and the app's words, "Xong · <1s") in a
  * bordered pill seated on the edge, the surface fill and a 1px border in the state's tone (`stepStateTone`), the look of the edge-label pills. The step
  * moves its content down so its tile keeps 4px clear of it.
  */

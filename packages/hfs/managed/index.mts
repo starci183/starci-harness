@@ -473,7 +473,7 @@ export function componentsYaml(components: readonly { id: string; name: string; 
 
 /**
  * The managed be/jest.config.js option text of a coverage scope { roots, roles, files, excludes } and the canon's per-file floor (`perFile`, every metric of
- * every measured file, knowledge/sonar-gate.yaml overall.coverage.minPercent; owner 2026-11-25), laid out exactly as prettier lays it out (width 120, indent 4).
+ * every measured file, knowledge/sonar-gate.yaml overall.coverage.minPercent), laid out exactly as prettier lays it out (width 120, indent 4).
  */
 export function jestCoverageSource(coverage: { roots: string[]; roles: string[]; files: string[]; excludes: string[] }, floor: number = coverageBar().file): string {
   const list = (key: string, items: readonly string[]): string => {
@@ -692,7 +692,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
   const rootPackages = packagesCoverage(libraryPackageFolders(app, source), (folder) => source.packageScopes?.[folder] ?? null);
   const moduleDirs = rootPackages.folders;
   // A declared nivoos package is no library package (no build:modules, Sonar source or tsconfig path: its SDK is linked), but its logic is measured by the same
-  // unit run at the business bar (owner 2026-11-25, BE-TEST-13): it joins the packages of the jest coverage scope and of codecov.yml, in a component of its own.
+  // unit run at the business bar (BE-TEST-13): it joins the packages of the jest coverage scope and of codecov.yml, in a component of its own.
   const businessFolders = rootPackageFolders(source).filter(folder => (app.nivoosPackages ?? []).some(entry => `packages/${entry.name}` === folder));
   const business = packagesCoverage(businessFolders, (folder) => source.packageScopes?.[folder] ?? null);
   const measuredPackages: PackagesCoverage = { folders: [...moduleDirs, ...business.folders], files: [...rootPackages.files, ...business.files], excludes: [...rootPackages.excludes, ...business.excludes] };
@@ -759,7 +759,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     codecovExclusions: scope === APP_SCOPE ? ([...sonarCoverageExclusions(manifest, providers), ...measuredPackages.excludes] as string[]).map(glob => `  - ${JSON.stringify(glob)}`).join('\n') : '',
     codecovPaths: scope === APP_SCOPE ? ([...codecovPaths(manifest, providers), ...measuredPackages.folders.map(dir => `${dir}/src/**`)] as string[]).map(glob => `          - ${JSON.stringify(glob)}`).join('\n') : '',
     codecovComponents: scope === APP_SCOPE ? componentsYaml([...coverageComponents(manifest, { ...source, apps: app.sides.be.apps, providers }), ...packageComponents(moduleDirs)]) : '',
-    // The coverage tiers (owner 2026-11-25): a component per tier at its bar; the modules are the app's declaration (sides.be.coverageTiers), the numbers the canon's.
+    // The coverage tiers: a component per tier at its bar; the modules are the app's declaration (sides.be.coverageTiers), the numbers the canon's.
     codecovTierComponents: scope === APP_SCOPE ? tierComponentsYaml(tierScopes({ roots: coverageScope(manifest, providers).roots, files: source.files, packageFolders: moduleDirs, businessFolders: business.folders, declaration: app.sides.be.coverageTiers, bar }), bar.patch) : '',
     codecovPatch: String(bar.patch),
     dependabotUpdates: dependabotUpdates(quality.dependabot),

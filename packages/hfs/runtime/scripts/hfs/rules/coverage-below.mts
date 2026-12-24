@@ -1,4 +1,4 @@
-// R273: an explicitly supplied lcov report proves the coverage bar of the canon (owner 2026-11-25, BE-TEST-13): every measured logic file reaches
+// R273: an explicitly supplied lcov report proves the coverage bar of the canon (BE-TEST-13): every measured logic file reaches
 // the per-file floor on lines, functions and branches, and each coverage tier (the modules hfs.json sides.be.coverageTiers puts in it, the default
 // tier the rest) reaches its own lines and branches bar as a whole. The numbers are knowledge/sonar-gate.yaml's (coverageBar), never restated here.
 // The denominator is the existing slot-derived coverage scope, never the source records present in the report.
@@ -287,7 +287,7 @@ export function coverageBelowReport({ repoRoot, files, all, repo, manifest, cove
     for (const problem of [...parsed.problems, ...problems]) reportFailure(problem);
     report.results = boundary.measured.map((file) => measuredResult(file, mapped.get(file), bar.file));
     for (const result of report.results.filter((entry: Parsed) => !entry.ok)) report.findings.push(found(HFS_COVERAGE_BELOW, result.path, `${result.path}: ${result.problems.join('; ')}; every measured logic file reaches ${bar.file}% lines, functions and branches`, { coverage: result.metrics }));
-    // The tiers (owner 2026-11-25): which module is in which tier is the app's declaration (hfs.json sides.be.coverageTiers), the default tier the rest.
+    // The tiers: which module is in which tier is the app's declaration (hfs.json sides.be.coverageTiers), the default tier the rest.
     // A business package (hfs.json sides.nivoos) is held to the business bar.
     const business = new Set<string>(((repo.nivoosPackages ?? []) as readonly { name: string }[]).map((entry) => `packages/${entry.name}`));
     report.tiers = tierResults(report.results, (repo.coverageTiers ?? repo.sides?.be?.coverageTiers) as TierDeclaration | undefined, bar, business);

@@ -28,7 +28,7 @@ export interface SonarGate {
   readonly duplicationMaxPercent: number;
 }
 /**
- * The targets of codecov.yml, in percent. The project target may be `auto`, the canon's ratchet (owner 2026-11-25, `knowledge/sonar-gate.yaml`
+ * The targets of codecov.yml, in percent. The project target may be `auto`, the canon's ratchet (`knowledge/sonar-gate.yaml`
  * `overall.coverage`, `project: ratchet`): the project never drops below its base commit. The patch target is always a number.
  */
 export interface CodecovTargets {

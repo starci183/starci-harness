@@ -11,7 +11,7 @@ import { Icon } from "../Icon/index.js"
 import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
 
 /**
- * THE FOUR LOOKS (owner, 2026-11-22: "chỉ có danger, border, và primary thôi, k có tertiary nữa"; `link` approved 2026-12-02: "icon as link").
+ * THE FOUR LOOKS (there is no tertiary).
  * A Button is exactly one of:
  *
  *   - `primary`: solid, the ONE main action of a card or region (the CTA; at most one per region, law `DNA-COMMON-ONE-PRIMARY-PER-REGION`, and lint `single-commit-per-render` counts it);
@@ -19,7 +19,7 @@ import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
  *   - `danger`: a destructive action (delete, disconnect, stop for good);
  *   - `link`: paints nothing in any state (no background, border, shadow or hover tint): its content is clear at rest and dims to 0.6 on hover and press,
  *     the cursor is a pointer, keyboard focus keeps the focus ring, selected (`isActive`) is the accent ink, disabled is 0.3. ONLY for a button in a TIGHT
- *     spot (owner 2026-12-03): a per-row or per-cell action repeated down a list or table, an action in a narrow frame head (explorer head, side panel tab
+ *     spot: a per-row or per-cell action repeated down a list or table, an action in a narrow frame head (explorer head, side panel tab
  *     strip, pane head), an action inside another control (attach, mic in an input or the composer), one of several same-kind icon actions side by side.
  *     Page header actions, dialog and form footers, an empty state's call to action and a single row action a person must take now are `border` or
  *     `primary` (lint `starci-grammar/link-placement` warns). Same 40 box as every control (DNA-COMMON-ONE-CONTROL-SIZE).
@@ -30,7 +30,7 @@ import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
  */
 export type ButtonVariant = "primary" | "border" | "danger" | "link"
 /**
- * ONE control size (0.64.49, owner 2026-12-02: "button cũng thế, k có button nhỏ hơn"; law DNA-COMMON-ONE-CONTROL-SIZE): `md` is the one
+ * ONE control size (0.64.49; law DNA-COMMON-ONE-CONTROL-SIZE): `md` is the one
  * height, 40, wherever the button stands (a page head, a toolbar, a card, a row, a drawer, a phone); `lg` (48) is the landing hero step.
  */
 export type ButtonSize = "md" | "lg"
@@ -47,7 +47,7 @@ export type ButtonLook =
     | {
         readonly variant: "primary"
         /**
-         * The colour of the solid fill (0.55.0, owner: "button phải là màu tương ứng, ko phải border"): `--<tone>` inked `--<tone>-foreground` (HeroUI ships
+         * The colour of the solid fill (0.55.0): `--<tone>` inked `--<tone>-foreground` (HeroUI ships
          * no success, warning or info variant, so Grammar paints its primary). Default: the accent. Not with `ground`.
          */
         readonly tone?: ButtonTone
@@ -105,7 +105,7 @@ type ButtonBase = {
 }
 
 /**
- * THE BUTTON-ICON RULE (owner, 2026-11-09). Only the PRIMARY button (`variant="primary"`, the CTA) carries a leading icon: it may show what
+ * THE BUTTON-ICON RULE. Only the PRIMARY button (`variant="primary"`, the CTA) carries a leading icon: it may show what
  * it does at its start (`startGlyph`, or the app's own `startContent`). Every other Button (`border`, `danger`, a suggestion pill, a row
  * action) is text only, and the types refuse a start icon on it. A Button that LEADS somewhere ends with
  * Grammar's arrow (`endArrow`); the arrow is not an icon under this rule, so any look may use it, but a Button never carries the

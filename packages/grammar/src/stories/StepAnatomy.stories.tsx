@@ -27,7 +27,7 @@ import { stepShapePorts, stepShapeSize } from "../core/ext/graph/steps/stepShape
 import '../core/ext/graph/styles.css';
 
 /**
- * THE WORKFLOW NODE ANATOMY (owner-locked 2026-12-08, rule 7 2026-12-18), every rule drawn on every node shape (a card, the if diamond, the switch hexagon,
+ * THE WORKFLOW NODE ANATOMY, every rule drawn on every node shape (a card, the if diamond, the switch hexagon,
  * a parallel, a wait, the loop node) and MEASURED on the rendered page by each story's `play` (the numbers land in `window.__stepAnatomy`):
  * 1. ONE badge slot, centred on the top border (a diamond's top vertex) and straddling it: the run status in the run view, the edit tag in the editor (one
  *    of them, by priority: problem, changed, new). The wire in ends at the top of whichever chip is shown.

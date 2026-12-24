@@ -151,7 +151,7 @@ function declarationSideProblems(side: Parsed, value: Parsed, names: Parsed): st
   const at = `sides.${side}`;
   if (!isPlainObject(value)) return [`${at} must be an object`];
   for (const key of Object.keys(value)) if (!['apps', 'optionalSlots', 'patterns', 'kinds', 'connections', 'reads', 'extraPackages', 'grammar', 'backing', 'dbFunctions', 'sqlPassThrough', 'engineOwned', 'ddlRenderers', 'receiptPorts', 'coverageTiers'].includes(key)) bad.push(`${at} has unknown key ${key}`);
-  // Which measured module is held to which coverage tier (owner 2026-11-25, BE-TEST-13): the app's own declaration, the numbers the canon's.
+  // Which measured module is held to which coverage tier (BE-TEST-13): the app's own declaration, the numbers the canon's.
   if (value.coverageTiers !== undefined) bad.push(...(side === 'be' ? tierDeclarationProblems(value.coverageTiers) : [`${at}.coverageTiers belongs to the be side`]));
   if (value.dbFunctions !== undefined && (side !== 'be' || !dbFunctionsOk(value.dbFunctions, { bare: true }))) bad.push(`${at}.dbFunctions belongs to the be side and lists {name, reason} database functions, each schema-qualified (schema.name, never pg_catalog) or a bare pg built-in of the canon's list, with unique names`);
   if (value.sqlPassThrough !== undefined && (side !== 'be' || !sqlPassThroughOk(value.sqlPassThrough))) bad.push(`${at}.sqlPassThrough belongs to the be side and lists {file, reason} files relative to the side folder, forward slashes, unique, each with the reason its SQL text is not the app's own`);

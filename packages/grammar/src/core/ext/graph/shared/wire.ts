@@ -20,7 +20,7 @@ export interface StepWireProps {
     /** A wire the run went along (solid, success green), or one it did not take (dashed, faded). Left out, the plain solid line. */
     readonly run?: "taken" | "untaken"
     /**
-     * The state of the step this wire leads to, in a run (owner 2026-12-07: "lúc đang chạy đường nối phải theo màu node"): a taken wire takes that step's
+     * The state of the step this wire leads to, in a run: a taken wire takes that step's
      * tone (`stepStateTone`), so the road into a running step is the info blue of its outline, into a step waiting on approval the warning tone, into a
      * failed one danger, into a done one success green. Left out, a taken wire is success green.
      */

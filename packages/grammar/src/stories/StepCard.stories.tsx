@@ -150,7 +150,7 @@ const LINES: readonly (StepCardText & { readonly id: string; readonly kind: 'act
 ];
 
 /**
- * Look at (owner 2026-12-02): the name in the medium weight on up to TWO lines, the description under the head in the secondary ink at the caption size on
+ * Look at: the name in the medium weight on up to TWO lines, the description under the head in the secondary ink at the caption size on
  * up to TWO lines, an ellipsis only past that; each frame is exactly as tall as its words (`stepCardHeight(0, props)`: 96 for the first three, taller
  * for the kind line, the two-line name, the two-line description and the badge's footer row), so no empty space under a one-line name and no words cut by
  * the frame. The description (12/17, muted) stands in the name's column beside the tile; the mode badge on its own footer row 8px under it, right-aligned.
@@ -176,7 +176,7 @@ const RUN_CARDS: readonly (StepCardText & { readonly id: string; readonly kind: 
 ];
 
 /**
- * Look at (owner 2026-12-02, final): one state, one colour. Done: a success-green frame AND a green status pill; error: a danger-red frame and a red pill;
+ * Look at (final): one state, one colour. Done: a success-green frame AND a green status pill; error: a danger-red frame and a red pill;
  * running info, waiting warning; a step the run has not reached: a dashed neutral frame. The pill is a bordered pill seated on the top edge (its border
  * and words the state's colour, the surface fill), the head lower so the tile keeps 4px clear of it. Each long description wraps to two lines and ends in
  * an ellipsis in the name's column; the mode badge stands on its own footer row. Every frame is `stepCardFrame(status)` at `stepCardHeight(0, props)`.
@@ -194,7 +194,7 @@ export const StateColours: Story = {
 const TRIGGER_WORDS = { triggerLabel: (count: number) => `${String(count)} trigger` } as const;
 
 /**
- * Look at (owner 2026-12-02, final: every step is a door a run may enter with its input), the setup view: a step no automatic trigger points at
+ * Look at (final: every step is a door a run may enter with its input), the setup view: a step no automatic trigger points at
  * (`triggers` left out, or `0`) draws nothing extra; a step with automatic triggers (`3`, `1`) seats the bordered pill "3 trigger" with the bolt on its
  * bottom edge, left-aligned, mirroring the status pill. Only a pill reserves room in the frame; the next wire leaves below it (`stepCardPorts`).
  * Pressing a pill prints `onTriggersPress`.

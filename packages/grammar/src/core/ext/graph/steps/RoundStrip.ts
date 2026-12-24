@@ -44,7 +44,7 @@ export interface RoundStripProps {
 export type Item = { readonly kind: "round"; readonly round: LoopRound } | { readonly kind: "gap"; readonly key: string }
 
 /**
- * The rounds of a loop, the strip the app puts above the loop's body subgraph (owner 2026-12-02): one round 20 status tile per round (identity-mark (B)
+ * The rounds of a loop, the strip the app puts above the loop's body subgraph: one round 20 status tile per round (identity-mark (B)
  * at the item size: done, running, waiting, error, skipped, not run), numbered under it; the selected round outlined, a press selects a round
  * (`onSelect`). A long loop never draws every round: past `ROUND_STRIP_MAX` it shows the first three, "…", the current and the selected, "…", the last.
  * After the rounds, the counts by state ("Xong 30 · Lỗi 1") and, when a round failed, the jump to the next failed one; under them the selected round's

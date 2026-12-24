@@ -6,7 +6,7 @@ import { RowMore } from "../core/RowMore.js"
 import { BellGlyph, Matrix, SettingsGlyph, State, familyScope, noop } from "./fixtures.js"
 
 /**
- * ONE CONTROL SIZE (0.64.49, owner 2026-12-02: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay lệch hàng; button cũng
+ * ONE CONTROL SIZE (0.64.49: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay lệch hàng; button cũng
  * thế, k có button nhỏ hơn"). Every control stands at the field height, 40, side by side: the fields, every Select appearance, the three Button looks,
  * the icon-only and ghost row buttons, the add chip, the trigger rows and the press targets.
  * Then the rows that hold them: a toolbar, a section head, a list row, a nav item. Proof is this story and the law DNA-COMMON-ONE-CONTROL-SIZE.
@@ -139,7 +139,7 @@ export const RowsThatHoldAControl: Story = {
 /**
  * THE FOUR LOOKS (0.64.51; corrected 0.64.53): `primary`, `border`, `danger` and `link` side by side at the one 40 box, as a Button and as an IconButton;
  * `link` paints nothing in any state: clear at rest, its content 0.6 on hover and press, the accent ink when active, 0.3 when disabled, the focus ring kept.
- * Then WHERE `link` goes (owner 2026-12-03, only a TIGHT spot) beside where it never goes (page header actions, a dialog footer, an empty state's call,
+ * Then WHERE `link` goes (only a TIGHT spot) beside where it never goes (page header actions, a dialog footer, an empty state's call,
  * a row action a person must take now: `border` or `primary`).
  */
 export const FourLooksAtForty: Story = {

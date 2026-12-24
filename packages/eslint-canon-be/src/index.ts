@@ -203,7 +203,7 @@ export const rules: Record<string, RuleModule> = Object.fromEntries(
 )
 
 /**
- * The levels this canon asks for: every rule at `error` but the style rules of lib/config.ts `STYLE` (owner 2026-11-25), which ship at
+ * The levels this canon asks for: every rule at `error` but the style rules of lib/config.ts `STYLE`, which ship at
  * `warn`. There is no burn-down level; a bug or architecture rule with debt is fixed in the repositories before it ships, never published weaker.
  */
 export const recommended: Record<string, RuleEntry> = Object.fromEntries(
@@ -211,7 +211,7 @@ export const recommended: Record<string, RuleEntry> = Object.fromEntries(
 )
 
 /**
- * The level of every rule the canon config sets (its own rules and the borrowed ones), each `error` or `warn` (`STYLE`, owner 2026-11-25): the check cache
+ * The level of every rule the canon config sets (its own rules and the borrowed ones), each `error` or `warn` (`STYLE`): the check cache
  * of @starci/hfs replays a recorded finding at the level its rule has here, in the canon installed now.
  */
 export const levels: Readonly<Record<string, "error" | "warn">> = Object.freeze(

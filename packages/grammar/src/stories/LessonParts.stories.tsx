@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
 /**
- * LESSON PARTS (0.55.1, owner 2026-11-23). A lesson's diagrams are `Content/Lesson diagrams (0.55.1)` (the graph ext's canvas). A code block names its file, numbers its lines, marks a range and ends with a note. A glossary term
+ * LESSON PARTS (0.55.1). A lesson's diagrams are `Content/Lesson diagrams (0.55.1)` (the graph ext's canvas). A code block names its file, numbers its lines, marks a range and ends with a note. A glossary term
  * carries its one-line definition.
  */
 const meta: Meta = { title: 'Content/Lesson parts (0.55.1)', parameters: { layout: 'padded' } };

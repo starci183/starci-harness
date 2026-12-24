@@ -4,7 +4,7 @@ import { type HeroGlyph, HeroXCircle, HeroCheckCircle, HeroArrowPath, HeroEllips
 // The glyph of each run state: plain values, which a server component can read too.
 
 /**
- * The glyph of each run state (owner 2026-11-30, Heroicons outline): the same states as the subject tile, so tile, chip and mark agree. Running
+ * The glyph of each run state (Heroicons outline): the same states as the subject tile, so tile, chip and mark agree. Running
  * is the arrow-path, turning (still under reduced motion); every other glyph stands still.
  */
 export const RUN_STATE_GLYPH: Readonly<Record<TileActivity, HeroGlyph>> = {

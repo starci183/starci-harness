@@ -541,7 +541,7 @@ $defs:
           Where the images job builds: runner (default, the GitHub-hosted runner's own builder) or remote (the rootless BuildKit of a managed VPS,
           reached over ssh with the repository secrets STARCI_BUILDER_SSH_KEY, STARCI_BUILDER_HOST and STARCI_BUILDER_KNOWN_HOSTS that
           `starci vps build-key add` sets; when they are absent or the builder does not answer, the job builds on the runner). A build for
-          another architecture than linux/amd64 stays on the runner. buildkit-host (owner 2026-12-11): with ci.runner self-hosted or variable,
+          another architecture than linux/amd64 stays on the runner. buildkit-host: with ci.runner self-hosted or variable,
           the images job builds through the BuildKit daemon the app's own runner names in its environment variable BUILDKIT_HOST
           (`docker buildx create --driver remote`), with no fallback: a runner without it fails the job by name; on the hosted image it is the runner's builder.
         enum: [runner, remote, buildkit-host]
@@ -1169,7 +1169,7 @@ $defs:
         description: >-
           A k3s environment only (R294; owner 2026-12-11 "Chỉ bạn được bấm"): who may deploy it, `actors` (GitHub logins). Alone, CI deploys it ONLY by a
           manual run of k3s-deploy.yml dispatched on a release tag (input `tag` = that tag) by one of `actors`; a tag push still builds and pushes the
-          images and charts and deploys nothing. With auto: true beside it (owner 2026-12-20), ci.yml also deploys every green release tag one of `actors`
+          images and charts and deploys nothing. With auto: true beside it, ci.yml also deploys every green release tag one of `actors`
           pushed, after its preflight and the images. The first step of every job refuses another event, actor (github.actor and github.triggering_actor)
           or tag before any secret is read. Needs deploy.remote and custody environment.
         type: object

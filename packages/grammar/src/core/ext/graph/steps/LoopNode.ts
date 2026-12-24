@@ -77,7 +77,7 @@ export interface LoopNodeProps extends StepSetupSlots, StepTriggerSlots {
 }
 
 /**
- * A loop of a step graph as ONE compact node (owner 2026-12-02: "không cần giải thích từng bước"): the round 40 tile with the loop's glyph on the state's
+ * A loop of a step graph as ONE compact node: the round 40 tile with the loop's glyph on the state's
  * plate, the name, one condition line and a chevron that says it opens; in a run the state chip on the top edge. No body rows, no round dots and no back
  * edge: the body is drawn only in the subgraph the app opens on `onLoopOpen`, with the same shapes (a loop inside it is again one compact node), and the
  * rounds in a `RoundStrip` above that subgraph. Leaving the loop goes on down the main road (`next`), or out of its right side when an `until` runs out

@@ -329,8 +329,7 @@ export interface ModelEndpoint {
 }
 
 /**
- * Every endpoint of a service across the machines that host it, in the order a router tries them: `local` first (the owner's PC: "fallback lẫn vps
- * lẫn máy thầy nếu máy thầy k mở thì về vps!"), then the others in settings.yaml order.
+ * Every endpoint of a service across the machines that host it, in the order a router tries them: `local` first (the owner's PC), then the others in settings.yaml order.
  */
 export const endpointsOf = (catalog: HostRoles, machines: Readonly<Record<string, Machine>>, id: string): ModelEndpoint[] => {
     const service = roleService(catalog, id)

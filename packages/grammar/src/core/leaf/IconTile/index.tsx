@@ -34,16 +34,16 @@ type IconTileShared = NoChildren & {
      * The tile by the place it leads (the icon table, ramps.css): `row` (default) the 40 round tile, with a 20 glyph, leading a list row (a run,
      * a document); `head` the 48 round tile, with a 24 glyph, leading a page head or an empty state. A status mark is the round 40, or the
      * round 20 of `item`.
-     * `item` (owner 2026-11-28: "icon tile 24", then "size = 20"): the round 20 tile that leads ONE LINE of a checklist (what a case must hold, what a lesson teaches),
+     * `item`: the round 20 tile that leads ONE LINE of a checklist (what a case must hold, what a lesson teaches),
      * with a 12 glyph or the item's number, and the 20 subject tile (`activity`) of a workflow named inside a line of text (0.64.17); never a list
      * row's or a page's tile. A status mark at this size that has not run (`notRun`, `skipped`)
-     * is the empty circle alone, no glyph inside it (owner: "chưa chạy là hình tròn thôi").
+     * is the empty circle alone, no glyph inside it.
      */
     readonly size?: IconTileSize
 }
 
 /**
- * The tiles of the icon table, picked by one question (owner 2026-11-28, chốt; contexts/ui/components/identity-mark.md "IconTile sizes"): can the
+ * The tiles of the icon table, picked by one question (chốt; contexts/ui/components/identity-mark.md "IconTile sizes"): can the
  * reader press what it leads? `head` 48: the identity beside a page title or in an empty state. `row` 40: a row pressed or selected in a list
  * (an accordion section's head, a navigation row). `item` 20: a mark riding one line of content the reader only reads (a procedure's steps, a
  * run's stages, conditions, what a lesson teaches, the parts of an open row). Pressable 40, read only 20, page head 48.
@@ -62,7 +62,7 @@ type IconTileIdentity = IconTileShared & {
 }
 
 /**
- * (D) A step tile (owner 2026-11-27 "icon tile cũng hỗ trợ số trong mình chứ? để làm step by step"): the step's NUMBER on the same plate and tone
+ * (D) A step tile: the step's NUMBER on the same plate and tone
  * as an identity tile, for a step-by-step list or `StepSequence`. Defaults to the round 20 `item` tile for inline checklists; callers or a parent
  * host (`StepHostContext`, e.g. `StepSequence`) may place it on the existing place ramp (`item` 20, `row` 40, `head` 48). The numeral is the
  * Grammar's own font in tabular figures. Read as `ariaLabel`, default `Step N`. The intended look: focal or current step `tone="accent"`, ordinary
@@ -72,7 +72,7 @@ type IconTileStep = IconTileShared & {
     /** The step's number, a whole number from 1 to 99 (a value outside is clamped, a fraction dropped). */
     readonly step: number
     /**
-     * Where the reader stands on this step (owner 2026-12-02), for a procedure, a Stepper or a checklist: `current` the number on the info soft plate (the step
+     * Where the reader stands on this step, for a procedure, a Stepper or a checklist: `current` the number on the info soft plate (the step
      * in progress), `done` the bare check on the success soft plate, `todo` a step not reached yet: the outline circle alone with the number inside it (no
      * plate, no ring inside). Left out, the number on the plate of `tone` (a numbered list that is no progress: the lessons of a course).
      */
@@ -98,7 +98,7 @@ export type TileActivityMotion = "pulse" | "none"
  * `item` (20) riding a line of text (a workflow named inside a sentence, a chip). `tone` is the activity's, never the app's.
  */
 /**
- * The subject's own picture on its tile (owner 2026-12-02, a workflow's uploaded image): the image, round and covering, inside the tile, with the state's soft
+ * The subject's own picture on its tile (a workflow's uploaded image): the image, round and covering, inside the tile, with the state's soft
  * plate showing round it as its ring, so a row with a picture keeps the colour of what it is doing. Still, like every subject tile (one motion per running
  * thing). `alt` is the app's words; "" for a picture the row's title already names.
  */
@@ -176,7 +176,7 @@ const TONE_CONTRACT: Partial<Record<IconTileBuiltInTone, string>> = {
 }
 
 /**
- * Soft-tone icon tile: an outline icon on a round `row` (40) or `head` (48) plate (the icon table, owner 2026-11-23; round since 2026-11-29), with its tone pair and loading geometry.
+ * Soft-tone icon tile: an outline icon on a round `row` (40) or `head` (48) plate (the icon table; round since 2026-11-29), with its tone pair and loading geometry.
  * With `state` it is the status mark (B) of the status-mark rule, contexts/ui/components/identity-mark.md; with `activity` the subject tile (C);
  * with `step` the step tile (D), its number on the identity plate.
  */
@@ -205,7 +205,7 @@ export const IconTile = (props: IconTileProps) => {
         // At the checklist's 24 a line not run yet is the empty circle alone: its plate is the outline, no ring drawn inside it.
         // Waiting at 20 is a warning beside the check and the x (a verdict, a person's turn): the bare exclamation mark on the warning plate, never an empty circle, which
         // reads as a box nobody ticked. A `Stepper` keeps its own empty ring for a paused step.
-        // Running at 20 is the circle itself turning (owner 2026-11-28: "quay xung quanh cái tròn"), drawn by its own edge, no glyph inside.
+        // Running at 20 is the circle itself turning, drawn by its own edge, no glyph inside.
         const isWarning = isItem && state === "waiting" && markerHost === false && source === undefined && image === undefined
         const isEmpty = isItem && !isWarning && source === undefined && image === undefined && (state === "notRun" || state === "skipped" || state === "waiting" || state === "running")
         return (

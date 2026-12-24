@@ -48,7 +48,7 @@ const fitsThird = (item: Figure): boolean => {
 }
 
 /**
- * The strip a `Section kind="figures"` holds, FLAT wherever it stands (the page, a pane, a drawer; owner 2026-12-11, "A đi"): two to five key
+ * The strip a `Section kind="figures"` holds, FLAT wherever it stands (the page, a pane, a drawer): two to five key
  * figures, each a muted label over a large foreground value, with no tile, no ground, no outer border and no shadow: only a thin hairline parts two
  * figures. It answers its own width, not the viewport's: one row from 40rem, 2 x 2 from 18rem, one column below. Three figures are one row or one
  * column, never 2 + 1: a row from 30rem, and on a phone when their words fit (`fitsThird`). A figure's `delta` is a soft chip right after the value (0.64.71).

@@ -5,7 +5,7 @@ import { triggersPill } from "../StepCard.js"
 import { triggersWords } from "./triggersWords.js"
 
 /**
- * The triggers pill every step shape and loop node shares with `StepCard` (owner 2026-12-02, final: every step is a door a run may enter): how many
+ * The triggers pill every step shape and loop node shares with `StepCard` (final: every step is a door a run may enter): how many
  * automatic triggers point at the step, the app's words for the count, and the press that opens the app's drawer. The pill is the card's own
  * (`triggersPill`): the bolt and "3 trigger" in a bordered pill seated on the bottom edge; 0, no words or no count draws nothing.
  */

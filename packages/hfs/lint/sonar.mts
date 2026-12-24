@@ -10,8 +10,8 @@
 // on the first source file of sonar.sources and its message names the real path, so no finding is dropped.
 // The output is deterministic: rules sorted by id, issues by file, line, rule and message, so two runs over one tree are
 // byte-identical. Only an error is exported, since the gate fails on any imported issue: a finding of level `info` or `warning` (report-only) is not, and
-// neither is a linter warning (an ESLint message of severity 1, a stylelint warning of severity `warning`: a style rule of the canon, PROJECT-LINT-6,
-// owner 2026-11-25), which stays in the app check's own report. The gate's zero for errors is unchanged.
+// neither is a linter warning (an ESLint message of severity 1, a stylelint warning of severity `warning`: a style rule of the canon, PROJECT-LINT-6),
+// which stays in the app check's own report. The gate's zero for errors is unchanged.
 import fs from 'node:fs';
 import path from 'node:path';
 

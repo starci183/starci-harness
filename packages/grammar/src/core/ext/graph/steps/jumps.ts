@@ -8,7 +8,7 @@ import type { JumpSide, SplitJumpsOptions, SplitJumps, StepJumpNode, JumpPlace, 
 // Which links of a step graph are jumps and where they stand: plain values, which a server component can read too.
 
 /**
- * THE JUMP of a step graph (owner 2026-12-02, final): a road that goes back to an earlier step and is no loop (a wait's timeout returning to a Studio
+ * THE JUMP of a step graph (final): a road that goes back to an earlier step and is no loop (a wait's timeout returning to a Studio
  * step, a refusal sent back to the draft) is never drawn as a long wire running back up round the graph. Its source keeps its place in the main column;
  * a short horizontal connector leaves the source's right side, the road's words on it, into a small jump node: the target's small tile and its title
  * (muted, one line) over a small bordered "back" button with the return glyph. Pressing the button or the node fires `onJump(targetId)`, and the app pans
@@ -34,7 +34,7 @@ const connectorOf = (label: string | undefined, measure: Measure): number =>
     label === undefined || label === "" ? STEP_JUMP.connector : Math.max(STEP_JUMP.connector, measure(label).width - 20 + 16 + 16)
 
 /**
- * Takes a step graph's back links out (owner 2026-12-02, final): each back link (`options.isBack`, else its `back` flag) leaves the links, and its source
+ * Takes a step graph's back links out (final): each back link (`options.isBack`, else its `back` flag) leaves the links, and its source
  * gets an `aside` for its jumps (stacked `STEP_JUMP.gap` apart) and the longest of their connectors, on its right side unless a forward side road leaves
  * there (a wait's timeout, an if's no), then on its left. The source keeps its column and its ports; `placeJumps` reads the asides ELK laid out. Pure.
  * A NodeLoop is no back link (a loop is one compact node). `layoutSteps` runs it with the go-backs its first layout found.
@@ -114,12 +114,12 @@ export const placeJumps = <L extends LinkEnds>(split: SplitJumps<L>, layout: Flo
 }
 
 /**
- * THE LAYOUT OF A STEP GRAPH WITH ITS GO-BACKS (owner 2026-12-02, final: "fix the algorithm at its root"), top-down in the step density. The LAYOUT decides
+ * THE LAYOUT OF A STEP GRAPH WITH ITS GO-BACKS (final: "fix the algorithm at its root"), top-down in the step density. The LAYOUT decides
  * what goes back, never a separate walk: a first ELK run over every link breaks the cycles by the declared order of the steps (MODEL_ORDER, the nodes in
  * the order given) and every link whose target then stands above its source (its middle higher) and that closes a cycle is a go-back. Those leave the graph (`splitJumps`), each
  * source keeps room for its jumps beside it, and a second run lays out what remains: a graph with no cycle, so no edge goes up, every edge into a step meets
  * its one in-port in one trunk (mergeEdges), every word is an inline ELK label and every jump stands in room ELK reserved. One run when nothing goes back.
- * Then `straightenSteps` draws every forward road again straight or with one bend between the four ports of its two steps (owner 2026-12-07).
+ * Then `straightenSteps` draws every forward road again straight or with one bend between the four ports of its two steps.
  */
 export const layoutSteps = async <L extends LinkEnds>(nodes: readonly SizedNode[], links: readonly L[], options: { readonly measure?: Measure } = {}): Promise<StepsLaid<L>> => {
     const settings = { direction: "TB", density: "steps", ...(options.measure === undefined ? {} : { measure: options.measure }) } as const
@@ -152,7 +152,7 @@ export const layoutSteps = async <L extends LinkEnds>(nodes: readonly SizedNode[
     const split = splitJumps(nodes, links, { isBack: (link) => back.has(link), ...(options.measure === undefined ? {} : { measure: options.measure }) })
     // The first run stands only when nothing in it went up; else the graph without its roads back is laid out again, with no cycle to turn.
     const laid = upward.length === 0 ? first : await layoutLayered(split.nodes, split.links, settings)
-    // Every forward road drawn again as one straight run or one L between the four ports of its steps, its arrow on the target's chip (owner 2026-12-07).
+    // Every forward road drawn again as one straight run or one L between the four ports of its steps, its arrow on the target's chip.
     const layout = straightenSteps(split.nodes, split.links, laid)
     return { layout, split, jumps: placeJumps(split, layout) }
 }

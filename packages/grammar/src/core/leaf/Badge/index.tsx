@@ -67,7 +67,7 @@ const TONE_COLORS = {
     success: "success",
     warning: "warning",
     danger: "danger",
-    // Grammar's own pink (0.64.21, "Hỏi bạn": the agent asks the reader): the default Chip, painted with `--grammar-pink`'s soft pair
+    // Grammar's own pink (0.64.21: the agent asks the reader): the default Chip, painted with `--grammar-pink`'s soft pair
     pink: "default",
 } as const
 

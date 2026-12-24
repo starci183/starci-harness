@@ -26,7 +26,7 @@ manifest this package ships in `runtime/` (a byte copy of `knowledge/hfs/slots.y
 (`parserOptions.projectService`) over every `.ts/.mts/.cts/.js/.mjs/.cjs`, ignores `dist/`, `coverage/` and
 `node_modules/` only, `noInlineConfig` with unused-disable reporting, the borrowed typescript-eslint rules, every canon
 rule at `error` but the pure style rules of `STYLE` (`src/lib/config.ts`: array-type and the JSDoc and naming-form rules), which ship at
-`warn` (owner 2026-11-25, PROJECT-LINT-6), and `settings.starci.hfs` - the slot view each path-scoped rule asks (`src/lib/hfs.ts`). The factory takes
+`warn` (PROJECT-LINT-6), and `settings.starci.hfs` - the slot view each path-scoped rule asks (`src/lib/hfs.ts`). The factory takes
 no globs, ignores or rule overrides, and refuses a recommendation with any rule not at its canon level. A rule the standard no
 longer holds is deleted from the plugin; every rule that ships is on.
 

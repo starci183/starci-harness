@@ -155,7 +155,7 @@ export type ChartLegendItem = {
     readonly share?: string
 }
 
-/** A legend row's amount and share keep one line ("21 triệu", never "21" over "triệu"); only the label wraps (owner 2026-12-07). */
+/** A legend row's amount and share keep one line ("21 triệu", never "21" over "triệu"); only the label wraps. */
 const LEGEND_FIGURE_STYLE: CSSProperties = { flex: "none", whiteSpace: "nowrap" }
 /** The share column is as wide as "100%" and ends flush, so every row's amount and share stand in one straight column. */
 const LEGEND_SHARE_STYLE: CSSProperties = { ...LEGEND_FIGURE_STYLE, minInlineSize: "4ch", textAlign: "end" }

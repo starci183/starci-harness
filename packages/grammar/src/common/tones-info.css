@@ -1,5 +1,5 @@
 /*
- * The built-in INFO tone (0.55.0, owner 2026-11-22: "Thêm info mà? Mặc định có info chứ? Là màu xanh, tất cả grammar kế thừa đều có info").
+ * The built-in INFO tone (0.55.0).
  * HeroUI 3.2.6 ships no info token, so Grammar defines its own blue pair in the lowest layer: every family and every app inherits
  * `--info` and `--info-foreground` without writing a line, and an app that writes its own (unlayered, or later in the theme layer) wins;
  * its soft pair, like every tone's, is derived from `--info` by tones-soft.css. Info is "in progress / for your information"; accent stays the brand (selection, links,

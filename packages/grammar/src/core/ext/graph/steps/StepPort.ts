@@ -27,7 +27,7 @@ export interface StepPortProps {
 }
 
 /**
- * The app's handle at a step part's port in the Grammar look (owner 2026-12-02, decision 5), so an edit graph uses the same top-down shapes graph as the
+ * The app's handle at a step part's port in the Grammar look (decision 5), so an edit graph uses the same top-down shapes graph as the
  * view: an xyflow `Handle` with the port's id, a `target` for an entry (`isEntryPort`) and a `source` otherwise, on the side of the `LayoutPort`. Read-only
  * (no `editable`) it is hidden and not connectable, there only so the wires end on it; `editable`, it is a small ring dot on the surface (the accent ring
  * on hover) and `isConnectable`. Give it through the parts' `renderPort`: `renderPort={(port) => h(StepPort, { port, editable, onConnect })}`; the part

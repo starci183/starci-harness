@@ -3,8 +3,7 @@
 // (`considered`) and the UI audit (`audit`: builder, auditor, rounds of the ten lenses: seven core, three content). Pure functions: the validator (HFS_APP_GALLERY_SCREEN_INVALID, the document and its
 // audit block alike), the reader that gives the older rules the explanation they already know, the skeleton and brief of `starci app uiaudit run`, the new cycle of
 // `starci app uiaudit cycle`, and the converter from an explain.md.
-// The first pass is the baseline, later drift is evidence (owner, 2026-11-21, train 188, the version that wins): "lần đầu ghi screen.yaml thì phải audit đến pass ghi bằng chứng.
-// sau này sửa code trang nào hay k ưng trang nào chỉ đối chiếu với screen.yaml -> và có thể lan rộng ra để sửa hàng loạt nhưng lúc đó đủ luận điểm phản biện với thầy". So a touched
+// The first pass is the baseline, later drift is evidence: a touched
 // screen is judged until its audit first passes (2+ rounds, no lens open in the last, by an auditor who is not the builder); from then on its audit records `baseline` and nothing
 // about it blocks or warns: shots or code drifted since, later cycles and their open lenses are the reference a later fix compares against.
 import crypto from 'node:crypto';
@@ -47,7 +46,7 @@ export const LENS_MEANING: Readonly<Record<Lens, string>> = Object.freeze({
 /** The lenses a round carries: all ten, or the seven core ones for a round from before the content lenses. */
 export const lensesOf = (lenses: Readonly<Record<string, unknown>> | undefined): readonly Lens[] => (lenses !== undefined && CONTENT_LENSES.some((lens) => lens in lenses) ? LENSES : CORE_LENSES);
 /**
- * The layout lens's explicit checklist (owner, 2026-11-19: a phone header wrapped a label and drew buttons under 40px because the audit read a scaled-down full-page shot). Each item is
+ * The layout lens's explicit checklist (a phone header wrapped a label and drew buttons under 40px because the audit read a scaled-down full-page shot). Each item is
  * checked on the full-resolution crops at 390 and 1440, never on the shrunk full-page shot, and answered in the layout notes.
  */
 export const LAYOUT_CHECKLIST: readonly string[] = Object.freeze([

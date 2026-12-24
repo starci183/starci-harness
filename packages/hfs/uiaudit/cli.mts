@@ -1,7 +1,7 @@
 // cli.mts - `starci app uiaudit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]`, `starci app uiaudit cycle <area>/<screen> --reason <why>`
 // (reached as `starci audit run|cycle`; contexts/project/gallery.md PROJECT-GALLERY-8). The harness itself never calls a model: `run` prepares the round (the shot hashes taken now, the next round written as a
 // skeleton of ten open lenses in the screen's screen.yaml) and prints the brief an auditor agent, a different agent from the builder, reads and fills. The rounds are evidence
-// for later fixes, never a gate (owner, 2026-11-21): no check judges what the auditor wrote. `cycle` closes a cycle into `considered` and opens the next, the lawful way back
+// for later fixes, never a gate: no check judges what the auditor wrote. `cycle` closes a cycle into `considered` and opens the next, the lawful way back
 // after round 4.
 // Exit 0 done, 1 a screen could not be prepared, 2 bad usage.
 import fs from 'node:fs';

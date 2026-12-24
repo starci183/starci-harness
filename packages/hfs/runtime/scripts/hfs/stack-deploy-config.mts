@@ -294,7 +294,7 @@ function imageBuildArgs(c: Collector, at: string, block: Block, members: Set<str
 }
 
 /**
- * One image per sha (owner, 2026-11-21: "1 ảnh chỉnh theo môi trường chứ?"). Next.js inlines every NEXT_PUBLIC_* read at build time, so a public URL
+ * One image per sha. Next.js inlines every NEXT_PUBLIC_* read at build time, so a public URL
  * baked into the image ties it to one environment. An image that declares `runtimePublicEnv: true` keeps its NEXT_PUBLIC_* build values out of the
  * build: images.yml and `stack build-args` pass only the other keys, and the deploy hands the public ones to the service as runtime environment
  * (render.mts), where the app's server renders them into `window.__ENV` (@starci/next-data publicEnv). Without the opt-in both halves are what they were.
@@ -788,9 +788,9 @@ function k3sBlock(c: Collector, block: Block, probe: DeployProbe, members: Set<s
 const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/u;
 
 /**
- * `deploy.dispatch: {actors: [<login>...]}` of a k3s environment (owner 2026-12-11 "Chỉ bạn được bấm"): who may deploy it. Every job of
+ * `deploy.dispatch: {actors: [<login>...]}` of a k3s environment: who may deploy it. Every job of
  * k3s-deploy.yml refuses a run that another `github.actor` or `github.triggering_actor` started. Alone, it makes CI deploy only on a manual run
- * dispatched on a release tag by one of `actors`, never on a tag push. With deploy.auto beside it (owner 2026-12-20: releases reach prod by
+ * dispatched on a release tag by one of `actors`, never on a tag push. With deploy.auto beside it (releases reach prod by
  * themselves), ci.yml also deploys every green release tag that one of `actors` pushed, after the preflight and the images. Like deploy.auto, it
  * needs the Environment (custody environment) and deploy.remote.
  */
@@ -809,7 +809,7 @@ function k3sDeploy(c: Collector, block: Block, probe: DeployProbe, members: Set<
   const checks = verify(c, block.verify, new Set());
   if (checks.exec.length > 0) c.problem('deploy.verify.exec', 'runs a command inside a Swarm task; a k3s environment verifies with deploy.verify.http');
   // CI deploys a k3s environment only from a release tag, inside its GitHub Environment (deployment refs v* tags; required reviewers when approval
-  // reviewers, which GitHub Free refuses on a private repository: owner 2026-12-11, the gate is then who pushes the tag), over its sealed server (the
+  // reviewers, which GitHub Free refuses on a private repository: the gate is then who pushes the tag), over its sealed server (the
   // managed k3s-deploy.yml): auto needs the Environment (deploy.custody environment, never ci-key) and deploy.remote.
   if (block.dispatch !== undefined) dispatchBlock(c, block);
   if (block.auto === true) {

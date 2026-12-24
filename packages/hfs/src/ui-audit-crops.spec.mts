@@ -78,7 +78,7 @@ test('crops: a shot that is not an 8-bit PNG gives a note and no crop, and the b
   assert.match(brief, /control height.*40px/);
   assert.match(brief, /no wrapped label/);
   assert.match(brief, /overflow goes to the menu/);
-  // owner, 2026-11-21: buttons stay md 40 / sm 32 with no invisible hit area, so the lens never asks for a 44px tap target
+  // buttons stay md 40 / sm 32 with no invisible hit area, so the lens never asks for a 44px tap target
   assert.doesNotMatch(brief, /44px|tap target/u);
 });
 

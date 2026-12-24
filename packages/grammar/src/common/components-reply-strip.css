@@ -1,6 +1,6 @@
 @layer starci-grammar-common {
     /*
-     * ReplyStrip (0.55.1, owner 2026-11-23): the message an answer replies to, ONE compact line at the top inside the answer's bubble. A soft neutral ground
+     * ReplyStrip (0.55.1): the message an answer replies to, ONE compact line at the top inside the answer's bubble. A soft neutral ground
      * (the secondary surface), a `--grammar-reply-edge` bar on the start edge in the replied author's tone (the ink of the app's tone slot, a
      * person's muted ink), the glyph at 1em, the author in the medium weight, then the words muted and ellipsized. Caption size on every face, so it reads as
      * the answer's context, never as a second message.

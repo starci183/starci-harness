@@ -22,7 +22,7 @@ export type ExpandableProps = NoChildren & {
 const clampLines = (lines: number) => Math.min(12, Math.max(1, Math.floor(Number.isFinite(lines) ? lines : 3)))
 
 /*
- * The trigger is HeroUI's link as shipped (owner, 2026-11-21: "cái expandable làm link chứ ko phải làm nút", "link sao có cái border bọc như nút??"): its `link`
+ * The trigger is HeroUI's link as shipped: its `link`
  * class (what HeroUI's `linkVariants().base()` returns) on a native button, so it reads as a text link (no border, no background, no padding box, underline on hover) and acts as a disclosure control
  * (`aria-expanded`, `aria-controls`). The packaged sheet only resets the button's own box (`.starci-core-expandable-trigger`).
  */

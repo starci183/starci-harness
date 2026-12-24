@@ -37,7 +37,7 @@ export interface StarciCoverageMetrics {
  * The coverage scope the managed templates render from the slot manifest: the measured roots (a directory pattern per measured slot, a placeholder
  * folder written as a star), the logic roles measured in them, the logic files a slot declares (`logic`: a file that carries logic without a
  * logic-role suffix, measured like one), the directories inside a root that are never measured (each ending in a double star) and the per-file
- * floor every measured file reaches on every metric (`perFile`, the canon's number in @starci/hfs knowledge/sonar-gate.yaml; owner 2026-11-25).
+ * floor every measured file reaches on every metric (`perFile`, the canon's number in @starci/hfs knowledge/sonar-gate.yaml).
  */
 export interface StarciCoverageScope {
   readonly roots: readonly string[]

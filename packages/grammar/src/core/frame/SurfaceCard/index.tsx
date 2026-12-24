@@ -68,12 +68,12 @@ type Shell = {
      * Status tone of the card: on `body`/`spotlight` it draws the 1px edge in the tone's standard border token (`--<tone>-border`,
      * 0.55.0: "card chờ duyệt có viền vàng" is `tone="warning"`) while the fill stays the surface; on `tile` a non-neutral status
      * tone (`accent`, `success`, `info`, `warning`, `danger`) paints the tile's soft ground pair (`--<tone>-soft` / `--<tone>-soft-foreground`).
-     * On Core a `danger` card also glows: three beats when it arrives, then a faint rest (owner 2026-12-22); it says something is broken or blocked, never that it is important.
+     * On Core a `danger` card also glows: three beats when it arrives, then a faint rest; it says something is broken or blocked, never that it is important.
      * Always state the status in words too (a badge, a status, a needs-you line).
      */
     readonly tone?: SurfaceCardTone
     /**
-     * The ONE card on a page that waits on the reader right now (owner 2026-12-02): its edge stays the neutral `--border` all round, and the only colour is
+     * The ONE card on a page that waits on the reader right now: its edge stays the neutral `--border` all round, and the only colour is
      * one short solid streak in the strong colour of `tone` (`danger`, the default, or `warning`: `--danger`, `--warning`) travelling round the edge, one lap per
      * `--grammar-loop-highlight` (2.6 s). No tint, no glow, no tone border on the rest of the edge. Under reduced motion the streak stands still at the
      * top-left corner on a 2px neutral edge. At most one highlighted card per page (`DNA-COMMON-ONE-HIGHLIGHT-CARD`); say why in words too.

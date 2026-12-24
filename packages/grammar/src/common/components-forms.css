@@ -22,7 +22,7 @@
      * Fieldset) keep HeroUI's group order: legend or label, description, then the options or fields.
      */
     /*
-     * THE FIELD RULE (owner, 2026-11-09). One spacing contract for every control (Input, Select, NumberField, Textarea,
+     * THE FIELD RULE. One spacing contract for every control (Input, Select, NumberField, Textarea,
      * ComboBox, DatePicker, DateField, TimeField, SearchField, CopyField, CheckboxGroup, RadioGroup, Switch,
      * Checkbox, Slider):
      *   label -> control            = inline 8   (the label: md 14 / medium 500)
@@ -82,7 +82,7 @@
     }
 
     /*
-     * A field's label is plain text (0.64.64, owner 2026-12-10: "label mọi ô là chữ thường màu chữ chính"): the body size and the regular
+     * A field's label is plain text (0.64.64): the body size and the regular
      * weight in the main foreground, in every field (Input, Select, Textarea, ComboBox, the date and number fields, `Field`). Only the
      * help under the field (the caption role below) stays muted. A table column header keeps the label.field role (13 / 18 / 500, muted).
      */
@@ -148,7 +148,7 @@
     /* @grammar-owner: Textarea */
 
     /*
-     * Loading field (knowledge STATE-8; owner, 2026-11-21: "ý là đơn giản code ske là if else, if trả về Skeleton của heroui thôi chứ không đi sửa màu hay gì").
+     * Loading field (knowledge STATE-8).
      * A loading control draws HeroUI's own Skeleton shapes in the field's anatomy (`FieldSkeletonScope`), never its real control painted over: one fill and shimmer,
      * no border, no ring, no tone. This sheet only places and sizes the shapes; their look is the vendor's.
      */
@@ -320,7 +320,7 @@
         align-self: stretch;
         padding-inline: 0.75rem 0.25rem;
         overflow: hidden;
-        /* What is copied is a command, a key or a code: it reads in the code face (owner 2026-11-28 "code thì dùng mono font"). */
+        /* What is copied is a command, a key or a code: it reads in the code face. */
         cursor: text;
         user-select: text;
     }
@@ -596,7 +596,7 @@
     }
 
     /*
-     * THE BORDER BUTTON STANDS ON WHITE (owner 2026-12-02): the `border` look (Button and IconButton) is its 1px edge on the surface ground, never a grey
+     * THE BORDER BUTTON STANDS ON WHITE: the `border` look (Button and IconButton) is its 1px edge on the surface ground, never a grey
      * fill and never the ground behind it showing through; a header's actions read as one red primary and white bordered buttons beside it. Hover and
      * press keep the vendor's soft neutral. A button on a band ground (`ground`) keeps its own transparent look.
      */
@@ -782,7 +782,7 @@
     }
 
     /*
-     * A SWITCH HAS NO BORDER by default (owner, 0.36.2): HeroUI's native look. Off: a grey track with no outline, hairline or ring; on: the primary
+     * A SWITCH HAS NO BORDER by default (0.36.2): HeroUI's native look. Off: a grey track with no outline, hairline or ring; on: the primary
      * colour (the accent). The off track has its own hook (0.40.2, owner): `--starci-core-switch-track-off`, by default the foreground at 28% over the
      * surface (0.44.0: between neutral-300 and neutral-400 on white, so a compact 32x18 track reads on a white card with no app token), never
      * `--default`, which a white theme sets to the surface and which ghost hover shares. `--starci-core-switch-track-off-border` (default 0) lets a theme draw a hairline on it, as an
@@ -1042,7 +1042,7 @@
     }
 
     /*
-     * There is no compact field step (0.64.49, owner 2026-12-02, DNA-COMMON-ONE-CONTROL-SIZE): a single-line field is the one control size,
+     * There is no compact field step (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE): a single-line field is the one control size,
      * 40, in a form, a toolbar, a list head or a pane head alike.
      */
 

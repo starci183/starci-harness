@@ -219,7 +219,7 @@ test(`stack-deploy.yml is reusable and dispatchable, brakes on STARCI_DEPLOY_PAU
   assert.equal(run.env.PUBLIC_HOST, '${{ vars.PUBLIC_HOST }}');
   // Nothing but the server identity is a secret of a deploy: the transport is the sealed member vps-ci, and the log names no host.
   const secrets = [...text.matchAll(/secrets\.([A-Z_]+)/gu)].map((match) => match[1]);
-  // The age key, and the read-only seed token the deploy step clones a private data-set repository with (owner 2026-11-29).
+  // The age key, and the read-only seed token the deploy step clones a private data-set repository with.
   assert.deepEqual([...new Set(secrets)], ['SOPS_AGE_KEY', 'SEED_STANDARD_TOKEN']);
   assert.doesNotMatch(text, /VPS_SSH_KEY|VPS_KNOWN_HOSTS|VPS_HOST|VPS_USER/u);
   assert.match(text, /vps-ci/u);

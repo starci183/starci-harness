@@ -1,4 +1,4 @@
-// The image jobs of images.yml (owner 2026-12-13, after NIVO v0.0.29 ran 13 image jobs at once against the remote BuildKit and four failed on transient errors):
+// The image jobs of images.yml (after NIVO v0.0.29 ran 13 image jobs at once against the remote BuildKit and four failed on transient errors):
 // `ci.imageMaxParallel` caps the matrix (default 4, fail-fast false, a positive integer), and a TRANSIENT failure of the install, the key, the registry calls or the
 // build is retried (at most two more attempts, 30 s then 60 s) by generated bash; a real failure fails at the first attempt.
 import test from 'node:test';

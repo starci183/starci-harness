@@ -57,7 +57,7 @@ type PageCommonProps = {
     /** Unresolved page subject (STATE-8): passed to the header, which keeps its slots' boxes. The body owns its own loading. */
     readonly isLoading?: boolean
     /**
-     * The content zone is loading (0.52.3; owner, 2026-11-21): everything below the page header is skeleton edge to edge, section headings, labels and copy
+     * The content zone is loading (0.52.3): everything below the page header is skeleton edge to edge, section headings, labels and copy
      * included, with no tone and no empty copy; the shell, the breadcrumbs and the header's static parts stay real. Pass the already-gated flag (next-data
      * `useSkeletonGate`, `skeletonGate`): Page has no timer.
      */

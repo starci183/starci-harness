@@ -1,5 +1,5 @@
 /*
- * THE LESSON PARTS (0.55.1, owner 2026-11-23, StarCi Next lesson pages): CodeBlock, GradedChoice, Sidenotes and TableOfContents. Every
+ * THE LESSON PARTS (0.55.1, StarCi Next lesson pages): CodeBlock, GradedChoice, Sidenotes and TableOfContents. Every
  * colour, radius, type size and step is a Grammar token; the reading roles (ramps.css) carry the prose sizes.
  */
 @layer starci-grammar-common {

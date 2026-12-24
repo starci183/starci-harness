@@ -101,7 +101,7 @@ const statusChip = (status: FlowStatus, word: string): ReactElement =>
     )
 
 /**
- * The node's ONE badge slot, centred on its top border (owner 2026-12-18, rule 7; a diamond's top vertex): the run status, or, on a node with a `tag` and no
+ * The node's ONE badge slot, centred on its top border (rule 7; a diamond's top vertex): the run status, or, on a node with a `tag` and no
  * status of its own (a setup or editor view), the tag. No badge of a node sits in a corner.
  */
 const topSlot = (data: FlowRfNode["data"]): ReactElement =>
@@ -217,7 +217,7 @@ const makeNodeTypes = (Link: ElementType | undefined): NodeTypes => {
     }
 
     /**
-     * An end (owner 2026-12-02): a state machine's final state, a filled dark dot inside a ring (`FLOW_END`), entered at the ring, its reason (the node's
+     * An end: a state machine's final state, a filled dark dot inside a ring (`FLOW_END`), entered at the ring, its reason (the node's
      * label: "Xong", "Bị từ chối") as small words under it top-down or after it across. No chip, no card, no pill: an end does not run.
      */
     const endView = (data: FlowRfNode["data"], sourcePosition: Position | undefined, targetPosition: Position | undefined): ReactElement => {

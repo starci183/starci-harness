@@ -104,7 +104,7 @@ test('thresholds: a gate limit of the Sonar gate must equal the manifest, a floo
   assert.deepEqual(scan({ [file]: 'overall:\n  issues:\n    max: 4\n' }).map((entry) => entry.detail), ['overall.issues.max 4']);
 });
 
-test('thresholds: each coverage number of the Sonar gate keeps its own floor by its key path (owner 2026-11-25): the patch, the file, every tier', () => {
+test('thresholds: each coverage number of the Sonar gate keeps its own floor by its key path: the patch, the file, every tier', () => {
   const file = 'knowledge/sonar-gate.yaml';
   const tiers = (a: number, b: number, c: number, file50 = 50) => `overall:\n  coverage:\n    minPercent: ${file50}\n    tiers:\n      A:\n        lines: ${a}\n        branches: 80\n      B:\n        lines: ${b}\n        branches: 65\n      C:\n        lines: ${c}\n    business:\n      lines: 60\n`;
   assert.deepEqual(scan({ [file]: tiers(85, 75, 60) }), [], 'the canon numbers');

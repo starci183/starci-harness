@@ -61,7 +61,7 @@ export type GradedChoiceLocalProps = GradedChoiceCommon & {
 }
 
 /**
- * Server grading (0.55.1, owner 2026-11-23): the answer key never reaches the browser. A pick calls `onPick`; the app sends it, marks it
+ * Server grading (0.55.1): the answer key never reaches the browser. A pick calls `onPick`; the app sends it, marks it
  * `pendingId` while it is graded (every other answer waits), and passes back what the server answered in `verdicts`, by answer id. A
  * wrong verdict locks that answer with its reason; a correct one solves the question, and the answers never picked dim, each with its
  * `reason` verdict once the server released it.
@@ -86,7 +86,7 @@ const NO_VERDICTS: Readonly<Record<string, GradedChoiceVerdict>> = {}
 type OptionState = "open" | "wrong" | "correct" | "spent" | "pending"
 
 /**
- * COMPOSITE - `GradedChoice`: a question a learner answers until they find the right answer (owner 2026-11-23, a lesson's question). Each
+ * COMPOSITE - `GradedChoice`: a question a learner answers until they find the right answer (a lesson's question). Each
  * answer is a large plate with its key. A wrong pick locks that answer in the danger tone with its reason under it, and the learner picks
  * again; the right pick turns success with its reason, and every answer still open dims and locks. Grading is local (`isCorrect` on each
  * answer) or, with `grading="server"`, the server's: the app passes the verdicts it received, so no answer key is in the browser before a

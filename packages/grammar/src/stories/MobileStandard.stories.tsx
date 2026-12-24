@@ -4,7 +4,7 @@ import * as G from '../common/index.js';
 import { BookGlyph } from './fixtures.js';
 
 /*
- * THE MOBILE STANDARD (0.64.64, owner 2026-12-10: "chuẩn hóa ux ui cho mobile"). Every story here is drawn at a 360 or a 375 phone with no app CSS
+ * THE MOBILE STANDARD (0.64.64). Every story here is drawn at a 360 or a 375 phone with no app CSS
  * and no mobile prop: what it shows is what an app gets by default. Read each with the family toolbar on Core and Offset Pop, light and dark.
  * - Layout primitives: nothing reaches past the right edge, a long unbroken key breaks inside its card.
  * - Auth panel: the centred entry, the sign-in card at the full phone width, the field labels plain text, the eye a link-look icon button

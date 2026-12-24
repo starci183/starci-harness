@@ -3,7 +3,7 @@ import type { StepRunStatus } from "./state.js"
 // Which chip a step's top slot shows, as plain rules: no "use client", because a layout computed on the server asks them.
 
 /**
- * An edit tag of the editor (owner 2026-12-18, rule 7): `problem` ("Có lỗi"), `changed` ("Đã đổi") or `new` ("Mới"), the app's words through
+ * An edit tag of the editor (rule 7): `problem` ("Có lỗi"), `changed` ("Đã đổi") or `new` ("Mới"), the app's words through
  * `tagLabels`. A step shows ONE: the first of `STEP_EDIT_TAGS` it carries.
  */
 export const STEP_EDIT_TAGS = ["problem", "changed", "new"] as const
@@ -13,7 +13,7 @@ export type StepEditTag = (typeof STEP_EDIT_TAGS)[number]
 export type StepEditTagLabels = Readonly<Record<StepEditTag, string>>
 
 /**
- * The node's ONE badge slot, centred on its top border (owner 2026-12-18, rule 7), shared by `StepCard`, `StepShape` and `LoopNode`: in the run view
+ * The node's ONE badge slot, centred on its top border (rule 7), shared by `StepCard`, `StepShape` and `LoopNode`: in the run view
  * (`status`) it shows the run status chip; in the editor it shows the edit tag (`tags` with the app's `tagLabels`). When both are given, the run status
  * wins. No badge of a step ever sits in a corner.
  */

@@ -4,7 +4,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import * as G from '../common/index.js';
 
 /**
- * AN EXPANDABLE TABLE ROW (owner 2026-12-02; HeroUI's accordion): `DataTable` has no expansion state, so the app keeps which rows are open and puts a
+ * AN EXPANDABLE TABLE ROW (HeroUI's accordion): `DataTable` has no expansion state, so the app keeps which rows are open and puts a
  * `RowExpander` in the LAST cell, the caret at the row's END: one chevron, down when closed, turned up when open. It is a real button (`aria-expanded`), and
  * its press never presses the row. The detail is `renderDetail`: a row of its own under the record, across every column.
  */

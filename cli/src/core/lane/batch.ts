@@ -26,7 +26,7 @@ import type { GroupGate, LaneCandidate, PackageAt, PackageBump, SkippedLane } fr
 import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
- * `starci lane batch`: batch landing, a merge queue over the lanes that passed their own gate (owner 2026-12-18). Off unless `devSync.laneBatch.enabled`
+ * `starci lane batch`: batch landing, a merge queue over the lanes that passed their own gate. Off unless `devSync.laneBatch.enabled`
  * of this machine's settings is true; `lane gate` never reads the setting and never runs this code.
  *
  * 1. Collect: the ready lanes of the repository's worktrees in the lanes folder (pushed at HEAD by their green `lane gate --push`, clean, not landed), at most maxLanes.

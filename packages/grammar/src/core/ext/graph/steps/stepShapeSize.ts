@@ -7,7 +7,7 @@ import type { StepShapeKind, StepShapeText, StepShapePort } from "./StepShape.js
 // The size and ports of a step shape: plain values, which a server component can read too.
 
 /**
- * The control steps of a step graph that are drawn as a shape of their own, never as a card with rows (owner 2026-12-02, on the drawn mockups):
+ * The control steps of a step graph that are drawn as a shape of their own, never as a card with rows (on the drawn mockups):
  * - `if` a diamond: the main way (yes) leaves its bottom vertex, the other (no) its right vertex;
  * - `switch` a flat hexagon with its count ("3 nhánh"): ONE exit at its bottom-mid into a hollow split bar (`StepBar look="split"`), each case dropping
  *   from the bar on its own;
@@ -41,7 +41,7 @@ const SHAPE_ACROSS: Readonly<Record<StepShapeKind, number>> = { if: 117, switch:
 export const shapeHasPill = (shape: StepShapeKind, text: StepShapeText | undefined): boolean => shape !== "end" && triggersWords(text) !== undefined
 
 /**
- * The frame a shape draws its outline at (owner 2026-12-02, final: a description wraps to two lines and never leaves its shape): `STEP_SHAPE[shape]`, taller
+ * The frame a shape draws its outline at (final: a description wraps to two lines and never leaves its shape): `STEP_SHAPE[shape]`, taller
  * when its words need it. Its column is the name (one or two 20px lines), after 4px the description's one or two 17px lines, the switch's count (4 + 20), the waiting line
  * (16) and the mode badge's footer row (8 + 16; rule 3: in the body, never on the border); a shape keeps 12px over and under it (6 more under a top chip,
  * 12 more over a triggers pill: `STEP_PILL.triggersRoom`), and a diamond is tall enough that the column fits its middle 40% (its triggers pill straddles

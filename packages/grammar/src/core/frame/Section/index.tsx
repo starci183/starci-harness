@@ -60,7 +60,7 @@ type ListSection = {
      */
     readonly layout?: "rows" | "keyValue" | "suggestions" | "settings"
     /**
-     * `aligned` (owner 2026-12-02, a rows list whose rows end in a time, a status chip and a command: threads, runs): the ends of every row stand in the same
+     * `aligned` (a rows list whose rows end in a time, a status chip and a command: threads, runs): the ends of every row stand in the same
      * columns down the list, one track each for the `meta` (time), the `badges` (status chip) and the commands (`action`, `menu`, the chevron), each track
      * as wide as its widest row, so the list reads as columns and never ragged. Below 30rem of the list's width the rows keep the phone layout.
      */

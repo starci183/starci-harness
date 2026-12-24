@@ -183,7 +183,7 @@ export const rules = {
 
 /** Every rule of this law at its canon level. */
 export const recommended: Recommended = {
-  // Style rules (lib/config.ts STYLE, owner 2026-11-25): reported and counted, never failing a land.
+  // Style rules (lib/config.ts STYLE): reported and counted, never failing a land.
   "starci-be/no-version-in-name": "warn",
   "starci-be/no-default-export": "warn",
   "starci-be/prefer-arrow-export": "error",

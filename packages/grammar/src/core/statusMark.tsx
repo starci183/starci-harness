@@ -34,7 +34,7 @@ const SpinnerCircle = ({ r, className, kind }: { readonly r: number; readonly cl
 }
 
 /**
- * The status glyphs: THREE and the spinner (owner 2026-11-22, overview-v2): circle-check is done; circle-x is error (stopped, cancelled,
+ * The status glyphs: THREE and the spinner (overview-v2): circle-check is done; circle-x is error (stopped, cancelled,
  * overdue); the plain circle is waiting (warning), skipped and not run (muted); running is the same circle as a spinning ring. No pause,
  * clock, minus, dashed or info glyph is a status. Two maps of the same three:
  * - `inline` (A), no plate: circle-check, circle-x, the plain circle.

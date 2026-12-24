@@ -1,4 +1,4 @@
-// stack-runtime-public-env.spec.mts - one image per sha (owner, 2026-11-21: "1 ảnh chỉnh theo môi trường chứ?"): an image that declares
+// stack-runtime-public-env.spec.mts - one image per sha: an image that declares
 // `runtimePublicEnv: true` is built without its NEXT_PUBLIC_* values (images.yml, stack build-args) and the deploy passes them to the service at
 // runtime; without the declaration everything renders as before.
 import { test } from 'node:test';

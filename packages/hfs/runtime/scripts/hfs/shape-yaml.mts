@@ -1,7 +1,7 @@
 // shape-yaml.mts - the one record of the gallery, schema 2 (contexts/project/gallery.md PROJECT-GALLERY-11): `gallery/shapes/<kind>s/<Name>/shape.yaml` holds what a block, a page, a
 // layout or an overlay is made of (`parts`, each written once), its shapes (which parts each one `has`), the options weighed (`considered`) and the review (`review`: the models that
 // built and reviewed it, and per round the pictures it judged and what it found). Pure functions: the validator, the state of a review, the next round and the brief a reviewer reads,
-// and the parts a new version lost. The harness never calls a model, and a review never refuses anything (owner 2026-11-27).
+// and the parts a new version lost. The harness never calls a model, and a review never refuses anything.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';

@@ -5,7 +5,7 @@
  * restates every token a theme changes, because this layer outranks HeroUI's `.dark` block.
  * `@starci/grammar/core/theme.css`, with `.dark` on `html` for the dark mode.
  *
- * RAISED SURFACES (owner 2026-12-22, the HeroUI look): the page ground is a soft neutral and every card, field and panel is a white surface on it that
+ * RAISED SURFACES (the HeroUI look): the page ground is a soft neutral and every card, field and panel is a white surface on it that
  * stands off by `--surface-shadow`, with no edge. The neutrals, the status hues, the shadows and the font are HeroUI 3.2.9's own values, but for two set darker so words read at 4.5:1 (the light `--muted` on a grey ground, white on the dark `--danger`): a surface's
  * edge is a hairline ring inside `--surface-shadow`, light in dark mode, and `--fill` is the translucent ground of a tab track and of a field in a surface. Offset Pop keeps its one white ground.
  */
@@ -27,7 +27,7 @@
         --accent: #7547ff;
         --accent-foreground: oklch(100% 0 0);
         --focus: #7248ff;
-        /* A link is the foreground (owner 2026-11-23: HeroUI v3's link, never the accent). */
+        /* A link is the foreground (HeroUI v3's link, never the accent). */
         --link: var(--foreground);
         --success: oklch(73.29% 0.1935 150.81);
         --success-foreground: oklch(21.03% 0.0059 285.89);

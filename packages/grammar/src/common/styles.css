@@ -59,7 +59,7 @@
         --grammar-identity-gap: 0.25rem;
         --grammar-inline-gap: 0.5rem;
         --grammar-row-gap: 0.75rem;
-        /* A list row's own inner inline padding (0.48.0, owner 2026-11-19): the text is indented this far (the 4 step) under the section title while the divider and the hover fill start at the title's edge. */
+        /* A list row's own inner inline padding (0.48.0): the text is indented this far (the 4 step) under the section title while the divider and the hover fill start at the title's edge. */
         --grammar-row-inset-inline: var(--grammar-inset-card);
         /* The 16 a row keeps on a side that touches the list's edge (its first row's top, its last row's bottom); a side that touches a divider keeps --grammar-row-gap (12). */
         --grammar-row-inset-edge: var(--grammar-inset-card);
@@ -67,10 +67,10 @@
         /* A section or card head row holds its command, so it is the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49; it was 32 for an sm command). */
         --grammar-section-head-size: var(--starci-core-control-min-size);
         --grammar-region-gap: 2rem;
-        /* The tab line step (owner 2026-11-23): what stands under an underline tab row (the page header's tabs, a second tab row) starts 16 below its line. */
+        /* The tab line step: what stands under an underline tab row (the page header's tabs, a second tab row) starts 16 below its line. */
         --grammar-tab-line-gap: var(--grammar-inset-card);
         /*
-         * THE PROXIMITY LAW (owner, 2026-11-09): inside any container, its children stand at least ONE step closer than
+         * THE PROXIMITY LAW: inside any container, its children stand at least ONE step closer than
          * the container stands to its siblings, so what belongs together reads together. Each container default below
          * records how it holds the law. Two exemptions: the region step (32) is the ceiling, so the shell frames that
          * separate regions (WorkspaceShell layout and primary, Page, Page body) all take it; and a box with its own edge
@@ -91,7 +91,7 @@
         /* Where a sidebar item's icon starts from the sidebar's edge: the list's inset (12) plus the item's own (8) (0.48.0, TopBar startInset="sidebar"). */
         --grammar-sidebar-icon-inset: calc(0.75rem + 0.5rem);
         /*
-         * THE ONE NAV ITEM (0.64.46, owner 2026-12-02: "Grammar phải chốt 1 size"; every list row since 0.64.48): every row of a column or a list
+         * THE ONE NAV ITEM (0.64.46; every list row since 0.64.48): every row of a column or a list
          * (a Sidebar entry, a FileTree row, every ListRow of a `Section kind="list"` on any page) is this one box, so no part draws a denser row than the
          * app's own nav: 40 tall, the one control size on every pointer and width (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE: a row that holds a control is
          * at least the control), 8 inline padding, the inline step (8) from its 16 glyph to its 14 words on a 20 line, the md corner. Its row action,
@@ -99,7 +99,7 @@
          */
         --grammar-nav-item-height: var(--starci-core-control-min-size);
         /*
-         * The block padding of a row (0.64.52, owner 2026-12-02): 4, so a row of two or more lines keeps 4 against its dividers. A one-line row is still
+         * The block padding of a row (0.64.52): 4, so a row of two or more lines keeps 4 against its dividers. A one-line row is still
          * exactly 40 (its min height), with or without its "...": a 40 row action or control pulls itself back over the padding by the same 4
          * (`--grammar-nav-item-action-margin-block`, THE ONE ROW below), so it never lifts the row to 48.
          */
@@ -411,7 +411,7 @@
     .starci-core-section-title {
         margin: 0;
         max-width: 100%;
-        /* The type scale (0.48.0, owner 2026-11-19): the page title is 18 / 500; a section title 16 / 500 (below); a label 16 / 400; content 14; meta 12. */
+        /* The type scale (0.48.0): the page title is 18 / 500; a section title 16 / 500 (below); a label 16 / 400; content 14; meta 12. */
     }
 
     /* A section's label (0.36.0): 14, weight 500. The count chip beside it is 12. */
@@ -565,7 +565,7 @@
      * PageHeader: a surface band across the primary region. Its body is a PageContainer of the page's measure, so the
      * band's content edges are the page content's edges; the inline inset is the page inset.
      *
-     * THE HEADER RHYTHM (owner 2026-12-02): 16 above the trail or the title (--grammar-inset-card), 12 from the description to the
+     * THE HEADER RHYTHM: 16 above the trail or the title (--grammar-inset-card), 12 from the description to the
      * tabs (the body's row gap), the level-1 tabs flush on their line (0), 8 to the toolbar, 8 under it (--grammar-inline-gap). Without
      * tabs the band keeps 16 under its last row, and the body starts 8 below the band: 24 from the header to the content. Above the tabs
      * there is only this rhythm, never a section gap or a page-body margin.
@@ -573,11 +573,11 @@
      * THE LINES: one line per edge, never two full-width underline rows. Row 1 alone stands on the band's bottom border, its baseline, edge
      * to edge of the region. With row 2 (or a `toolbar`) row 1 stands on the tab row's own full-width edge, the toolbar's compact tabs draw no
      * line, and the band's bottom border is the tier's ONE closing hairline. A band with no tabs and no toolbar closes on the same hairline,
-     * always drawn (owner 2026-12-11, "page header phải có divider"): the title, description and commands are parted from the content by
+     * always drawn: the title, description and commands are parted from the content by
      * one line that runs the region's full width, to its end edge.
      */
     /*
-     * THE HEADER STACKS UNDER THE APP BAR (owner 2026-12-02): the band is its own stacking context (`isolation`), so nothing inside it (an action's
+     * THE HEADER STACKS UNDER THE APP BAR: the band is its own stacking context (`isolation`), so nothing inside it (an action's
      * positioned, isolated button, a tooltip trigger, the tabs' indicator) paints outside it: a band that scrolls passes whole UNDER a sticky app bar
      * or shell header, its actions with it. The sticky band (a Page's) stands at its own level (`z-index: 3`, the scroll law below), under the bar's
      * `--starci-core-top-bar-z`; the page body is isolated too, so no part of the content rises over the band or the bar.
@@ -849,7 +849,7 @@
     }
 
     /*
-     * THE TOOLBAR TIER (`PageToolbar`, owner 2026-12-02): one row of [lead | divider] [compact level-2 tabs] ... [dropdowns], the dropdowns pushed to
+     * THE TOOLBAR TIER (`PageToolbar`): one row of [lead | divider] [compact level-2 tabs] ... [dropdowns], the dropdowns pushed to
      * the row's end, then the active filters as chips with the clear action on a row of their own, 8 apart. Its width decides the phone step: under
      * 30rem a toolbar with `collapse` folds its dropdowns, chips and clear behind the one "Lọc" button at the row's end; the tabs stay on the row.
      */
@@ -936,7 +936,7 @@
     /*
      * A dropdown on the toolbar sizes to its own words in rem. The field's percent floor and cap (min(100%, …)) cannot resolve while the row is
      * measuring its end, so the end was counted at the floor (8rem each), and a longer label ("Tất cả (như bạn thấy)") spilled left over the
-     * search (owner 2026-12-02).
+     * search.
      */
     /* Scoped under the toolbar so it outranks the pill rule (`.starci-core-select:is(...)`, same weight, later in this file). */
     .starci-core-page-toolbar .starci-core-page-toolbar-filters > .starci-core-select,
@@ -1042,7 +1042,7 @@
     }
 
     /*
-     * Tabs of ONE section of a multi-section page (owner 2026-12-02): a `Section`'s `filter` row that holds the tab strip alone is the head's tab row.
+     * Tabs of ONE section of a multi-section page: a `Section`'s `filter` row that holds the tab strip alone is the head's tab row.
      * It stands 8 under the section title; `Tabs` reads `PaneHostContext("section-filter")` and owns its own full-width bottom hairline in Tabs' section.
      */
     .starci-core-section > .starci-core-section-header + .starci-core-section-filter:has(> .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not([data-grammar-tabs-shape="pill"]):only-child) {
@@ -1070,7 +1070,7 @@
 
     /*
      * Under a header band that carries tabs, the body starts one tab line step (16) below the band's bottom border, the line the page tabs stand
-     * on (owner 2026-11-23): the tabs belong to the header, and a second tab row at the top of the body starts 16 below them, its own line under it,
+     * on: the tabs belong to the header, and a second tab row at the top of the body starts 16 below them, its own line under it,
      * never a region step (32) away. The page keeps its region rhythm everywhere else.
      */
     .starci-core-page[data-grammar-page-chrome="standard"] > .starci-core-page-header[data-grammar-page-header-tabs="true"] + .starci-core-page-body {
@@ -1078,7 +1078,7 @@
     }
 
     /*
-     * The header rhythm sets where the body starts (owner 2026-12-02). A band with no tabs and no toolbar closes on its hairline (0.64.68), so the body
+     * The header rhythm sets where the body starts. A band with no tabs and no toolbar closes on its hairline (0.64.68), so the body
      * starts one tab line step (16) under that line, as under a band with tabs (0.64.70: it started 8 under it, and a first block with no heading of
      * its own, the figures, hugged the line); a band with a toolbar tier holds 8 under the toolbar, then its closing hairline, and the list starts
      * 8 under that line. Neither leaves a dead band of page body above the content.
@@ -1133,7 +1133,7 @@
      */
     .starci-core-page[data-grammar-page-chrome="panes"] {
         /*
-         * A panes page reads like a standard one (0.64.23, owner 2026-11-30 "sao chào buổi tối bị hẹp vậy"): the band keeps the page inset (32 / 24 / 12),
+         * A panes page reads like a standard one (0.64.23): the band keeps the page inset (32 / 24 / 12),
          * and the outer side of the first and the last pane takes it too, so the title, the first tab and the panes' content share one start edge and
          * one end edge; between panes the pane inset stays. A pane grid nested in a pane takes the pane inset on its own outer sides.
          */
@@ -1735,7 +1735,7 @@
     /* Featured card inside a BentoCell (via BentoContext): SurfaceCard owns its featured edge. */
 
     /*
-     * THE HIGHLIGHT (SurfaceCard isHighlight, owner 2026-12-02): the one card on a page that waits on the reader. Its edge stays the neutral --border all
+     * THE HIGHLIGHT (SurfaceCard isHighlight): the one card on a page that waits on the reader. Its edge stays the neutral --border all
      * round; the only colour is one short solid streak in the tone's strong colour (--danger or --warning) travelling round the edge, one lap per
      * --grammar-loop-highlight. The edge is painted by the border-box layer of the background (a conic sweep: the streak, then --border), under a
      * transparent border, so the streak follows the card's radius; the padding-box layer keeps the surface fill. No tint, no glow, no tone border.
@@ -1997,7 +1997,7 @@
     }
 
     /*
-     * Every tab is one size, sm 13 (owner, 2026-11-09): page, region and filter tabs and the pill switch alike. `!important`: the
+     * Every tab is one size, sm 13: page, region and filter tabs and the pill switch alike. `!important`: the
      * vendor tab rules are unlayered and set their own size; consumers import this sheet on either side of them.
      */
     .starci-core-tabs .tabs__tab {
@@ -2192,7 +2192,7 @@
     .starci-core-tabs-frame[data-grammar-tabs-kind="views"][data-grammar-tabs-folds="true"][data-grammar-tabs-measuring-fit="true"] { overflow: hidden; visibility: hidden; }
     .starci-core-tabs-frame[data-grammar-tabs-kind="views"][data-grammar-tabs-folds="true"] .starci-core-tabs { flex: 1 1 auto; width: auto; }
     .starci-core-tabs-frame[data-grammar-tabs-kind="views"][data-grammar-tabs-folds="true"] .starci-core-tabs .tabs__list { overflow: visible; }
-    /* The selected underline tab, page (views) and filter alike: one look for every underline row (owner 2026-11-23: a second tab row is never a smaller variant). */
+    /* The selected underline tab, page (views) and filter alike: one look for every underline row (a second tab row is never a smaller variant). */
 
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] {
         display: flex;
@@ -2202,7 +2202,7 @@
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"][data-grammar-tabs-measuring-fit="true"] { overflow: hidden; visibility: hidden; }
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] .starci-core-tabs { flex: 1 1 auto; width: auto; }
     /*
-     * An underline filter strip is drawn exactly as the page tabs (owner 2026-11-23): the same text role, 40 height, padding, underline and count chip, its
+     * An underline filter strip is drawn exactly as the page tabs: the same text role, 40 height, padding, underline and count chip, its
      * first label on the content edge; it differs only in what it does (it narrows a list in place and scrolls sideways instead of folding).
      */
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"]:not([data-grammar-tabs-shape="pill"]) .starci-core-tabs .tabs__list { overflow: visible; }
@@ -2298,7 +2298,7 @@
     /* @grammar-owner: StaticList */
 
     /*
-     * ONE LOOK FOR A LIST (0.43.0, owner 2026-11-17): `Section kind="list"` is plain rows on whatever it stands on (the page canvas, a card
+     * ONE LOOK FOR A LIST (0.43.0): `Section kind="list"` is plain rows on whatever it stands on (the page canvas, a card
      * body, a drawer or dialog, a pane band, a rail), divided by their hairlines, with no frame, fill, radius or shadow. The rows keep the
      * row rhythm on their block sides and no inline inset, so the row content starts on the section title's edge. A list is never a card:
      * cards are for real objects, and a hand-made row list (blocks divided by `Divider`) is refused (lint
@@ -2307,7 +2307,7 @@
     .starci-core-section-list {
         /* The rows lay out by the list's own width (one line from 30rem, key-value columns from 28rem), as they did in a card. */
         container: starci-core-surface / inline-size;
-        /* 0.64.48 (owner 2026-12-02, one row size): each row has the nav item's padding (4 block, 8 inline), so a list row is the Sidebar entry's box; the text stands 8 in from the title's edge while the hairline and the hover fill run from it to the list's end. No border around the list. */
+        /* 0.64.48 (one row size): each row has the nav item's padding (4 block, 8 inline), so a list row is the Sidebar entry's box; the text stands 8 in from the title's edge while the hairline and the hover fill run from it to the list's end. No border around the list. */
         --_row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline);
         /* How far a filled row's ground reaches past the row: nothing here, the row has its own inline padding. */
         --_row-fill-reach: 0px;
@@ -2320,7 +2320,7 @@
 
     /*
      * The list body only: a list inside a card, a popover, a dialog or a drawer sits on the surface's own padding, and a key-value or suggestions list stays
-     * flush with its title: no inline inset. A list inside a pane band keeps the row's 16 inline padding (owner 2026-12-02): its divider and hover fill run
+     * flush with its title: no inline inset. A list inside a pane band keeps the row's 16 inline padding: its divider and hover fill run
      * from the band's edge while the row's text stands 16 in, as on the page.
      */
     :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) .starci-core-section-list,
@@ -2526,7 +2526,7 @@
     }
 
     /*
-     * LIST-ROW-DIFF (0.37.28, owner drawing "Compare versions"; a block since 0.55.0, owner: "đã hình vuông rồi dấu + còn sát cạnh"): a diff row is a ROUNDED block
+     * LIST-ROW-DIFF (0.37.28, owner drawing "Compare versions"; a block since 0.55.0): a diff row is a ROUNDED block
      * in its tone's soft pair (added success, removed danger, changed warning), at the item corner (RADIUS-4, a row inside a surface) with 12
      * padding on every side (`--grammar-inset`), and consecutive diff blocks stand a small gap (8) apart with no hairline between them. The gutter mark (+, −, ~)
      * is monospace in the pair's ink, one width, in a column of its own a row gap (12) from the copy, on the title's line. `diffLabel` is a visible 12 label in
@@ -2564,7 +2564,7 @@
     .starci-core-list-row-leading:has(> .starci-core-list-row-diff + *) { gap: var(--grammar-row-gap); }
 
     /*
-     * A numbered row (0.64.11, owner 2026-11-28, law DNA-COMMON-ICON-TILE-SIZE-BY-ROLE): its number is the round 20 item tile even on a pressable row,
+     * A numbered row (0.64.11, law DNA-COMMON-ICON-TILE-SIZE-BY-ROLE): its number is the round 20 item tile even on a pressable row,
      * centred in the 40 tile's column, so the titles of numbered rows and icon rows (a locked lesson's lock) stand in one column. Keyed on the
      * step tile the row draws (`data-grammar-step`; its loading row marks the leading column), no prop of its own.
      */
@@ -2775,7 +2775,7 @@
     .starci-core-list-row > .starci-core-list-row-detail { grid-column: var(--_row-copy-line) / -1; }
 
     /*
-     * THE ALIGNED TRAIL (`Section kind="list" trail="aligned"`, owner 2026-12-02): the rows' ends stand in shared columns down the list. The list is a grid of
+     * THE ALIGNED TRAIL (`Section kind="list" trail="aligned"`): the rows' ends stand in shared columns down the list. The list is a grid of
      * named tracks (leading, copy, meta, chips, commands), each end track as wide as its widest row; each row spans it as a subgrid, so the time, the status
      * chip and the command of every row line up. The row keeps its padding, divider and hover; an empty track takes no room (the gaps are margins of the
      * parts that are there). Below 30rem of the list's width the rows keep the narrow layout, each spanning the list.
@@ -2948,7 +2948,7 @@
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"], :has(> .starci-core-list-row[data-grammar-row-commands="none"] > .starci-core-list-row-actions > :is(.starci-core-button:not(.starci-core-row-more), .starci-core-list-row-skeleton-action:not([data-grammar-skeleton-more])))) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"]:has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-actions > * { align-self: start; margin-block: 0; }
     }
 
-    /* The step mark (the status-mark rule; a number is always 20, owner 2026-12-02): a box for the round 20 item tile it holds; a loading mark keeps the box. */
+    /* The step mark (the status-mark rule; a number is always 20): a box for the round 20 item tile it holds; a loading mark keeps the box. */
     .starci-core-accordion-step {
         display: inline-grid;
         flex: none;
@@ -3063,7 +3063,7 @@
     .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-menu-only="true"]:has(> .starci-core-tile-mark) > .starci-core-tile-foot { grid-area: 1 / 3 / span 2; inline-size: auto; margin-block: 0; }
 
     /*
-     * 0.64.53: a tile's `status` stands on its OWN line under the name (owner 2026-12-02: the chip beside the name cut "Meta (..." and "Zalo O..."): a tone dot and muted words,
+     * 0.64.53: a tile's `status` stands on its OWN line under the name (the chip beside the name cut "Meta (..." and "Zalo O..."): a tone dot and muted words,
      * one line, truncating. The name takes the whole width of its line and truncates only when it is truly longer than the tile. The mark spans the name and the status lines.
      */
     .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-status="true"]:has(> .starci-core-tile-mark) > .starci-core-tile-copy > .starci-core-tile-status {
@@ -3246,7 +3246,7 @@
     }
 
     /*
-     * Numbered and marked lines (owner 2026-11-23, a lesson's code): each authored line is a block, so a marked line's band (the code palette's
+     * Numbered and marked lines (a lesson's code): each authored line is a block, so a marked line's band (the code palette's
      * neutral blue tint and edge, never the brand) runs the whole width of the code; the numbers stand in a gutter drawn by the line itself, never
      * selected or copied.
      */
@@ -3270,7 +3270,7 @@
     }
 
     /*
-     * GlossaryTerm (owner 2026-11-23, 2026-11-28): the term keeps the words around it, a dotted underline under it; its definition is
+     * GlossaryTerm: the term keeps the words around it, a dotted underline under it; its definition is
      * HeroUI's Tooltip above it (a portal overlay, styled like every Grammar tooltip), so nothing here positions a bubble.
      */
     .starci-core-glossary-term-word {
@@ -3707,7 +3707,7 @@
     }
 
     /*
-     * THE BRAND STANDS ON THE SIDEBAR'S EDGE (owner 2026-12-02: the logo and the workspace switcher sat indented from the left, off the sidebar's line):
+     * THE BRAND STANDS ON THE SIDEBAR'S EDGE (the logo and the workspace switcher sat indented from the left, off the sidebar's line):
      * in a shell with a navigation region, from 48rem where the sidebar stands beside the page, the header's first block (the product mark, then the
      * workspace switcher) starts on the column of the sidebar's item icons (`--grammar-sidebar-icon-inset`), whatever the page gutter is, so the mark and the
      * icons under it are one vertical line. A collapsed icon rail starts it on the rail's own item column (its list inset), where the 40px mark covers the
@@ -4272,7 +4272,7 @@
         padding-block-start: var(--_pane-head-size);
     }
     /*
-     * TAB-STRIP HEADS (0.64.55, owner 2026-12-03: a vault page's explorer head, note tabs and side panel strip on ONE line). A grid whose row holds
+     * TAB-STRIP HEADS (0.64.55: a vault page's explorer head, note tabs and side panel strip on ONE line). A grid whose row holds
      * a tab-strip head takes the touch size (44) as its head height (`data-grammar-head-row-size="tab"`, written by PaneGrid); PaneSection itself
      * reads `PaneHeadRowContext` and owns its head-row, lone-head and tab-strip-head styles in PaneSection's own section below.
      */
@@ -4307,7 +4307,7 @@
     }
 
     /*
-     * 0.64.49 (owner 2026-12-02, a long note that would not scroll): a stack that holds a growing section (`PaneSection grow`) is bound to the pane's
+     * 0.64.49 (a long note that would not scroll): a stack that holds a growing section (`PaneSection grow`) is bound to the pane's
      * height, so that section takes the room left between the fixed bands (a pane's tab row, its footer) and its own scroll region scrolls. Unbound,
      * the stack grew to its content, the growing section never overflowed, and its `overscroll-behavior: contain` kept the wheel from the pane body.
      */
@@ -4327,7 +4327,7 @@
     }
 
     /*
-     * A notice alone in a big pane stands in its middle (0.64.123, owner 2026-12-23): a growing band, scrolling or not, and a band that is the pane's only one. It fills
+     * A notice alone in a big pane stands in its middle (0.64.123): a growing band, scrolling or not, and a band that is the pane's only one. It fills
      * the band, so its own stack is what is centred, and no app asks for it. `safe` keeps the first line in reach when the notice is taller than the pane.
      */
     .starci-core-pane-section[data-grammar-pane-section-scroll="true"]:has(> .starci-core-pane-section-content > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])) { display: flex; flex-direction: column; }
@@ -5057,7 +5057,7 @@
      * THE FORM MEASURE WINS OVER THE CARD'S FULL WIDTH. `measure="form"` / `"formCompact"` stamp
      * `.starci-core-form-surface(--compact)` on this same root, but the important `width: 100%` above
      * beat their normal `min(100%, 30rem)`, so a form card stretched across the whole content region
-     * (owner, 2026-09-28: the StarCi Next sign-in card at 1184px). The capped card is centred in its
+     * (the StarCi Next sign-in card at 1184px). The capped card is centred in its
      * column (knowledge MEASURE-4 case-3: a cap plus `mx-auto`, never a left-aligned cap).
      */
     .starci-core-surface-card.starci-core-form-surface {
@@ -5111,7 +5111,7 @@
     }
 
     /*
-     * A column is one lane (owner 2026-12-02): it stands on the neutral recessed ground `--surface-secondary` and its items are white cards with their own 1px edge standing on it,
+     * A column is one lane: it stands on the neutral recessed ground `--surface-secondary` and its items are white cards with their own 1px edge standing on it,
      * so each stage reads as one box. The ground is recessed, not raised (no edge, no shadow): a card on it is not a card in a card (DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE).
      * The inset is the inline step and the radius the family's card radius from the radius scale; the drop outline draws on the same box.
      */
@@ -5215,7 +5215,7 @@
         block-size: var(--grammar-nav-item-icon);
     }
     /*
-     * THE ROW'S "..." (0.64.46, `RowMore`; owner 2026-12-02 "3 chấm cuối phải là icon as link"): a row's menu trigger is `IconButton variant="link"`
+     * THE ROW'S "..." (0.64.46, `RowMore`): a row's menu trigger is `IconButton variant="link"`
      * (0.64.51: the link look below draws it), at the one control size (40) in a list row and inside a nav item alike (0.64.49,
      * DNA-COMMON-ONE-CONTROL-SIZE). It shows on the row's hover and on focus inside the row (opacity, never visibility: it stays in the tab order, so
      * Tab reaches it and the focus shows it), stays while its menu is open, and is always drawn where nothing can hover. Its glyph is 16.
@@ -5866,7 +5866,7 @@
     }
 
     /*
-     * The icon table (ramps.css, owner 2026-11-23): `control` 16, the one leading-icon size (beside 14px words, in every button, menu, field and
+     * The icon table (ramps.css): `control` 16, the one leading-icon size (beside 14px words, in every button, menu, field and
      * navigation entry, an icon button's glyph); `row` 20 in the 40 tile; `head` 24 in the 48 tile; `text` 1em, carets only (below).
      */
     .starci-core-icon[data-usage="control"] {
@@ -5913,7 +5913,7 @@
     }
 
     /*
-     * A LEADING ICON beside words is ONE pair (owner 2026-11-23): 14px words (no role, `body`, `label.item`, `label.field`) with a 16 glyph, one
+     * A LEADING ICON beside words is ONE pair: 14px words (no role, `body`, `label.item`, `label.field`) with a 16 glyph, one
      * inline step (8) apart, centred on the line. An icon written into one of those Texts by hand gets it; a heading takes the head tile beside it
      * and a 12px caption or meta line takes words only, so no other role styles a leading icon.
      */
@@ -5924,7 +5924,7 @@
     }
 
     /*
-     * TEXT THAT CARRIES AN ICON IS REGULAR (owner 2026-11-23): a line with a leading icon (a Text, a status mark, a status badge, a menu or
+     * TEXT THAT CARRIES AN ICON IS REGULAR: a line with a leading icon (a Text, a status mark, a status badge, a menu or
      * navigation entry) is weight 400, never medium or bold, so the icon beside words reads the same as everywhere. A button keeps its label weight
      * (500): it is a control, not text. Bold words inside a sentence stay allowed. !important: a part sets its own weight at a higher
      * specificity (a selected navigation entry, a status label), and the pair wins over every one of them.
@@ -5941,7 +5941,7 @@
     }
 
     /*
-     * TEXT-SIZED GLYPHS (owner 2026-11-23): a caret (a Disclosure or Accordion chevron, the "goes somewhere" cue of a figure or a pressable
+     * TEXT-SIZED GLYPHS: a caret (a Disclosure or Accordion chevron, the "goes somewhere" cue of a figure or a pressable
      * row, a Select trigger caret, a submenu caret, the fold caret of a tab strip, an Alert's row chevron, a schedule group's chevron), a
      * breadcrumb separator, and a message receipt are 1em of the text beside them, at any
      * size, in that text's colour, centred on its line. Every other icon beside words is the 14/16 pair. One rule sizes all of them: Icon `text`, and the vendor slots Grammar does not draw through Icon. `!important`:
@@ -5992,8 +5992,7 @@
     }
 
     /*
-     * ONE CONTROL SIZE (0.64.49, owner 2026-12-02: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay lệch hàng; button
-     * cũng thế, k có button nhỏ hơn"; law DNA-COMMON-ONE-CONTROL-SIZE, lint `starci-grammar/one-control-size`). Every control is the field height,
+     * ONE CONTROL SIZE (0.64.49; law DNA-COMMON-ONE-CONTROL-SIZE, lint `starci-grammar/one-control-size`). Every control is the field height,
      * 40 (`--starci-core-field-min-height` = `--starci-core-control-min-size`), wherever it stands: a page head, a toolbar, a form, a card, a drawer,
      * a pane head, a row, a phone. Select `appearance="compact"` draws the 40 field; the toolbar tabs, the nav item and its "...", the RowExpander and interactive Avatar press targets, the quiet Disclosure and every
      * trigger row are 40. Only `lg` (48, the landing hero) is another step, and it is larger. The vendor's own icon-only buttons Grammar draws inside a
@@ -6001,7 +6000,7 @@
      * words, an inline icon, an avatar.
      */
     /*
-     * THE LINK LOOK (0.64.51; owner corrections 2026-12-02/03): `variant="link"` on a Button or an IconButton is the vendor
+     * THE LINK LOOK (0.64.51): `variant="link"` on a Button or an IconButton is the vendor
      * ghost repainted to paint NOTHING in any state: no background, no border, no shadow, no hover tint. Its content (the glyph, the label) is clear at rest
      * (opacity 1, the foreground ink) and dims to 0.6 on hover and while pressed; the cursor is a pointer; keyboard focus keeps the focus ring; selected
      * (`isActive`, `aria-pressed`, the current tab) is the accent ink at 1; disabled is the content at 0.3 (its `disabledReason` as on every Button).
@@ -6065,7 +6064,7 @@
     }
 
     /*
-     * The round-mark sizes (owner 2026-11-22, "40 và 24 thôi, không có 32"): `md` 40px, the common size, and `sm` 24px, the icon size, drawn here over the
+     * The round-mark sizes: `md` 40px, the common size, and `sm` 24px, the icon size, drawn here over the
      * vendor boxes (the vendor `sm` is 32px); `lg` 56px (0.64.28) is the lone identity being edited. An Avatar, a grid AvatarGroup, a row group's "+N" and a loading avatar all carry the class and the size.
      */
     .starci-core-avatar[data-grammar-avatar-size="md"] {
@@ -6167,11 +6166,11 @@
 
     /* --- Icon tile --- */
     /*
-     * Two tiles (the icon table, ramps.css; owner 2026-11-23): `row` 40 with a 20 glyph, leading a list row; `head` 48 with a 24 glyph, leading a
-     * page head or an empty state. Both are round since 2026-11-29 (owner: "h tròn hết r mà"), like the item 20 and the status marks.
+     * Two tiles (the icon table, ramps.css): `row` 40 with a 20 glyph, leading a list row; `head` 48 with a 24 glyph, leading a
+     * page head or an empty state. Both are round, like the item 20 and the status marks.
      */
     /*
-     * Its glyph sits on the plate's exact centre at every size (20, 40, 48; 0.64.28, owner 2026-12-01: a play glyph sat top-left): the plate is a
+     * Its glyph sits on the plate's exact centre at every size (20, 40, 48; 0.64.28: a play glyph sat top-left): the plate is a
      * one-cell grid that centres its one child on both axes, its line box is 1 so no inherited line height lifts the cell, and the glyph is a
      * block with no margin, so no text baseline offsets it. The spinning ring is absolutely placed and takes no cell.
      */
@@ -6214,7 +6213,7 @@
     }
 
     /*
-     * The step tile (D, owner 2026-11-27): the step's number in place of the glyph, as tall as the glyph (20 on the row tile, 24 on the head tile),
+     * The step tile (D): the step's number in place of the glyph, as tall as the glyph (20 on the row tile, 24 on the head tile),
      * in the Grammar's own font (inherited) at the medium weight, tabular figures so 1 and 12 sit on the same centre; its ink is the tone's, like a glyph.
      */
     .starci-core-icon-tile-step {
@@ -6222,8 +6221,8 @@
     }
 
     /*
-     * The item tile (0.64.9, owner 2026-11-28 "icon tile 24", then 20): the round 24 that leads one line of a checklist, in every form (an identity glyph,
-     * a number, a status mark). It is 20 (owner 2026-11-28: "size = 20"), its glyph 12 and its number the caption's size. A status mark that has
+     * The item tile (0.64.9): the round 24 that leads one line of a checklist, in every form (an identity glyph,
+     * a number, a status mark). It is 20, its glyph 12 and its number the caption's size. A status mark that has
      * not run is the empty circle: no plate, its outline only, nothing inside; the rule names the artwork and loading flags so it outranks the
      * neutral plate's rule written after it.
      */
@@ -6236,7 +6235,7 @@
 
     .starci-core-icon-tile[data-size="item"] :is(.starci-core-icon, .starci-core-status-glyph) { width: var(--grammar-icon-item); height: var(--grammar-icon-item); }
 
-    /* A numbered step not reached yet (`IconTile step progress="todo"`, owner 2026-12-02): the outline circle alone, no plate, the number inside it in the muted ink. */
+    /* A numbered step not reached yet (`IconTile step progress="todo"`): the outline circle alone, no plate, the number inside it in the muted ink. */
 
     /* Running at 20: the empty circle whose edge turns, an info arc on the outline going round (still under reduced motion: a full ring). */
     .starci-core-icon-tile[data-size="item"][data-grammar-mark-subject="false"][data-artwork="false"][data-loading="false"][data-grammar-mark-state="running"] {
@@ -6283,7 +6282,7 @@
     /* StateMark host (A13-02): IconTile renders the bare check mark at item size without a plate in Common. */
 
     /*
-     * The subject's own picture (`IconTile image`, a row's `leading.image`, owner 2026-12-02): round and covering, inset by the ring width so the state's soft
+     * The subject's own picture (`IconTile image`, a row's `leading.image`): round and covering, inset by the ring width so the state's soft
      * plate shows round it as its ring; still at every size (one motion per running thing).
      */
     .starci-core-icon-tile > .starci-core-icon-tile-image {
@@ -6299,12 +6298,12 @@
     /* Grammar's own pink pair (0.64.17): the plate of a subject tile asking the reader (`activity="ask"`), from `--grammar-pink` of tones-soft.css. */
 
     /*
-     * A subject tile's activity (0.64.17, `IconTile activity`, the owner's run-state table of 2026-11-30): the eight run states and rest, each its
+     * A subject tile's activity (0.64.17, `IconTile activity`, the run-state table): the eight run states and rest, each its
      * soft pair through the tone rules above (`TILE_ACTIVITY_LOOK`): running info, needsYou warning, ask pink, done success, error danger, and
      * pending, expired, stopped and idle neutral. Never the accent, never a solid plate.
      */
     /*
-     * Every subject tile is ROUND (owner 2026-11-27 "tất cả ô logo đều tròn"), at every size (20, 40, 48), and positions its own ring: the tile is the
+     * Every subject tile is ROUND, at every size (20, 40, 48), and positions its own ring: the tile is the
      * containing block (`position: relative`, its fixed size). A running tile stands still on the info pair (its status beside it is the one glyph that
      * turns); `needsYou` pulses gently; `expired` is dimmed. Under reduced motion the pulse stops.
      */
@@ -6322,13 +6321,13 @@
     }
 
     /*
-     * --- Status marks (0.55.0, owner "chốt"): (B) the round 40px tile, `data-grammar-mark="status"`, always `data-size="md"`; its plate tone is
+     * --- Status marks (0.55.0): (B) the round 40px tile, `data-grammar-mark="status"`, always `data-size="md"`; its plate tone is
      * the state's. Case 1 carries the status glyph at 20px (check, x or a small ring; the ring spins while running); case 2 the subject icon, still while running (its
      * status beside it turns). (A) `InlineStatus`: the bare glyph (1em of the words beside it, the text-sized glyph rule) and its words in the state's ink, no plate.
      */
     .starci-core-icon-tile[data-grammar-mark="status"] { position: relative; }
     .starci-core-icon-tile .starci-core-status-glyph { width: var(--grammar-icon-row); height: var(--grammar-icon-row); flex: none; }
-    /* Running is the plain circle as a spinning ring in the info tone (owner 2026-11-30); it stands still under reduced motion. */
+    /* Running is the plain circle as a spinning ring in the info tone; it stands still under reduced motion. */
     .starci-core-status-spin { transform-origin: center; animation: starci-core-spin var(--grammar-loop-spin) var(--grammar-loop-easing) infinite; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -6336,7 +6335,7 @@
     }
 
     /*
-     * A STATUS MARK (owner 2026-11-23): the status glyph (circle-check done, circle-x failed, the empty circle pending, the triangle a warning) goes
+     * A STATUS MARK: the status glyph (circle-check done, circle-x failed, the empty circle pending, the triangle a warning) goes
      * BEFORE its word at 1em of the text, as a caret goes after it, at any text size (a 12px meta line, a table cell, a 14px row); glyph and word
      * share the state's tone, the word is regular, the glyph outline.
      */
@@ -6349,7 +6348,7 @@
     }
 
     /*
-     * The run-state glyph (0.64.19, owner 2026-11-30 "sao có lỗi x nhỏ vậy?"): a Heroicons outline glyph at 16 beside its words, at 20 inside a
+     * The run-state glyph (0.64.19): a Heroicons outline glyph at 16 beside its words, at 20 inside a
      * list row (its rows are 44 and taller), in the words' ink, never 1em of the text. Running turns (`.starci-core-status-spin`, still under
      * reduced motion).
      */
@@ -6428,7 +6427,7 @@
     }
 
     /*
-     * In-field actions (0.64.64, owner 2026-12-10: "nút mắt dùng chính Button kiểu link của Grammar"): the reveal eye and the copy action are
+     * In-field actions (0.64.64): the reveal eye and the copy action are
      * `IconButton variant="link" part="field-action"` in the InputGroup suffix, inside the field's one box. The suffix is no segment: no
      * divider, no ground, no padding but a small end inset, so the 40 hit area sits on the field's own edge. The glyph is muted at rest and
      * takes the foreground on hover or press (it darkens, it never dims and never paints a ground); keyboard focus shows only the ring,
@@ -6506,7 +6505,7 @@
 
     /*
      * Levels 2 and 3 are the title.section role (16 / 24 / 500), the same type as a Section title and a card label at every
-     * level (owner 2026-11-28 "phông chữ label lúc nhỏ lúc to"): a bare Heading drew 14 beside 16 Section titles of the same
+     * level: a bare Heading drew 14 beside 16 Section titles of the same
      * level, so siblings of one level differed (DNA-COMMON-TYPE-SIBLINGS-SAME).
      */
 
@@ -6516,7 +6515,7 @@
 
     /* --- Text: one resolved line of copy, drawn from the attributes it already emits. --- */
     /*
-     * THE FINAL TYPE SCALE (owner, 2026-11-09; it replaces the type roles of 0.28). 14 for ALL UI text: body, labels,
+     * THE FINAL TYPE SCALE (it replaces the type roles of 0.28). 14 for ALL UI text: body, labels,
      * section and card titles, row titles, tabs, buttons, links, inputs, descriptions, captions, hints, zone text and the
      * figure labels and meta. 12 only for small names: meta lines, badges, chips, counts, timestamps, breadcrumb
      * separators. No 13 anywhere (`sm` is 14 now, kept as a name). Hierarchy comes only from weight and tone: titles
@@ -6680,10 +6679,10 @@
     /*
      * --- Button: label weight and pill radius ---
      *
-     * Every Button label is the label.item weight, 500 (owner 2026-11-23): Grammar states it instead of leaning on the vendor's `--font-weight-medium`,
+     * Every Button label is the label.item weight, 500: Grammar states it instead of leaning on the vendor's `--font-weight-medium`,
      * which an app's Tailwind theme may leave undefined, so the label would inherit its parent's regular weight (a banner's description is 400).
      *
-     * ONE BUTTON RADIUS (owner, 2026-11-09; moved into Common per Decision 3): every Button size, sm included, is a pill
+     * ONE BUTTON RADIUS (moved into Common per Decision 3): every Button size, sm included, is a pill
      * (`--grammar-radius-pill`, the Grammar's map of HeroUI's full radius), so it never depends on each brand's `--radius`.
      * `!important`: the vendor button rule is unlayered.
      */
@@ -6708,7 +6707,7 @@
      * 1px outline of it, transparent inside; hover and press tint with that ink. One look in both families; contrast at least 4.5:1 by construction (the pair).
      */
     /*
-     * A toned primary (0.55.0, `variant="primary" tone`): a SOLID fill in the tone's own colour, never an outline (owner: "button phải là màu tương ứng, ko phải border").
+     * A toned primary (0.55.0, `variant="primary" tone`): a SOLID fill in the tone's own colour, never an outline.
      * The vendor's `primary` carries the box; Grammar paints it the tone's pair, `--<tone>` filled and `--<tone>-foreground` inked.
      */
     .starci-core-button[data-grammar-button-tone="accent"] { --_button-tone: var(--accent); --_button-tone-ink: var(--accent-foreground); }
@@ -6741,7 +6740,7 @@
     }
 
     /*
-     * A Button's focus ring is the keyboard's alone (FOCUS-2; owner 2026-11-23: never stuck after a mouse click). react-aria calls focus that script moves with no key or
+     * A Button's focus ring is the keyboard's alone (FOCUS-2: never stuck after a mouse click). react-aria calls focus that script moves with no key or
      * pointer event before it "virtual" and marks it `data-focus-visible`, so a sheet that gives focus back to the button that opened it with a mouse click left the vendor's
      * ring on it. The browser's own :focus-visible tells a keyboard from a script that follows a pointer, so it alone draws the ring: a button react-aria marks and the
      * browser does not wears neither the outline nor the vendor's ring shadow.
@@ -6849,7 +6848,7 @@
     }
 
     /*
-     * A chip's dot is its words' ink (owner 2026-12-02): inside `Badge isDot` the dot takes the chip's own foreground, the tone's soft foreground (hue-800,
+     * A chip's dot is its words' ink: inside `Badge isDot` the dot takes the chip's own foreground, the tone's soft foreground (hue-800,
      * the soft tone rule) in every tone, never the brighter dot stop beside darker words. The dot stops above stay for a StatusDot alone, with no words.
      */
     .starci-core-badge-dot .starci-core-status-dot-mark:is([data-tone], [data-grammar-tone-dot="true"]) {
@@ -6915,7 +6914,7 @@
     }
 
     /*
-     * THE SOFT CHIP (owner 2026-11-27): HeroUI's `.chip` class itself, so every Chip and every Badge takes it: a 6px corner, no edge, the
+     * THE SOFT CHIP: HeroUI's `.chip` class itself, so every Chip and every Badge takes it: a 6px corner, no edge, the
      * regular weight. Its colours are the soft pair of its tone (tones-soft.css), read through HeroUI's own `--chip-bg` and `--chip-fg`.
      */
 
@@ -6923,7 +6922,7 @@
     /* An app-declared Badge tone: the soft pair its tokens give (set by customToneProps on the root). */
     /* The built-in info Badge (0.55.0): HeroUI has no info Chip colour, so the default Chip takes the info soft pair. */
 
-    /* The pink Badge (0.64.21, "Hỏi bạn": the agent asks the reader): Grammar's own pink soft pair, pink-50 ground and pink-800 words at 400, like every soft chip. */
+    /* The pink Badge (0.64.21: the agent asks the reader): Grammar's own pink soft pair, pink-50 ground and pink-800 words at 400, like every soft chip. */
 
     /* On an outgoing bubble's brand fill (`OutgoingBubbleContext`): inverse pair (accent-foreground ground, accent ink). */
 
@@ -7089,7 +7088,7 @@
      */
 
     /*
-     * THE BUBBLE SHAPE (Messenger grouping, owner 2026-11-09). A lone bubble is fully rounded (18). Where two bubbles of one sender touch the
+     * THE BUBBLE SHAPE (Messenger grouping). A lone bubble is fully rounded (18). Where two bubbles of one sender touch the
      * corner is squared (4): the first of a run squares its bottom corner on the sender's side, a middle one both, the last its top. The sender's
      * side is the start for an incoming bubble and the end for an outgoing one; logical corners, so RTL mirrors. The avatar sits beside the last
      * bubble of the run, bottom-aligned; the earlier bubbles keep an avatar-width spacer.
@@ -7315,7 +7314,7 @@
     /* 0.40.0: `--starci-core-quote` (fill, default `--surface-secondary`) and `--starci-core-quote-edge` (a `border` value on the start edge, default `0`). */
 
     /*
-     * Quote (owner 2026-11-28 "quote bự lên, có icon quote, border left no round"; M13 removed variant="line" in favour of ReplyStrip):
+     * Quote (M13 removed variant="line" in favour of ReplyStrip):
      * a pull quote with the quote mark in the accent in its own column, the words one step above the body (lg),
      * a straight 3px accent rule on the start edge, and square corners (a rule is never rounded).
      */
@@ -7331,7 +7330,7 @@
     .starci-core-quote-mark { grid-column: 1; grid-row: 1; inline-size: 1.5rem; block-size: 1.5rem; }
 
     /*
-     * A nested quote speaks at the body (owner 2026-11-28 "sao size unhappy = stock?", law DNA-COMMON-TYPE-NESTED-NOT-LARGER): inside an
+     * A nested quote speaks at the body (law DNA-COMMON-TYPE-NESTED-NOT-LARGER): inside an
      * Accordion or Disclosure body, a Section within a Section, or a card, the block's heading is an item label (14 / 500), so words at `lg`
      * (16) read as that block's heading. There they take the body role (14, its line, 400) and stay prominent by the accent rule and the
      * quote mark. A quote standing on the page (a lesson's opening mentor quote) keeps `lg`. Context only, no prop: :where() keeps the
@@ -10946,14 +10945,14 @@
 
 
 /*
- * THE TYPE ROLES (0.54.0, owner 2026-11-21): one public class per role, dots as dashes, each reading its three tokens of
+ * THE TYPE ROLES (0.54.0): one public class per role, dots as dashes, each reading its three tokens of
  * ramps.css. `<Text role>` wears the same class; an app moves a raw size utility (`text-sm`) onto the class of its role
  * without restructuring its JSX. The rules come last in the layer, so a role wins over the base Text step.
  */
 @layer starci-grammar-common {
-    /* THE SITE GROUP (0.55.0, owner 2026-11-21, "3. THÊM NHÓM"): the public marketing site only. Each class reads its role's tokens, whose
+    /* THE SITE GROUP (0.55.0, "3. THÊM NHÓM"): the public marketing site only. Each class reads its role's tokens, whose
        responsive steps live in ramps.css; the display roles add their tracking, the figure its tabular figures. No colour: the tone stays on the element. */
-    /* THE READING GROUP (0.55.1, owner 2026-11-23): a lesson's headline and prose; the phone step lives in ramps.css. The title balances its lines, the prose avoids a lone last word. */
+    /* THE READING GROUP (0.55.1): a lesson's headline and prose; the phone step lives in ramps.css. The title balances its lines, the prose avoids a lone last word. */
 }
 @layer starci-grammar-lock{
 
@@ -11010,8 +11009,8 @@
 }
 
 /*
- * BackToTop (owner 2026-12-07, look B): the round 40 way back to the top (the one control size since 0.64.65; it was 44), at the bottom end corner over the page. The ring round it fills in the
- * accent with the page's scroll. ONE ring (owner 2026-12-08: "1 vòng bọc lấy thôi"): the button fills the whole 40 box with no border of its own,
+ * BackToTop (look B): the round 40 way back to the top (the one control size since 0.64.65; it was 44), at the bottom end corner over the page. The ring round it fills in the
+ * accent with the page's scroll. ONE ring: the button fills the whole 40 box with no border of its own,
  * and the ring is drawn over its edge, so the track is the button's border and the fill runs along it. It fades in once the reader is past the
  * first screen.
  */

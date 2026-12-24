@@ -58,7 +58,7 @@ test(`rendered Codecov scope keeps uncovered logic and ignores incidental import
   const retained = selected(config, project.paths, report).map((record: Rec) => record.path);
   assert.deepEqual(retained, measured, 'the provider denominator is exactly the measured logic, including uncovered files');
   const allCovered = report.map(record => measured.includes(record.path) ? { ...record, hits: record.lines } : record);
-  // The project is the ratchet (owner 2026-11-25): never below its base commit, so it states no number.
+  // The project is the ratchet: never below its base commit, so it states no number.
   assert.deepEqual([String(project.target), String(project.threshold)], ['auto', '0%']);
   const patch = config.coverage.status.patch.default;
   const components: Component[] = config.component_management.individual_components;

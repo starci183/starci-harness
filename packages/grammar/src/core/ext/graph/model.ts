@@ -124,7 +124,7 @@ const isBranch = (node: FlowNode): boolean => node.kind === "condition" || node.
  */
 export const shapeOf = (node: FlowNode, layout: FlowLayoutMode, outputs = node.outputs?.length ?? 0): FlowShape => {
     if (node.container !== undefined) return "card"
-    // Every end step is the end dot (owner 2026-12-02), in every layout, a card's end too: never a pill or a card that says "end".
+    // Every end step is the end dot, in every layout, a card's end too: never a pill or a card that says "end".
     if (node.shape === "end" || normalizeKind(node.kind) === "end" || node.card?.kind === "end") return "end"
     if (node.card !== undefined) return "card"
     if (node.shape !== undefined || layout !== "spine") return node.shape ?? "card"
@@ -163,7 +163,7 @@ export const edgeKindOf = (edge: GraphEdge, source: FlowNode | undefined, port: 
     return plain.length >= 2 && source?.container === undefined ? "parallel" : "ok"
 }
 
-/** A diamond leaves through its vertices: the main branch straight on in the flow (the end vertex), the others turning to the side (owner: "Chốt", the routing law). */
+/** A diamond leaves through its vertices: the main branch straight on in the flow (the end vertex), the others turning to the side (the routing law). */
 const DIAMOND_SIDES: Readonly<Record<GraphDirection, readonly PortSide[]>> = {
     LR: ["EAST", "SOUTH", "NORTH"],
     TB: ["SOUTH", "EAST", "WEST"],
@@ -179,12 +179,12 @@ export const BACK_IN_PORT = "\u0001back-in"
 
 const BACK_SIDE: Readonly<Record<GraphDirection, PortSide>> = { LR: "SOUTH", TB: "EAST" }
 
-/** The middle of a side of a box (owner 2026-11-27: an edge leaves and enters a node only at the middle of one of its four sides, a control step's rows aside). */
+/** The middle of a side of a box (an edge leaves and enters a node only at the middle of one of its four sides, a control step's rows aside). */
 export const sideMiddle = (side: PortSide, width: number, height: number): { readonly x: number; readonly y: number } =>
     side === "NORTH" ? { x: width / 2, y: 0 } : side === "EAST" ? { x: width, y: height / 2 } : side === "SOUTH" ? { x: width / 2, y: height } : { x: 0, y: height / 2 }
 
 /**
- * The ports of a card or a diamond in the layered layout (owner 2026-11-27, plan B). In at the middle of its start side. Out at the middle of its end side,
+ * The ports of a card or a diamond in the layered layout (plan B). In at the middle of its start side. Out at the middle of its end side,
  * except a control step (an if, a switch, a loop, a parallel step: one with rows): each row has its own port on the end side at that row's middle (the canvas
  * measures where the row's dot is drawn), its edge goes straight out of it and carries no words (the row says them). A back edge leaves and enters by the middle
  * of the side under the row.

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
 /**
- * LIST-ROW-DIFF (0.37.28, version comparison drawing; a block since 0.55.0, owner: "đã hình vuông rồi dấu + còn sát cạnh"): `ListRowData.diff` marks a row of a
+ * LIST-ROW-DIFF (0.37.28, version comparison drawing; a block since 0.55.0): `ListRowData.diff` marks a row of a
  * version diff. Each diff row is a ROUNDED block (the control / nested-region corner) in the tone's soft pair with 12 padding on every side, a small gap from the
  * next block and no hairline; the gutter mark (`+` added, `−` removed, `~` changed, monospace, in the tone's ink) stands in a column of its own, a row gap from the
  * copy; `diffLabel` is a visible 12 label in the tone's ink over the value ("Đang dùng" over the removed value, "Sau khi duyệt" over the added one), read once.

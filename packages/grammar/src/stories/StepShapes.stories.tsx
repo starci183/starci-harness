@@ -24,7 +24,7 @@ import type { MarkState } from '../core/statusMark.js';
 import '../core/ext/graph/styles.css';
 
 /**
- * THE STEP GRAPH'S SHAPES (owner 2026-12-02, on the drawn mockups): in a step graph (`density: "steps"`, top-down) a control step is its own shape, never a
+ * THE STEP GRAPH'S SHAPES (on the drawn mockups): in a step graph (`density: "steps"`, top-down) a control step is its own shape, never a
  * card with rows: an if a diamond (yes out of the bottom vertex, no out of the right), a switch a flat hexagon with its count into a hollow split bar, a
  * parallel a square-cornered rectangle with solid fork and join bars, a wait a pill with a clock (its timeout dashed amber), an end the end dot (a filled dark dot in a ring, its reason under it). A loop is
  * ONE compact node (its body only in the subgraph the app opens on `onLoopOpen`), and `RoundStrip` is the rounds above that subgraph.
@@ -55,7 +55,7 @@ export const SetupView: Story = {
 };
 
 /**
- * Look at (owner 2026-12-02, final): the run view: each status a bordered pill seated on the top edge, its border and words in the state's colour, the
+ * Look at (final): the run view: each status a bordered pill seated on the top edge, its border and words in the state's colour, the
  * outline in the same colour (done green, running blue, waiting amber, failed red; a step not reached dashed grey). Every shape carries a long
  * description: secondary text, 12/17, muted, two lines then an ellipsis, never out of its shape (each shape is `stepShapeSize(shape, props)`).
  */
@@ -254,7 +254,7 @@ const Boxed = ({ box, children }: { readonly box: { readonly width: number; read
 );
 
 /**
- * Look at (owner 2026-12-02, final: a workflow that starts with a wait must still show its trigger): every shape beside its 0, 1 and 3 triggers, in the setup view
+ * Look at (final: a workflow that starts with a wait must still show its trigger): every shape beside its 0, 1 and 3 triggers, in the setup view
  * and in the run (done green, error red, not reached dashed grey, each with its status pill on the top edge). The bordered "N trigger" pill with the bolt is
  * the card's own, seated on the bottom edge (a diamond's on its lower-left edge, a hexagon's and a wait's past their curves). The dotted box is the layout
  * box (`stepShapeSize`): the dot at its bottom-mid is the `out` port, which stands below the pill, so the wire never runs through it. 0 draws nothing.

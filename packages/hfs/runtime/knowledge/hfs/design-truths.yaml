@@ -33,7 +33,7 @@ outsideTheGates:
 
 # The gate limits of the Sonar gate (knowledge/sonar-gate.yaml): a floor is a number that may not be lower, a ceiling a number that may not be higher.
 # A key is a dotted path suffix of the number in that file (the longest one that names it wins), so each coverage tier keeps its own floor. The coverage
-# floors are the owner's tiers of 2026-11-25 (BE-TEST-13, R273): the patch 80, every measured file 50, tier A 85/80, B 75/65, C and a business package 60.
+# floors are the tiers of BE-TEST-13 (R273): the patch 80, every measured file 50, tier A 85/80, B 75/65, C and a business package 60.
 gateLimits:
   file: knowledge/sonar-gate.yaml
   cite: {rule: R236}

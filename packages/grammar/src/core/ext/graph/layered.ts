@@ -4,13 +4,13 @@ import { estimateLabel, isAncestor, layoutElk, portKey, treeOf, usableLinks, typ
 import type { GraphDirection, GraphPosition } from "./types.js"
 
 /**
- * THE LAYERED LAYOUT of a `FlowGraph` (`layout="layered"`, owner 2026-11-27: "nothing overlaps"). ELK `layered` places every node AND routes every
+ * THE LAYERED LAYOUT of a `FlowGraph` (`layout="layered"`). ELK `layered` places every node AND routes every
  * edge (one run, or two when an end is shared, rule 2); nothing is moved or re-routed by hand afterwards, so ELK's guarantees hold on the drawing:
  *
  * 1. **Ports in row order.** Each output port of a node (a branch row of an if, a switch, a loop or a parallel step) is its own ELK port on the end side
  *    (east, left to right), in the order of its rows: `FIXED_POS` where the card says where its row's handle stands (measured, see `GraphCanvas`), else
  *    `FIXED_ORDER`. An edge into a card enters by its entry port on the start side.
- * 2. **Orthogonal routes on their own tracks** (owner 2026-12-01: "every edge visible"). Every edge is orthogonal, never merged with another
+ * 2. **Orthogonal routes on their own tracks**. Every edge is orthogonal, never merged with another
  *    (`mergeEdges` and `mergeHierarchyEdges` off): each runs its own track, `edgeEdge` from a parallel edge and `edgeNode` from a node, and never through
  *    one. ELK widens a layer gap until every track of it fits. A port two or more edges share an end at (three ways converging on one step, a start that
  *    leads two places) is split into one port per edge along its side (`sharedEnds`, `fanOffsets`), so they stand side by side to the border and never
@@ -27,15 +27,15 @@ import type { GraphDirection, GraphPosition } from "./types.js"
 
 /**
  * The room between two nodes of one layer, between two layers, between an edge and a node, between two parallel edges, round a label, between two
- * separate parts of the graph, and between two ports of one side (owner 2026-12-01: generous, so every edge is visible). The layer gap is a floor: ELK
+ * separate parts of the graph, and between two ports of one side (generous, so every edge is visible). The layer gap is a floor: ELK
  * widens it until every edge track of the gap fits `edgeEdge` apart.
  */
 export const LAYERED_SPACING = { nodeNode: 56, betweenLayers: 96, edgeNode: 28, edgeEdge: 16, label: 8, components: 72, portPort: 12 } as const
 
 /**
- * The room of a workflow step graph (`density: "steps"`, NIVO's canvas). The owner's rule of 2026-12-01 overrides the compact canvas of 2026-11-27 (a
- * column every 218px, 5px between tracks), where converging wires ran on top of each other: 80px between two columns of cards (a 196px card, so a column
- * every 276px at the least; 112 opened a 15-step flow 6000px wide, owner 2026-12-01: "keep edges visible but not so far"), 64px between two cards of one
+ * The room of a workflow step graph (`density: "steps"`, a workflow's canvas). Tighter than this (a
+ * column every 218px, 5px between tracks), converging wires run on top of each other: 80px between two columns of cards (a 196px card, so a column
+ * every 276px at the least; 112 opened a 15-step flow 6000px wide), 64px between two cards of one
  * column, 28px between a wire and a card and 20px between two parallel wires, so three wires converging on one step, a long wire over a layer and a loop's
  * return each keep a track of their own (ELK widens a gap until its tracks fit).
  */
@@ -61,7 +61,7 @@ const options = (direction: GraphDirection, density: "roomy" | "steps" = "roomy"
     "elk.spacing.edgeLabel": String(spacing.label),
     "elk.spacing.labelNode": String(spacing.label),
     "elk.spacing.portPort": String(spacing.portPort),
-    // A step graph's words sit ON their line: an inline centre label, a real box ELK keeps every other line and node off (owner 2026-12-02, final).
+    // A step graph's words sit ON their line: an inline centre label, a real box ELK keeps every other line and node off (final).
     "elk.edgeLabels.inline": density === "steps" ? "true" : "false",
     "elk.layered.edgeLabels.sideSelection": "ALWAYS_UP",
     // The model order (the app's order of nodes and edges) settles every tie, so the same graph always comes out the same.
@@ -79,8 +79,8 @@ const options = (direction: GraphDirection, density: "roomy" | "steps" = "roomy"
     "elk.layered.nodePlacement.favorStraightEdges": "true",
     // A back edge runs round the nodes in a lane of its own, never through a column.
     "elk.layered.feedbackEdges": "true",
-    // A step graph: every edge into a step meets ONE in-port, merged into one trunk that enters the top-mid with one arrow (owner 2026-12-02, final).
-    // Any other graph: no two edges share a segment, never one port's trunk (the owner's "every edge visible", 2026-12-01).
+    // A step graph: every edge into a step meets ONE in-port, merged into one trunk that enters the top-mid with one arrow (final).
+    // Any other graph: no two edges share a segment, never one port's trunk (every edge is visible).
     "elk.layered.mergeEdges": density === "steps" ? "true" : "false",
     "elk.layered.mergeHierarchyEdges": "false",
     "elk.separateConnectedComponents": "true",

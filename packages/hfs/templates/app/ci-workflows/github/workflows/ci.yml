@@ -37,7 +37,7 @@ permissions:
 env:
   STARCI_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
 
-# One run per ref, and a newer commit cancels the run it supersedes (owner 2026-11-22: "nếu push commit mới thì cancel lun commit cũ"): a pull
+# One run per ref, and a newer commit cancels the run it supersedes: a pull
 # request, main, dev and every profile branch, a release candidate. A release tag run is never cancelled: it publishes the release (and runs the
 # deploy-<env> jobs where an environment declares deploy.auto), GitHub cancels a whole run (a job's own group cannot shield it), and a half-done publish or
 # deploy is worse than a stale run. A tag takes no new commit, so no newer run of it supersedes it anyway; each deploy job also keeps its own group with cancel-in-progress false.

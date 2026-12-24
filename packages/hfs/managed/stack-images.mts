@@ -42,7 +42,7 @@ export interface DeclaredStack { images: StackImage[]; /** `images.jobs`: the jo
 export type ImageBuilder = 'runner' | 'remote' | 'buildkit-host';
 
 /**
- * `strategy.max-parallel` of the image matrix when the app declares no `ci.imageMaxParallel` (owner 2026-12-13): one job per image opened that many simultaneous ssh and buildx
+ * `strategy.max-parallel` of the image matrix when the app declares no `ci.imageMaxParallel`: one job per image opened that many simultaneous ssh and buildx
  * connections to the remote BuildKit at once (NIVO v0.0.29: 13 jobs, three failed at connection setup on an idle machine). A positive integer.
  */
 export const DEFAULT_IMAGE_MAX_PARALLEL = 4;
@@ -50,7 +50,7 @@ export const DEFAULT_IMAGE_MAX_PARALLEL = 4;
 export const declaredImageMaxParallel = (value: unknown): number => (typeof value === 'number' && Number.isInteger(value) && value >= 1 ? value : DEFAULT_IMAGE_MAX_PARALLEL);
 
 /**
- * The failures an image job retries (owner 2026-12-13), the one list: a network error, a builder connection that did not come up, a registry that answered 5xx or 429.
+ * The failures an image job retries, the one list: a network error, a builder connection that did not come up, a registry that answered 5xx or 429.
  * Each is an extended regular expression alternative that `grep -E` reads in the tail of the failed attempt's output; anything else (a compile or type error, a failing test, a
  * Dockerfile error) fails the step at once. Documented in contexts/project/cicd.md "Transient failures".
  */
@@ -229,9 +229,9 @@ export const installAgeSteps = (condition = ''): string[] => [
 const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/u;
 
 /**
- * The first step of every job of k3s-deploy.yml (owner 2026-12-11 "Chỉ bạn được bấm"): an environment that declares deploy.dispatch.actors deploys
+ * The first step of every job of k3s-deploy.yml: an environment that declares deploy.dispatch.actors deploys
  * only by a run one of them started: a manual run (workflow_dispatch) on the tag its input `tag` names, or a release tag push by one of them for operation
- * preflight (ci.yml calls it before the images; it deploys nothing) and, when the environment also declares deploy.auto (owner 2026-12-20: releases reach
+ * preflight (ci.yml calls it before the images; it deploys nothing) and, when the environment also declares deploy.auto (releases reach
  * prod by themselves), for operation deploy (ci.yml calls it after a green verdict and the images). Any other event, operation or actor fails the job before
  * any secret is read. A run of an environment without actors (deploy.auto, called by ci.yml) passes, as does its manual run on a tag.
  */
@@ -389,7 +389,7 @@ const OWN_RUNNER = "runner.environment != 'github-hosted'";
 export const BUILDKIT_HOST_BUILDER = 'starci-buildkit-host';
 
 /**
- * The step that builds through the BuildKit of the runner's own host (ci.imageBuilder buildkit-host, owner 2026-12-11: the self-hosted runner sets
+ * The step that builds through the BuildKit of the runner's own host (ci.imageBuilder buildkit-host: the self-hosted runner sets
  * BUILDKIT_HOST in its service environment): `docker buildx create --driver remote` on that address. The address is the runner's, never a secret or
  * workflow text, and nothing prints it. A runner without BUILDKIT_HOST fails the job by name.
  */
@@ -427,7 +427,7 @@ function remoteBuilderCleanup(): string[] {
 }
 
 /**
- * The retry library at the head of every retried step of an image job (owner 2026-12-13), generated bash, no third-party action. `with_retry <what> [quiet]` runs the
+ * The retry library at the head of every retried step of an image job, generated bash, no third-party action. `with_retry <what> [quiet]` runs the
  * function `attempt` the step defines (one pipeline that ends in `2>&1 | tee "$ATTEMPT_LOG"`, so its output is on the job log and in the file); when it fails and the tail of
  * that output matches TRANSIENT_FAILURE_PATTERNS it waits RETRY_DELAYS_SECONDS and runs it again (at most two more times), printing a `::warning::` that names the attempt and the
  * matched pattern. Any other failure returns its status at once. The step keeps `set -euo pipefail`: a status `with_retry` returns stops the step.

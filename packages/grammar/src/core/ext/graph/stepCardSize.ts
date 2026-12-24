@@ -9,14 +9,14 @@ export const hasTriggersPill = (text: { readonly triggers?: number; readonly tri
     text?.triggers !== undefined && text.triggers > 0 && text.triggerLabel !== undefined
 
 /**
- * The geometry of the card, in graph units (px at zoom 1), for the canvas's layout (the owner's canvas, 2026-11-27: 196 by 96; the room between cards
+ * The geometry of the card, in graph units (px at zoom 1), for the canvas's layout (196 by 96; the room between cards
  * is `LAYERED_STEP_SPACING`'s): every card is `width` wide, the start node too, and never under `height`; a control step is its 56px head (`head`) plus
  * one `row` per way out, each row the 8px block padding, a 16px line and its 0.5px seam (a switch of three is 152 tall).
  */
 export const STEP_CARD = { width: 196, height: 96, head: 56, row: 32 } as const
 
 /**
- * The pills seated on a card's edges (owner 2026-12-02, final): each 18 tall (a 16px caption line and its 1px border), centred on the edge, so `below`
+ * The pills seated on a card's edges (final): each 18 tall (a 16px caption line and its 1px border), centred on the edge, so `below`
  * (9) stands outside the frame. A status pill moves the head down by `statusDrop` (the tile keeps 4px clear of the pill); a triggers pill reserves `doorRoom`
  * inside the frame's bottom, and the card's way out leaves below it (`stepCardPorts`).
  */
@@ -135,7 +135,7 @@ export const stepCardBox = (rows: number, text?: StepCardText): { readonly width
 })
 
 /**
- * The ports of a plain card in a top-down step graph (owner 2026-12-18, rules 1, 2 and 4: one in, one out): `in` at the top-mid; `out` at the bottom-mid of
+ * The ports of a plain card in a top-down step graph (rules 1, 2 and 4: one in, one out): `in` at the top-mid; `out` at the bottom-mid of
  * its box, which under a triggers pill is the pill's bottom (the pill is centred on the bottom border and half of it stands below the frame), so the wire
  * starts at the pill's bottom, never beside or through it; with no pill it is the middle of the bottom border, where `StepWire` draws its hollow start dot.
  */

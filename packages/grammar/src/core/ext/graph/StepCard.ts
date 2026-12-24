@@ -61,7 +61,7 @@ export interface StepCardAction {
 export interface StepCardProps {
     readonly kind: StepCardKind
     /**
-     * Where the run is at this step (owner 2026-12-01: colour is run STATE only). Given, the card's tile takes the state's soft pair
+     * Where the run is at this step (colour is run STATE only). Given, the card's tile takes the state's soft pair
      * (`IconTile activity`; a running tile is still); left out (a definition graph, or a step the run has not reached), the tile is neutral like every other card's.
      */
     readonly activity?: StepCardActivity
@@ -82,21 +82,21 @@ export interface StepCardProps {
      */
     readonly subtitle?: string
     /**
-     * The run's state at this step (owner 2026-12-02, final): a bordered pill seated on the card's top edge, the state's glyph and the app's words ("Xong ·
+     * The run's state at this step (final): a bordered pill seated on the card's top edge, the state's glyph and the app's words ("Xong ·
      * <1s"), a 1px border in the state's tone on the surface (the look of the edge-label pills); the head moves down so the tile keeps 4px clear of it.
      */
     readonly status?: StepRunStatus
     /**
      * The editor's edit tags of the step (`problem` "Có lỗi", `changed` "Đã đổi", `new` "Mới"): the card shows ONE, by that priority, in the same centred
-     * top slot as the run status (owner 2026-12-18, rule 7: the top slot is the node's only badge slot; no badge sits in a corner). `status` wins.
+     * top slot as the run status (rule 7: the top slot is the node's only badge slot; no badge sits in a corner). `status` wins.
      */
     readonly tags?: readonly StepEditTag[]
     /** The words of the edit tags, the app's. Required to draw a tag. */
     readonly tagLabels?: StepEditTagLabels
     /**
-     * How many automatic triggers point at this step (owner 2026-12-02, final: every step is a door a run may enter with its input; events, schedules,
+     * How many automatic triggers point at this step (final: every step is a door a run may enter with its input; events, schedules,
      * webhooks, room commands, declared agent tags; the manual run is never counted). Above 0, a short bordered pill CENTRED on the bottom edge
-     * and straddling it (owner 2026-12-18, rule 2), mirroring the status pill; the way out leaves the pill's bottom (`stepCardPorts`): the bolt and the app's words (`triggerLabel(n)`, "3 trigger"). 0 or left out: nothing.
+     * and straddling it (rule 2), mirroring the status pill; the way out leaves the pill's bottom (`stepCardPorts`): the bolt and the app's words (`triggerLabel(n)`, "3 trigger"). 0 or left out: nothing.
      */
     readonly triggers?: number
     /** The triggers pill's words for the count, the app's (`(n) => \`${n} trigger\``). Required to draw the pill. */
@@ -186,7 +186,7 @@ export const triggersPill = (count: number, words: string, onPress: (() => void)
 }
 
 /**
- * The card of one step of a workflow graph (the owner's node design and canvas, 2026-11-27): 196 wide (`STEP_CARD`), the start node too, and as tall as
+ * The card of one step of a workflow graph: 196 wide (`STEP_CARD`), the start node too, and as tall as
  * its words (`stepCardHeight`, never under 96). Its head is the step's glyph (`STEP_CARD_GLYPHS`) on a neutral tile (`STEP_CARD_KIND_TONE`), or on the
  * soft pair of the run's state when `activity` is given (still: on a running step only the status chip's glyph turns), beside a small muted kind line
  * (`kindLabel`) over the name in the medium weight, up to two lines, and in the same column the description (`subtitle`, 12/17, muted, up to two
@@ -248,7 +248,7 @@ export const StepCard = (props: StepCardProps): ReactElement => {
                 !control && kindLabel !== undefined && kindLabel !== "" ? h("span", { className: "starci-step-card-kind starci-type-caption" }, kindLabel) : null,
                 h(Text, { role: "label.item", overflow: control ? "truncate" : "clamp-2" }, title),
                 control && hasSub ? h(Text, { role: "label.field", overflow: "truncate" }, subtitle) : null,
-                // The description stands in the name's column, beside the tile, never under it (owner 2026-12-02, final).
+                // The description stands in the name's column, beside the tile, never under it (final).
                 !control && hasSub ? h("span", { className: "starci-step-card-line", title: subtitle }, h(Text, { role: "caption", tone: "muted", overflow: "clamp-2" }, subtitle)) : null,
             ),
         ),

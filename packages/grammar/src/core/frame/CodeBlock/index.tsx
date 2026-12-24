@@ -125,7 +125,7 @@ const DiffLines = ({ rows, tokens, words }: { readonly rows: readonly CodeDiffLi
 const lineCount = (code: string): number => code.replace(/\n$/, "").split("\n").length
 
 /**
- * FRAME - `CodeBlock`: a lesson's code on its own, outside an article (owner 2026-11-23). One bordered block: a header naming the file
+ * FRAME - `CodeBlock`: a lesson's code on its own, outside an article. One bordered block: a header naming the file
  * and its language with the Copy command; the code numbered from `start`, the marked ranges in the code palette's highlight-line tint; a note under it.
  * The header is drawn only when it has something to hold; a Copy with nothing beside it stands at the end of the code. A line range is said only
  * of numbered lines. It may fold to one row that says which lines it holds and how many are marked, so a page can keep a long excerpt one press away.

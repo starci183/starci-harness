@@ -7,7 +7,7 @@
  * console: `display.hero`, `display.section`, `display.figure`, `lead` and `title.card`. Their responsive steps (390, from 48rem, from
  * 64rem) live in the tokens, so an app writes one role and no breakpoint. `starci-grammar/site-type-role` refuses them outside the site.
  *
- * THE READING GROUP (0.55.1, owner 2026-11-23, lesson pages): `reading.title` (28 / 38, 500; 23 / 32 at most 30rem) and `reading.body`
+ * THE READING GROUP (0.55.1, lesson pages): `reading.title` (28 / 38, 500; 23 / 32 at most 30rem) and `reading.body`
  * (17 / 29, 400; 16 / 27 at most 30rem), for long-form prose a learner reads (a lesson, the interview question), never console chrome.
  */
 export type TextRole =

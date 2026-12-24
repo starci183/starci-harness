@@ -122,7 +122,7 @@ export type AvatarClusterCell = { readonly slot: AvatarClusterSlot } & (
 )
 
 /**
- * THE CLUSTER (owner 2026-11-26, "nhóm k cần hình tròn"): a group is NOT one big circle cut into tiles; it is small round member avatars set close in a 2 by 2
+ * THE CLUSTER: a group is NOT one big circle cut into tiles; it is small round member avatars set close in a 2 by 2
  * square, the way Zalo draws a group. One member is the whole avatar. Two stand on the diagonal (the first top start, the second bottom end). Three are two on
  * top and one in the middle of the foot. Four or more are three members (top start, top end, bottom start) and, bottom end, a count cell that reads the number of
  * members of the whole group (4, 5, 29), `hidden` of which are not drawn.

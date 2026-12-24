@@ -95,9 +95,9 @@ const StepperInner = (props: StepperProps) => {
 export const stepperMarkState = (state: StepperStepState): MarkState | "current" => state === "running" ? "running" : state === "complete" ? "done" : state === "error" ? "error" : state === "paused" ? "waiting" : state === "upcoming" ? "notRun" : "current"
 
 /**
- * The marker of one step: the round 20 item tile (owner 2026-12-02, a number is always 20): the current step, the reader's own, is its number (or
- * `renderMarker`) on the filled ink circle, the one strong mark of the bar; a complete step the check on a grey plate (owner 2026-12-22); an error the bare x on the danger soft plate;
- * a paused step the empty outline circle; a step not reached yet its number in the outline circle, no plate, no ring inside. A dense stepper (a list row) wears the same marks (owner 2026-12-23), only its names are 12px.
+ * The marker of one step: the round 20 item tile (a number is always 20): the current step, the reader's own, is its number (or
+ * `renderMarker`) on the filled ink circle, the one strong mark of the bar; a complete step the check on a grey plate; an error the bare x on the danger soft plate;
+ * a paused step the empty outline circle; a step not reached yet its number in the outline circle, no plate, no ring inside. A dense stepper (a list row) wears the same marks, only its names are 12px.
  */
 const markerOf = (
     step: StepperStep,
@@ -120,7 +120,7 @@ const markerOf = (
         const content = renderMarker(step, index, state)
         return <IconTile state="running" artwork={content} size="item" />
     }
-    // A step not reached yet is its number in the outline circle (owner 2026-12-02): a number is always the 20 tile, never a ring on a grey plate.
+    // A step not reached yet is its number in the outline circle: a number is always the 20 tile, never a ring on a grey plate.
     if (mark === "notRun" && !isSymbol) return <IconTile step={index + 1} progress="todo" />
     return <IconTile state={mark} size="item" />
 }

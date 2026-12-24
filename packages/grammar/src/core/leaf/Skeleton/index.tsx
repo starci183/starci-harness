@@ -8,7 +8,7 @@ import type { NoChildren } from "../../tier.js"
 
 /**
  * `text` lines of copy, `rect` media of an aspect, `circle` a round mark (an avatar). The box shapes take the exact box of what they stand for (0.53.0,
- * StarCi Next GRAMMAR-GAPS #16; owner, 2026-11-21: `isLoading ? <Skeleton /> : <Real />`, HeroUI's Skeleton as shipped, sized only by width, height and radius):
+ * StarCi Next GRAMMAR-GAPS #16: `isLoading ? <Skeleton /> : <Real />`, HeroUI's Skeleton as shipped, sized only by width, height and radius):
  * `box` any box (`width`, `height`, `radius`), `field` a 40px field, `button` a Button (`md` 40; the deprecated `sm` is the same), `switch` a Switch track (`kind` compact 32x18 /
  * toggle 72x40). Every shape is the same fill and shimmer, with no border or ring.
  */

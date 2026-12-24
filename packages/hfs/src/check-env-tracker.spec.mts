@@ -1,5 +1,5 @@
 // proves: UI_AUDIT_MISSING
-// The gallery's tracker codes (owner 2026-11-27: the UI audit is a local UX/UI helper and never a gate): info and report-only in `--env local`, left out of `--env prod`.
+// The gallery's tracker codes (the UI audit is a local UX/UI helper and never a gate): info and report-only in `--env local`, left out of `--env prod`.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { trackedForEnv, trackerCodes } from '../runtime/scripts/hfs/check-env.mjs';

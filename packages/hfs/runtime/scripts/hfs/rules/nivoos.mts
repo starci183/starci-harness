@@ -4,7 +4,7 @@
 //   HFS_NIVOOS_UNDECLARED        a root package (packages/<name>/package.json) depends on the nivoos SDK or its CLI but hfs.json does not declare it:
 //                                the canon back-end lint would judge its SDK-authored source (default exports, Vietnamese copy) and refuse it.
 //                                A package listed in hfs.json `publishes` (the platform's own SDK, CLI or catalogue) and the SDK package itself are no business package: exempt.
-//   HFS_NIVOOS_SPEC_MISSING      a cell or flow of a declared package has no spec beside it (owner 2026-11-25, BE-TEST-13): the package's cells and flows are its
+//   HFS_NIVOOS_SPEC_MISSING      a cell or flow of a declared package has no spec beside it (BE-TEST-13): the package's cells and flows are its
 //                                `<name>.cell.ts` and `<name>.workflow.ts` files below src/, the spec of a cell is `<name>.cell.spec.ts` and of a flow
 //                                `<name>.flow.spec.ts` (or `<name>.workflow.spec.ts`), in the same folder. A test obligation: judged only while the app's test and
 //                                coverage gates run, `off (declared)` when the app switches either off (coverageObligationsOff).
@@ -56,7 +56,7 @@ export function nivoosSpecFindings(declared: readonly NivoosPackage[], tracked: 
       const stem = file.slice(0, -kind.suffix.length);
       const specs = kind.specs.map((spec) => `${stem}${spec}`);
       if (specs.some((spec) => tracked.has(spec))) continue;
-      findings.push(found('HFS_NIVOOS_SPEC_MISSING', file, `${file} is a ${kind.kind} of the business package ${entry.name} with no spec beside it: add ${specs[0] as string} (every cell and flow of a business package has a spec, owner 2026-11-25, BE-TEST-13)`, { package: entry.name, kind: kind.kind }));
+      findings.push(found('HFS_NIVOOS_SPEC_MISSING', file, `${file} is a ${kind.kind} of the business package ${entry.name} with no spec beside it: add ${specs[0] as string} (every cell and flow of a business package has a spec, BE-TEST-13)`, { package: entry.name, kind: kind.kind }));
     }
   }
   return findings;

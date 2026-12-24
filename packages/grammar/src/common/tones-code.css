@@ -1,5 +1,5 @@
 /*
- * THE CODE PALETTE (0.55.1, owner 2026-11-23: "Chốt, làm luôn"). Code has its own colours: a near-white (light) or graphite (dark) ground on
+ * THE CODE PALETTE (0.55.1). Code has its own colours: a near-white (light) or graphite (dark) ground on
  * a hairline edge, and syntax inks that never borrow a status tone or the brand: keyword purple, function blue, string green, number and
  * constant orange, type teal, comment grey (italic), punctuation slate. Red is only `deleted`, the removed side of a diff. The palette is
  * brand-independent: no value reads --accent or --brand, so a red brand never turns keywords red. Every ink reaches WCAG AA 4.5:1 on the

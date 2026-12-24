@@ -1,11 +1,11 @@
 /**
- * The architecture layout of a flowchart (owner 2026-11-26, the Essentials canvas): a lesson's system drawn the way the canvas draws it, by rows, instead of
+ * The architecture layout of a flowchart (the Essentials canvas): a lesson's system drawn the way the canvas draws it, by rows, instead of
  * by ELK. It applies to one shape only, a hub that calls two or more services, each node standing over the stores it alone uses:
  *
  * - the caller from outside (the one node that calls the hub) stands on top, its line straight down into the hub;
  * - the hub stands centred over the services, its own stores beside it on the right, a dashed line across to each;
  * - the hub's calls leave it as ONE trunk down to a bar across the services and drop from the bar straight into each service, the call's words (`1 trừ
- *   tiền`) as a pill on its drop: the merge-bar rule (owner 2026-11-26, the NIVO flow graph's: a node takes one line per side, many lines meet on a bar
+ *   tiền`) as a pill on its drop: the merge-bar rule (the NIVO flow graph's: a node takes one line per side, many lines meet on a bar
  *   first), here for the lines that fan out;
  * - each service stands over its own stores (a database, a cache), a dashed line straight down to each;
  * - a frame round them (a subgraph, "Docker on your machine") keeps its name on top.
