@@ -173,7 +173,7 @@ A CI job has a pool too, of the job's own size: its processes share it, an unmea
 next, ties by arrival, so a check with thirty children takes no more than the single command beside it. `priority` orders the rows of one root and never crosses to
 another. Every row that fits beside those ahead of it starts in the same pass. One that does not fit is passed, until its root has waited `backfillSeconds`: then nothing new starts
 until it does, provided that what runs in the pool would make room for it. One that waits for memory outside the pool holds nobody, except that nothing new starts for
-`outside.drainSeconds` after every `outside.passSeconds`, so that a steady supply of small commands cannot keep it out. There is no limit to the wait. Only a proven deadlock is
+`outside.drainSeconds` after every `outside.passSeconds`, so that a steady supply of small commands cannot keep it out; while no command is at work there is nothing to drain, and they pass. There is no limit to the wait. Only a proven deadlock is
 refused, `HEAVY_DEFERRED`: every running command waits for one in the queue and none of those fits; the youngest gives way.
 
 **A server** (`npx next dev`, `next start`, `storybook dev`, `vite`, or a package script named dev, start, serve, preview or storybook) does not end, so it does not keep the figure

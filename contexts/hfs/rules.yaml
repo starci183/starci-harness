@@ -1262,7 +1262,8 @@ rules:
     enforcers:
       - {kind: eslint-be, id: cli-bootstrap}
       - {kind: hfs, id: cli-failure}
-    covers: code/be-cli-bootstrap
+    covers: split/be-cli-bootstrap
+    split: "eslint-be cli-bootstrap refuses a cli entry that serves or boots without CommandFactory.run (BE_CLI_BOOTSTRAP); hfs cli-failure reads the same main.ts for the serviceErrorHandler that sets the exit code (BE_CLI_FAILURE_EXIT), a check of what nest-commander does at run time that no lint rule of the file holds."
   - id: R149
     code: BE_CLI_COMMAND_SHAPE
     law: A nest-commander command is declared only in the feature root of its cli app (`src/features/cli/` of the ops cli, `src/features/client-cli/<app>/` of a client cli), one per file in its group or `subs/` folder, each sub-command with its unit spec beside it, and no two command classes of one feature root share a class name.
