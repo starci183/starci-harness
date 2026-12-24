@@ -19,7 +19,7 @@ A package under `packages/` is installed and built in its own folder; [packages/
 
 1. Open an issue first for a new command, a new check, a new dependency or a change of structure: [who is asked](contexts/update/rule/owner-question.yaml).
 2. Work on a branch from `dev`. Find your case in [contexts/update/](contexts/update/): [code](contexts/update/harness/change-code.yaml), [a command or a flag](contexts/update/harness/add-command-or-flag.yaml),
-   [a rule or a check](contexts/update/harness/change-rule.yaml), [something under `contexts/`](contexts/update/harness/write-a-truth.yaml), [a setting or shared state](contexts/update/harness/change-shared-state.yaml),
+   [a rule or a check](contexts/update/harness/change-rule.yaml), [something under `contexts/`](contexts/update/harness/write-truth.yaml), [a setting or shared state](contexts/update/harness/change-shared-state.yaml),
    [a removal or a new name](contexts/update/harness/remove-or-rename.yaml), or [the Grammar](contexts/update/grammar/).
 3. Change the place that owns the fact, and leave no old form beside the new one: [one home](contexts/update/rule/one-home.yaml), [one change](contexts/update/rule/one-change.yaml).
 4. Prove it with a spec that fails without your change: [proof](contexts/update/rule/proof.yaml), [which tests to run](contexts/update/rule/tests-to-run.yaml).

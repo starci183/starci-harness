@@ -15,7 +15,7 @@
 - What is the ground of a page and its bars? `contexts/grammar/core/look/material/ground.page.yaml`
 - How does the main pane of a `PaneGrid` stand beside its neighbours? `contexts/grammar/core/look/material/ground.pane.yaml`
 - Which lines part the regions of a page? `contexts/grammar/core/look/material/ground.region-line.yaml`
-- How is a thing that LAYOUT-8 gives a surface drawn? `contexts/grammar/core/look/material/ground.surface.yaml`
+- How is a group that gets a surface drawn? `contexts/grammar/core/look/material/ground.surface.yaml`
 - What moves by itself to be noticed? `contexts/grammar/core/look/material/motion.attention.yaml`
 - What is left of the motion when the reader wants less? `contexts/grammar/core/look/material/motion.reduced.yaml`
 - How does a section of a public page arrive? `contexts/grammar/core/look/material/motion.reveal.yaml`

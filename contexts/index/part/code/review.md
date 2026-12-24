@@ -8,5 +8,5 @@
 - What proves a claim of concurrency, crash, authorization or recovery? `contexts/code/review/evidence.yaml`
 - What must a runnable component define? `contexts/code/review/lifecycle.yaml`
 - Who may copy an owner's policy or state? `contexts/code/review/one-owner.yaml`
+- What does a review judge in app code? `contexts/code/review/scope.yaml`
 - What must a stateful component say about its state? `contexts/code/review/state-authority.yaml`
-- What does a review judge in app code? `contexts/code/review/what-a-review-judges.yaml`

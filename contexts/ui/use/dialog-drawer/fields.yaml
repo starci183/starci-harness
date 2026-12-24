@@ -4,4 +4,4 @@ rows:
 - {when: up to five, then: a `Dialog`}
 - {when: more, then: a `Drawer`}
 held: [review]
-see: [ui/structure/fold/place-of-a-part]
+see: [ui/structure/fold/part-place]

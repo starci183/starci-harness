@@ -9,4 +9,4 @@ do:
 never:
   - a change whose only reason is that it looks better to you
 held: [review]
-see: [every-task/build-new, update/grammar/mend-a-finding, ui/judge]
+see: [every-task/build-new, update/grammar/mend-finding, ui/judge]

@@ -25,7 +25,7 @@ when a change is drawn is
 ## Place before drawing
 
 Write the list of regions and actions, each with its place and reason
-([place of a part](../../contexts/ui/structure/fold/place-of-a-part.yaml)), then draw from that list.
+([place of a part](../../contexts/ui/structure/fold/part-place.yaml)), then draw from that list.
 
 ## Produce
 

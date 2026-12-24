@@ -1057,7 +1057,7 @@ $defs:
               urlEnv: {description: "The variable the URL is set in (default EMBEDDINGS_BASE_URL).", type: string, pattern: '^[A-Z][A-Z0-9_]*$'}
       hostServices:
         description: >-
-          Optional: the host services this environment needs (the harness's infra/roles.yaml, contexts/machine/host-stack/need-of-an-app.yaml),
+          Optional: the host services this environment needs (the harness's infra/roles.yaml, contexts/machine/host-stack/app-needs.yaml),
           judged by the starci CLI against the owner host's own config.yaml (the machines are never in a repository). `starci app check --env prod`
           and `starci app stack deploy` refuse HOST_SERVICE_MISSING when no machine of a need's list hosts the service, HOST_ROLE_MISSING when the
           server the environment lands on lacks the app-host role, and HOST_MACHINE_UNKNOWN when config.yaml does not know it; a host with no

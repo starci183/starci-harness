@@ -8,7 +8,7 @@
 - Does work on `dev` wait for a release, or a release for `dev`? `contexts/release/train/dev-and-prod.yaml`
 - How does a harness change reach the apps on this machine before npm? `contexts/release/train/dev-line.yaml`
 - When does the harness train release nothing? `contexts/release/train/harness-train-stops.yaml`
-- Which release waits for a person? `contexts/release/train/needs-a-yes.yaml`
 - What if `dev` moved on while its CI ran? `contexts/release/train/newer-dev.yaml`
+- Which release waits for a person? `contexts/release/train/owner-yes.yaml`
 - What happens when an automatic release turns red? `contexts/release/train/red-release.yaml`
 - Which rows does a release run itself? `contexts/release/train/rows.yaml`

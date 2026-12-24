@@ -2,7 +2,7 @@ ask: What do I do when I change code of the harness, a package, infra, a chart, 
 answer: The smallest change in the place that owns the behaviour, with its spec and its version.
 paths: ["cli/**", "packages/**", "infra/**", "charts/**", "images/**", ".github/**"]
 do:
-  - Work in a harness lane of your own (`lane/worktree/lane`, `package/edit/change-a-package`).
+  - Work in a harness lane of your own (`lane/worktree/lane`, `package/edit/change-package`).
   - Change the function that owns the behaviour, not the caller that shows the symptom (`update/rule/one-change`). Code of the CLI goes where `harness/cli` says; what a second,
     unrelated app could use is a package (`update/rule/runtime-capability`).
   - "Write the spec that fails without the change, beside the code (`update/rule/proof`). The Grammar has none. A spec leaves no temporary folder: the package's `test` script

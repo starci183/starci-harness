@@ -15,7 +15,7 @@ never:
   - a message, a document or a plan that offers a command as the way out (`update/rule/converter`)
   - an exception, an allowlist entry or a second accepted form for one app
   - a sentence that says a check exists when none does (`update/rule/claim`)
-  - the name or the business of one app in a rule, an example or a fixture (`update/rule/business-of-an-app`)
+  - the name or the business of one app in a rule, an example or a fixture (`update/rule/app-business`)
 held:
   - "starci contexts anatomy: a code two rules claim, a rule without a page, a catalog that differs from the one hfs ships"
   - "starci check loosening: an exception"

@@ -15,7 +15,7 @@ const LOOK = "ask: What does each kind look like?\n"
 const GAP = "contexts/grammar/rule/space/gap.size.yaml"
 const CARD = "contexts/grammar/role/card.yaml"
 const LAW = "contexts/grammar/law/DNA-COMMON-CARD-FLAT.yaml"
-const LAND = "contexts/lane/land/land-a-lane.yaml"
+const LAND = "contexts/lane/land/steps.yaml"
 const DEPTH = "contexts/ui/structure/surface/depth.yaml"
 
 /** A tree of truths in which nothing is wrong. */
@@ -94,9 +94,11 @@ void test("a truth answers, and in one way", () => {
     assert.deepEqual(judged({ [at]: "ask: What does a wait show?\nrows: [{ when: short, then: nothing }]\nnever: [a spinner alone]\ndata: |\n  <Skeleton />\n" }), [])
 })
 
-void test("a truth holds no Markdown link, and its name is lower case and at most three folders deep", () => {
+void test("a truth holds no Markdown link, and its name is lower case, without an article and at most three folders deep", () => {
     only(changed(DEPTH, "one level", "\"see [the card](card.yaml)\""), "truth-form", DEPTH, /Markdown link/)
     only({ "contexts/ui/state/Wait_long.yaml": "ask: What is long?\nanswer: A second.\n" }, "truth-form", "contexts/ui/state/Wait_long.yaml", /lower case/)
+    for (const name of ["end-of-a-wait", "the-wait", "wait.an-end"]) only({ [`contexts/ui/state/${name}.yaml`]: "ask: What ends?\nanswer: The wait.\n" }, "truth-form", `contexts/ui/state/${name}.yaml`, /without a, an or the/)
+    assert.deepEqual(judged({ "contexts/ui/state/data.yaml": "ask: What ends?\nanswer: The wait.\n" }), [])
     only({ "contexts/ui/a/b/c/d/deep.yaml": "ask: What is deep?\nanswer: Four.\n" }, "truth-form", "contexts/ui/a/b/c/d/deep.yaml", /4 folders below/)
 })
 
@@ -106,7 +108,7 @@ void test("one question is asked once, but two families may each ask it", () => 
 
 void test("an answer is given once", () => {
     const said = "A region that waits keeps the size it will have when it is filled, so that nothing on the page jumps under the hand of the reader."
-    only({ "contexts/ui/state/a.yaml": `ask: How large is a wait?\nanswer: ${said}\n`, "contexts/ui/state/b.yaml": `ask: What must not jump?\nanswer: ${said}\n` }, "truth-twice", "contexts/ui/state/b.yaml", /in the words of ui\/state\/a\.yaml/)
+    only({ "contexts/ui/state/size.yaml": `ask: How large is a wait?\nanswer: ${said}\n`, "contexts/ui/state/jump.yaml": `ask: What must not jump?\nanswer: ${said}\n` }, "truth-twice", "contexts/ui/state/jump.yaml", /in the words of ui\/state\/size\.yaml/)
     const family = (name: string): string => `contexts/grammar/${name}/why/wait.yaml`
     assert.deepEqual(judged({ [family("core")]: `ask: How large is a wait?\nanswer: ${said}\n`, [family("offset-pop")]: `ask: How large is a wait?\nanswer: ${said}\n` }), [])
 })

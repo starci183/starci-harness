@@ -10,7 +10,7 @@
 - What happens to a tile shorter than its row? `contexts/grammar/rule/scan/card.short-tile.yaml`
 - What does a status `tone` do to a tile? `contexts/grammar/rule/scan/card.tile-tone.yaml`
 - Why does a card with `wholeAction` take no action or menu inside? `contexts/grammar/rule/scan/card.whole-action.yaml`
-- Why does a Badge never look like a button? `contexts/grammar/rule/scan/chip.not-a-target.yaml`
+- Why does a Badge never look like a button? `contexts/grammar/rule/scan/chip.no-target.yaml`
 - How does a figure lead somewhere? `contexts/grammar/rule/scan/figure.destination.yaml`
 - How does a demo draw a row's commands as a picture? `contexts/grammar/rule/scan/item.actions-inert.yaml`
 - When is a row's description cut? `contexts/grammar/rule/scan/list.description.yaml`

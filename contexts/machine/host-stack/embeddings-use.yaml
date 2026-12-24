@@ -7,4 +7,4 @@ do:
   - "Vector columns are `halfvec(2560)`; send no `truncate`."
 why: "Text of staging and production passes over the tunnel to the owner's computer, which the owner accepts. It is encrypted and needs the key."
 held: [HOST_SERVICE_MISSING, HOST_EMBED_MISMATCH]
-see: [machine/host-stack/need-of-an-app, machine/shared-services/key-to-app]
+see: [machine/host-stack/app-needs, machine/shared-services/key-to-app]

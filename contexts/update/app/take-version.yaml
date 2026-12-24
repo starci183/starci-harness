@@ -17,7 +17,7 @@ do:
 never:
   - a local version on `main`, under a tag or in production
   - a lane that edits the app and the harness at once, or a feature in the same lane
-  - an exception in the app for a rule that is wrong (`update/rule/repair-the-rule`)
+  - an exception in the app for a rule that is wrong (`update/rule/repair-rule`)
   - a check record committed from a run made before the code was generated; run it again with `--fresh`
 why: While `dev` holds local pins GitHub cannot reach this machine's registry, so the landing marks its commit `[skip ci]` and waits for no run. Such a `dev` has no CI verdict
   and releases nothing by itself; the gate of the lane is the check until step 6.

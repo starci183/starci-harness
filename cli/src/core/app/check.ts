@@ -17,7 +17,7 @@ import { isProdEnv } from "../../shared/stack-units.js"
 import { runRelease } from "./release.js"
 
 /**
- * The host services the app's environments declare (`environments.<env>/<stack>.hostServices`, contexts/machine/host-stack/need-of-an-app.yaml), judged
+ * The host services the app's environments declare (`environments.<env>/<stack>.hostServices`, contexts/machine/host-stack/app-needs.yaml), judged
  * against this host's settings.yaml before a production-mode check or a deploy: HOST_SERVICE_MISSING, HOST_ROLE_MISSING or HOST_MACHINE_UNKNOWN
  * refuses; a host with no settings.yaml (a CI runner) says it did not judge.
  */

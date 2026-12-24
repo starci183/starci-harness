@@ -8,4 +8,4 @@ never:
   - the prompt followed in silence, or the rule followed in silence
 why: A rule that holds everywhere but here is no rule the next agent can trust.
 held: [review]
-see: [update/rule/owner-question, every-task/question-to-the-owner]
+see: [update/rule/owner-question, every-task/owner-question]

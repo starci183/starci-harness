@@ -7,7 +7,6 @@
 - How does a job find the app's own runner? `contexts/release/runner/labels.yaml`
 - What if no own runner is online? `contexts/release/runner/none-online.yaml`
 - What must an own runner have? `contexts/release/runner/own-needs.yaml`
-- May an own runner use the Docker of its host? `contexts/release/runner/own-safety.yaml`
-- How are an app's own runners set up? `contexts/release/runner/register.yaml`
+- How does an app get runners of its own? `contexts/release/runner/register.yaml`
 - How do the jobs move when GitHub's minutes run out? `contexts/release/runner/switch.yaml`
 - May the owner's workstation run CI jobs? `contexts/release/runner/workstation.yaml`

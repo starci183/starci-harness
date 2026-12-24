@@ -11,4 +11,4 @@ rows:
       these would get too little room
   - { when: "`accordion`", then: "closed rows in one surface at the end of the page, each with its answer on the row" }
   - { when: "`dialog`, `drawer`", then: the editor of one value; the peek at one record of a list }
-see: [ui/structure/fold/place-of-a-part]
+see: [ui/structure/fold/part-place]

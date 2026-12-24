@@ -5,4 +5,4 @@ answer: >-
   in one push. The tag's CI builds the images and deploys every unit with `deploy.auto`.
 why: No human step stands between a green `dev` and production. A `dev` whose version has a tag already releases nothing.
 held: ["`starci app auto-release`", R388]
-see: [release/train/cut, release/train/red-release, release/train/needs-a-yes, release/deploy/phases]
+see: [release/train/cut, release/train/red-release, release/train/owner-yes, release/deploy/phases]

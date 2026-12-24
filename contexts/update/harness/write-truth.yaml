@@ -13,7 +13,7 @@ do:
   - Run `starci contexts anatomy --execute`, which writes `contexts/index/` from the files, then `starci contexts anchor`.
 never:
   - a generated page edited by hand
-  - history, a date, a quote of the owner or an app's business in a truth (`update/rule/present-tense`, `update/rule/business-of-an-app`)
+  - history, a date, a quote of the owner or an app's business in a truth (`update/rule/present-tense`, `update/rule/app-business`)
 held:
   - "starci contexts anatomy: the form of a file, a question asked twice, a page that differs from its files, a truth the index does not lead to"
   - "starci contexts anchor: an id or a link that names nothing"

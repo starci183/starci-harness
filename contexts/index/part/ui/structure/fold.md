@@ -9,6 +9,6 @@
 - What is never folded away? `contexts/ui/structure/fold/never-folded.yaml`
 - How many fields may stand open on a page? `contexts/ui/structure/fold/open-fields.yaml`
 - How many regions stand open in the first view? `contexts/ui/structure/fold/open-regions.yaml`
-- Where does each part of a page go? `contexts/ui/structure/fold/place-of-a-part.yaml`
+- Where does each part of a page go? `contexts/ui/structure/fold/part-place.yaml`
 - In which order is a page placed before any code? `contexts/ui/structure/fold/placing-order.yaml`
 - May a waiting record stand on top and in the table below? `contexts/ui/structure/fold/waiting-twice.yaml`

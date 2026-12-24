@@ -9,5 +9,5 @@
 - Which policy profile does a repository run under when it names none? `contexts/project/shape/policy-profile.yaml`
 - What is a StarCi project? `contexts/project/shape/project.yaml`
 - May a side of a project have a repository of its own? `contexts/project/shape/side-repository.yaml`
+- Where does the Work of a front end in its own repository live? `contexts/project/shape/side-work.yaml`
 - How is a project without one of its sides started? `contexts/project/shape/start-without-side.yaml`
-- Where does the Work of a front end in its own repository live? `contexts/project/shape/work-of-a-side.yaml`

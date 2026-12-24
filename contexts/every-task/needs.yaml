@@ -10,4 +10,4 @@ rows:
   - { when: "the task is a big one", then: "split it first, one table for each piece: `every-task/improve` or `every-task/build-new`" }
 why: What nobody wrote down looks like freedom to whoever did not look. The answer to a question becomes a truth, so nobody asks twice.
 held: [review]
-see: [every-task/against-a-rule, update/harness/write-a-truth, update/harness/mend-a-miss]
+see: [every-task/rule-conflict, update/harness/write-truth, update/harness/mend-miss]

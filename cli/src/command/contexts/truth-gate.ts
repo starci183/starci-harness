@@ -33,6 +33,9 @@ const meet = (left: Truth, right: Truth): boolean => left.family === undefined |
 
 const NAME = /^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*|R\d+|DNA(?:-[A-Z0-9]+)+)$/
 
+/** An article makes a name a sentence, and a path is read at once. */
+const ARTICLE = /(?:^|[.-])(?:a|an|the)(?=[.-]|$)/
+
 /** What is wrong with the way a truth answers. */
 const answerFault = ({ doc, kind }: Truth): string | undefined => {
     if (kind === "choice") return undefined
@@ -54,6 +57,7 @@ const formFindings = (tree: TruthTree): TruthFinding[] =>
             ...(answer === undefined ? [] : [answer]),
             ...(/\]\([^)]*\)/.test(JSON.stringify({ ...doc, data: undefined })) ? ["holds a Markdown link: name a truth by its path in backticks"] : []),
             ...(NAME.test(short) ? [] : [`is named ${short}: a name is lower case with hyphens and says what is asked`]),
+            ...(ARTICLE.test(short) ? [`is named ${short}: a name is a short noun or verb without a, an or the, so version-of-a-package is package-version`] : []),
             ...(folders > MAX_FOLDERS ? [`lies ${String(folders)} folders below its domain and may lie ${String(MAX_FOLDERS)}`] : []),
         ].map((detail) => finding("truth-form", file, detail))
     })

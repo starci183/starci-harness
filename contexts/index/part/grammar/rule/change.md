@@ -13,7 +13,6 @@
 - Who may decide a change of the Grammar? `contexts/grammar/rule/change/finding.choose.authority.yaml`
 - Where is a fault of a picture mended? `contexts/grammar/rule/change/finding.choose.root.yaml`
 - In which places does a name of the Grammar stand? `contexts/grammar/rule/change/grammar-name.places.yaml`
-- What does a sentence that says "refused" have to name? `contexts/grammar/rule/change/lint.refused.yaml`
 - Where is the look of a component written? `contexts/grammar/rule/change/look.home.yaml`
 - How many props may a component have? `contexts/grammar/rule/change/prop.budget.yaml`
 - Does a value become a prop, a context or nothing? `contexts/grammar/rule/change/prop.choose.source.yaml`

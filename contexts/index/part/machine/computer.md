@@ -4,15 +4,15 @@
 
 - How do I start npm or npx from code on Windows? `contexts/machine/computer/cmd-shim.yaml`
 - How do I start a compose file? `contexts/machine/computer/compose-file.yaml`
+- How do I start a process that has to outlive my session? `contexts/machine/computer/detached-process.yaml`
 - Why does the devin command refuse valid credentials? `contexts/machine/computer/devin.yaml`
 - What do I do when a drive is nearly full? `contexts/machine/computer/disk-low.yaml`
 - Why does the Docker disk not shrink when I delete images? `contexts/machine/computer/docker-disk.yaml`
 - Why does Docker say `read-only file system`? `contexts/machine/computer/docker-read-only.yaml`
 - What does the Docker sweep remove? `contexts/machine/computer/docker-sweep.yaml`
 - May I install into a node_modules that is a link? `contexts/machine/computer/linked-install.yaml`
-- How do I mirror a folder with robocopy? `contexts/machine/computer/mirror-a-folder.yaml`
+- How do I mirror a folder with robocopy? `contexts/machine/computer/mirror-folder.yaml`
 - What do I do when no command covers a step on this computer? `contexts/machine/computer/no-command-fits.yaml`
-- How do I start a process that has to outlive my session? `contexts/machine/computer/outlive-the-session.yaml`
 - How do I write a text file from PowerShell? `contexts/machine/computer/powershell-text.yaml`
 - How do I start and remove a throwaway container? `contexts/machine/computer/throwaway-container.yaml`
 - Why does the computer run out of memory while RAM is free? `contexts/machine/computer/wsl-memory.yaml`

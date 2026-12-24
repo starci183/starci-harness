@@ -9,4 +9,4 @@ data:
       "C": ["integrations/*", "platform/*"]
     }
 held: [ "coverage-below: R273" ]
-see: [ code/be/test/coverage, code/be/test/tier-of-a-module ]
+see: [ code/be/test/coverage, code/be/test/module-tier ]

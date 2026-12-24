@@ -9,8 +9,8 @@
 - Which lint profile judges a nivoos package's source? `contexts/project/business-repo/lint-profile.yaml`
 - When may the SDK authoring profile drop a canon rule? `contexts/project/business-repo/lint-relax.yaml`
 - How is a package written elsewhere moved into a business repository? `contexts/project/business-repo/move-in.yaml`
-- Is a nivoos package built and scanned like a library package? `contexts/project/business-repo/not-a-library.yaml`
 - Which npm scripts does a nivoos package declare? `contexts/project/business-repo/npm-scripts.yaml`
+- Is a nivoos package built and scanned like a library package? `contexts/project/business-repo/package-gate.yaml`
 - What kind of package is a business's nivoos package? `contexts/project/business-repo/package-kind.yaml`
 - Where does each file of a nivoos package stand? `contexts/project/business-repo/package-layout.yaml`
 - How does another repository use a business repository's SDK before a release? `contexts/project/business-repo/publish-local.yaml`

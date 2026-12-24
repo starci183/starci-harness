@@ -460,7 +460,7 @@ without changing anything. Codes: `HOST_MACHINE_UNKNOWN`,
 role `backup` of this machine: weekly copies of the apps' encrypted database dumps (contexts/machine/backup/why.yaml); `vps up local
 --execute` installs its job and removes it once the role is gone. Codes: `BACKUP_ROLE_OFF`, `BACKUP_SETTINGS_INVALID`, `BACKUP_APP_UNKNOWN`, `BACKUP_NOT_READY`,
 `BACKUP_LOGIN_MISSING`, `BACKUP_LOGIN_EMPTY`, `BACKUP_LOGIN_REFUSED`, `BACKUP_FOLDER`. An app
-environment's `hostServices` (contexts/machine/host-stack/need-of-an-app.yaml) is judged before `app check --env prod` and `app stack deploy`:
+environment's `hostServices` (contexts/machine/host-stack/app-needs.yaml) is judged before `app check --env prod` and `app stack deploy`:
 `HOST_SERVICE_MISSING`, `HOST_ROLE_MISSING`, `HOST_MACHINE_UNKNOWN`, `HOST_NEEDS_INVALID`; a host with no settings.yaml does not judge.
 
 ### Host secrets

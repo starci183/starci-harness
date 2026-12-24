@@ -11,4 +11,5 @@
 - How does the intake call its own receipt method? `contexts/code/be/webhooks/own-receipt-call.yaml`
 - How does an app record deliveries in a table of its own? `contexts/code/be/webhooks/own-receipt.yaml`
 - What proves a webhook? `contexts/code/be/webhooks/proof.yaml`
+- Where may a route for a provider's calls stand? `contexts/code/be/webhooks/signed-route.yaml`
 - What may verify a webhook? `contexts/code/be/webhooks/verifier.yaml`

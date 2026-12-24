@@ -18,7 +18,7 @@ do:
     steps:
       - "The same, or better: a review round records the new picture."
       - "Worse, because this page used the part wrongly: mend the page in this lane."
-      - "Worse, the same way on every page: `root: grammar` (`update/grammar/mend-a-finding`); the app keeps its old version until the Grammar is mended."
+      - "Worse, the same way on every page: `root: grammar` (`update/grammar/mend-finding`); the app keeps its old version until the Grammar is mended."
       - "Another look, neither right nor wrong: before and after at 390 to the owner, once for all pages."
 never:
   - a local style, wrapper or `Fragment` that brings the old look back

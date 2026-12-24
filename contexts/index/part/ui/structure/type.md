@@ -7,7 +7,7 @@
 - When may text be cut short? `contexts/ui/structure/type/cut.yaml`
 - What if the text does not fit its box? `contexts/ui/structure/type/does-not-fit.yaml`
 - Which level does a heading take? `contexts/ui/structure/type/heading-level.yaml`
-- Which size does text take in a table cell or a list row? `contexts/ui/structure/type/in-a-list.yaml`
+- Which size does text take in a table cell or a list row? `contexts/ui/structure/type/in-list.yaml`
 - May one type role have two sizes? `contexts/ui/structure/type/one-size.yaml`
 - Which type role does each rank of information take? `contexts/ui/structure/type/rank.yaml`
 - May words on one line differ in size? `contexts/ui/structure/type/same-line.yaml`

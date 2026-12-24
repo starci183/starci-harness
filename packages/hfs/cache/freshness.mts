@@ -1,4 +1,4 @@
-// freshness.mts - the cache verdict of a whole `starci app check` run and the push gate of the committed check cache (contexts/lane/app-check/before-a-push.yaml).
+// freshness.mts - the cache verdict of a whole `starci app check` run and the push gate of the committed check cache (contexts/lane/app-check/before-push.yaml).
 // CI re-checks only what the committed cache does not cover, so a push whose cache records are missing or stale sends CI cold and past its
 // ESLint budget. A whole run goes diff-only against the cache in the tree; when it had to write or remove a cache file, or the tree holds cache files git does not
 // have committed, the records a push would carry are not the ones a real run on its tree produces (HFS_CHECK_CACHE_UNWARMED).

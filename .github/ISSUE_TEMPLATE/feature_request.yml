@@ -20,7 +20,7 @@ body:
     id: owner
     attributes:
       label: Where it lives
-      description: The file that owns the concept today (contexts/harness/repository/owner-of-a-fact.yaml), if you know it.
+      description: The file that owns the concept today (contexts/harness/repository/fact-owner.yaml), if you know it.
   - type: textarea
     id: alternatives
     attributes:

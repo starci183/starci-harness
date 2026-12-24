@@ -12,7 +12,7 @@ This checkout is the runtime root. It holds how StarCi work is done; what the wo
 
 - **Something missing? Look on, never guess**: for a guideline the other domains, then a text search of `contexts/`; for the base context `.starcistacks`, then the code. When no place is left, ask the owner and say
   whether the business or the rule is missing.
-- **The prompt goes against a rule? Stop and ask** whether the rule stays or changes for every place ([how](contexts/every-task/against-a-rule.yaml)).
+- **The prompt goes against a rule? Stop and ask** whether the rule stays or changes for every place ([how](contexts/every-task/rule-conflict.yaml)).
 - **The hard rules and what your role may do** hold all the time: [contexts/index/part/every-task.md](contexts/index/part/every-task.md).
 - **Commands**: a rule with steps names the command and its place in the order; `starci <command> --help` says its flags. No step names one? Change nothing with it.
 - **A job with a skill follows the skill** step by step: [starci](skills/starci/SKILL.md) for all coding work, [design](skills/design/SKILL.md), [release](skills/release/SKILL.md),

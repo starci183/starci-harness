@@ -11,7 +11,7 @@
 - What does a button that is only an icon need? `contexts/ui/use/button/icon-alone.yaml`
 - What does a picture need to lead somewhere? `contexts/ui/use/button/image-destination.yaml`
 - What does one button carry? `contexts/ui/use/button/job.yaml`
-- How does a button stand on a band that is not the page's ground? `contexts/ui/use/button/on-a-band.yaml`
+- How does a button stand on a band that is not the page's ground? `contexts/ui/use/button/on-band.yaml`
 - What if a region has a second candidate for the primary? `contexts/ui/use/button/second-primary.yaml`
 - Which block sends a link to other services? `contexts/ui/use/button/share.yaml`
 - Which block signs a person in with an identity provider? `contexts/ui/use/button/sign-in-provider.yaml`

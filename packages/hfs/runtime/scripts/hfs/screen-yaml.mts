@@ -14,7 +14,7 @@ import { parseYaml, stringifyYaml } from '../../engine/yaml.mjs';
 import { EXPLAIN_FIELDS, hasOptionsSection, parseExplain, SHOT_WIDTHS, UNCLEAR_VALUE, type ExplainRegion, type Explanation } from './gallery-explain.mjs';
 
 export const SCREEN_FILE = 'screen.yaml';
-/** The schema a new screen.yaml is written in: every section names its place on the page (LAYOUT-7, contexts/ui/structure/fold/place-of-a-part.yaml). */
+/** The schema a new screen.yaml is written in: every section names its place on the page (LAYOUT-7, contexts/ui/structure/fold/part-place.yaml). */
 export const SCREEN_SCHEMA = 2;
 /** The schema from before the places: still valid as it stands. */
 export const LEGACY_SCREEN_SCHEMA = 1;
@@ -487,7 +487,7 @@ export function auditBrief({ id, folder, value, shotPaths, cropPaths = [], laws 
     '## The layout lens checklist (answer each item in the layout notes, on the crops)',
     ...LAYOUT_CHECKLIST.map((item) => `- ${item}`),
     '',
-    '## The place of each region (the layout lens reads every one, contexts/ui/structure/fold/place-of-a-part.yaml)',
+    '## The place of each region (the layout lens reads every one, contexts/ui/structure/fold/part-place.yaml)',
     `Check on the shots that each region stands where its place says and that its why holds: what is wrong now or waiting on the reader is open, a closed row shows its answer, at most ${MAX_OPEN} regions are open unless the page is a workspace. A region on the shot that is not listed here is an open lens.`,
     ...placeLines(value),
     '',

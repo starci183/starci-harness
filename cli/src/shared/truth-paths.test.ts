@@ -98,7 +98,7 @@ const REAL: readonly { readonly path: string; readonly text: string; readonly sh
     { path: "cli/src/core/release/gate.ts", text: "", shown: ["constraints/change-harness", "update/harness/change-code"] },
     { path: ".config.example/telegram.yaml", text: "", shown: ["update/harness/change-shared-state"] },
     { path: "contexts/hfs/rules.yaml", text: "", shown: ["update/harness/change-rule"] },
-    { path: "contexts/ui/pick/state/chip.choose.role.yaml", text: "", shown: ["constraints/change-harness", "update/harness/write-a-truth"] },
+    { path: "contexts/ui/pick/state/chip.choose.role.yaml", text: "", shown: ["constraints/change-harness", "update/harness/write-truth"] },
     { path: "README.md", text: "", shown: [] },
 ]
 

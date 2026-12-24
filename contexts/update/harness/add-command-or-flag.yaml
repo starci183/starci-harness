@@ -7,7 +7,7 @@ do:
       - "Ask whether it is needed: `update/rule/addition`, then `harness/cli/reading`."
       - "Take the group its first word names: `command/<group>/<command>.ts` with its one `defineVerb`, listed in `registry.ts` (`harness/cli/group`). Nothing goes directly into `cli/src/`."
       - "Decide what it is: a tool, or an orchestrator of existing commands (`harness/cli/tool-or-orchestrator`). A check says `judges: true`."
-      - "Start a heavy child through `shared/heavy` and name its kind (`harness/cli/heavy-child`). Put what protects the machine or the data inside the command (`harness/cli/what-a-tool-refuses`)."
+      - "Start a heavy child through `shared/heavy` and name its kind (`harness/cli/heavy-child`). Put what protects the machine or the data inside the command (`harness/cli/tool-limits`)."
       - "Write `<command>.test.ts` beside it: what it does, and what it refuses."
       - "Name it where a reader decides: the truth or skill that says when to use it, then `cli/README.md` for how it works. A command no truth names is never called."
   - part: a flag

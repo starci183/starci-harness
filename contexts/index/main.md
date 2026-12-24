@@ -6,20 +6,20 @@ First open the constraints of your job: they say what you must know before you m
 
 ## By job
 
-- When you start any task: [every-task](../constraints/every-task.yaml), then [every-task](part/every-task.md), [lane](part/lane.md)
-- When you change what an app is made of (a service, a port, a database, a secret, a folder, a concept, its documentation): [app-shape](../constraints/app-shape.yaml), then [project](part/project.md), [machine](part/machine.md), [hfs](part/hfs.md)
+- When you start any task: [every-task](../constraints/every-task.yaml), then [every-task](part/every-task.md)
+- When you change what an app is made of (a service, a port, a database, a secret, a folder, a concept, its documentation): [app-shape](../constraints/app-shape.yaml), then [project](part/project.md), [machine](part/machine.md), [hfs](part/hfs.md), [lane](part/lane.md)
 - When you write back-end code or its tests: [back-end](../constraints/back-end.yaml), then [code](part/code.md), [hfs](part/hfs.md), [lane](part/lane.md)
-- When you change the Grammar (a component, a prop, a look, a token, a story, its lint): [change-grammar](../constraints/change-grammar.yaml), then [update](part/update.md), [grammar](part/grammar.md)
-- When you change the harness (a command, a rule, a check, a setting, a package, a workflow, these contexts): [change-harness](../constraints/change-harness.yaml), then [update](part/update.md), [harness](part/harness.md)
+- When you change the Grammar (a component, a prop, a look, a token, a story, its lint): [change-grammar](../constraints/change-grammar.yaml), then [grammar](part/grammar.md), [update](part/update.md), [lane](part/lane.md)
+- When you change the harness (a command, a rule, a check, a setting, a package, a workflow, these contexts): [change-harness](../constraints/change-harness.yaml), then [update](part/update.md), [harness](part/harness.md), [lane](part/lane.md)
 - When you write front-end code that nobody sees (data, forms, routes, translation): [front-end-logic](../constraints/front-end-logic.yaml), then [code](part/code.md), [lane](part/lane.md)
 - When you run something heavy on this computer, or it is full or slow: [host](../constraints/host.yaml), then [machine](part/machine.md)
 - When you judge the picture of a screen somebody else built: [judge-screen](../constraints/judge-screen.yaml), then [ui](part/ui.md), [grammar](part/grammar.md), [media](part/media.md)
-- When you open a lane, check, commit, land, or mend a red check: [land](../constraints/land.yaml), then [lane](part/lane.md), [every-task](part/every-task.md), [hfs](part/hfs.md)
+- When you open a lane, check, commit, land, or mend a red check: [land](../constraints/land.yaml), then [lane](part/lane.md), [every-task](part/every-task.md)
 - When an app takes a new version, or you add or raise a library: [new-version](../constraints/new-version.yaml), then [package](part/package.md), [update](part/update.md), [lane](part/lane.md)
-- When you draw a canvas, shoot or review a gallery, or make an image or a film: [picture](../constraints/picture.yaml), then [media](part/media.md), [ui](part/ui.md)
+- When you draw a canvas, shoot or review a gallery, or make an image or a film: [picture](../constraints/picture.yaml), then [media](part/media.md), [ui](part/ui.md), [lane](part/lane.md)
 - When you release or deploy an app, or a pipeline failed: [release](../constraints/release.yaml), then [release](part/release.md), [project](part/project.md)
-- When you draw, build or change a screen, its layout, its words or its states: [screen](../constraints/screen.yaml), then [ui](part/ui.md), [grammar](part/grammar.md), [code](part/code.md), [media](part/media.md)
-- When you install, repair or look at a server, a shared service or monitoring: [server](../constraints/server.yaml), then [machine](part/machine.md), [every-task](part/every-task.md)
+- When you draw, build or change a screen, its layout, its words or its states: [screen](../constraints/screen.yaml), then [ui](part/ui.md), [grammar](part/grammar.md), [code](part/code.md), [media](part/media.md), [lane](part/lane.md)
+- When you install, repair or look at a server, a shared service or monitoring: [server](../constraints/server.yaml), then [machine](part/machine.md)
 
 ## By domain
 

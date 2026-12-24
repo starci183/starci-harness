@@ -16,11 +16,11 @@ Holds this repository itself: its CLI, where its state lies, the runs a monitor 
 - May a command or a flag have two names? `contexts/harness/cli/one-name.yaml`
 - May a command only read? `contexts/harness/cli/reading.yaml`
 - How does a command say no? `contexts/harness/cli/refusal.yaml`
-- How does code of the CLI start a process? `contexts/harness/cli/start-a-process.yaml`
+- How does code of the CLI start a process? `contexts/harness/cli/start-process.yaml`
 - Who may change the structure of the CLI? `contexts/harness/cli/structure-change.yaml`
+- What does a command protect by itself, and what do the contexts decide? `contexts/harness/cli/tool-limits.yaml`
 - May one command do the work and also plan the steps? `contexts/harness/cli/tool-or-orchestrator.yaml`
 - What lies directly in cli/src? `contexts/harness/cli/top-folders.yaml`
-- What does a command protect by itself, and what do the contexts decide? `contexts/harness/cli/what-a-tool-refuses.yaml`
 
 ## publish: how a change of this repository reaches main and npm, all by CI
 
@@ -37,8 +37,8 @@ Holds this repository itself: its CLI, where its state lies, the runs a monitor 
 ## repository: what lies in this repository and who owns which fact
 
 - What do I do with a capability `harness/capabilities` lists? `contexts/harness/repository/capability-owner.yaml`
+- Which file owns a fact of the harness? `contexts/harness/repository/fact-owner.yaml`
 - What does each folder of the harness hold? `contexts/harness/repository/folders.yaml`
-- Which file owns a fact of the harness? `contexts/harness/repository/owner-of-a-fact.yaml`
 
 ## run: the record of each heavy run, for whoever shows or counts them
 
@@ -54,8 +54,8 @@ Holds this repository itself: its CLI, where its state lies, the runs a monitor 
 
 ## state: where state and settings lie, and how a project is found
 
+- What does an app write in its AGENTS.md about the harness? `contexts/harness/state/app-bootstrap.yaml`
 - Which folder is the base of the state? `contexts/harness/state/base.yaml`
-- What does an app write in its AGENTS.md about the harness? `contexts/harness/state/bootstrap-of-an-app.yaml`
 - How does the CLI know whether a tree is an app or the harness? `contexts/harness/state/kind-of-tree.yaml`
 - Where does a piece of state or a setting lie? `contexts/harness/state/place.yaml`
 - Which project does a folder belong to? `contexts/harness/state/project.yaml`

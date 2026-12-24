@@ -8,7 +8,7 @@ do:
     `data-grammar-in-marker` from `useContext(MarkerContext)`, and its own section holds `.starci-core-icon-tile[data-grammar-in-marker]`."
   - "Look in Storybook at 390 wide first, then wide; Core and Offset Pop; light and dark; the longest text, an empty value, a large count; and in a card, a pane and a row. Add
     what no story draws yet (`update/grammar/prove-and-review`)."
-  - Read the last changes to the same part in the CHANGELOG. If your fix undoes one of them, neither found the cause (`update/grammar/mend-a-finding`).
+  - Read the last changes to the same part in the CHANGELOG. If your fix undoes one of them, neither found the cause (`update/grammar/mend-finding`).
   - In a lane of the app that reported it, install the local build (`package/registry/install`) and shoot the shapes that draw the part. A shape that got worse stops the
     change. Other apps look when they take the version.
   - Rewrite the truths that say something about the look, in `role/` and in the family's `look/`.

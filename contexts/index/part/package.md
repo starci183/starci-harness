@@ -6,8 +6,9 @@ Holds which library, which version, the @starci packages and the local registry.
 
 ## edit: how a @starci package is born, changed and proven
 
-- How is a change to a `@starci` package made? `contexts/package/edit/change-a-package.yaml`
+- How is a change to a `@starci` package made? `contexts/package/edit/change-package.yaml`
 - Where is a defect of a package fixed? `contexts/package/edit/defect.yaml`
+- What proves that a back end can import a `@starci` package? `contexts/package/edit/esm-load.yaml`
 - What proves a Grammar edit? `contexts/package/edit/grammar-proof.yaml`
 - Which dependency specifiers may a published package not hold? `contexts/package/edit/shipped-specifiers.yaml`
 

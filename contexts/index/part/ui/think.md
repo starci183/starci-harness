@@ -14,7 +14,7 @@
 - Which page do I start a new page from? `contexts/ui/think/model-page.yaml`
 - Is a page good when every check is green? `contexts/ui/think/not-enough.yaml`
 - How do I cut a request into parts? `contexts/ui/think/noun-or-question.yaml`
-- May I take another component than the row of a choice names? `contexts/ui/think/other-than-the-row.yaml`
+- May I take another component than the row of a choice names? `contexts/ui/think/other-component.yaml`
 - What does a component promise before a word is read? `contexts/ui/think/promise.yaml`
 - Whom do I think of before I draw a screen? `contexts/ui/think/reader.yaml`
 - Who decides what on a screen? `contexts/ui/think/three-layers.yaml`

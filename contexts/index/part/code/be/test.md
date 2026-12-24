@@ -12,12 +12,12 @@
 - How does a spec that measures time run? `contexts/code/be/test/exclusive.yaml`
 - What may an integration or e2e spec fake? `contexts/code/be/test/fake.yaml`
 - How is the feature tier tested? `contexts/code/be/test/feature-tier.yaml`
+- Which coverage tier fits a module? `contexts/code/be/test/module-tier.yaml`
 - How does an integration or e2e spec get its world? `contexts/code/be/test/no-own-world.yaml`
 - Where does a back-end spec lie? `contexts/code/be/test/place.yaml`
 - With which command does each kind of spec run? `contexts/code/be/test/run.yaml`
 - How many spec files of a world kind run at once? `contexts/code/be/test/slots.yaml`
 - How does a unit spec build its subject? `contexts/code/be/test/subject.yaml`
-- Which coverage tier fits a module? `contexts/code/be/test/tier-of-a-module.yaml`
 - How does an app say which coverage tier a module is in? `contexts/code/be/test/tier.yaml`
 - Which file owes a unit spec? `contexts/code/be/test/unit-owed.yaml`
 - What proves that the app can start? `contexts/code/be/test/wiring.yaml`
