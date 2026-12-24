@@ -2,7 +2,7 @@ ask: What does the app give a table for each behaviour?
 rows:
 - when: sorting
   then: '`allowsSorting` on a column with `sort` and `onSortChange`; the app orders the rows, and a standing order (overdue first) is the default, not a press'
-- {when: paging, then: the `footer` slot with `Pagination` and its `summary` ("1-4 of 8 results")}
+- {when: paging, then: '`ui/use/list-table/next-page`'}
 - {when: a filter matches nothing, then: add its clear-filter command}
 - {when: opening a row, then: '`href`, or `onRowAction` for a drawer'}
 - {when: editing a value in place, then: the column `editor`}

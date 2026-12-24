@@ -4,7 +4,7 @@ rows:
   - row: system-page
     when: the address does not exist (404) or the server broke the whole page (500)
     use: EmptyNotice
-    how: "`scope=\"page\"` with `media={{ systemPage, illustration }}`, the only two with art; the app's shared NotFoundNotice and ErrorNotice draw it"
+    how: "`scope=\"page\"` with `media={{ systemPage, illustration }}`, the only two with art today (offline: `illustration.choose.place`); the app's shared NotFoundNotice and ErrorNotice draw it"
     story: media-empty-state--not-found-page
     check: "type: an `illustration` only with `systemPage`"
   - row: several

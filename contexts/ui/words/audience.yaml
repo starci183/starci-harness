@@ -1,5 +1,5 @@
 ask: Whom are the words of an app written for?
-answer: The `audience` its front end declares in `hfs.json` (`sides.fe.apps[]`).
+answer: The `audience` its front end declares in `hfs.json` (`sides.fe.apps[]`); an app that declares none is `business`.
 rows:
 - {when: '`business`: a shop owner and their staff', then: business concepts only}
 - {when: '`technical`: a developer or an operator', then: 'technical terms are allowed, each finding led by the human sentence, the code after it'}

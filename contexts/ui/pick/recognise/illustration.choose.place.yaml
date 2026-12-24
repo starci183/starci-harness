@@ -9,6 +9,12 @@ rows:
     see: empty-state.choose.cause
     story: media-empty-state--not-found-page
     check: "type: `illustration` only with `systemPage`"
+  - row: offline
+    when: the whole page says there is no connection
+    use: EmptyNotice
+    how: "`scope=\"page\"` with an icon: the type takes no art here yet. It follows as the third system page, so a picture an app already draws there stays"
+    not: { Illustration: "placed by hand it misses the state's words and way back" }
+    see: empty-state.choose.cause
   - row: character
     when: the product's own character greets the reader in a first-run wizard or beside a sign-in
     use: Illustration

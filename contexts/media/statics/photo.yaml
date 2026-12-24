@@ -1,0 +1,9 @@
+ask: May a photo or a picture somebody supplied be used?
+answer: >-
+  Yes. It lies under `statics/` like any other media, has no prompt file, and the message of the commit that adds it names its source and the
+  permission to use it.
+rows:
+  - { when: a real person is on it, then: "only with that person's permission; without it, ask the owner" }
+held: [review]
+see: [media/statics/key, media/statics/size, ui/structure/rank/generated-picture]
+paths: ['statics/**']
