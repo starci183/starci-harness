@@ -8,10 +8,4 @@ variants:
   layout, trail: { chosenBy: "app, from what a row says" }
 states: [ ready, loading, error, empty ]
 grammarMayChange: [ the weight of the heading ]
-dna:
-  - DNA-COMMON-SECTION-ROLE-OVERFLOW
-  - DNA-COMMON-SECTION-ANCHOR-OFFSET
-  - DNA-COMMON-SECTION-BAND-INK-CALLOUT
-  - DNA-COMMON-SECTION-BAND-INK-BRAND
-  - DNA-COMMON-SECTION-BAND-INK-SURFACE-RESET
 lint: [ starci-fe/no-heading-above-card ]

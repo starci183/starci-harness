@@ -7,4 +7,3 @@ variants:
   key kind: { chosenBy: "app, from the answer: the card's one main answer, one that loses something, any other" }
 states: [ ready, pending key, disabled key, settled ]
 grammarMayChange: [ "the paint of its seams, through tokens", "the paint of a key, through the Button's looks" ]
-dna: [ DNA-COMMON-FRAME-CARD-ONE-PRIMARY, DNA-COMMON-FRAME-CARD-MAX-ACTIONS ]

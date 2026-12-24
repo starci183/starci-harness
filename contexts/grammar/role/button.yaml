@@ -9,9 +9,3 @@ variants:
   href or onPress: { chosenBy: "app, from what the press does: a destination or a command" }
 states: [ rest, hover, pressed, focus-visible, disabled, pending, loading ]
 grammarMayChange: [ "the paint of each variant, through tokens", the motion of the press ]
-dna:
-  - DNA-COMMON-DISABLED-REASON
-  - DNA-COMMON-ONE-ACCENT-FILL
-  - DNA-COMMON-ONE-ACCENT-FILL-PER-STATE
-  - DNA-COMMON-ONE-PRIMARY-PER-REGION
-  - DNA-OFFSET-POP-INK-ON-PINK

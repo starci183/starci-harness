@@ -6,5 +6,4 @@ variants:
   tone: { chosenBy: "app, from what the measure means" }
 states: [ loading, empty, ready ]
 grammarMayChange: [ "the paint of series, area, segment, grid, axis and tooltip, through tokens" ]
-dna: [ DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY ]
 lint: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]

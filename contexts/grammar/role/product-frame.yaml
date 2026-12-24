@@ -4,4 +4,3 @@ ui: ui/components/product-frame.md
 renderers: [ ProductFrame ]
 states: [ at full size, scaled ]
 grammarMayChange: [ "the surface's edge, corner and elevation, through tokens" ]
-dna: [ DNA-COMMON-PRODUCT-FRAME-CLIP, DNA-COMMON-PRODUCT-FRAME-RADIUS ]

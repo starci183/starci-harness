@@ -8,4 +8,3 @@ variants:
   urgency: { chosenBy: "Grammar, from the tone" }
 states: [ persistent, timed, paused under the pointer or focus, loading ]
 grammarMayChange: [ the paint of a tone, the space round a toast ]
-dna: [ DNA-COMMON-ONE-TOASTER, DNA-COMMON-TOAST-TYPE, DNA-COMMON-RETRY-ONE-LOOK ]

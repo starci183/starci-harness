@@ -8,4 +8,3 @@ variants:
   actions: { chosenBy: "app, when a real next step exists" }
 states: [ ready, action pending, picture loading, picture failed ]
 grammarMayChange: [ the paint of glyph and text ]
-dna: [ DNA-COMMON-EMPTY-ACTIONS, DNA-COMMON-RETRY-ONE-LOOK ]

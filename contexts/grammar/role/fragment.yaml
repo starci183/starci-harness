@@ -5,7 +5,6 @@ renderers: [ Fragment ]
 variants:
   box: { chosenBy: "app, from the fact that the region fills its host" }
 grammarMayChange: [ "nothing: it adds no paint, inset or corner" ]
-dna: [ DNA-COMMON-FRAGMENT-REASON, DNA-COMMON-FRAGMENT-FILL-BOX, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY ]
 lint:
   [
     starci-grammar/fragment-has-reason,

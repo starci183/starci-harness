@@ -8,4 +8,3 @@ variants:
   item gap: { chosenBy: "context: tighter inside a card" }
 states: [ ready, loading, empty (draws nothing) ]
 grammarMayChange: [ "the paint of the disc, through the tone tokens" ]
-dna: [ DNA-COMMON-CHECKLIST-MARK-DISC, DNA-COMMON-CHECKLIST-ICON-DISC ]

@@ -6,4 +6,3 @@ variants:
   allowStepSelect: { chosenBy: "app, from the fact that a later step may be read first" }
 states: [ active, submitting, result, loading ]
 grammarMayChange: [ the surface's edge and corner ]
-dna: [ DNA-COMMON-WIZARD-SURFACE-RADIUS, DNA-COMMON-WIZARD-STEPPER-PRESENT ]

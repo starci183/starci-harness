@@ -8,10 +8,3 @@ variants:
   currentStepId: { chosenBy: "app, from the step the reader is on" }
 states: [ ready, focal step, narrated, a hole in a chain, loading ]
 grammarMayChange: [ "the paint of tile and card, through tokens" ]
-dna:
-  - DNA-COMMON-STEP-SEQUENCE-CURRENT-ONE
-  - DNA-COMMON-STEP-SEQUENCE-CURRENT-ACCENT
-  - DNA-COMMON-STEP-SEQUENCE-OTHERS-FADED
-  - DNA-COMMON-STEP-SEQUENCE-GAP-WARNING
-  - DNA-COMMON-STEP-SEQUENCE-GAP-BETWEEN
-  - DNA-COMMON-STEP-SEQUENCE-OWNER-AVATAR

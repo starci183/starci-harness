@@ -6,4 +6,3 @@ variants:
   tone: { chosenBy: "app, from the state of the entry" }
 states: [ ready, loading, empty, error ]
 grammarMayChange: [ the width of a column and of a bar, "the paint of a tone, through tokens", the shared track ]
-dna: [ DNA-COMMON-BOARD-CARD-OWNER ]

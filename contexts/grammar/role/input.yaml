@@ -8,4 +8,3 @@ variants:
   layout: { chosenBy: "app on a Form: a column, or one row of a field and its submit" }
 states: [ rest, focus-visible, invalid, disabled, read-only, loading ]
 grammarMayChange: [ fill, border, the drawing of focus ]
-dna: [ DNA-COMMON-FIELD-NAME-IS-LABEL ]

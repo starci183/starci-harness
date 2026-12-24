@@ -4,4 +4,3 @@ ui: ui/components/video.md
 renderers: [ CompositionPlayer ]
 states: [ paused, playing, still under reduced motion ]
 grammarMayChange: [ "nothing: the composition paints itself" ]
-dna: [ DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH, DNA-COMMON-COMPOSITION-PLAYER-RATIO, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY ]

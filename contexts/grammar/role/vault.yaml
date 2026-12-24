@@ -6,4 +6,3 @@ variants:
   panes or sheets: { chosenBy: "Grammar, from the width of the window" }
 states: [ pane folded, pane resized, sheet open, tree loading, tree empty, row selected, drop target, menu open, renaming, tab changed, tab pinned ]
 grammarMayChange: [ "nothing: the frame, panes, rows and tabs are Common's" ]
-dna: [ DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-ONE-SCROLL-OWNER ]

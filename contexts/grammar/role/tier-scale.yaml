@@ -7,5 +7,4 @@ variants:
   state of a rung: { chosenBy: "app, from the fact" }
 states: [ default, current, tentative, loading ]
 grammarMayChange: [ "the paint of badge, surface and edge, through tokens" ]
-dna: [ DNA-COMMON-TIER-SCALE-ORDERED ]
 lint: [ starci-grammar/tier-props ]

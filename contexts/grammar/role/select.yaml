@@ -6,4 +6,3 @@ variants:
   nowrap in a filter row: { chosenBy: context }
 states: [ open, selected, focus-visible, invalid, disabled, pending, loading ]
 grammarMayChange: [ the paint of trigger and options, the popover's edge, the side of the option's mark ]
-dna: [ DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-FIELD-NAME-IS-LABEL ]

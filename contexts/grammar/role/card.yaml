@@ -8,9 +8,4 @@ variants:
   isHighlight: { chosenBy: "app: the one card of the page that waits on the reader now" }
 states: [ neutral, pending, each `PresentationState`, loading ]
 grammarMayChange: [ surface paint, edge, the paint of the label ]
-dna:
-  - DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE
-  - DNA-COMMON-CONTENT-BUSINESS-FIRST
-  - DNA-COMMON-SCREEN-OWNER-REVIEWED
-  - DNA-COMMON-ONE-HIGHLIGHT-CARD
 lint: [ starci-grammar/no-raised-surface-in-surface, starci-grammar/card-is-object ]

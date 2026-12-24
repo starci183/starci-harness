@@ -6,5 +6,4 @@ variants:
   compact: { chosenBy: "app, from the place: the page or a side panel" }
 states: [ neighbours lit, node pinned, settings open, title cut ]
 grammarMayChange: [ "the paint of node and link, through tokens" ]
-dna: [ DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY ]
 lint: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]

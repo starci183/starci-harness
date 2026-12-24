@@ -7,10 +7,4 @@ variants:
   kind: { chosenBy: "app: `bar` only for an outline that is a bar at every width" }
 states: [ flowing, pinned beside, stacked, contents bar, current section ]
 grammarMayChange: [ "the paint of separator, marker and muted ink, through tokens" ]
-dna:
-  - DNA-COMMON-PRIMARY-RAIL-STICKY
-  - DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS
-  - DNA-COMMON-TOC-ACTIVE-LOCATION
-  - DNA-COMMON-TOC-COLLAPSED-BAR
-  - DNA-COMMON-TOC-WIDE-RAIL
 lint: [ starci-grammar/tier-props ]

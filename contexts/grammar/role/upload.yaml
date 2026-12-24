@@ -4,5 +4,4 @@ ui: ui/components/upload.md
 renderers: [ Dropzone ]
 states: [ loading, idle, drag over, refused, "a row waiting, uploading, done or failed" ]
 grammarMayChange: [ the zone's edge, the soft grounds, "the paint of a row, through tokens" ]
-dna: [ DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY ]
 lint: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]

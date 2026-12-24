@@ -9,4 +9,3 @@ variants:
   alertTone: { chosenBy: "app, from the consequence" }
 states: [ open, closed, confirm pending ]
 grammarMayChange: [ the paint and edge of the surface, the paint of the backdrop, the direction of the shadow ]
-dna: [ DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-DIALOG-NAMED ]

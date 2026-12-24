@@ -8,8 +8,3 @@ variants:
   badgeTone: { chosenBy: "app, from the fact: work that waits for the reader is danger or warning" }
 states: [ sidebar open, sidebar folded, drawer open, current place, '"more" sheet open' ]
 grammarMayChange: [ the paint of bar and sidebar ]
-dna:
-  - DNA-COMMON-NO-BOTTOM-TABS
-  - DNA-COMMON-ONE-SHELL
-  - DNA-COMMON-ONE-SCROLL-OWNER
-  - DNA-COMMON-FOOTER-GROUP-LABEL-EMPHASIS

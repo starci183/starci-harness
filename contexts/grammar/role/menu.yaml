@@ -6,4 +6,3 @@ variants:
   tone of an item: { chosenBy: "app, from the consequence" }
 states: [ open, focused, selected, disabled ]
 grammarMayChange: [ the paint of an item, "its arrangement: the mark's side, the leading glyph's size, the separators" ]
-dna: [ DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-MENU-DANGER ]

@@ -1,6 +1,6 @@
 id: DNA-COMMON-ONE-SCROLL-OWNER
 scope: common
-role: shell
+role: [ shell, vault ]
 law: "No element that scrolls sits inside another that scrolls on the same axis."
 measure: { kind: style, select: '*', metric: [ scroll-owners-x, scroll-owners-y ], op: "<=", value: 1 }
 owner: shell.one

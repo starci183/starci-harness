@@ -1,6 +1,6 @@
 id: DNA-COMMON-OVERLAY-IN-ROOT
 scope: common
-role: [ dialog, menu, select ]
+role: [ dialog, menu, select, vault ]
 law: "Every open overlay renders inside the grammar root."
 measure:
   kind: count

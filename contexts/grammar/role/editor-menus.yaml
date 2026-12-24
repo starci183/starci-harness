@@ -6,4 +6,3 @@ variants:
   anchor: { chosenBy: "app: it floats at the caret or the selection, or stands in a portal the editor manages" }
 states: [ closed, open, the toolbar's prompt, loading, empty ]
 grammarMayChange: [ "the overlay's surface, edge, corner and elevation, through tokens" ]
-dna: [ DNA-COMMON-CARET-MENU-SURFACE, DNA-COMMON-SELECTION-TOOLBAR-ROLE ]

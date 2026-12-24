@@ -7,11 +7,4 @@ variants:
   height: { chosenBy: "app, from the place of the graph" }
 states: [ set up, edited, running, not reached, selected, dimmed, placeholder ]
 grammarMayChange: [ "the paint of chip and outline, through tokens" ]
-dna:
-  - DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY
-  - DNA-COMMON-STEP-FRAME-SELECTED-ACCENT
-  - DNA-COMMON-STEP-FRAME-DIMMED-FADED
-  - DNA-COMMON-STEP-FRAME-PLACEHOLDER-DASHED
-  - DNA-COMMON-PLACED-GRAPH-READER-KEYED
-  - DNA-COMMON-PLACED-GRAPH-READER-ONE-CURRENT
 lint: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]

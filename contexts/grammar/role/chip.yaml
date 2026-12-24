@@ -9,4 +9,3 @@ variants:
   isDot, isLive: { chosenBy: "app, from the fact that the state is a process's, and that it is live" }
 states: [ disabled, echo, live ]
 grammarMayChange: [ "the paint of a tone, through tokens" ]
-dna: [ DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-TONE-CUSTOM-COMPLETE ]

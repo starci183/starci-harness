@@ -8,5 +8,4 @@ variants:
   tone: { chosenBy: "app: `danger` rings a broken account" }
 states: [ picture, initials, mark, ringed, channel badge, group cluster, group photo, loading ]
 grammarMayChange: [ ring, paint of the initials ]
-dna: [ DNA-COMMON-AVATAR-ROW-GROUP ]
 lint: [ starci-grammar/avatar-row-uses-group ]

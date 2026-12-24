@@ -4,5 +4,4 @@ ui: ui/components/pane-grid.md
 renderers: [ ResizableSplitPane ]
 states: [ rest, dragging, separator focused ]
 grammarMayChange: [ "the separator, its accent and its focus ring, through tokens" ]
-dna: [ DNA-COMMON-SPLIT-PANE-SEPARATOR ]
 lint: [ starci-grammar/tier-props ]

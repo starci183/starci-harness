@@ -4,5 +4,4 @@ ui: ui/components/ai-chat.md
 renderers: [ AiChatThread ]
 states: [ empty, conversation, thinking, streaming, tool call, proposed result, disabled ]
 grammarMayChange: [ "the paint of the frame, the column and a tool row, through tokens" ]
-dna: [ DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY ]
 lint: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]

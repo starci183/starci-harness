@@ -10,5 +10,4 @@ variants:
   measure: { chosenBy: "app: reading, product or full" }
 states: [ ready, loading ]
 grammarMayChange: [ the band's paint, the separator's paint and weight, the weight of the title ]
-dna: [ DNA-COMMON-PAGE-HEADER-ONE-H1, DNA-COMMON-PAGE-HEADER-SEPARATOR, DNA-COMMON-PAGE-CONTAINER-INSET ]
 lint: [ starci-grammar/pane-grid-page ]
