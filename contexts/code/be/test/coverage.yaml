@@ -2,7 +2,7 @@ code: BE-TEST-13
 ask: What does coverage measure, and which bar holds?
 answer: "The logic of the modules: each file with a logic role in `domain`, `integrations` and `platform` without `errors/`, `messages/` and
   `persistence/`, each file a slot lists under `logic`, and the logic of root packages. `features/` and the front end are not measured. The bars (each
-  file, each tier, the patch, the project against its base commit) stand in `knowledge/sonar-gate.yaml` of `@starci/hfs`."
+  file, each tier, a business package, the patch, the project against its base commit) stand in `knowledge/sonar-gate.yaml` of `@starci/hfs`."
 rows:
   - { when: a file has logic but no role in its name, then: its slot lists it under `logic`; no new role is made }
   - when: a module lies below its bar

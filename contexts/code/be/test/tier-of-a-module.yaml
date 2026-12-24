@@ -1,0 +1,8 @@
+ask: Which coverage tier fits a module?
+rows:
+  - { when: "money, rights, the core of the engine", then: A }
+  - { when: the domain of the product, then: B }
+  - { when: "integrations, the rest of the platform, modules that only read", then: C }
+why: A bar asks most where an error costs money or access.
+held: [ "review: the app declares it" ]
+see: [ code/be/test/tier ]

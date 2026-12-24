@@ -8,18 +8,6 @@ never:
   - a branch, loop, `try` or computation
   - an import of an api feature
 why: An operator action runs against production data, often once, on a path nothing else exercises.
-data:
-  lang: ts
-  code: |
-    @SubCommand({ name: "run", description: "Apply the pending migrations" })
-    export class MigrateRunCli extends CommandRunner {
-        constructor(private readonly migrations: MigrationRunnerService) {
-            super()
-        }
-
-        async run(): Promise<void> {
-            await this.migrations.run()
-        }
-    }
 held: [R149, R203, R102]
+see: [code/be/cli/command-class]
 code: BE-CLI-3

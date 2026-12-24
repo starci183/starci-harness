@@ -1,7 +1,7 @@
 code: BE-PERSISTENCE-4
 ask: How is a table read and written?
-answer: Through its entity on the injected `EntityManager`; TypeScript holds no SQL text outside the test world. A service maps entities to its
-  contracts, with no `<Name>Row` interface.
+answer: Through its entity on the injected `EntityManager`; TypeScript holds no SQL text outside the test world, so no `<name>.sql.ts` or
+  `<name>.rows.ts` exists. A service maps entities to its contracts, with no `<Name>Row` interface.
 rows:
   - when: one table
     then: "`find`, `findOne`, `count`, `exists`, `insert`, `save`, `update`, `delete`, `upsert`, `increment`, a pessimistic `lock`"
