@@ -1,13 +1,9 @@
-ask: How does an app publish its own workspace packages to the local registry?
+ask: Which packages of an app go onto the local registry?
 answer: >-
-  It lists their folders, relative to the app root, in `publishes` of `hfs.json` (validated by `@starci/hfs runtime/scripts/hfs/declaration-shape.mts`);
-  `starci npm publish-local --execute` in that app publishes exactly those, under the rules of the harness packages (`package/registry/version`).
+  Those whose folders, relative to the app root, stand in `publishes` of `hfs.json`, under the rules of the harness packages (`package/registry/version`), each built in the order of
+  its dependencies.
 rows:
-  - { when: the build, then: "each in dependency order, `npm run build` in its folder after the app's one `npm ci` at its root (else PUBLISH_LOCAL_NOT_INSTALLED)" }
-  - { when: "`--package <folder|name>`", then: narrows to declared packages }
-  - { when: a package the app has but does not declare, then: PUBLISH_LOCAL_UNDECLARED }
-  - { when: a declared folder that is no package or is private, then: PUBLISH_LOCAL_DECLARATION_BAD }
-  - { when: "a repository that is neither the harness nor declares `publishes`", then: PUBLISH_LOCAL_NOT_HARNESS }
-  - { when: "a consumer repository", then: "`starci npm install-local <name> --execute`, `--restore` before a commit; its check cache stays portable (a source digest that is not linked)" }
+  - { when: a consumer repository, then: "takes them like any package of the registry, and goes back to npm pins before a commit to main" }
+  - { when: "a package that is not declared, is private, or is no package", then: refused }
 held: ["PUBLISH_LOCAL_UNDECLARED", "PUBLISH_LOCAL_DECLARATION_BAD"]
 paths: ["<app>/hfs.json"]

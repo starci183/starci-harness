@@ -12,5 +12,5 @@ rows:
   - when: something else fails, such as an import or a parser
     then: "the warning `BE_BOOT_ENTRY_UNJUDGED`: it says nothing about the wiring"
 why: A token that its module does not export passes the types and a compile with doubles, and fails only when the command starts.
-held: [ "boot-entry: R448, in `starci app check --gate hfs`; an app without `boot` runs nothing" ]
+held: [ "boot-entry: R448; an app without `boot` has nothing to prove" ]
 see: [ code/be/injection/ring, code/be/test/wiring ]

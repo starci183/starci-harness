@@ -1,6 +1,4 @@
-ask: How does an app take a locally published package?
-do:
-  - "`starci npm install-local <package>... --execute` in the app: it installs the version each named package was last published under (the CLI is named `starci-harness`)."
-  - Verify with `starci app check` (`package/registry/verify`).
-never:
-  - name the registry as npm's default or in an `.npmrc`
+ask: How may an app name the local registry?
+answer: Only by the versions and lock entries an install from it leaves. It is never npm's default registry and never stands in an `.npmrc`.
+held: ["DEPS_LOCAL_REGISTRY_COMMITTED"]
+see: [package/registry/dev-pins, package/registry/restore]

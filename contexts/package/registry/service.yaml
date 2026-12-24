@@ -1,10 +1,6 @@
-ask: What runs the local registry and how is it started?
+ask: What runs the local registry?
 answer: >-
   The service `local-registry` of the host stack `starci` (`infra/host/services.yaml`; compose and config in `infra/host/stack/`; storage in the volume
-  `starci-local-registry-storage`, which outlives the container). A registry that answers is left as it is.
-rows:
-  - { when: start it alone, then: "`starci host up local-registry`" }
-  - { when: with the rest of the stack, then: "`starci host up --stack starci`" }
-  - { when: check it, then: "`starci host doctor`" }
-  - { when: stop it, then: "`starci host down local-registry`" }
-  - { when: "it does not answer at publish time", then: "`starci npm publish-local --execute` runs the same `host up`" }
+  `starci-local-registry-storage`, which outlives the container). A registry that answers is left as it is; one that does not is started by the publish itself.
+held: [review]
+see: [machine/host-stack]

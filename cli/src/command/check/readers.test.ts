@@ -17,23 +17,22 @@ const filesUnder = (dir: string, pattern: RegExp): string[] =>
         .filter((entry) => entry.isFile() && pattern.test(entry.name))
         .map((entry) => join(entry.parentPath, entry.name))
 
-/** Where a reader decides to use a command: the contexts and the skills, without the generated indexes. */
-const readers = [...filesUnder(join(ROOT, "contexts"), /\.(md|ya?ml)$/), ...filesUnder(join(ROOT, "skills"), /\.md$/)]
-    .filter((file) => !/(?:index|-sections)\.md$/.test(file))
+/** Where a reader decides to use a command: the flows and the hooks. */
+const readers = [...filesUnder(join(ROOT, "flows"), /\.yaml$/), ...filesUnder(join(ROOT, "hooks"), /\.yaml$/)]
     .map((file) => readFileSync(file, "utf8"))
     .join("\n")
 
 /** The commands that only read and leave with their exception (contexts/harness/cli/reading.yaml): no new line is written for them. */
-const leaving = (parse(readFileSync(join(ROOT, "policy", "cli.yaml"), "utf8")) as { exceptions: { rule: string; commands: string[] }[] }).exceptions
+const leaving = (parse(readFileSync(join(ROOT, "contexts", "harness", "cli", "structure-exceptions.yaml"), "utf8")) as { data: { exceptions: { rule: string; commands: string[] }[] } }).data.exceptions
     .filter((entry) => entry.rule === "contexts/harness/cli/reading.yaml")
     .flatMap((entry) => entry.commands)
 
 /** Whether `text` names the command: `starci <spelling>`, or the spelling at the start of a code span. */
 const names = (text: string, spelling: string): boolean => new RegExp(`(?:starci |\`)${spelling}(?![\\w-])`).test(text)
 
-void test("every command is named by a context or a skill", () => {
+void test("every command is named by a flow or a hook", () => {
     const unread = ALL_VERBS.map(spellingOf).filter((spelling) => !leaving.includes(spelling) && !names(readers, spelling))
-    assert.deepEqual(unread, [], "no context or skill says when to use these commands: write the line where a reader decides (contexts/update/harness/add-command-or-flag.yaml)")
+    assert.deepEqual(unread, [], "no flow or hook says when to use these commands: write the step or the `cli` of the need where a reader decides (contexts/update/harness/add-command-or-flag.yaml)")
 })
 
 void test("AGENTS.md sends an agent to the map first", () => {

@@ -1,3 +1,3 @@
-ask: How do the inbox and the client receipts get into an app?
-answer: "`starci app add webhook <name>` lays `platform/inbox` and `platform/idempotency` down when they are missing."
+ask: Who writes the inbox and the client receipts of an app?
+answer: "Nobody by hand: `platform/inbox` and `platform/idempotency` come from the harness, laid down with the first webhook of the app."
 held: [ review ]

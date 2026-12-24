@@ -1,6 +1,6 @@
 code: BE-PERSISTENCE-1
 ask: How does the schema of a database change?
-answer: By one SQL file, `db/migrations/<name>/<stamp>_<name>.sql`, made with `npm run db:new -- <kebab-name>`; nothing else changes it. The entity
+answer: By one SQL file, `db/migrations/<name>/<stamp>_<name>.sql`; nothing else changes it. The stamp comes after every older one. The entity
   then maps what the migration made.
 rows:
   - { when: "`synchronize`", then: the literal `false` }

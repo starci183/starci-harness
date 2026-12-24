@@ -1,6 +1,6 @@
 // The structure of the CLI as the registry shows it (contexts/harness/cli/): every command sits in the group its first word names (contexts/harness/cli/group.yaml), none only
-// reads (contexts/harness/cli/reading.yaml), none has a second or an old name (contexts/harness/cli/one-name.yaml), none is named after migrating or syncing code (contexts/harness/cli/app-code.yaml), and the ones that break a rule today are named in policy/cli.yaml, a list that only
-// shrinks. The first specs judge the real registry; the others show each rule catching its violation. Built with the CLI, run by `npm test`.
+// reads (contexts/harness/cli/reading.yaml), none has a second or an old name (contexts/harness/cli/one-name.yaml), none is named after migrating or syncing code (contexts/harness/cli/app-code.yaml), and
+// the ones that break a rule today are named in contexts/harness/cli/structure-exceptions.yaml, a list that only shrinks. The first specs judge the real registry; the others show each rule catching its violation. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
@@ -12,6 +12,7 @@ import { compilePattern, loadShapeManifest } from "../../core/check/shape-manife
 import { ALL_VERBS } from "../../registry.js"
 import { spellingOf } from "../../shared/verb.js"
 import type { AnyVerb } from "../../shared/verb.js"
+import { truthData } from "../../shared/truth-data.js"
 
 const DIST = fileURLToPath(new URL("../../", import.meta.url))
 const ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
@@ -87,7 +88,6 @@ const judge = (commands: readonly Command[]): Finding[] =>
     })
 
 const exceptionsSchema = z.strictObject({
-    schema: z.literal("starci/cli-structure"),
     until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     owner: z.string().min(1),
     exceptions: z.array(z.strictObject({ rule: z.string().regex(/^contexts\/harness\/cli\/[a-z-]+\.yaml$/), why: z.string().min(10), commands: z.array(z.string().min(1)).min(1) })),
@@ -104,9 +104,9 @@ const outcome = (commands: readonly Command[], listed: Exceptions, today: string
     const excepted = listed.exceptions.flatMap((entry) => entry.commands.map((command) => `${entry.rule} ${command}`))
     return [
         ...findings.filter((finding) => !excepted.includes(`${finding.rule} ${finding.subject}`)).map((finding) => `${finding.rule}: starci ${finding.subject}: ${finding.text}`),
-        ...excepted.filter((key) => !known.has(key)).map((key) => `${key} is no exception any more: delete it from policy/cli.yaml`),
-        ...excepted.filter((key, index) => excepted.indexOf(key) !== index).map((key) => `${key} is named twice in policy/cli.yaml`),
-        ...(listed.until < today ? [`the exceptions of policy/cli.yaml ran out on ${listed.until} (${listed.owner}): ${excepted.join(", ")}`] : []),
+        ...excepted.filter((key) => !known.has(key)).map((key) => `${key} is no exception any more: delete it from contexts/harness/cli/structure-exceptions.yaml`),
+        ...excepted.filter((key, index) => excepted.indexOf(key) !== index).map((key) => `${key} is named twice in contexts/harness/cli/structure-exceptions.yaml`),
+        ...(listed.until < today ? [`the exceptions of contexts/harness/cli/structure-exceptions.yaml ran out on ${listed.until} (${listed.owner}): ${excepted.join(", ")}`] : []),
     ]
 }
 
@@ -125,9 +125,9 @@ const registered = async (): Promise<Command[]> => {
     })
 }
 
-const readExceptions = (): Exceptions => exceptionsSchema.parse(parse(readFileSync(join(ROOT, "policy", "cli.yaml"), "utf8")))
+const readExceptions = (): Exceptions => truthData(exceptionsSchema).parse(parse(readFileSync(join(ROOT, "contexts", "harness", "cli", "structure-exceptions.yaml"), "utf8")))
 
-void test("the registry holds the structure, outside the exceptions policy/cli.yaml names", async () => {
+void test("the registry holds the structure, outside the exceptions contexts/harness/cli/structure-exceptions.yaml names", async () => {
     assert.deepEqual(outcome(await registered(), readExceptions(), new Date().toISOString().slice(0, 10)), [])
 })
 
@@ -139,7 +139,7 @@ void test("every folder of command/ is the first word of a command", () => {
 
 const verbOf = (path: AnyVerb["path"], over: Partial<AnyVerb> = {}): AnyVerb => ({ path, summary: "does one thing", effect: "local-write", roles: [], schema: `starci/${path.join("-")}`, flags: {}, run: () => Promise.reject(new Error("never run")), ...over })
 const at = (file: string, verb: AnyVerb): Command => ({ file, verb })
-const none: Exceptions = { schema: "starci/cli-structure", until: "2099-01-01", owner: "spec", exceptions: [] }
+const none: Exceptions = { until: "2099-01-01", owner: "spec", exceptions: [] }
 const red = (commands: readonly Command[], listed: Exceptions = none, today = "2026-12-24"): string[] => outcome(commands, listed, today)
 
 void test("contexts/harness/cli/group.yaml: a command sits in the folder of its first word, and that word is a group", () => {
@@ -176,13 +176,13 @@ void test("the exceptions only shrink: one that breaks nothing, one past its dat
     const reads = at("command/host/status.ts", verbOf(["host", "status"], { effect: "read" }))
     const listed: Exceptions = { ...none, exceptions: [{ rule: "contexts/harness/cli/reading.yaml", why: "goes with the move", commands: ["host status"] }] }
     assert.deepEqual(red([reads], listed), [])
-    assert.deepEqual(red([], listed), ["contexts/harness/cli/reading.yaml host status is no exception any more: delete it from policy/cli.yaml"])
+    assert.deepEqual(red([], listed), ["contexts/harness/cli/reading.yaml host status is no exception any more: delete it from contexts/harness/cli/structure-exceptions.yaml"])
     assert.match(red([reads], { ...listed, until: "2026-12-23" }).join(), /^the exceptions of policy\/cli\.yaml ran out on 2026-12-23/)
-    assert.deepEqual(red([reads], { ...listed, exceptions: [...listed.exceptions, ...listed.exceptions] }), ["contexts/harness/cli/reading.yaml host status is named twice in policy/cli.yaml"])
+    assert.deepEqual(red([reads], { ...listed, exceptions: [...listed.exceptions, ...listed.exceptions] }), ["contexts/harness/cli/reading.yaml host status is named twice in contexts/harness/cli/structure-exceptions.yaml"])
 })
 
 void test("contexts/harness/cli/tool-or-orchestrator.yaml: a command listed as an orchestrator to be leaves the list when its definition says orchestrator", () => {
     const listed: Exceptions = { ...none, exceptions: [{ rule: "contexts/harness/cli/tool-or-orchestrator.yaml", why: "becomes an orchestrator", commands: ["lane gate"] }] }
     assert.deepEqual(red([at("command/lane/gate.ts", verbOf(["lane", "gate"]))], listed), [])
-    assert.deepEqual(red([at("command/lane/gate.ts", verbOf(["lane", "gate"], { orchestrator: true }))], listed), ["contexts/harness/cli/tool-or-orchestrator.yaml lane gate is no exception any more: delete it from policy/cli.yaml"])
+    assert.deepEqual(red([at("command/lane/gate.ts", verbOf(["lane", "gate"], { orchestrator: true }))], listed), ["contexts/harness/cli/tool-or-orchestrator.yaml lane gate is no exception any more: delete it from contexts/harness/cli/structure-exceptions.yaml"])
 })

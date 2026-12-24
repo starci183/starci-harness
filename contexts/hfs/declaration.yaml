@@ -2,7 +2,7 @@ ask: What does an app declare in hfs.json?
 answer: "Its kind, sides, apps, patterns, backing services and grammar. Only the slots and checks of a declared side apply."
 rows:
   - { when: "`sides`", then: "any of `be`, `fe`, `packages`, `nivoos` (business packages on that SDK; it implies `packages`) and `desktop` (the shell around a front-end app); at least one" }
-  - { when: "`publishes`", then: "the workspace packages `starci npm publish-local` puts on the local registry" }
+  - { when: "`publishes`", then: "the workspace packages that go onto the local registry" }
   - { when: "`docs`", then: "its documentation sites at `docs/<site>/`, each with its stack and languages" }
   - { when: "an api app's `contract`", then: "`graphql`, the default, or `rest`" }
   - { when: "a `client-cli`", then: "the npm `package` it is published as and the `bin` it installs" }

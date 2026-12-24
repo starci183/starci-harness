@@ -2,7 +2,7 @@ code: BE-EVENT-BUS-2
 ask: How is an event written?
 answer: As a class in `be/src/modules/events/<service>/<event>.event.ts`, one in a file, named after the event (`order.placed` is
   `order-placed.event.ts`). It extends `BaseEvent`, with a literal `static readonly eventName` and `version`, a typed payload, `create()` and
-  `parse()`. It equals the entry of the same name and version in `be/contracts/<service>/events.json`, which `starci app emit` writes.
+  `parse()`. It equals the generated entry of the same name and version in `be/contracts/<service>/events.json`.
 why: Publisher and consumer compile against the class, another service pins the contract; a check keeps the two equal.
 held: [ "event-class-contract: R151", "services-event-contract: R166" ]
 see: [ code/be/services/evolve ]

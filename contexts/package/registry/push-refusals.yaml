@@ -1,5 +1,5 @@
 ask: What does a push gate refuse about local-registry pins?
-answer: "`starci app check --push-refs` refuses what GitHub CI could not install."
+answer: What GitHub CI could not install.
 rows:
   - { when: "`hfs.json` declares `deps.devAllowsLocalRegistry` and the push goes to `dev` or a lane", then: "what `package/registry/dev-pins` lists is accepted; anything else as below" }
   - { when: "a pin on a member of the app's root `workspaces` at exactly that member's version", then: "allowed: `npm ci` links it (`\"link\": true`), and the member still publishes through the normal release" }

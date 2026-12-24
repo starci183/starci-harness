@@ -1,6 +1,6 @@
 code: BE-PERSISTENCE-2
 ask: Who applies the migrations?
-answer: Only the cli, `cli migrate run`, before the api processes start; it calls the managed script `db:push`, which is `starci app db migrate`. An
+answer: Only the cli, `cli migrate run`, before the api processes start; it calls the managed script `db:push`. An
   api never migrates or seeds; seeding is `cli seed ...`.
 why: Two processes that migrate at once corrupt a schema, and a migration inside a serving app cannot be tried again alone.
 held: [ "no-runtime-schema: R34", "cli: R147" ]
