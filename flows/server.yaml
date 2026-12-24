@@ -9,6 +9,8 @@ guideline:
   - { know: "what it is watched with, and who receives its alerts", where: machine/monitoring, missing: leave }
   - { know: "how runners and a remote builder stand beside apps", where: machine/runners, missing: leave }
 steps:
+  - do: "which server is meant: read `machines` in `.config/settings.yaml` and match its name, roles and host, and the names under `verify` in `.config/vps/<id>.yaml`, with what was said. Only one fits: say which
+      and go on. More than one fits: ask which, naming them. None fits: it is not registered"
   - do: "its file `.config/vps/<id>.yaml` is missing: `starci config init`, then `starci vps import <id> --from <folder>`, each dry, then with `--execute`"
   - do: "the server is not registered: the owner adds it, `starci vps add <id> --roles <r1,r2>`; one that only takes a password is added without roles,
       `starci vps add <id> --os <os> --provider <name> --generate-key`, and the owner pastes the printed key into its

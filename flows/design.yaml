@@ -6,7 +6,8 @@ guideline:
   - { know: "how to think a screen through before it is drawn", where: ui/think, missing: stop }
   - { know: "the structure of the page: what leads, what folds, what leaves", where: ui/structure, missing: stop }
   - { know: "which component does each job", where: ui/pick, missing: stop }
-  - { know: "how each component you picked looks: the folders `look` and `page` of the app's family alone, `core` or `offset-pop`", where: grammar, missing: stop }
+  - { know: "how each component you picked looks in the app's family", where: grammar/<family>/look, missing: stop }
+  - { know: "the page of the app's family this screen is closest to, and the ground, frame and width it takes", where: grammar/<family>/page, missing: stop }
   - { know: "which token a colour of words, glyphs or edges takes", where: grammar/rule/paint, missing: stop }
   - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: stop }
   - { know: "the words, in the language of the reader", where: ui/words, missing: leave }
