@@ -110,7 +110,7 @@ export const slotRunVerb = defineVerb({
         const label = `slot run ${flags.kind}: ${flags.command.join(" ").slice(0, 80)}`
         const outcome = await withSlot(root, rules, flags.kind, holder, { waitSeconds: waitSeconds(flags.wait), say: context.progress }, async (taken) => {
             context.progress(`${flags.kind} slot ${String(taken.n)} held by ${holder} (pid ${String(process.pid)})`)
-            // The command's process is recorded on the slot as its child: slot list shows it, slot kill reaches it.
+            // The command's process is recorded on the slot as its child: slot kill reaches it.
             const run = await runArgv(flags.command, context.cwd, label, kind.heavy, taken.spawned)
             return { taken, run }
         })

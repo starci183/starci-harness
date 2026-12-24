@@ -1134,7 +1134,7 @@ slots:
     requires: [application-stacks.yaml]
     # Two axes (contexts/project/stacks.md PROJECT-STACKS-1): <env> is one of dev, staging, prod; <stack> is what runs. A planned stack is a folder holding only .gitkeep.
     # master-plan.yaml (3.42.0): the project's Master Plan, nine layers of decisions, reasons and rules (R449).
-    allows: [application-stacks.yaml, master-plan.yaml, "images/<name>/**", "hosts/<name>.yaml", "<env>/<stack>/.gitkeep", "<env>/<stack>/README.md", "<env>/<stack>/environment.json",
+    allows: [application-stacks.yaml, master-plan.yaml, "images/<name>/**", "<env>/<stack>/.gitkeep", "<env>/<stack>/README.md", "<env>/<stack>/environment.json",
              "<env>/<stack>/infra/{compose,swarm,k3s}/**", "<env>/<stack>/infra/metadata.json", "<env>/<stack>/runtime/{config,env}/**", "<env>/<stack>/runtime/env/KEYS.md",
              "<env>/<stack>/secrets/<slug>.{enc.yaml,enc}", "<env>/<stack>/secrets/.gitkeep",
            "seeds/seeds.yaml", "seeds/{sql,data,files}/**", "<env>/<stack>/seeds/seeds.yaml", "<env>/<stack>/seeds/{sql,data,files}/**"]

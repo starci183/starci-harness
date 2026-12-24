@@ -1,5 +1,5 @@
 // `starci check [--release]` is the harness's own check; `starci release gate` is its deprecated spelling, which prints the rename on stderr and runs the
-// same check. `starci check` is also the group of `check lint`, `check secrets`...: the group's options stay its own, a subcommand's stay the subcommand's.
+// same check. `starci check` is also the group of `check secrets`, `check loosening`...: the group's options stay its own, a subcommand's stay the subcommand's.
 // Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"

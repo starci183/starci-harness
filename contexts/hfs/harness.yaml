@@ -114,10 +114,10 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            base-findings.ts, canon.ts, ci-evidence.test.ts, ci-evidence.ts, ci.test.ts, ci.ts, cli-pins.ts, code-text.ts, config-extends.ts,
-            esm-dist.test.ts, esm-dist.ts, exceptions.ts, heavy-sites.ts, lint.ts, loosening-scan.ts, loosening.ts, markers.ts, pins.ts,
-            publish-shape.ts, run.ts, scope.ts, secrets-scan.ts, secrets.ts, shape-grammar-tests.test.ts, shape-manifest.ts, shape-scan.ts, shape.ts,
-            sonar-properties.ts, sonar-scope.ts, tree-files.ts, tsconfigs.test.ts, typecheck-incremental.test.ts, workspace-deps.ts
+            ci-evidence.test.ts, ci-evidence.ts, ci.test.ts, ci.ts, cli-pins.ts, code-text.ts, esm-dist.test.ts, esm-dist.ts,
+            exceptions.ts, heavy-sites.ts, loosening-scan.ts, loosening.ts, markers.ts, pins.ts, publish-shape.ts, secrets-scan.ts,
+            secrets.ts, shape-grammar-tests.test.ts, shape-manifest.ts, shape-scan.ts, shape.ts, sonar-properties.ts, sonar-scope.ts,
+            tree-files.ts, tsconfigs.test.ts, workspace-deps.ts
           ]
       - path: cli/src/core/config/
         until: "2027-01-31"
@@ -160,7 +160,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            install-cache.ts, install-guard.test.ts, install-guard.ts, install-janitor.test.ts, install-janitor.ts, pinned-hfs.ts, place-chunk.ts,
+            install-cache.ts, install-guard.test.ts, install-guard.ts, install-janitor.test.ts, install-janitor.ts, place-chunk.ts,
             place-worker.ts, prepare-tree.ts, shared-install.test.ts, shared-install.ts
           ]
       - path: cli/src/core/deps/
@@ -205,24 +205,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            catalog-test.ts, catalog.test.ts, catalog.ts, edge.ts, host-config.test.ts, host.ts, mirror.test.ts, model.ts, probe.ts,
-            registry-backups.test.ts, schema.ts, sso.test.ts, sso.ts
-          ]
-      - path: cli/src/core/host-config/fixtures/
-        until: "2027-01-31"
-        owner: the move of cli/src/core
-        why: moves to its place after nivoos v0.0.47, in one lane
-        files:
-          [
-            box-1.yaml
-          ]
-      - path: cli/src/core/host-config/providers/
-        until: "2027-01-31"
-        owner: the move of cli/src/core
-        why: moves to its place after nivoos v0.0.47, in one lane
-        files:
-          [
-            catalog.ts, docker.ts, index.ts, k3s.ts, libvirt.ts, monitor.ts
+            catalog.test.ts, catalog.ts
           ]
       - path: cli/src/core/host/
         until: "2027-01-31"
@@ -230,8 +213,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            backup.ts, catalog.ts, config.ts, doctor.ts, down.ts, guard.ts, install.ts, load.ts, machine.ts, runners.ts, status.ts, uninstall.ts,
-            up.ts
+            backup.ts, doctor.ts, down.ts, guard.ts, install.ts, machine.ts, runners.ts, uninstall.ts, up.ts
           ]
       - path: cli/src/core/hotfix/
         until: "2027-01-31"
@@ -285,7 +267,7 @@ slots:
         files:
           [
             batch-plan.test.ts, batch-plan.ts, batch.test.ts, batch.ts, ci-watch.ts, gate-merge.test.ts, gate.ts, hooks.ts, into.ts,
-            land-direct.test.ts, land-direct.ts, prune-installs.ts, raise-pins.test.ts, raise-pins.ts, remove.ts, status.ts, version-gate.test.ts,
+            land-direct.test.ts, land-direct.ts, prune-installs.ts, raise-pins.test.ts, raise-pins.ts, remove.ts, version-gate.test.ts,
             version-gate.ts
           ]
       - path: cli/src/core/ops/
@@ -303,14 +285,6 @@ slots:
         files:
           [
             exec.ts
-          ]
-      - path: cli/src/core/pkg/
-        until: "2027-01-31"
-        owner: the move of cli/src/core
-        why: moves to its place after nivoos v0.0.47, in one lane
-        files:
-          [
-            branch.ts, edit.ts, handoff.ts, test.ts
           ]
       - path: cli/src/core/quality/
         until: "2027-01-31"
@@ -347,8 +321,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            backup-pull.test.ts, backup-pull.ts, docker-janitor.test.ts, docker-janitor.ts, fleet-ops.test.ts, host-compose.ts, host-drift.test.ts,
-            host-holders.ts, host-machine.ts, host-needs.ts, host-restart.test.ts, host-restart.ts, host-roles.test.ts, host-roles.ts,
+            backup-pull.test.ts, backup-pull.ts, docker-janitor.test.ts, docker-janitor.ts, fleet-ops.test.ts, host-compose.ts,
+            host-drift.test.ts, host-machine.ts, host-needs.ts, host-restart.test.ts, host-restart.ts, host-roles.test.ts, host-roles.ts,
             host-schedule.ts, host.test.ts, host.ts, machines.ts, os-exec.test.ts, os-exec.ts, wsl-config.test.ts, wsl-config.ts
           ]
       - path: cli/src/core/slot/
@@ -357,7 +331,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            holder.ts, kill.ts, list.ts, prune.ts, release.ts, run.test.ts, run.ts, take.ts
+            holder.ts, kill.ts, prune.ts, release.ts, run.test.ts, run.ts, take.ts
           ]
       - path: cli/src/core/state/
         until: "2027-01-31"
@@ -381,7 +355,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            check-reuse.ts, clean-verify.ts, coverage-scope.ts, custody.ts, run-checks.ts, uat-preamble.ts, uat.ts
+            coverage-scope.ts, custody.ts, run-checks.ts, uat-preamble.ts, uat.ts
           ]
       - path: cli/src/core/uat/
         until: "2027-01-31"
@@ -629,7 +603,7 @@ slots:
   - id: infra.catalog
     path: "infra/catalog/*.yaml"
     presence: optional
-    holds: the addon catalog of host files, one file per category (schema starci/host-catalog), as data cli/src/core/host-config/catalog.ts validates
+    holds: the addon catalog of a server, one file per category (schema starci/host-catalog), as data cli/src/core/host-config/catalog.ts validates
     rule: CONTRIB-9 data is data
   - id: infra.host-services
     path: infra/host/services.yaml

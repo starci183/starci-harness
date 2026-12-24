@@ -1,10 +1,11 @@
 import { Refusal } from "../../shared/errors.js"
 import type { AppCluster, AppPlacement } from "./app-placement.js"
 import { loadVpsPolicy } from "./policy.js"
-import { allowance, capsFor, repoSlug } from "./runner.js"
-import type { RunnerPolicy } from "./runner.js"
+import { allowance, capsFor } from "./runner.js"
 import { resolveVpsAddons } from "./spec.js"
 import type { VpsSpec } from "./spec.js"
+import { repoSlug } from "./app-placement.js"
+import type { RunnerPolicy } from "./app-placement.js"
 
 /** One reservation on a host. Disk is provisioned capacity, not measured usage. */
 export interface PlacementResources {

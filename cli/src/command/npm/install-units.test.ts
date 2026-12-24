@@ -8,8 +8,10 @@ import { join, relative } from "node:path"
 import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
 import { Refusal } from "../../shared/errors.js"
-import { applyInstall, applyRestore, installUnitOf, planInstall } from "./install-local.js"
-import type { InstallRecord, UnitNpm } from "./install-local.js"
+import { applyInstall, applyRestore, planInstall } from "./install-local.js"
+import type { UnitNpm } from "./install-local.js"
+import { installUnitOf } from "../../core/deps/dev-local.js"
+import type { InstallRecord } from "../../core/deps/dev-local.js"
 
 const PORT = 4873
 const LOCAL = `http://127.0.0.1:${String(PORT)}`

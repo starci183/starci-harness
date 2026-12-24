@@ -1,6 +1,5 @@
 import { loadPolicy, refusalRules } from "../config/policy.js"
 import { judgePush } from "../deps/push-gate.js"
-import { assertMayPushBranch } from "../pkg/edit.js"
 import { exceptSecrets } from "../check/secrets-scan.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureGit, currentBranch, git, nulPaths, isAncestor, refExists, repositoryRoot, resolveSha, trackedChanges } from "../../shared/git.js"
@@ -73,7 +72,7 @@ export const pushJudged = async (root: string, remote: string, branch: string, d
     const data: PushData = { remote, branch, head, previous, commits, pushed: !dryRun, dryRun }
     const judgedSuffix = judged === undefined ? "" : `
 ${judged}${branch === "main" ? `\n${BACK_MERGE_STEP}` : ""}`
-    return { data, message: `${dryRun ? "would push" : "pushed"} ${String(commits)} commit(s) to ${remoteRef} (${head.slice(0, 9)})${dryRun ? " (dry run; add --execute)" : ""}; CI is the critic: starci check ci --sha ${head}${judgedSuffix}` }
+    return { data, message: `${dryRun ? "would push" : "pushed"} ${String(commits)} commit(s) to ${remoteRef} (${head.slice(0, 9)})${dryRun ? " (dry run; add --execute)" : ""}; CI is the critic: gh run list --commit ${head}${judgedSuffix}` }
 }
 
 /** `starci release push`: the light gate before main is pushed (CONTRIB-18): on the branch, clean, fast-forward, no secret; then git push with hooks. */
@@ -92,8 +91,6 @@ export const releasePushVerb = defineVerb({
         const root = await repositoryRoot(context.cwd)
         const remote = flags.remote ?? "origin"
         const branch = flags.branch ?? "main"
-        assertMayPushBranch(branch)
-        assertMayPushBranch(await currentBranch(root))
         if ((await currentBranch(root)) !== branch) throw new Refusal("PUSH_NOT_ON_BRANCH", `check out ${branch} first; only ${branch} is pushed`)
         return pushJudged(root, remote, branch, !flags.execute)
     },

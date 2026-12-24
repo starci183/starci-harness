@@ -62,7 +62,7 @@ const addFlag = (command: Command, flag: string, spec: FlagSpec): void => {
 
 /**
  * Adds one verb to the program, creating its group command on first use; its help is generated from its definition. A one-word verb whose word is also
- * a group (`starci check` beside `starci check lint`) is that group's own action: the group parses only the options before its subcommand, so a
+ * a group (`starci check` beside `starci check secrets`) is that group's own action: the group parses only the options before its subcommand, so a
  * subcommand's flag of the same name (`--base`) stays the subcommand's.
  */
 export const register = (program: Command, verb: AnyVerb, verbs: readonly AnyVerb[], act: (line: CommandLine) => void | Promise<void>): void => {

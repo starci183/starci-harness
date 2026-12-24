@@ -28,7 +28,7 @@ Each leaves this list the day a machine checks it.
   eslint and coverage the tree, gates PROJECT-LINT-4 lets an app switch off while its product is not settled.
 - **A pinned previous copy of a published contract** (R177): whether a contract is published is not in the tree.
 - **A concept for every folder a task touches** (PROJECT-WORK-7 in [work.md](work.md)): no law requires one.
-- **A CHANGELOG section per published package** (CONTRIB-20): `release cut` refuses a tag without its section, `release publish` asks a package for none.
+- **A CHANGELOG section per published package** (CONTRIB-20): review holds it: `release publish` asks for no section.
 - **A gallery shot per UI round** (R395): nothing couples gallery coverage to a UI change.
 - **The setup commands of a contract.** That a contract carries them (PROJECT-2 in [README.md](README.md)) is its
   author's duty; the clean verify only shows their absence as a red check, and the project keeps no persistent list

@@ -9,7 +9,6 @@ import test from "node:test"
 import { loadDevSettings } from "../services/machines.js"
 import { captureGitSync } from "../../shared/git.js"
 import { writeInstallRecord } from "../../command/npm/install-local.js"
-import type { InstallRecord } from "../../command/npm/install-local.js"
 import { ASIDE, installPlaces, realInstallFs } from "./safe-install.js"
 import type { InstallFs } from "./safe-install.js"
 import { parseStackStatus, stopTargets } from "./stack-stop.js"
@@ -18,6 +17,7 @@ import { PREPARE_SCRIPTS, prepareTree } from "../dependencies/prepare-tree.js"
 import { declaredImageInputs } from "./declared.js"
 import { changedSides, devSync,overlayFiles, overlayLine, overlayOf, processesFor, summaryLine, syncLocal } from "./sync.js"
 import type { DevSyncDeps, DevSyncRequest } from "./sync.js"
+import type { InstallRecord } from "../deps/dev-local.js"
 
 const PROCESSES = { be: ["api"], fe: ["web"] }
 

@@ -66,7 +66,7 @@ What a command may do and call is [contexts/harness/cli.md](../contexts/harness/
   | an output path | `--out <path>`; `--backup-out` is a deploy's second output |
   | a GitHub repository | `--repo <owner/name>` |
   | a git remote | `--remote <name>` |
-  | a justification | `--reason "<text>"`; `--note` is free content (a package handoff) |
+  | a justification | `--reason "<text>"`; `--note` is free content |
   | a status filter | `--status`; `--all` widens a list |
   | a list of values | a repeatable flag or a comma list, both accepted |
   | `app check`'s gates | `--gate <name>`, repeatable; with none every family runs; `--env local|prod` (default `local`) says whether the findings only a local-registry loop causes are report-only or block ([check-cache.md](../contexts/project/check-cache.md) owns the cache flags and the environments); the CLI forwards the arguments to `@starci/hfs` |
@@ -78,9 +78,9 @@ What a command may do and call is [contexts/harness/cli.md](../contexts/harness/
   (a read-only action refuses `--execute`); an unknown verb or flag fails with one message and code. A spelling outside the
   dictionary is unknown, and help is generated from the parser tables, so it cannot drift.
 - **One name, one object.** A verb name appears twice only where the object differs, which its help says once: `release push`
-  (the harness repository) and `app release push` (an app); `check lint` and `app check --gate lint` (`check *` judges the
+  (the harness repository) and `app release push` (an app); `check secrets` and `app check --gate secrets` (`check *` judges the
   harness repository and its packages, `app check` a product app); `stack backup` (volumes) and `db dump` (the database);
-  `stack prune` (Swarm objects) and `stack retire` (old compose projects), `doctor` and `host status` (host diagnostics).
+  `stack prune` (Swarm objects) and `stack retire` (old compose projects), `doctor` and `host doctor` (host diagnostics).
 - **Which verbs a tree sees.** `locateTree` reads the nearest `hfs.json`. An app sees every verb but the
   runtime's own; the runtime and a folder outside any StarCi tree see every verb.
 - **Output.** With `--json` every verb prints one envelope, `{schema, ok, data}`, or
@@ -195,7 +195,7 @@ copies are in use: a large row of theirs can keep room from the others until its
 
 **A server** (`npx next dev`, `next start`, `storybook dev`, `vite`, or a package script named dev, start, serve, preview or storybook) does not end, so it does not keep the figure
 it was admitted with. From `server.upSeconds` on it books what its tree takes times `server.margin`, read again every `server.measureSeconds`. One that used less than
-`server.idleCpuPercent` of a core for `server.idleMinutes` is named by `starci host load`; nothing stops it. The CPU reading exists on Windows only.
+`server.idleCpuPercent` of a core for `server.idleMinutes` is recorded as idle; nothing stops it. The CPU reading exists on Windows only.
 
 **Limits of a process** decide no admission: below normal priority; `--max-old-space-size` of the kind's `caps`; for a test run `testRun.parentMb`, and at most `testWorkers`
 workers, the cores less one, the caller's count and what the pool holds, passed to jest and vitest as `--maxWorkers` and to any other runner as `STARCI_TEST_WORKERS`, each held to
@@ -244,14 +244,10 @@ launcher is gone has nobody to report to: `starci ops reap --execute` stamps whe
 is `reap.graceMinutes` (.config.example/slots.yaml) old it stops the run's whole process tree (the server and browser of a shoot, the app check of a gate) and
 logs it in `<slot root>/_reap.log`. A process the harness did not record is never touched, nor the reaper and its ancestors.
 `starci ops reap --temp [--temp-minutes <n>] [--execute]` sweeps stale OS temporary files older than `--temp-minutes` (dry run first; `--execute` deletes).
-`host load` reports running commands, resource limits, queue waits and memory holders with redacted command lines.
-On Windows `host load` also reads the CPU of Defender's real-time scan (MsMpEng) and, at `scannerCpuPercent` or more,
-prints the owner's `Add-MpPreference -ExclusionPath` command for the state base and every registered repository, which the
-harness never runs.
 
 ### Machine-wide slots
 
-Every lane and heavy command uses the same core.sqlite on the host. The core-store pointer locates this same file for the registry, package handoffs and release notifications. A checkout and its worktrees use the main checkout's .runtime folder. Tests use STARCI_LOCAL_ROOT or their own checkout. The heavy governor's `heavy_slots` (above) and the lane slots of `core/resources/slots.ts` live there, one table each:
+Every lane and heavy command uses the same core.sqlite on the host. The core-store pointer locates this same file for the registry and release notifications. A checkout and its worktrees use the main checkout's .runtime folder. Tests use STARCI_LOCAL_ROOT or their own checkout. The heavy governor's `heavy_slots` (above) and the lane slots of `core/resources/slots.ts` live there, one table each:
 `lane_slots` coordinates the lanes themselves (one gate of a lane at a time, the shared stack, shots, installs; .config.example/slots.yaml: each kind's count, burst,
 free-RAM floor, poll and `warnMinutes`) for `slot take|release|list|run|kill`, `lane gate` (a fresh worktree's install is hard-linked from the per-repository
 install cache, `core/dependencies/shared-install.ts`, and the gate prints its phase timings), `gallery shoot` and `app look`; `slot_events` logs every take, release,
@@ -269,7 +265,7 @@ lanes folder named (`--dir`, `STARCI_LANES_DIR`, `slots.root`), in `<shared stat
 proven gone (a line with no pid once its lane is proven gone, `proveLaneGone`) and is reclaimed, renamed aside first, on that proof. `slot kill <kind> <n>` and
 `slot kill heavy <id>` are the last resort: they kill the process tree of the one process the slot maps to (a lane slot's holder; a heavy row's command,
 else its holder) and free the slot, logging what they killed, and refuse `SLOT_KILL_REUSED` when the pid now runs a process started at another time and
-`SLOT_KILL_UNPROVEN` when no recorded start matches. `slot list` shows every lane and heavy slot with its pid, child, age and command from any folder. The
+`SLOT_KILL_UNPROVEN` when no recorded start matches. The
 rules a lane follows are [contexts/authority/lanes.md](../contexts/authority/lanes.md).
 
 ### Browser walks (`starci uat run`)
@@ -309,18 +305,6 @@ is no custody name. A declared key no member holds, or holds empty or blank, ref
 OPENROUTER_API_KEY in dev"), one custody cannot open here `CUSTODY_UNREADABLE`, and a call whose keys reduce to anything
 but string literals `CUSTODY_KEYS_UNRESOLVED` naming its `spec:line` before the suite runs.
 
-### Skeleton parity reads the pinned hfs
-
-An app is judged against the skeleton of the @starci/hfs version it pins and installs, never the CLI's own: a skeleton
-change reaches an app only when the app raises its hfs and an agent applies what `starci app check` then shows, never through a check or a relay. A
-command check that names a path inside the CLI's own hfs (the harness checkout's `packages/hfs`, or the copy the CLI
-installs), as a contract spells a skeleton parity with `git diff --no-index --exit-code <harness>/packages/hfs/templates/be/skeleton/<dir> be/<dir>`,
-reads that path inside the app's pinned hfs (`toPinnedHfs`, `core/dependencies/pinned-hfs.ts`): the version the checkout's lockfile
-resolves for `node_modules/@starci/hfs` (else an exact package.json pin), from an installed copy at that version or else the
-exact published version unpacked once into `<state base>/cache/hfs/<version>`. A checkout whose pin cannot be read makes the
-check red, naming why; the check's detail names the version and copy it read. R253 (`HFS_CANON_COPY_DRIFT`) holds the
-same law inside @starci/hfs.
-
 ### npm and docker
 
 `starci npm` and `starci docker` (`command/npm/`, `command/docker/`) each run one npm or docker command, handed over without a shell. What protects the machine or
@@ -355,8 +339,8 @@ mechanism in the doc comment of `core/deps/packages.ts`; nothing is linked or co
 runs the packages its lockfile names.
 The push gate is
 `judgePush` (`core/deps/push-gate.ts`), run by `app check --push-refs` (the app pre-push hook of
-`@starci/hfs`), `release push`, `release cut` and an executed `app release`.
-Use a [harness lane](../contexts/authority/packages.md) for a package fix and `pkg test <package>` for its checks.
+`@starci/hfs`), `release push` and an executed `app release`.
+Use a [harness lane](../contexts/authority/packages.md) for a package fix and the package's own `npm test` for its checks.
 A package build installs only a stale install: one whose npm record (`node_modules/.package-lock.json`, read through a junction too) lacks a package of the lockfile at its locked version (`installSatisfies`), so a worktree that links a cached install builds against it however new its lockfile is. A stale install behind a `node_modules` junction or symlink is refused
 `DEPS_INSTALL_LINKED` before npm changes it (`core/deps/packages.ts`):
 materialize a private install, or unlink the link itself and install that checkout's lockfile, preserving its shared target; a real
@@ -375,7 +359,7 @@ the version a sibling is pinned at (`RELEASE_PEER_RANGE_EXCLUDES_PIN`), a CLI th
 refused. A new version with the content of the newest is not published (`RELEASE_UNCHANGED_UNDER_NEW_VERSION`, a finding), and
 `PUBLISH_NOT_CONFIRMED` means the registry does not show the version read back yet.
 
-`check ci` (`core/check/ci.ts`) reads a commit's verdict from `gh run list --commit <sha>` and from the runs of `publish.yml` named `publish <sha>`
+The require-ci gate (`core/check/ci.ts`) reads a commit's verdict from `gh run list --commit <sha>` and from the runs of `publish.yml` named `publish <sha>`
 (GitHub files a `workflow_run` run under main's head, not under the commit it publishes, so only that name links it; `publishRunsOf`). The
 verdict is `pending` while any of those runs is not completed, `red` when any concluded in anything but success, skipped or cancelled (a failed `ci`
 and a failed `publish` alike), `cancelled` when the only blemish is a cancelled run (a `ci` superseded by a newer push, a `publish` replaced in its
@@ -408,7 +392,7 @@ owner's channel (`hostReleaseNoticesOf`, keyed by tag and commit). Dry until `--
 
 #### A local registry
 
-`starci npm publish-local` publishes a package edit to an npm registry on this machine and `starci npm install-local` installs it into an app like npm, with no worktree of the package and no copy (`command/npm/publish-local.ts`, `install-local.ts`, `local-registry.ts`, `lock-integrity.ts`). The registry is a Verdaccio container `starci-local-registry` declared as the compose service of [infra/host/stack/registry.yaml](../infra/host/stack/registry.yaml), a file of the host stack `starci` (image pinned by digest, published on 127.0.0.1:4873 only, its config in `infra/host/stack/registry.config.yaml`), with no login, its storage in the named volume `starci-local-registry-storage`, and npmjs as the uplink, so every package not published locally resolves as usual. The port is fixed. It runs only as the host service `local-registry` of infra/host/services.yaml: `host up local-registry` starts it, `host status` reports it, `host down local-registry` stops it (its storage stays), and an executed `starci npm publish-local` calls that same `host up` (`ensureRegistry`) when the registry does not answer, so a registry that answers is left as it is.
+`starci npm publish-local` publishes a package edit to an npm registry on this machine and `starci npm install-local` installs it into an app like npm, with no worktree of the package and no copy (`command/npm/publish-local.ts`, `install-local.ts`, `local-registry.ts`, `lock-integrity.ts`). The registry is a Verdaccio container `starci-local-registry` declared as the compose service of [infra/host/stack/registry.yaml](../infra/host/stack/registry.yaml), a file of the host stack `starci` (image pinned by digest, published on 127.0.0.1:4873 only, its config in `infra/host/stack/registry.config.yaml`), with no login, its storage in the named volume `starci-local-registry-storage`, and npmjs as the uplink, so every package not published locally resolves as usual. The port is fixed. It runs only as the host service `local-registry` of infra/host/services.yaml: `host up local-registry` starts it, `host doctor` judges it, `host down local-registry` stops it (its storage stays), and an executed `starci npm publish-local` calls that same `host up` (`ensureRegistry`) when the registry does not answer, so a registry that answers is left as it is.
 
 `starci npm publish-local` is dry until `--execute`. It publishes the packages the checkout changed since the base of its branch (`branchBase` and `changedFiles` of `shared/git.ts`), or those `--package` names (their build prerequisites are built, not published), building in the order `release affected` gives (a sibling a package installs or builds against first). Each package is published under the version committed in its folder, so the pins, the peer ranges (a canon's `~6.2.0` of `@starci/hfs`) and the check cache keys are the ones the npm build has. The package is packed in its folder (`npm pack`, its lifecycle scripts run there) and its tarball's manifest gets `starciSource`, the digest of the package's tracked source files (`core/deps/pack-stamped.ts`, `packStamped`; a work-tree file that differs from git is named by its bytes), the way `release publish` packs and stamps every package it publishes, so the local build and the npm build of one commit carry one digest and the check cache keys on it ([check-cache.md](../contexts/project/check-cache.md) "The fingerprint"). Two contents never share a version: `judgeVersion` asks npm for the version (`npmCopy` of `core/deps/npm-copy.ts`, pinned to npmjs), publishes one npm does not serve, publishes one npm serves only when npm's `starciSource` equals this source's, and otherwise refuses `PUBLISH_LOCAL_VERSION_TAKEN` (a copy npm serves without a digest cannot be shown equal, so it is refused too), in the plan and again on the source as built. A rebuild of a version the registry lists replaces its copy: `npm unpublish name@version --force`, then the publish. The plan and the publish judge the peer line (`judgePeerLine` of `core/deps/peer-line.ts`, the registry's packument of every workspace package read by `registryPeerLine`): a published version a workspace sibling peers, when no release of that sibling the registry lists or this run publishes admits it, or a sibling published with it whose range excludes it, is refused `PUBLISH_LOCAL_PEER_ORPHAN` by `--execute` (listed in the plan), since every app on it fails `npm ci` with ERESOLVE; a published range excluding the newest plain release the registry lists of the workspace package it peers prints `warning PUBLISH_LOCAL_PEER_LINE`. A sibling the registry does not list is left alone. The row schema is `starci/npm-publish-local` (`peerLine: { refused, warned }`). The publish carries the dist-tag `local` (which `install-local` reads) and refuses `DEPS_REGISTRY_UNREACHABLE` when npm cannot answer. This is not a release: CONTRIB-20 stands, nothing reaches npm.
 
@@ -423,14 +407,12 @@ without a shell. The owner runs `host install --execute` once: on Windows each s
 action is `wscript //B <state base>/host/<service>.vbs`, which runs the `.cmd` beside it with its window hidden (changing
 to the runtime root, setting the service's environment, appending its output to its log, every token quoted), so the
 scheduler's command line carries one quoted path; without `--execute` it prints that argv and both files and writes nothing (and so does
-`host uninstall`), and other platforms are refused. `host status` reports each service up, down or not
+`host uninstall`), and other platforms are refused. `host doctor` judges each service up, down or not
 installed with its evidence, and lists every other StarCi-named task (a disabled one as legacy) without changing it;
 `host up` starts what is down in `requires` order; `host uninstall` removes only the schedules infra/host/services.yaml declares.
 
-A VPS an app owns is a host file, `.starcistacks/hosts/<host>.yaml`, read by `starci host plan <host>` (read-only over SSH: the difference between the file and the host), `host apply <host> --confirm` (runs that plan; nothing undeclared on a shared host is touched, `HOST_MEMORY_FLOOR` refuses a plan that would leave the host under its floor, an owner-only input missing holds its step as `needs-seal`) and `host status <host>` (health and usage against limits per platform, addon and component, and each domain's HTTPS answer); `--dir` names the app, `--file` a host file elsewhere. Its shape, codes, providers and gaps are [contexts/harness/host-config.md](../contexts/harness/host-config.md). A host file may `use:` the addon catalog of `infra/catalog` (13 categories, one ACTIVE tool each with its aliases, the others IDLE; `starci host catalog list`), and `starci host catalog test --id <id> | --all` installs entries in a throwaway docker:dind or rancher/k3s sandbox, never a real host.
-
 The `starci` host stack includes the native `monitor` when its `whenInstalled` file exists. Bulk commands omit missing optional services.
-With an explicit id, `host status monitor` reports a missing installation and `host up monitor` is blocked until installed.
+With an explicit id, `host doctor` reports a missing installation and `host up monitor` is blocked until installed.
 The monitor runs detached through Node. Its `check`, `run` and `stop` commands are independent of Docker.
 
 One Compose project supplies the shared SonarQube, its public tunnel, the local npm registry and the gate and tunnel of
@@ -438,7 +420,7 @@ the host's embedding model. Its files are one folder, [infra/host/stack/](../inf
 registry's `registry.config.yaml`, `embeddings.yaml` with its `embeddings.Caddyfile` and `embeddings-tunnel.yml`), one Compose project, and each
 container of it is a service of infra/host/services.yaml with `stack: starci`: `sonar-postgres`, `sonar`, `sonar-bootstrap`, `sonar-tunnel`, `local-registry`,
 `embeddings-gate` and `embeddings-tunnel` (the last two behind `embeddings`, the host's native Ollama, which no container replaces; what they
-serve, their auth and their limits are [contexts/harness/host.md](../contexts/harness/host.md) "Host services"). `starci host up --stack starci` brings the whole stack up (idempotent: what is up is left alone), `host status --stack starci`
+serve, their auth and their limits are [contexts/harness/host.md](../contexts/harness/host.md) "Host services"). `starci host up --stack starci` brings the whole stack up (idempotent: what is up is left alone), `host doctor`
 reports it and `host down --stack starci` stops it. An unknown stack gives `HOST_UNKNOWN_STACK`. The containers depend
 on `docker`. A check is an `argv` or an `http` URL (a status, and with `json` a body value): `sonar` is up when
 `GET 127.0.0.1:9010/api/system/status` says `UP`, `sonar-tunnel` when `https://sonar.starci.org/api/server/version` answers 200,
@@ -446,7 +428,7 @@ on `docker`. A check is an `argv` or an `http` URL (a status, and with `json` a 
 `GET /v1/models` without the token answers 401 on `127.0.0.1:11435` and on `https://embed.starci.org`, `sonar-postgres` when its container is healthy, `sonar-bootstrap` when its one-shot container exited 0, `local-registry` when
 `127.0.0.1:4873/-/ping` answers. `host up` runs `docker compose up -d --no-recreate <service>` only for a service whose check is
 down, so the running `starci` containers are adopted (same project name, container names and named volumes) and never
-recreated, and no volume is touched; the registry starts like them, `docker compose up -d --no-recreate local-registry` of infra/host/stack/registry.yaml (a file of its own, so it starts without the SonarQube secrets; its storage is the named volume `starci-local-registry-storage`, so what was published survives a removed or recreated container; its healthcheck is the same ping), and is the container `starci npm publish-local --execute` also ensures through `host up local-registry`; `host status` reports it by its ping. `host down <service>...` stops a
+recreated, and no volume is touched; the registry starts like them, `docker compose up -d --no-recreate local-registry` of infra/host/stack/registry.yaml (a file of its own, so it starts without the SonarQube secrets; its storage is the named volume `starci-local-registry-storage`, so what was published survives a removed or recreated container; its healthcheck is the same ping), and is the container `starci npm publish-local --execute` also ensures through `host up local-registry`; `host doctor` judges it by its ping. `host down <service>...` stops a
 service and what requires it, dependents first, with the declared command (a service with no `stop`, the bootstrap job among them, is
 left alone); it never runs `compose down` and removes no container or volume, and it refuses to run with no service named
 (`HOST_DOWN_NEEDS_SERVICE`). A service's `start.secrets` (`SONARQUBE_DB_PASSWORD`, `SONARQUBE_ADMIN_PASSWORD`,
@@ -463,7 +445,7 @@ them, streams redacted output, and appends an audit record to `.runtime/os-exec.
 ### Roles and machines
 
 `starci config init` previews initialization of private `.config/settings.yaml` and `.config/vps/` without reading alternate paths. Apply with `--execute`. `starci vps import <id> --from <folder>` reads a reviewed
-`<folder>/vps/<id>.yaml` and creates the file with `--execute`, refusing an overwrite. `starci vps schema` prints the editor schema.
+`<folder>/vps/<id>.yaml` and creates the file with `--execute`, refusing an overwrite.
 `starci vps plan <id> --app <checkout> --app <checkout>` checks the shared platform graph and repository requests offline.
 Include outside reservations once via `--reserved cpus,memoryGiB,diskGiB`. The plan never deploys or grants access.
 See [Install from one file](../contexts/harness/managed-vps.md#install-from-one-file) for the contract and scope.

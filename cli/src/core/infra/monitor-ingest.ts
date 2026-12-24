@@ -28,7 +28,7 @@ import { Refusal } from "../../shared/errors.js"
 /** The shape of an instance id: what the gateway accepts from a verify answer, and what a tenant `<app>.<id>` can carry unambiguously. */
 export const INSTANCE_ID = /^[A-Za-z0-9_-]{1,64}$/
 
-/** The port the gateway listens on (the host file's edge forwards the app's name to `<stack>_ingest:8080`). */
+/** The port the gateway listens on (the server's edge forwards the app's name to `<stack>_ingest:8080`). */
 export const INGEST_PORT = 8080
 /** The port of ingest-metrics (vmagent) and of ingest-logs' Loki push listener (Alloy loki.source.api). */
 export const INGEST_METRICS_PORT = 8429

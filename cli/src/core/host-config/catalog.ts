@@ -6,12 +6,8 @@ import { Refusal } from "../../shared/errors.js"
 import { locateInfra } from "../config/infra.js"
 
 /**
- * The addon catalog of host files (contexts/harness/host-config.md "The addon catalog"): a library of ready-made, pinned addon definitions in
- * infra/catalog/<category>.yaml, one file per category. A host file picks an entry with `use: <id>` on an addon; an entry nothing
- * picks is not installed. Each category owns the wildcard `*.<category>.<zone>` and each tool with a UI is `<id>.<category>.<zone>`; the
- * host file's `categories.<category>.active` names the live tool of a category whose tools would fight, and the others install IDLE (on,
- * reachable, monitored, carrying no live traffic: the category's brand aliases route only to the active one). This module owns the
- * catalog's shape and its lookups; providers/catalog.ts renders and plans an entry.
+ * The addon catalog (contexts/harness/managed-vps.md "The addon catalog"): a library of ready-made, pinned addon definitions in
+ * infra/catalog/<category>.yaml, one file per category, that `vps plan` judges a server file against.
  */
 
 /** The 13 categories, in the order the plan prints them. */
@@ -76,7 +72,7 @@ const install = z.discriminatedUnion("by", [
     z.strictObject({ by: z.literal("helm"), repo: z.url(), chart: z.string().regex(ID), version: z.string().regex(/^v?[0-9]+\.[0-9]+\.[0-9]+$/), values: z.record(z.string(), z.unknown()).default({}), /** The namespace the release must run in when the chart fixes one (Rancher: cattle-system); default the addon's name. */ namespace: z.string().regex(ID).optional() }),
     /** Release manifests applied with kubectl, each checked against its sha256 on the target before it is applied. */
     z.strictObject({ by: z.literal("manifest"), version: z.string(), /** The namespaces its manifests make (judged as its own, never as strangers). */ namespaces: z.array(z.string().regex(ID)).optional(), manifests: z.array(z.strictObject({ url: z.url(), sha256: z.string().regex(/^[0-9a-f]{64}$/) })).min(1) }),
-    /** One of the host-file kinds of slice 1 (the zot registry, the GitHub runner plus BuildKit): the addon carries that kind's fields. */
+    /** An entry with fields of its own kind (the zot registry, the GitHub runner plus BuildKit). */
     z.strictObject({ by: z.literal("provider"), kind: z.enum(["registry", "runner"]) }),
     /** A component of a stack another verb owns (`starci vps monitor up`, `starci vps ci up`): adopted and judged, never deployed here. */
     z.strictObject({ by: z.literal("owner-verb"), verb: z.string().min(1), stack: z.string().regex(ID), service: z.string().regex(ID), image: z.strictObject({ image: z.string().min(1), pin: z.string().regex(PIN) }).optional(), toggle: z.string().min(1) }),
@@ -194,22 +190,12 @@ export const defaultCatalog = (): Catalog => {
     return cached
 }
 
-/** The zone of a category on a host: `<label>.<zone>`, the wildcard `*.<label>.<zone>` its one DNS record. */
-export const categoryZone = (catalog: Catalog, category: Category, zone: string): string => `${catalog.categories[category].zone}.${zone}`
-
-/** The tool host of an entry with a UI: `<id>.<category zone>`. */
-export const toolHost = (catalog: Catalog, entryValue: CatalogEntry, zone: string): string => `${entryValue.id}.${categoryZone(catalog, entryValue.category, zone)}`
-
 /** The services an install renders (a stack's or a containers install's), else none. */
 export const servicesOf = (entryValue: CatalogEntry): Readonly<Record<string, CatalogService>> => (entryValue.install.by === "stack" || entryValue.install.by === "containers" ? entryValue.install.services : {})
 
 /** The pin keys an entry renders. */
 export const pinsOf = (entryValue: CatalogEntry): { readonly image: string; readonly pin: string }[] =>
     entryValue.install.by === "owner-verb" ? (entryValue.install.image === undefined ? [] : [entryValue.install.image]) : Object.values(servicesOf(entryValue)).map((entryService) => entryService.image)
-
-/** The entry an owner verb's stack runs as one service (`starci-monitor` + `blackbox` is blackbox-exporter): a monitor addon's component. */
-export const componentEntry = (catalog: Catalog, stack: string, componentName: string): CatalogEntry | undefined =>
-    Object.values(catalog.entries).find((entryValue) => entryValue.install.by === "owner-verb" && entryValue.install.stack === stack && entryValue.install.service === componentName)
 
 /** The size in MiB of `256m` or `2g`. */
 const mib = (size: string): number => Number(size.slice(0, -1)) * (size.endsWith("g") ? 1024 : 1)

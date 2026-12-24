@@ -46,7 +46,7 @@ budget of exactly what runs.
 | pyroscope | off | continuous profiling | 384M | needs an SDK in the app and costs memory; retention 168h |
 | consul | off | one Consul server and its UI behind the door | 128M | see "Consul" below |
 | uptime-kuma | off | a status page | 192M | blackbox and Grafana already cover the same monitoring |
-| ingest | off | the public door of customer installs' pushes: checks each Bearer token at its app's verify URL (PROJECT-MONITORING-7) | 64M | only the shared monitor whose host file routes `ingest.<monitor zone>` to it |
+| ingest | off | the public door of customer installs' pushes: checks each Bearer token at its app's verify URL (PROJECT-MONITORING-7) | 64M | only the shared monitor whose edge routes `ingest.<monitor zone>` to it |
 | ingest-metrics | off | vmagent: the installs' remote write, the verified instance label appended, on to Prometheus's receiver (on only with it) | 256M | with the ingest |
 | ingest-logs | off | Alloy: the installs' Loki pushes, the instance label from the verified tenant, capped per instance, PII safety net | 256M | with the ingest |
 | glitchtip, glitchtip-worker, glitchtip-postgres, glitchtip-redis | off | Sentry-compatible error tracking, with its own Postgres and Redis (never an app's) | 512M + 384M + 256M + 64M = 1216M | the heaviest add-on; run it only on a server with room |
@@ -265,8 +265,8 @@ instance in, the `label` every series and stream gets, and its caps. The code is
 
 Three components, off by default, each a toggle of the server file (`monitor.components`):
 
-- **`ingest`** (nginx, the one public door). The host file's monitor addon routes the app's host to it with `components.ingest: {expose: true}`
-  (open at the edge, `auth: public` by default: the gateway is the auth). For each push it asks the app's verify URL through `auth_request`
+- **`ingest`** (nginx, the one public door). The server's edge routes the app's host to `<stack>_ingest:8080`, with no guard in front of it (the gateway is the
+  auth); no command writes that route, so it is set on the edge by hand (`starci vps exec`). For each push it asks the app's verify URL through `auth_request`
   with the push's `Authorization`, plus `X-Ingest-Signal: metrics|logs` and `X-Original-URI`. A 200 naming an instance id
   (`[A-Za-z0-9_-]{1,64}`) lets the push through; a 401 or 403 is returned to the client; a 200 without a valid id is a 403. The answer is cached
   per token and signal (200 for 60 seconds, 401/403 for 10). Any other verify answer (a 404, a 5xx, a timeout, a host that does not resolve)

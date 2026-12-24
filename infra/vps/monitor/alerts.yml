@@ -67,7 +67,7 @@ groups:
         annotations:
           summary: "{{ $labels.service }} answers {{ $value | humanizePercentage }} 5xx through the edge"
           threshold: "2% 5xx for 5m"
-  # The host catalog's rule pack: what a job pushes to the pushgateway when it ends (the backup, the host plan's drift, a build),
+  # The host catalog's rule pack: what a job pushes to the pushgateway when it ends (the backup, a build),
   # the registry's disk, a license, the k3s pods of the ops cluster and its security reports. A rule whose metric nothing pushes stays silent.
   - name: deployments
     rules:
@@ -79,14 +79,6 @@ groups:
         annotations:
           summary: "the last backup of {{ $labels.instance }}{{ $labels.schedule }} succeeded {{ $value | humanizeDuration }} ago"
           threshold: "26h since the last success"
-      # The scheduled `starci host plan` of a host found changes it did not make (it pushes starci_host_drift_changes).
-      - alert: HostDrift
-        expr: max by (instance) (starci_host_drift_changes) > 0
-        for: 30m
-        labels: {severity: warning}
-        annotations:
-          summary: "{{ $labels.instance }} differs from its host file in {{ $value }} change(s): run starci host plan"
-          threshold: "any change for 30m"
       # A self-hosted runner of the build platform is offline (pushed by the runner check as starci_runner_online).
       - alert: RunnerDown
         expr: min by (instance, runner) (starci_runner_online) == 0

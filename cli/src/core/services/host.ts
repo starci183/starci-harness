@@ -395,7 +395,7 @@ export interface ForeignTask extends ScheduledTask {
     readonly hint: string
 }
 
-/** The host as `host status` reports it. */
+/** The state of the host and its services. */
 export interface HostStatus {
     readonly platform: string
     readonly services: readonly ServiceStatus[]

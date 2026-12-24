@@ -398,7 +398,7 @@ a tag or a release. Concept rules (canon, the Grammar laws, package boundaries, 
    **The harness never calls a model.** The auditor is a separate agent (a subagent or another lane) given the brief; it fills the round, the builder fixes and shoots again, and `run` opens the next round.
    `starci audit cycle <area>/<screen> --reason <why>` closes the current cycle into `considered` (one chosen entry: the reason, the rounds and their dates, the last verdict of each lens,
    builder and auditor; the rounds stay in git history) and starts an empty audit, so the next `starci audit run` prepares round 1 of the new cycle.
-   `starci audit status [--json]` lists the screens with an audit missing, pending, open, stale or past its round 4.
+   The audit records hold which screens are missing, pending, open, stale or past round 4.
 5. **When an audit is wanted** (a UX/UI pass the owner asks for, or the lane's own choice; never required to land or release): shoot every touched
    screen (1440 and 390) → `starci audit run` on each → the reviewer fills the round of all of them → the builder fixes → shoot → the next round, until
    round 2 or later has no open lens. Its record of options is `considered`.
@@ -575,7 +575,7 @@ only the ones someone doubts. What the reviewer asks, how it weighs a fault and 
    `root` (`page` when left out, `grammar`, `law` or `sample`) and `law`, the rule or the pick row it breaks; a fault no rule covers is a finding with no `law`.
    Beside the rounds stand `escalate`, the question for the owner, `earlier`, a line for each finding of closed rounds (written by the command), and `proposals`, notes of
    `{ picture: <shape>.<width>, says }` that hold nothing up.
-3. **Whose turn it is.** `starci shape status` reads it from the last round:
+3. **Whose turn it is.** The last round says it:
 
    | State | When | Who is next |
    | --- | --- | --- |
@@ -591,11 +591,11 @@ only the ones someone doubts. What the reviewer asks, how it weighs a fault and 
    A half-written round waits; it is no broken file. A review whose last round holds no `think`, and one whose fourth round is settled, start again at round 1: what they found stays under `earlier`.
 4. **The commands.** `starci shape review <kind>s/<Name> --builder <model> --reviewer <model> [--out <brief.md>]` records the pictures, opens the next round and prints the brief: the page to follow, the
    pictures (390 first), those of up to eight other records at the same address, what the round before found, and last the path of the record. It prints no part and no reason, so that the eye stays fresh.
-   `starci shape review --all --out <folder>` writes one brief for every record that waits for a reviewer. `starci shape status` says where each stands, `--proposals` lists the notes. **The harness never calls a
+   `starci shape review --all --out <folder>` writes one brief for every record that waits for a reviewer. Each record's `review` says where it stands. **The harness never calls a
    model**: the coordinator hands each brief to a reviewer agent.
 5. **It reminds, it never blocks.** `--env local` lists a record whose code or file changed and whose review is not `ok` as `UI_REVIEW_DUE`, level `info`. Only a malformed `review` is a broken file
    (`HFS_APP_GALLERY_SHAPE_INVALID`) and does block.
-6. **From screens to shapes, by hand.** No command converts a gallery (HARNESS-CLI-10). `starci shape status` names each record that is not schema 2. For each one the agent writes the `shape.yaml` again in
+6. **From screens to shapes, by hand.** No command converts a gallery (HARNESS-CLI-10). The app check names each record that is not schema 2. For each one the agent writes the `shape.yaml` again in
    schema 2 (PROJECT-GALLERY-11): the parts from the regions of its screens' `explain.md`, one shape per state it is seen in, no review. It moves the samples (`screens/<area>/<screen>.state.json`) and the
    `fixtures/` it uses to `gallery/data/`, names them in the record, and deletes the screen folder. A screen no record is seen on becomes a shape of its page, block or overlay, or is deleted; a skeleton and a
    failed read are no shapes of their own. `starci app check` is green when nothing is left. The old audit stays in git history.

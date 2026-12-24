@@ -12,7 +12,7 @@ import { captureGitSync } from "../../shared/git.js"
 import { landPaths } from "../landing/lane-state.js"
 import { listPackages } from "../../shared/workspace.js"
 import { consumedPackages, devNodes } from "../../command/npm/publish-dev.js"
-import { hotfixAbort, hotfixLand, hotfixMessage, hotfixStatus } from "./land.js"
+import { hotfixAbort, hotfixLand, hotfixMessage } from "./land.js"
 import type { HotfixDeps } from "./land.js"
 import { passFile, passFor } from "./pass.js"
 import { loadHotfixRules } from "./rules.js"
@@ -314,9 +314,6 @@ void test("dev sync's local overlay (the manifests and lockfiles install-local.j
     writeInstallRecord(world.checkout, { schema: "starci/deps-install-local", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/hfs", version: "6.17.10-dev.13", pins: ["package.json", "gallery/package.json", "fe/apps/web/package.json"].map((file) => ({ file, field: "dependencies", spec: "6.17.9" })) }] })
     assert.deepEqual(overlayFiles(world.checkout), overlaid)
     writeFileSync(join(world.checkout, "fe", "copy.ts"), "export const hello = 'hello'\n")
-    const status = await hotfixStatus({ root: world.checkout, dir: world.dir, profile: "app", rules: RULES, only: ["fe/copy.ts"] }, fakeDeps(seenOf()))
-    assert.deepEqual(status.foreign, [], "the overlay is not foreign")
-    assert.deepEqual(status.overlay, overlaid)
     const named = await land(world, fakeDeps(seenOf()), { only: ["fe/copy.ts"] })
     assert.deepEqual(named.files, ["fe/copy.ts"], "no HOTFIX_FOREIGN for the overlay")
     assert.equal(gitIn(world.checkout, "show", "--name-only", "--format=", "HEAD"), "fe/copy.ts", "the overlay is never committed")
@@ -495,15 +492,10 @@ void test("--dry-run prints the size and the plan and takes no lock; the check-c
     assert.equal(existsSync(landPaths(world.dir).devLock), false)
 })
 
-void test("status reads the edit against the limits; abort restores tracked files from HEAD and deletes new ones, dry until --execute", async (t) => {
+void test("abort restores tracked files from HEAD and deletes new ones, dry until --execute", async (t) => {
     const world = scratch(t)
     writeFileSync(join(world.checkout, "a.txt"), "two\n")
     writeFileSync(join(world.checkout, "new.txt"), "new\n")
-    const status = await hotfixStatus({ root: world.checkout, dir: world.dir, profile: "app", rules: RULES, only: ["a.txt", "new.txt"] }, { busy: () => Promise.resolve(undefined) })
-    assert.deepEqual(status.files, ["a.txt", "new.txt"])
-    assert.equal(status.scope.ok, true)
-    assert.equal(status.branch, "dev")
-    assert.equal(status.devLock, null)
     const dry = await hotfixAbort({ root: world.checkout, execute: false, only: ["a.txt", "new.txt"] })
     assert.deepEqual(dry, { restore: ["a.txt"], remove: ["new.txt"] })
     assert.equal(existsSync(join(world.checkout, "new.txt")), true, "a dry run changes nothing")

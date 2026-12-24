@@ -1,4 +1,4 @@
-// shape-cli.mts - `starci shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`, `starci shape status [--proposals] [--json]`
+// shape-cli.mts - `starci shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`, `shape status [--proposals] [--json]`
 // (contexts/project/gallery.md PROJECT-GALLERY-11, -12). The harness never calls a model: `review` records the pictures, prepares the next round in shape.yaml and prints the brief
 // a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. `status` says where each review stands. A record in an older schema is written again by hand (PROJECT-GALLERY-12).
 // Exit 0 done, 1 a record could not be prepared, 2 bad usage.
@@ -11,7 +11,7 @@ import type { ShapeRecord } from '../runtime/scripts/hfs/rules/gallery-shapes.mj
 import { isAnswerDue, isPictured, isPlanned, nextReview, recordProblems, reviewBrief, reviewState, SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, shotKeys, shotsOf } from '../runtime/scripts/hfs/shape-yaml.mjs';
 import type { Proposal } from '../runtime/scripts/hfs/shape-yaml.mjs';
 
-export const USAGE = 'usage: starci shape review <blocks|pages|layouts|overlays>/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>] | starci shape review --all --out <folder> [--builder <model>] [--reviewer <model>] | starci shape status [--proposals] [--json]';
+export const USAGE = 'usage: starci shape review <blocks|pages|layouts|overlays>/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>] | starci shape review --all --out <folder> [--builder <model>] [--reviewer <model>] | shape status [--proposals] [--json]';
 
 interface Io { cwd: string; stdout: (text: string) => unknown; stderr: (text: string) => unknown }
 

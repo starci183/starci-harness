@@ -25,13 +25,13 @@ What a shell on the harness host does differently from the textbook, and the one
 
 - **Optional native monitor.** Install the monitor separately in the main checkout's git-ignored `app/` directory. The
   `whenInstalled` entry in [infra/host/services.yaml](../../infra/host/services.yaml) points to its launcher beside the shared state directory.
-  `starci host up --stack starci` includes it when present. Use `starci host status monitor`, `starci host up monitor`
+  `starci host up --stack starci` includes it when present. Use `starci host doctor`, `starci host up monitor`
   and `starci host down monitor` to manage the dashboard independently of the containers. Stop it before removing the app.
 - **One compose stack, defined in the harness.** The containers the harness itself needs on a host (the shared SonarQube, its
   database, its admin bootstrap, its public tunnel, and the local npm registry on 127.0.0.1:4873) are one Compose project,
   `starci`, whose files are [infra/host/stack/](../../infra/host/stack/) and nowhere else; [infra/host/services.yaml](../../infra/host/services.yaml)
   declares each as a service with `stack: starci`. Bring it up with `starci host up --stack starci`, read it with
-  `starci host status --stack starci`: both are idempotent and neither recreates a running container. Never start one of these
+  `starci host doctor`: neither recreates a running container. Never start one of these
   containers by hand with `docker run` or from a compose file of another folder: a container compose did not create blocks the
   stack's own, and one loaded from another path keeps running a definition nobody maintains.
 - **Data lives in named volumes.** The stack's volumes (`starci-sonarqube-*`, `starci-local-registry-storage`) outlive their
@@ -55,10 +55,10 @@ Act on the local host through CLI primitives first; fall back to `starci os exec
 | --- | --- |
 | Drive below `host.diskFloorMb` or `host.diskWarnMb` | `starci lane prune-installs [--idle-hours <n>] [--execute]` (landed/idle worktrees and Docker sweep), `starci ops reap --temp [--temp-minutes <n>] [--execute]` (safe OS temp sweep), `starci lane remove <worktree> --execute` |
 | Orphan harness runs holding RAM or locks | `starci ops reap [--execute]` (stops recorded runs whose launcher is gone past `reap.graceMinutes`, logged in `<lanes>/_reap.log`) |
-| Down host stack services (SonarQube, registry, embeddings) | `starci host status [--stack starci]`, `starci host up [--stack starci]`, or `starci host up --host local --execute` |
+| Down host stack services (SonarQube, registry, embeddings) | `starci host doctor`, `starci host up [--stack starci]`, or `starci host up --host local --execute` |
 | Service health or embedding parity check | `starci host doctor [--host <name>]` (pure read-only probe, default `local`) |
-| Dead or stuck lane or heavy slots | `starci slot list`, `starci slot release <kind\|all> --stale`, `starci slot kill <kind> <n> --execute` (last resort) |
-| High host memory or heavy-command queue | `starci host load` (slots, disk/commit floors, queue, top memory holders) |
+| Dead or stuck lane or heavy slots | `starci slot release <kind\|all> --stale`, `starci slot kill <kind> <n> --execute` (last resort) |
+| High host memory or heavy-command queue | the operating system's process list and free memory, and the `heavy_slots` of the host store |
 | Unhandled local OS operation (no primitive fits) | `starci os exec --script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>]` (dry run first, then `--execute` with owner OK; repeated scripts are promoted to a CLI primitive in a lane) |
 
 - **`starci os exec`** (`--script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>] [--execute]`, `roles: ["owner"]`) is the
@@ -106,7 +106,7 @@ until then it reads `unbuilt` (`HOST_SERVICE_UNBUILT`) and nothing is deployed f
 | Path | Holds |
 |---|---|
 | `infra/roles.yaml` | the roles a machine can host and the services each turns on, on this host and on a server |
-| `infra/catalog/` | the addon catalog of host files, one file per category ([managed-vps.md](managed-vps.md) "Install from one file") |
+| `infra/catalog/` | the addon catalog of a server, one file per category ([managed-vps.md](managed-vps.md#the-addon-catalog)) |
 | `infra/host/` | this machine: `services.yaml` (each service's check, start, stop and schedule) and `stack/`, the Compose files of the host stack |
 | `infra/vps/` | a managed server: `policy.yaml`, the `monitor/` and `ci/` stacks, and `services/` |
 
@@ -185,7 +185,7 @@ tunnel) and `dev`, until the owner changes it.
 | --- | --- |
 | `starci vps add <name> --host <addr> --user <u> [--port <p>] [--ssh-key <path>] --roles <r1,r2,...>` | registers a machine, no question asked; `--import <.config/vps/servers/<id>.yaml>` (or the inventory file of the same name, when it exists and no `--host` is given) takes its address and keeps its sealed login |
 | `starci vps set <name> --roles +starci.sonar,-starci.embed` | `app-host,starci` replaces the roles, `+monitor`/`-edge` adds or removes one, `+role.service`/`-role.service` turns one service on or off against its role's default; `--host`, `--user`, `--port`, `--ssh-key` change the login |
-| `starci vps list` · `vps show <name>` · `vps remove <name>` | list the machines (and the fleet's health), show one with the services its roles turn on, forget one (the server is untouched; `local` stays) |
+| `starci vps remove <name>` | forget a machine (the server is untouched; `local` stays). The machines and their roles are read in settings.yaml |
 
 settings.yaml keeps the key's path, never the key. A machine that is no inventory file logs in with that key as its user, its host key pinned
 by the user's own `~/.ssh/known_hosts` (StrictHostKeyChecking stays on). The keys a deploy generates (an embeddings gate key, Grafana's admin
@@ -194,7 +194,7 @@ takes a settings.yaml machine as a managed server.
 
 ### `host up|status|doctor --host <name>`
 
-- **`host status --host <name>`** reads every service the machine's roles turn on: `running` (its stack or compose project runs), `adopted`
+- **`host doctor --host <name>`** reads every service the machine's roles turn on: `running` (its stack or compose project runs), `adopted`
   (it runs under another name, found by its image), `partial` (a monitoring stack that runs without a component), `missing`, `unsupported`
   (no placement for this kind of machine), `unbuilt` (a host-compose service whose definition is not built yet), each with its drift (a
   running image that is not the pin) and, for an owned running service, its config drift: each file its deployer would write now (the same
@@ -223,7 +223,7 @@ takes a settings.yaml machine as a managed server.
   embedded on every machine serving it: equal dimensions and a cosine of at least the catalog's `minCosine` (0.999), else
   `HOST_EMBED_MISMATCH` (mixed vectors would corrupt every app's search). Config and image drift of each service are printed as
   read-only findings; `host doctor` changes nothing.
-- `starci host up --stack starci` and `starci host status --stack starci` operate directly on the `infra/host/services.yaml` stack, including installed native services.
+- `starci host up --stack starci` and `starci host doctor` operate directly on the `infra/host/services.yaml` stack, including installed native services.
   `--host local` is the role-driven view of the same host services.
 
 ### What an app needs
@@ -252,7 +252,7 @@ are set up and sent with `starci connect telegram`.
 
 A host service is a model or server the host runs once for every app of every environment, published through the host stack
 the way the SonarQube is, so an app on a workstation, in CI or in production reaches it by one public URL. Each is a service
-of [infra/host/services.yaml](../../infra/host/services.yaml) whose check is its doctor and verify row: `starci host status <id>` reads it,
+of [infra/host/services.yaml](../../infra/host/services.yaml) whose check is its doctor and verify row: `starci host doctor` reads it,
 `starci host up <id>` starts what is down.
 
 ### embeddings
@@ -290,7 +290,7 @@ machine.
   `starci app secret set --env <env> <member> LOCAL_AI_API_KEY --from-host EMBEDDINGS_API_KEY` seals it without printing it
   ([cli/README.md](../../cli/README.md) "Host secrets"), and a process that needs the value outside the app's runtime reads it
   with `starci app secret get --env <env> <member> LOCAL_AI_API_KEY --to-file` only. The app declares one `@starci/ai-router` embeddings
-  profile with the providers `host status --host local --json` lists in `data.endpoints["starci.embed"]`, in that order: the PC
+  profile with the providers `host doctor --host local --json` lists in `data.endpoints["starci.embed"]`, in that order: the PC
   (`https://embed.starci.org/v1`, a short timeout of about 1.5 s for a query, longer for batch indexing) and the VPS gate
   (`http://embeddings-gate:8080/v1` on the network `starci-embeddings`) as the fallback ("fallback lẫn vps lẫn máy thầy nếu máy thầy k mở thì
   về vps!"), both serving `qwen3-embedding:4b` at 2560 dimensions, no `truncate`. pgvector cannot HNSW-index a `vector` above 2000

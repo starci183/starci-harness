@@ -24,7 +24,7 @@ slot or landing script; every step that coordinates with other lanes is a verb.
 
 Every slot maps 1-1 to the OS process doing the work, is released the moment that work ends, and can be killed through, its whole process tree, as a last
 resort. Every slot of the host is a row of core.sqlite, that every CLI copy resolves alike from any folder ([cli/README.md](../../cli/README.md)
-"Machine-wide slots"), so `slot list` shows the same slots from a lane, the lanes folder or an app.
+"Machine-wide slots"), so the same slots are seen from a lane, the lanes folder or an app.
 
 Two layers bound the host's work. The heavy-command governor ([cli/README.md](../../cli/README.md) "Heavy-command governor")
 books memory in MiB for each compiler, linter, build, install or test run, from what the command took before, what the app declares or its kind's cap. A command nothing measured is smoked first: it
@@ -44,7 +44,6 @@ and their removal commands. The warning itself deletes nothing (`cli/src/core/re
 | `starci slot take <kind> --pid <pid>` | holds a slot until released; `--pid` names the long-lived process it belongs to (in Git Bash, `$(cat /proc/$$/winpid)`) |
 | `starci slot prune [--execute]` | preview or apply the event and profile limits of [Core history](../../cli/README.md#core-history-limits), leaving live slots untouched |
 | `starci slot release <kind>` | releases the lane's own slots, each only once read and found to name the lane |
-| `starci slot list [kind\|heavy] [--events N]` | every lane slot (lane, pid, child, age, command, alive, state, reclaimable) and every heavy slot (id, units, pid, child, age, command), from any folder |
 | `starci slot release <kind\|all> --stale` | reclaims every slot whose holder is proven gone |
 | `starci slot kill <kind> <n> [--execute]`, `starci slot kill heavy <id> [--execute]` | the last resort: kills the process tree of the one process the slot maps to and frees the slot |
 
@@ -58,7 +57,7 @@ and their removal commands. The warning itself deletes nothing (`cli/src/core/re
   Windows a process killed outright (`taskkill /F`, `process.kill`, a dead parent) runs nothing: its row records its pid, and the next take or list reclaims it
   as `dead` at once.
 - **Reclaim only on evidence.** A take, or `slot release --stale`, reclaims a slot only when its holder is proven gone: its pid is not alive, its pid runs a
-  process started at another time, or the host booted after it was taken. Each reclaim is logged with its evidence in `slot_events` (`slot list --events N`).
+  process started at another time, or the host booted after it was taken. Each reclaim is logged with its evidence in `slot_events` of the host store.
   Age is never evidence: a slot past its kind's `warnMinutes` is listed `old`, and the coordinator asks its holder.
 - **Kill by slot, as a last resort.** `slot kill <kind> <n>` (a lane slot: its holder's tree) and `slot kill heavy <id>` (the heavy command's tree, else its
   holder's) print what they would kill; `--execute` kills it, frees the slot and logs the pid, child, command and evidence in `slot_events`. They refuse a free
@@ -74,7 +73,7 @@ and their removal commands. The warning itself deletes nothing (`cli/src/core/re
   of the repositories under the lanes folder exists on disk whose folder is `<lane>` or which has `lane/<lane>` checked out (where the lanes folder holds no repository,
   `_land-status/<lane>.json` saying `landed` stands in) or that worktree has no live process. A holder name ending in `-<pid>` whose pid is alive and started before
   the lock keeps it held; a dead suffix pid proves nothing (a lane may be named `h-x-390`). Taken before this boot is `rebooted`. Otherwise the lock is held,
-  `slot list` prints `not reclaimable: <why>` for it (the process that works there, or that nothing was read about its lane), and it is `old` past `warnMinutes`.
+  it is `not reclaimable: <why>` (the process that works there, or that nothing was read about its lane), and it is `old` past `warnMinutes`.
 - **A lane lets go of its slots.** `starci lane remove` releases every slot the lane holds, of any kind, as part of the removal (its dry run lists them;
   `--dir` names the lanes folder whose foreign locks of the lane go too). Each release is logged in `slot_events`.
 - **Never hold a slot while you wait** for a review, an audit or another lane; take it for the run, then let it go.
@@ -115,7 +114,7 @@ One verb gates and lands (PROJECT-BRANCH-2):
    the gate wrote committed with the lane first, re-checked only when dev moved since the gate, never forced: the rule, its refusals (`LANE_LAND_CONFLICT`, `LANE_LAND_RED`, `LANE_LAND_PUSH`) and its enforcer are
    [project/branches.md](../project/branches.md) PROJECT-BRANCH-2, stated there once.
 3. After the push the landing stands, and what follows is reported, never thrown: the lane's status file (`<lanes>/_land-status/<lane>.json`,
-   `starci lane status <lane>`) reads `landed` with the dev `sha` and the `migrations` it added; a harness landing that changed a published
+   `<lanes>/_land-status/<lane>.json`) reads `landed` with the dev `sha` and the `migrations` it added; a harness landing that changed a published
    package publishes the dev line (`starci npm publish-dev`); and the app's dev checkout (`devSync.repos`), or after a harness publish every app's, is
    marked for its debounced sync (`starci dev sync-runner`, [project/cicd.md](../project/cicd.md) "The debounced dev sync"). A lane never runs
    the sync of the shared checkout itself.
@@ -148,7 +147,7 @@ One verb gates and lands (PROJECT-BRANCH-2):
    the agent that landed. It leaves the folder, runs `starci lane remove <worktree> --execute` from outside it, and reports the landing only with the
    worktree gone or with the reason it is not. The branch stays. Held by review.
 
-`starci lane status` prints the dev lock, each lane's landing status and the lanes an integration branch holds that dev lacks.
+The dev lock is a file of the lanes folder, each lane's landing status is `<lanes>/_land-status/<lane>.json`, and `git log origin/dev..origin/<into>` shows the lanes an integration branch holds that dev lacks.
 
 Many ready lanes may land together instead, as one batch: `starci lane batch --push --land` merges them into one branch (one merge commit per lane), bumps
 each changed package once, gates once and halves a red batch until the failing lanes are isolated. It is off unless `devSync.laneBatch.enabled` of the
@@ -225,7 +224,7 @@ hotfixes: a copy or i18n string, a CSS value, a one-line logic bug, a seed typo,
 **Use.** Edit the files in the dev checkout (an app's main checkout, or `D:/.claude` on `dev` for the harness; the CLI that runs it is the machine's
 `_cli-current`, never the checkout's own build), then:
 
-1. `starci hotfix status [--only <path>...]` (reads only): the files and lines against the limits, tracked changes outside the hotfix, whether the restart is light or full, the dev lock and whether a dev sync runs.
+1. Read the edit with git (`git status`, `git diff --stat`): the files and lines against the limits of ops/hotfix.yaml and tracked changes outside the hotfix. Read the dev lock and whether a dev sync runs.
 2. `starci hotfix land --message "<what it fixes>" [--only <path>...] [--health-url <url>] [--dry-run] [--profile harness]`.
 3. `starci hotfix abort [--only <path>...] [--execute]` gives the checkout its HEAD back instead (tracked files restored, named new files deleted; dry until `--execute`).
 

@@ -201,7 +201,7 @@ the authority, not this page.
     (images `registry.starci.org/<project>/<app>`, charts `oci://registry.starci.org/<project>/charts/<chart>`), a namespace of its own
     with its own robot accounts, and stays PRIVATE. A project declares it in `images.registry` (`host: registry.starci.org`,
     `namespace: <project>`, `visibility: private`). Known gap: with `images.registry` absent the generated workflows still default to
-    ghcr.io and R294 does not refuse that; the registry.starci.org default is not built ([../harness/host-config.md](../harness/host-config.md)).
+    ghcr.io and R294 does not refuse that; the registry.starci.org default is not built.
 - The images of an app come from one registry: the top-level `images.registry` of `application-stacks.yaml` (`host`, `namespace`, `visibility`,
   `pushSecret`, `pullSecret`, `mirrorGhcr`), and ghcr.io when it is absent. With a `namespace` an image is `<host>/<namespace>/<app>` (an app `shop`:
   `registry.starci.org/shop/api`); on ghcr.io it stays `ghcr.io/<owner>/<project>-<app>`. `pushSecret` names the two GitHub secrets CI logs in with

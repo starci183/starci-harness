@@ -74,7 +74,7 @@ export interface ShapeReview {
 /** Where a thing stands: never reviewed, a round waiting for its reviewer, a question for the owner, a finding still open, to be looked at again, or reviewed. */
 export type ShapeStatus = "none" | "waiting" | "owner" | "open" | "stale" | "reviewed"
 
-/** The status of a thing from its review, the sha256 of the pictures on the disk and the pictures its shapes ask for; the same answer as `starci shape status` (hfs `reviewState`). */
+/** The status of a thing from its review, the sha256 of the pictures on the disk and the pictures its shapes ask for; the same answer as hfs `reviewState`. */
 export function shapeStatus(review: ShapeReview | null, shas: Readonly<Record<string, string>>, wanted: readonly string[]): ShapeStatus {
     if (review === null) return "none"
     if (review.isWaiting) return "waiting"

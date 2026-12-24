@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSyn
 import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { configuredSlotRoot, takeLiveLock } from "../resources/slots.js"
-import type { DevCiVerdict } from "../integration/dev-ci-watch.js"
+import type { DevCiVerdict } from "../check/ci.js"
 
 /**
  * The state of a machine's lanes folder (contexts/project/branches.md PROJECT-BRANCH-2): the dev lock a landing holds while it pushes dev, the

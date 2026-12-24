@@ -85,7 +85,7 @@ const notify = async (warning: string, cwd: string): Promise<void> => {
         if (process.platform === "win32") await captureTool("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", TOAST], cwd, { timeoutMs: 60_000, env: { STARCI_WARNING: warning } })
         else await captureTool("notify-send", ["--urgency=critical", "StarCi backup", warning], cwd, { timeoutMs: 60_000 })
     } catch {
-        // No desktop to show it on: WARNING_FILE, `vps show` and `host doctor` still say it.
+        // No desktop to show it on: WARNING_FILE, `host doctor` still says it.
     }
 }
 

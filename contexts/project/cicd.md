@@ -17,10 +17,10 @@ checkout and no lock: prod work never moves the dev checkout, and a dev batch ne
 |---|---|---|
 | source | each lane lands itself: `lane gate --push --land` -> `dev` ([branches.md](branches.md) PROJECT-BRANCH-2) | one fixed release sha on `main` |
 | harness packages | local first: every harness change goes to the local registry at once (`starci npm publish-local --execute` in the harness); the app adopts it on dev at once (`starci npm install-local` in a lane, `devSync.local` on the dev checkout); a lane never waits for npm | npm, published once per release train for prod only (the train CI runs after a green dev: promote.yml, then CI publish); the cut pins npm versions ONCE: `starci npm install-local --restore`, then each local pin bumped to its npm version |
-| local pins | committed on `dev` and lane branches when `hfs.json` declares `deps.devAllowsLocalRegistry` (the default for an app on local-first dev) (the deps gate accepts the local-registry codes there, [authority/packages.md](../authority/packages.md) "Dev-only local pins") | refused: `release push`, `release cut`, `app release`, a prod deploy and a push of main hold npm versions |
+| local pins | committed on `dev` and lane branches when `hfs.json` declares `deps.devAllowsLocalRegistry` (the default for an app on local-first dev) (the deps gate accepts the local-registry codes there, [authority/packages.md](../authority/packages.md) "Dev-only local pins") | refused: `release push`, `app release`, a prod deploy and a push of main hold npm versions |
 | checks | the lane's own fast gate, and a fast re-check (codegen, typecheck) when dev moved before it landed | the full checks, docker images built, `app check --env prod`, staging, the tag, CI (below) |
 | runs on | the app's main dev checkout and its dev stack (`starci app stack up --env dev/<stack>`), exposed through the dev tunnel (Cloudflare, PROJECT-STACKS-15) | `staging/<stack>`, then `prod/<stack>` (Docker Swarm or k3s, "Promotion" below) |
-| moves by | `starci dev sync --execute`: by its debounced runner after a landing (`dev sync-runner`), or by hand | `starci release cut --from <sha> --execute`, then the tag's CI and deploy |
+| moves by | `starci dev sync --execute`: by its debounced runner after a landing (`dev sync-runner`), or by hand | `starci app check --release --execute`, then the tag's CI and deploy |
 
 **`starci dev sync [--local <pkg>]... [--dir <checkout>] [--env <env>] [--no-restart] --execute`** brings an app's main dev checkout
 to `origin/dev` and its running dev stack onto that code:
@@ -257,8 +257,8 @@ back into `dev`. CI runs the FAST level on `dev` and the FULL level on
 
 **Prod** is slow and careful, in this order: harness fixes go to npm (the harness's own release), then the app code is pushed
 with its full checks, the docker images are built, `app check --env prod`, staging, the tag, CI, prod (the sections below).
-`starci release cut --from <sha>` cuts the release from that fixed sha in a temporary worktree of its own, removed after the cut,
-so the release never checks out, moves or dirties the dev checkout; without `--from` it cuts the clean checkout's HEAD.
+`starci app check --release --execute` writes the annotated tag on a clean HEAD. To release a fixed sha while dev moves on,
+run it in a worktree of that sha, so the release never checks out, moves or dirties the dev checkout.
 
 ## Triggers and what runs
 
@@ -487,7 +487,7 @@ An image is a function of what its Dockerfile reads, so the images job names eac
   `FROM` (a base that is not `name@sha256:<digest>` is refused `ARTIFACT_KEY_BASE_UNPINNED`; an `ADD` of a URL is refused `ARTIFACT_KEY_REMOTE_ADD`; the verb exits 1 and
   the workflow then builds without a key and says so), the build arguments (their hash, never their values), the platforms and the builder kind. `--json` adds the file count and
   the folders the Dockerfile reads, so a key that moves too often is traced to the `COPY` behind it: an image that copies `fe` whole is keyed by all of `fe`.
-- *The release number is no input.* A release cut raises `version` in the root `package.json` and its lockfile (`version`, `packages[""].version`) and nothing
+- *The release number is no input.* A release raises `version` in the root `package.json` and its lockfile (`version`, `packages[""].version`) and nothing
   else an image reads, so those two files are keyed by their JSON without it (`versionlessId` of `cache/image-inputs.mts`); every other change of them (a script,
   a dependency, a pin) still moves the key. A release that changes only charts, values, sealed secrets or documents therefore builds nothing: every image is
   reused by digest under the new release name. The cost: an image no longer carries its own release number in the root manifest, so an app that shows its
@@ -721,7 +721,7 @@ which one a push gets.
 |---|---|---|---|
 | staged | the managed pre-commit hook (`app check --staged`) | the per-file static rules over the staged files: the plaintext secret scan and the bypass markers; the data and spec guards; the managed files against their templates | everything that reads more than one file |
 | dev (fast) | a push whose every ref is `dev` or `lane/*` (the managed pre-push hook), `app push` of such a target, `lane gate` (and its `--land` re-check after dev moved: codegen and typecheck only) | every static gate (the hfs rules, the secret scan, format, db, the ui-audit list), the deps gate (dev-local pins allowed where declared), types with its package builds and codegen, the lane's own tests (the changed specs and those whose closure reaches a changed file) | the heavy hfs parts (the contract emit, the architecture machine, the unused-symbol analysis: their committed record is served while the side they key on is unchanged, and the run names what it left), the project and nivoos package checks, the whole test suite and coverage, lint, wiring, sonar, the CI build and the audit |
-| full | a push of `main` or a `v*` tag, any other branch, `release cut`, `release push`, `app release` (its `app-check` row) | every gate: every hfs rule, the first audits of every screen changed since the last main, the full test suite and coverage, sonar, the CI parity families | nothing |
+| full | a push of `main` or a `v*` tag, any other branch, `release push`, `app release` (its `app-check` row) | every gate: every hfs rule, the first audits of every screen changed since the last main, the full test suite and coverage, sonar, the CI parity families | nothing |
 
 The fast level prints one line first naming what it skips and that those gates run at the main cut. One pass per push: a green
 fast run on a clean tree is remembered by its content (outside `.starcistacks/cache`), the env, the harness version and

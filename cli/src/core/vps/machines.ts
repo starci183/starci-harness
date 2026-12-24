@@ -5,18 +5,18 @@ import { applyRoles, applySetting, loadHostRoles, machineServices } from "../ser
 import type { HostRoles } from "../services/host-roles.js"
 import { BACKUP_SERVICE } from "../services/backup-pull.js"
 import { backupSummary } from "../host/backup.js"
-import { allMachines, importedFields, keyPath, LOCAL, MACHINE_NAME, machineNamed, machineSealedFile, readMachines, siteOf, writeMachine } from "../services/machines.js"
+import { allMachines, importedFields, keyPath, LOCAL, MACHINE_NAME, machineSealedFile, readMachines, siteOf, writeMachine } from "../services/machines.js"
 import type { Machine, MachinesRead } from "../services/machines.js"
 import { inventoryDir, loadVpsPolicy, locateFleetInfra } from "../infra/policy.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
-import { defineVerb, EVERYONE } from "../../shared/verb.js"
+import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { OWNER } from "./shared.js"
 import type { VpsData } from "./shared.js"
 
 /**
  * The machines of this harness host (settings.yaml, core/services/machines.ts): `vps add <name> --host --user [--port] [--ssh-key] --roles r1,r2` registers
- * one with no question asked, `vps set` changes its roles (`+starci.sonar,-starci.embed`) or its login, `vps show` prints one with the services
+ * one with no question asked, `vps set` changes its roles (`+starci.sonar,-starci.embed`) or its login, `host doctor --host` judges one with the services
  * its roles turn on, `vps remove` forgets one. They write settings.yaml only: no server is reached, and no secret is read or written.
  */
 
@@ -127,27 +127,11 @@ export const registerMachine = (input: RegisterInput, infraDir: string = locateF
     const machine: Machine = { ...login, roles: [...choice.roles], services: { ...choice.services }, settings: {}, adopted: {} }
     putMachine(read, input.name, machine)
     const view = machineView(catalog, input.name, machine)
-    const next = input.name === LOCAL ? `starci host up --host local --execute` : `starci host status --host ${input.name}, then starci host up --host ${input.name} --execute`
+    const next = input.name === LOCAL ? `starci host up --host local --execute` : `starci host doctor --host ${input.name}, then starci host up --host ${input.name} --execute`
     return { data: { machine: view, file: read.file, imported: importFile ?? null }, lines: [`registered ${input.name} in ${read.file} (never pushed)${importFile === undefined ? "" : `, imported from ${importFile}`}`, ...viewLines(view), `  next: ${next}`] }
 }
 
 const NAME_FLAG = { kind: "string", summary: "the machine's name in settings.yaml (local is this host)", required: true, positional: true } as const
-
-/** `starci vps show <name>`: one machine of settings.yaml with the services its roles turn on; reads only the file. */
-export const vpsShowVerb = defineVerb({
-    path: ["vps", "show"],
-    summary: "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (infra/roles.yaml), what host up adopted and, on this host with the role backup, the date of each app's last good database copy; reads only this machine",
-    effect: "read",
-    roles: EVERYONE,
-    schema: "starci/vps-show",
-    flags: { name: NAME_FLAG },
-    run: (_context, flags): Promise<VerbResult<VpsData>> => {
-        const catalog = loadHostRoles()
-        const machines = allMachines(readMachines(), catalog.local)
-        const view = machineView(catalog, flags.name, machineNamed(machines, flags.name))
-        return Promise.resolve({ data: { machine: view }, message: viewLines(view).join("\n") })
-    },
-})
 
 /** `starci vps remove <name>`: forgets a machine of settings.yaml; the server, its stacks and its sealed files are untouched. */
 export const vpsRemoveVerb = defineVerb({
@@ -200,11 +184,3 @@ export const vpsSetVerb = defineVerb({
         return Promise.resolve({ data: { machine: view, file: read.file }, message: [`changed ${flags.name} in ${read.file}`, ...viewLines(view), ...next].join("\n") })
     },
 })
-
-/** The machines of settings.yaml as `vps list` shows them, `local` first. */
-export const machineRows = (): { readonly views: MachineView[]; readonly lines: string[]; readonly file: string; readonly exists: boolean } => {
-    const catalog = loadHostRoles()
-    const read = readMachines()
-    const views = Object.entries(allMachines(read, catalog.local)).map(([name, machine]) => machineView(catalog, name, machine))
-    return { views, lines: views.flatMap(viewLines), file: read.file, exists: read.exists }
-}

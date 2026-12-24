@@ -19,8 +19,8 @@ node cli/dist/main.js check secrets
 ```
 
 Which checks you run, and when, is [contexts/checks/](contexts/checks/README.md): a branch runs at most a typecheck
-or lint of the files it touched, the merged batch runs one scoped round (`starci check run` runs the runtime tier of this
-repository's profile, `runtime` in [hfs.json](hfs.json), over the round's diff), and CI the rest. A package under
+or lint of the files it touched, the merged batch runs one scoped round (the typecheck and lint of each package the round's diff
+changed, `starci check secrets` and `starci check loosening`), and CI the rest. A package under
 `packages/` is installed and built inside its own folder ([packages/README.md](packages/README.md) says how, including
 the siblings that must be installed together).
 
@@ -230,7 +230,7 @@ everything else.
 
 ### CONTRIB-19 A red CI is the next commit
 
-A red CI is fixed by the next commit, scoped to the red checks (`starci check ci` names them). It does not
+A red CI is fixed by the next commit, scoped to the red checks (`gh run list --commit <sha>` names them). It does not
 block the next push.
 
 ### CONTRIB-20 Publishing is CI's
@@ -248,7 +248,7 @@ packs its package once, after its specs, and keeps the tarball as the artifact `
 cancelled: every job green, the Sonar quality gate included), reads that run's jobs, plan and tarballs, and publishes; it checks out the run's commit, is never cancelled and queues one
 run at a time (group `publish-main`; a queued run is replaced by a newer queued one). It publishes nothing when its commit is no longer main's
 tip when its turn comes (an older commit published after a newer one could move its dist-tag back; the run of the newer commit publishes
-every version not yet on npm, the older ones included). Its run is named `publish <sha>` and is red for that sha when it fails: `starci check ci`
+every version not yet on npm, the older ones included). Its run is named `publish <sha>` and is red for that sha when it fails: the require-ci gate
 counts it ([cli/README.md](cli/README.md) "CI verdict and publication"). `starci release publish --base <the plan's base>` judges the plan (its dry run), then with `--execute` publishes in two phases every package under
 `packages/` and then the CLI (`starci-harness`, from `cli/`) whose version is not on npm yet, a dependency before its
 dependent, skipping a private one and a version already on npm, with npm provenance, under the dist-tag a prerelease version names

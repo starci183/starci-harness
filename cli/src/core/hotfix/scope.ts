@@ -2,8 +2,8 @@ import { lstatSync, readFileSync } from "node:fs"
 import { join, posix } from "node:path"
 import { captureGit, CHECK_CACHE_DIR } from "../../shared/git.js"
 import { MIGRATIONS_FOLDER } from "../landing/land-profile.js"
-import { installUnitOf, readInstallRecord } from "../../command/npm/install-local.js"
 import type { HotfixRules } from "./rules.js"
+import { installUnitOf, readInstallRecord } from "../deps/dev-local.js"
 
 /** One file a hotfix changes, as the working tree differs from HEAD. */
 export interface Change {

@@ -104,7 +104,7 @@ const IP = /^(?:\d{1,3}\.){3}\d{1,3}$|^[0-9a-fA-F:]+$/
 /** Reads a component name, refusing one `vps install` does not know. */
 export const componentOf = (name: string): Component => {
     const found = COMPONENTS.find((component) => component === name)
-    if (found === undefined) throw new Refusal("VPS_COMPONENT_UNKNOWN", `vps install takes ${COMPONENTS.join(" | ")}; ${name} is none (the per-server file is checked by \`starci vps verify <id>\`)`)
+    if (found === undefined) throw new Refusal("VPS_COMPONENT_UNKNOWN", `vps install takes ${COMPONENTS.join(" | ")}; ${name} is none (the per-server file is checked by \`starci vps plan <id>\`)`)
     return found
 }
 

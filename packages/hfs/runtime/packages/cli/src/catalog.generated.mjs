@@ -52,6 +52,7 @@ export const CATALOG = {
         "json": "flag"
       }
     },
+<<<<<<< HEAD
     "check": {
       "verbs": {
         "run": {
@@ -214,6 +215,8 @@ export const CATALOG = {
         "json": "flag"
       }
     },
+=======
+>>>>>>> 64011efc8
     "release": {
       "verbs": {
         "push": {
@@ -233,38 +236,6 @@ export const CATALOG = {
               "name": "execute",
               "type": "boolean",
               "summary": "push for real (default: a dry run that runs every judgement and pushes nothing)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "cut": {
-          "summary": "tag a commit already on the remote main as v<version> with its CHANGELOG notes and push the tag alone (dry until --execute); it runs no suite and waits for a green CI (or, with --urgent, the commit's urgent record) when policy requires it",
-          "flags": [
-            {
-              "name": "package",
-              "type": "string",
-              "summary": "the package whose version is released (default: the root package, or the only package)"
-            },
-            {
-              "name": "remote",
-              "type": "string",
-              "summary": "the remote (default origin)"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "tag and push for real (default: a dry run that runs every judgement and tags nothing)"
-            },
-            {
-              "name": "from",
-              "type": "string",
-              "summary": "cut this fixed sha (on the remote main) in its own temporary worktree, removed after: prod work never moves the dev checkout (default: this checkout's HEAD)"
-            },
-            {
-              "name": "urgent",
-              "type": "boolean",
-              "summary": "accept the commit's pushed urgent record (starci app release push --urgent) in place of a green CI (contexts/project/cicd.md \"The urgent path\")"
             }
           ],
           "positional": [],
@@ -397,14 +368,106 @@ export const CATALOG = {
         }
       }
     },
+    "check": {
+      "verbs": {
+        "loosening": {
+          "summary": "scan the tree as it stands for banned loosening markers (policy/loosening.yaml); red with file:line for each",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        },
+        "secrets": {
+          "summary": "scan the changed files (every file with --all) for secrets per policy/security.yaml; red with file:line and rule, never the value",
+          "flags": [
+            {
+              "name": "base",
+              "type": "string",
+              "summary": "compare against this ref (default the branch base: origin/main on main, else the fork point from main or origin/main)"
+            },
+            {
+              "name": "all",
+              "type": "boolean",
+              "summary": "scan every file of the tree"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
+        "shape": {
+          "summary": "place every file of the harness tree in its slot of contexts/hfs/harness.yaml; red for an unplaced or forbidden file, a missing required slot, or a stale or expired exception",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        },
+        "pins": {
+          "summary": "judge the CLI's own @starci packages against contexts/stack/pins.yaml: every requirement of cli/package.json and every copy cli/package-lock.json resolves is at its pin; red names each CLI_PIN_SKEW with the package, where, the pin and the version found; pending (exit 0) when every skew pins a version of this repository that npm does not serve yet, which the commit's publication brings",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        },
+        "publish-shape": {
+          "summary": "judge the shape every publishable package ships in: no file:/link:/workspace: specifier in dependencies or peerDependencies (a link belongs in devDependencies beside a real range) and no requirement on a private sibling; red names each package",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        },
+        "esm-dist": {
+          "summary": "load every back-end @starci package from its built dist through jest and the jest-preset (an ESM-only package the preset does not compile, or an exports map whose require entry is ESM, is red); needs every package and @starci/jest-preset built",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        },
+        "heavy-sites": {
+          "summary": "audit the CLI's source: every spawn of a heavy command (an npm install or build, a command check, tsc, eslint, a test runner, a container) goes through the one door for heavy work, run(); red names each site that goes around it",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        }
+      },
+      "self": {
+        "summary": "the harness's own check (starci release gate is its deprecated spelling): --release (= --level full, the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; --level dev (default, the FAST level of a landing on dev) installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js, bundles:check) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
+        "flags": [
+          {
+            "name": "release",
+            "type": "boolean",
+            "summary": "the release check of the train: the same as --level full"
+          },
+          {
+            "name": "level",
+            "type": "string",
+            "summary": "dev (default: the packages changed since --base and their dependents, built, typechecked and their npm test run) or full (everything, with lint, tests and CI's light gates)"
+          },
+          {
+            "name": "base",
+            "type": "string",
+            "summary": "the commit the FAST level measures from (default: where HEAD forks from origin/dev, else origin/main); the full level ignores it"
+          },
+          {
+            "name": "verdict",
+            "type": "string",
+            "summary": "write the gate's verdict (starci/check-verdict: the sha, the forged records it found, the cached steps that did not verify) to this file; the nightly cache-verify.yml uploads it so the release check can trust the records of every step a red run did verify"
+          },
+          {
+            "name": "fresh",
+            "type": "boolean",
+            "summary": "ignore the harness check cache (.cache/check): run every step, rewrite the records, and report a committed record the run contradicts as HARNESS_CHECK_CACHE_FORGED (the nightly verify runs --level full --fresh)"
+          }
+        ],
+        "positional": [],
+        "json": "flag"
+      }
+    },
     "app": {
       "verbs": {
+<<<<<<< HEAD
         "info": {
           "summary": "show what this app declares: back-end and front-end apps, canonical patterns and backing services",
           "flags": [],
           "positional": [],
           "json": "flag"
         },
+=======
+>>>>>>> 64011efc8
         "add": {
           "summary": "add one canonical back-end capability or front-end unit, service, spec or image and register its patterns",
           "flags": [],
@@ -418,7 +481,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "check": {
-          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh (--full no longer means fresh), then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); --level full|dev (default full) is the two-level gate: dev is the FAST level of a landing on dev (a lane push, a push of dev and lane gate): every static gate (the hfs rules without their heavy parts, the secret scan, format, db, the ui-audit list; packages/hfs/cache/gate-cost.mts), the deps gate (local-registry pins allowed where hfs.json deps.devAllowsLocalRegistry is declared; --push-refs <the pre-push stdin> names the target, else dev), types with its package builds and codegen, the lane's own tests (the changed and related unit specs) and db; it prints one line naming the gates it skips, which run once at the main cut, and a tree it already judged green is not judged again (one pass per push); full is every gate, run by a push of main or a release tag, release cut, release push and app release, and with --push-refs it runs the deps gate for that push first (always for main and a release tag); --gate selects, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and only decides whether the findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs, secrets and db, each `{ run: off, reason }`, contexts/project/lint.md PROJECT-LINT-4): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
+          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh (--full no longer means fresh), then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); --level full|dev (default full) is the two-level gate: dev is the FAST level of a landing on dev (a lane push, a push of dev and lane gate): every static gate (the hfs rules without their heavy parts, the secret scan, format, db, the ui-audit list; packages/hfs/cache/gate-cost.mts), the deps gate (local-registry pins allowed where hfs.json deps.devAllowsLocalRegistry is declared; --push-refs <the pre-push stdin> names the target, else dev), types with its package builds and codegen, the lane's own tests (the changed and related unit specs) and db; it prints one line naming the gates it skips, which run once at the main cut, and a tree it already judged green is not judged again (one pass per push); full is every gate, run by a push of main or a release tag, release push and app release, and with --push-refs it runs the deps gate for that push first (always for main and a release tag); --gate selects, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and only decides whether the findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs, secrets and db, each `{ run: off, reason }`, contexts/project/lint.md PROJECT-LINT-4): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
           "flags": [],
           "positional": [
             {
@@ -767,18 +830,6 @@ export const CATALOG = {
             }
           ],
           "json": "flag"
-        },
-        "status": {
-          "summary": "list the gallery screens whose UI audit is pending, open, stale or past its round 4, with the count of audited and not yet audited screens (--json for machines); evidence for the builder, never a gate",
-          "flags": [],
-          "positional": [
-            {
-              "name": "args",
-              "required": false,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
         }
       }
     },
@@ -786,18 +837,6 @@ export const CATALOG = {
       "verbs": {
         "review": {
           "summary": "prepare the next review round of a block, page, layout or overlay (PROJECT-GALLERY-12): record the sha256 of each of its pictures in its gallery/shapes/<kind>s/<Name>/shape.yaml and print the brief (the pictures, what to ask of its kind, what the round before found) that a reviewer who did not build it reads, writing one finding per defect; --builder and --reviewer name the models, --out writes the brief to a file, and --all prepares every record that has no settled review, one brief each in the --out folder",
-          "flags": [],
-          "positional": [
-            {
-              "name": "args",
-              "required": false,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        },
-        "status": {
-          "summary": "list the gallery records whose review waits for its reviewer, has an open finding, judged an older picture or needs the owner, with the count of reviewed and not yet reviewed ones (--json for machines); a reminder, never a gate",
           "flags": [],
           "positional": [
             {
@@ -1129,6 +1168,7 @@ export const CATALOG = {
     },
     "host": {
       "verbs": {
+<<<<<<< HEAD
         "status": {
           "summary": "with one argument naming a host file (.starcistacks/hosts/<host>.yaml of --dir, or --file): each platform and addon up or down with its CPU and memory against its limits, and each domain's HTTPS status; otherwise report each host service of infra/host/services.yaml (up, down, not installed) with its evidence, and the StarCi tasks the harness does not own; with --host <name>, the services that machine's roles turn on, their gaps and the model endpoints",
           "flags": [
@@ -1246,6 +1286,8 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
+=======
+>>>>>>> 64011efc8
         "guard": {
           "summary": "judge a shell command line before it runs: an npm, pnpm or yarn command that writes node_modules (ci, install, i, uninstall, update, prune, dedupe, rebuild, link and their aliases), chained, in the background or wrapped (&&, ;, |, &, start /b, cmd /c, sh -c), is refused when its target node_modules is a junction or symlink or another worktree's node_modules links to it; --hook reads a pre-tool hook's JSON on stdin and prints the deny decision, and for a file edit of cli/, contexts/, the Grammar or an app's pin prints the page of contexts/update to read first",
           "flags": [
@@ -1262,12 +1304,6 @@ export const CATALOG = {
               "variadic": true
             }
           ],
-          "json": "flag"
-        },
-        "load": {
-          "summary": "show the host's heavy-command governor: the MiB budget, usage and initial demand of each kind, the disk floor when it holds, every running one with its child's pid and RSS, the queue with each wait and why, the harness worktrees left held after their reap with who holds each, who holds the memory (managed or not), and on Windows a Defender scan burning CPU with the owner's exclusion command",
-          "flags": [],
-          "positional": [],
           "json": "flag"
         },
         "up": {
@@ -1448,18 +1484,6 @@ export const CATALOG = {
     },
     "vps": {
       "verbs": {
-        "list": {
-          "summary": "list this host's machines (settings.yaml, never pushed: local and every `vps add`, each with its roles and the services they turn on), then the managed VPS fleet of .config/vps/servers and settings.yaml with each server's health over its sealed login (reachable, uptime, CPU, memory, disk, failed ssh logins, swarm nodes and services) and its UI and panel links; changes nothing",
-          "flags": [
-            {
-              "name": "offline",
-              "type": "boolean",
-              "summary": "only the inventory, no ssh (no owner key needed)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
         "doctor": {
           "summary": "judge one managed server against infra/vps/policy.yaml, read-only: what else runs there (a control panel, another web server; reported, never a failure), sshd settings, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records)",
           "flags": [],
@@ -1570,6 +1594,7 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
+<<<<<<< HEAD
         "show": {
           "summary": "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (infra/roles.yaml), what host up adopted and, on this host with the role backup, the date of each app's last good database copy; reads only this machine",
           "flags": [],
@@ -1582,6 +1607,8 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
+=======
+>>>>>>> 64011efc8
         "set": {
           "summary": "change a machine of this host's settings.yaml: --roles app-host,starci replaces its roles, --roles +ci,-edge adds and removes roles (app-host, starci, monitor, ci, edge, dev, backup), --roles +starci.sonar,-starci.embed turns one service on or off against its role's default, and -<role>.<service> drops a toggle kept for a service the catalog no longer has; --setting <role>.<service>.<key>=<value> overrides a service setting (ci.gh-runners.repos=<owner>/<name>, ci.gh-runners.count=6; no `=` drops it back to the default); --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
           "flags": [
@@ -1745,26 +1772,8 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
-        "schema": {
-          "summary": "print the JSON schema of .config/vps/<id>.yaml for an editor. Use vps plan for catalog and cross-file constraints",
-          "flags": [],
-          "positional": [],
-          "json": "flag"
-        },
         "scan": {
           "summary": "the facts of a managed server, read-only over its sealed login: OS, control panel, the non-Docker listeners on 80/443, the firewall with its open TCP ports (and CSF's DOCKER), Docker and swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's keys; with the server file's ssh port, ingress and edge address and the Docker pin; judges nothing (`vps doctor` judges, the skill /install-vps decides)",
-          "flags": [],
-          "positional": [
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "verify": {
-          "summary": "validate .config/vps/<id>.yaml and probe the declared HTTPS URLs. Use vps plan for offline review",
           "flags": [],
           "positional": [
             {
@@ -2246,6 +2255,7 @@ export const CATALOG = {
     },
     "config": {
       "verbs": {
+<<<<<<< HEAD
         "list": {
           "summary": "list every harness setting (or one file's) as a dotted key with its value and the YAML file that owns it",
           "flags": [
@@ -2270,6 +2280,8 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
+=======
+>>>>>>> 64011efc8
         "set": {
           "summary": "change one harness setting in the YAML file that owns it, comments kept; the whole file is validated first and a refused value leaves it untouched",
           "flags": [],
@@ -2593,93 +2605,8 @@ export const CATALOG = {
         }
       }
     },
-    "pkg": {
-      "verbs": {
-        "branch": {
-          "summary": "cut a package edit branch pkg/<app>-<topic> from harness main into its own harness worktree, where this app's session edits @starci packages; Debug alone merges, pushes and publishes it",
-          "flags": [
-            {
-              "name": "cwd",
-              "type": "string",
-              "summary": "the harness repository to branch (default the one this CLI runs from)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "topic",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "handoff": {
-          "summary": "record this package edit branch (pkg/*) and its committed head for Debug to merge, push and publish; --urgent when an app's deploy waits on it; --list prints the queue",
-          "flags": [
-            {
-              "name": "urgent",
-              "type": "boolean",
-              "summary": "an app needs to deploy on this edit: Debug publishes the batch at once"
-            },
-            {
-              "name": "note",
-              "type": "string",
-              "summary": "one line for Debug: what changed and which app waits"
-            },
-            {
-              "name": "list",
-              "type": "boolean",
-              "summary": "print every recorded handoff, urgent first, and record nothing"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "test": {
-          "summary": "run a @starci package's own typecheck, lint and specs (npm test) in packages/<name> of this app's package edit worktree, each under a heavy-command slot; red when any fails",
-          "flags": [
-            {
-              "name": "worktree",
-              "type": "string",
-              "summary": "the package edit worktree to test (default: the newest pkg/<app>-* worktree of the harness that changes the package)"
-            },
-            {
-              "name": "cwd",
-              "type": "string",
-              "summary": "the harness repository the edit branched from (default the one this CLI runs from)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "package",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
     "lane": {
       "verbs": {
-        "status": {
-          "summary": "print who holds the dev lock, each lane's landing status (the commit that carries it, the branch it landed on and its CI verdict) and, per repository whose lanes land into an integration branch (landInto), the lanes on that branch that are not on dev yet (as of the last fetch; starci dev promote brings them)",
-          "flags": [
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder (default: STARCI_LANES_DIR)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "lane",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
         "hooks": {
           "summary": "write the generated hooks folder (core.hooksPath, husky's .husky/_) this worktree lacks, so git runs the repository's hooks here again; run it right after git worktree add; refused WORKTREE_HOOKS_MISSING when it cannot be written",
           "flags": [
@@ -3039,6 +2966,7 @@ export const CATALOG = {
           "positional": [],
           "json": "flag"
         },
+<<<<<<< HEAD
         "status": {
           "summary": "where a hotfix stands in the dev checkout: the files and changed lines of its uncommitted edit against the limits of contexts/authority/hotfix.yaml, whether its restart would be light or the full sync steps, how far the checkout is behind origin/dev, who holds the dev lock and whether a dev sync of the checkout is running; changes nothing",
           "flags": [
@@ -3061,6 +2989,8 @@ export const CATALOG = {
           "positional": [],
           "json": "flag"
         },
+=======
+>>>>>>> 64011efc8
         "abort": {
           "summary": "abandon the uncommitted hotfix of the dev checkout: restore every touched tracked file from HEAD and delete the files the edit added (the check-cache records are left); dry until --execute, and it touches nothing committed",
           "flags": [
@@ -3144,29 +3074,6 @@ export const CATALOG = {
             {
               "name": "kind",
               "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "list": {
-          "summary": "list the machine-wide slots, all rows of the host store (core.sqlite: the same file from every folder and CLI copy): each lane slot (npm, gate, shoot, stack) with lane, pid, child, age, command, holder alive (yes, no, unknown), state and whether it is reclaimable (free, held, old: a warning only; reclaimable: dead, reused, rebooted, gone), a foreign lock file of an older copy marked with its path, then every heavy-command slot (kind heavy: id, state, MiB, pid, child, age, command); a held slot says why it is not reclaimable",
-          "flags": [
-            {
-              "name": "events",
-              "type": "string",
-              "summary": "also print the newest N slot events (taken, released, reclaimed, killed, with who and the evidence)"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
-            }
-          ],
-          "positional": [
-            {
-              "name": "kind",
-              "required": false,
               "variadic": false
             }
           ],

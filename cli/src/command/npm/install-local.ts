@@ -1,7 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { toolCacheDir } from "@starci/hfs/tool-cache"
 import { dirname, join, posix } from "node:path"
-import { z } from "zod"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { gitOutcome, repositoryRoot } from "../../shared/git.js"
 import { inOrder } from "../../shared/sequential.js"
@@ -12,25 +10,8 @@ import { lockedHere, lockedPackages, withoutLocked } from "../../core/deps/lockf
 import { installFlags, latestLocal, PORT, registryAnswers, registryUrl, registryVersions } from "../../core/deps/local-registry.js"
 import { npmCopy } from "../../core/deps/npm-copy.js"
 import { appNpm, assertNpm, manifestFiles, packageName, readManifest, workingPins } from "../../core/deps/packages.js"
-
-/** The file an app's install of local packages is recorded in: the untracked tool cache of this checkout (slot `app.tool-cache`, beside the check journal), since the pins it changed are this checkout's files and an app's `.starcistacks/` holds product content only. */
-export const installRecordFile = (root: string): string => join(toolCacheDir(root), "install-local.json")
-
-const recordSchema = z.object({
-    schema: z.literal("starci/deps-install-local"),
-    registry: z.string(),
-    packages: z.array(
-        z.object({
-            name: z.string(),
-            version: z.string(),
-            /** Each requirement the install replaced: its manifest, field and original spec (null: the entry did not exist and the install added it). */
-            pins: z.array(z.object({ file: z.string(), field: z.string(), spec: z.string().nullable() })),
-        }),
-    ),
-})
-
-/** What `starci npm install-local` recorded: each package at its local version and the requirements it replaced. */
-export type InstallRecord = z.infer<typeof recordSchema>
+import { installRecordFile, installUnitOf, LOCKFILE_NAME, readInstallRecord } from "../../core/deps/dev-local.js"
+import type { InstallRecord } from "../../core/deps/dev-local.js"
 
 /** One package asked for: its name and, when given, the exact version of the registry. */
 export interface Requested {
@@ -82,21 +63,6 @@ export const withPin = (text: string, field: string, name: string, spec: string 
     return `${written}${/\r?\n$/.test(bare) ? eol : ""}`
 }
 
-/** The checkout's install record, or undefined when nothing is installed locally. */
-export const readInstallRecord = (root: string): InstallRecord | undefined => {
-    const file = installRecordFile(root)
-    if (!existsSync(file)) return undefined
-    let raw: unknown
-    try {
-        raw = JSON.parse(readFileSync(file, "utf8"))
-    } catch {
-        raw = undefined
-    }
-    const parsed = recordSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("INSTALL_LOCAL_RECORD_UNREADABLE", `${file} is not a starci/deps-install-local record; delete it and restore the pins by hand (git checkout -- package.json package-lock.json)`)
-    return parsed.data
-}
-
 /** Writes the checkout's install record into the tool cache. */
 export const writeInstallRecord = (root: string, record: InstallRecord): void => {
     const file = installRecordFile(root)
@@ -104,24 +70,8 @@ export const writeInstallRecord = (root: string, record: InstallRecord): void =>
     writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`)
 }
 
-const LOCKFILE_NAME = "package-lock.json"
-
 /** The lockfile of an install unit: its folder's package-lock.json, as a repository path. */
 const lockPath = (folder: string): string => (folder === "" ? LOCKFILE_NAME : posix.join(folder, LOCKFILE_NAME))
-
-/**
- * The install unit a manifest belongs to: the nearest folder at or above it (a repository path, "" for the root) that holds a
- * package-lock.json. The root and its workspaces share the root's lockfile; a package in a subfolder with a lockfile of its own (a
- * separate npm package, not a workspace) is installed alone in its folder, with its own lockfile.
- */
-export const installUnitOf = (root: string, file: string): string => {
-    let folder = posix.dirname(file)
-    for (;;) {
-        const here = folder === "." ? "" : folder
-        if (here === "" || existsSync(join(root, here, LOCKFILE_NAME))) return here
-        folder = posix.dirname(here)
-    }
-}
 
 /** One install unit an install or a restore runs npm in: its folder and the packages whose pins it owns. */
 export interface InstallUnit {

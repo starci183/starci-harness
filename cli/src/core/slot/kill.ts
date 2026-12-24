@@ -22,7 +22,7 @@ export const slotKillVerb = defineVerb({
     schema: "starci/slot-kill",
     flags: {
         kind: { kind: "string", summary: "the slot kind (.config/slots.yaml kinds), or heavy", required: true, positional: true },
-        slot: { kind: "string", summary: "the slot number of a lane kind, or the row id of a heavy slot (starci slot list)", required: true, positional: true },
+        slot: { kind: "string", summary: "the slot number of a lane kind, or the row id of a heavy slot (a waiting command names it)", required: true, positional: true },
         execute: { kind: "boolean", summary: "kill and free; without it, print what would be killed" },
         dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)" },
     },

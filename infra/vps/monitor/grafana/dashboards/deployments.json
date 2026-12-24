@@ -31,7 +31,7 @@
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 8,
+        "w": 12,
         "h": 5
       },
       "fieldConfig": {
@@ -61,46 +61,6 @@
       ]
     },
     {
-      "id": 2,
-      "type": "stat",
-      "title": "Host drift (changes)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 8,
-        "y": 0,
-        "w": 8,
-        "h": 5
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
-        },
-        "colorMode": "value"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "max by (instance) (starci_host_drift_changes)",
-          "legendFormat": "{{instance}}"
-        }
-      ]
-    },
-    {
       "id": 3,
       "type": "stat",
       "title": "Runners online",
@@ -109,9 +69,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 16,
+        "x": 12,
         "y": 0,
-        "w": 8,
+        "w": 12,
         "h": 5
       },
       "fieldConfig": {

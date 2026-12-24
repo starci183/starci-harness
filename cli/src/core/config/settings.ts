@@ -4,7 +4,7 @@ import { candidateConfig, readHeavyRules, runtimeConfig } from "./runtime-config
 import { existsSync, mkdirSync, cpSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { isMap, isScalar, isSeq, parseDocument, stringify } from "yaml"
+import { isMap, parseDocument, stringify } from "yaml"
 import type { Document, ToStringOptions } from "yaml"
 import { Refusal, asRefusal } from "../../shared/errors.js"
 import { retentionLimits } from "../resources/retention.js"
@@ -118,35 +118,7 @@ const resolve = (value: unknown, path: readonly Segment[]): unknown =>
     path.reduce<unknown>((at, segment) => (typeof at === "object" && at !== null && Object.hasOwn(at, segment) ? (at as Record<string, unknown>)[String(segment)] : undefined), value)
 
 // The leaves of a node: every scalar and every empty collection, each with its path.
-const leavesOf = (node: unknown, path: readonly Segment[]): { readonly path: readonly Segment[]; readonly node: unknown }[] => {
-    if (isMap(node) && node.items.length > 0) return node.items.flatMap((pair) => leavesOf(pair.value, [...path, String(isScalar(pair.key) ? pair.key.value : pair.key)]))
-    if (isSeq(node) && node.items.length > 0) return node.items.flatMap((item, index) => leavesOf(item, [...path, index]))
-    return [{ path, node }]
-}
-
 const jsonOf = (node: unknown): unknown => (typeof node === "object" && node !== null && "toJSON" in node && typeof node.toJSON === "function" ? (node.toJSON as () => unknown)() : node)
-
-/** Every setting of the named files (default all) of the tree at `root`: each leaf the file writes that its loaders read, the root `schema` tag aside. */
-export const listSettings = (files: readonly string[] = SETTINGS_FILES, root: string = dirname(locateInfra())): Setting[] =>
-    files.flatMap((file) => {
-        const path = pathOf(root, file)
-        const view = SETTINGS[file]?.(folderOf(root, file))
-        return leavesOf(effective(root, file).contents, [])
-            .filter((leaf) => leaf.path[0] !== "schema" && resolve(view, leaf.path) !== undefined)
-            .map((leaf) => ({ key: keyOf(file, leaf.path), value: jsonOf(leaf.node), file: path }))
-    })
-
-/** One setting by its key: the value its file writes there (a whole block for a key that names one). */
-export const getSetting = (key: string, root: string = dirname(locateInfra())): Setting => {
-    const { file, path } = parseKey(key)
-    const filePath = pathOf(root, file)
-    const node = effective(root, file).getIn(path, true)
-    if (node === undefined || resolve(SETTINGS[file]?.(folderOf(root, file)), path) === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", `${filePath} holds no setting ${key}`)
-    const setting = { key: keyOf(file, path), value: jsonOf(node), file: filePath }
-    if (!privateFiles.has(file)) return setting
-    const overridden = existsSync(filePath) && documentOf(filePath, readFileSync(filePath, "utf8")).hasIn(path)
-    return { ...setting, source: overridden ? "override" : "core" }
-}
 
 /** A value as the command line gives it: JSON when it parses (a number, true, null, an array, a quoted string), else the text itself. */
 export const parseValue = (raw: string): unknown => {

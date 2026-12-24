@@ -26,7 +26,7 @@ const WORK_SLOTS: ReadonlyMap<string, string> = new Map([['concepts', 'app.starc
 const HOST_SONAR_ROOT = '.claude/ext/sonar';
 const INSIDE_SECRETS = new RegExp(String.raw`^${UNIT_SOURCE}/secrets/[^/]+\.enc(?:\.yaml)?$`, 'u');
 /** The folders of .starcistacks/ that are no environment, each with what it holds: the one list every stack check reads. */
-export const RESERVED_STACK_FOLDERS: ReadonlyMap<string, string> = new Map([['cache', 'the committed check cache'], ['brand', 'the brand sheet the images are prompted from (PROJECT-BRAND-1)'], ['concepts', 'the concepts the owner ruled (PROJECT-WORK-7)'], ['writing', "how the app's agents write its content (PROJECT-WORK)"], ['canvas', 'the design canvas drawn before code'], ['security', 'the time-boxed audit exceptions (PROJECT-LINT-5)'], ['images', 'the image folders of the services the app customises'], ['seeds', 'the shared seed level'], ['hosts', 'the host files of the VPSes the app runs on (starci host plan)']]);
+export const RESERVED_STACK_FOLDERS: ReadonlyMap<string, string> = new Map([['cache', 'the committed check cache'], ['brand', 'the brand sheet the images are prompted from (PROJECT-BRAND-1)'], ['concepts', 'the concepts the owner ruled (PROJECT-WORK-7)'], ['writing', "how the app's agents write its content (PROJECT-WORK)"], ['canvas', 'the design canvas drawn before code'], ['security', 'the time-boxed audit exceptions (PROJECT-LINT-5)'], ['images', 'the image folders of the services the app customises'], ['seeds', 'the shared seed level']]);
 
 /** The anchored expressions of a slot's `allows` entries: `<name>` is one path segment, braces alternate. */
 /** `<env>` is one of the environments (dev, staging, prod); every other `<name>` is one segment. */

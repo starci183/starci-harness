@@ -40,7 +40,7 @@
 #   limits      the memory and CPU limits it runs under (null: none declared, the owner's PC).
 #   secrets     the secret names it needs (the values stay in the sealed stores and the harness secret loader, named only).
 #   network     the network a caller reaches it on.
-#   endpoint    the URL a caller uses (the embed endpoints `host status --json` lists for the apps' router).
+#   endpoint    the URL a caller uses (the embed endpoints the apps' router lists).
 #   settings    the service's own settings and their defaults; a machine overrides one in its settings.yaml entry (`settings.<role>.<service>`,
 #               `starci vps set <name> --setting <role>.<service>.<key>=<value>`), a value of the default's type.
 #   probe       the real call `host doctor` makes: http (from a throwaway container on `network` on a server), embed (one fixed text,
@@ -304,7 +304,7 @@ roles:
       gh-runners:
         summary: GitHub Actions runners of the machine's repositories, each a user unit of a dedicated user with its own rootless Docker, capped slice and disk image, never in the host's docker group (contexts/harness/managed-vps.md "GitHub Actions runners")
         default: true
-        # repos: the <owner>/<name> the runners register to (none set: nothing is deployed and host status says how to set them); count: runners per
+        # repos: the <owner>/<name> the runners register to (none set: nothing is deployed and host doctor says how to set them); count: runners per
         # repository, the jobs that run at once; labels: the custom labels beside self-hosted, linux and x64 (contexts/project/cicd.md "The runner").
         settings: {repos: [], count: 6, labels: [starci]}
         on:

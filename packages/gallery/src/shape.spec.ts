@@ -111,7 +111,7 @@ review: { builder: m1, reviewer: m2, rounds: [{ n: 1, at: x, shots: {}, findings
     assert.deepEqual(jobs.map((job) => [job.screen.route, job.entry.path, job.entry.params, job.entry.mock]), [["/orders/[code]", undefined, { code: "DH1" }, { Order: 1 }], ["/orders/DH2", "/orders/DH2", undefined, undefined]])
 })
 
-test("a review reads as `starci shape status` reads it: only the reviewer's pass on these pictures is reviewed", () => {
+test("a review reads as hfs `reviewState` reads it: only the reviewer's pass on these pictures is reviewed", () => {
     const THINK = { saw: "a", job: "b", beauty: "c", better: "d" }
     const open = { shape: "main", says: "x", verdict: "open" }
     const status = (last: Record<string, unknown>, more: Record<string, unknown> = {}, before = 0): string => {

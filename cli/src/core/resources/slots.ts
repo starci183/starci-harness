@@ -521,7 +521,7 @@ export const slotProbe = async (root: string, rules: SlotRules, names: readonly 
     return lanes.laneGone === undefined ? base : { ...base, laneGone: lanes.laneGone }
 }
 
-/** One slot as `slot list` shows it: a row of the store, a foreign lock file, or free. */
+/** One slot as a listing shows it: a row of the store, a foreign lock file, or free. */
 export interface SlotView {
     readonly kind: string
     readonly n: number
@@ -610,7 +610,7 @@ export interface Taken {
 export interface TakeOptions {
     /** The ONE process the slot lives as long as (required: a take without it is refused SLOT_PID_REQUIRED). */
     readonly pid?: number
-    /** The command the slot is taken for, as `slot list` shows it (default: the holder process's own). */
+    /** The command the slot is taken for, as a listing shows it (default: the holder process's own). */
     readonly command?: string
     /** Seconds to wait for a free slot; undefined waits until one frees. */
     readonly waitSeconds?: number | undefined
@@ -757,14 +757,14 @@ export const takeSlot = async (root: string, rules: SlotRules, name: string, hol
             if (got !== undefined) return { kind: name, n: got.n, where: whereOfRow(name, got.n), holder, pid, already: false, reclaimed, waitedSeconds: waited() }
             why = `every ${name} slot is held`
         }
-        if (options.waitSeconds !== undefined && waited() >= options.waitSeconds) throw new Refusal("SLOT_BUSY", `${why} after ${String(waited())} s: starci slot list ${name}`)
+        if (options.waitSeconds !== undefined && waited() >= options.waitSeconds) throw new Refusal("SLOT_BUSY", `${why} after ${String(waited())} s`)
         if (told !== why) options.say?.(`waiting for a ${name} slot: ${why}`)
         told = why
         await sleep(kind.pollSeconds * 1000)
     }
 }
 
-/** Records the child that does a slot's work, once spawned: `slot list` shows it and `slot kill` reaches it. */
+/** Records the child that does a slot's work, once spawned: `slot kill` reaches it. */
 export const recordSlotChild = (name: string, n: number, pid: number, child: number): void => {
     withSlotStore((db) => db.prepare("UPDATE lane_slots SET child_pid = ?, child_start = ? WHERE kind = ? AND n = ? AND pid = ?").run(child, new Date().toISOString(), name, n, pid))
 }
@@ -923,7 +923,7 @@ export const withSlot = async <T>(root: string, rules: SlotRules, name: string, 
         try {
             recordSlotChild(name, taken.n, taken.pid, child)
         } catch {
-            // the child is a record for slot list and slot kill; the work goes on without it
+            // the child is a record for slot kill; the work goes on without it
         }
     }
     try {

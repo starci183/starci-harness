@@ -4796,9 +4796,9 @@ STACK_DEAD_LETTER_REPEAT:
   kind: check-finding
 
 HFS_STARCIWORK_FORBIDDEN:
-  title: "The retired folder .starciwork is still in the repository"
-  title_vi: "Kho còn thư mục .starciwork đã bỏ"
-  meaning_vi: "Kho còn thư mục .starciwork. Mọi thứ của nó giờ nằm trong .starcistacks/: concepts/, master-plan.yaml và brand/ giữ nguyên tên, prompts/ đổi thành writing/. Không công cụ nào còn đọc thư mục cũ, nên cả thư mục chỉ là một lỗi duy nhất."
+  title: "The retired folder .starcistacks is still in the repository"
+  title_vi: "Kho còn thư mục .starcistacks đã bỏ"
+  meaning_vi: "Kho còn thư mục .starcistacks. Mọi thứ của nó giờ nằm trong .starcistacks/: concepts/, master-plan.yaml và brand/ giữ nguyên tên, prompts/ đổi thành writing/. Không công cụ nào còn đọc thư mục cũ, nên cả thư mục chỉ là một lỗi duy nhất."
   causes_vi:
     - "Ứng dụng chưa được sửa theo cấu trúc mới sau khi nâng @starci/hfs"
     - "Nhánh cũ được gộp vào mang theo tệp trong thư mục cũ, hoặc máy còn sót tệp cục bộ ở đó"
@@ -4931,7 +4931,7 @@ RIGHTS_PUSH_NOT_RELEASE:
     - "Đẩy main không phải fast-forward của main trên remote (force push, rewind hoặc nhánh rẽ)"
     - "Vùng đẩy chứa ứng viên bí mật (tên tệp, dòng và mẫu, không bao giờ giá trị)"
     - "Đẩy thẻ v* không phải thẻ annotated"
-  nextStep_vi: "Gỡ hoặc mã hóa ứng viên bí mật, fetch main rồi đẩy lại bằng starci release push; thẻ thì tạo bằng starci release cut (thêm --dry-run để xem trước)."
+  nextStep_vi: "Gỡ hoặc mã hóa ứng viên bí mật, fetch main rồi đẩy lại bằng starci release push; thẻ thì tạo bằng git tag trên commit đã lên main."
   kind: verb-refusal
 
 RT_LOOSENING_STATE:

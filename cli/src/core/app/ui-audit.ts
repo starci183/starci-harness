@@ -24,15 +24,3 @@ export const auditCycleVerb = defineVerb({
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "uiaudit", ["cycle", ...flags.args], false),
 })
-
-/** `starci audit status`: every gallery screen with its UI audit state. */
-export const auditStatusVerb = defineVerb({
-    path: ["audit", "status"],
-    summary: "list the gallery screens whose UI audit is pending, open, stale or past its round 4, with the count of audited and not yet audited screens (--json for machines); evidence for the builder, never a gate",
-    effect: "read",
-    roles: WRITERS,
-    schema: "starci/audit-status",
-    forward: true,
-    flags: FORWARDED,
-    run: (context, flags) => runHfs(context, "uiaudit", ["status", ...flags.args], true),
-})

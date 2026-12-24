@@ -5,7 +5,7 @@ zone: status
 entries:
   gatus:
     title: Gatus
-    why: "the public status page: every host name the host file declares, probed each minute"
+    why: "the public status page: every public host name of the server, probed each minute"
     platforms: [swarm]
     install:
       by: stack

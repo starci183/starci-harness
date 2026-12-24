@@ -4,7 +4,7 @@ import { captureTool, captureToolSync } from "./exec.js"
 
 /**
  * The host's process table, read without a shell: each process's pid, parent, image name, working set, command line, the CPU
- * time it used, when it started and, when asked, its working folder. Read by `host load` (core/services/host-holders.ts) and by the
+ * time it used, when it started and, when asked, its working folder. Read by the
  * reap that ends what holds a harness worktree (core/worktree/reap.ts). A read only, never a kill.
  */
 

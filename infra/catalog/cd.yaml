@@ -3,15 +3,6 @@ category: cd
 title: Continuous delivery
 zone: cd
 entries:
-  starci-host-apply:
-    title: starci host apply
-    why: "the harness's own delivery: `starci host plan` on a host-file change, `starci host apply` component by component on the owner's approval, from the build runner; k3s charts go through the cluster's Helm controller"
-    platforms: [docker]
-    install: {by: builtin, note: "the harness CLI on the build runner; nothing to install"}
-    health: {note: "the last plan of each host file says no change (drift is alerted)"}
-    backup: []
-    monitor: {dashboard: deployments, alerts: [HostDrift]}
-    idle: "the active delivery"
   argocd:
     title: Argo CD
     why: "GitOps for the k3s clusters: the ops cluster holds it, nivo-control and the test VMs' clusters are its targets"
@@ -37,9 +28,9 @@ entries:
     sso: {mode: oidc, callback: /auth/callback}
     health: {path: /healthz, note: "the argocd server, repo server, application controller and redis ready; its admin password is made in-cluster (argocd-initial-admin-secret)"}
     backup: ["the Application objects of its namespace (velero of the ops cluster)"]
-    monitor: {scrape: {service: "{{addon}}-application-controller", port: 8082}, dashboard: deployments, alerts: [PodRestarting, HostDrift]}
+    monitor: {scrape: {service: "{{addon}}-application-controller", port: 8082}, dashboard: deployments, alerts: [PodRestarting]}
     idle: "no Application: it watches nothing until a repository path is given to it"
-    promote: "add one Application per cluster pointing at its own path of the infra repository; `starci host apply` then stops applying k3s charts there"
+    promote: "add one Application per cluster pointing at its own path of the infra repository"
   flux:
     title: Flux
     why: "the other GitOps engine for k3s, installed so a cluster can be handed to it with one Kustomization"

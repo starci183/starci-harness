@@ -9,12 +9,21 @@ import { git, nulPaths } from "../../shared/git.js"
 import { evidenceTail } from "../../shared/output.js"
 import { listPackages, workspacePatterns } from "../../shared/workspace.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
-import type { StepResult } from "./scope.js"
 import { trimEndChars } from "../../shared/trim.js"
 import { inOrder } from "../../shared/sequential.js"
 
 /** The code of a workspace dependency that did not build, on its own step and on every step it held back. */
 export const DEP_BUILD_FAILED = "CHECK_WORKSPACE_DEP_BUILD_FAILED"
+
+/** The result of one check step on one package. */
+export interface StepResult {
+    readonly package: string
+    readonly step: "install" | "dep-build" | "typecheck" | "lint" | "canon" | "secrets" | "loosening" | "unit"
+    readonly command: string
+    readonly status: "green" | "red" | "skipped"
+    readonly reason: string
+    readonly output: string
+}
 
 /** What preparing the targets' workspace dependencies did: one step per dependency it built or restored, and what each target lacks. */
 export interface DependencyBuilds {
@@ -130,8 +139,7 @@ const store = (key: string, pkg: WorkspacePackage, outputs: readonly string[]): 
 /**
  * Prepares the in-repository workspace dependencies of the target packages of the checkout at `root`, so a package that imports a
  * sibling exporting only its build output (`exports` or `main` pointing at `dist/`, which git does not track) is judged or served
- * against that sibling as a consumer would see it, not against a missing module: check run prepares its scope's packages before
- * their typecheck and lint, and a walk every package of the checkout it serves the app from (prepareWorkspace). The
+ * against that sibling as a consumer would see it, not against a missing module: a walk every package of the checkout it serves the app from (prepareWorkspace). The
  * dependencies are found the same way for npm, yarn and pnpm (workspaceOf: the dependency names of a member that name another member of its workspace,
  * whatever the version spec), transitively, and handled in topological order. A dependency whose entries are all on disk
  * is left alone. One that misses an entry is restored from the build cache under its content key (its source files, build

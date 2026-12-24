@@ -9,7 +9,7 @@ import type { VpsPlan } from "../infra/plan.js"
  * /opt/starci/services/<project>, never a Swarm stack): the deployer `host up --execute` hands a missing one to, its rollback, and the real
  * call `host doctor` makes. BuildKit (`starci.buildkit`, rootless, never privileged, no docker socket) is the first: lane t190-buildkit builds
  * its definition (infra/vps/services/buildkit/) and registers its adapter in HOST_COMPOSE_ADAPTERS under its project name `buildkit`. Until an
- * adapter is registered, `host status` and `host up` report the service HOST_SERVICE_UNBUILT and deploy nothing for it.
+ * adapter is registered, `host doctor` and `host up` report the service HOST_SERVICE_UNBUILT and deploy nothing for it.
  */
 export interface HostComposeAdapter {
     /** The compose project (`project` of the placement). */

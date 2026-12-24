@@ -105,7 +105,7 @@ export const runPlan = async (policy: VpsPolicy, server: ManagedServer, store: S
     }
 }
 
-/** One row of the fleet, as `vps list --json` and the harness app's Managed VPS page read it. */
+/** One row of the fleet, as the harness app's Managed VPS page reads it. */
 export interface FleetRow {
     readonly id: string
     readonly provider: string

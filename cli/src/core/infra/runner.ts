@@ -1,5 +1,4 @@
 import { Refusal } from "../../shared/errors.js"
-import type { SettingValue } from "../services/host-roles.js"
 import type { Placement } from "../services/host-roles.js"
 import type { ServiceState } from "../services/host-machine.js"
 import { cleanScript } from "./plan.js"
@@ -7,6 +6,9 @@ import type { PlanStep } from "./plan.js"
 import type { ManagedServer, VpsPolicy } from "./policy.js"
 import { megabytes } from "./services.js"
 import { shellQuote } from "./ssh.js"
+import { BUILT_IN_LABELS, REPO, RUNNER_SERVICE, repoSlug } from "./app-placement.js"
+import type { RunnerPolicy, RunnerSettings } from "./app-placement.js"
+import type { RunnerObservation } from "../services/host-machine.js"
 
 /**
  * The GitHub Actions runners of a machine, the service `ci.gh-runners` of infra/roles.yaml, deployed by `starci host up --host <name>`
@@ -17,49 +19,6 @@ import { shellQuote } from "./ssh.js"
  * step secret the deployer reads at run time and puts on the script's stdin (ssh.ts); a step, its print and its argv never hold one. Nothing here
  * reaches a server or GitHub.
  */
-
-/** The service id. */
-export const RUNNER_SERVICE = "ci.gh-runners"
-
-/** infra/vps/policy.yaml `runner`. */
-export type RunnerPolicy = VpsPolicy["runner"]
-
-/** A machine's runner settings: the repositories, the runners per repository and the custom labels. */
-export interface RunnerSettings {
-    readonly repos: readonly string[]
-    readonly count: number
-    readonly labels: readonly string[]
-}
-
-/** A GitHub repository `<owner>/<name>`. */
-const REPO = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/
-/** A runner label: what a job's runs-on names beside self-hosted, linux and x64. */
-const LABEL = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
-/** The labels config.sh adds by itself; a job asks them beside the custom ones (contexts/project/cicd.md "The runner"). */
-const BUILT_IN_LABELS: readonly string[] = ["self-hosted", "linux", "x64"]
-
-/** A repository admitted for runner registration or an app's placement request. */
-export const isRunnerRepo = (repo: string): boolean => REPO.test(repo) && repo.split("/")[1]?.startsWith(".") !== true
-
-/** Reads and checks the service settings (serviceSettings of host-roles.ts) as runner settings. */
-export const runnerSettings = (policy: RunnerPolicy, raw: Readonly<Record<string, SettingValue>>): RunnerSettings => {
-    const repos = raw.repos
-    const count = raw.count
-    const labels = raw.labels
-    if (!Array.isArray(repos) || !Array.isArray(labels) || typeof count !== "number") throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE} takes repos (a list), count (a number) and labels (a list)`)
-    for (const repo of repos) if (!isRunnerRepo(repo)) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.repos: ${repo} is no GitHub repository <owner>/<name>`)
-    if (new Set(repos.map((repo) => repoSlug(repo))).size !== repos.length) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.repos names one repository twice`)
-    if (!Number.isInteger(count) || count < 0 || count > policy.maxCount) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.count takes a whole number from 0 to ${String(policy.maxCount)} (infra/vps/policy.yaml runner.maxCount); ${String(count)} is not`)
-    if (labels.length === 0) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.labels takes at least one label`)
-    for (const label of labels) {
-        if (!LABEL.test(label)) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.labels: ${label} is no runner label (letters, digits, dot, dash, underscore)`)
-        if (BUILT_IN_LABELS.includes(label.toLowerCase())) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.labels: ${label} is a label config.sh adds by itself (${BUILT_IN_LABELS.join(", ")}); labels names the custom ones`)
-    }
-    return { repos: [...repos], count, labels: [...labels] }
-}
-
-/** A repository as a folder and unit fragment: `<owner>-<name>`, lower-cased, every other character a dash. */
-export const repoSlug = (repo: string): string => repo.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-").replaceAll(/^-|-$/g, "")
 
 /** The URL config.sh registers against. */
 export const repoUrl = (repo: string): string => `https://github.com/${repo}`
@@ -558,21 +517,7 @@ export const runnerStopScript = (policy: RunnerPolicy): string =>
 for D in "$H"/actions-runner-*; do [ -d "$D" ] || continue; US systemctl --user disable --now "starci-$(basename "$D").service" >/dev/null 2>&1 || true; done
 echo stopped`.trim()
 
-/** One runner folder of the box as the observation reads it. */
-export interface ObservedRunner {
-    readonly folder: string
-    readonly name: string
-    readonly url: string
-    readonly state: string
-}
-
-/** The runner half of a machine's observation. */
-export interface RunnerObservation {
-    readonly rootless: string
-    readonly runners: readonly ObservedRunner[]
-}
-
-/** The read-only lines `host status|up|doctor` add to a server's observation: the user's rootless Docker and each runner folder with its unit's state. */
+/** The read-only lines `host up|doctor` add to a server's observation: the user's rootless Docker and each runner folder with its unit's state. */
 export const runnerObserveScript = (policy: VpsPolicy): string =>
     `if id -u ${shellQuote(policy.runner.user)} >/dev/null 2>&1; then
 ${userPrelude(policy.runner).trim()}

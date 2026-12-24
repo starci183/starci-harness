@@ -1,6 +1,9 @@
 import { allocation, parentKey } from "../../shared/allocation.js"
 import { spawnSync } from "node:child_process"
+import { existsSync, readFileSync } from "node:fs"
 import { availableParallelism } from "node:os"
+import { dirname, join, resolve } from "node:path"
+import { Refusal } from "../../shared/errors.js"
 import { hfsLimitsEnv } from "../../shared/heavy/child.js"
 import { heavyRules } from "../../shared/heavy/host.js"
 import { appRootOf, formatPlan, MEMORY_PLAN_ENV, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory } from "../resources/memory-plan.js"
@@ -211,4 +214,35 @@ export const runHfs = async (context: VerbContext, verb: HfsVerb, argv: readonly
     const exitCode = await main([verb, ...full], io)
     const data: HfsRunData = { verb, argv: full, exitCode, output: context.json ? parsed(stdout.trim()) : null, stderr, ...(skew === null ? {} : { skew }) }
     return { data, message: "", exitCode }
+}
+
+/** The app root above `cwd`: the nearest folder holding hfs.json and .starcistacks/application-stacks.yaml. */
+export const appRootAbove = (cwd: string): string => {
+    let dir = resolve(cwd)
+    for (;;) {
+        if (existsSync(join(dir, "hfs.json")) && existsSync(join(dir, ".starcistacks", "application-stacks.yaml"))) return dir
+        const parent = dirname(dir)
+        if (parent === dir) throw new Refusal("APP_NOT_FOUND", `${cwd} is in no app (no hfs.json with .starcistacks/application-stacks.yaml above it)`)
+        dir = parent
+    }
+}
+
+/** The sealed members of one app: one opened as its values, one sealed again with its own recipients. */
+export interface AppStore {
+    readonly open: (file: string) => Readonly<Record<string, string>>
+    readonly seal: (file: string, values: Readonly<Record<string, string>>) => void
+}
+
+/** The app's sealed store: opens and re-seals a member with the identity and the recipients `starci app secret` uses (the member's own recipients). */
+export const appStore = async (root: string): Promise<AppStore> => {
+    const { defaultSops } = await import("@starci/hfs/runtime/scripts/hfs/secret-sops.mjs")
+    const { readMap, writeSecret } = await import("@starci/hfs/runtime/scripts/hfs/secret-store.mjs")
+    const { envelopeOf } = await import("@starci/hfs/runtime/scripts/hfs/secret-document.mjs")
+    const sops = (): unknown => defaultSops(process.env, root, process.platform, undefined, hostAgeIdentity(root))
+    return {
+        open: (file) => readMap(file, sops()),
+        seal: (file, values) => {
+            writeSecret({ file, values: { ...values }, age: [...envelopeOf(readFileSync(file, "utf8")).recipients], sops: sops() })
+        },
+    }
 }

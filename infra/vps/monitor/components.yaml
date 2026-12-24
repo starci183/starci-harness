@@ -139,7 +139,7 @@ components:
       healthcheck: {test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"], interval: 30s, timeout: 5s, retries: 3, start_period: 60s}
     scrape:
       - {job_name: grafana, dns_sd_configs: [{names: ["tasks.{{stack}}_grafana"], type: A, port: 3000}]}
-    # The host catalog's board: backups, drift, runners, builds, catalog stacks against their limits, k3s restarts.
+    # The host catalog's board: backups, runners, builds, catalog stacks against their limits, k3s restarts.
     dashboards: [grafana/dashboards/deployments.json]
   node-exporter:
     default: true
@@ -265,11 +265,11 @@ components:
       - {job_name: alloy, dns_sd_configs: [{names: ["tasks.{{stack}}_alloy"], type: A, port: 12345}]}
   # The ingest of customer installs (infra/vps/monitor/ingest.yaml, cli/src/core/infra/monitor-ingest.ts, contexts/project/monitoring.md
   # "Ingest from customer installs"): one public gateway, and a metrics and a logs pipeline each its own toggle. Off by default; the server
-  # whose host file routes the apps' ingest names to `<stack>_ingest:8080` turns them on in its file (monitor.components).
+  # whose edge routes the apps' ingest names to `<stack>_ingest:8080` turns them on in its file (monitor.components).
   ingest:
     default: false
     purpose: "the one public door of the installs' pushes: nginx asks the app's verify URL about each Bearer token (cached 60s, a stale answer kept while it is down), checks the instance id it names, caps each token's requests and body, and hands the verified id to ingest-metrics and ingest-logs; the client's own instance label, tenant and query never pass"
-    why: "off by default: on only on the shared monitor whose host file routes ingest.<monitor zone> here (components.ingest {expose: true, auth: public})"
+    why: "off by default: on only on the shared monitor whose edge routes ingest.<monitor zone> here with no guard in front"
     image: {image: nginx, pin: ingest-gateway}
     resources: {memory: 64M, cpus: "0.50", reserveMemory: 16M, reserveCpus: "0.05"}
     update: *startFirst

@@ -43,7 +43,7 @@ migration checks and the row types. A red CI gets a separate fix scoped to the f
 
 Why: the runtime tier keeps a task fast; everything slower is judged once, on main, by the same workflow in every app.
 
-Enforced by: R05 (slot `app.ci`); `starci check ci` reads the result.
+Enforced by: R05 (slot `app.ci`); `gh run list --commit <sha>` reads the result.
 
 ## SHARED-SCRIPTS-4 Commit only the scoped change
 

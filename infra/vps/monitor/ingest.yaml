@@ -5,7 +5,7 @@
 # and log line it lets through carries `label=<instance id>` from that answer alone; a value the client sent for `label` is never kept.
 #
 # Per app:
-#   host      the public name the gateway answers the app on (the host file's monitor addon routes it: components.ingest { expose, auth: public })
+#   host      the public name the gateway answers the app on (the server's edge routes it to `<stack>_ingest:8080`, no guard in front)
 #   verify    the app's verify URL (https), asked once per token and signal, its 200 kept 60s and its 401/403 10s
 #   header    the response header of the verify answer holding the instance id ([A-Za-z0-9_-], 1 to 64 characters)
 #   label     the label every series and stream gets from it

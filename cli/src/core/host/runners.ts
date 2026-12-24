@@ -24,14 +24,14 @@ import {
     runnerProbeScript,
     runnerRepoSteps,
     runnerRetireStep,
-    RUNNER_SERVICE,
-    runnerSettings,
     runnerSlots,
 } from "../infra/runner.js"
-import type { GhRunner, RunnerSettings } from "../infra/runner.js"
+import type { GhRunner } from "../infra/runner.js"
 import type { SshSession } from "../infra/ssh.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool, headline } from "../../shared/exec.js"
+import { RUNNER_SERVICE, runnerSettings } from "../infra/app-placement.js"
+import type { RunnerSettings } from "../infra/app-placement.js"
 
 /**
  * The deployer of `ci.gh-runners` that `host up --host <name>` hands the service to, its rollback and its doctor call (the pure half is

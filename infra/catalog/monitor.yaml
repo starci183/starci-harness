@@ -94,7 +94,7 @@ entries:
     idle: "always on"
   pushgateway:
     title: Pushgateway
-    why: "where a job that ends pushes its last result: the backup, the host plan's drift, a build; the rule pack reads them"
+    why: "where a job that ends pushes its last result: the backup, a build; the rule pack reads them"
     platforms: [swarm]
     install:
       by: stack
@@ -108,7 +108,7 @@ entries:
     sso: {mode: proxy}
     health: {path: /-/ready, note: "pushgateway 1/1"}
     backup: []
-    monitor: {scrape: {service: pushgateway, port: 9091}, dashboard: deployments, alerts: [BackupLate, HostDrift, BuildFailures]}
+    monitor: {scrape: {service: pushgateway, port: 9091}, dashboard: deployments, alerts: [BackupLate, BuildFailures]}
     idle: "always on"
   postgres-exporter:
     title: postgres exporter
@@ -199,7 +199,7 @@ entries:
     platforms: [swarm]
     install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: ingest, image: {image: nginx, pin: ingest-gateway}, toggle: "monitor.components.ingest (with ingest-metrics and ingest-logs)"}
     ui: {service: ingest, port: 8080, auth: public}
-    health: {path: /healthz, note: "starci-monitor_ingest 1/1; ingest.<monitor zone> routed by the host file's monitor addon (components.ingest {expose: true, auth: public}): the gateway is the auth"}
+    health: {path: /healthz, note: "starci-monitor_ingest 1/1; ingest.<monitor zone> routed by the server's edge with no guard in front: the gateway is the auth"}
     backup: []
     monitor: {dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
     idle: "off until the server file turns it on"

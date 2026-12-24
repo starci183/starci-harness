@@ -1,5 +1,5 @@
 // cli.mts - `starci app uiaudit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]`, `starci app uiaudit cycle <area>/<screen> --reason <why>`,
-// `starci app uiaudit status [--json]` (reached as `starci audit run|cycle|status`; contexts/project/gallery.md PROJECT-GALLERY-8). The harness itself never calls a model: `run` prepares the round (the shot hashes taken now, the next round written as a
+// `starci app uiaudit status [--json]` (reached as `starci audit run|cycle`; contexts/project/gallery.md PROJECT-GALLERY-8). The harness itself never calls a model: `run` prepares the round (the shot hashes taken now, the next round written as a
 // skeleton of ten open lenses in the screen's screen.yaml) and prints the brief an auditor agent, a different agent from the builder, reads and fills. The rounds are evidence
 // for later fixes, never a gate (owner, 2026-11-21): no check judges what the auditor wrote. `cycle` closes a cycle into `considered` and opens the next, the lawful way back
 // after round 4. `status` lists every screen with its audit state.
@@ -11,7 +11,7 @@ import { galleryScreens } from '../runtime/scripts/hfs/rules/gallery.mjs';
 import { cropShots } from '../runtime/scripts/hfs/shot-crops.mjs';
 import { auditBrief, lensesOf, nextCycle, nextRound, parseScreen, SCREEN_FILE, shotsOnDisk, stringifyYaml, MAX_ROUNDS, MIN_ROUNDS, type Audit } from '../runtime/scripts/hfs/screen-yaml.mjs';
 
-export const USAGE = 'usage: starci audit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>] | starci audit cycle <area>/<screen> --reason <why> | starci audit status [--json]';
+export const USAGE = 'usage: starci audit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>] | starci audit cycle <area>/<screen> --reason <why> | uiaudit status [--json]';
 
 /** The laws an auditor holds a screen to: where they live in the repository the harness serves. */
 const LAWS = [
@@ -66,7 +66,7 @@ function parseAudit(argv: readonly string[]): RunOptions | StatusOptions | Cycle
 /** How one screen stands, for `status`. */
 export type AuditState = 'grandfathered' | 'invalid' | 'pending' | 'open' | 'needs-owner' | 'few-rounds' | 'stale' | 'ok' | 'no-shots';
 
-/** The audit state of one screen: what `starci audit status` prints. */
+/** The audit state of one screen: what `uiaudit status` prints. */
 export function stateOf(repoRoot: string, folder: string, id: string): { state: AuditState; detail: string } {
   const text = readText(path.join(repoRoot, ...folder.split('/'), SCREEN_FILE));
   if (text === null) return { state: 'invalid', detail: `no ${SCREEN_FILE} (PROJECT-GALLERY-8)` };

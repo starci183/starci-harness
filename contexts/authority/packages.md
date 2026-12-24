@@ -12,11 +12,10 @@ Fix package defects in the package itself. Use a [tier 1 branch](../checks/READM
 3. Publish the changed package to the local registry, the one build a branch takes, and install it in the app (below).
 4. Hand the lane and commit to the person responsible for landing it.
 
-From an app's session, `starci pkg branch` cuts the package edit branch `pkg/<app>-<topic>` into a harness worktree of its own, and `starci pkg handoff`
-records that branch and its committed head for the role that merges and publishes it. After a change to a package's dependencies, `starci check publish-shape`
+After a change to a package's dependencies, `starci check publish-shape`
 refuses a `file:`, `link:` or `workspace:` specifier and a private sibling that would ship.
 
-For package proof, `starci pkg test <package>` runs the package's typecheck, lint and specs at the package edit.
+For package proof, run the package's own typecheck, lint and specs (`npm test`) in `packages/<name>` of the lane.
 Use the [check tiers](../checks/README.md) to decide when to run it. The lane lands on dev, and the [CI train](../checks/README.md#tier-3-ci)
 promotes and publishes the new version. Update the consumer's pin only for the edited package.
 
@@ -26,7 +25,7 @@ An app uses an unreleased package edit (`@starci/hfs`, the CLI, a canon, the Gra
 registry on 127.0.0.1:4873, installed like npm. There is no other way: nothing is linked or copied into an app's
 `node_modules`, so every checkout, verify and walk runs the package its lockfile names. The registry is the service
 `local-registry` of the host stack `starci` ([infra/host/services.yaml](../../infra/host/services.yaml); compose file and config in [infra/host/stack/](../../infra/host/stack/),
-storage in the named volume `starci-local-registry-storage`, which outlives the container): `starci host up local-registry` starts it alone, `starci host up --stack starci` with the rest of the stack, `starci host status`
+storage in the named volume `starci-local-registry-storage`, which outlives the container): `starci host up local-registry` starts it alone, `starci host up --stack starci` with the rest of the stack, `starci host doctor`
 reports it, `starci host down local-registry` stops it, and `starci npm publish-local --execute` runs that same `host up` when it does
 not answer. A registry that answers is left as it is ([cli/README.md](../../cli/README.md) "A local registry").
 
@@ -70,7 +69,7 @@ The flow, in order:
    entries to `dev` and to lane branches (which land on dev). On such a push, `starci app check --push-refs "<the pre-push hook's stdin>"`
    accepts `DEPS_PIN_UNPUBLISHED` for an exact version the local registry (127.0.0.1:4873) serves, `DEPS_LOCAL_REGISTRY_COMMITTED` for
    references to that registry only, and `DEPS_LOCK_INTEGRITY`, and prints one `dev-local:` note naming them. A push with any other ref
-   (main, a release branch, a tag), `release push`, `release cut`, `app release` and a prod deploy pass no dev target and keep refusing:
+   (main, a release branch, a tag), `release push`, `app release` and a prod deploy pass no dev target and keep refusing:
    a prod cut holds npm versions, so `starci npm install-local --restore` still comes before the release. No environment variable widens it.
    GitHub's runners cannot reach 127.0.0.1, so CI could only fail at `npm ci`: a landing on dev (a lane, a batch, a hotfix, `starci dev promote`) whose
    lockfile names a registry of this machine puts `[skip ci]` in its commit, says so and watches no run. The first landing with npm pins runs CI again.
