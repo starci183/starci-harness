@@ -170,7 +170,7 @@ export interface RoleChoice {
 export const stackKindOf = (placement: Placement): "monitor" | "ci" | undefined => (placement.via === "vps-monitor" ? "monitor" : placement.via === "vps-ci" ? "ci" : undefined)
 
 /**
- * Refuses a choice that names an unknown role or service, or lists no role at all ("tối thiểu 1 cái"). A toggle settings.yaml still holds for a
+ * Refuses a choice that names an unknown role or service, or lists no role at all. A toggle settings.yaml still holds for a
  * service the catalog no longer has (one that moved to another role, or was removed) is refused naming the command that drops it (`name`: the machine).
  */
 export const validateChoice = (catalog: HostRoles, choice: RoleChoice, name = "<name>"): void => {
