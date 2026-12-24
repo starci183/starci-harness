@@ -49,7 +49,7 @@ Earlier history is in git.
 
 ## 1.0.27 - 2026-12-23
 
-- Added: `starci contexts pick` leads from what a screen needs to its component, for the Grammar family of the app you stand in: with no id the index of every choice, with an id when each answer is right and what not to take in its place. Its pages are `contexts/ui/pick`, and each family's `pick.md` is generated from them.
+- Added: the choices between components are files, `contexts/ui/pick/` one per choice, from what a screen needs to its component; each family's generated `pick.md` lists them, and an agent reads them as they are.
 
 - Changed: `starci contexts search` finds those choices too, and the knowledge gates refuse a choice that names a component or a page that does not exist, and a page that cites a `DNA-*` id the contract does not declare.
 

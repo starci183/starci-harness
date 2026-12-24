@@ -1,7 +1,7 @@
 import { NO_COMPONENT, readPicks } from "./pick-files.js"
 import type { PickTree } from "./pick-files.js"
-import { familyChoices } from "./pick-choices.js"
-import type { FamilyChoice } from "./pick-choices.js"
+import { familyChoices } from "./pick.js"
+import type { FamilyChoice } from "./pick.js"
 
 /** The index of one family's choices, relative to contexts/. */
 export const pickIndexFile = (family: string): string => `grammars/${family}/pick.md`
@@ -36,7 +36,7 @@ export const renderPickIndex = (tree: PickTree, family: string): string => {
         PICK_MARKER,
         "",
         "Read it whole, then open the choices your parts need: an id, its question, then what it can lead to.",
-        `\`starci contexts pick <id> --grammar ${family}\` prints a choice: when each answer is right, what not to take instead. As files,`,
+        "A choice is a file, which says when each answer is right and what not to take instead:",
         `\`select.choose.role\` is \`choose/select.role.yaml\` in \`contexts/ui/pick/\`; a file in \`contexts/grammars/${family}/pick/\` answers the rows it names.`,
         "",
         ...groups,

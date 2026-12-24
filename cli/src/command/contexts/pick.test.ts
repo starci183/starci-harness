@@ -3,14 +3,12 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
-import type { VerbContext } from "../../shared/verb.js"
 import { runtimeRoot } from "../../shared/state/ledger.js"
 import { regenerateContexts } from "../../core/contexts/anatomy.js"
 import { BEGIN_MARKER, END_MARKER } from "../../core/contexts/anatomy-render.js"
 import { pickFaults, readPicks } from "./pick-files.js"
 import { pickIndexes } from "./pick-index.js"
-import { contextsPickVerb } from "./pick.js"
-import { familyChoices } from "./pick-choices.js"
+import { familyChoices } from "./pick.js"
 import { chunksOf, corpusFiles } from "../../core/contexts/search-corpus.js"
 
 const CHOICE = `id: select.choose.role
@@ -144,34 +142,6 @@ void test("a pick file is searched by its ids, and its choice in Vietnamese too"
     assert.match(chunks[1]?.text ?? "", /a few short names/)
     const own = chunksOf("contexts/grammars/core/pick/choose/select.role.yaml", answer("Select"))
     assert.deepEqual(own.map((chunk) => chunk.anchor), ["contexts/grammars/core/pick/choose/select.role.yaml#top", "contexts/grammars/core/pick/choose/select.role.yaml#select"])
-})
-
-const ask = async (root: string, flags: { readonly id?: string; readonly grammar?: string }, cwd = root): Promise<string> =>
-    (await contextsPickVerb.run({ cwd, json: false } as VerbContext, { id: flags.id, grammar: flags.grammar, cwd: root })).message
-
-void test("contexts pick prints the index or one choice, for the flag's family, the app's, or the one it says it assumed; it guesses nothing", async () => {
-    const root = mkdtempSync(join(tmpdir(), "pick-verb-"))
-    try {
-        for (const [path, content] of Object.entries({ ...TREE, "app/hfs.json": '{ "sides": { "fe": { "grammar": "offset-pop" } } }' })) {
-            mkdirSync(dirname(join(root, path)), { recursive: true })
-            writeFileSync(join(root, path), content)
-        }
-        const id = "select.choose.role"
-        assert.match(await ask(root, {}), /^core \(assumed[\s\S]*# Choices of core[\s\S]*- select\.choose\.role: How is a value picked\? Select, RadioGroup$/)
-        assert.match(await ask(root, { id }), /^core \(assumed[\s\S]*itself:\n- select: [\s\S]*→ Select\n[\s\S]*every family:\n- words: [\s\S]*not Select: hides/)
-        assert.match(await ask(root, { id }, join(root, "app")), /^offset-pop \(hfs\.json\)[\s\S]*→ PickRow/)
-        assert.match(await ask(root, { id, grammar: "offset-pop" }), /^offset-pop \(--grammar\)[\s\S]*→ PickRow/)
-        const one = await ask(root, { id: `${id}:words` })
-        assert.match(one, /- words:/)
-        assert.doesNotMatch(one, /- select:/)
-        await assert.rejects(async () => await ask(root, { id: "chọn khung giờ" }), /never the words of a request/)
-        await assert.rejects(async () => await ask(root, { id: "select.choose.kind" }), /near: select\.choose\.role/)
-        await assert.rejects(async () => await ask(root, { id: `${id}:word` }), /its rows: select, words, view/)
-        await assert.rejects(async () => await ask(root, { id: "keys.choose.role" }), /of offset-pop alone/)
-        await assert.rejects(async () => await ask(root, { id, grammar: "cubist" }), /no Grammar family/)
-    } finally {
-        rmSync(root, { recursive: true, force: true })
-    }
 })
 
 const shipped = join(runtimeRoot(), "contexts")

@@ -1046,29 +1046,6 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
-        "pick": {
-          "summary": "the index of every choice between components in the app's Grammar family: its id, its question and what it can lead to; with an id, that one choice: when each answer is right and what not to take in its place",
-          "flags": [
-            {
-              "name": "grammar",
-              "type": "string",
-              "summary": "the Grammar family to answer for (default: hfs.json sides.fe.grammar of the app you stand in, else core)"
-            },
-            {
-              "name": "cwd",
-              "type": "string",
-              "summary": "the harness tree to read the pick files of instead of the CLI's own"
-            }
-          ],
-          "positional": [
-            {
-              "name": "id",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
         "search": {
           "summary": "look up contexts, op files, policy and harness docs for a question, anchor first (BM25 fused with local embeddings); with no question, judge the index (stale exits 1; --execute rebuilds it); --eval fails under the recall floor",
           "flags": [
