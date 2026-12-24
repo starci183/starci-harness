@@ -10646,6 +10646,10 @@
     .starci-core-message-status[data-grammar-message-status="receipt"][data-grammar-message-status-state="seen"] .starci-core-message-status-label{ color: var(--accent) !important;
     }
 
+    /* "Seen" is one mark of two ticks: the second lies over the first. */
+    .starci-core-message-status[data-grammar-message-status-state="seen"] .starci-core-message-status-label > :nth-child(2){ margin-inline-start: calc(-0.65em - var(--grammar-inline-gap)) !important;
+    }
+
     .starci-core-message-status-more-readers{ color: var(--muted) !important;
     }
 
