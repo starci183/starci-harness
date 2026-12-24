@@ -298,18 +298,6 @@ is no custody name. A declared key no member holds, or holds empty or blank, ref
 OPENROUTER_API_KEY in dev"), one custody cannot open here `CUSTODY_UNREADABLE`, and a call whose keys reduce to anything
 but string literals `CUSTODY_KEYS_UNRESOLVED` naming its `spec:line` before the suite runs.
 
-### Skeleton parity reads the pinned hfs
-
-An app is judged against the skeleton of the @starci/hfs version it pins and installs, never the CLI's own: a skeleton
-change reaches an app only when the app raises its hfs and an agent applies what `starci app check` then shows, never through a check or a relay. A
-command check that names a path inside the CLI's own hfs (the harness checkout's `packages/hfs`, or the copy the CLI
-installs), as a contract spells a skeleton parity with `git diff --no-index --exit-code <harness>/packages/hfs/templates/be/skeleton/<dir> be/<dir>`,
-reads that path inside the app's pinned hfs (`toPinnedHfs`, `core/dependencies/pinned-hfs.ts`): the version the checkout's lockfile
-resolves for `node_modules/@starci/hfs` (else an exact package.json pin), from an installed copy at that version or else the
-exact published version unpacked once into `<state base>/cache/hfs/<version>`. A checkout whose pin cannot be read makes the
-check red, naming why; the check's detail names the version and copy it read. R253 (`HFS_CANON_COPY_DRIFT`) holds the
-same law inside @starci/hfs.
-
 ### npm and docker
 
 `starci npm` and `starci docker` (`command/npm/`, `command/docker/`) each run one npm or docker command, handed over without a shell. What protects the machine or

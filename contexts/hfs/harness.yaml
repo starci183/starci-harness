@@ -162,7 +162,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            install-cache.ts, install-guard.test.ts, install-guard.ts, install-janitor.test.ts, install-janitor.ts, pinned-hfs.ts, place-chunk.ts,
+            install-cache.ts, install-guard.test.ts, install-guard.ts, install-janitor.test.ts, install-janitor.ts, place-chunk.ts,
             place-worker.ts, prepare-tree.ts, shared-install.test.ts, shared-install.ts
           ]
       - path: cli/src/core/deps/
