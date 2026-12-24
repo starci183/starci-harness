@@ -13,6 +13,7 @@
 - May one route run several operations? `contexts/code/be/api-auth/one-operation.yaml`
 - How is a request from another site stopped? `contexts/code/be/api-auth/origin.yaml`
 - How does a list answer page by page? `contexts/code/be/api-auth/page.yaml`
+- How does a person without an account open something by a link? `contexts/code/be/api-auth/private-link.yaml`
 - What may a door for public files do? `contexts/code/be/api-auth/public-asset.yaml`
 - For which reasons may a door be open to anybody? `contexts/code/be/api-auth/public-reason.yaml`
 - Which rate limit does a door carry? `contexts/code/be/api-auth/rate-limit.yaml`

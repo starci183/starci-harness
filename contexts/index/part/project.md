@@ -12,7 +12,7 @@ Holds what an app is made of: its services, data, secrets, documentation and con
 - [data](project/data.md): the data of an app: seeds, backups, copies, upgrades, renames, standard data
 - [desktop](project/desktop.md): the desktop shell around the web app, its declaration and release
 - [dev-stack](project/dev-stack.md): the stack of an app on a developer's machine: ports, services, databases, seeds
-- [docs](project/docs.md): developer documentation sites of an app
+- [docs](project/docs.md): a documentation site an app publishes for developers (`docs/<site>/`); not its concepts, READMEs or other pages
 - [ingress](project/ingress.md): how an app is reached: hosts, routes, DNS, origins, cookies, stored files
 - [package](project/package.md): the root packages an app shares between its sides
 - [plan](project/plan.md): the Master Plan: the decisions of a project in nine layers
@@ -20,4 +20,4 @@ Holds what an app is made of: its services, data, secrets, documentation and con
 - [shape](project/shape.md): what a project is, its sides and its one-time choices
 - [stacks](project/stacks.md): the environments, stacks and units an app declares, and how each is run
 - [web-image](project/web-image.md): the settings a front-end image gets when it is built and when it runs
-- [work](project/work.md): what `.starcistacks` keeps of the product, who writes it, and what a task reads first
+- [work](project/work.md): what `.starcistacks` keeps of the product, who writes it, and what a task reads first: the records themselves; how the content of a concept changes is project/concept

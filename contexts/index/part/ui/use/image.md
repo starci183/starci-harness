@@ -8,4 +8,5 @@
 - Where is a picture's file named? `contexts/ui/use/image/image.choose.source.yaml`
 - What is an image component for? `contexts/ui/use/image/job.yaml`
 - Which extras does an `Image` take? `contexts/ui/use/image/props.yaml`
+- How does an app show a QR code? `contexts/ui/use/image/qr-code.yaml`
 - Who bounds the width of a picture? `contexts/ui/use/image/width.yaml`

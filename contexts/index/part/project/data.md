@@ -46,6 +46,7 @@
 - Which kinds of seed entry are there? `contexts/project/data/seed-kinds.yaml`
 - Where does the data an app seeds live? `contexts/project/data/seed-levels.yaml`
 - When is a seed entry applied again? `contexts/project/data/seed-mode.yaml`
+- How does a seed row get another natural key? `contexts/project/data/seed-natural-key.yaml`
 - What of a seed command's output is kept? `contexts/project/data/seed-output.yaml`
 - How does the seed step know an entry was applied? `contexts/project/data/seed-receipts.yaml`
 - When does the seed step run? `contexts/project/data/seed-runs.yaml`

@@ -16,4 +16,4 @@
 - Which storage URL does an app build a link on? `contexts/project/ingress/storage-values.yaml`
 - What is stored to point at a file? `contexts/project/ingress/stored-file-reference.yaml`
 - May an app load a third party's script that watches its visitors? `contexts/project/ingress/third-party-script.yaml`
-- How does the public route of a dev store get made? `contexts/project/ingress/tunnel-route.yaml`
+- How does a public route of a dev unit get made? `contexts/project/ingress/tunnel-route.yaml`

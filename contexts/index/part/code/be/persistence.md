@@ -16,6 +16,7 @@
 - How is a list from the database bounded? `contexts/code/be/persistence/list-bound.yaml`
 - How does a class reach the database? `contexts/code/be/persistence/manager.yaml`
 - Which column holds an amount of money? `contexts/code/be/persistence/money.yaml`
+- When may an object be removed from the storage? `contexts/code/be/persistence/object-remove.yaml`
 - May a transaction call something outside the database? `contexts/code/be/persistence/outside-call.yaml`
 - May a file run SQL that is not the app's own? `contexts/code/be/persistence/pass-through.yaml`
 - How is a table read and written? `contexts/code/be/persistence/read-write.yaml`

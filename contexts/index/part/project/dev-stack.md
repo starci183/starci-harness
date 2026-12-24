@@ -19,6 +19,7 @@
 - How does a command of the ops `cli` run against a dev stack? `contexts/project/dev-stack/ops-command.yaml`
 - Which port does each dev role take? `contexts/project/dev-stack/port-table.yaml`
 - How do two projects of one machine avoid each other's ports? `contexts/project/dev-stack/project-hundreds.yaml`
+- How is a running dev stack shown to a phone outside the house? `contexts/project/dev-stack/publish.yaml`
 - Which host ports may no app take? `contexts/project/dev-stack/reserved-ports.yaml`
 - How are changed dev processes swapped? `contexts/project/dev-stack/restart.yaml`
 - How often does a declared seed command run? `contexts/project/dev-stack/seed-commands.yaml`

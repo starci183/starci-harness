@@ -10,7 +10,7 @@
 - What changes when a drawn picture is not right? `contexts/media/brand/draw.yaml`
 - What does a good shot file look like? `contexts/media/brand/example-shot.yaml`
 - What does the app check find in brand sheets and prompt files? `contexts/media/brand/findings.yaml`
-- What is checked on a freshly drawn picture? `contexts/media/brand/look.yaml`
+- What is done with a freshly drawn picture before it is used? `contexts/media/brand/look.yaml`
 - How does a picture get its margin? `contexts/media/brand/margin.yaml`
 - What goes on the negative list of a picture? `contexts/media/brand/negative-list.yaml`
 - Where do the brand colours of an app's site, console and canvas come from? `contexts/media/brand/one-colour-file.yaml`
@@ -24,4 +24,5 @@
 - How is the typeface served to the browser? `contexts/media/brand/typeface-delivery.yaml`
 - Where does a front end load its typeface? `contexts/media/brand/typeface-module.yaml`
 - Which name carries the typeface? `contexts/media/brand/typeface-name.yaml`
+- How is a changed typeface proven? `contexts/media/brand/typeface-proof.yaml`
 - Why does a colour in a brand or shot file need quotes? `contexts/media/brand/yaml-quoting.yaml`

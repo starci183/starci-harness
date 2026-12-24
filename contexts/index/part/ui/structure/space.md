@@ -6,6 +6,7 @@
 - Do the two axes of one group take the same gap? `contexts/ui/structure/space/gap-by-axis.yaml`
 - What makes the distance between siblings? `contexts/ui/structure/space/gap-owner.yaml`
 - How far does a heading stand from what it names? `contexts/ui/structure/space/heading-gap.yaml`
+- How is the spacing of a running page measured? `contexts/ui/structure/space/measure-page.yaml`
 - How loose may the inside of a group be? `contexts/ui/structure/space/nested-gap.yaml`
 - Which gap stands between rows or messages? `contexts/ui/structure/space/row-gap.yaml`
 - Which gap role stands between two siblings? `contexts/ui/structure/space/space.choose.gap.yaml`

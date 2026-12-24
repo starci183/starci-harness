@@ -5,7 +5,7 @@
 Holds how the code of an app is written: the rules of both sides (shared), of the back end (be) and of the front end (fe). Not here: which file may lie where (hfs), what a screen holds (ui), how the code of the harness is written (harness, update).
 
 - [be/ai](code/be/ai.md): calls of a language or embedding model: the gateway, its keys, a chain or the agent runtime, retrieval
-- [be/api-auth](code/be/api-auth.md): who may call, sign-in, credentials, bounds and rate limits, pages of a list, the edge, health
+- [be/api-auth](code/be/api-auth.md): who may call, sign-in, credentials, bounds and rate limits, pages of a list, links for a person without an account, the edge, health
 - [be/api](code/be/api.md): an api feature, commands and queries, handlers, the bus, proof of an operation
 - [be/architecture](code/be/architecture.md): which tier imports which, what an app holds, the shape of a module, how trigger kinds meet
 - [be/background](code/be/background.md): which app runs work that no request triggers
@@ -28,7 +28,7 @@ Holds how the code of an app is written: the rules of both sides (shared), of th
 - [be/messages](code/be/messages.md): the message bundles, the language of a text
 - [be/migration](code/be/migration.md): a change of the schema: the migration file, who applies it, keys, policies, dropping, one baseline
 - [be/naming](code/be/naming.md): names of files, classes, tokens, methods, types and GraphQL fields
-- [be/persistence](code/be/persistence.md): entities, how a table is read and written, database functions, transactions, lists, databases and their injectors
+- [be/persistence](code/be/persistence.md): entities, how a table is read and written, database functions, transactions, lists, objects of the storage, databases and their injectors
 - [be/projections](code/be/projections.md): read models: who writes one, its methods, how it stays current, its proof
 - [be/queues](code/be/queues.md): how a job is enqueued, the relay, how long finished jobs stay, schedules
 - [be/realtime](code/be/realtime.md): pushing a change to clients: the channel, topics, resume, the hub, job progress, proof
@@ -43,7 +43,7 @@ Holds how the code of an app is written: the rules of both sides (shared), of th
 - [fe/boundaries](code/fe/boundaries.md): error and loading files, client files, providers, cookies
 - [fe/comment](code/fe/comment.md): what a front-end comment says
 - [fe/data](code/fe/data.md): SWR reads, commands, state stores, browser storage
-- [fe/error](code/fe/error.md): how a failure is kept, thrown and worded
+- [fe/error](code/fe/error.md): how a failure is kept, thrown, worded and sent to an error tracker
 - [fe/folder](code/fe/folder.md): source folders, unit files, apps and packages
 - [fe/form](code/fe/form.md): form hooks and the feedback of a write
 - [fe/function](code/fe/function.md): the connected and pure halves of a unit and what each takes
