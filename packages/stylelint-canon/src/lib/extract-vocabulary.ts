@@ -10,34 +10,21 @@
  */
 import fs from "node:fs"
 import path from "node:path"
-import { GRAMMAR_TOKEN_PREFIXES } from "@starci/eslint-grammar-common/families"
+import { GRAMMAR_TOKEN_PREFIXES } from "@starci/eslint-grammar/families"
 import { byCodeUnit } from "./order.ts"
 
-/** The namespaces the grammar owns: the family registry of `@starci/eslint-grammar-common/families`, the one list every lint reads. */
+/** The namespaces the grammar owns: the family registry of `@starci/eslint-grammar/families`, the one list every lint reads. */
 export const FAMILY_PREFIXES: readonly string[] = GRAMMAR_TOKEN_PREFIXES
 
-/** The grammar CSS the vocabulary is read from, relative to the grammar package. */
-export const GRAMMAR_CSS: readonly string[] = [
-  "common/styles.css",
-  "common/ramps.css",
-  "common/components-forms.css",
-  "common/components-navigation.css",
-  "common/components-overlays.css",
-  "core/styles.css",
-  "offset-pop/styles.css",
-  "offset-pop/components-navigation.css",
-]
+/** The sheets of one family folder besides its `styles.css`: the ramps and every component sheet. */
+const PART_SHEET = /^(?:ramps|components-[a-z-]+)\.css$/
 
-/** The grammar's published theme hooks (optional custom properties an app's brand.css may set), relative to the grammar package. */
-export const GRAMMAR_THEME_HOOKS = "common/theme-hooks.json"
-
-/** The names `theme-hooks.json` lists; none when the grammar ships no such file. */
-export const extractThemeHooks = (grammarSrcDir: string): string[] => {
-  const file = path.join(grammarSrcDir, GRAMMAR_THEME_HOOKS)
-  if (!fs.existsSync(file)) return []
-  const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as { hooks?: { name?: unknown }[] }
-  return (parsed.hooks ?? []).map((hook) => String(hook.name)).filter((name) => name.startsWith("--")).sort(byCodeUnit)
-}
+/** The grammar CSS the vocabulary is read from, relative to the grammar's `src`: each family folder's `styles.css`, ramps and component sheets. */
+export const grammarCss = (grammarSrcDir: string): string[] =>
+  ["common", "core", "offset-pop"].flatMap((family) => fs.readdirSync(path.join(grammarSrcDir, family))
+    .filter((name) => name === "styles.css" || PART_SHEET.test(name))
+    .sort(byCodeUnit)
+    .map((name) => `${family}/${name}`))
 
 /** HeroUI's `variables.css` snapshot, relative to the package root: the theme an app sets. */
 export const HEROUI_VARIABLES = "fixtures/heroui/variables.css"
@@ -55,6 +42,9 @@ export const STATUS_TONES: readonly string[] = ["success", "warning", "danger", 
 const softPairOf = (tone: string): string[] => [`--${tone}-soft`, `--${tone}-soft-foreground`, `--${tone}-soft-hover`]
 
 const inFamily = (name: string): boolean => FAMILY_PREFIXES.some((prefix) => name.startsWith(prefix))
+
+/** A name that never enters the vocabulary: a family token is judged by its prefix, and a `--_` property is private to the component that declares it. */
+const isUnlisted = (name: string): boolean => inFamily(name) || name.startsWith("--_")
 
 /** The width breakpoints (as `<n>rem`, ascending) the grammar's media queries use: the one scale app CSS may cite. */
 function extractBreakpoints(texts: readonly string[]): string[] {
@@ -74,7 +64,6 @@ export interface Vocabulary {
   vendor: string[]
   breakpoints: string[]
   statusTones: string[]
-  themeHooks: string[]
 }
 
 /** The custom properties a CSS text declares. */
@@ -88,7 +77,7 @@ export function extractVocabulary(grammarSrcDir: string, heroVariablesFile: stri
   const hero = new Set(declared)
   const referenced = new Set<string>()
   const texts: string[] = []
-  for (const file of GRAMMAR_CSS) {
+  for (const file of grammarCss(grammarSrcDir)) {
     const text = fs.readFileSync(path.join(grammarSrcDir, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")
     texts.push(text)
     for (const name of declaredIn(text)) declared.add(name)
@@ -104,7 +93,7 @@ export function extractVocabulary(grammarSrcDir: string, heroVariablesFile: stri
   }
   declared.add("--info")
   declared.add("--info-foreground")
-  const own = [...declared].filter((name) => !inFamily(name)).sort(byCodeUnit)
-  const vendor = [...referenced].filter((name) => !declared.has(name) && !inFamily(name)).sort(byCodeUnit)
-  return { declared: own, vendor, breakpoints: extractBreakpoints(texts), statusTones: [...STATUS_TONES], themeHooks: extractThemeHooks(grammarSrcDir) }
+  const own = [...declared].filter((name) => !isUnlisted(name)).sort(byCodeUnit)
+  const vendor = [...referenced].filter((name) => !declared.has(name) && !isUnlisted(name)).sort(byCodeUnit)
+  return { declared: own, vendor, breakpoints: extractBreakpoints(texts), statusTones: [...STATUS_TONES] }
 }

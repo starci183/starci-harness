@@ -38,7 +38,7 @@ stories (the state each story draws is the proof that the component draws it), i
 "Proof by reading" says what a lane changes. A story's `play` function holds no assertion (`expect`, `waitFor` as a check, a
 hand-written `throw` on a measured value): it exists only to drive the hover, open or typing the story needs. No theme proof,
 render proof, play runner or shot judges the Grammar. Its `npm test` is typecheck, the static checks (`check:loading`,
-`check:client`, `check:tones`, `check:type`, `check:hooks`, `check:libraries`), lint and build; CI and `starci check` call that one
+`check:client`, `check:tones`, `check:type`, `check:libraries`), lint and build; CI and `starci check` call that one
 command. The UI audit and gallery shots of an app's screens are the app's proof ([project/gallery.md](../project/gallery.md)) and
 are not touched by this rule.
 

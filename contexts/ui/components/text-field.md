@@ -35,8 +35,7 @@ Choice `text-field.choose.columns`: how the fields of one form are laid out. The
 ## Variants
 None to pass (`DNA-COMMON-FIELD-ONE-LOOK`; the prop types have no `variant`): the host decides, and a field parts from the ground it stands on
 ([core](../../grammar/core/look.md#field), [offset-pop](../../grammar/offset-pop/look.md#field)). Measured by the plays of `Forms/Surface defaults`: every kind of field, on the page, in a
-card, a dialog, a drawer and a popover, parts from its ground by fill or by line. The theme sets it through the field tokens (`--field-background`, `--field-border`, `--field-border-width`, `--field-border-focus`)
-and the field ring hooks (owner: @starci/grammar `src/common/theme-hooks.json`).
+card, a dialog, a drawer and a popover, parts from its ground by fill or by line. The theme sets it through the field tokens (`--field-background`, `--field-border`, `--field-border-width`, `--field-border-focus`).
 
 ## Size
 The parts of every field stand on the Field rule (label 8, help 4, field to field 24, [field](field.md) FIELD-1..4).
