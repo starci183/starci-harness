@@ -135,7 +135,7 @@ export function profileFor(profiles: BranchProfiles['profiles'], branch: string)
 }
 
 /**
- * The gates an app never switches off (`gates` of the declaration, contexts/lane/lint/gate-off.yaml), whatever the declaration says: the three the harness itself judges, the rules of @starci/hfs.
+ * The gates an app never switches off (`gates` of the declaration, contexts/lane/lint/gates-that-stay.yaml), whatever the declaration says: the three the harness itself judges, the rules of @starci/hfs.
  * `hfs` (structure, slots, stacks, naming, managed-file drift, the bypass markers, the project ext rules), `secrets` (the secret scan and the sealed-secret custody) and `db` (the
  * migration shape, sealing and row-level-security rules). Every other gate is the app's own to run or not.
  */
@@ -170,7 +170,7 @@ export function readGateDeclarations(doc: unknown, allowed: ReadonlySet<ProfileG
     const at = `gates.${id}`;
     const known = PROFILE_GATES.find((candidate) => candidate === id);
     if (known === undefined) { problem(at, `${id} is not a gate (${PROFILE_GATES.join(', ')}); the gates an app may switch off are ${[...OPTIONAL_GATES].join(', ')}`); continue; }
-    if (!OPTIONAL_GATES.has(known)) { problem(at, `${id} is never switched off: it blocks in every app (only ${[...OPTIONAL_GATES].join(', ')} may be switched off, contexts/lane/lint/gate-off.yaml)`); continue; }
+    if (!OPTIONAL_GATES.has(known)) { problem(at, `${id} is never switched off: it blocks in every app (only ${[...OPTIONAL_GATES].join(', ')} may be switched off, contexts/lane/lint/gates-that-stay.yaml)`); continue; }
     if (!allowed.has(known)) { problem(at, `${id} may not be switched off: contexts/lane/data/loosening.yaml optionalGates allows ${[...allowed].join(', ') || 'none'}`); continue; }
     if (!plain(entry) || Object.keys(entry).some((key) => key !== 'run' && key !== 'reason')) { problem(at, `a switched-off gate is { run: off, reason: "<why>" }`); continue; }
     if (entry['run'] !== 'off') { problem(`${at}.run`, `${id} is declared with run ${JSON.stringify(entry['run'] ?? null)}: a gate that runs is not declared, so the only value is off`); continue; }

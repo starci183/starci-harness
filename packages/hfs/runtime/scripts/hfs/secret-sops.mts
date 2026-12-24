@@ -46,7 +46,7 @@ export interface SecretSops {
   identity: AgeIdentitySource;
   requireIdentity: (file: string) => void;
   decrypt: (file: string, format: string) => Record<string, string>;
-  /** The whole decrypted YAML document of a sealed target file (nested mappings), in memory only; a target file may nest its keys (contexts/project/secrets/sealed-form.yaml, `--ext`). */
+  /** The whole decrypted YAML document of a sealed target file (nested mappings), in memory only; a target file may nest its keys (contexts/project/secrets/outside-stack.yaml, `--ext`). */
   decryptTree?: (file: string) => unknown;
   decryptBinary: (file: string) => string;
   updateKeys: (file: string) => void;

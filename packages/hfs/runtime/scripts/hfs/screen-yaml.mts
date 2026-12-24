@@ -14,7 +14,7 @@ import { parseYaml, stringifyYaml } from '../../engine/yaml.mjs';
 import { EXPLAIN_FIELDS, hasOptionsSection, parseExplain, SHOT_WIDTHS, UNCLEAR_VALUE, type ExplainRegion, type Explanation } from './gallery-explain.mjs';
 
 export const SCREEN_FILE = 'screen.yaml';
-/** The schema a new screen.yaml is written in: every section names its place on the page (contexts/ui/structure/fold/part-place.yaml, contexts/ui/structure/fold/part-place.yaml). */
+/** The schema a new screen.yaml is written in: every section names its place on the page (contexts/ui/structure/fold/part-place.yaml). */
 export const SCREEN_SCHEMA = 2;
 /** The schema from before the places: still valid as it stands. */
 export const LEGACY_SCREEN_SCHEMA = 1;

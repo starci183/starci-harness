@@ -289,7 +289,7 @@ export interface PackagesCoverage { folders: string[]; files: string[]; excludes
  */
 export function packagesCoverage(folders: readonly string[], declared: (folder: string) => readonly string[] | null = () => null): PackagesCoverage {
   const sorted = [...new Set(folders)].sort(byCodeUnit);
-  // A package whose slots the project declares (ext/manifest.json packages, contexts/lane/lint/own-rules.yaml) is measured by them: everything but its barrels, type files and opted-out slots.
+  // A package whose slots the project declares (ext/manifest.json packages, contexts/lane/lint/package-slots.yaml) is measured by them: everything but its barrels, type files and opted-out slots.
   return { folders: sorted, files: sorted.map((folder) => `${folder}/src/**/*.ts`), excludes: sorted.flatMap((folder) => (declared(folder) ?? PACKAGE_ALWAYS_UNMEASURED).map((glob) => `${folder}/${glob}`)) };
 }
 

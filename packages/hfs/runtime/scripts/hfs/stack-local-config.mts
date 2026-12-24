@@ -15,7 +15,7 @@ const KEY = /^[A-Z][A-Z0-9_]{0,63}$/u;
 const PROJECT = /^[a-z0-9][a-z0-9_-]{0,62}$/u;
 const NAME_PATTERN = /^[a-z][a-z0-9-]{0,40}$/u;
 const SQL_NAME = /^[a-z][a-z0-9_]{0,62}$/u;
-/** The generators `starci app secret init --env <env>` knows (contexts/project/secrets/sealed-form.yaml: dev-only values, created once, never replaced). */
+/** The generators `starci app secret init --env <env>` knows (contexts/project/secrets/dev-values.yaml: dev-only values, created once, never replaced). */
 export const GENERATORS = Object.freeze(['hex', 'base64', 'password', 'uuid', 'rsa-pem', 'ec-pem', 'ed25519-pem']);
 
 /** A key of a sealed member of the environment. */
@@ -42,7 +42,7 @@ export interface LocalService {
    */
   after?: 'migrate';
 }
-/** The route name and port name of the gallery in `local.tunnel.routes[]`: its port is derived (base + `ruleParams.gallery.portOffset`), not declared in `local.ports` (contexts/media/gallery/app.yaml). */
+/** The route name and port name of the gallery in `local.tunnel.routes[]`: its port is derived (base + `ruleParams.gallery.portOffset`), not declared in `local.ports` (contexts/media/gallery/public-host.yaml). */
 export const GALLERY_ROUTE = 'gallery';
 /** One public hostname of the environment's dev tunnel and the loopback port it routes to. */
 export interface LocalTunnelRoute { name: string; host: string; port: string }
@@ -121,7 +121,7 @@ export interface LocalBlock {
   tunnel?: LocalTunnel;
   resources: { diskGb: number; ramMb: number };
   /**
-   * `local.dbUpgrade` (contexts/project/data/postgres-major.yaml), exactly one of: `from`, the old docker volume `stack db-upgrade` restores into the database volume the compose file
+   * `local.dbUpgrade` (contexts/project/data/postgres-volumes.yaml), exactly one of: `from`, the old docker volume `stack db-upgrade` restores into the database volume the compose file
    * declares (then empty); or `hold`, the volume that keeps the old major's data directory, byte for byte, when the declared volume is upgraded in place.
    * Absent unless declared.
    */
@@ -311,7 +311,7 @@ function tunnelOf(c: Collector, value: unknown, ports: Record<string, number>, b
     if (hosts.has(host)) c.problem(`${at}.host`, `${host} is routed twice`);
     hosts.add(host);
     const port = String(route.port ?? '');
-    // The gallery route (contexts/media/gallery/app.yaml) reaches the derived gallery port (base + portOffset), which `local.ports` does not declare.
+    // The gallery route (contexts/media/gallery/public-host.yaml) reaches the derived gallery port (base + portOffset), which `local.ports` does not declare.
     if (route.name === GALLERY_ROUTE) {
       if (port !== GALLERY_ROUTE) c.problem(`${at}.port`, `the ${GALLERY_ROUTE} route's port is ${GALLERY_ROUTE} (the gallery port derives from local.basePort)`);
       if (basePort === null) c.problem(`${at}`, `the ${GALLERY_ROUTE} route needs local.basePort: the gallery port derives from it`);

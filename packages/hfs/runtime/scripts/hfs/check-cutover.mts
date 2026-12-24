@@ -110,7 +110,7 @@ export function cutoverReports(read: CutoverRead, findings: readonly CutoverFind
 export function cutoverLines(reports: readonly CutoverReport[]): string[] {
   if (reports.length === 0) return [];
   return [
-    'environments pending cutover by declaration (contexts/project/cutover/cutover-pending.yaml), every deploy to them refused (STACK_CUTOVER_PENDING) until the declaration is removed:',
+    'environments pending cutover by declaration (contexts/project/cutover/cutover-deploy.yaml), every deploy to them refused (STACK_CUTOVER_PENDING) until the declaration is removed:',
     ...reports.map((report) => {
       const codes = Object.entries(report.tolerated).sort(([a], [b]) => a.localeCompare(b)).map(([code, count]) => `${code} x${String(count)}`);
       const total = Object.values(report.tolerated).reduce((sum, count) => sum + count, 0);

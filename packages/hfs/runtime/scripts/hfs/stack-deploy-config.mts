@@ -52,7 +52,7 @@ export interface RegistryConfig { host: string; visibility: string; namespace?: 
  */
 export interface RenamedFrom { stack: string; releasesBase: string; volumes: Record<string, string> }
 /**
- * `deploy.dbUpgrade`: the database volume of a Postgres major upgrade that keeps the stack name (contexts/project/data/postgres-major.yaml). `volumes` maps the new volume
+ * `deploy.dbUpgrade`: the database volume of a Postgres major upgrade that keeps the stack name (contexts/project/data/postgres-volumes.yaml). `volumes` maps the new volume
  * (one of `deploy.volumes`, the one the stack source mounts as the database data directory) to the old volume `stack db-upgrade` restores it from.
  */
 export interface DbUpgrade { volumes: Record<string, string> }
@@ -326,7 +326,7 @@ export function runtimePublicArgs(entry: ImageArgsSource): ImageBuildArgs {
 
 function memberRef(c: Collector, at: string, member: unknown, members: Set<string>): void {
   if (!nameField(c, at, member)) return;
-  // A member the declaration names but the environment has not sealed yet is a finding of its own, so a pending cutover (contexts/project/cutover/cutover-pending.yaml) can report it.
+  // A member the declaration names but the environment has not sealed yet is a finding of its own, so a pending cutover (contexts/project/cutover/cutover-tolerated.yaml) can report it.
   if (members.size > 0 && !members.has(member as string)) c.problem(at, `sealed member ${member} has no .starcistacks/<env>/<stack>/secrets/${member}.enc`, SEALED_MEMBER_MISSING);
 }
 

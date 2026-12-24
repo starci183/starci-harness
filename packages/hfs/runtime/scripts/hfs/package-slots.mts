@@ -1,4 +1,4 @@
-// package-slots.mts - the slots a project declares for the tree of one of its root workspace packages (contexts/lane/lint/own-rules.yaml, R382), in the project's
+// package-slots.mts - the slots a project declares for the tree of one of its root workspace packages (contexts/lane/lint/package-slots.yaml, R382), in the project's
 // extension manifest (`ext/manifest.json`, scripts/lib/project-ext.mts), under `packages`, by the package's app-relative folder:
 //   "packages": { "packages/<name>": {
 //     "closed": true,                                          (default) every file below src/ belongs to a slot
@@ -133,7 +133,7 @@ export function frontEndGlobs(manifest: PackageSlots): string[] {
 
 /** The findings of one package (`folder`, app-relative) under its declaration at `at` (the file that holds it), over the package's tracked files (package-relative). */
 export function packageSlotProblems(folder: string, manifest: PackageSlots, files: readonly string[], at = `${folder}/${PACKAGE_SLOTS_FILE}`): { code: string; path: string; message: string }[] {
-  if (manifest.problems.length > 0) return manifest.problems.map((problem) => ({ code: PACKAGE_SLOTS_INVALID, path: at, message: `${at} ${problem} (R382, contexts/lane/lint/own-rules.yaml)` }));
+  if (manifest.problems.length > 0) return manifest.problems.map((problem) => ({ code: PACKAGE_SLOTS_INVALID, path: at, message: `${at} ${problem} (R382, contexts/lane/lint/package-slots.yaml)` }));
   const out: { code: string; path: string; message: string }[] = [];
   const compiled = manifest.slots.map((slot) => ({ slot, expression: slotExpression(slot) }));
   const instances = new Map<string, { slot: PackageSlot; root: string; values: Record<string, string>; files: string[] }>();

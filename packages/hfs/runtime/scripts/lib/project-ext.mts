@@ -11,7 +11,7 @@
 //   hfs    '<file>'                                  a file of ext/rules/hfs/; `starci app check` runs it over the tracked files `appliesTo` matches
 //   lint   { tool: 'eslint', file: '<file>' }        a file of ext/rules/eslint/; loaded for the files `appliesTo` matches in the config that owns them
 // Every secret target is { id, why, root, environments: {<env>/<stack>: <file>}, recipients, under?, depth? }: a sealed file outside the stack's members that
-// `starci app secret set|unset|list --env <env> --ext <id>` writes (contexts/project/secrets/sealed-form.yaml, R429); the harness resolves it here and knows nothing of its content.
+// `starci app secret set|unset|list --env <env> --ext <id>` writes (contexts/project/secrets/outside-stack.yaml, R429); the harness resolves it here and knows nothing of its content.
 // Every check is { id, run, why, reads?, refs? }: a kebab-case id, `run` the file `ext/rules/project/<id>.mts`, what it guards, and optionally what it reads (tracked files or folders) and the git revisions `<ref>:<path>` it compares the tree with, which scope and cache its verdict (cache/project-checks.mts runs it).
 // An extension only adds: a rule or manifest with any other key (an `off`, `overrides` or `disable`), a code the harness already reports, an id or a
 // code declared twice, a declared file that is not there and a manifest of another API version refuse the whole extension (HFS_EXT_INVALID,

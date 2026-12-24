@@ -1,4 +1,4 @@
-// secret-targets.mts - R429: a secret target the project's ext/manifest.json declares (`secretTargets`, contexts/project/secrets/sealed-form.yaml) holds sealed files and nothing else:
+// secret-targets.mts - R429: a secret target the project's ext/manifest.json declares (`secretTargets`, contexts/project/secrets/outside-stack.yaml) holds sealed files and nothing else:
 //   HFS_SECRET_TARGET_MISSING    the checkout of the target is here, and the file of a declared environment is not in it, or the target's .sops.yaml is not;
 //   HFS_SECRET_TARGET_UNSEALED   a file of the target is not a sops envelope (no `sops` block: its values are plain text);
 //   HFS_SECRET_TARGET_PLAIN      a file of the target carries its `sops` block and still holds a value that is not an ENC[...] value.
@@ -30,7 +30,7 @@ export function secretTargetFindings({ repoRoot, repo, isRoot }: { repoRoot: str
   for (const target of ext.secretTargets) {
     const base = secretTargetPaths(repoRoot, target, Object.keys(target.environments)[0] as string);
     if (!fs.existsSync(base.root)) continue;
-    const at = (code: string, message: string): number => out.push(found(code, PROJECT_EXT_MANIFEST, `${PROJECT_EXT_MANIFEST} secretTargets ${target.id}: ${message} (R429, contexts/project/secrets/sealed-form.yaml)`, { target: target.id }));
+    const at = (code: string, message: string): number => out.push(found(code, PROJECT_EXT_MANIFEST, `${PROJECT_EXT_MANIFEST} secretTargets ${target.id}: ${message} (R429, contexts/project/secrets/outside-stack-fields.yaml)`, { target: target.id }));
     if (!fs.existsSync(base.sopsFile)) at('HFS_SECRET_TARGET_MISSING', `${target.recipients} is not in the checkout ${target.root}: the files are sealed to its creation rule`);
     for (const [env, name] of Object.entries(target.environments)) {
       const file = path.join(base.root, name);

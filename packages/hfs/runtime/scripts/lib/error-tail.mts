@@ -1,5 +1,5 @@
 // error-tail.mts - the one answer to "its output is withheld": when a stack command fails and its output may hold secrets, the failure still names
-// WHY it failed, as an error-only, redacted tail (contexts/project/ingress/object-store-route.yaml). Only lines that read as an error survive: an Error or exception line, a stack
+// WHY it failed, as an error-only, redacted tail (contexts/project/stacks/withheld-output.yaml). Only lines that read as an error survive: an Error or exception line, a stack
 // frame, a Nest "can't resolve dependencies" block with its potential solutions; every value of the opened secret set is masked first (raw, URL-encoded and JSON-escaped), then
 // the shared redaction (URL credentials, tokens, KEY=value of a secret name) runs, so a line never carries a value. The raw output, an env dump
 // and the lines that are not errors are never printed.

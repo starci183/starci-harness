@@ -156,7 +156,7 @@ export function readCiDeclaration(doc: ParsedDoc): CiDeclaration {
   const invalid = (at: string, message: string): void => { problems.push({ code: 'CI_DECLARATION_INVALID', at, message }); };
   const normalize = (entries: unknown, at: string, dependabot = false, variable = false): CiEntry[] => list(entries).map((item: ParsedDoc, index: number): CiEntry => {
     const where = `${at}[${index}]`, name = item?.name;
-    // contexts/project/secrets/ci-classes.yaml and R251 bind the same decryption key name to a separate store per unit.
+    // contexts/project/secrets/ci-member-key.yaml and R251 bind the same decryption key name to a separate store per unit.
     const unitKey = at === 'ci.secrets' && name === 'SOPS_AGE_KEY' && item.scope === 'environment' && isUnitId(item.environment);
     const distinctStore = unitKey && unitKeys.size > 0 && !unitKeys.has(item.environment);
     if (seen.has(name) && !distinctStore) invalid(`${where}.name`, 'a name must appear once across all CI classes');

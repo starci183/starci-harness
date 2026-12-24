@@ -244,7 +244,7 @@ function unboundOf(name: string, job: Parsed, file: string): { names: string[]; 
   return names.length ? { names, allowed: true, where: '' } : null;
 }
 /**
- * A job that leaves names without an environment reads the repository's SOPS_AGE_KEY for them (the app's CI key, contexts/project/secrets/ci-classes.yaml): accepted only
+ * A job that leaves names without an environment reads the repository's SOPS_AGE_KEY for them (the app's CI key, contexts/project/secrets/ci-member-key.yaml): accepted only
  * in stack-deploy.yml and images.yml's sealed job, behind the release-tag steps, for names the declaration gives deploy.custody ci-key.
  */
 function unboundFindings(name: string, job: Parsed, doc: Parsed, file: string, ciKey: ReadonlySet<string>, refuse: Parsed) {
@@ -287,7 +287,7 @@ const readsAgeKey = (value: Parsed) => strings(value).some((text: string) => AGE
 
 /**
  * A job that reads secrets.SOPS_AGE_KEY opens the members of one environment, so it is bound to that GitHub Environment, whose
- * SOPS_AGE_KEY is the environment's server identity (contexts/project/secrets/sealed-form.yaml); unbound, it would read a repository secret of that name.
+ * SOPS_AGE_KEY is the environment's server identity (contexts/project/secrets/ci-member-key.yaml); unbound, it would read a repository secret of that name.
  * Disabled steps do not count. A deployment job is judged by deploymentJobFindings, which already requires its environment.
  */
 function ageKeyJobFindings(doc: Parsed, file: string, refuse: Parsed, ciKey: ReadonlySet<string>) {

@@ -1,4 +1,4 @@
-// coverage-tiers.mts - which measured module is held to which coverage tier (contexts/code/be/test/coverage.yaml, R273).
+// coverage-tiers.mts - which measured module is held to which coverage tier (contexts/code/be/test/tier.yaml, R273).
 //
 // The NUMBERS are the canon's and live once, in knowledge/sonar-gate.yaml (`overall.coverage`: the per-file floor, the tiers, the
 // default tier; `newCode.coverage`: the patch bar), read through coverageBar. WHICH module is in which tier is the app's: module

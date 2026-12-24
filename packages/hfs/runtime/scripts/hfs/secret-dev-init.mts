@@ -1,5 +1,5 @@
 // secret-dev-init.mts - `starci app secret init --env <dev env> [--execute]`: creates the dev-only values the environment's `local.custody`
-// declares (contexts/project/secrets/sealed-form.yaml: sealed only, owner-armed, created once, never replaced). It refuses an environment that is not a docker-compose
+// declares (contexts/project/secrets/dev-values.yaml: sealed only, owner-armed, created once, never replaced). It refuses an environment that is not a docker-compose
 // dev environment (vps and production never get generated values), skips a key its member already holds, and refuses a half-present pair
 // instead of minting a replacement. Values are generated in memory and sealed in one write per member; names are all it prints.
 import fs from "node:fs";
@@ -36,7 +36,7 @@ export function seedDevCustody(
   { execute, sops, stdout, random = randomBytes }: { execute: boolean; sops: () => SecretSops; stdout: (text: string) => unknown; random?: (bytes: number) => Buffer },
 ): number {
   if (!isLocalEnvironment(repoRoot, environment))
-    throw new SecretError(`secret init --env ${environment}: only a docker-compose dev environment gets generated values; a vps or production value is set by the owner with secret set (contexts/project/secrets/sealed-form.yaml)`);
+    throw new SecretError(`secret init --env ${environment}: only a docker-compose dev environment gets generated values; a vps or production value is set by the owner with secret set (contexts/project/secrets/dev-values.yaml)`);
   const local = loadLocalConfig({ repoRoot, env: environment });
   if (local.custody.length === 0)
     throw new SecretError(`environment ${environment} declares no local.custody: nothing to generate; the owner seals its values with secret set`);

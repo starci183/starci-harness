@@ -69,7 +69,7 @@ function fileFindings(site: DocsSite, tracked: readonly string[], trackedSet: Re
   for (const locale of site.locales) {
     const folder = `${root}${shape.pagesOf(locale, site.defaultLocale)}`;
     if (tracked.some((file) => file.startsWith(folder))) continue;
-    findings.push(found('HFS_DOCS_SITE_FILE_MISSING', folder, `the ${site.stack} site ${site.name} declares the locale ${locale}, whose pages live in ${folder}, but that folder tracks nothing: write the ${locale} pages there (${RULE} contexts/project/docs/languages.yaml)`, { site: site.name, locale }));
+    findings.push(found('HFS_DOCS_SITE_FILE_MISSING', folder, `the ${site.stack} site ${site.name} declares the locale ${locale}, whose pages live in ${folder}, but that folder tracks nothing: write the ${locale} pages there (${RULE} contexts/project/docs/stack-files.yaml)`, { site: site.name, locale }));
   }
   return findings;
 }

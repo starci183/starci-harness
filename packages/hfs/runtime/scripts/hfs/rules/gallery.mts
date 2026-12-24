@@ -122,9 +122,9 @@ function routeFindings(repoRoot: string, params: GalleryParams, screens: readonl
   const findings = [];
   const file = `${params.dir}/routes.json`;
   const { exclusions, problem } = routeExclusions(readText(repoRoot, file));
-  if (problem !== null) findings.push(found('HFS_APP_GALLERY_LINKS', file, `${file} ${problem} (contexts/media/gallery/route-coverage.yaml)`));
+  if (problem !== null) findings.push(found('HFS_APP_GALLERY_LINKS', file, `${file} ${problem} (contexts/media/gallery/route-exclusion.yaml)`));
   const stale = staleExclusions(exclusions, routes);
-  if (stale.length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', file, `${file} excludes ${named(stale.map((entry) => entry.route))}, which ${stale.length === 1 ? 'is' : 'are'} no route of the front end: drop the entr${stale.length === 1 ? 'y' : 'ies'} (contexts/media/gallery/route-coverage.yaml)`));
+  if (stale.length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', file, `${file} excludes ${named(stale.map((entry) => entry.route))}, which ${stale.length === 1 ? 'is' : 'are'} no route of the front end: drop the entr${stale.length === 1 ? 'y' : 'ies'} (contexts/media/gallery/route-exclusion.yaml)`));
   const excluded = excludedKeys(exclusions, routes);
   const { keys: covered, ambiguous } = screenRouteKeys(repoRoot, params, screens, routes);
   // a page record of schema 2 covers the route its `at` names (contexts/media/shape/record.yaml)
@@ -134,7 +134,7 @@ function routeFindings(repoRoot: string, params: GalleryParams, screens: readonl
     if (resolved.key !== null) covered.add(resolved.key);
     if (resolved.ambiguous.length > 0) ambiguous.push({ id, file: record, apps: resolved.ambiguous, route: doc['at'] });
   }
-  for (const entry of ambiguous) findings.push(found('HFS_APP_GALLERY_ROUTE_AMBIGUOUS', entry.file, `the screen ${entry.id} shows ${entry.route}, which the apps ${entry.apps.join(' and ')} both serve: set \`app\` in its record to the one it shows (contexts/media/gallery/route-coverage.yaml)`, { local: true }));
+  for (const entry of ambiguous) findings.push(found('HFS_APP_GALLERY_ROUTE_AMBIGUOUS', entry.file, `the screen ${entry.id} shows ${entry.route}, which the apps ${entry.apps.join(' and ')} both serve: set \`app\` in its record to the one it shows (contexts/media/gallery/route-app.yaml)`, { local: true }));
   for (const route of routes) {
     if (covered.has(route.key) || excluded.has(route.key)) continue;
     findings.push(found('HFS_APP_GALLERY_ROUTE_MISSING', route.file, `the route ${route.route} of ${route.app} is in no record of the gallery: write ${params.dir}/shapes/pages/<Name>/shape.yaml whose \`at\` is ${route.route}, or declare the route in ${file} with a reason (a developer-only route); a warning in --env local, an error in --env prod (contexts/media/gallery/route-coverage.yaml)`, { local: true }));
@@ -143,7 +143,7 @@ function routeFindings(repoRoot: string, params: GalleryParams, screens: readonl
 }
 
 /**
- * Findings of the pages (contexts/media/gallery/explain-regions.yaml): the layout of every screen folder, a screen.yaml or explain.md beside any shot with its front matter, the targets of every links.json and of flows.json.
+ * Findings of the pages (contexts/media/gallery/screen-folder.yaml): the layout of every screen folder, a screen.yaml or explain.md beside any shot with its front matter, the targets of every links.json and of flows.json.
  */
 function explainFindings(repoRoot: string, params: GalleryParams, inScope: (file: string) => boolean) {
   const findings = [];
@@ -152,19 +152,19 @@ function explainFindings(repoRoot: string, params: GalleryParams, inScope: (file
   const missingScreens = (list: string[]): string => `${named(list)}, which ${list.length === 1 ? 'is not a screen folder' : 'are not screen folders'} of ${params.pages}/`;
   for (const name of loose) {
     const file = `${params.pages}/${name}`;
-    if (inScope(file)) findings.push(found('HFS_APP_GALLERY_SCREEN_FILE', file, `${file} sits outside a screen folder: a file belongs in ${params.pages}/<area>/<screen>/ (contexts/media/gallery/explain-regions.yaml)`));
+    if (inScope(file)) findings.push(found('HFS_APP_GALLERY_SCREEN_FILE', file, `${file} sits outside a screen folder: a file belongs in ${params.pages}/<area>/<screen>/ (contexts/media/gallery/screen-folder.yaml)`));
   }
   for (const { area, screen, shots, stray } of screens) {
     const folder = `${params.pages}/${area}/${screen}`;
     const file = `${folder}/explain.md`;
     if (!inScope(file) && !inScope(`${folder}/${SCREEN_FILE}`)) continue;
-    if (stray.length > 0) findings.push(found('HFS_APP_GALLERY_SCREEN_FILE', folder, `${folder} holds ${stray.map((name) => `"${name}"`).join(', ')}: a screen folder holds only ${[...SHOT_FILES, SCREEN_FILE, 'links.json'].join(', ')} (and the state shots its screen.yaml lists) and no folder; a state or an agent variant is its own screen folder (contexts/media/gallery/explain-regions.yaml)`));
+    if (stray.length > 0) findings.push(found('HFS_APP_GALLERY_SCREEN_FILE', folder, `${folder} holds ${stray.map((name) => `"${name}"`).join(', ')}: a screen folder holds only ${[...SHOT_FILES, SCREEN_FILE, 'links.json'].join(', ')} (and the state shots its screen.yaml lists) and no folder; a state or an agent variant is its own screen folder (contexts/media/gallery/screen-folder.yaml)`));
     const links = jsonOf(repoRoot, `${folder}/links.json`);
-    if (links.kind === 'invalid') findings.push(found('HFS_APP_GALLERY_LINKS', `${folder}/links.json`, `${folder}/links.json is not JSON (contexts/media/gallery/explain-regions.yaml)`));
+    if (links.kind === 'invalid') findings.push(found('HFS_APP_GALLERY_LINKS', `${folder}/links.json`, `${folder}/links.json is not JSON (contexts/media/gallery/links-and-flows.yaml)`));
     else if (links.kind === 'ok') {
       const targets = linkTargets(links.value);
-      if (targets === null) findings.push(found('HFS_APP_GALLERY_LINKS', `${folder}/links.json`, `${folder}/links.json is a list (or { "links": [...] }) of { "to": "<area>/<screen>", "x", "y", "w", "h" } hotspots; an entry has no text "to" (contexts/media/gallery/explain-regions.yaml)`));
-      else if (dangling(targets, known).length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', `${folder}/links.json`, `${folder}/links.json points at ${missingScreens(dangling(targets, known))} (contexts/media/gallery/explain-regions.yaml)`));
+      if (targets === null) findings.push(found('HFS_APP_GALLERY_LINKS', `${folder}/links.json`, `${folder}/links.json is a list (or { "links": [...] }) of { "to": "<area>/<screen>", "x", "y", "w", "h" } hotspots; an entry has no text "to" (contexts/media/gallery/links-and-flows.yaml)`));
+      else if (dangling(targets, known).length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', `${folder}/links.json`, `${folder}/links.json points at ${missingScreens(dangling(targets, known))} (contexts/media/gallery/links-and-flows.yaml)`));
     }
     const source = screenSource(folder, (rel) => readText(repoRoot, rel));
     if (source === null) {
@@ -187,11 +187,11 @@ function explainFindings(repoRoot: string, params: GalleryParams, inScope: (file
   const flowsFile = `${params.dir}/flows.json`;
   if (inScope(flowsFile)) {
     const flows = jsonOf(repoRoot, flowsFile);
-    if (flows.kind === 'invalid') findings.push(found('HFS_APP_GALLERY_LINKS', flowsFile, `${flowsFile} is not JSON (contexts/media/gallery/explain-regions.yaml)`));
+    if (flows.kind === 'invalid') findings.push(found('HFS_APP_GALLERY_LINKS', flowsFile, `${flowsFile} is not JSON (contexts/media/gallery/links-and-flows.yaml)`));
     else if (flows.kind === 'ok') {
       const list = flowList(flows.value);
-      if (list === null) findings.push(found('HFS_APP_GALLERY_LINKS', flowsFile, `${flowsFile} is an object { "<flow name>": ["<area>/<screen>", ...] } (or a list of { "name", "screens" }) of ordered screen ids (contexts/media/gallery/explain-regions.yaml)`));
-      else if (dangling(list.flatMap((flow) => flow.screens), known).length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', flowsFile, `${flowsFile} names ${missingScreens(dangling(list.flatMap((flow) => flow.screens), known))} (contexts/media/gallery/explain-regions.yaml)`));
+      if (list === null) findings.push(found('HFS_APP_GALLERY_LINKS', flowsFile, `${flowsFile} is an object { "<flow name>": ["<area>/<screen>", ...] } (or a list of { "name", "screens" }) of ordered screen ids (contexts/media/gallery/links-and-flows.yaml)`));
+      else if (dangling(list.flatMap((flow) => flow.screens), known).length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', flowsFile, `${flowsFile} names ${missingScreens(dangling(list.flatMap((flow) => flow.screens), known))} (contexts/media/gallery/links-and-flows.yaml)`));
     }
   }
   return findings;
@@ -209,7 +209,7 @@ export function appGalleryFindings({ repoRoot, repo, isRoot, inScope = () => tru
   const missing = GALLERY_FILES.filter((file) => readText(repoRoot, at(file)) === null);
   if (missing.length > 0) {
     const how = base === null ? 'declare environments.dev/<stack>.local.basePort in .starcistacks/application-stacks.yaml (R389), then run `starci app check` and apply what it shows' : `write the files \`starci app check\` shows (the gallery serves on port ${port})`;
-    findings.push(found('HFS_APP_GALLERY_MISSING', `${params.dir}/`, `the app has no screenshot gallery (missing ${missing.map(at).join(', ')}): every app source repository carries ${params.dir}/, a Vite app that shows ${params.pages}/<area>/<page>/ (the shots and the explain.md of each page, contexts/media/gallery/app.yaml, contexts/media/gallery/explain-regions.yaml); ${how}`));
+    findings.push(found('HFS_APP_GALLERY_MISSING', `${params.dir}/`, `the app has no screenshot gallery (missing ${missing.map(at).join(', ')}): every app source repository carries ${params.dir}/, a Vite app that shows ${params.pages}/<area>/<page>/ (the shots and the explain.md of each page, contexts/media/gallery/app.yaml, contexts/media/gallery/app.yaml); ${how}`));
   }
   findings.push(...explainFindings(repoRoot, params, inScope));
   // No gallery at all is one finding (HFS_APP_GALLERY_MISSING), not one per route.

@@ -118,7 +118,7 @@ function preflightShape(doc: Parsed, preflightIds: readonly string[], say: Parse
     if (String(job.uses) !== './.github/workflows/k3s-deploy.yml' || job.with?.operation !== 'preflight') out.push(say('job-shape', `job ${id} preflights through the reusable ./.github/workflows/k3s-deploy.yml with operation: preflight, never with steps of its own`));
     if (record(doc.jobs?.images) && !images.includes(id)) out.push(say('job-shape', `the images job must need ${id}: nothing is built before the cluster is proved able to take the release`));
     const condition = `\${{ needs.plan.outputs.release == 'true' && ${notPending(job)} }}`;
-    if (String(job.if ?? '').trim() !== condition) out.push(say('job-shape', `job ${id} runs on every release tag unless the plan found its own unit pending its cutover (contexts/project/cutover/cutover-pending.yaml): its condition is ${condition}`));
+    if (String(job.if ?? '').trim() !== condition) out.push(say('job-shape', `job ${id} runs on every release tag unless the plan found its own unit pending its cutover (contexts/project/cutover/cutover-release.yaml): its condition is ${condition}`));
   }
   return out;
 }
@@ -130,7 +130,7 @@ const notPending = (job: Parsed) => `!contains(needs.plan.outputs.cutover, '"${u
 const READS_CUTOVER = /needs\.plan\.outputs\.cutover\b/u;
 const CUTOVER_VERB = /^npx --no-install starci app stack cutover$/u;
 
-/** The cutovers of a release (contexts/project/cutover/cutover-pending.yaml): a job is left out only for its own unit, and the plan job alone answers, at run time and on every release. */
+/** The cutovers of a release (contexts/project/cutover/cutover-release.yaml): a job is left out only for its own unit, and the plan job alone answers, at run time and on every release. */
 function cutoverShape(doc: Parsed, unitJobs: readonly string[], say: Parsed) {
   const out = [];
   const readers = jobsOf(doc).filter(([, job]) => READS_CUTOVER.test(String(job.if ?? '')));

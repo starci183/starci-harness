@@ -46,7 +46,7 @@ export const blobId = (bytes: Buffer): string => crypto.createHash('sha1').updat
 /** One adapter run: every output file it wrote with its blob id, or why it did not run. */
 export type Rendered = { ok: true; files: ReadonlyMap<string, string> } | { ok: false; reason: string };
 
-const unguarded = (file: string, message: string): Finding => found('HFS_DATA_ADAPTER_DRIFT', file, `${message}; \`starci app data-standard init --adapter\` writes it (contexts/project/data/seed-copies.yaml)`);
+const unguarded = (file: string, message: string): Finding => found('HFS_DATA_ADAPTER_DRIFT', file, `${message}; \`starci app data-standard init --adapter\` writes it (contexts/project/data/adapter-guard.yaml)`);
 
 /** HFS_DATA_ADAPTER_DRIFT: the entry, the package, the hook and the workflow an adapter repository cannot be without. `read` answers a tracked file's text (null: absent). */
 export function adapterGuardFindings({ files, read }: { files: readonly string[]; read: (file: string) => string | null }): Finding[] {
@@ -63,7 +63,7 @@ export function adapterGuardFindings({ files, read }: { files: readonly string[]
   return findings;
 }
 
-const drift = (file: string, message: string): Finding => found('HFS_DATA_ADAPTER_DRIFT', file, `${message} (R434, contexts/project/data/seed-copies.yaml)`);
+const drift = (file: string, message: string): Finding => found('HFS_DATA_ADAPTER_DRIFT', file, `${message} (R434, contexts/project/data/adapter-guard.yaml)`);
 
 /**
  * HFS_DATA_ADAPTER_DRIFT from two runs of the adapter over the same raw/ and the committed outputs (`committed`: output file -> blob id).

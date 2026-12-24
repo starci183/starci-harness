@@ -6,7 +6,7 @@
 //   HFS_APP_GALLERY_DESIGN_SHOT_STALE    a shot record that predates the design (a drafted or approved page that carries `shots`), or a shot in the work tree
 //                                         that is not the one recorded.
 // A gallery of shapes (records in gallery/shapes, no screen folder) keeps a built page and its pictures in the record and its review, so a built page is judged there, not here.
-// All but the first are localOnly: a warning in `--env local`, an error in `--env prod`. The shots are never tracked (contexts/media/gallery/app.yaml), so the recorded sha
+// All but the first are localOnly: a warning in `--env local`, an error in `--env prod`. The shots are never tracked (contexts/media/gallery/pictures-untracked.yaml), so the recorded sha
 // is the evidence a fresh checkout judges; the work tree's PNGs are compared with it wherever they exist.
 import crypto from 'node:crypto';
 import fs from 'node:fs';

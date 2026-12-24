@@ -38,7 +38,7 @@ export const repositoryName = (repository: string): string => repository.replace
 /** The `short` an environment declares: lowercase kebab, at most 12 characters. */
 const SHORT_NAME = /^[a-z][a-z0-9-]{0,11}$/u;
 
-/** The `<env>` of a unit's backup repository: its declared `short`, else its slug `<env>-<stack>` (a repository name carries no slash; contexts/project/data/seed-copies.yaml). */
+/** The `<env>` of a unit's backup repository: its declared `short`, else its slug `<env>-<stack>` (a repository name carries no slash; contexts/project/data/copy-repository-name.yaml). */
 export function environmentLabel(environments: unknown, env: string): string {
   const declared = plain(environments) && plain(environments[env]) ? environments[env].short : undefined;
   return typeof declared === 'string' && declared !== '' ? declared : unitSlug(env);
@@ -130,11 +130,11 @@ export function backupLoadedFindings(all: readonly string[], source: (file: stri
     let doc: Parsed;
     try { doc = parseYaml(source(manifest) ?? ''); } catch { continue; }
     for (const entry of list(plain(doc) ? doc.entries : undefined)) {
-      if (BACKUP_REPOSITORY.test(JSON.stringify(entry ?? null))) findings.push(found('DATA_SET_INVALID', manifest, `${manifest} has an entry that names a -seed-backup repository: a backup is read only by an explicit sync into the same environment, never by a bring-up (contexts/project/data/seed-copies.yaml)`, { entry: plain(entry) ? entry.id : undefined }));
+      if (BACKUP_REPOSITORY.test(JSON.stringify(entry ?? null))) findings.push(found('DATA_SET_INVALID', manifest, `${manifest} has an entry that names a -seed-backup repository: a backup is read only by an explicit sync into the same environment, never by a bring-up (contexts/project/data/sync-rule.yaml)`, { entry: plain(entry) ? entry.id : undefined }));
       const target = plain(entry) && present(entry.path) ? `${level}${entry.path.replace(/^\.?\//u, '').replace(/\/+$/u, '')}` : null;
       if (target === null) continue;
       for (const file of all.filter((name) => name === target || name.startsWith(`${target}/`))) {
-        if (BACKUP_REPOSITORY.test(source(file) ?? '')) findings.push(found('DATA_SET_INVALID', file, `${file}, loaded by an entry of ${manifest}, names a -seed-backup repository: a backup is read only by an explicit sync into the same environment, never by a bring-up (contexts/project/data/seed-copies.yaml)`, { entry: plain(entry) ? entry.id : undefined }));
+        if (BACKUP_REPOSITORY.test(source(file) ?? '')) findings.push(found('DATA_SET_INVALID', file, `${file}, loaded by an entry of ${manifest}, names a -seed-backup repository: a backup is read only by an explicit sync into the same environment, never by a bring-up (contexts/project/data/sync-rule.yaml)`, { entry: plain(entry) ? entry.id : undefined }));
       }
     }
   }

@@ -348,7 +348,7 @@ function sealedMemberFinding(key: string, member: Parsed, reads: Parsed, declare
 const SEED_DOCUMENT = new RegExp(String.raw`^\.starcistacks/(?:(${UNIT_SOURCE})/)?seeds/data/.+\.(?:json|ya?ml)$`, 'u');
 
 /**
- * The sealed members seed data reads (contexts/project/data/seed-levels.yaml): a `{ "secret": "seeds-<name>" }` reference in a document of an environment's level
+ * The sealed members seed data reads (contexts/project/data/seed-secrets.yaml): a `{ "secret": "seeds-<name>" }` reference in a document of an environment's level
  * reads that environment's member, one in the shared level reads the member of every environment that seals any; the seed step opens it.
  */
 function seedReadMembers(repoRoot: string, all: string[]): Set<string> {
