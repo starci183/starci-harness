@@ -19,6 +19,8 @@ steps:
   - do: "to try a package in an app: `starci npm publish-local --execute` here, then the flow `package` in a worktree of that app"
   - do: "a package changed: the last commit raises it, `package.json` with its lockfile, a `## <version>` section in its CHANGELOG that ends with `App follow-up:` and the edit or `none`,
       and its rows in `contexts/package/stack/pins.yaml` and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`. Then `starci check pins`"
+  - do: "a truth, a flow, a hook or a skill changed: the CLI ships it, so the last commit raises `cli/package.json` with its lockfile and the root CHANGELOG. For a rule or a slot, or
+      `contexts/code/fe/folder/framework-pinned.yaml`, raise `@starci/hfs` too, as a changed package. The gate refuses a number another lane took and names the next free one"
   - do: "something was renamed or removed: search the tree for the old name again; the empty result, or why a hit stays, goes into the report"
   - do: "a key of the settings: the code lands first; `starci host config set <key> <value>` writes it once every copy of the CLI on this computer knows it"
   - do: "landing applies nothing to a machine: a file of `infra/` or the pin of an image is put there by the flow `computer` or `server`; name in the report what still has to be"

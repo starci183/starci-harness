@@ -3,6 +3,7 @@ answer: >-
   In a lane of the harness: the change, and in its last commit the version of that package alone with a `## <version>` section in its CHANGELOG, one line for what changed and `App
   follow-up:` with the edit an app has to make, or `none`. The CI train promotes and publishes it.
 rows:
+  - { when: "a package ships files from outside its folder, or what its build makes of them, as `@starci/hfs` ships `contexts/hfs` and the CLI `contexts/`, `flows/`, `hooks/` and `skills/`", then: "its `package.json` names those files or folders in `starci.builtFrom`, and a change of one is a change of the package: it raises the version and runs the tests of each package that needs it" }
   - { when: a package that does not need the new API, then: keeps its version }
   - { when: an app that uses it, then: raises the pin of the edited package only }
 held: [review]
