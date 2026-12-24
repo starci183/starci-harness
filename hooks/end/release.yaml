@@ -1,0 +1,21 @@
+when: the stage released, deployed or took back a version of an app or of the harness, restored its data or ran a job on it
+steps:
+  - do: "follow the run of this tag, by its commit and who started it, to its verdict: `gh run list --commit <sha>`, then `gh run watch <id>`; the preflight, the images and the job of each unit count too"
+  - do: "`git ls-remote origin main \"refs/tags/<tag>^{}\"` prints one commit twice, the one you released"
+  - run: starci app stack status --env <env>/<stack>    # what runs against the release that was accepted
+  - run: starci app stack verify --env <env>/<stack>    # the declared journeys, from outside and inside
+  - do: "read the migration and seed steps, the revision, how the services were swapped, and the name and version of every workload. What you could not read is named as missing, never taken for green"
+  - do: "the harness: every run of the commit of `main` is green, `npm view <package> version` answers the new version, and `main` stands in `dev` again"
+  - do: "red: read first what stands now, the release that was taken back to and the state of the migrations, and only then try again. The cause is mended in a stage of its own on `dev`"
+  - do: "the watcher of `dev` cannot run the release of an app: only then by hand. A worktree detached at the commit, apart from the running app; read the diff from `origin/main`, the pins, and that no tag of
+      this version exists. In it `starci npm ci`, `starci npm run codegen`, `starci npm run build:modules` (skip a script the app lacks, stop at a failure), `npx --no-install starci app check --release
+      --execute`. Its commit holds generated records only and the tag points at `HEAD`. Then `npx --no-install starci app release push --execute`. A refusal is mended on `dev`, and the commit is chosen again"
+  - do: "CI cannot run the train of the harness: only then by hand. In a clean checkout of the tip of `dev`, `starci release promote` says what the train would do. With `main` fast-forwarded to that commit
+      `starci check --release`, `starci release push`, then with `--execute`; wait until every run of the commit is green. `starci release publish` prints the plan: the owner says yes to those packages
+      and versions, then with `--execute`. Last `starci release back-merge --execute`"
+  - do: "production is down and CI cannot be waited for: the owner runs `starci app stack deploy --env <env>/<stack> --urgent --reason \"<what is broken>\" --execute`. Afterwards the full gate on that commit, by
+      the CI of its tag or `starci app check --release --backfill <tag>`"
+  - do: "a worktree you opened for a release by hand: `starci lane remove <worktree> --execute`, from outside it"
+  - do: "report the commit, the tag, the links of the runs, the revision that runs, the answer of each address, and what is open. A run that has not ended is reported as pending"
+stopped: "push nothing further. Report the step it stopped at, which version runs now, whether a migration or a backup ran, and what the owner has to decide; a worktree you opened stays, and is named"
+done: "the version stands on `main`, it runs in every unit it was meant for, and its journeys were checked there"
