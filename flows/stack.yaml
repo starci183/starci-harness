@@ -25,7 +25,7 @@ steps:
   - do: declare it in `application-stacks.yaml` first, then write the infra files, the runbook and the list of keys of each unit it runs in
   - do: "a database a Helm chart installs, or one outside: hook jobs with the ops `cli` image and `STARCI_DB_ARMED=1`, by weight. First `starci app db bootstrap --db-url-env
       <SUPERUSER_URL_ENV> --database <a>,<b> --execute`, naming only the databases of that server; then `starci app db adopt --if-pending --execute`; then `starci app db migrate
-      --execute`"
+      --execute`; last the same bootstrap once more, which gives the grants that waited for a table or a function (`code/be/database/grants`)"
   - do: "an installer that measures, copies or restores a database calls `npx --no-install starci app db size`, `starci app db dump --passphrase-env <NAME> --out <folder>` and `starci
       app db restore <file> --passphrase-env <NAME> --execute` in the `cli` image"
   - do: "a value of a secret is the owner's: give them the line `starci app secret set --env <unit> <member> <KEY>`, with `--from-host <KEY>` for a key this computer holds and `--ext

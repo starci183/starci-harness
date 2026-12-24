@@ -1,4 +1,4 @@
-when: you shoot and judge screens that run, and mend nothing
+when: you shoot and judge screens that run, and mend no code
 guideline:
   - { know: "the order of looking, what counts as a fault, how one is written, and where it is mended", where: ui/judge, missing: stop }
   - { know: "how the app's family, `sides.fe.grammar` in `hfs.json`, draws what stands there", where: grammar/<family>/look, missing: stop, cli: "starci check dna --url <url> --routes <route,...>" }
@@ -16,4 +16,4 @@ steps:
   - do: "a journey only a walk proves: `starci test uat <script.mjs> --forward <port> --env <NAME>`, with a script that writes nothing the owner has not allowed"
   - do: "the round passed and its pictures were compared with the frames of the canvas: set the page `matches` in `design.json`. The one who built the page never does"
   - do: "the canvas follows the mend, never the finding: `flows/fe-ui` changes the code, then the frames and the note, and the next round compares its pictures with those"
-  - do: say which records the round changed; they are files of the repository, and land with the change that mends the findings or by themselves
+  - do: "say which records the round changed. They land with this stage, whose hook is `worktree` (`every-task/stage`); mending the findings is a stage of its own"
