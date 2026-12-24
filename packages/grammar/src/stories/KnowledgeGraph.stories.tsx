@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { GRAPH_VIEW_DEFAULT_SETTINGS, KnowledgeGraph, type GraphViewSettings } from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
-import { HMS_BOUNDS, HMS_EDGES, HMS_NODES } from './hienMaiSpaGraph.js';
+import { SAMPLE_BOUNDS, SAMPLE_EDGES, SAMPLE_NODES } from './knowledgeGraphSample.js';
 import { GRAPH_LABELS, KNOWLEDGE_BOUNDS, KNOWLEDGE_EDGES, KNOWLEDGE_NODES, LOCAL_BOUNDS, LOCAL_EDGES, LOCAL_NODES } from './vaultFixtures.js';
 
 /**
@@ -55,7 +55,7 @@ export const HienMaiSpa: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => (
     <div style={{ height: '100vh' }}>
-      <KnowledgeGraph nodes={HMS_NODES} edges={HMS_EDGES} bounds={HMS_BOUNDS} labels={{ ...GRAPH_LABELS, minimap: 'Bản đồ thu nhỏ' }} />
+      <KnowledgeGraph nodes={SAMPLE_NODES} edges={SAMPLE_EDGES} bounds={SAMPLE_BOUNDS} labels={{ ...GRAPH_LABELS, minimap: 'Bản đồ thu nhỏ' }} />
     </div>
   ),
 };

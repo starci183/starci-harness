@@ -1,11 +1,11 @@
 import type { GraphViewBounds, GraphViewEdge, KnowledgeGraphNode } from '../core/ext/graph/index.js';
 
 /**
- * The Hiền Mai Spa brain as the NIVO server lays it out (0.64.53 story data): its 5 notes and the 10 services they link, each box sized by the server's box rule
+ * A sample knowledge graph as the NIVO server lays it out (0.64.53 story data): its 5 notes and the 10 services they link, each box sized by the server's box rule
  * (note 36 tall, chips 28, up to about 28 characters before the title is cut) and placed by its layout (no box overlaps another, no link runs through a box; mean
  * link about 200, 3 crossings). "Dịch vụ của spa" is the open note.
  */
-export const HMS_NODES: readonly KnowledgeGraphNode[] = [
+export const SAMPLE_NODES: readonly KnowledgeGraphNode[] = [
   {"id": "doc:bang-gia.md", "kind": "note" as const, "label": "Dịch vụ của spa", "x": 307.8, "y": 230.3, "width": 166, "height": 36, "isCurrent": true},
   {"id": "doc:dat-lich.md", "kind": "note" as const, "label": "Giờ mở cửa, đặt lịch và huỷ lịch", "x": 546.5, "y": 219.2, "width": 264, "height": 36},
   {"id": "doc:gioi-thieu.md", "kind": "note" as const, "label": "Giới thiệu Hiền Mai Spa", "x": 290.9, "y": 111.2, "width": 227, "height": 36},
@@ -23,7 +23,7 @@ export const HMS_NODES: readonly KnowledgeGraphNode[] = [
   {"id": "record:lieu-trinh-da-mun-5-buoi", "kind": "record" as const, "label": "Liệu trình da mụn 5 buổi", "x": 701.5, "y": 67.7, "width": 224, "height": 28}
 ];
 
-export const HMS_EDGES: readonly GraphViewEdge[] = [
+export const SAMPLE_EDGES: readonly GraphViewEdge[] = [
   {"source": "doc:bang-gia.md", "target": "doc:uu-dai.md"},
   {"source": "doc:bang-gia.md", "target": "doc:dat-lich.md"},
   {"source": "doc:bang-gia.md", "target": "record:facial-co-ban"},
@@ -47,4 +47,4 @@ export const HMS_EDGES: readonly GraphViewEdge[] = [
   {"source": "doc:uu-dai.md", "target": "record:lieu-trinh-da-mun-5-buoi"}
 ];
 
-export const HMS_BOUNDS: GraphViewBounds = {"left": -63.9, "top": 0, "width": 894, "height": 379.7};
+export const SAMPLE_BOUNDS: GraphViewBounds = {"left": -63.9, "top": 0, "width": 894, "height": 379.7};
