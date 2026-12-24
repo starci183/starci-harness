@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## Unreleased
 
+- Fixed: the CLI knows the harness checkout by what stays in it (`cli/package.json`, `contexts/README.md`, `packages/`), one test for the state folder, the app secrets, the machine store and `contexts anatomy`; no longer by `ops/checks.yaml` or `policy/quality.yaml`. A CLI that is not in a checkout and is about to start an empty state folder says so (`STATE_FOLDER_NEW`).
+  App follow-up: raise the CLI pin, before the harness checkout loses `ops/` or `policy/`; an older copy then finds neither the state nor an app's secrets.
 - Removed: `starci app sync`, `starci shape migrate` and `starci app secret migrate`. No command converts an app's code or writes its files from a template (HARNESS-CLI-10): `starci app check` prints the difference, or the whole text of a missing file, and the agent edits it. `dev sync` and `dev sync-runner` keep their names until they become `lane pull` and `lane pull-runner`.
 - Changed: a landing on dev whose lockfile names the local registry carries `[skip ci]`, says why and watches no run: GitHub cannot reach 127.0.0.1, so its `npm ci` could only fail. This holds for `lane gate --land`, `lane batch`, `hotfix land` and `dev promote`; the lane's `ci` verdict is `skipped`. main, a tag and a release refuse such a commit as before.
 

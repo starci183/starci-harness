@@ -1,6 +1,7 @@
-import { existsSync, readFileSync, statSync } from "node:fs"
+import { readFileSync, statSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { Refusal } from "../../shared/errors.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { loadPolicy, locateContexts } from "./policy.js"
 
 /**
@@ -80,10 +81,6 @@ export const secretHome = (key: string): string => `set ${key} in the harness .c
 
 /** The host key that holds the age identity apps' sealed members open with. */
 const AGE_IDENTITY_KEY = "SOPS_AGE_KEY"
-
-/** True when `dir` is a harness checkout: the folder that holds cli/, ops/checks.yaml and contexts/checks/quality.yaml. */
-const isHarnessCheckout = (dir: string): boolean =>
-    existsSync(join(dir, "cli")) && existsSync(join(dir, "ops", "checks.yaml")) && existsSync(join(dir, "policy", "quality.yaml"))
 
 /**
  * The harness home of a folder: the nearest ancestor of `from` (itself included) that is a harness checkout, or whose `.claude`
