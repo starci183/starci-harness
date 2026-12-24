@@ -11,10 +11,13 @@ This checkout, the **harness**, holds how StarCi work is done. What the work is 
    `hooks/start/` tells `worktree` from `small`; a stage that changes no file of a repository has only an end: `picture`, `report`, `release` or `healthy`. No flow fits: [flex](flows/flex.yaml).
    Whether a flow is needed may only show in the result of another, as `design` names the operations the code lacks: note it as possible, and take steps 5 and 6 for it when that result calls for it.
    **`small` has no flow**: skip 5, 6 and 8, but open the truth of what you change before you edit.
-5. **Gather the `guideline`** of every flow that is certain. A line says what to know and in `where` the folder of `contexts/` that answers it. `code/be/error` is listed in `contexts/index/part/code/be/error.md`, a folder
-   without a page of its own in the page of its domain, `contexts/index/part/<domain>.md`. Pick the questions that touch your task and open their yaml files: one holds a rule, or it says `free:` and what you may
-   choose. `missing: stop` means nothing begins without an answer, `leave` that the rest may go on; `cli` is the command that does or checks that very thing.
-6. **Fill the table in your plan**: the part, what must be known, where you found it, the result ([its form](contexts/every-task/needs.yaml)). Nothing is changed in a flow before both parts are settled for it.
+5. **Settle the `guideline`** of every flow that is certain, one line after the other. A line says what to know and in `where` the folder of `contexts/` that answers it, with a name in `<…>` for you to fill in.
+   Open that folder's page of the index: `code/be/error` has `contexts/index/part/code/be/error.md`, a folder without a page of its own stands in `contexts/index/part/<domain>.md`. Pick the questions there that
+   touch your task, open their yaml files, write the row, and only then take the next line. `missing: stop` means nothing begins without an answer, `leave` that the rest may go on; `cli` is the command that does or
+   checks that very thing.
+6. **The table stands in your plan** ([its form, with what counts as a row](contexts/every-task/needs.yaml)): the part, what must be known, where you found it, the result. Before the first edit each part of the
+   base context and every line has its row. The place of a line is a yaml file you opened, never a folder; the result is what it says for this task. A line the change does not touch says by which fact of the task, and lines
+   with the same fact share a row.
 7. **Begin**: the steps of `hooks/start/<hook>.yaml`, once.
 8. **Do the flows** one after the other, in the order of their `after`. A result calls for another flow, or you touch a file of one: add it, with steps 5 and 6, before you go on.
 9. **End**: the steps of `hooks/end/<hook>.yaml`, once. The work failed or stops halfway: do what it says in `stopped`.

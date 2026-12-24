@@ -22,6 +22,7 @@ steps:
   - do: "production is down and CI cannot be waited for: the owner runs `starci app stack deploy --env <env>/<stack> --urgent --reason \"<what is broken>\" --execute`. Afterwards the
       full gate on that commit, by the CI of its tag or `starci app check --release --backfill <tag>`"
   - do: "a worktree you opened for a release by hand: `starci lane remove <worktree> --execute`, from outside it"
-  - do: "report the commit, the tag, the links of the runs, the revision that runs, the answer of each address, and what is open. A run that has not ended is reported as pending"
+  - do: "report the table of `contexts/every-task/needs.yaml`, the commit, the tag, the links of the runs, the revision that runs, the answer of each address, and what is open. A run
+      that has not ended is reported as pending"
 stopped: "push nothing further. Report the step it stopped at, which version runs now, whether a migration or a backup ran, and what the owner has to decide; a worktree you opened stays, and is named"
 done: "the version stands on `main`, it runs in every unit it was meant for, and its journeys were checked there; or, where only `dev` moved, dev runs the pushed commit and what arrived was seen to work"

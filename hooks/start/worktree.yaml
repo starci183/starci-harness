@@ -1,5 +1,7 @@
 when: "the stage changes files of a repository, and `hooks/start/small` does not hold"
 steps:
+  - do: "look at your table (`contexts/every-task/needs.yaml`): a line of a flow without a row, or a row that names a folder or no result, goes back to step 5 of `AGENTS.md` before
+      anything here is run"
   - do: "`<branch>` is the one the work lands into: `dev`, unless `devSync.repos.<repo>.landInto` in `.config/settings.yaml` of the harness checkout names another
       (`contexts/lane/branch/integration-branch.yaml`)"
   - do: "`git fetch origin` in the repository, so that the worktree starts from the newest state"
