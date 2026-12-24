@@ -260,7 +260,7 @@
         color: var(--surface-foreground) !important;
     }
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-toast, .starci-core-toaster-more) { box-shadow: var(--overlay-shadow) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-toast[data-grammar-toast-ground="soft"] .starci-core-toast-title { color: var(--_overlay-soft-foreground) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-toast[data-grammar-toast-ground="soft"] :is(.starci-core-toast-title, .starci-core-toast-indicator) { color: var(--_overlay-tone) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-toast .starci-core-toast-description { color: var(--muted) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-toast .starci-core-toast-indicator { padding: 0.25rem !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-toast .starci-core-toast-glyph { inline-size: 1rem !important; block-size: 1rem !important; }

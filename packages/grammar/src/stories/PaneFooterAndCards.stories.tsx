@@ -65,7 +65,7 @@ export const NestedRowsHeightChain: Story = {
   ),
 };
 
-/** `measure="narrow"`: an order card in a chat bubble is capped at 30rem and stays at the start edge. */
+/** `measure="narrow"`: an order card is capped at 30rem and stays at the start edge. */
 export const NarrowMeasure: Story = {
   render: () => (
     <div style={{ width: 900, padding: 24 }}>

@@ -13,7 +13,7 @@ export type SurfaceCardHeight = "auto" | "fill"
  * same property.
  */
 
-/** `measure="narrow"`: the card is capped at 30rem (an order card in a chat bubble). */
+/** `measure="narrow"`: the card is capped at 30rem and stays at the start edge. */
 export const surfaceNarrowClassName = cn("starci-core-surface-card--narrow") ?? "starci-core-surface-card--narrow"
 /** Identifies the outer labelled surface-card anatomy. */
 export const surfaceCardClassName = cn("starci-core-surface-card") ?? "starci-core-surface-card"

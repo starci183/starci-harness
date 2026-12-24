@@ -5077,7 +5077,7 @@
         margin-inline: auto;
     }
 
-    /* measure="narrow" (0.37.5): an order card in a chat bubble is capped at 30rem and stays at the start edge (never centred like a form). */
+    /* measure="narrow" (0.37.5): an order card is capped at 30rem and stays at the start edge (never centred like a form). */
     .starci-core-surface-card.starci-core-surface-card--narrow {
         width: min(100%, var(--starci-core-narrow-measure)) !important;
     }
@@ -9858,19 +9858,19 @@
         white-space: nowrap !important;
     }
 
-    .starci-core-inline-status[data-tone="success"]{ color: var(--success) !important;
+    .starci-core-inline-status[data-tone="success"]{ color: var(--starci-core-soft-ink, var(--success)) !important;
     }
 
-    .starci-core-inline-status[data-tone="info"]{ color: var(--info) !important;
+    .starci-core-inline-status[data-tone="info"]{ color: var(--starci-core-soft-ink, var(--info)) !important;
     }
 
-    .starci-core-inline-status[data-tone="accent"]{ color: var(--accent) !important;
+    .starci-core-inline-status[data-tone="accent"]{ color: var(--starci-core-soft-ink, var(--accent)) !important;
     }
 
-    .starci-core-inline-status[data-tone="warning"]{ color: var(--warning) !important;
+    .starci-core-inline-status[data-tone="warning"]{ color: var(--starci-core-soft-ink, var(--warning)) !important;
     }
 
-    .starci-core-inline-status[data-tone="danger"]{ color: var(--danger) !important;
+    .starci-core-inline-status[data-tone="danger"]{ color: var(--starci-core-soft-ink, var(--danger)) !important;
     }
 
     .starci-core-inline-status[data-tone="pink"]{ color: var(--grammar-pink-soft-foreground) !important;

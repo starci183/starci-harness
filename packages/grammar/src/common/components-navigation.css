@@ -1410,11 +1410,11 @@
      * swapping it for the neutral hover fill.
      */
     .starci-core-data-table-row, .starci-core-data-table-list-row { --_row-ground: transparent; --_row-ground-ink: var(--foreground); }
-    .starci-core-data-table-row[data-ground-tone="accent"], .starci-core-data-table-list-row[data-ground-tone="accent"] { --_row-ground: var(--accent-soft); --_row-ground-ink: var(--accent-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="success"], .starci-core-data-table-list-row[data-ground-tone="success"] { --_row-ground: var(--success-soft); --_row-ground-ink: var(--success-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="info"], .starci-core-data-table-list-row[data-ground-tone="info"] { --_row-ground: var(--info-soft); --_row-ground-ink: var(--info-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="warning"], .starci-core-data-table-list-row[data-ground-tone="warning"] { --_row-ground: var(--warning-soft); --_row-ground-ink: var(--warning-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="danger"], .starci-core-data-table-list-row[data-ground-tone="danger"] { --_row-ground: var(--danger-soft); --_row-ground-ink: var(--danger-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="accent"], .starci-core-data-table-list-row[data-ground-tone="accent"] { --_row-ground: var(--accent-soft); --_row-ground-ink: var(--accent-soft-foreground); --starci-core-soft-ink: var(--accent-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="success"], .starci-core-data-table-list-row[data-ground-tone="success"] { --_row-ground: var(--success-soft); --_row-ground-ink: var(--success-soft-foreground); --starci-core-soft-ink: var(--success-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="info"], .starci-core-data-table-list-row[data-ground-tone="info"] { --_row-ground: var(--info-soft); --_row-ground-ink: var(--info-soft-foreground); --starci-core-soft-ink: var(--info-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="warning"], .starci-core-data-table-list-row[data-ground-tone="warning"] { --_row-ground: var(--warning-soft); --_row-ground-ink: var(--warning-soft-foreground); --starci-core-soft-ink: var(--warning-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="danger"], .starci-core-data-table-list-row[data-ground-tone="danger"] { --_row-ground: var(--danger-soft); --_row-ground-ink: var(--danger-soft-foreground); --starci-core-soft-ink: var(--danger-soft-foreground); }
 
     /*
      * A selected row is the accent soft pair: the `--accent-soft` fill and `--accent-soft-foreground` words in every cell, no bar on any edge. A pressable row under the pointer
@@ -1821,11 +1821,11 @@
         touch-action: manipulation;
     }
 
-    .starci-core-data-table-card[data-ground-tone="accent"] { --starci-core-row-ground: var(--accent-soft); --starci-core-row-ground-ink: var(--accent-soft-foreground); }
-    .starci-core-data-table-card[data-ground-tone="success"] { --starci-core-row-ground: var(--success-soft); --starci-core-row-ground-ink: var(--success-soft-foreground); }
-    .starci-core-data-table-card[data-ground-tone="info"] { --starci-core-row-ground: var(--info-soft); --starci-core-row-ground-ink: var(--info-soft-foreground); }
-    .starci-core-data-table-card[data-ground-tone="warning"] { --starci-core-row-ground: var(--warning-soft); --starci-core-row-ground-ink: var(--warning-soft-foreground); }
-    .starci-core-data-table-card[data-ground-tone="danger"] { --starci-core-row-ground: var(--danger-soft); --starci-core-row-ground-ink: var(--danger-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="accent"] { --starci-core-row-ground: var(--accent-soft); --starci-core-row-ground-ink: var(--accent-soft-foreground); --starci-core-soft-ink: var(--accent-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="success"] { --starci-core-row-ground: var(--success-soft); --starci-core-row-ground-ink: var(--success-soft-foreground); --starci-core-soft-ink: var(--success-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="info"] { --starci-core-row-ground: var(--info-soft); --starci-core-row-ground-ink: var(--info-soft-foreground); --starci-core-soft-ink: var(--info-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="warning"] { --starci-core-row-ground: var(--warning-soft); --starci-core-row-ground-ink: var(--warning-soft-foreground); --starci-core-soft-ink: var(--warning-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="danger"] { --starci-core-row-ground: var(--danger-soft); --starci-core-row-ground-ink: var(--danger-soft-foreground); --starci-core-soft-ink: var(--danger-soft-foreground); }
 
     .starci-core-data-table-cards[data-grammar-selecting="true"] .starci-core-data-table-list-select {
         position: relative;
