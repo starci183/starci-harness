@@ -1,0 +1,4 @@
+ask: What does a refused path in the tree mean?
+answer: >-
+  A slot that is `forbidden` or `external` names a mistake the gates refuse (a second tool config, an agent's scratch output, a plaintext secret);
+  its `goesTo` in `contexts/hfs/slots.yaml`, where present, says where the thing belongs.

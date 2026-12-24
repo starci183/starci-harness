@@ -1,0 +1,7 @@
+ask: What stands at the app root and what inside a side?
+answer: >-
+  Everything the declared sides share stands at the root: the one manifest and lockfile, `hfs.json`, CI, hooks, the stacks and the Work
+  (`.starcistacks`). A side holds its own code and tool configuration only; a root file inside a side is refused (`repo.side-root-forbidden`; Work
+  in a side is `HFS_WORK_IN_FE`). A side the project does not declare has no folder and no slot is required of it.
+why: One root is one place to declare, install, gate and record a feature that spans both sides.
+held: [R01]
