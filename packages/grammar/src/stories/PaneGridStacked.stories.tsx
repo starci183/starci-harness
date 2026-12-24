@@ -65,8 +65,8 @@ export const AsideThenWell: Story = {
 };
 
 /*
- * LAYOUT-8, when a list is bare and when it stands in a surface: beside the content it opens a list column is bare; alone in view (a phone) that column is the page, so the rows the
- * reader presses stand in one surface as tall as they are, with everything above them on the ground.
+ * LAYOUT-8, when a list is bare and when it stands in a surface: beside a pane that has a surface (the content it opens) a list column is bare. In every other pane without a
+ * surface the list keeps its own at every width: on a phone nothing stands beside the column, and two panes on the ground stay on it side by side.
  */
 const SESSIONS: ReadonlyArray<G.ListBoxItem> = [
   { id: 'video', label: 'Kịch bản video combo cổ vai gáy', description: 'Chờ bạn · 3 tin · bản 1 · 22/12', leading: <G.Avatar name="Claude" size="md" /> },
@@ -223,6 +223,65 @@ export const ListOnPageAndInCard: Story = {
       if (page === undefined || card === undefined) throw new Error('two lists');
       void expect(sheetOf(page)).toBe(true);
       void expect(sheetOf(card)).toBe(false);
+    });
+  },
+};
+
+/** Two panes without a surface, as a page where a problem is read beside its editor: one column on a phone, side by side when wide. */
+const GroundPanes = () => (
+  <G.Page chrome="panes" header={{ breadcrumbs: 'root', title: 'Bài tập ghép cặp' }}>
+    <G.PaneGrid label="Bài tập" areas={{ base: ['problem', 'work'], medium: ['problem work'] }} columns={{ base: ['fill'], medium: ['fill', 'fill'] }} rows={{ base: ['auto', 'auto'], medium: ['fill'] }}>
+      <G.Pane area="problem" content="full" label="Đề bài">
+        <G.PaneSection gap="section">
+          <G.Section kind="list" title="Bài liên quan" items={[pressRow('a', 'Hai số cộng lại'), pressRow('b', 'Dãy con dài nhất'), pressRow('c', 'Ngoặc hợp lệ')]} empty={<G.EmptyNotice message="Trống" />} />
+        </G.PaneSection>
+      </G.Pane>
+      <G.Pane area="work" content="full" label="Bài làm">
+        <G.PaneSection gap="section">
+          <G.Accordion label="Gợi ý" items={[{ id: 'one', title: 'Gợi ý 1', content: <G.Text>Đi từ hai đầu dãy.</G.Text> }, { id: 'two', title: 'Gợi ý 2', content: <G.Text>Ghi lại số đã gặp.</G.Text> }]} />
+        </G.PaneSection>
+      </G.Pane>
+    </G.PaneGrid>
+  </G.Page>
+);
+
+/** A chat workspace: the list column, the thread it opens (the pane with a surface) and a side pane of facts. */
+const ChatPanes = () => (
+  <G.Page chrome="panes" layout="workspace" header={{ breadcrumbs: 'root', title: 'Tin nhắn' }}>
+    <G.PaneGrid label="Tin nhắn" areas={{ base: ['list'], medium: ['list thread'], wide: ['list thread side'] }} columns={{ base: ['fill'], medium: ['list', 'fill'], wide: ['list', 'fill', 'list'] }}>
+      <G.Pane area="list" content="full" label="Cuộc trò chuyện"><G.PaneSection gap="section"><G.ListBox label="Cuộc trò chuyện" items={SESSIONS} selectionIndicator="none" defaultSelectedIds={['care']} /></G.PaneSection></G.Pane>
+      <G.Pane area="thread" label="Nội dung"><G.PaneSection align="center" grow><G.EmptyNotice message="Chọn một cuộc trò chuyện" /></G.PaneSection></G.Pane>
+      <G.Pane area="side" content="full" label="Khách hàng"><G.PaneSection><G.Section kind="list" title="Việc cần làm" items={[pressRow('call', 'Gọi lại khách'), pressRow('quote', 'Gửi báo giá')]} empty={<G.EmptyNotice message="Trống" />} /></G.PaneSection></G.Pane>
+    </G.PaneGrid>
+  </G.Page>
+);
+
+/** A width of its own round one page: the grid reads its own width, so both arrangements stand in one view. */
+const Width = ({ of, name, children }: { readonly of: 390 | 1440; readonly name: string; readonly children: ReactNode }) => (
+  <div data-case={`${name}-${String(of)}`} style={{ inlineSize: of, blockSize: 560, flex: 'none', display: 'flex', flexDirection: 'column' }}>{children}</div>
+);
+
+/** Where no pane has a surface the list and the accordion keep theirs at 390 and at 1440; beside the thread of a chat workspace the lists are bare. */
+export const SurfaceAtEveryWidth: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'max-content max-content', gap: 24, inlineSize: 'max-content' }}>
+      <Width of={390} name="ground"><GroundPanes /></Width>
+      <Width of={1440} name="ground"><GroundPanes /></Width>
+      <Width of={390} name="chat"><ChatPanes /></Width>
+      <Width of={1440} name="chat"><ChatPanes /></Width>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const at = (name: string, selector: string) => one(canvasElement, `[data-case="${name}"] ${selector}`);
+    await waitFor(() => {
+      for (const width of ['390', '1440']) {
+        void expect(sheetOf(at(`ground-${width}`, '.starci-core-section-list'))).toBe(true);
+        void expect(sheetOf(at(`ground-${width}`, '.starci-core-generic-accordion'))).toBe(true);
+      }
+      void expect(sheetOf(at('chat-390', '.starci-core-list-box'))).toBe(true);
+      void expect(sheetOf(at('chat-1440', '.starci-core-list-box'))).toBe(false);
+      void expect(sheetOf(at('chat-1440', '.starci-core-section-list'))).toBe(false);
     });
   },
 };
