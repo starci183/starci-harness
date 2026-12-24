@@ -1,0 +1,9 @@
+id: type.weight
+ask: Which weights does the Grammar use?
+scope: every grammar
+answer: >-
+  Regular for reading, medium for a title, a selected name, a key number and the main button. The heavier steps resolve to medium, so nothing is bold; a family may set the
+  current name in the `BottomNav` heavier.
+why: Every name in that bar is medium already, and the current one must read without colour.
+held: ["check:type"]
+view: { page: common.md, heading: Type, order: 65 }

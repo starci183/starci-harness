@@ -1,0 +1,11 @@
+id: type.level
+ask: Which heading does a block take at its depth?
+scope: every grammar
+rows:
+  - { when: "it is the page", then: "`title.page`" }
+  - { when: "it is a `Section`, a card or a bare `Heading` of level 2 or 3", then: "`title.section`, one inside another too" }
+  - { when: "it is a part inside an item, or an `Accordion` item", then: "`label.item`" }
+  - { when: "it is a `Disclosure`", then: "the disclosure's own label" }
+why: Text larger than the heading of its block reads as that heading. Mend it by raising the heading to its role or drawing the line in `body`, never by shrinking a heading.
+held: [DNA-COMMON-TYPE-NESTED-NOT-LARGER, DNA-COMMON-TYPE-SIBLINGS-SAME, starci-grammar/type-nesting]
+view: { page: common.md, heading: Type, order: 63 }

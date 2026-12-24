@@ -1,0 +1,8 @@
+id: heroui.reference-trust
+ask: When is the measured reference of HeroUI not to be trusted?
+scope: every grammar
+rows:
+  - { when: "its version is not the pin", then: "it is rebuilt before anything reads it" }
+  - { when: "a part is measured with no paint", then: "the generator is at fault; no finding on a component everybody uses is a warning, not a pass" }
+held: [DNA-COMMON-VENDOR-PARITY]
+view: { page: heroui.md, heading: "The vendor reference is generated, not kept here", order: 911 }

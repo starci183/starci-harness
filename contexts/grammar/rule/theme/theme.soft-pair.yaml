@@ -1,0 +1,9 @@
+id: theme.soft-pair
+ask: Who sets the soft pair of a tone?
+scope: every grammar
+answer: >-
+  Common, never an app or a family. `src/common/tones-soft.css` derives `x-soft`, `x-soft-foreground` and `x-soft-hover` from the tone `x`, solid and mirrored in dark, and declares
+  them important, so a soft line of an app never decides the look.
+held: [starci-grammar/brand-theme-props, "check:tones"]
+see: [tone.by-ground]
+view: { page: theme-contract.md, heading: Hard boundaries, order: 22 }

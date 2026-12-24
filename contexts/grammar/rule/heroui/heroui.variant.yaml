@@ -1,0 +1,9 @@
+id: heroui.variant
+ask: What does a variant of HeroUI say?
+scope: every grammar
+rows:
+  - { when: "Button, Chip, Badge", then: "emphasis: how loudly it asks for attention, from a filled accent down to nothing" }
+  - { when: "a status component with a `color` or `status`", then: "that prop says which fact, `variant` how loud it is" }
+  - { when: "Card, Accordion, Alert, Popover, Modal, Drawer, Dropdown, Select, a picker", then: "the level of a surface, not an emphasis" }
+  - { when: "`secondary` on a field, Tabs or Table", then: "the look inside a surface, where a white fill or a tray would vanish or double up" }
+view: { page: heroui.md, heading: The ideas of HeroUI, order: 2 }

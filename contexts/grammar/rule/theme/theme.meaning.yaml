@@ -1,0 +1,7 @@
+id: theme.meaning
+ask: May a meaning tone follow the accent?
+scope: every grammar
+answer: Never. `--info`, `--success`, `--warning` and `--danger` are colours of their own.
+why: A brand in red would otherwise turn every notice red.
+held: [review]
+view: { page: theme-contract.md, heading: Hard boundaries, order: 23 }

@@ -1,0 +1,11 @@
+id: theme.place
+ask: Where does an app change the paint of the Grammar?
+scope: every grammar
+rows:
+  - { when: "the value is the product's own, known when it is built", then: "`theme.css` of the app, public tokens on `:root`, `.light` and `.dark`" }
+  - { when: "the value is the accent of a tenant, known at run time", then: "`<BrandTheme accent>`" }
+  - { when: "the app wants a family's default palette", then: "nothing; it imports the family's `theme.css`" }
+  - { when: "anywhere else", then: "never" }
+held: [starci/theme-layer-shape, starci-grammar/brand-theme-props]
+see: [theme.brand, theme.public]
+view: { page: theme-contract.md, heading: The two-place override rule, order: 10 }

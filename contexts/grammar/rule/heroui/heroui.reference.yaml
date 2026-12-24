@@ -1,0 +1,9 @@
+id: heroui.reference
+ask: Where do the exact facts of HeroUI come from?
+scope: every grammar
+answer: >-
+  From the installed packages at the pinned version, measured by a generator into an untracked cache for that version: parts, slots, classes, defaults, closed values, paint and
+  ARIA roles. Nobody writes them by hand and no context repeats them.
+why: The cache covers every component, wrapped or not, so "may a grammar use it" always has an answer.
+held: [DNA-COMMON-VENDOR-PARITY]
+view: { page: heroui.md, heading: "The vendor reference is generated, not kept here", order: 910 }

@@ -1,0 +1,7 @@
+id: heroui.split
+ask: Why can a grammar re-skin HeroUI without touching its anatomy?
+scope: every grammar
+answer: >-
+  Each component is a root with named parts whose behaviour comes from React Aria, and its paint is CSS that reads semantic variables. A grammar binds the variables and leaves
+  the parts alone.
+view: { page: heroui.md, heading: The ideas of HeroUI, order: 1 }

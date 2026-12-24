@@ -1,0 +1,6 @@
+id: type.depth
+ask: How many type levels may one view show?
+scope: every grammar
+answer: At most four. A heading that repeats the title of the tab or the page becomes a caption, never a level of its own.
+held: [review]
+view: { page: common.md, heading: Type, order: 64 }

@@ -1,0 +1,6 @@
+id: lint.source
+ask: Which lint judges the Grammar's own source?
+scope: every grammar
+answer: "`packages/grammar/scripts/lint`, run by `npm test` of the package: ESLint over the components, Stylelint over the sheets."
+held: ["npm test of @starci/grammar"]
+view: { page: common.md, heading: Lint, order: 131 }

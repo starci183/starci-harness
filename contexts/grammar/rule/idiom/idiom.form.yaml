@@ -1,0 +1,6 @@
+id: idiom.form
+ask: How is a step that asks for input laid out?
+scope: every grammar
+answer: A `Form` with its fields in one column, the sentence of the status, then one commit. Other ways onward follow as text actions, never as a second commit.
+held: [starci-fe/single-commit-per-render]
+view: { page: common.md, heading: Idioms, order: 104 }

@@ -1,0 +1,6 @@
+id: idiom.art-band
+ask: Where does generated art stand on a surface?
+scope: every grammar
+answer: In a band of its own from edge to edge, at the picture's own ratio, with no frame inside. Decorative art is hidden from assistive technology.
+held: [review]
+view: { page: common.md, heading: Idioms, order: 103 }

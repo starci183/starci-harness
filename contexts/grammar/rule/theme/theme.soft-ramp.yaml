@@ -1,0 +1,8 @@
+id: theme.soft-ramp
+ask: What may the soft ramps paint?
+scope: every grammar
+answer: >-
+  Marks only: chips, badges, dots and other small marks of a tone. A card, a tile, a pane, a panel or any large area takes the surface tokens of the palette.
+why: The ramps carry a hue, the neutral one too, so a soft ground would tint a whole region off the palette.
+held: [starci-grammar/soft-ground]
+view: { page: theme-contract.md, heading: Hard boundaries, order: 24 }

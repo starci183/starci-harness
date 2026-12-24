@@ -1,0 +1,6 @@
+id: type.reading
+ask: Which type roles does long prose take?
+scope: every grammar
+answer: "`reading.title` and `reading.body`, for a lesson or an article that somebody reads through; `Markdown kind=\"article\"` draws both. Never the console's own copy."
+held: [DNA-COMMON-TYPE-LEAD-PAGE-ONLY, DNA-COMMON-MARKDOWN-ARTICLE-READING-SCALE]
+view: { page: common.md, heading: Type, order: 62 }

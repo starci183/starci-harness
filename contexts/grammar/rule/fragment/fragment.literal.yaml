@@ -1,0 +1,8 @@
+id: fragment.literal
+ask: Which style rules hold in a Fragment stylesheet?
+scope: every grammar
+rows:
+  - { when: "the rule judges the look: tokens, brand values, spacing, corners, breakpoints, class selectors", then: "it is off; raw values are the app's own inside its region" }
+  - { when: "the rule guards the build: importance, inline switches, token definitions, private tokens, sources, CSS modules", then: "it holds" }
+held: ["@starci/stylelint-canon"]
+view: { page: common.md, heading: The Fragment stylesheet, order: 92 }

@@ -1,0 +1,6 @@
+id: heroui.arrangement
+ask: Where does a grammar say how it arranges a part of HeroUI?
+scope: every grammar
+answer: In the defaults of its DNA, the side of an indicator, separators, the size of icons and the density. It is never inferred from CSS.
+held: [DNA-COMMON-VENDOR-PARITY]
+view: { page: heroui.md, heading: What a grammar keeps, order: 12 }

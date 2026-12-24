@@ -1,0 +1,9 @@
+id: fragment.use
+ask: When does an app use Fragment?
+scope: every grammar
+answer: >-
+  As the last resort, when no component of the Grammar fits: a region where the app writes any markup and any class and uses any library. It names its `reason`, and it is the
+  same in every grammar because it adds no paint.
+held: [DNA-COMMON-FRAGMENT-REASON]
+see: [fragment.graph, fragment.library]
+view: { page: common.md, heading: Fragment, order: 80 }

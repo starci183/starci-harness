@@ -1,0 +1,8 @@
+id: fragment.lint
+ask: What does the Grammar lint say inside a Fragment?
+scope: every grammar
+answer: >-
+  Nothing in its subtree, and nothing about an import or a class-name constant that only the region reads. Outside it every rule stays. The inventory lists each use and is a
+  report, never a finding.
+held: ["@starci/eslint-grammar/lib/fragment.mjs"]
+view: { page: common.md, heading: Fragment, order: 84 }

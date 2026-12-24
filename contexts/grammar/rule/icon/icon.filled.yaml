@@ -1,0 +1,6 @@
+id: icon.filled
+ask: When is an icon filled?
+scope: every grammar
+answer: Never. A current, selected or active state is shown by colour and ground.
+held: [starci-grammar/outline-icons-only]
+view: { page: common.md, heading: Icons, order: 73 }

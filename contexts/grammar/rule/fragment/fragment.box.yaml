@@ -1,0 +1,6 @@
+id: fragment.box
+ask: Which element does Fragment draw?
+scope: every grammar
+answer: "None, only its children. With `box=\"fill\"` it draws one plain block that fills a host slot (a grid cell, a flex row, a frame of fixed height), so no app opens a layer of the Grammar for that."
+held: [DNA-COMMON-FRAGMENT-FILL-BOX]
+view: { page: common.md, heading: Fragment, order: 81 }

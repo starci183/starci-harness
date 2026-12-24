@@ -1,0 +1,6 @@
+id: idiom.whole
+ask: When is a composition an idiom?
+scope: every grammar
+answer: Once it was chosen twice for the same job. It is then taken whole, since half of a relationship is another shape.
+held: [review]
+view: { page: common.md, heading: Idioms, order: 100 }

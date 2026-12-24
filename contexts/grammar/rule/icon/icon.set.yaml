@@ -1,0 +1,8 @@
+id: icon.set
+ask: Which glyphs does the Grammar draw itself?
+scope: every grammar
+answer: >-
+  Outline glyphs through `Icon`: Tabler (`src/core/leaf/Icon/tabler.tsx`), and Heroicons (`heroicons.tsx`) for the mark of a state, such as a check, a cross or a warning. Where
+  neither has one, the part is designed again; a typed character is never a glyph.
+held: [review, starci-grammar/no-typed-arrow, starci-grammar/outline-icons-only]
+view: { page: common.md, heading: Icons, order: 70 }

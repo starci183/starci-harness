@@ -1,0 +1,8 @@
+id: shape.settings
+ask: How is a settings or profile form composed?
+scope: every grammar
+answer: >-
+  One `Form` with a `Fieldset` for each named group and one commit after the last. Short fields that pair stand in a `Grid kind="form"`, a value the product holds is a
+  `CopyField`. A switch applies at once, a checkbox goes with the form.
+held: [review]
+view: { page: common.md, heading: Playbook shapes, order: 122 }

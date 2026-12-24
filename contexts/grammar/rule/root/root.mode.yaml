@@ -1,0 +1,8 @@
+id: root.mode
+ask: Who sets light or dark?
+scope: every grammar
+answer: The app, with the class `.dark` on `html`. The root stamps no mode and declares no theme token.
+held: [review]
+view:
+  - { page: common.md, heading: One root, order: 44 }
+  - { page: theme-contract.md, heading: Who sets a value, order: 31 }

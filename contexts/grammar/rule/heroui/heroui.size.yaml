@@ -1,0 +1,9 @@
+id: heroui.size
+ask: Why does the Grammar not take the sizes of HeroUI?
+scope: every grammar
+answer: >-
+  HeroUI sizes each family on its own: buttons step down on a desktop, single-line fields stand one step under a button, and chips and glyphs have scales of their own. A mixed row
+  then never lines up. Only its Avatar is on a ladder of 8, so the house ladder follows that one.
+held: [starci-grammar/one-control-size]
+see: [token.size]
+view: { page: heroui.md, heading: How sizes align, order: 900 }

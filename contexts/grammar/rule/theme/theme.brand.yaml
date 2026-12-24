@@ -1,0 +1,8 @@
+id: theme.brand
+ask: What does BrandTheme derive from an accent?
+scope: every grammar
+answer: >-
+  Every accent token, in light and dark: the fill and its words, the hover, the soft pair, the focus ring and the dot, each derived to read on its ground. It takes one stored hex
+  and no look of a surface or a component.
+held: [types, starci-grammar/brand-theme-props]
+view: { page: theme-contract.md, heading: The two-place override rule, order: 11 }

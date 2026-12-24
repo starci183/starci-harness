@@ -1,0 +1,8 @@
+id: shape.question
+ask: How is a screen with one question composed?
+scope: every grammar
+answer: >-
+  Progress from a real count, the prompt as the heading, each choice a full-width row of a radio or checkbox group, and one commit at the bottom that stays disabled until a
+  choice exists. The outcome is an Alert above it; a wrong answer is an outcome, never a field error.
+held: [review]
+view: { page: common.md, heading: Playbook shapes, order: 123 }
