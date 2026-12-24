@@ -1581,7 +1581,6 @@ slots:
     allows:
       - application-stacks.yaml
       - images/<name>/**
-      - hosts/<name>.yaml # the host files of the VPSes the app runs on: starci host plan|apply|status (contexts/harness/host-config.md)
       - <env>/<stack>/.gitkeep # a stack folder holding only .gitkeep is a planned placeholder
       - <env>/<stack>/README.md
       - <env>/<stack>/environment.json

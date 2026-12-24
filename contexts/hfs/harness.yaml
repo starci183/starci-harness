@@ -207,24 +207,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            catalog-test.ts, catalog.test.ts, catalog.ts, edge.ts, host-config.test.ts, host.ts, mirror.test.ts, model.ts, probe.ts,
-            registry-backups.test.ts, schema.ts, sso.test.ts, sso.ts
-          ]
-      - path: cli/src/core/host-config/fixtures/
-        until: "2027-01-31"
-        owner: the move of cli/src/core
-        why: moves to its place after nivoos v0.0.47, in one lane
-        files:
-          [
-            box-1.yaml
-          ]
-      - path: cli/src/core/host-config/providers/
-        until: "2027-01-31"
-        owner: the move of cli/src/core
-        why: moves to its place after nivoos v0.0.47, in one lane
-        files:
-          [
-            catalog.ts, docker.ts, index.ts, k3s.ts, libvirt.ts, monitor.ts
+            catalog.test.ts, catalog.ts
           ]
       - path: cli/src/core/host/
         until: "2027-01-31"
@@ -232,7 +215,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            backup.ts, catalog.ts, config.ts, doctor.ts, down.ts, guard.ts, install.ts, machine.ts, runners.ts, uninstall.ts, up.ts
+            backup.ts, doctor.ts, down.ts, guard.ts, install.ts, machine.ts, runners.ts, uninstall.ts, up.ts
           ]
       - path: cli/src/core/hotfix/
         until: "2027-01-31"

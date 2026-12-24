@@ -34,10 +34,6 @@ exceptions:
     why: one command that does the work of several; it becomes an orchestrator (app check first, the others after nivoos v0.0.47)
     commands: [app check, app release, lane batch, lane gate]
   - rule: HARNESS-CLI-6
-    why: only reads; removed when cli/src/core moves, its answer read from the file, git, gh, docker or the state database
-    commands:
-      - host plan
-  - rule: HARNESS-CLI-6
     why: only reads, but who still calls it decides whether it goes
     commands: [app artifact, app slot, lane into, release affected, vps scan]
   - rule: HARNESS-CLI-10

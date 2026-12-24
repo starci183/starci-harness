@@ -46,8 +46,6 @@ import { contextsAnchorVerb } from "./core/contexts/anchors-verb.js"
 import { contextsSearchVerb } from "./core/contexts/search.js"
 import { connectTelegramVerb } from "./core/connect/telegram.js"
 import { hostBackupVerb } from "./core/host/backup.js"
-import { hostApplyVerb, hostPlanVerb } from "./core/host/config.js"
-import { hostCatalogVerb } from "./core/host/catalog.js"
 import { hostGuardVerb } from "./core/host/guard.js"
 import { hostUpVerb } from "./core/host/up.js"
 import { hostDownVerb } from "./core/host/down.js"
@@ -158,9 +156,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     contextsAnchorVerb,
     contextsSearchVerb,
     connectTelegramVerb,
-    hostPlanVerb,
-    hostApplyVerb,
-    hostCatalogVerb,
     hostGuardVerb,
     hostUpVerb,
     hostDownVerb,
