@@ -57,7 +57,7 @@ function packDryRun(t: TestContext): string {
     fs.rmSync(scratch, { recursive: true, force: true });
   });
   const repository = path.resolve(ROOT, '..', '..');
-  const sources = execFileSync('git', ['ls-files', '-z', '--', 'packages/hfs', 'contexts/hfs'], { cwd: repository, encoding: 'utf8' }).split('\0').filter(Boolean);
+  const sources = execFileSync('git', ['ls-files', '-z', '--', 'packages/hfs', 'contexts/hfs', 'contexts/code/fe/folder'], { cwd: repository, encoding: 'utf8' }).split('\0').filter(Boolean);
   for (const source of sources) {
     const target = path.join(scratch, source);
     fs.mkdirSync(path.dirname(target), { recursive: true });
