@@ -45,8 +45,8 @@ void test("contexts/harness/cli/imports.yaml: a group never names another group'
     await one("command/version.ts", 'import { npmCi } from "./npm/ci.js"', /^contexts\/harness\/cli\/imports\.yaml: the group version never imports a file of the group npm/)
 })
 
-void test("contexts/harness/cli/imports.yaml: a command imports shared/, its own files, packages and, until it is empty, core/", async () => {
-    assert.deepEqual(await lint("command/docker/build.ts", ['import { run } from "../../shared/heavy/index.js"', 'import { words } from "./words.js"', 'import { parse } from "yaml"', 'import { serverBooking } from "../../core/resources/server-booking.js"', 'const text = "../npm is a folder"', 'await import("@starci/hfs")'].join("\n")), [])
+void test("contexts/harness/cli/imports.yaml: a command imports shared/, its own files and packages", async () => {
+    assert.deepEqual(await lint("command/docker/build.ts", ['import { run } from "../../shared/heavy/index.js"', 'import { words } from "./words.js"', 'import { parse } from "yaml"', 'const text = "../npm is a folder"', 'await import("@starci/hfs")'].join("\n")), [])
 })
 
 void test("contexts/harness/cli/imports.yaml: a command takes the registry from its context; a spec may read it", async () => {
@@ -54,14 +54,14 @@ void test("contexts/harness/cli/imports.yaml: a command takes the registry from 
     assert.deepEqual(await lint("command/check/registry.test.ts", 'import { ALL_VERBS } from "../../registry.js"'), [])
 })
 
-void test("contexts/harness/cli/imports.yaml: shared/ never imports command/, core/, the registry or main", async () => {
+void test("contexts/harness/cli/imports.yaml: shared/ never imports command/, the registry or main", async () => {
     for (const [text, other] of [
         ['import { npmCi } from "../command/npm/ci.js"', "command"],
-        ['export * from "../core/resources/heavy.js"', "core"],
+        ['export * from "../command/lane/gate.js"', "command"],
         ['await import("../registry.js")', "registry"],
         ['import "../main.js"', "main"],
     ] as const) await one("shared/exec.ts", text, new RegExp(`^contexts/harness/cli/imports.yaml: shared/ never imports ${other} .*move the shared part into shared/`))
-    await one("shared/heavy/index.ts", 'import { withHeavySlot } from "../../core/resources/heavy.js"', /^contexts\/harness\/cli\/imports\.yaml: shared\/ never imports core/)
+    await one("shared/heavy/index.ts", 'import { gateLines } from "../../command/lane/gate.js"', /^contexts\/harness\/cli\/imports\.yaml: shared\/ never imports command/)
     assert.deepEqual(await lint("shared/heavy/index.ts", 'import { runTool } from "../exec.js"\nimport { open } from "./ledger.js"'), [])
 })
 

@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { asToolRun, run as runHeavy } from "../heavy/index.js"
 import { captureTool } from "../exec.js"
-import { installPackage, tail } from "../../core/deps/packages.js"
+import { installPackage, tail } from "../packages/packages.js"
 
 /** One step of the gate: where it runs and what it runs. */
 export interface GateStep {

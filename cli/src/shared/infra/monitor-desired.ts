@@ -1,12 +1,12 @@
 import { join } from "node:path"
 import { stateBase } from "../state/ledger.js"
-import { heldLine, registeredRoots, routableAlerts, serverAlerts, serverRecipientOf } from "../../core/infra/alerts.js"
-import type { ServerAlerts } from "../../core/infra/alerts.js"
-import { loadMonitorComponents, monitorBudget, monitorDir, monitorImages, monitorUpPlan, renderMonitor, selectComponents } from "../../core/infra/monitor.js"
-import type { MonitorRender, MonitorTarget, StackName } from "../../core/infra/monitor.js"
-import type { VpsPlan } from "../../core/infra/plan.js"
-import { inventoryDir, loadServer, loadVpsPolicy } from "../../core/infra/policy.js"
-import type { ManagedServer, VpsPolicy } from "../../core/infra/policy.js"
+import { heldLine, registeredRoots, routableAlerts, serverAlerts, serverRecipientOf } from "./alerts.js"
+import type { ServerAlerts } from "./alerts.js"
+import { loadMonitorComponents, monitorBudget, monitorDir, monitorImages, monitorUpPlan, renderMonitor, selectComponents } from "./monitor.js"
+import type { MonitorRender, MonitorTarget, StackName } from "./monitor.js"
+import type { VpsPlan } from "./plan.js"
+import { inventoryDir, loadServer, loadVpsPolicy } from "./policy.js"
+import type { ManagedServer, VpsPolicy } from "./policy.js"
 
 /** What `vps up` renders for a server (or the local swarm): the components, their budget, the alert bots, the files and the plan. */
 export interface MonitorRun {

@@ -51,10 +51,10 @@ const groupOf = (path: string): string | undefined => {
     return name === "" ? undefined : name
 }
 
-/** Why `from` may not name `to`, or undefined when it may. core/ is the old place: closed to new files, and no import in or into it is judged until it is empty. */
+/** Why `from` may not name `to`, or undefined when it may. */
 const importProblem = (from: string, to: string): string | undefined => {
     if (from.startsWith("shared/")) {
-        const other = /^(command|core)\//.exec(to)?.[1] ?? /^(main|registry)\.[a-z]+$/.exec(to)?.[1]
+        const other = /^(command)\//.exec(to)?.[1] ?? /^(main|registry)\.[a-z]+$/.exec(to)?.[1]
         return other === undefined ? undefined : `contexts/harness/cli/imports.yaml: shared/ never imports ${other} (${to}). Take what you need as an argument the caller hands in, or move the shared part into shared/`
     }
     const group = groupOf(from)

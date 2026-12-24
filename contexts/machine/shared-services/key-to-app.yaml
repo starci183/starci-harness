@@ -3,4 +3,4 @@ answer: >-
   As its own sealed copy (`project/secrets/sealed-form`): the grant opens the sealed file of the server and seals the key into the member `ai` of the
   environment, reaching no server. The app's deploy turns it into its own versioned Swarm secret (`<stack>-embeddings-api-key-v<hash>`). The key is declared
   in the environment's `secrets:` of `application-stacks.yaml`, as the grant prints it.
-held: ['cli/src/core/infra/services.ts']
+held: ['cli/src/shared/infra/services.ts']

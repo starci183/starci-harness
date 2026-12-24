@@ -146,7 +146,7 @@ test('no template names an app command that does not exist', () => {
     return [...text.matchAll(/\bstarci app ([a-z][a-z-]*)/g)].map(([, verb = '']) => ({ file: entry.name, verb }));
   });
   assert.ok(named.length > 0);
-  // These two are commands of the CLI alone (cli/src/core/app/).
+  // These two are commands of the CLI alone (cli/src/command/app/).
   const known = [...VERBS, 'push', 'master-plan'];
   assert.deepEqual(named.filter(({ verb }) => !known.includes(verb)), []);
 });

@@ -1,4 +1,4 @@
 ask: Why does the computer run out of memory while RAM is free?
 answer: "The WSL machine of Docker keeps the page cache of Linux as committed memory, so Windows says the paging file is too small. The harness writes `autoMemoryReclaim=dropcache` into
   `%UserProfile%/.wslconfig` and keeps every other key. It holds after the owner's next `wsl --shutdown`, which the harness never runs."
-held: [cli/src/core/services/wsl-config.ts]
+held: [cli/src/command/vps/wsl-config.ts]

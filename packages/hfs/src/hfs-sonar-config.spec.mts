@@ -13,7 +13,7 @@ import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 
 const propertiesOf = (text: string) => new Map<string, string[]>(text.split('\n').filter((line: string) => /^sonar\.[\w.]+=/.test(line)).map((line: string): [string, string[]] => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1).split(',')]));
 
-// The harness gate (cli/src/core/check/sonar-properties.ts) reads a `sonar.exclusions` entry as no widening only when it names a
+// The harness gate (cli/src/command/check/sonar-properties.ts) reads a `sonar.exclusions` entry as no widening only when it names a
 // build or dependency folder, or when it moves a test pattern `sonar.test.inclusions` also names out of the sources while
 // `sonar.tests` covers every source folder: Sonar refuses a file indexed as both source and test, so the move is required.
 test(`the render excludes only tests it analyses as tests and build or dependency folders`, () => {

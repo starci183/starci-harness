@@ -2,5 +2,5 @@ ask: Which tests do I run while I change the harness?
 answer: "While you edit only the spec you wrote or changed. The gate of the lane runs the `npm test` of each package the lane changed and of those that depend on it; CI runs the rest, the specs of the CLI included."
 rows:
   - { when: "you wrote or changed a spec", then: "that one file, to see it fail and then pass" }
-held: ["cli/src/core/release/gate.ts", review]
+held: ["cli/src/command/check/check.ts", review]
 see: [lane/check/while-you-edit, lane/check/harness-gate]

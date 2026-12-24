@@ -43,15 +43,6 @@ export const CATALOG = {
         "json": "flag"
       }
     },
-    "doctor": {
-      "verbs": {},
-      "self": {
-        "summary": "check Node, git, npm, and gh on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starcistacks Work",
-        "flags": [],
-        "positional": [],
-        "json": "flag"
-      }
-    },
     "release": {
       "verbs": {
         "publish": {
@@ -1466,7 +1457,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "doctor": {
-          "summary": "read a machine's role services with one real call per service, report config and image drift as read-only findings, and check embedding vector parity across machines",
+          "summary": "judge the tools of this computer (Node, git, npm; for local) and read a machine's role services with one real call per service, report config and image drift as read-only findings, and check embedding vector parity across machines",
           "flags": [
             {
               "name": "host",

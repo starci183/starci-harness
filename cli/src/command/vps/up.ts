@@ -1,15 +1,15 @@
-import { awaitHealthy, machineStatus, openReach } from "../../core/host/machine.js"
-import type { MachineStatus } from "../../core/host/machine.js"
-import { edgeAddressOf, loadVpsPolicy, locateFleetInfra } from "../../core/infra/policy.js"
-import { serviceNames } from "../../core/infra/services.js"
-import { loadHost } from "../../core/services/host.js"
-import { machineScope, planUp, removeStep, runUpPlan } from "../../core/services/host-machine.js"
-import type { MachineScope, ServiceState, UpHooks, UpOutcome, UpStep } from "../../core/services/host-machine.js"
-import { canonicalService, loadHostRoles, placementOf, roleService, serviceIds } from "../../core/services/host-roles.js"
-import type { HostRoles, Placement, Site } from "../../core/services/host-roles.js"
-import { LOCAL, machineSettingCall, siteOf } from "../../core/services/machines.js"
-import { ensureWslReclaim } from "../../core/services/wsl-config.js"
-import { EXECUTE, OWNER } from "../../core/vps/shared.js"
+import { awaitHealthy, machineStatus, openReach } from "../../shared/services/machine.js"
+import type { MachineStatus } from "../../shared/services/machine.js"
+import { edgeAddressOf, loadVpsPolicy, locateFleetInfra } from "../../shared/infra/policy.js"
+import { serviceNames } from "../../shared/infra/services.js"
+import { loadHost } from "../../shared/services/host.js"
+import { machineScope, planUp, removeStep, runUpPlan } from "../../shared/infra/host-machine.js"
+import type { MachineScope, ServiceState, UpHooks, UpOutcome, UpStep } from "../../shared/infra/host-machine.js"
+import { canonicalService, loadHostRoles, placementOf, roleService, serviceIds } from "../../shared/infra/host-roles.js"
+import type { HostRoles, Placement, Site } from "../../shared/infra/host-roles.js"
+import { LOCAL, machineSettingCall, siteOf } from "../../shared/config/machines.js"
+import { ensureWslReclaim } from "./wsl-config.js"
+import { EXECUTE, OWNER } from "./shared.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbContext, VerbResult } from "../../shared/verb.js"
@@ -270,7 +270,7 @@ export const vpsUpVerb = defineVerb({
             lines.push(address.line)
             red = address.red
         }
-        // This machine's WSL gives its page cache back (core/services/wsl-config.ts); it applies after the next WSL restart, which the owner runs.
+        // This machine's WSL gives its page cache back (command/vps/wsl-config.ts); it applies after the next WSL restart, which the owner runs.
         const wsl = flags.id === LOCAL ? ensureWslReclaim(flags.execute) : undefined
         if (wsl !== undefined && wsl.state !== "not windows") lines.push(`  wsl: ${wsl.note}`)
         return { data: { ...up, ...(wsl === undefined ? {} : { wsl }) }, message: lines.join("\n"), ...(red ? { exitCode: 1 } : {}) }

@@ -4,7 +4,7 @@ import { Refusal } from "../../shared/errors.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { formatTable } from "../../shared/output.js"
 import { defineVerb } from "../../shared/verb.js"
-import { PORT, registryUrl } from "../../core/deps/local-registry.js"
+import { PORT, registryUrl } from "../../shared/packages/local-registry.js"
 import { publishDev } from "../../shared/release/dev-publish.js"
 import type { DevPublishData } from "../../shared/release/dev-publish.js"
 

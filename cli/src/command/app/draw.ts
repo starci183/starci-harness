@@ -1,5 +1,5 @@
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
-import { FORWARDED, runHfs } from "../../core/app/hfs.js"
+import { FORWARDED, runHfs } from "../../shared/hfs/hfs.js"
 
 /** `starci app draw <shot>`: the one way a project's pictures are drawn (contexts/media/brand/one-road.yaml). */
 export const appDrawVerb = defineVerb({

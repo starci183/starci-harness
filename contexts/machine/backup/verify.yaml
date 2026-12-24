@@ -3,4 +3,4 @@ answer: >-
   The greatest dump tag, artifact `application/vnd.starci.db-backup` with one `application/age` layer, matching the registry's digest and size and
   beginning as an age file. A tag already held under another digest is an error and neither copy is replaced. Copies beyond `keep` go only after a
   verified pull.
-held: [cli/src/core/services/backup-pull.ts]
+held: [cli/src/shared/services/backup-pull.ts]

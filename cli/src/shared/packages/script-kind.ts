@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
 import { basename, dirname, join } from "node:path"
-import { readManifest } from "../../core/deps/packages.js"
-import type { Manifest } from "../../core/deps/packages.js"
+import { readManifest } from "./packages.js"
+import type { Manifest } from "./packages.js"
 import type { Kind } from "../heavy/index.js"
 
 /** The scripts whose name says what they run in every StarCi repository; any other name (`build:fe`, `test:e2e`) says it by --kind. */

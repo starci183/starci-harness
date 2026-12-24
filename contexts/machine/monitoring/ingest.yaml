@@ -1,7 +1,7 @@
 ask: How do a customer's installs push metrics and logs to the shared monitor?
 answer: >-
   One entry per app in `infra/vps/monitor/ingest.yaml` registers its public `host`, `verify` URL, the `header` naming the instance, the `label`
-  every series and stream gets and its caps; code `cli/src/core/infra/monitor-ingest.ts`. Three components, off by default, each a toggle:
+  every series and stream gets and its caps; code `cli/src/shared/infra/monitor-ingest.ts`. Three components, off by default, each a toggle:
   `ingest`, `ingest-metrics`, `ingest-logs`.
-held: ['cli/src/core/infra/monitor-ingest.ts']
+held: ['cli/src/shared/infra/monitor-ingest.ts']
 paths: ['infra/vps/monitor/ingest.yaml']

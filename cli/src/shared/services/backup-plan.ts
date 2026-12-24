@@ -1,11 +1,11 @@
 import { existsSync } from "node:fs"
 import { parse as parsePath } from "node:path"
-import { ownerStore, requireKey } from "../../core/infra/sealed.js"
-import { BACKUP_SERVICE, backupSettings, backupStatus, credentialKey, startWatching, statusLines } from "../../core/services/backup-pull.js"
-import type { BackupSettings } from "../../core/services/backup-pull.js"
-import type { MachineScope } from "../../core/services/host-machine.js"
-import { serviceSettings } from "../../core/services/host-roles.js"
-import { LOCAL, machineSealedFile } from "../../core/services/machines.js"
+import { ownerStore, requireKey } from "../infra/sealed.js"
+import { BACKUP_SERVICE, backupSettings, backupStatus, credentialKey, startWatching, statusLines } from "./backup-pull.js"
+import type { BackupSettings } from "./backup-pull.js"
+import type { MachineScope } from "../infra/host-machine.js"
+import { serviceSettings } from "../infra/host-roles.js"
+import { LOCAL, machineSealedFile } from "../config/machines.js"
 import { Refusal } from "../errors.js"
 
 /**

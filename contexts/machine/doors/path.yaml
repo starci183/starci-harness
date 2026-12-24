@@ -3,4 +3,4 @@ rows:
   - { when: "`--to ui` or `ssh`", then: "always the server's Cloudflare tunnel, so no admin port is public" }
   - { when: "an app service and `ingress.mode: tunnel` (default)", then: "one remotely managed tunnel `starci-vps-<id>` made on the first `domain add`, its token sealed and handed to cloudflared as a swarm secret; an ingress rule and a proxied CNAME" }
   - { when: "an app service and `ingress.mode: edge`", then: "a DNS-only A record to the edge address and Traefik labels on the service, which gets its certificate by DNS-01" }
-held: [cli/src/core/infra/cloudflare.ts]
+held: [cli/src/command/vps/cloudflare.ts]

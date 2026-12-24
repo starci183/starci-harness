@@ -5,5 +5,5 @@ answer: >-
 why: >-
   npm makes directory junctions on Windows, and those tools walk through them, so one removal can empty the install of another lane and delete
   tracked files elsewhere. The harness unlinks every link as a link first.
-held: ["`cli/src/core/worktree/worktree-remove.ts`"]
+held: ["`cli/src/shared/worktree/worktree-remove.ts`"]
 see: [machine/computer/linked-install]

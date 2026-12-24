@@ -66,7 +66,7 @@ const DATA = {
         states: wordList.optional(),
         grammarMayChange: wordList.optional(),
     }),
-    // the measure is the DNA gate's (core/quality/dna.ts), which reads its fields
+    // the measure is the DNA gate's (command/check/dna-rules.ts), which reads its fields
     law: z.strictObject({ role: z.union([words, wordList]), measure: z.record(z.string(), z.unknown()), owner: words, followUp: words.optional() }),
     token: z.strictObject({ setBy: z.enum(["app", "family", "common"]).optional(), tokens: wordList }),
     vendor: z.strictObject({ component: words.optional(), ships: words.optional(), keep: wordList.optional(), mayChange: wordList.optional(), wrappers: z.array(wrapper).min(1).optional() }),

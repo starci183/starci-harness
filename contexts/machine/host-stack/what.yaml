@@ -3,5 +3,5 @@ answer: "`infra/host/services.yaml` declares each: its check, start, stop and sc
   Starting them leaves alone what is up; stopping one stops what needs it too and keeps containers and volumes."
 never:
   - "`docker run` or a compose file of another folder for one of them: a container Compose did not make blocks the stack's own"
-held: [cli/src/core/services/host.ts]
+held: [cli/src/shared/services/host.ts]
 paths: ["infra/host/**"]

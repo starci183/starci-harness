@@ -3,5 +3,5 @@ answer: >-
   In one private `.config/vps/<id>.yaml` (schema `starci/vps-install`) per host: resources, platforms and addons, never a login, repository, grant,
   app cluster or runner registration (each project declares those in `application-stacks.yaml`). What the box runs is changed in the file, never on
   the box.
-held: [cli/src/core/host-config]
+held: [cli/src/command/vps/catalog.ts]
 see: [project/stacks/managed-placement]

@@ -1,7 +1,7 @@
-import { runPlan } from "../../core/infra/fleet.js"
-import { swarmInitPlan } from "../../core/infra/plan.js"
-import { ownerStore } from "../../core/infra/sealed.js"
-import { planResult, scopeOf } from "../../core/vps/shared.js"
+import { runPlan } from "../../shared/infra/fleet.js"
+import { swarmInitPlan } from "../../shared/infra/plan.js"
+import { ownerStore } from "../../shared/infra/sealed.js"
+import { planResult, scopeOf } from "./shared.js"
 import type { VerbResult } from "../../shared/verb.js"
 
 /** A one-manager Docker swarm on the server, advertised on its address, with the shared overlay network: the step `vps up` takes before any swarm stack. */

@@ -2,4 +2,4 @@ ask: With what does a new standard with an adapter start?
 answer: >-
   With the guard, `.gitattributes`, an empty manifest, `raw/README.md` and an `adapter/` that compiles; git takes its hooks from `.githooks`. The folder
   is named `<name>-seed-standard`. A file a person changed is kept unless its loss is asked for. `adapter/package-lock.json` is committed, since CI installs from it.
-held: [cli/src/core/data/standard.ts]
+held: [cli/src/command/app/data-standard.ts]

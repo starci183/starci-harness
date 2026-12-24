@@ -13,7 +13,7 @@ runs:
         (cd cli && npm ci --ignore-scripts --no-audit --no-fund)
         packs="$RUNNER_TEMP/cli-siblings"
         mkdir -p "$packs"
-        # Each line is "<pack|build> packages/<dir>", siblings first; the CLI installs itself in the same order (cli/src/core/deps/packages.ts).
+        # Each line is "<pack|build> packages/<dir>", siblings first; the CLI installs itself in the same order (cli/src/shared/packages/packages.ts).
         steps=$(node .github/scripts/cli-siblings.mts)
         while read -r step dir; do
           [ -n "$dir" ] || continue

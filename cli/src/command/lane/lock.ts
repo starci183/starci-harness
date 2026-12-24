@@ -2,10 +2,10 @@ import { writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { UsageError } from "../../shared/errors.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
-import { STACK_LOCK, withLock } from "../../core/resources/locks.js"
-import { lanesRoot } from "../../core/resources/lanes.js"
-import { laneHolder, waitSeconds } from "../../core/lane/holder.js"
-import { runArgv } from "../../core/lane/run-argv.js"
+import { STACK_LOCK, withLock } from "../../shared/state/locks.js"
+import { lanesRoot } from "../../shared/config/lanes.js"
+import { laneHolder, waitSeconds } from "../../shared/lane/holder.js"
+import { runArgv } from "../../shared/lane/run-argv.js"
 
 /** The locks a person holds by hand. The locks of an install and of a gate are taken by the commands that do them. */
 const LOCKS: readonly string[] = [STACK_LOCK]

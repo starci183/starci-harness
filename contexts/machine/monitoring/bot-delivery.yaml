@@ -3,4 +3,4 @@ answer: >-
   The bot long-polls each app's bot (no public webhook; a shared token is polled once, so a second project on it learns no chat and waits). Each
   Alertmanager receiver is a webhook to `http://<stack>_monitor-bot:9095/alert/<slot>`; one group is one message, repeated at most every
   `repeat_interval`. A message Telegram refuses answers 500, so Alertmanager retries.
-held: ['cli/src/core/infra/monitor-bot']
+held: ['cli/src/shared/monitor-bot']

@@ -1,0 +1,14 @@
+import { defineVerb } from "../../shared/verb.js"
+import { FORWARDED, runHfs } from "../../shared/hfs/hfs.js"
+
+/** `starci app ci`: set declared GitHub CI secrets and variables, verify their custody, or run the managed CI locally; @starci/hfs runs it in-process in the app. */
+export const appCiVerb = defineVerb({
+    path: ["app", "ci"],
+    summary: "set declared GitHub CI secrets and variables, verify their custody, or run the managed CI locally",
+    effect: "remote",
+    roles: ["owner"],
+    schema: "starci/app-ci",
+    forward: true,
+    flags: FORWARDED,
+    run: (context, flags) => runHfs(context, "ci", flags.args, true),
+})

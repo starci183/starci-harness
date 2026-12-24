@@ -1,6 +1,6 @@
 # The remote BuildKit of a managed VPS that CI and dev build through: one rootless buildkitd per server,
 # a host-level docker compose project (not a Swarm stack: buildkitd needs seccomp and AppArmor unconfined, which a Swarm service cannot
-# take). Read by cli/src/core/infra/buildkit.ts; the host roles catalog deploys it as the `buildkit` service of the `starci` role
+# take). Read by cli/src/shared/infra/buildkit.ts; the host roles catalog deploys it as the `buildkit` service of the `starci` role
 # (kind host-compose). contexts/machine/buildkit/service.yaml.
 #
 # ROOTLESS ONLY: moby/buildkit:<pin>-rootless as uid 1000, never `privileged`, never the Docker

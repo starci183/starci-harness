@@ -28,7 +28,7 @@
     "starci-harness": "dist/main.js"
   },
   "exports": {
-    "./input-bounds": "./dist/core/app/input-bounds.js",
+    "./input-bounds": "./dist/command/app/input-bounds.js",
     "./package.json": "./package.json"
   },
   "files": [

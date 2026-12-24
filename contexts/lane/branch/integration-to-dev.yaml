@@ -2,4 +2,4 @@ ask: "How does the work on an integration branch reach `dev`?"
 answer: >-
   When the owner asks, after a look at the lanes that would arrive. `dev` is fast-forwarded, or gets one merge commit when it holds commits the
   branch lacks, never by force; then the dev sync is marked once. A lane never does it.
-held: ["LANE_PROMOTE_CONFLICT: a conflict pushes nothing", "`cli/src/core/dev/promote.ts`"]
+held: ["LANE_PROMOTE_CONFLICT: a conflict pushes nothing", "`cli/src/command/lane/promote.ts`"]

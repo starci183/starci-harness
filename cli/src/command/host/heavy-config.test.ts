@@ -6,8 +6,8 @@ import { join } from "node:path"
 import test from "node:test"
 import { connectHeavy, heavyRules } from "../../shared/heavy/host.js"
 import { heavyDefaults } from "../../shared/heavy/rules.js"
-import { readHeavyRules } from "../../core/config/runtime-config.js"
-import { loadLaneRules } from "../../core/resources/lanes.js"
+import { readHeavyRules } from "../../shared/config/runtime-config.js"
+import { loadLaneRules } from "../../shared/config/lanes.js"
 
 const root = mkdtempSync(join(tmpdir(), "heavy-config-"))
 const config = join(root, ".config")

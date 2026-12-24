@@ -11,8 +11,8 @@ import { Refusal } from "../../shared/errors.js"
 import { applyRestore } from "./install-local.js"
 import { applyInstall, planInstall } from "../../shared/packages/local-install.js"
 import type { UnitNpm } from "../../shared/packages/local-install.js"
-import { installUnitOf } from "../../core/deps/dev-local.js"
-import type { InstallRecord } from "../../core/deps/dev-local.js"
+import { installUnitOf } from "../../shared/packages/dev-local.js"
+import type { InstallRecord } from "../../shared/packages/dev-local.js"
 
 const PORT = 4873
 const LOCAL = `http://127.0.0.1:${String(PORT)}`

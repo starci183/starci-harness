@@ -27,7 +27,7 @@ held:
   - "SHAPE_UNPLACED: a file in the wrong folder"
   - "cli/src/command/check/registry.test.ts: a second name, a command that only reads"
   - "ANATOMY_COMMAND_UNNAMED, ANATOMY_COMMAND_UNKNOWN, ANATOMY_COMMAND_IN_TRUTH: who calls it, and how"
-  - "cli/src/core/check/heavy-sites.ts: a heavy child outside the governor"
+  - "cli/src/command/check/heavy-sites.ts: a heavy child outside the governor"
   - "defineVerb: by its type, a flag without a kind or a summary"
   - review
 see: [harness/cli/structure-change]

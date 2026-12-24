@@ -2,9 +2,9 @@ import { asToolRun, run as runHeavy } from "../heavy/index.js"
 import { Refusal } from "../errors.js"
 import { captureNpm } from "../exec.js"
 import { affectedBy } from "./affected.js"
-import { LOCAL_TAG, registryFlags, registryUrl } from "../../core/deps/local-registry.js"
-import { tail } from "../../core/deps/packages.js"
-import { CLI_DIR } from "../../core/deps/pack-loads.js"
+import { LOCAL_TAG, registryFlags, registryUrl } from "../packages/local-registry.js"
+import { tail } from "../packages/packages.js"
+import { CLI_DIR } from "../packages/pack-loads.js"
 
 /**
  * Every dependency before its dependent, as CI builds them (`release affected` with no base: the build order of each package, a

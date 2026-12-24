@@ -1,12 +1,12 @@
 import { captureNpm } from "../exec.js"
 import { captureGit, isAncestor, resolveSha } from "../git.js"
 import { NPMJS_FLAGS } from "../local-refs.js"
-import { npmCopy, npmTagged } from "../../core/deps/npm-copy.js"
-import type { NpmCopy, TaggedCopy } from "../../core/deps/npm-copy.js"
-import { contentDigest, unshipped } from "../../core/deps/packages.js"
+import { npmCopy, npmTagged } from "../packages/npm-copy.js"
+import type { NpmCopy, TaggedCopy } from "../packages/npm-copy.js"
+import { contentDigest, unshipped } from "../packages/packages.js"
 import type { WorkspacePackage } from "../workspace.js"
-import { judgeContent, nextVersion } from "../../core/release/publish-judge.js"
-import type { Action } from "../../core/release/publish-judge.js"
+import { judgeContent, nextVersion } from "./publish-judge.js"
+import type { Action } from "./publish-judge.js"
 
 export interface PlanRow {
     readonly package: string
@@ -103,7 +103,7 @@ export const withStale = async (rows: readonly PlanRow[], root: string, base: st
     return rows.map((row) => (stale.has(row.package) ? { ...row, action: "refused", reason: stale.get(row.package) ?? "" } : row))
 }
 
-/** The version step of judgePlan alone, for the packages of `chosen`: a `refused` row is changed content under a number already taken. The lane gate asks it (core/lane/version-gate.ts). */
+/** The version step of judgePlan alone, for the packages of `chosen`: a `refused` row is changed content under a number already taken. The lane gate asks it (command/lane/version-gate.ts). */
 export const judgeVersions = async (root: string, chosen: readonly WorkspacePackage[], base: string | undefined, ask: PublishQuestions): Promise<PlanRow[]> =>
     withStale(await planOf(ask, chosen), root, base)
 

@@ -2,4 +2,4 @@ ask: How are pushed series kept to their own instance?
 answer: >-
   `ingest-metrics` (vmagent) adds `extra_label=<label>=<verified id>`, queues on its volume and writes to Prometheus, whose remote-write receiver is
   on only while this component runs (`appendCommand`). A client's series with `<label>` then has it twice and Prometheus refuses it.
-held: ['cli/src/core/infra/monitor-ingest.ts']
+held: ['cli/src/shared/infra/monitor-ingest.ts']

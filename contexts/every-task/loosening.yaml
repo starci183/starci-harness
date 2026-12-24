@@ -5,5 +5,5 @@ rows:
   - { when: "a polish gate (lint, sonar, codecov) on a branch that is not main", then: "`branchProfiles` of that file may report it or turn it off, never a gate of safety" }
   - { when: "any line of an app", then: "no exception can be written there: mend the line, or report the rule as wrong" }
   - { when: anything else, then: mend the cause }
-held: ["cli/src/core/check/loosening.ts: the tree as it stands"]
+held: ["cli/src/command/check/loosening.ts: the tree as it stands"]
 see: [lane/lint]

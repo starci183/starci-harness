@@ -3,11 +3,11 @@ import { dirname, join, posix } from "node:path"
 import { isDeepStrictEqual } from "node:util"
 import { Refusal } from "../errors.js"
 import { captureGitSync } from "../git.js"
-import { lockedHere, lockedPackages, withoutLocked } from "../../core/deps/lockfile.js"
-import { installFlags, latestLocal, registryAnswers, registryUrl, registryVersions } from "../../core/deps/local-registry.js"
-import { appNpm, packageName, parseManifest, readManifest, workingPins } from "../../core/deps/packages.js"
-import { installRecordFile, installUnitOf, LOCKFILE_NAME, readInstallRecord } from "../../core/deps/dev-local.js"
-import type { InstallRecord } from "../../core/deps/dev-local.js"
+import { lockedHere, lockedPackages, withoutLocked } from "./lockfile.js"
+import { installFlags, latestLocal, registryAnswers, registryUrl, registryVersions } from "./local-registry.js"
+import { appNpm, packageName, parseManifest, readManifest, workingPins } from "./packages.js"
+import { installRecordFile, installUnitOf, LOCKFILE_NAME, readInstallRecord } from "./dev-local.js"
+import type { InstallRecord } from "./dev-local.js"
 
 /** One package asked for: its name and, when given, the exact version of the registry. */
 export interface Requested {

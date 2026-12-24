@@ -1,14 +1,14 @@
 import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { Refusal } from "../errors.js"
-import { appCli } from "../../core/landing/land-profile.js"
-import { installWorktree } from "../../core/landing/lane-install.js"
-import { devSyncForRepo, loadDevSettings } from "../../core/services/machines.js"
-import { prepareTree } from "../../core/dependencies/prepare-tree.js"
-import { gateLock, withLock } from "../../core/resources/locks.js"
-import { lanesRoot } from "../../core/resources/lanes.js"
-import { planRemoval, removeWorktree } from "../../core/worktree/worktree-remove.js"
-import { worktreeGit } from "../../core/worktree/worktree-turn.js"
+import { appCli } from "./land-profile.js"
+import { installWorktree } from "./lane-install.js"
+import { devSyncForRepo, loadDevSettings } from "../config/machines.js"
+import { prepareTree } from "../packages/prepare-tree.js"
+import { gateLock, withLock } from "../state/locks.js"
+import { lanesRoot } from "../config/lanes.js"
+import { planRemoval, removeWorktree } from "../worktree/worktree-remove.js"
+import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
  * Runs `work` in a detached worktree of the app `repo` at `sha` under the lanes folder (`_<holder>`), installed as a lane is (the shared install, else npm ci)

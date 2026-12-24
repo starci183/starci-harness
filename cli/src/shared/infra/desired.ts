@@ -1,10 +1,11 @@
 import { join } from "node:path"
 import { stateBase } from "../state/ledger.js"
-import type { DesiredFile } from "../../core/infra/drift.js"
-import { inventoryDir, loadServer, loadVpsPolicy } from "../../core/infra/policy.js"
-import type { ManagedServer, VpsPolicy } from "../../core/infra/policy.js"
-import { chooseModel, loadService, renderService, selectServiceComponents, serviceBudget, serviceDesiredFiles, serviceImages, serviceUpPlan } from "../../core/infra/services.js"
-import type { ServiceTarget, SharedService } from "../../core/infra/services.js"
+import type { DesiredFile } from "./drift.js"
+import { inventoryDir, loadServer, loadVpsPolicy } from "./policy.js"
+import type { ManagedServer, VpsPolicy } from "./policy.js"
+import { chooseModel, loadService, renderService, selectServiceComponents, serviceBudget, serviceDesiredFiles, serviceImages, serviceUpPlan } from "./services.js"
+import type { ChosenModel, ServiceBudget, ServiceRender, ServiceTarget, SharedService } from "./services.js"
+import type { VpsPlan } from "./plan.js"
 
 /** The policy, the catalog entry and where it runs, for one run of the verb. */
 export interface Scope {
@@ -15,8 +16,19 @@ export interface Scope {
     readonly target: ServiceTarget
 }
 
+/** The rendered service of one run, and the plan that puts it up. */
+export interface RenderedUp {
+    readonly selected: readonly string[]
+    readonly model: ChosenModel | null
+    readonly budget: ServiceBudget
+    readonly images: Readonly<Record<string, string>>
+    readonly render: ServiceRender
+    readonly base: string
+    readonly plan: VpsPlan
+}
+
 /** What a run renders: the components the server file turns on, the model, the budget, the images, the files under `base` and the plan; nothing is written. */
-export const renderUp = (scope: Scope, acknowledgeReindex: boolean) => {
+export const renderUp = (scope: Scope, acknowledgeReindex: boolean): RenderedUp => {
     const { service, server, target } = scope
     const choice = server?.services?.[service.name]
     const selected = selectServiceComponents(service, choice?.components ?? {})
@@ -30,7 +42,7 @@ export const renderUp = (scope: Scope, acknowledgeReindex: boolean) => {
 
 /**
  * The files a run of the shared service writes on the server before it redeploys, rendered and never written: `vps up` compares them with the
- * server's for its config drift (core/infra/drift.ts).
+ * server's for its config drift (shared/infra/drift.ts).
  */
 export const serviceDesired = (infraDir: string, id: string, name: string, acknowledgeReindex = false): DesiredFile[] => {
     const policy = loadVpsPolicy(infraDir)

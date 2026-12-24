@@ -1,4 +1,4 @@
-// memory-plan.mts - the memory plan an app check runs under, as starci-harness hands it (STARCI_MEMORY_PLAN, cli/src/core/resources/memory-plan.ts): the
+// memory-plan.mts - the memory plan an app check runs under, as starci-harness hands it (STARCI_MEMORY_PLAN, cli/src/shared/heavy/memory-plan.ts): the
 // heap of the check's own process, sized from the app's scope, and the fixed measure one ESLint child is cut by (files, bytes a file costs, the heap both
 // are stated for). It says nothing of the memory free on the host: how many children run together is the CLI's pool's to decide.
 

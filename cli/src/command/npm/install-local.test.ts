@@ -8,8 +8,8 @@ import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
 import { restoreLocal } from "./install-local.js"
 import { parseRequested, withPin, writeInstallRecord } from "../../shared/packages/local-install.js"
-import { isHarnessPackage, packageName, pinsOf, parseManifest } from "../../core/deps/packages.js"
-import { installRecordFile, readInstallRecord } from "../../core/deps/dev-local.js"
+import { isHarnessPackage, packageName, pinsOf, parseManifest } from "../../shared/packages/packages.js"
+import { installRecordFile, readInstallRecord } from "../../shared/packages/dev-local.js"
 
 void test("a package argument is a name, scoped or not, with an optional version", () => {
     assert.deepEqual(parseRequested("grammar"), { name: "@starci/grammar", version: undefined })

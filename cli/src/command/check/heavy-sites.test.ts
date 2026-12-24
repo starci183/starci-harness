@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
-import { bypassesIn, heavyBypasses } from "../../core/check/heavy-sites.js"
+import { bypassesIn, heavyBypasses } from "./heavy-sites.js"
 
 const lines = (source: string): number[] => bypassesIn("x.ts", source).map((site) => site.line)
 
@@ -49,7 +49,7 @@ void test("a light call, a run through the door, a comment and a word that only 
 
 void test("a start that is judged light is so in its own file only, and a spec starts what it likes", () => {
     const call = "await captureTool(schtasksPath(), args, cwd)"
-    assert.deepEqual([bypassesIn("core/services/host.ts", call).length, bypassesIn("core/services/other.ts", call).length, bypassesIn("core/services/other.test.ts", call).length], [0, 1, 0])
+    assert.deepEqual([bypassesIn("shared/services/host.ts", call).length, bypassesIn("shared/services/other.ts", call).length, bypassesIn("shared/services/other.test.ts", call).length], [0, 1, 0])
 })
 
 void test("the CLI's own source has none", () => {
