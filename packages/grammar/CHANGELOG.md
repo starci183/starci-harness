@@ -11,7 +11,7 @@ Versioned history starts at beta; earlier history is in git.
 - Fixed: `MessageStatus` of a failed or unknown delivery reads in `--danger` in every family, and its line ends where its bubble ends.
 - Fixed: the "seen" receipt of `MessageStatus` is one mark of two overlapping ticks, not two marks a gap apart.
 - Fixed: a status inside a filled `Badge` reads the badge's ink, not its own tone on the soft ground (1.98:1 before).
-- Fixed: the words of a `Dropzone` that refused a file read the soft ink on its danger tint.
+- Fixed: the words of a `Dropzone` under a dragged file or after refusing one read the soft ink on its tint.
 - Changed (Offset Pop): danger words, field errors, the failed delivery and its dashes read the plain `--danger`; `--offset-pop-error`, the ink-mixed red, is gone.
 - Fixed: a field or mark in error has one edge in every state, the danger one (Core and Common; Offset Pop keeps its torn ink edge on text fields and gets one red edge on select, date and code boxes). No neutral ring or drop shadow beside it, no vendor outline around a checkbox or radio ring, and focused it is red, never red with the accent. A password, copy, search, number or date frame no longer takes the accent edge when the invalid mark sits on a parent.
 - Fixed: a `Sidebar presentation="drawer"` in an overlay (the `BottomNav` "more" sheet) puts its row words on the title's line (24), the row ground one inline step outside them.

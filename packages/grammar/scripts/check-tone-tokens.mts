@@ -24,7 +24,7 @@ const walk = (dir: string): string[] =>
  * reads `x-soft-foreground`, anywhere else `x`. A rule that lays its own soft ground shows it; a rule whose ground is laid by another rule
  * is declared here, once, with that ground.
  */
-export const SOFT_GROUNDS: ReadonlyArray<readonly [RegExp, string]> = [
+const SOFT_GROUNDS: ReadonlyArray<readonly [RegExp, string]> = [
     [/graded-option/, "the option row of a graded answer lies on success-soft or danger-soft"],
     [/data-table-(row|list-row|card)\[data-ground-tone/, "a toned table row or card lies on its tone's soft ground"],
     [/starci-core-(alert|meter|alert-dialog|toast)(\[|:)|:is\(\.starci-core-alert, \.starci-core-toast/, "the variables of a notice, read where the soft ground is laid"],
@@ -44,7 +44,7 @@ const TONE = /var\(\s*--(accent|danger|success|warning|info|grammar-tone)(-soft-
 const GROUND = /^(background(-color)?|--[\w-]*(ground|soft))$/
 
 /** The declarations of one stylesheet that paint a tone with the token of the other ground. */
-export const toneGroundProblems = (css: string, file: string): string[] => {
+const toneGroundProblems = (css: string, file: string): string[] => {
     const found: string[] = []
     postcss.parse(css).walkDecls((declaration) => {
         const rule = declaration.parent
@@ -61,6 +61,39 @@ export const toneGroundProblems = (css: string, file: string): string[] => {
         }
     })
     return found
+}
+
+/*
+ * A status or a line of Text stands on grounds it does not paint (a filled chip, a toned row, a refused drop zone). The ground declares its ink
+ * in `--starci-core-soft-ink` and every tone of InlineStatus and Text reads it first; one selector alone cannot show this, so the two halves are held here.
+ */
+const HOSTED_TONE = /\.starci-core-(inline-status|text)\[data-tone="(accent|info|success|warning|danger|pink|neutral)"\]$/
+const HOSTING_GROUND = /\[data-ground-tone="[a-z]+"\]|\.starci-core-dropzone-zone\[data-grammar-dropzone-state="[a-z]+"\]$/
+const CHIP = '[data-component="Badge"][data-tier="leaf"]'
+const CHIP_INKS: ReadonlyArray<readonly [string, string]> = [[`${CHIP}:not([data-tone="muted"])`, "currentcolor"], [`${CHIP}[data-tone="neutral"]`, "initial"]]
+
+const softInkProblems = (css: string, file: string): string[] => {
+    const found: string[] = []
+    postcss.parse(css).walkRules((rule) => {
+        const selector = rule.selector.replace(/\s+/g, " ").trim()
+        const declarations = rule.nodes.filter((node) => node.type === "decl")
+        const at = `${file}:${rule.source?.start?.line ?? 0}`
+        const color = declarations.find((node) => node.prop === "color")
+        if (HOSTED_TONE.test(selector) && color !== undefined && !color.value.startsWith("var(--starci-core-soft-ink,")) found.push(`${at}: ${selector} paints its tone on any ground; read var(--starci-core-soft-ink, ${color.value})`)
+        const laysSoft = declarations.some((node) => /-soft-foreground\)/.test(node.value))
+        if (HOSTING_GROUND.test(selector) && laysSoft && !declarations.some((node) => node.prop === "--starci-core-soft-ink")) found.push(`${at}: ${selector} lays a soft ground under other components; declare --starci-core-soft-ink`)
+    })
+    return found
+}
+
+/** A filled chip is painted by HeroUI, so no rule of ours shows its ground: the two declarations of its ink are required by name. */
+const chipInkProblems = (css: string, file: string): string[] => {
+    const declared = new Set<string>()
+    postcss.parse(css).walkDecls("--starci-core-soft-ink", (declaration) => {
+        const rule = declaration.parent as postcss.Rule
+        declared.add(`${rule.selector} ${declaration.value}`)
+    })
+    return CHIP_INKS.filter(([selector, value]) => !declared.has(`${selector} ${value}`)).map(([selector, value]) => `${file}: ${selector} must declare --starci-core-soft-ink: ${value}`)
 }
 
 const check = (): void => {
@@ -80,8 +113,11 @@ const check = (): void => {
         }
     }
     for (const file of walk(root).filter((path) => path.endsWith(".css") && !/(tones-soft|brand)\.css$/.test(path))) {
-        problems.push(...toneGroundProblems(readFileSync(file, "utf8"), relative(root, file).replaceAll("\\", "/")))
+        const name = relative(root, file).replaceAll("\\", "/")
+        const css = readFileSync(file, "utf8")
+        problems.push(...toneGroundProblems(css, name), ...softInkProblems(css, name))
     }
+    problems.push(...chipInkProblems(readFileSync(resolve(root, "common", "styles.css"), "utf8"), "common/styles.css"))
     if (problems.length > 0) {
         console.error(problems.join("\n"))
         process.exit(1)
@@ -89,4 +125,4 @@ const check = (): void => {
     console.log(`tone tokens: ${checked} modules, no Core or Common rule reads a tone token outside HeroUI's palette and --informative*, and every tone reads the token of its ground`)
 }
 
-if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) check()
+check()
