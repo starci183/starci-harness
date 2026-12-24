@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.10.4 - 2026-12-24
+
+- Changed: the README and a code comment no longer name `starci app sync`; no rule changes.
+
 ## 2.10.3 - 2026-12-18
 
 - Updated `starci/globals-shape` at error level to require `@import "@starci/grammar/layers.css";` as the first import in every app `globals.css` (`A16-01A`).

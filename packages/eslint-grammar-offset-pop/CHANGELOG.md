@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.8 - 2026-12-24
+
+- README only: it names the managed templates where it named `starci app sync`. No rule changed.
+
 ## 0.64.7 - 2026-12-23
 
 - README only: the path to the family's pages follows their move to `contexts/grammars/offset-pop/README.md`. No rule changed.

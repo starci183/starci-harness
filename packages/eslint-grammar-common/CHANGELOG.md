@@ -2,10 +2,14 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.14 - 2026-12-24
+
+- The FE patterns' limitations now name `.starcistacks/concepts` as where business requirements and architecture live (the retired `.starciwork` folder moved there).
+- Changed: the README names the managed templates where it named `starci app sync`; no rule changes.
+
 ## 0.64.13 - 2026-12-24
 
 - Changed: built and tested against @starci/hfs 6.18.78; no rule changes.
-- The FE patterns' limitations now name `.starcistacks/concepts` as where business requirements and architecture live (the retired `.starciwork` folder moved there).
 
 ## 0.64.12 - 2026-12-22
 

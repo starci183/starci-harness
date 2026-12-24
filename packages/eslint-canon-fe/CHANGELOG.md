@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.27 - 2026-12-24
+
+- Changed: the README and the code comments name the managed templates where they named `starci app sync`; no rule changes.
+
 ## 9.22.26 - 2026-12-24
 
 - Changed: built and tested against @starci/hfs 6.18.78; no rule changes.

@@ -45,8 +45,8 @@ pins:
     source: packages/next-data/package.json
     why: 'the SWR data helpers of every front end (fe-stack data): pollingRestart, the viewer and tenant key helpers, viewerSwrConfig and the viewer cache; each operation hook stays in the app and the package holds no component.'
   '@starci/grammar':
-    version: 0.64.126
-    range: '~0.64.126'
+    version: 0.64.127
+    range: '~0.64.127'
     group: starci
     install: registry
     side: fe
@@ -100,14 +100,14 @@ pins:
     source: packages/eslint-grammar-offset-pop/package.json
     why: 'the Offset Pop Grammar component API lint, versioned with @starci/grammar; its shared component contract comes from the Common lint (`@starci/eslint-grammar-common`) without copying rules.'
   '@starci/stylelint-canon':
-    version: 2.10.3
+    version: 2.10.4
     group: starci
     install: registry
     side: fe
     source: packages/stylelint-canon/package.json
     why: 'the front-end stylelint canon: no-class-selector refuses a compound class selector (`div.card`); the brand layer accepts `--font-sans` and `--font-mono`; status-contrast measures the HeroUI soft pairs per theme; brand-layer-shape reads the shared :root,.light,.dark block and the info soft pair; appTokens come from loadAppTokens(import.meta.url) for the managed one-line stylelint.config.mjs; a brand package declares its app palette prefix (`starci.brand.prefix` of its package.json) and its brand.css publishes colour tokens under it, which palette-owner keeps out of every other stylesheet.'
   '@starci/tsconfig':
-    version: 2.1.3
+    version: 2.1.4
     group: starci
     install: registry
     side: both
@@ -119,7 +119,7 @@ pins:
     side: both
     source: packages/prettier-config/package.json
   '@starci/jest-preset':
-    version: 2.12.8
+    version: 2.12.9
     group: starci
     install: registry
     side: be
@@ -190,7 +190,7 @@ pins:
     source: packages/bus/package.json
     why: 'the typed event bus of a back end: in-process EventEmitter2 or NATS JetStream, reached only through platform/event-bus or integrations/bus (R90).'
   '@starci/hfs':
-    version: 6.18.78
+    version: 6.18.79
     group: starci
     install: registry
     side: both

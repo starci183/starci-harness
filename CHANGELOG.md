@@ -2,38 +2,29 @@
 
 Earlier history is in git.
 
-## Unreleased
+## 1.0.28 - 2026-12-24
 
 - Removed: `starci app sync`, `starci shape migrate` and `starci app secret migrate`. No command converts an app's code or writes its files from a template (HARNESS-CLI-10): `starci app check` prints the difference, or the whole text of a missing file, and the agent edits it. `dev sync` and `dev sync-runner` keep their names until they become `lane pull` and `lane pull-runner`.
 - Changed: a landing on dev whose lockfile names the local registry carries `[skip ci]`, says why and watches no run: GitHub cannot reach 127.0.0.1, so its `npm ci` could only fail. This holds for `lane gate --land`, `lane batch`, `hotfix land` and `dev promote`; the lane's `ci` verdict is `skipped`. main, a tag and a release refuse such a commit as before.
-
 - Fixed: `npm install-local --restore` without a record says what to do. Committed local pins are listed with the edits to make by hand; `git checkout --` is advised only when they are not committed.
-
 - Added: one door for heavy work, `run()` of `cli/src/shared/heavy/`. Every command that compiles, lints, tests, builds, installs or starts containers goes through it: it writes a row of `runs` in core.sqlite before anything starts, waits for its turn, starts one child and records its end, its peak and its log. `starci check heavy-sites` refuses a start past it.
-
 - Changed: one pool for all heavy work, in MiB and cores, with no RAM kept in reserve. Its rules are one file, `.config/heavy.yaml` (example: `.config.example/heavy.yaml`). It replaces the heavy keys of `resources.yaml`, `liveness.yaml` and `formula/`, among them `probe`, which is `smoke` now. Every other check of memory before a command is gone. The queue is fair between root runs.
-
 - Changed: a command nothing measured starts ahead of the queue once 8 GB are free, one such at a time on the host. A type check, lint, test or build is a smoke: stopped after 3 minutes, then run for real at its peak so far times 1.5. An install, an app's build, a uat run and a call with `restartable: false` are never stopped: they are measured whole, and under the commit floor nothing else starts until they end or the commit recovers.
-
 - Changed: a first figure comes from the nearest evidence: the same family in the same folder, in the folders beside it, in any folder, then what 95 of 100 jobs of the kind on this host stay under, then the kind's cap. A new package of nivoos books 717 MiB for its type check instead of 8192. A `docker build`, which nobody can read inside the daemon, books what the app builds of the host stay under.
-
 - Fixed: every measured figure reaches `heavyMemoryMiB` of the app. A figure without a variant used to be dropped when the command also had one with a variant.
-
 - Added: `starci npm ci`, `install`, `run`, `exec`, `install-local`, `publish-local` and `publish-dev`, and `starci docker build`, `up` and `down`: each does one thing, through the pool. They never write through a linked `node_modules`, and never delete a volume or an image.
-
 - Breaking: `starci deps` and `starci slot run npm` are gone, with no alias. `starci npm` takes their place; the deps gate is part of `starci app check`.
-
 - Added: an orchestrator names steps, and each step is a command of the CLI (`cli/src/shared/orchestrate/`). `starci app check` runs this way. `contexts/harness/cli.md` holds the nine rules of the CLI, and lint and `starci check shape` hold them.
-
 - Changed: a run that its deadline, a kill or a memory floor ended is `stopped`, one whose process died unseen is `lost`, one that was only measured is `measured`. Only `passed` is green.
-
 - Changed: on CI an unmeasured command books its cap and starts on what the job has. It is no longer refused with `HEAVY_DEFERRED`.
-
 - Changed: the CLI's build deletes compiled files whose source is gone. A deleted spec went on running from `dist`.
-
 - Known limits: a large row of an older CLI copy can keep room from others until its command ends. Containers that go on after `docker up` hold no booking; the pool sees them only in the free memory it reads.
-
 - App follow-up: raise `starci-harness` and `@starci/hfs` together. A script or workflow that calls `starci slot run npm -- <command>` calls `starci npm ci`, `npm run <script>` or `npm exec -- <program>` instead, and `starci deps <verb>` is `starci npm <verb>`.
+- Changed: the CLI reads a project's concepts, Master Plan and brand from `.starcistacks/`. An app that still has `.starciwork` is edited by hand: `contexts/project/work.md` lists it file by file.
+- Changed: `starci app look` writes its shots to `reports/look/`, which git ignores.
+- Added: `starci app draw <shot>`, the one way a project draws a picture: it prints the prompt made from the app's brand and the shot, and with `--execute` the Codex CLI of this machine draws it.
+- Added: the choices between components are files, `contexts/ui/pick/` one per choice, from what a screen needs to its component; each family's generated `pick.md` lists them, and an agent reads them as they are.
+- Changed: `starci contexts search` finds those choices too, and the knowledge gates refuse a choice that names a component or a page that does not exist, and a page that cites a `DNA-*` id the contract does not declare.
 
 ## 1.0.27 - 2026-12-24
 
@@ -41,17 +32,6 @@ Earlier history is in git.
 - Fixed: a head of the queue too large for the memory the host has no longer holds the commands that fit behind it while nothing works: the outside drain holds the queue only while a command is at work (2026-12-24 05:08, 13 commands waited 21 minutes).
 - Changed: helm, kubeconform and shellcheck start at 1024 MiB as terraform does (`heavy.tools`), not at the 12288 of an app build.
 - Changed: a RAM reserve of 0 (`ramReserveMb`) is documented and held by specs; the shipped default stays 16384.
-- Changed: the CLI reads a project's concepts, Master Plan and brand from `.starcistacks/`. An app that still has `.starciwork` is edited by hand: `contexts/project/work.md` lists it file by file.
-
-- Changed: `starci app look` writes its shots to `reports/look/`, which git ignores.
-
-- Added: `starci app draw <shot>`, the one way a project draws a picture: it prints the prompt made from the app's brand and the shot, and with `--execute` the Codex CLI of this machine draws it.
-
-## 1.0.27 - 2026-12-23
-
-- Added: the choices between components are files, `contexts/ui/pick/` one per choice, from what a screen needs to its component; each family's generated `pick.md` lists them, and an agent reads them as they are.
-
-- Changed: `starci contexts search` finds those choices too, and the knowledge gates refuse a choice that names a component or a page that does not exist, and a page that cites a `DNA-*` id the contract does not declare.
 
 ## 1.0.26 - 2026-12-23
 
