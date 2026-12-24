@@ -751,7 +751,7 @@
         background: transparent !important;
         color: var(--foreground) !important;
     }
-    /* Pink is never text: what Common writes in the bare accent reads its text-safe pair. */
+    /* Words off a tint read the tone's own colour. */
     /* @grammar-owner: Calendar, Clause, SidePanel, MessageStatus, Button, IconButton, SiteHeader */
     .grammar-common-root[data-grammar-family="offset-pop"] :is(
         .starci-core-calendar-day-label[data-grammar-calendar-day-today="true"],
@@ -767,7 +767,7 @@
     }
     /* @grammar-owner: FunnelChart */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-funnel-step[data-grammar-drop="largest"] {
-        color: var(--offset-pop-error) !important;
+        color: var(--danger) !important;
     }
     /* @grammar-owner: VaultFrame */
     /* The rail, the head and the status bar are the frame's edges; the lines between its panes stay 1px. */

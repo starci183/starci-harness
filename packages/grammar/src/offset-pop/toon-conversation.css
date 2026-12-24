@@ -418,7 +418,7 @@
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-message-status[data-grammar-message-status="transport"]:is([data-grammar-message-status-state="failed"], [data-grammar-message-status-state="unknown"]) {
-        color: var(--offset-pop-error) !important;
+        color: var(--danger) !important;
         border: var(--offset-pop-outline-width) dashed currentcolor !important;
         border-radius: var(--offset-pop-pill-radius) !important;
         padding-inline: var(--grammar-inline-gap) !important;

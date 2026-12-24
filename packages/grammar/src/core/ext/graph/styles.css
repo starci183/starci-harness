@@ -251,7 +251,7 @@
         line-clamp: 3;
     }
 
-    /* A container: a group is a solid box with a header, a loop is a dashed frame with its exits on its end edge. */
+    /* A container: a group is a solid box with a header, a loop is a solid-lined frame with its exits on its end edge. */
     .starci-graph-container {
         box-sizing: border-box;
         position: relative;

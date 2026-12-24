@@ -5077,7 +5077,7 @@
         margin-inline: auto;
     }
 
-    /* measure="narrow" (0.37.5): an order card in a chat bubble is capped at 30rem and stays at the start edge (never centred like a form). */
+    /* measure="narrow" (0.37.5): an order card is capped at 30rem and stays at the start edge (never centred like a form). */
     .starci-core-surface-card.starci-core-surface-card--narrow {
         width: min(100%, var(--starci-core-narrow-measure)) !important;
     }
@@ -6381,6 +6381,7 @@
     /* Straddling a border or wire (EdgeSlotContext, A14-02): InlineStatus owns its surface mask and 1px tone border. */
     .starci-core-inline-status[data-grammar-on-edge="true"] {
         box-sizing: border-box;
+        --starci-core-soft-ink: initial;
         block-size: 1.125rem;
         padding-inline: var(--grammar-inline-gap);
     }
@@ -6944,6 +6945,13 @@
         block-size: 1.25rem;
     }
 
+    /*
+     * A filled chip is a ground with its own ink (soft pair, or the solid pair where a family fills it): a status in it reads that ink (`--starci-core-soft-ink`).
+     * A neutral chip is a neutral ground, so a tone keeps its own colour; a muted chip paints nothing and keeps what is around it.
+     */
+    [data-component="Badge"][data-tier="leaf"]:not([data-tone="muted"]) { --starci-core-soft-ink: currentcolor; }
+    [data-component="Badge"][data-tier="leaf"][data-tone="neutral"] { --starci-core-soft-ink: initial; }
+
     .starci-core-badge-muted {
         display: inline-flex;
         align-items: center;
@@ -7200,6 +7208,10 @@
 
     .starci-core-message-status[data-grammar-message-status="transport"] {
         display: block;
+        width: fit-content;
+        max-width: 100%;
+        margin-inline-start: auto;
+        text-align: end;
     }
     /* @grammar-owner: Calendar */
 
@@ -9858,25 +9870,25 @@
         white-space: nowrap !important;
     }
 
-    .starci-core-inline-status[data-tone="success"]{ color: var(--success) !important;
+    .starci-core-inline-status[data-tone="success"]{ color: var(--starci-core-soft-ink, var(--success)) !important;
     }
 
-    .starci-core-inline-status[data-tone="info"]{ color: var(--info) !important;
+    .starci-core-inline-status[data-tone="info"]{ color: var(--starci-core-soft-ink, var(--info)) !important;
     }
 
-    .starci-core-inline-status[data-tone="accent"]{ color: var(--accent) !important;
+    .starci-core-inline-status[data-tone="accent"]{ color: var(--starci-core-soft-ink, var(--accent)) !important;
     }
 
-    .starci-core-inline-status[data-tone="warning"]{ color: var(--warning) !important;
+    .starci-core-inline-status[data-tone="warning"]{ color: var(--starci-core-soft-ink, var(--warning)) !important;
     }
 
-    .starci-core-inline-status[data-tone="danger"]{ color: var(--danger) !important;
+    .starci-core-inline-status[data-tone="danger"]{ color: var(--starci-core-soft-ink, var(--danger)) !important;
     }
 
-    .starci-core-inline-status[data-tone="pink"]{ color: var(--grammar-pink-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="pink"]{ color: var(--starci-core-soft-ink, var(--grammar-pink-soft-foreground)) !important;
     }
 
-    .starci-core-inline-status[data-tone="neutral"]{ color: var(--default-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="neutral"]{ color: var(--starci-core-soft-ink, var(--default-soft-foreground)) !important;
     }
 
     :is(.starci-type-caption, .starci-type-label-group, .starci-type-badge, .starci-type-code) .starci-core-inline-status,
@@ -10642,6 +10654,10 @@
     .starci-core-message-status[data-grammar-message-status="receipt"][data-grammar-message-status-state="seen"] .starci-core-message-status-label{ color: var(--accent) !important;
     }
 
+    /* "Seen" is one mark of two ticks: the second lies over the first. */
+    .starci-core-message-status[data-grammar-message-status-state="seen"] .starci-core-message-status-label > :nth-child(2){ margin-inline-start: calc(-0.65em - var(--grammar-inline-gap)) !important;
+    }
+
     .starci-core-message-status-more-readers{ color: var(--muted) !important;
     }
 
@@ -10650,9 +10666,12 @@
         overflow-wrap: anywhere !important;
     }
 
-    .starci-core-message-status[data-grammar-message-status="transport"]:is([data-grammar-message-status-state="failed"], [data-grammar-message-status-state="unknown"]){ color: var(--accent) !important;
+    .starci-core-message-status[data-grammar-message-status="transport"]:is([data-grammar-message-status-state="failed"], [data-grammar-message-status-state="unknown"]){ color: var(--danger) !important;
     }
     /* @grammar-owner: Calendar */
+
+    .starci-core-calendar-nav{ color: var(--accent) !important;
+    }
 
     .starci-core-calendar-day-label{
         color: var(--muted) !important;

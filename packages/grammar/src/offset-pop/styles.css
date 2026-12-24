@@ -50,8 +50,6 @@
         --grammar-motion-stagger: 60ms;
         --grammar-loop-marquee: 32s;
         --grammar-loop-marquee-compact: 24s;
-        /* The danger tone is a fill (3.57:1 as text), so danger painted as TEXT is mixed toward the ink. */
-        --offset-pop-error: color-mix(in srgb, var(--danger) 65%, var(--foreground));
         /*
          * Common's material tokens, re-bound once for the family so every renderer that reads them is a sticker without a rule of its
          * own (0.60.1): an outlined part's edge (a code block, a graded answer, the other party's message) is the ink outline; the
@@ -69,7 +67,7 @@
     /* @grammar-owner: Heading */
     /* @grammar-owner: Text */
 
-    /* The current tab keeps its pink underline (non-text, a decision mark); only the label reads the text-safe accent. */
+    /* The current tab keeps its pink underline (non-text, a decision mark); the label reads the accent too. */
     /* @grammar-owner: TextAction */
     /* @grammar-owner: Button */
 

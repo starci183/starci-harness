@@ -962,7 +962,7 @@
         overflow-wrap: anywhere !important;
     }
     .starci-graph-diagram-tag {
-        color: var(--danger) !important;
+        color: var(--danger-soft-foreground) !important;
         font-size: var(--grammar-type-caption-size) !important;
         font-weight: var(--grammar-weight-regular) !important;
         line-height: var(--grammar-type-caption-line) !important;

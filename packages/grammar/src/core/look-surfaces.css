@@ -224,14 +224,16 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert:not([data-grammar-tone="informative"], [data-grammar-tone="accent"], [data-grammar-tone="affirmative"], [data-grammar-tone="cautionary"], [data-grammar-tone="negative"], [data-grammar-tone-custom="true"]) { --_alert-ink: var(--foreground) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert :is(.starci-core-alert-title, .starci-core-alert-form) { color: var(--foreground) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert :is(.starci-core-alert-description, .starci-core-alert-chevron) { color: var(--_alert-muted) !important; }
-    /* The glyph is the mark, so it wears the tone's own colour, deepened enough to read on the grey. */
+    /* The glyph is the mark, so it wears the tone's own colour. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="informative"] { --_alert-mark: var(--info); }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="pending"] { --_alert-mark: var(--info); }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="accent"] { --_alert-mark: var(--accent); }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="affirmative"] { --_alert-mark: var(--success); }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="cautionary"] { --_alert-mark: var(--warning); }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="negative"] { --_alert-mark: var(--danger); }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone-custom="true"] { --_alert-mark: var(--grammar-tone); }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-indicator { color: color-mix(in oklab, var(--_alert-mark, var(--_alert-ink)), var(--_alert-ink) 40%) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-indicator { color: var(--_alert-mark, var(--_alert-ink)) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-leading { color: var(--_alert-mark, var(--foreground)); }
     /* On a narrow phone the words keep their place beside the glyph. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-content { min-inline-size: min(100%, 9rem) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-title { line-height: var(--grammar-leading-lg) !important; }
@@ -260,7 +262,7 @@
         color: var(--surface-foreground) !important;
     }
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-toast, .starci-core-toaster-more) { box-shadow: var(--overlay-shadow) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-toast[data-grammar-toast-ground="soft"] .starci-core-toast-title { color: var(--_overlay-soft-foreground) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-toast[data-grammar-toast-ground="soft"] :is(.starci-core-toast-title, .starci-core-toast-indicator) { color: var(--_overlay-tone) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-toast .starci-core-toast-description { color: var(--muted) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-toast .starci-core-toast-indicator { padding: 0.25rem !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-toast .starci-core-toast-glyph { inline-size: 1rem !important; block-size: 1rem !important; }

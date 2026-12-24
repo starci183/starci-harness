@@ -33,6 +33,8 @@ export const SOFT_GROUNDS: ReadonlyArray<readonly [RegExp, string]> = [
     [/badge-count/, "a toned count lies on its tone's soft ground"],
     [/sidebar-item(\[data-selected|\[data-grammar-current)|menu-item\]\[data-grammar-current/, "the current navigation item lies on accent-soft"],
     [/schedule-item-why/, "the reason stands in an item in error, on danger-soft"],
+    [/graph-diagram-tag/, "the cache tag lies on a soft mix of danger"],
+    [/erd-row\[data-link="true"\]\[data-selected/, "a selected ERD row lies on accent-soft"],
     [/conflict-side/, "the proposed side of a conflict lies on warning-soft"],
     [/graph-diagram-(node|group)|knowledge-graph-node/, "a toned graph node is filled with its tone's soft ground"],
     [/menu-item\]\[data-selected\]:is\(/, "a selected menu item under the pointer lies on accent-soft"],

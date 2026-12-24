@@ -178,7 +178,7 @@
         color: var(--accent-soft-foreground) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item][data-grammar-tone="danger"] {
-        color: var(--offset-pop-error) !important;
+        color: var(--danger) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-section] + [data-grammar-menu-section],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-section] + [data-grammar-menu-item],

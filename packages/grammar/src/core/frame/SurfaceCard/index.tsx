@@ -81,8 +81,8 @@ type Shell = {
      */
     readonly isHighlight?: boolean
     /**
-     * Grammar-owned width contract. `content` (default): the card fills its host. `narrow`: capped at 30rem, left-aligned (an order
-     * card in a chat bubble). `formCompact`: the centred form measure of the one form that has no page around it (sign-in).
+     * Grammar-owned width contract. `content` (default): the card fills its host. `narrow`: capped at 30rem, left-aligned. A card
+     * inside a message is `MessageBubble content="card"`, never a SurfaceCard. `formCompact`: the centred form measure of the one form that has no page around it (sign-in).
      */
     readonly measure?: SurfaceCardMeasure
 }

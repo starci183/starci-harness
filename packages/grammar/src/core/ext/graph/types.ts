@@ -61,7 +61,7 @@ export interface FlowChip {
 
 /**
  * A region that holds other nodes (`childIds`), laid out as a graph of its own. `group` is a solid box with a header; `loop` is a body that repeats:
- * a dashed frame whose `exits` are pills on its end edge. An edge to or from the container's id meets the box; an edge from it may name an exit by `sourcePort`.
+ * a solid-lined frame whose `exits` are pills on its end edge. An edge to or from the container's id meets the box; an edge from it may name an exit by `sourcePort`.
  */
 export interface FlowContainer {
     readonly childIds: readonly string[]
@@ -219,7 +219,7 @@ export type FlowKindTones = Partial<Readonly<Record<FlowKind, GraphTone>>>
 /** One entry of the legend under a graph: a swatch and its words (the words are the app's). Give exactly one of `kind`, `status` or `edge`. */
 export interface FlowLegendItem {
     readonly label: string
-    /** A step kind (an icon tile in the kind's tone), or `loop` (the dashed frame). */
+    /** A step kind (an icon tile in the kind's tone), or `loop` (the loop frame). */
     readonly kind?: FlowKind | "loop"
     /** With a `kind`: draw its swatch as a decision diamond. */
     readonly shape?: "diamond"

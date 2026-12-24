@@ -6,6 +6,12 @@ Versioned history starts at beta; earlier history is in git.
 
 - Changed: the GROUND decides a tone's token, in every family: on an `x-soft` ground words, numbers and glyphs read `x-soft-foreground`, anywhere else `x`. Field labels' errors and messages, status words (`Text tone`, inline status, trends, diff and graph words), tabs, links, today, "seen" and Offset Pop's accent words are the tone's own colour now. No token value changes; a tone's own colour on a neutral ground is exempt from the contrast thresholds (owner 2026-12-24).
   `check:tones` refuses the other ground's token; a parent that lays the soft ground is declared in `SOFT_GROUNDS`.
+- Fixed: the same rule in four more places: Core's toast stands on white, so its title and glyph take the tone's own colour; InlineStatus in a toned DataTable row and the diagram cache tag take the soft ink; a linked ERD type takes the tone's own colour on a plain row and the soft ink on a lit or selected one.
+- Fixed: HeroUI's accent-soft ink on white is gone from the calendar's month arrows, and Core's alert glyph and leading mark take the tone's own colour.
+- Fixed: `MessageStatus` of a failed or unknown delivery reads in `--danger` in every family, and its line ends where its bubble ends.
+- Fixed: the "seen" receipt of `MessageStatus` is one mark of two overlapping ticks, not two marks a gap apart.
+- Fixed: a status inside a filled `Badge` reads the badge's ink, not its own tone on the soft ground (1.98:1 before).
+- Changed (Offset Pop): danger words, field errors, the failed delivery and its dashes read the plain `--danger`; `--offset-pop-error`, the ink-mixed red, is gone.
 - Fixed: a field or mark in error has one edge in every state, the danger one (Core and Common; Offset Pop keeps its torn ink edge on text fields and gets one red edge on select, date and code boxes). No neutral ring or drop shadow beside it, no vendor outline around a checkbox or radio ring, and focused it is red, never red with the accent. A password, copy, search, number or date frame no longer takes the accent edge when the invalid mark sits on a parent.
 - Fixed: a `Sidebar presentation="drawer"` in an overlay (the `BottomNav` "more" sheet) puts its row words on the title's line (24), the row ground one inline step outside them.
 - Changed: `Form` moves the focus to the first field in error after a submit also when the app validates (`errorMessage`, `isInvalid`, `validationErrors`), once per submit and never while the reader types. No prop.

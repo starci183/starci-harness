@@ -160,7 +160,7 @@ const BadgeInner = (props: BadgeProps) => {
                 {...(isLoading ? { "aria-hidden": true } : isLive ? { role: "status", "aria-live": "polite" as const } : {})}
             >
                 <StatusDotMark tone={dotTone} echo={isLive} />
-                <ChipHostContext.Provider value={{ host: "badge", tone: dotTone }}>
+                <ChipHostContext.Provider value="badge">
                     <span className="starci-core-badge-dot-label">{capitaliseFirst(startContent === undefined ? children ?? " " : <>{startContent}{children}</>)}</span>
                 </ChipHostContext.Provider>
             </Chip>
@@ -186,7 +186,7 @@ const BadgeInner = (props: BadgeProps) => {
             size="sm"
             {...(isLoading ? { "aria-hidden": true, className: SKELETON_CLASS_NAME } : {})}
         >
-            <ChipHostContext.Provider value={{ host: "badge", tone }}>
+            <ChipHostContext.Provider value="badge">
                 {tone === "muted" && !isLoading ? (
                     <span className="starci-core-badge-muted">{content}{children ?? " "}</span>
                 ) : (
