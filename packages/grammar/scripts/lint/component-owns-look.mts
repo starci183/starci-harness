@@ -1,19 +1,17 @@
 /**
- * `starci/component-owns-look` (A15-01, Law 7, Decision 7):
- * Every Grammar component owns its own look (paint, edge, corner, type and shadow).
- * A rule inside `packages/grammar/src/**\/*.css` may set an owned look property on a component
- * ONLY inside that component's own section (`/* @grammar-owner: <Component> *\/` or dedicated file)
- * and NEVER through a foreign component ancestor.
- *
- * Placement properties (`flex*`, `margin*`, `min-width`, `grid-*`, `align-self`, `justify-self`,
- * `order`, `position`, `inset*`) are not flagged: a host container may place a child, never repaint it.
+ * `starci-grammar/component-owns-look`: every Grammar component owns its own look (paint, edge, corner, type and shadow).
+ * A rule may set one of those on a component only inside that component's own section (`/* @grammar-owner: <Component> *\/`,
+ * or the component's own stylesheet) and never through another component as an ancestor. Placement (`flex*`, `margin*`,
+ * `grid-*`, `align-self`, `position`, `inset*`, ...) is free: a host places a child, it never repaints it.
  */
-import type { AtRule, ChildNode, Container, Node, Rule } from "postcss"
-import { makeRule } from "./lib/make-rule.ts"
-import { fileOf } from "./lib/scope.ts"
+import stylelint from "stylelint"
+import type { PostcssResult } from "stylelint"
+import type { AtRule, ChildNode, Container, Node, Root, Rule } from "postcss"
+
+const { createPlugin, utils } = stylelint
 
 /** Decision 7: the five locked look property groups owned by each component. */
-export const OWNED_LOOK_PROPERTIES: Readonly<Record<"paint" | "edge" | "corner" | "type" | "shadow", readonly string[]>> = Object.freeze({
+const OWNED_LOOK_PROPERTIES: Readonly<Record<"paint" | "edge" | "corner" | "type" | "shadow", readonly string[]>> = Object.freeze({
   paint: [
     "color",
     "background",
@@ -441,18 +439,33 @@ const underKeyframes = (rule: Rule): boolean => {
   return false
 }
 
-export const componentOwnsLook = makeRule(
-  "component-owns-look",
-  {
+const componentOwnsLookRuleName = "starci-grammar/component-owns-look"
+const componentOwnsLookMessages = utils.ruleMessages(componentOwnsLookRuleName, {
     crossComponentAncestor: (ancestor: string, subject: string, prop: string) =>
-      `Rule reaches from \`${ancestor}\` into \`${subject}\` to set \`${prop}\`. Every Grammar component owns its own look (Law 7): move this rule to a context or fact prop on \`${subject}\` inside \`${subject}\`'s own section.`,
+        `Rule reaches from \`${ancestor}\` into \`${subject}\` to set \`${prop}\`. A component owns its own look: \`${subject}\` reads a context or a fact prop, and the rule stands in its own section.`,
+    staleKnown: (pair: string, listed: number, found: number) =>
+        `\`known\` lists ${listed} of \`${pair}\` in this stylesheet and it has ${found}: write ${found} (none: remove the entry).`,
     outsideOwner: (subject: string, prop: string, section: string) =>
-      `Rule sets \`${subject}\`'s look property \`${prop}\` inside ${section}. Move it into \`/* @grammar-owner: ${subject} */\` (or \`${subject}\`'s dedicated stylesheet).`,
-  },
-  ({ root, report }) => {
-    const file = fileOf(root)
+        `Rule sets \`${subject}\`'s look property \`${prop}\` inside ${section}. Move it under \`/* @grammar-owner: ${subject} */\` (or into \`${subject}\`'s own stylesheet).`,
+})
+
+/** One selector that reaches from a component into another. */
+type Reach = { readonly pair: string; readonly rule: Rule; readonly selector: string; readonly ownedProp: string; readonly ancestor: string; readonly subject: string }
+
+/**
+ * `known`: the reaches a stylesheet still holds, per file (from `src/`), as `"Ancestor>Subject": count`. The count only goes down:
+ * one more is reported with every selector of the pair, one fewer asks for the lower number.
+ */
+export type ComponentOwnsLookOptions = { readonly known?: Readonly<Record<string, Readonly<Record<string, number>>>> }
+
+const componentOwnsLookBase = (primary: unknown, secondary?: ComponentOwnsLookOptions) => (root: Root, result: PostcssResult): void => {
+    if (!utils.validateOptions(result, componentOwnsLookRuleName, { actual: primary, possible: [true] })) return
+    const file = root.source?.input.file ?? ""
     if (!isGrammarStylesheet(file)) return
     const fileOwner = singleOwnerOfFile(file)
+
+    const listed = secondary?.known?.[file.replaceAll("\\", "/").replace(/^.*\/grammar\/src\//, "")] ?? {}
+    const reaches: Reach[] = []
 
     root.walkRules((rule) => {
       if (underKeyframes(rule)) return
@@ -478,31 +491,36 @@ export const componentOwnsLook = makeRule(
         const subjects = ownersInCompound(subjectCompound)
         if (subjects.size === 0) continue
 
-        const ancestors = new Set<string>()
-        for (let i = 0; i < compounds.length - 1; i++) {
-          for (const owner of ownersInCompound(compounds[i] ?? "")) ancestors.add(owner)
+        // An ancestor that lists every subject (`:is(Input, Textarea) :is(their own parts)`) is the components reaching into themselves.
+        const foreign = compounds.slice(0, -1).map(ownersInCompound)
+          .filter((owners) => owners.size > 0 && ![...subjects].every((subject) => owners.has(subject)))
+          .flatMap((owners) => [...owners])
+        const subject = [...subjects].find((name) => foreign.some((ancestor) => ancestor !== name))
+        if (subject !== undefined) {
+          const ancestor = foreign.find((name) => name !== subject) as string
+          reaches.push({ pair: `${ancestor}>${subject}`, rule, selector, ownedProp, ancestor, subject })
+          continue
         }
-
-        let reportedForSelector = false
-        for (const subject of subjects) {
-          for (const ancestor of ancestors) {
-            if (ancestor !== subject) {
-              report(rule, "crossComponentAncestor", [ancestor, subject, ownedProp], { word: selector })
-              reportedForSelector = true
-              break
-            }
-          }
-          if (reportedForSelector) break
-        }
-        if (reportedForSelector) continue
 
         for (const subject of subjects) {
           if (sectionOwners === null || !sectionOwners.has(subject)) {
-            report(rule, "outsideOwner", [subject, ownedProp, sectionLabel], { word: selector })
+            utils.report({ result, ruleName: componentOwnsLookRuleName, message: componentOwnsLookMessages.outsideOwner(subject, ownedProp, sectionLabel), node: rule, word: selector })
             break
           }
         }
       }
     })
-  },
-)
+
+    for (const pair of new Set([...reaches.map((reach) => reach.pair), ...Object.keys(listed)])) {
+      const found = reaches.filter((reach) => reach.pair === pair)
+      const allowed = listed[pair] ?? 0
+      if (found.length > allowed) {
+        for (const reach of found) utils.report({ result, ruleName: componentOwnsLookRuleName, message: componentOwnsLookMessages.crossComponentAncestor(reach.ancestor, reach.subject, reach.ownedProp), node: reach.rule, word: reach.selector })
+      } else if (found.length < allowed) {
+        utils.report({ result, ruleName: componentOwnsLookRuleName, message: componentOwnsLookMessages.staleKnown(pair, allowed, found.length), node: root })
+      }
+    }
+}
+
+export const componentOwnsLook = createPlugin(componentOwnsLookRuleName, Object.assign(componentOwnsLookBase, { ruleName: componentOwnsLookRuleName, messages: componentOwnsLookMessages }))
+export default componentOwnsLook

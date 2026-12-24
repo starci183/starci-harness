@@ -119,7 +119,7 @@
     "prepack": "npm run typecheck && npm run build",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "lint": "eslint --flag unstable_native_nodejs_ts_config . && stylelint \"src/**/*.css\"",
+    "lint": "eslint --flag unstable_native_nodejs_ts_config . && node --test \"scripts/lint/*.spec.mts\" && stylelint \"src/**/*.css\"",
     "ext:demo": "vite ext-demo/graph"
   },
   "engines": {

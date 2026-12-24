@@ -18,7 +18,7 @@ Eight laws decide every addition; each names what holds it.
 | 4 Wrong composition fails in order | it does not compile, then does not lint, then does not render | types, the R-numbered rules, a development throw, DNA laws |
 | 5 The app owns its paint, the grammar its structure | neither reaches into the other | [theme](#paint), `starci/theme-layer-shape` |
 | 6 A claim names its enforcer | CONTRIB-8, and every enforcer runs | [who holds each proof](../ui/proof.md#who-holds-each-proof) |
-| 7 One component owns its look | a component's paint, edge, corner, type and shadow are set only in its own section; a parent varies a child by context the child reads or by a fact prop, never by a rule that reaches into the child | `component-owns-look` (stylelint-canon), the lock layer |
+| 7 One component owns its look | a component's paint, edge, corner, type and shadow are set only in its own section; a parent varies a child by context the child reads or by a fact prop, never by a rule that reaches into the child | `starci-grammar/component-owns-look` (the package's `npm run lint`), the lock layer |
 | 8 No interim (owner 2026-12-18: "k tạm kỉ luật để hoàn thiện cả harness lẫn 3 repo") | a gap is filled in Grammar first and the app follows; no app fills it on its own, not even "for now" | `fragment-reason-form`: a Fragment reason reads `external: <product>` only |
 
 ## Something looks wrong: fix it at its root

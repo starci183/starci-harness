@@ -578,10 +578,13 @@
     }
 
     /* @grammar-owner: Heading */
+    /* @grammar-owner: Dialog, Heading */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"], [data-component="AlertDialog"], [data-component="Drawer"]) .starci-core-overlay-title,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish-title [data-component="Heading"][data-scale="display"] {
         font-weight: var(--offset-pop-weight-heavy) !important;
     }
+
+    /* @grammar-owner: Heading */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish-title [data-component="Heading"] {
         text-align: center !important;
     }

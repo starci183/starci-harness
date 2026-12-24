@@ -272,6 +272,7 @@
         box-shadow: none !important;
     }
     /* wrong: a torn bottom edge, an icon and the sentence that fixes it; the vendor's red ring would be a second outline */
+    /* @grammar-owner: Input, Textarea, SearchField */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"]):is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.starci-core-input-control > :is(.starci-core-input-field, .input-group), .starci-core-textarea-control, .starci-core-search-field-group):not(:focus, :focus-within) {
         outline: 0 !important;
     }
@@ -286,6 +287,7 @@
         overflow: visible !important;
         margin-block-end: 0.5rem !important;
     }
+    /* @grammar-owner: Input, Textarea, SearchField */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"]):is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.starci-core-input-control, .starci-core-textarea-anchor, .starci-core-search-field-group)::after {
         content: "" !important;
         position: absolute !important;
@@ -295,6 +297,7 @@
         background: var(--foreground) !important;
         mask: var(--offset-pop-mask-tear-line) repeat-x left top !important;
     }
+    /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"]) :is(.starci-core-input-error, .starci-core-field-error)::before {
         content: "" !important;
         display: inline-block !important;
@@ -308,10 +311,12 @@
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"]) :is(.starci-core-input-error, .starci-core-field-error):empty::before {
         content: none !important;
     }
+    /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"])[data-grammar-readonly="true"] :is(.starci-core-input-control > :is(.starci-core-input-field, .input-group), [data-grammar-field-control="true"], .starci-core-number-field-input) {
         border-style: dashed !important;
         box-shadow: none !important;
     }
+    /* @grammar-owner: Input, Textarea, SearchField */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"]):is([data-disabled="true"], [data-grammar-disabled="true"]) :is(.starci-core-input-control > :is(.starci-core-input-field, .input-group), .starci-core-textarea-control, .starci-core-search-field-group, .starci-core-number-field-input) {
         border-style: dashed !important;
         border-color: var(--muted) !important;

@@ -1,11 +1,13 @@
 /**
- * Positive and negative specs for `starci/component-owns-look` (A15-01, Law 7, Decision 7).
+ * Positive and negative specs for `starci-grammar/component-owns-look`.
  *
- *   node --test src/component-owns-look.spec.ts
+ *   node --test scripts/lint/component-owns-look.spec.mts
  */
 import assert from "node:assert/strict"
+import { resolve } from "node:path"
 import test from "node:test"
-import { lintRule, textAt } from "./testing.ts"
+import stylelint from "stylelint"
+import componentOwnsLook from "./component-owns-look.mts"
 
 const COMMON = "packages/grammar/src/common/styles.css"
 const NAV = "packages/grammar/src/common/components-navigation.css"
@@ -22,7 +24,10 @@ const GRAPH_STEPS = "packages/grammar/src/core/ext/graph/steps/styles.css"
 const OFFSET_POP = "packages/grammar/src/offset-pop/styles.css"
 const OFFSET_POP_NAV = "packages/grammar/src/offset-pop/components-navigation.css"
 
-const rule = (code: string, file = COMMON) => lintRule("component-owns-look", code, file)
+const rule = async (code: string, file = COMMON) => {
+  const { results } = await stylelint.lint({ code, codeFilename: resolve(file), config: { plugins: [componentOwnsLook], rules: { "starci-grammar/component-owns-look": true } } })
+  return results.flatMap((entry) => entry.warnings)
+}
 
 const INVALID_CASES: readonly { readonly id: string; readonly file: string; readonly code: string; readonly match: RegExp }[] = [
   {
@@ -243,7 +248,7 @@ test("component-owns-look rejects all 18 cross-component and outside-owner look 
   for (const entry of INVALID_CASES) {
     const warnings = await rule(entry.code, entry.file)
     assert.ok(warnings.length >= 1, `${entry.id}: expected at least 1 warning, got 0`)
-    assert.match(textAt(warnings, 0), entry.match, entry.id)
+    assert.match(warnings[0]?.text ?? "", entry.match, entry.id)
   }
 })
 
@@ -253,3 +258,23 @@ test("component-owns-look accepts all 18 own-section, context self-selector, fam
     assert.deepEqual(warnings, [], `${entry.id}: expected 0 warnings`)
   }
 })
+
+test("an ancestor list that holds every subject is not a reach", async () => {
+  const fields = `/* @grammar-owner: Input, Textarea */\n:is([data-component="Input"], [data-component="Textarea"])[data-invalid] :is(.starci-core-input-control, .starci-core-textarea-control) { outline: 0; }`
+  const overlays = `/* @grammar-owner: Dialog */\n:is(.starci-core-dialog, .starci-core-drawer) > .starci-core-overlay-header ~ .starci-core-overlay-body { color: var(--muted); }`
+  assert.deepEqual(await rule(fields), [])
+  assert.deepEqual(await rule(overlays), [])
+  assert.equal((await rule(`/* @grammar-owner: Button */\n:is(.starci-core-alert, .starci-core-toast) .starci-core-button { color: red; }`)).length, 1)
+})
+
+test("a listed reach is quiet, one more is reported, one fewer asks for the lower number", async () => {
+  const one = `/* @grammar-owner: Button */\n.starci-core-alert .starci-core-button { color: red; }`
+  const run = async (code: string, count: number) => {
+    const { results } = await stylelint.lint({ code, codeFilename: resolve(COMMON), config: { plugins: [componentOwnsLook], rules: { "starci-grammar/component-owns-look": [true, { known: { "common/styles.css": { "Alert>Button": count } } }] } } })
+    return results.flatMap((entry) => entry.warnings.map((warning) => warning.text))
+  }
+  assert.deepEqual(await run(one, 1), [])
+  assert.equal((await run(`${one}\n.starci-core-alert > .starci-core-button { color: blue; }`, 1)).length, 2)
+  assert.match((await run(one, 2))[0] ?? "", /write 1/)
+})
+

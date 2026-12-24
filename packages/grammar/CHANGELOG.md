@@ -4,6 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## Unreleased
 
+- The sheets are held to `starci-grammar/component-owns-look` (`npm run lint`): a component's look stands only in its own section. The reaches still held are counted in `scripts/lint/component-owns-look.known.mts`; comments only in the CSS, nothing draws differently.
 - `WorkspaceShell viewport="flow"`: the compact navigation stands at the foot of the screen under a short page.
 - `Avatar`: initials on the foreground plate turn light with dark letters on a dark page.
 - `Alert` with a row action: the chevron stands halfway down the banner.
