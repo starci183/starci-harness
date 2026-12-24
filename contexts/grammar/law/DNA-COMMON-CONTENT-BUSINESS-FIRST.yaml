@@ -4,5 +4,5 @@ answer: >-
   jargon outside a folded technical detail.
 data:
   role: card
-  measure: { kind: source, check: "review: the tech-leak lens" }
+  measure: { kind: source, check: "review:media/screen-record/lenses" }
   owner: ui/words/business-first

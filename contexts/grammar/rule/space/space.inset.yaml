@@ -6,6 +6,7 @@ rows:
   - { when: "it is a card", then: "`--grammar-inset-card`" }
   - { when: "it is a region with little in it: an empty state, a drop target", then: "`--grammar-inset-open`" }
   - { when: "it stands in a surface: a notice, a `Quote`, an option of a list", then: "`--grammar-inset-nested`" }
+  - { when: "it only gives a short mark or a focus ring its room", then: "the smallest step of the scale that does it" }
   - { when: "it is a control", then: "its height decides the block sides; inline `--grammar-control-padding-inline-*`, one step less beside a glyph" }
   - { when: "it is any other container, a pane among them", then: "`--grammar-inset`" }
 why: An inset steps down each time a box sits inside another, or the inner box reads as a surface inside a surface.
