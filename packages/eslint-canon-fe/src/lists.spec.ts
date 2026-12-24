@@ -25,7 +25,7 @@ test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("LISTS-1: every element a map returns carries a key", () => {
+test("contexts/hfs/rule/fe/R65.yaml: every element a map returns carries a key", () => {
   assert.doesNotThrow(() => {
   tester.run("list-item-has-key", listItemHasKey, {
     valid: [
@@ -58,7 +58,7 @@ test("LISTS-1: every element a map returns carries a key", () => {
   })
 })
 
-test("LISTS-2: the key is stable data, never the index or a random value", () => {
+test("contexts/hfs/rule/fe/R65.yaml: the key is stable data, never the index or a random value", () => {
   assert.doesNotThrow(() => {
   tester.run("no-index-key", noIndexKey, {
     valid: [
@@ -85,7 +85,7 @@ test("LISTS-2: the key is stable data, never the index or a random value", () =>
   })
 })
 
-test("LISTS-3: no object or array literal prop on a component inside a map", () => {
+test("no object or array literal prop on a component inside a map", () => {
   assert.doesNotThrow(() => {
   tester.run("no-inline-literal-prop-in-list", noInlineLiteralPropInList, {
     valid: [

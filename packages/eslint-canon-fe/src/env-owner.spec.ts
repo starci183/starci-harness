@@ -18,7 +18,7 @@ test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule?.meta && rule.create, `${name} is not a rule`)
 })
 
-test("FE-ENV-1: only modules/config reads the environment", () => {
+test("contexts/code/fe/folder/hooks-folder.yaml: only modules/config reads the environment", () => {
   assert.doesNotThrow(() => {
   tester.run("no-env-outside-config", noEnvOutsideConfig, {
     valid: [
@@ -44,7 +44,7 @@ test("FE-ENV-1: only modules/config reads the environment", () => {
   })
 })
 
-test(`FE-ENV-1: computed, destructured and aliased environment reads`, () => {
+test(`contexts/code/fe/folder/hooks-folder.yaml: computed, destructured and aliased environment reads`, () => {
 assert.doesNotThrow(() => {
   const settings = { starci: { hfs: fixtureHfs(WEB_FE_DECLARATION) } }
   const valid = [
@@ -105,7 +105,7 @@ assert.doesNotThrow(() => {
 })
 })
 
-test("FE-ENV-2: no URL literal or address/secret default as a fallback", () => {
+test("contexts/code/fe/error/hard-stop.yaml: no URL literal or address/secret default as a fallback", () => {
   assert.doesNotThrow(() => {
   tester.run("no-hardcoded-endpoint-fallback", noHardcodedEndpointFallback, {
     valid: [

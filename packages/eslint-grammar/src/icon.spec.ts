@@ -38,7 +38,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("ICON-6: the icon leaf owns the library, and a subpath does not walk around it", () => {
+test("contexts/code/fe/ui/glyphs.yaml: the icon leaf owns the library, and a subpath does not walk around it", () => {
   tester.run("no-vendor-icon-outside-icon-leaf", noVendorIconOutsideIconLeaf, {
     valid: [
       { filename: ICON_LEAF, code: "import { FireIcon } from \"@heroicons/react/24/outline\"" },
@@ -92,7 +92,7 @@ test("ICON-6: the icon leaf owns the library, and a subpath does not walk around
   })
 })
 
-test("ICON-7: the heroicons family on its two cuts is the whole glyph surface", () => {
+test("contexts/grammar/rule/icon/icon.set.yaml: the heroicons family on its two cuts is the whole glyph surface", () => {
   tester.run("heroicons-is-the-glyph-vendor", heroiconsIsTheGlyphVendor, {
     valid: [
       { filename: ICON_LEAF, code: "import { FireIcon } from \"@heroicons/react/24/outline\"" },
@@ -123,7 +123,7 @@ test("ICON-7: the heroicons family on its two cuts is the whole glyph surface", 
   })
 })
 
-test("ICON-1: the call site passes the glyph and never a size class", () => {
+test("contexts/grammar/rule/icon/icon.size.yaml: the call site passes the glyph and never a size class", () => {
   tester.run("no-icon-size-class", noIconSizeClass, {
     valid: [
       { filename: BLOCK, code: "const E = () => <FireIcon />" },

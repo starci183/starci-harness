@@ -42,7 +42,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("COMMENT-1: an export with a surface needs a doc; a data constant does not", () => {
+test("contexts/code/shared/comment/export-docblock.yaml: an export with a surface needs a doc; a data constant does not", () => {
   assert.doesNotThrow(() => {
     tester.run("require-export-jsdoc", requireExportJsdoc, {
       valid: [
@@ -63,7 +63,7 @@ test("COMMENT-1: an export with a surface needs a doc; a data constant does not"
   })
 })
 
-test("COMMENT-3 (R109): every public member of an exported class, interface or object type carries a doc", () => {
+test("contexts/code/be/comment/members.yaml (R109): every public member of an exported class, interface or object type carries a doc", () => {
   assert.doesNotThrow(() => {
     tester.run("require-public-member-jsdoc", requirePublicMemberJsdoc, {
       valid: [
@@ -80,7 +80,7 @@ test("COMMENT-3 (R109): every public member of an exported class, interface or o
         "/** x */\nexport type Verdict = \"pass\" | \"fail\"",
         // an un-exported class is local to its file
         "class Local {\n  run(): void {}\n}",
-        // a property set to a literal or a named constant is a data constant, as COMMENT-1 has it (a migration's `name`, a consumer's `queue`)
+        // a property set to a literal or a named constant is a data constant, as for an export (a migration's `name`, a consumer's `queue`)
         "declare const PLAN_QUEUE: string\n/** x */\nexport class CreatePlans1758 {\n  name = \"CreatePlans1758\"\n  readonly queue = PLAN_QUEUE\n  readonly label = `plans`\n}",
         // the test tiers document their spec-read shapes at the type
         { filename: at("src/tests/fixtures/plan.views.ts"), code: "/** One plan as the query answers it. */\nexport interface PlanView {\n  id: string\n}" },
@@ -100,7 +100,7 @@ test("COMMENT-3 (R109): every public member of an exported class, interface or o
   })
 })
 
-test("COMMENT-2: every member of an exported enum carries its own doc", () => {
+test("contexts/code/be/comment/members.yaml: every member of an exported enum carries its own doc", () => {
   assert.doesNotThrow(() => {
     tester.run("require-enum-member-jsdoc", requireEnumMemberJsdoc, {
       valid: [
@@ -122,7 +122,7 @@ test("COMMENT-2: every member of an exported enum carries its own doc", () => {
 const VI_TEXT = "kh\u00E1ch v\u1EEBa chuy\u1EC3n kho\u1EA3n"
 const I18N_FIXTURE = at("src/tests/fixtures/i18n/customer.rows.ts")
 
-test("COMMENT-4: a spec or fixture gets no exemption: Vietnamese is refused wherever it is not a message catalog", () => {
+test("contexts/code/be/comment/other-language.yaml: a spec or fixture gets no exemption: Vietnamese is refused wherever it is not a message catalog", () => {
   assert.doesNotThrow(() => {
     const SPEC = at("src/features/api/plan/application/place-order.handler.spec.ts")
     const FIXTURE = at("src/tests/fixtures/database.ts")
@@ -149,7 +149,7 @@ test("COMMENT-4: a spec or fixture gets no exemption: Vietnamese is refused wher
   })
 })
 
-test("COMMENT-4: the i18n fixtures slot is the one test placement that may carry localized text", () => {
+test("contexts/code/be/comment/other-language.yaml: the i18n fixtures slot is the one test placement that may carry localized text", () => {
   assert.doesNotThrow(() => {
     tester.run("no-non-ascii-source", noNonAsciiSource, {
       valid: [
@@ -165,7 +165,7 @@ test("COMMENT-4: the i18n fixtures slot is the one test placement that may carry
   })
 })
 
-test("COMMENT-4: source prose is English and no marker exempts a line", () => {
+test("contexts/code/be/comment/other-language.yaml: source prose is English and no marker exempts a line", () => {
   assert.doesNotThrow(() => {
     tester.run("no-non-ascii-source", noNonAsciiSource, {
       valid: [
@@ -194,7 +194,7 @@ test("COMMENT-4: source prose is English and no marker exempts a line", () => {
   })
 })
 
-test("COMMENT-4: a letter written as an escape is refused like the letter, and a non-letter escape is not", () => {
+test("contexts/code/be/comment/other-language.yaml: a letter written as an escape is refused like the letter, and a non-letter escape is not", () => {
   assert.doesNotThrow(() => {
     const escaped = { messageId: "escapedText" } as const
     tester.run("no-non-ascii-source", noNonAsciiSource, {
@@ -252,7 +252,7 @@ test("COMMENT-4: a letter written as an escape is refused like the letter, and a
   })
 })
 
-test("law 7: a doc block that only re-spells the declared name is COMMENT-3 wearing COMMENT-1's shape", () => {
+test("contexts/code/shared/comment/export-docblock.yaml: a doc block that only re-spells the declared name is a doc in shape only", () => {
   assert.doesNotThrow(() => {
     tester.run("no-restated-name-jsdoc", noRestatedNameJsdoc, {
       valid: [

@@ -57,7 +57,7 @@ test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("BUDGET-1: a component file stays within the line budget its slot states for its role", () => {
+test("contexts/code/fe/folder/unit-files.yaml: a component file stays within the line budget its slot states for its role", () => {
   assert.deepEqual([COMPONENTS("component.tsx"), COMPONENTS("index.tsx")], [300, 200])
   tester.run("component-line-budget", componentLineBudget, {
     valid: [
@@ -91,7 +91,7 @@ test("BUDGET-1: a component file stays within the line budget its slot states fo
   })
 })
 
-test("BUDGET-1: only a pure re-export index.ts gets the separate barrel budget", () => {
+test("contexts/code/fe/folder/unit-files.yaml: only a pure re-export index.ts gets the separate barrel budget", () => {
   const hfs = fixtureHfs()
   const slots = ["fe.hooks", "fe.hooks.swr", "fe.hooks.rhf", "fe.hooks.zustand", "fe.hooks.socketio", "fe.hooks.effects", "fe.hooks.reuseables"]
   for (const id of slots) assert.equal(budgetNumber(hfs, id, "barrel"), 400, id)
@@ -122,7 +122,7 @@ test("BUDGET-1: only a pure re-export index.ts gets the separate barrel budget",
   })
 })
 
-test("BUDGET-1: malformed export syntax is a parser failure", () => {
+test("contexts/code/fe/folder/unit-files.yaml: malformed export syntax is a parser failure", () => {
   const messages = new Linter().verify(`${reExports(200)}\nexport { missing } from`, [{
     files: ["**/*.ts"],
     languageOptions: { parser: tsParser },
@@ -134,7 +134,7 @@ test("BUDGET-1: malformed export syntax is a parser failure", () => {
   assert.equal(messages[0]?.fatal, true)
 })
 
-test("BUDGET-2: a unit holds at most six state hooks and six data hooks", () => {
+test("contexts/hfs/rule/fe/R65.yaml: a unit holds at most six state hooks and six data hooks", () => {
   assert.doesNotThrow(() => tester.run("unit-hook-budget", unitHookBudget, {
     valid: [
       { filename: BLOCK, code: unit("Feed", 6, 6) },
@@ -165,7 +165,7 @@ test("BUDGET-2: a unit holds at most six state hooks and six data hooks", () => 
   }))
 })
 
-test("BUDGET-3: no hand-rolled polling loop", () => {
+test("contexts/code/fe/data/read-hook.yaml: no hand-rolled polling loop", () => {
   assert.doesNotThrow(() => typedTester().run("no-hand-rolled-polling", noHandRolledPolling, {
     valid: [
       { filename: BLOCK, code: "declare const useQueryFeedSwr: (o: object) => unknown\nconst E = () => { const d = useQueryFeedSwr({ refreshInterval: 5000 }); return d }" },

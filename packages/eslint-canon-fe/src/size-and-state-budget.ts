@@ -93,7 +93,7 @@ const functionName = (node: FunctionNode): string | null => {
 /** A component or hook, by the naming convention React itself relies on. */
 const isUnitName = (name: string | null): boolean => name !== null && name !== "" && (/^[A-Z]/.test(name) || /^use[A-Z0-9]/.test(name))
 
-// -- BUDGET-1 --------------------------------------------------------------------------------------
+// -- contexts/code/fe/folder/unit-files.yaml -------------------------------------------------------
 
 /** A file is within the line budget its slot states for its role, pure re-export barrel (`barrel`) or every file (`file`). */
 export const componentLineBudget = defineRule({
@@ -120,7 +120,7 @@ export const componentLineBudget = defineRule({
   },
 })
 
-// -- BUDGET-2 --------------------------------------------------------------------------------------
+// -- contexts/hfs/rule/fe/R65.yaml -----------------------------------------------------------------
 
 /** A connected unit holds at most the slot's `useState` budget of state hooks and reads at most its `dataHooks` budget of data hooks. */
 export const unitHookBudget = defineRule({
@@ -173,7 +173,7 @@ export const unitHookBudget = defineRule({
   },
 })
 
-// -- BUDGET-3 --------------------------------------------------------------------------------------
+// -- contexts/code/fe/data/read-hook.yaml ----------------------------------------------------------
 
 /** `setInterval`, or `window.setInterval`. */
 const isIntervalCall = (node: TSESTree.CallExpression): boolean => {

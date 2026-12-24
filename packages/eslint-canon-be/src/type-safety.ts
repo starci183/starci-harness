@@ -10,12 +10,12 @@
  * (`no-never-cast`, `no-non-null-assertion`, `no-double-cast`, `no-unguarded-unknown-cast`) are deleted.
  *
  * What is house-written is what the borrowed set does not cover: `Function` as a type and `eval` (R72), the inline
- * parameter type and the inline object type in every other position (TYPE-3), the const enum (TYPE-4) and the
+ * parameter type and the inline object type in every other position (contexts/code/be/typing/shape.yaml), the const enum (contexts/code/be/typing/enum.yaml) and the
  * handler return type (R75).
  *
- * TYPE-5 (the boolean-flag product) is NOT among them, and that absence was tested rather than assumed: a rule was
+ * The boolean-flag product is NOT among them, and that absence was tested rather than assumed: a rule was
  * written, measured against the reference backend and withdrawn because both of its real firings were wrong. It stays
- * a reader's job, exactly as the law's own `Layer held` table says.
+ * a reader's job.
  */
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
@@ -23,7 +23,7 @@ import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.t
 /** A parameter property (`private readonly x: T`) wraps the parameter it declares. */
 const unwrapParam = (param: TSESTree.Parameter): TSESTree.AssignmentPattern | TSESTree.BindingName | TSESTree.RestElement => (param.type === "TSParameterProperty" ? param.parameter : param)
 
-// -- TYPE-3 ----------------------------------------------------------------------------------------
+// -- contexts/code/be/typing/shape.yaml ------------------------------------------------------------
 
 /** A destructured parameter's type is named, so a second caller can reference it. */
 export const noInlineParamType: RuleModule = {
@@ -61,12 +61,12 @@ export const noInlineParamType: RuleModule = {
   },
 }
 
-// -- TYPE-3, extended (law 4) ------------------------------------------------------------------------
+// -- contexts/code/be/typing/shape.yaml ------------------------------------------------------------
 
 /**
- * `no-inline-param-type` holds only the destructured-parameter half of law 4: "a destructured
- * parameter's type has a name and a home a second caller can import from." The same sentence, read
- * without the word "destructured", covers every inline object type -- a positional parameter, a
+ * `no-inline-param-type` holds only the destructured-parameter half of contexts/code/be/typing/shape.yaml: the type of a
+ * destructured parameter has a name and a home a second caller can import from. The same truth
+ * covers every inline object type -- a positional parameter, a
  * property signature, a function return, a variable -- because the failure is identical in all four:
  * the shape cannot be referenced, imported or extended, so a second site retypes it and the two
  * copies drift apart in silence.
@@ -181,7 +181,7 @@ export const noInlineObjectType: RuleModule = {
     type: "problem",
     docs: {
       description:
-        "A TypeScript object type written inline takes a named type instead, in every position (TYPE-3, law 4).",
+        "A TypeScript object type written inline takes a named type instead, in every position (contexts/code/be/typing/shape.yaml).",
     },
     schema: [],
     messages: {
@@ -205,7 +205,7 @@ export const noInlineObjectType: RuleModule = {
   },
 }
 
-// -- TYPE-4 ----------------------------------------------------------------------------------------
+// -- contexts/code/be/typing/enum.yaml -------------------------------------------------------------
 
 /** An enum keeps its runtime object. */
 export const noConstEnum: RuleModule = {
@@ -326,19 +326,17 @@ export const explicitHandlerReturnType: RuleModule = {
   },
 }
 
-// -- TYPE-5 (rule 6) -- ATTEMPTED, NOT SHIPPED ------------------------------------------------------
+// -- The boolean-flag product: ATTEMPTED, NOT SHIPPED ------------------------------------------------------
 //
 // A rule was written here: two-or-more `is`/`has`-prefixed booleans sharing a type literal with a
 // field that is optional and not itself boolean. It was measured against the reference backend
 // before shipping, per this canon's own standard -- and both of its two real firings were wrong.
 // They were a search-result item and a seed item, each with independent `is*` flags beside an
-// unrelated optional field: both genuinely independent facts about one entity, not a product of states -- the
-// exact "transport type" and "independent booleans" exceptions `type-safety.md` already names. A
+// unrelated optional field: both genuinely independent facts about one entity, not a product of states. A
 // rule reporting a defect on 2 of its 2 real firings is not a rule with debt to burn down; it is
 // wrong, and shipping it at any level would teach a reader to distrust the machine rather than the
-// code. TYPE-5 stays `documented`, exactly as the law's own `Layer held` table already says: seeing
-// past a transport DTO to whether its flags are truly one situation needs the meaning of the code,
-// which is a reader's job, not a decidable question of syntax.
+// code. Seeing past a transport DTO to whether its flags are truly one situation needs the meaning
+// of the code, which is a reader's job, not a decidable question of syntax.
 
 /** The rules this law contributes to the plugin. */
 export const rules = {

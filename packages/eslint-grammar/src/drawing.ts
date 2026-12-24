@@ -4,7 +4,7 @@ import { pureHalf } from "./shared/drawing-scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Node } from "./lib/types.ts"
 
-// -- DRAWING-4 ----------------------------------------------------------------------------------
+// -- contexts/code/fe/status/region.yaml -----------------------------------------------------------
 
 /** Flags that are a slot's data status. */
 const STATUS_FLAG = /^(?:isLoading|isError|isForbidden|isPending|isValidating|isEmpty)$/

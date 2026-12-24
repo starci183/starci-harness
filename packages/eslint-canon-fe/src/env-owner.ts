@@ -178,7 +178,7 @@ const environmentIdentity = (sourceCode: SourceCode) => {
   return { kindOf, readsEnv }
 }
 
-// -- FE-ENV-1 --------------------------------------------------------------------------------------
+// -- contexts/code/fe/folder/hooks-folder.yaml -----------------------------------------------------
 
 /** Only `modules/config` reads the environment. */
 export const noEnvOutsideConfig = defineRule({
@@ -227,7 +227,7 @@ export const noEnvOutsideConfig = defineRule({
   },
 })
 
-// -- FE-ENV-2 --------------------------------------------------------------------------------------
+// -- contexts/code/fe/error/hard-stop.yaml ---------------------------------------------------------
 
 /** A fallback never stands in for a deployment address or secret. */
 export const noHardcodedEndpointFallback = defineRule({

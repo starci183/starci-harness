@@ -92,7 +92,7 @@ const keyOf = (member: TSESTree.TypeElement): unknown => {
   return key?.type === "Identifier" ? key.name : key !== undefined && "value" in key ? key.value : undefined
 }
 
-// -- DRAWING-1 ----------------------------------------------------------------------------------
+// -- contexts/code/fe/function/split-unit.yaml -----------------------------------------------------
 
 /** The pure half takes atom data and actions; feature composition may receive named render callbacks. */
 export const basePropsAtom = defineRule({
@@ -255,7 +255,7 @@ export const basePropsAtom = defineRule({
 /** The name of an export specifier's identifier; undefined for a string-literal name. */
 const identifierName = (node: TSESTree.Identifier | TSESTree.StringLiteral): string | undefined => (node.type === "Identifier" ? node.name : undefined)
 
-// -- DRAWING-2 ----------------------------------------------------------------------------------
+// -- contexts/code/fe/function/split-unit.yaml -----------------------------------------------------
 
 /** Only the sibling `index.tsx` (and its specs) may reach `component.tsx`; only `X` leaves the folder. */
 export const baseImportPair = defineRule({
@@ -307,7 +307,7 @@ export const baseImportPair = defineRule({
   },
 })
 
-// -- DRAWING-3 ----------------------------------------------------------------------------------
+// -- contexts/code/fe/function/axes.yaml -----------------------------------------------------------
 
 /** Words that name a data status or an open/closed lifecycle, never a drawn shape. */
 const DATA_STATUS = new Set([
@@ -380,7 +380,7 @@ export const noDataStatusShape = defineRule({
   },
 })
 
-// -- DRAWING-4 ----------------------------------------------------------------------------------
+// -- contexts/code/fe/status/data-slot.yaml --------------------------------------------------------
 
 /** The words of a READ status: what a `DataSlot` flag already names (`isLoading`, `isError`, `isForbidden`, `isEmpty`). */
 const READ_STATUS = new Set(["loading", "failed", "error", "errored", "empty", "forbidden"])

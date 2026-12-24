@@ -1,5 +1,5 @@
 /**
- * The rules that hold `naming.md`.
+ * The rules that hold `contexts/code/be/naming/`.
  *
  * Three rules, which are the parts of naming a parser can actually judge: whether a name encodes a
  * schema VERSION, whether an exported function is a bare verb, and whether a `.module.ts` file's
@@ -16,7 +16,7 @@
  * convention, not debt. Canon records what the code does; a rule that disagrees with the code at
  * that scale is the rule being wrong.
  *
- * The module-factory rule (NAME-1) stays narrow on purpose: it visits DECLARATIONS only -- a static
+ * The module-factory rule stays narrow on purpose: it visits DECLARATIONS only -- a static
  * method on a class this repository declares, decorated `@Module(...)` -- and never a CallExpression,
  * so `BullModule.forRoot(...)`, `ConfigModule.forRoot(...)`, `TypeOrmModule.forFeature(...)` and
  * `SentryCoreModule.forRoot(...)` are calls into vendor code and are never reported. Its forbidden
@@ -24,8 +24,8 @@
  * `forFeatureAsync`); a repository-invented auxiliary factory like `registerQueue` does not collide
  * with a vendor shape and is left alone.
  *
- * The rest of the law is not enforced and should not be faked. Whether a name describes a folder
- * (NAME-3), a mechanism (NAME-4) or its first caller (NAME-7) needs to know what the thing IS --
+ * The rest of the law is not enforced and should not be faked. Whether a name describes a folder,
+ * a mechanism or its first caller needs to know what the thing IS --
  * `VolumeService` reads perfectly well until you know the folder was renamed, and no parser knows
  * that. Those are read by a person, which is why the law states them with the scars attached.
  */
@@ -95,9 +95,7 @@ export const preferArrowExport: RuleModule = {
   },
 }
 
-// -- NAME-1 ----------------------------------------------------------------------------------------
-
-// -- NAME-2 ----------------------------------------------------------------------------------------
+// -- contexts/code/be/naming/method.yaml -----------------------------------------------------------
 
 /** A name says what a thing is, never which schema generation it was built for. */
 export const noVersionInName: RuleModule = {
@@ -135,7 +133,7 @@ export const noVersionInName: RuleModule = {
   },
 }
 
-// -- NAME-5 ----------------------------------------------------------------------------------------
+// -- contexts/code/shared/naming/named-exports.yaml ------------------------------------------------
 
 // -- no-default-export -------------------------------------------------------------------------------------------
 

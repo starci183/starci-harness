@@ -39,11 +39,7 @@ const declaredName = (declaration: Node): string | undefined => {
 const hasId = (declaration: Node | null | undefined): declaration is Node =>
   declaration !== null && declaration !== undefined && "id" in declaration && Boolean(declaration.id)
 
-// -- FE-NEXT-1 -------------------------------------------------------------------------------------
-
-// -- FE-NEXT-2 -------------------------------------------------------------------------------------
-
-// -- FE-NEXT-3 -------------------------------------------------------------------------------------
+// -- contexts/code/fe/i18n/stack-owner.yaml --------------------------------------------------------
 
 /** Exactly one i18n stack: next-intl. */
 export const noSecondI18nStack = defineRule({
@@ -66,7 +62,7 @@ export const noSecondI18nStack = defineRule({
   },
 })
 
-// -- FE-NEXT-4 -------------------------------------------------------------------------------------
+// -- contexts/code/fe/i18n/stack-owner.yaml --------------------------------------------------------
 
 /** `<html lang>` follows the `[locale]` segment. */
 export const htmlLangFromLocale = defineRule({
@@ -98,7 +94,7 @@ export const htmlLangFromLocale = defineRule({
   },
 })
 
-// -- FE-NEXT-5 -------------------------------------------------------------------------------------
+// -- contexts/code/fe/function/route-metadata.yaml -------------------------------------------------
 
 /** The names one named-export statement introduces. */
 const statementExportNames = (statement: TSESTree.ProgramStatement): (string | undefined)[] => {
@@ -140,7 +136,7 @@ export const pageExportsMetadata = defineRule({
   },
 })
 
-// -- FE-NEXT-6 -------------------------------------------------------------------------------------
+// -- contexts/code/fe/boundaries/boundary-files.yaml -----------------------------------------------
 
 /** A Suspense boundary shows something while it waits. */
 export const noNullSuspenseFallback = defineRule({
@@ -174,7 +170,7 @@ export const noNullSuspenseFallback = defineRule({
   },
 })
 
-// -- FE-NEXT-7 -------------------------------------------------------------------------------------
+// -- contexts/code/fe/i18n/navigation.yaml ---------------------------------------------------------
 
 /** The locale-aware navigation owner and framework boundaries outside its provider. */
 const isNavigationOwner = (context: AnyContext): boolean =>
@@ -217,7 +213,7 @@ export const navigationFromIntl = defineRule({
   },
 })
 
-// -- FE-NEXT-8 -------------------------------------------------------------------------------------
+// -- contexts/code/fe/i18n/navigation.yaml ---------------------------------------------------------
 
 /** An href that leaves the app: a scheme, a protocol-relative URL, or an in-page anchor. */
 const isExternalHref = (text: string): boolean => /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(text)
@@ -249,7 +245,7 @@ export const noNativeAnchor = defineRule({
   },
 })
 
-// -- FE-NEXT-9 -------------------------------------------------------------------------------------
+// -- contexts/code/fe/i18n/navigation.yaml ---------------------------------------------------------
 
 /** The functions whose first argument is a route: the router's methods and the two redirects. */
 const isNavigation = (name: string): boolean =>
@@ -294,7 +290,7 @@ export const noHardcodedRoute = defineRule({
   },
 })
 
-// -- FE-NEXT-10 -----------------------------------------------------------------------------------
+// -- contexts/code/fe/i18n/stack-owner.yaml --------------------------------------------------------
 
 /** The next-intl stack factories: module specifier -> the export that builds one layer of the stack (`default` for a default export). */
 const STACK_FACTORIES = new Map<string, Set<string | null>>([

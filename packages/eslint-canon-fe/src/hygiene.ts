@@ -26,7 +26,7 @@ import { EFFECT_HOOKS, reactHookOf } from "./lib/react.ts"
 import { isProductSource } from "./lib/scope.ts"
 import { isPromiseValued } from "./lib/types.ts"
 
-// -- HYGIENE-1 -------------------------------------------------------------------------------------
+// -- contexts/hfs/rule/fe/R65.yaml -----------------------------------------------------------------
 
 /** The platform functions that start a timer or a frame callback and hand back a handle. */
 const HANDLE_STARTERS = new Map<string, "timer" | "frame">([
@@ -408,7 +408,7 @@ export const effectSubscriptionNeedsCleanup = defineRule({
   },
 })
 
-// -- HYGIENE-2 -------------------------------------------------------------------------------------
+// -- contexts/code/fe/data/read-hook.yaml ----------------------------------------------------------
 
 /** The call at the bottom of a chain: `a().b().c()` starts at `a()`. */
 const rootCallOf = (call: TSESTree.CallExpression): TSESTree.CallExpression => {
@@ -502,7 +502,7 @@ export const noDataFetchInEffect = defineRule({
   },
 })
 
-// -- HYGIENE-3 -------------------------------------------------------------------------------------
+// -- contexts/code/shared/loosening/no-suppression.yaml --------------------------------------------
 
 /** A `catch` block with nothing in it, or a promise `.catch` handler with nothing in it. */
 export const noEmptyCatch = defineRule({
@@ -538,7 +538,7 @@ export const noEmptyCatch = defineRule({
   },
 })
 
-// -- HYGIENE-4 -------------------------------------------------------------------------------------
+// -- contexts/code/fe/error/hard-stop.yaml ---------------------------------------------------------
 
 /** No `console.*` in product source. */
 export const noConsole = defineRule({

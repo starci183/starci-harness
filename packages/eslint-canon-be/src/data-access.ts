@@ -1,5 +1,5 @@
 /**
- * The rules that hold `data-access.md` and the persistence half of the back-end convention (R82, R83).
+ * The rules that hold `contexts/code/be/persistence/` (R82, R83).
  *
  * The database is reached one way: the shared TypeORM `EntityManager`, injected through `InjectEntityManagerOf("<database>")`
  * with the name of a declared database as a string literal, called directly. Every rule here identifies its receiver by its
@@ -244,7 +244,7 @@ export const noInjectedRepository: RuleModule = {
     },
 }
 
-// -- DATA-3 ----------------------------------------------------------------------------------------
+// -- contexts/code/be/persistence/entity.yaml ------------------------------------------------------
 
 /** An entity names its table, so a class rename cannot become a dropped table. */
 export const requireEntityTableName: RuleModule = {
@@ -340,7 +340,7 @@ export const noOuterManagerInTransaction: RuleModule = {
     },
 }
 
-// -- DATA-5 (Rule 6) --------------------------------------------------------------------------------
+// -- contexts/code/be/persistence/entity.yaml ------------------------------------------------------
 
 /** Relation decorators whose `eager` option can grant the relation to every caller. */
 const RELATION_DECORATORS = /^(?:ManyToOne|OneToOne|OneToMany|ManyToMany)$/
@@ -350,7 +350,7 @@ export const noEagerRelation: RuleModule = {
     meta: {
         type: "problem",
         docs: {
-            description: "A relation decorator carries no `eager: true` (data-access.md DATA-5, Rule 6).",
+            description: "A relation decorator carries no `eager: true` (contexts/code/be/persistence/entity.yaml).",
         },
         schema: [],
         messages: {

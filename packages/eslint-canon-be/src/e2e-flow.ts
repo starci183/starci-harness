@@ -93,7 +93,7 @@ export const e2eUsesProductionTransport: RuleModule = {
     },
 }
 
-// -- E2E-3 ----------------------------------------------------------------------------------------
+// -- contexts/code/be/test/assert.yaml -------------------------------------------------------------
 
 /** The modules whose `setTimeout`/`setInterval` are timers. */
 const TIMER_MODULES = ["timers", "node:timers", "timers/promises", "node:timers/promises"]
@@ -151,8 +151,6 @@ export const noSleepInFlow: RuleModule = {
         }
     },
 }
-
-// -- E2E-7 ----------------------------------------------------------------------------------------
 
 /**
  * A step asserts one outcome. A branch means the test is prepared for either, which is no assertion.
@@ -217,13 +215,13 @@ export const noBranchInFlowStep: RuleModule = {
     },
 }
 
-// -- E2E-8 (the per-file half: a spec builds no wiring of its own) --------------------------------
+// -- contexts/code/be/test/no-own-world.yaml (the per-file half: a spec builds no wiring of its own) ----
 
 /** A flow boots through the shared setup; it does not build its own copy of the app. */
 export const noWiringInFlowSpec: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "An e2e spec boots through the shared setup and builds no testing module of its own (E2E-8)." },
+        docs: { description: "An e2e spec boots through the shared setup and builds no testing module of its own (contexts/code/be/test/no-own-world.yaml)." },
         schema: [],
         messages: {
             wiring:

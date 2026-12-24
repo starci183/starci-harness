@@ -31,7 +31,7 @@ test("the terms are compared as whole words, English and Vietnamese, however the
   assert.equal(normalizeText("\u0110\u0103ng Xu\u1ea5t"), "dang xuat")
 })
 
-test("MENU-1: a destructive entry without tone danger is red, wherever the entries are written", () => {
+test("contexts/grammar/rule/act/menu.danger.yaml: a destructive entry without tone danger is red, wherever the entries are written", () => {
   slotTester().run("destructive-menu-entry-needs-danger-tone", destructiveMenuEntryNeedsDangerTone, {
     valid: [
       // the danger tone marks it

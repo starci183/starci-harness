@@ -52,7 +52,7 @@ test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule?.meta && rule.create, `${name} is not a rule`)
 })
 
-test("FE-TRANSPORT-1: fetch is reached in the API layer and nowhere else; Apollo, axios and socket.io-client only in their homes", () => {
+test("contexts/code/fe/imports/vendor-owner.yaml: fetch is reached in the API layer and nowhere else; Apollo, axios and socket.io-client only in their homes", () => {
   assert.doesNotThrow(() => slots.run("fetch-only-in-api-client", fetchOnlyInApiClient, {
     valid: [
       { filename: CLIENT, code: "const r = await fetch(url, { signal })" },
@@ -187,7 +187,7 @@ function testerConfig() {
   return { parser: tsParser, ecmaVersion: 2022, sourceType: "module" }
 }
 
-test("FE-TRANSPORT-2: every fetch of the API layer carries an abort signal", () => {
+test("contexts/code/fe/transport/graphql-operation.yaml: every fetch of the API layer carries an abort signal", () => {
   assert.doesNotThrow(() => slots.run("client-fetch-has-signal", clientFetchHasSignal, {
     valid: [
       { filename: CLIENT, code: "fetch(url, { method: \"GET\", signal: AbortSignal.timeout(8000) })" },
@@ -221,7 +221,7 @@ test("FE-TRANSPORT-2: every fetch of the API layer carries an abort signal", () 
   }))
 })
 
-test("FE-TRANSPORT-3: no module-level mutable state in the API layer", () => {
+test("no module-level mutable state in the API layer", () => {
   assert.doesNotThrow(() => slots.run("no-shared-transport-state", noSharedTransportState, {
     valid: [
       { filename: CLIENT, code: "const TIMEOUT = 8000\nexport const t = TIMEOUT" },
@@ -251,7 +251,7 @@ test("FE-TRANSPORT-3: no module-level mutable state in the API layer", () => {
 
 const REFUSED_BRANCH = (test: string): string => `export const get = async (u: string) => {\n  const res = await fetch(u, { signal })\n  if (${test}) return { ok: false, kind: "refused" }\n  return { ok: true }\n}`
 
-test("FE-TRANSPORT-4: the client maps a 401 and a 403 status to refused", () => {
+test("contexts/code/fe/error/kept.yaml: the client maps a 401 and a 403 status to refused", () => {
   assert.doesNotThrow(() => typed.run("client-maps-auth-to-refused", clientMapsAuthToRefused, {
     valid: [
       { filename: CLIENT, code: REFUSED_BRANCH("res.status === 401 || res.status === 403") },
@@ -325,7 +325,7 @@ test("FE-TRANSPORT-4: the client maps a 401 and a 403 status to refused", () => 
   }))
 })
 
-test("FE-STATUS-1: a failure (HTTP response or Outcome) is not one branch and not null", () => {
+test("contexts/code/fe/error/kept.yaml: a failure (HTTP response or Outcome) is not one branch and not null", () => {
   assert.doesNotThrow(() => tester.run("no-failure-collapse", noFailureCollapse, {
     valid: [
       { filename: CLIENT, code: "if (!res.ok) return toOutcome(res)" },
@@ -356,7 +356,7 @@ test("FE-STATUS-1: a failure (HTTP response or Outcome) is not one branch and no
   }))
 })
 
-test("FE-WIRE-1: a response body is narrowed from unknown or typed by a generated type, and a GraphQL document lives in the API layer", () => {
+test("contexts/code/fe/transport/wire-types.yaml: a response body is narrowed from unknown or typed by a generated type, and a GraphQL document lives in the API layer", () => {
   assert.doesNotThrow(() => slots.run("no-hand-typed-wire", noHandTypedWire, {
     valid: [
       { filename: OPERATION, code: "import type { ProjectQuery } from \"../__generated__/graphql\"\nconst x: ProjectQuery = y" },
@@ -403,7 +403,7 @@ test("FE-WIRE-1: a response body is narrowed from unknown or typed by a generate
   }))
 })
 
-test("TRANSPORT-7: a switch over an Outcome names every kind", () => {
+test("contexts/code/fe/error/kept.yaml: a switch over an Outcome names every kind", () => {
   assert.doesNotThrow(() => tester.run("outcome-kinds-exhaustive", outcomeKindsExhaustive, {
     valid: [
       {
@@ -434,7 +434,7 @@ test("TRANSPORT-7: a switch over an Outcome names every kind", () => {
   }))
 })
 
-test("FE-OUTCOME-1: a result union is declared once, in the outcome slot", () => {
+test("contexts/code/fe/error/outcome.yaml: a result union is declared once, in the outcome slot", () => {
   const API_OUTCOME = at("apps/web/src/modules/api/graphql/types.ts")
   const PKG_OUTCOME = at("packages/shop-api/src/graphql/types.ts")
   const UNION = "export type Result<T> = { success: true; data: T } | { success: false; error: string }"
@@ -491,7 +491,7 @@ test("FE-OUTCOME-1: a result union is declared once, in the outcome slot", () =>
   }))
 })
 
-test("FE-OUTCOME-2: modules/api/graphql/types.ts is the one home, and modules/db holds no union", () => {
+test("contexts/code/fe/error/outcome.yaml: modules/api/graphql/types.ts is the one home, and modules/db holds no union", () => {
   const UNION = "export type Result<T> = { success: true; data: T } | { success: false; error: string }"
   assert.doesNotThrow(() => typedWeb.run("one-outcome-union", oneOutcomeUnion, {
     valid: [

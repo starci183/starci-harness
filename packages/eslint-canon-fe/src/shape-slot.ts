@@ -33,7 +33,7 @@ const calleeNameOf = (call: TSESTree.CallExpression): string | undefined => {
   return undefined
 }
 
-// -- SHAPE-1 ----------------------------------------------------------------------------------------
+// -- contexts/code/fe/function/shape-members.yaml --------------------------------------------------
 
 /** The name of a pure half's shape union. */
 const SHAPE_NAME = /^[A-Z][A-Za-z0-9]*Shape$/
@@ -157,7 +157,7 @@ export const exhaustiveShapeSwitch = defineRule({
   },
 })
 
-// -- SLOT-1 -----------------------------------------------------------------------------------------
+// -- contexts/code/fe/function/tier-axes.yaml ------------------------------------------------------
 
 /** The data-status props only SlotView takes; a lower unit gets `isLoading` (the one flag a leaf, branch or composite knows) and nothing else. */
 const STATUS_PROPS = new Set(["isError", "isForbidden", "isEmpty", "isValidating", "isFailed", "failure"])
@@ -192,7 +192,7 @@ export const noDataStatusProp = defineRule({
   },
 })
 
-// -- SLOT-2 -----------------------------------------------------------------------------------------
+// -- contexts/code/fe/function/connected-half.yaml -------------------------------------------------
 
 /** A data hook of `hooks/swr`: `useQueryOrdersSwr`, `useGetHandoffSwr`. */
 const SWR_HOOK = /^use[A-Za-z0-9]*Swr$/
@@ -249,8 +249,6 @@ export const regionReadsThroughSlot = defineRule({
     }
   },
 })
-
-// -- SLOT-3 -----------------------------------------------------------------------------------------
 
 /** The effect hooks whose body must not fetch in a branch. */
 const EFFECT_HOOKS = new Set(["useEffect", "useLayoutEffect"])
