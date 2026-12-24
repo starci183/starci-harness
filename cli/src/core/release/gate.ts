@@ -310,7 +310,7 @@ export const runHarnessGate = async (root: string, plan: Affected, level: Harnes
     const needed = neededFolders(steps, reused, plan)
     // The gate's log names what is to run before the first of it starts: a proven step, and the preparation only such steps need, are not in it.
     const comes = (step: GateStep, index: number): boolean => (step.kind === "install" || step.kind === "build" ? needed.has(step.dir) : reused[index] !== true)
-    planned(steps.filter(comes).map(plannedStep))
+    planned(steps.filter((step, index) => comes(step, index)).map(plannedStep))
     const broken = new Set<string>()
     let refusedEarly = false
     const needs = new Map(plan.packages.map((pkg) => [pkg.dir, pkg.build]))
