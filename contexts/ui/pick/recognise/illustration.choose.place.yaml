@@ -1,4 +1,4 @@
-ask: May drawn art stand here, and in which component?
+ask: Which component may carry drawn art here?
 look: [which page it is, does the art have a place of its own]
 rows:
   - row: page-state

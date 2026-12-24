@@ -1,4 +1,4 @@
-ask: Which part has the shape of a pill, and what does each say?
+ask: Which pill does a fact take?
 rows:
 - when: the state of the thing it stands beside, settled by authority
   then: '`Badge`, a display that is never pressed: `state` for work, `tone` for a business status, `isDot` for a link that stays up, `isLive` for a live feed'

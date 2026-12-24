@@ -1,4 +1,4 @@
-ask: What heads this content, and which frame does the page take?
+ask: What heads this content?
 look: [a whole route or a part inside one, what fills its body, whether a layout above already draws the page]
 rows:
   - row: hero

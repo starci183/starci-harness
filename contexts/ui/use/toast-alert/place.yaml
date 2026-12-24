@@ -1,4 +1,4 @@
-ask: Where does a notice stand, and what is never one?
+ask: Where does a notice stand?
 rows:
 - {when: an `Alert`, then: 'on the canvas at the top of what it concerns, before the collection; two with one cause are one'}
 - {when: a read that failed, then: 'no alert: the failure stands where the content would, and a failed route keeps its chrome and title'}

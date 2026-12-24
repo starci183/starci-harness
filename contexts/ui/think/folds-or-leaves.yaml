@@ -1,4 +1,4 @@
-ask: What folds, and what leaves the page?
+ask: Does this part fold or leave the page?
 rows:
 - {when: it supports the same question and is wanted now and then, then: 'it folds, and its closed row already answers'}
 - {when: 'it is another job, for another reader or at another cost, or few would miss it', then: it is another page}

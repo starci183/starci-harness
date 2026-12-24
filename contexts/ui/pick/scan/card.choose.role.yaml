@@ -1,4 +1,4 @@
-ask: Is this a card, and of which kind?
+ask: Which kind of card is this, if it is one?
 look: [one object or a collection, is there a page around it, is the whole of it one press]
 rows:
   - row: collection
