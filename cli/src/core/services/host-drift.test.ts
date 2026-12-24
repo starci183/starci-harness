@@ -90,7 +90,7 @@ void test("a monitor stack running 1/1 whose rendered config differs from the se
     const plan = byId(planUp(scope, withMonitorDrift(scope, judged(scope), read.drift)))
     for (const id of ["monitor.prometheus", "monitor.grafana", "monitor.loki", "monitor.alertmanager", "monitor.exporters"]) {
         assert.equal(plan[id]?.action, "update", `${id} runs 1/1 but its config drifted`)
-        assert.match(plan[id].detail, /^config drift: monitor\/stack\.yml differs: starci vps monitor up box-1 with .* --execute, then wait for its health$/u)
+        assert.match(plan[id].detail, /^config drift: monitor\/stack\.yml differs: the monitoring stack with .*, then wait for its health$/u)
         assert.match(plan[id].rollback ?? "", /^docker service rollback starci-monitor_/u, "an update rolls back to the previous spec, never docker stack rm")
     }
 })

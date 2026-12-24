@@ -1,23 +1,20 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
-import { dirname, join } from "node:path"
-import { parseDocument } from "yaml"
+import { existsSync, mkdirSync } from "node:fs"
+import { dirname } from "node:path"
 import { applyDns, cloudflareCall, deleteRecord, dnsAction, ensureTunnel, ingressWith, ingressWithout, putIngress, recordsOf, tunnelIngress, tunnelToken, verifyToken, wantedRecord, zoneId } from "../infra/cloudflare.js"
 import type { CloudflareCall } from "../infra/cloudflare.js"
 import { runPlan, sessionFor } from "../infra/fleet.js"
 import type { StepOutcome } from "../infra/fleet.js"
 import { promptHidden } from "../infra/local.js"
-import { cloudflareFile, edgeAddressOf, forServer, inventoryDir, IP_ADDRESS, loadVpsPolicy, locateFleetInfra } from "../infra/policy.js"
+import { cloudflareFile, edgeAddressOf, forServer, loadVpsPolicy, locateFleetInfra } from "../infra/policy.js"
 import type { VpsPolicy } from "../infra/policy.js"
-import { connectorStep, edgeBindScript, edgeListScript, edgeRouteStep, edgeUnrouteStep, edgeUpPlan, fqdnOf, routeOf, traefikServes } from "../infra/plan.js"
+import { connectorStep, edgeListScript, edgeRouteStep, edgeUnrouteStep, fqdnOf, routeOf, } from "../infra/plan.js"
 import type { DomainRoute, PlanStep, VpsPlan } from "../infra/plan.js"
-import { probeValues } from "../infra/probe.js"
 import { CLOUDFLARE_KEYS, ownerStore, requireKey, SERVER_KEYS } from "../infra/sealed.js"
 import type { SealedStore } from "../infra/sealed.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
-import { headline } from "../../shared/exec.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
-import { EXECUTE, OWNER, pinsOf, planResult, requireAction, scopeOf, SERVER_ID } from "./shared.js"
+import { EXECUTE, OWNER, pinsOf, planResult, requireAction, scopeOf } from "./shared.js"
 import type { VpsData, VpsScope } from "./shared.js"
 
 /** The owner's Cloudflare API of a policy: the sealed token and account. */
@@ -208,66 +205,6 @@ export const vpsDomainVerb = defineVerb({
         if (route === undefined) return planResult(plan, await removeName(scope, store, cloudflare, fqdn, context.progress))
         const outcomes = route.via === "tunnel" ? await addOnTunnel(scope, store, cloudflare, fqdn, route.origin, context.progress) : await addOnEdge(scope, store, cloudflare, fqdn, route, context.progress)
         return planResult(plan, outcomes, [`  https://${fqdn}`])
-    },
-})
-
-/** The addresses Traefik answers 443 on, read on the server (plan.ts edgeBindScript); none when no Traefik container publishes 443. */
-const traefikBinds = async (scope: VpsScope, store: SealedStore): Promise<string[]> => {
-    const session = await sessionFor(scope.policy, scope.server, store)
-    try {
-        const run = await session.run({ script: edgeBindScript(), root: true, timeoutMs: scope.policy.ssh.commandTimeoutSeconds * 1000 })
-        if (run.exitCode !== 0) throw new Refusal("VPS_EDGE_PROBE_FAILED", `reading Traefik's bindings failed on ${scope.server.id}: ${headline(run.stderr) || `exit ${String(run.exitCode)}`}`)
-        return (probeValues(run.stdout).get("edge.binds") ?? "").split(",").filter((bind) => bind !== "")
-    } finally {
-        session.close()
-    }
-}
-
-/**
- * `vps edge address <id> [<ip>]`: without an ip, the edge address (ingress.edgeAddress, else host) and the addresses Traefik binds; with
- * one, it is checked against Traefik's bindings and written to the server's file as ingress.edgeAddress (a dry run until --execute).
- */
-const edgeAddress = async (scope: VpsScope, address: string | undefined, execute: boolean): Promise<VerbResult<VpsData>> => {
-    const { server } = scope
-    if (server.ingressMode !== "edge") throw new Refusal("VPS_EDGE_ADDRESS_MODE", `${server.id} is a ${server.ingressMode} server; an edge address is the target of an edge server's names (ingress.mode: edge)`)
-    const binds = await traefikBinds(scope, await ownerStore())
-    const current = edgeAddressOf(server)
-    const shown = `Traefik answers 443 on ${binds.join(", ") || "nothing (no running Traefik container publishes 443)"}`
-    if (address === undefined) {
-        const served = traefikServes(binds, current)
-        const message = [`${server.id}: the edge address is ${current} (${server.ingress?.edgeAddress === undefined ? "the host; no ingress.edgeAddress" : "ingress.edgeAddress"})`, `  ${shown}${served ? "" : `; not on ${current}: \`starci vps edge address ${server.id} <ip> --execute\``}`].join("\n")
-        return { data: { server: server.id, edgeAddress: current, binds, served }, message, ...(served ? {} : { exitCode: 1 }) }
-    }
-    if (!IP_ADDRESS.test(address)) throw new UsageError(`starci vps edge address <id> <ip>: ${address} is no IP address`)
-    if (!traefikServes(binds, address)) throw new Refusal("VPS_EDGE_ADDRESS_UNBOUND", `${shown}, not on ${address}; the edge names would answer through whatever else holds 80/443 there`)
-    const file = join(inventoryDir(scope.policy), `${server.id}.yaml`)
-    if (!existsSync(file)) throw new Refusal("VPS_EDGE_ADDRESS_FILE", `${server.id} has no inventory file (${file}); the edge address lives in it`)
-    const head = `${server.id}: the edge address ${current === address ? "stays" : `${current} ->`} ${address} (${shown})`
-    if (!execute) return { data: { server: server.id, edgeAddress: address, binds, execute: false }, message: `${head}\n  dry run (add --execute): ${file} ingress.edgeAddress = ${address}` }
-    const doc = parseDocument(readFileSync(file, "utf8"))
-    if (!doc.hasIn(["ingress", "mode"])) doc.setIn(["ingress", "mode"], server.ingressMode)
-    doc.setIn(["ingress", "edgeAddress"], address)
-    writeFileSync(file, doc.toString())
-    return { data: { server: server.id, edgeAddress: address, binds, execute: true }, message: `${head}\n  written to ${file}; re-point an existing name with \`starci vps domain add ${server.id} <sub> --to <service>:<port> --execute\`` }
-}
-
-/** `starci vps edge up|address <id> [<ip>] [--execute]`: the Traefik stack on 80/443 of a clean box, its Cloudflare token a swarm secret; the address the edge names point at. */
-export const vpsEdgeVerb = defineVerb({
-    path: ["vps", "edge"],
-    summary: "`edge up <id>`: deploy Traefik as the swarm stack of infra/vps/policy.yaml `edge` on a managed server: 80 and 443 in host mode, routing to labelled swarm services of the shared network, certificates by ACME DNS-01 through Cloudflare with the sealed token as a swarm secret; `edge address <id> [<ip>]`: the address every edge name's A record points at (ingress.edgeAddress of the server's file, else its host) beside the addresses Traefik really binds, and with <ip> set it, refused when Traefik does not answer there; a dry run until --execute",
-    effect: "remote",
-    roles: OWNER,
-    schema: "starci/vps-edge",
-    flags: { action: { kind: "string", summary: "up or address", required: true, positional: true }, id: SERVER_ID, address: { kind: "string", summary: "address: the IP Traefik answers 80/443 on, written as ingress.edgeAddress", positional: true }, execute: EXECUTE },
-    run: async (context, flags): Promise<VerbResult<VpsData>> => {
-        const action = requireAction(flags.action, ["up", "address"], "edge")
-        const scope = scopeOf(flags.id)
-        if (action === "address") return edgeAddress(scope, flags.address, flags.execute)
-        const plan = edgeUpPlan(scope.policy, scope.server, pinsOf(scope))
-        if (!flags.execute) return planResult(plan, undefined)
-        const store = await ownerStore()
-        const cloudflare = cloudflareOf(scope.policy, scope.infraDir, store)
-        return planResult(plan, await runPlan(scope.policy, scope.server, store, plan, { CLOUDFLARE_API_TOKEN: cloudflare.token }, context.progress))
     },
 })
 

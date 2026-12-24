@@ -64,16 +64,16 @@ import { hostDoctorVerb } from "./core/host/doctor.js"
 import { hostUninstallVerb } from "./core/host/uninstall.js"
 import { osExecVerb } from "./core/os/exec.js"
 import { vpsDoctorVerb, vpsListVerb } from "./core/vps/read.js"
-import { vpsInstallVerb, vpsScanVerb, vpsVerifyVerb } from "./core/vps/install.js"
+import { vpsScanVerb, vpsVerifyVerb } from "./core/vps/install.js"
 import { vpsImportVerb, vpsPlanVerb, vpsSchemaVerb } from "./core/vps/placement.js"
 import { vpsExecVerb } from "./core/vps/exec.js"
-import { vpsBootstrapVerb, vpsSwarmVerb, vpsUiVerb } from "./core/vps/act.js"
+import { vpsBootstrapVerb } from "./core/vps/act.js"
 import { vpsAddVerb, vpsGrantVerb, vpsRevokeVerb } from "./core/vps/access.js"
 import { vpsRemoveVerb, vpsSetVerb, vpsShowVerb } from "./core/vps/machines.js"
-import { vpsCloudflareVerb, vpsDomainVerb, vpsEdgeVerb } from "./core/vps/domain.js"
-import { vpsCiVerb } from "./command/vps/up-ci.js"
-import { vpsMonitorVerb } from "./command/vps/up-monitor.js"
-import { vpsServiceVerb } from "./command/vps/up-services.js"
+import { vpsCloudflareVerb, vpsDomainVerb } from "./core/vps/domain.js"
+import { vpsUpVerb } from "./command/vps/up.js"
+import { vpsDownVerb } from "./command/vps/down.js"
+import { vpsRestartVerb } from "./command/vps/restart.js"
 import { vpsBuildKeyVerb } from "./core/vps/build-key.js"
 import { vpsDeployKeyVerb, vpsSealVerb } from "./core/vps/seal.js"
 import { configListVerb } from "./core/config/list.js"
@@ -201,21 +201,17 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     vpsSetVerb,
     vpsRemoveVerb,
     vpsBootstrapVerb,
-    vpsInstallVerb,
+    vpsUpVerb,
+    vpsDownVerb,
+    vpsRestartVerb,
     vpsImportVerb,
     vpsPlanVerb,
     vpsSchemaVerb,
     vpsScanVerb,
     vpsVerifyVerb,
     vpsExecVerb,
-    vpsSwarmVerb,
-    vpsUiVerb,
     vpsGrantVerb,
     vpsRevokeVerb,
-    vpsEdgeVerb,
-    vpsMonitorVerb,
-    vpsCiVerb,
-    vpsServiceVerb,
     vpsBuildKeyVerb,
     vpsSealVerb,
     vpsDeployKeyVerb,

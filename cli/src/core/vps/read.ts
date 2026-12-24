@@ -7,6 +7,8 @@ import { doctorScript, judgeDoctor } from "../infra/probe.js"
 import type { EdgeRecords } from "../infra/probe.js"
 import { ownerStore } from "../infra/sealed.js"
 import type { SealedStore } from "../infra/sealed.js"
+import { serviceNames } from "../infra/services.js"
+import { serviceScope, serviceStatusLines } from "../../command/vps/up-services.js"
 import { headline } from "../../shared/exec.js"
 import { Refusal } from "../../shared/errors.js"
 import { defineVerb } from "../../shared/verb.js"
@@ -77,7 +79,7 @@ const edgeOf = async (policy: VpsPolicy, infraDir: string, server: ManagedServer
 /** `starci vps doctor <id>`: read-only judgment of one server's settings against infra/vps/policy.yaml. */
 export const vpsDoctorVerb = defineVerb({
     path: ["vps", "doctor"],
-    summary: "judge one managed server against infra/vps/policy.yaml, read-only: what else runs there (a control panel, another web server; reported, never a failure), sshd settings, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records)",
+    summary: "judge one managed server against infra/vps/policy.yaml, read-only: what else runs there (a control panel, another web server; reported, never a failure), sshd settings, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records); then each shared service of infra/vps/services: its stack, tasks, model line and network",
     effect: "read",
     judges: true,
     roles: READERS,
@@ -96,7 +98,11 @@ export const vpsDoctorVerb = defineVerb({
             const warn = findings.filter((finding) => finding.status === "warn").length
             const lines = [`${scope.server.id}: ${red === 0 ? (warn === 0 ? "green" : "green with warnings") : "red"}`, ...findings.map((finding) => `  ${finding.status.padEnd(4)} ${finding.check}: ${finding.detail}`)]
             if (red > 0) lines.push(`  \`starci vps bootstrap ${scope.server.id}\` (a dry run first) brings it to the policy, beside whatever else the box runs`)
-            return { data: { server: scope.server.id, findings, verdict: red === 0 ? "green" : "red" }, message: lines.join("\n"), ...(red > 0 ? { exitCode: 1 } : {}) }
+            // What the shared services of the catalog run on this server; reported, never judged.
+            const shared: { readonly service: string; readonly lines: readonly string[] }[] = []
+            for (const name of serviceNames(scope.policy, scope.infraDir)) shared.push({ service: name, lines: await serviceStatusLines(serviceScope(scope.server.id, name), session) })
+            lines.push(...shared.flatMap((entry) => [`  service ${entry.service}:`, ...entry.lines.map((line) => `    ${line}`)]))
+            return { data: { server: scope.server.id, findings, shared, verdict: red === 0 ? "green" : "red" }, message: lines.join("\n"), ...(red > 0 ? { exitCode: 1 } : {}) }
         } finally {
             session.close()
         }

@@ -10,11 +10,15 @@ import { Refusal, UsageError } from "../../shared/errors.js"
 import { isUnitId } from "../../shared/stack-units.js"
 import { headline } from "../../shared/exec.js"
 import { defineVerb } from "../../shared/verb.js"
-import type { VerbResult } from "../../shared/verb.js"
+import type { VerbContext, VerbResult } from "../../shared/verb.js"
 import { runHfs } from "../app/hfs.js"
 import { registerMachine } from "./machines.js"
 import { EXECUTE, OWNER, planResult, scopeOf, SERVER_ID } from "./shared.js"
 import type { VpsData } from "./shared.js"
+import { sharedName } from "../../command/vps/down.js"
+import { grantService, serviceScope } from "../../command/vps/up-services.js"
+import type { GrantFlags } from "../../command/vps/up-services.js"
+import { LOCAL } from "../services/machines.js"
 
 /**
  * `starci vps add <name> --host <addr> --user <user> [--port] [--ssh-key <path>] --roles <r1,r2>`: registers a machine in this host's settings.yaml
@@ -131,6 +135,10 @@ const appOf = (path: string): { readonly root: string; readonly project: string 
     return { root, project: basename(root).toLowerCase() }
 }
 
+/** `vps grant <id> --service <name>`: the shared service's key into an app environment; `local` reads this machine's sealed file. */
+const grantShared = (name: string, flags: GrantFlags & { readonly id: string }, context: VerbContext): Promise<VerbResult<VpsData>> =>
+    grantService(serviceScope(flags.id === LOCAL ? undefined : flags.id, sharedName(name)), flags, context)
+
 const APP_AND_ENV = {
     app: { kind: "string", summary: "the app's root folder (its name is the project the server's file must allow)", required: true },
     env: { kind: "string", summary: "the app's unit the access is for, <env>/<stack> (its .starcistacks/<env>/<stack>)", required: true },
@@ -143,12 +151,21 @@ const APP_AND_ENV = {
  */
 export const vpsGrantVerb = defineVerb({
     path: ["vps", "grant"],
-    summary: "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (PROJECT-STACKS-5); a grant again rotates the key; a dry run until --execute",
+    summary: "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (PROJECT-STACKS-5); a grant again rotates the key; with --service <name>: seal that shared service's key into the environment's member through `app secret set` instead, which reaches no server (the environment opts in with `services.<name>`); a dry run until --execute",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-grant",
-    flags: { id: SERVER_ID, ...APP_AND_ENV, execute: EXECUTE },
+    flags: {
+        id: SERVER_ID,
+        ...APP_AND_ENV,
+        service: { kind: "string", summary: "instead of deploy access: the shared service (embeddings) whose key the app environment gets; the id local reads this machine's swarm" },
+        member: { kind: "string", summary: "with --service: the sealed member that holds the key (default the catalog's app.member, ai)" },
+        key: { kind: "string", summary: "with --service: the key name in that member (default the catalog's app.key, EMBEDDINGS_API_KEY)" },
+        execute: EXECUTE,
+    },
     run: async (context, flags): Promise<VerbResult<VpsData>> => {
+        if (flags.service !== undefined) return grantShared(flags.service, flags, context)
+        if (flags.member !== undefined || flags.key !== undefined) throw new UsageError("--member and --key belong to --service <name>")
         const scope = scopeOf(flags.id)
         const app = appOf(flags.app)
         if (!isUnitId(flags.env)) throw new UsageError(`--env ${flags.env} is no unit: name one as <env>/<stack> (dev, staging or prod, then the stack)`)
