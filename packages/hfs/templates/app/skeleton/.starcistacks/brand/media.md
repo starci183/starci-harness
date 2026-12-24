@@ -22,5 +22,5 @@ A base added here is a lowercase kebab-case name, with `{ version, text }` or th
 
 ## How one is made
 
-A still is a shot: `shots/<name>.yaml` names its base (`base: social-image`), and `starci app brand draw <name> --execute` draws it and writes its prompt file under `statics/`
+A still is a shot: `shots/<name>.yaml` names its base (`base: social-image`), and `starci app draw <name> --execute` draws it and writes its prompt file under `statics/`
 (contexts/project/brand.md PROJECT-BRAND-6). A moving clip is not drawn by that command; its prompt file still names its base and that base's version.

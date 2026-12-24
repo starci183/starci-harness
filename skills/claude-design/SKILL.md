@@ -32,7 +32,7 @@ makes a screen final; the brief is in [references/production.md](references/prod
 
 ## Method
 
-Read the app's `.starcistacks/brand/` first ([PROJECT-BRAND-3](../../contexts/project/brand.md#project-brand-3-a-design-or-image-brief-reads-the-brand-folder-first)): its colour token names, voice and art direction bound every frame. A picture a frame needs is a shot in `.starcistacks/brand/shots/`, drawn by `starci app brand draw` and by nothing else ([PROJECT-BRAND-6](../../contexts/project/brand.md#project-brand-6-every-picture-of-a-project-is-drawn-by-starci-app-brand-draw)); until it is drawn, the frame shows an empty box with the shot's subject in it.
+Read the app's `.starcistacks/brand/` first ([PROJECT-BRAND-3](../../contexts/project/brand.md#project-brand-3-a-design-or-image-brief-reads-the-brand-folder-first)): its colour token names, voice and art direction bound every frame. A picture a frame needs is a shot in `.starcistacks/brand/shots/`, drawn by `starci app draw` and by nothing else ([PROJECT-BRAND-6](../../contexts/project/brand.md#project-brand-6-every-picture-of-a-project-is-drawn-by-starci-app-draw)); until it is drawn, the frame shows an empty box with the shot's subject in it.
 
 A page is designed from exactly two inputs, and the drawer composes the best UX from them:
 

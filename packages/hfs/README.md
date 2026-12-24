@@ -25,7 +25,7 @@ starci app world <up|down|status> [--stack <dir>] [--services <list>] [--k3d] [-
 starci app desktop init --name <product> --identifier <reverse.dns> --origin https://<host> [--app <fe app>] [--scheme <s>]... [--allowed-origin <origin>]... [--target <os>]... [--repo <owner/name> --updater-pubkey <key>] [--cwd <dir>]
 starci app desktop doctor [--json] | build [--target <os>] [--debug] [--bundles <a,b>] | dev | keygen --out <file outside the repo>
 starci app slot <path> [--cwd <dir>] [--json]
-starci app brand draw <shot> [--execute] [--redraw] [--json] [--cwd <dir>]
+starci app draw <shot> [--execute] [--redraw] [--json] [--cwd <dir>]
 starci app emit [--cwd <dir>]
 starci app db drift [--db-url-env <NAME>] [--json] [--cwd <dir>]
 starci app data status --env <env> [--set <id>] [--json]
@@ -220,7 +220,7 @@ A new app ships its test world (`scaffold/test-world.mts`): the `@starci/test-wo
 readiness over the real database and one e2e spec per api app booted over the migrated database, beside the contract spec of the
 be skeleton, so `npm run test:integration`, `test:e2e` and `test:contract`, run on request only (R12), run real specs.
 
-The brand sheet of a new app (`.starcistacks/brand/`, written once by the scaffold, never rendered by sync) carries `illustration.yaml` (the base named `illustration`) and `media.yaml`, whose `bases` start as `social-image`, `video-broll` and `presenter`, each asking for no text, letters or numbers in the pixels, with `media.md` as its explainer. A base is `{ version, text }`, or an art direction field by field (`version`, `medium`, `line`, `colour`, `texture`, `light`, `shape`, `characters`, `references`, `negative`). `starci app brand draw <shot>` (the `brand` verb here) joins a base with `shots/<shot>.yaml` and prints the prompt; `--execute` has the Codex CLI of the machine draw it and writes the picture and its prompt file under `statics/` (`contexts/project/brand.md` PROJECT-BRAND-6). R437 judges each `statics/**/*.prompt.yaml` against the base it names in `basePrompt.name` (default `illustration`): the recorded version must be the base's current one and the prompt must start with its block; a name neither file defines is `HFS_BRAND_PROMPT_INVALID`.
+The brand sheet of a new app (`.starcistacks/brand/`, written once by the scaffold, never rendered by sync) carries `illustration.yaml` (the base named `illustration`) and `media.yaml`, whose `bases` start as `social-image`, `video-broll` and `presenter`, each asking for no text, letters or numbers in the pixels, with `media.md` as its explainer. A base is `{ version, text }`, or an art direction field by field (`version`, `medium`, `line`, `colour`, `texture`, `light`, `shape`, `characters`, `references`, `negative`). `starci app draw <shot>` (the `brand` verb here) joins a base with `shots/<shot>.yaml` and prints the prompt; `--execute` has the Codex CLI of the machine draw it and writes the picture and its prompt file under `statics/` (`contexts/project/brand.md` PROJECT-BRAND-6). R437 judges each `statics/**/*.prompt.yaml` against the base it names in `basePrompt.name` (default `illustration`): the recorded version must be the base's current one and the prompt must start with its block; a name neither file defines is `HFS_BRAND_PROMPT_INVALID`.
 
 ## Creating a service
 

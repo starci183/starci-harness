@@ -132,7 +132,7 @@ export function brandFindings({ repoRoot, repo, isRoot }: { repoRoot: string; re
       continue;
     }
     const { stale, incomplete } = promptProblems(read.record, base);
-    if (stale !== null) findings.push(found('HFS_BRAND_PROMPT_INVALID', file, `${file} ${stale}: the image was prompted from another version of the base \`${name as string}\`; draw it again with \`starci app brand draw\`, which records the version ${RULE}`, local));
+    if (stale !== null) findings.push(found('HFS_BRAND_PROMPT_INVALID', file, `${file} ${stale}: the image was prompted from another version of the base \`${name as string}\`; draw it again with \`starci app draw\`, which records the version ${RULE}`, local));
     if (incomplete !== null) findings.push(found('HFS_BRAND_PROMPT_INVALID', file, `${file} ${incomplete}: a prompt file records \`basePrompt: { name, version }\`, a \`subject\` and the \`prompt\` that starts with the base text ${RULE}`, local));
   }
   return findings;

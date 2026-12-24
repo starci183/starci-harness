@@ -14,7 +14,7 @@ that carries it into the store and of the checks that hold both. The brand the i
   kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), the extension is lowercase, and the first segment is an area folder (`illustrations`, `brand`, `video`).
   The path under `statics/` is the **staticsKey**: `illustrations/empty/customers-v2.png`. Code and data hold the key and nothing else; the URL is
   `${base}/${staticsKey}` (PROJECT-STATICS-4).
-- **`<name>.prompt.yaml`**, beside a drawn picture of that name: what it was drawn from, written by `starci app brand draw`, the one way a project draws ([brand.md](brand.md) PROJECT-BRAND-6). It
+- **`<name>.prompt.yaml`**, beside a drawn picture of that name: what it was drawn from, written by `starci app draw`, the one way a project draws ([brand.md](brand.md) PROJECT-BRAND-6). It
   is judged against `.starcistacks/brand/` (PROJECT-BRAND-2) and never loaded into the store. A picture made smaller keeps its name and its prompt file: `customers.webp` in place of the `customers.png` Codex gave.
 - **`.gitkeep`**, the starter file that keeps an empty folder in git. `starci app scaffold` writes it so `storage-init` can mount the folder from the first commit.
 - **Cache: change the key when the art changes.** Keys are not content-hashed and no `Cache-Control` is set. A redrawn image gets a new key
