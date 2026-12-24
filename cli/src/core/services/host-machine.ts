@@ -9,8 +9,21 @@ import { sharedStateBase } from "../../shared/state/ledger.js"
 import { allMachines, LOCAL, machineNamed, readMachines, siteOf } from "./machines.js"
 import type { Machine, MachinesRead } from "./machines.js"
 import { locateFleetOps } from "../infra/policy.js"
-import type { RunnerObservation } from "../infra/runner.js"
 import { shellQuote } from "../infra/ssh.js"
+
+/** One runner folder of the box as the observation reads it. */
+export interface ObservedRunner {
+    readonly folder: string
+    readonly name: string
+    readonly url: string
+    readonly state: string
+}
+
+/** The runner half of a machine's observation. */
+export interface RunnerObservation {
+    readonly rootless: string
+    readonly runners: readonly ObservedRunner[]
+}
 
 /**
  * The role-driven host verbs' pure half (`starci host up|status|doctor --host <name>`, contexts/harness/host.md "Roles"): which services a

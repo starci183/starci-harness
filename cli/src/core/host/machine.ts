@@ -56,11 +56,12 @@ import { vpsCiVerb } from "../vps/ci.js"
 import { monitorRunFor, vpsMonitorVerb } from "../vps/monitor.js"
 import { heldLine, registeredRoots, serverAlerts, serverRecipientOf } from "../infra/alerts.js"
 import { serviceDesired, vpsServiceVerb } from "../vps/service.js"
-import { judgeRunners, readRunnerObservation, RUNNER_SERVICE, runnerObserveScript, runnerSlots, runnerStopScript } from "../infra/runner.js"
+import { judgeRunners, readRunnerObservation, runnerObserveScript, runnerSlots, runnerStopScript } from "../infra/runner.js"
 import { installJob, jobState, removeJob } from "../services/host-schedule.js"
 import { BACKUP_SERVICE } from "../services/backup-pull.js"
 import { backupBlockers, backupSummary, prepareBackup } from "./backup.js"
 import { deployRunners, doctorRunners, settingsOf } from "./runners.js"
+import { RUNNER_SERVICE } from "../infra/app-placement.js"
 
 /**
  * The half of `starci host up|status|doctor --host <name>` that reaches a machine (contexts/harness/host.md "Roles"): it observes a server's

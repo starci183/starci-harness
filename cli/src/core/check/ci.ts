@@ -10,6 +10,25 @@ import type { VerbContext } from "../../shared/verb.js"
 import { findCiRun, ghReader, requireCiRun, requiredJobsAt } from "./ci-evidence.js"
 import type { CiRunEvidence, GithubReader, RequiredJobs } from "./ci-evidence.js"
 
+/**
+ * The CI verdict of a commit a landing pushed to dev. After a landing (`lane gate --push --land`) one detached watcher
+ * (`starci lane ci-watch`, started through the relay so the landing never waits for it) follows the GitHub runs of that sha: every run of a push
+ * of the sha, read with `gh run list --commit`. The verdict is written into each landed lane's status file (`ci`) and into
+ * `<lanes>/_land-status/_dev-ci/<sha>.json`; a red one is said loudly in the watcher's log and sent to the coordinator session the local settings
+ * name (`ciWatch.notifySession`). A green one of an app starts its automatic release (`afterGreen`, core/app/release-auto.ts). The watcher never blocks or
+ * reverts dev: a red dev is fixed by a lane.
+ */
+export type DevCiState = "green" | "red" | "superseded" | "pending" | "none" | "unreadable" | "skipped"
+
+export interface DevCiVerdict {
+    readonly sha: string
+    readonly state: DevCiState
+    /** What the state means in one line: the run ids and their conclusions, or why nothing could be read. */
+    readonly reason: string
+    readonly runs: readonly { readonly id: number; readonly workflow: string; readonly conclusion: string; readonly url: string }[]
+    readonly at: string
+}
+
 /** One GitHub Actions run of a commit, as `gh run list` reports it. */
 export interface WorkflowRun {
     readonly name: string

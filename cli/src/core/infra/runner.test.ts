@@ -30,12 +30,11 @@ import {
     runnerFinalSteps,
     runnerRepoSteps,
     runnerRetireStep,
-    RUNNER_SERVICE,
-    runnerSettings,
     runnerSlots,
     runnerUnitFile,
 } from "./runner.js"
 import type { RunnerProbe } from "./runner.js"
+import { RUNNER_SERVICE, runnerSettings } from "./app-placement.js"
 
 const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
 const policy = loadVpsPolicy(opsDir)
