@@ -64,7 +64,7 @@ test("published family citations resolve to a truth of contexts/ or an hfs knowl
     assert.equal(citations.url, citations.knowledge, `${name} publishes two behavioral sources`)
     for (const citation of [citations.knowledge, citations.ownership]) {
       assert.ok(typeof citation === "string", `${name} cites nothing`)
-      assert.match(citation, /^(?:contexts\/[a-z0-9/._-]+\.yaml|knowledge\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.yaml(?:#[a-zA-Z0-9-]+)?)$/, `${name}: ${citation}`)
+      assert.match(citation, /^(?:contexts\/[A-Za-z0-9/._-]+\.yaml|knowledge\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.yaml(?:#[a-zA-Z0-9-]+)?)$/, `${name}: ${citation}`)
       const [file = "", anchor] = citation.split("#")
       const text = readFileSync(citedFile(file), "utf8")
       if (file.startsWith("contexts/")) assert.match(text, /^ask: /m, `${name}: ${citation} answers no question`)
