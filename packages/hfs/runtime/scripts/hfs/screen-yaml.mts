@@ -349,14 +349,14 @@ export function judgeAudit(facts: AuditFacts): AuditFinding[] {
     else if (facts.disk[width] !== undefined && facts.disk[width] !== recorded) findings.push({ code: AUDIT_CODES.stale, message: `${folder}: ${width}.png is not the shot its first cycle saw (sha256 ${facts.disk[width]?.slice(0, 12)}, recorded ${recorded.slice(0, 12)}): run \`starci test ui-audit ${id}\` for a round on the new shot (contexts/media/screen-record/todo-list.yaml)` });
   }
   if (facts.unrecorded) findings.push({ code: AUDIT_CODES.stale, message: `${folder}: its code or text changed since the base and screen.yaml did not, and its first cycle has not passed${causeOf(facts.changed)}: run \`starci test ui-audit ${id}\` (contexts/media/screen-record/todo-list.yaml)` });
-  if (norm(audit.builder.agent) === norm(audit.auditor.agent)) findings.push({ code: AUDIT_CODES.self, message: `${folder}: the auditor (${audit.auditor.agent}) is the builder: another agent audits (contexts/media/screen-record/when-used.yaml)` });
+  if (norm(audit.builder.agent) === norm(audit.auditor.agent)) findings.push({ code: AUDIT_CODES.self, message: `${folder}: the auditor (${audit.auditor.agent}) is the builder: another agent audits (contexts/media/screen-record/run.yaml)` });
   if (audit.rounds.length < MIN_ROUNDS) findings.push({ code: AUDIT_CODES.few, message: `${folder} has ${audit.rounds.length} audit round${audit.rounds.length === 1 ? '' : 's'}, at least ${MIN_ROUNDS}: round 1 finds, the fixes land, round 2 checks (contexts/media/screen-record/run.yaml)` });
   const last = audit.rounds.at(-1);
   const open = last === undefined ? [] : lensesOf(last.lenses).filter((lens) => last.lenses[lens].verdict === 'open');
   if (open.length > 0) {
     findings.push(audit.rounds.length >= MAX_ROUNDS
-      ? { code: AUDIT_CODES.owner, message: `${folder} still has open lenses (${open.join(', ')}) after round ${MAX_ROUNDS} of its first cycle: fix and open the next cycle with \`starci test ui-audit-close ${id} --reason <why>\`, or the owner decides${audit.escalate === null ? ' (write audit.escalate)' : `: ${audit.escalate}`} (contexts/media/screen-record/when-used.yaml)` }
-      : { code: AUDIT_CODES.open, message: `${folder} has open lenses in round ${audit.rounds.length} (${open.join(', ')}): fix them, shoot again and run another round until the first cycle passes (contexts/media/screen-record/when-used.yaml)` });
+      ? { code: AUDIT_CODES.owner, message: `${folder} still has open lenses (${open.join(', ')}) after round ${MAX_ROUNDS} of its first cycle: fix and open the next cycle with \`starci test ui-audit-close ${id} --reason <why>\`, or the owner decides${audit.escalate === null ? ' (write audit.escalate)' : `: ${audit.escalate}`} (contexts/media/screen-record/rounds.yaml)` }
+      : { code: AUDIT_CODES.open, message: `${folder} has open lenses in round ${audit.rounds.length} (${open.join(', ')}): fix them, shoot again and run another round until the first cycle passes (contexts/media/screen-record/rounds.yaml)` });
   }
   const considered = Array.isArray(value['considered']) ? value['considered'] : [];
   if (considered.length === 0) findings.push({ code: AUDIT_CODES.considered, message: `${folder} records no option considered: list each option weighed with why it was chosen or rejected (contexts/media/screen-record/todo-list.yaml)` });

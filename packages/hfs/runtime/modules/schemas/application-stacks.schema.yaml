@@ -952,7 +952,7 @@ $defs:
           logPush:
             description: >-
               The services that push their own log lines to the server's Loki through the Winston adapter of platform/logging
-              (contexts/code/be/logging/port.yaml): the render sets LOKI_URL, LOKI_APP, LOKI_ENV and LOKI_SERVICE on each, joins it to the
+              (contexts/code/be/logging/loki.yaml): the render sets LOKI_URL, LOKI_APP, LOKI_ENV and LOKI_SERVICE on each, joins it to the
               monitoring network and leaves it out of `logs`, so its lines reach Loki once.
             type: array
             items: {type: string, minLength: 1}

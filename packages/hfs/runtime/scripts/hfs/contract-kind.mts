@@ -1,4 +1,4 @@
-// contract-kind.mts - which contract an api app serves (hfs.json `sides.be.apps[].contract`, contexts/code/be/transport/files.yaml):
+// contract-kind.mts - which contract an api app serves (hfs.json `sides.be.apps[].contract`, contexts/code/be/transport/contract-kind.yaml):
 // `graphql`, the default, a code-first schema committed as `contracts/<app>/schema.graphql`; or `rest`, controllers described by a committed
 // OpenAPI 3 document `contracts/<app>/openapi.json` that `starci app emit` builds with @nestjs/swagger. An app that declares none serves graphql.
 

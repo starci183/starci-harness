@@ -1,7 +1,7 @@
 // proves: HFS_APP_GALLERY_SCREEN_INVALID
 // proves: HFS_APP_GALLERY_REGION_LOST
 // proves: UI_PLACE_MISSING
-// Schema 2 of screen.yaml (runtime/scripts/hfs/screen-yaml.mts; contexts/media/screen-record/when-used.yaml, contexts/ui/structure/fold/part-place.yaml): every region of a page has a place
+// Schema 2 of screen.yaml (runtime/scripts/hfs/screen-yaml.mts; contexts/media/screen-record/places.yaml, contexts/ui/structure/fold/part-place.yaml): every region of a page has a place
 // with its reason, and a region the base version had is never dropped in silence (rules/gallery-coupling.mts). Schema 1 stays valid as it stands.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -190,7 +190,7 @@ test('REGION_LOST: a dropped id is named with its actions; the id, a `was` or an
   assert.equal(finding?.code, 'HFS_APP_GALLERY_REGION_LOST');
   assert.equal(finding.level, 'error');
   assert.equal(finding.path, FILE);
-  assert.match(finding.message, /"timeline" of its base version.*"timeline" had the actions "Thêm ghi chú", "Lọc".*contexts\/ui\/structure\/fold\/part-place\.yaml/u);
+  assert.match(finding.message, /"timeline" of its base version.*"timeline" had the actions "Thêm ghi chú", "Lọc".*contexts\/media\/screen-record\/region-lost\.yaml/u);
   for (const next of [region('timeline', 'accordion', { answer: '5 mốc' }), region('history', 'accordion', { answer: '5 mốc', was: ['timeline'] }), region('timeline', 'omitted')]) {
     write(root, FILE, stringifyYaml(document([region('header', 'frame'), next])));
     assert.deepEqual(lost(root, base), [], JSON.stringify(next));
