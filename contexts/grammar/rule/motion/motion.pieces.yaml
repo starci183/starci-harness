@@ -1,6 +1,4 @@
-id: motion.pieces
 ask: What does each moving piece do with motion, and without?
-scope: every grammar
 rows:
   - when: "`Reveal`"
     then: a region, or its children in turn, rises as it enters the screen; without, it is there
@@ -14,5 +12,4 @@ rows:
     then: a stage pinned under the header while the page scrolls through its steps, with a step indicator on a wide screen; without, a plain flow
   - when: "`LayerStack`"
     then: the slabs of a system open apart and one slides out while the others fade; without, spread, unfaded and still
-see: [ motion.static-first, token.motion ]
-view: { page: contract.md, heading: Marketing motion, order: 20 }
+see: [ grammar/rule/motion/motion.static-first, grammar/token/motion ]

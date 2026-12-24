@@ -1,10 +1,7 @@
-id: ai-chat.parts
 ask: How does each part of a chat with an assistant look?
-scope: every grammar
 rows:
   - { when: the reader's turn, then: a neutral soft bubble at the end side }
   - { when: the assistant's turn, then: "plain Markdown across a centred reading column, in no bubble" }
   - { when: a tool call, then: a folded row with its status mark }
   - { when: a proposed result, then: a card whose approval is its one primary }
   - { when: the composer, then: "one bordered box, whose send turns into stop while an answer runs" }
-view: { page: contract.md, heading: AI chat, order: 20 }

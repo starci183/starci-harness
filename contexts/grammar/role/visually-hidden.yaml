@@ -1,10 +1,11 @@
-id: visually-hidden
-title: VisuallyHidden
-ui: ui/components/fragment.md
-renderers: [ VisuallyHidden ]
-variants:
-  as: { chosenBy: "app: words in a line, or a block" }
-  live: { chosenBy: "app, from the fact that a change must be announced" }
-states: [ heard and never seen ]
-grammarMayChange: [ nothing ]
-lint: [ starci-grammar/tier-props ]
+ask: "What belongs to VisuallyHidden in every family?"
+data:
+  title: VisuallyHidden
+  renderers: [ VisuallyHidden ]
+  variants:
+    as: { chosenBy: "app: words in a line, or a block" }
+    live: { chosenBy: "app, from the fact that a change must be announced" }
+  states: [ heard and never seen ]
+  grammarMayChange: [ nothing ]
+held: [ starci-grammar/tier-props ]
+see: [ui/use/fragment]

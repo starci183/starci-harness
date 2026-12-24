@@ -1,6 +1,3 @@
-id: theme.private
 ask: Which tokens does an app never read or write?
-scope: every grammar
 answer: "`--starci-core-*`, `--grammar-*` and `--offset-pop-*`. They are private to `@starci/grammar`."
 held: [starci/no-grammar-private-token]
-view: { page: theme-contract.md, heading: Hard boundaries, order: 20 }

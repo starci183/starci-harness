@@ -1,6 +1,3 @@
-id: chart.paint
 ask: Which tokens paint a chart?
-scope: every grammar
 answer: A series takes a tone's tokens; grid and axes take the line token. All are read from the root, so a chart follows the theme, and a
   `MermaidDiagram` does the same.
-view: { page: contract.md, heading: Charts, order: 30 }

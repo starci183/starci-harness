@@ -1,10 +1,7 @@
-id: offset-pop.look.notice.alert
 ask: What does an `Alert` look like?
-scope: offset-pop
 answer: "No box and no tinted ground: a tape across the top, then ink words on the ground."
 rows:
   - { when: "`cautionary`", then: "hazard stripes, no icon" }
   - { when: "`negative`", then: "a torn red edge, no icon" }
   - { when: any other, then: "a dashed line, and the icon in a ring" }
 see: [toast-alert.choose.owner]
-view: { page: offset-pop/look.md, heading: Notice, order: 1205 }

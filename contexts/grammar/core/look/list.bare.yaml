@@ -1,5 +1,2 @@
-id: core.look.list.bare
 ask: How does a list without a surface look?
-scope: core
 answer: Its hairlines alone, and none for a `ListBox`; in a dialog or a drawer its rows keep the 12 above and below that a card's rows have.
-view: { page: core/look.md, heading: List and table, order: 1010 }

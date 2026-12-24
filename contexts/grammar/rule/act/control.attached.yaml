@@ -1,6 +1,3 @@
-id: control.attached
 ask: Is there a group of attached buttons?
-scope: every grammar
 answer: No. A choice among a few is a component by its meaning, and commands are separate `Button`s or a `DropdownMenu`.
 see: [ tabs.choose.role, select.choose.role, action-group.choose.kind ]
-view: { page: contract.md, heading: Data views, order: 50 }

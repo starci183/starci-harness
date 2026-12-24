@@ -1,6 +1,4 @@
-id: offset-pop.look.chip.badge
 ask: What does a `Badge` look like?
-scope: offset-pop
 answer: >-
   A flat hanging tag with a point and a hole at its start, in the ink outline and never on a wall; on a graph's wire or box it is a plain pill, with
   neither.
@@ -11,4 +9,3 @@ rows:
   - { when: "`info`, `danger`", then: the tone's soft ground }
   - { when: "`muted`", then: "white, its outline dashed" }
 see: [chip.choose.role]
-view: { page: offset-pop/look.md, heading: Chip and status, order: 805 }

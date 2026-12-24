@@ -1,11 +1,10 @@
-id: toggle-button-group
 ask: What of HeroUI's ToggleButtonGroup does every grammar keep?
-component: ToggleButtonGroup
-ships: >-
-  The arrangement of ButtonGroup, for toggles.
-keep:
-  - 'the joined arrangement and `isDetached`'
-  - 'a single selection that works like a radio group'
-mayChange:
-  - 'the paint of track and segment'
-view: { page: heroui.md, heading: ToggleButtonGroup, order: 155 }
+data:
+  component: ToggleButtonGroup
+  ships: >-
+    The arrangement of ButtonGroup, for toggles.
+  keep:
+    - 'the joined arrangement and `isDetached`'
+    - 'a single selection that works like a radio group'
+  mayChange:
+    - 'the paint of track and segment'

@@ -1,6 +1,4 @@
-id: core.page.place
 ask: What does each place of LAYOUT-7 look like on a Core page?
-scope: core
 rows:
   - { when: "`open`, urgent", then: "an `Alert` on top: what broke, what it costs, and one way out" }
   - when: "`open`, waiting for a decision"
@@ -14,4 +12,3 @@ rows:
   - { when: "`accordion`", then: "closed rows in one surface at the end of the page, each with its answer on the row" }
   - { when: "`dialog`, `drawer`", then: the editor of one value; the peek at one record of a list }
 see: [LAYOUT-7]
-view: { page: core/layout.md, heading: How a place is drawn, order: 100 }

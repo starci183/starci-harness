@@ -1,6 +1,4 @@
-id: finding.choose.authority
 ask: Who may decide a change of the Grammar?
-scope: every grammar
 rows:
   - when: >-
       it changes a base colour, the typeface or the corners; it adds a component, or removes one an app still uses; it changes what the owner settled; two agents disagree; it gives
@@ -13,4 +11,3 @@ rows:
 why: Two more need the owner's yes and no picture, a new check (`update/rule/new-check`) and a new dependency (`update/rule/dependency`).
 held: [review]
 see: [update/rule/owner-question]
-view: { page: change.md, heading: Who decides, order: 20 }

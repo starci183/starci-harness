@@ -1,6 +1,3 @@
-id: diagram.box
 ask: What does a diagram that cannot be drawn leave behind?
-scope: every grammar
 answer: "Its box and its source: a diagram is one named image in a frame that keeps its height in every state, and a refused source stays there as
   code under the error."
-view: { page: contract.md, heading: Diagram, order: 10 }

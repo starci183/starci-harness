@@ -1,9 +1,9 @@
-id: DNA-COMMON-SPLIT-PANE-SEPARATOR
-scope: common
-role: resizable-split-pane
-law: "The handle of a split pane is an ARIA separator with a resize cursor."
-measure:
-  kind: style
-  select: '[data-component="ResizableSplitPane"] [role="separator"]'
-  checks: [ { metric: cursor, op: "=", value: col-resize } ]
-owner: split-pane.keys
+ask: "What is the handle of a split pane to a screen reader and to the pointer?"
+answer: "The handle of a split pane is an ARIA separator with a resize cursor."
+data:
+  role: resizable-split-pane
+  measure:
+    kind: style
+    select: '[data-component="ResizableSplitPane"] [role="separator"]'
+    checks: [ { metric: cursor, op: "=", value: col-resize } ]
+  owner: grammar/rule/frame/split-pane.keys

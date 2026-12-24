@@ -1,6 +1,4 @@
-id: ext.when
 ask: Which job is an ext's and not the core's?
-scope: every grammar
 answer: The jobs below; everything else is the core's. No app imports the library behind one or draws its job by hand.
 rows:
   - { when: "a structure the reader follows: a run's flow, a data ERD, a knowledge map, an article's Mermaid source", then: "`ext/graph`" }
@@ -10,5 +8,4 @@ rows:
   - { when: a chat between one reader and an assistant, then: "`ext/chat`" }
   - { when: a moving picture drawn by code, then: "`ext/remotion`" }
   - { when: a choreographed product walkthrough, then: "`ext/demo`, with its own sheet `demo.css`" }
-see: [ ext.direction ]
-view: { page: contract.md, heading: What a grammar provides, order: 90 }
+see: [ grammar/rule/ext/ext.direction ]

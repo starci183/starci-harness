@@ -1,26 +1,25 @@
-id: avatar
-ask: What does HeroUI's Avatar ship, and where does the Grammar depart?
-component: Avatar
-keep:
-  - 'Image and Fallback'
-  - 'the sizes `sm`, `md`, `lg`'
-mayChange:
-  - 'the ring'
-  - 'the paint of the fallback'
-wrappers:
-  - file: core/leaf/Avatar/index.tsx
-    wraps: [ Avatar ]
-    overrides:
-      - kind: style
-        target: "Avatar.Fallback:block-size"
-        reason: "grid-cluster member fallback fills 100% of its square cell height"
-      - kind: style
-        target: "Avatar.Fallback:font"
-        reason: "initials stay readable in a group cell, so the fallback text scales with the cell"
-      - kind: style
-        target: "Avatar.Fallback:background"
-        reason: "avatar tone variants (accent, solid, strong, app mark) paint from Grammar tone tokens"
-      - kind: style
-        target: "Avatar.Root:background"
-        reason: "an avatar in the current navigation item takes the item's exclusive mark"
-view: { page: heroui.md, heading: Avatar, order: 340 }
+ask: What does the Grammar keep and change of HeroUI's Avatar?
+data:
+  component: Avatar
+  keep:
+    - 'Image and Fallback'
+    - 'the sizes `sm`, `md`, `lg`'
+  mayChange:
+    - 'the ring'
+    - 'the paint of the fallback'
+  wrappers:
+    - file: core/leaf/Avatar/index.tsx
+      wraps: [ Avatar ]
+      overrides:
+        - kind: style
+          target: "Avatar.Fallback:block-size"
+          reason: "grid-cluster member fallback fills 100% of its square cell height"
+        - kind: style
+          target: "Avatar.Fallback:font"
+          reason: "initials stay readable in a group cell, so the fallback text scales with the cell"
+        - kind: style
+          target: "Avatar.Fallback:background"
+          reason: "avatar tone variants (accent, solid, strong, app mark) paint from Grammar tone tokens"
+        - kind: style
+          target: "Avatar.Root:background"
+          reason: "an avatar in the current navigation item takes the item's exclusive mark"

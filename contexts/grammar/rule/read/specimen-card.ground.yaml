@@ -1,5 +1,2 @@
-id: specimen-card.ground
 ask: Who picks the ground under a brand's artwork?
-scope: every grammar
 answer: "The `SpecimenCard`, from `artworkInk`: the app states the ink of the artwork, the card takes a ground it reads on."
-view: { page: contract.md, heading: SpecimenCard, order: 10 }

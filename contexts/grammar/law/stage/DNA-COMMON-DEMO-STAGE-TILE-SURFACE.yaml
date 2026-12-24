@@ -1,0 +1,11 @@
+ask: "Which ground and corner does a tile of DemoStageTiles have?"
+answer: "A tile of DemoStageTiles stands on the surface ground at the surface corner, in every frame."
+data:
+  role: motion
+  measure:
+    kind: style
+    select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-tile'
+    checks:
+      - { metric: background-color, op: "=", value: { token: --surface } }
+      - { metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
+  owner: grammar/role/motion

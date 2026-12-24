@@ -1,6 +1,3 @@
-id: docs-frame.tracks
 ask: What decides the columns of a DocsFrame?
-scope: every grammar
 answer: "Which slots are filled: the contents rail, the article, the aside of this page. Below 64rem they stand in one column in reading order, from
   there side by side with sticky rails. No caller passes a width."
-view: { page: contract.md, heading: Shell, order: 40 }

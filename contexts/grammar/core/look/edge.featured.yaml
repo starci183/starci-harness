@@ -1,6 +1,0 @@
-id: core.look.edge.featured
-ask: What marks the featured surface among its peers?
-scope: core
-answer: A 1px accent edge with a ring of thinned accent round it (`--grammar-ring-width`).
-see: [card.choose.role]
-view: { page: core/look.md, heading: Edge and shadow, order: 215 }

@@ -1,6 +1,4 @@
-id: graph.group-hue
 ask: Which colours tell apart groups that are only different?
-scope: every grammar
 answer: The five group hues `--group-1` to `--group-5`, the same in every family and never a state's colour. Each group is also named in words.
 rows:
   - { when: groups six to ten of a map, then: "the five again with a second mark, stripes and a dashed region" }
@@ -8,4 +6,3 @@ rows:
   - { when: any group past the set, then: muted; the set never starts again }
 why: No six hues keep every pair apart, also for a colour-blind reader, and apart from the state tones, in light and in dark.
 held: [ "story Navigation & Data/Group colours" ]
-view: { page: contract.md, heading: Charts, order: 40 }

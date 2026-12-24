@@ -1,6 +1,0 @@
-id: core.look.motion.reveal
-ask: How does a section of a public page arrive?
-scope: core
-answer: With Common's rise.
-see: [motion.choose.cover]
-view: { page: core/look.md, heading: Motion, order: 1815 }

@@ -1,16 +1,14 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
-import { join, relative } from "node:path"
+import { basename, dirname, join, relative } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
-import { choiceIds, isDottedId } from "../../core/contexts/anchors-parse.js"
-import { grammarFamilies } from "../../shared/truth-tree.js"
+import { grammarFamilies, namesOf, readTruthTree, rowKeys } from "../../shared/truth-tree.js"
 
 /**
- * The pick files, which lead a request for a screen to the component that answers it: `contexts/ui/pick/<job>/<name>.yaml` owns one choice
- * (its question, its rows, each a situation), `<name>` being the choice id without `.choose`; `contexts/grammar/<family>/pick/<job>/<name>.yaml`
- * holds the rows one Grammar family answers itself (`answers: <choice id>`), or a whole choice only that family has (`id`). This module reads
- * them and says what is wrong with them; one family's view of them is pick.ts, its index pick-index.ts. They suggest, they never refuse app code: the
- * check is of the harness's own files.
+ * The pick files, which lead a request for a screen to the component that answers it: `contexts/ui/pick/<job>/<id>.yaml` owns one choice
+ * (its question, its rows, each a situation), its id the file name (`select.choose.role`); `contexts/grammar/<family>/pick/<job>/<id>.yaml`
+ * holds the rows one Grammar family answers of the shared choice of that name, or, with an `ask`, a whole choice only that family has. This module
+ * reads them and says what is wrong with them. They suggest, they never refuse app code: the check is of the harness's own files.
  */
 
 const WHEN_CHARS = 140
@@ -33,8 +31,6 @@ const answerFields = {
     why: words.optional(),
 }
 
-const VIETNAMESE_MARK = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i
-
 const see = z.union([words, z.array(words).min(1)]).optional()
 
 // A row that only leads on to another choice says `see` and no `use`.
@@ -47,21 +43,15 @@ const rowSchema = z.strictObject({
 }).refine((row) => row.use !== undefined || row.see !== undefined, { message: "a row names its component (`use`), or the choice that answers it (`see`)" })
 
 const choiceSchema = z.strictObject({
-    id: words,
     ask: words,
-    // the choice in the words a Vietnamese request uses: the tree is English, and this is all a Vietnamese search finds it by
-    vi: words.optional(),
     look: z.array(words).min(1),
     see,
     rows: z.array(rowSchema).min(1),
 })
 
 const familySchema = z.strictObject({
-    answers: words,
     rows: z.array(z.strictObject({ row: words, ...answerFields, use: answerFields.use.refine((use) => use !== BY_GRAMMAR, { message: "a family answers for itself" }) })).min(1),
 })
-
-const jobsSchema = z.object({ jobs: z.array(z.object({ job: words, reader: words })).min(1) })
 
 type PickRow = z.infer<typeof rowSchema>
 type OwnRow = z.infer<typeof familySchema>["rows"][number]
@@ -73,7 +63,6 @@ export interface PickChoice {
     readonly file: string
     readonly family: string | undefined
     readonly ask: string
-    readonly vi?: string | undefined
     readonly look: readonly string[]
     readonly see?: string | readonly string[] | undefined
     readonly rows: readonly PickRow[]
@@ -87,7 +76,6 @@ export interface PickFault {
 
 /** All pick files of a tree: the choices, what each family answers itself (by `<choice id>:<row>`), and the faults met on the way. */
 export interface PickTree {
-    readonly jobs: readonly { readonly job: string; readonly reader: string }[]
     readonly families: readonly string[]
     readonly choices: readonly PickChoice[]
     readonly answers: ReadonlyMap<string, ReadonlyMap<string, { readonly file: string; readonly row: OwnRow }>>
@@ -104,23 +92,22 @@ const filesUnder = (dir: string, name: RegExp): string[] =>
               .sort((left, right) => left.localeCompare(right, "en"))
         : []
 
-/** The place of a choice under a pick folder: `select.choose.role` of the job `choose` is `choose/select.role.yaml`. */
-export const choicePath = (job: string, id: string): string => `${job}/${id.replace(".choose", "")}.yaml`
+/** The name of a choice: the thing, `.choose.`, and what is chosen of it. */
+const CHOICE_ID = /^[a-z][a-z0-9-]*\.choose\.[a-z0-9.-]+$/
 
 const issues = (error: z.ZodError): string => error.issues.map((issue) => `${issue.path.map(String).join(".") || "the file"}: ${issue.message}`).join("; ")
 
-/** What reading the pick files fills, and the jobs their folders are named after. */
+/** What reading the pick files fills. */
 interface PickSink {
-    readonly jobs: PickTree["jobs"]
     readonly faults: PickFault[]
     readonly choices: PickChoice[]
     readonly answers: ReadonlyMap<string, Map<string, { file: string; row: OwnRow }>>
 }
 
-/** A pick file on disk: its name in a fault, its place under the folder read, and the family that folder is of. */
+/** A pick file on disk: its name in a fault, the id its file name gives the choice, the folder it lies in, and the family that folder is of. */
 interface PickFile {
     readonly name: string
-    readonly place: string
+    readonly id: string
     readonly job: string
     readonly family: string | undefined
 }
@@ -143,57 +130,42 @@ const formOf = <T>(schema: z.ZodType<T>, doc: unknown, name: string, faults: Pic
     return undefined
 }
 
-/** What is wrong with the id of a choice and with the place of its file. */
-const placeFaults = (own: string, file: PickFile, jobs: PickTree["jobs"]): PickFault[] => {
-    const out: PickFault[] = []
-    if (!isDottedId(own) || !own.includes(".choose")) out.push({ file: file.name, detail: `${own} is no choice id (<thing>.choose.<what>)` })
-    const known = jobs.length === 0 || jobs.some((one) => one.job === file.job)
-    if (file.place !== choicePath(file.job, own) || !known) out.push({ file: file.name, detail: `holds ${own}, so it is <job>/${own.replace(".choose", "")}.yaml, its folder a job of index.yaml` })
-    return out
-}
-
 /** Takes the rows a family answers itself; a row answered twice is a fault. */
 const takeAnswers = (sink: PickSink, file: PickFile, answered: z.infer<typeof familySchema>): void => {
     const own = sink.answers.get(file.family ?? "")
     for (const row of answered.rows) {
-        const ref = `${answered.answers}:${row.row}`
+        const ref = `${file.id}:${row.row}`
         if (own?.has(ref) === true) sink.faults.push({ file: file.name, detail: `answers ${ref} twice` })
         own?.set(ref, { file: file.name, row })
     }
 }
 
-/** Takes one pick file: the answers of a family (a file with `answers`), or a choice. */
+/** Takes one pick file: a choice, or, where it asks nothing, the answers of a family. */
 const takeFile = (sink: PickSink, file: PickFile, doc: unknown): void => {
-    if (file.family !== undefined && typeof doc === "object" && doc !== null && "answers" in doc) {
+    if (!CHOICE_ID.test(file.id)) sink.faults.push({ file: file.name, detail: `${file.id} is no choice: name the file <thing>.choose.<what>.yaml` })
+    if (file.family !== undefined && typeof doc === "object" && doc !== null && !("ask" in doc)) {
         const answered = formOf(familySchema, doc, file.name, sink.faults)
-        if (answered === undefined) return
-        sink.faults.push(...placeFaults(answered.answers, file, sink.jobs))
-        takeAnswers(sink, file, answered)
+        if (answered !== undefined) takeAnswers(sink, file, answered)
         return
     }
     const choice = formOf(choiceSchema, doc, file.name, sink.faults)
-    if (choice === undefined) return
-    sink.faults.push(...placeFaults(choice.id, file, sink.jobs))
-    sink.choices.push({ ...choice, job: file.job, file: file.name, family: file.family })
+    if (choice !== undefined) sink.choices.push({ ...choice, id: file.id, job: file.job, file: file.name, family: file.family })
 }
 
 /** Reads every pick file under `knowledge` (the contexts folder). A file that is not its form is a fault and is left out; the rest still answers. */
 export const readPicks = (knowledge: string): PickTree => {
     const families = grammarFamilies(join(knowledge, "grammar"))
-    const indexFile = join(knowledge, "ui", "pick", "index.yaml")
-    const jobs = existsSync(indexFile) ? jobsSchema.parse(parse(read(indexFile))).jobs : []
-    const sink: PickSink = { jobs, faults: [], choices: [], answers: new Map(families.map((family) => [family, new Map<string, { file: string; row: OwnRow }>()])) }
+    const sink: PickSink = { faults: [], choices: [], answers: new Map(families.map((family) => [family, new Map<string, { file: string; row: OwnRow }>()])) }
     const load = (root: string, family: string | undefined): void => {
-        for (const path of filesUnder(root, /\.ya?ml$/).filter((one) => one !== indexFile)) {
-            const place = relative(root, path).replaceAll("\\", "/")
-            const file: PickFile = { name: `contexts/${relative(knowledge, path).replaceAll("\\", "/")}`, place, job: place.split("/")[0] ?? "", family }
+        for (const path of filesUnder(root, /(?<!^about)\.ya?ml$/)) {
+            const file: PickFile = { name: `contexts/${relative(knowledge, path).replaceAll("\\", "/")}`, id: basename(path).replace(/\.ya?ml$/, ""), job: basename(dirname(path)), family }
             const held = docOf(path, file.name, sink.faults)
             if (held !== undefined) takeFile(sink, file, held.doc)
         }
     }
     load(join(knowledge, "ui", "pick"), undefined)
     for (const family of families) load(join(knowledge, "grammar", family, "pick"), family)
-    return { jobs, families, choices: sink.choices, answers: sink.answers, faults: sink.faults }
+    return { families, choices: sink.choices, answers: sink.answers, faults: sink.faults }
 }
 
 /** Follows the export statements of a source entry; the components (capitalised, not types) it gives. `local` names what is declared, not re-exported. */
@@ -214,12 +186,12 @@ const exportsOf = (entry: string, seen = new Set<string>()): Set<string> => {
     return names
 }
 
-/** The names the README of a family says it does not have: the left column of its table "Only here, and not here". */
-const refusedByReadme = (knowledge: string, family: string): string[] => {
-    const file = join(knowledge, "grammar", family, "README.md")
+/** The names a family answers with something else: the code spans in the `when` of its truth why/instead.yaml. */
+const refusedByTruth = (knowledge: string, family: string): string[] => {
+    const file = join(knowledge, "grammar", family, "why", "instead.yaml")
     if (!existsSync(file)) return []
-    const section = read(file).split(/^## /m).find((part) => part.startsWith("Only here, and not here")) ?? ""
-    return section.split("\n").filter((line) => line.startsWith("| `")).flatMap((line) => [...(line.split("|")[1] ?? "").matchAll(/`(\w+)`/g)].map((match) => match[1] ?? ""))
+    const { rows } = z.looseObject({ rows: z.array(z.looseObject({ when: z.string() })).default([]) }).parse(parse(read(file)))
+    return rows.flatMap((row) => [...row.when.matchAll(/`(\w+)`/g)].map((match) => match[1] ?? ""))
 }
 
 /** The components each family may answer with, read from the Grammar's source beside `contexts/`; undefined where there is none (an installed CLI). */
@@ -234,7 +206,7 @@ export const familyComponents = (knowledge: string, families: readonly string[])
             const names = new Set([...shared, ...exportsOf(join(src, family, "index.js"))])
             const absent = join(src, family, "absent.ts")
             const gone = existsSync(absent) ? [...read(absent).matchAll(/export const (\w+) = notHere/g)].map((match) => match[1] ?? "") : []
-            for (const name of [...gone, ...refusedByReadme(knowledge, family)]) names.delete(name)
+            for (const name of [...gone, ...refusedByTruth(knowledge, family)]) names.delete(name)
             return [family, names]
         }),
     )
@@ -244,7 +216,6 @@ export const familyComponents = (knowledge: string, families: readonly string[])
 const choiceFaults = (choice: PickChoice): string[] => {
     const out: string[] = []
     const names = choice.rows.map((row) => row.row)
-    if (choice.vi === undefined || !VIETNAMESE_MARK.test(choice.vi)) out.push("needs `vi`: one line of what a person asks for here, in Vietnamese with its marks")
     for (const name of new Set(names.filter((one, at) => names.indexOf(one) !== at))) out.push(`has two rows ${name}`)
     for (const row of choice.rows) {
         if (row.use === NO_COMPONENT && row.how === undefined && row.see === undefined) out.push(`${row.row}: no component, so \`how\` says what is done instead`)
@@ -268,7 +239,7 @@ const answerFaults = (judge: PickJudge, choice: PickChoice, row: PickRow, family
     if (row.use === undefined && own === undefined) return []
     const shared = row.use === BY_GRAMMAR ? undefined : row.use
     const use = own?.row.use ?? shared
-    if (use === undefined) return [{ file: choice.file, detail: `${ref} has no answer in ${family}: write it in contexts/grammar/${family}/pick/${choicePath(choice.job, choice.id)}` }]
+    if (use === undefined) return [{ file: choice.file, detail: `${ref} has no answer in ${family}: write it in contexts/grammar/${family}/pick/${choice.job}/${choice.id}.yaml` }]
     const out: PickFault[] = []
     if (!judge.allowed(family, use)) out.push({ file: own?.file ?? choice.file, detail: `${ref} uses ${use}, which ${family} does not have: name one of its exported components, or write \`use: ${BY_GRAMMAR}\` and answer it in each family's file` })
     if (own !== undefined && own.row.why === undefined && shared !== undefined && judge.allowed(family, shared)) out.push({ file: own.file, detail: `${ref} answers otherwise than the shared row, which ${family} could follow: say why` })
@@ -278,7 +249,7 @@ const answerFaults = (judge: PickJudge, choice: PickChoice, row: PickRow, family
 /** What is wrong with one row of a choice: its references, and the answer of every family it is for. */
 const rowFaults = (judge: PickJudge, choice: PickChoice, row: PickRow): PickFault[] => {
     const lost = [row.see ?? [], choice.see ?? []].flat().filter((see) => !judge.known(see))
-    const out = lost.map((see): PickFault => ({ file: choice.file, detail: `${row.row}: see names ${see}, which no pick file and no page has` }))
+    const out = lost.map((see): PickFault => ({ file: choice.file, detail: `${row.row}: see names ${see}, which no truth has` }))
     if (choice.family !== undefined && row.use === BY_GRAMMAR) out.push({ file: choice.file, detail: `${row.row}: a family's own situation names its component` })
     const families = choice.family === undefined ? judge.tree.families : [choice.family]
     return [...out, ...families.flatMap((family) => answerFaults(judge, choice, row, family))]
@@ -298,8 +269,8 @@ const doubleFaults = (choices: readonly PickChoice[]): PickFault[] => {
 export const pickFaults = (knowledge: string): PickFault[] => {
     const tree = readPicks(knowledge)
     const components = familyComponents(knowledge, tree.families)
-    // a `see` may also name a choice inside one component, which its page owns
-    const inner = new Set(filesUnder(knowledge, /\.md$/).flatMap((file) => choiceIds(read(file))))
+    // a `see` may also name a choice inside one component, or any other truth
+    const inner = new Set(readTruthTree(knowledge).truths.flatMap((truth) => namesOf(truth).flatMap((name) => [name, ...rowKeys(truth).map((row) => `${name}:${row}`)])))
     const refs = new Set(tree.choices.flatMap((choice) => [choice.id, ...choice.rows.map((row) => `${choice.id}:${row.row}`)]))
     const judge: PickJudge = {
         tree,

@@ -1,6 +1,0 @@
-id: offset-pop.look.ground.pane
-ask: How does the main pane of a `PaneGrid` stand beside its neighbours?
-scope: offset-pop
-answer: Flat on the one ground, as every pane; only the line between two panes tells them apart.
-see: [pane-grid.choose.frame]
-view: { page: offset-pop/look.md, heading: Ground and surfaces, order: 120 }

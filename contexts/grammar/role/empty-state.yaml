@@ -1,10 +1,11 @@
-id: empty-state
-title: EmptyState
-ui: ui/components/empty-state.md
-renderers: [ EmptyNotice ]
-variants:
-  scope: { chosenBy: "app, by `empty-state.choose.scope`" }
-  reason: { chosenBy: "app, with `isError`; the Grammar draws its icon and reads the browser's offline state itself" }
-  actions: { chosenBy: "app, when a real next step exists" }
-states: [ ready, action pending, picture loading, picture failed ]
-grammarMayChange: [ the paint of glyph and text ]
+ask: "What belongs to EmptyState in every family?"
+data:
+  title: EmptyState
+  renderers: [ EmptyNotice ]
+  variants:
+    scope: { chosenBy: "app, by `empty-state.choose.scope`" }
+    reason: { chosenBy: "app, with `isError`; the Grammar draws its icon and reads the browser's offline state itself" }
+    actions: { chosenBy: "app, when a real next step exists" }
+  states: [ ready, action pending, picture loading, picture failed ]
+  grammarMayChange: [ the paint of glyph and text ]
+see: [ui/use/empty-state]

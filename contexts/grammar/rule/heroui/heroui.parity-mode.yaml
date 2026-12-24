@@ -1,10 +1,7 @@
-id: heroui.parity-mode
 ask: How much of HeroUI may a grammar change?
-scope: every grammar
 rows:
   - { when: "it is `strict` (Core), or the part belongs to Common", then: "tokens only; every other departure is an override in vendor/" }
   - { when: "it is `custom` (Offset Pop)", then: "paint and arrangement, inside its own scope" }
 why: Common is judged strict for all, so a size or a layout that every grammar shares is an override with its reason too.
 held: [DNA-COMMON-VENDOR-PARITY, DNA-CORE-PARITY-STRICT, DNA-OFFSET-POP-PARITY-CUSTOM, "check:parity"]
-see: [heroui.keep]
-view: { page: heroui.md, heading: What a grammar keeps, order: 10 }
+see: [grammar/rule/heroui/heroui.keep]

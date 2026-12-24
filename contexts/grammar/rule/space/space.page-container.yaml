@@ -1,6 +1,3 @@
-id: space.page-container
 ask: Which inset has a Page inside a bounded frame?
-scope: every grammar
 answer: "`Page fill=\"container\"` steps down to `--grammar-inset-open` by itself, so no frame overrides the page inset."
 held: [DNA-COMMON-PAGE-CONTAINER-INSET]
-view: { page: common.md, heading: "Spacing: one scale, roles for gaps and levels for insets", order: 54 }

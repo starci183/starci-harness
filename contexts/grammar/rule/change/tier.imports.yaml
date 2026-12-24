@@ -1,6 +1,4 @@
-id: tier.imports
 ask: What may a component of each tier import?
-scope: every grammar
 rows:
   - { when: frame, then: everything below }
   - { when: composite, then: "branches, leaves, lower composites" }
@@ -9,4 +7,3 @@ rows:
   - { when: block, then: "composites and below, never a block" }
 why: "The vendor part is imported rather than a tier climbed: an overlay's body is a frame's, so it needs no exception."
 held: ["FE_GRAMMAR_TIER_DIRECTION: R26"]
-view: { page: change.md, heading: The tiers, order: 52 }

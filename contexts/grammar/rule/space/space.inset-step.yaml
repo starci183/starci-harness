@@ -1,7 +1,4 @@
-id: space.inset-step
 ask: Where may the 16 step stand?
-scope: every grammar
 answer: As the card's own inset (`--grammar-inset-card`) and as the inline padding of a Button with a glyph, which reads the same token. It is never a gap.
 why: The card's content clears the corner of the card; separation beyond an inset belongs to the parent's gap.
 held: [types]
-view: { page: common.md, heading: "Spacing: one scale, roles for gaps and levels for insets", order: 52 }

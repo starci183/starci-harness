@@ -1,16 +1,15 @@
-id: color-picker
-ask: What does HeroUI's ColorPicker ship, and where does the Grammar depart?
-component: ColorPicker
-keep:
-  - 'the field with its dialog in a popover'
-  - 'the focus that is held and given back'
-mayChange:
-  - 'the edge of the popover'
-wrappers:
-  - file: core/branch/ColorPicker/index.tsx
-    wraps: [ ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker ]
-    overrides:
-      - kind: style
-        target: "ColorPicker.Trigger:radius"
-        reason: "colour picker trigger uses Grammar --grammar-radius-item corner role"
-view: { page: heroui.md, heading: ColorSwatch, order: 125 }
+ask: What does the Grammar keep and change of HeroUI's ColorPicker?
+data:
+  component: ColorPicker
+  keep:
+    - 'the field with its dialog in a popover'
+    - 'the focus that is held and given back'
+  mayChange:
+    - 'the edge of the popover'
+  wrappers:
+    - file: core/branch/ColorPicker/index.tsx
+      wraps: [ ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker ]
+      overrides:
+        - kind: style
+          target: "ColorPicker.Trigger:radius"
+          reason: "colour picker trigger uses Grammar --grammar-radius-item corner role"

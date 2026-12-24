@@ -1,5 +1,2 @@
-id: offset-pop.look.progress.step-bar
 ask: How does a step bar look?
-scope: offset-pop
 answer: One ink tube for each step, dashed ahead.
-view: { page: offset-pop/look.md, heading: Progress, order: 1620 }

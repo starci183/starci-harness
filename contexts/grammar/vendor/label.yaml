@@ -1,24 +1,23 @@
-id: label
-ask: What does HeroUI's Label ship, and where does the Grammar depart?
-component: Label
-wrappers:
-  - file: core/leaf/Field/index.tsx
-    wraps: [ Description, FieldError, Label, Skeleton ]
-    overrides:
-      - { kind: slot, target: "label", reason: "the label of a field takes its type role (type.role) and stands the inline gap above its control" }
-      - { kind: slot, target: "field-error", reason: "field error sits on Grammar spacing scale under the control" }
-      - { kind: slot, target: "error-message", reason: "field error message sits on Grammar spacing scale under the control" }
-      - { kind: style, target: "Label.Root:font", reason: "the label of a field is `body` (type.role)" }
-      - { kind: style, target: "Label.Root:color", reason: "the label of a field reads in the foreground, never muted (type.role)" }
-      - { kind: style, target: "Label.Root:margin", reason: "field label stands on Grammar spacing scale above the control" }
-      - kind: style
-        target: "Description.Root:font"
-        reason: "the help of a field is caption (type.role)"
-      - { kind: style, target: "FieldError.Root:font", reason: "the error of a field is caption (type.role)" }
-      - kind: style
-        target: "FieldError.Root:margin"
-        reason: "field error stands on Grammar spacing scale below the control"
-      - kind: style
-        target: "FieldError.Root:padding"
-        reason: "field error clears off-scale vendor padding to align with the field edge"
-view: { page: heroui.md, heading: Input, order: 162 }
+ask: What does the Grammar keep and change of HeroUI's Label?
+data:
+  component: Label
+  wrappers:
+    - file: core/leaf/Field/index.tsx
+      wraps: [ Description, FieldError, Label, Skeleton ]
+      overrides:
+        - { kind: slot, target: "label", reason: "the label of a field takes its type role (grammar/rule/type/type.role) and stands the inline gap above its control" }
+        - { kind: slot, target: "field-error", reason: "field error sits on Grammar spacing scale under the control" }
+        - { kind: slot, target: "error-message", reason: "field error message sits on Grammar spacing scale under the control" }
+        - { kind: style, target: "Label.Root:font", reason: "the label of a field is `body` (grammar/rule/type/type.role)" }
+        - { kind: style, target: "Label.Root:color", reason: "the label of a field reads in the foreground, never muted (grammar/rule/type/type.role)" }
+        - { kind: style, target: "Label.Root:margin", reason: "field label stands on Grammar spacing scale above the control" }
+        - kind: style
+          target: "Description.Root:font"
+          reason: "the help of a field is caption (grammar/rule/type/type.role)"
+        - { kind: style, target: "FieldError.Root:font", reason: "the error of a field is caption (grammar/rule/type/type.role)" }
+        - kind: style
+          target: "FieldError.Root:margin"
+          reason: "field error stands on Grammar spacing scale below the control"
+        - kind: style
+          target: "FieldError.Root:padding"
+          reason: "field error clears off-scale vendor padding to align with the field edge"

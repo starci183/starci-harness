@@ -1,10 +1,7 @@
-id: core.why.owners
 ask: Which file of the package holds what of Core?
-scope: core
 rows:
   - { when: "the default palette and the geometry, as values", then: "`src/core/dna.ts`, `STARCI_CORE_DNA`" }
   - { when: the default palette as HeroUI's tokens; an app may set its own, then: "`src/core/theme.css`" }
   - { when: the steps of the corners, then: "`src/core/styles.css`" }
   - { when: "the paint, only where Common's is not HeroUI's", then: "`src/core/look-*.css`" }
   - { when: the root, then: "`src/core/index.ts`, `CoreGrammarRoot`" }
-view: { page: core/README.md, heading: Owners, order: 400 }

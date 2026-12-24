@@ -1,6 +1,0 @@
-id: DNA-COMMON-STEP-FRAME-DIMMED-FADED
-scope: common
-role: workflow-graph
-law: "A dimmed step card is faded."
-measure: { kind: style, select: '.starci-step-frame[data-dimmed="true"]', metric: opacity, op: "=", value: { token: --grammar-opacity-faded } }
-owner: role.workflow-graph

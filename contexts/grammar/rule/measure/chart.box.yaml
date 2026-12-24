@@ -1,5 +1,2 @@
-id: chart.box
 ask: What does a chart keep in every state?
-scope: every grammar
 answer: "Its box and its name: one named image, as tall while loading, empty and ready."
-view: { page: contract.md, heading: Charts, order: 10 }

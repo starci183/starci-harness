@@ -1,9 +1,10 @@
-id: clause
-title: Clause
-ui: ui/components/editorial.md
-renderers: [ Clause ]
-variants:
-  kind: { chosenBy: "app, from the document" }
-states: [ ready, loading ]
-grammarMayChange: [ "the paint of the hairline and the number, through tokens" ]
-lint: [ starci-grammar/tier-props ]
+ask: "What belongs to Clause in every family?"
+data:
+  title: Clause
+  renderers: [ Clause ]
+  variants:
+    kind: { chosenBy: "app, from the document" }
+  states: [ ready, loading ]
+  grammarMayChange: [ "the paint of the hairline and the number, through tokens" ]
+held: [ starci-grammar/tier-props ]
+see: [ui/use/editorial]

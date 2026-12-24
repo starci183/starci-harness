@@ -1,8 +1,8 @@
 # No raw type size
 
-Law module: `no-raw-type-size.ts`. Finding code: `FE_RAW_TYPE_SIZE`. Knowledge: `contexts/grammar/common.md#type`.
+Law module: `no-raw-type-size.ts`. Finding code: `FE_RAW_TYPE_SIZE`. Knowledge: `contexts/grammar/rule/type/type.role.yaml`.
 
-Type is a Grammar role. An app draws text with `<Text role="label.item">`, or puts the public class of a role (`starci-type-label-item`, dots as dashes) on an element of its own. The ten roles are figure, title.page, title.section, label.item, body, label.field, label.group, caption, badge and code ([type.role](../../../contexts/grammar/rule/type/type.role.yaml)).
+Type is a Grammar role. An app draws text with `<Text role="label.item">`, or puts the public class of a role (`starci-type-label-item`, dots as dashes) on an element of its own. The ten roles are figure, title.page, title.section, label.item, body, label.field, label.group, caption, badge and code ([contexts/grammar/rule/type/type.role](../../../contexts/grammar/rule/type/type.role.yaml)).
 
 ## `starci-grammar/no-raw-type-size`
 

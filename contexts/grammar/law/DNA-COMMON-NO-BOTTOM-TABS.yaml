@@ -1,11 +1,11 @@
-id: DNA-COMMON-NO-BOTTOM-TABS
-scope: common
-role: shell
-law: "A BottomNav stands in the WorkspaceShell's `compactNavigation` and nowhere else."
-measure:
-  kind: count
-  context: { viewport: 375x812 }
-  select: 'document [data-component="BottomNav"]:not([data-grammar-workspace-compact-navigation] [data-component="BottomNav"])'
-  op: "="
-  value: 0
-owner: shell.phone
+ask: "Where may a bottom bar of tabs stand?"
+answer: "A BottomNav stands in the WorkspaceShell's `compactNavigation` and nowhere else."
+data:
+  role: shell
+  measure:
+    kind: count
+    context: { viewport: 375x812 }
+    select: 'document [data-component="BottomNav"]:not([data-grammar-workspace-compact-navigation] [data-component="BottomNav"])'
+    op: "="
+    value: 0
+  owner: grammar/rule/frame/shell.phone

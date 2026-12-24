@@ -1,5 +1,0 @@
-id: core.look.type.link
-ask: How does a link look?
-scope: core
-answer: Ink, `--link`, and never the accent.
-view: { page: core/look.md, heading: Type, order: 415 }

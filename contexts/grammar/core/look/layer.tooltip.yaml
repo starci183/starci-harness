@@ -1,5 +1,2 @@
-id: core.look.layer.tooltip
 ask: What does a `Tooltip` look like?
-scope: core
 answer: The field corner and no visible edge.
-view: { page: core/look.md, heading: Layers, order: 1330 }

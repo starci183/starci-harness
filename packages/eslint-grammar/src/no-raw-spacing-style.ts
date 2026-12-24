@@ -63,7 +63,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-raw-spacing-style": noRawSpacingStyle,
 }
 
-defineFamilyRules(rules, "contexts/grammar/common.md#spacing-one-scale-roles-for-gaps-and-levels-for-insets")
+defineFamilyRules(rules, "contexts/grammar/rule/space/space.scale.yaml")
 
 /** Every raw spacing style in app source is an error. */
 export const recommended: Record<string, "error"> = { "starci-grammar/no-raw-spacing-style": "error" }

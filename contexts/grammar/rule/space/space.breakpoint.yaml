@@ -1,7 +1,4 @@
-id: space.breakpoint
 ask: Which space changes with the width of the window?
-scope: every grammar
 answer: The gutter of the page and the gap between the cards of a page. A surface, a pane and a side at a divider keep one value at every width.
 held: [review]
-see: [space.inset]
-view: { page: common.md, heading: "Spacing: one scale, roles for gaps and levels for insets", order: 59.5 }
+see: [grammar/rule/space/space.inset]

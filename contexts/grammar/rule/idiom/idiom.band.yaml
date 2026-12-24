@@ -1,6 +1,3 @@
-id: idiom.band
 ask: How does a public page alternate its regions?
-scope: every grammar
 answer: "One `Section` with a `sectionRole` for each region, and an `id` where the page jumps to it. The words of a `callout` or `brand` band take the band's ink by context, never a tone prop."
 held: [DNA-COMMON-SECTION-BAND-INK-BRAND, DNA-COMMON-SECTION-BAND-INK-CALLOUT, DNA-COMMON-SECTION-ANCHOR-OFFSET]
-view: { page: common.md, heading: Idioms, order: 101 }

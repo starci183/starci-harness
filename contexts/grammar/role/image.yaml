@@ -1,12 +1,13 @@
-id: image
-title: Image
-ui: ui/components/image.md
-renderers: [ Image ]
-variants:
-  ratio: { chosenBy: "app, by `image.choose.ratio`" }
-  fit: { chosenBy: "app, by `image.choose.fit`" }
-  loading: { chosenBy: "app: `eager` on the first screen alone" }
-  measure: { chosenBy: "app: the host's width, a spot picture, or the reading column" }
-  plate: { chosenBy: "context: none inside a media link or a mascot" }
-states: [ loading, loaded, failed, zoomed ]
-grammarMayChange: [ the paint of plate and glyph, "the corner, from the theme" ]
+ask: "What belongs to Image in every family?"
+data:
+  title: Image
+  renderers: [ Image ]
+  variants:
+    ratio: { chosenBy: "app, by `image.choose.ratio`" }
+    fit: { chosenBy: "app, by `image.choose.fit`" }
+    loading: { chosenBy: "app: `eager` on the first screen alone" }
+    measure: { chosenBy: "app: the host's width, a spot picture, or the reading column" }
+    plate: { chosenBy: "context: none inside a media link or a mascot" }
+  states: [ loading, loaded, failed, zoomed ]
+  grammarMayChange: [ the paint of plate and glyph, "the corner, from the theme" ]
+see: [ui/use/image]

@@ -1,39 +1,38 @@
-id: colour
 ask: Which colour tokens does every component read?
-setBy: app
-tokens:
-  - background
-  - foreground
-  - surface
-  - surface-foreground
-  - surface-secondary
-  - surface-secondary-foreground
-  - surface-tertiary
-  - default
-  - default-foreground
-  - muted
-  - border
-  - separator
-  - accent
-  - accent-foreground
-  - accent-soft
-  - accent-soft-foreground
-  - link
-  - focus
-  - success
-  - success-foreground
-  - success-soft-foreground
-  - warning
-  - warning-foreground
-  - warning-soft-foreground
-  - danger
-  - danger-foreground
-  - danger-soft-foreground
-  - field-background
-  - field-foreground
-  - field-placeholder
-  - field-border
-  - field-shadow
+data:
+  setBy: app
+  tokens:
+    - background
+    - foreground
+    - surface
+    - surface-foreground
+    - surface-secondary
+    - surface-secondary-foreground
+    - surface-tertiary
+    - default
+    - default-foreground
+    - muted
+    - border
+    - separator
+    - accent
+    - accent-foreground
+    - accent-soft
+    - accent-soft-foreground
+    - link
+    - focus
+    - success
+    - success-foreground
+    - success-soft-foreground
+    - warning
+    - warning-foreground
+    - warning-soft-foreground
+    - danger
+    - danger-foreground
+    - danger-soft-foreground
+    - field-background
+    - field-foreground
+    - field-placeholder
+    - field-border
+    - field-shadow
 why: "HeroUI's semantic variables. A grammar declares none on its root: its default palette is the optional theme.css, and a token neither sets is
   HeroUI's own."
-view: { page: theme-contract.md, heading: Public tokens, order: 50 }

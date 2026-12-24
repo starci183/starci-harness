@@ -1,6 +1,3 @@
-id: field.look
 ask: Who picks the look of a field?
-scope: every grammar
 answer: The Grammar, from the ground the field stands on. The app never picks it, and there is no `variant`.
-see: [ core.look.field.ground, offset-pop.look.field.ground ]
-view: { page: contract.md, heading: Input, order: 30 }
+see: [ grammar/core/look/field.ground, grammar/offset-pop/look/field.ground ]

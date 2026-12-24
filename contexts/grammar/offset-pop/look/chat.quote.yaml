@@ -1,5 +1,2 @@
-id: offset-pop.look.chat.quote
 ask: How is a message that is answered or quoted drawn?
-scope: offset-pop
 answer: A `ReplyStrip`, and a `Quote` in the thread, wear the ink outline.
-view: { page: offset-pop/look.md, heading: Conversation, order: 1430 }

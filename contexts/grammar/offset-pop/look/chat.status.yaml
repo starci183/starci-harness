@@ -1,5 +1,2 @@
-id: offset-pop.look.chat.status
 ask: How do typing and a message that did not arrive look?
-scope: offset-pop
 answer: "`TypingDots` are three hopping balls; a failed or unknown `MessageStatus` is a dashed pill."
-view: { page: offset-pop/look.md, heading: Conversation, order: 1435 }

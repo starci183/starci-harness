@@ -1,0 +1,16 @@
+ask: What does each derived metric of a measure stand for?
+data:
+  radius: "border-start-start-radius resolved to px"
+  border-width: "the largest of the four border widths"
+  shadow-blur: "blur radius of the first box-shadow layer (0 when none)"
+  shadow-offset: "x and y offsets of the first box-shadow layer"
+  scale: "scale factor of the computed transform matrix (1 when none)"
+  translate: "x and y translation of the computed transform matrix"
+  hit-area: "the square around the box centre over which elementFromPoint resolves to the match or a descendant"
+  focus-rings: "elements in the match's subtree, the match included, that draw a visible outline or a focus box-shadow"
+  tabs-look: "pill when the selected tab's .tabs__indicator is at least 80% of the tab's height, else underline"
+  painted-box: "the nearest element at or above the match, inside the same component, whose background-color is not transparent"
+  contrast: "the WCAG ratio of the match's text colour against its composed ground: its own background composited over every ancestor's up to an opaque one, read as rendered sRGB"
+  navigation: "client (history changed, no document load), reload or none"
+  scroll-owners-x: "how many elements at or above the match scroll on the inline axis (overflow auto or scroll and content larger than the box)"
+  scroll-owners-y: "the same on the block axis"

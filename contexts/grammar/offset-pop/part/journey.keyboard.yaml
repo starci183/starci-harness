@@ -1,7 +1,4 @@
-id: offset-pop.part.journey.keyboard
 ask: How is a `Journey` used from the keyboard?
-scope: offset-pop
 answer: >-
   With `onStepSelect` every finished stop is a button: Tab reaches each, the arrows, Home and End move between them, Enter or Space opens it. The
   current stop carries `aria-current="step"`.
-view: { page: offset-pop/part.md, heading: Journey, order: 140 }

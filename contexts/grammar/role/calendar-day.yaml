@@ -1,6 +1,7 @@
-id: calendar-day
-title: CalendarDay
-ui: ui/components/calendar-day.md
-renderers: [ CalendarDay ]
-states: [ a day, today ]
-grammarMayChange: [ "the emphasis of today, through tokens" ]
+ask: "What belongs to CalendarDay in every family?"
+data:
+  title: CalendarDay
+  renderers: [ CalendarDay ]
+  states: [ a day, today ]
+  grammarMayChange: [ "the emphasis of today, through tokens" ]
+see: [ui/use/calendar-day]

@@ -6717,7 +6717,7 @@
     .starci-core-button[data-grammar-button-ground="inverse"] { --_button-band: var(--foreground); --_button-band-ink: var(--background); }
 
     /*
-     * CONTEXT-OWNED HOST GROUNDS (A10-02, contexts/update/grammar/README.md law 7): Toast, Alert, CardKeyboard and header bars provide GroundContext;
+     * CONTEXT-OWNED HOST GROUNDS (A10-02, contexts/grammar/rule/change/look.home): Toast, Alert, CardKeyboard and header bars provide GroundContext;
      * Button and IconButton stamp their own `data-grammar-*` attribute and own every look rule here instead of parents reaching in.
      */
 

@@ -1,5 +1,2 @@
-id: core.look.chat.status
 ask: How do typing and a message that did not arrive look?
-scope: core
 answer: As Common draws `TypingDots` and `MessageStatus`.
-view: { page: core/look.md, heading: Conversation, order: 1435 }

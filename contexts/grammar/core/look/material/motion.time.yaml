@@ -1,0 +1,3 @@
+ask: How long does a change take?
+answer: One short duration with a decelerating curve, `motion` of `src/core/dna.ts`, for every change of state.
+see: [motion.choose.piece]

@@ -1,0 +1,28 @@
+ask: What carries the places of a whole app or site, on a wide screen?
+look: [is the reader signed in, does one line hold every place, do the places fall into groups]
+see: bottom-nav.choose.compact
+rows:
+  - row: site
+    when: a public site; an entry of its bar opens a panel of more links
+    use: SiteHeader
+    how: "`entries` as data (a link, or a `menu`), one `primary` action; it draws its own sheet on a phone"
+    not: { Sidebar: "a visitor has no workspace to move around in" }
+    story: compositions-site-header-0-64-65--wide-menu-open-1280
+  - row: site-links
+    when: a public site; every entry of its bar is one plain link
+    use: TopBar
+    how: "`fit` with `navigationItems`, `actionItems`, `overflowLabel`: what does not fit moves into its menu"
+    not: { Cluster: "a hand-built row of links wraps or is cut on a phone" }
+    story: surfaces-top-bar-fit--top-bar-fit-few-actions
+  - row: sidebar
+    when: a signed-in app whose places fall into groups, or are too many for one line
+    use: Sidebar
+    how: "the `navigation` of `WorkspaceShell`; `groups` as data, settings last; collapsed it is an icon rail"
+    not: { TopBar: "places that do not fit the line are hidden, and groups cannot be told apart" }
+    story: compositions-app-shell--expanded
+  - row: bar
+    when: a signed-in app of a few places in one flat list
+    use: TopBar
+    how: "`subnavigation` holding link `Tabs`; `measure=\"page\"` puts the mark, the tabs and the page title on one edge"
+    not: { Sidebar: "a whole column for a few links takes the width the page needs" }
+    story: compositions-renderers--top-bar-subnavigation

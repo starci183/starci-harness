@@ -1,10 +1,9 @@
-id: close-button
 ask: What of HeroUI's CloseButton does every grammar keep?
-component: CloseButton
-ships: >-
-  The Grammar wraps none: a dismiss is a `border` IconButton, which draws the close glyph by default.
-keep:
-  - 'the accessible name'
-mayChange:
-  - 'paint'
-view: { page: heroui.md, heading: Button, order: 110 }
+data:
+  component: CloseButton
+  ships: >-
+    The Grammar wraps none: a dismiss is a `border` IconButton, which draws the close glyph by default.
+  keep:
+    - 'the accessible name'
+  mayChange:
+    - 'paint'

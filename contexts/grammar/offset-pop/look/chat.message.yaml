@@ -1,8 +1,5 @@
-id: offset-pop.look.chat.message
 ask: How do the reader's own words differ from someone else's?
-scope: offset-pop
 rows:
   - { when: the reader's own, then: a pink bubble with ink words }
   - { when: someone else's, then: a white bubble; a shout is yellow }
 see: [message-bubble.choose.part]
-view: { page: offset-pop/look.md, heading: Conversation, order: 1405 }

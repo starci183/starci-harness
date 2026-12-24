@@ -1,7 +1,4 @@
-id: shape.app-shell
 ask: What owns the frame of an app?
-scope: every grammar
 answer: "`WorkspaceShell`: the frame, the bar, the drawer of a phone and the layers that float or fill the screen. An app builds none of them."
 held: [DNA-COMMON-ONE-SHELL]
-see: ["FE-APP-SHELL-1..6", root.count, root.toaster]
-view: { page: common.md, heading: Playbook shapes, order: 127 }
+see: ["FE-APP-SHELL-1..6", grammar/rule/root/root.count, grammar/rule/root/root.toaster]

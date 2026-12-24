@@ -1,6 +1,4 @@
-id: offset-pop.look.mark.upload
 ask: How does a zone for files look?
-scope: offset-pop
 rows:
   - { when: empty, then: a 2px dashed ink frame on the surface }
   - { when: files over it, then: "the frame solid pink on `--accent-soft`, with a hard shadow" }
@@ -8,4 +6,3 @@ rows:
   - { when: the picture is in, then: a solid ink frame }
   - { when: the `Dropzone` extension, then: "no paint of the family, only the 1px dashed frame of Common" }
 see: [upload.choose.role]
-view: { page: offset-pop/look.md, heading: Marks and media, order: 1720 }

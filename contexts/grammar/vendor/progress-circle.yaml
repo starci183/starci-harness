@@ -1,9 +1,8 @@
-id: progress-circle
 ask: What of HeroUI's ProgressCircle does every grammar keep?
-component: ProgressCircle
-keep:
-  - 'the semantics of the value'
-  - 'the label'
-mayChange:
-  - 'paint'
-view: { page: heroui.md, heading: Small members, order: 385 }
+data:
+  component: ProgressCircle
+  keep:
+    - 'the semantics of the value'
+    - 'the label'
+  mayChange:
+    - 'paint'

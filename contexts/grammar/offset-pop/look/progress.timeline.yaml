@@ -1,6 +1,4 @@
-id: offset-pop.look.progress.timeline
 ask: How does an entry of a `Timeline` show its state?
-scope: offset-pop
 answer: By a stamp of its own shape, the stamps joined by footprints; there is no pawn.
 rows:
   - { when: done, then: a tick }
@@ -11,4 +9,3 @@ rows:
   - { when: not run, then: a dashed ring }
   - { when: an entry that needs the reader, then: it stands in a speech bubble }
 see: [list-table.choose.role]
-view: { page: offset-pop/look.md, heading: Progress, order: 1625 }

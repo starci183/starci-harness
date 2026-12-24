@@ -1,6 +1,3 @@
-id: icon.text-weight
 ask: Which weight has a text that carries an icon?
-scope: every grammar
 answer: Regular, a status word included. A control (a button, a tab, a chip) keeps its own weight.
 held: [review]
-view: { page: common.md, heading: Icons, order: 75 }

@@ -1,8 +1,0 @@
-id: TOON-9
-ask: Where do the navigation and the main button of a phone screen stand?
-scope: offset-pop
-rows:
-  - { when: "a place: the path, review, me", then: the bottom navigation }
-  - { when: "a job: a question, its result, a finish", then: "no navigation: a way out, and one main button at the bottom under the thumb" }
-see: [offset-pop.page.screen]
-view: { page: offset-pop/README.md, heading: The cartoon laws, order: 209 }

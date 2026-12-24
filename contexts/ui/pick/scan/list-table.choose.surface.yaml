@@ -1,0 +1,48 @@
+ask: Does a list stand bare, in one white surface, in a card each, or as a table?
+look: [is a row pressed or only read, is the list already inside a surface, is its content open beside it]
+rows:
+  - row: compare
+    when: the same facts are compared across the things
+    use: DataTable
+    how: it draws its own ground; nothing round it
+    not: { SurfaceCard: "a second frame, and less width for the columns" }
+    story: surfaces-table-flat-and-section-head--table-looks-flat
+    check: R351; lint `starci-grammar/card-is-object`
+  - row: face
+    when: each thing has a face of its own (a logo, a picture, a figure) to recognise and pick
+    use: SurfaceCard
+    how: "`kind=\"tile\"`, one each, in `Grid kind=\"cards\"`"
+    not: { Section: "one surface round them all hides that each is a thing" }
+    story: surfaces--surface-card-tile
+  - row: column
+    when: a list column with the content it opens in view beside it
+    use: Pane
+    how: "bare, a side `Pane` of `PaneGrid`: the surface belongs to the content"
+    not: { SurfaceCard: "a second surface competes with the content for the eye" }
+    story: surfaces-pane-grid-stacked--list-column
+  - row: stacked
+    when: that same column alone in view on a phone, so that it is the page
+    use: Pane
+    how: "one surface round the rows, title and filters above it on the ground; `PaneGrid` does it by itself"
+    not: { SurfaceCard: "a card per row leaves two or three rows on a phone's screen" }
+    story: surfaces-pane-grid-stacked--list-column-rows
+  - row: inside
+    when: any other list already inside a surface (a card, a drawer, a dialog, an open fold, the content pane)
+    use: Section
+    how: "bare, hairlines only; `kind=\"list\"` knows its host"
+    not: { SurfaceCard: "a box in a box; the outer one stops meaning anything" }
+    story: surfaces-pane-grid-stacked--list-on-page-and-in-card
+    check: lint `starci-grammar/surface-in-surface`
+  - row: read
+    when: on the page, rows that are only read, none pressed or changed
+    use: Section
+    how: "`kind=\"list\"` with rows that have no action: bare on the ground, told apart by space"
+    not: { SurfaceCard: "a surface says it can be acted on, and the reader presses in vain" }
+    story: surfaces-pane-grid-stacked--list-on-page-and-in-card
+  - row: act
+    when: on the page, rows the reader presses or changes
+    use: Section
+    how: "`kind=\"list\"` draws one white surface round the group; the title stays on the ground; an empty or failed list has none"
+    not: { SurfaceCard: "a card per row breaks one list into many things" }
+    story: page-examples-core--settings
+    check: lint `starci-grammar/card-is-object`, `starci-grammar/surface-in-surface`

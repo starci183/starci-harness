@@ -1,9 +1,0 @@
-id: offset-pop.look.audit.ask
-ask: What does an auditor ask in this family?
-scope: offset-pop
-rows:
-  - { when: the thumb, then: "is the key it presses first the only pink one and as wide as the column, and at the bottom in a job?" }
-  - { when: the words are covered, then: "does what is pressed stand on a wall, is what is typed into carved, is what is read flat? Has every field its line all round?" }
-  - { when: the subject, then: "is something of it to be seen: a ticket, a path, a word in a bubble? White boxes with words in them are Core with outlines" }
-  - { when: a desk, then: "is it the same single column with room at its sides, never a phone blown up?" }
-view: { page: offset-pop/look.md, heading: For the auditor, order: 1910 }

@@ -1,19 +1,18 @@
-id: meter
-ask: What does HeroUI's Meter ship, and where does the Grammar depart?
-component: Meter
-keep:
-  - 'the semantics of the value'
-  - 'the label'
-mayChange:
-  - 'the paint of track and fill'
-wrappers:
-  - file: core/leaf/Meter/index.tsx
-    wraps: [ Label, Meter ]
-    overrides:
-      - { kind: style, target: "Meter.Track:block-size", reason: "the segmented meter sits on a thin full-width track" }
-      - kind: style
-        target: "Meter.Track:background"
-        reason: "the segmented track is transparent so its equal segments read as separate"
-      - { kind: style, target: "Meter.Track:radius", reason: "the segments are equal pills and take the track radius" }
-      - { kind: style, target: "Meter.Output:font", reason: "muted meter label-tone aligns output to Grammar caption scale" }
-view: { page: heroui.md, heading: Small members, order: 390 }
+ask: What does the Grammar keep and change of HeroUI's Meter?
+data:
+  component: Meter
+  keep:
+    - 'the semantics of the value'
+    - 'the label'
+  mayChange:
+    - 'the paint of track and fill'
+  wrappers:
+    - file: core/leaf/Meter/index.tsx
+      wraps: [ Label, Meter ]
+      overrides:
+        - { kind: style, target: "Meter.Track:block-size", reason: "the segmented meter sits on a thin full-width track" }
+        - kind: style
+          target: "Meter.Track:background"
+          reason: "the segmented track is transparent so its equal segments read as separate"
+        - { kind: style, target: "Meter.Track:radius", reason: "the segments are equal pills and take the track radius" }
+        - { kind: style, target: "Meter.Output:font", reason: "muted meter label-tone aligns output to Grammar caption scale" }

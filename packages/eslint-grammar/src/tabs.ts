@@ -183,7 +183,7 @@ export const tabsInWell: Rule.RuleModule = defineRule({
     type: "problem",
     docs: {
       description: "An underline Tabs stands in the header band (Page header.subTabs) or, kind=\"filter\", a Section's filter row; never loose in the page body or a pane body.",
-      url: "contexts/grammar/contract.md#tabs",
+      url: "contexts/grammar/role/tabs.yaml",
     },
     schema: [],
     messages: {

@@ -1,0 +1,6 @@
+ask: How does a link look?
+rows:
+  - { when: in running words, then: ink with a 2px pink underline }
+  - { when: the current one, then: a thicker underline }
+  - { when: "alone, at the end of a section head or in a footer", then: "no underline: its place says it is a link" }
+  - { when: a visited one that says so, then: muted }

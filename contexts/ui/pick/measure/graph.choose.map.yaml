@@ -1,0 +1,39 @@
+ask: Which graph draws this data?
+look: [what a node is, whether the links are an order of learning, whether crossing lines would hide it]
+rows:
+  - row: run
+    when: a node is a step of a workflow or a run, with branches or loops
+    use: FlowGraph
+    how: "a `status` on each node, their words in `statusLabels`; give the parent a height"
+    not: { Timeline: "it cannot show a branch" }
+    story: graph-flow-spine-layout-0-64-0--if-yes-no
+  - row: records
+    when: a node is a kind of record, and a relation starts at a field or says one or many
+    use: ErdMap
+    how: "`field`, `from` and `to` on the relation; `onOpen` opens the records"
+    not: { SchemaMap: "it draws box to box: which field, and how many, is lost" }
+    story: graph-erdmap-open--large-and-small
+  - row: schema
+    when: a node is a kind of object, and a relation only says that two of them are linked
+    use: SchemaMap
+    how: "an arrow per relation; it draws the first few fields and folds the rest under `moreLabel`"
+    not: { ErdMap: "its one-or-many marks claim what the data does not say" }
+    story: contracts-graph-no-classname-a03-02--proof
+  - row: notes
+    when: a node is a note of a vault, placed and sized by the server
+    use: KnowledgeGraph
+    how: "`compact` in a side panel"
+    not: { GraphView: "the older view, kept only for apps that still draw it" }
+    story: vault-knowledge-graph-0-64-46--full
+  - row: lanes
+    when: a node is something to learn, links say what comes first, and there are so many that lines between them would tangle
+    use: KnowledgeLanes
+    how: "one row per cluster, one column per learning step; a press shows what to learn first"
+    not: { KnowledgeMap: "dozens of lines cross and the order is lost" }
+    story: navigation-data-knowledge-lanes-0-64-14--roadmap
+  - row: clusters
+    when: a node is a topic, a document or a fact in a cluster; or a small learning order
+    use: KnowledgeMap
+    how: '`weight` sizes a bubble; a small roadmap takes `directed` links, `showNames` and `linesOn="focus"`'
+    not: { KnowledgeLanes: "columns of steps for things that have no order" }
+    story: navigation-data-knowledge-map-by-place-0-64-41--by-place

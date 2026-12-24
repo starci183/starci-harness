@@ -1,7 +1,4 @@
-id: list.selected
 ask: How does a row or a navigation place show that it is selected?
-scope: every grammar
 answer: By a fill over the whole item, rounded like the item, with no bar on any one edge; the colour is the family's. Under the pointer another item
   takes the hover fill with its words unchanged, and the selected one keeps its own. A row's status `edgeTone` is no selected mark.
-see: [ core.look.nav.current, offset-pop.look.nav.current ]
-view: { page: contract.md, heading: List, order: 30 }
+see: [ grammar/core/look/nav.current, grammar/offset-pop/look/nav.current ]

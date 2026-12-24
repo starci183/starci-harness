@@ -1,6 +1,6 @@
-id: DNA-COMMON-SCREEN-OWNER-REVIEWED
-scope: common
-role: card
-law: "A screen's `screen.yaml` is written only after the owner approves the screen's look."
-measure: { kind: source, check: "review:project/gallery.md PROJECT-GALLERY-10" }
-owner: PROJECT-GALLERY-10
+ask: "When may the `screen.yaml` of a screen be written?"
+answer: "A screen's `screen.yaml` is written only after the owner approves the screen's look."
+data:
+  role: card
+  measure: { kind: source, check: "review:project/gallery.md PROJECT-GALLERY-10" }
+  owner: PROJECT-GALLERY-10

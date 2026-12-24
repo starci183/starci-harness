@@ -1,7 +1,0 @@
-id: grammar-law.2
-ask: What does a prop say, a fact or a look?
-scope: every grammar
-answer: A fact the caller knows at run time. No prop chooses a look, and a default needs no prop.
-held: [types, review]
-see: [grammar/rule/change/prop.choose.source, grammar/rule/change/prop.look]
-view: { page: change.md, heading: The Grammar laws, order: 2 }

@@ -1,6 +1,3 @@
-id: illustration.box
 ask: What ground does an Illustration stand on?
-scope: every grammar
 answer: "The ground under it: it paints no plate in any fit, so cut-out art stands directly on the page. A `compact` source may replace a wide crop on
   a phone. When the file fails its box stays, empty."
-view: { page: contract.md, heading: Illustration, order: 20 }

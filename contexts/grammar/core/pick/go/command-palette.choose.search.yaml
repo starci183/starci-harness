@@ -1,0 +1,6 @@
+rows:
+  - row: field
+    use: ComboBox
+    how: the reader types to narrow the options, then picks one
+    not: { SearchField: "it keeps words, not a chosen value" }
+    story: forms-combobox--states

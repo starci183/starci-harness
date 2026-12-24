@@ -1,5 +1,2 @@
-id: core.look.list.accordion
 ask: How does an `Accordion` look?
-scope: core
 answer: One white raised surface on the page; a list or a table in an open row is flat.
-view: { page: core/look.md, heading: List and table, order: 1025 }

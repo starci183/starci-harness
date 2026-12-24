@@ -1,6 +1,3 @@
-id: offset-pop.look.field.ground
 ask: How does a field part from the ground it stands on?
-scope: offset-pop
 answer: "By its own 2px ink line: the fill is `--surface` on every ground, in a card and in a dialog too."
 see: [text-field.choose.role, contexts/ui/components/field.md#choose]
-view: { page: offset-pop/look.md, heading: Field, order: 605 }

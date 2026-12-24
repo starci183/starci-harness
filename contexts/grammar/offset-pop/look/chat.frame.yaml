@@ -1,6 +1,3 @@
-id: offset-pop.look.chat.frame
 ask: What does a `ChatFrame` stand on, and how do its zones part?
-scope: offset-pop
 answer: The one ground. No line under the head; one ink line over the footer, where the reply tray holds the reader's ready answers.
 see: [contexts/ui/components/message-bubble.md#the-chat-frame]
-view: { page: offset-pop/look.md, heading: Conversation, order: 1415 }

@@ -1,5 +1,0 @@
-id: core.look.edge.focus
-ask: What shows where the focus is?
-scope: core
-answer: A `--focus` ring round the control or the field's frame; on a card pressed as a whole it stands inside the edge.
-view: { page: core/look.md, heading: Edge and shadow, order: 230 }

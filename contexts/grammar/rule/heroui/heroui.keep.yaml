@@ -1,6 +1,3 @@
-id: heroui.keep
 ask: What of a HeroUI component survives in every grammar?
-scope: every grammar
 answer: Its parts, required parts and embedded components, its roles, keyboard and focus, and its props with their closed values and defaults.
 held: [DNA-COMMON-VENDOR-PARITY]
-view: { page: heroui.md, heading: What a grammar keeps, order: 11 }

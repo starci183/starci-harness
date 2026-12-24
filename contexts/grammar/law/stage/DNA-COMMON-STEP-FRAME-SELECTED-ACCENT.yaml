@@ -1,0 +1,6 @@
+ask: "How does a step card look that is selected?"
+answer: "A selected step card draws its line in the accent."
+data:
+  role: workflow-graph
+  measure: { kind: style, select: '.starci-step-frame[data-selected="true"]', metric: border-top-color, op: "=", value: { token: --accent } }
+  owner: grammar/role/workflow-graph

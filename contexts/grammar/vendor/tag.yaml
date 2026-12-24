@@ -1,8 +1,7 @@
-id: tag
 ask: What of HeroUI's Tag does every grammar keep?
-component: Tag
-keep:
-  - 'the variants `default` and `surface`'
-mayChange:
-  - 'paint'
-view: { page: heroui.md, heading: Chip, order: 180 }
+data:
+  component: Tag
+  keep:
+    - 'the variants `default` and `surface`'
+  mayChange:
+    - 'paint'

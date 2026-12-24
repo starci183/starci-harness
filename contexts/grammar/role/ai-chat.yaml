@@ -1,7 +1,8 @@
-id: ai-chat
-title: AI chat
-ui: ui/components/ai-chat.md
-renderers: [ AiChatThread ]
-states: [ empty, conversation, thinking, streaming, tool call, proposed result, disabled ]
-grammarMayChange: [ "the paint of the frame, the column and a tool row, through tokens" ]
-lint: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]
+ask: "What belongs to AI chat in every family?"
+data:
+  title: AI chat
+  renderers: [ AiChatThread ]
+  states: [ empty, conversation, thinking, streaming, tool call, proposed result, disabled ]
+  grammarMayChange: [ "the paint of the frame, the column and a tool row, through tokens" ]
+held: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]
+see: [ui/use/ai-chat]

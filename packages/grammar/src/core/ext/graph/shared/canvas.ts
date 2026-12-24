@@ -146,7 +146,7 @@ interface Placed {
 
 const NO_POSITIONS: GraphPositions = {}
 
-/** The edges on ELK's routes with every shared stretch drawn once (graph.shared-line): the stronger state keeps it, the other meets it at a junction. */
+/** The edges on ELK's routes with every shared stretch drawn once (contexts/grammar/rule/ext/graph.shared-line): the stronger state keeps it, the other meets it at a junction. */
 const onceDrawn = (edges: readonly Edge[], routes: FlowLayout["routes"]): Edge[] => {
     const ranked = edges.flatMap((edge) => {
         const route = routes[edge.id]

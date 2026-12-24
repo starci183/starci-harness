@@ -1,9 +1,6 @@
-id: base.stamp
 ask: What does a component stamp in `data-contract`?
-scope: every grammar
 answer: >-
   The ids of the UI rules it realises. Each grammar accounts for every id, as inherited from Common or as its own with evidence.
 why: A rule of contexts/ui is then traceable from the rendered page to the component that keeps it.
 held: [types]
-see: [contract.departure]
-view: { page: common.md, heading: "Anatomy: wrap HeroUI once, never redraw it", order: 13 }
+see: [grammar/rule/contract/contract.departure]

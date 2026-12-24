@@ -1,7 +1,4 @@
-id: shape.browse
 ask: How is a page to browse and pick composed?
-scope: every grammar
 answer: A labelled search, the filters, then the rows with their pager. The rows are a list box when picking is the task and a `Section kind="list"` when they only report.
 held: [review]
 see: [tabs.choose.role, list-table.choose.role]
-view: { page: common.md, heading: Playbook shapes, order: 125 }

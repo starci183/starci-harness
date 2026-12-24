@@ -1,14 +1,12 @@
-id: offset-pop.page.broken
 ask: What does a screen for a failed send hold?
-scope: offset-pop
-title: Something broken
-job: something is wrong
-screen: job
 answer: The same road as the good day, with the pawn fallen on the stop that failed.
-pictures:
-  - { 390: broken.390.webp, 1440: broken.1440.webp }
-code: [packages/grammar/src/stories/pages/offset-pop/broken.tsx]
-regions:
-  - { region: "what failed, what is safe", place: "`open`, `urgent`", why: "the reader fears for the work and the streak: both are answered before the button" }
-  - { region: "\"Nộp lại\"", place: "`Job` foot", why: "the one command, where every job has it" }
-view: { page: offset-pop/layout.md, heading: Something broken, order: 1100 }
+data:
+  title: Something broken
+  job: something is wrong
+  screen: job
+  pictures:
+    - { 390: broken.390.webp, 1440: broken.1440.webp }
+  code: [packages/grammar/src/stories/pages/offset-pop/broken.tsx]
+  regions:
+    - { region: "what failed, what is safe", place: "`open`, `urgent`", why: "the reader fears for the work and the streak: both are answered before the button" }
+    - { region: "\"Nộp lại\"", place: "`Job` foot", why: "the one command, where every job has it" }

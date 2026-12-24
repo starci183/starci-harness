@@ -1,10 +1,7 @@
-id: offset-pop.part.token-bank.look
 ask: How does a `TokenBank` lay out and mark its blocks?
-scope: offset-pop
 answer: The reader's order is one line that wraps; it keeps no line breaks and no indents.
 rows:
   - { when: a used block, then: a dashed socket where it stood }
   - { when: right, then: "a thick edge, a tick with its word" }
   - { when: wrong, then: "a dashed edge, a cross with its word" }
 see: [offset-pop-keys.choose.role]
-view: { page: offset-pop/part.md, heading: Keys, order: 210 }

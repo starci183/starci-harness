@@ -1,6 +1,3 @@
-id: shape.result
 ask: How is a result composed?
-scope: every grammar
 answer: One card with the display heading, the score and its facts as labelled values, one commit onward and a quieter way to review. A reward is announced as a toast.
 held: [review]
-view: { page: common.md, heading: Playbook shapes, order: 124 }

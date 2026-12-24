@@ -1,5 +1,2 @@
-id: card.short-tile
 ask: What happens to a tile shorter than its row?
-scope: every grammar
 answer: Its rows keep to the top and never stretch to the row's height.
-view: { page: contract.md, heading: Card, order: 80 }

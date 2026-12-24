@@ -1,7 +1,4 @@
-id: board.lanes
 ask: How does a Board stand on a phone?
-scope: every grammar
 answer: "One stage at a time: its columns scroll as one row and snap. Each column is a recessed lane that answers for its own emptiness, and its items
   are object cards."
 held: [ DNA-COMMON-BOARD-CARD-OWNER ]
-view: { page: contract.md, heading: Data views, order: 10 }

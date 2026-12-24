@@ -1,13 +1,11 @@
-id: core.page.empty
 ask: What does a page with nothing on it yet hold?
-scope: core
-title: Empty
-job: nothing yet
 answer: "The start of the list: the subject's own icon on the ground, no card and no illustration."
-pictures:
-  - { file: empty.webp }
-code: [packages/grammar/src/stories/pages/core/empty.tsx]
-regions:
-  - { region: nothing yet, place: "`open`", why: one filled way to start; the second way serves who already has a list }
+data:
+  title: Empty
+  job: nothing yet
+  pictures:
+    - { file: empty.webp }
+  code: [packages/grammar/src/stories/pages/core/empty.tsx]
+  regions:
+    - { region: nothing yet, place: "`open`", why: one filled way to start; the second way serves who already has a list }
 see: [empty-state.choose.cause]
-view: { page: core/layout.md, heading: Empty, order: 1110 }

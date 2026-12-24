@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import type { StepperStepState } from "../../../core/composite/Stepper/index.js"
 
 /*
- * The drawings of Journey: the family's one character, the pawn (TOON-7), and the stops of the road. Every shape takes its paint from a
+ * The drawings of Journey: the family's one character, the pawn (contexts/grammar/offset-pop/why/character), and the stops of the road. Every shape takes its paint from a
  * class of toon-journey.css, never from an attribute, so dark and forced colours repaint all of it. All of it is aria-hidden: the words
  * beside a drawing say the same fact.
  */

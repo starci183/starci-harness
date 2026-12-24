@@ -1,6 +1,3 @@
-id: core.look.chat.card
 ask: What does a card message look like?
-scope: core
 answer: "One soft `--default` fill, its key rows included; what stands out inside it is white: code, a button, an empty mark."
-see: [core.look.ground.nested]
-view: { page: core/look.md, heading: Conversation, order: 1410 }
+see: [grammar/core/look/material/ground.nested]

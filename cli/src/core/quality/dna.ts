@@ -5,13 +5,13 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { runtimeRoot } from "../../shared/state/ledger.js"
 import { readTruthTree } from "../../shared/truth-tree.js"
-import type { Truth } from "../../shared/truth-tree.js"
+import type { LawData, TokenData, Truth } from "../../shared/truth-tree.js"
 
 /*
  * The DNA measurement: the one owner of the shape a measured law of contexts/grammar/law/ takes, and of how a measured value is judged
- * against it. `law` of contexts/grammar/index.yaml says what a field means; shared/truth-tree.ts reads the files:
+ * against it. contexts/grammar/rule/measured-law/ says what a field means; shared/truth-tree.ts reads the files:
  *
- *   law/<DNA-ID>.yaml   { id, scope, role, law, measure, owner, followUp? }   scope common (held by every grammar) or one grammar
+ *   law/<DNA-ID>.yaml   { ask, answer, data: { role, measure, owner, followUp? } }   the id says the scope: DNA-COMMON-* or one grammar's
  *
  * A measure names a `kind` (what is read on the rendered page), a `select` (which elements), a `metric`, an `op` and a `value`.
  * Kinds: box, style, attr, relation, uniform, count, seams, a11y, text, tokens, interaction, source. Values: a literal with its
@@ -19,7 +19,7 @@ import type { Truth } from "../../shared/truth-tree.js"
  *
  * The loader flattens an entry into variants: the `cases` and `checks` of a measure each become one fully specified variant, so
  * the page evaluates one select, one metric list, one op and one value at a time. `{ threshold }` and `{ contract }` are resolved
- * here, from contexts/ui/proof/thresholds.yaml and from the token groups of contexts/grammar/token/, so a number is read where it is owned and the page
+ * here, from contexts/ui/judge/thresholds.yaml and from the token groups of contexts/grammar/token/, so a number is read where it is owned and the page
  * receives a plain value. The page side (core/dna/measure.ts) reads the page; this side judges what it read.
  *
  * Coverage. An entry none of whose variants matched an element is not exercised; the run reports it per id and never passes it.
@@ -28,13 +28,13 @@ import type { Truth } from "../../shared/truth-tree.js"
  * only ever shrinks by hand; it does not fail the run, because a measurement that differs by host (fonts) must not turn a green law red.
  */
 
-/** The kinds a measure may name (`law.measure.kind` of contexts/grammar/index.yaml). */
+/** The kinds a measure may name (contexts/grammar/rule/measured-law/kind.yaml). */
 export const DNA_KINDS = ["box", "style", "attr", "relation", "uniform", "count", "seams", "a11y", "text", "tokens", "interaction", "source"] as const
 
 /** One kind. */
 export type DnaKind = (typeof DNA_KINDS)[number]
 
-/** The comparison operators (`law.measure.op` of contexts/grammar/index.yaml). */
+/** The comparison operators (contexts/grammar/rule/measured-law/measure.yaml). */
 export const DNA_OPS = ["=", "!=", "<", "<=", ">", ">=", "set", "matches"] as const
 
 /** One operator. */
@@ -228,7 +228,9 @@ export interface DnaContract {
 export const defaultKnowledge = (): string => join(runtimeRoot(), "contexts")
 
 /** The thresholds the laws read, in the contexts folder they lie in. */
-const thresholdsFileOf = (knowledge: string): string => join(knowledge, "ui", "proof", "thresholds.yaml")
+const thresholdsFileOf = (knowledge: string): string => join(knowledge, "ui", "judge", "thresholds.yaml")
+
+const thresholdsOf = (file: string): unknown => z.object({ data: z.unknown() }).parse(parse(readFileSync(file, "utf8"))).data
 
 /** A dotted path read from a parsed YAML tree; undefined when a step is missing. */
 const pathOf = (tree: unknown, path: string): unknown => {
@@ -365,13 +367,11 @@ const variantsOf = (measure: z.infer<typeof measureSchema>, sources: Sources, id
 
 const entryOf = (truth: Truth, grammars: readonly string[], sources: Sources): DnaEntry => {
     const file = `contexts/${truth.file}`
-    const { id, role, law, measure, owner, followUp } = truth.doc
-    const parsed = entrySchema.safeParse({ id, role, law, measure, owner, ...(followUp === undefined ? {} : { followUp }) })
+    const parsed = entrySchema.safeParse({ ...(truth.doc.data as LawData), id: truth.short, law: truth.doc.answer })
     if (!parsed.success) throw new Refusal("DNA_CONTRACT_INVALID", `${file} is not a measured law: ${z.prettifyError(parsed.error)}`)
     const entry = parsed.data
-    const scope = truth.doc.scope ?? ""
-    if (scope !== "common" && !grammars.includes(scope)) throw new Refusal("DNA_CONTRACT_INVALID", `${file}: scope ${scope} is neither common nor one of the grammars (${grammars.join(", ")})`)
-    if (!entry.id.startsWith(`DNA-${scope.toUpperCase()}-`)) throw new Refusal("DNA_CONTRACT_INVALID", `${file}: its scope is ${scope}, so its id starts DNA-${scope.toUpperCase()}-`)
+    const scope = ["common", ...grammars].find((one) => entry.id.startsWith(`DNA-${one.toUpperCase()}-`))
+    if (scope === undefined) throw new Refusal("DNA_CONTRACT_INVALID", `${file}: its name starts with neither DNA-COMMON- nor one of the grammars (${grammars.join(", ")})`)
     return {
         id: entry.id,
         law: entry.law,
@@ -383,32 +383,22 @@ const entryOf = (truth: Truth, grammars: readonly string[], sources: Sources): D
     }
 }
 
-/** Refuses a role that lists an id no law has. */
-const assertRoleLaws = (truths: readonly Truth[], entries: readonly DnaEntry[]): void => {
-    const known = new Set(entries.map((entry) => entry.id))
-    for (const role of truths.filter((truth) => truth.kind === "role")) {
-        const lost = z.array(z.string()).default([]).parse(role.doc.dna).find((id) => !known.has(id))
-        if (lost !== undefined) throw new Refusal("DNA_CONTRACT_INVALID", `contexts/${role.file} lists ${lost}, and law/ has no such file`)
-    }
-}
-
 /**
- * Reads every measured law under `knowledge` (a contexts folder); refuses a file that is not its form, a law of a scope that is neither
- * `common` nor a grammar, and a role's `dna` list that names an id no law has.
+ * Reads every measured law under `knowledge` (a contexts folder); refuses a file that is not its form and a law of a scope that is neither
+ * `common` nor a grammar.
  */
 export const loadDnaContract = (knowledge: string = defaultKnowledge()): DnaContract => {
     const file = join(knowledge, "grammar")
-    if (!existsSync(join(file, "index.yaml"))) throw new Refusal("DNA_CONTRACT_MISSING", `${join(file, "index.yaml")} does not exist`)
+    if (!existsSync(join(file, "about.yaml"))) throw new Refusal("DNA_CONTRACT_MISSING", `${join(file, "about.yaml")} does not exist`)
     const { families: grammars, truths, faults } = readTruthTree(knowledge)
-    // only what this gate reads can break it: a role, a law, a token group or the index
-    const broken = faults.find((fault) => /^grammar\/(?:index\.yaml|(?:role|law|token)\/)/.test(fault.file))
+    // only what this gate reads can break it: a role, a law, a token group or the families
+    const broken = faults.find((fault) => /^grammar\/(?:about\.yaml|(?:role|law|token)\/)/.test(fault.file))
     if (broken !== undefined) throw new Refusal("DNA_CONTRACT_INVALID", `contexts/${broken.file}: ${broken.detail}`)
     const thresholdsFile = thresholdsFileOf(knowledge)
     if (!existsSync(thresholdsFile)) throw new Refusal("DNA_CONTRACT_INVALID", `the laws read thresholds from ${thresholdsFile}, which does not exist`)
-    const tokens = Object.fromEntries(truths.filter((truth) => truth.kind === "token").map((truth) => [truth.doc.id, truth.doc.tokens]))
-    const sources: Sources = { contract: { tokens }, thresholds: parse(readFileSync(thresholdsFile, "utf8")), file }
+    const tokens = Object.fromEntries(truths.filter((truth) => truth.kind === "token").map((truth) => [truth.short, (truth.doc.data as TokenData | undefined)?.tokens]))
+    const sources: Sources = { contract: { tokens }, thresholds: thresholdsOf(thresholdsFile), file }
     const entries = truths.filter((truth) => truth.kind === "law").map((truth) => entryOf(truth, grammars, sources))
-    assertRoleLaws(truths, entries)
     return { file, grammars, entries }
 }
 

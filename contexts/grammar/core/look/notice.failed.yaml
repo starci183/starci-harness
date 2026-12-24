@@ -1,9 +1,6 @@
-id: core.look.notice.failed
 ask: What does a read that failed look like?
-scope: core
 answer: The notice of an empty state; "Try again" is a `border` button.
 rows:
   - { when: "something broke: offline, server", then: the icon tile is on the danger soft ground }
   - { when: "nothing broke: forbidden, missing", then: the tile is neutral }
 see: [contexts/ui/components/empty-state.md#a-read-that-failed]
-view: { page: core/look.md, heading: Notice, order: 1225 }

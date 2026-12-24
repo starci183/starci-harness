@@ -1,20 +1,19 @@
-id: list-box
-ask: What does HeroUI's ListBox ship, and where does the Grammar depart?
-component: ListBox
-keep:
-  - 'Item, ItemIndicator and Section'
-  - 'the variants `default` and `danger`'
-  - 'a row as tall as a menu item'
-mayChange:
-  - 'the paint of a row in each state'
-  - 'the side of the indicator'
-wrappers:
-  - file: core/branch/ListBox/index.tsx
-    wraps: [ Description, Header, Label, ListBox, Separator ]
-    overrides:
-      - kind: slot
-        target: ".list-box-item"
-        reason: "an option takes the nested inset (space.inset) and the height of a control (token.size)"
-      - { kind: slot, target: "list-box-item-indicator", reason: "the check of a chosen option that is disabled dims with its row" }
-  - { file: core/composite/Sidebar/index.tsx, wraps: [ Button, Description, Header, Label, ListBox, Separator ] }
-view: { page: heroui.md, heading: Select, order: 250 }
+ask: What does the Grammar keep and change of HeroUI's ListBox?
+data:
+  component: ListBox
+  keep:
+    - 'Item, ItemIndicator and Section'
+    - 'the variants `default` and `danger`'
+    - 'a row as tall as a menu item'
+  mayChange:
+    - 'the paint of a row in each state'
+    - 'the side of the indicator'
+  wrappers:
+    - file: core/branch/ListBox/index.tsx
+      wraps: [ Description, Header, Label, ListBox, Separator ]
+      overrides:
+        - kind: slot
+          target: ".list-box-item"
+          reason: "an option takes the nested inset (grammar/rule/space/space.inset) and the height of a control (grammar/token/size)"
+        - { kind: slot, target: "list-box-item-indicator", reason: "the check of a chosen option that is disabled dims with its row" }
+    - { file: core/composite/Sidebar/index.tsx, wraps: [ Button, Description, Header, Label, ListBox, Separator ] }

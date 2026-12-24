@@ -1,7 +1,4 @@
-id: offset-pop.part.journey.fit
 ask: What does a `Journey` do when its stops do not fit?
-scope: offset-pop
 rows:
   - { when: a road of more than seven stops, then: "it scrolls in its own box, to the current one" }
   - { when: a strip too narrow for its stops, then: "it shows the pawn, the current name and the count" }
-view: { page: offset-pop/part.md, heading: Journey, order: 120 }

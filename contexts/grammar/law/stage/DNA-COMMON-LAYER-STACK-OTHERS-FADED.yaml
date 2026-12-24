@@ -1,0 +1,11 @@
+ask: "How does a LayerStack single out one layer?"
+answer: "While a LayerStack singles out a layer, every other one is faded."
+data:
+  role: motion
+  measure:
+    kind: style
+    select: '[data-component="LayerStack"][data-grammar-layer-stack-active="true"] .starci-core-layer-stack-layer:not([data-active="true"])'
+    metric: opacity
+    op: "="
+    value: { token: --grammar-opacity-faded }
+  owner: grammar/rule/motion/motion.pieces

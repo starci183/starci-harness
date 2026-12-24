@@ -1,5 +1,2 @@
-id: core.look.mark.icon-tile
 ask: What does an `IconTile` stand on?
-scope: core
 answer: Common's plates; a neutral tile is a muted glyph on `--default`.
-view: { page: core/look.md, heading: Marks and media, order: 1710 }

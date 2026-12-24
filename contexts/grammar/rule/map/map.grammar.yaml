@@ -1,9 +1,6 @@
-id: map.grammar
 ask: What is a grammar?
-scope: every grammar
 answer: >-
   The visual language an app's UI is drawn in. It is code first: `@starci/grammar` publishes the components, their props and anatomy, the tokens and their values. This folder
   holds what code cannot say.
 held: [review]
-see: [contract.reason]
-view: { page: README.md, heading: What a grammar is, order: 10 }
+see: [grammar/rule/contract/contract.reason]

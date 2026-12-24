@@ -1,8 +1,5 @@
-id: theme.custom-tone
 ask: How does an app add a tone of its own?
-scope: every grammar
 answer: >-
   Its theme gives the four tokens `x`, `x-foreground`, `x-soft` and `x-soft-foreground`, and one `GrammarToneRegistry` declaration names it. A missing token or a pair its words
   cannot be read on throws in development.
 held: [DNA-COMMON-TONE-CUSTOM-COMPLETE, types]
-view: { page: theme-contract.md, heading: Tones of an app, order: 35 }

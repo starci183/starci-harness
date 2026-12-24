@@ -1,10 +1,11 @@
-id: step-sequence
-title: Step sequence
-ui: ui/scale.md
-renderers: [ StepSequence ]
-variants:
-  relation: { chosenBy: "app, by `step-sequence.relation`" }
-  orientation: { chosenBy: "app, from the reading axis on a wide screen" }
-  currentStepId: { chosenBy: "app, from the step the reader is on" }
-states: [ ready, focal step, narrated, a hole in a chain, loading ]
-grammarMayChange: [ "the paint of tile and card, through tokens" ]
+ask: "What belongs to Step sequence in every family?"
+data:
+  title: Step sequence
+  renderers: [ StepSequence ]
+  variants:
+    relation: { chosenBy: "app, by `grammar/rule/state/step-sequence.relation`" }
+    orientation: { chosenBy: "app, from the reading axis on a wide screen" }
+    currentStepId: { chosenBy: "app, from the step the reader is on" }
+  states: [ ready, focal step, narrated, a hole in a chain, loading ]
+  grammarMayChange: [ "the paint of tile and card, through tokens" ]
+see: [ui/use/identity-mark]

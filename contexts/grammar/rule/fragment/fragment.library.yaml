@@ -1,6 +1,3 @@
-id: fragment.library
 ask: Which libraries may an app import only inside a Fragment?
-scope: every grammar
 answer: Motion and graph toolkits. The libraries the Grammar wraps itself live in its optional exts, never in the core.
 held: [starci-grammar/fragment-only-library]
-view: { page: common.md, heading: Fragment, order: 82 }

@@ -1,6 +1,0 @@
-id: offset-pop.look.motion.reveal
-ask: How does a section of a public page arrive?
-scope: offset-pop
-answer: It rises further and overshoots a little, with a quicker beat between neighbours (`--grammar-motion-*-reveal`, `--grammar-motion-stagger`).
-see: [motion.choose.cover]
-view: { page: offset-pop/look.md, heading: Motion, order: 1815 }

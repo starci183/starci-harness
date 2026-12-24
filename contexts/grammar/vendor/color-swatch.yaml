@@ -1,12 +1,11 @@
-id: color-swatch
-ask: What does HeroUI's ColorSwatch ship, and where does the Grammar depart?
-component: ColorSwatch
-ships: >-
-  It previews a colour that is content, not a tone of the theme, and names it for assistive technology. The name and the value one reads beside it
-  are the app's words.
-keep:
-  - 'the actual colour value'
-  - 'the checkerboard behind a transparent one'
-  - 'the accessible name of the colour'
-wrappers: [ { file: core/leaf/ColorSwatch/index.tsx, wraps: [ ColorSwatch ] } ]
-view: { page: heroui.md, heading: ColorSwatch, order: 120 }
+ask: What does the Grammar keep and change of HeroUI's ColorSwatch?
+data:
+  component: ColorSwatch
+  ships: >-
+    It previews a colour that is content, not a tone of the theme, and names it for assistive technology. The name and the value one reads beside it
+    are the app's words.
+  keep:
+    - 'the actual colour value'
+    - 'the checkerboard behind a transparent one'
+    - 'the accessible name of the colour'
+  wrappers: [ { file: core/leaf/ColorSwatch/index.tsx, wraps: [ ColorSwatch ] } ]

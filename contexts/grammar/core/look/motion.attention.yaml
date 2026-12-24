@@ -1,7 +1,0 @@
-id: core.look.motion.attention
-ask: What moves by itself to be noticed?
-scope: core
-answer: >-
-  Two things: the alarm of a danger card beats three times when it arrives (`--grammar-alarm-duration`) and rests as a faint halo, and the streak of
-  `isHighlight` runs. While a danger card stands on the page the streak keeps still.
-view: { page: core/look.md, heading: Motion, order: 1810 }

@@ -5,7 +5,7 @@ import { isProductSource } from "./shared/scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 
 /**
- * The Fragment reason-form law (Discipline 6, contexts/update/grammar/README.md law 8):
+ * The Fragment reason-form law (Discipline 6, contexts/grammar/rule/change/app.gap):
  * `<Fragment reason="...">` is permitted only for depicting another company's product (for example
  * `external: ChatGPT`, `external: Claude`, `external: Zalo`, `external: phone apps`) or a third-party
  * embedded editor (`external: Tiptap`, `external: Monaco`). Interim `"needs Grammar: ..."` reasons,

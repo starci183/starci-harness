@@ -1,7 +1,8 @@
-id: figure-frame
-title: Figure frame
-ui: ui/components/editorial.md
-renderers: [ FigureFrame ]
-states: [ ready ]
-grammarMayChange: [ "the ink of the caption and the weight of the label, through tokens" ]
-lint: [ starci-grammar/tier-props ]
+ask: "What belongs to Figure frame in every family?"
+data:
+  title: Figure frame
+  renderers: [ FigureFrame ]
+  states: [ ready ]
+  grammarMayChange: [ "the ink of the caption and the weight of the label, through tokens" ]
+held: [ starci-grammar/tier-props ]
+see: [ui/use/editorial]

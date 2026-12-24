@@ -1,6 +1,4 @@
-id: link.look
 ask: How does a text link read as a link?
-scope: every grammar
 answer: It takes the size of the words around it, the `link` token and the medium weight; the underline is its hover cue. A family may underline a
   link in running words at rest.
 rows:
@@ -8,5 +6,4 @@ rows:
     then: the glyph `↗` ends it; an internal link has none
   - when: the component around it is the affordance (a navigation row's title, a shell brand)
     then: '`variant="plain"`: no colour, no underline, no glyph'
-see: [ token.colour, contexts/ui/proof.md#contrast-gating ]
-view: { page: contract.md, heading: Link, order: 10 }
+see: [ grammar/token/colour, contexts/ui/proof.md#contrast-gating ]

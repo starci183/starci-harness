@@ -1,5 +1,4 @@
-id: checkbox-group
-ask: What does HeroUI's CheckboxGroup ship, and where does the Grammar depart?
-component: CheckboxGroup
-wrappers: [ { file: core/composite/CheckboxGroup/index.tsx, wraps: [ Checkbox, CheckboxGroup ], delegates: { Checkbox: [ Content ] } } ]
-view: { page: heroui.md, heading: Small members, order: 362 }
+ask: What does the Grammar keep and change of HeroUI's CheckboxGroup?
+data:
+  component: CheckboxGroup
+  wrappers: [ { file: core/composite/CheckboxGroup/index.tsx, wraps: [ Checkbox, CheckboxGroup ], delegates: { Checkbox: [ Content ] } } ]

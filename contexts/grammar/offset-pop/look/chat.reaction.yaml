@@ -1,5 +1,2 @@
-id: offset-pop.look.chat.reaction
 ask: How are reactions drawn?
-scope: offset-pop
 answer: A tilted sticker on the bubble's corner.
-view: { page: offset-pop/look.md, heading: Conversation, order: 1425 }

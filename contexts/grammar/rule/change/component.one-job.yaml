@@ -1,0 +1,4 @@
+ask: How many components may carry one job?
+answer: One. Two components that could carry one job become one, in the same change.
+why: The laws are cited by number, "Grammar law 1", from code comments, so a number never moves.
+held: [review]

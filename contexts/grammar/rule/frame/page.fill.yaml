@@ -1,6 +1,3 @@
-id: page.fill
 ask: What does a page fill?
-scope: every grammar
 answer: 'The window, or with `fill="container"` its parent box: a demo window, a framed preview. There it reads no window height.'
-see: [ space.page-container ]
-view: { page: contract.md, heading: Page, order: 40 }
+see: [ grammar/rule/space/space.page-container ]

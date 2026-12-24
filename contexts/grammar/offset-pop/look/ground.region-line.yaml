@@ -1,7 +1,0 @@
-id: offset-pop.look.ground.region-line
-ask: Which lines part the regions of a page?
-scope: offset-pop
-rows:
-  - { when: two panes side by side, then: "a 1px `--separator` line, which is ink here" }
-  - { when: "the top bar, the page header, a trail alone over panes, the footer, the shell's rail", then: a 2px ink line at the edge }
-view: { page: offset-pop/look.md, heading: Ground and surfaces, order: 125 }

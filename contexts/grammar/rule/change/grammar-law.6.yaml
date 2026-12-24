@@ -1,6 +1,0 @@
-id: grammar-law.6
-ask: What does a sentence that says "refused" have to name?
-scope: every grammar
-answer: Code that runs, or it says "review" (`update/rule/claim`).
-held: [review]
-view: { page: change.md, heading: The Grammar laws, order: 6 }

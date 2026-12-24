@@ -1,8 +1,9 @@
-id: schema-form
-title: Schema form
-ui: ui/components/schema-form.md
-renderers: [ SchemaForm, ApprovalCard ]
-variants:
-  layout: { chosenBy: "app: a form to fill, or a card of facts" }
-states: [ ready, loading ]
-grammarMayChange: [ "the paint of the controls, through the field tokens", the gap of the rows ]
+ask: "What belongs to Schema form in every family?"
+data:
+  title: Schema form
+  renderers: [ SchemaForm, ApprovalCard ]
+  variants:
+    layout: { chosenBy: "app: a form to fill, or a card of facts" }
+  states: [ ready, loading ]
+  grammarMayChange: [ "the paint of the controls, through the field tokens", the gap of the rows ]
+see: [ui/use/schema-form]

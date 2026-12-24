@@ -1,5 +1,4 @@
-id: control-height
 ask: Which tokens hold the control heights?
-setBy: common
-tokens: [ --grammar-control-height-sm, --grammar-control-height-md, --grammar-control-height-lg ]
-view: { page: common.md, heading: One control size, order: 46 }
+data:
+  setBy: common
+  tokens: [ --grammar-control-height-sm, --grammar-control-height-md, --grammar-control-height-lg ]

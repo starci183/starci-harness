@@ -1,0 +1,11 @@
+ask: "How does a screen reader hear a field of DemoStageTiles?"
+answer: "A field of DemoStageTiles is one picture, named by its label."
+data:
+  role: motion
+  measure:
+    kind: attr
+    op: "="
+    cases:
+      - { select: '[data-component="DemoStageTiles"]', metric: role, value: img }
+      - { select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-tile', metric: aria-hidden, value: "true" }
+  owner: grammar/rule/motion/demo.overlays

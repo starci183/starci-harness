@@ -1,9 +1,6 @@
-id: icon.caret
 ask: What does a caret at the end of a label say?
-scope: every grammar
 rows:
   - { when: "it points down and turns up when open", then: "the content opens here; one glyph that rotates, the whole head is the target" }
   - { when: "it points in the reading direction and never turns", then: "the press goes elsewhere" }
 why: The glyph and its motion carry the meaning, so both stand after the words, never before them.
 held: [review]
-view: { page: common.md, heading: Icons, order: 74 }

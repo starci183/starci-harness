@@ -1,7 +1,4 @@
-id: space.density
 ask: How does the rhythm become denser?
-scope: every grammar
 answer: All values change together, in Common. No grammar moves one of them.
 why: The rhythm is a relationship; one moved value breaks the order that carries the meaning.
 held: [starci-grammar/spacing-scale, DNA-COMMON-RHYTHM-MONOTONIC]
-view: { page: common.md, heading: "Spacing: one scale, roles for gaps and levels for insets", order: 56 }

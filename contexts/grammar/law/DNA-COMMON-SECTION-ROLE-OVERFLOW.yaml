@@ -1,9 +1,9 @@
-id: DNA-COMMON-SECTION-ROLE-OVERFLOW
-scope: common
-role: section
-law: "A full-width section never clips, so what is sticky in it keeps sticking."
-measure:
-  kind: style
-  select: '[data-component="Section"][data-grammar-section-role]'
-  checks: [ { metric: overflow-x, op: "=", value: visible }, { metric: overflow-y, op: "=", value: visible } ]
-owner: section.role
+ask: "May a full-width section clip what passes its edge?"
+answer: "A full-width section never clips, so what is sticky in it keeps sticking."
+data:
+  role: section
+  measure:
+    kind: style
+    select: '[data-component="Section"][data-grammar-section-role]'
+    checks: [ { metric: overflow-x, op: "=", value: visible }, { metric: overflow-y, op: "=", value: visible } ]
+  owner: grammar/rule/read/section.role

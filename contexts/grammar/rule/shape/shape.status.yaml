@@ -1,9 +1,6 @@
-id: shape.status
 ask: What stands in a region whose data is not there?
-scope: every grammar
 answer: >-
   The one status view of the product, in the region's place and inside the unchanged surface, for loading, forbidden, failed and empty. A signed-out reader never reaches a region;
   the session gate sends them away first.
 held: [review]
 see: ["contexts/ui/loading.md#the-four-states", empty-state.choose.cause]
-view: { page: common.md, heading: Playbook shapes, order: 128 }

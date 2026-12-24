@@ -1,8 +1,5 @@
-id: map.author
 ask: What does an author check before composing with the Grammar?
-scope: every grammar
 answer: >-
   The grammar of the app, then the installed version of `@starci/grammar` and its exports. What lint enforces is never derived again.
 held: [review]
-see: [shape.order, "contexts/ui/think.md#think-first"]
-view: { page: README.md, heading: Reading order for an author, order: 40 }
+see: [grammar/rule/shape/shape.order, "contexts/ui/think.md#think-first"]

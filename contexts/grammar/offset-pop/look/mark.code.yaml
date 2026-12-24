@@ -1,10 +1,7 @@
-id: offset-pop.look.mark.code
 ask: How do code, a key and a `Terminal` look?
-scope: offset-pop
 rows:
   - { when: a code block, then: in the ink outline }
   - { when: inline code, then: a blush plate with a thin ink edge }
   - { when: "`Kbd`", then: a small outlined key }
   - { when: "`Terminal`", then: an ink panel with a pink hard shadow }
 see: [lesson.choose.code]
-view: { page: offset-pop/look.md, heading: Marks and media, order: 1715 }

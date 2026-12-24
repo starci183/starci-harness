@@ -1,6 +1,3 @@
-id: offset-pop.page.order
 ask: When are things a path and when are they rows?
-scope: offset-pop
 answer: What comes in an order is a `Journey`, also a sign-in and a failed send. Rows are for things without an order.
 see: [journey.choose.role]
-view: { page: offset-pop/layout.md, heading: What makes a page this family's, order: 410 }

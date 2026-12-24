@@ -43,7 +43,7 @@ type IconTileShared = NoChildren & {
 }
 
 /**
- * The tiles of the icon table, picked by one question (tile.size): can the
+ * The tiles of the icon table, picked by one question (contexts/grammar/rule/size/tile.size): can the
  * reader press what it leads? `head` 48: the identity beside a page title or in an empty state. `row` 40: a row pressed or selected in a list
  * (an accordion section's head, a navigation row). `item` 20: a mark riding one line of content the reader only reads (a procedure's steps, a
  * run's stages, conditions, what a lesson teaches, the parts of an open row). Pressable 40, read only 20, page head 48.

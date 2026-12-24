@@ -1,6 +1,4 @@
-id: offset-pop.part.check-bar.look
 ask: How does a `CheckBar` show where the question stands?
-scope: offset-pop
 answer: It is stuck to the bottom of its scroller, and the verdict is a live region.
 rows:
   - { when: "`idle`", then: a dashed button whose words say what is missing }
@@ -8,4 +6,3 @@ rows:
   - { when: "`right`", then: "a wavy top edge, with the title" }
   - { when: "`wrong`", then: "a torn top edge, with the title" }
 see: [offset-pop-keys.choose.role]
-view: { page: offset-pop/part.md, heading: Keys, order: 230 }

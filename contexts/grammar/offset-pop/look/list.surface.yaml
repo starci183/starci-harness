@@ -1,6 +1,3 @@
-id: offset-pop.look.list.surface
 ask: How is the surface of a list drawn?
-scope: offset-pop
 answer: "One outlined sheet, flat: the rows are pressed, never the sheet."
 see: [list-table.choose.surface, LAYOUT-8]
-view: { page: offset-pop/look.md, heading: List and table, order: 1005 }

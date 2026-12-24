@@ -1,12 +1,12 @@
-id: DNA-COMMON-TOC-WIDE-RAIL
-scope: common
-role: sticky-aside-and-anchor-nav
-law: "Beside the column the same outline is a rail: no bar, its list open."
-measure:
-  kind: style
-  context: { widths: [ 1920 ] }
-  op: "="
-  cases:
-    - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-bar', metric: display, value: none }
-    - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-fold', metric: display, value: flex }
-owner: contents.form
+ask: "How does a TableOfContents stand beside the text on a wide screen?"
+answer: "Beside the column the same outline is a rail: no bar, its list open."
+data:
+  role: sticky-aside-and-anchor-nav
+  measure:
+    kind: style
+    context: { widths: [ 1920 ] }
+    op: "="
+    cases:
+      - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-bar', metric: display, value: none }
+      - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-fold', metric: display, value: flex }
+  owner: grammar/rule/go/contents.form

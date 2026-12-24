@@ -1,6 +1,0 @@
-id: TOON-6
-ask: Which things may turn, stretch or bounce?
-scope: offset-pop
-answer: >-
-  Objects only. A question, code and an explanation stand straight; the one word that turns is the word on a stamp, which is also said elsewhere.
-view: { page: offset-pop/README.md, heading: The cartoon laws, order: 206 }

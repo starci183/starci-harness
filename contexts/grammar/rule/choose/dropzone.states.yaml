@@ -1,8 +1,5 @@
-id: dropzone.states
 ask: What does a drop zone show about the files dragged to it?
-scope: every grammar
 rows:
   - { when: files are over it, then: "the zone changes its edge or its ground, as the family paints it" }
   - { when: a file is refused, then: "the danger look, and the reason in words: too big, wrong type, too many" }
-see: [ core.look.mark.upload, offset-pop.look.mark.upload ]
-view: { page: contract.md, heading: Upload, order: 10 }
+see: [ grammar/core/look/mark.upload, grammar/offset-pop/look/mark.upload ]

@@ -1,11 +1,11 @@
-id: DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS
-scope: common
-role: sticky-aside-and-anchor-nav
-law: "A sticky rail flows once the layout is stacked, unless it holds a contents bar."
-measure:
-  kind: style
-  context: { widths: [ 390 ] }
-  select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"]:not(:has(> .starci-core-rail-region
-    [data-grammar-toc-collapses="true"])) > .starci-core-rail-region'
-  checks: [ { metric: position, op: "=", value: static } ]
-owner: rail.sticky
+ask: "Does a sticky rail still stick once the columns are stacked?"
+answer: "A sticky rail flows once the layout is stacked, unless it holds a contents bar."
+data:
+  role: sticky-aside-and-anchor-nav
+  measure:
+    kind: style
+    context: { widths: [ 390 ] }
+    select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"]:not(:has(> .starci-core-rail-region
+      [data-grammar-toc-collapses="true"])) > .starci-core-rail-region'
+    checks: [ { metric: position, op: "=", value: static } ]
+  owner: grammar/rule/frame/rail.sticky

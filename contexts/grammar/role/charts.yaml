@@ -1,9 +1,10 @@
-id: charts
-title: Charts
-ui: ui/components/charts.md
-renderers: [ BarChart, LineChart, AreaChart, DonutChart, Sparkline ]
-variants:
-  tone: { chosenBy: "app, from what the measure means" }
-states: [ loading, empty, ready ]
-grammarMayChange: [ "the paint of series, area, segment, grid, axis and tooltip, through tokens" ]
-lint: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]
+ask: "What belongs to Charts in every family?"
+data:
+  title: Charts
+  renderers: [ BarChart, LineChart, AreaChart, DonutChart, Sparkline ]
+  variants:
+    tone: { chosenBy: "app, from what the measure means" }
+  states: [ loading, empty, ready ]
+  grammarMayChange: [ "the paint of series, area, segment, grid, axis and tooltip, through tokens" ]
+held: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]
+see: [ui/use/charts]

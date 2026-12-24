@@ -1,5 +1,2 @@
-id: core.look.layer.drawer
 ask: What does a `Drawer` look like?
-scope: core
 answer: The panel of a `Dialog`, at the screen's edge.
-view: { page: core/look.md, heading: Layers, order: 1310 }

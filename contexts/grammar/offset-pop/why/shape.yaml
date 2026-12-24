@@ -1,0 +1,10 @@
+ask: Which job does each shape have?
+answer: One shape has one job, so the shape says it before a word is read.
+rows:
+  - { when: a ticket, then: something to enter }
+  - { when: a sticker, then: something earned }
+  - { when: a speech bubble, then: an answer }
+  - { when: a tilted panel, then: a question }
+  - { when: a tabbed sheet, then: more to see }
+  - { when: a dashed outline, then: what does not exist yet }
+  - { when: no box at all, then: "a list row, a notice, an empty and a failed state" }

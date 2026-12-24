@@ -1,6 +1,4 @@
-id: knowledge-map.mark
 ask: What does each kind of item look like on a `KnowledgeMap`?
-scope: every grammar
 answer: One mark for each of a closed set of kinds, in the hue of its group, and the legend shows it in small.
 rows:
   - { when: "`document`", then: a rounded square }
@@ -8,5 +6,4 @@ rows:
   - { when: "`question`, asked and not answered yet", then: "a ring in `danger`, whatever its group" }
   - { when: "`concept`", then: a round bubble }
   - { when: "`pattern`", then: a double ring }
-see: [ graph.group-hue ]
-view: { page: contract.md, heading: Charts, order: 50 }
+see: [ grammar/rule/ext/graph.group-hue ]

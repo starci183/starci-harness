@@ -1,13 +1,13 @@
-id: DNA-COMMON-TONE-CUSTOM-COMPLETE
-scope: common
-role: chip
-law: "A tone an app declares has all four of its tokens."
-measure:
-  kind: style
-  select: '[data-grammar-tone-custom="true"]'
-  checks:
-    - { metric: --grammar-tone, op: set }
-    - { metric: --grammar-tone-foreground, op: set }
-    - { metric: --grammar-tone-soft, op: set }
-    - { metric: --grammar-tone-soft-foreground, op: set }
-owner: theme.custom-tone
+ask: "Which tokens must an app give a tone it declares?"
+answer: "A tone an app declares has all four of its tokens."
+data:
+  role: chip
+  measure:
+    kind: style
+    select: '[data-grammar-tone-custom="true"]'
+    checks:
+      - { metric: --grammar-tone, op: set }
+      - { metric: --grammar-tone-foreground, op: set }
+      - { metric: --grammar-tone-soft, op: set }
+      - { metric: --grammar-tone-soft-foreground, op: set }
+  owner: grammar/rule/theme/theme.custom-tone

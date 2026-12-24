@@ -1,5 +1,2 @@
-id: avatar.logo
 ask: How does a brand's logo differ from a picture?
-scope: every grammar
 answer: It is the plain image, fitted whole, with no plate and no edge (`kind="logo"`), at the avatar's size.
-view: { page: contract.md, heading: Avatar, order: 40 }

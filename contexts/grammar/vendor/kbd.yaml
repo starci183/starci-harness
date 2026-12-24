@@ -1,14 +1,13 @@
-id: kbd
-ask: What does HeroUI's Kbd ship, and where does the Grammar depart?
-component: Kbd
-keep:
-  - 'the semantics of the keyboard'
-mayChange:
-  - 'paint'
-wrappers:
-  - file: core/leaf/Kbd/index.tsx
-    wraps: [ Kbd ]
-    overrides:
-      - { kind: slot, target: ".kbd", reason: "keyboard shortcut chip aligns with Grammar chip corner role and caption scale" }
-      - { kind: style, target: "Kbd.Root:radius", reason: "keyboard shortcut uses Grammar --grammar-radius-chip corner role" }
-view: { page: heroui.md, heading: Small members, order: 400 }
+ask: What does the Grammar keep and change of HeroUI's Kbd?
+data:
+  component: Kbd
+  keep:
+    - 'the semantics of the keyboard'
+  mayChange:
+    - 'paint'
+  wrappers:
+    - file: core/leaf/Kbd/index.tsx
+      wraps: [ Kbd ]
+      overrides:
+        - { kind: slot, target: ".kbd", reason: "keyboard shortcut chip aligns with Grammar chip corner role and caption scale" }
+        - { kind: style, target: "Kbd.Root:radius", reason: "keyboard shortcut uses Grammar --grammar-radius-chip corner role" }

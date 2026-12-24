@@ -1,6 +1,3 @@
-id: board.carried
 ask: What marks a card that is being carried across a Board?
-scope: every grammar
 answer: "`carriedId` hides the live card in its place and keeps its room, while a `BoardCardGhost` draws it again, lifted, outside any column.
   `boardCardOf(root, id)` finds a card; no class does."
-view: { page: contract.md, heading: Data views, order: 20 }

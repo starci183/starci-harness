@@ -1,0 +1,11 @@
+ask: "Who draws the edge of a featured bento tile, the cell or the card in it?"
+answer: "A featured BentoCell draws nothing: the card in it stamps itself featured and draws its own edge."
+data:
+  role: bento-grid
+  measure:
+    kind: attr
+    select: '[data-component="BentoCell"][data-grammar-bento-featured="true"] [data-grammar-in-bento-featured="true"]'
+    metric: data-grammar-in-bento-featured
+    op: "="
+    value: "true"
+  owner: grammar/rule/frame/bento.cell

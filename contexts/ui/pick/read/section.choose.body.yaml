@@ -1,0 +1,31 @@
+ask: The part only informs. What holds its content?
+look: [label and value or prose, about the page or about one object, needed on most visits or rarely]
+rows:
+  - row: support
+    when: "about the same thing but rarely needed: history, source, configuration, technical detail; or questions and answers"
+    use: Accordion
+    how: "last, closed, in a `Section`; each `summary` is the answer (\"5 mốc, mới nhất 10:12\"), `kind=\"faq\"` needs none. Never an error, a cost or what waits (LAYOUT-7)"
+    not: { Tabs: "they give support the rank of the task", Dialog: "it stops the reader to show a few lines" }
+    story: surfaces--section-accordion
+    check: lint fold-shape, rows-in-card
+  - row: object
+    when: label and value facts of one object that has its own card
+    use: DescriptionList
+    how: in the body of that object's `SurfaceCard`
+    not: { Section: "a second frame and title inside the card" }
+    story: surfaces--needs-approval
+    check: lint rows-in-card, card-is-object
+  - row: facts
+    when: label and value facts of a page or a part of it, only read
+    use: DescriptionList
+    how: "in a `Section`, flat on the ground"
+    not: { SurfaceCard: "it promises something to act on", DataTable: "one record has nothing to compare" }
+    story: navigation-data--description-list
+    check: lint rows-in-card, card-is-object
+  - row: prose
+    when: sentences or paragraphs
+    use: Text
+    how: in the `Section`, on the ground
+    not: { SurfaceCard: "a paragraph in a box looks like something to press" }
+    story: surfaces--section
+    see: text.choose.role

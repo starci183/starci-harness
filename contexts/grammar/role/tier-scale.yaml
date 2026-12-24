@@ -1,10 +1,11 @@
-id: tier-scale
-title: Tier scale
-ui: ui/components/data-views.md
-renderers: [ TierScale ]
-variants:
-  kind: { chosenBy: "app, by `tier-scale.kinds`" }
-  state of a rung: { chosenBy: "app, from the fact" }
-states: [ default, current, tentative, loading ]
-grammarMayChange: [ "the paint of badge, surface and edge, through tokens" ]
-lint: [ starci-grammar/tier-props ]
+ask: "What belongs to Tier scale in every family?"
+data:
+  title: Tier scale
+  renderers: [ TierScale ]
+  variants:
+    kind: { chosenBy: "app, by `grammar/rule/read/tier-scale.kinds`" }
+    state of a rung: { chosenBy: "app, from the fact" }
+  states: [ default, current, tentative, loading ]
+  grammarMayChange: [ "the paint of badge, surface and edge, through tokens" ]
+held: [ starci-grammar/tier-props ]
+see: [ui/use/data-views]

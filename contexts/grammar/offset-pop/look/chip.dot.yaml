@@ -1,5 +1,2 @@
-id: offset-pop.look.chip.dot
 ask: Is the dot of a state drawn?
-scope: offset-pop
 answer: In a chip it takes the place of the tag's hole. A `StatusDot`, which stands alone, has a thin ink ring.
-view: { page: offset-pop/look.md, heading: Chip and status, order: 810 }

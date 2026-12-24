@@ -1,5 +1,2 @@
-id: offset-pop.part.speech.narration
 ask: What does a `Narration` stand on?
-scope: offset-pop
 answer: The ground, over the full column, with no box.
-view: { page: offset-pop/part.md, heading: Speech, order: 440 }

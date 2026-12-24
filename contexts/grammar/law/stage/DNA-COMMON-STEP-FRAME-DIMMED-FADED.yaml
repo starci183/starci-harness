@@ -1,0 +1,6 @@
+ask: "How does a step card look that is dimmed?"
+answer: "A dimmed step card is faded."
+data:
+  role: workflow-graph
+  measure: { kind: style, select: '.starci-step-frame[data-dimmed="true"]', metric: opacity, op: "=", value: { token: --grammar-opacity-faded } }
+  owner: grammar/role/workflow-graph

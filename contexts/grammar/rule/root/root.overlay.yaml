@@ -1,9 +1,6 @@
-id: root.overlay
 ask: Where does an overlay render?
-scope: every grammar
 answer: >-
   Into the nearest grammar root, so every trigger of a `Dialog`, `AlertDialog`, `Drawer`, `Popover`, `DropdownMenu` or field popover stands inside the root. A trigger outside it
   opens an unstyled overlay in `<body>`.
 why: Inside the root the overlay keeps the tokens, the theme and the mapping of forced colours.
 held: [DNA-COMMON-OVERLAY-IN-ROOT]
-view: { page: common.md, heading: One root, order: 41 }

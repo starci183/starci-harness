@@ -1,0 +1,6 @@
+ask: Which lines part the regions of a page?
+rows:
+  - { when: "the bar, the rail, the page header, a trail alone over panes, the panes, the page, a docs aside", then: "none: a change of ground is the edge" }
+  - { when: a bar with a second layer of tabs, then: "one hairline under it, from edge to edge" }
+  - { when: the phone's bottom bar, then: none over the ground; a hairline under a white pane that runs down to it }
+  - { when: the handle of a split or a vault, then: "a line only under the pointer, on focus or while it is dragged" }

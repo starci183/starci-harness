@@ -1,9 +1,10 @@
-id: specimen-card
-title: SpecimenCard
-ui: ui/components/color-swatch.md
-renderers: [ SpecimenCard ]
-variants:
-  kind: { chosenBy: "app: a brand's artwork, or a sample of a typeface" }
-  artworkInk: { chosenBy: "app, from the ink the artwork is drawn in" }
-states: [ ready, loading ]
-grammarMayChange: [ the card's edge and corner ]
+ask: "What belongs to SpecimenCard in every family?"
+data:
+  title: SpecimenCard
+  renderers: [ SpecimenCard ]
+  variants:
+    kind: { chosenBy: "app: a brand's artwork, or a sample of a typeface" }
+    artworkInk: { chosenBy: "app, from the ink the artwork is drawn in" }
+  states: [ ready, loading ]
+  grammarMayChange: [ the card's edge and corner ]
+see: [ui/use/color-swatch]

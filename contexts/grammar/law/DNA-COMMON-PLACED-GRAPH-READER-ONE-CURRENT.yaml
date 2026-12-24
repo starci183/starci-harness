@@ -1,6 +1,0 @@
-id: DNA-COMMON-PLACED-GRAPH-READER-ONE-CURRENT
-scope: common
-role: workflow-graph
-law: "A PlacedGraph's reader list marks at most one step current."
-measure: { kind: count, scope: '[data-component="PlacedGraphReader"]', select: '[aria-current="step"]', op: "<=", value: 1 }
-owner: role.workflow-graph

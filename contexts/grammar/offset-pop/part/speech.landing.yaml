@@ -1,6 +1,3 @@
-id: offset-pop.part.speech.landing
 ask: What moves when a bubble is new?
-scope: offset-pop
 answer: With `isNew` its outline lands once; its words never turn or stretch.
-see: [TOON-6]
-view: { page: offset-pop/part.md, heading: Speech, order: 430 }
+see: [grammar/offset-pop/why/turn]

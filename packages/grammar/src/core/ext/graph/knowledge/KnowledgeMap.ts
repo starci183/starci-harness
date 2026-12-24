@@ -17,7 +17,7 @@ import { STATE_GLYPH } from "./looks.js"
 
 /**
  * How far a line stops short of a bubble's rim where a directed link's arrowhead stands: the graphs' open V is drawn with its point on the rim (the
- * stylesheet steps it back by half its stroke), and the line runs on into the V, as an edge of the flow graphs does (graph.line-end).
+ * stylesheet steps it back by half its stroke), and the line runs on into the V, as an edge of the flow graphs does (contexts/grammar/rule/ext/graph.line-end).
  */
 const HEAD_INSET = 0.75
 

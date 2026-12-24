@@ -1,8 +1,5 @@
-id: shape.reference
 ask: What does a reference screen contribute?
-scope: every grammar
 answer: >-
   The order of regions, the decision that dominates and what folds away. Never layout, brand, palette, type or anatomy; one that can be honoured only by breaking an idiom is
   evidence about the reference.
 held: [review]
-view: { page: common.md, heading: Playbook shapes, order: 111 }

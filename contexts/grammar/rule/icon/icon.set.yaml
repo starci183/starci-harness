@@ -1,10 +1,7 @@
-id: icon.set
 ask: Where do icons come from?
-scope: every grammar
 rows:
   - { when: "Heroicons has the glyph", then: "`@heroicons/react`, outline, drawn through `Icon`" }
   - { when: "it has none for the meaning", then: "a cut of `@starci/heroicons`, drawn in the same style" }
   - { when: "neither has one", then: "the part is designed again; a typed character is never a glyph" }
 why: One set for the Grammar and for apps, a status mark included, so every line on a screen has one hand.
 held: [starci-grammar/heroicons-is-the-glyph-vendor, starci-grammar/outline-icons-only, starci-grammar/no-typed-arrow]
-view: { page: common.md, heading: Icons, order: 70 }

@@ -1,10 +1,11 @@
-id: bento-grid
-title: Bento grid
-ui: ui/components/data-views.md
-renderers: [ BentoGrid, BentoCell ]
-variants:
-  span: { chosenBy: "app, from the relative weight of the cell" }
-  isFeatured: { chosenBy: "app, from the fact that the cell holds the grid's featured item" }
-states: [ ready, featured ]
-grammarMayChange: [ "the grid's gap and breakpoints, the track view and its loop, through tokens" ]
-lint: [ starci-grammar/tier-props ]
+ask: "What belongs to Bento grid in every family?"
+data:
+  title: Bento grid
+  renderers: [ BentoGrid, BentoCell ]
+  variants:
+    span: { chosenBy: "app, from the relative weight of the cell" }
+    isFeatured: { chosenBy: "app, from the fact that the cell holds the grid's featured item" }
+  states: [ ready, featured ]
+  grammarMayChange: [ "the grid's gap and breakpoints, the track view and its loop, through tokens" ]
+held: [ starci-grammar/tier-props ]
+see: [ui/use/data-views]

@@ -1,0 +1,15 @@
+ask: "What does a bento tile show when the reader asks for less motion?"
+answer: "Under reduced motion a bento tile is still and complete: every row of a long CheckList shows and a Meter does not rise."
+data:
+  role: bento-grid
+  measure:
+    kind: style
+    context: { reducedMotion: reduce }
+    op: "="
+    cases:
+      - { select: '[data-component="BentoCell"] .starci-core-checklist[data-grammar-in-bento]', metric: animation-name, value: none }
+      - { select: '[data-component="BentoCell"] .starci-core-checklist-view[data-grammar-in-bento]', metric: max-height, value: none }
+      - select: '[data-component="BentoCell"] [data-component="Meter"][data-grammar-in-bento] .starci-core-meter-fill'
+        metric: animation-name
+        value: none
+  owner: grammar/rule/motion/motion.static-first

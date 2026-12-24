@@ -1,5 +1,2 @@
-id: core.look.chat.reaction
 ask: How are reactions drawn?
-scope: core
 answer: Pills with no edge, as the message toolbar has none; the reader's own keeps an accent edge.
-view: { page: core/look.md, heading: Conversation, order: 1425 }

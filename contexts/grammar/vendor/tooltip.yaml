@@ -1,16 +1,15 @@
-id: tooltip
-ask: What does HeroUI's Tooltip ship, and where does the Grammar depart?
-component: Tooltip
-keep:
-  - 'Trigger and Content'
-  - 'it describes its trigger'
-mayChange:
-  - 'the surface'
-wrappers:
-  - file: core/branch/Tooltip/index.tsx
-    wraps: [ Tooltip ]
-    delegates: { Tooltip: [ Trigger ] }
-    overrides: [ { kind: slot, target: ".tooltip", reason: "tooltip binds Grammar chip/overlay corner role and caption type scale" } ]
-  - { file: core/leaf/GlossaryTerm/index.tsx, wraps: [ Tooltip ], delegates: { Tooltip: [ Trigger ] } }
-  - { file: core/leaf/StatusDot/index.tsx, wraps: [ Tooltip ] }
-view: { page: heroui.md, heading: Modal, order: 305 }
+ask: What does the Grammar keep and change of HeroUI's Tooltip?
+data:
+  component: Tooltip
+  keep:
+    - 'Trigger and Content'
+    - 'it describes its trigger'
+  mayChange:
+    - 'the surface'
+  wrappers:
+    - file: core/branch/Tooltip/index.tsx
+      wraps: [ Tooltip ]
+      delegates: { Tooltip: [ Trigger ] }
+      overrides: [ { kind: slot, target: ".tooltip", reason: "tooltip binds Grammar chip/overlay corner role and caption type scale" } ]
+    - { file: core/leaf/GlossaryTerm/index.tsx, wraps: [ Tooltip ], delegates: { Tooltip: [ Trigger ] } }
+    - { file: core/leaf/StatusDot/index.tsx, wraps: [ Tooltip ] }

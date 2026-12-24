@@ -1,5 +1,2 @@
-id: offset-pop.look.chip.count
 ask: What does a count look like?
-scope: offset-pop
 answer: A pill in the ink outline, which also parts it from the glyph it stands on.
-view: { page: offset-pop/look.md, heading: Chip and status, order: 815 }

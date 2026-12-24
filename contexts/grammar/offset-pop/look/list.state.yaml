@@ -1,6 +1,4 @@
-id: offset-pop.look.list.state
 ask: How does a list row show the state of its record?
-scope: offset-pop
 answer: By a mark at its start, where the row has none of its own.
 rows:
   - { when: "done, `state: 'affirmative'`", then: a tilted stamp }
@@ -8,4 +6,3 @@ rows:
   - { when: "locked, `state: 'unavailable'`", then: a dashed ring with a lock }
   - { when: "`informative`, `cautionary`, `negative`", then: a 4px bar in the tone on the start edge }
   - { when: another `edgeTone`, then: Common's 2px bar }
-view: { page: offset-pop/look.md, heading: List and table, order: 1020 }

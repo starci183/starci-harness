@@ -1,6 +1,4 @@
-id: heroui.override
 ask: What makes a departure from HeroUI a declared one?
-scope: every grammar
 answer: >-
   An entry of `overrides` in the vendor file of the component, with its reason, and the rule it applies under `rule` where one decides it. Without an entry the part returns to
   what HeroUI ships.
@@ -11,5 +9,4 @@ rows:
   - { when: "the role itself departs from HeroUI's", then: "kind `role`" }
   - { when: "the owner has not said yes yet", then: "`status: proposed` beside it" }
 held: ["packages/hfs/runtime/scripts/lib/grammar-vendor-parity.mts"]
-see: [heroui.finding]
-view: { page: heroui.md, heading: "The vendor reference is generated, not kept here", order: 913 }
+see: [grammar/rule/heroui/heroui.finding]

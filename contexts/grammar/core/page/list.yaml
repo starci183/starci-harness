@@ -1,18 +1,16 @@
-id: core.page.list
 ask: What does a page that finds one of many hold?
-scope: core
-title: List
-job: find one of many, compare them
 answer: The table is the page.
-pictures:
-  - { file: list.webp }
-code: [packages/grammar/src/stories/pages/core/list.tsx]
-regions:
-  - { region: "title and \"Thêm khách\"", place: "`frame`", why: the one primary of the page }
-  - region: search, a filter by doctor, table
-    place: "`open`"
-    why: >-
-      finding and comparing is the whole job; the filter starts at everyone, so nobody is lost behind it; each name stands with its face; four columns, each used to
-      choose a row
-  - { region: no match after a filter, place: the table's own line, why: "the data is there, so no picture: one line and \"Xoá bộ lọc\"" }
-view: { page: core/layout.md, heading: List, order: 1010 }
+data:
+  title: List
+  job: find one of many, compare them
+  pictures:
+    - { file: list.webp }
+  code: [packages/grammar/src/stories/pages/core/list.tsx]
+  regions:
+    - { region: "title and \"Thêm khách\"", place: "`frame`", why: the one primary of the page }
+    - region: search, a filter by doctor, table
+      place: "`open`"
+      why: >-
+        finding and comparing is the whole job; the filter starts at everyone, so nobody is lost behind it; each name stands with its face; four columns, each used to
+        choose a row
+    - { region: no match after a filter, place: the table's own line, why: "the data is there, so no picture: one line and \"Xoá bộ lọc\"" }

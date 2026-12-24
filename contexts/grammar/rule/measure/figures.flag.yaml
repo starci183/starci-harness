@@ -1,6 +1,3 @@
-id: figures.flag
 ask: Where does colour stand in a figure?
-scope: every grammar
 answer: "On chips only: `delta`, a signed change after the value, and `flag`, words under it that say what the reader should do. The value is never
   tinted and no tone dot stands beside it."
-view: { page: contract.md, heading: Section, order: 70 }

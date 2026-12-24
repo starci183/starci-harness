@@ -1,6 +1,0 @@
-answers: toast-alert.choose.owner
-rows:
-  - row: finished
-    use: Section
-    how: "it takes the form's place: the title says what happened, then the facts to keep (number, amount, date) and one next `Button`"
-    not: { Toast: "it goes away and the finished form is still there: was it sent?", Dialog: "closing it leads back to a form that is done" }

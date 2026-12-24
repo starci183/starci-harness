@@ -1,8 +1,0 @@
-answers: button.choose.role
-rows:
-  - row: suggest
-    use: ReplyTray
-    how: "`mode=\"replies\"` in the footer of the `ChatFrame`; outside a chat, a `Cluster` of `border` Buttons"
-    not: { Cluster: "in a chat the answers would scroll away with the thread" }
-    why: the answers stand under the thumb
-    story: offset-pop-replytray--chat

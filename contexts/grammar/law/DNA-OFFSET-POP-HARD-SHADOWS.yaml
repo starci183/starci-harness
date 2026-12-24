@@ -1,7 +1,7 @@
-id: DNA-OFFSET-POP-HARD-SHADOWS
-scope: offset-pop
-role: root
-law: "No shadow inside the grammar is blurred."
-measure: { kind: count, select: '*', where: { metric: shadow-blur, op: ">", value: 0px }, op: "=", value: 0 }
-owner: offset-pop.look.edge.shadow
-followUp: "a root of the pane-inset, copy-field and floating icon-button stories carries a blurred shadow"
+ask: "May a shadow of Offset Pop be blurred?"
+answer: "No shadow inside the grammar is blurred."
+data:
+  role: root
+  measure: { kind: count, select: '*', where: { metric: shadow-blur, op: ">", value: 0px }, op: "=", value: 0 }
+  owner: grammar/offset-pop/look/material/edge.shadow
+  followUp: "a root of the pane-inset, copy-field and floating icon-button stories carries a blurred shadow"

@@ -1,6 +1,4 @@
-id: core.look.nav.tabs
 ask: How do `Tabs` look?
-scope: core
 rows:
   - when: "inside a page: the page header, a region, a filter, both appearances"
     then: "a segmented track: a `--fill` pill as wide as its tabs, the current one a raised `--segment` pill, no line under it"
@@ -8,4 +6,3 @@ rows:
   - { when: "in `TopBar` `subnavigation`, page to page", then: "plain words, the current one over an ink bar" }
   - { when: with progress, then: the pill stays and the line runs inside it }
 see: [tabs.choose.role, LAYOUT-6]
-view: { page: core/look.md, heading: Tabs and navigation, order: 905 }

@@ -1,9 +1,6 @@
-id: graph.phone
 ask: What does a graph become on a phone?
-scope: every grammar
 answer: The same graph, laid out from the top down, panned with one finger and zoomed with two, its zoom buttons along the top; never a list in its place.
 rows:
   - { when: an `ErdMap`, then: "its entities in one column, what is pointed at first" }
   - { when: "a `KnowledgeLanes`", then: "a grid cannot be panned to be read, so each group is a section that lists its items by step" }
-see: [ graph.first-view ]
-view: { page: contract.md, heading: Workflow graph, order: 230 }
+see: [ grammar/rule/ext/graph.first-view ]

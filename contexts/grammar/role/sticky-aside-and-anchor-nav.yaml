@@ -1,10 +1,11 @@
-id: sticky-aside-and-anchor-nav
-title: Sticky aside and anchor nav
-ui: ui/components/lesson.md
-renderers: [ PrimaryRailLayout, TableOfContents ]
-variants:
-  isRailSticky: { chosenBy: "app, from the fact that the rail serves the whole column" }
-  kind: { chosenBy: "app: `bar` only for an outline that is a bar at every width" }
-states: [ flowing, pinned beside, stacked, contents bar, current section ]
-grammarMayChange: [ "the paint of separator, marker and muted ink, through tokens" ]
-lint: [ starci-grammar/tier-props ]
+ask: "What belongs to Sticky aside and anchor nav in every family?"
+data:
+  title: Sticky aside and anchor nav
+  renderers: [ PrimaryRailLayout, TableOfContents ]
+  variants:
+    isRailSticky: { chosenBy: "app, from the fact that the rail serves the whole column" }
+    kind: { chosenBy: "app: `bar` only for an outline that is a bar at every width" }
+  states: [ flowing, pinned beside, stacked, contents bar, current section ]
+  grammarMayChange: [ "the paint of separator, marker and muted ink, through tokens" ]
+held: [ starci-grammar/tier-props ]
+see: [ui/use/lesson]

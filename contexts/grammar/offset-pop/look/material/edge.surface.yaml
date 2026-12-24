@@ -1,0 +1,3 @@
+ask: What edge does a surface have?
+answer: A 2px ink line, `--offset-pop-outline-width`; in the dark theme the ink is cream.
+see: [contexts/ui/presentation.md#boundary]

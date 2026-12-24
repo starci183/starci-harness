@@ -26,26 +26,23 @@ const walk = (dir: string, accept: (name: string) => boolean, skip: (path: strin
     return into
 }
 
-/** Whether a page is an index of choices. The anatomy slices name rules where their slots lie, so they count. */
-const isGenerated = (name: string): boolean => name === "pick.md"
+/** The knowledge that states what is true now: every file of contexts/ but the index, which is generated. */
+const livingKnowledge = (knowledge: string): string[] => walk(knowledge, (name) => /\.(?:md|yaml)$/.test(name), (path) => path === join(knowledge, "index"))
 
-/** The knowledge that states what is true now: every page but the generated ones, the views of the truths included. */
-const livingKnowledge = (knowledge: string): string[] => {
-    const views = new Set(readTruthTree(knowledge).pages.map((page) => join(knowledge, page.file)))
-    return walk(knowledge, (name) => /\.(?:md|yaml)$/.test(name) && !isGenerated(name)).filter((path) => !views.has(path))
-}
+/** The files that hold the rules and the slots themselves. */
+const isCatalog = (knowledge: string, path: string): boolean => /^hfs\/(?:rules\.yaml|slots\.yaml|rule\/|slot\/)/.test(relative(knowledge, path).replaceAll("\\", "/"))
 
 /**
- * R-doc: every rule of hfs/rules.yaml has a doc, a page of the living knowledge that names it by id. A rule nobody explains is a
- * rule an agent cannot look up. hfs/rules.yaml and the generated pages do not count.
+ * R-doc: every rule of hfs/rules.yaml has a doc, a file of the living knowledge that names it by id. A rule nobody explains is a
+ * rule an agent cannot look up. The rules and slots themselves and the generated pages do not count.
  */
 export const judgeRuleDocs = (knowledge: string): KnowledgeFinding[] => {
     const catalog = object(parse(read(join(knowledge, "hfs", "rules.yaml"))))
     const ids = list(catalog.rules).map((rule) => text(object(rule).id)).filter((id) => id !== "")
-    const pages = livingKnowledge(knowledge).filter((path) => path.endsWith(".md")).map(read)
+    const pages = livingKnowledge(knowledge).filter((path) => !isCatalog(knowledge, path)).map(read)
     const named = new Set<string>()
     for (const page of pages) for (const match of page.matchAll(/\bR\d{2,3}\b/g)) named.add(match[0])
-    return ids.filter((id) => !named.has(id)).map((id) => ({ kind: "rule-no-doc" as const, subject: id, detail: `${id} is in hfs/rules.yaml and no page of the living knowledge names it: add it where its law is taught (contexts/code/<side>/*.md or contexts/ui/...)` }))
+    return ids.filter((id) => !named.has(id)).map((id) => ({ kind: "rule-no-doc" as const, subject: id, detail: `${id} is in hfs/rules.yaml and no truth names it: write it under held of the truth whose law it checks (contexts/code/<side>/... or contexts/ui/...)` }))
 }
 
 /** A Markdown page: its path from the knowledge folder and its text. */
@@ -60,10 +57,13 @@ const CODE_SPAN = /`[^`\n]+`/g
 /** A raw paint word; "white space" is mere emptiness. */
 const PAINT = /\b(?:whites?(?![\s-]+space)|gr[ae]ys?|pinks?|violets?)\b/gi
 
+/** A file of one family, named by its path. */
+const FAMILY_FILE = /\bgrammar\/[a-z][a-z-]*\/(?:why|look|page|part|pick)\/[\w./-]*/g
+
 const uiPages = (knowledge: string, folder: string): Page[] => {
     const dir = join(knowledge, folder)
     if (!existsSync(dir)) return []
-    return walk(dir, (name) => name.endsWith(".md") && !isGenerated(name))
+    return walk(dir, (name) => /\.(?:md|yaml)$/.test(name))
         .map((file) => ({ path: relative(knowledge, file).replaceAll("\\", "/"), body: read(file) }))
         .sort((left, right) => left.path.localeCompare(right.path))
 }
@@ -94,7 +94,7 @@ const familyWords = (page: Page, families: readonly string[]): Map<number, { wor
         if (family !== undefined) row.families.add(family)
         found.set(line, row)
     }
-    let names = page.body.replace(LINK, (whole, _text: string, target: string) => (families.some((id) => linked(page.path, target).startsWith(`grammar/${id}/`)) ? blank(whole) : whole))
+    let names = page.body.replace(FAMILY_FILE, blank).replace(LINK, (whole, _text: string, target: string) => (families.some((id) => linked(page.path, target).startsWith(`grammar/${id}/`)) ? blank(whole) : whole))
     for (const id of families) {
         // a sheet's path is one finding, not also the name inside it
         names = names.replace(familySheet(id), (sheet, index: number) => {
@@ -118,7 +118,7 @@ export const judgeUiFamilies = (knowledge: string): KnowledgeFinding[] => {
     if (pages.length === 0) return []
     const kind = "ui-names-family" as const
     const families = grammarFamilies(join(knowledge, "grammar"))
-    if (families.length === 0) return [{ kind, subject: "contexts/grammar/index.yaml", detail: "contexts/grammar/index.yaml lists no `grammars`, so nothing can say which names contexts/ui must not hold: list the families there" }]
+    if (families.length === 0) return [{ kind, subject: "contexts/grammar/about.yaml", detail: "contexts/grammar/about.yaml lists no `families`, so nothing can say which names contexts/ui must not hold: list the families there" }]
     return pages.flatMap((page) =>
         [...familyWords(page, families)].sort(([left], [right]) => left - right).map(([line, row]) => {
             const subject = `contexts/${page.path}:${String(line)}`
@@ -136,7 +136,7 @@ const DNA_ID = /\bDNA(?:-[A-Z0-9]+)+(?:-\*)?/g
  * A family of ids is written `DNA-CORE-*`, and needs one id under that name.
  */
 export const judgeDnaIds = (knowledge: string): KnowledgeFinding[] => {
-    const ids = new Set(readTruthTree(knowledge).truths.filter((truth) => truth.kind === "law").map((truth) => truth.id))
+    const ids = new Set(readTruthTree(knowledge).truths.filter((truth) => truth.kind === "law").map((truth) => truth.short))
     if (ids.size === 0) return []
     const known = (cited: string): boolean => (cited.endsWith("-*") ? [...ids].some((id) => id.startsWith(cited.slice(0, -1))) : ids.has(cited))
     const places = new Map<string, Set<string>>()

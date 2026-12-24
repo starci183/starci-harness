@@ -1,11 +1,11 @@
-id: DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY
-scope: common
-role: chip
-law: "A row, a card or a tile carries at most one dotted Badge."
-measure:
-  kind: count
-  scope: ':is([data-grammar-row="true"], [data-grammar-surface-card], [data-grammar-tile], [role="row"])'
-  select: '[data-grammar-badge-dot="true"]'
-  op: "<="
-  value: 1
-owner: chip.dot
+ask: "How many dotted badges may one row, card or tile carry?"
+answer: "A row, a card or a tile carries at most one dotted Badge."
+data:
+  role: chip
+  measure:
+    kind: count
+    scope: ':is([data-grammar-row="true"], [data-grammar-surface-card], [data-grammar-tile], [role="row"])'
+    select: '[data-grammar-badge-dot="true"]'
+    op: "<="
+    value: 1
+  owner: grammar/rule/state/chip.dot

@@ -116,7 +116,7 @@ concerns:
     home: [fe.components]
     pattern: FE-ICON
     forbids: ['@phosphor-icons/react', react-icons, lucide-react, '@iconify/react', '@gravity-ui/icons', '@tabler/icons-react', '@fortawesome/react-fontawesome']
-    why: the one glyph set of icon.set (contexts/grammar/rule/icon/icon.set.yaml).
+    why: the one glyph set of grammar/rule/icon/icon.set (contexts/grammar/rule/icon/icon.set.yaml).
   - id: visual-effects
     tier: opt
     packages: ['@starci/visual-effects']

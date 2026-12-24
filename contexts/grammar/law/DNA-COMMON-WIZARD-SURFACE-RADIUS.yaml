@@ -1,6 +1,6 @@
-id: DNA-COMMON-WIZARD-SURFACE-RADIUS
-scope: common
-role: wizard
-law: "A Wizard takes the surface corner."
-measure: { kind: style, select: '[data-component="Wizard"]', metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
-owner: role.wizard
+ask: "Which corner does a Wizard have?"
+answer: "A Wizard takes the surface corner."
+data:
+  role: wizard
+  measure: { kind: style, select: '[data-component="Wizard"]', metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
+  owner: grammar/role/wizard

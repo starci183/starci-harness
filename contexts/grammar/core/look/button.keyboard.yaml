@@ -1,5 +1,2 @@
-id: core.look.button.keyboard
 ask: How do the keys of a message card stand together?
-scope: core
 answer: "One block: square cells parted by `--separator` hairlines."
-view: { page: core/look.md, heading: Button, order: 530 }

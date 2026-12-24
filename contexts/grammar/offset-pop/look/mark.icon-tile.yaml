@@ -1,8 +1,5 @@
-id: offset-pop.look.mark.icon-tile
 ask: What does an `IconTile` stand on?
-scope: offset-pop
 rows:
   - { when: alone, then: Common's plates }
   - { when: in the marker of a step, then: "no plate: the marker is its disc" }
   - { when: in a `StateMark`, then: solid mint in the ink outline }
-view: { page: offset-pop/look.md, heading: Marks and media, order: 1710 }

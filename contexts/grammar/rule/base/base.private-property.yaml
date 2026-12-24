@@ -1,9 +1,6 @@
-id: base.private-property
 ask: How is a CSS property that belongs to one component named?
-scope: every grammar
 answer: >-
   With the `--_` prefix, declared on the base root selector of each component that owns it.
 why: Inheritance from an ancestor cannot feed it then.
 held: [review]
-see: [theme.hook]
-view: { page: common.md, heading: "Anatomy: wrap HeroUI once, never redraw it", order: 22 }
+see: [grammar/rule/theme/theme.hook]

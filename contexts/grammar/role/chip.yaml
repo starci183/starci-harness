@@ -1,11 +1,12 @@
-id: chip
-title: Chip
-ui: ui/components/chip.md
-renderers: [ Badge, StatusDot, TagGroup, InlineStatus ]
-variants:
-  tone: { chosenBy: "app, from a settled fact" }
-  emphasis: { chosenBy: "Grammar, from the tone" }
-  kind: { chosenBy: "app or the host: a status, or a count" }
-  isDot, isLive: { chosenBy: "app, from the fact that the state is a process's, and that it is live" }
-states: [ disabled, echo, live ]
-grammarMayChange: [ "the paint of a tone, through tokens" ]
+ask: "What belongs to Chip in every family?"
+data:
+  title: Chip
+  renderers: [ Badge, StatusDot, TagGroup, InlineStatus ]
+  variants:
+    tone: { chosenBy: "app, from a settled fact" }
+    emphasis: { chosenBy: "Grammar, from the tone" }
+    kind: { chosenBy: "app or the host: a status, or a count" }
+    isDot, isLive: { chosenBy: "app, from the fact that the state is a process's, and that it is live" }
+  states: [ disabled, echo, live ]
+  grammarMayChange: [ "the paint of a tone, through tokens" ]
+see: [ui/use/chip]

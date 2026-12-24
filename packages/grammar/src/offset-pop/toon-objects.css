@@ -1,6 +1,6 @@
 /*
  * Offset Pop, what stands on the ground and what answers: Ticket, StickerAlbum, FinishScreen, Alert, Toast, Dialog, Drawer, EmptyNotice,
- * Skeleton, the list row's mark and the calm SurfaceCard. Laws: contexts/grammar/offset-pop/README.md, TOON-1 to TOON-9.
+ * Skeleton, the list row's mark and the calm SurfaceCard. Laws: contexts/grammar/offset-pop/why, contexts/grammar/offset-pop/why/material to contexts/grammar/offset-pop/why/phone.places.
  */
 @layer starci-grammar-offset-pop {
     .grammar-common-root[data-grammar-family="offset-pop"] {
@@ -116,7 +116,7 @@
         translate: 0 var(--offset-pop-shadow-y);
         rotate: 2deg;
     }
-    /* The paper hangs askew, what is read or pressed on it stands straight (TOON-6). */
+    /* The paper hangs askew, what is read or pressed on it stands straight (contexts/grammar/offset-pop/why/turn). */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket[data-grammar-ticket="used"] .starci-offset-pop-ticket-stub > :not(.starci-offset-pop-ticket-torn) {
         rotate: -2deg;
     }
@@ -252,7 +252,7 @@
         text-align: center;
         overflow-wrap: anywhere;
     }
-    /* On a phone the finish fills its screen, so its buttons stand under the thumb (TOON-9). */
+    /* On a phone the finish fills its screen, so its buttons stand under the thumb (contexts/grammar/offset-pop/why/phone.places). */
     @media (max-width: 30rem) {
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-center:has(> .starci-core-entry-form > .starci-offset-pop-finish) {
             padding-block-end: 0;
@@ -519,7 +519,7 @@
         font-weight: var(--offset-pop-weight-heavy) !important;
     }
 
-    /* A SurfaceCard is read, so it is flat (TOON-1); one that is pressed as a whole keeps a low wall. */
+    /* A SurfaceCard is read, so it is flat (contexts/grammar/offset-pop/why/material); one that is pressed as a whole keeps a low wall. */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"]:not([data-grammar-surface-featured], :has([data-grammar-whole-action])) {
         box-shadow: none !important;
     }

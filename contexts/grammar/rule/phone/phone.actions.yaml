@@ -1,8 +1,5 @@
-id: phone.actions
 ask: How do the main actions of a page stand on a phone?
-scope: every grammar
 rows:
   - { when: "they belong to an empty or first-run state", then: "one under the other, across its width" }
   - { when: "it is the main action of a hero", then: "`Button width=\"fill-narrow\"`" }
 held: [review]
-view: { page: common.md, heading: The phone, order: 84 }

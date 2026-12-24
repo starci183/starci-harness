@@ -1,6 +1,6 @@
-id: DNA-COMMON-MARKDOWN-EXT-CODEBLOCK
-scope: common
-role: page
-law: "Fenced code and diffs in the markdown ext are the core's CodeBlock, never a second code grid."
-measure: { kind: count, scope: '.starci-md', select: '.starci-md-pre, .starci-md-line', op: "=", value: 0 }
-owner: host.owner
+ask: "Which component draws fenced code and diffs in the markdown ext?"
+answer: "Fenced code and diffs in the markdown ext are the core's CodeBlock, never a second code grid."
+data:
+  role: page
+  measure: { kind: count, scope: '.starci-md', select: '.starci-md-pre, .starci-md-line', op: "=", value: 0 }
+  owner: grammar/rule/host/host.owner

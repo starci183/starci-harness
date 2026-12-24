@@ -1,5 +1,2 @@
-id: offset-pop.page.words
 ask: How many words does a screen take?
-scope: offset-pop
 answer: A title of a few words and one sentence under it; a second sentence is a sign of a second screen.
-view: { page: offset-pop/layout.md, heading: "Ground, width, density", order: 330 }

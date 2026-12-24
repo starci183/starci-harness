@@ -1,8 +1,5 @@
-id: root.count
 ask: How many grammar roots does an app mount?
-scope: every grammar
 answer: Exactly one `<Grammar>GrammarRoot`, around the whole app, with the grammar's stylesheet imported once. Nothing is a grammar outside its root.
 why: The root scopes the family's rules, so two grammars in one bundle stay apart.
 held: [review]
-see: [root.overlay, root.toaster, root.navigation]
-view: { page: common.md, heading: One root, order: 40 }
+see: [grammar/rule/root/root.overlay, grammar/rule/root/root.toaster, grammar/rule/root/root.navigation]

@@ -1,4 +1,3 @@
-id: button-variant
 ask: How loud does each look of a Button ask?
 rows:
   - { when: "`primary`", then: "the one act the view is for; the only solid fill, in the accent or in the colour `tone` names" }
@@ -7,5 +6,4 @@ rows:
   - { when: "`link`", then: "nothing painted: content that can be pressed, such as a glyph or a name" }
 why: There is one prop and no other look; a tone is the colour of a primary and never a look of its own.
 held: [types]
-see: [button.choose.variant, vendor.button, host.owner]
-view: { page: contract.md, heading: Button, order: 5 }
+see: [button.choose.variant, grammar/vendor/button, grammar/rule/host/host.owner]

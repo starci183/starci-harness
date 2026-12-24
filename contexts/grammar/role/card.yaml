@@ -1,11 +1,12 @@
-id: card
-title: Card
-ui: ui/components/card.md
-renderers: [ SurfaceCard ]
-variants:
-  kind: { chosenBy: "app, from what the card is: an object, a peer in a grid, a featured showcase" }
-  featured: { chosenBy: "context, never a prop of the card; the reason stands in words beside it" }
-  isHighlight: { chosenBy: "app: the one card of the page that waits on the reader now" }
-states: [ neutral, pending, each `PresentationState`, loading ]
-grammarMayChange: [ surface paint, edge, the paint of the label ]
-lint: [ starci-grammar/no-raised-surface-in-surface, starci-grammar/card-is-object ]
+ask: "What belongs to Card in every family?"
+data:
+  title: Card
+  renderers: [ SurfaceCard ]
+  variants:
+    kind: { chosenBy: "app, from what the card is: an object, a peer in a grid, a featured showcase" }
+    featured: { chosenBy: "context, never a prop of the card; the reason stands in words beside it" }
+    isHighlight: { chosenBy: "app: the one card of the page that waits on the reader now" }
+  states: [ neutral, pending, each `PresentationState`, loading ]
+  grammarMayChange: [ surface paint, edge, the paint of the label ]
+held: [ starci-grammar/no-raised-surface-in-surface, starci-grammar/card-is-object ]
+see: [ui/use/card]

@@ -1,6 +1,4 @@
-id: motion.static-first
 ask: What does a moving piece show without its motion?
-scope: every grammar
 answer: "Its complete content, still. Every piece draws that first and moves only under `prefers-reduced-motion: no-preference`, so reduced motion, a
   failed script and a browser without scroll timelines land on the same page."
 held:
@@ -11,4 +9,3 @@ held:
     DNA-COMMON-DEMO-STAGE-FLOAT-REDUCED-STATIC,
     DNA-COMMON-DEMO-STAGE-TILES-REDUCED-STILL
   ]
-view: { page: contract.md, heading: Marketing motion, order: 10 }

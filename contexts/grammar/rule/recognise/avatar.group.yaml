@@ -1,6 +1,3 @@
-id: avatar.group
 ask: How do several avatars stand together?
-scope: every grammar
 answer: In one `AvatarGroup` at one size, people and marks alike, that ends in a "+N" tile. The connections a thing uses are such a group of logos.
 held: [ starci-grammar/avatar-row-uses-group, DNA-COMMON-AVATAR-ROW-GROUP ]
-view: { page: contract.md, heading: Avatar, order: 30 }

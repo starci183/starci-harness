@@ -1,5 +1,0 @@
-id: offset-pop.look.edge.line
-ask: Which lines stand inside a surface?
-scope: offset-pop
-answer: "2px ink lines: the seam between two rows (`--grammar-seam-width`), under a table's header, between the groups of a menu, round a code block."
-view: { page: offset-pop/look.md, heading: Edge and shadow, order: 220 }

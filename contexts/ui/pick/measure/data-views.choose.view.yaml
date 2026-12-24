@@ -1,0 +1,108 @@
+ask: What draws these amounts, times or places?
+look: [what question it answers, whether the values add up, whether a value has a start and an end]
+rows:
+  - row: figures
+    when: a few numbers, each read on its own
+    use: Section
+    how: '`kind="figures"`; a change since last time is `delta` or `trend`, a small line under the number is `trendChart`'
+    not: { SurfaceCard: "a box round each number, and none of them leads", BarChart: "nothing here is compared" }
+    story: surfaces-section-figures--trend-and-sparkline
+    check: lint card-is-object
+  - row: trend
+    when: one measure over dates, drawn beside or under its own number, with no axis
+    use: Sparkline
+    how: "from `core/ext/recharts`; under a figure pass it as `trendChart`; the words beside it say up or down"
+    not: { LineChart: "its axes are larger than the number it serves" }
+    story: navigation-data-recharts--sparkline
+    check: "type: `ariaLabel` required, no `tone`"
+  - row: bars
+    when: "one amount for each category or period, and each bar is read by name (channels, the weeks of a quarter)"
+    use: BarChart
+    how: "from `core/ext/recharts`; `highlightLast` when the question is the latest period, `capacity` for a level to read against"
+    not: { AreaChart: "right for so many dates that the shape matters, not the single bar" }
+    story: navigation-data-recharts--bar-chart
+    check: "type: `ariaLabel` and `emptyLabel` required"
+  - row: activity
+    when: a count that adds up over many dates, or several series over dates
+    use: AreaChart
+    how: "from `core/ext/recharts`; more series go in `series`, `stacked` when they add up to one total"
+    not: { LineChart: "it draws one series, and reads as a level rather than a volume" }
+    story: navigation-data-recharts--area-chart
+    check: "type: `ariaLabel` and `emptyLabel` required"
+  - row: line
+    when: one level over dates that is never summed (a price, a rate, a percent), on its own axes
+    use: LineChart
+    how: "from `core/ext/recharts`"
+    not: { AreaChart: "a filled area claims that the days add up" }
+    story: navigation-data-recharts--line-chart
+    check: "type: `ariaLabel` and `emptyLabel` required"
+  - row: shares
+    when: one whole in parts, each part read as a percent
+    use: DonutChart
+    how: "from `core/ext/recharts`; `centerFigure` and `centerCaption` in the ring; past six parts it folds the rest into `otherLabel`"
+    not: { ProportionBar: "right when the amounts are the question", BarChart: "right when close parts must be told apart" }
+    story: navigation-data-recharts--donut-chart
+    check: "type: `ariaLabel` and `emptyLabel` required"
+  - row: proportion
+    when: one whole in parts, each part read as an amount, or all parts against one quota
+    use: ProportionBar
+    how: "`total` and `rest` when the whole is a quota; what is left stays empty track, never a part of its own"
+    not: { DonutChart: "it says percents, and has no place for what is left" }
+    story: navigation-data-proportionbar--of-a-total
+    check: "type: `empty` required"
+  - row: segments
+    when: several wholes, each split into the same parts
+    use: SegmentBar
+    how: "one row per whole on one scale; `quiet` when the screen already has its accent"
+    not: { DonutChart: "a ring each: the eye cannot compare them" }
+    story: navigation-data-segment-bar--segment-bar-states
+    check: "type: `empty` required"
+  - row: funnel
+    when: the same things pass ordered stages, and the reader asks how many are left at each
+    use: FunnelChart
+    how: '`layout="steps"` for one compact row; what leaves sideways (cancelled) goes in `lost`, never a stage'
+    not: { Board: "right when each card is moved by hand: list-table.choose.role:board", BarChart: "the share that came through must be worked out" }
+    story: navigation-data-funnel-chart--funnel-chart-steps
+    check: "type: `empty` required"
+  - row: ranges
+    when: each row has a lowest, a highest and a best value, read against one reference row
+    use: IntervalChart
+    how: "`isReference` on the row the others are read against"
+    not: { BarChart: "one value: it hides how unsure the number is" }
+    story: navigation-data-interval-chart--interval-chart-reference
+    check: "type: `empty` required"
+  - row: schedule
+    when: each entry stands in one cell of two axes, a day across and an hour, a week or a person down
+    use: ScheduleGrid
+    how: "`columns`, `rows`, and items placed by `row` and `column`; a phone reads it as an agenda"
+    not: { Grid: "right for seven days with no second axis: grid.choose.content:week", Calendar: "it picks a date, it holds no entries" }
+    story: navigation-data-data-views--schedule-grid-states
+    check: "type: `empty` required"
+  - row: timeline
+    when: each entry lasts from a start to an end across several columns of time
+    use: ScheduleGrid
+    how: "`endColumn` on the item; `progress`, `after` (what it waits on), `form=\"milestone\"`, `todayAt` on the column"
+    not: { Timeline: "events that already happened: no length, no overlap" }
+    story: navigation-data-schedule-timeline--schedule-timeline-spans
+    check: "type: `empty` required"
+  - row: map
+    when: each item is a place on earth with a count
+    use: GeoMap
+    how: "`tiles` are served by the app with their `attribution`; crowded points merge and open on a press"
+    not: { BarChart: "right when the places are compared and where they lie does not matter" }
+    story: navigation-data-geo-map--geo-map-clusters
+    check: "type: `labels`, `empty` and the tiles' `attribution` required"
+  - row: tier-scale
+    when: ordered levels or stacked layers, each a name and a line of text, with no amount
+    use: TierScale
+    how: '`state="current"` marks the level in force; `kind` is `levels` or `ladder`'
+    not: { StepSequence: "it promises steps to go through one after another" }
+    story: layout-bentogrid-tierscale-and-mediarow--tier-scales
+    check: "type: typed `items`, no children"
+  - row: key
+    when: a view above colours its entries, and the reader needs the word of each colour
+    use: Legend
+    how: "beside the view. The charts of `core/ext/recharts`, SegmentBar and ProportionBar draw their own"
+    not: { Tabs: "a tab filters, a legend only explains", Badge: "chips of states that nothing on the page is in" }
+    story: navigation-data-legend--legend-tones
+    check: "type: `items` with `tone` and `label`, no press"

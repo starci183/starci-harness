@@ -1,7 +1,4 @@
-id: checklist.mark
 ask: Which mark leads a point of a CheckList?
-scope: every grammar
 answer: A check, or a dash for an excluded point, as an icon on a round toned disc and never as a character. An included point may carry its own icon
   there instead; the type refuses one on an excluded point.
 held: [ DNA-COMMON-CHECKLIST-MARK-DISC, DNA-COMMON-CHECKLIST-ICON-DISC ]
-view: { page: contract.md, heading: CheckList, order: 10 }

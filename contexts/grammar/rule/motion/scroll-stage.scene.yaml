@@ -1,6 +1,3 @@
-id: scroll-stage.scene
 ask: How does the scene in a ScrollStage know its step?
-scope: every grammar
 answer: "The stage reports it: `onStepChange` gives the step and `onReducedMotionChange` tells the scene to draw every step's content at once. A
   `LayerStack` in it takes its `spread` and `activeId` from that step."
-view: { page: contract.md, heading: Marketing motion, order: 40 }

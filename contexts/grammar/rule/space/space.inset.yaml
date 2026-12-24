@@ -1,6 +1,4 @@
-id: space.inset
 ask: Which inset does a box take?
-scope: every grammar
 rows:
   - { when: "it is the edge of the page", then: "`--grammar-page-inset`, set by `Page`; it steps with the breakpoint and is never fluid" }
   - { when: "it is a pane of a page made of panes, on its outer side", then: "`--grammar-pane-outer-inset-inline`, the page's own gutter" }
@@ -12,4 +10,3 @@ rows:
   - { when: "it is any other container, a pane among them", then: "`--grammar-inset`" }
 why: An inset steps down each time a box sits inside another, or the inner box reads as a surface inside a surface.
 held: [starci-grammar/no-pane-section-padding, DNA-COMMON-PAGE-CONTAINER-INSET]
-view: { page: common.md, heading: "Spacing: one scale, roles for gaps and levels for insets", order: 53 }

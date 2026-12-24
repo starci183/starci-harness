@@ -1,5 +1,2 @@
-id: offset-pop.look.nav.pinned
 ask: What does a `PinnedActionBar` stand on?
-scope: offset-pop
 answer: The ground, on the ink line of the bottom bar, with the current tile's rise kept free below its buttons.
-view: { page: offset-pop/look.md, heading: Tabs and navigation, order: 930 }

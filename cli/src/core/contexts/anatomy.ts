@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { runtimeRoot } from "../../shared/state/ledger.js"
@@ -7,13 +7,8 @@ import { WRITERS, defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { judgeAnatomy } from "./anatomy-gate.js"
 import type { Gap, GateVerdict, PlannedRule } from "./anatomy-gate.js"
-import { pickIndexes } from "../../command/contexts/pick-index.js"
 import { SLICE_SIDES, renderSlice, sliceFile, slotRuleGaps } from "./anatomy-render.js"
-import { anchorTable } from "./anchors.js"
-import { readCorpus } from "./corpus.js"
-import { briefPages } from "../../command/contexts/brief.js"
-import { truthViews } from "../../command/contexts/truth-views.js"
-import type { Locate } from "../../command/contexts/truth-views.js"
+import { indexPages } from "../../command/contexts/truth-index.js"
 import { readTruthTree } from "../../shared/truth-tree.js"
 
 /** One generated file and how it compares with the generator. */
@@ -68,30 +63,24 @@ const firstDifference = (actual: string, expected: string): number | null => {
     return (index < 0 ? left.length : index) + 1
 }
 
-/** Where an anchor of the corpus stands, as `<path>#<slug>` or the file of a yaml entry; the corpus is read at the first question. */
-const locateIn = (root: string): Locate => {
-    let table: ReturnType<typeof anchorTable> | undefined
-    return (anchor) => {
-        table ??= anchorTable(readCorpus(root))
-        const chunk = table.ids.get(anchor)?.[0]
-        if (chunk === undefined) return undefined
-        return chunk.path.endsWith(".md") ? ([chunk.anchor, ...chunk.aliases].find((one) => one.startsWith(`${chunk.path}#`)) ?? chunk.path) : chunk.path
-    }
-}
+/** The files the generator writes, each whole: contexts/index/ and one slice per side. */
+const wholeFiles = (knowledge: string): { readonly file: string; readonly text: string }[] => [
+    ...indexPages(readTruthTree(knowledge)).map(({ file, text }) => ({ file: join(knowledge, file), text })),
+    ...SLICE_SIDES.map((side) => ({ file: join(knowledge, "project", sliceFile(side)), text: renderSlice(knowledge, side) })),
+]
 
-/** The files the generator writes, each whole: one slice per side, the views of the truths, contexts/brief with the indexes it leads to, and the index of choices of each Grammar family. */
-const wholeFiles = (knowledge: string): { readonly file: string; readonly text: string }[] => {
-    const tree = readTruthTree(knowledge)
-    return [
-        ...[...truthViews(tree, locateIn(join(knowledge, ".."))), ...briefPages(tree)].map(({ file, text }) => ({ file: join(knowledge, file), text })),
-        ...SLICE_SIDES.map((side) => ({ file: join(knowledge, "project", sliceFile(side)), text: renderSlice(knowledge, side) })),
-        ...pickIndexes(knowledge).map(({ file, text }) => ({ file: join(knowledge, file), text })),
-    ]
+/** The pages of contexts/index/ the generator does not write any more: a folder of truths that is gone, renamed or shorter. */
+const staleIndex = (knowledge: string, whole: ReturnType<typeof wholeFiles>): string[] => {
+    const folder = join(knowledge, "index")
+    if (!existsSync(folder)) return []
+    const written = new Set(whole.map(({ file }) => file))
+    return readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name)).filter((file) => !written.has(file))
 }
 
 /** Compares (or, with `write`, rewrites) one whole generated file. */
 const settleWhole = (target: { readonly file: string; readonly text: string }, write: boolean): GeneratedFile => {
     if (write) {
+        mkdirSync(dirname(target.file), { recursive: true })
         writeFileSync(target.file, target.text)
         return { file: target.file, verdict: "written", firstDifference: null }
     }
@@ -100,8 +89,8 @@ const settleWhole = (target: { readonly file: string; readonly text: string }, w
 }
 
 /** The dry run's answer: green when every generated file matches and the knowledge has no gap. */
-const checkAnatomy = (file: string, whole: ReturnType<typeof wholeFiles>, dangling: readonly string[], gate: GateVerdict): VerbResult<AnatomyData> => {
-    const files = whole.map((target) => settleWhole(target, false))
+const checkAnatomy = (file: string, whole: ReturnType<typeof wholeFiles>, stale: readonly string[], dangling: readonly string[], gate: GateVerdict): VerbResult<AnatomyData> => {
+    const files = [...whole.map((target) => settleWhole(target, false)), ...stale.map((one): GeneratedFile => ({ file: one, verdict: "drift", firstDifference: 1 }))]
     const drifted = files.filter((item) => item.verdict === "drift")
     const note = gateNote(gate)
     const data = (verdict: AnatomyData["verdict"]): AnatomyData => ({ file, mode: "check", verdict, dangling, files, gaps: gate.red, planned: gate.planned })
@@ -109,45 +98,49 @@ const checkAnatomy = (file: string, whole: ReturnType<typeof wholeFiles>, dangli
         const lines = drifted.map((item) => `drift: ${item.file} differs from the generator at line ${String(item.firstDifference)}`)
         return { data: data("drift"), message: `${lines.join("\n")}\nrun \`starci contexts anatomy --execute\`${note}`, exitCode: 1 }
     }
-    const matched = `the ${String(files.length)} generated file(s) (the slices, the views of the truths, the indexes of choices) match the generator`
+    const matched = `the ${String(files.length)} generated file(s) (the slices, contexts/index/) match the generator`
     if (gate.red.length > 0) return { data: data("gap"), message: `red: ${matched}; ${String(gate.red.length)} completeness gap(s)${note}`, exitCode: 1 }
     return { data: data("green"), message: `green: ${matched}${note}`, exitCode: 0 }
 }
 
 /**
- * Rewrites the generated files of the knowledge tree at `knowledge` that differ from the generator (the slices, the views of the truths, the
- * indexes of choices) and leaves the others untouched, so a lane's gate commits only real changes: what `--execute` does. Returns the changed files, relative to
- * the harness root with forward slashes.
+ * Rewrites the generated files of the knowledge tree at `knowledge` that differ from the generator (the slices, contexts/index/), deletes the
+ * pages of the index that list nothing any more and leaves the others untouched, so a lane's gate commits only real changes: what `--execute`
+ * does. Returns the changed files, relative to the harness root with forward slashes.
  */
 export const regenerateContexts = (knowledge: string): string[] => {
     const root = join(knowledge, "..")
-    const changed: string[] = []
-    for (const target of wholeFiles(knowledge)) {
-        if (settleWhole(target, false).verdict === "green") continue
-        settleWhole(target, true)
-        changed.push(relative(root, target.file).replaceAll("\\", "/"))
-    }
-    return changed
+    const whole = wholeFiles(knowledge)
+    const drifted = whole.filter((target) => settleWhole(target, false).verdict !== "green")
+    const stale = staleIndex(knowledge, whole)
+    for (const target of drifted) settleWhole(target, true)
+    for (const file of stale) rmSync(file)
+    return [...drifted.map((target) => target.file), ...stale].map((file) => relative(root, file).replaceAll("\\", "/"))
+}
+
+/** The gaps of one folder of contexts/, for whoever writes only there; every gap without `only`. */
+const gapsOf = (gate: GateVerdict, only: string | undefined): GateVerdict => {
+    const folder = only?.replace(/^contexts\//, "").replace(/\/$/, "")
+    return folder === undefined ? gate : { ...gate, red: gate.red.filter((item) => item.subject.startsWith(`contexts/${folder}/`) || item.subject === `contexts/${folder}.yaml`) }
 }
 
 /**
- * `starci contexts anatomy`: renders the slices of the anatomy (`project/anatomy-<side>.md`, the app root and one side) from
- * hfs/slots.yaml, rules.yaml and the pattern front matter, the pages of contexts/grammar and contexts/update from their truths (truth-views.ts) and the index of choices of each Grammar family
- * (`grammar/<family>/pick.md`, pick-index.ts). Its dry run (the
- * default) exits 1 when any of them differs from the generator, or when a slot names a rule code no rule carries or a rule
- * names an enforcer of an undeclared kind (anatomy-gate.ts), and lists the rules judged only by planned enforcers
+ * `starci contexts anatomy`: judges contexts/ (anatomy-gate.ts) and generates contexts/index/ from the truths (truth-index.ts) and the slices
+ * of the anatomy (`project/anatomy-<side>.md`, the app root and one side) from hfs/slots.yaml and rules.yaml. Its dry run (the default) exits
+ * 1 when a generated file differs from the generator or the gate finds a gap, and lists the rules judged only by planned enforcers
  * (information, never red); `--execute` rewrites them; `--slice` prints one slice. Runtime only.
  */
 export const contextsAnatomyVerb = defineVerb({
     path: ["contexts", "anatomy"],
     runtimeOnly: true,
-    summary: "judge the knowledge tree and its generated files (the anatomy slices per side, the pages of contexts/grammar and contexts/update, the index of choices of each Grammar family) against hfs/slots.yaml and rules.yaml (drift or a gap exits 1); --execute regenerates them, --slice prints one slice",
+    summary: "judge contexts/: each truth asks one question and answers it once, every name of a truth or a command leads to one, contexts/index/ and the anatomy slices are as generated (drift or a gap exits 1); --execute writes the generated files, --slice prints one slice",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/contexts-anatomy",
     flags: {
-        execute: { kind: "boolean", summary: "rewrite the slices, the pages of contexts/grammar and contexts/update and the indexes of choices (default: a dry run that exits 1 when one differs from the generator, or a slot rule code or a rule leaves a gap)" },
+        execute: { kind: "boolean", summary: "write contexts/index/ and the slices (default: a dry run that exits 1 when one differs from the generator or the gate finds a gap)" },
         slice: { kind: "boolean", summary: "print the slice of one side (the app root plus that side), as a task reads it" },
+        only: { kind: "string", summary: "judge one folder of contexts/ (code/be/error): its gaps alone, no generated file" },
         side: { kind: "string", summary: "the side of --slice: be or fe" },
     },
     run: (context, flags) => {
@@ -162,7 +155,8 @@ export const contextsAnatomyVerb = defineVerb({
             return Promise.resolve({ data: { file: join(knowledge, "project", sliceFile(flags.side)), mode: "print", verdict: "printed", dangling: [], files: [], gaps: [], planned: [] } satisfies AnatomyData, message: text })
         }
         const dangling = [...slotRuleGaps(knowledge).keys()]
-        const gate = judgeAnatomy(knowledge)
+        const gate = gapsOf(judgeAnatomy(knowledge, context.verbs), flags.only)
+        if (flags.execute && flags.only !== undefined) throw new Refusal("FLAGS_EXCLUSIVE", "--only judges one folder; the index is written whole")
         if (flags.execute) {
             const files = regenerateContexts(knowledge).map((path): GeneratedFile => ({ file: join(knowledge, "..", path), verdict: "written", firstDifference: null }))
             const wrote = `wrote ${String(files.length)} generated file(s): ${files.map((item) => item.file).join(", ")}`
@@ -171,6 +165,7 @@ export const contextsAnatomyVerb = defineVerb({
                 message: `${files.length === 0 ? "every generated file already matches the generator" : wrote}${gateNote(gate)}`,
             })
         }
-        return Promise.resolve(checkAnatomy(file, wholeFiles(knowledge), dangling, gate))
+        const whole = flags.only === undefined ? wholeFiles(knowledge) : []
+        return Promise.resolve(checkAnatomy(file, whole, flags.only === undefined ? staleIndex(knowledge, whole) : [], dangling, gate))
     },
 })

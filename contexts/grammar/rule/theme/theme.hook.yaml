@@ -1,7 +1,4 @@
-id: theme.hook
 ask: Does the Grammar publish a hook for one component's look?
-scope: every grammar
 answer: No. An app sets public tokens and every part follows; it may also set nothing. No token is one an app must set.
 why: An app can theme every component with HeroUI's tokens alone.
 held: [review]
-view: { page: theme-contract.md, heading: Hard boundaries, order: 21 }

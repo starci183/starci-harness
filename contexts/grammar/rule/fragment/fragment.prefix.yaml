@@ -1,6 +1,3 @@
-id: fragment.prefix
 ask: How does a Fragment stylesheet name what it defines?
-scope: every grammar
 answer: With the kebab name of its file. Every top-level selector starts with that class, and so does every `@keyframes`, `@property` and custom property; in `site.fragment.css` the prefix is `site`.
 held: [starci/fragment-scope]
-view: { page: common.md, heading: The Fragment stylesheet, order: 91 }

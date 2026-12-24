@@ -1,17 +1,16 @@
-id: date-field
-ask: What does HeroUI's DateField ship, and where does the Grammar depart?
-component: DateField
-keep:
-  - 'the segments'
-  - 'the field frame'
-mayChange:
-  - 'fill, border'
-wrappers:
-  - file: core/leaf/DateField/index.tsx
-    wraps: [ DateField ]
-    overrides:
-      - kind: slot
-        target: ".date-input-group"
-        rule: starci-grammar/one-control-size
-        reason: "one control height (token.size) and the field corner (RADIUS-9)"
-view: { page: heroui.md, heading: Input, order: 215 }
+ask: What does the Grammar keep and change of HeroUI's DateField?
+data:
+  component: DateField
+  keep:
+    - 'the segments'
+    - 'the field frame'
+  mayChange:
+    - 'fill, border'
+  wrappers:
+    - file: core/leaf/DateField/index.tsx
+      wraps: [ DateField ]
+      overrides:
+        - kind: slot
+          target: ".date-input-group"
+          rule: starci-grammar/one-control-size
+          reason: "one control height (grammar/token/size) and the field corner (RADIUS-9)"

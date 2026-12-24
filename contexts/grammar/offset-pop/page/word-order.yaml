@@ -1,12 +1,10 @@
-id: offset-pop.page.word-order
 ask: What does a question screen hold when the answer is an order?
-scope: offset-pop
-title: Word order
-job: put known pieces in order
-screen: job
-answer: "The screen of `offset-pop.page.practice`: what has to be said stays above, and a `TokenBank` takes the place of the keys."
-pictures:
-  - { says: asked, 390: word-order.390.webp, 1440: word-order.1440.webp }
-  - { says: right, 390: word-order-right.390.webp, 1440: word-order-right.1440.webp }
-code: [packages/grammar/src/stories/pages/offset-pop/order.tsx]
-view: { page: offset-pop/layout.md, heading: Word order, order: 1030 }
+answer: "The screen of `grammar/offset-pop/page/practice`: what has to be said stays above, and a `TokenBank` takes the place of the keys."
+data:
+  title: Word order
+  job: put known pieces in order
+  screen: job
+  pictures:
+    - { says: asked, 390: word-order.390.webp, 1440: word-order.1440.webp }
+    - { says: right, 390: word-order-right.390.webp, 1440: word-order-right.1440.webp }
+  code: [packages/grammar/src/stories/pages/offset-pop/order.tsx]

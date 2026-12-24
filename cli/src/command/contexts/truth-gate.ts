@@ -1,164 +1,238 @@
-import { existsSync, readdirSync } from "node:fs"
-import { join, relative } from "node:path"
-import { EVERY_GRAMMAR, TRUTH_AREAS } from "../../shared/truth-tree.js"
-import type { TruthTree, Truth, TruthFault } from "../../shared/truth-tree.js"
-import { placesOf } from "./truth-views.js"
+import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { join, posix, relative } from "node:path"
+import { DOMAINS, ROOT_ROLE, namesOf } from "../../shared/truth-tree.js"
+import type { LawData, Truth, TruthFault, TruthTree } from "../../shared/truth-tree.js"
+import { commandFindings } from "./truth-commands.js"
+import type { AnyVerb } from "../../shared/verb.js"
 
 /**
- * Judges the truths of contexts/grammar and contexts/update: one file holds one truth, and nobody writes it a second time. A page of those folders that the
- * generator does not write, a file that is not its form, a question asked or answered twice, a file too long for one truth and a
- * reference that names nothing are each one finding. Pure over the disk.
+ * Judges the truths of contexts/: one file asks one question and answers it in one way, nobody writes it a second time, and every name it
+ * or another file of the harness uses for a truth leads to one. Each fault is one finding. Pure over the disk.
  */
 
 /** What is wrong, by kind; anatomy-gate.ts gives each its code. */
 export interface TruthFinding extends TruthFault {
-    readonly kind: "truth-form" | "truth-twice" | "truth-long" | "truth-see" | "page-by-hand" | "look-pair" | "brief"
+    readonly kind: "truth-form" | "truth-twice" | "truth-long" | "truth-see" | "page-by-hand" | "look-pair" | "index" | "constraint" | "command-unknown" | "command-unnamed"
 }
 
-/** The most lines of one truth; a role, a vendor component and a model page hold a table of data. */
-const MAX_LINES = 40
-/** A moment is a list of steps. */
-const MOMENT_LINES = 60
-const LONG_KINDS: ReadonlySet<string> = new Set(["role", "vendor", "page"])
+/** The most lines of a truth, and of one with steps or data; a constraint is a list as short as a truth. */
+const MAX_LINES = { truth: 40, listed: 60 } as const
+/** The most folders between a domain and a file. */
+const MAX_FOLDERS = 3
 /** Two answers that share this part of the shorter one's word runs say the same. */
 const SAME_SHARE = 0.6
 const RUN = 5
 const MIN_RUNS = 12
 
-/** A role is named by its title, a law by its sentence; the brief asks nothing. */
-const NO_ASK: ReadonlySet<string> = new Set(["role", "law", "domain", "job"])
-
-const finding = (kind: TruthFinding["kind"], file: string, detail: string): TruthFinding => ({ kind, file, detail })
+export const finding = (kind: TruthFinding["kind"], file: string, detail: string): TruthFinding => ({ kind, file, detail })
 
 const wordsOf = (text: string): string[] => text.toLowerCase().match(/[a-z0-9][a-z0-9-]*/g) ?? []
 
-/** Who a truth holds for: every grammar, or one family (a law or a family folder names it). */
-const scopeOf = (truth: Truth, families: readonly string[]): string => {
-    if (truth.family !== undefined) return truth.family
-    const said = truth.doc.scope
-    return said !== undefined && families.includes(said) ? said : EVERY_GRAMMAR
+/** Whether two truths can say one thing twice: two families of the Grammar never do, each answers for itself. */
+const meet = (left: Truth, right: Truth): boolean => left.family === undefined || right.family === undefined || left.family === right.family
+
+const NAME = /^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*|R\d+|DNA(?:-[A-Z0-9]+)+)$/
+
+/** What is wrong with the way a truth answers. */
+const answerFault = ({ doc, kind }: Truth): string | undefined => {
+    if (kind === "choice") return undefined
+    const ways = (["rows", "free", "do", "data"] as const).filter((way) => doc[way] !== undefined)
+    if (ways.length > 1) return `answers by ${ways.map((way) => `\`${way}\``).join(" and ")}: a truth answers one question in one way, so split it`
+    if (ways.length === 0 && doc.answer === undefined) return "answers nothing: write `answer`, `rows`, `free`, `do` or `data`"
+    if (doc.answer !== undefined && (ways[0] === "free" || ways[0] === "do")) return `has an \`answer\` beside \`${ways[0]}\`: the closed part is a truth of its own`
+    return doc.never !== undefined && doc.do === undefined ? "says `never` without `do`: what is forbidden for itself is an `answer`" : undefined
 }
 
-/** Whether two truths can say one thing twice: both hold in one grammar. */
-const meet = (left: string, right: string): boolean => left === right || left === EVERY_GRAMMAR || right === EVERY_GRAMMAR
+const formFindings = (tree: TruthTree): TruthFinding[] =>
+    tree.truths.flatMap((truth) => {
+        const { doc, file, name, short } = truth
+        const ask = doc.ask
+        const answer = answerFault(truth)
+        const folders = name.split("/").length - 2
+        return [
+            ...(ask !== undefined && (ask.match(/\?/g)?.length !== 1 || !ask.endsWith("?")) ? [`asks "${ask}": one question with one question mark at its end; a second question is a second file`] : []),
+            ...(answer === undefined ? [] : [answer]),
+            ...(/\]\([^)]*\)/.test(JSON.stringify({ ...doc, data: undefined })) ? ["holds a Markdown link: name a truth by its path in backticks"] : []),
+            ...(NAME.test(short) ? [] : [`is named ${short}: a name is lower case with hyphens and says what is asked`]),
+            ...(folders > MAX_FOLDERS ? [`lies ${String(folders)} folders below its domain and may lie ${String(MAX_FOLDERS)}`] : []),
+        ].map((detail) => finding("truth-form", file, detail))
+    })
 
-const answerOf = (truth: Truth): string => [truth.doc.answer, ...(truth.doc.rows ?? []).flatMap((row) => [row.when, row.then]), truth.doc.law].filter((text) => typeof text === "string").join(" ")
+/** Whether the data is a table: every row answers the same question, so its length is no second question. */
+const isTable = (data: unknown): boolean => {
+    if (Array.isArray(data)) return true
+    return typeof data === "object" && data !== null && Object.values(data).some((value) => typeof value === "object" && value !== null)
+}
+
+const longFindings = (tree: TruthTree): TruthFinding[] => {
+    const long = (file: string, lines: number, most: number): TruthFinding[] => (lines <= most ? [] : [finding("truth-long", file, `has ${String(lines)} lines and may have ${String(most)}: it answers more than one question, so split it`)])
+    return [
+        ...tree.truths.filter(({ kind, doc }) => kind !== "choice" && !isTable(doc.data)).flatMap(({ file, lines, doc }) => long(file, lines, doc.do === undefined && doc.data === undefined ? MAX_LINES.truth : MAX_LINES.listed)),
+        ...tree.constraints.flatMap(({ file, lines }) => long(file, lines, MAX_LINES.truth)),
+    ]
+}
+
+const answerOf = ({ doc }: Truth): string => [doc.answer ?? "", ...(doc.rows ?? []).flatMap((row) => [row.when, row.then])].join(" ")
 
 const runsOf = (text: string): ReadonlySet<string> => {
     const words = wordsOf(text)
     return new Set(words.slice(0, Math.max(0, words.length - RUN + 1)).map((_, at) => words.slice(at, at + RUN).join(" ")))
 }
 
-const formFindings = (tree: TruthTree): TruthFinding[] =>
-    tree.truths.flatMap((truth) => {
-        const { doc, file, kind } = truth
-        const out: TruthFinding[] = []
-        const say = (detail: string): void => void out.push(finding("truth-form", file, detail))
-        if (doc.ask === undefined && !NO_ASK.has(kind)) say("has no `ask`: a truth answers one question, so write it")
-        if (doc.ask !== undefined && (doc.ask.match(/\?/g)?.length !== 1 || !doc.ask.trim().endsWith("?"))) say(`asks "${doc.ask}": one question with one question mark at its end; a second question is a second file`)
-        const answers = kind === "rule" || kind === "why" || kind === "look" || kind === "part"
-        if (answers && doc.answer === undefined && doc.rows === undefined) say("answers nothing: write `answer`, `rows` or both")
-        if (truth.family !== undefined && doc.scope !== truth.family) say(`says scope ${doc.scope ?? "nothing"}; it lies in the folder of ${truth.family}`)
-        if (kind === "rule" && truth.area === "grammar" && doc.scope !== EVERY_GRAMMAR && !tree.families.includes(doc.scope ?? "")) say(`says scope ${doc.scope ?? "nothing"}: write "${EVERY_GRAMMAR}" or one of ${tree.families.join(", ")}`)
-        if (kind === "law" && doc.scope !== "common" && !tree.families.includes(doc.scope ?? "")) say(`says scope ${doc.scope ?? "nothing"}: write common or one of ${tree.families.join(", ")}`)
-        if (/\]\([^)]*\)/.test(JSON.stringify(doc))) say("holds a Markdown link: name a truth by its id in backticks, any other page under `see`")
-        for (const place of placesOf(truth, tree)) {
-            if (typeof place === "string") say(place)
-            else if (place.under === place.heading) say(`stands under its own heading ${place.heading}`)
+/** A question asked twice where one reader meets both. */
+const askedTwice = (truths: readonly Truth[]): TruthFinding[] => {
+    const asked = new Map<string, Truth[]>()
+    return truths.flatMap((truth) => {
+        const ask = wordsOf(truth.doc.ask ?? "").join(" ")
+        if (ask === "") return []
+        const before = asked.get(ask) ?? []
+        asked.set(ask, [...before, truth])
+        return before.filter((other) => meet(truth, other)).map((other) => finding("truth-twice", truth.file, `asks what ${other.file} asks: keep one file and name its path`))
+    })
+}
+
+/** An answer given twice, found by the runs of words two truths share. */
+const answeredTwice = (truths: readonly Truth[]): TruthFinding[] => {
+    const holders = new Map<string, number[]>()
+    const counts = truths.map((truth, at) => {
+        const runs = runsOf(answerOf(truth))
+        for (const run of runs) holders.set(run, [...(holders.get(run) ?? []), at])
+        return runs.size
+    })
+    const shared = new Map<string, number>()
+    for (const held of holders.values()) for (const [at, left] of held.entries()) for (const right of held.slice(at + 1)) shared.set(`${String(left)} ${String(right)}`, (shared.get(`${String(left)} ${String(right)}`) ?? 0) + 1)
+    return [...shared].flatMap(([pair, runs]) => {
+        const [left = 0, right = 0] = pair.split(" ").map(Number)
+        const [first, second] = [truths[left], truths[right]]
+        const least = Math.min(counts[left] ?? 0, counts[right] ?? 0)
+        if (first === undefined || second === undefined || least < MIN_RUNS || runs / least < SAME_SHARE || !meet(first, second)) return []
+        return [finding("truth-twice", second.file, `answers in the words of ${first.file}: say it once and name its path`)]
+    })
+}
+
+const DOMAIN_NAMES = DOMAINS.join("|")
+/** A path that names a truth, a folder of truths or another file of contexts/, in backticks or with `contexts/` before it. */
+const NAMED = new RegExp(`\`((?:${DOMAIN_NAMES})/[\\w./-]*[\\w-](?::[\\w-]+)?)\`|\\bcontexts/([\\w./-]*[\\w-])`, "g")
+const PRINTED_NAME = /^(?:DNA(?:-[A-Z0-9]+)+|R\d+)$/
+
+/** Says of a name whether a truth, a folder of truths, a constraint, a page of the index or a file of the harness has it. */
+const resolver = (knowledge: string, tree: TruthTree): ((name: string) => boolean) => {
+    const known = new Set<string>(["index", "constraints"])
+    for (const truth of tree.truths) {
+        for (const name of namesOf(truth)) {
+            known.add(name)
+            for (const { row } of truth.doc.rows ?? []) if (row !== undefined) known.add(`${name}:${row}`)
         }
-        return out
-    })
-
-/** The pages truths stand on that no index names, so nobody ever sees them. */
-const unwrittenPages = (tree: TruthTree): TruthFinding[] => {
-    const known = new Set(tree.pages.map((page) => page.file))
-    const lost = new Map<string, Truth[]>()
-    for (const truth of tree.truths) for (const place of placesOf(truth, tree)) if (typeof place !== "string" && !known.has(place.page)) lost.set(place.page, [...(lost.get(place.page) ?? []), truth])
-    return [...lost].map(([page, truths]) => {
-        const area = truths[0]?.area ?? "grammar"
-        return finding("truth-form", `${area}/index.yaml`, `names no page ${page.slice(area.length + 1)} under \`views\`, on which ${String(truths.length)} truth(s) stand (${truths.slice(0, 3).map((truth) => truth.id).join(", ")}): add { page, title, intro } once its hand-written text is gone, or correct their \`view\``)
-    })
+        known.add(truth.file)
+        for (let at = posix.dirname(truth.file); at !== "."; at = posix.dirname(at)) known.add(at)
+    }
+    return (name) => {
+        const plain = name.replace(/^contexts\//, "").replace(/\/$/, "")
+        return known.has(plain) || existsSync(join(knowledge, plain)) || existsSync(join(knowledge, `${plain}.yaml`)) || existsSync(join(knowledge, "..", name))
+    }
 }
 
-const capOf = (truth: Truth): number => (truth.kind === "moment" ? MOMENT_LINES : MAX_LINES)
-
-const longFindings = (tree: TruthTree): TruthFinding[] =>
-    tree.truths
-        .filter((truth) => !LONG_KINDS.has(truth.kind) && truth.lines > capOf(truth))
-        .map((truth) => finding("truth-long", truth.file, `has ${String(truth.lines)} lines and a ${truth.kind} has at most ${String(capOf(truth))}: it answers more than one question, so split it`))
-
-/** A question asked twice, and an answer given twice, inside what one grammar reads. The pair of look files two families hold is one question by design. */
-const twiceFindings = (tree: TruthTree): TruthFinding[] => {
-    const seen = tree.truths.map((truth) => ({ truth, scope: scopeOf(truth, tree.families), ask: truth.doc.ask === undefined ? "" : wordsOf(truth.doc.ask).join(" "), runs: runsOf(answerOf(truth)) }))
-    return seen.flatMap((own, at) =>
-        seen.slice(0, at).flatMap((other) => {
-            if (!meet(own.scope, other.scope)) return []
-            if (own.ask !== "" && own.ask === other.ask) return [finding("truth-twice", own.truth.file, `asks what ${other.truth.file} asks: keep one file and name its id, ${other.truth.id}`)]
-            const least = Math.min(own.runs.size, other.runs.size)
-            if (least < MIN_RUNS) return []
-            const [small, large] = own.runs.size <= other.runs.size ? [own.runs, other.runs] : [other.runs, own.runs]
-            const shared = [...small].filter((run) => large.has(run)).length
-            return shared / least < SAME_SHARE ? [] : [finding("truth-twice", own.truth.file, `answers in the words of ${other.truth.file}: say it once and name its id, ${other.truth.id}`)]
-        }),
-    )
-}
-
-const DNA_ID = /^DNA-[A-Z0-9-]+$/
-
-/** `see` names a truth or an anchor of the tree; `held` names a law only when that law exists. */
-const seeFindings = (tree: TruthTree, resolves: (anchor: string) => boolean): TruthFinding[] => {
-    const ids = new Set(tree.truths.map((truth) => truth.id))
-    return tree.truths.flatMap((truth) => {
-        const lost = (truth.doc.see ?? []).filter((id) => !ids.has(id) && !resolves(id))
-        const laws = (truth.doc.held ?? []).filter((id) => DNA_ID.test(id) && !ids.has(id))
+/** `see` and the paths in a truth's words name what is there; `held` names a law or a rule only when it exists. */
+const nameFindings = (tree: TruthTree, isThere: (name: string) => boolean, isRule: (id: string) => boolean): TruthFinding[] =>
+    tree.truths.flatMap((truth) => {
+        const { doc, file, name } = truth
+        const said = JSON.stringify({ ...doc, see: undefined })
+        const inText = [...said.matchAll(NAMED)].flatMap((match) => match[1] ?? match[2] ?? [])
+        const held = (doc.held ?? []).map((one) => one.split(": ")[0] ?? "").filter((one) => PRINTED_NAME.test(one) && !isThere(one) && !isRule(one))
         return [
-            ...lost.map((id) => finding("truth-see", truth.file, `see names ${id}, which is no truth and no anchor \`starci contexts anchor\` knows`)),
-            ...laws.map((id) => finding("truth-see", truth.file, `held names ${id}, and law/ has no such file`)),
-            ...((truth.doc.see ?? []).includes(truth.id) ? [finding("truth-see", truth.file, "see names itself")] : []),
-        ]
+            ...(doc.see ?? []).filter((one) => !isThere(one) && !isRule(one)).map((one) => `see names ${one}, which is no truth and no file`),
+            ...[...new Set(inText)].filter((one) => !isThere(one)).map((one) => `names ${one}, which is no truth and no file`),
+            ...held.map((one) => `held names ${one}, which no file of contexts/ has`),
+            ...((doc.see ?? []).includes(name) ? ["see names itself"] : []),
+        ].map((detail) => finding("truth-see", file, detail))
     })
+
+/** A law names roles of the Grammar. */
+const roleFindings = (tree: TruthTree): TruthFinding[] => {
+    const roles = new Set([ROOT_ROLE, ...tree.truths.filter((truth) => truth.kind === "role").map((truth) => truth.short)])
+    return tree.truths
+        .filter((truth) => truth.kind === "law")
+        .flatMap((truth) => [(truth.doc.data as LawData).role].flat().filter((role) => !roles.has(role)).map((role) => finding("truth-see", truth.file, `names the role ${role}, and grammar/role/ has no such file`)))
 }
 
-/** The look files of the first family and of each other: the same names, each with the same question under the same heading. */
+/** The look files of the first family and of each other: the same names, each with the same question. */
 const lookFindings = (tree: TruthTree): TruthFinding[] => {
-    const [first, ...others] = tree.families.map((family) => ({ family, looks: new Map(tree.truths.filter((truth) => truth.family === family && truth.kind === "look").map((truth) => [truth.id.slice(`${family}.look.`.length), truth])) }))
+    const looksOf = (family: string): Map<string, Truth> => new Map(tree.truths.filter((truth) => truth.family === family && truth.kind === "look").map((truth) => [truth.file.slice(`grammar/${family}/look/`.length), truth]))
+    const [first, ...others] = tree.families.map((family) => ({ family, looks: looksOf(family) }))
     if (first === undefined) return []
-    const headingOf = (truth: Truth): string => placesOf(truth, tree).map((place) => (typeof place === "string" ? "" : place.heading)).join(", ")
+    const unpaired = (own: ReadonlyMap<string, Truth>, other: ReadonlyMap<string, Truth>, family: string): TruthFinding[] =>
+        [...own].filter(([name]) => !other.has(name)).map(([name, truth]) => finding("look-pair", truth.file, `has no pair grammar/${family}/look/${name}: every family says how it draws each thing`))
     return others.flatMap(({ family, looks }) => [
-        ...[...first.looks].filter(([name]) => !looks.has(name)).map(([name, truth]) => finding("look-pair", truth.file, `has no pair grammar/${family}/look/${name}.yaml: every family says how it draws each thing`)),
-        ...[...looks].filter(([name]) => !first.looks.has(name)).map(([name, truth]) => finding("look-pair", truth.file, `has no pair grammar/${first.family}/look/${name}.yaml: every family says how it draws each thing`)),
+        ...unpaired(first.looks, looks, family),
+        ...unpaired(looks, first.looks, first.family),
         ...[...looks].flatMap(([name, truth]) => {
             const pair = first.looks.get(name)
-            if (pair === undefined || (pair.doc.ask === truth.doc.ask && headingOf(pair) === headingOf(truth))) return []
-            return [finding("look-pair", truth.file, `asks or stands otherwise than ${pair.file}: the pair keeps one \`ask\` and one heading, only the answer differs`)]
+            return pair === undefined || pair.doc.ask === truth.doc.ask ? [] : [finding("look-pair", truth.file, `asks otherwise than ${pair.file}: the pair keeps one \`ask\`, only the answer differs`)]
         }),
     ])
 }
 
-/** The files of a tree that are neither a truth, a choice nor a page of the generator. */
-const strayFindings = (knowledge: string, area: (typeof TRUTH_AREAS)[number], tree: TruthTree, generated: ReadonlySet<string>): TruthFinding[] => {
-    if (!existsSync(join(knowledge, area, "index.yaml"))) return []
-    const files = readdirSync(join(knowledge, area), { recursive: true, withFileTypes: true })
-        .filter((entry) => entry.isFile() && /\.(?:md|ya?ml)$/.test(entry.name))
-        .map((entry) => relative(knowledge, join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
-    return files.flatMap((file) => {
-        if (file === `${area}/index.yaml` || generated.has(file) || tree.families.some((family) => file.startsWith(`grammar/${family}/pick/`))) return []
-        if (file.endsWith(".md")) return [finding("page-by-hand", file, `is written by hand: a page of contexts/${area} is a view of its truths, so write each truth as a yaml file, name the page under \`views\` of ${area}/index.yaml, then run \`starci contexts anatomy --execute\``)]
-        const read = tree.truths.some((truth) => truth.file === file) || tree.faults.some((fault) => fault.file === file)
-        return read ? [] : [finding("truth-form", file, "lies in no folder of a truth, so nobody reads it")]
-    })
+const filesUnder = (dir: string, accept: RegExp): string[] =>
+    existsSync(dir)
+        ? readdirSync(dir, { recursive: true, withFileTypes: true })
+              .filter((entry) => entry.isFile() && accept.test(entry.name) && !entry.parentPath.includes("node_modules"))
+              .map((entry) => join(entry.parentPath, entry.name).replaceAll("\\", "/"))
+        : []
+
+/** The pages written by hand, and the yaml files no reader takes. */
+const strayFindings = (knowledge: string): TruthFinding[] =>
+    filesUnder(knowledge, /\.(?:md|ya?ml)$/)
+        .map((path) => relative(knowledge, path).replaceAll("\\", "/"))
+        .flatMap((file) => {
+            const folder = file.split("/")[0] ?? ""
+            if (folder === "index") return []
+            if (file.endsWith(".md")) return [finding("page-by-hand", file, "is a page outside contexts/index/: write each truth of it as a yaml file of its domain and delete the page")]
+            return folder === "constraints" || (DOMAINS as readonly string[]).includes(folder) ? [] : [finding("truth-form", file, `lies in no domain: contexts/ holds ${DOMAINS.join("/, ")}/, constraints/ and index/`)]
+        })
+
+/** What outside contexts/ names a truth: what an agent, a person or a lint message reads; specs make up their own names. */
+const READERS: readonly (readonly [folder: string, accept: RegExp])[] = [
+    ["skills", /\.md$/],
+    ["infra", /\.(?:md|ya?ml)$/],
+    [".github", /\.(?:md|ya?ml|mts)$/],
+    ["cli/src", /(?<!\.test)\.ts$/],
+    ["packages", /(?<!\.spec|\.test|\.d|CHANGELOG)\.(?:ts|mts|tsx|css|md|ya?ml|json)$/],
+]
+const READER_FILES = ["AGENTS.md", "CONTRIBUTING.md", "README.md", "cli/README.md"]
+const CITED = /\bcontexts\/[\w./-]*[\w-]/g
+
+/** The names of contexts/ other files of the harness use that lead nowhere. */
+const readerFindings = (knowledge: string, isThere: (name: string) => boolean): TruthFinding[] => {
+    const root = join(knowledge, "..").replaceAll("\\", "/")
+    const files = [...READER_FILES.map((file) => `${root}/${file}`).filter((file) => existsSync(file)), ...READERS.flatMap(([folder, accept]) => filesUnder(join(root, folder), accept))]
+    return files
+        .filter((file) => !/\/dist\//.test(file))
+        .flatMap((file) => {
+            const lost = [...new Set((readFileSync(file, "utf8").match(CITED) ?? []).filter((name) => !isThere(name)))]
+            return lost.map((name) => finding("truth-see", `../${posix.relative(root, file)}`, `names ${name}, which is not there`))
+        })
 }
 
-/** Everything wrong with the truths under `knowledge` (contexts/). `generated` names the files the generator writes, relative to it; `resolves` says whether an anchor exists. */
-export const judgeTruths = (knowledge: string, tree: TruthTree, generated: ReadonlySet<string>, resolves: (anchor: string) => boolean): TruthFinding[] => {
+/** What the gate needs beside the tree: the commands of this build, and the rules hfs/rules.yaml still holds in one file. */
+export interface TruthContext {
+    readonly verbs: readonly AnyVerb[]
+    readonly isRule: (id: string) => boolean
+}
+
+/** Everything wrong with the truths under `knowledge` (contexts/) and with what the harness calls them. */
+export const judgeTruths = (knowledge: string, tree: TruthTree, { verbs, isRule }: TruthContext): TruthFinding[] => {
+    const isThere = resolver(knowledge, tree)
     return [
-        ...tree.faults.map((fault) => finding("truth-form", fault.file, fault.detail)),
+        ...tree.faults.map((fault) => finding(fault.file.startsWith("constraints/") ? "constraint" : "truth-form", fault.file, fault.detail)),
         ...formFindings(tree),
-        ...unwrittenPages(tree),
         ...longFindings(tree),
-        ...twiceFindings(tree),
-        ...seeFindings(tree, resolves),
+        ...askedTwice(tree.truths),
+        ...answeredTwice(tree.truths),
+        ...nameFindings(tree, isThere, isRule),
+        ...roleFindings(tree),
         ...lookFindings(tree),
-        ...TRUTH_AREAS.flatMap((area) => strayFindings(knowledge, area, tree, generated)),
+        ...strayFindings(knowledge),
+        ...readerFindings(knowledge, isThere),
+        ...commandFindings(tree, verbs),
     ]
 }

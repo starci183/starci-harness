@@ -63,7 +63,7 @@ export interface StepEdgeData extends Record<string, unknown> {
     dimmed: boolean
     /** The route ELK gave the edge, while the nodes stand where ELK put them. */
     route?: Route | undefined
-    /** The route begins on another edge's line (graph.shared-line): a junction dot there. */
+    /** The route begins on another edge's line (contexts/grammar/rule/ext/graph.shared-line): a junction dot there. */
     joinStart?: boolean
     /** The route ends on another edge's line, which carries the one arrowhead: a junction dot there and no arrowhead. */
     joinEnd?: boolean

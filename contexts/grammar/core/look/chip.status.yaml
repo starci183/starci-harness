@@ -1,6 +1,3 @@
-id: core.look.chip.status
 ask: How does a status mark without a chip look?
-scope: core
 answer: An inline status and a status tile stand on the soft ground of the state's tone, as Common draws them.
 see: [identity-mark.choose.status]
-view: { page: core/look.md, heading: Chip and status, order: 820 }

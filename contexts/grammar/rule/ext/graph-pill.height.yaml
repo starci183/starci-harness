@@ -1,5 +1,2 @@
-id: graph-pill.height
 ask: Why does a Badge on a graph's wire have a fixed height?
-scope: every grammar
 answer: The layout counts its box and the wire ends on it, so a pill that grew would part from its wire.
-view: { page: contract.md, heading: Workflow graph, order: 20 }

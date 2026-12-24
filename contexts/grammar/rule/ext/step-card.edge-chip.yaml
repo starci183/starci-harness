@@ -1,7 +1,4 @@
-id: step-card.edge-chip
 ask: Whose tone does a chip on the edge of a step card take?
-scope: every grammar
 answer: "The node's, with the card's surface as its ground: the run status on the top edge, the triggers on the bottom edge. A chip inside the card is
   an ordinary chip with its own tone."
-see: [ tone.by-ground ]
-view: { page: contract.md, heading: Workflow graph, order: 10 }
+see: [ grammar/rule/paint/tone.by-ground ]

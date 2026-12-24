@@ -1,28 +1,27 @@
-id: calendar
-ask: What does HeroUI's Calendar ship, and where does the Grammar depart?
-component: Calendar
-keep:
-  - 'the grid roles'
-  - 'the states of the selected day and of today'
-mayChange:
-  - 'the paint of a cell'
-wrappers:
-  - file: core/branch/Calendar/index.tsx
-    wraps: [ Calendar ]
-    overrides:
-      - kind: style
-        target: "Calendar.Cell:block-size"
-        reason: "full-width calendar cells scale to Grammar control height"
-      - kind: style
-        target: "Calendar.Cell:background"
-        reason: "loading calendar cell paints Grammar surface-secondary skeleton geometry"
-      - kind: style
-        target: "Calendar.Cell:border"
-        reason: "loading calendar cell keeps a transparent inner border to separate skeleton cells without shifting geometry"
-      - kind: style
-        target: "Calendar.Cell:color"
-        reason: "loading calendar cell hides day numerals beneath skeleton geometry"
-      - kind: style
-        target: "Calendar.Cell:radius"
-        reason: "loading calendar cell matches Grammar --grammar-radius-item skeleton corner role"
-view: { page: heroui.md, heading: Select, order: 265 }
+ask: What does the Grammar keep and change of HeroUI's Calendar?
+data:
+  component: Calendar
+  keep:
+    - 'the grid roles'
+    - 'the states of the selected day and of today'
+  mayChange:
+    - 'the paint of a cell'
+  wrappers:
+    - file: core/branch/Calendar/index.tsx
+      wraps: [ Calendar ]
+      overrides:
+        - kind: style
+          target: "Calendar.Cell:block-size"
+          reason: "full-width calendar cells scale to Grammar control height"
+        - kind: style
+          target: "Calendar.Cell:background"
+          reason: "loading calendar cell paints Grammar surface-secondary skeleton geometry"
+        - kind: style
+          target: "Calendar.Cell:border"
+          reason: "loading calendar cell keeps a transparent inner border to separate skeleton cells without shifting geometry"
+        - kind: style
+          target: "Calendar.Cell:color"
+          reason: "loading calendar cell hides day numerals beneath skeleton geometry"
+        - kind: style
+          target: "Calendar.Cell:radius"
+          reason: "loading calendar cell matches Grammar --grammar-radius-item skeleton corner role"

@@ -1,5 +1,2 @@
-id: core.look.button.on-grey
 ask: How does a quiet button stay visible on a grey ground?
-scope: core
 answer: On a card message, a card inside a surface or an `Inset` a `border` button is white, `--surface`, as the grey fill would vanish there.
-view: { page: core/look.md, heading: Button, order: 515 }

@@ -11,10 +11,10 @@ import { isRuleId } from "../../shared/rule-paths.js"
  *   the heading opens with;
  * - a yaml entry's `id:` value, when it names a rule or a decision (isAnchorId); an id that names a record (`card`,
  *   `button-group`) is a record key;
- * - else the fallback: the file and the GitHub slug of the heading (`contexts/ui/components/tabs.md#choose`), or the file and
+ * - else the fallback: the file and the GitHub slug of the heading (`CONTRIBUTING.md#commits`), or the file and
  *   the yaml key, with the record key of an entry (`contexts/checks/quality.yaml#profiles.app`,
  *   `contexts/stack/fe.yaml#concerns.data`);
- * - a truth of contexts/grammar or contexts/update (shared/truth-tree.ts): the id its place gives it, `role.card`, `core.look.button`.
+ * - a truth of contexts/ (shared/truth-tree.ts): its path, `grammar/role/card`, and the other names it answers to.
  */
 
 // The suffix starts at its `{#`; the blanks before it are trimmed with the heading text.
@@ -73,29 +73,6 @@ export const headingId = (text: string): string | undefined => {
     const ruled = tokens.filter(isRuleId)
     const opening = ruled[0]
     return ruled.find((token) => /\d/.test(token)) ?? (opening !== undefined && text.startsWith(opening) && UPPER_ID.test(opening) ? opening : undefined)
-}
-
-const CHOICE_LINE = /^Choice `([^`]+)`:/
-const TABLE_ROW = /^\|\s*([a-z0-9][a-z0-9-]*)\s*\|/
-
-/**
- * The Choice ids a section's body declares, as contexts/ui/components pages write them: ``Choice `tabs.choose.level`: ...``
- * names the decision, and each row of the table under it names an answer, `tabs.choose.level:page`.
- */
-export const choiceIds = (body: string): string[] => {
-    const ids: string[] = []
-    let current: string | undefined
-    for (const line of body.split("\n")) {
-        const choice = CHOICE_LINE.exec(line)?.[1]
-        if (choice !== undefined) {
-            current = isDottedId(choice) ? choice : undefined
-            if (current !== undefined) ids.push(current)
-            continue
-        }
-        const row = current === undefined ? undefined : TABLE_ROW.exec(line)?.[1]
-        if (current !== undefined && row !== undefined && row !== "row") ids.push(`${current}:${row}`)
-    }
-    return ids
 }
 
 /** The anchors one heading carries: the primary (explicit, else its id, else the fallback) and the other forms it also resolves by. */

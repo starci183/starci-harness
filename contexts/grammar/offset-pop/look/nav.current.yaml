@@ -1,6 +1,3 @@
-id: offset-pop.look.nav.current
 ask: How is the current item of a rail or a pane list drawn?
-scope: offset-pop
 answer: In the `Sidebar` a soft pink ground, `--accent-soft`; another item under the pointer is blush.
 see: [sidebar.choose.places]
-view: { page: offset-pop/look.md, heading: Tabs and navigation, order: 915 }

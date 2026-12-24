@@ -150,7 +150,7 @@ export const StepEdge = ({ id, source, target, sourceX, sourceY, targetX, target
         { "data-edge-source": source, "data-edge-target": target },
         h(BaseEdge, { path, interactionWidth: 0 }),
         h("circle", { className: "starci-graph-edge-dot", cx: start[0], cy: start[1], r: DOT }),
-        // One arrowhead per target (graph.shared-line): an edge that ends on another edge's line draws a junction dot there instead.
+        // One arrowhead per target (contexts/grammar/rule/ext/graph.shared-line): an edge that ends on another edge's line draws a junction dot there instead.
         bareEnd
             ? null
             : joinEnd

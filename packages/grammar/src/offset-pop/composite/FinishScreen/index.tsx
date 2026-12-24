@@ -29,8 +29,8 @@ const Action = ({ action, variant }: { readonly action: TicketAction; readonly v
     : <Button variant={variant} size={variant === "primary" ? "lg" : "md"} width="fill" href={action.href}>{action.label}</Button>
 
 /**
- * COMPOSITE - `FinishScreen` (Offset Pop): the end of a lesson, a job screen with no navigation (TOON-9). Three things happen one after the other
- * within 1.8 s: the ticket is stamped, its stub tears off, the sticker lands (TOON-3, TOON-4). The buttons stand and answer from the first
+ * COMPOSITE - `FinishScreen` (Offset Pop): the end of a lesson, a job screen with no navigation (contexts/grammar/offset-pop/why/phone.places). Three things happen one after the other
+ * within 1.8 s: the ticket is stamped, its stub tears off, the sticker lands (contexts/grammar/offset-pop/why/motion.own, contexts/grammar/offset-pop/why/motion.kinds). The buttons stand and answer from the first
  * frame; reduced motion shows the last frame at once, and no fact lives in the motion alone.
  */
 export const FinishScreen = ({ title, ticket, album, earnedId, note, primaryAction, secondaryAction, labels }: FinishScreenProps) => {

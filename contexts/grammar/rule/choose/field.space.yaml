@@ -1,7 +1,4 @@
-id: field.space
 ask: Who sets the space around a field?
-scope: every grammar
 answer: The field sets label to control and control to help; its `Form`, form `Grid` or `Fieldset` sets field to field. A field never spaces itself
   from its neighbour.
 see: [ contexts/ui/components/field.md ]
-view: { page: contract.md, heading: Input, order: 40 }

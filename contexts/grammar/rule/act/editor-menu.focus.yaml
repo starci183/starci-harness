@@ -1,10 +1,7 @@
-id: editor-menu.focus
 ask: Where is focus while an editor's menu is open?
-scope: every grammar
 rows:
   - when: a `CaretMenu`
     then: "in the editor: a press on an entry keeps the caret, and the active entry scrolls into view"
   - when: a `SelectionToolbar`
     then: "in the toolbar once it is entered: arrow keys walk its icon controls, and `inlinePrompt` edits a value such as a link in place"
 held: [ DNA-COMMON-SELECTION-TOOLBAR-ROLE, DNA-COMMON-CARET-MENU-SURFACE ]
-view: { page: contract.md, heading: Editor menus (`CaretMenu` and `SelectionToolbar`), order: 10 }

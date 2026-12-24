@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AppFrame, BrokenPage, CheckoutPage, DetailPage, EmptyPage, FailedPage, FailedPartPage, FormPage, InboxPage, LandingPage, LessonPage, ListPage, LoadedPage, LoadingPage, OverviewPage, SettingsPage, SignInPage } from './pages/core/index.js';
 
-/** The whole pages of Core, one file each in src/stories/pages/core, inside the app's own frame; contexts/grammar/core/layout.md links each one with its picture and its reasons. */
+/** The whole pages of Core, one file each in src/stories/pages/core, inside the app's own frame; contexts/grammar/core/page links each one with its picture and its reasons. */
 const meta: Meta = { title: 'Page examples/Core', globals: { grammarFamily: 'core' }, parameters: { grammar: { bleed: true } } };
 export default meta;
 type Story = StoryObj;

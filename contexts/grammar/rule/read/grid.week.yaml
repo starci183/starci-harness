@@ -1,6 +1,3 @@
-id: grid.week
 ask: Which days does a week Grid take?
-scope: every grammar
 answer: Seven days in a row, in reading order, the empty ones too; the development check refuses another count. `Calendar` stays the control that
   selects a date.
-view: { page: contract.md, heading: Grid, order: 20 }

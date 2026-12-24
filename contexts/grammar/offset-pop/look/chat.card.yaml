@@ -1,5 +1,2 @@
-id: offset-pop.look.chat.card
 ask: What does a card message look like?
-scope: offset-pop
 answer: "A card to read: the surface in the ink outline, its keys below it, each on its own wall."
-view: { page: offset-pop/look.md, heading: Conversation, order: 1410 }

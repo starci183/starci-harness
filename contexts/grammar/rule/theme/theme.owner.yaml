@@ -1,6 +1,4 @@
-id: theme.owner
 ask: Who sets a value of the theme?
-scope: every grammar
 rows:
   - { when: "it is a colour: a surface, an ink, a line, the accent, a tone and its foreground", then: "the app, else the family's `theme.css`" }
   - { when: "it is the corner, `--radius`", then: "the app, else the family; it is the only corner an app sets, and every corner role follows" }
@@ -9,5 +7,4 @@ rows:
   - { when: "it is the brand colour of someone else, or the seed palette of generated initials", then: "the Grammar; it is identity, not theme" }
   - { when: "it is anything else: spacing, heights, targets, sizes, weights, tracking, durations", then: "Common" }
 held: [starci/theme-layer-shape, starci/no-grammar-private-token, starci/radius-role]
-see: [theme.soft-pair, root.mode, "contexts/project/brand.md#project-brand-5-one-module-loads-the-typeface-body-carries-it-and-the-app-serves-it"]
-view: { page: theme-contract.md, heading: Who sets a value, order: 30 }
+see: [grammar/rule/theme/theme.soft-pair, grammar/rule/root/root.mode, "contexts/project/brand.md#project-brand-5-one-module-loads-the-typeface-body-carries-it-and-the-app-serves-it"]

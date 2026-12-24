@@ -1,0 +1,12 @@
+ask: "What does a LayerStack show when the reader asks for less motion?"
+answer: "Under reduced motion a LayerStack is still, with every layer at full strength."
+data:
+  role: motion
+  measure:
+    kind: style
+    context: { reducedMotion: reduce }
+    op: "="
+    cases:
+      - { select: '[data-component="LayerStack"] .starci-core-layer-stack-layer', metric: opacity, value: "1" }
+      - { select: '[data-component="LayerStack"] .starci-core-layer-stack-picture', metric: animation-name, value: none }
+  owner: grammar/rule/motion/motion.static-first

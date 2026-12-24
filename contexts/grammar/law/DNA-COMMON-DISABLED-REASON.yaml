@@ -1,10 +1,10 @@
-id: DNA-COMMON-DISABLED-REASON
-scope: common
-role: button
-law: "Focus on a disabled Button shows its reason in a tooltip."
-measure:
-  kind: interaction
-  select: '[data-component="Button"]:is([disabled],[data-disabled="true"],[aria-disabled="true"])'
-  act: [ focus ]
-  then: { select: 'document [role="tooltip"]', kind: text, metric: text, op: "=", value: { fixture: disabledReason } }
-owner: button.disabled-reason
+ask: "How does a keyboard user learn why a button is disabled?"
+answer: "Focus on a disabled Button shows its reason in a tooltip."
+data:
+  role: button
+  measure:
+    kind: interaction
+    select: '[data-component="Button"]:is([disabled],[data-disabled="true"],[aria-disabled="true"])'
+    act: [ focus ]
+    then: { select: 'document [role="tooltip"]', kind: text, metric: text, op: "=", value: { fixture: disabledReason } }
+  owner: grammar/rule/act/button.disabled-reason

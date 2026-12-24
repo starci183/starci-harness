@@ -1,6 +1,4 @@
-id: offset-pop.part.speech.keyboard
 ask: How is a talk used from the keyboard?
-scope: offset-pop
 rows:
   - { when: "a bubble, a tag, a narration", then: takes no focus }
   - { when: "a reaction sticker with `onReact`, a `ReplyStrip` with `onPress`", then: a button }
@@ -8,4 +6,3 @@ rows:
   - { when: the tray's content changes while the focus is in it, then: the focus goes to its first control }
   - { when: the compose field, then: Enter sends }
 see: [speech.choose.tray]
-view: { page: offset-pop/part.md, heading: Speech, order: 460 }

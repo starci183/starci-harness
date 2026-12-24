@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs"
-import { join } from "node:path"
+import { join, posix } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
@@ -7,12 +7,10 @@ import { slotRuleGaps } from "./anatomy-render.js"
 import { CAPABILITIES_FILE, capabilityGaps } from "./capability-owners.js"
 import { judgeDnaIds, judgePicks, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
 import type { KnowledgeFinding } from "./knowledge-gates.js"
-import { briefPages, judgeBrief } from "../../command/contexts/brief.js"
+import { judgeIndex } from "../../command/contexts/truth-index.js"
 import { judgeTruths } from "../../command/contexts/truth-gate.js"
-import { isPickIndex } from "../../command/contexts/pick-index.js"
 import { readTruthTree } from "../../shared/truth-tree.js"
-import { anchorTable } from "./anchors.js"
-import { readCorpus } from "./corpus.js"
+import type { AnyVerb } from "../../shared/verb.js"
 
 /** The finding code of each gap. */
 export const GAP_CODES = {
@@ -27,7 +25,10 @@ export const GAP_CODES = {
     "truth-see": "ANATOMY_TRUTH_SEE",
     "page-by-hand": "ANATOMY_PAGE_BY_HAND",
     "look-pair": "ANATOMY_LOOK_PAIR",
-    brief: "ANATOMY_BRIEF",
+    index: "ANATOMY_INDEX",
+    constraint: "ANATOMY_CONSTRAINT",
+    "command-unknown": "ANATOMY_COMMAND_UNKNOWN",
+    "command-unnamed": "ANATOMY_COMMAND_UNNAMED",
     "rule-covers-missing": "ANATOMY_RULE_COVERS_MISSING",
     "rule-covers-duplicate": "ANATOMY_RULE_COVERS_DUPLICATE",
     "rule-engine-mismatch": "ANATOMY_RULE_ENGINE_MISMATCH",
@@ -222,20 +223,21 @@ const unresolvedPath = (knowledge: string, cited: string): string | undefined =>
 }
 
 /** The gaps of the truths (command/contexts/truth-gate.ts), its generated pages told apart from the ones a hand wrote. */
-const truthGaps = (knowledge: string): Gap[] => {
+const truthGaps = (knowledge: string, catalog: Catalog, verbs: readonly AnyVerb[]): Gap[] => {
     const tree = readTruthTree(knowledge)
-    const generated = new Set([...tree.pages.map((page) => page.file), ...briefPages(tree).map((page) => page.file), ...tree.families.map((family) => `grammar/${family}/pick.md`).filter(isPickIndex)])
-    const table = anchorTable(readCorpus(join(knowledge, "..")))
-    const resolves = (anchor: string): boolean => table.ids.has(anchor) || table.corpus.renderedSlugs.has(anchor) || table.corpus.files.includes(anchor)
-    return [...judgeTruths(knowledge, tree, generated, resolves), ...judgeBrief(knowledge, tree, resolves)].map((found) => gap(found.kind, `contexts/${found.file}`, `contexts/${found.file} ${found.detail}`))
+    const rules = new Set(catalog.rules.map((rule) => rule.id))
+    return [...judgeTruths(knowledge, tree, { verbs, isRule: (id) => rules.has(id) }), ...judgeIndex(tree)].map((found) => {
+        const file = found.file === "" ? "contexts" : posix.join("contexts", found.file)
+        return gap(found.kind, file, `${file} ${found.detail}`)
+    })
 }
 
 /**
  * The completeness gate of `contexts anatomy` (its dry run): every slot rule code resolves to a rule, every enforcer a rule names is of
  * a declared kind and every path its law cites resolves, and every rule is named by a page of the living knowledge. A rule may name no
- * enforcer (it is held by review); a rule whose every enforcer is `status: planned` is not a gap either: it is listed in `planned`.
+ * enforcer (it is held by review); `verbs` is the registry of this build, against which the commands the truths name are judged; a rule whose every enforcer is `status: planned` is not a gap either: it is listed in `planned`.
  */
-export const judgeAnatomy = (knowledge: string): GateVerdict => {
+export const judgeAnatomy = (knowledge: string, verbs: readonly AnyVerb[] = []): GateVerdict => {
     const catalog = readParsed(join(knowledge, "hfs", "rules.yaml"), catalogSchema)
     const red: Gap[] = []
     const planned: PlannedRule[] = []
@@ -260,6 +262,6 @@ export const judgeAnatomy = (knowledge: string): GateVerdict => {
     red.push(...capabilityGaps(join(knowledge, ".."), join(knowledge, CAPABILITIES_FILE)).map((found) => gap(found.kind, found.subject, found.detail)))
     const knowledgeFindings: KnowledgeFinding[] = [...judgeRuleDocs(knowledge), ...judgeUiFamilies(knowledge), ...judgePicks(knowledge), ...judgeDnaIds(knowledge)]
     red.push(...knowledgeFindings.map((finding) => gap(finding.kind, finding.subject, finding.detail)))
-    red.push(...truthGaps(knowledge))
+    red.push(...truthGaps(knowledge, catalog, verbs))
     return { red, planned }
 }

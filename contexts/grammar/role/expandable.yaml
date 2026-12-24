@@ -1,7 +1,8 @@
-id: expandable
-title: Expandable
-ui: ui/components/list-table.md
-renderers: [ Expandable ]
-states: [ closed, open ]
-grammarMayChange: [ "the ink of its text action, through tokens" ]
-lint: [ starci-grammar/tier-props ]
+ask: "What belongs to Expandable in every family?"
+data:
+  title: Expandable
+  renderers: [ Expandable ]
+  states: [ closed, open ]
+  grammarMayChange: [ "the ink of its text action, through tokens" ]
+held: [ starci-grammar/tier-props ]
+see: [ui/use/list-table]

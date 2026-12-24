@@ -1,9 +1,10 @@
-id: vault-graph
-title: Vault graph
-ui: ui/components/vault.md
-renderers: [ GraphView, KnowledgeGraph ]
-variants:
-  compact: { chosenBy: "app, from the place: the page or a side panel" }
-states: [ neighbours lit, node pinned, settings open, title cut ]
-grammarMayChange: [ "the paint of node and link, through tokens" ]
-lint: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]
+ask: "What belongs to Vault graph in every family?"
+data:
+  title: Vault graph
+  renderers: [ GraphView, KnowledgeGraph ]
+  variants:
+    compact: { chosenBy: "app, from the place: the page or a side panel" }
+  states: [ neighbours lit, node pinned, settings open, title cut ]
+  grammarMayChange: [ "the paint of node and link, through tokens" ]
+held: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]
+see: [ui/use/vault]

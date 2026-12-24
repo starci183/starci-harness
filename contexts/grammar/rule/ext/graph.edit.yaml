@@ -1,6 +1,3 @@
-id: graph.edit
 ask: What does an `editable` step canvas add to the graph a reader sees?
-scope: every grammar
 answer: A round plus on the middle of each line and a dot at each port to draw a road from. The layout stays the algorithm's, so no step is dragged, and
   without `editable` neither is drawn.
-view: { page: contract.md, heading: Workflow graph, order: 240 }

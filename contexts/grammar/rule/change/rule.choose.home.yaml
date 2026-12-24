@@ -1,6 +1,4 @@
-id: rule.choose.home
 ask: Where does a rule about the Grammar live?
-scope: every grammar
 rows:
   - { when: it is true of any use of the Grammar in an app, then: "`packages/eslint-grammar`" }
   - { when: it is true of any front end, then: "`packages/eslint-canon-fe`, or `packages/stylelint-canon` for CSS" }
@@ -8,4 +6,3 @@ rows:
   - { when: "it is true of what is rendered, and measurable", then: "a law of `contexts/grammar/law/`" }
 held: [review]
 see: [grammar/rule/lint/lint.one, grammar/rule/lint/lint.source, update/grammar/change-rule]
-view: { page: change.md, heading: Where things live, order: 60 }

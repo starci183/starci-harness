@@ -1,10 +1,7 @@
-id: chip.dot
 ask: When does a status carry a dot?
-scope: every grammar
 rows:
   - when: "the live state of a system process: an agent, a connection, a run, a sync, presence"
     then: "`Badge isDot`, or `StatusDot` when the dot stands alone, named by its `aria-label`"
   - when: a record's business status or result
     then: "`Badge tone`, without a dot"
 held: [ DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY ]
-view: { page: contract.md, heading: Chip, order: 30 }

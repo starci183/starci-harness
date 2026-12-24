@@ -1,45 +1,44 @@
-id: select
-ask: What does HeroUI's Select ship, and where does the Grammar depart?
-component: Select
-ships: >-
-  Its options are ListBox items as tall as the items of a menu, so every list of choices reads alike.
-keep:
-  - 'the required Trigger and Popover, the Value and the Indicator'
-  - 'the ListBox, Label and Description inside'
-mayChange:
-  - 'the paint of the trigger'
-  - 'the edge of the popover'
-  - 'the side of the indicator'
-wrappers:
-  - file: core/branch/Select/index.tsx
-    wraps: [ Description, Label, ListBox, Select, Spinner ]
-    overrides:
-      - kind: style
-        target: "Select.Trigger:shadow"
-        reason: "Core restores HeroUI's focus ring on the pill and compact triggers, which Common's shadow lock removes"
-      - { kind: slot, target: ".select", reason: "select root fills its form column track cleanly" }
-      - kind: slot
-        target: ".select__trigger"
-        rule: starci-grammar/one-control-size
-        reason: "one control height (token.size)"
-      - { kind: slot, target: ".select__value", reason: "select value truncates cleanly without widening its form column" }
-      - kind: slot
-        target: ".select__popover"
-        reason: "select popover binds Grammar overlay corner role and surface elevation"
-      - kind: style
-        target: "Select.Trigger:block-size"
-        rule: R320
-        reason: "a single-line field is as tall as an md control"
-      - kind: style
-        target: "Select.Trigger:radius"
-        reason: "select trigger uses Grammar --grammar-radius-item field corner role"
-      - kind: style
-        target: "Select.Trigger:padding"
-        reason: "select trigger uses Grammar spacing scale and mobile touch padding"
-      - kind: style
-        target: "Select.Trigger:background"
-        reason: "pill/compact Select appearances and SchemaForm writing state set surface ground"
-      - { kind: style, target: "Select.Trigger:border", reason: "SchemaForm missing-field state paints warning border" }
-      - { kind: style, target: "Select.Indicator:block-size", reason: "select caret uses Grammar text-icon size token" }
-      - { kind: style, target: "Select.Indicator:color", reason: "select caret uses Grammar --muted secondary ink" }
-view: { page: heroui.md, heading: Select, order: 240 }
+ask: What does the Grammar keep and change of HeroUI's Select?
+data:
+  component: Select
+  ships: >-
+    Its options are ListBox items as tall as the items of a menu, so every list of choices reads alike.
+  keep:
+    - 'the required Trigger and Popover, the Value and the Indicator'
+    - 'the ListBox, Label and Description inside'
+  mayChange:
+    - 'the paint of the trigger'
+    - 'the edge of the popover'
+    - 'the side of the indicator'
+  wrappers:
+    - file: core/branch/Select/index.tsx
+      wraps: [ Description, Label, ListBox, Select, Spinner ]
+      overrides:
+        - kind: style
+          target: "Select.Trigger:shadow"
+          reason: "Core restores HeroUI's focus ring on the pill and compact triggers, which Common's shadow lock removes"
+        - { kind: slot, target: ".select", reason: "select root fills its form column track cleanly" }
+        - kind: slot
+          target: ".select__trigger"
+          rule: starci-grammar/one-control-size
+          reason: "one control height (grammar/token/size)"
+        - { kind: slot, target: ".select__value", reason: "select value truncates cleanly without widening its form column" }
+        - kind: slot
+          target: ".select__popover"
+          reason: "select popover binds Grammar overlay corner role and surface elevation"
+        - kind: style
+          target: "Select.Trigger:block-size"
+          rule: R320
+          reason: "a single-line field is as tall as an md control"
+        - kind: style
+          target: "Select.Trigger:radius"
+          reason: "select trigger uses Grammar --grammar-radius-item field corner role"
+        - kind: style
+          target: "Select.Trigger:padding"
+          reason: "select trigger uses Grammar spacing scale and mobile touch padding"
+        - kind: style
+          target: "Select.Trigger:background"
+          reason: "pill/compact Select appearances and SchemaForm writing state set surface ground"
+        - { kind: style, target: "Select.Trigger:border", reason: "SchemaForm missing-field state paints warning border" }
+        - { kind: style, target: "Select.Indicator:block-size", reason: "select caret uses Grammar text-icon size token" }
+        - { kind: style, target: "Select.Indicator:color", reason: "select caret uses Grammar --muted secondary ink" }

@@ -4,128 +4,138 @@ import { parse } from "yaml"
 import { z } from "zod"
 
 /**
- * The one reader of the truths of `contexts/`: a truth is one yaml file that answers one question, and its folder says of which kind it
- * is. The `index.yaml` of a tree holds what stands once in it (its pages; for the Grammar the families and the package). Who shows the
- * truths (command/contexts/truth-views.ts), who judges them (command/contexts/truth-gate.ts), the DNA gate and the corpus read them here.
+ * The one reader of the truths of `contexts/`: a truth is one yaml file that answers one question, and its name is its path without
+ * `contexts/` and `.yaml` (`code/be/error/catch`). Who shows the truths (command/contexts/truth-index.ts), who judges them
+ * (command/contexts/truth-gate.ts), the DNA gate, the corpus and the edit hook read them here.
  *
- *   grammar/  rule/<topic>/<question>.yaml   role/<role>.yaml   law/<DNA-ID>.yaml   token/<group>.yaml   vendor/<component>.yaml
- *             <family>/{why,look,page,part}/<name>.yaml
- *   update/   rule/<question>.yaml   <harness|grammar|app>/<moment>.yaml   what to do at one moment of a change
- *   brief/    part/<domain>.yaml   what to read of one domain        job/<job>.yaml   the domains one job needs
+ *   <domain>/about.yaml              what the domain is about and what not; a folder below it may have one with its line for the index
+ *   <domain>/<folders>/<name>.yaml   one truth: a question, and `answer`, `rows`, `free`, `do` or `data`
+ *   constraints/<job>.yaml           what must be known before anything of one job is made
+ *   grammar/                         rule/<topic>/  role/  law/<DNA-ID>  token/  vendor/  <family>/{why,look,page,part}/, whose `data` code reads
+ *   <any>/pick/                      the choices between components, in the form of command/contexts/pick-files.ts
  */
 
-/** The folders of contexts/ that hold truths, each with an index.yaml. */
-export const TRUTH_AREAS = ["grammar", "update", "brief"] as const
-export type TruthArea = (typeof TRUTH_AREAS)[number]
+/** The folders of contexts/ that answer something; index/ and constraints/ answer nothing. */
+export const DOMAINS = ["every-task", "ui", "grammar", "code", "project", "hfs", "media", "lane", "package", "release", "machine", "harness", "update"] as const
+export type Domain = (typeof DOMAINS)[number]
 
-/** The kinds of truth every grammar shares, and the kinds one family holds: each is the name of its folder. */
-export const SHARED_KINDS = ["rule", "role", "law", "token", "vendor"] as const
-export const FAMILY_KINDS = ["why", "look", "page", "part"] as const
-/** The parts of update/, each a folder of moments. */
-export const MOMENT_AREAS = ["harness", "grammar", "app"] as const
-export type TruthKind = (typeof SHARED_KINDS)[number] | (typeof FAMILY_KINDS)[number] | "moment" | "domain" | "job"
+/** The folders of grammar/ every family shares, and the folders one family holds: each is the kind of its truths. */
+const SHARED_KINDS = ["rule", "role", "law", "token", "vendor"] as const
+const FAMILY_KINDS = ["why", "look", "page", "part"] as const
+/** A `moment` is a truth that says what to do, a `choice` a file of a pick/ folder; a `rule` is any other truth outside the Grammar. */
+export type TruthKind = (typeof SHARED_KINDS)[number] | (typeof FAMILY_KINDS)[number] | "moment" | "choice"
 
-/** The scope of a truth that no family owns. */
-export const EVERY_GRAMMAR = "every grammar"
+/** The role a law names for what every grammar mounts. */
+export const ROOT_ROLE = "root"
 
 const words = z.string().trim().min(1)
 const wordList = z.array(words).min(1)
 
-const placeSchema = z.strictObject({ page: words.optional(), heading: words.optional(), order: z.number().optional(), under: words.optional() })
-/** Where a truth is shown: a page of its tree (a page that starts with `update/` is one of update/, whatever tree the truth is of), a heading on it, its place under that heading, and the heading this one stands below. */
-export type ViewPlace = z.infer<typeof placeSchema>
+/** What the maker of a thing chooses, and the bounds of the choice. */
+const freedom = z.strictObject({ choose: words, within: z.union([words, wordList]) })
 
-const common = {
-    id: words,
-    ask: words.optional(),
-    scope: words.optional(),
+/** The steps of a procedure: a list, or a list for each part of it. */
+const steps = z.array(z.union([words, z.strictObject({ part: words, steps: wordList })])).min(1)
+
+/** The form of every truth. The gate holds what a schema cannot say: one question, one way to answer. */
+const truth = z.strictObject({
+    ask: words,
     answer: words.optional(),
-    rows: z.array(z.strictObject({ when: words, then: words })).min(1).optional(),
+    // `row` is the key a row is cited by from outside (`<name>:<row>`)
+    rows: z.array(z.strictObject({ row: words.optional(), when: words, then: words })).min(1).optional(),
+    free: freedom.optional(),
+    do: steps.optional(),
+    never: wordList.optional(),
+    data: z.unknown().optional(),
+    example: z.union([words, z.strictObject({ lang: words, code: words })]).optional(),
     why: words.optional(),
     held: wordList.optional(),
     see: wordList.optional(),
-    // the files a change to which has to know this truth, as globs from the root
+    // the files a change to which has to know this truth, as globs from the root; `edits`: words of which one stands in the edited text
     paths: wordList.optional(),
-    // what may be chosen freely and within which bounds; without it the answer is closed
-    free: words.optional(),
-    view: z.union([placeSchema, z.array(placeSchema).min(1)]).optional(),
-}
+    edits: wordList.optional(),
+    // the ids code and packages still cite it by
+    code: z.union([words, wordList]).optional(),
+})
+/** What a truth says; only a family's answers to a shared choice ask nothing. */
+export type TruthDoc = Omit<z.infer<typeof truth>, "ask"> & { readonly ask?: string | undefined }
+
+/** A choice of a pick/ folder, as far as an index shows it; pick-files.ts holds its form. A family's answers to a shared choice ask nothing. */
+const choice = z.looseObject({ ask: words.optional() })
 
 const override = z.strictObject({ kind: z.enum(["slot", "style", "default", "role"]), target: words, reason: words, rule: words.optional(), status: z.literal("proposed").optional() })
 const wrapper = z.strictObject({ file: words, wraps: z.array(words), delegates: z.record(z.string(), wordList).optional(), overrides: z.array(override).min(1).optional() })
+const picture = z.union([z.strictObject({ says: words.optional(), file: words }), z.strictObject({ says: words.optional(), "390": words, "1440": words })])
 
-/** What to open: the id of a truth, or a file from the root of the harness with an optional `#anchor`; `<app>/...` lies in the app's own repository. */
-const readingSchema = z.strictObject({ open: words, for: words.optional(), under: words.optional() })
-export type Reading = z.infer<typeof readingSchema>
-
-const plain = z.strictObject(common)
-const SCHEMAS = {
-    rule: plain,
-    why: plain,
-    look: plain,
-    part: plain,
+/** What code reads of a truth of the Grammar, by its kind. */
+const DATA = {
     role: z.strictObject({
-        ...common,
         title: words,
-        ui: words.optional(),
         renderers: wordList,
         variants: z.record(z.string(), z.strictObject({ chosenBy: words })).optional(),
         states: wordList.optional(),
         grammarMayChange: wordList.optional(),
-        dna: z.array(words).optional(),
-        lint: z.array(words).optional(),
     }),
     // the measure is the DNA gate's (core/quality/dna.ts), which reads its fields
-    law: z.strictObject({ ...common, role: z.union([words, wordList]), law: words, measure: z.record(z.string(), z.unknown()), owner: words, followUp: words.optional() }),
-    token: z.looseObject({ ...common, setBy: z.enum(["app", "family", "common"]).optional(), tokens: wordList.optional() }),
-    vendor: z.strictObject({ ...common, component: words.optional(), ships: words.optional(), keep: wordList.optional(), mayChange: wordList.optional(), wrappers: z.array(wrapper).min(1).optional() }),
+    law: z.strictObject({ role: z.union([words, wordList]), measure: z.record(z.string(), z.unknown()), owner: words, followUp: words.optional() }),
+    token: z.strictObject({ setBy: z.enum(["app", "family", "common"]).optional(), tokens: wordList }),
+    vendor: z.strictObject({ component: words.optional(), ships: words.optional(), keep: wordList.optional(), mayChange: wordList.optional(), wrappers: z.array(wrapper).min(1).optional() }),
     page: z.strictObject({
-        ...common,
         title: words.optional(),
         job: words.optional(),
         screen: words.optional(),
-        pictures: z.array(z.union([z.strictObject({ says: words.optional(), file: words }), z.strictObject({ says: words.optional(), "390": words, "1440": words })])).min(1).optional(),
+        pictures: z.array(picture).min(1).optional(),
         code: wordList.optional(),
         regions: z.array(z.strictObject({ region: words, place: words, why: words })).min(1).optional(),
     }),
-    moment: z.strictObject({
-        ...common,
-        title: words,
-        when: words,
-        do: z.array(z.union([words, z.strictObject({ part: words, steps: wordList })])).min(1),
-        never: wordList.optional(),
-        // words of which one stands in the edited text before `paths` names this moment
-        edits: wordList.optional(),
-    }),
-    // a domain of the brief: what an agent opens for one part of the work
-    domain: z.strictObject({
-        id: words,
-        title: words,
-        covers: words,
-        not: words,
-        read: z.array(readingSchema).min(1),
-        moments: z.enum(MOMENT_AREAS).optional(),
-        order: z.number(),
-    }),
-    // a job names the domains it needs, in reading order
-    job: z.strictObject({ id: words, when: words, parts: z.array(words).min(1).max(3), order: z.number() }),
 } as const
 
-/** The content of a truth's file: what every kind has, and the fields of its own kind. */
-export type TruthDoc = z.infer<typeof plain> & Readonly<Record<string, unknown>>
+export type RoleData = z.infer<(typeof DATA)["role"]>
+export type LawData = z.infer<(typeof DATA)["law"]>
+export type TokenData = z.infer<(typeof DATA)["token"]>
+export type VendorData = z.infer<(typeof DATA)["vendor"]>
 
-/** One truth: its full id (unique in the tree), its file, and what the file says. */
+/** What a job needs to know, where that is found (a domain or a folder of one), and what a missing answer does to the job. */
+const constraint = z.strictObject({
+    when: words,
+    paths: wordList.optional(),
+    needs: z.array(z.strictObject({ know: words, where: words, missing: z.enum(["stop", "leave"]) })).min(1),
+})
+
+/**
+ * The head of a folder: `holds` is its line in the index, `not` what a reader looks for here and finds elsewhere. `slots` and `files` tie a
+ * topic of code/ to hfs/slots.yaml; `families` names the families of the Grammar, each a folder of it.
+ */
+const about = z.strictObject({
+    holds: words,
+    not: words.optional(),
+    slots: wordList.optional(),
+    files: z.array(z.looseObject({ slot: words.optional() })).optional(),
+    families: wordList.optional(),
+})
+export type About = z.infer<typeof about>
+
+/** One truth: its name, its file, and what the file says. */
 export interface Truth {
-    readonly area: TruthArea
+    readonly domain: Domain
     readonly kind: TruthKind
-    /** The family that owns it; undefined for a truth of every grammar. */
+    /** The grammar family that owns it; undefined for a truth of every grammar and outside the Grammar. */
     readonly family: string | undefined
-    /** The id everybody else names it by: `tone.by-ground`, `role.card`, `DNA-COMMON-...`, `core.look.button`. */
-    readonly id: string
+    /** Its path from contexts/ without `.yaml`: what a truth, a skill or a message names it by. */
+    readonly name: string
+    /** Its file name without `.yaml`: what a lint or a measurement prints for a law, a rule of hfs or a choice. */
+    readonly short: string
     /** Its file, relative to contexts/. */
     readonly file: string
     readonly lines: number
     readonly doc: TruthDoc
+}
+
+/** One file of constraints/: the job's name and what it needs. */
+export interface Constraint extends z.infer<typeof constraint> {
+    readonly job: string
+    readonly file: string
+    readonly lines: number
 }
 
 /** One fault of the tree: where, and what to write instead. */
@@ -134,80 +144,33 @@ export interface TruthFault {
     readonly detail: string
 }
 
-/** A page the generator writes: its path from contexts/, its title and the sentence under it. */
-export interface ViewPage {
-    readonly area: TruthArea
-    readonly file: string
-    readonly title: string
-    readonly intro: string | undefined
-}
-
-const indexSchema = z.looseObject({
-    schema: z.enum(["starci/grammar", "starci/update", "starci/brief"]),
-    title: words.optional(),
-    intro: words.optional(),
-    grammars: wordList.optional(),
-    kinds: z.record(z.string(), words).default({}),
-    views: z.array(z.strictObject({ page: words, title: words, intro: words.optional() })).default([]),
-})
-
-/** The first page of the brief: its title and the sentence under it. */
-export interface BriefHead {
-    readonly title: string
-    readonly intro: string | undefined
-}
-
-/** The truths of every tree: the Grammar's families, the pages, the truths and what is wrong with their files. */
+/** The truths of every domain, the heads of their folders, the constraints, and what is wrong with their files. */
 export interface TruthTree {
     readonly families: readonly string[]
-    /** What each folder of grammar/ holds, in the words of its index.yaml. */
-    readonly kinds: Readonly<Record<string, string>>
-    readonly pages: readonly ViewPage[]
-    /** The head of contexts/brief/main.md; undefined where there is no brief. */
-    readonly brief: BriefHead | undefined
+    /** The head of each folder that has one, by its path from contexts/. */
+    readonly abouts: ReadonlyMap<string, About>
+    readonly constraints: readonly Constraint[]
     readonly truths: readonly Truth[]
     readonly faults: readonly TruthFault[]
 }
 
 const read = (file: string): string => readFileSync(file, "utf8").replaceAll("\r\n", "\n")
 
-/** The families `index.yaml` of a grammar folder names; none where there is no such file. */
+/** The families of the Grammar, as `<grammar>/about.yaml` names them; none where there is no such file. */
 export const grammarFamilies = (grammar: string): readonly string[] => {
-    const file = join(grammar, "index.yaml")
+    const file = join(grammar, "about.yaml")
     if (!existsSync(file)) return []
-    const parsed = indexSchema.safeParse(parse(read(file)))
-    return parsed.success ? (parsed.data.grammars ?? []) : []
+    const parsed = about.safeParse(parse(read(file)))
+    return parsed.success ? (parsed.data.families ?? []) : []
 }
 
-/** Where a file of update/ stands: a rule of the whole tree, or a moment of one part. */
-const MOMENT_FILE = /^(?:contexts\/)?update\/(?:rule|(harness|grammar|app))\/([^/]+)\.yaml$/
+/** Every file of contexts/ that is yaml and no truth, since code reads it whole and it holds many. */
+const MACHINE_DATA: ReadonlySet<string> = new Set(["hfs/rules.yaml", "hfs/slots.yaml", "hfs/harness.yaml"])
 
-/** Where a file of brief/ stands. */
-const BRIEF_FILE = /^(?:contexts\/)?brief\/(part|job)\/([^/]+)\.yaml$/
+/** Where a truth of the Grammar stands: its kind, or its family and kind. */
+const GRAMMAR_FILE = new RegExp(`^grammar/(?:(${SHARED_KINDS.join("|")})|([^/]+)/(${FAMILY_KINDS.join("|")}))/(?:[^/]+/)?[^/]+\\.yaml$`)
 
-/** Where a file of contexts/grammar stands: its kind, its family and its name. */
-const TRUTH_FILE = /^(?:contexts\/)?grammar\/(?:(rule)\/[^/]+|(role|law|token|vendor)|([^/]+)\/(why|look|page|part))\/([^/]+)\.yaml$/
-
-/** The full id the path of a truth gives it, `file` relative to contexts/ or to the harness root; undefined for a file that is no truth. */
-export const truthIdOf = (file: string): string | undefined => {
-    const moment = MOMENT_FILE.exec(file)
-    if (moment !== null) return ["update", moment[1], moment[2]].filter((part) => part !== undefined).join(".")
-    const brief = BRIEF_FILE.exec(file)
-    if (brief !== null) return `brief.${brief[1] === "job" ? "job." : ""}${brief[2] ?? ""}`
-    const match = TRUTH_FILE.exec(file)
-    if (match === null) return undefined
-    const [, rule, shared, family, kind, name = ""] = match
-    if (rule !== undefined || shared === "law") return name
-    if (shared !== undefined) return `${shared}.${name}`
-    // a law of a family that the code cites keeps its short id
-    return /^[A-Z][A-Z0-9]*-\d+$/.test(name) ? name : `${family ?? ""}.${kind ?? ""}.${name}`
-}
-
-/** The kinds whose files write their bare name as `id`: the folder says the rest. */
-const BARE: ReadonlySet<TruthKind> = new Set<TruthKind>(["role", "token", "vendor"])
-
-/** The id a file writes for itself. */
-const writtenId = (kind: TruthKind, id: string): string => (BARE.has(kind) ? id.slice(id.indexOf(".") + 1) : id)
+const isPick = (file: string): boolean => /^(?:ui|grammar\/[^/]+)\/pick\//.test(file)
 
 const yamlUnder = (dir: string): string[] =>
     existsSync(dir)
@@ -221,75 +184,79 @@ const issues = (error: z.ZodError): string => error.issues.map((issue) => `${iss
 
 const firstLine = (error: unknown): string => (error instanceof Error ? (error.message.split("\n")[0] ?? "") : String(error))
 
-/** Reads one file as the truth its place says it is, or gives its fault. */
-const readTruth = (path: string, place: Pick<Truth, "area" | "kind" | "family" | "file">): Truth | TruthFault => {
-    const { file, kind } = place
-    const id = truthIdOf(file)
-    if (id === undefined) return { file, detail: "lies in no folder of a truth: grammar/ holds rule/<topic>/, role/, law/, token/, vendor/ and <family>/{why,look,page,part}/, update/ holds rule/, harness/, grammar/ and app/, brief/ holds part/ and job/, each one level deep" }
-    const text = read(path)
+/** What the readers of the folders fill in together. */
+interface Gathered {
+    readonly knowledge: string
+    families: readonly string[]
+    readonly abouts: Map<string, About>
+    readonly constraints: Constraint[]
+    readonly truths: Truth[]
+    readonly faults: TruthFault[]
+}
+
+/** Reads one file and hands on what it says, or keeps its fault. */
+const take = <T>(into: Gathered, file: string, schema: z.ZodType<T>, use: (data: T, lines: number) => void): void => {
+    const text = read(join(into.knowledge, file))
     let raw: unknown
     try {
         raw = parse(text)
     } catch (error: unknown) {
-        return { file, detail: `is not YAML: ${firstLine(error)}` }
+        into.faults.push({ file, detail: `is not YAML: ${firstLine(error)}` })
+        return
     }
-    const result = SCHEMAS[kind].safeParse(raw)
-    if (!result.success) return { file, detail: issues(result.error) }
-    const doc: TruthDoc = result.data
-    if (doc.id !== writtenId(kind, id)) return { file, detail: `says id ${doc.id}; its folder and name say ${writtenId(kind, id)}` }
-    return { ...place, id, lines: text.trimEnd().split("\n").length, doc }
+    const parsed = schema.safeParse(raw)
+    if (parsed.success) use(parsed.data, text.trimEnd().split("\n").length)
+    else into.faults.push({ file, detail: issues(parsed.error) })
 }
 
-/** The index of a tree, its fault, or undefined where the tree is not there. */
-const readIndex = (knowledge: string, area: TruthArea): z.infer<typeof indexSchema> | TruthFault | undefined => {
-    const file = join(knowledge, area, "index.yaml")
-    if (!existsSync(file)) return undefined
-    const index = indexSchema.safeParse(parse(read(file)))
-    if (index.success && index.data.schema === `starci/${area}`) return index.data
-    return { file: `${area}/index.yaml`, detail: index.success ? `schema must be starci/${area}` : issues(index.error) }
+/** What a truth is by its place alone; undefined for a file of the Grammar in no folder of it. */
+const placeOf = (file: string, domain: Domain, families: readonly string[]): { readonly kind: TruthKind; readonly family: string | undefined } | undefined => {
+    if (isPick(file)) return { kind: "choice", family: domain === "grammar" ? file.split("/")[1] : undefined }
+    if (domain !== "grammar") return { kind: "rule", family: undefined }
+    const [whole, shared, family, own] = GRAMMAR_FILE.exec(file) ?? []
+    if (whole === undefined || (family !== undefined && !families.includes(family))) return undefined
+    return { kind: (shared ?? own) as TruthKind, family }
 }
 
-/** One folder of a tree and the kind of truth it holds. */
-interface TruthFolder {
-    readonly dir: string
-    readonly kind: TruthKind
-    readonly family?: string
-}
+const hasData = (kind: TruthKind): kind is keyof typeof DATA => kind in DATA
 
-const foldersOf = (area: TruthArea, families: readonly string[]): readonly TruthFolder[] => {
-    if (area === "brief") return [{ dir: "part", kind: "domain" }, { dir: "job", kind: "job" }]
-    if (area === "update") return [{ dir: "rule", kind: "rule" }, ...MOMENT_AREAS.map((dir) => ({ dir, kind: "moment" as const }))]
-    return [...SHARED_KINDS.map((kind) => ({ dir: kind, kind })), ...families.flatMap((family) => FAMILY_KINDS.map((kind) => ({ dir: `${family}/${kind}`, kind, family })))]
+/** Reads one yaml file of a domain by its place. */
+const takeFile = (into: Gathered, domain: Domain, file: string): void => {
+    if (MACHINE_DATA.has(file)) return
+    if (posix.basename(file) === "about.yaml") {
+        take(into, file, about, (head) => void into.abouts.set(posix.dirname(file), head))
+        return
+    }
+    const place = placeOf(file, domain, into.families)
+    if (place === undefined) {
+        into.faults.push({ file, detail: `lies in no folder of the Grammar: it holds ${SHARED_KINDS.join("/, ")}/ and <family>/{${FAMILY_KINDS.join(",")},pick}/` })
+        return
+    }
+    const name = file.replace(/\.yaml$/, "")
+    take(into, file, place.kind === "choice" ? (choice as unknown as z.ZodType<TruthDoc>) : truth, (doc, lines) => {
+        const data = hasData(place.kind) ? DATA[place.kind].safeParse(doc.data) : undefined
+        if (data?.success === false) into.faults.push({ file, detail: `data: ${issues(data.error)}` })
+        else into.truths.push({ domain, ...place, kind: doc.do === undefined ? place.kind : "moment", name, short: posix.basename(name), file, lines, doc })
+    })
 }
 
 /** Reads every truth of `knowledge` (contexts/). A file that is not its form is a fault and is left out. */
 export const readTruthTree = (knowledge: string): TruthTree => {
-    const truths: Truth[] = []
-    const faults: TruthFault[] = []
-    const pages: ViewPage[] = []
-    let families: readonly string[] = []
-    let kinds: Readonly<Record<string, string>> = {}
-    let brief: BriefHead | undefined
-    for (const area of TRUTH_AREAS) {
-        const index = readIndex(knowledge, area)
-        if (index === undefined) continue
-        if ("detail" in index && typeof index.detail === "string") {
-            faults.push({ file: `${area}/index.yaml`, detail: index.detail })
-            continue
-        }
-        const held = index as z.infer<typeof indexSchema>
-        if (area === "grammar") {
-            families = held.grammars ?? []
-            kinds = held.kinds
-        }
-        if (area === "brief") brief = { title: held.title ?? "Where to read", intro: held.intro }
-        pages.push(...held.views.map(({ page, title, intro }) => ({ area, file: posix.join(area, page), title, intro })))
-        for (const { dir, kind, family } of foldersOf(area, held.grammars ?? []))
-            for (const path of yamlUnder(join(knowledge, area, dir))) {
-                const found = readTruth(path, { area, kind, family, file: relative(knowledge, path).replaceAll("\\", "/") })
-                if ("detail" in found) faults.push(found)
-                else truths.push(found)
-            }
-    }
-    return { families, kinds, pages, brief, truths, faults }
+    const into: Gathered = { knowledge, families: grammarFamilies(join(knowledge, "grammar")), abouts: new Map(), constraints: [], truths: [], faults: [] }
+    const filesOf = (folder: string): string[] => yamlUnder(join(knowledge, folder)).map((path) => relative(knowledge, path).replaceAll("\\", "/"))
+    for (const domain of DOMAINS) for (const file of filesOf(domain)) takeFile(into, domain, file)
+    for (const file of filesOf("constraints")) take(into, file, constraint, (data, lines) => void into.constraints.push({ ...data, job: posix.basename(file, ".yaml"), file, lines }))
+    return into
 }
+
+/** The file names a lint, a measurement or an app names alone: a measured law, a rule of hfs, a choice (`select.choose.role`). */
+const PRINTED = /^(?:DNA-.+|R\d+|[\w-]+\.choose\.[\w.-]+)$/
+
+/** Every name a truth answers to: its path, its file name where that is named alone, and the code it still carries. A family's answer to a shared choice leaves the name to the choice. */
+export const namesOf = (truth: Truth): readonly string[] => {
+    const alone = PRINTED.test(truth.short) && truth.doc.ask !== undefined
+    return [truth.name, ...(alone ? [truth.short] : []), ...[truth.doc.code ?? []].flat()]
+}
+
+/** The rows of a truth that can be cited from outside, each by its key. */
+export const rowKeys = (truth: Truth): readonly string[] => (truth.doc.rows ?? []).flatMap(({ row }) => (row === undefined ? [] : [row]))

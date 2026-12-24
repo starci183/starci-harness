@@ -1,9 +1,0 @@
-answers: card.choose.role
-rows:
-  - row: whole
-    use: Ticket
-    how: "when the reader goes into it (a lesson, a round, a booking) and no `Journey` on the screen leads there; any other object stays a `SurfaceCard`"
-    not: { SurfaceCard: "flat, it does not say that something starts here" }
-    why: what is entered is a ticket, by its shape (TOON-2)
-    story: offset-pop-ticket--ready
-    check: "type: `action` required"

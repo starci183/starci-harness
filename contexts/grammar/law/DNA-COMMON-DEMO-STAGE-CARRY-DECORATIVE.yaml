@@ -1,6 +1,0 @@
-id: DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE
-scope: common
-role: motion
-law: "The card that DemoStageCarry moves is a picture, hidden from assistive technology."
-measure: { kind: attr, select: '[data-component="DemoStageCarry"]', metric: aria-hidden, op: "=", value: "true" }
-owner: demo.carry

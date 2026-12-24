@@ -1,5 +1,2 @@
-id: core.look.nav.contents
 ask: How does a folded `TableOfContents` look on a phone?
-scope: core
 answer: A white raised control.
-view: { page: core/look.md, heading: Tabs and navigation, order: 935 }

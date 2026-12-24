@@ -1,6 +1,3 @@
-id: graph.step-words
 ask: What happens to a step's words that do not fit?
-scope: every grammar
 answer: The step grows. A name and a description each wrap to two lines, then an ellipsis with the whole words in the tooltip; no word leaves its outline
   and no line stands empty.
-view: { page: contract.md, heading: Workflow graph, order: 110 }

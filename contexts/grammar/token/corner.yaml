@@ -1,14 +1,13 @@
-id: corner
 ask: Which corner roles does a component choose from?
-setBy: common
-tokens:
-  - --grammar-radius-round
-  - --grammar-radius-pill
-  - --grammar-radius-surface
-  - --grammar-radius-field
-  - --grammar-radius-item
-  - --grammar-radius-overlay
-  - --grammar-radius-chip
+data:
+  setBy: common
+  tokens:
+    - --grammar-radius-round
+    - --grammar-radius-pill
+    - --grammar-radius-surface
+    - --grammar-radius-field
+    - --grammar-radius-item
+    - --grammar-radius-overlay
+    - --grammar-radius-chip
 why: Which box takes which role is RADIUS-1 to RADIUS-9 of contexts/ui/presentation.md; every corner of a component is one of them.
 see: [ "contexts/ui/presentation.md#radius" ]
-view: { page: theme-contract.md, heading: Public tokens, order: 60 }

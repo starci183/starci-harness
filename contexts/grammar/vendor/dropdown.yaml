@@ -1,25 +1,24 @@
-id: dropdown
-ask: What does HeroUI's Dropdown ship, and where does the Grammar depart?
-component: Dropdown
-ships: >-
-  The root has no variant. A Section carries the separator, so a wrapper that draws sections without it breaks parity.
-keep:
-  - 'the menu roles'
-  - 'a Section with its Separator'
-  - 'danger for one item'
-  - 'the parts of a submenu'
-mayChange:
-  - 'the paint of an item'
-  - 'the side of the indicator'
-  - 'the size of the leading glyph'
-wrappers:
-  - file: core/branch/DropdownMenu/index.tsx
-    wraps: [ Description, Dropdown, Header, Kbd, Label, Separator, Switch ]
-    delegates: { Dropdown: [ Trigger ] }
-    overrides:
-      - kind: slot
-        target: ".dropdown__popover"
-        reason: "dropdown popover binds Grammar overlay corner role and surface elevation"
-      - { kind: slot, target: ".menu-item", reason: "a menu item is as tall as a control (token.size)" }
-      - { kind: slot, target: "submenu-indicator", reason: "submenu indicator aligns at the end of the menu row" }
-view: { page: heroui.md, heading: Dropdown, order: 310 }
+ask: What does the Grammar keep and change of HeroUI's Dropdown?
+data:
+  component: Dropdown
+  ships: >-
+    The root has no variant. A Section carries the separator, so a wrapper that draws sections without it breaks parity.
+  keep:
+    - 'the menu roles'
+    - 'a Section with its Separator'
+    - 'danger for one item'
+    - 'the parts of a submenu'
+  mayChange:
+    - 'the paint of an item'
+    - 'the side of the indicator'
+    - 'the size of the leading glyph'
+  wrappers:
+    - file: core/branch/DropdownMenu/index.tsx
+      wraps: [ Description, Dropdown, Header, Kbd, Label, Separator, Switch ]
+      delegates: { Dropdown: [ Trigger ] }
+      overrides:
+        - kind: slot
+          target: ".dropdown__popover"
+          reason: "dropdown popover binds Grammar overlay corner role and surface elevation"
+        - { kind: slot, target: ".menu-item", reason: "a menu item is as tall as a control (grammar/token/size)" }
+        - { kind: slot, target: "submenu-indicator", reason: "submenu indicator aligns at the end of the menu row" }

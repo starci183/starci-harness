@@ -1,8 +1,9 @@
-id: file-dropzone
-title: File dropzone
-ui: ui/components/upload.md
-renderers: [ FileDropzone ]
-variants:
-  image: { chosenBy: "app: one picture, whose frame is itself the drop zone" }
-states: [ idle, drag over, uploading, done, failed with a retry, disabled, loading ]
-grammarMayChange: [ the frame's edge and ground ]
+ask: "What belongs to File dropzone in every family?"
+data:
+  title: File dropzone
+  renderers: [ FileDropzone ]
+  variants:
+    image: { chosenBy: "app: one picture, whose frame is itself the drop zone" }
+  states: [ idle, drag over, uploading, done, failed with a retry, disabled, loading ]
+  grammarMayChange: [ the frame's edge and ground ]
+see: [ui/use/upload]

@@ -1,0 +1,19 @@
+ask: Who draws this date?
+look: [picked or only read, in a calendar cell or in words]
+rows:
+  - row: select
+    when: the reader picks a date
+    see: text-field.choose.date
+  - row: region
+    when: the date heads one cell of a schedule or a calendar and is only read
+    use: CalendarDay
+    how: "`label` is the full date in words; `isToday` comes from the app"
+    not: { Text: "today is no longer marked, and a machine cannot read the date" }
+    story: leaves-calendar-day--date-states
+    check: "type: a `value` with no hour, `label` required"
+  - row: prose
+    when: the date stands in a sentence, a row or a line of details
+    use: Text
+    how: "the words of the date, or how long ago"
+    not: { CalendarDay: "a cell's head inside a line of words" }
+    story: catalog-text--core-light

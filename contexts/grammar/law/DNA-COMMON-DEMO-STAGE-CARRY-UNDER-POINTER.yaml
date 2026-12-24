@@ -1,6 +1,0 @@
-id: DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER
-scope: common
-role: motion
-law: "A carried card lies above the scenes of a DemoStage and below its pointer."
-measure: { kind: style, select: '[data-component="DemoStageCarry"]', metric: z-index, op: "<", value: 40 }
-owner: demo.carry

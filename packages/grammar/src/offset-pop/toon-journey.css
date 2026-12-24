@@ -1,4 +1,4 @@
-/* Offset Pop, where the reader is: Journey (road and strip), Progress, Timeline. Laws: contexts/grammar/offset-pop/README.md, TOON-1 to TOON-9. */
+/* Offset Pop, where the reader is: Journey (road and strip), Progress, Timeline. Laws: contexts/grammar/offset-pop/why, contexts/grammar/offset-pop/why/material to contexts/grammar/offset-pop/why/phone.places. */
 @layer starci-grammar-offset-pop {
     /* ---------------------------------------------------------------- the drawings */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-art { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
@@ -77,7 +77,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop[data-grammar-step-state="error"][data-grammar-journey-card="true"] .starci-op-journey-body { border-style: dashed; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-action { display: flex; flex-direction: column; align-self: stretch; gap: 0.5rem; margin-block-start: 0.5rem; }
 
-    /* Loading: what is not here yet is dashed (TOON-2), in the ready shape. */
+    /* Loading: what is not here yet is dashed (contexts/grammar/offset-pop/why/shape), in the ready shape. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey[data-loading="true"] .starci-op-journey-body { align-items: stretch; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey[data-loading="true"] .starci-op-journey-stop[data-grammar-journey-card="true"] .starci-op-journey-body { border-style: dashed; box-shadow: none; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey[data-loading="true"] .starci-op-journey-head > :first-child { max-inline-size: 70%; }

@@ -1,6 +1,4 @@
-id: grid.kinds
 ask: What does each `kind` of Grid promise?
-scope: every grammar
 answer: A track layout named by what stands in it, never by a breakpoint or a column count. The DOM and focus order stay the reading order.
 rows:
   - when: "`cards`"
@@ -20,5 +18,4 @@ rows:
     then: seven day regions, an agenda in a narrow container and seven tracks from the medium width
   - when: "`week-summary`"
     then: the figures of seven days, in one, four, then seven tracks
-see: [ grid.choose.content, field.row ]
-view: { page: contract.md, heading: Grid, order: 10 }
+see: [ grid.choose.content, grammar/rule/choose/field.row ]

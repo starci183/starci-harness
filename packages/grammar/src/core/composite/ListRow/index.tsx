@@ -89,7 +89,7 @@ export type ListRowProps = NoChildren & {
 
 const Leading = ({ leading }: { readonly leading: ItemLeading }) => {
     if (leading.avatar !== undefined) return <Avatar {...leading.avatar} size={leading.size ?? "md"} isDecorative />
-    // A number is always the round 20 item tile, a pressable row included; 40 is for an icon (tile.size).
+    // A number is always the round 20 item tile, a pressable row included; 40 is for an icon (contexts/grammar/rule/size/tile.size).
     if (leading.step !== undefined) return <IconTile step={leading.step} tone={leading.tone ?? "neutral"} size="item" />
     if ("image" in leading && leading.image !== undefined) {
         if (leading.activity !== undefined) return <IconTile image={leading.image} activity={leading.activity} />

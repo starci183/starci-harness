@@ -1,6 +1,4 @@
-id: component.need
 ask: Does a new component enter the Grammar?
-scope: every grammar
 answer: Only when every row is answered and none sends you elsewhere.
 rows:
   - { when: "a component already does this job (search `src/core/<tier>`, `contexts/ui/pick/` and the Choose tables)", then: use it }
@@ -10,4 +8,3 @@ rows:
   - { when: it replaces something, then: "that goes in the same change, `update/grammar/remove-or-rename`" }
 held: [review]
 see: [update/rule/addition]
-view: { page: change.md, heading: A component, order: 30 }

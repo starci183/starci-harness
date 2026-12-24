@@ -1,5 +1,2 @@
-id: pane-header.level
 ask: Why do the heads across a row of panes stand level?
-scope: every grammar
 answer: A `PaneHeader` is as tall as a touch target whether or not it holds a command. A long title is cut, and a loading head keeps its box.
-view: { page: contract.md, heading: PaneGrid, order: 35 }

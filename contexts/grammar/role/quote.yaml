@@ -1,6 +1,7 @@
-id: quote
-title: Quote
-ui: ui/components/quote.md
-renderers: [ Quote, Inset ]
-states: [ ready, loading ]
-grammarMayChange: [ the ground of an Inset, the paint of the quote's rule and mark ]
+ask: "What belongs to Quote in every family?"
+data:
+  title: Quote
+  renderers: [ Quote, Inset ]
+  states: [ ready, loading ]
+  grammarMayChange: [ the ground of an Inset, the paint of the quote's rule and mark ]
+see: [ui/use/quote]

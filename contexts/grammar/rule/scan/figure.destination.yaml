@@ -1,6 +1,3 @@
-id: figure.destination
 ask: How does a figure lead somewhere?
-scope: every grammar
 answer: "Its `href` makes the whole cell one named target, with no chevron: the pointer and the hover ground are the cue, and the value keeps its
   look. A loading, disabled or pending figure opens nothing."
-view: { page: contract.md, heading: Section, order: 90 }

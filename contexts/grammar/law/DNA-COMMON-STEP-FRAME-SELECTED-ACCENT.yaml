@@ -1,6 +1,0 @@
-id: DNA-COMMON-STEP-FRAME-SELECTED-ACCENT
-scope: common
-role: workflow-graph
-law: "A selected step card draws its line in the accent."
-measure: { kind: style, select: '.starci-step-frame[data-selected="true"]', metric: border-top-color, op: "=", value: { token: --accent } }
-owner: role.workflow-graph

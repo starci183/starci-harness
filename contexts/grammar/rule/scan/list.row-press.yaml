@@ -1,6 +1,4 @@
-id: list.row-press
 ask: How many targets does a list row have?
-scope: every grammar
 rows:
   - when: the row opens something (`href`, `onPress`, `onAction`, `chevron`, a table's `onRowAction`)
     then: the row itself is one target and its title is plain text; its command and menu are targets beside it, never inside
@@ -9,4 +7,3 @@ rows:
   - when: the row is loading
     then: "it holds no target: it shows the same rows at rest, without the title link"
 held: [ starci-grammar/row-title-link ]
-view: { page: contract.md, heading: List, order: 10 }

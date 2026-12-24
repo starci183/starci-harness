@@ -1,6 +1,3 @@
-id: offset-pop.look.list.table
 ask: How does a `DataTable` look?
-scope: offset-pop
 answer: No fill, no corner and no outer edge; its header is closed by the same 2px line as its rows.
 see: [list-table.choose.role]
-view: { page: offset-pop/look.md, heading: List and table, order: 1030 }

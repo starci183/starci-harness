@@ -1,9 +1,6 @@
-id: core.look.card.tone
 ask: How does a card say that it needs the reader?
-scope: core
 rows:
   - { when: "`tone` on `body` or `spotlight`", then: "a 1px edge in `--<tone>-border`, white inside, no shadow" }
   - { when: "`tone=\"danger\"` on `body` or `spotlight`", then: "the alarm: the same edge and a `--danger` glow round it; a loading card does not glow" }
   - { when: "`isHighlight`", then: "a neutral edge with one short `--danger` or `--warning` streak running round it, no glow" }
-see: [core.look.motion.attention, card.tile-tone]
-view: { page: core/look.md, heading: Card, order: 1110 }
+see: [grammar/core/look/material/motion.attention, grammar/rule/scan/card.tile-tone]

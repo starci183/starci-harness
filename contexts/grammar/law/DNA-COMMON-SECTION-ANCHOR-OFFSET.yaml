@@ -1,6 +1,6 @@
-id: DNA-COMMON-SECTION-ANCHOR-OFFSET
-scope: common
-role: section
-law: "A Section with an `id` sets a scroll margin."
-measure: { kind: style, select: '[data-component="Section"][id]', checks: [ { metric: scroll-margin-top, op: ">", value: 0px } ] }
-owner: section.anchor
+ask: "What must a Section with an `id` set for the link that jumps to it?"
+answer: "A Section with an `id` sets a scroll margin."
+data:
+  role: section
+  measure: { kind: style, select: '[data-component="Section"][id]', checks: [ { metric: scroll-margin-top, op: ">", value: 0px } ] }
+  owner: grammar/rule/read/section.anchor

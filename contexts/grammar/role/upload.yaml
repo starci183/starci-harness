@@ -1,7 +1,8 @@
-id: upload
-title: Upload
-ui: ui/components/upload.md
-renderers: [ Dropzone ]
-states: [ loading, idle, drag over, refused, "a row waiting, uploading, done or failed" ]
-grammarMayChange: [ the zone's edge, the soft grounds, "the paint of a row, through tokens" ]
-lint: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]
+ask: "What belongs to Upload in every family?"
+data:
+  title: Upload
+  renderers: [ Dropzone ]
+  states: [ loading, idle, drag over, refused, "a row waiting, uploading, done or failed" ]
+  grammarMayChange: [ the zone's edge, the soft grounds, "the paint of a row, through tokens" ]
+held: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]
+see: [ui/use/upload]

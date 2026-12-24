@@ -1,6 +1,7 @@
-id: color-picker
-title: Color picker
-ui: ui/components/color-swatch.md
-renderers: [ ColorPicker ]
-states: [ rest, focus-visible, open, invalid, disabled, read-only, loading ]
-grammarMayChange: [ "the field's box, as every field's" ]
+ask: "What belongs to Color picker in every family?"
+data:
+  title: Color picker
+  renderers: [ ColorPicker ]
+  states: [ rest, focus-visible, open, invalid, disabled, read-only, loading ]
+  grammarMayChange: [ "the field's box, as every field's" ]
+see: [ui/use/color-swatch]

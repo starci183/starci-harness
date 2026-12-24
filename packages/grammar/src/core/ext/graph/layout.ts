@@ -167,7 +167,7 @@ const options = (direction: GraphDirection, nested: boolean): LayoutOptions => (
     "elk.spacing.edgeEdge": "16",
     "elk.spacing.edgeLabel": "10",
     "elk.spacing.labelNode": "10",
-    // NETWORK_SIMPLEX keeps the spine and each decision's main branch on one line (graph.line-bend, graph.main-road); alignDecisions settles what it leaves off.
+    // NETWORK_SIMPLEX keeps the spine and each decision's main branch on one line (contexts/grammar/rule/ext/graph.line-bend, contexts/grammar/rule/ext/graph.main-road); alignDecisions settles what it leaves off.
     "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX",
     "elk.layered.crossingMinimization.strategy": "LAYER_SWEEP",
     "elk.spacing.portPort": "10",
@@ -177,7 +177,7 @@ const options = (direction: GraphDirection, nested: boolean): LayoutOptions => (
     "elk.layered.considerModelOrder.strategy": "PREFER_EDGES",
     "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST",
     "elk.layered.nodePlacement.favorStraightEdges": "true",
-    // One entry and one exit per side of a node: the edges without ports touch it at one point, never stacked (graph.port, simplifyRoutes).
+    // One entry and one exit per side of a node: the edges without ports touch it at one point, never stacked (contexts/grammar/rule/ext/graph.port, simplifyRoutes).
     "elk.layered.mergeEdges": "true",
     "elk.layered.edgeLabels.sideSelection": "ALWAYS_UP",
     "elk.json.edgeCoords": "ROOT",
@@ -474,7 +474,7 @@ export const layoutFlow = async (nodes: readonly SizedNode[], links: readonly Li
 export const STRAIGHT_SNAP = 8
 
 /**
- * How every graph routes its edges (graph.line-bend). An edge whose ends share a rank line (their boxes overlap across the flow, or stand within
+ * How every graph routes its edges (contexts/grammar/rule/ext/graph.line-bend). An edge whose ends share a rank line (their boxes overlap across the flow, or stand within
  * `STRAIGHT_SNAP`) is one straight run, no jog. A port-less edge between offset nodes takes exactly one bend: it leaves its source by the side facing its target
  * across the flow (a decision's other branch turns to the side) and enters its target by the side facing the flow, so every node keeps one entry; when that
  * L would cross a node, the other L (out along the flow, then into the target's top or bottom) is tried, and ELK's own route is kept when both would. The

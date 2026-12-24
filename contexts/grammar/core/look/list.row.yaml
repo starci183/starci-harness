@@ -1,8 +1,5 @@
-id: core.look.list.row
 ask: Which ground does a row take under the pointer, current or chosen?
-scope: core
 rows:
   - { when: "under the pointer, or current", then: a neutral fill at the item corner; the lines that touch it go }
   - { when: a chosen `ListBox` option, then: "`--default`" }
   - { when: a chosen table row, then: "`--accent-soft`, no bar" }
-view: { page: core/look.md, heading: List and table, order: 1015 }

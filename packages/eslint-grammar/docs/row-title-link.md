@@ -1,6 +1,6 @@
 # Row titles are not links
 
-Law module: `row-title-link.ts`. Finding code: `FE_ROW_TITLE_LINK`. Knowledge: `contexts/grammar/contract.md#list`.
+Law module: `row-title-link.ts`. Finding code: `FE_ROW_TITLE_LINK`. Knowledge: `contexts/grammar/role/list.yaml`.
 
 When a row opens something, the row is the one pressable and its title is plain text. A `Link` inside the title adds a second target and a second tab stop on the same row for the same destination.
 

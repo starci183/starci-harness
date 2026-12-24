@@ -1,0 +1,29 @@
+ask: What holds the form?
+look: [before or after sign-in, is there a page already, who knows the fields]
+rows:
+  - row: schema
+    when: the fields come from a schema, or a person and an agent fill them together
+    use: SchemaForm
+    not: { Form: "fields drawn by hand drift from the schema" }
+    see: schema-form.choose.surface
+    story: forms-schema-form-and-agent-surfaces--filled
+  - row: entry
+    when: the whole page is the way into an app (sign-in, sign-up, enrolment)
+    use: EntryFrame
+    how: "`split` with `artwork` and `intro`; without art `layout=\"centred\"`, the form in a card: `card.choose.role:sign-in`"
+    not: { WorkspaceShell: "it shows places nobody can open yet", Dialog: "there is no page behind it to come back to" }
+    story: frames-entryframe--centred
+    check: "type: `split` needs `artwork` and `intro`, `centred` refuses them"
+  - row: app
+    when: a task of a signed-in reader that has no page yet
+    use: WorkspaceShell
+    how: "it holds a `Page`, the page holds the `Form` (row `ordinary`)"
+    not: { EntryFrame: "it hides the app's navigation, so the reader cannot leave" }
+    story: page-examples-core--form-to-fill
+  - row: ordinary
+    when: the app writes the fields itself, on a page, in a drawer or in a dialog
+    use: Form
+    how: "the fields and one submit; `Grid kind=\"form\"` puts short fields side by side"
+    not: { SurfaceCard: "a form is no object; a frame round it only narrows the fields" }
+    story: page-examples-core--form-to-fill
+    check: lint `starci-fe/single-commit-per-render`

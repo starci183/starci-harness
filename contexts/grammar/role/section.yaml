@@ -1,11 +1,12 @@
-id: section
-title: Section
-ui: ui/components/list-table.md
-renderers: [ Section ]
-variants:
-  kind: { chosenBy: "app, by `list-table.choose.role`" }
-  sectionRole: { chosenBy: "app, by `section.role`" }
-  layout, trail: { chosenBy: "app, from what a row says" }
-states: [ ready, loading, error, empty ]
-grammarMayChange: [ the weight of the heading ]
-lint: [ starci-fe/no-heading-above-card ]
+ask: "What belongs to Section in every family?"
+data:
+  title: Section
+  renderers: [ Section ]
+  variants:
+    kind: { chosenBy: "app, by `list-table.choose.role`" }
+    sectionRole: { chosenBy: "app, by `grammar/rule/read/section.role`" }
+    layout, trail: { chosenBy: "app, from what a row says" }
+  states: [ ready, loading, error, empty ]
+  grammarMayChange: [ the weight of the heading ]
+held: [ starci-fe/no-heading-above-card ]
+see: [ui/use/list-table]

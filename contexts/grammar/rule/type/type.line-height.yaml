@@ -1,7 +1,4 @@
-id: type.line-height
 ask: How tall is a line of type at least?
-scope: every grammar
 answer: 1.33 times its size. `title.page` stands just under it, and no other role does.
 why: Vietnamese diacritics need the room.
 held: ["check:type"]
-view: { page: common.md, heading: Type, order: 66 }

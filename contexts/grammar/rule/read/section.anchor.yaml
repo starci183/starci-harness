@@ -1,6 +1,3 @@
-id: section.anchor
 ask: How does an in-page link land clear of the sticky header?
-scope: every grammar
 answer: The section takes an `id` and the Grammar gives it the scroll room.
 held: [ DNA-COMMON-SECTION-ANCHOR-OFFSET ]
-view: { page: contract.md, heading: Section, order: 50 }

@@ -8,7 +8,7 @@ import { regenerateContexts } from "../../core/contexts/anatomy.js"
 import { pickFaults, readPicks } from "./pick-files.js"
 import { pickIndexes } from "./pick-index.js"
 import { familyChoices } from "./pick.js"
-import { chunksOf, corpusFiles } from "../../core/contexts/search-corpus.js"
+import { chunksOf, corpusFiles } from "../../core/contexts/corpus.js"
 
 const CHOICE = `id: select.choose.role
 ask: How is a value picked?
@@ -46,7 +46,7 @@ const TREE = {
     "contexts/ui/pick/go/tabs.role.yaml": TABS,
     "contexts/grammar/offset-pop/pick/choose/keys.role.yaml": KEYS,
     "contexts/ui/pick/choose/select.role.yaml": CHOICE,
-    "contexts/grammar/contract.yaml": "grammars: [core, offset-pop]\n",
+    "contexts/grammar/index.yaml": "schema: starci/grammar\ngrammars: [core, offset-pop]\n",
     "contexts/grammar/core/pick/choose/select.role.yaml": answer("Select"),
     "contexts/grammar/offset-pop/pick/choose/select.role.yaml": answer("PickRow"),
     "packages/grammar/src/common/index.ts": 'export { RadioGroup } from "./RadioGroup"\n',

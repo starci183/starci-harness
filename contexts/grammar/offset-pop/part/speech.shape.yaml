@@ -1,10 +1,7 @@
-id: offset-pop.part.speech.shape
 ask: How is each voice drawn?
-scope: offset-pop
 answer: By the shape of the bubble, never by its words.
 rows:
   - { when: said, then: "round, with a curved tail" }
   - { when: thought, then: a cloud with two small bubbles }
   - { when: shouted, then: a spiky burst }
   - { when: whispered, then: a dashed edge without a shadow }
-view: { page: offset-pop/part.md, heading: Speech, order: 410 }

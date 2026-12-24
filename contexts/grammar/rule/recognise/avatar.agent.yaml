@@ -1,5 +1,2 @@
-id: avatar.agent
 ask: How does a reader know that a name is an AI agent?
-scope: every grammar
 answer: By the "AI" chip that follows the name (`isAgent`, `AgentName`), never by a badge on the avatar. The avatar's accessible name says it too.
-view: { page: contract.md, heading: Avatar, order: 20 }

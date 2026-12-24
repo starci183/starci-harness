@@ -1,8 +1,5 @@
-id: demo.carry
 ask: How does a demo carry a card between columns?
-scope: every grammar
 answer: "`DemoStageCarry` moves a picture of the card, a `BoardCardGhost`, under the stage's pointer, while the live card stays the Board's, hidden by
   its `carriedId`."
 held: [ DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER ]
-see: [ board.carried ]
-view: { page: contract.md, heading: Demo choreography, order: 20, under: Roles }
+see: [ grammar/rule/measure/board.carried ]

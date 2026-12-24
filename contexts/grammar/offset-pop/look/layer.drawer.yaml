@@ -1,7 +1,4 @@
-id: offset-pop.look.layer.drawer
 ask: What does a `Drawer` look like?
-scope: offset-pop
 rows:
   - { when: at the bottom, then: "a sheet whose grab handle is an index tab above its edge, its shadow thrown upward" }
   - { when: "at a side or the top, a `PaneDrawer` and the `Sidebar` as a drawer too", then: "the outline and the hard shadow, thrown away from the edge it comes from" }
-view: { page: offset-pop/look.md, heading: Layers, order: 1310 }

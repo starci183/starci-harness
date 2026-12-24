@@ -1,6 +1,0 @@
-id: offset-pop.look.motion.reduced
-ask: What is left of the motion when the reader wants less?
-scope: offset-pop
-answer: Every duration is 0.
-see: [TOON-5]
-view: { page: offset-pop/look.md, heading: Motion, order: 1820 }

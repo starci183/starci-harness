@@ -1,6 +1,0 @@
-id: core.look.motion.time
-ask: How long does a change take?
-scope: core
-answer: One short duration with a decelerating curve, `motion` of `src/core/dna.ts`, for every change of state.
-see: [motion.choose.piece]
-view: { page: core/look.md, heading: Motion, order: 1805 }

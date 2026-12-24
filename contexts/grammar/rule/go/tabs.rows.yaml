@@ -1,6 +1,4 @@
-id: tabs.rows
 ask: Which line does a row of tabs stand on?
-scope: every grammar
 answer: One, as wide as the region, never with a short second one near it. A family that draws tabs as a track draws no line.
 rows:
   - when: row 1 of a page
@@ -12,4 +10,3 @@ rows:
   - when: a strip inside a page tab's panel
     then: a separator of its own
 held: [ starci-grammar/tabs-depth, starci-grammar/tabs-in-well ]
-view: { page: contract.md, heading: Tabs, order: 30 }

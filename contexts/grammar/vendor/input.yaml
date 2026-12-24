@@ -1,55 +1,54 @@
-id: input
-ask: What does HeroUI's Input ship, and where does the Grammar depart?
-component: Input
-ships: >-
-  A white field on a white card disappears, so `secondary` has a neutral fill and no shadow. A smaller text makes iOS zoom on focus.
-keep:
-  - 'the variants `primary` on the page and `secondary` inside a surface'
-  - 'text of 16px on touch'
-mayChange:
-  - 'fill, border, the treatment of focus'
-  - 'the corner, the field role'
-wrappers:
-  - file: core/branch/Input/index.tsx
-    wraps: [ ErrorMessage, Input, InputGroup, Label, TextField ]
-    delegates: { InputGroup: [ TextArea ] }
-    overrides:
-      - kind: slot
-        target: ".input-group"
-        rule: starci-grammar/one-control-size
-        reason: "one control height (token.size) and the field corner (RADIUS-9)"
-      - kind: slot
-        target: ".input"
-        rule: starci-grammar/one-control-size
-        reason: "one control height (token.size) and the field corner (RADIUS-9)"
-      - kind: style
-        target: "InputGroup.Root:block-size"
-        rule: starci-grammar/one-control-size
-        reason: "one control height (token.size)"
-      - kind: style
-        target: "InputGroup.Root:radius"
-        reason: "field frame takes Grammar --grammar-radius-item corner role"
-      - { kind: style, target: "InputGroup.Root:background", reason: "SchemaForm writing state paints secondary surface" }
-      - { kind: style, target: "InputGroup.Root:border", reason: "SchemaForm missing-field state paints warning border" }
-      - { kind: style, target: "InputGroup.Root:shadow", reason: "CopyField focus-visible paints Grammar focus ring" }
-      - kind: style
-        target: "InputGroup.Input:block-size"
-        rule: R320
-        reason: "a single-line field is as tall as an md control"
-      - kind: style
-        target: "InputGroup.Input:padding"
-        reason: "field inline padding follows Grammar spacing scale and mobile touch target"
-      - kind: style
-        target: "InputGroup.Input:background"
-        reason: "nested input inside InputGroup is transparent and keeps Grammar focus ground"
-      - kind: style
-        target: "InputGroup.Input:border"
-        reason: "nested input clears inner border and holds Grammar focus edge"
-      - { kind: style, target: "Input.Root:radius", reason: "field frame takes Grammar --grammar-radius-item corner role" }
-      - kind: style
-        target: "Input.Root:padding"
-        reason: "field inline padding follows Grammar spacing scale and mobile touch target"
-      - { kind: style, target: "Input.Root:background", reason: "input keeps Grammar focus ground" }
-      - { kind: style, target: "Input.Root:border", reason: "input holds Grammar focus edge" }
-      - { kind: style, target: "Input.Root:shadow", reason: "ComboBox and nested input clear duplicate vendor shadow" }
-view: { page: heroui.md, heading: Input, order: 190 }
+ask: What does the Grammar keep and change of HeroUI's Input?
+data:
+  component: Input
+  ships: >-
+    A white field on a white card disappears, so `secondary` has a neutral fill and no shadow. A smaller text makes iOS zoom on focus.
+  keep:
+    - 'the variants `primary` on the page and `secondary` inside a surface'
+    - 'text of 16px on touch'
+  mayChange:
+    - 'fill, border, the treatment of focus'
+    - 'the corner, the field role'
+  wrappers:
+    - file: core/branch/Input/index.tsx
+      wraps: [ ErrorMessage, Input, InputGroup, Label, TextField ]
+      delegates: { InputGroup: [ TextArea ] }
+      overrides:
+        - kind: slot
+          target: ".input-group"
+          rule: starci-grammar/one-control-size
+          reason: "one control height (grammar/token/size) and the field corner (RADIUS-9)"
+        - kind: slot
+          target: ".input"
+          rule: starci-grammar/one-control-size
+          reason: "one control height (grammar/token/size) and the field corner (RADIUS-9)"
+        - kind: style
+          target: "InputGroup.Root:block-size"
+          rule: starci-grammar/one-control-size
+          reason: "one control height (grammar/token/size)"
+        - kind: style
+          target: "InputGroup.Root:radius"
+          reason: "field frame takes Grammar --grammar-radius-item corner role"
+        - { kind: style, target: "InputGroup.Root:background", reason: "SchemaForm writing state paints secondary surface" }
+        - { kind: style, target: "InputGroup.Root:border", reason: "SchemaForm missing-field state paints warning border" }
+        - { kind: style, target: "InputGroup.Root:shadow", reason: "CopyField focus-visible paints Grammar focus ring" }
+        - kind: style
+          target: "InputGroup.Input:block-size"
+          rule: R320
+          reason: "a single-line field is as tall as an md control"
+        - kind: style
+          target: "InputGroup.Input:padding"
+          reason: "field inline padding follows Grammar spacing scale and mobile touch target"
+        - kind: style
+          target: "InputGroup.Input:background"
+          reason: "nested input inside InputGroup is transparent and keeps Grammar focus ground"
+        - kind: style
+          target: "InputGroup.Input:border"
+          reason: "nested input clears inner border and holds Grammar focus edge"
+        - { kind: style, target: "Input.Root:radius", reason: "field frame takes Grammar --grammar-radius-item corner role" }
+        - kind: style
+          target: "Input.Root:padding"
+          reason: "field inline padding follows Grammar spacing scale and mobile touch target"
+        - { kind: style, target: "Input.Root:background", reason: "input keeps Grammar focus ground" }
+        - { kind: style, target: "Input.Root:border", reason: "input holds Grammar focus edge" }
+        - { kind: style, target: "Input.Root:shadow", reason: "ComboBox and nested input clear duplicate vendor shadow" }

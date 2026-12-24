@@ -1,0 +1,11 @@
+ask: "May a hole of a chained StepSequence stand last?"
+answer: "A hole of a chained StepSequence is never the last item of its list."
+data:
+  role: step-sequence
+  measure:
+    kind: count
+    scope: '[data-component="StepSequence"]:has(.starci-core-step-sequence-gap)'
+    select: '.starci-core-step-sequence-list > .starci-core-step-sequence-gap:last-child'
+    op: "="
+    value: 0
+  owner: grammar/rule/state/step-sequence.relation

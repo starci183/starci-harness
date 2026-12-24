@@ -1,9 +1,9 @@
-id: DNA-COMMON-RHYTHM-MONOTONIC
-scope: common
-role: root
-law: "The gap tokens are strictly ordered: region, section, row, inline, identity."
-measure:
-  kind: tokens
-  metric: [ --grammar-region-gap, --grammar-section-gap, --grammar-row-gap, --grammar-inline-gap, --grammar-identity-gap ]
-  op: ">"
-owner: token.spacing
+ask: "In which order of size do the gap tokens stand?"
+answer: "The gap tokens are strictly ordered: region, section, row, inline, identity."
+data:
+  role: root
+  measure:
+    kind: tokens
+    metric: [ --grammar-region-gap, --grammar-section-gap, --grammar-row-gap, --grammar-inline-gap, --grammar-identity-gap ]
+    op: ">"
+  owner: grammar/token/spacing

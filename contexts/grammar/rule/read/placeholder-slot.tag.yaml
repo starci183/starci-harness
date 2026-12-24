@@ -1,5 +1,2 @@
-id: placeholder-slot.tag
 ask: How does a reader know an example is not live data?
-scope: every grammar
 answer: "`PlaceholderSlot` draws a dashed edge and an example tag in a `Badge`."
-view: { page: contract.md, heading: PlaceholderSlot, order: 10 }

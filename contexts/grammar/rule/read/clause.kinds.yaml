@@ -1,7 +1,4 @@
-id: clause.kinds
 ask: Where does the number of a Clause stand?
-scope: every grammar
 rows:
   - { when: "`paragraph`", then: run in before the words }
   - { when: "`entry`", then: "in a column of its own at the start, over a hairline" }
-view: { page: contract.md, heading: Clause, order: 10 }

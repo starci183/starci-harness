@@ -1,6 +1,3 @@
-id: section.name
 ask: What names a section?
-scope: every grammar
 answer: Its `title`, both the heading and the name of the landmark; no free heading exists. Where a heading around it already names it, `ariaLabel`
   takes the title's place and no second heading is drawn.
-view: { page: contract.md, heading: Section, order: 10 }

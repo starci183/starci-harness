@@ -1,6 +1,3 @@
-id: offset-pop.part.pick-row.keyboard
 ask: How is a `PickRow` used from the keyboard?
-scope: offset-pop
 answer: Enter or Space opens its sheet, the arrows move and choose, Escape closes it and the focus returns to the row.
 see: [select.choose.role]
-view: { page: offset-pop/part.md, heading: Keys, order: 200 }

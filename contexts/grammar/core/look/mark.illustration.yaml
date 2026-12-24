@@ -1,6 +1,3 @@
-id: core.look.mark.illustration
 ask: Which pictures does the family draw itself?
-scope: core
 answer: "None: an `Illustration` is the app's or Common's."
 see: [illustration.choose.place]
-view: { page: core/look.md, heading: Marks and media, order: 1725 }

@@ -1,6 +1,7 @@
-id: pick-row
-title: Pick row
-ui: grammar/offset-pop/part.md
-renderers: [ PickRow ]
-states: [ rest, pressed, focus-visible, disabled, loading ]
-grammarMayChange: [ offset-pop only ]
+ask: "What belongs to Pick row in every family?"
+data:
+  title: Pick row
+  renderers: [ PickRow ]
+  states: [ rest, pressed, focus-visible, disabled, loading ]
+  grammarMayChange: [ offset-pop only ]
+see: [grammar/offset-pop/part]

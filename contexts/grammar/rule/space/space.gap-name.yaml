@@ -1,9 +1,6 @@
-id: space.gap-name
 ask: What is a gap role named after?
-scope: every grammar
 answer: >-
   The relation it separates, never its size. The five roles are `COMMON_GAP_ROLES`, and an app names one on `Stack`, `Cluster` or `Grid`, never a value.
 why: Space tells the reader what belongs together, so only the app, which knows the relation, can name it.
 held: [types, DNA-COMMON-RHYTHM-MONOTONIC]
 see: [space.choose.gap]
-view: { page: common.md, heading: "Spacing: one scale, roles for gaps and levels for insets", order: 51 }

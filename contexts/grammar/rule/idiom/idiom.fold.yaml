@@ -1,9 +1,6 @@
-id: idiom.fold
 ask: Which component hides the rest of a long text?
-scope: every grammar
 rows:
   - { when: "prose runs over a few lines", then: "`Expandable`" }
   - { when: "an optional or technical part waits under a quiet label", then: "`Disclosure kind=\"quiet\"`" }
   - { when: "several sections of one kind open and close", then: "`Section` with an `Accordion`" }
 held: [starci-grammar/fold-shape]
-view: { page: common.md, heading: Idioms, order: 105 }

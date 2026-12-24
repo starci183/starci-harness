@@ -1,9 +1,6 @@
-id: offset-pop.look.button.state
 ask: How does a `Button` answer, wait and refuse?
-scope: offset-pop
 rows:
   - { when: pressed, then: it goes down into its wall and springs back; the command has already run }
   - { when: disabled, then: only a flat dashed socket with muted words }
   - { when: pending, then: "held half way down, with three little hopping squares" }
   - { when: loading, then: "the same shape, dashed" }
-view: { page: offset-pop/look.md, heading: Button, order: 510 }

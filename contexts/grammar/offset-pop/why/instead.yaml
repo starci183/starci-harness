@@ -1,6 +1,4 @@
-id: offset-pop.why.instead
 ask: What stands here in the place of a component of Core?
-scope: offset-pop
 answer: The left name does not type-check from `@starci/grammar/offset-pop`; `src/offset-pop/absent.ts` names what to use.
 rows:
   - { when: "`Stepper`", then: "`Journey`: on a phone the reader asks where I am and what I do now, not for a row of circles" }
@@ -9,4 +7,3 @@ rows:
   - { when: "`Slider`", then: "`NumberField`, or keys with ready levels: the thumb covers a handle" }
   - { when: "`MessageBubble`", then: "`SpeechBubble`, `SpeakerTag`, `Narration`: the tail and the shape say who speaks and how, and long words leave the bubble" }
   - { when: "`AiChatThread`, `CardKeyboard`", then: "`SpeechBubble` and `ReplyTray`, the steps as a `Journey`: the answers stand under the thumb" }
-view: { page: offset-pop/README.md, heading: "Only here, and not here", order: 300 }

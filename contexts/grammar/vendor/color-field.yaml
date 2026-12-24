@@ -1,10 +1,9 @@
-id: color-field
 ask: What of HeroUI's ColorField does every grammar keep?
-component: ColorField
-keep:
-  - 'the reading of a hex value'
-  - 'the commit on Enter and on blur'
-  - 'the accessible name'
-mayChange:
-  - 'the paint of the field box'
-view: { page: heroui.md, heading: ColorSwatch, order: 130 }
+data:
+  component: ColorField
+  keep:
+    - 'the reading of a hex value'
+    - 'the commit on Enter and on blur'
+    - 'the accessible name'
+  mayChange:
+    - 'the paint of the field box'

@@ -1,0 +1,17 @@
+rows:
+  - row: question
+    use: ChoiceCard
+    how: "the one `body` of `MessageBubble content=\"card\"`; `other` for an answer not listed; the choice is posted as the reader's own message"
+    not: { Button: "a loose row under a bubble: after the answer nobody sees what was asked", RadioGroup: "a form's field: it waits to be sent" }
+    story: navigation-data-chat-parts--choice-cards
+  - row: in-a-card
+    use: Section
+    how: "`kind=\"list\" layout=\"suggestions\"` in the card's `body`, one plain row per reply"
+    not: { Button: "pills cut or stack whole sentences", ChoiceCard: "its cells are for short names" }
+    story: navigation-data-chat-surfaces--chat-pane
+  - row: keyboard
+    use: MessageBubble
+    how: "`content=\"card\"` with `keyboard` or `replyKeyboard` data; which kind: message-bubble.choose.keyboard"
+    not: { Button: "buttons in the body float inside the card instead of closing it" }
+    story: navigation-data-card-keyboard--keyboard-rows
+    check: "type: `keyboard` only with `content=\"card\"`; DNA-COMMON-FRAME-CARD-MAX-ACTIONS (on stories only)"

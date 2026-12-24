@@ -1,10 +1,7 @@
-id: card.name-place
 ask: Where does a card's name stand?
-scope: every grammar
 answer: The kind decides it. No prop moves it, and a family paints it but never moves it.
 rows:
   - when: the card heads a section (`body`, `spotlight`)
     then: "outside the material, on an unpainted row above it: the label names what follows"
   - when: the card is one of several peers in a grid (`tile`)
     then: "inside, beside its logo, mark or poster: the tile is the thing named, and a label outside would float away from it"
-view: { page: contract.md, heading: Card, order: 10 }

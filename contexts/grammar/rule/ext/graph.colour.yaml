@@ -1,6 +1,3 @@
-id: graph.colour
 ask: What does a colour say on a step graph?
-scope: every grammar
 answer: The run's state only. A step's kind is its glyph and its kind line on a neutral tile, and a definition no run has touched is neutral whole.
-see: [ graph.state ]
-view: { page: contract.md, heading: Workflow graph, order: 40 }
+see: [ grammar/rule/ext/graph.state ]

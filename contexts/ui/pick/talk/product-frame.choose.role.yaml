@@ -1,0 +1,36 @@
+ask: How is a product shown on a marketing page or in a demo reel?
+look: [whose product it is, does it play by itself over time, what moves]
+rows:
+  - row: external
+    when: "the screen shown belongs to another company: ChatGPT, Claude, a phone maker's app"
+    use: Fragment
+    how: "`reason=\"external: <product>\"` with its own `*.fragment.css`"
+    not: { ProductFrame: "another company's product drawn in our look is not recognised" }
+    story: surfaces-fragment-the-escape-hatch-0-49-0--own-plain-region
+    check: lint fragment-reason-form
+  - row: demo-tiles
+    when: in a timed reel, several separate tools tangle, then fuse into one or fly apart
+    use: DemoStageTiles
+    how: "from `@starci/grammar/core/ext/demo`, inside a `DemoStage`; driven by `frame`, `outcome` `fuse` or `scatter`"
+    story: extensions-demostage-reel--tiles-fuse-and-scatter
+    check: DNA-COMMON-DEMO-STAGE-TILES-REDUCED-STILL (on stories only)
+  - row: demo-carry
+    when: in a timed reel, the pointer carries a card from one place to another
+    use: DemoStageCarry
+    how: "`card` is a `BoardCardGhost`, `from`, `to`, `progress`, `lift`; the `Board` gets `carriedId`"
+    story: extensions-demostage-reel--carried-card
+    check: DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER (on stories only)
+  - row: demo-stage
+    when: "the product plays by itself over time: a pointer, a spotlight, a beam, a toast or scenes that cross-fade"
+    use: DemoStage
+    how: "from `@starci/grammar/core/ext/demo`; real screens in `DemoStageScene`, the overlays as its other children"
+    not: { Video: "a recording goes stale, and its words cannot be translated" }
+    story: extensions-demostage--full-choreography
+    check: lint no-component-reach
+  - row: screen
+    when: one live screen of our own product, scaled down to fit a slot
+    use: ProductFrame
+    how: "with the `width` and `height` it was designed at; `title` draws a window bar"
+    not: { Image: "a screenshot goes stale with the next release" }
+    story: frames-productframe--default
+    check: "type: `width` and `height` required"

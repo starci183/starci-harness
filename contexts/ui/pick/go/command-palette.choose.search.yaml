@@ -1,0 +1,19 @@
+ask: What does the reader's search reach?
+look: [one list, one field, or the whole app]
+rows:
+  - row: global
+    when: one search, open from any page, reaches several kinds of things or runs commands
+    use: CommandPalette
+    how: "opened by the bar's search control and `useCommandPaletteShortcut`; the app searches and passes `groups`"
+    not: { Dialog: "built by hand it has no arrow keys, groups or shortcut" }
+    story: overlays-command-palette-0-46-0--results
+  - row: page
+    when: the search narrows a list on this page
+    use: SearchField
+    how: "in the `filter` row of the list's `Section`, or in a `PageToolbar` when it narrows the whole page"
+    not: { CommandPalette: "it covers the very list being narrowed" }
+    story: page-examples-core--list
+  - row: field
+    when: the search finds the one value of a form field
+    use: by-grammar
+    see: select.choose.role:combo

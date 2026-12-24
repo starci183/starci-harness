@@ -1,11 +1,8 @@
-id: offset-pop.page.screen
 ask: Is a screen a place or a job?
-scope: offset-pop
 answer: Decide it before arranging anything.
 rows:
   - { when: "the reader does one thing and leaves: a question, its result, a finish, one field of a form", then: a job }
   - when: "the reader comes back to it to see where they are: the path, review, me"
     then: "a place, with one way on: the current stop of a `Journey`, or one `Ticket` where no road stands"
 held: [review]
-see: [TOON-9]
-view: { page: offset-pop/layout.md, heading: A place or a job, order: 110 }
+see: [grammar/offset-pop/why/phone.places]

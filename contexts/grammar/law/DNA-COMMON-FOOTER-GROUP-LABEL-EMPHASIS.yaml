@@ -1,11 +1,11 @@
-id: DNA-COMMON-FOOTER-GROUP-LABEL-EMPHASIS
-scope: common
-role: shell
-law: "A Footer draws the label of a link group in the foreground at the size of a section title."
-measure:
-  kind: style
-  select: '[data-component="Footer"] .starci-core-footer-group-label'
-  checks:
-    - { metric: color, op: "=", value: { token: --foreground } }
-    - { metric: font-size, op: "=", value: { token: --grammar-type-title-section-size } }
-owner: role.shell
+ask: "How is the label of a link group in a Footer set?"
+answer: "A Footer draws the label of a link group in the foreground at the size of a section title."
+data:
+  role: shell
+  measure:
+    kind: style
+    select: '[data-component="Footer"] .starci-core-footer-group-label'
+    checks:
+      - { metric: color, op: "=", value: { token: --foreground } }
+      - { metric: font-size, op: "=", value: { token: --grammar-type-title-section-size } }
+  owner: grammar/role/shell

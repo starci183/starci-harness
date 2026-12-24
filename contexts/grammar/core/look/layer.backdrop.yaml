@@ -1,5 +1,2 @@
-id: core.look.layer.backdrop
 ask: What lies between a layer and the page?
-scope: core
 answer: HeroUI's `--backdrop`.
-view: { page: core/look.md, heading: Layers, order: 1315 }

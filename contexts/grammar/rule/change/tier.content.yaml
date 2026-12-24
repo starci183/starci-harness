@@ -1,6 +1,4 @@
-id: tier.content
 ask: Which tiers take children, and what do the others take?
-scope: every grammar
 rows:
   - { when: frame, then: "role props, and `children`" }
   - { when: composite, then: "typed data, `on*`, at most 3 `ReactNode` slots; never `children` (`NoChildren`)" }
@@ -9,4 +7,3 @@ rows:
   - { when: block, then: "`{ shape?, props, on? }`; never `children`" }
 held: ["types NoChildren and LabelChild: the caller's JSX does not compile", starci-grammar/tier-props, "starci-fe/tier-children: a block", "review: the number of slots"]
 see: [grammar/rule/change/tier.exception]
-view: { page: change.md, heading: The tiers, order: 51 }

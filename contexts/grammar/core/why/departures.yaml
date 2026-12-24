@@ -1,5 +1,2 @@
-id: core.why.departures
 ask: Which universal rules does Core leave?
-scope: core
 answer: None. It inherits every rule and claims no evidence of its own.
-view: { page: core/README.md, heading: Departures, order: 300 }

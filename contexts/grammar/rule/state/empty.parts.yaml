@@ -1,7 +1,4 @@
-id: empty.parts
 ask: What stands where there is nothing to show?
-scope: every grammar
 answer: "One centred stack in the place of what is missing, inside the unchanged surface: a mark, a title, a line, and one primary with at most one
   second action, only when a real next step exists."
 held: [ DNA-COMMON-EMPTY-ACTIONS ]
-view: { page: contract.md, heading: EmptyState, order: 10 }

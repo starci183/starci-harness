@@ -1,6 +1,6 @@
-id: DNA-COMMON-DIALOG-NAMED
-scope: common
-role: dialog
-law: "Every modal overlay has an accessible name."
-measure: { kind: a11y, select: 'document :is([role="dialog"],[role="alertdialog"])', metric: name, op: set }
-owner: dialog.modal
+ask: "Must every dialog and drawer have an accessible name?"
+answer: "Every modal overlay has an accessible name."
+data:
+  role: dialog
+  measure: { kind: a11y, select: 'document :is([role="dialog"],[role="alertdialog"])', metric: name, op: set }
+  owner: grammar/rule/act/dialog.modal

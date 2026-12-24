@@ -1,0 +1,2 @@
+ask: Which lines stand inside a surface?
+answer: "2px ink lines: the seam between two rows (`--grammar-seam-width`), under a table's header, between the groups of a menu, round a code block."

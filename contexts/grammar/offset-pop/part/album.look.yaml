@@ -1,5 +1,2 @@
-id: offset-pop.part.album.look
 ask: What does a `StickerAlbum` look like?
-scope: offset-pop
 answer: A row of six places, each sticker tilted, its shape and tone the sticker's own; a dashed hole where one is missing.
-view: { page: offset-pop/part.md, heading: Objects, order: 310 }

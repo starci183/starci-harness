@@ -1,5 +1,2 @@
-id: offset-pop.part.token-bank.keyboard
 ask: How is a `TokenBank` used from the keyboard?
-scope: offset-pop
 answer: Tab walks the blocks, Enter or Space places one or takes it back, and each move is announced.
-view: { page: offset-pop/part.md, heading: Keys, order: 220 }

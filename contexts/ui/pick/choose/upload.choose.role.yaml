@@ -1,0 +1,35 @@
+ask: How does the reader hand over a file?
+look: [one action among others or a place of its own, a picture or not, who sends it]
+rows:
+  - row: command
+    when: picking a file is one action among others (a paperclip in a composer, "Upload" in a toolbar)
+    use: FileButton
+    how: "a glyph (`source`) or a word (`text`); the files go to the same upload as a zone's"
+    not: { Dropzone: "a zone pushes the other actions away" }
+    story: forms--file-button
+  - row: image
+    when: one picture that is shown once chosen (a logo, an avatar, a cover)
+    use: FileDropzone
+    how: "`image={{ src, alt, progress, onRetry }}`: the frame is the drop zone; the app uploads and reports `progress`"
+    not: { Dropzone: "a list of file rows, and the picture is never seen" }
+    story: forms-file-dropzone--one-image
+    check: "type: `image` excludes `multiple`"
+  - row: native
+    when: a file sent only with its form's own submit, never uploaded on its own
+    use: FileDropzone
+    how: "a `name`, inside the `Form`; it lists the chosen names, no progress"
+    not: { Dropzone: "it shows uploads, and nothing is uploading yet" }
+    story: forms-file-dropzone--states
+  - row: one-file
+    when: exactly one file that is no picture, uploaded by the app (a contract)
+    use: Dropzone
+    how: "`multiple={false}`: one file, no folder picker"
+    not: { FileDropzone: "no progress and no retry when a big file fails" }
+    story: forms-dropzone--states
+  - row: upload
+    when: several files or a folder, uploaded by the app (attachments, a batch of photos)
+    use: Dropzone
+    how: "from `@starci/grammar/core/ext/dropzone`; the app gives `items` and `onRetry`, and every word in `labels`"
+    not: { FileDropzone: "no row per upload, so nobody sees which one failed" }
+    story: forms-dropzone--uploads
+    check: DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY (an app never imports `react-dropzone`)

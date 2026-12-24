@@ -1,0 +1,11 @@
+ask: "May a CompositionPlayer crop or letterbox its picture?"
+answer: "A CompositionPlayer's picture is as tall as its frame, so it is never cropped or letterboxed."
+data:
+  role: composition-player
+  measure:
+    kind: relation
+    select: '[data-component="CompositionPlayer"] .starci-composition-player-canvas'
+    metric: height
+    op: "="
+    ref: { within: '[data-component="CompositionPlayer"]', select: '.starci-composition-player-frame', metric: height }
+  owner: grammar/rule/read/composition-player.controls

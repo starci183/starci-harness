@@ -1,6 +1,4 @@
-id: grammar-name.places
 ask: In which places does a name of the Grammar stand?
-scope: every grammar
 answer: >-
   Search every spelling (`FooBar`, `foo-bar`, `fooBar`, its stamp `data-grammar-foo-bar`, its DNA ids) in all of them.
 rows:
@@ -10,4 +8,3 @@ rows:
   - { when: "`contexts`", then: "`grammar/` with its families, `ui/components`, `ui/pick`" }
 held: [review]
 see: [update/grammar/remove-or-rename]
-view: { page: change.md, heading: Where things live, order: 61 }

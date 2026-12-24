@@ -86,6 +86,6 @@ export const StickerSheet = ({ items, earned, label, isLoading = false, labels, 
 
 /**
  * COMPOSITE - `StickerAlbum` (Offset Pop): the progress of one chapter. Each thing done is a sticker stuck in its place; what is left is a dashed
- * outline of the sticker to come. No points and no coins: the album is the measure (TOON-8).
+ * outline of the sticker to come. No points and no coins: the album is the measure (contexts/grammar/offset-pop/why/reward).
  */
 export const StickerAlbum = (props: StickerAlbumProps) => <StickerSheet {...props} />

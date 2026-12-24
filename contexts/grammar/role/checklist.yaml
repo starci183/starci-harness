@@ -1,10 +1,11 @@
-id: checklist
-title: CheckList
-ui: ui/components/list-table.md
-renderers: [ CheckList ]
-variants:
-  kind: { chosenBy: "app, from the fact: the plan has the point or not" }
-  tone: { chosenBy: "app, by `checklist.tone`" }
-  item gap: { chosenBy: "context: tighter inside a card" }
-states: [ ready, loading, empty (draws nothing) ]
-grammarMayChange: [ "the paint of the disc, through the tone tokens" ]
+ask: "What belongs to CheckList in every family?"
+data:
+  title: CheckList
+  renderers: [ CheckList ]
+  variants:
+    kind: { chosenBy: "app, from the fact: the plan has the point or not" }
+    tone: { chosenBy: "app, by `grammar/rule/read/checklist.tone`" }
+    item gap: { chosenBy: "context: tighter inside a card" }
+  states: [ ready, loading, empty (draws nothing) ]
+  grammarMayChange: [ "the paint of the disc, through the tone tokens" ]
+see: [ui/use/list-table]

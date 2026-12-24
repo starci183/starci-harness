@@ -1,8 +1,5 @@
-id: shell.phone
 ask: What carries the navigation on a phone?
-scope: every grammar
 rows:
   - { when: the shell has three to five main places, then: "the `BottomNav` in `compactNavigation`, the only bottom bar there is" }
   - { when: otherwise, then: the drawer }
 held: [ DNA-COMMON-NO-BOTTOM-TABS ]
-view: { page: contract.md, heading: Shell, order: 20 }

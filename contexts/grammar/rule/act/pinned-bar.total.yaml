@@ -1,5 +1,2 @@
-id: pinned-bar.total
 ask: How does a pinned action bar show an amount to pay?
-scope: every grammar
 answer: "As data, `total` with its label and amount: the word small, the amount large, so an app picks no type for it."
-view: { page: contract.md, heading: Shell, order: 30 }

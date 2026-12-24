@@ -1,7 +1,4 @@
-id: phone.sticky
 ask: What keeps a sticky bar from covering what the reader jumped to?
-scope: every grammar
 answer: >-
   Common's scroll margin on every element with an `id`, the height of the bar and some air. The bars at the top and the bottom also keep the safe areas of the device.
 held: [DNA-COMMON-SECTION-ANCHOR-OFFSET]
-view: { page: common.md, heading: The phone, order: 82 }

@@ -1,12 +1,11 @@
-id: spinner
-ask: What does HeroUI's Spinner ship, and where does the Grammar depart?
-component: Spinner
-keep:
-  - 'the sizes'
-  - 'the colours'
-wrappers:
-  - file: core/leaf/Spinner/index.tsx
-    wraps: [ Spinner ]
-    overrides: [ { kind: style, target: "Spinner.Root:block-size", reason: "spinner sm/md/lg sizes follow Grammar 16/24/32 icon scale" } ]
-  - { file: core/leaf/TextAction/index.tsx, wraps: [ Spinner ] }
-view: { page: heroui.md, heading: Small members, order: 370 }
+ask: What does the Grammar keep and change of HeroUI's Spinner?
+data:
+  component: Spinner
+  keep:
+    - 'the sizes'
+    - 'the colours'
+  wrappers:
+    - file: core/leaf/Spinner/index.tsx
+      wraps: [ Spinner ]
+      overrides: [ { kind: style, target: "Spinner.Root:block-size", reason: "spinner sm/md/lg sizes follow Grammar 16/24/32 icon scale" } ]
+    - { file: core/leaf/TextAction/index.tsx, wraps: [ Spinner ] }

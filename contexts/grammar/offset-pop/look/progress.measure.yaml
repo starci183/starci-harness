@@ -1,8 +1,5 @@
-id: offset-pop.look.progress.measure
 ask: How is a bar that measures drawn?
-scope: offset-pop
 rows:
   - { when: "`Progress`", then: "an ink tube with a light along the top of its fill; with `steps`, beads, dashed ahead; unmeasured, a running striped belt" }
   - { when: "`Meter`, `ProportionBar`, `SegmentBar`, `FunnelChart`", then: in an ink outline; a `Meter` in segments has none }
-see: [bar.one-track, state.choose.progress]
-view: { page: offset-pop/look.md, heading: Progress, order: 1605 }
+see: [grammar/rule/measure/bar.one-track, state.choose.progress]

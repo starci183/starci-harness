@@ -1,0 +1,5 @@
+ask: How is a thing that LAYOUT-8 gives a surface drawn?
+answer: >-
+  `--surface` in the ink outline, and flat; only a real object has such a box: a ticket, a sticker, a key, a field, a card to read. A row, a notice,
+  an empty and a failed state have none.
+see: [LAYOUT-8]

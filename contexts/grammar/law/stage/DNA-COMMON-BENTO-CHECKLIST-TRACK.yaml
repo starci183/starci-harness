@@ -1,0 +1,18 @@
+ask: "What does a long CheckList do inside a BentoCell?"
+answer: "In a BentoCell a CheckList of more than three rows shows the track view and slides through the rest; three rows or fewer stand still."
+data:
+  role: bento-grid
+  measure:
+    kind: style
+    op: "="
+    cases:
+      - select: '[data-component="BentoCell"] .starci-core-checklist-view[data-grammar-in-bento]'
+        metric: max-height
+        value: { token: --grammar-bento-track-view }
+      - select: '[data-component="BentoCell"] .starci-core-checklist[data-grammar-in-bento]'
+        metric: animation-name
+        value: starci-core-checklist-track
+      - select: '[data-component="BentoCell"] .starci-core-checklist:not([data-grammar-in-bento])'
+        metric: animation-name
+        value: none
+  owner: grammar/rule/frame/bento.cell

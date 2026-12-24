@@ -1,8 +1,9 @@
-import { readFileSync, readdirSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
+import { readTruthTree } from "../../shared/truth-tree.js"
 
 const presenceSchema = z.enum(["required", "optional", "opt-in", "forbidden"])
 type Presence = z.infer<typeof presenceSchema>
@@ -27,11 +28,6 @@ const ruleSchema = z.object({
 })
 type Rule = z.infer<typeof ruleSchema>
 
-const frontMatterSchema = z.object({
-    slots: z.array(z.string()).optional(),
-    files: z.array(z.object({ slot: z.string().optional() })).optional(),
-})
-
 /** The sides the anatomy is rendered for, in this order. */
 const SIDES = ["app", "be", "fe"] as const
 export type Side = (typeof SIDES)[number]
@@ -53,7 +49,7 @@ interface Sources extends SlotCatalog {
     readonly rules: readonly Rule[]
 }
 
-/** Pattern topics per slot id: `declared` from the front matter `slots`, `files` from the slot of each `files` entry. */
+/** Pattern topics per slot id: `declared` from `slots` of its about.yaml, `files` from the slot of each `files` entry. */
 interface Topics {
     readonly declared: ReadonlyMap<string, readonly string[]>
     readonly files: ReadonlyMap<string, readonly string[]>
@@ -83,31 +79,20 @@ const parsed = <T>(file: string, value: unknown, schema: z.ZodType<T>): T => {
 /** Code-unit order, so a generated block does not depend on the locale of the machine that renders it. */
 const byCodeUnit = (left: string, right: string): number => Number(left > right) - Number(left < right)
 
-/** The front matter of one pattern topic file, or undefined when the file has none. */
-const readFrontMatter = (file: string) => {
-    const text = readFileSync(file, "utf8").replaceAll("\r\n", "\n")
-    const match = /^---\n([\s\S]*?)\n---\n/.exec(text)
-    return match?.[1] === undefined ? undefined : parsed(file, parseYaml(file, match[1]), frontMatterSchema)
-}
-
-/** Reads the front matter of every pattern topic into the slot ids (or family prefixes) it declares and the slots its files land in. */
+/** The slot ids (or family prefixes) each topic of contexts/code/{be,fe} declares in its about.yaml, and the slots its files land in. */
 const readPatterns = (knowledge: string): Topics => {
     const declared = new Map<string, string[]>()
     const files = new Map<string, string[]>()
-    const addTopic = (file: string, topic: string): void => {
-        const front = readFrontMatter(file)
-        if (front === undefined) return
-        for (const id of front.slots ?? []) addTo(declared, id, topic)
-        for (const slot of (front.files ?? []).map((entry) => entry.slot)) if (slot !== undefined) addTo(files, slot, topic)
-    }
-    for (const side of ["be", "fe"]) {
-        const folder = join(knowledge, "code", side)
-        for (const name of readdirSync(folder).filter((file) => file.endsWith(".md")).sort(byCodeUnit)) addTopic(join(folder, name), `${side}/${name}`)
+    const topics = [...readTruthTree(knowledge).abouts].filter(([folder]) => /^code\/(?:be|fe)\//.test(folder)).sort(([left], [right]) => byCodeUnit(left, right))
+    for (const [folder, head] of topics) {
+        const topic = folder.slice("code/".length)
+        for (const id of head.slots ?? []) addTo(declared, id, topic)
+        for (const { slot } of head.files ?? []) if (slot !== undefined) addTo(files, slot, topic)
     }
     return { declared, files }
 }
 
-/** The slot catalog of the knowledge tree at `knowledge`: hfs/slots.yaml and the front matter of contexts/code/{be,fe}/*.md. */
+/** The slot catalog of the knowledge tree at `knowledge`: hfs/slots.yaml and the about.yaml of the topics of contexts/code/{be,fe}. */
 export const readSlotCatalog = (knowledge: string): SlotCatalog => {
     const slotsFile = join(knowledge, "hfs", "slots.yaml")
     const manifest = parsed(slotsFile, readYaml(slotsFile), z.object({ slots: z.array(slotSchema), appKinds: z.record(z.string(), z.array(z.string())).optional() }))
@@ -185,7 +170,7 @@ const rulesOf = (slot: Slot, rules: readonly Rule[], dangling: Set<string>): Rul
 }
 
 /**
- * The topics of a slot (`be/cli.md`, relative to contexts/code/): those declaring its id or a family prefix that is no slot
+ * The topics of a slot (`be/cli`, relative to contexts/code/): those declaring its id or a family prefix that is no slot
  * itself (`be.app` for `be.app.api`); a slot no topic declares falls back to the topics whose `files` land in it. On `side`
  * (be or fe) only the topics of that side count; on the app root every one does.
  */
@@ -203,7 +188,7 @@ export const topicsOfSlot = (slot: Slot, side: string, catalog: SlotCatalog): st
 const patternsOf = (slot: Slot, side: Side, sources: Sources): string[] => {
     const ofSide = topicsOfSlot(slot, side, sources)
     ofSide.sort(byCodeUnit)
-    return ofSide.map((file) => `[${file.replace(/\.md$/, "")}](../code/${file})`)
+    return ofSide.map((topic) => `[${topic}](../code/${topic})`)
 }
 
 const renderSlot = (slot: Slot, presence: Presence, side: Side, sources: Sources, dangling: Set<string>): string => {
@@ -287,7 +272,7 @@ export const renderSlice = (knowledge: string, side: string): string => {
         "",
         SLICE_MARKER,
         "",
-        `The slots of an app at its root and under \`${chosenSide}/\`, cut from [anatomy.md](anatomy.md), which says why the tree`,
+        `The slots of an app at its root and under \`${chosenSide}/\`, cut from contexts/hfs/slots.yaml. contexts/project/anatomy/ says why the tree`,
         "has this shape and how a line reads: path, slot, presence, the topics that teach it, the ids of the rules that judge it. Which",
         "lint rule or gate enforces a rule is in [hfs/rules.yaml](../hfs/rules.yaml) and in the page that names its id (search contexts/ for it).",
         "",

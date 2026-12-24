@@ -1,8 +1,5 @@
-id: offset-pop.look.choice.option
 ask: How is an option of a `RadioGroup` drawn, and what marks the chosen one?
-scope: offset-pop
 answer: >-
   Separate latch keys lettered A, B, C, whatever they hold. The whole key is pressed; the chosen one lies down on a blush face with its letter
   inverted.
 see: [select.choose.role]
-view: { page: offset-pop/look.md, heading: Choice, order: 705 }

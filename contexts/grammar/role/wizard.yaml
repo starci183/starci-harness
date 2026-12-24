@@ -1,8 +1,9 @@
-id: wizard
-title: Wizard
-ui: ui/components/wizard.md
-renderers: [ Wizard ]
-variants:
-  allowStepSelect: { chosenBy: "app, from the fact that a later step may be read first" }
-states: [ active, submitting, result, loading ]
-grammarMayChange: [ the surface's edge and corner ]
+ask: "What belongs to Wizard in every family?"
+data:
+  title: Wizard
+  renderers: [ Wizard ]
+  variants:
+    allowStepSelect: { chosenBy: "app, from the fact that a later step may be read first" }
+  states: [ active, submitting, result, loading ]
+  grammarMayChange: [ the surface's edge and corner ]
+see: [ui/use/wizard]

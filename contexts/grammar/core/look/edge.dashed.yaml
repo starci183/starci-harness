@@ -1,5 +1,0 @@
-id: core.look.edge.dashed
-ask: What does a dashed line say?
-scope: core
-answer: "Something can still come here: a zone that waits for a file, a step ahead, the reader's own colour before it is chosen."
-view: { page: core/look.md, heading: Edge and shadow, order: 225 }

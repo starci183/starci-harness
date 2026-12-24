@@ -1,8 +1,8 @@
 # Type nesting
 
-Law module: `type-nesting.ts`. Finding code: `FE_TYPE_NESTING`. Knowledge: `contexts/grammar/common.md#type`.
+Law module: `type-nesting.ts`. Finding code: `FE_TYPE_NESTING`. Knowledge: `contexts/grammar/rule/type/type.role.yaml`.
 
-Type steps down, or stays equal, as blocks nest ([type.level](../../../contexts/grammar/rule/type/type.level.yaml)): text inside a
+Type steps down, or stays equal, as blocks nest ([contexts/grammar/rule/type/type.level](../../../contexts/grammar/rule/type/type.level.yaml)): text inside a
 block is never larger than the block's own heading, blocks of one level share their type, and the reading and lead sizes are the page's
 own narration (DNA-COMMON-TYPE-NESTED-NOT-LARGER, DNA-COMMON-TYPE-SIBLINGS-SAME, DNA-COMMON-TYPE-LEAD-PAGE-ONLY).
 

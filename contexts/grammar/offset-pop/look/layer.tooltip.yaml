@@ -1,5 +1,2 @@
-id: offset-pop.look.layer.tooltip
 ask: What does a `Tooltip` look like?
-scope: offset-pop
 answer: "As Common draws it: the family adds no paint of its own."
-view: { page: offset-pop/look.md, heading: Layers, order: 1330 }

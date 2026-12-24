@@ -1,8 +1,9 @@
-id: data-views
-title: Data views
-ui: ui/components/data-views.md
-renderers: [ Board, ScheduleGrid, ProportionBar, SegmentBar, IntervalChart, FunnelChart, Legend, GeoMap ]
-variants:
-  tone: { chosenBy: "app, from the state of the entry" }
-states: [ ready, loading, empty, error ]
-grammarMayChange: [ the width of a column and of a bar, "the paint of a tone, through tokens", the shared track ]
+ask: "What belongs to Data views in every family?"
+data:
+  title: Data views
+  renderers: [ Board, ScheduleGrid, ProportionBar, SegmentBar, IntervalChart, FunnelChart, Legend, GeoMap ]
+  variants:
+    tone: { chosenBy: "app, from the state of the entry" }
+  states: [ ready, loading, empty, error ]
+  grammarMayChange: [ the width of a column and of a bar, "the paint of a tone, through tokens", the shared track ]
+see: [ui/use/data-views]

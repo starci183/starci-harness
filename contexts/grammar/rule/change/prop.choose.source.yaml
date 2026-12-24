@@ -1,9 +1,6 @@
-id: prop.choose.source
 ask: Does a value become a prop, a context or nothing?
-scope: every grammar
 rows:
   - { when: the data knows it, then: a prop }
   - { when: the place knows it, then: a context the parent provides and the child reads }
   - { when: the developer prefers it, then: nothing; mend the default }
 held: [review]
-view: { page: change.md, heading: A prop, order: 40 }

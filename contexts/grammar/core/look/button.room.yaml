@@ -1,5 +1,2 @@
-id: core.look.button.room
 ask: How much room do the words of a `Button` have?
-scope: core
 answer: The card inset at each side; on a phone the switcher in the bar and a card foot with three buttons give a step of it back.
-view: { page: core/look.md, heading: Button, order: 525 }

@@ -1,8 +1,6 @@
-id: core.page.frame
 ask: What stands round every page of a Core app?
-scope: core
 answer: >-
   The app's layout, written once and never repeated by a page: the bar names the business, the side holds five places, and a phone holds the same five
   at its foot. Sign in, a lesson and a landing page stand alone.
-code: [packages/grammar/src/stories/pages/core/frame.tsx]
-view: { page: core/layout.md, heading: The frame, order: 900 }
+data:
+  code: [packages/grammar/src/stories/pages/core/frame.tsx]

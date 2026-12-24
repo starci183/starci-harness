@@ -1,17 +1,17 @@
-id: pane-grid
-title: PaneGrid
-ui: ui/components/pane-grid.md
-renderers: [ PaneGrid, Pane, PaneSection, ChatFrame, PaneHeader ]
-variants:
-  areas, tracks: { chosenBy: "app, for each width of the grid" }
-  content: { chosenBy: "app, from what the pane holds: a well of cards, a full-bleed canvas, or one ChatFrame" }
-  surface, scroll, collapse: { chosenBy: "app, from the pane's job" }
-  inset: { chosenBy: "app, by `pane-grid.choose.page`" }
-  band: { chosenBy: "app, by `pane-grid.choose.band`" }
-  headingLevel: { chosenBy: "app, from the fact that the pane holds the page's subject" }
-states: [ drawer open, head loading ]
-grammarMayChange: [ "nothing: the grid, its dividers, the pane's inset and the drawer are Common's" ]
-lint:
+ask: "What belongs to PaneGrid in every family?"
+data:
+  title: PaneGrid
+  renderers: [ PaneGrid, Pane, PaneSection, ChatFrame, PaneHeader ]
+  variants:
+    areas, tracks: { chosenBy: "app, for each width of the grid" }
+    content: { chosenBy: "app, from what the pane holds: a well of cards, a full-bleed canvas, or one ChatFrame" }
+    surface, scroll, collapse: { chosenBy: "app, from the pane's job" }
+    inset: { chosenBy: "app, by `pane-grid.choose.page`" }
+    band: { chosenBy: "app, by `pane-grid.choose.band`" }
+    headingLevel: { chosenBy: "app, from the fact that the pane holds the page's subject" }
+  states: [ drawer open, head loading ]
+  grammarMayChange: [ "nothing: the grid, its dividers, the pane's inset and the drawer are Common's" ]
+held:
   [
     starci-grammar/pane-grid-children,
     starci-grammar/pane-children,
@@ -19,3 +19,4 @@ lint:
     starci-grammar/pane-grid-page,
     starci-fe/no-hand-built-panes
   ]
+see: [ui/use/pane-grid]

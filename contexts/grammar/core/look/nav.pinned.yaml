@@ -1,5 +1,2 @@
-id: core.look.nav.pinned
 ask: What does a `PinnedActionBar` stand on?
-scope: core
 answer: "The ground it covers, under its hairline: never a white patch on the grey page."
-view: { page: core/look.md, heading: Tabs and navigation, order: 930 }

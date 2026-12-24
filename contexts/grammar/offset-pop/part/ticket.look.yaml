@@ -1,9 +1,6 @@
-id: offset-pop.part.ticket.look
 ask: What does a `Ticket` look like?
-scope: offset-pop
 rows:
   - { when: ready, then: "two pieces of one paper joined by a dashed line, bitten on both sides where they join, with the hard shadow and a large number" }
   - when: used
     then: the stub is torn off and hangs below with a toothed edge, a round mint stamp stands on the face, and the `action` is a second-rank button on the stub
 see: [offset-pop-objects.choose.shape]
-view: { page: offset-pop/part.md, heading: Objects, order: 300 }

@@ -1,9 +1,9 @@
-id: DNA-COMMON-VISUALLY-HIDDEN-CLIP
-scope: common
-role: visually-hidden
-law: "VisuallyHidden takes no room in the layout: its box is clipped and out of the flow."
-measure:
-  kind: style
-  select: '[data-component="VisuallyHidden"]'
-  checks: [ { metric: position, op: "=", value: absolute }, { metric: overflow, op: "=", value: hidden } ]
-owner: visually-hidden.use
+ask: "How much room does VisuallyHidden take in the layout?"
+answer: "VisuallyHidden takes no room in the layout: its box is clipped and out of the flow."
+data:
+  role: visually-hidden
+  measure:
+    kind: style
+    select: '[data-component="VisuallyHidden"]'
+    checks: [ { metric: position, op: "=", value: absolute }, { metric: overflow, op: "=", value: hidden } ]
+  owner: grammar/rule/read/visually-hidden.use

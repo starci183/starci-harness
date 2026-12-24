@@ -1,10 +1,10 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
-import { choiceIds, fileLinks, headingAnchors, isAnchorId, linkFragments, parseHeading, slug } from "./anchors-parse.js"
+import { fileLinks, headingAnchors, isAnchorId, linkFragments, parseHeading, slug } from "./anchors-parse.js"
 import type { LinkFragment } from "./anchors-parse.js"
-import { isPickIndex } from "../../command/contexts/pick-index.js"
 import { SLICE_SIDES, sliceFile } from "./anatomy-render.js"
-import { truthIdOf } from "../../shared/truth-tree.js"
+import { namesOf, readTruthTree, rowKeys } from "../../shared/truth-tree.js"
+import type { Truth } from "../../shared/truth-tree.js"
 
 /** One piece of the corpus: a Markdown section or a yaml entry, named by the anchor a worker cites. */
 export interface Chunk {
@@ -16,7 +16,6 @@ export interface Chunk {
     readonly aliases: readonly string[]
     readonly path: string
     readonly line: number
-    readonly text: string
 }
 
 /** A link fragment of one corpus file. */
@@ -54,8 +53,8 @@ const filesUnder = (root: string, dir: string, pattern: RegExp): string[] =>
 
 const SLICES: ReadonlySet<string> = new Set(SLICE_SIDES.map((side) => `project/${sliceFile(side)}`))
 
-/** Whether a file, relative to contexts/, repeats another one: the anatomy slices (slots.yaml), the indexes of choices (the pick files), the indexes of truths and the brief. */
-const isRepeating = (file: string): boolean => SLICES.has(file) || isPickIndex(file) || /^(?:(?:grammar|update)\/.*index|brief\/.*)\.md$/.test(file)
+/** Whether a file, relative to contexts/, repeats another one: the anatomy slices (slots.yaml), and contexts/index/. */
+const isRepeating = (file: string): boolean => SLICES.has(file) || file.startsWith("index/")
 
 /** The files of the corpus, relative to the runtime root: contexts/, the data of infra/, the examples of .config/, the skills and the harness documents. */
 export const corpusFiles = (root: string): string[] => {
@@ -128,30 +127,17 @@ const renderedSlugsOf = (path: string, sections: readonly Section[]): string[] =
 }
 
 /** The chunk of the text before a file's first heading (its front matter included), named `<path>#top`. */
-const topChunk = (path: string, text: string, anchor: string): Chunk => ({ anchor, aliases: [], path, line: 1, text })
-
-/** The chunk of one heading's section: its anchor and the Choice ids its body declares. */
-const headingChunk = (path: string, section: Section, text: string, fallback: string): Chunk => {
-    const named = headingAnchors(path, { text: section.heading, explicit: section.explicit }, fallback)
-    return {
-        anchor: named.anchor,
-        aliases: [...new Set([...named.aliases, ...choiceIds(text)])],
-        path,
-        line: section.line,
-        text: `${"#".repeat(section.level)} ${section.heading}\n${text}`.trim(),
-    }
-}
+const topChunk = (path: string, anchor: string): Chunk => ({ anchor, aliases: [], path, line: 1 })
 
 const markdownChunks = (path: string, sections: readonly Section[]): Chunk[] => {
     const numbered = slugCounter()
     const chunks: Chunk[] = []
     for (const section of sections) {
-        const text = section.body.join("\n").trim()
         if (section.level === 0) {
-            if (text !== "") chunks.push(topChunk(path, text, `${path}#${numbered("top")}`))
+            if (section.body.some((line) => line.trim() !== "")) chunks.push(topChunk(path, `${path}#${numbered("top")}`))
             continue
         }
-        chunks.push(headingChunk(path, section, text, numbered(slug(section.heading))))
+        chunks.push({ ...headingAnchors(path, { text: section.heading, explicit: section.explicit }, numbered(slug(section.heading))), path, line: section.line })
     }
     return chunks
 }
@@ -206,65 +192,18 @@ const yamlAnchors = (path: string, cut: Cut): { readonly anchor: string; readonl
     return isAnchorId(cut.id) ? { anchor: cut.id, aliases: [qualified] } : { anchor: qualified, aliases: [] }
 }
 
-const COMMENT = /^(\s*)#/
-
-/**
- * The first line of a cut's text: the comment block written directly above its key line, at the key's indent, documents
- * that key and belongs to its chunk, not to the one above. The file's leading comment block stays its header.
- */
-const yamlStart = (lines: readonly string[], cut: Cut): number => {
-    const indent = /^\s*/.exec(lines[cut.line] ?? "")?.[0].length ?? 0
-    let start = cut.line
-    while (start > 0 && COMMENT.exec(lines[start - 1] ?? "")?.[1]?.length === indent) start -= 1
-    return start === 0 ? cut.line : start
-}
-
 const yamlChunks = (path: string, lines: readonly string[]): Chunk[] => {
     const cuts = yamlCuts(lines)
-    const starts = cuts.map((cut) => yamlStart(lines, cut))
-    const chunks: Chunk[] = []
-    const header = lines.slice(0, starts[0] ?? lines.length).join("\n").trim()
-    if (header !== "") chunks.push(topChunk(path, header, `${path}#top`))
-    for (const [at, cut] of cuts.entries()) {
-        const text = lines.slice(starts[at], starts[at + 1] ?? lines.length).join("\n").trim()
-        chunks.push({
-            ...yamlAnchors(path, cut),
-            path,
-            line: cut.line + 1,
-            text,
-        })
-    }
-    return chunks
+    const header = lines.slice(0, cuts[0]?.line ?? lines.length).some((line) => line.trim() !== "")
+    return [...(header ? [topChunk(path, `${path}#top`)] : []), ...cuts.map((cut) => ({ ...yamlAnchors(path, cut), path, line: cut.line + 1 }))]
 }
 
-/** A pick file (contexts/ui/pick/<job>/, contexts/grammar/<family>/pick/<job>/): one choice between components, a row a situation. */
-const PICK_FILE = /^contexts\/(?:ui|grammar\/[^/]+)\/pick\/[^/]+\/[^/]+\.yaml$/
-const PICK_HEAD = /^(id|answers):\s*(\S+)/
-const PICK_ROW = /^ {2}- row:\s*([a-z0-9-]+)/
-
-/**
- * The chunks of a pick file: the choice by its id (`select.choose.role`) and each row by `<id>:<row>`.
- * What one family answers to a shared row is named by its file, since the id is the shared row's.
- */
-const pickChunks = (path: string, lines: readonly string[]): Chunk[] => {
-    const head = lines.flatMap((line) => PICK_HEAD.exec(line)?.slice(1, 3) ?? [])
-    const [kind, id = path] = head
-    const starts = lines.flatMap((line, at) => (PICK_ROW.test(line) ? [at] : []))
-    const text = (from: number, to: number | undefined): string => lines.slice(from, to).join("\n").trim()
-    const owns = kind === "id"
-    const choice: Chunk = { anchor: owns ? id : `${path}#top`, aliases: owns ? [`${path}#top`] : [], path, line: 1, text: text(0, starts[0]) }
-    return [
-        choice,
-        ...starts.map((from, at) => {
-            const row = PICK_ROW.exec(lines[from] ?? "")?.[1] ?? ""
-            const place = `${path}#${row}`
-            return { anchor: owns ? `${id}:${row}` : place, aliases: owns ? [place] : [], path, line: from + 1, text: text(from, starts[at + 1]) }
-        }),
-    ]
+/** The chunk of one truth, named by its path without `contexts/`; it also resolves by every other name of it, and by each keyed row. */
+const truthChunk = (truth: Truth): Chunk => {
+    const names = namesOf(truth)
+    const rows = names.flatMap((name) => rowKeys(truth).map((row) => `${name}:${row}`))
+    return { anchor: truth.name, aliases: [...names.slice(1), ...rows], path: `contexts/${truth.file}`, line: 1 }
 }
-
-/** The chunk of one truth: the whole file, named by its id. */
-const truthChunk = (path: string, id: string, text: string): Chunk => ({ anchor: id, aliases: [`${path}#top`], path, line: 1, text: text.trim() })
 
 /** One file read: its chunks, its link fragments and the slugs GitHub renders for it. */
 interface FileRead {
@@ -275,16 +214,10 @@ interface FileRead {
 
 const readFile = (path: string, text: string): FileRead => {
     const lines = text.replaceAll("\r\n", "\n").split("\n")
-    if (PICK_FILE.test(path)) return { chunks: pickChunks(path, lines), links: [], slugs: [] }
-    const truth = truthIdOf(path.replace(/^contexts\//, ""))
-    if (truth !== undefined) return { chunks: [truthChunk(path, truth, lines.join("\n"))], links: [], slugs: [] }
     if (!path.endsWith(".md")) return { chunks: yamlChunks(path, lines), links: [], slugs: [] }
     const sections = markdownSections(lines)
     return { chunks: markdownChunks(path, sections), links: linkFragments(path, lines).map((link) => ({ ...link, from: path })), slugs: renderedSlugsOf(path, sections) }
 }
-
-/** The chunks of one file of the corpus. */
-export const chunksOf = (path: string, text: string): Chunk[] => readFile(path, text).chunks
 
 /** Reads and chunks the corpus under `root`. */
 export const readCorpus = (root: string): Corpus => {
@@ -293,10 +226,18 @@ export const readCorpus = (root: string): Corpus => {
     const links: CorpusLink[] = []
     const renderedSlugs = new Set<string>()
     const missing: MissingFile[] = []
+    const truths = new Map(readTruthTree(join(root, "contexts")).truths.map((truth) => [`contexts/${truth.file}`, truthChunk(truth)]))
+    const named = new Set([...truths.values()].flatMap((chunk) => [chunk.anchor, ...chunk.aliases]))
     for (const path of files) {
+        const own = truths.get(path)
+        if (own !== undefined) {
+            chunks.push(own)
+            continue
+        }
         const text = readFileSync(join(root, path), "utf8").replaceAll("\r\n", "\n")
         const read = readFile(path, text)
-        chunks.push(...read.chunks)
+        // a page may still head a section with the code of a truth that has a file of its own: the file owns it
+        chunks.push(...read.chunks.filter((chunk) => !named.has(chunk.anchor)))
         if (path.endsWith(".md")) missing.push(...fileLinks(path, text.split("\n")).filter((link) => link.target.startsWith("contexts/") && !existsSync(join(root, link.target))).map((link) => ({ ...link, from: path })))
         links.push(...read.links)
         for (const item of read.slugs) renderedSlugs.add(item)

@@ -1,5 +1,2 @@
-id: link.media
 ask: What names a link that is a picture?
-scope: every grammar
 answer: Its `label`, required and kept while the picture loads or fails. A link carries words or one picture, never both.
-view: { page: contract.md, heading: Link, order: 20 }

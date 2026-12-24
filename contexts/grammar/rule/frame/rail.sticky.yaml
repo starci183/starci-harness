@@ -1,6 +1,3 @@
-id: rail.sticky
 ask: When does a rail stick?
-scope: every grammar
 answer: "`isRailSticky` pins it while it stands beside the main column; stacked, it flows in reading order."
 held: [ DNA-COMMON-PRIMARY-RAIL-STICKY, DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS ]
-view: { page: contract.md, heading: Sticky aside and anchor nav, order: 20 }

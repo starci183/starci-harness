@@ -293,7 +293,7 @@
 
     /*
      * The sticker. It takes the room of a plain glyph (its extra height is given back in margins) and is lifted by `translate`, so nothing in the bar moves. Only a place
-     * that BECOMES current springs up (a transition, TOON-3): a page that opens on it shows it standing.
+     * that BECOMES current springs up (a transition, contexts/grammar/offset-pop/why/motion.own): a page that opens on it shows it standing.
      */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-glyph {
         box-sizing: border-box !important;
@@ -326,7 +326,7 @@
         outline-offset: var(--grammar-identity-gap) !important;
     }
 
-    /* The count stands straight on the sticker's corner (TOON-6) and inside its place. */
+    /* The count stands straight on the sticker's corner (contexts/grammar/offset-pop/why/turn) and inside its place. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-badge {
         inset-block-start: calc(-1 * var(--grammar-inline-gap)) !important;
         inset-inline: calc(100% - 1.25rem) auto !important;

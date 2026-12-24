@@ -1,6 +1,5 @@
-id: colour-extension
 ask: Which colour pair does the Grammar add to HeroUI's?
-setBy: app
-tokens: [ info, info-foreground ]
+data:
+  setBy: app
+  tokens: [ info, info-foreground ]
 why: HeroUI has no tone for what informs. Where neither the app nor the family sets it, a read falls back to the accent.
-view: { page: theme-contract.md, heading: Public tokens, order: 51 }

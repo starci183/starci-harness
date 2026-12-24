@@ -1,11 +1,12 @@
-id: button
-title: Button
-ui: ui/components/button.md
-renderers: [ Button, IconButton, FileButton, TextAction, BrandMark, SocialSignIn, ShareTargets ]
-variants:
-  variant: { chosenBy: "app, by `button.choose.variant`" }
-  tone: { chosenBy: "app, on a primary alone" }
-  width: { chosenBy: "app, by `button.choose.width`" }
-  href or onPress: { chosenBy: "app, from what the press does: a destination or a command" }
-states: [ rest, hover, pressed, focus-visible, disabled, pending, loading ]
-grammarMayChange: [ "the paint of each variant, through tokens", the motion of the press ]
+ask: "What belongs to Button in every family?"
+data:
+  title: Button
+  renderers: [ Button, IconButton, FileButton, TextAction, BrandMark, SocialSignIn, ShareTargets ]
+  variants:
+    variant: { chosenBy: "app, by `button.choose.variant`" }
+    tone: { chosenBy: "app, on a primary alone" }
+    width: { chosenBy: "app, by `button.choose.width`" }
+    href or onPress: { chosenBy: "app, from what the press does: a destination or a command" }
+  states: [ rest, hover, pressed, focus-visible, disabled, pending, loading ]
+  grammarMayChange: [ "the paint of each variant, through tokens", the motion of the press ]
+see: [ui/use/button]

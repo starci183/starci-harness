@@ -1,7 +1,6 @@
-id: type
 ask: Which typefaces may an app set?
-setBy: app
-tokens: [ font-sans, font-mono ]
+data:
+  setBy: app
+  tokens: [ font-sans, font-mono ]
 why: Sizes, weights and line heights are Common's.
-see: [ type.role, type.weight ]
-view: { page: theme-contract.md, heading: Public tokens, order: 52 }
+see: [ grammar/rule/type/type.role, grammar/rule/type/type.weight ]

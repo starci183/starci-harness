@@ -1,10 +1,11 @@
-id: workflow-graph
-title: Workflow graph
-ui: ui/components/graph.md
-renderers: [ StepCard, StepShape, LoopNode, FlowGraph, PlacedGraph ]
-variants:
-  top slot: { chosenBy: "Grammar, by `graph.badge-place`" }
-  height: { chosenBy: "app, from the place of the graph" }
-states: [ set up, edited, running, not reached, selected, dimmed, placeholder ]
-grammarMayChange: [ "the paint of chip and outline, through tokens" ]
-lint: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]
+ask: "What belongs to Workflow graph in every family?"
+data:
+  title: Workflow graph
+  renderers: [ StepCard, StepShape, LoopNode, FlowGraph, PlacedGraph ]
+  variants:
+    top slot: { chosenBy: "Grammar, by `grammar/rule/ext/graph.badge-place`" }
+    height: { chosenBy: "app, from the place of the graph" }
+  states: [ set up, edited, running, not reached, selected, dimmed, placeholder ]
+  grammarMayChange: [ "the paint of chip and outline, through tokens" ]
+held: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]
+see: [ui/use/graph]

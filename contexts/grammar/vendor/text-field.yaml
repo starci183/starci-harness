@@ -1,7 +1,6 @@
-id: text-field
 ask: What of HeroUI's TextField does every grammar keep?
-component: TextField
-keep:
-  - 'the frame: Label, the control, Description, FieldError'
-  - 'the label as the accessible name'
-view: { page: heroui.md, heading: Input, order: 185 }
+data:
+  component: TextField
+  keep:
+    - 'the frame: Label, the control, Description, FieldError'
+    - 'the label as the accessible name'

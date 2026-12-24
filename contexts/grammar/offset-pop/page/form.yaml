@@ -1,12 +1,10 @@
-id: offset-pop.page.form
 ask: What does one step of a form hold?
-scope: offset-pop
-title: Form
-job: tell the app something
-screen: job
-pictures:
-  - { 390: form.390.webp, 1440: form.1440.webp }
-code: [packages/grammar/src/stories/pages/offset-pop/form.tsx]
-regions:
-  - { region: "one question and \"Tiếp tục\"", place: "`open`", why: "one answer at a time; a small set is keys, never a field to type a number in" }
-view: { page: offset-pop/layout.md, heading: Form, order: 1090 }
+data:
+  title: Form
+  job: tell the app something
+  screen: job
+  pictures:
+    - { 390: form.390.webp, 1440: form.1440.webp }
+  code: [packages/grammar/src/stories/pages/offset-pop/form.tsx]
+  regions:
+    - { region: "one question and \"Tiếp tục\"", place: "`open`", why: "one answer at a time; a small set is keys, never a field to type a number in" }

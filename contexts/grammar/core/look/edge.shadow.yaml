@@ -1,8 +1,0 @@
-id: core.look.edge.shadow
-ask: What shadow does a raised thing throw?
-scope: core
-rows:
-  - { when: a surface, then: "`--surface-shadow`" }
-  - { when: "what floats: a popover, a menu, a dialog, a toast, a tooltip", then: "`--overlay-shadow`, and no border" }
-  - { when: "a surface inside a surface, a field in a card", then: none }
-view: { page: core/look.md, heading: Edge and shadow, order: 210 }

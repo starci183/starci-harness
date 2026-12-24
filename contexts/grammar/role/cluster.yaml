@@ -1,8 +1,9 @@
-id: cluster
-title: Cluster
-ui: ui/composition.md
-renderers: [ Cluster ]
-variants:
-  gap: { chosenBy: "app, from the relation between the siblings" }
-  align, justify, wrap: { chosenBy: "app, from how the siblings share the line" }
-grammarMayChange: [ "nothing: spacing, order and alignment are Common's" ]
+ask: "What belongs to Cluster in every family?"
+data:
+  title: Cluster
+  renderers: [ Cluster ]
+  variants:
+    gap: { chosenBy: "app, from the relation between the siblings" }
+    align, justify, wrap: { chosenBy: "app, from how the siblings share the line" }
+  grammarMayChange: [ "nothing: spacing, order and alignment are Common's" ]
+see: [ui/structure/space]

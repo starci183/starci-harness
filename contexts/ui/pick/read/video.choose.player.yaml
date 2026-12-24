@@ -1,0 +1,24 @@
+ask: What plays the moving picture?
+look: [a file or drawn by code, whether it has named chapters]
+rows:
+  - row: composition
+    when: it is a Remotion composition drawn by code, not a file
+    use: CompositionPlayer
+    how: "from `@starci/grammar/core/ext/remotion`; it draws no controls, the app's own drive its `ref`"
+    not: { Video: "it needs a file, made again at every change of the words" }
+    story: media-compositionplayer--full-width
+    check: "DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH, DNA-COMMON-COMPOSITION-PLAYER-RATIO (on stories only)"
+  - row: chapters
+    when: a recording with named parts to jump to, or one long enough to want another speed
+    use: Video
+    how: "`chapters`, `rates`, `caption`"
+    not: { Tabs: "a file per chapter: it stops at the end of each" }
+    story: media-video--chapters-and-speed
+    check: "type: `title` required; lint no-raw-media"
+  - row: native
+    when: any other recording or stream, or a silent loop
+    use: Video
+    how: "`sources` in order of preference, a `poster`, `tracks` for speech; a loop takes `autoPlay loop controls={false}`"
+    not: { Image: "a GIF cannot be paused and is a far bigger file" }
+    story: media-image-video-and-illustration--video-native
+    check: lint no-raw-media

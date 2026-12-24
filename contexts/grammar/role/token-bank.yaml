@@ -1,8 +1,9 @@
-id: token-bank
-title: Token bank
-ui: grammar/offset-pop/part.md
-renderers: [ TokenBank ]
-variants:
-  result: { chosenBy: "app, from a settled grade" }
-states: [ rest, pressed, focus-visible, disabled, graded, loading ]
-grammarMayChange: [ offset-pop only ]
+ask: "What belongs to Token bank in every family?"
+data:
+  title: Token bank
+  renderers: [ TokenBank ]
+  variants:
+    result: { chosenBy: "app, from a settled grade" }
+  states: [ rest, pressed, focus-visible, disabled, graded, loading ]
+  grammarMayChange: [ offset-pop only ]
+see: [grammar/offset-pop/part]

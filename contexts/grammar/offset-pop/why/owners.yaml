@@ -1,6 +1,4 @@
-id: offset-pop.why.owners
 ask: Which file of the package holds what of Offset Pop?
-scope: offset-pop
 rows:
   - { when: "the values, with the `offset` group", then: "`src/offset-pop/dna.ts`, `OFFSET_POP_DNA`" }
   - { when: the default palette as HeroUI's tokens; an app may set its own, then: "`src/offset-pop/theme.css`" }
@@ -9,4 +7,3 @@ rows:
   - { when: the movements, then: "`src/offset-pop/motion.css`" }
   - { when: the root, then: "`OffsetPopGrammarRoot`" }
   - { when: "an extension: graph, charts, long documents, files, an assistant", then: "none of its own; `@starci/grammar/core/ext/*`" }
-view: { page: offset-pop/README.md, heading: Owners, order: 700 }

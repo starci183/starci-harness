@@ -1,0 +1,12 @@
+ask: "What does a ScrollStage leave out when the reader asks for less motion?"
+answer: "Under reduced motion a ScrollStage neither pins nor draws its dots."
+data:
+  role: motion
+  measure:
+    kind: style
+    context: { reducedMotion: reduce }
+    op: "="
+    cases:
+      - { select: '[data-component="ScrollStage"] > .starci-core-scroll-stage-frame', metric: position, value: static }
+      - { select: '[data-component="ScrollStage"] .starci-core-scroll-stage-dots', metric: display, value: none }
+  owner: grammar/rule/motion/motion.static-first

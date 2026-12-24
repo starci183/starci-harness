@@ -1,5 +1,2 @@
-id: offset-pop.look.layer.backdrop
 ask: What lies between a layer and the page?
-scope: offset-pop
 answer: A blush tint; in the dark theme near black with a little pink.
-view: { page: offset-pop/look.md, heading: Layers, order: 1315 }

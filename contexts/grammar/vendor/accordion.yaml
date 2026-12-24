@@ -1,20 +1,19 @@
-id: accordion
-ask: What does HeroUI's Accordion ship, and where does the Grammar depart?
-component: Accordion
-keep:
-  - 'Item, Heading, Trigger, Indicator, Panel, Body'
-  - 'the semantics of the heading'
-mayChange:
-  - 'the paint of the surface'
-  - 'the indicator'
-wrappers:
-  - file: core/branch/Accordion/index.tsx
-    wraps: [ Accordion ]
-    overrides:
-      - kind: style
-        target: "Accordion.Indicator:block-size"
-        reason: "accordion chevron uses Grammar text-icon size token"
-      - { kind: style, target: "Accordion.Indicator:color", reason: "accordion chevron uses Grammar --muted secondary ink" }
-      - { kind: style, target: "Accordion.Indicator:margin", reason: "accordion chevron aligns at the end of the trigger row" }
-      - { kind: style, target: "Accordion.Trigger:padding", reason: "accordion trigger uses Grammar spacing scale" }
-view: { page: heroui.md, heading: Card, order: 275 }
+ask: What does the Grammar keep and change of HeroUI's Accordion?
+data:
+  component: Accordion
+  keep:
+    - 'Item, Heading, Trigger, Indicator, Panel, Body'
+    - 'the semantics of the heading'
+  mayChange:
+    - 'the paint of the surface'
+    - 'the indicator'
+  wrappers:
+    - file: core/branch/Accordion/index.tsx
+      wraps: [ Accordion ]
+      overrides:
+        - kind: style
+          target: "Accordion.Indicator:block-size"
+          reason: "accordion chevron uses Grammar text-icon size token"
+        - { kind: style, target: "Accordion.Indicator:color", reason: "accordion chevron uses Grammar --muted secondary ink" }
+        - { kind: style, target: "Accordion.Indicator:margin", reason: "accordion chevron aligns at the end of the trigger row" }
+        - { kind: style, target: "Accordion.Trigger:padding", reason: "accordion trigger uses Grammar spacing scale" }

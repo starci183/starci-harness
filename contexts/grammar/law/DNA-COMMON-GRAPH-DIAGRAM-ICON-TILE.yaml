@@ -1,11 +1,11 @@
-id: DNA-COMMON-GRAPH-DIAGRAM-ICON-TILE
-scope: common
-role: diagram
-law: "An IconTile in a diagram stays round."
-measure:
-  kind: style
-  select: '[data-component="IconTile"][data-grammar-in-diagram]'
-  metric: radius
-  op: "="
-  value: { token: --grammar-radius-round }
-owner: host.owner
+ask: "Which shape does an IconTile keep in a diagram?"
+answer: "An IconTile in a diagram stays round."
+data:
+  role: diagram
+  measure:
+    kind: style
+    select: '[data-component="IconTile"][data-grammar-in-diagram]'
+    metric: radius
+    op: "="
+    value: { token: --grammar-radius-round }
+  owner: grammar/rule/host/host.owner

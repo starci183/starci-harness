@@ -1,5 +1,2 @@
-id: offset-pop.look.button.room
 ask: How much room do the words of a `Button` have?
-scope: offset-pop
 answer: It is at least 44 tall; the words wrap and are never cut.
-view: { page: offset-pop/look.md, heading: Button, order: 525 }

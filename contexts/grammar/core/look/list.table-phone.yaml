@@ -1,6 +1,3 @@
-id: core.look.list.table-phone
 ask: How is a `DataTable` drawn on a phone?
-scope: core
 answer: One white raised list, or raised cards.
-see: [table.narrow]
-view: { page: core/look.md, heading: List and table, order: 1035 }
+see: [grammar/rule/scan/table.narrow]

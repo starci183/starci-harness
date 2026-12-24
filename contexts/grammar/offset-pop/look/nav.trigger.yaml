@@ -1,5 +1,2 @@
-id: offset-pop.look.nav.trigger
 ask: How does the button that opens the menu of a `TopBar` look?
-scope: offset-pop
 answer: An outlined box with the small hard shadow, solid pink while its menu is open.
-view: { page: offset-pop/look.md, heading: Tabs and navigation, order: 920 }

@@ -1,6 +1,3 @@
-id: dialog.inline
 ask: How does a demo or a design board draw a Dialog in place?
-scope: every grammar
 answer: "`presentation=\"inline\"`: the dialog's own panel in the flow of its box, a labelled group with no portal, no trap and no scroll lock, that
   nothing dismisses. `progress` (0 to 1) scrubs its entrance, so a reel builds no dialog by hand."
-view: { page: contract.md, heading: Dialog, order: 40 }

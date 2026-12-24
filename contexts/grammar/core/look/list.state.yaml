@@ -1,5 +1,2 @@
-id: core.look.list.state
 ask: How does a list row show the state of its record?
-scope: core
 answer: By its status chip or its mark, as Common draws them; `edgeTone` is a bar on the start edge.
-view: { page: core/look.md, heading: List and table, order: 1020 }

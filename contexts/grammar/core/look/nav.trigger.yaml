@@ -1,5 +1,2 @@
-id: core.look.nav.trigger
 ask: How does the button that opens the menu of a `TopBar` look?
-scope: core
 answer: "As every icon button in a bar: clear, on the ground."
-view: { page: core/look.md, heading: Tabs and navigation, order: 920 }

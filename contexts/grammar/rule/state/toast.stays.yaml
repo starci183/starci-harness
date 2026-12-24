@@ -1,5 +1,2 @@
-id: toast.stays
 ask: Which toast waits for the reader?
-scope: every grammar
 answer: One that carries an action, or a negative one, stays until it is dismissed. Any other leaves by itself.
-view: { page: contract.md, heading: Alert, order: 20 }

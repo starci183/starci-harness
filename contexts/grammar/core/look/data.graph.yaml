@@ -1,6 +1,3 @@
-id: core.look.data.graph
 ask: How do the boxes of a graph look?
-scope: core
 answer: "As Common draws it: the family adds no paint of its own. It reads the root's tokens."
 see: [graph.choose.map]
-view: { page: core/look.md, heading: Data views, order: 1515 }

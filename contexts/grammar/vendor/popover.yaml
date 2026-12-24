@@ -1,21 +1,20 @@
-id: popover
-ask: What does HeroUI's Popover ship, and where does the Grammar depart?
-component: Popover
-keep:
-  - 'Trigger, Content, Dialog and an optional Arrow'
-  - 'its placement'
-mayChange:
-  - 'surface, edge'
-wrappers:
-  - file: core/PopoverPart.tsx
-    wraps: [ Popover ]
-    delegates: { Popover: [ Trigger ] }
-    overrides:
-      - kind: style
-        target: "Popover.Heading:font"
-        reason: "a popover shares the title class and keeps the size of its body"
-      - { kind: slot, target: ".popover", reason: "popover surface binds Grammar overlay corner role and surface elevation" }
-      - kind: style
-        target: "Popover.Dialog:padding"
-        reason: "reaction picker popover hugs its emoji cells on the identity step"
-view: { page: heroui.md, heading: Modal, order: 300 }
+ask: What does the Grammar keep and change of HeroUI's Popover?
+data:
+  component: Popover
+  keep:
+    - 'Trigger, Content, Dialog and an optional Arrow'
+    - 'its placement'
+  mayChange:
+    - 'surface, edge'
+  wrappers:
+    - file: core/PopoverPart.tsx
+      wraps: [ Popover ]
+      delegates: { Popover: [ Trigger ] }
+      overrides:
+        - kind: style
+          target: "Popover.Heading:font"
+          reason: "a popover shares the title class and keeps the size of its body"
+        - { kind: slot, target: ".popover", reason: "popover surface binds Grammar overlay corner role and surface elevation" }
+        - kind: style
+          target: "Popover.Dialog:padding"
+          reason: "reaction picker popover hugs its emoji cells on the identity step"

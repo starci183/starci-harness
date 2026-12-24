@@ -1,7 +1,4 @@
-id: bar.one-track
 ask: Which bars share one track and fill?
-scope: every grammar
 answer: "Every measure bar and bar-like chart: `Progress`, `Meter`, `ProportionBar`, `SegmentBar`, `FunnelChart`, `IntervalChart`. The accent is the
   default fill of a measure."
 see: [ ACCENT-4 ]
-view: { page: contract.md, heading: Data views, order: 40 }

@@ -1,5 +1,2 @@
-id: dialog.confirm
 ask: Where does focus start in an AlertDialog?
-scope: every grammar
 answer: On its dismiss button, which stands first; the confirm stands last. The dialog confirms one irreversible decision, so a reflex press must do nothing.
-view: { page: contract.md, heading: Dialog, order: 30 }

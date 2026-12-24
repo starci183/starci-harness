@@ -1,7 +1,4 @@
-id: offset-pop.why.geometry
 ask: Where does the geometry of the sticker come from?
-scope: offset-pop
 answer: >-
   The `offset` group of `src/offset-pop/dna.ts`: the offset, the outline's width and the inks. The press and every smaller shadow derive from it, and
   a phone shrinks the offset and the card corner through the same tokens.
-view: { page: offset-pop/README.md, heading: Material and why, order: 440 }

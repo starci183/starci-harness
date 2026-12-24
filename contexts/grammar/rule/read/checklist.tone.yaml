@@ -1,7 +1,4 @@
-id: checklist.tone
 ask: Which tone does a CheckList take?
-scope: every grammar
 rows:
   - { when: "it sells or describes (a plan, features)", then: "`accent`, the default" }
   - { when: it reports facts, then: the tone of the fact }
-view: { page: contract.md, heading: CheckList, order: 20 }

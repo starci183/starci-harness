@@ -1,9 +1,6 @@
-id: region.failed
 ask: How does a region that failed read in place?
-scope: every grammar
 answer: Its message as the title, the way out as one muted line, the retry as a `border` command.
 rows:
   - { when: in a pane, then: a soft danger band across the region }
   - { when: anywhere else, then: the centred notice }
 held: [ DNA-COMMON-RETRY-ONE-LOOK ]
-view: { page: contract.md, heading: PaneGrid, order: 40 }

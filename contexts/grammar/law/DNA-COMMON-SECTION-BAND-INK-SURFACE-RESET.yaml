@@ -1,12 +1,12 @@
-id: DNA-COMMON-SECTION-BAND-INK-SURFACE-RESET
-scope: common
-role: section
-law: "Copy in a card that stands on a band reads the page's foreground again."
-measure:
-  kind: style
-  select: '[data-component="Section"]:is([data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) [data-component="SurfaceCard"]
-    [data-component="Text"][data-tone="default"]'
-  metric: color
-  op: "="
-  value: { token: --foreground }
-owner: section.role
+ask: "Which colour does copy take in a card that stands on a coloured band?"
+answer: "Copy in a card that stands on a band reads the page's foreground again."
+data:
+  role: section
+  measure:
+    kind: style
+    select: '[data-component="Section"]:is([data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) [data-component="SurfaceCard"]
+      [data-component="Text"][data-tone="default"]'
+    metric: color
+    op: "="
+    value: { token: --foreground }
+  owner: grammar/rule/read/section.role

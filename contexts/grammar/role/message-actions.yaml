@@ -1,8 +1,9 @@
-id: message-actions
-title: Message actions
-ui: ui/components/message-bubble.md
-renderers: [ MessageActions ]
-variants:
-  side: { chosenBy: "app: whose message it is" }
-states: [ hidden, "shown on hover, long press or focus", picker open, menu open, loading (draws nothing) ]
-grammarMayChange: [ the rail's place and fade, the picker's pill ]
+ask: "What belongs to Message actions in every family?"
+data:
+  title: Message actions
+  renderers: [ MessageActions ]
+  variants:
+    side: { chosenBy: "app: whose message it is" }
+  states: [ hidden, "shown on hover, long press or focus", picker open, menu open, loading (draws nothing) ]
+  grammarMayChange: [ the rail's place and fade, the picker's pill ]
+see: [ui/use/message-bubble]

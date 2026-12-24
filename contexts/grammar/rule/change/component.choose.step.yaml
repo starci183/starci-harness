@@ -1,6 +1,4 @@
-id: component.choose.step
 ask: What do I add when the Grammar cannot say something yet?
-scope: every grammar
 rows:
   - { when: existing components together give it, then: "compose: nothing is added; an icon, a title and a line is `SurfaceCard` with `IconTile`, `Heading`, `Text`" }
   - { when: it changes only because of where it sits, then: "context: a context the child reads, `grammar/rule/host/host.owner`" }
@@ -8,4 +6,3 @@ rows:
   - when: "a new noun, another element or ARIA role, a required part more or less, a new state machine, or a prop that would make half of the old props meaningless"
     then: "component: `update/grammar/add-component`"
 held: [review]
-view: { page: change.md, heading: A component, order: 31 }

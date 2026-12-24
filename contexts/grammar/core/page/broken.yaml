@@ -1,13 +1,11 @@
-id: core.page.broken
 ask: What does a page that repairs a connection hold?
-scope: core
-title: Something broken
-job: something is wrong
-pictures:
-  - { file: broken.webp }
-code: [packages/grammar/src/stories/pages/core/broken.tsx]
-regions:
-  - { region: "what broke, what it costs, the way out", place: "`open`, `urgent`", why: "every consequence stands in the alert, with its deadline" }
-  - { region: "account, use", place: "`setting`", why: "read when deciding, changed rarely" }
-  - { region: "rights, checks, who connected it", place: "`accordion`", why: "support; the row says \"đủ\" or \"lỗi từ 09:40\"" }
-view: { page: core/layout.md, heading: Something broken, order: 1050 }
+data:
+  title: Something broken
+  job: something is wrong
+  pictures:
+    - { file: broken.webp }
+  code: [packages/grammar/src/stories/pages/core/broken.tsx]
+  regions:
+    - { region: "what broke, what it costs, the way out", place: "`open`, `urgent`", why: "every consequence stands in the alert, with its deadline" }
+    - { region: "account, use", place: "`setting`", why: "read when deciding, changed rarely" }
+    - { region: "rights, checks, who connected it", place: "`accordion`", why: "support; the row says \"đủ\" or \"lỗi từ 09:40\"" }

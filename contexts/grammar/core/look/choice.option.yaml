@@ -1,6 +1,4 @@
-id: core.look.choice.option
 ask: How is an option of a `RadioGroup` drawn, and what marks the chosen one?
-scope: core
 answer: The app's data picks the shape; a dot is drawn only in the bare list.
 rows:
   - { when: a sentence each, then: "separate white boxes at the item corner, with a hairline `--border`; chosen, a 2px ink edge and an ink check at the top end corner" }
@@ -10,4 +8,3 @@ rows:
   - { when: colours, then: "the colour with a hairline on it, the reader's own a dashed ring until chosen; chosen, an ink ring round a gap" }
   - { when: two or three short words, then: "muted words on a `--fill` pill, which takes the full width only on a phone; chosen, a raised white pill, `--segment`" }
 see: [select.choose.role]
-view: { page: core/look.md, heading: Choice, order: 705 }

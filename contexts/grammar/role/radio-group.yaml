@@ -1,8 +1,9 @@
-id: radio-group
-title: Radio group
-ui: ui/components/select.md
-renderers: [ RadioGroup ]
-variants:
-  shape: { chosenBy: "Grammar, by `radio-group.shape`; an app may only ask for plain text or rows" }
-states: [ rest, chosen, focus-visible, disabled, locked with a reason, invalid, loading ]
-grammarMayChange: [ "the paint of a card, tile, swatch or segment" ]
+ask: "What belongs to Radio group in every family?"
+data:
+  title: Radio group
+  renderers: [ RadioGroup ]
+  variants:
+    shape: { chosenBy: "Grammar, by `grammar/rule/choose/radio-group.shape`; an app may only ask for plain text or rows" }
+  states: [ rest, chosen, focus-visible, disabled, locked with a reason, invalid, loading ]
+  grammarMayChange: [ "the paint of a card, tile, swatch or segment" ]
+see: [ui/use/select]

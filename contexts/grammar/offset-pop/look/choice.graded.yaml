@@ -1,9 +1,6 @@
-id: offset-pop.look.choice.graded
 ask: How does a graded answer show right and wrong?
-scope: offset-pop
 rows:
   - { when: the right answer, then: a star stamp with a tick }
   - { when: a wrong answer, then: "a yellow torn key, struck through, with a cross" }
   - { when: the right answer named beside a wrong choice, then: a thick dashed edge }
 see: [lesson.choose.question]
-view: { page: offset-pop/look.md, heading: Choice, order: 715 }

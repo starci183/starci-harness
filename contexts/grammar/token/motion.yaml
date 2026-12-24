@@ -1,25 +1,24 @@
-id: motion
 ask: Which tokens time and measure the marketing motion?
-setBy: common
-tokens:
-  - --grammar-motion-ease-out
-  - --grammar-motion-ease-in-out
-  - --grammar-motion-duration-base
-  - --grammar-motion-duration-reveal
-  - --grammar-motion-duration-count
-  - --grammar-motion-stagger
-  - --grammar-motion-distance-reveal
-  - --grammar-motion-distance-step
-  - --grammar-loop-marquee
-  - --grammar-loop-marquee-compact
-  - --grammar-story-pin-top
-  - --grammar-story-height
-  - --grammar-scroll-stage-pin-top
-  - --grammar-scroll-stage-viewport
-  - --grammar-scroll-stage-step-height
-  - --grammar-scroll-stage-tail-height
-  - --grammar-scroll-stage-dot-size
-  - --grammar-loop-bento-track
-  - --grammar-bento-track-view
+data:
+  setBy: common
+  tokens:
+    - --grammar-motion-ease-out
+    - --grammar-motion-ease-in-out
+    - --grammar-motion-duration-base
+    - --grammar-motion-duration-reveal
+    - --grammar-motion-duration-count
+    - --grammar-motion-stagger
+    - --grammar-motion-distance-reveal
+    - --grammar-motion-distance-step
+    - --grammar-loop-marquee
+    - --grammar-loop-marquee-compact
+    - --grammar-story-pin-top
+    - --grammar-story-height
+    - --grammar-scroll-stage-pin-top
+    - --grammar-scroll-stage-viewport
+    - --grammar-scroll-stage-step-height
+    - --grammar-scroll-stage-tail-height
+    - --grammar-scroll-stage-dot-size
+    - --grammar-loop-bento-track
+    - --grammar-bento-track-view
 why: Durations, easing and distances of Reveal, Marquee, CountUp, StickyStory and ScrollStage. A family overrides a step on its own root.
-view: { page: theme-contract.md, heading: Public tokens, order: 61 }

@@ -1,7 +1,4 @@
-id: quote.words
 ask: How large are the words of a quote that stands inside another block?
-scope: every grammar
 answer: "As large as the body: in an `Accordion`, a `Disclosure`, a card or a Section within a Section, the rule at the start and the mark set it
   apart. Directly on the page it speaks one step up."
-see: [ type.level ]
-view: { page: contract.md, heading: Quote, order: 15 }
+see: [ grammar/rule/type/type.level ]

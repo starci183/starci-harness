@@ -1,0 +1,38 @@
+ask: Which component draws this picture or clip?
+look: [one or a collection, moving or still, whether it says something the words do not]
+rows:
+  - row: files
+    when: a collection of files to look through and open (photos, clips, documents)
+    use: MediaGrid
+    how: "`items`, `onOpen`, `empty`; `layout=\"list\"` for rows; the detail is the app's `Drawer`"
+    not: { SurfaceCard: "a card per file: the frames are louder than the pictures" }
+    story: mediagrid--media-grid-states
+    check: "type: `label` and `empty` required"
+  - row: media-row
+    when: one picture, clip or product window beside the words that explain it, inside a card, pane or message
+    use: MediaRow
+    how: "`media` and `children`, `mediaPosition`; the rows below pick the media itself"
+    not: { Grid: "`kind=\"pair\"` is for two parts of a page" }
+    story: layout-bentogrid-tierscale-and-mediarow--media-rows-in-context
+    check: "type: `media` and `children` required"
+  - row: moving
+    when: it plays
+    use: Video
+    not: { Image: "a GIF cannot be paused and has no captions" }
+    story: media-video--chapters-and-speed
+    see: video.choose.player
+    check: lint no-raw-media
+  - row: decorative
+    when: it adds no fact the words beside it do not say (hero art, a backdrop, the mascot)
+    use: Illustration
+    not: { Image: "a screen reader stops at a picture that has nothing to say" }
+    story: media-image-video-and-illustration--illustration-hero
+    see: illustration.choose.place
+    check: lint no-raw-media
+  - row: content
+    when: the picture is the information (a product photo, a screenshot, an upload)
+    use: Image
+    how: "an `alt` that says what it shows and a `ratio`; `caption` and `zoom` when needed; `measure` bounds it in reading text"
+    not: { Avatar: "right for who or what it is, at a mark's size; the picture itself is too small to read" }
+    story: media-image-video-and-illustration--image-ratios
+    check: "type: `alt` required; lint no-raw-media"

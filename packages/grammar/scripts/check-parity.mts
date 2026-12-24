@@ -50,7 +50,7 @@ const { parseYaml } = (await import(resolveRuntimeModule(join(repoRoot, "package
 const { parityFindings } = (await import(resolveRuntimeModule(join(repoRoot, "packages/hfs/runtime/scripts/lib/grammar-vendor-parity.mjs")))) as {
     readonly parityFindings: (input: {
         references: Record<string, unknown>
-        manifest: unknown
+        wrappers: readonly unknown[]
         sources: readonly { file: string; text: string }[]
         styles: readonly { file: string; text: string }[]
         grammars: readonly unknown[]
@@ -58,8 +58,8 @@ const { parityFindings } = (await import(resolveRuntimeModule(join(repoRoot, "pa
 }
 
 const references = await loadHeroUiReferences(packageRoot)
-const manifestPath = join(repoRoot, "contexts/grammar/wrappers.yaml")
-const manifest = parseYaml(readFileSync(manifestPath, "utf8"))
+const vendorRoot = join(repoRoot, "contexts/grammar/vendor")
+const wrappers = walk(vendorRoot, (name) => name.endsWith(".yaml")).flatMap((file) => (parseYaml(readFileSync(file, "utf8")) as { readonly data?: { readonly wrappers?: readonly unknown[] } }).data?.wrappers ?? [])
 
 const sources = walk(srcRoot, (name) => /\.(ts|tsx)$/u.test(name) && !name.endsWith(".d.ts") && !/\.(test|spec)\./u.test(name)).map((full) => ({
     file: toRel(full),
@@ -82,7 +82,7 @@ const grammars = [
     { ...OFFSET_POP_DNA, dnaFile: "offset-pop/dna.ts" },
 ]
 
-const findings = parityFindings({ references, manifest, sources, styles, grammars })
+const findings = parityFindings({ references, wrappers, sources, styles, grammars })
 
 if (findings.length > 0) {
     const byRule = new Map<string, number>()

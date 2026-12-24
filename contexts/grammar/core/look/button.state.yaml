@@ -1,8 +1,5 @@
-id: core.look.button.state
 ask: How does a `Button` answer, wait and refuse?
-scope: core
 rows:
   - { when: "under the pointer, pressed", then: "the grey fill darkens, `--default-hover`; a solid fill steps away from its words, `--accent-hover`, `--danger-hover`" }
   - { when: disabled, then: "its own paint, dimmed by `--disabled-opacity`" }
   - { when: "pending, loading", then: as Common draws them; a loading one is a pill bone }
-view: { page: core/look.md, heading: Button, order: 510 }

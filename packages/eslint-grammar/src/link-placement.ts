@@ -81,7 +81,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "link-placement": linkPlacement,
 }
 
-defineFamilyRules(rules, "contexts/grammar/contract.md#button")
+defineFamilyRules(rules, "contexts/grammar/role/button.yaml")
 
 /** Misplaced link buttons are an error. */
 export const recommended: Record<string, "error"> = { "starci-grammar/link-placement": "error" }

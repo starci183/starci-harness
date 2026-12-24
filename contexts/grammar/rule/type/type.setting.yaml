@@ -1,10 +1,7 @@
-id: type.setting
 ask: How are words set apart from their role?
-scope: every grammar
 rows:
   - { when: "any label or title", then: "sentence case, never all capitals, never italic" }
   - { when: "code, an identifier, terminal output", then: "the mono stack, and nothing else in it" }
   - { when: "numbers compared down a column or updated in place", then: "tabular figures" }
   - { when: "a placeholder, a disabled text, the words of an empty value", then: "the faintest ink; a label or a title never takes it" }
 held: [review]
-view: { page: common.md, heading: Type, order: 67 }

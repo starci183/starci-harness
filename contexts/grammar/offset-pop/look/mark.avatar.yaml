@@ -1,6 +1,3 @@
-id: offset-pop.look.mark.avatar
 ask: What does an `Avatar` look like?
-scope: offset-pop
 answer: In a 2px ink ring; the current identity adds a pink one.
 see: [identity-mark.choose.role]
-view: { page: offset-pop/look.md, heading: Marks and media, order: 1705 }

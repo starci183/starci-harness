@@ -1,0 +1,61 @@
+ask: Which field takes a value the reader types, or gives away one the product holds?
+look: [typed or copied, how many lines, what kind of value]
+rows:
+  - row: list
+    when: the value is one of a known list
+    see: select.choose.role
+  - row: file
+    when: the reader hands over a file, a folder or a picture
+    see: upload.choose.role
+  - row: date
+    when: the value is a date, a time or a span of days
+    see: text-field.choose.date
+  - row: secret
+    when: the reader copies a secret the product holds (a key, a webhook secret)
+    use: CopyField
+    how: "`masked` with `lastFour`, or `shown` for a command that carries the secret; `onCopy` returns the clear value"
+    not: { Input: "it looks as if one could edit it", Code: "it prints the secret for everybody behind the reader" }
+    story: forms-copy-field--masked
+    check: "type: `masked` takes no `value`"
+  - row: copy
+    when: the reader copies a value that is no secret (a link, an id, an account number)
+    use: CopyField
+    not: { Button: "the reader copies without seeing what", Input: "it looks as if one could edit it" }
+    story: forms-copy-field--plain
+  - row: search
+    when: the words look for something in the current view
+    use: SearchField
+    how: "`measure`: `fill`, `compact` above a list's tabs, `toolbar` beside other controls; a short `placeholder` survives a phone"
+    not: { Input: "no way to clear it, and no search role" }
+    see: command-palette.choose.search
+    story: forms--search-field
+  - row: otp
+    when: the short code the product has just sent to the reader
+    use: OtpInput
+    how: "it draws six digits; a code of another length is `Input kind=\"code\"`"
+    not: { NumberField: "a code is no amount and may start with 0" }
+    story: forms-otpinput--default
+  - row: number
+    when: a number one could add or subtract (a count, an amount of money)
+    use: NumberField
+    how: "`minValue`, `maxValue`, `step`; `formatOptions` for money or percent"
+    not: { Input: "no bounds and no steps", Slider: "an exact figure is hard to hit, and the thumb covers it" }
+    story: forms--number-field
+  - row: multi
+    when: several typed values of one kind, each edited on its own (emails, links)
+    use: Input
+    how: "one `Input` per value with its remove action, and an \"add another\" command (COLLECTION-1)"
+    not: { Textarea: "one bad line spoils them all and no error can point at it" }
+  - row: prose
+    when: the value may run over several lines (a note, a description, a message, code)
+    use: Textarea
+    how: "`isCode` for source code; `maxLength` counts near the limit; `onSubmitShortcut` and `send` make a chat composer"
+    not: { Input: "one line hides what was written" }
+    story: forms--textarea
+  - row: line
+    when: one line of free text (a name, an email, a password)
+    use: Input
+    how: "`kind` (`email`, `tel`, `password`, `newPassword`, `code`, `text`) sets the keyboard and the autofill"
+    not: { Textarea: "it invites more than one line" }
+    story: forms--input
+    check: lint `starci-fe/no-native-form-control`

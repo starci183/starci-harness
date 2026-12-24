@@ -1,8 +1,0 @@
-answers: wizard.choose.role
-rows:
-  - row: progress
-    use: Journey
-    how: "`kind=\"road\"` where the flow is what the screen is about, `kind=\"strip\"` beside other content (`journey.choose.role`)"
-    not: { Wizard: "it waits for answers that nobody gives here" }
-    story: offset-pop-journey--road
-    check: "type: `Stepper` is `NotInOffsetPop`"

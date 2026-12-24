@@ -1,15 +1,14 @@
-id: date-picker
-ask: What does HeroUI's DatePicker ship, and where does the Grammar depart?
-component: DatePicker
-keep:
-  - 'a DateField with a Calendar in a popover'
-mayChange:
-  - 'the edge of the popover'
-wrappers:
-  - file: core/branch/DatePicker/index.tsx
-    wraps: [ Calendar, DateField, DatePicker, RangeCalendar ]
-    overrides:
-      - kind: slot
-        target: ".date-picker__popover"
-        reason: "date-picker popover binds Grammar overlay corner role and surface elevation"
-view: { page: heroui.md, heading: Select, order: 255 }
+ask: What does the Grammar keep and change of HeroUI's DatePicker?
+data:
+  component: DatePicker
+  keep:
+    - 'a DateField with a Calendar in a popover'
+  mayChange:
+    - 'the edge of the popover'
+  wrappers:
+    - file: core/branch/DatePicker/index.tsx
+      wraps: [ Calendar, DateField, DatePicker, RangeCalendar ]
+      overrides:
+        - kind: slot
+          target: ".date-picker__popover"
+          reason: "date-picker popover binds Grammar overlay corner role and surface elevation"

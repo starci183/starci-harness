@@ -1,6 +1,6 @@
-id: DNA-COMMON-AVATAR-ROW-GROUP
-scope: common
-role: avatar
-law: "Avatars in a row or from a list are one AvatarGroup, which shows `max` less one and a \"+N\" tile."
-measure: { kind: source, check: "lint:starci-grammar/avatar-row-uses-group" }
-owner: avatar.group
+ask: "How do several avatars side by side have to be drawn?"
+answer: "Avatars in a row or from a list are one AvatarGroup, which shows `max` less one and a \"+N\" tile."
+data:
+  role: avatar
+  measure: { kind: source, check: "lint:starci-grammar/avatar-row-uses-group" }
+  owner: grammar/rule/recognise/avatar.group

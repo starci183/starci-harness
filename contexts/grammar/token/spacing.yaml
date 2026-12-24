@@ -1,27 +1,26 @@
-id: spacing
 ask: Which tokens space the parts of every grammar?
-setBy: common
-tokens:
-  - --grammar-identity-gap
-  - --grammar-inline-gap
-  - --grammar-row-gap
-  - --grammar-section-gap
-  - --grammar-region-gap
-  - --grammar-inset
-  - --grammar-inset-nested
-  - --grammar-inset-open
-  - --grammar-page-inset
-  - --grammar-overlay-inset
-  - --grammar-card-padding-inline
-  - --grammar-card-padding-block
-  - --grammar-pane-inset-inline
-  - --grammar-pane-inset-block-start
-  - --grammar-pane-inset-block-end-outer
-  - --grammar-pane-inset-block-end-divider
-  - --grammar-control-padding-inline-sm
-  - --grammar-control-padding-inline-md
-  - --grammar-control-padding-inline-lg
-  - --grammar-control-padding-glyph-sm
-  - --grammar-control-padding-glyph-md
-  - --grammar-control-padding-glyph-lg
-view: { page: common.md, heading: "Spacing: one scale, roles for gaps and levels for insets", order: 60 }
+data:
+  setBy: common
+  tokens:
+    - --grammar-identity-gap
+    - --grammar-inline-gap
+    - --grammar-row-gap
+    - --grammar-section-gap
+    - --grammar-region-gap
+    - --grammar-inset
+    - --grammar-inset-nested
+    - --grammar-inset-open
+    - --grammar-page-inset
+    - --grammar-overlay-inset
+    - --grammar-card-padding-inline
+    - --grammar-card-padding-block
+    - --grammar-pane-inset-inline
+    - --grammar-pane-inset-block-start
+    - --grammar-pane-inset-block-end-outer
+    - --grammar-pane-inset-block-end-divider
+    - --grammar-control-padding-inline-sm
+    - --grammar-control-padding-inline-md
+    - --grammar-control-padding-inline-lg
+    - --grammar-control-padding-glyph-sm
+    - --grammar-control-padding-glyph-md
+    - --grammar-control-padding-glyph-lg

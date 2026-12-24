@@ -1,6 +1,3 @@
-id: icon.stroke
 ask: How heavy is the stroke of an icon?
-scope: every grammar
 answer: One stroke for every icon, buttons included, written once on `.starci-core-icon`. It never follows the weight of the text; only the status glyph in the smallest tile is heavier, to be seen at all.
 held: [review]
-view: { page: common.md, heading: Icons, order: 72 }

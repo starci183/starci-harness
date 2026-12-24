@@ -1,6 +1,3 @@
-id: offset-pop.look.notice.failed
 ask: What does a read that failed look like?
-scope: offset-pop
 answer: The icon of its reason in ink, with no ring and no danger plate; it wobbles once. "Try again" is a white key.
 see: [contexts/ui/components/empty-state.md#a-read-that-failed]
-view: { page: offset-pop/look.md, heading: Notice, order: 1225 }

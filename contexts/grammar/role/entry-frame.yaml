@@ -1,8 +1,9 @@
-id: entry-frame
-title: EntryFrame
-ui: ui/components/entry-frame.md
-renderers: [ EntryFrame ]
-variants:
-  layout: { chosenBy: "app: a context pane beside the task, or the task alone" }
-states: [ "each state of the form, in the same slots" ]
-grammarMayChange: [ "nothing: the tracks, the form's measure, the order and the spacing are Common's" ]
+ask: "What belongs to EntryFrame in every family?"
+data:
+  title: EntryFrame
+  renderers: [ EntryFrame ]
+  variants:
+    layout: { chosenBy: "app: a context pane beside the task, or the task alone" }
+  states: [ "each state of the form, in the same slots" ]
+  grammarMayChange: [ "nothing: the tracks, the form's measure, the order and the spacing are Common's" ]
+see: [ui/use/entry-frame]

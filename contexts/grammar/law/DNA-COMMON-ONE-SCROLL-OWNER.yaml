@@ -1,6 +1,6 @@
-id: DNA-COMMON-ONE-SCROLL-OWNER
-scope: common
-role: [ shell, vault ]
-law: "No element that scrolls sits inside another that scrolls on the same axis."
-measure: { kind: style, select: '*', metric: [ scroll-owners-x, scroll-owners-y ], op: "<=", value: 1 }
-owner: shell.one
+ask: "May a scrolling box stand inside another that scrolls the same way?"
+answer: "No element that scrolls sits inside another that scrolls on the same axis."
+data:
+  role: [ shell, vault ]
+  measure: { kind: style, select: '*', metric: [ scroll-owners-x, scroll-owners-y ], op: "<=", value: 1 }
+  owner: grammar/rule/frame/shell.one

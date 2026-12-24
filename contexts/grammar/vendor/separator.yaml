@@ -1,10 +1,9 @@
-id: separator
-ask: What does HeroUI's Separator ship, and where does the Grammar depart?
-component: Separator
-keep:
-  - 'the orientation'
-  - 'the role when it only decorates'
-mayChange:
-  - 'colour, thickness'
-wrappers: [ { file: core/leaf/Divider/index.tsx, wraps: [ Separator ] } ]
-view: { page: heroui.md, heading: Small members, order: 395 }
+ask: What does the Grammar keep and change of HeroUI's Separator?
+data:
+  component: Separator
+  keep:
+    - 'the orientation'
+    - 'the role when it only decorates'
+  mayChange:
+    - 'colour, thickness'
+  wrappers: [ { file: core/leaf/Divider/index.tsx, wraps: [ Separator ] } ]

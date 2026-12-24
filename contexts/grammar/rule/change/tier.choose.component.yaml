@@ -1,6 +1,4 @@
-id: tier.choose.component
 ask: Which tier does a component belong to?
-scope: every grammar
 answer: The first row that holds; choose by what it does, not by its size. The folder is the tier.
 rows:
   - { when: "it owns a region (tracks, inset, scroll, ground, overlay) and adds no content", then: frame }
@@ -10,4 +8,3 @@ rows:
   - { when: it reads data through hooks (apps only), then: block }
 held: ["FE_GRAMMAR_TIER_STAMP: the folder (R26)"]
 see: [grammar/rule/change/tier.content, grammar/rule/change/tier.imports, grammar/rule/change/tier.state]
-view: { page: change.md, heading: The tiers, order: 50 }

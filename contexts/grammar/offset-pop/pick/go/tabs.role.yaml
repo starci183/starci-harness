@@ -1,9 +1,0 @@
-answers: tabs.choose.role
-rows:
-  - row: switch
-    use: Tabs
-    how: "only for one thing shown another way: `appearance=\"primary\"`, 2 to 4 short options, the `action` of the `Section` it redraws. A value of a settings page is `select.choose.role`"
-    not: { Button: "joined buttons are commands; none says which one is on" }
-    why: the end of a settings row holds a `Switch` here; any other value is a `PickRow`, or keys under their label
-    story: surfaces-tab-lines-and-layout-measures--tabs-appearances-1920
-    check: "type: 2 to 4 items; lint `starci-grammar/tabs-switch-zone`"

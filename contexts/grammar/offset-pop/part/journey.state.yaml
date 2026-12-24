@@ -1,6 +1,4 @@
-id: offset-pop.part.journey.state
 ask: How does a stop of a `Journey` show its state?
-scope: offset-pop
 answer: Every state is also said in words.
 rows:
   - { when: done, then: a stamp }
@@ -11,4 +9,3 @@ rows:
   - { when: not reached, then: a dashed ring with its number }
   - { when: "locked: `isDisabled` and not reached", then: a lock }
   - { when: loading, then: "the same road, dashed" }
-view: { page: offset-pop/part.md, heading: Journey, order: 110 }

@@ -1,8 +1,5 @@
-id: space.edge
 ask: Where do the boxes of one container start?
-scope: every grammar
 answer: >-
   All at one content edge: a search field, the first tab, a selected row, a chip. The words inside a box keep the box's own padding.
 why: The container decides the inline side and the item its block side, which is the density of a band.
 held: [review]
-view: { page: common.md, heading: "Spacing: one scale, roles for gaps and levels for insets", order: 58 }

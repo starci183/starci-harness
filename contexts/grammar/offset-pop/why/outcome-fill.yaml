@@ -1,7 +1,4 @@
-id: offset-pop.why.outcome-fill
 ask: How is an outcome carried?
-scope: offset-pop
 answer: >-
   By a fill of the palette: mint for success, yellow for a warning, the critical red, blush for information; never by coloured words alone. Neutral is
   never painted.
-view: { page: offset-pop/README.md, heading: Material and why, order: 430 }

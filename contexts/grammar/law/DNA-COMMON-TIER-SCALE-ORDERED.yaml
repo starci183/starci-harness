@@ -1,9 +1,9 @@
-id: DNA-COMMON-TIER-SCALE-ORDERED
-scope: common
-role: tier-scale
-law: "A tentative rung of a TierScale has a dashed edge."
-measure:
-  kind: style
-  select: '[data-component="TierScale"] [data-grammar-tier-state="tentative"]'
-  checks: [ { metric: border-top-style, op: "=", value: dashed } ]
-owner: tier-scale.kinds
+ask: "How does a tentative rung of a TierScale look?"
+answer: "A tentative rung of a TierScale has a dashed edge."
+data:
+  role: tier-scale
+  measure:
+    kind: style
+    select: '[data-component="TierScale"] [data-grammar-tier-state="tentative"]'
+    checks: [ { metric: border-top-style, op: "=", value: dashed } ]
+  owner: grammar/rule/read/tier-scale.kinds

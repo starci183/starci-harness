@@ -1,29 +1,28 @@
-id: search-field
-ask: What does HeroUI's SearchField ship, and where does the Grammar depart?
-component: SearchField
-keep:
-  - 'the clear button'
-  - 'the field frame'
-mayChange:
-  - 'fill, border'
-wrappers:
-  - file: core/leaf/SearchField/index.tsx
-    wraps: [ SearchField, Spinner ]
-    overrides:
-      - kind: style
-        target: "SearchField.Group:shadow"
-        reason: "Core restores HeroUI's focus ring over --field-shadow, which Common's shadow lock removes"
-      - kind: slot
-        target: ".search-field__group"
-        rule: starci-grammar/one-control-size
-        reason: "one control height (token.size) and the field corner (RADIUS-9)"
-      - kind: style
-        target: "SearchField.Group:block-size"
-        rule: starci-grammar/one-control-size
-        reason: "one control height (token.size)"
-      - kind: style
-        target: "SearchField.Group:radius"
-        reason: "search field takes Grammar --grammar-radius-item corner role"
-      - { kind: style, target: "SearchField.Group:background", reason: "SchemaForm writing state paints secondary surface" }
-      - { kind: style, target: "SearchField.Group:border", reason: "SchemaForm missing-field state paints warning border" }
-view: { page: heroui.md, heading: Input, order: 205 }
+ask: What does the Grammar keep and change of HeroUI's SearchField?
+data:
+  component: SearchField
+  keep:
+    - 'the clear button'
+    - 'the field frame'
+  mayChange:
+    - 'fill, border'
+  wrappers:
+    - file: core/leaf/SearchField/index.tsx
+      wraps: [ SearchField, Spinner ]
+      overrides:
+        - kind: style
+          target: "SearchField.Group:shadow"
+          reason: "Core restores HeroUI's focus ring over --field-shadow, which Common's shadow lock removes"
+        - kind: slot
+          target: ".search-field__group"
+          rule: starci-grammar/one-control-size
+          reason: "one control height (grammar/token/size) and the field corner (RADIUS-9)"
+        - kind: style
+          target: "SearchField.Group:block-size"
+          rule: starci-grammar/one-control-size
+          reason: "one control height (grammar/token/size)"
+        - kind: style
+          target: "SearchField.Group:radius"
+          reason: "search field takes Grammar --grammar-radius-item corner role"
+        - { kind: style, target: "SearchField.Group:background", reason: "SchemaForm writing state paints secondary surface" }
+        - { kind: style, target: "SearchField.Group:border", reason: "SchemaForm missing-field state paints warning border" }

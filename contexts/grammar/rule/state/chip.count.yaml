@@ -1,7 +1,4 @@
-id: chip.count
 ask: What draws a number of things beside or over a name?
-scope: every grammar
 answer: '`Badge kind="count"`, the one owner of every count: in tabs, a sidebar, the bottom bar, a menu, a board head, over an icon button and as the
   "+N" of avatars.'
-see: [ host.owner ]
-view: { page: contract.md, heading: Chip, order: 20 }
+see: [ grammar/rule/host/host.owner ]

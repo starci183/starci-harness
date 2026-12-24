@@ -1,5 +1,2 @@
-id: card.actions-band
 ask: What stands in the band at a card's foot?
-scope: every grammar
 answer: "The commands of the object itself: approve and decline, reconnect, choose. `Tabs`, `SearchField` and `Divider` throw there in development."
-view: { page: contract.md, heading: Card, order: 40 }

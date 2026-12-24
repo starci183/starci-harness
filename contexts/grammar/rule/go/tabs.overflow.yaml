@@ -1,7 +1,4 @@
-id: tabs.overflow
 ask: How does a strip wider than its box scroll?
-scope: every grammar
 answer: It brings the selected tab fully into view on the first draw and on every change of the selection, the list or the box, clear of the fades and
   the page controls, and stops at the start of a tab. Where the reader scrolled it, it stays until the selection or the window changes.
 why: What is left of the tab before must never read as a bare count.
-view: { page: contract.md, heading: Tabs, order: 50 }

@@ -1,9 +1,6 @@
-id: offset-pop.look.data.board
 ask: How does a `Board` look?
-scope: offset-pop
 rows:
   - { when: a column, then: "the surface eased a little toward the ink, never pink" }
   - { when: a card, then: "the ink outline and the small hard shadow; lifted, the full one" }
   - { when: the slot it left, then: dashed }
 see: [data-views.choose.view]
-view: { page: offset-pop/look.md, heading: Data views, order: 1505 }

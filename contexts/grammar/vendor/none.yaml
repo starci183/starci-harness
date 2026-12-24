@@ -1,50 +1,49 @@
-id: none
 ask: Which parts draw a control HeroUI ships none for?
-wrappers:
-  - file: core/branch/Rating/index.tsx
-    wraps: []
-    overrides:
-      - kind: role
-        target: "core/branch/Rating/index.tsx:radiogroup"
-        status: proposed
-        reason: "HeroUI ships no rating; the stars are one radio group, the platform pattern for one value from a closed set"
-  - file: core/branch/SelectionToolbar/index.tsx
-    wraps: []
-    overrides:
-      - kind: role
-        target: "core/branch/SelectionToolbar/index.tsx:toolbar"
-        reason: "floating text-selection formatting toolbar with inline link prompt; HeroUI ships no selection toolbar"
-  - file: core/frame/ResizableSplitPane/index.tsx
-    wraps: []
-    overrides:
-      - kind: role
-        target: "core/frame/ResizableSplitPane/index.tsx:separator"
-        reason: "focusable pointer/keyboard-draggable window splitter (WAI-ARIA separator with aria-valuenow); HeroUI Separator is a static divider"
-  - file: core/ext/graph/vault/GraphView.tsx
-    wraps: []
-    overrides:
-      - kind: role
-        target: "core/ext/graph/vault/GraphView.tsx:radiogroup"
-        reason: "colour swatch selector inside the vault graph filter panel"
-      - kind: role
-        target: "core/ext/graph/vault/GraphView.tsx:button"
-        reason: "interactive SVG node inside the force-directed graph canvas where HTML Button cannot render"
-  - file: core/ext/graph/vault/KnowledgeGraph.tsx
-    wraps: []
-    overrides:
-      - kind: role
-        target: "core/ext/graph/vault/KnowledgeGraph.tsx:button"
-        reason: "interactive SVG node inside the knowledge graph canvas where HTML Button cannot render"
-  - file: core/frame/VaultFrame/index.tsx
-    wraps: []
-    overrides:
-      - kind: role
-        target: "core/frame/VaultFrame/index.tsx:separator"
-        reason: "focusable draggable split-pane window splitter; HeroUI Separator is a static divider"
-  - file: core/loadingState.tsx
-    wraps: []
-    overrides:
-      - kind: role
-        target: "core/loadingState.tsx:alert"
-        reason: "leaf-only ErrorView shared by branches and frames (tier direction R26 forbids importing composite Alert)"
-view: { page: heroui.md, heading: What HeroUI does not ship, order: 800 }
+data:
+  wrappers:
+    - file: core/branch/Rating/index.tsx
+      wraps: []
+      overrides:
+        - kind: role
+          target: "core/branch/Rating/index.tsx:radiogroup"
+          status: proposed
+          reason: "HeroUI ships no rating; the stars are one radio group, the platform pattern for one value from a closed set"
+    - file: core/branch/SelectionToolbar/index.tsx
+      wraps: []
+      overrides:
+        - kind: role
+          target: "core/branch/SelectionToolbar/index.tsx:toolbar"
+          reason: "floating text-selection formatting toolbar with inline link prompt; HeroUI ships no selection toolbar"
+    - file: core/frame/ResizableSplitPane/index.tsx
+      wraps: []
+      overrides:
+        - kind: role
+          target: "core/frame/ResizableSplitPane/index.tsx:separator"
+          reason: "focusable pointer/keyboard-draggable window splitter (WAI-ARIA separator with aria-valuenow); HeroUI Separator is a static divider"
+    - file: core/ext/graph/vault/GraphView.tsx
+      wraps: []
+      overrides:
+        - kind: role
+          target: "core/ext/graph/vault/GraphView.tsx:radiogroup"
+          reason: "colour swatch selector inside the vault graph filter panel"
+        - kind: role
+          target: "core/ext/graph/vault/GraphView.tsx:button"
+          reason: "interactive SVG node inside the force-directed graph canvas where HTML Button cannot render"
+    - file: core/ext/graph/vault/KnowledgeGraph.tsx
+      wraps: []
+      overrides:
+        - kind: role
+          target: "core/ext/graph/vault/KnowledgeGraph.tsx:button"
+          reason: "interactive SVG node inside the knowledge graph canvas where HTML Button cannot render"
+    - file: core/frame/VaultFrame/index.tsx
+      wraps: []
+      overrides:
+        - kind: role
+          target: "core/frame/VaultFrame/index.tsx:separator"
+          reason: "focusable draggable split-pane window splitter; HeroUI Separator is a static divider"
+    - file: core/loadingState.tsx
+      wraps: []
+      overrides:
+        - kind: role
+          target: "core/loadingState.tsx:alert"
+          reason: "leaf-only ErrorView shared by branches and frames (tier direction R26 forbids importing composite Alert)"

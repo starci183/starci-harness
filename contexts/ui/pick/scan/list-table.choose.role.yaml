@@ -1,0 +1,73 @@
+ask: Many things on one screen. What holds them?
+look: [is a fact compared across them, do they move between stages, how is each recognised, what does a press do]
+see: list-table.choose.surface
+rows:
+  - row: board
+    when: each thing stands in one named stage and is moved on to the next
+    use: Board
+    how: "one column per stage, each with its own `empty`; on a phone one stage at a time, its strip in `filter`"
+    not: { DataTable: "a stage written in a column hides where work piles up" }
+    story: navigation-data-data-views--board-states
+    check: "type: every column has `empty`"
+  - row: table
+    when: a fact is read down a column against the other rows, sorted by, or many rows are ticked for one command
+    use: DataTable
+    how: "flat in a `Section`, search and filters above it, the pager in `footer`; a row opens by `href`, or `onRowAction` for a drawer. A person, a product or a channel stands with its mark"
+    not: { Section: "facts in a list row do not line up, so nothing can be compared" }
+    see: identity-mark.choose.role
+    story: page-examples-core--list
+    check: "lint `starci-grammar/card-is-object`, `starci-grammar/row-title-link`, `starci-grammar/table-cell-type`"
+  - row: timeline
+    when: events in the order they happened, or the steps of one run with the result of each
+    use: Timeline
+    how: "a run's entry has `status`; the one that needs the reader has `isAttention`; stages known ahead: `state.choose.progress`"
+    not: { Section: "a plain list loses the order and the line" }
+    see: state.choose.progress
+    story: navigation-data--timeline
+  - row: tile
+    when: peers each known at a glance by a logo or a picture, and opened whole
+    use: SurfaceCard
+    how: "`kind=\"tile\"` in `Grid kind=\"cards\"`"
+    not: { DataTable: "nobody compares these down a column", Section: "rows are read name by name, faces are found at a glance" }
+    see: card.choose.role:tile
+    story: surfaces--surface-card-tile
+  - row: bento
+    when: one overview of unlike blocks of different widths, one of them perhaps featured
+    use: BentoGrid
+    how: "`BentoCell` (`span`, `isFeatured`) round a `SurfaceCard` each"
+    not: { Grid: "equal tiles say every block weighs the same" }
+    story: layout-bentogrid-tierscale-and-mediarow--asymmetric-bento-grid
+    check: "type: `span` is 2, 3, 4 or 6"
+  - row: icon-bullets
+    when: short points only read, each about something that has its own glyph
+    use: CheckList
+    how: "`icon` on each item, the strong lead and its sentence in one `label`"
+    not: { Section: "a hand-placed icon per line never lines up with its words" }
+    story: navigation-data-checklist--icon-bullets
+  - row: checklist
+    when: short points only read, each one included or not included
+    use: CheckList
+    how: "`kind: \"excluded\"` draws the minus"
+    not: { CheckboxGroup: "it takes an answer, this only tells" }
+    story: navigation-data-checklist--included-excluded-and-narrow
+    check: lint `starci-grammar/no-hand-built-lookalike`
+  - row: pick
+    when: a press picks one item and its content opens beside the list, or picking it is all a panel is for
+    use: ListBox
+    how: "`selectionIndicator=\"none\"`: the fill marks the open one; items with an address take `href`"
+    not: { Select: "it keeps a value of a form and hides the list", Tabs: "a strip holds a few views, not a list of things" }
+    story: navigation-data--list-box-no-indicator
+  - row: catalog
+    when: several lists or groups under one toolbar that narrows all of them
+    use: Section
+    how: "the toolbar in `filter`, the groups its children; `ariaLabel` in place of `title` when the page title names it"
+    not: { SurfaceCard: "a toolbar is a row on the ground, never an object" }
+    story: surfaces-section-filter-row-0-43-1--region
+    check: "type: `title` or `ariaLabel`, never both"
+  - row: list
+    when: one list of peers, each a name and a few facts, read or opened one at a time; none of the rows above
+    use: Section
+    how: "`kind=\"list\"` with `items` and `empty`; a row that opens takes `href` or `onPress`, never its own \"Xem\" button"
+    not: { DataTable: "columns for facts nobody compares are only harder to read" }
+    story: surfaces--section-list
+    check: lint `starci-grammar/row-title-link`

@@ -1,7 +1,4 @@
-id: core.why.edge
 ask: Why does a surface have a shadow and no border?
-scope: core
 answer: >-
   Its shadow already draws a ring, so a border would be a second edge beside it. The bar, the sidebar, the page header and the page share one ground,
   so there is nothing for a hairline to part.
-view: { page: core/README.md, heading: Material and why, order: 220 }

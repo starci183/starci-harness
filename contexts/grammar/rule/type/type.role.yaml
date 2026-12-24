@@ -1,6 +1,4 @@
-id: type.role
 ask: Which type role does a text of the console take?
-scope: every grammar
 rows:
   - { when: "the key number of a stat cell", then: "`figure`" }
   - { when: "the title of the page", then: "`title.page`" }
@@ -14,5 +12,4 @@ rows:
   - { when: "running copy, the label of a field", then: "`body`, never muted for a label" }
 why: Sizes, line heights and weights stand in `src/common/ramps.css` as `--grammar-type-<role>-*`; a caller names the role (`Text role`, or the class `starci-type-<role>`).
 held: [types, "check:type", starci-grammar/no-raw-type-size]
-see: [type.site, type.reading]
-view: { page: common.md, heading: Type, order: 60 }
+see: [grammar/rule/type/type.site, grammar/rule/type/type.reading]

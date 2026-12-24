@@ -1,5 +1,2 @@
-id: offset-pop.look.card.pressed
 ask: How does a card that is pressed as a whole answer?
-scope: offset-pop
 answer: It keeps the hard shadow a card to read has not; the shadow shortens as the card moves down.
-view: { page: offset-pop/look.md, heading: Card, order: 1115 }

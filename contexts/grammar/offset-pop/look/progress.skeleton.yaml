@@ -1,6 +1,3 @@
-id: offset-pop.look.progress.skeleton
 ask: What does a thing look like while it loads?
-scope: offset-pop
 answer: The dashed outline of the thing to come, with no shimmer; lines of words are soft blush bars.
 see: [contexts/ui/loading.md#the-four-states]
-view: { page: offset-pop/look.md, heading: Progress, order: 1630 }

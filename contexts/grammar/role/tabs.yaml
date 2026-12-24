@@ -1,9 +1,10 @@
-id: tabs
-title: Tabs
-ui: ui/components/tabs.md
-renderers: [ Tabs ]
-variants:
-  kind: { chosenBy: "app, by `tabs.choose.role`" }
-  width: { chosenBy: "Grammar: a track fills its row under 48rem and hugs its labels on a wide screen" }
-states: [ selected, focus-visible, disabled, loading ]
-grammarMayChange: [ "the paint of track, indicator and label" ]
+ask: "What belongs to Tabs in every family?"
+data:
+  title: Tabs
+  renderers: [ Tabs ]
+  variants:
+    kind: { chosenBy: "app, by `tabs.choose.role`" }
+    width: { chosenBy: "Grammar: a track fills its row under 48rem and hugs its labels on a wide screen" }
+  states: [ selected, focus-visible, disabled, loading ]
+  grammarMayChange: [ "the paint of track, indicator and label" ]
+see: [ui/use/tabs]

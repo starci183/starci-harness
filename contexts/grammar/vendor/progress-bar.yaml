@@ -1,17 +1,16 @@
-id: progress-bar
-ask: What does HeroUI's ProgressBar ship, and where does the Grammar depart?
-component: ProgressBar
-keep:
-  - 'the semantics of the value'
-  - 'the label'
-mayChange:
-  - 'the paint of track and fill'
-wrappers:
-  - file: core/leaf/Progress/index.tsx
-    wraps: [ ProgressBar ]
-    overrides:
-      - { kind: slot, target: ".progress-bar__track", reason: "shared track geometry for ProgressBar and Meter" }
-      - kind: style
-        target: "ProgressBar.Track:background"
-        reason: "stepped progress track is transparent so equal segments read separately"
-view: { page: heroui.md, heading: Small members, order: 380 }
+ask: What does the Grammar keep and change of HeroUI's ProgressBar?
+data:
+  component: ProgressBar
+  keep:
+    - 'the semantics of the value'
+    - 'the label'
+  mayChange:
+    - 'the paint of track and fill'
+  wrappers:
+    - file: core/leaf/Progress/index.tsx
+      wraps: [ ProgressBar ]
+      overrides:
+        - { kind: slot, target: ".progress-bar__track", reason: "shared track geometry for ProgressBar and Meter" }
+        - kind: style
+          target: "ProgressBar.Track:background"
+          reason: "stepped progress track is transparent so equal segments read separately"

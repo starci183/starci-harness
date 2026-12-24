@@ -1,6 +1,3 @@
-id: calendar-day.passive
 ask: Does a CalendarDay select a date?
-scope: every grammar
 answer: "No. It heads one date's region: the app says the full date in words and which date is today, and the cell's own commands stay separate."
 see: [ calendar-day.choose.role ]
-view: { page: contract.md, heading: CalendarDay, order: 10 }

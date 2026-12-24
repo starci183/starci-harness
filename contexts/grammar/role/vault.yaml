@@ -1,8 +1,9 @@
-id: vault
-title: Vault
-ui: ui/components/vault.md
-renderers: [ VaultFrame, Ribbon, FileTree, NoteTabs, SidePanel, StatusBar ]
-variants:
-  panes or sheets: { chosenBy: "Grammar, from the width of the window" }
-states: [ pane folded, pane resized, sheet open, tree loading, tree empty, row selected, drop target, menu open, renaming, tab changed, tab pinned ]
-grammarMayChange: [ "nothing: the frame, panes, rows and tabs are Common's" ]
+ask: "What belongs to Vault in every family?"
+data:
+  title: Vault
+  renderers: [ VaultFrame, Ribbon, FileTree, NoteTabs, SidePanel, StatusBar ]
+  variants:
+    panes or sheets: { chosenBy: "Grammar, from the width of the window" }
+  states: [ pane folded, pane resized, sheet open, tree loading, tree empty, row selected, drop target, menu open, renaming, tab changed, tab pinned ]
+  grammarMayChange: [ "nothing: the frame, panes, rows and tabs are Common's" ]
+see: [ui/use/vault]

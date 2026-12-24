@@ -1,8 +1,5 @@
-id: lint.one
 ask: Which lint judges the use of the Grammar in an app?
-scope: every grammar
 answer: >-
   One, `@starci/eslint-grammar`, for every grammar; the family is the one `hfs.json` selects. It judges what Common owns, so no grammar turns a check off, weakens it or adds one
   of its own.
 held: [review]
-view: { page: common.md, heading: Lint, order: 130 }

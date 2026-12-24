@@ -1,5 +1,5 @@
 /**
- * Every stretch of line is drawn once (graph.shared-line). Two edges that share a stretch (a corridor into one target, a run out of one
+ * Every stretch of line is drawn once (contexts/grammar/rule/ext/graph.shared-line). Two edges that share a stretch (a corridor into one target, a run out of one
  * source) would draw two strokes in it, a few pixels apart and, when dashed, out of phase: one reads as a doubled line. So the edge that ranks higher (the
  * stronger state: running over waiting over taken over plain over pending and skipped) keeps the shared stretch with its one arrowhead, and the other stops
  * (or starts) at the point where it meets that line, where a small junction dot is drawn. A middle run that would lie in another edge's corridor is moved

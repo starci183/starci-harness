@@ -1,6 +1,4 @@
-id: page.chrome
 ask: What does each `chrome` do with the body of a page?
-scope: every grammar
 rows:
   - when: "`standard`"
     then: insets it, a region step under the band
@@ -12,4 +10,3 @@ rows:
     then: "a long page or a site page: as tall as its content, with no gutter and no measure, since its sections own theirs; without a band the page draws
       no box at all"
 see: [ page-header.choose.head ]
-view: { page: contract.md, heading: Page, order: 30 }

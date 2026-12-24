@@ -1,15 +1,15 @@
-id: DNA-COMMON-TYPE-NESTED-NOT-LARGER
-scope: common
-role: root
-law: "Text inside a block is never larger or heavier than that block's own heading, at any depth."
+ask: "May text inside a block be larger than the heading of that block?"
+answer: "Text inside a block is never larger or heavier than that block's own heading, at any depth."
+data:
+  role: root
+  measure:
+    kind: relation
+    select: '[data-component="Section"] :is([data-component="Text"]:not([data-role="figure"], [data-role^="display."]),
+      [data-component="Quote"]):not(.starci-core-section-header *)'
+    metric: font-size
+    op: "<="
+    ref: { within: '[data-component="Section"]', select: '.starci-core-section-title', metric: font-size }
+  owner: grammar/rule/type/type.level
 why: >-
   The measure reads a Section's lines; cards, folded items and weights are read by the lint and by the app's own type probe. A figure and the site's
   display roles are no copy.
-measure:
-  kind: relation
-  select: '[data-component="Section"] :is([data-component="Text"]:not([data-role="figure"], [data-role^="display."]),
-    [data-component="Quote"]):not(.starci-core-section-header *)'
-  metric: font-size
-  op: "<="
-  ref: { within: '[data-component="Section"]', select: '.starci-core-section-title', metric: font-size }
-owner: type.level

@@ -1,10 +1,11 @@
-id: input
-title: Input
-ui: ui/components/text-field.md
-renderers: [ Input, Textarea, SearchField, NumberField, DateField, TimeField, Field, OtpInput, Grid ]
-variants:
-  composer: { chosenBy: "context: inside a chat's box a Textarea drops its own frame" }
-  columns: { chosenBy: "app: rows of two once the form's own width holds them" }
-  layout: { chosenBy: "app on a Form: a column, or one row of a field and its submit" }
-states: [ rest, focus-visible, invalid, disabled, read-only, loading ]
-grammarMayChange: [ fill, border, the drawing of focus ]
+ask: "What belongs to Input in every family?"
+data:
+  title: Input
+  renderers: [ Input, Textarea, SearchField, NumberField, DateField, TimeField, Field, OtpInput, Grid ]
+  variants:
+    composer: { chosenBy: "context: inside a chat's box a Textarea drops its own frame" }
+    columns: { chosenBy: "app: rows of two once the form's own width holds them" }
+    layout: { chosenBy: "app on a Form: a column, or one row of a field and its submit" }
+  states: [ rest, focus-visible, invalid, disabled, read-only, loading ]
+  grammarMayChange: [ fill, border, the drawing of focus ]
+see: [ui/use/text-field]

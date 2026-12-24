@@ -1,7 +1,4 @@
-id: theme.tone-slot
 ask: What may a ToneSlot hold?
-scope: every grammar
 answer: Two references to tokens of the app, `var(--name)`, for the plate and the ink. A literal or a fallback is refused; the app answers for their contrast.
 why: The app keeps the palette that tells its people and rooms apart, and both modes follow.
 held: [types, "GRAMMAR_TONE_SLOT_INVALID in development"]
-view: { page: theme-contract.md, heading: Tones of an app, order: 36 }
