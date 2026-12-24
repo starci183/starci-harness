@@ -28,7 +28,7 @@ pins:
   '@starci/eslint-grammar': {version: 0.64.18, range: '~0.64.18', group: starci, side: fe, install: registry, why: "the Grammar component API lint, one package for every family: every Grammar API check and the Fragment law, versioned with @starci/grammar"}
   '@starci/stylelint-canon': {version: 2.10.4, group: starci, side: fe, install: registry, why: "the front-end stylelint canon"}
   '@starci/tsconfig': {version: 2.1.4, group: starci, side: both, install: registry}
-  '@starci/prettier-config': {version: 1.1.1, group: starci, side: both, install: registry}
+  '@starci/prettier-config': {version: 1.1.2, group: starci, side: both, install: registry}
   '@starci/jest-preset': {version: 2.12.9, group: starci, side: be, install: registry, why: "the back-end Jest preset; pairs exactly with @starci/test-world"}
   '@starci/test-world': {version: 2.2.8, group: starci, side: be, install: registry, why: "the back-end e2e world; pairs exactly with @starci/jest-preset"}
   '@starci/ai-router': {version: 0.10.5, group: starci, side: be, install: registry, why: "the AI pool router module of a back end; jest-preset compiles it as ESM"}

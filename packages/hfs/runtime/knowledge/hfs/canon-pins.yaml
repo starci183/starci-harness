@@ -97,7 +97,7 @@ pins:
     side: both
     source: packages/tsconfig/package.json
   '@starci/prettier-config':
-    version: 1.1.1
+    version: 1.1.2
     group: starci
     install: registry
     side: both
