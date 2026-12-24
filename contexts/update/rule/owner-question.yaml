@@ -7,7 +7,7 @@ rows:
   - { when: a removal leaves something an app does today without a replacement, then: ask }
   - { when: a Grammar component goes that an app still uses on `origin/dev`, then: ask }
   - { when: "a Grammar component goes that no app uses there, and another covers its job", then: "do not ask; `update/grammar/remove-or-rename`" }
-  - { when: a new dependency, then: ask; `update/rule/dependency` }
+  - { when: a new dependency of the harness, then: "ask; `update/rule/dependency`. Of an app: `package/stack/new-library`" }
   - { when: the change of the Grammar is a matter of taste, then: "ask, with pictures; `grammar/rule/change/finding.choose.authority`" }
   - { when: "`every-task/public-action` keeps the action for the owner", then: ask }
 held: [review]

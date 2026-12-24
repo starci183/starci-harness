@@ -1,0 +1,11 @@
+ask: "An app needs something no library of the stack does: may it take a new one?"
+answer: "Yes, without asking the owner, when each row in turn was answered and the first that fits is taken."
+rows:
+  - { when: "the language, Node, the browser, Next or Nest does it", then: use that }
+  - { when: "a library of `package/stack/fe` or `package/stack/pins`, or a `@starci` package does it", then: use that one; a second library for the same job is refused }
+  - { when: "a second, unrelated app could use it unchanged", then: "it is a package of ours, not of the app: `update/rule/runtime-capability`" }
+  - { when: "it costs money, or its licence asks more than keeping its notice", then: "ask the owner, with the price or the clause and what the way without it would be" }
+  - { when: none of these, then: "take the one that is still looked after, has types, no known vulnerability and few dependencies of its own, and adds least to the bundle. Pin its exact version and declare it:
+      `code/fe/folder/dependency` with that reason, `code/be/infra/library-owner` in a back end" }
+held: ["`fe-stack-allowlist`: R288", "third-party-import-owner: R279", review]
+see: [package/stack/new-concern, package/stack/version-raise, code/be/infra/no-library]

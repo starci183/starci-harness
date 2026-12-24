@@ -2,10 +2,11 @@ when: "you add or raise a library, or an app takes a new version of the harness 
 paths: ["<app>/**/package.json", "<app>/**/package-lock.json"]
 after: [harness, grammar]
 guideline:
-  - { know: "which library does the job, and its exact version", where: package/stack, missing: stop }
+  - { know: "which library does the job, whether a new one may come in, and its exact version", where: package/stack, missing: stop }
   - { know: "from which registry it comes, which pins may be committed, and what an app does to go back to npm", where: package/registry, missing: stop }
   - { know: "how an app takes a version, and what is looked at after one of the Grammar", where: update/app, missing: stop, cli: starci app check }
 steps:
+  - do: "a library the app does not have yet: go through the rows of `contexts/package/stack/new-library.yaml` before you install. Only money or a licence waits for the owner"
   - do: "read the CHANGELOG from the version the app has to the one it takes. `App follow-up:` is the work list; of the Grammar note the `Look:` lines too, and the records in
       `gallery/shapes` that had no settled review before you came: they are not yours"
   - do: "a version of the `@starci` family: `starci npm install-local <package>... --execute`, from the registry of this computer. When it is not there yet, `starci npm publish-local

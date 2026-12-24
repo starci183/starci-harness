@@ -1,4 +1,6 @@
 steps:
+  - do: "`starci` in an app is `node_modules/.bin/starci` of this worktree; in the harness `node <build>/cli/dist/main.js`, where `<build>` is the worktree `_cli-<sha>` the coordinator
+      names (`contexts/lane/worktree/which-cli.yaml`). Once the worktree is gone it is the CLI of the harness checkout"
   - do: "commit only your own paths, git hooks on: `git diff --cached --stat` shows them before each commit"
   - do: "your role does not land (`contexts/every-task/role.yaml`): stop here and take `stopped`"
   - run: starci lane gate <lane> --push --land      # merges the newest dev, checks, puts the change on dev as one commit and removes the worktree
