@@ -26,6 +26,6 @@ steps:
       @starci/seed@<version>`, the version its `package.json` pins, and commit the lockfile it makes"
   - do: "data brought back from a copy, into the environment it came from: `starci app data status --env <unit>`, `starci app data verify --env <unit> --set <id>`, then `starci app data
       sync --env <unit> --set <id> --from <commit>`, dry first and then with `--execute`. Where the environment holds data it also needs a young healthy copy beside that one, which
-      `status` shows (`project/data/sync-rule`)"
+      `status` shows (`project/data/sync-rule`); there is none: the one-off command the app declares for it makes one first, by the flow `release` (`project/stacks/one-off-commands`)"
   - run: starci app db drift            # the entities against the schema the whole chain builds in a throwaway database
   - do: "red: mend the new migration, never one that is on dev already; that one is followed by the next"

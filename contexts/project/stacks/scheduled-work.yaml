@@ -5,4 +5,4 @@ rows:
   - { when: "a command of the ops `cli` run on a timer (`migrate`, `bootstrap`, `seed`, `queues prune`, `queues resume`, `data`)", then: "a cluster-scheduled container job (k8s Job or CronJob, or a Swarm `replicated-job` started by a `role: scheduler` component) invoking the ops `cli` image (`code/be/cli/ops-app`)" }
 why: The command owns completion, retry and overlap; a healthy scheduler container is no proof the job finished. Never a host crontab, systemd timer or deploy-script loop.
 held: [R250, R268]
-see: [code/be/queues/schedule]
+see: [code/be/queues/schedule, project/stacks/one-off-commands]

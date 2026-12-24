@@ -1,7 +1,7 @@
 ask: How does a backup get into a standard or an environment?
 rows:
   - { when: "into its own environment", then: "from a declared `seed-backup` set, naming the snapshot, dry first; it is merged into what is there, and it is the only act that seeds from a backup" }
-  - { when: "the target holds data", then: "another healthy copy of this environment, younger than the set's `maxAgeMinutes` (default 1440), must exist beside the one synced: take a backup first when none does" }
+  - { when: "the target holds data", then: "another healthy copy of this environment, younger than the set's `maxAgeMinutes` (default 1440), must exist beside the one synced: take a backup first when none does (`project/stacks/one-off-commands`)" }
   - { when: "into another environment", then: "refused `DATA_SYNC_OTHER_ENVIRONMENT`" }
   - { when: "into a standard", then: "never a command: a change of the standard lands as `project/data/seed-copies` says" }
 held: [DATA_SYNC_OTHER_ENVIRONMENT]

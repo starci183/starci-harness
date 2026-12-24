@@ -4,3 +4,4 @@ answer: >-
   manifest digest equals the newest copy's, and writes the export to every destination. A cap refusal dead-letters for a person; a failed
   destination leaves the others and raises one item (`code/be/jobs/dead-letter`). A verify job restores the newest into a scratch store and compares digests.
 held: [R427]
+see: [project/stacks/one-off-commands]

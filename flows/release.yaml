@@ -25,9 +25,9 @@ steps:
   - do: "take a release back: `starci app stack rollback --env <env>/<stack>`, read what it would do and what the migrations since then did, then with `--execute`"
   - do: "restore data, on the owner's yes with the time of data it loses: stop what writes, then `starci app db restore <file> --passphrase-env <NAME>`, dry, then with `--execute`"
   - do: "a one-off job of a unit: `starci app stack task <name> --env <env>/<stack>` on Swarm, `starci app stack run-command --env <env>/<stack> --command <name>` on k3s (its first
-      account too), dry, then with `--execute`. What the app declares besides runs by its own workflow and runbook; a command it does not declare is declared first, by the flow `stack`.
-      Jobs of its queues: `starci app stack jobs failed --env <env>/<stack>` lists them, `starci app stack jobs retry <id> --env <env>/<stack>`, dry, then with `--execute`, sends one
-      again; what a parked one takes says `code/be/jobs/resume`"
+      account too), dry, then with `--execute`. What the app declares besides runs by its own workflow and runbook; a command it does not declare is declared first, by the flow `stack`;
+      which ones it owes says `project/stacks/one-off-commands`. Jobs of its queues: `starci app stack jobs failed --env <env>/<stack>` lists them, `starci app stack jobs retry <id>
+      --env <env>/<stack>`, dry, then with `--execute`, sends one again; what a parked one takes says `code/be/jobs/resume`"
   - do: "an integration branch goes to `dev` when the owner asks: `starci lane promote --dir <app> --from <branch>` lists what would arrive, then with `--execute`. Any other branch of an
       app that is neither `dev` nor a lane is pushed with `starci app push origin HEAD:<branch>`"
   - do: "a red pipeline: `gh run list --commit <sha>`, then the first job that failed; the ones after it follow from it. Run the same gate here, `starci app check --gate <name>`, mend
