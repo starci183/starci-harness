@@ -215,8 +215,12 @@ const press = (chat: number, from: number, data: string): Update => ({ update_id
 const botWith = (entries: readonly BotEntry[], sources: Sources) => {
     const telegram = fakeTelegram()
     let next = 0
+    const nextId = (): string => {
+        next += 1
+        return `id${String(next)}`
+    }
     const logs: string[] = []
-    const deps: BotDeps = { telegram: telegram.client, username: "nivo_monitor_bot", sources, id: () => `id${String((next += 1))}`, log: (line) => logs.push(line), store: memoryStore(new Map(entries.map((one) => [ownerKey(one), { username: one.owner, chat: 42, at: "" }])), null) }
+    const deps: BotDeps = { telegram: telegram.client, username: "nivo_monitor_bot", sources, id: nextId, log: (line) => logs.push(line), store: memoryStore(new Map(entries.map((one) => [ownerKey(one), { username: one.owner, chat: 42, at: "" }])), null) }
     return { bot: createBot(entries, deps), telegram, logs }
 }
 

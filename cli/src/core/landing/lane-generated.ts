@@ -37,7 +37,10 @@ const regenerateWithOwnCli = async (root: string, run: StepRunner): Promise<stri
         if (!step.ok) throw new Refusal("LANE_GATE_GENERATED", `the ${kind} of the lane's own CLI failed, and that CLI writes the generated contexts files: ${step.output}`)
     }
     const written = await captureTool(process.execPath, [join(root, "cli", "dist", "main.js"), "contexts", "anatomy", "--execute", "--json"], root)
-    if (written.exitCode !== 0) throw new Refusal("LANE_GATE_GENERATED", `contexts anatomy --execute of the lane's own CLI failed: ${`${written.stdout}\n${written.stderr}`.trim().split("\n").slice(-3).join(" ")}`)
+    if (written.exitCode !== 0) {
+        const said = [written.stdout, written.stderr].join("\n").trim().split("\n").slice(-3).join(" ")
+        throw new Refusal("LANE_GATE_GENERATED", `contexts anatomy --execute of the lane's own CLI failed: ${said}`)
+    }
     return writtenSchema.parse(JSON.parse(written.stdout)).data.files.map((each) => relative(root, each.file).replaceAll("\\", "/"))
 }
 
