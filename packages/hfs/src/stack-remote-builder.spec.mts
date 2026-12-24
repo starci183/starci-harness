@@ -8,7 +8,7 @@
 // bootstraps the buildx builder `starci-remote` and builds through it, and refuses an unreachable one.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -227,12 +227,13 @@ test('the rendered remote-builder steps never write or delete a shared ~/.ssh fi
   assert.doesNotMatch(cleanup, /buildx rm starci-remote\b(?!-)/u);
 });
 
-test('two jobs on one HOME: the setup and cleanup of one leave the credentials and the builder of the other intact (shell-level simulation)', (t) => {
+test('two jobs on one HOME: the setup and cleanup of one leave the credentials and the builder of the other intact (shell-level simulation)', async (t) => {
   const has = (tool: string): boolean => { const probe = spawnSync('bash', ['-c', `command -v ${tool}`], { encoding: 'utf8', windowsHide: true }); return !probe.error && probe.status === 0; };
   if (!has('bash') || !has('ssh-agent') || !has('ssh-add') || !has('ssh-keygen')) return t.skip('bash with ssh-agent is not installed here');
-  // Short names: ssh-agent puts its socket under HOME, and a Unix socket's path holds about 100 characters.
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'two-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  // A Unix socket's path holds about 100 characters and ssh-agent puts its socket under HOME, so the shell of a step gets HOME relative to the folder it runs in:
+  // however deep the temporary folder of the machine is, the path stays short. The folder is deep here on purpose, so that an absolute HOME fails everywhere.
+  const top = fs.mkdtempSync(path.join(os.tmpdir(), 'two-'));
+  const root = path.join(top, 'deep'.repeat(20));
   const posix = (file: string): string => file.replace(/\\/gu, '/');
   const home = path.join(root, 'h');
   const stub = path.join(root, 'stub');
@@ -252,32 +253,39 @@ test('two jobs on one HOME: the setup and cleanup of one leave the credentials a
     const dir = path.join(root, name);
     fs.mkdirSync(path.join(dir, 'temp'), { recursive: true });
     for (const file of ['env', 'output', 'path']) fs.writeFileSync(path.join(dir, file), '');
-    const base = { ...process.env, HOME: posix(home), PATH: `${posix(stub)}:${process.env['PATH']}`, STATE: posix(state), RUNNER_TEMP: posix(path.join(dir, 'temp')), RUNNER_NAME: `runner ${name}`,
+    const base = { ...process.env, PATH: `${posix(stub)}:${process.env['PATH']}`, STATE: posix(state), RUNNER_TEMP: posix(path.join(dir, 'temp')), RUNNER_NAME: `runner ${name}`,
       GITHUB_ENV: posix(path.join(dir, 'env')), GITHUB_OUTPUT: posix(path.join(dir, 'output')), GITHUB_PATH: posix(path.join(dir, 'path')) } as NodeJS.ProcessEnv;
     delete base['SSH_AUTH_SOCK']; delete base['SSH_AGENT_PID'];
-    const run = (script: string, extra: NodeJS.ProcessEnv = {}) => spawnSync('bash', ['-e', '-c', script], { env: { ...base, ...extra }, encoding: 'utf8', windowsHide: true });
+    const run = (script: string, extra: NodeJS.ProcessEnv = {}) => new Promise<{ status: number | null; said: string }>((resolve, reject) => {
+      const child = spawn('bash', ['-e', '-c', `export HOME=${path.basename(home)}\n${script}`], { cwd: root, env: { ...base, ...extra }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+      let said = '';
+      for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', (text: string) => { said += text; });
+      // `exit`, not `close`: the agent a setup starts lives on and may hold the pipes open.
+      child.on('error', reject).on('exit', (status) => resolve({ status, said }));
+    });
     // The runner exports a step's GITHUB_ENV lines to the later steps of the same job.
     const later = (): NodeJS.ProcessEnv => Object.fromEntries(fs.readFileSync(path.join(dir, 'env'), 'utf8').split('\n').filter(Boolean).map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
     return { dir, setup: () => run(setup, { BUILDER_KEY: key, BUILDER_HOST: 'builder.invalid:2222', BUILDER_KNOWN_HOSTS: 'builder.invalid ssh-ed25519 AAAA' }), cleanup: () => run(cleanup, later()), later, run, output: () => fs.readFileSync(path.join(dir, 'output'), 'utf8') };
   };
-  const a = job('a');
-  const b = job('b');
-  for (const j of [a, b]) { const out = j.setup(); assert.equal(out.status, 0, `${out.stdout}${out.stderr}`); assert.match(j.output(), /remote=true/u); }
-  const agentOf = (j: ReturnType<typeof job>) => j.run('ssh-add -l', j.later());
-  assert.equal(agentOf(b).status, 0, 'job b holds its key in its own agent');
-  const cleaned = a.cleanup();
-  assert.equal(cleaned.status, 0, `${cleaned.stdout}${cleaned.stderr}`);
-  // A has gone; B is untouched: the agent still has the key, its files and its builder exist, and nothing was ever written under the shared HOME.
-  assert.notEqual(a.later()['SSH_AGENT_PID'], b.later()['SSH_AGENT_PID'], 'one agent per job');
+  const [a, b, c] = [job('a'), job('b'), job('c')] as const;
+  // A red run leaves no agent behind either.
+  t.after(async () => { await Promise.all([a, b, c].filter((j) => fs.existsSync(path.join(j.dir, 'temp', REMOTE_BUILDER.stateDir))).map((j) => j.cleanup())); fs.rmSync(top, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); });
+  const isSetUp = async (j: ReturnType<typeof job>): Promise<void> => { const out = await j.setup(); assert.equal(out.status, 0, out.said); assert.match(j.output(), /remote=true/u, out.said); };
+  await Promise.all([isSetUp(a), isSetUp(b)]);
+  const agentOf = async (j: ReturnType<typeof job>): Promise<number | null> => (await j.run('ssh-add -l', j.later())).status;
+  assert.equal(await agentOf(b), 0, 'job b holds its key in its own agent');
+  const [cleaned] = await Promise.all([a.cleanup(), isSetUp(c)]);
+  assert.equal(cleaned.status, 0, cleaned.said);
+  // A has gone while C was being set up; B and C are untouched: the agent still has the key, its files and its builder exist, and nothing was ever written under the shared HOME.
+  assert.equal(new Set([a, b, c].map((j) => j.later()['SSH_AGENT_PID'])).size, 3, 'one agent per job');
   assert.equal(fs.existsSync(path.join(a.dir, 'temp', REMOTE_BUILDER.stateDir)), false, 'job a removed its own state');
   assert.equal(fs.existsSync(path.join(b.dir, 'temp', REMOTE_BUILDER.stateDir, 'config')), true, 'job b keeps its ssh config');
-  assert.equal(agentOf(b).status, 0, 'job b still holds its key after job a finished');
-  assert.deepEqual(fs.readdirSync(state), [`starci-remote-runner-b`], 'only job b\'s builder is left');
+  for (const j of [b, c]) assert.equal(await agentOf(j), 0, 'jobs b and c still hold their keys after job a finished');
+  assert.deepEqual(fs.readdirSync(state).toSorted(), ['starci-remote-runner-b', 'starci-remote-runner-c'], 'only the builders of jobs b and c are left');
   // A recent OpenSSH keeps each agent's own socket under ~/.ssh/agent (a unique name, removed by the `ssh-agent -k` of its job); no key, config or known_hosts is ever written there.
   const homeFiles = (): string[] => fs.readdirSync(home, { recursive: true, withFileTypes: true }).filter((entry) => !entry.isDirectory() && !entry.isSocket() && !/^s\..*\.agent\./u.test(entry.name)).map((entry) => entry.name);
   assert.deepEqual(homeFiles(), [], 'no file under the shared HOME: no key, no config, no known_hosts');
-  const cleanedB = b.cleanup();
-  assert.equal(cleanedB.status, 0, `${cleanedB.stdout}${cleanedB.stderr}`);
+  for (const out of await Promise.all([b.cleanup(), c.cleanup()])) assert.equal(out.status, 0, out.said);
   assert.deepEqual(fs.readdirSync(state), []);
   assert.deepEqual(homeFiles(), []);
 });
