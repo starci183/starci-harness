@@ -85,5 +85,6 @@ shows its name in a tooltip on hover and focus; its echo stops under reduced mot
   accessible name, the filter items.
 
 ## Rules
-SUGGESTION-BUTTONS (`knowledge/ui/presentation/grammar-laws.yaml`), ACCENT-2, ACCENT-5, DISCIPLINE-1 (`budgets.badgesPerEntity`), HIERARCHY-4, CTA-1. Proof: TASTE-5, TRUTH-1,
+SUGGESTION-BUTTONS: a suggestion or quick reply is a neutral `Button` in a `Cluster gap="inline"`, never a chip, a `TagGroup` or a link row.
+Also ACCENT-2, ACCENT-5, DISCIPLINE-1 (`budgets.badgesPerEntity`), HIERARCHY-4, CTA-1. Proof: TASTE-5, TRUTH-1,
 COLOR-5.
