@@ -1,8 +1,3 @@
 ask: How does settings.yaml set the disk floor of this computer?
 answer: "`host.diskFloorMb`: no heavy command starts under that much free space. `host.diskWarnMb`: a gate warns early and lists the lanes that can go. Both are over the same keys of `heavy.yaml`."
-example: |-
-  schema: starci/machines
-  host:
-    diskFloorMb: 15360
-    diskWarnMb: 51200
 held: [cli/src/core/config/host-settings.ts]

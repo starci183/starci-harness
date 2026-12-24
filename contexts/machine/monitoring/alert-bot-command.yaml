@@ -1,6 +1,6 @@
 ask: Which command sets up an app's alert bot?
 answer: >-
   `starci app alerts --env <env> [--owner @name] [--token]`: it writes `member` (else `alerts`) and `owner` into `monitoring.alerts.telegram`, keeping
-  every other line, asks a missing token masked, checks it with getMe, seals it with `starci app secret set`, and ends with the owner's step
+  every other line, asks a missing token masked (with `--token` asks and seals it again when one is held), checks it with getMe, seals it with `starci app secret set`, and ends with the owner's step
   (`Mở bot @<bot> và bấm Start`). It reads the member's plain key names, so it opens nothing.
 held: ['cli/src/core/infra/alerts.ts']
