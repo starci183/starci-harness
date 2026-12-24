@@ -236,6 +236,9 @@ runner) says the judgement was skipped: the machines are the owner host's, never
 
 ## Host services
 
+The schedules of the host services are registered once with `starci host install` and removed with `starci host uninstall`. Release alerts on Telegram
+are set up and sent with `starci connect telegram`.
+
 A host service is a model or server the host runs once for every app of every environment, published through the host stack
 the way the SonarQube is, so an app on a workstation, in CI or in production reaches it by one public URL. Each is a service
 of [ops/host.yaml](../../ops/host.yaml) whose check is its doctor and verify row: `starci host status <id>` reads it,
@@ -295,6 +298,9 @@ section (`cli/src/core/services/wsl-config.ts`), and says so; WSL reads it at it
 
 ## Docker's disk
 
+A compose file is started with `starci docker up`, which takes its place in the memory pool and never renews a volume, and stopped with
+`starci docker down`, which keeps volumes and images.
+
 Docker Desktop on Windows keeps its whole store (images, build cache, containers, volumes) in one WSL data disk, a vhdx under its
 `CustomWslDistroDir` (`%APPDATA%/Docker/settings-store.json`; on this host `D:/docker/DockerDesktopWSL/disk/docker_data.vhdx`). The vhdx
 only grows: deleting inside Docker frees space in the Linux filesystem, never on the Windows drive. On 2026-12-02 it had reached 121.6 GB,
@@ -334,7 +340,8 @@ The judge is one: `installRefusals` of `cli/src/core/dependencies/install-guard.
 (`DEPS_INSTALL_LINKED`, `DEPS_INSTALL_SHARED`, `cli/src/core/deps/packages.ts`), and every agent host asks it before a shell command
 through `starci host guard --hook`, its pre-tool hook (Claude Code: a `PreToolUse` hook on the shell tool running
 `node <runtime root>/cli/dist/main.js host guard --hook`; the verb answers the deny decision on stdout). `starci host guard <line>` judges a
-line by hand. Why: one `npm ci` in a lane whose `node_modules` was a junction emptied the install every other lane ran on.
+line by hand. The same hook judges a file edit when the host runs it on its edit tools too (Claude Code: matcher `Edit|MultiEdit|Write`): it denies nothing and
+names the page of [contexts/update](../update/README.md) for an edit of `cli/`, `contexts/`, the Grammar or an app's pin. Why: one `npm ci` in a lane whose `node_modules` was a junction emptied the install every other lane ran on.
 
 ## Files and folders
 

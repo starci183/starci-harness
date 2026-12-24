@@ -4,6 +4,9 @@ Earlier history is in git.
 
 ## Unreleased
 
+- Added: `contexts/update/`, one short page for each moment of a change (a command, a flag, a removal, a rule, shared state, other code, the Grammar, an app taking a version); it replaces `contexts/grammars/contributing.md`. A Grammar component no app uses on `origin/dev` and another covers is removed without asking.
+- Added: `host guard --hook` answers a file edit of `cli/`, `contexts/`, the Grammar or an app's pin with the page to read; findings of a version, a pin and the CLI's structure name their page; a spec finds a command no context or skill names and a page no table reaches.
+
 - Removed: `starci app sync`, `starci shape migrate` and `starci app secret migrate`. No command converts an app's code or writes its files from a template (HARNESS-CLI-10): `starci app check` prints the difference, or the whole text of a missing file, and the agent edits it. `dev sync` and `dev sync-runner` keep their names until they become `lane pull` and `lane pull-runner`.
 - Changed: a landing on dev whose lockfile names the local registry carries `[skip ci]`, says why and watches no run: GitHub cannot reach 127.0.0.1, so its `npm ci` could only fail. This holds for `lane gate --land`, `lane batch`, `hotfix land` and `dev promote`; the lane's `ci` verdict is `skipped`. main, a tag and a release refuse such a commit as before.
 
