@@ -1,0 +1,4 @@
+ask: Why does Docker say `read-only file system`?
+answer: "The drive that holds its data was full. It stays read-only after space is free, until Docker Desktop restarts. Free space, then ask the owner to restart it: that stops every stack of this computer."
+held: [review]
+see: [machine/computer/disk-low]

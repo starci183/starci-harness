@@ -1,0 +1,5 @@
+ask: How do I start and remove a throwaway container?
+answer: "`docker run --rm`, and `docker rm -f -v` to remove it: a plain `rm -f` leaves its anonymous volume behind. A throwaway compose project goes with `compose down -v`."
+never:
+  - "`-v` on a dev stack or on the host stack; their volumes are data"
+held: [review]

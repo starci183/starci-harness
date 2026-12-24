@@ -1,0 +1,4 @@
+ask: Where do I see what runs and how much memory is free?
+answer: "The process list and free memory of the system; the table `runs` of the host store for commands that run or wait, `heavy_slots` for what each has booked."
+held: [review]
+see: [harness/run/query, harness/run/still-running]

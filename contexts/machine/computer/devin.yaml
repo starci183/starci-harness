@@ -1,0 +1,3 @@
+ask: Why does the devin command refuse valid credentials?
+answer: "`ACP_BACKEND=windsurf` came along from Devin Desktop. Drop it first: `Remove-Item Env:ACP_BACKEND`, or `env -u ACP_BACKEND` in a POSIX shell."
+held: [review]

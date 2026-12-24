@@ -1,0 +1,3 @@
+ask: How do I write a text file from PowerShell?
+answer: "With `-Encoding utf8`, or with your editor tools. `Set-Content` and `Add-Content` write the code page of the system and break every accent."
+held: [review]

@@ -1,0 +1,6 @@
+ask: How does a new installation get its settings?
+do:
+  - "`starci config init`, then with `--execute`: it creates `.config/settings.yaml` and `.config/vps/` and leaves what exists."
+  - "The owner copies `.config.example/secret.env.example` to `.config/secret.env` and fills it. It names every key and where to get it."
+  - "`starci vps add` and `starci vps set` write the machines; `.config.example/settings.example.yaml` shows every field."
+held: [cli/src/core/services/machines.ts]

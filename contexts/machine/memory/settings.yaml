@@ -1,0 +1,9 @@
+ask: Where are the limits of heavy work set?
+answer: "`.config/heavy.yaml` of this installation, over the defaults in `.config.example/heavy.yaml`, which explain each key. A waiting command reads them again."
+rows:
+  - { when: "`ramLimitMb`", then: "the RAM all heavy commands may book; absent, all the machine has. Nothing is kept in reserve" }
+  - { when: "`pageLimitMb`", then: "the page file beyond it, counted only on Windows" }
+  - { when: "`commitFloorMb`", then: the free commit every start leaves }
+  - { when: "`smoke`, `testWorkers`, `caps`, `timeoutMinutes`", then: "the first run, the workers of one test run, the heap and the patience of a kind" }
+  - { when: a pod or a CI job, then: "its own size is the pool" }
+held: [cli/src/shared/heavy/rules.ts]

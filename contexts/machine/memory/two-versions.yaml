@@ -1,0 +1,4 @@
+ask: Do two versions of the CLI share one queue?
+answer: "No. Each has its own store, queue and locks when the schema differs; only free memory is common. So one lane uses one copy of the CLI at a time."
+held: [cli/src/shared/state/schema.ts]
+see: [harness/state/store]

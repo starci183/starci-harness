@@ -1,0 +1,4 @@
+ask: What do I do when no command covers a step on this computer?
+answer: "Write a script file and run it with `starci os exec --script <file>`: the dry run prints it, `--execute` needs the owner's yes. A script you need twice becomes a command in a lane."
+held: ["cli/src/core/dependencies/install-guard.ts judges the script; `.runtime/os-exec.log` keeps each run"]
+see: [update/harness/add-command-or-flag]

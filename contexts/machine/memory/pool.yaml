@@ -1,0 +1,9 @@
+ask: Who decides when a heavy command may start?
+answer: "The pool. Each heavy command of the CLI books what it will take, and starts when that fits in what is free. The only ceiling is memory: no number of commands, kinds or cores holds one back."
+rows:
+  - { when: "you need tsc, eslint, a test, a build, an install or a container", then: "the `starci` command for it; a raw `npx tsc` books nothing" }
+  - { when: "your command waits", then: "leave it; the queue is fair between those who asked, and there is no limit to the wait" }
+  - { when: "it says `HEAVY_DEFERRED`", then: "every running command waited for one in the queue and none fitted; start it again" }
+  - { when: "the figure is larger than the pool", then: "it books everything and runs alone" }
+held: [cli/src/shared/heavy/pool.ts, starci check heavy-sites]
+see: [machine/memory/settings, harness/run/query]

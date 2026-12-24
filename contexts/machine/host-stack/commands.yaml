@@ -1,0 +1,9 @@
+ask: Which command reads, starts or stops the services of this computer?
+rows:
+  - { when: you want to know what runs, then: "`starci host doctor`" }
+  - { when: something is down, then: "`starci host up --stack starci`, or `starci host up <id>`; what is up is left alone" }
+  - { when: "one has to stop, with what needs it", then: "`starci host down <id>`; containers and volumes stay" }
+  - { when: "the services by the roles of this machine", then: "`starci vps up local`, a dry run until `--execute`" }
+  - { when: their schedules, then: "`starci host install --execute` once; `starci host uninstall` removes them" }
+  - { when: release alerts on Telegram, then: "`starci connect telegram`" }
+held: [cli/src/core/services/host.ts]

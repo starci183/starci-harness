@@ -1,0 +1,11 @@
+ask: What do I do when a drive is nearly full?
+do:
+  - "`starci lane prune-installs`, a dry run first: worktrees that have landed or stand idle, then what Docker no longer uses."
+  - "`starci lane remove <worktree> --execute` for a lane of your own that has landed."
+  - "`starci ops reap --temp`: old temporary files of the system."
+  - "Compare the Docker disk with what Docker says it holds (`machine/computer/docker-disk`)."
+never:
+  - a delete by hand of a folder you do not know the owner of
+  - a Docker volume with a name
+held: ["`diskFloorMb`: no heavy command starts under it; `diskWarnMb`: `lane gate` warns and lists the lanes that can go"]
+see: [machine/settings/fields]

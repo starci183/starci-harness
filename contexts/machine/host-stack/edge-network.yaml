@@ -1,0 +1,4 @@
+ask: How does the tunnel reach the embeddings gate?
+answer: "By a fixed address on the network `<project>-edge`, never by a name, so that it does not depend on the DNS of Docker. The addresses stand in `infra/host/stack/embeddings.yaml` and
+  `embeddings-tunnel.yml`; change both together."
+held: ["the health checks of both containers, and `restart: unless-stopped`"]

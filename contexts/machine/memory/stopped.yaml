@@ -1,0 +1,8 @@
+ask: When is a running command ended from outside?
+rows:
+  - { when: "it used no processor time and printed nothing for its whole `timeoutMinutes`", then: it is ended with its children }
+  - { when: "it works, however slowly", then: never }
+  - { when: "you must end one", then: "`starci lane kill <id> --execute`, the last resort, and only your own; the waiting command prints the id" }
+  - { when: "its launcher is gone and it holds memory or a lock", then: "`starci ops reap`, a dry run first; it logs to `<lanes>/_reap.log`" }
+held: [cli/src/shared/heavy/deadline.ts]
+see: [harness/run/gone]

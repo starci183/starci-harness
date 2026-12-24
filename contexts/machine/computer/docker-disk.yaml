@@ -1,0 +1,9 @@
+ask: Why does the Docker disk not shrink when I delete images?
+answer: "Docker Desktop on Windows keeps everything in one vhdx (`CustomWslDistroDir` in `%APPDATA%/Docker/settings-store.json`), which only grows. Compare its length with `docker system df`: the gap comes
+  back only by compacting it."
+do:
+  - "Sweep: `starci lane prune-installs --execute`."
+  - "The owner, as administrator, since it stops every container: quit Docker Desktop, then `wsl --shutdown`."
+  - "The owner: `Optimize-VHD -Path <vhdx> -Mode Full`, or in `diskpart` `select vdisk file=<vhdx>`, `attach vdisk readonly`, `compact vdisk`, `detach vdisk`; then start Docker Desktop."
+why: Docker Desktop has no setting that gives the space back by itself.
+held: [review]

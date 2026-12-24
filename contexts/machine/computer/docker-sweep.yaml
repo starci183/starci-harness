@@ -1,0 +1,5 @@
+ask: What does the Docker sweep remove?
+answer: "Build cache unused for `buildCacheHours`, dangling images, and anonymous volumes no container holds. Never a volume with a name, a container or a tagged image."
+never:
+  - "one `docker volume prune` over thousands of volumes: it stops the engine. The sweep goes in batches"
+held: ["`janitor.docker` of `.config.example/lanes.yaml`; each removal in `<lanes>/_docker-janitor.log`"]

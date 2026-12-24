@@ -1,0 +1,3 @@
+ask: How do I mirror a folder with robocopy?
+answer: "Always with `/XJ`. Without it `/MIR` follows a junction, such as `node_modules` of a worktree, and deletes what lies behind it."
+held: [review]

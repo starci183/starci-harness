@@ -1,0 +1,8 @@
+ask: How is it known what a command will take?
+answer: "The first of these that exists. A failed run teaches nothing, except that one out of heap raises the figure. A run with the cache and one without have separate figures."
+rows:
+  - { when: "the command ran before in that folder", then: "the average of its last peaks, with `safetyFactor`" }
+  - { when: "the app declares it", then: "`heavyMemoryMiB` of `.starcistacks/application-stacks.yaml`, filled by an editable `app check` on a lane" }
+  - { when: "commands like it were measured", then: "what 95 of 100 of its family stay under, in the same folder, beside it, then anywhere; then of its kind" }
+  - { when: nothing is known, then: "a first run measures it (`machine/memory/first-run`); on CI the cap of its kind" }
+held: [cli/src/shared/heavy/figure.ts]

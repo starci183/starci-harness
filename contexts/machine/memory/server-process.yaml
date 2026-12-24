@@ -1,0 +1,3 @@
+ask: How is a dev server booked, which never ends?
+answer: "From `server.upSeconds` on it books what it really takes, read again and again. One that does nothing for `server.idleMinutes` is recorded as idle; nobody stops it."
+held: [cli/src/shared/heavy/server.ts]

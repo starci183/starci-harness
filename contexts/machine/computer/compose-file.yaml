@@ -1,0 +1,3 @@
+ask: How do I start a compose file?
+answer: "`starci docker up`, which books its memory and never renews a volume; `starci docker down` keeps volumes and images."
+held: [starci check heavy-sites]
