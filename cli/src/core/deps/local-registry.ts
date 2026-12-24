@@ -6,7 +6,7 @@ import type { UpOutcome } from "../services/host.js"
 import { sharedStateBase } from "../../shared/state/ledger.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
-import { cliPackageName } from "../version.js"
+import { cliPackageName } from "../../shared/cli-package.js"
 
 /**
  * The npm registry on this machine (`starci npm publish-local`): a Verdaccio container named `starci-local-registry`, published

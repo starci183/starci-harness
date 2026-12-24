@@ -1,36 +1,18 @@
 import { randomBytes } from "node:crypto"
 import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
-import { stateBase } from "../../shared/state/ledger.js"
 import { configDir } from "../../core/services/machines.js"
 import { lookupSecret, secretHome } from "../../core/config/secret-env.js"
 import { runSteps, sessionFor } from "../../core/infra/fleet.js"
 import type { StepOutcome } from "../../core/infra/fleet.js"
-import type { DesiredFile } from "../../core/infra/drift.js"
 import { withPrivateDir } from "../../core/infra/local.js"
 import { loadMonitorComponents, selectComponents } from "../../core/infra/monitor.js"
 import { inventoryDir, loadServer, loadVpsPolicy, locateFleetInfra } from "../../core/infra/policy.js"
-import type { ManagedServer, VpsPolicy } from "../../core/infra/policy.js"
+import type { VpsPolicy } from "../../core/infra/policy.js"
 import { ownerStore, requireKey } from "../../core/infra/sealed.js"
 import type { SealedStore } from "../../core/infra/sealed.js"
-import {
-    capacityScript,
-    chooseModel,
-    judgeCapacity,
-    loadService,
-    megabytes,
-    readCapacity,
-    renderService,
-    selectServiceComponents,
-    serviceBudget,
-    serviceDesiredFiles,
-    serviceImages,
-    serviceNames,
-    serviceStatusScript,
-    serviceUpPlan,
-    SERVICE_KEY,
-} from "../../core/infra/services.js"
-import type { Keep, Measured, RunningShared, ServiceTarget, SharedService } from "../../core/infra/services.js"
+import { capacityScript, chooseModel, judgeCapacity, loadService, megabytes, readCapacity, selectServiceComponents, serviceBudget, serviceNames, serviceStatusScript, SERVICE_KEY } from "../../core/infra/services.js"
+import type { Keep, Measured, RunningShared, SharedService } from "../../core/infra/services.js"
 import type { SshSession } from "../../core/infra/ssh.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { isUnitId } from "../../shared/stack-units.js"
@@ -39,18 +21,11 @@ import { runHfs } from "../../core/app/hfs.js"
 import { localSession } from "./up-monitor.js"
 import { planResult } from "../../core/vps/shared.js"
 import type { VpsData } from "../../core/vps/shared.js"
+import { renderUp } from "../../shared/infra/desired.js"
+import type { Scope } from "../../shared/infra/desired.js"
 
 /** The sealed file of the local swarm's shared-service keys: `.config/vps/services/local.enc.yaml`, never tracked. */
 export const localSealedFile = (): string => join(configDir(), "vps", "services", "local.enc.yaml")
-
-/** The policy, the catalog entry and where it runs, for one run of the verb. */
-export interface Scope {
-    readonly infraDir: string
-    readonly policy: VpsPolicy
-    readonly service: SharedService
-    readonly server: ManagedServer | undefined
-    readonly target: ServiceTarget
-}
 
 /** The shared service a name means on a server (its inventory file) or, with no id, on this machine's swarm. */
 export const serviceScope = (id: string | undefined, name: string): Scope => {
@@ -123,31 +98,6 @@ const appRoot = (path: string): string => {
 export interface ServiceFlags {
     readonly acknowledgeReindex: boolean
     readonly keyFromHost: string | undefined
-}
-
-/** What a run renders: the components the server file turns on, the model, the budget, the images, the files under `base` and the plan; nothing is written. */
-const renderUp = (scope: Scope, acknowledgeReindex: boolean) => {
-    const { service, server, target } = scope
-    const choice = server?.services?.[service.name]
-    const selected = selectServiceComponents(service, choice?.components ?? {})
-    const model = chooseModel(service, choice?.model, acknowledgeReindex)
-    const budget = serviceBudget(service, selected, model)
-    const images = serviceImages(service, selected, scope.infraDir)
-    const render = renderService(service, selected, images, model)
-    const base = target.kind === "local" ? join(stateBase(), "services", service.name, "stack").replaceAll("\\", "/") : `/opt/starci/services/${service.name}`
-    return { selected, model, budget, images, render, base, plan: serviceUpPlan(service, target, render, budget, model, base) }
-}
-
-/**
- * The files a run of the shared service writes on the server before it redeploys, rendered and never written: `vps up` compares them with the
- * server's for its config drift (core/infra/drift.ts).
- */
-export const serviceDesired = (infraDir: string, id: string, name: string, acknowledgeReindex = false): DesiredFile[] => {
-    const policy = loadVpsPolicy(infraDir)
-    const server = loadServer(policy, id, inventoryDir(policy))
-    const scope: Scope = { infraDir, policy, service: loadService(policy, infraDir, name), server, target: { kind: "server", server } }
-    const { render, base } = renderUp(scope, acknowledgeReindex)
-    return serviceDesiredFiles(scope.service, render, base)
 }
 
 /** Deploys one shared service: plan, capacity, key, steps. */

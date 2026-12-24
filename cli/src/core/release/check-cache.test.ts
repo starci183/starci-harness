@@ -9,12 +9,12 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
 import { listPackages } from "../../shared/workspace.js"
-import { affectedBy, climbsToRoot, outsideReads } from "./affected.js"
-import type { Affected } from "./affected.js"
+import { affectedBy, climbsToRoot, outsideReads } from "../../shared/release/affected.js"
+import type { Affected } from "../../shared/release/affected.js"
 import { bookOf, CACHE_FORMAT, ciReuse, closureOf, FORGED, isCachedKind, keyParts, loadPrimitives, parseVerdict, readTreeFiles, recordFile, STEPS_VERSION, treeKeys, trustOf, VERDICT_SCHEMA, verdictOf, verifyTrust, writeRecords } from "./check-cache.js"
 import type { Verdict, VerifyRun } from "./check-cache.js"
 import { openGateCache, runHarnessGate } from "./gate.js"
-import type { GateStep, StepRunner } from "./gate.js"
+import type { GateStep, StepRunner } from "../../shared/release/check-steps.js"
 
 interface Repo {
     readonly root: string

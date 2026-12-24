@@ -6,8 +6,8 @@ import type { WorkspacePackage } from "../../shared/workspace.js"
 import { assertRegistryAnswers } from "../deps/npm-copy.js"
 import { committedContent, isContent } from "../deps/packages.js"
 import type { LandProfileName } from "../landing/land-profile.js"
-import { askTheWorld, judgeVersions, refusedLine } from "../release/publish.js"
-import type { PlanRow, PublishQuestions } from "../release/publish.js"
+import { askTheWorld, judgeVersions, refusedLine } from "../../shared/release/version-questions.js"
+import type { PlanRow, PublishQuestions } from "../../shared/release/version-questions.js"
 
 /**
  * The version comparison of a harness lane, run by `lane gate` right after its merge and by the re-check of a landing whose branch moved

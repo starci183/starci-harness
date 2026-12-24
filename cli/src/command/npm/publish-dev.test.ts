@@ -8,8 +8,8 @@ import test from "node:test"
 import { parse, stringify } from "yaml"
 import { loadDevSettings, writeDevSyncLocal } from "../../core/services/machines.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
-import { causeLine, changedNodes, consumedPackages, devClosure, devManifest, devPublishLock, devVersion, executeDevPlan, nextDevNumber, nextRelease, planDevPublish, readCounter, readDevRecord, withDevPublishLock } from "./publish-dev.js"
-import type { DevNode, DevQuestions } from "./publish-dev.js"
+import { causeLine, changedNodes, consumedPackages, devClosure, devManifest, devPublishLock, devVersion, executeDevPlan, nextDevNumber, nextRelease, planDevPublish, readCounter, readDevRecord, withDevPublishLock } from "../../shared/packages/dev-publish.js"
+import type { DevNode, DevQuestions } from "../../shared/packages/dev-publish.js"
 
 const node = (name: string, dir: string, version: string, requires: readonly string[] = []): DevNode => ({ name: `@starci/${name}`, dir, version, requires: new Set(requires.map((one) => `@starci/${one}`)), builtFrom: [] })
 

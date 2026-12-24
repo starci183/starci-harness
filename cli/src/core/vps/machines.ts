@@ -4,12 +4,11 @@ import { parse } from "yaml"
 import { applyRoles, applySetting, loadHostRoles, machineServices } from "../services/host-roles.js"
 import type { HostRoles } from "../services/host-roles.js"
 import { BACKUP_SERVICE } from "../services/backup-pull.js"
-import { backupSummary } from "../host/backup.js"
+import { backupSummary } from "../../shared/services/backup-plan.js"
 import { allMachines, importedFields, keyPath, LOCAL, MACHINE_NAME, machineSealedFile, machineSettingCall, readMachines, siteOf, writeMachine } from "../services/machines.js"
 import type { Machine, MachinesRead } from "../services/machines.js"
 import { inventoryDir, loadVpsPolicy, locateFleetInfra } from "../infra/policy.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
-import type { VpsData } from "./shared.js"
 
 /**
  * The machines of this harness host (settings.yaml, core/services/machines.ts): `vps add <name> --host --user [--port] [--ssh-key] --roles r1,r2` registers
@@ -113,7 +112,7 @@ const assertRemoteLogin = (name: string, login: Partial<Machine>, importFile: st
  * inventory file of the same name when it exists and no --host is given), and its roles. A name settings.yaml holds is refused (`host config set`
  * changes it); `local` is this host, registered already.
  */
-export const registerMachine = (input: RegisterInput, infraDir: string = locateFleetInfra()): { readonly data: VpsData; readonly lines: string[] } => {
+export const registerMachine = (input: RegisterInput, infraDir: string = locateFleetInfra()): { readonly data: Readonly<Record<string, unknown>>; readonly lines: string[] } => {
     if (!MACHINE_NAME.test(input.name)) throw new UsageError(`${input.name} is no machine name (lower-case letters, digits and dashes, 2 to 32 long)`)
     const catalog = loadHostRoles(infraDir)
     const read = readMachines()
@@ -152,7 +151,7 @@ export const isMachineKey = (key: string): boolean => key === "settings" || key.
  * `-role` add and remove one, `+role.service` and `-role.service` turn one service on or off. A setting of a service takes its value, or `null` for the default of
  * infra/roles.yaml. A machine is registered by `vps add`; its entry is deleted in the file to forget it.
  */
-export const setMachineValue = (key: string, value: string): { readonly data: VpsData; readonly message: string } => {
+export const setMachineValue = (key: string, value: string): { readonly data: Readonly<Record<string, unknown>>; readonly message: string } => {
     const match = MACHINE_KEY.exec(key)
     if (match === null) throw new Refusal("CONFIG_KEY_UNKNOWN", `${key} is no key of settings.yaml this command sets; it sets settings.machines.<name>.roles, .host, .user, .port, .sshKey and .settings.<role>.<service>.<key>`)
     const [, name = "", field, setting] = match

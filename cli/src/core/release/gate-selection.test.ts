@@ -8,7 +8,7 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
 import { listPackages } from "../../shared/workspace.js"
-import { affectedBy } from "./affected.js"
+import { affectedBy } from "../../shared/release/affected.js"
 import { harnessGateSteps } from "./gate.js"
 
 interface Repo {

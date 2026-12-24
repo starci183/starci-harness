@@ -15,7 +15,7 @@ import { captureGit, git, nulPaths } from "../../shared/git.js"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { SPEC_FILE } from "../../shared/spec-file.js"
 import { builtFromOf, coveredBy } from "../../shared/workspace.js"
-import { cliPackageName } from "../version.js"
+import { cliPackageName } from "../../shared/cli-package.js"
 
 /**
  * How an app takes its `@starci` packages. The committed `package.json` files and `package-lock.json` always name npm

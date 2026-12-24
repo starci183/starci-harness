@@ -14,7 +14,7 @@ import type { HeavyCommandRun } from "@starci/hfs"
 import { loadPolicy } from "../config/policy.js"
 import { hostAgeIdentity } from "../config/secret-env.js"
 import type { FlagSpec, VerbContext, VerbResult } from "../../shared/verb.js"
-import { packageVersion } from "../version.js"
+import { packageVersion } from "../../shared/cli-package.js"
 import { runSkew } from "./skew.js"
 
 /** The `starci app` verbs @starci/hfs implements; each is one verb file of this folder. */

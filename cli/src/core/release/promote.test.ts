@@ -6,8 +6,10 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
-import { promote, releaseRecordMessage } from "./promote.js"
+import { promote, realPromoteDeps, releaseRecordMessage } from "./promote.js"
 import type { PromoteDeps } from "./promote.js"
+import type { Called, CommandStep } from "../../shared/orchestrate/index.js"
+import type { VerbContext } from "../../shared/verb.js"
 
 const MAIN = "a".repeat(40)
 const DEV = "b".repeat(40)
@@ -67,6 +69,17 @@ void test("a green dev tip ahead of main is checked, its records committed as th
     assert.equal(done.state, "promoted")
     assert.equal(done.pushed, RECORD)
     assert.deepEqual(log, ["check --release", "add --all -- .cache", `commit ${releaseRecordMessage(DEV)}`, "push main"])
+})
+
+void test("the check is the step `starci check --release` in the checkout; its report names the gate line and each finding, and a run without a report is red", async () => {
+    const asked: unknown[] = []
+    const depsOf = (called: Called) => realPromoteDeps({ call: (step: CommandStep) => { asked.push(step); return () => Promise.resolve(called) } } as unknown as VerbContext)
+    const line = "full gate red: 3 step(s) ran"
+    const red = await depsOf({ state: "failed", reason: "exit 1", output: { line, findings: [{ level: "error", code: "HARNESS_GATE_LINT", path: "cli", message: "cli: lint is red" }] } }).check("/r")
+    assert.deepEqual(red, { green: false, message: `${line}\n  HARNESS_GATE_LINT cli cli: lint is red` })
+    assert.deepEqual(asked, [{ id: "check", command: "check", args: ["--release"], cwd: "/r" }])
+    assert.deepEqual(await depsOf({ state: "passed", output: { line: "full gate green", findings: [] } }).check("/r"), { green: true, message: "full gate green" })
+    assert.deepEqual(await depsOf({ state: "lost", reason: "its process is gone", output: undefined }).check("/r"), { green: false, message: "starci check --release lost: its process is gone" })
 })
 
 void test("a red release check commits and pushes nothing, and names the failure to fix", async () => {

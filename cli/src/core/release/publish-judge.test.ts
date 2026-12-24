@@ -10,7 +10,7 @@ import type { WorkspacePackage } from "../../shared/workspace.js"
 import { contentDigest } from "../deps/packages.js"
 import type { NpmCopy, TaggedCopy } from "../deps/npm-copy.js"
 import { judgePlan, planTable } from "./publish.js"
-import type { PublishQuestions } from "./publish.js"
+import type { PublishQuestions } from "../../shared/release/version-questions.js"
 import { judgeContent, nextVersion, UNCHANGED_CODE } from "./publish-judge.js"
 
 const facts = (over: Partial<Parameters<typeof judgeContent>[0]>): Parameters<typeof judgeContent>[0] => ({ name: "@s/a", version: "1.0.1", content: "c1".repeat(32), served: undefined, tagged: undefined, ...over })

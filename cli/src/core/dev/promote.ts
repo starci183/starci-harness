@@ -1,5 +1,4 @@
-import { existsSync } from "node:fs"
-import { join, resolve } from "node:path"
+import { resolve } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
@@ -10,16 +9,11 @@ import type { LandProfileName } from "../landing/land-profile.js"
 import { landedLanesOf, landPaths, lanesDir, releaseLockFile, takeDevLock } from "../landing/lane-state.js"
 import type { LandedLane } from "../landing/lane-state.js"
 import { skipCiOf, skipsCi, withSkipCi } from "../../shared/skip-ci.js"
-import { installWorktree } from "../landing/lane-install.js"
 import { devSyncForRepo, landBranchSchema, loadDevSettings } from "../services/machines.js"
-import { prepareTree } from "../dependencies/prepare-tree.js"
-import { gateLock, withLock } from "../resources/locks.js"
-import { lanesRoot } from "../resources/lanes.js"
-import { planRemoval, removeWorktree } from "../worktree/worktree-remove.js"
 import { startDevCiWatch } from "../integration/dev-ci-watch.js"
-import { publishDev } from "../../command/npm/publish-dev.js"
+import { publishDev } from "../../shared/packages/dev-publish.js"
 import { requestDevSync } from "./sync-runner.js"
-import { worktreeGit } from "../worktree/worktree-turn.js"
+import { inAppWorktree } from "../../shared/lane/app-worktree.js"
 
 /**
  * `starci lane promote`: dev takes the integration branch its lanes land into (contexts/lane/branch/integration-branch.yaml), only when the owner asks.
@@ -62,32 +56,6 @@ export interface PromoteDeps {
 /** The message of a promotion's merge commit. Pure. */
 export const promoteMessage = (from: string, tip: string, lanes: readonly LandedLane[]): string =>
     [`promote ${from} ${tip.slice(0, 10)} into dev`, "", ...(lanes.length === 0 ? [`- no lane trailers: the commits of ${from} that dev lacks`] : lanes.map((lane) => `- ${lane.lane} (${lane.sha})`))].join("\n")
-
-/**
- * Runs `work` in a detached worktree of the app `repo` at `sha` under the lanes folder (`_<holder>`), installed as a lane is (the shared install, else npm ci)
- * and prepared (codegen, build:modules), so the app's own CLI (`appCli`) and its pre-push hook judge that very tree; the worktree is
- * removed by the lane removal (links unlinked first) whatever happens. `label` names the refusals' step (`DEV_PROMOTE`, `APP_RELEASE_AUTO`).
- */
-export const inAppWorktree = async <T>(given: { readonly repo: string; readonly sha: string; readonly lanes: string; readonly holder: string; readonly label: string; readonly say: (line: string) => void }, work: (tree: string, spawned: (pid: number) => void) => Promise<T>): Promise<T> => {
-    const { repo, sha, lanes, holder, label, say } = given
-    const slots = lanesRoot(lanes)
-    const tree = join(lanes, `_${holder}`)
-    const added = await worktreeGit(repo, ["add", "--detach", tree, sha])
-    if (added.exitCode !== 0) throw new Refusal(`${label}_WORKTREE`, `git worktree add ${tree}: ${added.stderr.trim()}`)
-    try {
-        await installWorktree({ root: tree, holder, slots, wait: undefined, ref: "origin/dev", force: false, devSyncCheckout: devSyncForRepo(loadDevSettings().devSync, repo).checkout, say })
-        const prepared = await prepareTree(tree, `${holder} ${sha.slice(0, 9)}`)
-        if (prepared.failure !== undefined) throw new Refusal(`${label}_PREPARE`, `${prepared.failure.command} exited ${String(prepared.failure.exitCode)} at ${sha.slice(0, 10)}: ${prepared.failure.output.split("\n").slice(-3).join(" ")}`)
-        if (!existsSync(appCli(tree))) throw new Refusal(`${label}_NO_APP_CLI`, `${appCli(tree)} is missing after the install: the app pins starci-harness`)
-        return await withLock(slots, gateLock(holder), { lane: holder, say }, (held) => work(tree, held.spawned))
-    } finally {
-        try {
-            await removeWorktree(await planRemoval(tree, repo, true), holder, () => undefined)
-        } catch (error) {
-            say(`the worktree ${tree} was kept (${error instanceof Error ? error.message : String(error)}): starci lane remove ${tree} --execute`)
-        }
-    }
-}
 
 /**
  * The push of an app's promoted commit: `app push origin <sha>:refs/heads/dev` in a worktree at `sha` (`inAppWorktree`), so the pre-push hook judges the

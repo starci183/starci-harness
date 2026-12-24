@@ -4,7 +4,7 @@ import { basename, dirname, join, resolve } from "node:path"
 import { EXIT_USAGE, Refusal } from "../../shared/errors.js"
 import { captureGitSync } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
-import { cliPackageName, packageVersion } from "../version.js"
+import { cliPackageName, packageVersion } from "../../shared/cli-package.js"
 
 /**
  * `starci app data-standard init [--adapter]`: makes the folder a seed-standard copy repository (contexts/project/data/seed-copies.yaml)

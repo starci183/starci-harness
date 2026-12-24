@@ -5,7 +5,7 @@ import { dirname, join } from "node:path"
 import { pathToFileURL } from "node:url"
 import { captureGit } from "../../shared/git.js"
 import { captureTool } from "../../shared/exec.js"
-import type { GraphNode } from "./affected.js"
+import type { GraphNode } from "../../shared/release/affected.js"
 
 /**
  * The committed check cache of the harness repository itself (contexts/lane/cache/harness.yaml), the harness counterpart of an app's

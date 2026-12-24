@@ -7,8 +7,8 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
-import { autoRelease, failureFile, releaseAfterGreen, releaseLock, releaseTag } from "./release-auto.js"
-import type { AutoReleaseDeps, ReleaseFailure } from "./release-auto.js"
+import { autoRelease, failureFile, releaseAfterGreen, releaseLock, releaseTag } from "../../shared/lane/auto-release.js"
+import type { AutoReleaseDeps, ReleaseFailure } from "../../shared/lane/auto-release.js"
 
 const DEV = "b".repeat(40)
 

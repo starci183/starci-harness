@@ -1,23 +1,24 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
-import { asToolRun, recordPlan, run as runHeavy } from "../../shared/heavy/index.js"
+import { recordPlan } from "../../shared/heavy/index.js"
 import type { PlannedStep } from "../../shared/heavy/index.js"
 import { inOrder } from "../../shared/sequential.js"
 import { Refusal } from "../../shared/errors.js"
-import { captureTool } from "../../shared/exec.js"
 import { captureGit, refExists, repositoryRoot } from "../../shared/git.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { listPackages } from "../../shared/workspace.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
-import { installPackage, tail } from "../deps/packages.js"
-import { affectedBy } from "./affected.js"
-import type { Affected } from "./affected.js"
+import { tail } from "../deps/packages.js"
+import { affectedBy } from "../../shared/release/affected.js"
+import type { Affected } from "../../shared/release/affected.js"
 import { grammarProofNoticesIn } from "./grammar-proof.js"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { bookOf, CACHED_STEPS, FORGED, hasGreen, isCachedKind, listVerifyRuns, loadPrimitives, readRunVerdict, readTreeFiles, treeKeys, trustOf, verdictOf, writeRecords } from "./check-cache.js"
 import type { KeyParts, Trust, VerifyRun } from "./check-cache.js"
+import { CLI_DIR, npmLabel, CLI_TESTS, TAIL_LINES, runStep, codeOf, findingLines } from "../../shared/release/check-steps.js"
+import type { GateStep, StepRunner, StepRun } from "../../shared/release/check-steps.js"
 
 /**
  * The harness's own two-level gate, the harness counterpart of `app check --level dev|full`. The FAST level (`dev`) is what landing on the harness's `dev` runs once per lane, before the
@@ -30,14 +31,6 @@ import type { KeyParts, Trust, VerifyRun } from "./check-cache.js"
  * The FULL level runs once at the train's dev -> main merge, before npm: every package and the CLI, with their lint and their tests, then CI's light gates.
  */
 export type HarnessLevel = "dev" | "full"
-
-/** One step of the gate: where it runs and what it runs. */
-export interface GateStep {
-    readonly dir: string
-    readonly kind: "install" | "build" | "typecheck" | "declarations" | "lint" | "test" | "check"
-    /** A `check` step: the CLI verb CI's gates job runs (`check shape`, `contexts anchor`, ...). */
-    readonly args?: readonly string[]
-}
 
 /** One blocking finding of the gate, in the shape `lane gate` reads (`level: error`, a path under the folder that failed). */
 export interface GateFinding {
@@ -66,8 +59,6 @@ export const ciLightGates = (workflow: string): LightGate[] => {
 
 /** The gate CI's list does not hold, run at the full level only: it loads every back-end package from its built dist, so it needs all of them built. */
 export const ESM_DIST: LightGate = ["check", "esm-dist"]
-
-const CLI_DIR = "cli"
 
 /**
  * The steps of one gate over a plan, in order and each once: every folder of a package's build order is installed and built before the package's own
@@ -122,71 +113,6 @@ export const harnessGateSteps = (
     return steps
 }
 
-/** How one step ran: green, or red with the output that says why. */
-export interface StepRun {
-    readonly ok: boolean
-    readonly output: string
-}
-
-/** The seam a spec replaces: runs one step in the repository `root`. */
-export type StepRunner = (root: string, step: GateStep) => Promise<StepRun>
-
-const npmLabel = (script: string, dir: string): string => `release gate: npm run ${script} ${dir}`
-const CLI_TESTS = "release gate: the CLI's tests"
-
-const npmStep = async (root: string, dir: string, kind: "tsc" | "eslint" | "test" | "build", script: string): Promise<StepRun> => {
-    const folder = join(root, dir)
-    const run = asToolRun(await runHeavy({ kind, label: npmLabel(script, dir), cwd: folder, argv: ["npm", "run", script] }))
-    // A test run hands back its whole output: the names of its failed tests sit anywhere in it, and failureMessage keeps the names and the last lines.
-    return { ok: run.exitCode === 0, output: kind === "test" ? [run.stdout, run.stderr].join("\n") : tail(run.stdout, run.stderr) }
-}
-
-/** A built declaration that imports a `.ts` specifier, which a consumer's tsc cannot read (ci.yml "Declarations name .js", packages/README.md). */
-const TS_SPECIFIER = /(from |import\()["']\.\.?\/[^"']+\.ts["']/
-
-/** The built declarations under `folder`/dist that import a `.ts` specifier, as `dist/<file>:<line>`; none when it has no dist. */
-export const tsSpecifierDeclarations = (folder: string): string[] => {
-    const dist = join(folder, "dist")
-    if (!existsSync(dist)) return []
-    const hits: string[] = []
-    for (const file of readdirSync(dist, { recursive: true, encoding: "utf8" })) {
-        if (!file.endsWith(".d.ts")) continue
-        readFileSync(join(dist, file), "utf8")
-            .split("\n")
-            .forEach((line, index) => {
-                if (TS_SPECIFIER.test(line)) hits.push(`dist/${file.replaceAll("\\", "/")}:${String(index + 1)}`)
-            })
-    }
-    return hits
-}
-
-/** The real steps: npm in the folder under the heavy-command governor; the CLI's tests over its build, as CI's harness job runs them. */
-export const runStep: StepRunner = async (root, step) => {
-    const folder = join(root, step.dir)
-    try {
-        if (step.kind === "install") {
-            await installPackage({ name: step.dir, folder })
-            return { ok: true, output: "" }
-        }
-        if (step.kind === "build") return await npmStep(root, step.dir, "build", "build")
-        if (step.kind === "typecheck") return await npmStep(root, step.dir, "tsc", "typecheck")
-        if (step.kind === "declarations") {
-            const hits = tsSpecifierDeclarations(folder)
-            return { ok: hits.length === 0, output: hits.length === 0 ? "" : `a built declaration imports a .ts specifier: ${hits.slice(0, 10).join(", ")}` }
-        }
-        if (step.kind === "lint") return await npmStep(root, step.dir, "eslint", "lint")
-        if (step.kind === "test" && step.dir === CLI_DIR) {
-            const run = asToolRun(await runHeavy({ kind: "test", label: CLI_TESTS, cwd: folder, argv: [process.execPath, "--import", "../.github/scripts/spec-temp.mts", "--test", "--test-concurrency=2", "dist/**/*.test.js"] }))
-            return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }
-        }
-        if (step.kind === "test") return await npmStep(root, step.dir, "test", "test")
-        const run = await captureTool(process.execPath, [join(root, CLI_DIR, "dist", "main.js"), ...(step.args ?? [])], root)
-        return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }
-    } catch (error) {
-        return { ok: false, output: error instanceof Error ? error.message : String(error) }
-    }
-}
-
 /** The step as the plan in the gate's log names it: with the label and the kind of the run it starts, `judge` when it starts none. */
 export const plannedStep = (step: GateStep): PlannedStep => {
     const id = [step.kind, step.dir, ...(step.args ?? [])].join(" ")
@@ -214,8 +140,6 @@ export interface HarnessGate {
     readonly verdict: "green" | "red"
 }
 
-const codeOf = (step: GateStep): string => `HARNESS_GATE_${step.kind.toUpperCase()}`
-
 /** A failed test in `node --test` output: a TAP `not ok N - <name>` line, or a spec reporter `✖ <name> (<ms>)` line. */
 const TAP_FAIL = /^\s*not ok \d+ - (.+?)\s*(?:#.*)?$/
 const SPEC_FAIL = /^\s*✖ (.+?)(?: \([\d.]+m?s\))?\s*$/
@@ -229,7 +153,6 @@ const NOT_A_TEST = /^(?:failing tests:?|fail(?:ed)? \d+)$/i
 const NAMED_FAILURES = 8
 const NAME_CHARS = 120
 const NAMES_CHARS = 480
-const TAIL_LINES = 15
 const TAIL_LINE_CHARS = 120
 const TEST_FINDING_CHARS = 2400
 
@@ -266,17 +189,6 @@ export const failureMessage = (step: GateStep, output: string): string => {
         .slice(-TAIL_LINES)
         .map((line) => cut(line.trimEnd(), TAIL_LINE_CHARS))
     return [`${head}: ${named}`, ...tail].join("\n").slice(0, TEST_FINDING_CHARS)
-}
-
-/**
- * The report lines of one finding: its code, folder and first line; a red test (HARNESS_GATE_TEST) also prints, indented, the last lines of its
- * run, so the refusal shows what broke without opening a log. `lane gate` prints its findings with this too. Pure.
- */
-export const findingLines = (finding: { readonly code: string; readonly path: string; readonly message: string }): string[] => {
-    const [first = "", ...rest] = finding.message.split("\n")
-    const head = `  ${finding.code} ${finding.path} ${first}`.trimEnd()
-    if (finding.code !== codeOf({ dir: "", kind: "test" })) return [head]
-    return [head, ...rest.filter((line) => line.trim() !== "").slice(-TAIL_LINES).map((line) => `      ${line.trimEnd()}`)]
 }
 
 /**
@@ -456,16 +368,17 @@ export const checkVerb = defineVerb({
         // A Grammar component changed without its story or its contract and context (contexts/update/grammar/prove-and-review.yaml): a notice for the review, never red.
         const notices = level === "dev" ? grammarProofNoticesIn(root, plan.changed) : []
         const skipped = gate.steps.filter((step) => step.ok === "skipped").length
+        const line = `${level} gate ${verdict}: ${String(ran)} step(s) ran, ${String(reusedCount)} reused, ${String(skipped)} skipped behind a red build or light gate`
         const lines = [
             ...gate.summary,
             `cache: ${cache.line}; ${String(reusedCount)} step(s) reused, ${String(written.files.length)} record file(s) written`,
-            `${level} gate ${verdict}: ${String(ran)} step(s) ran, ${String(reusedCount)} reused, ${String(skipped)} skipped behind a red build or light gate`,
+            line,
             ...(level === "dev" ? [`light gates: ${String(light.length)}, the list of ${CI_WORKFLOW}; ${ESM_DIST.join(" ")} NOT run (it needs every back-end package built, and CI does not run it on dev): the full level runs it`] : []),
             ...findings.flatMap((finding) => findingLines(finding)),
             ...notices.map((notice) => `notice ${notice}`),
         ]
         if (flags.verdict !== undefined) writeFileSync(flags.verdict, `${JSON.stringify(verdictOf(gate.steps, cache.forged.length + written.contradicted.length, plan.head), null, 2)}\n`)
-        const data: HarnessGate & { readonly cache: { readonly line: string; readonly written: readonly string[] }; readonly notices: readonly string[] } = { ...gate, findings, verdict, cache: { line: cache.line, written: written.files }, notices }
+        const data: HarnessGate & { readonly cache: { readonly line: string; readonly written: readonly string[] }; readonly notices: readonly string[]; readonly line: string } = { ...gate, findings, verdict, line, cache: { line: cache.line, written: written.files }, notices }
         return { data, message: lines.join("\n"), exitCode: verdict === "green" ? 0 : 1 }
     },
 })

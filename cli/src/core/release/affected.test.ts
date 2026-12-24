@@ -2,7 +2,7 @@
 // two read each other's files. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { buildEdges, buildOrder } from "./affected.js"
+import { buildEdges, buildOrder } from "../../shared/release/affected.js"
 
 const need = (
     hard: readonly string[],

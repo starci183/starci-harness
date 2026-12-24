@@ -1,10 +1,11 @@
+import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { gitOutcome, repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { backMergeSettled } from "./back-merge.js"
 import type { BackMerge, BackMergeGit } from "./back-merge.js"
-import { checkVerb } from "./gate.js"
+import { findingLines } from "../../shared/release/check-steps.js"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { pushJudged } from "./push.js"
 
@@ -85,12 +86,17 @@ export const promote = async (given: { readonly root: string; readonly remote?: 
     return { state: "promoted", dev, main, pushed: tip, lines: [checked.message.split("\n").filter((line) => line.includes(" gate ")).join("\n"), staged ? `release record ${tip.slice(0, 9)} committed on dev ${dev.slice(0, 9)}` : "no record to commit", pushed.message].filter((line) => line !== "") }
 }
 
-/** The real seams: git, the harness check verb at --release, the back-merge verb's core and the push gate. */
+/** What the train reads of the answer of `starci check --release`: its last word and what was red. */
+const checkAnswer = z.object({ line: z.string(), findings: z.array(z.object({ code: z.string(), path: z.string(), message: z.string() })) })
+
+/** The real seams: git, `starci check --release` as a step, the back-merge verb's core and the push gate. */
 export const realPromoteDeps = (context: VerbContext): PromoteDeps => ({
     git: gitOutcome,
-    check: async () => {
-        const run = await checkVerb.run(context, { release: true, base: undefined, verdict: undefined, fresh: false })
-        return { green: (run.exitCode ?? 0) === 0, message: run.message }
+    check: async (root) => {
+        const run = await context.call({ id: "check", command: "check", args: ["--release"], cwd: root })()
+        const answer = checkAnswer.safeParse(run.output)
+        const message = answer.success ? [answer.data.line, ...answer.data.findings.flatMap(findingLines)].join("\n") : `starci check --release ${run.state}: ${run.reason ?? "it gave no report"}`
+        return { green: run.state === "passed" && answer.success, message }
     },
     backMerge: (root, remote) => backMergeSettled({ root, remote, execute: true, say: context.progress }),
     push: (root, remote) => pushJudged(root, remote, "main", false),

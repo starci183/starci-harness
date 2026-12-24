@@ -2,7 +2,7 @@
 // Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { FOLLOW_FILES, sameBesidesFollow } from "./affected.js"
+import { FOLLOW_FILES, sameBesidesFollow } from "../../shared/release/affected.js"
 
 void test("a cli-follow commit moves only the CLI's version and requirements", () => {
     const before = { name: "starci-harness", version: "1.1.0-alpha.104", scripts: { build: "tsc" }, dependencies: { "@starci/hfs": "6.5.1" } }

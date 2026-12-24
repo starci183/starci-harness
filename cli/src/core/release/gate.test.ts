@@ -7,9 +7,10 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { blockingFindings } from "../landing/lane-state.js"
-import { ciLightGates, ESM_DIST, failingTests, failureMessage, findingLines, harnessGateSteps, runHarnessGate, tsSpecifierDeclarations } from "./gate.js"
-import type { GateStep } from "./gate.js"
-import type { Affected } from "./affected.js"
+import { ciLightGates, ESM_DIST, failingTests, failureMessage, harnessGateSteps, runHarnessGate } from "./gate.js"
+import { findingLines, tsSpecifierDeclarations } from "../../shared/release/check-steps.js"
+import type { GateStep } from "../../shared/release/check-steps.js"
+import type { Affected } from "../../shared/release/affected.js"
 import { grammarProofNotices } from "./grammar-proof.js"
 
 const SCRIPTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {

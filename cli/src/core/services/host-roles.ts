@@ -5,7 +5,7 @@ import { z } from "zod"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { locateInfra } from "../config/infra.js"
 import { resolveImages } from "../infra/policy.js"
-import { scheduleSchema } from "./host.js"
+import { scheduleSchema } from "../../shared/infra/schedule-schema.js"
 import { machineSettingCall } from "./machines.js"
 
 /**

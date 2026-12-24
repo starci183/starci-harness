@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { packageVersion } from "../version.js"
+import { packageVersion } from "../../shared/cli-package.js"
 import type { HfsVerb } from "./hfs.js"
 
 /** The coded finding of a CLI that judges an app with another version than the app pins (a PATH copy, a lane whose node_modules is stale). */

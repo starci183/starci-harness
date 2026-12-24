@@ -7,7 +7,7 @@ import { captureGitSync, currentBranch, git, repositoryRoot, resolveSha, tracked
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { loadDevSettings } from "../services/machines.js"
 import type { DevSyncSettings } from "../services/machines.js"
-import { editedBeside, installLocal, parseRequested, writeInstallRecord } from "../../command/npm/install-local.js"
+import { editedBeside, installLocal, parseRequested, writeInstallRecord } from "../../shared/packages/local-install.js"
 import { OLD, outermost, removeAside, stageTree, stagedOutputs, stagedTrackedChanges, swapStaged } from "./stage.js"
 import { declaredImageInputs, declaredProcesses, isImageInput, processesOfApp } from "./declared.js"
 import type { Swapped } from "./stage.js"

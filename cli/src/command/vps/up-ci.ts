@@ -1,5 +1,6 @@
 import type { VerbResult } from "../../shared/verb.js"
-import { monitorRunFor, stackUp } from "./up-monitor.js"
+import { stackUp } from "./up-monitor.js"
+import { monitorRunFor } from "../../shared/infra/monitor-desired.js"
 
 /**
  * The CI stack of a server that hosts the role `ci` (infra/roles.yaml), or of this machine's swarm (`id` undefined). It is a stack of its own

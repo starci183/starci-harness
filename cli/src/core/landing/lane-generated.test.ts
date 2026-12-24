@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url"
 import { Refusal } from "../../shared/errors.js"
 import { putHfs } from "../../shared/hfs-fixture.js"
 import { GENERATED_COMMIT_MESSAGE, assertCleanAfterGate, commitCacheRecords, commitGenerated, settleCacheRecords } from "./lane-generated.js"
-import type { StepRunner } from "../release/gate.js"
+import type { StepRunner } from "../../shared/release/check-steps.js"
 
 /** The CLI these specs run in: its generator is the "running" one. */
 const RUNNING_CLI = fileURLToPath(new URL("../../main.js", import.meta.url))

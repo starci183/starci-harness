@@ -17,7 +17,8 @@ import { deploy, NO_EXTRAS, recordAdopted, rollback, rollbackUpdate, serverDeplo
 import type { DeployExtras } from "./apply.js"
 import { upCi } from "./up-ci.js"
 import { checkEdgeAddress, setEdgeAddress } from "./up-edge.js"
-import { monitorRunFor, stackUp } from "./up-monitor.js"
+import { stackUp } from "./up-monitor.js"
+import { monitorRunFor } from "../../shared/infra/monitor-desired.js"
 import { serviceScope, upService } from "./up-services.js"
 import { upSwarm } from "./up-swarm.js"
 
