@@ -27,7 +27,7 @@ export const ROUND_VERDICTS = Object.freeze(['pass', 'fix', 'owner'] as const);
 export const MAX_REVIEW_ROUNDS = 4;
 
 /** The page that holds what a reviewer asks and in which order; the code repeats none of it. */
-export const AUDIT_PAGE = 'contexts/constraints/judge-screen.yaml';
+export const AUDIT_PAGE = 'contexts/ui/judge/order.yaml';
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const DATA_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;

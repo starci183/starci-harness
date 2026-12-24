@@ -1,7 +1,7 @@
 ask: How does a database that was migrated before it had a name keep its history?
 rows:
   - when: its rows stand in the shared ledger `supabase_migrations.schema_migrations`
-    then: they are moved into its own ledger, before its first migration under the name
+    then: the bring-up of the stack moves them into its own ledger, for every declared database, before the first migration under the name
   - when: its chain was applied by hand and never recorded
     then: "declare `database.databases.<name>.adopt.appliedThrough: <stamp>`, and the chain up to that stamp is recorded as applied"
 held: [ "databases: R454" ]

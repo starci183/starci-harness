@@ -19,6 +19,8 @@ steps:
   - do: "a new app: `starci app scaffold <name>`, with `--without <side>` for a side it does not have; it writes the declaration, the sides and the managed files"
   - do: read `.starcistacks/application-stacks.yaml` and the folder of each unit you change
   - do: declare it in `application-stacks.yaml` first, then write the infra files, the runbook and the list of keys of each unit it runs in
+  - do: "a database a Helm chart installs, or one outside: hook jobs with the ops `cli` image and `STARCI_DB_ARMED=1`, by weight. First `starci app db bootstrap --db-url-env
+      <SUPERUSER_URL_ENV> --database <a>,<b> --execute`, naming only the databases of that server; then `starci app db adopt --if-pending --execute`; then `starci app db migrate --execute`"
   - do: "a value of a secret is the owner's: give them the line `starci app secret set --env <unit> <member> <KEY>`, with `--from-host <KEY>` for a key this computer holds and `--ext <target>` for
       a file outside the stack; `starci app secret init --env <dev unit> --execute` for the values dev makes up; `starci app ci secret set <NAME> --from-custody --execute` for one CI needs"
   - do: "who may open a unit's secrets: `starci app secret recipients --env <unit>`; the server's own identity: `starci app secret server-key --env <unit>`. A member that mixes owners:
