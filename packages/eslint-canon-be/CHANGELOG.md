@@ -4,7 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 3.28.28 - 2026-12-24
 
-- Changed: the README and the code comments name the managed templates where they named `starci app sync`; no rule changes.
+- Removed: `migration-down-reversible` (R74, `BE_MIGRATION_REVERSIBLE`). It judged TypeORM classes in `persistence/migrations/`, a folder the slots forbid; an app's migrations are SQL files in `db/migrations/`. App follow-up: none, no app names the rule.
+- Changed: the README and the code comments name the managed templates where they named `starci app sync`.
 
 ## 3.28.27 - 2026-12-24
 

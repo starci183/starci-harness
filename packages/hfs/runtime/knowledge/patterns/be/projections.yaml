@@ -31,9 +31,10 @@ files:
   - path: src/modules/projections/<name>/persistence/connection.ts
     slot: be.persistence
     template: projections/persistence.connection.ts.tpl
-  - path: src/modules/projections/<name>/persistence/migrations/<epochMs13>-create-<name>.ts
-    slot: be.persistence
-    template: projections/migration.ts.tpl
+  - path: db/migrations/<connection>/<stamp>_create-<name>.sql
+    root: app
+    slot: app.db.migrations
+    template: projections/migration.sql.tpl
   - path: src/features/reactors/<name>-projection/transport/message/<event>.consumer.ts
     slot: be.transport.message
   - path: src/tests/e2e/<area>/<name>.e2e-spec.ts

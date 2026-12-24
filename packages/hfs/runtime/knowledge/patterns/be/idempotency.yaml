@@ -88,9 +88,3 @@ files:
   - path: src/modules/platform/inbox/persistence/entities/inbox-claim.entity.ts
     slot: be.persistence
     template: idempotency/platform/inbox/persistence/entities/inbox-claim.entity.ts.tpl
-  - path: src/modules/platform/inbox/persistence/migrations/1789800005000-create-inbox-claims.ts
-    slot: be.persistence
-    template: idempotency/platform/inbox/persistence/migrations/1789800005000-create-inbox-claims.ts.tpl
-  - path: src/modules/platform/inbox/persistence/migrations/1792800000000-client-operation-outcomes.ts
-    slot: be.persistence
-    template: idempotency/platform/inbox/persistence/migrations/1792800000000-client-operation-outcomes.ts.tpl

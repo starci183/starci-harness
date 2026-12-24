@@ -1,6 +1,6 @@
 import test from "node:test"
 import { at, typedTester } from "../fixtures/typed/tester.ts"
-import { migrationDownReversible, noEntityInContract, noRuntimeSchema } from "./schema-authority.ts"
+import { noEntityInContract, noRuntimeSchema } from "./schema-authority.ts"
 
 const tester = typedTester()
 const SERVICE = at("src/modules/domain/order/order.service.ts")
@@ -151,26 +151,6 @@ test("an ORM entity never appears in a boundary type", () => {
             { filename: ENTITY_FILE, code: 'import { IsString } from "class-validator"\nexport class Row {}', errors: [{ messageId: "entityImport" }] },
             // specs are not exempt
             { filename: at("src/features/api/checkout/transport/graphql/get-order.resolver.spec.ts"), code: `${ENTITY}class R { get(): Promise<OrderEntity> { return Promise.resolve(new OrderEntity()) } }`, errors: [{ messageId: "entity" }] },
-        ],
-    })
-})
-
-test("R74: a migration declares a down() that reverses its up()", () => {
-    tester.run("migration-down-reversible", migrationDownReversible, {
-        valid: [
-            {
-                filename: MIGRATION,
-                code: "export class CreatePlan1 { async up(queryRunner) { await queryRunner.query('CREATE TABLE plan (id int)') } async down(queryRunner) { await queryRunner.query('DROP TABLE plan') } }",
-            },
-            // not a migration: no up()
-            { filename: MIGRATION, code: "export class Helper { run() {} }" },
-            // outside the migrations folder
-            { filename: SERVICE, code: "export class Plan { async up() {} }" },
-        ],
-        invalid: [
-            { filename: MIGRATION, code: "export class CreatePlan1 { async up(q) { await q.query('CREATE TABLE plan (id int)') } }", errors: [{ messageId: "missing" }] },
-            { filename: MIGRATION, code: "export class CreatePlan1 { async up(q) { await q.query('x') } async down() {} }", errors: [{ messageId: "empty" }] },
-            { filename: MIGRATION, code: "export class CreatePlan1 { async up(q) { await q.query('x') } async down() { throw new Error('irreversible') } }", errors: [{ messageId: "throws" }] },
         ],
     })
 })
