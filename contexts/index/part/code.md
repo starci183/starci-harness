@@ -46,7 +46,7 @@ Holds how the code of an app is written: the rules of both sides (shared), of th
 - [fe/error](code/fe/error.md): how a failure is kept, thrown, worded and sent to an error tracker
 - [fe/folder](code/fe/folder.md): source folders, unit files, apps and packages
 - [fe/form](code/fe/form.md): form hooks and the feedback of a write
-- [fe/function](code/fe/function.md): the connected and pure halves of a unit and what each takes
+- [fe/function](code/fe/function.md): the connected and pure halves of a unit and what each takes, the title of a page
 - [fe/i18n](code/fe/i18n.md): locales, catalogs, navigation and formatting
 - [fe/imports](code/fe/imports.md): what a front-end file may import
 - [fe/naming](code/fe/naming.md): names of units, contracts, hooks and files

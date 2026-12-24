@@ -6,6 +6,7 @@
 - How large and how clean may a front-end function be? `contexts/code/fe/function/budget.yaml`
 - What does the connected half do? `contexts/code/fe/function/connected-half.yaml`
 - What does a block with two reads and several shapes look like? `contexts/code/fe/function/handoff-example.yaml`
+- Who may change the title of the tab after the page is rendered? `contexts/code/fe/function/live-title.yaml`
 - What does a frame, composite, branch or leaf take? `contexts/code/fe/function/lower-tier.yaml`
 - When does a connected block take `children`? `contexts/code/fe/function/page-root.yaml`
 - What does a component take? `contexts/code/fe/function/props-parameter.yaml`

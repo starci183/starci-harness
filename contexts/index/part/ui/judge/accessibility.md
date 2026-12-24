@@ -5,4 +5,5 @@
 - What must a screen reader hear at a field? `contexts/ui/judge/accessibility/field-name.yaml`
 - What must a screen reader hear at an icon? `contexts/ui/judge/accessibility/icon-name.yaml`
 - What must a screen reader hear at a measurement? `contexts/ui/judge/accessibility/measurement.yaml`
+- What must a screen reader hear at a command that every row of a list repeats? `contexts/ui/judge/accessibility/repeated-command.yaml`
 - Can everybody reach and read every control? `contexts/ui/judge/accessibility/targets.yaml`

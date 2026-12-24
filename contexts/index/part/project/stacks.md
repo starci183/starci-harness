@@ -8,6 +8,7 @@
 - Who runs the deploy of an app's unit? `contexts/project/stacks/deploy-runners.yaml`
 - How does an app leave the one-level layout? `contexts/project/stacks/from-one-level.yaml`
 - What is the GitHub Environment of a unit called? `contexts/project/stacks/github-environment.yaml`
+- How does a changed size of a managed guest reach the VM that runs? `contexts/project/stacks/guest-resize.yaml`
 - Where does an app say how it runs? `contexts/project/stacks/home.yaml`
 - Which images have a folder under images/? `contexts/project/stacks/images-folder.yaml`
 - May an install or deploy script touch the database itself? `contexts/project/stacks/installer-scripts.yaml`
