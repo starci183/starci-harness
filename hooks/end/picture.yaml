@@ -1,8 +1,9 @@
-when: the task made a picture or a film
+when: the stage made a picture or a film
 steps:
   - do: open it at full size, a film from its first second to its last, and look for each thing it must not show
   - do: check that every name, number and claim in it is true and may be public
   - do: "show it to whoever asked for it. Their yes stands with it: their name in `approvedBy` of a drawn picture's prompt file, written on their word and never on yours"
   - do: "put it in its place: a picture of an app under its key in `statics/` with its prompt file, a film in its own folder outside every repository"
-  - do: "it changed files of a repository: go on with `flows/end/dev`"
+  - do: "it lies in a repository: `hooks/end/worktree` closes the stage after this"
+stopped: "a drawn picture stays a draft with `approvedBy: null` and nothing in the app shows it; report where each file lies, and whose yes is missing"
 done: somebody who may say yes has looked at it, and it lies in its place

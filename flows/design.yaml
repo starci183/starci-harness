@@ -21,4 +21,3 @@ steps:
   - do: publish the canvas as a private page, at the address it already has, and set each drawn screen `drafted` in `design.json` with that link
   - do: "hand over what `fe-ui` builds from: the frame of every state at both widths, the note that names the component of each region, the operations the code lacks (`flows/be`), the
       components the Grammar lacks (`flows/grammar`), the states left out with the reason, and the questions for the owner"
-end: dev

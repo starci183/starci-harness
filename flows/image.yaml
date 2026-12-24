@@ -13,4 +13,3 @@ steps:
   - do: "read the prompt it prints: where two painters would paint two different pictures and it matters, the shot says more"
   - run: starci app draw <name> --execute
   - do: "look at the picture at full size against the list the command prints. One item fails: change the shot or the brand, then `starci app draw <name> --execute --redraw`"
-end: picture

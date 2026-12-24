@@ -11,4 +11,3 @@ steps:
   - do: find the one page that holds the topic and change it there, in every language it has
   - do: open each path, command and link the page cites
   - do: "a page of a documentation site: `starci npm ci`, then `starci npm run build`, both in the folder of the site, since no gate builds it"
-end: dev

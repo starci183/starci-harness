@@ -1,6 +1,6 @@
 when: "you write front-end code nobody sees: data, forms, routes, translation"
 paths: ["<app>/fe/**/*.ts", "<app>/fe/**/i18n/messages/*.json"]
-after: [be]
+after: [package, be]
 guideline:
   - { know: "where the data is kept, and when it is read again", where: code/fe/data, missing: stop }
   - { know: "how what a person enters is held, checked and sent", where: code/fe/form, missing: stop }
@@ -10,7 +10,7 @@ guideline:
   - { know: "which status a region gets while it waits and when it failed", where: code/fe/status, missing: stop }
   - { know: "where the words lie, and in which languages", where: code/fe/i18n, missing: stop }
   - { know: "who owns a route, and which part may import which", where: code/fe/architecture, missing: stop }
-  - { know: "which folder each part lies in", where: code/fe/folder, missing: stop }
+  - { know: "which folder each part lies in", where: code/fe/folder, missing: stop, cli: "starci app slot <path>" }
   - { know: "how any line of code is written: types, names, imports, comments", where: code/shared, missing: stop }
 steps:
   - do: "read how it works today: the route, the hook, its key, and the operation behind it"
@@ -19,4 +19,3 @@ steps:
   - do: write the operation, then the hook that owns the read or the command, then the form or the route that uses it
   - do: put each new text into the catalog of every locale
   - do: check the types or the lint of the files you touched, with the cheapest command that covers them
-end: dev

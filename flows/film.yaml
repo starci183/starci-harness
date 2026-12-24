@@ -1,5 +1,4 @@
 when: you make a film of a product
-paths: []
 after: [data, fe-ui]
 guideline:
   - { know: "with what each part of a film is made, how a scene is shot, and what is never shown", where: media/film, missing: stop }
@@ -13,4 +12,3 @@ steps:
   - do: show the owner every clip, and shoot again what failed
   - do: take the phone scenes with the owner
   - do: put the camera on every clip, then the voice on each, then cut
-end: picture
