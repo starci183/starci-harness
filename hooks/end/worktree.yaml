@@ -3,7 +3,8 @@ steps:
   - do: "your role does not land (`contexts/every-task/role.yaml`): stop here and take `stopped`"
   - run: starci lane gate <lane> --push --land      # merges the newest dev, checks, puts the change on dev as one commit and removes the worktree
   - do: "you coordinate and several worktrees are ready: `starci lane batch --push --land` puts them on dev together instead, and names those that are red"
-  - do: "refused or red: the line says why. Mend it in the flow it belongs to, commit, run the same command again. Never past it, never by force"
+  - do: "refused or red: the line says why. Mend it in the flow it belongs to; what a linter can repair, `starci app check --gate lint --fix` does. Commit and run the same command again.
+      Never past it, never by force"
   - do: "wait until dev runs it: `starci lane pull-runner --status --dir <dev checkout>` says `synced`. Nobody syncs, installs or restarts by hand"
   - do: "the landing printed `kept: <reason>`: end the processes you started, by the pid you noted, and leave the folder, which is nearly always the reason. Then from outside it, once
       dev is synced, `starci lane remove <worktree> --execute`"
