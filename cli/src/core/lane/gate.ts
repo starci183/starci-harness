@@ -1,9 +1,10 @@
 import { coordinate } from "../../shared/heavy/index.js"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
-import { join } from "node:path"
+import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
+import type { ToolRun } from "../../shared/exec.js"
 import { captureGitSync, currentBranch, mainCheckout, repositoryRoot, trackedWorkChanges, gitOutcome as gitOut, mergeOrAbort } from "../../shared/git.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
@@ -114,6 +115,27 @@ const needsInstall = async (root: string, merged: LaneGate["merged"], forced: bo
     return changed.some((file) => INSTALL_INPUT.test(file))
 }
 
+/** A line that carries a finding's code (`HFS_BYPASS_MARKER be/src/x.ts: ...`). */
+const CODED = /\b[A-Z][A-Z\d]*(?:_[A-Z\d]+)+\b/u
+
+/**
+ * What a step that ended red has to say: the findings of its report, and always one of the step itself, with its name, its exit code, the lines of its output that
+ * carry a code (else its last ones), and `log`, the file that holds all of it. A gate that is red without a finding or a log leaves nobody anything to repair. Pure.
+ */
+export const redStep = (step: string, code: string, run: Pick<ToolRun, "exitCode" | "stdout" | "stderr">, log: string): LaneFinding[] => {
+    const lines = `${run.stderr}\n${run.stdout}`.split("\n").map((line) => line.trim()).filter((line) => line !== "")
+    const coded = lines.filter((line) => CODED.test(line))
+    const said = (coded.length > 0 ? coded.slice(0, 5) : lines.slice(-5)).map((line) => line.slice(0, 300)).join(" | ")
+    return [...(blockingFindings(run.stdout) ?? []), { code, path: "", message: `${step} exited ${String(run.exitCode)}: ${said === "" ? "it printed nothing" : said}. Its whole output: ${log}` }]
+}
+
+/** Keeps the whole output of a red step in the git folder of the worktree, where it changes no tree and goes with the worktree; the next red step replaces it. */
+const keepOutput = async (root: string, run: Pick<ToolRun, "stdout" | "stderr">): Promise<string> => {
+    const file = resolve(root, (await gitOut(root, ["rev-parse", "--git-path", "starci-lane-gate.log"])).out)
+    writeFileSync(file, `${run.stdout}\n${run.stderr}\n`)
+    return file
+}
+
 /** The report lines of one gate. Pure. */
 const gateLines = (data: LaneGate): string[] => [
     `${data.lane}: ${data.mode} ${data.verdict}${data.profile === "app" && data.mode === "check" && data.verdict === "green" ? " (the cache records it wrote are left in the tree; --push commits them)" : ""}`,
@@ -166,9 +188,10 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
         return captureTool(command.file, command.args, root, { onSpawn: taken.spawned })
     })
     const all = blockingFindings(run.stdout)
-    const findings = all ?? []
+    const unread = all === undefined || (run.exitCode !== 0 && all.length === 0)
+    const findings = unread ? redStep(profile.gateLabel, "LANE_GATE_UNREAD", run, await keepOutput(root, run)) : all
     for (const notice of noticesOf(run.stdout)) say(`NOTICE: ${notice}`)
-    const verdict: GateVerdict = isOutOfMemory(run.exitCode, run.stderr) ? "oom" : all === undefined || (run.exitCode !== 0 && all.length === 0) ? "no-verdict" : findings.length === 0 ? "green" : "red"
+    const verdict: GateVerdict = isOutOfMemory(run.exitCode, run.stderr) ? "oom" : unread ? "no-verdict" : findings.length === 0 ? "green" : "red"
     // The records the gate wrote into .cache/ ride with the lane's code (contexts/harness/check-cache.md), so the landing carries them to dev: committed after every finished run (a red or
     // a check-only gate too), so the worktree is never left modified for the next gate's merge to trip on, and the last step proves the tree is clean (LANE_GATE_DIRTY_AFTER).
     if (verdict !== "oom" && verdict !== "no-verdict") await commitCacheRecords(root, "harness", say)
@@ -182,7 +205,7 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
     const pushCommand = profile.push(root, branch)
     const pushed = await captureTool(pushCommand.file, pushCommand.args, root)
     if (pushed.exitCode === 0) return { exitCode: 0, verdict, findings, pushed: true }
-    return { exitCode: pushed.exitCode, verdict: "red", findings: [{ code: "LANE_GATE_PUSH", path: "", message: `${pushed.stdout}\n${pushed.stderr}`.trim().split("\n").slice(-5).join(" ").slice(0, 600) }], pushed: false }
+    return { exitCode: pushed.exitCode, verdict: "red", findings: redStep(`git push origin HEAD:${branch}`, "LANE_GATE_PUSH", pushed, await keepOutput(root, pushed)), pushed: false }
 }
 
 /**
@@ -300,11 +323,12 @@ export const laneGateVerb = defineVerb({
         if (mode === "push") {
             pushed = run.exitCode === 0
             verdict = pushed ? "green" : oom ? "oom" : "red"
-            if (!pushed) findings = [{ code: "LANE_GATE_PUSH", path: "", message: `${run.stdout}\n${run.stderr}`.trim().split("\n").slice(-5).join(" ").slice(0, 600) }]
+            if (!pushed) findings = redStep(`app push origin HEAD:${branch}`, "LANE_GATE_PUSH", run, await keepOutput(root, run))
         } else {
             const all = blockingFindings(run.stdout)
-            findings = all ?? []
-            verdict = oom || findings.some((finding) => isOutOfMemory(undefined, finding.message)) ? "oom" : all === undefined || (run.exitCode !== 0 && all.length === 0) ? "no-verdict" : findings.length === 0 ? "green" : "red"
+            const unread = all === undefined || (run.exitCode !== 0 && all.length === 0)
+            findings = unread ? redStep("app check --env prod --level dev", "LANE_GATE_UNREAD", run, await keepOutput(root, run)) : all
+            verdict = oom || (all ?? []).some((finding) => isOutOfMemory(undefined, finding.message)) ? "oom" : unread ? "no-verdict" : findings.length === 0 ? "green" : "red"
         }
         const landed = await land(pushed)
         const cleanup = await tidy(landed)

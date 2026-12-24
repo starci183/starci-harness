@@ -2,7 +2,7 @@
 
 Earlier history is in git.
 
-## Unreleased
+## 1.0.28 - 2026-12-24
 
 - Added: one door for heavy work, `run()` of `cli/src/shared/heavy/`. Every command that compiles, lints, tests, builds, installs or starts containers goes through it: it writes a row of `runs` in core.sqlite before anything starts, waits for its turn, starts one child and records its end, its peak and its log. `starci check heavy-sites` refuses a start past it.
 
@@ -23,6 +23,8 @@ Earlier history is in git.
 - Changed: a run that its deadline, a kill or a memory floor ended is `stopped`, one whose process died unseen is `lost`, one that was only measured is `measured`. Only `passed` is green.
 
 - Changed: on CI an unmeasured command books its cap and starts on what the job has. It is no longer refused with `HEAVY_DEFERRED`, and it never waits for a disk floor while nothing else of the job runs.
+
+- Changed: a red `starci lane gate` names the step that ended it, the findings of its report, and the file that holds its whole output (`starci-lane-gate.log` in the worktree's git folder). A red push used to end with the last five lines, often without a finding.
 
 - Fixed: on Linux a state folder whose path runs through a file counts as absent, as on Windows. It ended the command with `CLI_UNEXPECTED: ENOTDIR`.
 

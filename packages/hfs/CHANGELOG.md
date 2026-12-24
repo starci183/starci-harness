@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## Unreleased
+## 6.18.79 - 2026-12-24
 
 - Changed: a check knows nothing of the host's memory. Work is split by a fixed measure (files and source size of an ESLint chunk, one program per `tsc`) and every child is handed to the CLI's runner at once with its kind; the one pool of the host decides how many run together. `heavyRoom` of the CLI's IO, `onAdmit` and `files` of a child request, `parallel` of `cachedLinters`, `concurrency` of the types family and `STARCI_TSC_HEAP_MB` are gone. A child's time budget is computed here from its file count and counts from its start.
 - Changed: a child's result says how its run ended (`state`), when it ran and the workers it was given. A child that was only `measured` is neither a pass nor a fail: the check goes on to the next child, keeps no record or journal of it and ends `HEAVY_MEASURED`, never green; `stopped` and `lost` are incomplete.
