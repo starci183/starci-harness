@@ -33,6 +33,7 @@ steps:
       (`media/shape/when-written`)"
   - do: "a new part (page, layout, overlay, frame, composite, branch, leaf, connection, block): `starci app add <kind> <name>` lays its files down, with `--fe` for a connection or a
       block and `--kind modal` or `--kind drawer` for an overlay; where any other file lies says `starci app slot <path>`"
+  - do: "a page or a part a reader could open is taken away: what goes with it in the same change, and what stays, stands in `every-task/take-away`"
   - do: code each drawn state with the components its note names, and put its words into the catalog of every locale
   - do: make the frames and the note of the canvas say what the code now draws, and set the page `built` in `design.json` in the same commit
   - do: "a concept of the app (`.starcistacks/concepts/`) that is no longer true or whole once the change stands is edited in the same commit, by `flows/docs`: which ones, and what the

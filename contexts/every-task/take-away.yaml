@@ -1,0 +1,18 @@
+ask: "A page, an operation or a function of the app is taken away: what goes with it?"
+answer: >-
+  Whatever only it used, in the same change. For each thing it touches, search who else uses it; what others still use stays, and the plan names it with who
+  uses it. Nothing is left behind "for later", hidden or switched off.
+rows:
+  - { when: "code of the page", then: "its route, its page owner, blocks, hooks and pictures, and every way to it: the item of the navigation, the links, the mails that lead there" }
+  - { when: "its words", then: "their keys go from the catalog of every locale (`code/fe/i18n/catalog-keys`)" }
+  - { when: "an operation or a field only this page called", then: "it goes with the services, jobs and settings only it needed, and with their specs" }
+  - when: "a program we cannot release, or an address already given to a person, still comes to it"
+    then: "that way in keeps working (`code/be/transport/evolve`); the plan says who comes and what they get"
+  - { when: "a column or a table only it used", then: "not in this change but by the road of `code/be/migration/drop`, once no code uses it; the report names it as open" }
+  - { when: "its records in the gallery", then: "`gallery/shapes` or `gallery/pages`, with the pictures; a part that lives on elsewhere keeps its own" }
+  - when: "its drawing"
+    then: "its frames, its brief and its row in `design.json`; a list the canvas keeps of what a new drawing replaces is worked off, each line gone with the page it names"
+  - { when: "a concept", then: "the sentences that describe it (`project/concept/change`)" }
+why: What is left behind is read as living by whoever comes next, and is kept in order for nobody.
+held: ["`HFS_UNUSED_EXPORT`: R25", "`i18n-keys`: R106", "`unused-symbol`: R280", review]
+see: [code/shared/imports/used-exports, code/be/transport/evolve, code/be/migration/drop, media/ui-change/applies-to]

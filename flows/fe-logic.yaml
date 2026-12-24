@@ -16,6 +16,7 @@ steps:
   - run: starci npm run codegen --kind build
   - do: "write the operation, then the hook that owns the read or the command, then the form or the route that uses it. A form that takes one field more and does not live in its form
       hook yet moves there whole, in this change; a setting that is edited on another page already takes the form hook and the command that stand there (`code/fe/form/form-hook`)"
+  - do: "a page, a route or a read is taken away: what goes with it in the same change, and what stays, stands in `every-task/take-away`"
   - do: "it needs a new text, an error or a status too: the words and their catalogs are made by `flows/fe-ui`, so add that flow"
   - do: "a concept of the app (`.starcistacks/concepts/`) that is no longer true or whole once the change stands is edited in the same commit, by `flows/docs`: which ones, and what the
       plan says of them, stands in `project/concept/change`"

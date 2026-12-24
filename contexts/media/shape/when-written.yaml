@@ -7,5 +7,7 @@ rows:
     then: "`screen.yaml`, after the code and the owner's OK (`media/screen-record/owner-ok`); nothing is written before the code"
   - when: the app starts to keep shapes
     then: "with its first record; from then every block is in one, and a page record's `at` covers its route"
+never: ["a new record before `gallery/shapes` was searched for the block, the page or the overlay by its parts and its job: the same parts with other words or numbers are the shape that
+  stands there (`media/shape/what-is`), and its record is edited; the plan names it, or what was searched"]
 held: [HFS_APP_GALLERY_SHAPE_MISSING]
 see: [media/shape/shelves, media/screen-record/when-used]

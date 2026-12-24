@@ -35,8 +35,8 @@ steps:
   - do: "an outside provider: read its documentation as it is today before you design, and note the source and the date (`project/work/integration-research`). Every key it needs is
       declared in `application-stacks.yaml` for each unit that calls it, also one `KEYS.md` names already, so the flow `stack` belongs to the same stage; the value is the owner's, and
       the plan holds the line for it, `starci app secret set --env <unit> <member> <KEY>`"
-  - do: "a field or an operation that is published goes, gets another name or becomes required: what is there stays beside the new one for one release (`code/be/transport/evolve`), and
-      the report names what the next release takes away"
+  - do: "a field or an operation that is published goes, gets another name or becomes required: find out who calls it first, since that decides whether the old form goes in this very
+      release or keeps working (`code/be/transport/evolve`); the report names what an open tab loses. What goes with it when it is taken away: `every-task/take-away`"
   - do: "a fault: write the spec that shows it first, and see it red for exactly that cause"
   - do: write the rule in its domain service, then the command or query, then the door
   - do: "a concept of the app (`.starcistacks/concepts/`) that is no longer true or whole once the change stands is edited in the same commit, by `flows/docs`: which ones, and what the

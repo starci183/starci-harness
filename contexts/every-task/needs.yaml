@@ -4,8 +4,8 @@ answer: "One table in your plan, settled before the first edit: a row for each p
 rows:
   - { when: "it is the business, the repository, a file or how it works today", then: "clear: name the place in the repository (`every-task/base-context`)" }
   - { when: "a truth you opened answers it", then: "a rule: the place is its yaml file, the result every sentence of it that asks something of this change, each as an act:
-      do this, prove that, ask them, name it in the report. Good: `add the new field beside the old one, give the old one its reason, name its removal for the next release in the report`. Bad:
-      `the contract only adds`" }
+      do this, prove that, ask them, name it in the report. Good: `only our own page reads the field: change both in this release, leave no old field beside it, name in the report what an open tab loses`. Bad:
+      `the contract changes safely`" }
   - { when: "the `cli` of the line answers it, as where a file lies", then: "a rule too: the command as you ran it, and what it printed" }
   - { when: "a truth says so in `free`", then: "free: name that file, and choose within its bounds, asking nobody" }
   - { when: "the change neither adds nor alters what the line asks about, and the task shows it", then: "not touched: the result is that fact, and lines with the same fact share one row. Good: `space, width, type,
@@ -13,7 +13,7 @@ rows:
   - { when: "none, after every place of `every-task/where-to-look`", then: "missing: do not invent it. `missing: stop` asks before any work; `missing: leave` does the rest, leaves that one answer out and names it in the
       report with the question that would close it; no flow, step or drawing is ever left out by it" }
   - { when: "the hook of the end asks for `kept`", then: "open the file of the row again, and write for each act of its result where it stands: the file and line, the command with its outcome, the question
-      with its answer; or `not done` and why. Good: `order.type.ts:41 the new field, :38 the reason of the old one; its removal: in the report, under open`. Bad: `done`. An act of a later step gets its
+      with its answer; or `not done` and why. Good: `order.type.ts:41 the new field, the old one gone; OrderPage/query.ts:12 reads it; what an open tab loses: in the report`. Bad: `done`. An act of a later step gets its
       entry when that step is done; a row that asks nothing gets `-`, once the diff bears it out" }
   - { when: "the line belongs to a stage another agent does later, as the review", then: "settled when that stage starts, by whoever does it; your plan names the stage" }
   - { when: "only the result of one flow shows that another is needed", then: "the lines of that other flow are added when it does, and settled before it begins" }

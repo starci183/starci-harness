@@ -5,6 +5,9 @@ rows:
     then: "in the workspace's zone, for every reader: the session gives it, and it goes as `timeZone` into the formatter and into what decides which day it is. Where a
       reader in another zone could take it for their own time (an appointment, a deadline, a schedule), the zone stands beside it. Account pages and public pages stay in
       the product's"
+  - when: "a day without a time (a birthday, a due day, a date of issue)"
+    then: "no time zone touches it: it is kept, sent and compared as `YYYY-MM-DD`, and shown with the formatter given that day in UTC and `timeZone: \"UTC\"`. Read in the zone of the
+      product or the reader it jumps to the day before or after"
   - { when: "live relative time or countdown", then: "nothing in the app computes it; the grammar's time component shows an ISO instant and owns the clock" }
   - { when: "money and decimals", then: "decimal.js in `modules/utils`, never float math; shown with the next-intl formatter with the currency" }
 never: [a display clock of a unit, "`toLocaleString`, `Intl.*` or `toFixed` to show a value"]

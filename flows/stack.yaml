@@ -22,6 +22,9 @@ guideline:
   - { know: "who may start the shared stack, and when", where: lane/stack, missing: stop }
   - { know: "only when a Dockerfile or what it copies changes: how an image is built, and why it is built again", where: release/image, missing: stop }
   - { know: "only when a workflow changes: what CI runs for which event, and what a workflow may do", where: release/ci, missing: stop }
+  - { know: "only when a unit on a server changes: what an app runs there, what its unit declares for Swarm or k3s, and which one-off commands", where: release/target, missing: stop }
+  - { know: "only when the deploy of a unit changes: its phases, who approves it, who hears of it, what stops it, the login to the registry", where: release/deploy, missing: stop }
+  - { know: "only when seeds, copies of data, the version of Postgres or the name of a stack change: how each is declared and in which order it runs", where: project/data, missing: stop }
   - { know: "where each new file may lie", where: hfs, missing: stop, cli: "starci app slot <path>" }
 steps:
   - do: "a new app: `starci app scaffold <name>`, with `--without <side>` for a side it does not have; it writes the declaration, the sides and the managed files"
@@ -32,8 +35,7 @@ steps:
       the text the finding of `starci app check` prints. Only one of the app's own is edited itself"
   - do: "a database a Helm chart installs, or one outside: hook jobs with the ops `cli` image and `STARCI_DB_ARMED=1`, by weight. First `starci app db bootstrap --db-url-env
       <SUPERUSER_URL_ENV> --database <a>,<b> --execute`, naming only the databases of that server; then `starci app db adopt --if-pending --execute`, once for each `--database <name>`
-      when there is more than one; then `starci app db migrate --execute`; last the same bootstrap once more, which gives the grants that waited for a table or a function
-      (`code/be/database/grants`)"
+      when there is more than one; then `starci app db migrate --execute`; last the same bootstrap again, for the grants that waited (`code/be/database/grants`)"
   - do: "an installer that measures, copies or restores a database calls `npx --no-install starci app db size`, `starci app db dump --passphrase-env <NAME> --out <folder>` and `starci
       app db restore <file> --passphrase-env <NAME> --execute` in the `cli` image"
   - do: "a value of a secret is the owner's: give them the line `starci app secret set --env <unit> <member> <KEY>`, with `--from-host <KEY>` for a key this computer holds and `--ext
@@ -41,9 +43,8 @@ steps:
       for one CI needs. Another name for a key: `starci app secret rename --env <unit> <member> <OLD> <NEW>`, dry, then with `--execute`"
   - do: "who may open a unit's secrets: `starci app secret recipients --env <unit>`; the server's own identity: `starci app secret server-key --env <unit>`. A member that mixes owners:
       `starci app secret split --env <unit> <member>`, with `--into-existing` when the member the keys belong to stands already; the `secrets:` entries of the moved keys change in the
-      same commit (`project/secrets/adopt-standard`). Each is dry until `--execute`. Bringing an old set to the standard (`project/secrets/adopt-standard`) also takes `recipients` with
-      `--add` or `--remove`, `split` with `--group <KEY>=<member>` and `--into-existing`, and `starci app secret remove --env <unit> <member> --force-nonempty` for a member nothing
-      opens; at the end `starci app secret verify --env <unit>` opens every member"
+      same commit (`project/secrets/adopt-standard`). Each is dry until `--execute`. Bringing an old set to the standard also takes `recipients` with `--add` or `--remove`, `split` with
+      `--group <KEY>=<member>`, and `starci app secret remove --env <unit> <member> --force-nonempty` for a member nothing opens; at the end `starci app secret verify --env <unit>`"
   - run: starci app secret audit
   - do: "a desktop app: `starci app desktop init --name <Product> --identifier <id> --origin <https origin>`, then `starci app desktop build`; `starci app desktop doctor` says what this
       computer lacks for it, `starci app desktop dev` runs the window while the web app runs; the updater key, `starci app desktop keygen --out <file>`, is the owner's"
@@ -52,9 +53,8 @@ steps:
       for hot reload; `starci app stack restart --env <dev unit> --process <name> --execute` for one process; `starci app stack verify --env <dev unit>` for its journeys; `starci app
       stack down --env <dev unit> --execute` to stop it. What runs: `starci app stack status --env <dev unit>`; the log of one: `starci app stack logs --env <dev unit> --service <name>`"
   - do: "somebody outside this computer shall reach the dev stack: a door that is not declared yet needs the owner's yes first, and is closed again after (`project/dev-stack/publish`)"
-  - do: "an image shall not be built again by your change, or you look for what moves its key: in the root of the app `starci app artifact key --kind image --name <image> --file
-      <Dockerfile>` before the change and after it, with the same flags. The same key means the build is reused (`release/image/reuse`); a refusal names what leaves the image without
-      one. The key of CI is another one, since it adds the build arguments and the platforms: compare yours with yours"
+  - do: "what moves the key of an image: in the root of the app `starci app artifact key --kind image --name <image> --file <Dockerfile>`, before the change and after it. The same key:
+      the build is reused (`release/image/reuse`); a refusal names what leaves it without one. The key of CI adds build arguments and platforms: compare yours with yours"
   - do: "images of a unit built by hand: `starci app stack build --env <unit>`, dry, then with `--execute`; `--builder-host <ssh destination>` builds on the remote builder, `--push`
       sends them to the registry"
   - do: name in your report what only the owner can do (a value, a name server, a server) and which unit waits for it; a unit on a server gets the change by the flow `release`
