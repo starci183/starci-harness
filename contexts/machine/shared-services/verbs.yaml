@@ -3,6 +3,5 @@ answer: Every verb but `status` is a dry run until `--execute`.
 rows:
   - { when: "`vps up <id> --service <name>`", then: "creates the network, the key's Swarm secret, the files under `/opt/starci/services/<name>` and the stack, after the budget and capacity checks" }
   - { when: "`vps doctor <id>`", then: "read only: the stack's services and tasks, the model's start line (`starci: serving <model> <digest>` or its refusal), the network" }
-  - { when: "`vps down <id> --service <name>`", then: "removes the stack; the model volume, the network and the key's secrets stay, so `up` serves again at once" }
   - { when: "`vps grant <id> --service <name> --app <path> --env <env> [--member ai] [--key EMBEDDINGS_API_KEY]`", then: "seals the key into the app environment's member through `starci app secret set`; reaches no server" }
 held: ['cli/src/core/infra/services.ts']
