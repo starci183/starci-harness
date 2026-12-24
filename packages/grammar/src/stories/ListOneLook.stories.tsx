@@ -3,7 +3,7 @@ import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
 /**
- * ONE LOOK FOR A LIST (0.43.0, law DNA-COMMON-LIST-ONE-LOOK). A list is `Section kind="list"` of `ListRow`s: plain rows on whatever it stands
+ * ONE LOOK FOR A LIST (0.43.0, contexts/ui/structure/surface/list-look.yaml). A list is `Section kind="list"` of `ListRow`s: plain rows on whatever it stands
  * on, divided by hairlines, the row content on the section title's edge, with no frame, fill, radius or shadow, and no theme hook. The same
  * list on the page canvas and in a pane draws the same rows. A Board item is a real object, so it stays a card.
  */

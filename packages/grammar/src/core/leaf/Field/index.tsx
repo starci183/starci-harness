@@ -133,11 +133,11 @@ export const StaticFieldError = ({ id, children }: { readonly id: string, readon
 )
 
 /**
- * ONE field size (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE): every single-line field (Input, Select, ComboBox, SearchField,
+ * ONE field size (0.64.49, contexts/grammar/token/size.yaml): every single-line field (Input, Select, ComboBox, SearchField,
  * NumberField) is the one control size, 40, in a form, a toolbar, a list head or a pane head alike.
  */
 export type FieldSizeProps = {
-    /** The one control size, 40 (DNA-COMMON-ONE-CONTROL-SIZE). */
+    /** The one control size, 40 (contexts/grammar/token/size.yaml). */
     readonly size?: "md"
 }
 

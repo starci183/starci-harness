@@ -100,7 +100,7 @@ function readDeclaration(root: string): { text: string; json: Record<string, any
 /** The declared desktop app, or the refusal of a verb whose side the project does not declare. */
 function requireDesktop(root: string, what: string): DesktopDeclaration {
   const declaration = desktopOf(readDeclaration(root).json.sides);
-  if (declaration === undefined) throw new SideRefusal(`${what} works on the desktop side, which hfs.json does not declare; \`starci app desktop init --name ... --identifier ... --origin https://...\` declares it (PROJECT-DESKTOP-1)`);
+  if (declaration === undefined) throw new SideRefusal(`${what} works on the desktop side, which hfs.json does not declare; \`starci app desktop init --name ... --identifier ... --origin https://...\` declares it (contexts/project/desktop/declare.yaml)`);
   return declaration;
 }
 

@@ -4,7 +4,7 @@ import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
 /**
- * THE CHAT FRAME (law DNA-COMMON-CHAT-FRAME). `ChatFrame` is the one chat on any host: the header zone (who the reader talks to), ONE 1px line, the thread (the only
+ * THE CHAT FRAME (contexts/grammar/rule/talk/chat-frame.zones.yaml). `ChatFrame` is the one chat on any host: the header zone (who the reader talks to), ONE 1px line, the thread (the only
  * scroller, on `--background`, opening at the newest message), ONE 1px line, the footer zone (the composer or the decision actions). Exactly two dividers; a message of
  * someone else is the flat `--surface`, the reader's own is `--accent`, and every bubble of both sides carries its avatar. Three hosts: a `Pane content="chat"` of a
  * PaneGrid, a `Drawer` body (its title row and the frame header are one zone), and a page section bounded by its host's height.

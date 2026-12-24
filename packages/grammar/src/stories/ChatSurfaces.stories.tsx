@@ -4,10 +4,10 @@ import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
 /**
- * THE CHAT SURFACES (law DNA-COMMON-CHAT-SURFACES). Every chat (team chat, an agent's chat, an inbox thread, the assistant) draws the same three faces: the
+ * THE CHAT SURFACES (contexts/grammar/rule/talk/message.faces.yaml). Every chat (team chat, an agent's chat, an inbox thread, the assistant) draws the same three faces: the
  * thread on the one white ground (`--background`, which is `--surface` since 0.64.18, the `ChatFrame` thread), a message of someone else (MessageBubble incoming or content="card") one flat look (`--surface`, no
  * border, no shadow), and the reader's own message `--accent` with `--accent-foreground`. The replies a card offers are one flat list, a pressable plain-text row
- * per reply with a chevron (`Section kind="list" layout="suggestions"`, law DNA-COMMON-CARD-SUGGESTIONS); the pills by the composer stay `Button size="sm"`.
+ * per reply with a chevron (`Section kind="list" layout="suggestions"`, contexts/ui/use/message-bubble/replies.yaml); the pills by the composer stay `Button size="sm"`.
  */
 const meta: Meta = { title: 'Navigation & Data/Chat surfaces', parameters: { layout: 'fullscreen' } };
 export default meta;

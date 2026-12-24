@@ -19,7 +19,7 @@
         padding: var(--grammar-inset) var(--grammar-page-inset);
     }
 
-    /* The thread is the only scroller between the head and the composer (DNA-COMMON-CHAT-FRAME-SCROLL). */
+    /* The thread is the only scroller between the head and the composer (contexts/grammar/rule/talk/chat-frame.zones.yaml). */
     .starci-ai-chat-viewport {
         position: relative;
         display: flex;

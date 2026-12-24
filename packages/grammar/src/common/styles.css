@@ -64,7 +64,7 @@
         /* The 16 a row keeps on a side that touches the list's edge (its first row's top, its last row's bottom); a side that touches a divider keeps --grammar-row-gap (12). */
         --grammar-row-inset-edge: var(--grammar-inset-card);
         --grammar-section-gap: 1.5rem;
-        /* A section or card head row holds its command, so it is the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49; it was 32 for an sm command). */
+        /* A section or card head row holds its command, so it is the one control size (40, contexts/grammar/token/size.yaml, 0.64.49; it was 32 for an sm command). */
         --grammar-section-head-size: var(--starci-core-control-min-size);
         --grammar-region-gap: 2rem;
         /* The tab line step: what stands under an underline tab row (the page header's tabs, a second tab row) starts 16 below its line. */
@@ -93,7 +93,7 @@
         /*
          * THE ONE NAV ITEM (0.64.46; every list row since 0.64.48): every row of a column or a list
          * (a Sidebar entry, a FileTree row, every ListRow of a `Section kind="list"` on any page) is this one box, so no part draws a denser row than the
-         * app's own nav: 40 tall, the one control size on every pointer and width (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE: a row that holds a control is
+         * app's own nav: 40 tall, the one control size on every pointer and width (0.64.49, contexts/grammar/token/size.yaml: a row that holds a control is
          * at least the control), 8 inline padding, the inline step (8) from its 16 glyph to its 14 words on a 20 line, the md corner. Its row action,
          * the ghost "..." (`RowMore`), is the one control size too (`--grammar-nav-item-action`, 40), so it fills the row's height and never bulges it.
          */
@@ -861,7 +861,7 @@
      * 30rem a toolbar with `collapse` folds its dropdowns, chips and clear behind the one "Lọc" button at the row's end; the tabs stay on the row.
      */
     .starci-core-page-toolbar {
-        /* The level-2 tab's hit row: the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE), level with the search and the dropdowns on the same row. */
+        /* The level-2 tab's hit row: the one control size (40, contexts/grammar/token/size.yaml), level with the search and the dropdowns on the same row. */
         --_toolbar-tab-size: var(--starci-core-control-min-size);
         container: starci-core-page-toolbar / inline-size;
         display: flex;
@@ -2572,7 +2572,7 @@
     .starci-core-list-row-leading:has(> .starci-core-list-row-diff + *) { gap: var(--grammar-row-gap); }
 
     /*
-     * A numbered row (0.64.11, law DNA-COMMON-ICON-TILE-SIZE-BY-ROLE): its number is the round 20 item tile even on a pressable row,
+     * A numbered row (0.64.11, contexts/grammar/rule/size/tile.size.yaml): its number is the round 20 item tile even on a pressable row,
      * centred in the 40 tile's column, so the titles of numbered rows and icon rows (a locked lesson's lock) stand in one column. Keyed on the
      * step tile the row draws (`data-grammar-step`; its loading row marks the leading column), no prop of its own.
      */
@@ -4363,9 +4363,9 @@
     }
 
     /*
-     * THE CHAT FRAME (law DNA-COMMON-CHAT-FRAME). One frame on any host (a `Pane content="chat"`, a `Drawer` body, a page section): the header zone, ONE 1px line, the
+     * THE CHAT FRAME (contexts/grammar/rule/talk/chat-frame.zones.yaml). One frame on any host (a `Pane content="chat"`, a `Drawer` body, a page section): the header zone, ONE 1px line, the
      * thread, ONE 1px line, the footer zone; everything on the one white ground `--background`, nothing else in it draws a divider (held by the `Chat frame` story plays). The thread is the only
-     * scroller (DNA-COMMON-CHAT-FRAME-SCROLL): the frame fills the height its host gives it, the header and the footer keep their height, the thread takes the rest and its content
+     * scroller (contexts/grammar/rule/talk/chat-frame.zones.yaml): the frame fills the height its host gives it, the header and the footer keep their height, the thread takes the rest and its content
      * stands at the foot when it is shorter, so a thread ends beside its composer.
      */
     /* @grammar-owner: ChatFrame */
@@ -4415,7 +4415,7 @@
     }
 
     /*
-     * The empty thread (0.60.0, DNA-COMMON-CHAT-EMPTY-CENTRED): messages sit at the foot of the thread, but a thread with nothing to show is one notice in the
+     * The empty thread (0.60.0, contexts/ui/use/empty-state/empty-state.choose.place.yaml): messages sit at the foot of the thread, but a thread with nothing to show is one notice in the
      * MIDDLE of the message area on both axes, never pushed to the foot with the messages' gravity. The frame's `empty` slot sets the attribute; a bare empty
      * notice as the thread's only child is centred the same way.
      */
@@ -5229,7 +5229,7 @@
     /*
      * THE ROW'S "..." (0.64.46, `RowMore`): a row's menu trigger is `IconButton variant="link"`
      * (0.64.51: the link look below draws it), at the one control size (40) in a list row and inside a nav item alike (0.64.49,
-     * DNA-COMMON-ONE-CONTROL-SIZE). It shows on the row's hover and on focus inside the row (opacity, never visibility: it stays in the tab order, so
+     * contexts/grammar/token/size.yaml). It shows on the row's hover and on focus inside the row (opacity, never visibility: it stays in the tab order, so
      * Tab reaches it and the focus shows it), stays while its menu is open, and is always drawn where nothing can hover. Its glyph is 16.
      */
     .starci-core-row-more {
@@ -5437,7 +5437,7 @@
      * Select appearance="pill": the trigger is a pill (a picker in a page head), the field tone, no shadow. 0.40.0: the plate hook (THE PLATE HOOK)
      * paints its fill: `--starci-core-plate` (default `--surface-secondary`); its edge stays the field border.
      */
-    /* Select appearance="compact": the pill with no prefix room, for a toolbar, a pane head or a card zone, at the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE; 0.64.49 folds the toolbar hotfix in: never 32 anywhere). */
+    /* Select appearance="compact": the pill with no prefix room, for a toolbar, a pane head or a card zone, at the one control size (40, contexts/grammar/token/size.yaml; 0.64.49 folds the toolbar hotfix in: never 32 anywhere). */
     .starci-core-select[data-grammar-select-appearance="compact"] .starci-core-select-trigger { min-block-size: var(--starci-core-field-min-height); block-size: var(--starci-core-field-min-height); padding-block: 0; }
     /*
      * A pill sizes to its content (0.42.0), in a Cluster, a Stack or a page head alike: the vendor's `fullWidth` stretched the root and the trigger to the row,
@@ -5990,7 +5990,7 @@
     /* --- Icon button: a HeroUI `Button` worn as a circle. --- */
     /*
      * One control height, 2.5rem (40px, HeroUI's own h-10), is the default of every
-     * control, wherever it stands (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE). `md` and `control` are the same square circle in both
+     * control, wherever it stands (0.64.49, contexts/grammar/token/size.yaml). `md` and `control` are the same square circle in both
      * axes (the vendor's md:h-9 desktop step is overridden, and a square needs both axes or it collapses into an oval); `lg` (3rem) is the landing hero step, never smaller.
      */
     .starci-core-icon-button[data-size="md"],
@@ -6004,7 +6004,7 @@
     }
 
     /*
-     * ONE CONTROL SIZE (0.64.49; law DNA-COMMON-ONE-CONTROL-SIZE, lint `starci-grammar/one-control-size`). Every control is the field height,
+     * ONE CONTROL SIZE (0.64.49; contexts/grammar/token/size.yaml, lint `starci-grammar/one-control-size`). Every control is the field height,
      * 40 (`--starci-core-field-min-height` = `--starci-core-control-min-size`), wherever it stands: a page head, a toolbar, a form, a card, a drawer,
      * a pane head, a row, a phone. Select `appearance="compact"` draws the 40 field; the toolbar tabs, the nav item and its "...", the RowExpander and interactive Avatar press targets, the quiet Disclosure and every
      * trigger row are 40. Only `lg` (48, the landing hero) is another step, and it is larger. The vendor's own icon-only buttons Grammar draws inside a
@@ -6045,7 +6045,7 @@
         min-block-size: var(--starci-core-control-min-size) !important;
     }
 
-    /* A button label is ONE line (DNA-COMMON-BUTTON-ONE-LINE): only a fill, fill-narrow or wrap button, whose width is its container's, may break its label. */
+    /* A button label is ONE line (contexts/ui/use/button/button.choose.width.yaml): only a fill, fill-narrow or wrap button, whose width is its container's, may break its label. */
 
     .starci-core-button[data-size="md"]:not([data-width="fill"], [data-width="wrap"]),
     .starci-core-button[data-size="control"]:not([data-width="fill"], [data-width="wrap"]) {
@@ -7112,8 +7112,8 @@
      * side is the start for an incoming bubble and the end for an outgoing one; logical corners, so RTL mirrors. The avatar sits beside the last
      * bubble of the run, bottom-aligned; the earlier bubbles keep an avatar-width spacer.
      *
-     * THE CHAT FACES (law DNA-COMMON-CHAT-SURFACES): every thread is on the one white ground (`--background`, equal to `--surface` since 0.64.18, the `ChatFrame` thread); a message of someone else (an incoming
-     * bubble, a card bubble) is ONE flat look everywhere (law DNA-COMMON-CHAT-INCOMING-FLAT): `--surface` with its foreground, the 1px edge line, no shadow, in every measure;
+     * THE CHAT FACES (contexts/grammar/rule/talk/message.faces.yaml): every thread is on the one white ground (`--background`, equal to `--surface` since 0.64.18, the `ChatFrame` thread); a message of someone else (an incoming
+     * bubble, a card bubble) is ONE flat look everywhere (contexts/grammar/rule/talk/message.faces.yaml): `--surface` with its foreground, the 1px edge line, no shadow, in every measure;
      * the reader's own message is `--accent` with `--accent-foreground`. No surface changes either face.
      */
     .starci-core-message-bubble {
@@ -7412,7 +7412,7 @@
     /*
      * The start action (0.52.0): one nested icon button inside the box at its bottom start, 4px from the edge, the text starting after it. The
      * caret, the selection and the mention list read the textarea alone, so nothing else moves. Since 0.64.49 the button is the one control size
-     * (40, DNA-COMMON-ONE-CONTROL-SIZE), so a box that holds it is at least 48 (the button and 4 above and below it).
+     * (40, contexts/grammar/token/size.yaml), so a box that holds it is at least 48 (the button and 4 above and below it).
      */
     .starci-core-textarea-start {
         position: absolute;
@@ -10882,12 +10882,12 @@
     /* 0.54.0: the key is a row title, the label.item role (14 / 20 / 500, primary); the value is the 14 secondary content. */
 
     /*
-     * CARD SUGGESTIONS (0.37.31, law DNA-COMMON-CARD-SUGGESTIONS): `Section kind="list" layout="suggestions"`, the replies a message card offers. A row is its plain text
+     * CARD SUGGESTIONS (0.37.31, contexts/ui/use/message-bubble/replies.yaml): `Section kind="list" layout="suggestions"`, the replies a message card offers. A row is its plain text
      * (14, regular, wrapping at the reading edge, never truncated) and the trailing chevron; the whole row is the one button (`onPress` sends that text).
      */
 
     /*
-     * At every width (0.37.35, DNA-COMMON-CARD-SUGGESTIONS): a suggestion row is a grid of the text and the chevron, so the chevron stays at the end of the row,
+     * At every width (0.37.35): a suggestion row is a grid of the text and the chevron, so the chevron stays at the end of the row,
      * centred on the text's lines, and the text wraps beside it. The collapsed flex row (under 28rem) let the chevron wrap under a long text at 390.
      */
     [data-grammar-list-layout="suggestions"] > .starci-core-list-row {
@@ -11056,7 +11056,7 @@
         inset-block-end: max(var(--grammar-page-inset) + var(--starci-core-bottom-bar-room), env(safe-area-inset-bottom));
         inset-inline-end: max(var(--grammar-page-inset), env(safe-area-inset-right));
         z-index: 40;
-        /* The one control size (DNA-COMMON-ONE-CONTROL-SIZE): the token, never a number of its own. */
+        /* The one control size (contexts/grammar/token/size.yaml): the token, never a number of its own. */
         inline-size: var(--starci-core-control-min-size);
         block-size: var(--starci-core-control-min-size);
         pointer-events: none;

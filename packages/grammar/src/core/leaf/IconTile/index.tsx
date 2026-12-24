@@ -158,7 +158,7 @@ const stepNumber = (step: number): number => (Number.isFinite(step) ? Math.min(9
 /*
  * Plate size, corner and tone pair are SHIPPED by `.starci-core-icon-tile` in
  * `src/common/styles.css`, selected by the `data-size`, `data-tone`, `data-artwork` and
- * `data-loading` attributes this element already emits. The corner is the round role (`--grammar-radius-round`, DNA-COMMON-ICON-TILE-ROUND):
+ * `data-loading` attributes this element already emits. The corner is the round role (`--grammar-radius-round`, contexts/ui/structure/surface/corner.yaml):
  * every tile is a circle, whatever its size, never a corner of the theme radius ramp.
  */
 

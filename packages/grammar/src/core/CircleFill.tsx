@@ -9,7 +9,7 @@ export type CircleFillProps = {
  *
  * Upstream Heroicons has no filled circle, so the Grammar draws this plain geometric mark itself, cut the
  * way StarCi's registered custom micro glyphs are (`@starci/heroicons` 16/solid `CircleIcon`): a 16 x 16
- * viewBox, `fill="currentColor"`, `data-slot="icon"`. It is decorative only (ICON-6): always `aria-hidden`,
+ * viewBox, `fill="currentColor"`, `data-slot="icon"`. It is decorative only: always `aria-hidden`,
  * never focusable; the words beside it carry the meaning.
  */
 export const CircleFill = ({ width = 6, className }: CircleFillProps) => (

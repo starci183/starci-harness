@@ -1041,7 +1041,7 @@
     }
 
     /*
-     * `size="control"`: the bare pressable's press target is the one control size (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE), at least 40 on both axes
+     * `size="control"`: the bare pressable's press target is the one control size (0.64.49, contexts/grammar/token/size.yaml), at least 40 on both axes
      * with its content centred: an interactive Avatar (a 24 mark too), a RowExpander caret, an account lockup in a bar. It still draws no box.
      */
     [data-component="PlainPressable"][data-grammar-control-size="control"] {
@@ -2332,7 +2332,7 @@
         flex: 0 0 auto;
     }
 
-    /* A list option is a pressable row: at least the one control size (40) on every pointer and width (DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49). */
+    /* A list option is a pressable row: at least the one control size (40) on every pointer and width (contexts/grammar/token/size.yaml, 0.64.49). */
     .starci-core-list-box-item {
         --_list-leading-size: 2.5rem;
         min-block-size: var(--starci-core-control-min-size);
@@ -2461,7 +2461,7 @@
     .starci-core-generic-accordion-title:has(+ .starci-core-generic-accordion-summary) { flex: 0 1 auto; }
     .starci-core-generic-accordion-summary { order: 2; }
     /*
-     * THE ACCORDION HEAD IS 40 (0.64.65, h-grammar-mobile-2; DNA-COMMON-ONE-CONTROL-SIZE). The vendor trigger is `py-4` (16 above, 16 below) round
+     * THE ACCORDION HEAD IS 40 (0.64.65, h-grammar-mobile-2; contexts/grammar/token/size.yaml). The vendor trigger is `py-4` (16 above, 16 below) round
      * a 20 line, so a one-line head stood 52 while every other control is 40. The padding is the half of what the control size leaves round one
      * 20 line (8 + 24 room for a 20 line or a 24 glyph = 40), so a one-line head is exactly 40 and a head that wraps grows by its lines only, with
      * the same 8 above and below. A head that leads with a 40 row tile grows to the tile plus that breathing room, as a row does.
@@ -2533,7 +2533,7 @@
 
     /*
      * kind="quiet": a small muted line (the secondary text colour, never the link or the accent), its caret the size of its words; its
-     * hit row is the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49), so a quiet trigger stands as tall as every other trigger row.
+     * hit row is the one control size (40, contexts/grammar/token/size.yaml, 0.64.49), so a quiet trigger stands as tall as every other trigger row.
      */
     .starci-core-disclosure[data-grammar-disclosure-kind="quiet"] .starci-core-disclosure-trigger {
         display: inline-flex;

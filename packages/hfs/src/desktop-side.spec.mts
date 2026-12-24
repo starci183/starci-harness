@@ -1,4 +1,4 @@
-/** The desktop app a project declares (PROJECT-DESKTOP-1): `sides.desktop` in hfs.json, its managed files and the `starci app desktop` verb. */
+/** The desktop app a project declares (contexts/project/desktop/declare.yaml): `sides.desktop` in hfs.json, its managed files and the `starci app desktop` verb. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

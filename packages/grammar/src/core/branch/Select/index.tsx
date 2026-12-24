@@ -54,7 +54,7 @@ export type SelectProps = NoChildren & FieldControlProps & FieldSizeProps & {
     /**
      * `pill`: the trigger is a 40px pill on the field tone (a picker in a page head: "Position: Technician"); `field` (default): the form field;
      * `compact`: the pill with no prefix room, for a picker in a toolbar, a pane head or a `Section` filter row. Every appearance is the one control
-     * size, 40 (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE): `compact` is a look, never a smaller height.
+     * size, 40 (0.64.49, contexts/grammar/token/size.yaml): `compact` is a look, never a smaller height.
      */
     readonly appearance?: "field" | "pill" | "compact"
     /** Muted words before the value inside the trigger ("Position:"); the control stays named by `label`. */

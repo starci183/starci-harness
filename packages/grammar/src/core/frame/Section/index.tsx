@@ -56,7 +56,7 @@ type ListSection = {
     /**
      * `rows` (default): title (16) with a supporting line (14), indented under the section title with p-4 at the list's edge and p-3 at a divider (0.48.0).
      * `settings` (0.48.0): the same rows flush with the section title (no indent), each a 16 title, its 14 hint and its `control` at the end (a Switch, a Select).
-     * `keyValue`: each row is a key (`title`, 16, primary) and its `value` (14, secondary, at the end), so the hierarchy reads key then value. `suggestions` (law DNA-COMMON-CARD-SUGGESTIONS): the replies a message card offers, one row per reply, its plain text (14,
+     * `keyValue`: each row is a key (`title`, 16, primary) and its `value` (14, secondary, at the end), so the hierarchy reads key then value. `suggestions` (contexts/ui/use/message-bubble/replies.yaml): the replies a message card offers, one row per reply, its plain text (14,
      * regular, wrapping, never truncated) with a trailing chevron; give every row `onPress` (it sends that text) and nothing else.
      */
     readonly layout?: "rows" | "keyValue" | "suggestions" | "settings"

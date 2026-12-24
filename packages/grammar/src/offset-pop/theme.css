@@ -25,7 +25,7 @@
         --accent: #ff3593;
         --accent-foreground: #1c1524;
         --focus: #ff3593;
-        /* A link is ink, the foreground (DNA-OFFSET-POP-LINK-INK). */
+        /* A link is ink, the foreground (contexts/grammar/offset-pop/look/material/type.link.yaml). */
         --link: var(--foreground);
         --success: #91e4ca;
         --success-foreground: #1c1524;

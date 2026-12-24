@@ -5,7 +5,7 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 
 /**
- * Contract check (DNA-COMMON-PAGE-DOCUMENT-BODY): renders `Page chrome="document"` in every header variant (none, the trail alone, a band, a band
+ * Contract check (contexts/ui/use/page-header/chrome-use.yaml): renders `Page chrome="document"` in every header variant (none, the trail alone, a band, a band
  * with tabs) from the built package, reads the stylesheet's `display: contents` rules for the document page, and fails when any element that
  * has a role, a landmark tag or an aria name would be `display: contents`: some WebKit drops such an element from the accessibility tree. Only a
  * plain wrapper with no semantics may be `contents`; anything else is a neutral block.

@@ -22,7 +22,7 @@ import type { NoChildren } from "../../tier.js"
  * menu button that opens a two-level sheet (the entries, then one menu's destinations). It was the NIVO landing's own region before (an app
  * header with hand-built mega menus whose language globe still wore a ring, because the Grammar ghost look only reached inside a TopBar).
  *
- * Everything that is a control is the one control size, 40 (DNA-COMMON-ONE-CONTROL-SIZE). The header's icon tools are GHOST icon buttons
+ * Everything that is a control is the one control size, 40 (contexts/grammar/token/size.yaml). The header's icon tools are GHOST icon buttons
  * (the bar rule of 0.64.64 extends to `.starci-core-site-header-tools`): an app passes its `IconButton variant="border"` and the header
  * paints no ring. An entry that opens a menu ends in the caret, which points down and turns up while its menu is open.
  */

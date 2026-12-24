@@ -85,7 +85,7 @@ export type ItemLeading =
     | { readonly image: TileImage; readonly activity?: TileActivity; readonly state?: MarkState; readonly size?: never; readonly avatar?: never; readonly icon?: never; readonly position?: never; readonly step?: never }
     | { readonly position: number; readonly format?: "ordinal" | "hash"; readonly size?: never; readonly avatar?: never; readonly icon?: never; readonly step?: never; readonly image?: never }
     /**
-     * A row whose place in an order is its number (0.64.11, law `DNA-COMMON-ICON-TILE-SIZE-BY-ROLE`):
+     * A row whose place in an order is its number (0.64.11, `contexts/grammar/rule/size/tile.size.yaml`):
      * the number on the round 20 item tile (`IconTile step size="item"`, neutral, or `accent` for the reader's current one), even when the row is pressed.
      * The leading column keeps the 40 tile's width, so the titles of a list that mixes numbered rows with icon rows (a locked lesson's lock) stand in one column.
      */

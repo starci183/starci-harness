@@ -61,7 +61,7 @@ type PaneAreaProps = {
 
 /** A pane that holds one chat: its one child is a `ChatFrame`, which draws the header, the thread and the footer, so the pane takes no `footer`, `head` or `inset`. */
 type PaneChatProps = {
-    /** `chat`: the pane IS one chat, full-bleed on the one white ground (law DNA-COMMON-CHAT-FRAME). */
+    /** `chat`: the pane IS one chat, full-bleed on the one white ground (contexts/grammar/rule/talk/chat-frame.zones.yaml). */
     readonly content: "chat"
     /** The one `ChatFrame`. */
     readonly children: ReactNode
@@ -529,7 +529,7 @@ const useStackedMode = () => {
 const CHAT_MIN_PX = 384
 
 /**
- * A chat in a scrolling page (DNA-COMMON-CHAT-FRAME-SCROLL). A `report` page gives no height, so a grid holding a chat grew with the thread and the composer
+ * A chat in a scrolling page (contexts/grammar/rule/talk/chat-frame.zones.yaml). A `report` page gives no height, so a grid holding a chat grew with the thread and the composer
  * went below the screen. The outermost such grid is bounded to the room between its own top (the page unscrolled) and the foot of the scroll port, never under
  * `CHAT_MIN_PX` nor over the port: the thread then scrolls and the head and composer stay whole. A workspace page already gives a height and is left alone.
  */

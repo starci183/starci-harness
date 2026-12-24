@@ -9,8 +9,8 @@ import { BellGlyph } from './fixtures.js';
 
 /**
  * TOPBAR-FIT (0.47.5): `TopBar fit` carries a site header's links and actions as data on one line. What does not fit the row's width moves, whole, into the menu opened by the
- * three-line trigger; an action label is never broken over two lines, every control is the 40px step and the header never overflows the page sideways. The DNA laws
- * `DNA-COMMON-CONTROLS-PHONE-40`, `DNA-COMMON-BUTTON-ONE-LINE`, `DNA-COMMON-HEADER-NO-OVERFLOW` and `DNA-COMMON-HEADER-FIT-ONE-LINE` judge these stories at 320, 360 and 390.
+ * three-line trigger; an action label is never broken over two lines, every control is the 40px step and the header never overflows the page sideways. The truths
+ * are contexts/ui/structure/width/phone-controls.yaml and contexts/ui/structure/width/phone-header.yaml; look at these stories at 320, 360 and 390.
  */
 const meta: Meta = { title: 'Surfaces/Top bar fit' };
 export default meta;

@@ -613,7 +613,7 @@
      * bordered card, on the section's left edge at the full content width (never centred, never a floating card per option), the rows divided by
      * full-bleed seams (`--grammar-seam-width` in `--separator`: a hairline in Core, the ink line in Offset Pop). A row is the radio at the start,
      * the label (foreground 14, weight 400; 500 once selected) and the muted 12 description under it, the whole row pressable. The selected row is
-     * QUIET: the radio's dot and the label's weight say which; no fill, no coloured or thicker edge (DNA-COMMON-RADIO-ROW-SELECTED-QUIET). Keyboard
+     * QUIET: the radio's dot and the label's weight say which; no fill, no coloured or thicker edge. Keyboard
      * focus draws the field ring inside the row. A selected option's reveal stands under its description, on the label's edge, filling the row.
      */
     [data-component="RadioGroup"] { --_choice-indent: calc(1rem + var(--grammar-inline-gap)); }
@@ -731,7 +731,7 @@
         --_switch-width: var(--grammar-switch-compact-width);
         --_switch-thumb: var(--grammar-switch-compact-thumb);
         --_switch-inset: var(--grammar-switch-compact-inset);
-        /* The compact track is a mark; the switch it stands in is still pressed on the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49). */
+        /* The compact track is a mark; the switch it stands in is still pressed on the one control size (40, contexts/grammar/token/size.yaml, 0.64.49). */
         min-block-size: var(--starci-core-control-min-size);
         align-items: center;
     }
@@ -1051,7 +1051,7 @@
     }
 
     /*
-     * There is no compact field step (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE): a single-line field is the one control size,
+     * There is no compact field step (0.64.49, contexts/grammar/token/size.yaml): a single-line field is the one control size,
      * 40, in a form, a toolbar, a list head or a pane head alike.
      */
 
@@ -1080,7 +1080,7 @@
 
     /*
      * ColorPicker (0.64.56): the vendor's ColorInputGroup is 36 tall; it is the one single-line field box here (40, the field corner, full
-     * width, DNA-COMMON-ONE-CONTROL-SIZE). The swatch button at its start is the swatch alone, at the inline gap from the hex text, its
+     * width, contexts/grammar/token/size.yaml). The swatch button at its start is the swatch alone, at the inline gap from the hex text, its
      * hit area the full field height; the popover is the vendor's, at the width of its colour area.
      */
     .starci-core-color-group {

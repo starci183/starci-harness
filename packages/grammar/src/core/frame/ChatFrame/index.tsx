@@ -21,7 +21,7 @@ export type ChatFrameProps = {
     readonly children?: ReactNode
     /**
      * What the thread shows while it holds no message (an `EmptyState` or `EmptyNotice`). With no message and this given, it stands in the middle of the thread,
-     * on both axes (law DNA-COMMON-CHAT-EMPTY-CENTRED); a thread with messages never draws it. The first read is `isLoading`, never this.
+     * on both axes (contexts/ui/use/empty-state/empty-state.choose.place.yaml); a thread with messages never draws it. The first read is `isLoading`, never this.
      */
     readonly empty?: ReactNode
     /** The composer, or the decision actions. Omitted, the frame draws no footer and no line above it. */

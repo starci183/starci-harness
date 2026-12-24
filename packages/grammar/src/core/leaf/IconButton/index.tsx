@@ -36,7 +36,7 @@ export type IconButtonProps = NoChildren & {
     /** The look: `border` (default), `link`, `primary` or `danger`, as on `Button`. */
     readonly variant?: ButtonVariant
     /**
-     * `md` (default) is the one control size, 40, wherever the button stands (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE); `lg` (48) is the landing
+     * `md` (default) is the one control size, 40, wherever the button stands (0.64.49, contexts/grammar/token/size.yaml); `lg` (48) is the landing
      * hero step.
      */
     readonly size?: "md" | "lg"
