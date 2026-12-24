@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.3.4 - 2026-12-24
+
+- Require `nodemailer@10.6.8`.
+
 ## 0.3.3 - 2026-12-17
 
 - Require `@starci/common@1.0.4`.
