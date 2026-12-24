@@ -22,5 +22,6 @@ steps:
   - do: open the assembled canvas, read every frame at full size, mend it and assemble again
   - do: "publish the assembled canvas as a private Artifact, at the address it already has, and set each drawn screen `drafted` in `design.json` with that link.
       You have no tool for an Artifact: report the path of the assembled file, and that the link is missing"
-  - do: "hand over what `fe-ui` builds from: the frame of every state at both widths, the note that names the component of each region, the operations the code lacks (`flows/be`), the
+  - do: "hand over what `fe-ui` builds from: the frame of every state at both widths, the note that names the component of each region and, on its `Luật:` line, the row of `ui/pick`
+      it came from (`ui/think/cite-choice`), the operations the code lacks (`flows/be`), the
       components the Grammar lacks (`flows/grammar`), the states left out with the reason, and the questions for the owner"
