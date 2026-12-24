@@ -31,12 +31,30 @@ export const ROOT_ROLE = "root"
 /** The steps of a procedure: a list, or a list for each part of it. */
 const steps = z.array(z.union([words, z.strictObject({ part: words, steps: wordList })])).min(1)
 
+/** One row as code holds it: `outcome` is what the file calls `then`; `row` is the key it is cited by from outside (`<name>:<row>`). */
+const heldRow = z.strictObject({ row: words.optional(), when: words, outcome: words })
+
+// A row says `then` in the file alone: an object of code with that key could be taken for a promise (core/quality/dna.ts does the same).
+const row = z.preprocess((input, context) => {
+    if (typeof input !== "object" || input === null || Array.isArray(input)) return input
+    if ("outcome" in input) {
+        context.addIssue({ code: "unrecognized_keys", keys: ["outcome"] })
+        return z.NEVER
+    }
+    const { then: outcome, ...said } = input as Readonly<Record<string, unknown>>
+    const read = words.safeParse(outcome)
+    if (!read.success) {
+        context.addIssue({ code: "custom", path: ["then"], message: read.error.issues.map((issue) => issue.message).join("; ") })
+        return z.NEVER
+    }
+    return { ...said, outcome: read.data }
+}, heldRow)
+
 /** The form of every truth: `answer` may stand before `rows`, `do` or `data`, and `never` closes any of them. The gate holds what a schema cannot say: one question, one way to answer. */
 const truth = z.strictObject({
     ask: words,
     answer: words.optional(),
-    // `row` is the key a row is cited by from outside (`<name>:<row>`)
-    rows: z.array(z.strictObject({ row: words.optional(), when: words, then: words })).min(1).optional(),
+    rows: z.array(row).min(1).optional(),
     do: steps.optional(),
     never: wordList.optional(),
     data: z.unknown().optional(),
