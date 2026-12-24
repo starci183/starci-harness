@@ -7,7 +7,7 @@ import { captureGitSync, currentBranch, git, repositoryRoot, resolveSha, tracked
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { loadDevSettings } from "../services/machines.js"
 import type { DevSyncSettings } from "../services/machines.js"
-import { installLocal, parseRequested, writeInstallRecord } from "../../command/npm/install-local.js"
+import { editedBeside, installLocal, parseRequested, writeInstallRecord } from "../../command/npm/install-local.js"
 import { OLD, outermost, removeAside, stageTree, stagedOutputs, stagedTrackedChanges, swapStaged } from "./stage.js"
 import { declaredImageInputs, declaredProcesses, isImageInput, processesOfApp } from "./declared.js"
 import type { Swapped } from "./stage.js"
@@ -269,6 +269,9 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
     const ownFiles = overlayFiles(record, (file) => installUnitOf(root, file))
     const dirty = (await trackedChanges(root)).filter((file) => !ownFiles.includes(file))
     if (dirty.length > 0) throw new Refusal("LANE_PULL_DIRTY", `${root} has tracked changes that are not a local overlay's: ${dirty.slice(0, 5).join(", ")}; the dev checkout only follows origin/dev, commit them on a lane instead`)
+    // The overlay's own files are put back with git, which would take an edit somebody made beside its pins.
+    const edited = record === undefined ? [] : editedBeside(root, record)
+    if (edited.length > 0) throw new Refusal("LANE_PULL_DIRTY", `${edited.join(", ")} in ${root} holds an edit beside the pins of the local overlay (${overlayBefore.join(", ")}); keep it before it is taken out: contexts/lane/worktree/move-edit.yaml`)
     const branch = await currentBranch(root)
     // A detached HEAD at origin/dev is a valid main checkout: it is accepted once it is origin/dev or behind it.
     const detached = branch === undefined

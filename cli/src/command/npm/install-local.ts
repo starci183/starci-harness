@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, posix } from "node:path"
+import { isDeepStrictEqual } from "node:util"
 import { Refusal, UsageError } from "../../shared/errors.js"
-import { gitOutcome, repositoryRoot } from "../../shared/git.js"
+import { captureGitSync, gitOutcome, repositoryRoot } from "../../shared/git.js"
 import { inOrder } from "../../shared/sequential.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { integrityMismatches } from "../../core/deps/lock-integrity.js"
@@ -9,7 +10,7 @@ import { localReferences, NPMJS_FLAGS, NPMJS_REGISTRY } from "../../shared/local
 import { lockedHere, lockedPackages, withoutLocked } from "../../core/deps/lockfile.js"
 import { installFlags, latestLocal, PORT, registryAnswers, registryUrl, registryVersions } from "../../core/deps/local-registry.js"
 import { npmCopy } from "../../core/deps/npm-copy.js"
-import { appNpm, assertNpm, manifestFiles, packageName, readManifest, workingPins } from "../../core/deps/packages.js"
+import { appNpm, assertNpm, manifestFiles, packageName, parseManifest, readManifest, workingPins } from "../../core/deps/packages.js"
 import { installRecordFile, installUnitOf, LOCKFILE_NAME, readInstallRecord } from "../../core/deps/dev-local.js"
 import type { InstallRecord } from "../../core/deps/dev-local.js"
 
@@ -223,6 +224,19 @@ const revertedTexts = (root: string, record: InstallRecord): { readonly texts: M
     }
     return { texts, skipped }
 }
+
+/**
+ * The manifests of a record that hold more than its pins: with those put back they still differ from HEAD, so somebody edited them. Putting such a file back
+ * with git would take that edit. A lockfile is npm's to write and is not judged.
+ */
+export const editedBeside = (root: string, record: InstallRecord): string[] =>
+    [...new Set(record.packages.flatMap((one) => one.pins.map((pin) => pin.file)))].filter((file) => {
+        if (!existsSync(join(root, file))) return true
+        const shown = captureGitSync(["show", `HEAD:${file}`], root)
+        const pins = record.packages.map((one) => ({ ...one, pins: one.pins.filter((pin) => pin.file === file) }))
+        const text = revertedTexts(root, { ...record, packages: pins }).texts.get(file) ?? readFileSync(join(root, file), "utf8")
+        return shown.exitCode !== 0 || !isDeepStrictEqual(parseManifest(text, file), parseManifest(shown.stdout, file))
+    })
 
 /** The lines of the given units' lockfiles that name a registry on this machine. */
 const lockfileReferences = (root: string, folders: readonly string[]): string[] =>
