@@ -2,4 +2,4 @@ id: code-block.diff
 ask: How does a diff say what was added and removed?
 scope: every grammar
 answer: By the sign in the gutter, the kind of the row in words for a screen reader, and a tint; never by colour alone.
-view: { page: contract.md, heading: Markdown, order: 20 }
+view: { page: contract.md, heading: Markdown, order: 20, under: Roles }

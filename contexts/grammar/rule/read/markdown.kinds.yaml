@@ -6,4 +6,4 @@ rows:
   - { when: "`article`", then: "a long published text, on the reading ramp, its headings under the page's title" }
 why: The kind is a fact, so no app overrides a size.
 held: [ DNA-COMMON-MARKDOWN-ARTICLE-READING-SCALE ]
-view: { page: contract.md, heading: Markdown, order: 10 }
+view: { page: contract.md, heading: Markdown, order: 10, under: Roles }

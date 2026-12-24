@@ -5,4 +5,4 @@ answer: Its width (`span`) and whether it is featured; it draws nothing itself. 
   answers with its own edge or motion.
 held: [ DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT, DNA-COMMON-BENTO-CHECKLIST-TRACK ]
 see: [ host.owner ]
-view: { page: contract.md, heading: "BentoGrid, TierScale and MediaRow", order: 10 }
+view: { page: contract.md, heading: Bento grid, order: 10 }

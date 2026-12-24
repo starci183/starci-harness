@@ -5,4 +5,4 @@ answer: "`DemoStageCarry` moves a picture of the card, a `BoardCardGhost`, under
   its `carriedId`."
 held: [ DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER ]
 see: [ board.carried ]
-view: { page: contract.md, heading: Demo choreography, order: 20 }
+view: { page: contract.md, heading: Demo choreography, order: 20, under: Roles }

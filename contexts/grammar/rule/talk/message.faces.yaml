@@ -4,4 +4,4 @@ scope: every grammar
 answer: By its side and by its face. Every other message, text or card, has one flat look on every host; a family draws both faces its own way, and an
   app restyles neither.
 see: [ core.look.chat.message, offset-pop.look.chat.message ]
-view: { page: contract.md, heading: MessageBubble, order: 10 }
+view: { page: contract.md, heading: MessageBubble, order: 10, under: Roles }

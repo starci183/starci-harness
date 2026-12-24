@@ -4,4 +4,4 @@ scope: every grammar
 rows:
   - { when: "`paragraph`", then: run in before the words }
   - { when: "`entry`", then: "in a column of its own at the start, over a hairline" }
-view: { page: contract.md, heading: "Editorial primitives (`Clause`, `FigureFrame`, `ChangelogEntry`)", order: 10 }
+view: { page: contract.md, heading: Clause, order: 10 }

@@ -6,4 +6,4 @@ rows:
   - { when: each rung adds to the one before, then: "`ladder`" }
   - { when: the levels are ranked and stand alone, then: "`levels`" }
 held: [ DNA-COMMON-TIER-SCALE-ORDERED ]
-view: { page: contract.md, heading: "BentoGrid, TierScale and MediaRow", order: 20 }
+view: { page: contract.md, heading: Tier scale, order: 20 }

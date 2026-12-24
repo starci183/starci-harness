@@ -3,4 +3,4 @@ ask: What of a demo stage reaches assistive technology?
 scope: every grammar
 answer: The active scene and the names. Overlays are hidden and take no press, inactive scenes are hidden and inert, and a field of tiles is one picture.
 held: [ DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE, DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE, DNA-COMMON-DEMO-STAGE-TILES-PICTURE ]
-view: { page: contract.md, heading: Demo choreography, order: 10 }
+view: { page: contract.md, heading: Demo choreography, order: 10, under: Roles }

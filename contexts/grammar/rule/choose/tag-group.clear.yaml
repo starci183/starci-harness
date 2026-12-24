@@ -2,4 +2,4 @@ id: tag-group.clear
 ask: Where does "Clear all" stand in a row of active filters?
 scope: every grammar
 answer: After the last chip, as a text action. It wraps under the chips when the row is full and leaves with the last chip.
-view: { page: contract.md, heading: Removable filter chips, order: 10 }
+view: { page: contract.md, heading: Chip, order: 60 }

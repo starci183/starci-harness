@@ -3,4 +3,4 @@ ask: How does a reader move the divider of a split pane?
 scope: every grammar
 answer: By pointer, or by the arrow keys, Shift with an arrow, Home and End, within the pane's `minWidth` and `maxWidth`.
 held: [ DNA-COMMON-SPLIT-PANE-SEPARATOR ]
-view: { page: contract.md, heading: "ResizableSplitPane, Sticky Aside and Anchor Nav", order: 10 }
+view: { page: contract.md, heading: Resizable split pane, order: 10 }

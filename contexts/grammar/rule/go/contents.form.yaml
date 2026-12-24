@@ -4,4 +4,4 @@ scope: every grammar
 answer: A contents bar that leads the column, sticks for its whole length and names the section in view, with the list folded under it. The outline is
   written once and the layout's width picks the form; `kind="bar"` is a bar at every width.
 held: [ DNA-COMMON-TOC-COLLAPSED-BAR, DNA-COMMON-TOC-WIDE-RAIL, DNA-COMMON-TOC-ACTIVE-LOCATION ]
-view: { page: contract.md, heading: "ResizableSplitPane, Sticky Aside and Anchor Nav", order: 30 }
+view: { page: contract.md, heading: Sticky aside and anchor nav, order: 30 }

@@ -3,4 +3,4 @@ ask: Who draws the answers at the foot of a message card?
 scope: every grammar
 answer: The card face, from the bubble's `keyboard` and `replyKeyboard` data. An app never places a `CardKeyboard`, and a text bubble refuses both props.
 see: [ role.card-keyboard, message-bubble.choose.keyboard ]
-view: { page: contract.md, heading: MessageBubble, order: 40 }
+view: { page: contract.md, heading: MessageBubble, order: 40, under: Roles }

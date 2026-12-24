@@ -3,4 +3,4 @@ ask: How does a demo draw a row's commands as a picture?
 scope: every grammar
 answer: "`actionsInert`: they take no pointer, no focus and no place in the accessibility tree, and a press over them reaches the row. The chevron at
   the end of a pressable row is always such a mark."
-view: { page: contract.md, heading: Item actions, order: 10 }
+view: { page: contract.md, heading: List, order: 50 }
