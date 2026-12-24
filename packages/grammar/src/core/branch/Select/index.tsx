@@ -70,9 +70,8 @@ export type SelectProps = NoChildren & FieldControlProps & FieldSizeProps & {
     /** Options are still arriving. The trigger stays named and focusable, announces pending, and does not open. */
     readonly isPending?: boolean
     /**
-     * Initial unresolved content (contexts/ui/state/loading-and-failed.yaml), with skeleton parity: the ready anatomy at the same props (label,
-     * description, control box, options) inside an inert, `aria-busy` scope, its control box painted as a Skeleton and its
-     * value or mark not drawn, so the loading field keeps the ready box. Nothing is invalid or pending while it loads.
+     * Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control box and the description are inert Skeleton shapes,
+     * with no words, value or mark, and the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
     readonly isLoading?: boolean
 }
@@ -119,8 +118,8 @@ export const ListOptions = ({ options }: { readonly options: ReadonlyArray<Selec
  */
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
- * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const SelectInner = ({ isLoading = false, ...props }: SelectProps) => isLoading
     ? <FieldSkeletonScope component="Select" field={props} control={{ kind: "field", words: loadingWords(props) }} />
@@ -205,7 +204,7 @@ const SelectControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
- * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 export const Select = withRegionLoading(SelectInner)

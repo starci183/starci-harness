@@ -25,7 +25,7 @@ type CopyFieldBase = {
     readonly isDisabled?: boolean
     /** In a `Grid kind="form"` (`FormGrid`): `full` makes the field stand alone on its own row across every column. The control itself ignores it. */
     readonly span?: "full"
-    /** Initial unresolved content (contexts/ui/state/loading-and-failed.yaml): the ready anatomy, inert, its field box painted as a Skeleton. */
+    /** Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes. */
     readonly isLoading?: boolean
 }
 
@@ -88,8 +88,8 @@ const writeClipboard = async (text: string | Promise<string>): Promise<void> => 
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
- * (inert, `aria-busy`, the field box painted as a Skeleton), so the loading field keeps the ready box, label and description.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const CopyFieldInner = (props: CopyFieldProps) => props.isLoading === true
     ? <FieldSkeletonScope component="CopyField" field={props} control={{ kind: "field" }} />
@@ -234,7 +234,7 @@ const CopyFieldControl = (props: CopyFieldProps) => {
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
- * (inert, `aria-busy`, the field box painted as a Skeleton), so the loading field keeps the ready box, label and description.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 export const CopyField = withRegionLoading(CopyFieldInner)

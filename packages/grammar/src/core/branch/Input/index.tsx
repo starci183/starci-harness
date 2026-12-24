@@ -104,8 +104,8 @@ const KINDS = {
  * `align-items: start` and offset the action by the label above the box, so a description or an error never shifts it.
  */
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
- * (inert, `aria-busy`, the control box painted as a Skeleton), so the loading field keeps the ready box, label and description.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const InputInner = ({ isLoading = false, ...props }: InputProps) => isLoading
     ? <FieldSkeletonScope component="Input" field={props} control={{ kind: "field" }} />
@@ -280,7 +280,7 @@ const InputControl = ({
  * `align-items: start` and offset the action by the label above the box, so a description or an error never shifts it.
  */
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
- * (inert, `aria-busy`, the control box painted as a Skeleton), so the loading field keeps the ready box, label and description.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 export const Input = withRegionLoading(InputInner)

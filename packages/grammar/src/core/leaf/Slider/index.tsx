@@ -11,7 +11,7 @@ import type { NoChildren } from "../../tier.js"
 export type SliderValue = number | ReadonlyArray<number>
 
 export type SliderProps = NoChildren & FieldControlProps & {
-    /** Unresolved (contexts/ui/state/loading-and-failed.yaml): the ready anatomy as geometry, inert and `aria-busy`, label and description kept; a loading region is inherited. */
+    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     readonly value?: SliderValue
     readonly defaultValue?: SliderValue

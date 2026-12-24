@@ -198,7 +198,7 @@ export type FieldProps = NoChildren & FieldControlProps & {
     readonly id?: string
     /** Renders the control with the attributes that bind it to this field's label, guidance and error. */
     readonly control: (attributes: FieldControlAttributes) => ReactNode
-    /** Initial unresolved content (contexts/ui/state/loading-and-failed.yaml): the same anatomy, inert, its control box painted as a Skeleton. */
+    /** Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes. */
     readonly isLoading?: boolean
 }
 
