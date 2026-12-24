@@ -8,6 +8,7 @@ import { CATALOG } from '../../../packages/cli/src/catalog.generated.mjs';
 import { checkCommand, extractCommands } from '../doc-commands.mjs';
 import { globExpression } from '../../lib/glob.mjs';
 import { loadRuleCatalog } from '../rule-catalog.mjs';
+import { ignoredMessage } from './ignored.mjs';
 import { found, readJson, readText } from './read.mjs';
 import type { Parsed, Repo, Resolver } from './rule-types.mjs';
 import { siteFolder, type DocsSite } from '../docs-sites.mjs';
@@ -44,13 +45,18 @@ function codePathRoots(file: string, tracked: Parsed) {
   return [...new Set(['', side, packageDirectory(file, tracked)])];
 }
 
+/** The repository paths a citation of `target` in `file` may mean. */
+function candidatesOf(target: string, file: string, link: Parsed, roots: Parsed, sitePage: boolean): string[] {
+  const relative = path.posix.normalize(path.posix.join(path.posix.dirname(file), target));
+  const pages = sitePage && link ? [`${relative}.md`, `${relative}.mdx`] : [];
+  const candidates: string[] = link ? [relative, ...pages] : [relative, ...roots.map((root: string) => path.posix.join(root, target))];
+  return candidates.filter((candidate) => !candidate.startsWith('../'));
+}
+
 function resolvedPath(raw: Parsed, file: string, tracked: Parsed, link: Parsed, generated: Parsed, roots: Parsed, sitePage = false) {
   const target = cleanPath(raw);
   if (target === null) return true;
-  const relative = path.posix.normalize(path.posix.join(path.posix.dirname(file), target));
-  const pages = sitePage && link ? [`${relative}.md`, `${relative}.mdx`] : [];
-  const candidates = link ? [relative, ...pages] : [relative, ...roots.map((root: string) => path.posix.join(root, target))];
-  return candidates.some((candidate) => !candidate.startsWith('../') && (trackedPath(candidate, tracked) || generated.has(candidate)));
+  return candidatesOf(target, file, link, roots, sitePage).some((candidate) => trackedPath(candidate, tracked) || generated.has(candidate));
 }
 
 const INLINE_LINK = /\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+['"][^)]*)?\)/.source;
@@ -85,13 +91,16 @@ function hostOrProse(target: Parsed, tracked: Parsed, link: Parsed, roots: Parse
   return !roots.some((root: string) => trackedPath(path.posix.join(root, top), tracked));
 }
 
-function pathFindings(file: string, lines: string[], tracked: Parsed, generated: Parsed, sitePage = false) {
+function pathFindings(repoRoot: string, file: string, lines: string[], tracked: Parsed, generated: Parsed, sitePage = false) {
   const findings = [];
   const roots = codePathRoots(file, tracked);
   for (const [index, line] of lines.entries()) {
     for (const { target, link } of pathReferences(line)) {
       if (hostOrProse(target, tracked, link, roots)) continue;
-      if (!resolvedPath(target, file, tracked, link, generated, roots, sitePage)) findings.push(found(PATH_MISSING, file, `${file} cites a missing repository path ${target}; update the documentation or restore the path`, { line: index + 1, reference: target }));
+      if (!resolvedPath(target, file, tracked, link, generated, roots, sitePage)) {
+        const ignored = candidatesOf(cleanPath(target)!, file, link, roots, sitePage).map((candidate) => ignoredMessage(repoRoot, candidate)).find((message) => message !== null);
+        findings.push(found(PATH_MISSING, file, ignored ?? `${file} cites a missing repository path ${target}; update the documentation or restore the path`, { line: index + 1, reference: target }));
+      }
     }
   }
   return findings;
@@ -208,7 +217,7 @@ export function docFreshFindings({ repoRoot, files = [], all = files, repo, reso
     const sitePage = sites.some((folder) => file.startsWith(folder));
     const text = sitePage ? withoutCode(read) : read;
     const lines = text.split(/\r?\n/);
-    findings.push(...pathFindings(file, lines, tracked, generated, sitePage), ...commandFindings(repoRoot, file, text, tracked, commands), ...ruleFindings(file, lines, rules));
+    findings.push(...pathFindings(repoRoot, file, lines, tracked, generated, sitePage), ...commandFindings(repoRoot, file, text, tracked, commands), ...ruleFindings(file, lines, rules));
   }
   const seen = new Set();
   return findings.filter((finding) => {
