@@ -14,6 +14,7 @@ Versioned history starts at beta; earlier history is in git.
 - `DateField` names its empty segments in Vietnamese.
 - A locked item of a list box or a menu fades and its reason does not; one that is locked on keeps its ink.
 - `StepSequence` facts read one way in every card, `SpecimenCard` centres its artwork in a stretched card, and a `Footer`'s links are touch high on a phone.
+- An `Image` with both a width and a measure obeys the smaller, and an avatar's logo with no plate behind it takes the page's ink.
 
 ## 0.64.126 - 2026-12-23
 
