@@ -1253,27 +1253,23 @@
         color: var(--muted) !important;
         font-size: var(--grammar-text-md) !important;
     }
+    /* The mark of a named option: an icon-sized box before the name. */
+    .starci-core-choice-logo { display: inline-flex; flex: none; align-items: center; justify-content: center; inline-size: 1rem; block-size: 1rem; margin-inline-end: var(--grammar-identity-gap); }
+    .starci-core-choice-logo > * { max-inline-size: 100%; max-block-size: 100%; }
+
+    /* A labelled switch is a row (SWITCH-LABEL-DESCRIPTION): label 14 and description 12 at both kinds, never a section title's size. */
     [data-component="Switch"] .starci-core-switch-text > [data-grammar-field-label] {
-        font-size: var(--grammar-text-lg) !important;
-        font-weight: var(--grammar-weight-regular) !important;
-        line-height: var(--grammar-leading-lg) !important;
-    }
-    [data-component="Switch"] .starci-core-switch-text > [data-grammar-field-description] {
-        color: var(--muted) !important;
-        font-size: var(--grammar-text-md) !important;
-        font-weight: var(--grammar-weight-regular) !important;
-        line-height: var(--grammar-leading-md) !important;
-    }
-    /* The compact switch is a row among rows: its title and hint take the sizes of a choice row (14 and 12), not the settings row's 16 and 14. */
-    [data-component="Switch"][data-grammar-switch-kind="compact"] .starci-core-switch-text > [data-grammar-field-label] {
         font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-medium) !important;
         line-height: var(--grammar-leading-md) !important;
     }
-    [data-component="Switch"][data-grammar-switch-kind="compact"] .starci-core-switch-text > [data-grammar-field-description] {
+    [data-component="Switch"] .starci-core-switch-text > [data-grammar-field-description] {
+        color: var(--muted) !important;
         font-size: var(--grammar-text-xs) !important;
+        font-weight: var(--grammar-weight-regular) !important;
         line-height: var(--grammar-leading-xs) !important;
     }
+
     /* @grammar-owner: Button, IconButton */
     :is(.starci-core-button, .starci-core-icon-button):is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-action-pending="true"], [data-loading="true"]) {
         opacity: 1 !important;

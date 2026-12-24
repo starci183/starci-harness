@@ -1,7 +1,7 @@
 "use client"
 
 import { keepUnit, textLength } from "../../textMeasure.js"
-import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react"
+import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode } from "react"
 import { withRegionLoading } from "../../regionScope.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { Radio as HeroRadio, RadioGroup as HeroRadioGroup } from "@heroui/react"
@@ -29,6 +29,8 @@ export type RadioOption = ChoiceOption & {
      * Decorative and never interactive: the `label` alone names the option.
      */
     readonly preview?: ReactNode
+    /** The mark of the thing the option names (a tool's or a brand's logo element), drawn before the name. Decorative: the `label` alone names it. */
+    readonly logo?: ReactElement
     /** The colour the option IS (any CSS colour): the options stand as round swatches, `label` naming each for assistive technology. */
     readonly color?: string
     /** An amount's second figure, a few characters ("400.000đ"): `label` over it, the options standing as a grid of tiles. */
@@ -234,6 +236,7 @@ const RadioGroupControl = ({
                                     <HeroRadio.Control className="starci-core-choice-control" data-grammar-choice-control="radio">
                                         <HeroRadio.Indicator />
                                     </HeroRadio.Control>
+                                    {option.logo === undefined ? null : <span className="starci-core-choice-logo" aria-hidden="true">{option.logo}</span>}
                                     <FieldLabel>{isDataLoading ? <SkeletonPlaceholder>{label}</SkeletonPlaceholder> : label}</FieldLabel>
                                     {verdict === undefined ? null : <span className="starci-core-choice-verdict" data-grammar-choice-verdict={verdict}>{words[verdict]}</span>}
                                     {look === "plain" || look === "segments" ? null : <span className="starci-core-choice-check" aria-hidden="true"><TablerCheck /></span>}

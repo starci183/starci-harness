@@ -4,6 +4,20 @@ Versioned history starts at beta; earlier history is in git.
 
 ## Unreleased
 
+- A stacked dialog or drawer footer keeps the order of the wide one, so the commit is the last button (CTA-5).
+  App follow-up: a footer that passes the commit first puts it after its way out.
+- A labelled `Switch` draws its label at 14 and its description at 12 at both kinds.
+  App follow-up: none.
+- A segmented `RadioGroup` is 40 high, as every control.
+  App follow-up: none.
+- New: `RadioOption.logo`, the mark of the thing an option names, drawn before its label. A name in text is a type error.
+  App follow-up: an option that passes `logo` as a name passes the mark as an element.
+- The `TopBar` menu button draws no ring.
+  App follow-up: none.
+- A progress or meter track stays visible on a hovered or current list row.
+  App follow-up: none.
+- `DocsFrame`: the navigation list is flat, and on a narrow screen a `TableOfContents` aside is the contents bar leading the column.
+  App follow-up: none.
 - `DataTable`: all cells of a row stand on one middle line, a wrapping prose cell too.
   App follow-up: none.
 - `SegmentBar`: every row's track starts and ends at the same place, whatever its words, and the reading drops under the label below 30rem (22rem before).

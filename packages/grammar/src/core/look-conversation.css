@@ -151,6 +151,8 @@
     /* A pressable row of a pane list (a conversation) hovers as a list item. */
     /* In every list host (card, pane, page) a filled row (hover, current) has the item corner, like a rail item, and no divider touches it: neither its own line nor the next row's. The other dividers stay straight. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]):not([data-grammar-diff], [data-grammar-board-card]) { --_row-rule: transparent; border-radius: var(--grammar-radius-item) !important; border-top-color: transparent !important; }
+    /* A hovered or current row is filled about as dark as the empty track: it publishes a darker track for the bars standing on it. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]) { --_ground-bar-track: color-mix(in oklab, var(--foreground) 14%, var(--surface-secondary)); }
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]) + .starci-core-list-row:not([data-grammar-diff], [data-grammar-board-card]) { --_row-rule: transparent; border-top-color: transparent !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row[data-grammar-in-pane][data-grammar-row-pressable="true"]:not(.starci-core-surface *, [data-grammar-diff]):hover { --_row-fill: var(--default); background: var(--default) !important; }
 

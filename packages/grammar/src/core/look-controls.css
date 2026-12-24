@@ -290,7 +290,7 @@
     /* @grammar-owner: Meter, Progress, SegmentBar */
     /* The empty track is HeroUI's `--default` (`--starci-core-track` still overrides); the meter's value reads like its label. */
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-meter, .starci-core-progress, .starci-core-segment-bar) {
-        --grammar-bar-track: var(--starci-core-track, var(--default));
+        --grammar-bar-track: var(--starci-core-track, var(--_ground-bar-track, var(--default)));
     }
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-meter:not([data-grammar-label-tone="muted"]) .starci-core-meter-output {

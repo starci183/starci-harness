@@ -158,7 +158,7 @@
     }
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-content {
         justify-content: center !important;
-        min-block-size: 2.75rem !important;
+        min-block-size: 2rem !important;
         padding-inline: var(--grammar-inset-open) !important;
         cursor: pointer !important;
     }
@@ -204,7 +204,7 @@
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="segments"] .starci-core-field-skeleton-choice > [data-part="line"] {
         inline-size: 6rem !important;
-        block-size: 2.75rem !important;
+        block-size: 2rem !important;
         border-radius: var(--grammar-radius-pill) !important;
     }
 
