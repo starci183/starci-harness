@@ -15,8 +15,6 @@ const CONTRACT = at("src/tests/contract/beta-pay/checkout.contract-spec.ts")
 const FIXTURE = at("src/tests/fixtures/order.builders.ts")
 const WORLD = at("src/tests/world/global-setup.ts")
 const USE_WORLD = at("src/tests/world/use-test-world.ts")
-const MIGRATION = '"../../../modules/domain/order/persistence/migrations/1700000000000-create-orders"'
-const LIST = '"../../../modules/domain/order/order.migrations"'
 const MANAGER = 'import type { EntityManager } from "typeorm"\n'
 
 test("the law publishes its three rules", () => {
@@ -31,16 +29,13 @@ test("R47: only src/tests/world starts infrastructure, migrates, holds a DataSou
             { filename: E2E, code: "declare const settings: { synchronize(): void }\nsettings.synchronize()\nexport const port = process.env.PORT" },
         ],
         invalid: [
-            { filename: E2E, code: `import { CreateOrders1700000000000 } from ${MIGRATION}\nexport const m = CreateOrders1700000000000`, errors: [{ messageId: "migration" }] },
-            { filename: INTEGRATION, code: `import { orderMigrations } from ${'"../../../modules/domain/order/order.migrations"'}\nexport const m = orderMigrations`, errors: [{ messageId: "migration" }] },
-            { filename: E2E, code: 'import { migrate } from "../../../../apps/cli/src/main"\nexport const run = migrate', errors: [{ messageId: "migration" }] },
+            { filename: E2E, code: 'import { migrate } from "../../../../apps/cli/src/main"\nexport const run = migrate', errors: [{ messageId: "cli" }] },
             { filename: FIXTURE, code: 'import { DataSource } from "typeorm"\nexport type S = DataSource', errors: [{ messageId: "infra" }] },
             { filename: INTEGRATION, code: `${MANAGER}declare const manager: EntityManager\nconst db = manager\nvoid db.synchronize()`, errors: [{ messageId: "call" }] },
             { filename: CONTRACT, code: 'import { PostgreSqlContainer } from "@testcontainers/postgresql"\nexport const db = new PostgreSqlContainer("postgres:16")', errors: [{ messageId: "infra" }, { messageId: "infra" }] },
             { filename: E2E, code: 'process.env.CORE_DB_HOST = "x"', errors: [{ messageId: "env" }] },
             { filename: E2E, code: 'delete process.env["CORE_DB_HOST"]', errors: [{ messageId: "env" }] },
             { filename: E2E, code: 'Object.assign(process.env, { A: "1" })', errors: [{ messageId: "env" }] },
-            { filename: E2E, code: `import { orderMigrations } from ${LIST}\nexport const m = orderMigrations`, errors: [{ messageId: "migration" }] },
         ],
     }) })
 })

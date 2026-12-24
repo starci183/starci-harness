@@ -19,11 +19,10 @@
  */
 import { hfsOf } from "./lib/hfs.ts"
 import { inCli } from "./lib/persistence.ts"
-import { isPackageType, typed, typeOrigins } from "./lib/types.ts"
+import { isPackageType, typeOrigins } from "./lib/types.ts"
 import { nameOrValue } from "./lib/ast.ts"
 import type { Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
-import type ts from "typescript"
 
 /** Every test slot under `src/tests/` except the world, where the infrastructure lives. */
 const OUTSIDE_WORLD = new Set<string | null>(["be.tests.fixtures", "be.tests.integration", "be.tests.e2e", "be.tests.contract"])
@@ -37,12 +36,9 @@ const CONTAINER_PACKAGES = /^(?:testcontainers|@testcontainers\/[a-z0-9-]+)$/
 const isProcessEnv = (node: Node | null | undefined) => node?.type === "MemberExpression" && !node.computed && node.object.type === "Identifier" && node.object.name === "process" && node.property.name === "env"
 /** A member of `process.env`. */
 const isEnvMember = (node: Node | null | undefined) => node?.type === "MemberExpression" && isProcessEnv(node.object)
-/** Whether the checker says a type is an array or a tuple (both are type references). */
-const isArrayOrTuple = (checker: ts.TypeChecker, type: ts.Type): type is ts.TypeReference => Boolean(checker.isArrayType?.(type) || checker.isTupleType?.(type))
 
 /**
- * The world is the only infrastructure location. Refused in fixtures, integration, e2e and contract specs: importing a
- * migration (a class declared in a `be.persistence` `migrations/` file, or a value whose type is an array of them) or
+ * The world is the only infrastructure location. Refused in fixtures, integration, e2e and contract specs: importing
  * anything the cli app declares; importing typeorm's `DataSource` or a testcontainers package; calling
  * `runMigrations`/`synchronize`/`dropDatabase`/`createSchema`... on a typeorm receiver; constructing a container; writing
  * `process.env`. Migration behaviour is tested by the e2e world.
@@ -53,7 +49,7 @@ export const testsInfraOnlyInWorld: RuleModule = {
         docs: { description: "Only src/tests/world starts infrastructure, migrates, holds a DataSource or writes process.env." },
         schema: [],
         messages: {
-            migration: "This test imports a migration or the cli. The schema is prepared once by `src/tests/world/global-setup.ts`, which runs the migrations over the cli app's connections; migration behaviour is tested through the e2e world.",
+            cli: "This test imports the cli. The schema is prepared once by `src/tests/world/global-setup.ts`, which runs the migrations over the cli app's connections; migration behaviour is tested through the e2e world.",
             call: "`{{name}}` builds or changes the schema outside `src/tests/world`. The world migrates once; a test uses `world.db.<connection>`.",
             infra: "This test imports or starts infrastructure (testcontainers, typeorm's DataSource). It belongs to `src/tests/world`; a test uses `useTestWorld(...)` and `world.db.<connection>`.",
             env: "This test writes `process.env`. The environment is set once by `src/tests/world`; a test takes the world as it is.",
@@ -63,17 +59,6 @@ export const testsInfraOnlyInWorld: RuleModule = {
         const hfs = hfsOf(context)
         const filename = context.filename
         if (!OUTSIDE_WORLD.has(hfs.slotOf(filename))) return {}
-        const isMigrationDecl = (file: string) => hfs.slotOf(file) === "be.persistence" && /\/migrations\/[^/]+$/.test(hfs.relative(file))
-        const fromMigrate = (file: string) => inCli(hfs, file)
-        const migrationTyped = (node: TSESTree.Identifier) => {
-            const { checker, toTs } = typed(context)
-            const tsNode = toTs(node)
-            if (!tsNode) return false
-            let type = checker.getTypeAtLocation(tsNode)
-            if (isArrayOrTuple(checker, type)) type = checker.getTypeArguments(type)[0] ?? type
-            const parts: (ts.Type | undefined)[] = type?.isUnion?.() ? type.types : [type]
-            return parts.some((part) => (part?.getSymbol?.()?.getDeclarations?.() ?? []).some((d) => isMigrationDecl(String(d.getSourceFile().fileName))))
-        }
         return {
             ImportDeclaration(node) {
                 const source = String(node.source.value)
@@ -81,7 +66,7 @@ export const testsInfraOnlyInWorld: RuleModule = {
                 if (source === "typeorm" && node.specifiers.some((s) => s.type === "ImportSpecifier" && nameOrValue(s.imported) === "DataSource")) return context.report({ node, messageId: "infra" })
                 for (const specifier of node.specifiers) {
                     const origins = typeOrigins(context, specifier.local)
-                    if (origins.some((o) => isMigrationDecl(o.file) || fromMigrate(o.file)) || migrationTyped(specifier.local)) return context.report({ node: specifier, messageId: "migration" })
+                    if (origins.some((o) => inCli(hfs, o.file))) return context.report({ node: specifier, messageId: "cli" })
                 }
                 return undefined
             },

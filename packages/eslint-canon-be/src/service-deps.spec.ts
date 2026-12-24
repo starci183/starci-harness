@@ -25,6 +25,8 @@ const WORLD = at("src/tests/world/use-test-world.ts")
 const FIXTURE = at("src/tests/fixtures/database.ts")
 const MIGRATION = at("src/modules/domain/order/persistence/migrations/1730000000000-create-orders.ts")
 
+const MIGRATION_CLASS = `import { MigrationInterface, QueryRunner } from "typeorm"\nexport class AddProbe implements MigrationInterface {\n up(runner: QueryRunner): Promise<void> { return runner.query("select 1").then(() => undefined) }\n down(runner: QueryRunner): Promise<void> { return runner.query("select 1").then(() => undefined) } }`
+
 const NEST = 'import { Injectable } from "@nestjs/common"\n'
 const TYPEORM = 'import { DataSource, EntityManager, QueryRunner, Repository } from "typeorm"\n'
 const provider = (parameter: string, head = "") =>
@@ -80,12 +82,9 @@ test("R83: a persistence class lives only where the manager may be held", () => 
             { filename: at("src/modules/platform/effects/effects.service.ts"), code: wrapper },
             // a typed queue producer takes the transaction of its caller
             { filename: at("src/modules/queues/mail/mail.queue.ts"), code: `${TYPEORM}export class MailQueue { enqueueMail(payload: object, tx: EntityManager): Promise<void> { return tx.query("select 1") } }` },
-            // the cli, the test world and a migration receive a connection or a runner by nature
+            // the cli and the test world receive a connection or a runner by nature
             { filename: MIGRATE, code: `${TYPEORM}export class Runner { run(source: DataSource) { return source.query("select 1") } }` },
             { filename: WORLD, code: `${TYPEORM}export class World { constructor(readonly source: DataSource) {} }` },
-            { filename: MIGRATION, code: `${TYPEORM}export class CreateOrders { up(runner: QueryRunner) { return runner.query("select 1") } }` },
-            // a class implementing typeorm's MigrationInterface is a migration wherever it sits (a fixture migration too)
-            { filename: FIXTURE, code: `import { MigrationInterface, QueryRunner } from "typeorm"\nexport class AddProbe implements MigrationInterface {\n up(runner: QueryRunner): Promise<void> { return runner.query("select 1").then(() => undefined) }\n down(runner: QueryRunner): Promise<void> { return runner.query("select 1").then(() => undefined) } }` },
             // a class with no persistence type anywhere
             { filename: MAPPER, code: "export class OrderMapper { map(row: { id: string }): string { return row.id } }" },
             // a class that only shares the name of the type
@@ -108,6 +107,9 @@ export const x = load` },
             { filename: at("src/modules/queues/mail/mail.store.ts"), code: wrapper, errors: [{ messageId: "repository" }] },
             // the shape of the census findings: a per-entity class whose methods take the manager
             { filename: REPOSITORY_FILE, code: wrapper, errors: [{ messageId: "repository" }] },
+            // a TypeORM migration class is no exception, in persistence/migrations/ or anywhere else: the schema changes by SQL files
+            { filename: MIGRATION, code: `${TYPEORM}export class CreateOrders { up(runner: QueryRunner) { return runner.query("select 1") } }`, errors: [{ messageId: "repository" }] },
+            { filename: MAPPER, code: MIGRATION_CLASS, errors: [{ messageId: "repository" }] },
             // whatever it is called
             { filename: MAPPER, code: `${TYPEORM}export class OrderReader { one(manager: EntityManager) { return manager.query("select 1") } }`, errors: [{ messageId: "repository" }] },
             { filename: MAPPER, code: `${TYPEORM}export class OrderStore { constructor(private readonly manager: EntityManager) {} }`, errors: [{ messageId: "repository" }] },

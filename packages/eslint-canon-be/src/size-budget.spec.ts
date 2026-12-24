@@ -40,15 +40,14 @@ test("be: a new file over the manifest budget is refused, in a product file and 
             { filename: at("src/modules/domain/budget-probe/budget-probe.service.ts"), code: lines(BUDGET) },
             // a declaration file carries no behaviour
             { filename: at("src/modules/domain/budget-probe/types.d.ts"), code: lines(BUDGET + 40) },
-            // a migration is append-only
-            { filename: at("src/modules/domain/budget-probe/persistence/migrations/1700000000000-init.ts"), code: lines(BUDGET + 40) },
         ],
         invalid: [
             { filename: at("src/modules/domain/budget-probe/budget-probe.service.ts"), code: lines(BUDGET + 1), errors: [{ messageId: "born" }] },
             { filename: at("src/modules/domain/budget-probe/budget-probe.service.spec.ts"), code: lines(BUDGET + 1), errors: [{ messageId: "born" }] },
             { filename: at("src/tests/e2e/budget-probe/budget-probe.e2e-spec.ts"), code: lines(BUDGET + 1), errors: [{ messageId: "born" }] },
             { filename: at("src/tests/fixtures/budget-probe.ts"), code: lines(BUDGET + 1), errors: [{ messageId: "born" }] },
-            // a file of the persistence slot that is not a migration is a source file
+            // every file of the persistence slot is a source file, whatever its name
+            { filename: at("src/modules/domain/budget-probe/persistence/migrations/1700000000000-init.ts"), code: lines(BUDGET + 40), errors: [{ messageId: "born" }] },
             { filename: at("src/modules/domain/budget-probe/persistence/budget-probe.sql.ts"), code: lines(BUDGET + 1), errors: [{ messageId: "born" }] },
         ],
     })

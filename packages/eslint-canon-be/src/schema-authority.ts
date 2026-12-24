@@ -11,7 +11,7 @@
  *     builder (`createSchemaBuilder()`, `.build()` of typeorm's `SchemaBuilder`); a `synchronize` key in the options of typeorm's
  *     `@Entity` (a per-entity switch is a second authority); a lifecycle hook (`onModuleInit`, `onApplicationBootstrap`) that
  *     writes rows through an `EntityManager` or `DataSource` (seeding is a cli command); a DDL statement in any string
- *     outside the migrations of `persistence/`; and an entity or migration glob. Only the cli (its migrate and seed commands) runs migrations and seeds.
+ *     of the back end (the schema changes by the SQL files of `db/migrations/<connection>/`); and an entity or migration glob. Only the cli (its migrate and seed commands) runs migrations and seeds.
  *     One declared exception: a root-package file hfs.json `sides.be.ddlRenderers` lists (the renderer a cli command uses to write NEW
  *     migration files) may hold DDL text, but only to build and return it: in that file a database client import (typeorm, pg, ...) and a
  *     `.query/.execute/.raw/.unsafe` call are refused, and a file outside the cli and the root packages that imports a symbol the
@@ -21,7 +21,7 @@
  *     a transport signature, the `execute` of a handler, or a `*.contracts.ts`, `*.command.ts` or `*.query.ts` file; and
  *     entity files that import `@nestjs/graphql` or `class-validator` (an entity never reaches a contract).
  *
- * Where a file lives is asked of the slot view (`be.persistence` and its `migrations/` folder, the transport slots),
+ * Where a file lives is asked of the slot view (the cli, the test world, the transport slots),
  * never of a path pattern.
  */
 import path from "node:path"
@@ -29,7 +29,7 @@ import ts from "typescript"
 import { isTransportSlot } from "./lib/transport-slots.ts"
 import { keyName, walk } from "./lib/ast.ts"
 import { hfsOf, inTestWorld } from "./lib/hfs.ts"
-import { baseName, isMigrationFile, packageOfFile } from "./lib/ports.ts"
+import { baseName, packageOfFile } from "./lib/ports.ts"
 import { resolveVariable } from "./lib/transactions.ts"
 import { inCli } from "./lib/persistence.ts"
 import { isPackageType, isTsNode, typed } from "./lib/types.ts"
@@ -183,7 +183,7 @@ export const noRuntimeSchema: RuleModule = {
             schemaBuilder: "`{{name}}` builds or logs the schema from the entity metadata at runtime. The schema changes by migration only.",
             entitySynchronize: "`synchronize` is set in the options of `@Entity`. A per-entity switch is a second schema authority next to the connection's literal `false`; delete the key.",
             bootSeed: "`{{hook}}` writes rows (`{{call}}`), so every process that composes this provider seeds at boot. Seeding is a cli command, run once per connection.",
-            ddl: "A schema-changing statement (`CREATE|ALTER|DROP ...`) outside `persistence/migrations/`. Schema-changing SQL belongs in a migration.",
+            ddl: "A schema-changing statement (`CREATE|ALTER|DROP ...`) in back-end source. The schema changes by SQL files alone: write it as `db/migrations/<connection>/<stamp>_<name>.sql`.",
             rendererClient: "A declared DDL renderer imports `{{source}}`, a database client. A renderer only builds DDL text and returns it; the cli writes it as a new migration file and the migrate command runs it.",
             rendererExecutes: "A declared DDL renderer calls `.{{name}}(...)`, which runs SQL text. A renderer only builds and returns DDL; it is never executed at run time.",
             rendererImported: "`{{name}}` is declared in a DDL renderer (hfs.json sides.be.ddlRenderers) and this file is neither the cli nor a root package. DDL text is rendered by the cli entities command and written as a new migration file, never reached from run-time code.",
@@ -194,7 +194,6 @@ export const noRuntimeSchema: RuleModule = {
         const filename = context.filename
         if (isDeclarationFile(filename)) return {}
         const hfs = hfsOf(context)
-        const migration = isMigrationFile(hfs, filename)
         const migrationHost = isMigrationHost(hfs, filename)
         const patterns = (hfs.ruleParams.ddlRenderers ?? []).map((entry) => entry.path)
         const renderer = patterns.length > 0 && matchesRenderer(hfs.relative(filename), patterns)
@@ -278,10 +277,10 @@ export const noRuntimeSchema: RuleModule = {
                 }
             },
             Literal(node) {
-                if (!migration && !renderer && typeof node.value === "string" && DDL.test(node.value)) context.report({ node, messageId: "ddl" })
+                if (!renderer && typeof node.value === "string" && DDL.test(node.value)) context.report({ node, messageId: "ddl" })
             },
             TemplateElement(node) {
-                if (!migration && !renderer && DDL.test(node.value.cooked ?? "")) context.report({ node, messageId: "ddl" })
+                if (!renderer && DDL.test(node.value.cooked ?? "")) context.report({ node, messageId: "ddl" })
             },
         }
     },

@@ -101,7 +101,7 @@ interface PropertySource {
   checker: TypeChecker;
 }
 
-/** A capability array (`<c>Entities` / `<c>Migrations`) a registration literal lists. */
+/** A capability's entity list (`<c>Entities`) a registration literal lists. */
 interface CapabilityArray {
   key: string;
   name: string;

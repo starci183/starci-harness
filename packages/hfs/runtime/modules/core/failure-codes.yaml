@@ -471,12 +471,11 @@ BE_CONNECTION_DUPLICATE:
   kind: check-finding
 
 BE_CONTEXT_COUPLING:
-  title: "Contexts are coupled by a relation, a foreign key or an import"
-  title_vi: "Các ngữ cảnh bị ghép với nhau bằng quan hệ, khóa ngoại hoặc import"
-  meaning_vi: "Các ngữ cảnh giới hạn chỉ liên lạc bằng sự kiện. Bộ kiểm tra thấy một quan hệ entity (OneToOne, OneToMany, ManyToOne, ManyToMany) trỏ sang entity của ngữ cảnh khác, một khóa ngoại (REFERENCES) trong migration trỏ sang bảng của ngữ cảnh khác, hoặc tệp của năng lực domain/projection import tệp của năng lực thuộc ngữ cảnh khác (entity, service hoặc SQL)."
+  title: "Contexts are coupled by a relation or an import"
+  title_vi: "Các ngữ cảnh bị ghép với nhau bằng quan hệ hoặc import"
+  meaning_vi: "Các ngữ cảnh giới hạn chỉ liên lạc bằng sự kiện. Bộ kiểm tra thấy một quan hệ entity (OneToOne, OneToMany, ManyToOne, ManyToMany) trỏ sang entity của ngữ cảnh khác, hoặc tệp của năng lực domain/projection import tệp của năng lực thuộc ngữ cảnh khác (entity, service hoặc SQL)."
   causes_vi:
     - "@ManyToOne(() => UserEntity) từ entity của order sang entity của identity"
-    - "Migration tạo FOREIGN KEY ... REFERENCES users trên bảng của ngữ cảnh khác"
     - "Service của order import service của identity để lấy dữ liệu người dùng"
   nextStep_vi: "Giữ id của ngữ cảnh kia như một cột thường, không quan hệ và không khóa ngoại; dữ liệu cần dùng thì giữ bản sao cục bộ do reactor cập nhật từ sự kiện của ngữ cảnh đó, hoặc đọc một projection trong modules/projections/<tên>. Sửa theo thông báo của bộ kiểm tra và mục của luật trong BE-CONVENTION; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
@@ -1243,17 +1242,17 @@ BE_RETURN_TYPE:
 BE_SCHEMA_AUTHORITY:
   title: "Schema defined at runtime"
   title_vi: "Schema được định nghĩa lúc chạy"
-  meaning_vi: "Một tệp để tiến trình đang chạy quyết định schema: một đối tượng tùy chọn của DataSource hoặc TypeORM không ghi literal synchronize: false, synchronize khác false, gọi dataSource.synchronize() hoặc dropDatabase(), có khóa migrationsRun (cấm dưới mọi dạng), gọi runMigrations() ngoài cli (lệnh migrate của apps/cli) và test world, dropSchema khác false, dựng schema bằng createSchemaBuilder()/build(), khóa synchronize trong tùy chọn của @Entity, hook onModuleInit/onApplicationBootstrap ghi dữ liệu qua EntityManager hoặc DataSource (seed chỉ chạy bằng một lệnh cli), chuỗi DDL (CREATE/ALTER/DROP TABLE, INDEX, TYPE, SCHEMA, EXTENSION, TRIGGER, FUNCTION, ADD/DROP CONSTRAINT...) ngoài persistence/migrations/, hoặc tìm entity và migration bằng glob. Schema chỉ đổi bằng migration do lệnh cli migrate chạy."
+  meaning_vi: "Một tệp để tiến trình đang chạy quyết định schema: một đối tượng tùy chọn của DataSource hoặc TypeORM không ghi literal synchronize: false, synchronize khác false, gọi dataSource.synchronize() hoặc dropDatabase(), có khóa migrationsRun (cấm dưới mọi dạng), gọi runMigrations() ngoài cli (lệnh migrate của apps/cli) và test world, dropSchema khác false, dựng schema bằng createSchemaBuilder()/build(), khóa synchronize trong tùy chọn của @Entity, hook onModuleInit/onApplicationBootstrap ghi dữ liệu qua EntityManager hoặc DataSource (seed chỉ chạy bằng một lệnh cli), chuỗi DDL (CREATE/ALTER/DROP TABLE, INDEX, TYPE, SCHEMA, EXTENSION, TRIGGER, FUNCTION, ADD/DROP CONSTRAINT...) trong mã của back end, hoặc tìm entity và migration bằng glob. Schema chỉ đổi bằng migration do lệnh cli migrate chạy."
   causes_vi:
     - "new DataSource({ type: 'postgres' }) không ghi synchronize: false"
     - "synchronize: true, hoặc đọc từ biến môi trường"
-    - "Chuỗi DDL trong .query ngoài migration"
+    - "Chuỗi DDL trong mã của back end"
     - "dropSchema: true, hoặc dataSource.createSchemaBuilder().build() lúc chạy"
     - "@Entity({ synchronize: false }): công tắc riêng cho từng entity"
     - "onModuleInit ghi dữ liệu bằng entityManager.save/insert/query INSERT: seed lúc khởi động ở mọi tiến trình"
     - "dataSource.runMigrations() gọi ngoài cli (lệnh migrate của apps/cli)"
     - "entities hoặc migrations khai bằng đường dẫn có ký tự *"
-  nextStep_vi: "Viết một migration trong persistence/migrations/ của capability sở hữu bảng và liệt kê entity, migration tường minh; sửa theo thông báo của bộ kiểm tra."
+  nextStep_vi: "Viết thay đổi schema thành tệp SQL db/migrations/<connection>/<stamp>_<name>.sql và liệt kê entity tường minh; sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
 BE_SCHEMA_BOUNDED:
@@ -1267,9 +1266,9 @@ BE_SCHEMA_BOUNDED:
   kind: check-finding
 
 BE_SCHEMA_OWNER:
-  title: "Entities and migrations live in the owning capability's `persistence/`"
-  title_vi: "Entity hoặc migration sai chủ"
-  meaning_vi: "Entity/migration `<file>` không nằm dưới `persistence/` của capability sở hữu (hoặc sai tên)."
+  title: "Entities live in the owning capability's `persistence/`, migrations in `db/migrations/`"
+  title_vi: "Entity sai chủ, hoặc migration nằm trong back end"
+  meaning_vi: "Entity `<file>` không nằm dưới `persistence/entities/` của capability sở hữu, hoặc `<file>` là migration viết bằng TypeScript: schema chỉ đổi bằng tệp SQL trong `db/migrations/<connection>/`."
   causes_vi:
     - "Vi phạm luật R35: Entity nằm trong `<capability>/persistence/entities/` của capability sở hữu bảng, `entities/index.ts` khai báo mảng `<c>Entities` và `platform/database/entities.ts` đặt tên nó trong danh sách `<NAME>_ENTITIES` của cơ sở dữ liệu của nó (`CORE_ENTITIES` cho cơ sở dữ liệu `core`); capability thuộc đúng một cơ sở dữ liệu khai trong `hfs.json` databases ở mọi app (trừ năng lực nền tảng theo kết nối của perConnection: event-bus, inbox, jobs, http-security; danh sách này chỉ harness giữ, hfs.json không mở rộng được), và mọi `InjectEntityManagerOf(\"<tên>\")` trong capability phải là cơ sở dữ liệu ấy; `index.ts` của owner export `<c>Entities`, app compose."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."

@@ -78,7 +78,6 @@ export interface SourceShapeHelpers {
   graphqlEnumRegistration: (config: ArchitectureConfig, context: TypeContext, sourceFile: SourceFile, call: CallExpression, namingReasons: string[], violations: Violation[]) => void;
   selectedCallKind: (ts: TypeScriptApi, checker: TypeChecker, call: CallExpression, targets: Map<TsSymbol, string>) => string | null;
   callsNamedHelper: (ts: TypeScriptApi, checker: TypeChecker, call: CallExpression, name: string) => boolean;
-  implementsFramework: (ts: TypeScriptApi, checker: TypeChecker, declaration: ClassDeclaration, targets: Map<TsSymbol, string>, name: string) => boolean;
   implementedPortNames: (ts: TypeScriptApi, checker: TypeChecker, declaration: ClassDeclaration) => string[];
   decoratorKind: (ts: TypeScriptApi, checker: TypeChecker, decorator: Decorator, targets: Map<TsSymbol, string>) => string | null;
   SOURCE_LAYOUT_RULE_ID: string;
@@ -215,7 +214,7 @@ function reportFeatureSchemaPlacement(h: SourceShapeHelpers, info: SourceInfo, s
   const { SOURCE_LAYOUT_RULE_ID } = h;
   const { config, sourceFile, role, persistencePath } = info;
   if (persistencePath) state.violations.push(violation(config, sourceFile, sourceFile, SOURCE_LAYOUT_RULE_ID,
-    'Migration source cannot be owned by a feature; place it under the declared persistence module.'));
+    'The schema changes by SQL files alone; write this migration as db/migrations/<connection>/<stamp>_<name>.sql and delete the file.'));
   if (role.role === 'entity') state.violations.push(violation(config, sourceFile, sourceFile, SOURCE_LAYOUT_RULE_ID,
     'Entity source cannot be owned by a feature; place schema under the declared persistence module.'));
 }
@@ -228,18 +227,16 @@ function reportFeatureLayout(h: SourceShapeHelpers, info: SourceInfo, state: Sha
 }
 
 function inspectClassPlacement(h: SourceShapeHelpers, info: SourceInfo, declaration: ClassDeclaration, kinds: string[], state: ShapeState): void {
-  const { implementsFramework, SOURCE_LAYOUT_RULE_ID } = h;
-  const { config, context, sourceFile, featureRoot, inTransport, directories, transportIndex, checker, framework } = info;
-  const { ts } = context;
+  const { SOURCE_LAYOUT_RULE_ID } = h;
+  const { config, sourceFile, featureRoot, inTransport, directories, transportIndex } = info;
   const graphQlDto = kinds.some(kind => kind === 'ArgsType' || kind === 'InputType' || kind === 'ObjectType');
   if (graphQlDto && (!featureRoot || !inTransport || directories[transportIndex + 1] !== 'graphql')) {
     state.violations.push(violation(config, sourceFile, declaration.name ?? declaration, SOURCE_LAYOUT_RULE_ID,
       'GraphQL DTO classes belong under a feature transport/graphql/ boundary.'));
   }
-  const persistenceSchema = kinds.includes('Entity') || kinds.includes('ViewEntity')
-    || implementsFramework(ts, checker, declaration, framework.bySymbol, 'MigrationInterface');
+  const persistenceSchema = kinds.includes('Entity') || kinds.includes('ViewEntity');
   if (persistenceSchema && featureRoot) state.violations.push(violation(config, sourceFile, declaration.name ?? declaration, SOURCE_LAYOUT_RULE_ID,
-    'TypeORM entities and migrations cannot be owned by a feature; place schema under its declared persistence module.'));
+    'TypeORM entities cannot be owned by a feature; place them under the declared persistence module.'));
 }
 
 function inspectClassName(h: SourceShapeHelpers, info: SourceInfo, declaration: ClassDeclaration, state: ShapeState): void {
