@@ -10426,6 +10426,14 @@
         color: var(--grammar-tone-soft-foreground) !important;
     }
 
+    /* On a border or wire the chip stands on its own surface mask, a neutral ground: its words and glyph read the tone itself. */
+    .grammar-common-root:not([data-grammar-family="offset-pop"]) [data-component="Badge"][data-grammar-on-edge="true"]:not([data-grammar-on-accent])[data-tone="accent"] { color: var(--accent) !important; --starci-core-soft-ink: initial; }
+    .grammar-common-root:not([data-grammar-family="offset-pop"]) [data-component="Badge"][data-grammar-on-edge="true"]:not([data-grammar-on-accent])[data-tone="info"] { color: var(--info) !important; --starci-core-soft-ink: initial; }
+    .grammar-common-root:not([data-grammar-family="offset-pop"]) [data-component="Badge"][data-grammar-on-edge="true"]:not([data-grammar-on-accent])[data-tone="success"] { color: var(--success) !important; --starci-core-soft-ink: initial; }
+    .grammar-common-root:not([data-grammar-family="offset-pop"]) [data-component="Badge"][data-grammar-on-edge="true"]:not([data-grammar-on-accent])[data-tone="warning"] { color: var(--warning) !important; --starci-core-soft-ink: initial; }
+    .grammar-common-root:not([data-grammar-family="offset-pop"]) [data-component="Badge"][data-grammar-on-edge="true"]:not([data-grammar-on-accent])[data-tone="danger"] { color: var(--danger) !important; --starci-core-soft-ink: initial; }
+    .grammar-common-root:not([data-grammar-family="offset-pop"]) [data-component="Badge"][data-grammar-on-edge="true"]:not([data-grammar-on-accent])[data-grammar-tone-custom="true"]:not([data-loading="true"]) { color: var(--grammar-tone) !important; --starci-core-soft-ink: initial; }
+
     [data-component="Badge"][data-grammar-on-accent]{
         border-color: transparent !important;
         background: var(--accent-foreground) !important;
