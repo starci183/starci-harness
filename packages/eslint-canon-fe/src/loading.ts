@@ -134,7 +134,7 @@ export const noRestingBranchAtCallSite = defineRule({
         if (!WAITING_FLAG.test(test)) return
         const left = armName(node.consequent)
         const right = armName(node.alternate)
-        // Both arms must be real elements AND differ. `null` on one side is contexts/ui/state/loading.choose.shape.yaml - a control
+        // Both arms must be real elements AND differ. `null` on one side is contexts/ui/state/absent.yaml - a control
         // that has nowhere to go yet - and that is correct rather than a second tree.
         if (!left || !right || left === right) return
         context.report({ node, messageId: "branch", data: { flag: test.trim().slice(0, 40) } })

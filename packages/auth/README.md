@@ -92,7 +92,7 @@ const registered = registerApiKey(await readApiKeyText(process.stdin)) // { id, 
 | register | `registerApiKey(text, { prefix? })` keeps the id and the hash of a given key (the newline of a pipe trimmed); `readApiKeyText(stream)` reads it from stdin, bounded; any other text is `PASSPORT_API_KEY_MALFORMED` (invalid), whose context never holds it |
 
 What the key may do (scopes, a holder's role, the workspace a call acts for, a rate) is the app's: it maps the principal's `scope`
-and judges it after `authenticate`, in its `CredentialAuthenticator` behind `@Credential({ kind: "api-key" })` (`contexts/code/be/api-auth/default-deny.yaml`).
+and judges it after `authenticate`, in its `CredentialAuthenticator` behind `@Credential({ kind: "api-key" })` (`contexts/code/be/api-auth/api-key.yaml`).
 
 ## The back end: an external OIDC provider
 

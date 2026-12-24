@@ -20,7 +20,7 @@ export interface SpecRole {
     readonly slots?: readonly string[]
     readonly exempt?: readonly string[]
     readonly optional?: boolean
-    /** The spec is a size split, `<name>.<role>.<facet>.spec.ts`, of the main spec `<name>.<role>.spec.ts` (contexts/code/be/test/place.yaml). */
+    /** The spec is a size split, `<name>.<role>.<facet>.spec.ts`, of the main spec `<name>.<role>.spec.ts` (contexts/code/be/test/unit-owed.yaml). */
     readonly split?: boolean
 }
 

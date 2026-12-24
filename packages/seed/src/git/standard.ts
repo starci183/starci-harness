@@ -9,7 +9,7 @@ import type { Runner } from "./driver.ts"
 import { createGitDriver } from "./driver.ts"
 
 /**
- * The adapter of a seed-standard repository (contexts/project/data/seed-copies.yaml): a standard whose content is awkward to author as JSON
+ * The adapter of a seed-standard repository (contexts/project/data/raw-adapter.yaml): a standard whose content is awkward to author as JSON
  * records keeps what people write in `raw/` and an `adapter/` whose `convert(rawDir)` turns it into entries; this file
  * writes those entries through the one git driver into the standard layout (`manifest.json`, `data/`, `blobs/`,
  * `index/`), so an adapter never writes a copy file itself.

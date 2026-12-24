@@ -4,7 +4,7 @@
  *   node --test src/loading.spec.ts
  *
  * The case that decides whether these rules are liveable is the `null` arm. A control that has
- * nowhere to go YET is drawn as nothing on purpose - contexts/ui/state/loading.choose.shape.yaml - and a rule that read that as a
+ * nowhere to go YET is drawn as nothing on purpose - contexts/ui/state/absent.yaml - and a rule that read that as a
  * second tree would fire on the correct shape, which is how a rule earns a blanket disable.
  */
 import assert from "node:assert/strict"
@@ -81,7 +81,7 @@ test("contexts/ui/state/loading.choose.shape.yaml: a waiting flag never picks be
       { filename: BLOCK, code: "const E = () => <Avatar props={{ name }} isLoading={isLoading} />" },
       // the same component on both sides is the honest form
       { filename: BLOCK, code: "const E = () => isLoading ? <Row props={a} /> : <Row props={b} />" },
-      // contexts/ui/state/loading.choose.shape.yaml: a control with nowhere to go yet is drawn as nothing, on purpose
+      // contexts/ui/state/absent.yaml: a control with nowhere to go yet is drawn as nothing, on purpose
       { filename: BLOCK, code: "const E = () => isLoading ? null : <SeeMoreLink props={p} />" },
       // a flag that is not about waiting is not this rule's business
       { filename: BLOCK, code: "const E = () => isOwnRow ? <Mine /> : <Theirs />" },

@@ -31,7 +31,7 @@ test("the UI rules are registered universally at error", () => {
   }
 });
 
-test(`contexts/ui/structure/action/link-or-button.yaml: application selectors cannot restyle Grammar internals`, () => {
+test(`contexts/ui/structure/space/who-writes.yaml: application selectors cannot restyle Grammar internals`, () => {
     assert.doesNotThrow(() => slotTester().run(
       "no-grammar-internal-selector",
       noGrammarInternalSelector,

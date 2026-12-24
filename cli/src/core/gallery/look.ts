@@ -20,7 +20,7 @@ import { appRootAbove, appStore } from "../app/hfs.js"
 /** The app's own declaration of how its running stack is looked at: `gallery/look.json` (contexts/media/ui-change/look-on-dev.yaml). */
 export const LOOK_CONFIG = "gallery/look.json"
 
-/** The widths of a look by default: the two of every gallery shot (contexts/media/gallery/app.yaml). */
+/** The widths of a look by default: the two of every gallery shot (contexts/media/gallery/what-to-save.yaml). */
 export const DEFAULT_WIDTHS: readonly number[] = [1440, 390]
 
 /** The viewport height of each width; a look is a full-page shot, so the height only decides what the first paint sees. */

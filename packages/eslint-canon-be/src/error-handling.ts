@@ -12,7 +12,7 @@
  *     and also lets a throw escape is refused as a double log, since the base or the global filter logs it again.
  *   - `replacement-throw-carries-cause` (R108 `BE_ERROR_CAUSE_DROPPED`) refuses a `throw` that escapes a `catch` (or a
  *     promise `.catch` handler) and neither rethrows the caught value nor carries it: the replacement capability error
- *     takes the exact caught value as `cause` (contexts/code/be/error/log.yaml). A value the rule cannot see through (a parameter, a call that
+ *     takes the exact caught value as `cause` (contexts/code/be/error/catch.yaml). A value the rule cannot see through (a parameter, a call that
  *     is handed the caught value) counts as carrying, so a kept cause is never reported.
  *   - `error-home` keeps every error class where its owner is: a class that derives from `DomainError` is declared only in
  *     `errors/<capability>.error.ts` of its own owner (a root workspace package places its errors freely), and a class that derives from the built-in `Error` some other way
@@ -191,7 +191,7 @@ const throwCarriesCaught = (sourceCode: Readonly<TSESLint.SourceCode>, argument:
     return false
 }
 
-/** A catch that replaces the caught failure passes the caught value on as the replacement's `cause` (contexts/code/be/error/log.yaml). */
+/** A catch that replaces the caught failure passes the caught value on as the replacement's `cause` (contexts/code/be/error/catch.yaml). */
 export const replacementThrowCarriesCause: RuleModule = {
     meta: {
         type: "problem",

@@ -37,7 +37,7 @@ test("TYPE-1: no raw font utility or inline font style", () => {
   })
 })
 
-test("contexts/media/brand/typeface-module.yaml: no component or page names a font family", () => {
+test("contexts/media/brand/typeface-name.yaml: no component or page names a font family", () => {
   assert.doesNotThrow(() => {
     tester.run("no-raw-font", noRawFont, {
       valid: [

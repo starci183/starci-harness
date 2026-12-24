@@ -9,7 +9,7 @@ import { hostAgeIdentity } from "../config/secret-env.js"
  * (@starci/hfs secret-store `writeSecret`, secret-sops `defaultSops`). Values are opened in memory and handed to the caller only.
  */
 
-/** The keys a server's sealed file holds; the login names are those of contexts/project/secrets/sealed-form.yaml (SEALED_SSH_KEYS of @starci/hfs stack/remote). */
+/** The keys a server's sealed file holds; the login names are those of contexts/project/secrets/deploy-transport.yaml (SEALED_SSH_KEYS of @starci/hfs stack/remote). */
 export const SERVER_KEYS = { user: "VPS_USER", privateKey: "privateKey", knownHosts: "knownHosts", tunnelId: "tunnelId", tunnelToken: "tunnelToken" } as const
 
 /** The keys of the owner's Cloudflare file. */

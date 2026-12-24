@@ -36,7 +36,7 @@ failure codes and English guidance for the catalogued rules.
 tree. `starciTypedSourceConfig({ root })` provides the shared typed, React Hooks and Sonar
 configuration for source that has not adopted the product composition laws.
 
-The [surface composition law](docs/surface-rules.md) (R318) holds `contexts/ui/judge/source/layers.yaml` for every
+The [surface composition law](docs/surface-rules.md) (R318) holds `contexts/ui/structure/surface/box-by-hand.yaml` for every
 family that publishes the shared HeroUI surface and field API: `no-app-surface-paint` keeps surface paint in Grammar (`FE_GRAMMAR_LAYOUT_ONLY`) and
 `no-hand-built-panes` refuses a multi-pane frame drawn by hand, a vertical divider as a column seam or
 columns inside a joined card, where `PaneGrid` owns both (`FE_HAND_BUILT_PANES`), and

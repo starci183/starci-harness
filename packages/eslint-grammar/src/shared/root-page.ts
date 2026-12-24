@@ -1,5 +1,5 @@
 /**
- * The one-level connected page composition of contexts/code/fe/function/split-unit.yaml / R325. The selected
+ * The one-level connected page composition of contexts/code/fe/function/page-root.yaml / R325. The selected
  * canonical catalog owns renderer spellings; this reader owns the source proof.
  * No app setting, component name or unused JSX grants a block a content door.
  */

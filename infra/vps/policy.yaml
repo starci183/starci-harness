@@ -1,6 +1,6 @@
 # The managed-VPS policy, read by cli/src/core/infra/policy.ts (`starci vps add|up|doctor|bootstrap|grant|revoke|domain|cloudflare`).
 # The owner's fleet of servers is managed centrally from the harness host; a project's own deploy access to one of them stays
-# in that project (contexts/project/secrets/sealed-form.yaml `vps` member), handed out by `starci vps grant` (contexts/machine/server.yaml).
+# in that project (contexts/project/secrets/deploy-transport.yaml `vps` member), handed out by `starci vps grant` (contexts/machine/server.yaml).
 #
 # This file is POLICY ONLY. The harness repository is public: no host, IP, port, user name or secret is ever written here or in
 # any tracked file. The inventory (one `<id>.yaml` and one sealed `<id>.enc.yaml` per server) lives in `inventory.dir`, which
@@ -79,7 +79,7 @@ docker:
   repository:
     debian: https://download.docker.com/linux
     rhel: https://download.docker.com/linux
-# `vps up`: a one-manager swarm advertised on the server's own address; more nodes are a design of their own (contexts/project/stacks/unit-kinds.yaml).
+# `vps up`: a one-manager swarm advertised on the server's own address; more nodes are a design of their own (contexts/project/stacks/single-vps.yaml).
 swarm:
   advertise: host
   autolock: false
@@ -149,7 +149,7 @@ grant:
   userPrefix: deploy-
   keyType: ed25519
   groups: [docker]
-  # The sealed member of the app that receives VPS_HOST, VPS_USER, privateKey and knownHosts (contexts/project/secrets/sealed-form.yaml, SEALED_SSH_KEYS).
+  # The sealed member of the app that receives VPS_HOST, VPS_USER, privateKey and knownHosts (contexts/project/secrets/deploy-transport.yaml, SEALED_SSH_KEYS).
   member: vps
 # Server health. Failed SSH logins: `vps doctor` warns from failedLoginsAlert on, counted over failedLoginsHours. Disk and memory: the thresholds of the
 # monitoring stack's alerts and of its bot.

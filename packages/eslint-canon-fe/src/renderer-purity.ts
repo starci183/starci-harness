@@ -148,7 +148,7 @@ const rendererPurity = defineRule<Id>({
     type: "problem",
     docs: { description: "RENDERER-PURITY-1: a renderer (.tsx) of a root package holds presentation only; data computation, aggregation, date math, domain rules and mutations live in measured .ts." },
     schema: [],
-    messages: Object.fromEntries(Object.entries(MESSAGES).map(([id, message]) => [id, `FE_RENDERER_LOGIC: ${message}; move it into a measured .ts module the renderer calls (contexts/code/be/test/coverage.yaml, contexts/code/fe/folder/package-draws.yaml) and let the renderer map, choose and format.`])) as Record<Id, string>,
+    messages: Object.fromEntries(Object.entries(MESSAGES).map(([id, message]) => [id, `FE_RENDERER_LOGIC: ${message}; move it into a measured .ts module the renderer calls (contexts/code/be/test/coverage.yaml, contexts/code/fe/folder/package-renderer.yaml) and let the renderer map, choose and format.`])) as Record<Id, string>,
   },
   create(context) {
     if (!isRootPackageRenderer(context.filename)) return {}

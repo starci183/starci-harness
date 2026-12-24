@@ -289,7 +289,7 @@ Before it starts jest the verb asks the preset's `preflight` (`@starci/jest-pres
 
 A live suite using `useSandbox(...)` reads its declared keys from sealed members under `.starcistacks/<env>/<stack>/secrets`
 in the checkout the suite runs in. The CLI uses the same decryption code as `app secret materialize`
-and the age identity found from the app's main checkout in the order of `contexts/project/secrets/sealed-form.yaml`, and
+and the age identity found from the app's main checkout in the order of `contexts/project/secrets/identity-lookup.yaml`, and
 hands them to that test run's child environment alone (`core/testing/custody.ts`): never a file, an argument or a log, and
 every handed value is scrubbed from the run's output before it becomes evidence. The keys are read from each
 `useSandbox(...)` call's options with the TypeScript compiler (the app's, else the CLI's): a literal array of strings, or

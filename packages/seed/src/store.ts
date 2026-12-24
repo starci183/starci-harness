@@ -40,7 +40,7 @@ export interface ImportOptions {
     /**
      * `merge`: create and update by natural key, remove nothing. `mirror`: also remove the keys of the selected sets the
      * entries lack. A mirror is destructive: its caller refuses it without a verified copy of the target younger than the
-     * declared maximum age (the reset rule of contexts/project/stacks/operations.yaml).
+     * declared maximum age (the reset rule of contexts/project/stacks/database-reset.yaml).
      */
     readonly mode: "merge" | "mirror"
     /** The narrowing the import writes into, e.g. the workspace a seed is applied to. */

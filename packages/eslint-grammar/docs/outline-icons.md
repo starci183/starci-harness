@@ -1,6 +1,6 @@
 # Icons are outline only
 
-Law module: `outline-icons.ts`. Finding code: `FE_OUTLINE_ICONS_ONLY`. Knowledge: `contexts/ui/use/card/lone-icon.yaml`.
+Law module: `outline-icons.ts`. Finding code: `FE_OUTLINE_ICONS_ONLY`. Knowledge: `contexts/grammar/rule/icon/icon.filled.yaml`.
 
 Never a filled or solid icon. An icon that stands alone as the mark of a row, a card, an empty state or a graph step sits in an icon tile (a soft-tone square holding an outline icon); an icon inline with text (a status beside a label, a search field, a button start icon, a link arrow, meta) is a plain outline icon at text size with no tile; a status is a tone-coloured outline icon with no tile.
 

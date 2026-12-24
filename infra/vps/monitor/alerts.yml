@@ -3,7 +3,7 @@
 # exporter's server down or near its limit, slow queries (only where pg_stat_statements is collected), the edge's 5xx rate; and by component
 # the host short of memory, disk or CPU (the health thresholds of the VPS policy), a service near its memory limit or restarting in a loop, a probe failing or a
 # certificate expiring. A rule whose metric no target serves stays silent. Alertmanager sends them to each app's own bot (contexts/machine/monitoring/alert-bot.yaml);
-# a `threshold` annotation is the limit the monitor bot shows beside the value (contexts/machine/monitoring/bot-runtime.yaml).
+# a `threshold` annotation is the limit the monitor bot shows beside the value (contexts/machine/monitoring/bot-alert-message.yaml).
 groups:
   - name: targets
     rules:

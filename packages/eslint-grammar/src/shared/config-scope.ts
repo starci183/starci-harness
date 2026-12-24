@@ -43,7 +43,7 @@ export const PACKAGE_IGNORED = Object.freeze(["**/node_modules/**", "**/.next/**
 /**
  * A front-end flat config (the canon's or a Grammar family's) narrowed to the front-end files of the root workspace packages of an app: the
  * very rules of the fe side over every `.tsx` file of a package and over the slots the project declares `lint: "fe"` (`ext/manifest.json`
- * `packages`, contexts/lane/lint/own-rules.yaml). No folder name of a package is known here: the first slot that holds a file decides, so a back-end slot
+ * `packages`, contexts/lane/lint/package-slots.yaml). No folder name of a package is known here: the first slot that holds a file decides, so a back-end slot
  * declared before a front-end slot it lies in is left to the back-end canon. The global ignore block becomes the package one. The config is
  * read, never changed.
  *

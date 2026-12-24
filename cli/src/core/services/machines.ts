@@ -53,7 +53,7 @@ const hostSettingsSchema = z.strictObject({
 
 /**
  * A branch a lane may land into (contexts/lane/branch/integration-branch.yaml): `dev`, or an integration branch a repository's lanes land into
- * instead (`dev2`), which reaches `dev` only by `starci lane promote`. Never `main`, which moves only by a release (contexts/lane/branch/app-branches.yaml).
+ * instead (`dev2`), which reaches `dev` only by `starci lane promote`. Never `main`, which moves only by a release (contexts/lane/branch/main-moves.yaml).
  */
 export const landBranchSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9._-]+)*$/u, "a branch name").refine((name) => name !== "main" && !name.startsWith("lane/"), "main moves only by a release and lane/* are the lanes' own branches")
 

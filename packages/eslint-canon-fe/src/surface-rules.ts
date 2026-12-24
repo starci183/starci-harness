@@ -1,4 +1,4 @@
-/** Grammar owns surface nesting, the single content edge of a panel list (contexts/ui/judge/source/layers.yaml) and the column seams of a pane frame (PaneGrid). */
+/** Grammar owns surface nesting, the single content edge of a panel list (contexts/ui/structure/surface/layers.yaml) and the column seams of a pane frame (PaneGrid). */
 import { attributeValue, stringOf, walk } from "./lib/ast.ts"
 import { importOf, patternPath, unwrap, variableOf } from "./lib/bindings.ts"
 import { typedClassStrings, typedPropertyStrings } from "./lib/typed-class-values.ts"

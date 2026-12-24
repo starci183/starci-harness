@@ -1,5 +1,5 @@
 /**
- * Alertmanager's notifications as the monitor bot posts them (contexts/machine/monitoring/bot-runtime.yaml). Alertmanager keeps the routing of contexts/machine/monitoring/alert-bot.yaml
+ * Alertmanager's notifications as the monitor bot posts them (contexts/machine/monitoring/bot-alert-message.yaml). Alertmanager keeps the routing of contexts/machine/monitoring/alert-routes.yaml
  * (an app's alerts to its environment's receiver, a host alert to one receiver of every app once) and the grouping (one notification per
  * group, repeated at most every repeat_interval); with the bot on, each receiver is a webhook to the bot's slot instead of a telegram_config,
  * so the bot posts the group with its buttons: the related command, the chart, and for an app alert a silence of 1 hour, confirmed by an

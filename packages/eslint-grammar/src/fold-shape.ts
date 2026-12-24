@@ -7,7 +7,7 @@ import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Context, FunctionNode, Node } from "./lib/types.ts"
 
 /**
- * THE FOLD SHAPE (FOLD-SHAPE; `contexts/ui/structure/fold/part-place.yaml`). Only the parts of
+ * THE FOLD SHAPE (FOLD-SHAPE; `contexts/ui/structure/fold/`). Only the parts of
  * the law that the source states are judged:
  *
  *   - `summary`: an item of a Grammar `Accordion` with no `summary`, or a statically empty one (`null`, `undefined`,
@@ -481,7 +481,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "fold-shape": foldShape,
 }
 
-defineFamilyRules(rules, "contexts/ui/structure/fold/part-place.yaml")
+defineFamilyRules(rules, "contexts/ui/structure/fold/closed-row.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

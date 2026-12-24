@@ -1,6 +1,6 @@
 // The shared monitoring stack rendered without a server: the default components' files hold every token filled, the generic alerts of
 // the house standard (replicas, postgres, redis, the edge's 5xx rate, a probe failing 2 minutes, the host thresholds of infra/vps/policy.yaml
-// health), the swarm-tasks and edge jobs, logs kept 7 days; and the alert routing of contexts/machine/monitoring/alert-bot.yaml: each app's own bot, read from
+// health), the swarm-tasks and edge jobs, logs kept 7 days; and the alert routing of contexts/machine/monitoring/alert-routes.yaml: each app's own bot, read from
 // its sealed alert member on the server, host alerts to every app's bot once, the rest held behind a null receiver; never the harness bot.
 // Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
@@ -204,7 +204,7 @@ void test("the monitor bot runs by default only where an app has a bot ready; Al
     const files = render({ target: { kind: "server", server }, alertBots: bots })
     const manager = parse(files["alertmanager.yml"] ?? "") as { route: { routes: { matchers: string[]; receiver: string; continue?: boolean }[] }; receivers: { name: string; webhook_configs?: { url: string; send_resolved: boolean }[] }[] }
     assert.equal(files["alertmanager.yml.tmpl"], undefined, "Alertmanager's file is whole here")
-    assert.deepEqual(manager.route.routes.filter((route) => route.matchers[0] === 'stack=""').map((route) => [route.receiver, route.continue]), [["nivo-staging-app", true], ["next-prod-app", true]], "the routing of contexts/machine/monitoring/alert-bot.yaml is the same")
+    assert.deepEqual(manager.route.routes.filter((route) => route.matchers[0] === 'stack=""').map((route) => [route.receiver, route.continue]), [["nivo-staging-app", true], ["next-prod-app", true]], "the routing of contexts/machine/monitoring/alert-routes.yaml is the same")
     assert.deepEqual(manager.receivers.find((receiver) => receiver.name === "next-prod-app")?.webhook_configs, [{ url: `http://${policy.monitor.stack}_monitor-bot:9095/alert/2`, send_resolved: true, max_alerts: 20 }])
     const config = files["monitor-bot/config.json.tmpl"] ?? ""
     assert.match(config, /"owner": "starci183",/, "the bot learns the chat of the owner username")

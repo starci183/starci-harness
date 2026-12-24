@@ -13,7 +13,7 @@
  * `settings.starci.hfs` - the slot view each path-scoped rule asks instead of a path pattern.
  *
  * NO RULE IS OFF. A rule that catches a real bug or holds the architecture (un-awaited promises, unsafe any, layer imports, feature-thin R203,
- * unused code) ships `error` and blocks a land; a pure style rule (`STYLE`, contexts/lane/lint/audit-exception.yaml) ships `warn`: reported and counted
+ * unused code) ships `error` and blocks a land; a pure style rule (`STYLE`, contexts/lane/lint/rule-level.yaml) ships `warn`: reported and counted
  * by `starci app check --gate lint`, never failing it. The factory refuses a recommendation in which any rule is at another level than that, so a
  * rule cannot be published weakened and still look adopted. The factory takes no rule overrides, globs or ignores: there is no parameter through
  * which a repository could weaken the canon.
@@ -48,7 +48,7 @@ export const IGNORED = Object.freeze(["dist/**", "coverage/**", "**/node_modules
 const ROOT_SCRIPTS = Object.freeze(["*.js", "*.mjs", "*.cjs"])
 
 /**
- * The style rules of the canon (contexts/lane/lint/audit-exception.yaml), each with why it is form and not a bug: they ship at `warn`. Every other rule
+ * The style rules of the canon (contexts/lane/lint/rule-level.yaml), each with why it is form and not a bug: they ship at `warn`. Every other rule
  * of the canon and every borrowed rule ships at `error`. A rule joins this list only when breaking it changes no behaviour and no boundary.
  */
 export const STYLE: Readonly<Record<string, string>> = Object.freeze({
@@ -166,7 +166,7 @@ export const PACKAGE_IGNORED = Object.freeze(["**/dist/**", "**/coverage/**", "*
  * The flat config of the back-end files of the root workspace packages of an app: the config of a back end, with the files narrowed to
  * `packages/<pkg>/src/**`. Which files are the front end's is the project's declaration, never a folder name this canon knows: a slot of
  * `ext/manifest.json` `packages` with `lint: "fe"` is left to the front-end canon, and the first slot that holds a file decides
- * (`hfs.packageLint`, contexts/lane/lint/own-rules.yaml), so a back-end slot declared before a front-end slot it lies in stays back end. A package the project
+ * (`hfs.packageLint`, contexts/lane/lint/package-slots.yaml), so a back-end slot declared before a front-end slot it lies in stays back end. A package the project
  * does not declare is back end whole. It is the very rule set of the be side, over the package view of the app root (`loadPackagesHfs`). A nivoos package the project
  * declares (`hfs.packageLint.nivoos`) is judged by the SDK authoring profile, which keeps the rule set but the rules lib/nivoos-profile.ts relaxes, each with its reason.
  *

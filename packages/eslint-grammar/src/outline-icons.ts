@@ -3,7 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 
 /**
- * ICONS ARE OUTLINE ONLY (contexts/ui/use/card/lone-icon.yaml). Never a filled or solid icon: no `@heroicons/react/16/solid`, `/20/solid` or `/24/solid`
+ * ICONS ARE OUTLINE ONLY (contexts/grammar/rule/icon/icon.filled.yaml). Never a filled or solid icon: no `@heroicons/react/16/solid`, `/20/solid` or `/24/solid`
  * (and the same for `@starci/heroicons`' solid sets), no filled glyph, no filled-circle status mark. An icon that STANDS ALONE as the mark of a row, a
  * card, an empty state or a graph step sits in an icon tile (a soft-tone square holding an outline icon); an icon INLINE with text (a status beside a
  * label, a search field, a button start icon, a link arrow, meta) is a plain outline icon at text size with no tile. A status is a tone-coloured outline
@@ -22,7 +22,7 @@ const SOLID = /^@(?:heroicons\/react|starci\/heroicons)(?:\/(?:16|20|24))?\/soli
 export const outlineIconsOnly: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "contexts/ui/use/card/lone-icon.yaml: icons are outline only; no import from a solid icon set (`@heroicons/react/<size>/solid`)." },
+    docs: { description: "contexts/grammar/rule/icon/icon.filled.yaml: icons are outline only; no import from a solid icon set (`@heroicons/react/<size>/solid`)." },
     schema: [],
     messages: {
       solid: "`{{source}}` is a solid icon set. Icons are OUTLINE only: import the same name from `@heroicons/react/24/outline`. A standalone mark of a row, card, empty state or graph step sits in an `IconTile`; an icon inline with text is a plain outline icon, and a status is a tone-coloured outline icon with no tile.",
@@ -55,7 +55,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "outline-icons-only": outlineIconsOnly,
 }
 
-defineFamilyRules(rules, "contexts/ui/use/card/lone-icon.yaml")
+defineFamilyRules(rules, "contexts/grammar/rule/icon/icon.filled.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

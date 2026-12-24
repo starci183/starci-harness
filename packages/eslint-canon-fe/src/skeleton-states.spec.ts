@@ -134,7 +134,7 @@ test("R367 no-placeholder-object: a placeholder is not the ready data with its l
       { filename: BLOCK, code: "const a = { listPlaceholder: undefined }" },
       { filename: BLOCK, code: "const a = { listPlaceholder: { title: 'x' } }" },
       { filename: BLOCK, code: "const a = { rows: [] }" },
-      // The recipe form (contexts/code/fe/status/region.yaml): a lowercase placeholder prop or call argument, and an upper-case constant of same-shape rows.
+      // The recipe form (contexts/code/fe/status/loading.yaml): a lowercase placeholder prop or call argument, and an upper-case constant of same-shape rows.
       { filename: BLOCK, code: "const a = () => <SlotView slot={slot} placeholder={EVENTS_PLACEHOLDER} render={(rows, isLoading) => draw(rows, isLoading)} />" },
       { filename: BLOCK, code: "const EVENTS_PLACEHOLDER = [{ id: 'a', title: ' ' }]; const b = (placeholder) => render(placeholder, true)" },
     ],
@@ -149,7 +149,7 @@ test("R367 no-hand-skeleton: an app draws no skeleton by hand", () => {
   assert.doesNotThrow(() => tester.run("no-hand-skeleton", rule("no-hand-skeleton"), {
     valid: [
       { filename: BLOCK, code: "const a = () => <Section isLoading />" },
-      // The block recipe (contexts/code/fe/status/region.yaml): a lowercase `placeholder` prop and the ready tree drawn once with isLoading.
+      // The block recipe (contexts/code/fe/status/loading.yaml): a lowercase `placeholder` prop and the ready tree drawn once with isLoading.
       { filename: BLOCK, code: "const a = () => <SlotView slot={slot} placeholder={ROWS_PLACEHOLDER_ITEMS} render={(rows, isLoading) => <DataTable rows={rows} isLoading={isLoading} />} />" },
     ],
     invalid: [

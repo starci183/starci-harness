@@ -1,5 +1,5 @@
 /**
- * Twin tests for the entity-base law (R342 `BE_ENTITY_EXTENDS_BASE`, contexts/code/be/persistence/entity.yaml): an entity inherits created_at, updated_at and
+ * Twin tests for the entity-base law (R342 `BE_ENTITY_EXTENDS_BASE`, contexts/code/be/persistence/base-entity.yaml): an entity inherits created_at, updated_at and
  * the generated uuid id from AbstractEntity / UuidAbstractEntity and never repeats them. The @starci/hfs entity template and a
  * note entity (an app-set timestamp) pass; the base file itself is exempt.
  *
