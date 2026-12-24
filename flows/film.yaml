@@ -1,0 +1,16 @@
+when: you make a film of a product
+paths: []
+after: [data, fe-ui]
+guideline:
+  - { know: "with what each part of a film is made, how a scene is shot, and what is never shown", where: media/film, missing: stop }
+  - { know: "how the brand looks and sounds", where: media/brand, missing: stop }
+  - { know: "which names, numbers and claims may stand in it", where: ui/judge/truth, missing: stop }
+steps:
+  - do: write the script, one line a clip, and have the owner agree to it, with each click that writes
+  - do: put the demo data into the dev stack (`flows/data`), through the app's own seeds and API
+  - run: starci app secret get --env <env> <member> <KEY> --to-file
+  - do: "record the scenes of the app, signed in as the seeded owner, and the \"before\" scenes, while the stack stands still: `starci lane lock stack -- <the recording command>`"
+  - do: show the owner every clip, and shoot again what failed
+  - do: take the phone scenes with the owner
+  - do: put the camera on every clip, then the voice on each, then cut
+end: picture

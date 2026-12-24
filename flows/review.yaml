@@ -1,0 +1,20 @@
+when: you shoot and judge screens that run, and mend nothing
+paths: []
+after: []
+guideline:
+  - { know: "the order of looking, what counts as a fault, how one is written, and where it is mended", where: ui/judge, missing: stop }
+  - { know: "how the app's family draws what stands there", where: grammar, missing: stop }
+  - { know: "whose turn a review is, and what its record holds", where: media/shape, missing: stop }
+steps:
+  - do: list the routes and states to look at, and read nothing yet of why they look as they do
+  - run: starci app look --env <dev unit> --paths <route,...>
+  - do: open every picture at full size, 390 before 1440, and write down what you see and each fault with the truth it breaks
+  - do: "the owner has said yes to the screen on dev, or asks for a review of the gallery: take the pictures of each record with `starci gallery shoot --port <web port> -- node
+      gallery/node_modules/@starci/gallery/dist/shooter/cli.js --shapes <kind>s/<Name> --local-web {url}`"
+  - do: "then `starci shape review <kind>s/<Name> --builder <model> --reviewer <model> --out <brief.md>` opens the round; hand the brief to an agent that did not build the screen, and nothing
+      else. In a gallery that still has screens: `starci gallery shoot --screens <area>/<screen>`, `starci audit run <area>/<screen> --builder <agent> --auditor <agent> --out <brief.md>`,
+      and after round four `starci audit cycle <area>/<screen> --reason <why>`"
+  - do: "a journey only a walk proves: `starci uat run <script.mjs> --forward <port> --env <NAME>`, with a script that writes nothing the owner has not allowed"
+  - do: "the round passed and its pictures were compared with the frames of the canvas: set the page `matches` in `design.json`. The one who built the page never does"
+  - do: "leave the records the round wrote for the change that mends the findings; with nothing to mend they land by themselves (`flows/end/dev`)"
+end: report

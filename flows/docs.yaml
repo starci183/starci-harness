@@ -1,0 +1,14 @@
+when: "you write what people read about an app or a package: a concept, a README, a page of a documentation site"
+paths: ["<app>/.starcistacks/concepts/**", "<app>/docs/**", "<app>/be/docs/**", "<app>/fe/docs/**", "<app>/**/README.md"]
+after: [data, stack, package, be, fe-logic, fe-ui]
+guideline:
+  - { know: "what a concept holds, how it is laid out, and how it is changed", where: project/concept, missing: stop }
+  - { know: "which record of the product says what, and who may write it", where: project/work, missing: stop }
+  - { know: "what a documentation site holds, its languages, and what a page may cite", where: project/docs, missing: stop }
+steps:
+  - do: read what the code does now, and the concept of every folder the text speaks of
+  - do: ask the owner for a business rule nobody has settled; it is never written from a guess
+  - do: find the one page that holds the topic and change it there, in every language it has
+  - do: open each path, command and link the page cites
+  - do: "a page of a documentation site: `starci npm ci`, then `starci npm run build`, both in the folder of the site, since no gate builds it"
+end: dev

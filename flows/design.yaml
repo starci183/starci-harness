@@ -1,0 +1,24 @@
+when: you draw a screen, or a change of one, on the app's canvas before it is coded
+paths: ["<app>/.starcistacks/canvas/**"]
+after: [review]
+guideline:
+  - { know: "how the brand sheet is read: colours, typeface, mark, and what a picture never shows", where: media/brand, missing: stop }
+  - { know: "how to think a screen through before it is drawn", where: ui/think, missing: stop }
+  - { know: "the structure of the page: what leads, what folds, what leaves", where: ui/structure, missing: stop }
+  - { know: "which component does each job", where: ui/pick, missing: stop }
+  - { know: "how each component looks in the app's family, and the token of each colour", where: grammar, missing: stop }
+  - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: stop }
+  - { know: "the words, in the language of the reader", where: ui/words, missing: leave }
+  - { know: "which names, numbers and claims may stand on it", where: ui/judge/truth, missing: stop }
+  - { know: "what a drawing holds: its states, its files, its brief and note, and what is marked as missing", where: media/canvas, missing: stop }
+steps:
+  - do: read in the code what the page does, its operations, its fields, the states of a record and who may do what, and read what is drawn already
+  - do: write the parts of the page, each with its place and its reason, before any frame
+  - do: "make the kit of the canvas: `canvas.css` from `<harness>/skills/design/kit/`, and the brand as tokens with `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs`"
+  - do: write the brief of each page, then its fragment, every state at 1440 and at 390 with its note
+  - do: "assemble the canvas: `node <harness>/skills/design/kit/build.mjs <app> \"<Title>\"`, run in `.starcistacks/canvas/`"
+  - do: open the assembled canvas, read every frame at full size, mend it and assemble again
+  - do: publish the canvas as a private page, at the address it already has, and set each drawn screen `drafted` in `design.json` with that link
+  - do: "hand over what `fe-ui` builds from: the frame of every state at both widths, the note that names the component of each region, the operations the code lacks (`flows/be`), the
+      components the Grammar lacks (`flows/grammar`), the states left out with the reason, and the questions for the owner"
+end: dev

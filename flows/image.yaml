@@ -1,0 +1,16 @@
+when: "you make a picture for a project: an illustration, a photo, a social image"
+paths: ["<app>/.starcistacks/brand/**", "<app>/statics/**"]
+after: [design]
+guideline:
+  - { know: "how the brand sheet and a shot are written, and how a drawn picture is looked at", where: media/brand, missing: stop }
+  - { know: "where a picture lies, its key and its size", where: media/statics, missing: stop }
+  - { know: "which names, numbers and claims may stand on it", where: ui/judge/truth, missing: stop }
+  - { know: "where on a screen a picture may stand", where: ui/pick/recognise, missing: leave }
+steps:
+  - do: read the whole brand folder of the app, its shots too, so that the new picture is their sibling
+  - do: write `.starcistacks/brand/shots/<name>.yaml`
+  - run: starci app draw <name>
+  - do: "read the prompt it prints: where two painters would paint two different pictures and it matters, the shot says more"
+  - run: starci app draw <name> --execute
+  - do: "look at the picture at full size against the list the command prints. One item fails: change the shot or the brand, then `starci app draw <name> --execute --redraw`"
+end: picture

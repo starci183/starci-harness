@@ -1,0 +1,22 @@
+when: "you write front-end code nobody sees: data, forms, routes, translation"
+paths: ["<app>/fe/**/*.ts", "<app>/fe/**/i18n/messages/*.json"]
+after: [be]
+guideline:
+  - { know: "where the data is kept, and when it is read again", where: code/fe/data, missing: stop }
+  - { know: "how what a person enters is held, checked and sent", where: code/fe/form, missing: stop }
+  - { know: "how the server is called, and with which types", where: code/fe/transport, missing: stop }
+  - { know: "how a push from the server reaches the screen", where: code/fe/realtime, missing: leave }
+  - { know: "how a failure is kept, thrown and worded", where: code/fe/error, missing: stop }
+  - { know: "which status a region gets while it waits and when it failed", where: code/fe/status, missing: stop }
+  - { know: "where the words lie, and in which languages", where: code/fe/i18n, missing: stop }
+  - { know: "who owns a route, and which part may import which", where: code/fe/architecture, missing: stop }
+  - { know: "which folder each part lies in", where: code/fe/folder, missing: stop }
+  - { know: "how any line of code is written: types, names, imports, comments", where: code/shared, missing: stop }
+steps:
+  - do: "read how it works today: the route, the hook, its key, and the operation behind it"
+  - do: an operation the server lacks is written first (`flows/be`), its contract with it
+  - run: starci npm run codegen
+  - do: write the operation, then the hook that owns the read or the command, then the form or the route that uses it
+  - do: put each new text into the catalog of every locale
+  - do: check the types or the lint of the files you touched, with the cheapest command that covers them
+end: dev
