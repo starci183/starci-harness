@@ -1,29 +1,25 @@
-ask: What do I do when an app takes a new version of the harness or of a @starci package?
-answer: In a lane of its own, from the local registry first, with the changelog as the work list and every edit made by hand.
+ask: How does an app take a new version of the harness or of a `@starci` package?
+answer: In a worktree of its own, from the registry of this computer first, with the changelog as the work list and every edit made by hand.
 paths: ["<app>/**/package.json", "<app>/**/package-lock.json"]
 edits: [starci-harness, "@starci/"]
-do:
-  - Open a lane of the app for this alone (`lane/worktree/lane`).
-  - Read each CHANGELOG from the version the app has to the one it takes. The `App follow-up:` lines are your work list.
-  - "Install from the registry on this machine, `starci npm install-local <package>... --execute`. It raises every exact pin of the package. An app whose `hfs.json` declares
-    `deps.devAllowsLocalRegistry` commits these pins and lockfiles on its lane and on `dev`; any other app waits for npm."
-  - "Generate before you judge: `npm run codegen`, when the app declares it, and only then `starci app check`. A fresh worktree has no generated types, and lint reports every use
-    of a missing one as an error of the app."
-  - "Edit the code by hand until the check is green. Each finding says which file, what is wrong and what is expected. A file the app has to match, a git hook included, is
-    copied by hand from the text its finding prints, in the commit that raises the version. Then `starci lane gate --push --land`."
-  - "Before `main` or a release, go back to npm: `starci npm install-local --restore` in the worktree that ran step 3, then raise each pin to the version npm serves. Another
-    worktree has no record to restore; write the pins by hand, delete the lock entries that name the local registry, and install."
-  - Let one app go first. An unclear message or a missing follow-up line it met is mended in the harness (`update/harness/change-rule`) before the next app starts.
+rows:
+  - { when: "the changelog, from the version the app has to the one it takes, has an `App follow-up:` line", then: that line is work to do }
+  - { when: a finding of the check asks for something, then: "edit the code until it is green; a file the app has to match, a git hook included, is copied from the text the finding prints, in the commit that raises the
+      version" }
+  - { when: "`hfs.json` declares `deps.devAllowsLocalRegistry`", then: the pins and lockfiles of this computer are committed on the lane and on `dev` }
+  - { when: it does not, then: the app waits for npm }
+  - { when: "the way back to npm, before `main` or a release", then: "from the worktree that installed, which holds the record of the pins; in another one the pins are written by hand and the lock entries that name the
+      local registry are deleted" }
+  - { when: several apps take it, then: "one goes first. An unclear message or a missing follow-up line it met is mended in the harness (`update/harness/change-rule`) before the next one starts" }
 never:
   - a local version on `main`, under a tag or in production
-  - a lane that edits the app and the harness at once, or a feature in the same lane
+  - a worktree that edits the app and the harness at once, or a feature in the same one
   - an exception in the app for a rule that is wrong (`update/rule/repair-rule`)
-  - a check record committed from a run made before the code was generated; run it again with `--fresh`
-why: While `dev` holds local pins GitHub cannot reach this machine's registry, so the landing marks its commit `[skip ci]` and waits for no run. Such a `dev` has no CI verdict
-  and releases nothing by itself; the gate of the lane is the check until step 6.
+  - a check record committed from a run made before the code was generated
+why: While `dev` holds local pins GitHub cannot reach the registry of this computer, so the landing marks its commit `[skip ci]` and waits for no run. Such a `dev` has no CI verdict and releases
+  nothing by itself; the gate of the lane is the check until the pins are npm's again.
 held:
   - "HFS_CANON_PIN_DRIFT: the pins (R15)"
-  - "starci app check --push-refs: DEPS_PIN_UNPUBLISHED, DEPS_LOCAL_REGISTRY_COMMITTED and DEPS_LOCK_INTEGRITY on the way to `main` or a tag"
-  - "starci app check: the code"
+  - "DEPS_PIN_UNPUBLISHED, DEPS_LOCAL_REGISTRY_COMMITTED, DEPS_LOCK_INTEGRITY: on the way to `main` or a tag"
   - review
 see: [update/app/take-grammar-version, package/registry/install, package/registry/restore]

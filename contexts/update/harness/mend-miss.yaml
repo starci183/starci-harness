@@ -6,10 +6,10 @@ do:
       - Give the truth `paths`, so that the edit hook names it to whoever edits those files.
   - part: nobody asked for it
     steps:
-      - Add the need to `contexts/constraints/<job>.yaml`, with the place that answers it.
+      - "Add a `know` to the `guideline` of the flow, with the place that answers it (`update/harness/write-flow`)."
   - part: the index did not lead to it
     steps:
-      - Say it in the words of the task, in `when` of the job, in the `about.yaml` of its folder, or in the `ask` of the truth.
+      - Say it in the words of the task, in `when` of the flow, in the `about.yaml` of its folder, or in the `ask` of the truth.
   - part: no check refused the mistake
     steps:
       - Widen a general check that should have caught it. A new check needs the owner (`update/rule/new-check`); without one the rule stays held by review.

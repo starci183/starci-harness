@@ -36,7 +36,7 @@ export { PIN_FIELDS } from "../../core/deps/publish-pins.js"
  */
 
 /** The trees the CLI's tarball carries beside cli/ (its prepack copies them), so a change there is the CLI's. */
-const CLI_TREES = ["contexts/", "infra/", "skills/", "hfs.json", "CONTRIBUTING.md", "packages/README.md", "packages/jest-preset/README.md", "README.md", "LICENSE"]
+const CLI_TREES = ["contexts/", "flows/", "hooks/", "infra/", "skills/", "hfs.json", "CONTRIBUTING.md", "packages/README.md", "packages/jest-preset/README.md", "README.md", "LICENSE"]
 
 /** A package of the dev line: published to npm by a release, never private, a folder under packages/ or the CLI. */
 export const shipsOnDevLine = (pkg: Pick<WorkspacePackage, "private" | "relativeDir">): boolean => !pkg.private && (pkg.relativeDir.startsWith("packages/") || pkg.relativeDir === CLI_DIR)
@@ -84,10 +84,10 @@ export const changedNodes = (nodes: readonly DevNode[], files: readonly string[]
     return changed
 }
 
-/** A file of the harness's docs and contexts (contexts/, skills/, any Markdown, LICENSE): the agents read it from the checkout, and no app runs it. Pure. */
+/** A file of the harness's docs and contexts (contexts/, flows/, hooks/, skills/, any Markdown, LICENSE): the agents read it from the checkout, and no app runs it. Pure. */
 export const isDocsFile = (file: string): boolean => {
     const slashed = file.replaceAll("\\", "/")
-    return slashed.startsWith("contexts/") || slashed.startsWith("skills/") || /\.md$/iu.test(slashed) || /(^|\/)LICENSE$/u.test(slashed)
+    return /^(?:contexts|flows|hooks|skills)\//u.test(slashed) || /\.md$/iu.test(slashed) || /(^|\/)LICENSE$/u.test(slashed)
 }
 
 /**

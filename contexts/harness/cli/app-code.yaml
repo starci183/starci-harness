@@ -1,7 +1,7 @@
 ask: May a command rewrite the files of an app?
 answer: "None converts an app to a new form or brings a file back to a template. The check shows the lines expected and found, and a missing file whole; the agent edits."
 rows:
-  - { when: "`dev sync` and `dev sync-runner`", then: "they bring a dev checkout to origin/dev; a plain run leaves no tracked file changed, a run with `--local` changes pins and lockfiles there and commits
+  - { when: "`lane pull` and `lane pull-runner`", then: "they bring a dev checkout to origin/dev; a plain run leaves no tracked file changed, a run with `--local` changes pins and lockfiles there and commits
       nothing" }
   - { when: "what is not there yet", then: "`app scaffold` and `app add` create it" }
   - { when: "`migrate` or `sync` in the name", then: "only where what changes is not code: `app db migrate`, `app data sync`, `app ci var sync`" }
