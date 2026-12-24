@@ -1,7 +1,7 @@
 // run(): what a caller gets back, what the ledger keeps, and what a verb that only calls runs costs, over the built function and real processes.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import test from "node:test"
 import { pathToFileURL } from "node:url"
@@ -40,7 +40,11 @@ void test("an exit code is the run's own answer: 0 passed, any other failed with
 })
 
 void test("a run its deadline ended is stopped, never failed, with what it had printed", async () => {
-    const late = await run({ kind: "build", label: "spec late", timeoutMs: 1500, argv: node("console.log('so far'); console.error('note'); setTimeout(() => {}, 60000)") })
+    // A loaded host may need the whole deadline to start the child: only a run whose child had printed says anything about what is handed back.
+    const printed = join(store.dir, "late-printed")
+    const attempt = (timeoutMs: number): Promise<RunResult> => run({ kind: "build", label: "spec late", timeoutMs, argv: node(`const fs = require("node:fs"); fs.writeSync(1, "so far\\n"); fs.writeSync(2, "note\\n"); fs.writeFileSync(${JSON.stringify(printed)}, ""); setTimeout(() => {}, 60000)`) })
+    let late = await attempt(1500)
+    if (!existsSync(printed)) late = await attempt(20_000)
     assert.deepEqual([late.state, late.exitCode, late.reason, late.stdout], ["stopped", null, TIMED_OUT, "so far"])
     assert.match(late.stderr, /^note/u)
     assert.equal(asToolRun(late).timedOut, true)
