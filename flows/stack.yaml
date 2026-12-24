@@ -20,6 +20,7 @@ guideline:
 steps:
   - do: "a new app: `starci app scaffold <name>`, with `--without <side>` for a side it does not have; it writes the declaration, the sides and the managed files"
   - do: read `.starcistacks/application-stacks.yaml` and the folder of each unit you change
+  - do: "it needs the embedding model of a machine (`machine/host-stack/embeddings-use`): `starci host doctor --host local --json` lists the endpoints under `data.endpoints`"
   - do: declare it in `application-stacks.yaml` first, then write the infra files, the runbook and the list of keys of each unit it runs in
   - do: "a database a Helm chart installs, or one outside: hook jobs with the ops `cli` image and `STARCI_DB_ARMED=1`, by weight. First `starci app db bootstrap --db-url-env
       <SUPERUSER_URL_ENV> --database <a>,<b> --execute`, naming only the databases of that server; then `starci app db adopt --if-pending --execute`; then `starci app db migrate --execute`"
@@ -28,12 +29,16 @@ steps:
   - do: "a value of a secret is the owner's: give them the line `starci app secret set --env <unit> <member> <KEY>`, with `--from-host <KEY>` for a key this computer holds and `--ext <target>` for
       a file outside the stack; `starci app secret init --env <dev unit> --execute` for the values dev makes up; `starci app ci secret set <NAME> --from-custody --execute` for one CI needs"
   - do: "who may open a unit's secrets: `starci app secret recipients --env <unit>`; the server's own identity: `starci app secret server-key --env <unit>`. A member that mixes owners:
-      `starci app secret split --env <unit> <member>`. Each is dry until `--execute`"
+      `starci app secret split --env <unit> <member>`. Each is dry until `--execute`.
+      Bringing an old set to the standard (`project/secrets/adopt-standard`) also takes `recipients` with `--add` or `--remove`, `split` with `--group <KEY>=<member>` and `--into-existing`, and
+      `starci app secret remove --env <unit> <member> --force-nonempty` for a member nothing opens; at the end `starci app secret verify --env <unit>` opens every member"
   - run: starci app secret audit
-  - do: "a desktop app: `starci app desktop init --name <Product> --identifier <id> --origin <https origin>`, then `starci app desktop build`; the updater key, `starci app desktop keygen --out
+  - do: "a desktop app: `starci app desktop init --name <Product> --identifier <id> --origin <https origin>`, then `starci app desktop build`; `starci app desktop doctor` says
+      what this computer lacks for it, `starci app desktop dev` runs the window while the web app runs; the updater key, `starci app desktop keygen --out
       <file>`, is the owner's"
   - run: starci app stack doctor --env <dev unit>
   - do: "see it run, when the stack is yours for the task: `starci app stack up --env <dev unit> --execute`, with `--with <process>` for one that is not started every day and `--watch` for hot
       reload; `starci app stack restart --env <dev unit> --process <name> --execute` for one process; `starci app stack verify --env <dev unit>` for its journeys; `starci app stack down --env
-      <dev unit> --execute` to stop it"
+      <dev unit> --execute` to stop it. What runs: `starci app stack status --env <dev unit>`; the log of one: `starci app stack logs --env <dev unit> --service <name>`"
+  - do: "images of a unit built by hand: `starci app stack build --env <unit>`, dry, then with `--execute`; `--builder-host <ssh destination>` builds on the remote builder, `--push` sends them to the registry"
   - do: name in your report what only the owner can do (a value, a name server, a server) and which unit waits for it; a unit on a server gets the change by the flow `release`

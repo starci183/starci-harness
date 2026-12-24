@@ -10,8 +10,9 @@ guideline:
   - { know: "how runners and a remote builder stand beside apps", where: machine/runners, missing: leave }
 steps:
   - do: "its file `.config/vps/<id>.yaml` is missing: `starci config init`, then `starci vps import <id> --from <folder>`, each dry, then with `--execute`"
-  - do: "the server is not registered: the owner adds it, `starci vps add <id> --roles <r1,r2>`; one that only takes a password is added with `--generate-key`, and the owner pastes the printed key into its
-      `authorized_keys` through the provider. A server is forgotten by taking its entry out of `.config/settings.yaml`; the server itself stays as it is"
+  - do: "the server is not registered: the owner adds it, `starci vps add <id> --roles <r1,r2>`; one that only takes a password is added without roles,
+      `starci vps add <id> --os <os> --provider <name> --generate-key`, and the owner pastes the printed key into its
+      `authorized_keys` through the provider's console or the panel. A server is forgotten by taking its entry out of `.config/settings.yaml`; the server itself stays as it is"
   - do: >-
       it is registered and its entry has to change: read the entry in `.config/settings.yaml`, then one value a call. Roles, always the whole list:
       `starci host config set settings.machines.<id>.roles '["app-host","ci"]'`. One service on or off:
@@ -23,13 +24,13 @@ steps:
   - run: starci host doctor --host <id>    # what runs of its roles
   - do: "choose each primitive by its fact (`machine/vps/facts`) and leave out what is right already:
       `starci vps bootstrap <id>` (users, ssh, firewall, Docker);
-      `starci vps up <id>`, with `--service <name>` for one alone (what its roles turn on, monitoring, runners and shared services too);
+      `starci vps up <id>`, with `--service <name>` for one alone (what its roles turn on, monitoring, runners and shared services too), and on a box with several addresses `--service edge.traefik --ip <ip>`;
       `starci vps restart <id> --service <name>`; `starci vps down <id> --service <name>`;
-      `starci vps domain add <id> <name> --to <target>`, after the owner's `starci vps cloudflare set-token`;
+      `starci vps domain add <id> <name> --to <target>` (`list`, `remove`), after the owner's `starci vps cloudflare set-token --account <account id>`;
       `starci vps grant <id> --app <path> --env <env>` and `starci vps revoke` (access of a project, or with `--service` the key of a shared service);
-      `starci vps deploy-key rotate <id> --member <file>`, after a green deploy `retire`;
-      `starci vps build-key add <id> --repo <owner>/<name>`; `starci vps seal <id>` (a value the server made);
-      `starci app secret server-key --env <env>/<stack>` (its own identity); `starci app alerts --env <env>/<stack>` (the bot of an app)"
+      `starci vps deploy-key rotate <id> --member <file>`, after a green deploy `retire` with `--fingerprint <old>`;
+      `starci vps build-key add <id> --repo <owner>/<name>` (`list`, `remove`); `starci vps seal <id> --member <file> --key <KEY> --armor <file>` (a value the server made);
+      `starci app secret server-key --env <env>/<stack>` (its own identity); `starci app alerts --env <env>/<stack> --owner @<name>` (the bot of an app, which the owner then opens and starts)"
   - do: "a live credential: change it at the declared member and by the grant of the one who uses it. The login of a database on a cluster: `starci app stack rotate-login --env <env>/<stack>`. The key CI deploys
       with: `starci app stack ci-key --env <env>/<stack>` prints the steps of the owner"
   - do: "a plan of infrastructure (`machine/vps/plan-review`): show it first, and apply exactly that plan"

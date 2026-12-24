@@ -13,11 +13,12 @@ steps:
       its entity comes from `starci app add table <name>`"
   - do: make the entity map what the migration makes
   - do: "seed data: an entry in the manifest of its level with its file beside it, never in a migration"
-  - do: "a long chain to one: first on a rehearsal database, `starci app db migrate --db-url-env <NAME> --execute`, then `starci app db baseline --squash --db-url-env <NAME> --seed-tables
-      <tables>`; read the report and repeat with `--execute`. Migrations written on another branch come after it: `starci app db restamp --execute`"
+  - do: "a long chain to one: first on a rehearsal database, `starci app db migrate --db-url-env <NAME> --execute`, then `starci app db baseline --squash --db-url-env <NAME> --stamp <ts14>
+      --seed-tables <tables>`; read the report and repeat with `--execute`. Migrations written on another branch come after it: `starci app db restamp --execute`"
   - do: "a database whose tables were built before it had a name: the bring-up of the stack takes it over by itself. For one it does not reach, `starci app db adopt --database <name>
       --db-url-env <NAME>`; read what it would record, then repeat with `--execute`"
-  - do: "a repository of standard data: `starci app data-standard init --dir <folder>`, with `--adapter` when raw files are converted into it"
+  - do: "a repository of standard data: `starci app data-standard init --dir <folder>`, with `--adapter` when raw files are converted into it; then install in
+      `adapter/` with `starci npm install` and commit its lockfile"
   - do: "data brought back from a copy, into the environment it came from: `starci app data status --env <unit>`, `starci app data verify --env <unit> --set <id>`, then `starci app data sync
       --env <unit> --set <id> --from <commit>`, dry first and then with `--execute`"
   - run: starci app db drift            # the entities against the schema the whole chain builds in a throwaway database
