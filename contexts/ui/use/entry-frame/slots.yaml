@@ -4,5 +4,5 @@ rows:
 - {when: '`identity`', then: what a phone shows in place of the artwork}
 - {when: '`tools`', then: the control of language or theme}
 - {when: '`footer`', then: the legal navigation}
-- {when: '`artwork`', then: 'the app''s asset; a `Fragment` may crop and place it inside the slot, and owns none of the frame''s tracks'}
+- {when: '`artwork`', then: 'the app''s asset, an `Image` cropped to the slot'}
 held: [types]

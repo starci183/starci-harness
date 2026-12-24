@@ -1,3 +1,4 @@
 ask: What names a group above a card inside a section?
-answer: '`Sublabel`, one short line and no heading; an app never builds it from a `Text` size and a weight.'
+answer: The `sublabel` of its `Section` or `SurfaceCard`, one short line and no heading; an app never builds it from a `Text` size and a weight.
 held: [review]
+see: [ui/use/card/sublabel]
