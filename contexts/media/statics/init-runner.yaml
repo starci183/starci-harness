@@ -1,0 +1,5 @@
+ask: Who runs storage-init in a dev stack?
+answer: >-
+  `starci app stack up`, once `storage` is ready (`docker compose run --rm --no-deps storage-init`, `stack/local-up.mts`). A failed run is
+  `STACK_LOCAL_STORAGE_INIT`, with every secret scrubbed.
+held: [STACK_LOCAL_STORAGE_INIT]

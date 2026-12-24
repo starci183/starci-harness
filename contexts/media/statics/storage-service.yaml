@@ -1,0 +1,6 @@
+ask: How does the storage service run in dev?
+answer: >-
+  It runs the digest-pinned StarCi MinIO (`minio` in `contexts/stack/pins.yaml`, hfs `STORAGE_IMAGE`) directly: no build, no app image, a
+  healthcheck on `/minio/health/ready`. A one-shot `storage-init` service carries the app's media into its bucket.
+why: An untouched upstream server loaded through S3 keeps one pinned image per service and no per-app image build.
+held: [R440, 'packages/hfs/src/dev-storage.spec.mts']

@@ -1,0 +1,5 @@
+ask: What does the storage service of a Swarm stack declare?
+answer: >-
+  One replica of the pinned MinIO, `stop-first` updates with rollback, its volume with a backup entry, and the sealed `storage-access-key-id` and
+  `storage-secret-access-key` as root credentials. The ingress routes `storage.<project>` to port 9000, never the console.
+held: [R440]

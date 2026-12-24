@@ -1,0 +1,4 @@
+ask: May production storage be an external S3 endpoint?
+answer: Not for a project that meets the storage condition (`contexts/project/production.md`, "Backing services").
+see: [media/statics/storage-condition]
+held: [review]

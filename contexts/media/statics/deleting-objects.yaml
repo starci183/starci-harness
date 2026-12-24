@@ -1,0 +1,5 @@
+ask: Does loading the statics delete objects from the bucket?
+answer: >-
+  Never: the mirror runs without `--remove`, so an object an app uploaded under any key, and a static removed from the repository, stay. Pruning a
+  stale static is a manual act.
+held: [review]

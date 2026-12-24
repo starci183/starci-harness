@@ -1,0 +1,9 @@
+code: PROJECT-STATICS-3
+ask: May a media file be kept beside the code?
+answer: >-
+  No: a tracked media file under `fe/**/public/` or `{fe,be}/**/src/` moves to `statics/<area>/` and is referenced by its staticsKey, so the store
+  serves it and a page never bundles it. The exemptions (favicon, install icons, app logo, Next's route metadata files, `be/**/src/assets/`) are
+  fixed name patterns in R439, with no allowlist in hfs.json.
+held: [R439]
+see: [statics.key]
+paths: ['fe/**/public/**', '{fe,be}/**/src/**']
