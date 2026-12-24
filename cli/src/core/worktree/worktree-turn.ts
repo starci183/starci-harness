@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto"
+import { randomInt, randomUUID } from "node:crypto"
 import { existsSync, readFileSync, unlinkSync } from "node:fs"
 import { hostname } from "node:os"
 import { join } from "node:path"
@@ -93,7 +93,7 @@ export const worktreeGit = async (cwd: string, args: readonly string[], options:
             const holder = readHolder(file)?.content.trim()
             return failed(`${command} did not run: after ${String(Math.round(waitMs / 1000))} s another worktree command of this repository still holds ${file} (${holder ?? (refusal || "released just now")}); run it again when that one ends`)
         }
-        await pause(pollMs + Math.floor(Math.random() * pollMs))
+        await pause(pollMs + randomInt(Math.max(1, Math.floor(pollMs))))
     }
     try {
         return await captureGit(["worktree", ...args], cwd)

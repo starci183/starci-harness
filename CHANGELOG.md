@@ -59,6 +59,9 @@ Earlier history is in git.
 - Known limit: containers that go on after `docker up` hold no booking; the pool sees them only in the free memory it reads.
 
 - App follow-up: raise `starci-harness` and `@starci/hfs` together. `starci deps <verb>` is `starci npm <verb>`.
+## 1.0.28 - 2026-12-24
+
+- Changed: the worktree lock retry draws its jitter from node:crypto (Sonar S2245), and the CLI lint refuses Math.random outside specs, so Sonar's new-code security gate on main is held before it.
 
 ## 1.0.27 - 2026-12-24
 

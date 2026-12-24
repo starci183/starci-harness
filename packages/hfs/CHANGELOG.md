@@ -40,6 +40,9 @@ Versioned history starts at beta; earlier history is in git.
 - Fixed: a workbench of a nivoos package counts as installed when npm's record of the install holds what its lockfile names, not when the record is newer than the lockfile. A workbench with no `package-lock.json` is a finding; it was installed at whatever versions the registry gave.
 - Removed: the CPU lanes of a check. They bounded one check only; the one pool of the host decides for all of them, by memory alone.
 - App follow-up: raise `@starci/hfs` and `starci-harness` together. In `.husky/pre-commit`, `starci slot run npm -- npx <program>` becomes `starci npm exec -- <program>` (`starci npm exec --kind build -- turbo run build` for the package builds). In `.husky/pre-push`, the separate `deps` calls go and the one check is `starci app check --env prod --level full --push-refs "$refs"`. A workbench of a package without a `package-lock.json` commits one.
+## 6.18.79 - 2026-12-24
+
+- Changed: the k3s preflight names its probe pod with a suffix from node:crypto (Sonar S2245), not Math.random.
 
 ## 6.18.78 - 2026-12-24
 
