@@ -16,7 +16,8 @@ rows:
   - { when: "the link is unknown, ended, replaced or taken back, or the page is private", then: "one and the same `not found`, so nobody learns that it once existed" }
   - when: how the secret travels
     then: "behind the `#` of the address, which no server logs; the page takes it off the address bar and sends it as the bearer token, never as a query parameter or a
-      variable of an operation. Only the secret of a file stands in the path, since a download sends no header: a second one, made for that file"
+      variable of an operation. Only the secret of a file stands in the path, since a download sends no header: a second one, made for that file.
+      To come back without the link, the back end sets the secret as an `httpOnly` cookie that ends with the link"
   - { when: it is guessed at or used in a loop, then: "the service counts per address, and per link what the link changes, beside `code/be/api-auth/rate-limit`" }
   - { when: "the link goes by mail and works once (confirm a mailbox, reset a password, an invitation)", then: "not this: `code/be/api-auth/account-mail`" }
 why: A link is forwarded, photographed and logged; it may open only what its holder is meant to see, for as long as that is true.
