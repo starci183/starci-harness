@@ -3,4 +3,4 @@ answer: >-
   No: the operations are run by the owner, a `deliver` worker or CI, and deploying a green release is routine; `deploy.prod` waits for green CI
   (`requireCi` in `contexts/checks/quality.yaml`).
 held: [review]
-see: [contexts/harness/rules.md]
+see: [every-task/public-action]

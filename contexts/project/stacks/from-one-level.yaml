@@ -1,6 +1,6 @@
 ask: How does an app leave the one-level layout?
 do:
-  - "By hand (`contexts/harness/rules.md` rule 15): move each `<old>/` to `<env>/<stack>/` with its sealed files byte for byte, nothing decrypted."
+  - "By hand (`update/rule/converter`): move each `<old>/` to `<env>/<stack>/` with its sealed files byte for byte, nothing decrypted."
   - "Add `stacks:` and the unit keys to `application-stacks.yaml`; follow in the `.sops.yaml` path rules and every reference to the old path."
   - "Create each GitHub Environment as `<env>-<stack>` with its secrets again by name, the old variables, `v*` tag rule and reviewers; delete the old one."
   - "The deploy workflows take environment and stack as inputs."
