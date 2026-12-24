@@ -98,7 +98,7 @@ test(`HFS_DOC_PATH_MISSING@current paths, relative links, directories, URLs and 
 });
 
 test(`HFS_DOC_PATH_MISSING@a harness truth is no path of an app; a link to one, and a repository with contexts/ of its own, are still judged`, (t) => {
-  const text = 'The verbs (`contexts/project/dev-stack/dev-verbs.yaml`, contexts/media/gallery/app.yaml).';
+  const text = 'The verbs (`contexts/project/dev-stack/dev-verbs.yaml`, contexts/media/gallery/app.yaml), a truth in contexts/ (or in contexts/media/).';
   assert.deepEqual(docFreshFindings(fixture(t, { ...manifests, 'README.md': text })), []);
   const linked = docFreshFindings(fixture(t, { ...manifests, 'README.md': '[verbs](contexts/project/dev-stack/dev-verbs.yaml)' }));
   assert.deepEqual(linked.map((finding) => finding.code), ['HFS_DOC_PATH_MISSING']);

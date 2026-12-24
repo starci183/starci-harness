@@ -19,8 +19,8 @@ const RULE_UNKNOWN = 'HFS_DOC_RULE_UNKNOWN';
 const DOCUMENT = /(?:^|\/)README\.md$|(?:^|\/)docs\/.+\.mdx?$/i;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i;
 const PLACEHOLDER = /[<>{}*$]/;
-/** A truth of the harness (`contexts/<area>/…/<name>.yaml`): it stands in the harness, never in an app. */
-const HARNESS_TRUTH = /^contexts\/(?:[\w.-]+\/)+[\w.-]+\.yaml$/;
+/** A truth of the harness (`contexts/<area>/…/<name>.yaml`) or a folder of truths (`contexts/`): it stands in the harness, never in an app. */
+const HARNESS_TRUTH = /^contexts\/(?:[\w.-]+\/)*(?:[\w.-]+\.yaml)?$/;
 const PATH_TOKEN = /^(?:\.\.?\/)?[\w@.-]+(?:\/[\w@.()[\]-]+)*\/?$/;
 let runtimeCatalogs;
 
