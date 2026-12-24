@@ -1,5 +1,5 @@
 ask: What does HFS_DOC_PATH_MISSING require?
-answer: Documentation cites only existing paths, scripts, CLI verbs and catalog rule ids.
+answer: Documentation cites only existing paths, scripts, CLI verbs and catalog rule ids. A harness truth named by its path is not a path of the app.
 data:
   code: "HFS_DOC_PATH_MISSING"
   failureCodes: ["HFS_DOC_PATH_MISSING", "HFS_DOC_COMMAND_UNKNOWN", "HFS_DOC_RULE_UNKNOWN"]

@@ -236,12 +236,12 @@ test('the gallery process joins only an app that has a gallery and a base port, 
   assert.equal(withGallery(parsed, root), parsed, 'no gallery folder, no process');
 });
 
-test(`the whole check of a fresh starter finds nothing wrong with the gallery folder: no placement, doc-path, slot or drift finding`, (t) => {
+test(`the whole check of a fresh starter finds nothing wrong with the gallery folder: no placement, slot or drift finding, and no doc finding in the whole app`, (t) => {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-check-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init });
   assert.ok(files.includes('gallery/package.json'));
-  const mine = checkRepo({ repoRoot: root, harness: HARNESS, files }).findings.filter((finding) => /^gallery(?:\/|$)/u.test(finding.path ?? '') || /GALLERY/u.test(finding.code));
+  const mine = checkRepo({ repoRoot: root, harness: HARNESS, files }).findings.filter((finding) => /^gallery(?:\/|$)/u.test(finding.path ?? '') || /GALLERY|HFS_DOC_/u.test(finding.code));
   assert.deepEqual(mine.map((finding) => `${finding.code} ${finding.path}`), []);
 });
 

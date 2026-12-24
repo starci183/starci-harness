@@ -97,6 +97,15 @@ test(`HFS_DOC_PATH_MISSING@current paths, relative links, directories, URLs and 
   assert.deepEqual(docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_PATH_MISSING'), []);
 });
 
+test(`HFS_DOC_PATH_MISSING@a harness truth is no path of an app; a link to one, and a repository with contexts/ of its own, are still judged`, (t) => {
+  const text = 'The verbs (`contexts/project/dev-stack/dev-verbs.yaml`, contexts/media/gallery/app.yaml).';
+  assert.deepEqual(docFreshFindings(fixture(t, { ...manifests, 'README.md': text })), []);
+  const linked = docFreshFindings(fixture(t, { ...manifests, 'README.md': '[verbs](contexts/project/dev-stack/dev-verbs.yaml)' }));
+  assert.deepEqual(linked.map((finding) => finding.code), ['HFS_DOC_PATH_MISSING']);
+  const own = docFreshFindings(fixture(t, { ...manifests, 'contexts/media/gallery/app.yaml': 'ask: x', 'README.md': text }));
+  assert.deepEqual(own.map((finding) => finding.reference), ['contexts/project/dev-stack/dev-verbs.yaml']);
+});
+
 test(`HFS_DOC_PATH_MISSING@environment API expressions pass while file citations remain checked`, (t) => {
   const context = fixture(t, { ...manifests,
     'README.md': 'Read values through `process.env` or `import.meta.env`. Load `missing.env` and [file](process.env).',
