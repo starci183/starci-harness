@@ -2,7 +2,7 @@ ask: What does a good shot file look like?
 answer: >-
   A shot says the page's feeling with no word in it and leaves ink, dots and cream to the brand; its negative list names what this subject
   invites (the other character, titles on spines, the question mark everybody draws).
-example:
+data:
   lang: yaml
   code: |
     subject: the fox alone, on a stack of books at an empty shelf, reaching for a book that is not there

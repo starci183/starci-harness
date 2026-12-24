@@ -1,12 +1,10 @@
 ask: How does hfs.json declare a documentation site?
 answer: >-
   Under `docs.sites` as `{ name, stack, locales, defaultLocale }`: `name` is the folder `docs/<name>/` (kebab case, once), `stack` is `nextra` or
-  `docusaurus`, `locales` is exactly `vi` and `en`, `defaultLocale` is `vi`, served at the site root. A wrong shape is `HFS_DECLARATION_INVALID`.
-  A declared site is the slot `app.docs-site`.
-rows:
-  - { when: "a folder `docs/<x>/` tracks a `package.json` and is not declared", then: "`HFS_DOCS_SITE_UNDECLARED`" }
-  - { when: "a declared site's folder tracks nothing", then: "`HFS_DOCS_SITE_MISSING`" }
-example:
+  `docusaurus`, `locales` is exactly `vi` and `en`, `defaultLocale` is `vi`, served at the site root. A wrong shape is `HFS_DECLARATION_INVALID`. A
+  declared site is the slot `app.docs-site`. A folder `docs/<x>/` tracks a `package.json` and is not declared: `HFS_DOCS_SITE_UNDECLARED`. A
+  declared site's folder tracks nothing: `HFS_DOCS_SITE_MISSING`.
+data:
   lang: json
   code: |
     "docs": { "sites": [ { "name": "<site>", "stack": "nextra", "locales": ["vi", "en"], "defaultLocale": "vi" } ] }

@@ -3,7 +3,7 @@ answer: >-
   `areas` (areas whose screens are designed before code; every page id is in one) and `pages`, each with `status`, `board` (https link of the
   published canvas), `approvedAt` (from `approved` on; full ISO with zone), `shots` (sha256 of the 1440 and 390 PNGs, from `built` on), `matchedAt`
   (`matches` only) and optional `pending`. No other key.
-example:
+data:
   lang: json
   code: |
     { "areas": ["customers"], "pages": { "customers/list": { "status": "matches", "approvedAt": "2026-11-17T09:30:00+07:00",

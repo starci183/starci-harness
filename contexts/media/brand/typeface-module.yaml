@@ -3,7 +3,7 @@ answer: >-
   In one module of the brand code (`modules/brand/font.ts`, or the brand package several apps share), whose class the root layout puts on
   `<body>` once, so every page and overlay inherits it. The class carries `className` beside `variable`, since an overlay outside `GrammarRoot`
   inherits a family and reads no variable.
-example: |
+data: |
   import { Inter } from "next/font/google" // next/font/local for a file of your own
   const brandFont = Inter({ subsets: ["latin", "vietnamese"], variable: "--font-sans", display: "swap" })
   /** The class of `<body>`: it defines `--font-sans` and sets the family. */

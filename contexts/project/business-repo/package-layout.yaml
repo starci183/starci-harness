@@ -2,7 +2,7 @@ ask: Where does each file of a nivoos package stand?
 answer: >-
   One class per cell, step, event kind, brain document, agent, workflow and workspace is the SDK's own convention; the layout inside `src/` is the
   package's, and the slot holds no folder of it.
-example:
+data:
   lang: text
   code: |
     <business>/

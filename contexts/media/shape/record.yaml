@@ -3,7 +3,7 @@ answer: >-
   `schema: 2`, `kind`, `title`, `area` (gallery group), `source`, `with` (block folders that are only parts of it), `at`, `app`, `data` (sample in
   `gallery/data/`), `component` or `select` when the folder name does not find it, `purpose` (one sentence), `questions` (one to three), then
   `parts`, `shapes`, `considered` (`option`, `chosen`, `why`) and `review` (`null` until the first). A `schema: 1` record is read until migrated.
-example:
+data:
   lang: yaml
   code: |
     schema: 2

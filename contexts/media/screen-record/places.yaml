@@ -10,9 +10,4 @@ rows:
   - { when: "`omitted`", then: "no `actions`: each moves to the section that now holds it" }
   - { when: "more than 4 `open`", then: "only with `workspace: <reason>` (editor, board, chat, canvas)" }
   - { when: "more than two fields standing open", then: "needs `form: <reason>` (sign-up, checkout, create)" }
-example:
-  lang: yaml
-  code: |
-    - { id: next-step, title: Việc cần làm, place: open, urgent: true, why: Khách đang chờ gọi lại, actions: [Gọi ngay] }
-    - { id: history, title: Lịch sử, place: accordion, answer: "5 mốc, mới nhất 10:12", why: Chỉ cần khi tra lại, was: [timeline, notes] }
 held: [HFS_APP_GALLERY_SCREEN_INVALID]

@@ -1,6 +1,6 @@
 ask: What does the prompt file beside a drawn picture record?
 answer: "`<name>.prompt.yaml` beside each picture under `statics/`, written by `starci app draw`; `approvedBy: null` is a draft until a person who looked at it writes their name."
-example:
+data:
   lang: yaml
   code: |
     basePrompt: { name: illustration, version: 3 }
