@@ -2,6 +2,7 @@
 
 import { useRegionOwnsBusy, withRegionLoading } from "../../regionScope.js"
 import { Calendar as HeroCalendar, type DateValue } from "@heroui/react"
+import { inlineGlyph } from "../../leaf/Icon/inline.js"
 import { I18nProvider } from "react-aria-components"
 import type { NoChildren } from "../../tier.js"
 
@@ -89,9 +90,9 @@ const CalendarInner = ({
         {...(isDateUnavailable === undefined ? {} : { isDateUnavailable })}
     >
         <HeroCalendar.Header className="starci-core-calendar-header">
-            <HeroCalendar.NavButton aria-label={previousLabel} className="starci-core-calendar-nav" data-contract="A11Y-2" slot="previous" />
+            <HeroCalendar.NavButton aria-label={previousLabel} className="starci-core-calendar-nav" data-contract="A11Y-2" slot="previous">{inlineGlyph("chevron-start")}</HeroCalendar.NavButton>
             <HeroCalendar.Heading className="starci-core-calendar-heading" />
-            <HeroCalendar.NavButton aria-label={nextLabel} className="starci-core-calendar-nav" data-contract="A11Y-2" slot="next" />
+            <HeroCalendar.NavButton aria-label={nextLabel} className="starci-core-calendar-nav" data-contract="A11Y-2" slot="next">{inlineGlyph("chevron-end")}</HeroCalendar.NavButton>
         </HeroCalendar.Header>
         <HeroCalendar.Grid className="starci-core-calendar-month" data-contract="FOCUS-2">
             <HeroCalendar.GridHeader>

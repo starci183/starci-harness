@@ -2,6 +2,7 @@
 
 import { withRegionInert } from "../../regionScope.js"
 import { Pagination as HeroPagination } from "@heroui/react"
+import { inlineGlyph } from "../../leaf/Icon/inline.js"
 import type { ReactNode } from "react"
 import { usePaneHost } from "../../paneContext.js"
 import type { NoChildren } from "../../tier.js"
@@ -72,7 +73,7 @@ const PaginationInner = ({
                         isDisabled={page <= 1}
                         onPress={() => onPageChange(page - 1)}
                     >
-                        <HeroPagination.PreviousIcon />
+                        <HeroPagination.PreviousIcon>{inlineGlyph("chevron-start")}</HeroPagination.PreviousIcon>
                         <span aria-hidden="true" className="starci-core-pagination-step-label">{previousLabel}</span>
                     </HeroPagination.Previous>
                 </HeroPagination.Item>
@@ -108,7 +109,7 @@ const PaginationInner = ({
                         onPress={() => onPageChange(page + 1)}
                     >
                         <span aria-hidden="true" className="starci-core-pagination-step-label">{nextLabel}</span>
-                        <HeroPagination.NextIcon />
+                        <HeroPagination.NextIcon>{inlineGlyph("chevron-end")}</HeroPagination.NextIcon>
                     </HeroPagination.Next>
                 </HeroPagination.Item>
             </HeroPagination.Content>

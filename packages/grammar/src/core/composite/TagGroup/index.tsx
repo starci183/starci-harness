@@ -2,6 +2,7 @@
 
 import { withRegionLoading } from "../../regionScope.js"
 import { Button as HeroButton, Spinner as HeroSpinner, Tag as HeroTag, TagGroup as HeroTagGroup, buttonVariants } from "@heroui/react"
+import { HeroXMark } from "../../leaf/Icon/heroicons.js"
 import { useEffect, useId, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react"
 import { FieldSkeletonScope } from "../../leaf/Field/index.js"
 import { Icon } from "../../leaf/Icon/index.js"
@@ -272,7 +273,7 @@ const TagGroupControl = ({
                             {item.label}
                             {item.isOff === true && item.offLabel !== undefined ? <span className="starci-core-visually-hidden" data-grammar-tag-off-label="true">{`, ${item.offLabel}`}</span> : null}
                         </span>
-                        {allowsRemoving ? <HeroTag.RemoveButton aria-label={removeLabel?.(item.label) ?? item.label} className="starci-core-tag-remove" data-contract="A11Y-2" data-grammar-tag-remove="true" /> : null}
+                        {allowsRemoving ? <HeroTag.RemoveButton aria-label={removeLabel?.(item.label) ?? item.label} className="starci-core-tag-remove" data-contract="A11Y-2" data-grammar-tag-remove="true"><HeroXMark aria-hidden="true" data-slot="close-button-icon" /></HeroTag.RemoveButton> : null}
                     </>}
                 </HeroTag>
             ))}

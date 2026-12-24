@@ -1,6 +1,7 @@
 "use client"
 
 import { Checkbox as HeroCheckbox, Link as HeroLink, Table as HeroTable, type Selection, type SortDescriptor } from "@heroui/react"
+import { selectionTick } from "../../selectionTick.js"
 import { useEffect, useRef, useState, type CSSProperties, type DragEventHandler, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react"
 import { HeroCheck } from "../../leaf/Icon/heroicons.js"
 import { Skeleton, SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
@@ -393,7 +394,7 @@ const SelectionCheckbox = ({ label }: { readonly label: string | undefined }) =>
     <HeroCheckbox className="starci-core-data-table-checkbox" slot="selection" {...(label === undefined ? {} : { "aria-label": label })}>
         <HeroCheckbox.Content>
             <HeroCheckbox.Control className="starci-core-data-table-check">
-                <HeroCheckbox.Indicator />
+                <HeroCheckbox.Indicator>{selectionTick}</HeroCheckbox.Indicator>
             </HeroCheckbox.Control>
         </HeroCheckbox.Content>
     </HeroCheckbox>

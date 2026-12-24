@@ -1,5 +1,5 @@
 import type { IconSource } from "../../../index.js"
-import { HeroAtSymbol, HeroBolt, HeroClock, HeroCommandLine, HeroCursorArrowRays, HeroWebhook } from "../../../leaf/Icon/heroicons.js"
+import { HeroAtSymbol, HeroBolt, HeroCalendarDays, HeroCommandLine, HeroCursorArrowRays, HeroWebhook } from "../../../leaf/Icon/heroicons.js"
 
 // The glyph of each kind of trigger: plain values, which a server component can read too.
 
@@ -12,7 +12,7 @@ export type TriggerKind = "event" | "schedule" | "webhook" | "roomCommand" | "ag
 /** The glyph of each trigger kind. A door pill draws the bolt unless the app gives its own glyph. */
 export const TRIGGER_KIND_ICONS: Readonly<Record<TriggerKind, IconSource>> = {
     event: HeroBolt,
-    schedule: HeroClock,
+    schedule: HeroCalendarDays,
     webhook: HeroWebhook,
     roomCommand: HeroCommandLine,
     agentTag: HeroAtSymbol,

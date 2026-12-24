@@ -4,6 +4,7 @@ import { useIsLoading, withRegionInert } from "../../regionScope.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { StepMark, type StepLeading } from "../../StepMark.js"
 import { Disclosure as HeroDisclosure } from "@heroui/react"
+import { HeroChevronDown } from "../../leaf/Icon/heroicons.js"
 import { useId, useState, type ReactNode } from "react"
 import { DisclosureGroupStateContext } from "react-aria-components"
 import { NestedBlockScope } from "../../nestedBlockContext.js"
@@ -63,7 +64,7 @@ const DisclosureInner = ({
      * THE DISCLOSURE CARET: one caret, one side. It is HeroUI's, at the END of the head after the words and the summary, pointing
      * down while closed and turned up (-180) when open (one glyph, never swapped), the same as an `Accordion`'s. The whole row (label and caret) is the press target.
      */
-    const indicator = <HeroDisclosure.Indicator className="starci-core-disclosure-indicator" data-contract="MOTION-2" />
+    const indicator = <HeroDisclosure.Indicator className="starci-core-disclosure-indicator" data-contract="MOTION-2"><HeroChevronDown aria-hidden="true" /></HeroDisclosure.Indicator>
     const [uncontrolled, setUncontrolled] = useState(defaultExpanded)
     const expanded = isExpanded ?? uncontrolled
     const summaryId = useId()

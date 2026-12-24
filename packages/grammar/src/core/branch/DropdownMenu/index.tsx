@@ -2,6 +2,8 @@
 
 import { LoadingScope } from "../../regionScope.js"
 import { Description as HeroDescription, Dropdown as HeroDropdown, Header as HeroHeader, Kbd as HeroKbd, Label as HeroLabel, Separator as HeroSeparator, Switch as HeroSwitch } from "@heroui/react"
+import { selectionTick } from "../../selectionTick.js"
+import { HeroChevronRight } from "../../leaf/Icon/heroicons.js"
 import type { ReactNode } from "react"
 import { useCollectionItemPresentation, type ItemDescriptionLines } from "../../collectionItem.js"
 import { overlayOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
@@ -157,7 +159,7 @@ export const DropdownMenu = ({
         const badgeText = iconButtonBadgeText(item.badge)
         const content = (
             <>
-                {selectionMode === undefined ? null : <HeroDropdown.ItemIndicator />}
+                {selectionMode === undefined ? null : <HeroDropdown.ItemIndicator>{selectionTick}</HeroDropdown.ItemIndicator>}
                 {item.description === undefined ? icon : icon === null ? null : <div data-grammar-menu-icon-slot="true">{icon}</div>}
                 {item.description === undefined ? <HeroLabel>{item.label}</HeroLabel> : (
                     <div data-grammar-menu-copy="true">
@@ -169,7 +171,7 @@ export const DropdownMenu = ({
                 {item.shortcut === undefined ? null : (
                     <HeroKbd data-grammar-menu-shortcut="true" slot="keyboard" variant="light">{kbdChordContent(item.shortcut)}</HeroKbd>
                 )}
-                {item.submenu === undefined ? null : <HeroDropdown.SubmenuIndicator />}
+                {item.submenu === undefined ? null : <HeroDropdown.SubmenuIndicator><HeroChevronRight aria-hidden="true" /></HeroDropdown.SubmenuIndicator>}
             </>
         )
         const itemElement = (

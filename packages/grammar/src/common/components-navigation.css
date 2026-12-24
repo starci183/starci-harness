@@ -48,6 +48,7 @@
 
     /* The head variant (0.36.0): the label then an arrow that slides 3px toward the end on hover and focus; the underline on hover is the vendor's. */
     .starci-core-link[data-grammar-link-variant="head"] { display: inline-flex; align-items: center; gap: 0.25rem; }
+    .starci-core-link-external { display: inline-flex; margin-inline-start: 0.25rem; vertical-align: middle; }
     .starci-core-link-arrow { display: inline-flex; flex: none; transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing); }
     .starci-core-link[data-grammar-link-variant="head"]:is(:hover, [data-hovered="true"], :focus-visible) .starci-core-link-arrow { transform: translateX(var(--grammar-link-arrow-travel)); }
     [dir="rtl"] .starci-core-link-arrow { scale: -1 1; }
@@ -3489,8 +3490,10 @@
         border-radius: var(--grammar-radius-round) !important;
         color: transparent !important;
     }
-    /* The tick of a small mark is drawn as heavy as a checkbox's. */
-    .starci-core-data-table-list-mark path { stroke-width: 2.5 !important; }
+    /* A tick fills its slot; inside the small box of a checkbox or a row's mark it is drawn heavier, so it stays as clear as the box. */
+    .starci-core-tick { flex: none; inline-size: var(--grammar-icon-control) !important; block-size: var(--grammar-icon-control) !important; }
+    [data-slot="checkbox-indicator"] > .starci-core-tick { inline-size: var(--grammar-icon-item) !important; block-size: var(--grammar-icon-item) !important; }
+    :is([data-slot="checkbox-indicator"], .starci-core-data-table-list-mark) path { stroke-width: 2.5 !important; }
     .starci-core-data-table-list-row[data-grammar-selected="true"] .starci-core-data-table-list-mark { border-color: var(--accent) !important; background: var(--accent) !important; color: var(--accent-foreground) !important;
     }
     .starci-core-data-table-list-select:has(input:focus-visible) .starci-core-data-table-list-mark { outline: 2px solid var(--focus) !important; outline-offset: 2px !important;

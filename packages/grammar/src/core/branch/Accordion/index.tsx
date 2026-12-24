@@ -4,6 +4,7 @@ import { useIsLoading, withRegionInert } from "../../regionScope.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { StepMark, type StepLeading } from "../../StepMark.js"
 import { Accordion as HeroAccordion, type Key } from "@heroui/react"
+import { HeroChevronDown } from "../../leaf/Icon/heroicons.js"
 import { useId, useState, type ReactNode } from "react"
 import { moveFocusBetweenPeers } from "../../navigationKeys.js"
 import { NestedBlockScope } from "../../nestedBlockContext.js"
@@ -117,7 +118,7 @@ const AccordionInner = ({
                                             {isLoading ? <SkeletonPlaceholder>{item.summary}</SkeletonPlaceholder> : item.summary}
                                         </span>
                                     ) : null}
-                                    <HeroAccordion.Indicator className="starci-core-generic-accordion-indicator" data-contract="MOTION-2" />
+                                    <HeroAccordion.Indicator className="starci-core-generic-accordion-indicator" data-contract="MOTION-2"><HeroChevronDown aria-hidden="true" /></HeroAccordion.Indicator>
                                 </HeroAccordion.Trigger>
                             </HeroAccordion.Heading>
                             <HeroAccordion.Panel className="starci-core-generic-accordion-panel">

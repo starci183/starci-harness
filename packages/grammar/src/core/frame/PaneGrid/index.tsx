@@ -20,6 +20,7 @@ import {
     type ReactNode,
 } from "react"
 import { roomInPort } from "../../scrollPort.js"
+import { HeroXMark } from "../../leaf/Icon/heroicons.js"
 import { PaneSection } from "../PaneSection/index.js"
 import { PaneHeader } from "../../composite/PaneHeader/index.js"
 import { PageToolbar, toolbarOfRow, type TabRows } from "../PageToolbar/index.js"
@@ -702,7 +703,9 @@ const PaneDrawer = ({ pane, placement, models }: {
                                 aria-label={props.closeLabel}
                                 className="starci-core-pane-drawer-close"
                                 data-contract="SURFACE-2 TONE-1"
-                            />
+                            >
+                                <HeroXMark aria-hidden="true" data-slot="close-button-icon" />
+                            </Drawer.CloseTrigger>
                             <Drawer.Body className="starci-core-pane-drawer-body" data-contract="OVERFLOW-2 PADDING-0">
                                 <VerticalScrollRegionPart
                                     aria-label={props.collapseLabel}

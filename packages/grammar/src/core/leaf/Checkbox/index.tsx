@@ -3,6 +3,7 @@
 import { withRegionLoading } from "../../regionScope.js"
 import { SkeletonPlaceholder } from "../Skeleton/index.js"
 import { Checkbox as HeroCheckbox } from "@heroui/react"
+import { selectionTick } from "../../selectionTick.js"
 import type { ReactNode } from "react"
 import {
     FieldDescription,
@@ -39,7 +40,7 @@ export const CheckboxItem = ({ label, description, errorMessage, isStandalone, i
     <>
         <HeroCheckbox.Content className="starci-core-choice-content" data-grammar-choice-target="true">
             <HeroCheckbox.Control className="starci-core-choice-control" data-grammar-choice-control="checkbox">
-                <HeroCheckbox.Indicator />
+                <HeroCheckbox.Indicator>{selectionTick}</HeroCheckbox.Indicator>
             </HeroCheckbox.Control>
             <FieldLabel>{isDataLoading ? <SkeletonPlaceholder>{label}</SkeletonPlaceholder> : label}</FieldLabel>
         </HeroCheckbox.Content>
