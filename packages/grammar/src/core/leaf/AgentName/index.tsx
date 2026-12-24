@@ -18,7 +18,7 @@ export type AgentNameProps = NoChildren & {
 }
 
 /**
- * A name and, for an agent, the small neutral "AI" Chip right after it (owner 2026-11-22: the badge belongs after the name, never on the avatar). The one place the
+ * A name and, for an agent, the small neutral "AI" Chip right after it (the badge belongs after the name, never on the avatar). The one place the
  * Chip is placed: a slot that names someone takes `isAgent` and draws this, so an app never places the Chip by hand.
  * Contract: TRUTH-1 (the Chip states the fact in words, neutral tone).
  */

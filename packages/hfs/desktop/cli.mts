@@ -12,7 +12,7 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { DESKTOP_CI_SECRETS, DESKTOP_DIR, DESKTOP_SIDE, DESKTOP_TARGETS, TAURI_CLI_VERSION, TAURI_CONFIG_FILE, TAURI_DIR, desktopOf, desktopSideProblems, feAppNames, type DesktopDeclaration } from '../runtime/scripts/hfs/desktop-side.mjs';
 import { SideRefusal } from '../runtime/scripts/hfs/side-gate.mjs';
 import { YamlBlockEdit } from '../scaffold/yaml-block-edit.mjs';
-import { formatFiles, loadPrettier, type Prettier } from '../sync/format.mjs';
+import { formatFiles, loadPrettier, type Prettier } from '../managed/format.mjs';
 
 /** A refusal of a desktop verb: its code and the words that say what to do. */
 export class DesktopRefusal extends Error {
@@ -208,7 +208,8 @@ async function initMain(argv: readonly string[], io: DesktopIo, seam: DesktopSea
 
 /** Writes the managed files the declaration adds and the app does not have yet; one that exists is never written, only named. */
 async function createMissingFiles(io: DesktopIo): Promise<CreatedFiles> {
-  const { checkTargets, renderRepo, writeTargets } = await import('../sync/index.mjs');
+  const { checkTargets, renderRepo } = await import('../managed/index.mjs');
+  const { writeTargets } = await import('../scaffold/write-targets.mjs');
   const { targets } = await renderRepo(io.cwd);
   const absent = targets.filter((target) => !fs.existsSync(path.join(io.cwd, target.path)));
   const created = writeTargets(io.cwd, absent);

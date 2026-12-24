@@ -1,6 +1,9 @@
 import { allocation, parentKey } from "../../shared/allocation.js"
 import { spawnSync } from "node:child_process"
+import { existsSync, readFileSync } from "node:fs"
 import { availableParallelism } from "node:os"
+import { dirname, join, resolve } from "node:path"
+import { Refusal } from "../../shared/errors.js"
 import { hfsLimitsEnv } from "../../shared/heavy/child.js"
 import { heavyRules } from "../../shared/heavy/host.js"
 import { appRootOf, formatPlan, MEMORY_PLAN_ENV, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory } from "../resources/memory-plan.js"
@@ -12,10 +15,10 @@ import { loadPolicy } from "../config/policy.js"
 import { hostAgeIdentity } from "../config/secret-env.js"
 import type { FlagSpec, VerbContext, VerbResult } from "../../shared/verb.js"
 import { packageVersion } from "../version.js"
-import { ALLOW_SKEW_ENV, runSkew, writes, type Skew } from "./skew.js"
+import { runSkew } from "./skew.js"
 
 /** The `starci app` verbs @starci/hfs implements; each is one verb file of this folder. */
-export type HfsVerb = "add" | "artifact" | "remove" | "check" | "ci" | "coverage" | "audit" | "uiaudit" | "shape" | "gallery" | "data" | "db" | "desktop" | "emit" | "release" | "scaffold" | "secret" | "slot" | "stack" | "stacks" | "world"
+export type HfsVerb = "add" | "artifact" | "remove" | "check" | "ci" | "coverage" | "audit" | "uiaudit" | "shape" | "draw" | "gallery" | "data" | "db" | "desktop" | "emit" | "release" | "scaffold" | "secret" | "slot" | "stack" | "stacks" | "world"
 
 /**
  * What the CLI hands @starci/hfs besides its version, for the verbs that use it: the caller's role an urgent release record names, and the harness .config/secret.env's age identity
@@ -35,8 +38,6 @@ export interface HfsRunData {
     /** The parsed json report of a verb that prints one, else its stdout text; null outside `--json`, where it streamed. */
     readonly output: unknown
     readonly stderr: string
-    /** Set when this CLI is not the starci-harness the app pins (HFS_CLI_HFS_SKEW, skew.ts): its verdict is another version's. */
-    readonly skew?: Skew
 }
 
 /**
@@ -147,7 +148,7 @@ export const prepareAppCheck = (cwd: string, argv: readonly string[], write: (te
 
 /**
  * The runner of the dev verbs' heavy commands (`starci app stack up`: `npm ci`, a compose build or up) and of the
- * rows `starci app release gate` still runs itself: one run of the one door per command, without a shell. A `build` @starci/hfs asks for is an app's own build
+ * rows `starci app check --release` still runs itself: one run of the one door per command, without a shell. A `build` @starci/hfs asks for is an app's own build
  * (`appBuild`, the heaviest), never the package build the CLI's own `build` kind is. These are the app's commands: what a stop part way leaves the harness cannot
  * vouch for, so none is smoked.
  */
@@ -165,7 +166,7 @@ export const hfsCommandRunner = (door = runHeavy): HeavyCommandRun => async (req
         }),
     )
 
-/** Sets on this process what @starci/hfs reads from its environment: the limits of .config/heavy.yaml and what a branch profile may lower (policy/loosening.yaml). */
+/** Sets on this process what @starci/hfs reads from its environment: the limits of .config/heavy.yaml and what a branch profile may lower (contexts/checks/loosening.yaml). */
 export const applyHfsEnv = (context: Pick<VerbContext, "treeRoot">): void => {
     const policy = loadPolicy(context.treeRoot)
     Object.assign(process.env, hfsLimitsEnv(heavyRules()), {
@@ -187,18 +188,12 @@ export const applyHfsEnv = (context: Pick<VerbContext, "treeRoot">): void => {
  */
 export const runHfs = async (context: VerbContext, verb: HfsVerb, argv: readonly string[], printsJson: boolean, stdin?: () => string, extra: HfsHarness = {}): Promise<VerbResult<HfsRunData>> => {
     const full = context.json && printsJson ? [...argv, "--json"] : [...argv]
-    // A CLI that is not the app's pinned starci-harness judges with another version's templates and rules: say so, and refuse the writes it would make (HFS_CLI_HFS_SKEW).
+    // A CLI that is not the app's pinned starci-harness judges with another version's templates and rules, so it does not judge at all (HFS_CLI_HFS_SKEW).
     const skew = runSkew(verb, appRootOf(context.cwd))
-    if (skew !== null) {
-        process.stderr.write(`${skew.message}\n`)
-        if (writes(verb, argv) && process.env[ALLOW_SKEW_ENV] !== "1") {
-            process.stderr.write(`starci app ${verb}: refused; ${ALLOW_SKEW_ENV}=1 runs it anyway\n`)
-            return { data: { verb, argv: full, exitCode: 2, output: null, stderr: skew.message, skew }, message: "", exitCode: 2 }
-        }
-    }
+    if (skew !== null) throw new Refusal(skew.code, skew.message)
     let stdout = ""
     let stderr = ""
-    // What an app's branch profile may lower (policy/loosening.yaml branchProfiles, after the
+    // What an app's branch profile may lower (contexts/checks/loosening.yaml branchProfiles, after the
     // app's own overlay narrowed it), which @starci/hfs reads from its environment.
     applyHfsEnv(context)
     const { hostIdentity = hostAgeIdentity(context.cwd), ...more } = extra
@@ -209,6 +204,37 @@ export const runHfs = async (context: VerbContext, verb: HfsVerb, argv: readonly
         : { cwd: context.cwd, harness, stdin, hostIdentity, orchestrate: planOrchestrator(context, verb), stackIo, stdout: (text: string) => { process.stdout.write(text) }, stderr: (text: string) => { process.stderr.write(text) } }
     const { main } = await import("@starci/hfs")
     const exitCode = await main([verb, ...full], io)
-    const data: HfsRunData = { verb, argv: full, exitCode, output: context.json ? parsed(stdout.trim()) : null, stderr, ...(skew === null ? {} : { skew }) }
+    const data: HfsRunData = { verb, argv: full, exitCode, output: context.json ? parsed(stdout.trim()) : null, stderr }
     return { data, message: "", exitCode }
+}
+
+/** The app root above `cwd`: the nearest folder holding hfs.json and .starcistacks/application-stacks.yaml. */
+export const appRootAbove = (cwd: string): string => {
+    let dir = resolve(cwd)
+    for (;;) {
+        if (existsSync(join(dir, "hfs.json")) && existsSync(join(dir, ".starcistacks", "application-stacks.yaml"))) return dir
+        const parent = dirname(dir)
+        if (parent === dir) throw new Refusal("APP_NOT_FOUND", `${cwd} is in no app (no hfs.json with .starcistacks/application-stacks.yaml above it)`)
+        dir = parent
+    }
+}
+
+/** The sealed members of one app: one opened as its values, one sealed again with its own recipients. */
+export interface AppStore {
+    readonly open: (file: string) => Readonly<Record<string, string>>
+    readonly seal: (file: string, values: Readonly<Record<string, string>>) => void
+}
+
+/** The app's sealed store: opens and re-seals a member with the identity and the recipients `starci app secret` uses (the member's own recipients). */
+export const appStore = async (root: string): Promise<AppStore> => {
+    const { defaultSops } = await import("@starci/hfs/runtime/scripts/hfs/secret-sops.mjs")
+    const { readMap, writeSecret } = await import("@starci/hfs/runtime/scripts/hfs/secret-store.mjs")
+    const { envelopeOf } = await import("@starci/hfs/runtime/scripts/hfs/secret-document.mjs")
+    const sops = (): unknown => defaultSops(process.env, root, process.platform, undefined, hostAgeIdentity(root))
+    return {
+        open: (file) => readMap(file, sops()),
+        seal: (file, values) => {
+            writeSecret({ file, values: { ...values }, age: [...envelopeOf(readFileSync(file, "utf8")).recipients], sops: sops() })
+        },
+    }
 }

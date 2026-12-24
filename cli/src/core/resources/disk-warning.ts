@@ -5,8 +5,8 @@ import type { HostSettings } from "../config/host-settings.js"
 import { laneTrees, liveContext, liveReasons } from "../dependencies/install-janitor.js"
 import type { LaneTree, LiveContext } from "../dependencies/install-janitor.js"
 import { readStatuses } from "../landing/lane-state.js"
-import { loadSlotRules } from "./slots.js"
-import type { SlotRules } from "./slots.js"
+import { loadLaneRules } from "./lanes.js"
+import type { LaneRules } from "./lanes.js"
 
 /**
  * The early disk warning of `lane gate` (contexts/authority/lanes.md "Slots"): the heavy-command governor refuses to start anything under the host's disk floor
@@ -26,8 +26,8 @@ export interface DiskWarningDeps {
     readonly trees: (dir: string) => LaneTree[]
     /** The lanes that landed, each with the lane's own sha at the landing. */
     readonly landed: (dir: string) => { readonly lane: string; readonly laneSha: string }[]
-    readonly live: (dir: string, rules: SlotRules) => Promise<LiveContext>
-    readonly rules: () => SlotRules
+    readonly live: (dir: string, rules: LaneRules) => Promise<LiveContext>
+    readonly rules: () => LaneRules
 }
 
 const realDeps: DiskWarningDeps = {
@@ -37,7 +37,7 @@ const realDeps: DiskWarningDeps = {
     trees: laneTrees,
     landed: (dir) => readStatuses(dir).map((status) => ({ lane: status.lane, laneSha: status.laneSha })),
     live: liveContext,
-    rules: () => loadSlotRules(),
+    rules: () => loadLaneRules(),
 }
 
 /**

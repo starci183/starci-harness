@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { configuredSlotRoot, takeLiveLock } from "../resources/slots.js"
+import { configuredLanesRoot, takeLiveLock } from "../resources/lanes.js"
 import { holderLine, landPaths, releaseLockFile } from "../landing/lane-state.js"
 import { lockScope, profileNameFor } from "../landing/land-profile.js"
 import { Refusal } from "../../shared/errors.js"
@@ -123,12 +123,12 @@ export const releaseBackMergeVerb = defineVerb({
     schema: "starci/release-back-merge",
     flags: {
         remote: { kind: "string", summary: "the remote holding main and dev (default origin)" },
-        dir: { kind: "string", summary: "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else slots.root; none configured: no lock)" },
+        dir: { kind: "string", summary: "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else lanes.root; none configured: no lock)" },
         execute: { kind: "boolean", summary: "merge and push dev (default: report how dev stands to main only)" },
     },
     run: async (context, flags) => {
         const root = await repositoryRoot(context.cwd)
-        const dir = flags.dir ?? configuredSlotRoot()
+        const dir = flags.dir ?? configuredLanesRoot()
         const lock = flags.execute && dir !== undefined && dir !== "" ? landPaths(dir, lockScope(profileNameFor(root, undefined))).devLock : undefined
         if (lock !== undefined && !takeLiveLock(lock, holderLine(), context.progress)) throw new Refusal("RELEASE_BACKMERGE_LOCKED", `${lock} is held (a landing is pushing dev): run it again in a moment`)
         try {

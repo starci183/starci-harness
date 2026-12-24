@@ -16,27 +16,6 @@ This repository is public: it tracks no secret, and CI reads its tokens from Git
 
 Start with [the load order](contexts/README.md), [authority](contexts/authority/README.md) and [contribution rules](CONTRIBUTING.md).
 
-## Packages
-
-Every package is published to [npm](https://www.npmjs.com/org/starci) by CI when its jobs on main are green (the repository's GitHub Packages list stays empty by design). The badges read the version npm serves now.
-
-| Package | Version | What it is |
-|---|---|---|
-| [`starci-harness`](https://www.npmjs.com/package/starci-harness) | [![npm](https://img.shields.io/npm/v/starci-harness)](https://www.npmjs.com/package/starci-harness) | the `starci` CLI |
-| [`@starci/grammar`](https://www.npmjs.com/package/@starci/grammar) | [![npm](https://img.shields.io/npm/v/@starci/grammar)](https://www.npmjs.com/package/@starci/grammar) | React components and compositions with packaged visual DNA |
-| [`@starci/eslint-grammar`](https://www.npmjs.com/package/@starci/eslint-grammar) | [![npm](https://img.shields.io/npm/v/@starci/eslint-grammar)](https://www.npmjs.com/package/@starci/eslint-grammar) | lint rules of the Grammar, one package for every family |
-| [`@starci/eslint-canon-fe`](https://www.npmjs.com/package/@starci/eslint-canon-fe) | [![npm](https://img.shields.io/npm/v/@starci/eslint-canon-fe)](https://www.npmjs.com/package/@starci/eslint-canon-fe) | front-end lint canon (TypeScript, Next.js) |
-| [`@starci/eslint-canon-be`](https://www.npmjs.com/package/@starci/eslint-canon-be) | [![npm](https://img.shields.io/npm/v/@starci/eslint-canon-be)](https://www.npmjs.com/package/@starci/eslint-canon-be) | back-end lint canon |
-| [`@starci/stylelint-canon`](https://www.npmjs.com/package/@starci/stylelint-canon) | [![npm](https://img.shields.io/npm/v/@starci/stylelint-canon)](https://www.npmjs.com/package/@starci/stylelint-canon) | CSS lint canon |
-| [`@starci/hfs`](https://www.npmjs.com/package/@starci/hfs) | [![npm](https://img.shields.io/npm/v/@starci/hfs)](https://www.npmjs.com/package/@starci/hfs) | the app command: scaffold, check, sync |
-| [`@starci/ai-router`](https://www.npmjs.com/package/@starci/ai-router) | [![npm](https://img.shields.io/npm/v/@starci/ai-router)](https://www.npmjs.com/package/@starci/ai-router) | router for OpenAI-compatible calls across keys, models, providers |
-| [`@starci/event-stream`](https://www.npmjs.com/package/@starci/event-stream) | [![npm](https://img.shields.io/npm/v/@starci/event-stream)](https://www.npmjs.com/package/@starci/event-stream) | Server-Sent Events client for browsers and Node |
-| [`@starci/heroicons`](https://www.npmjs.com/package/@starci/heroicons) | [![npm](https://img.shields.io/npm/v/@starci/heroicons)](https://www.npmjs.com/package/@starci/heroicons) | custom Heroicons-compatible icons |
-| [`@starci/jest-preset`](https://www.npmjs.com/package/@starci/jest-preset) | [![npm](https://img.shields.io/npm/v/@starci/jest-preset)](https://www.npmjs.com/package/@starci/jest-preset) | jest config for Nest back ends |
-| [`@starci/test-world`](https://www.npmjs.com/package/@starci/test-world) | [![npm](https://img.shields.io/npm/v/@starci/test-world)](https://www.npmjs.com/package/@starci/test-world) | shared e2e library for back ends |
-| [`@starci/tsconfig`](https://www.npmjs.com/package/@starci/tsconfig) | [![npm](https://img.shields.io/npm/v/@starci/tsconfig)](https://www.npmjs.com/package/@starci/tsconfig) | TypeScript configs |
-| [`@starci/prettier-config`](https://www.npmjs.com/package/@starci/prettier-config) | [![npm](https://img.shields.io/npm/v/@starci/prettier-config)](https://www.npmjs.com/package/@starci/prettier-config) | the Prettier config |
-
 ## Install
 
 Use Node 24 and Git. Install `gh` for CI queries and Docker for browser tests.
@@ -46,7 +25,7 @@ npx starci-harness explain        # run it once, nothing installed
 npm i -g starci-harness           # or put `starci` and `starci-harness` on the PATH
 ```
 
-The npm package `starci-harness` carries the built CLI with its `ops/`, `policy/`, `contexts/` and the search index.
+The npm package `starci-harness` carries the built CLI with its `infra/`, `contexts/` and the search index.
 Harness state goes to the package's own `.runtime/` unless `STARCI_LOCAL_ROOT` names a state base
 ([contexts/harness/state.md](contexts/harness/state.md)); under `npx`, whose package folder is a cache, set it.
 
@@ -70,13 +49,13 @@ The [release procedure](skills/release/SKILL.md) covers promotion to main and pu
 | folder | holds |
 |---|---|
 | [cli/](cli/README.md) | the `starci` command (npm `starci-harness`), one TypeScript source: core verbs, the harness verbs and the app verbs |
-| [ops/](ops/README.md) | check presets, host services, release alerts and UAT |
+| [infra/](contexts/harness/host.md) | what is put on a machine: roles, host services, the addon catalog and the server stacks |
 | [.config.example/](.config.example/) | host settings and resource defaults with private overrides in `.config/` |
-| [policy/](policy/README.md) | the gates: tiers and profiles, canon packages, banned loosening markers, the secret scan |
+| [contexts/checks/](contexts/checks/README.md) | the gates: tiers and profiles, canon packages, banned loosening markers, the secret scan |
 | [contexts/](contexts/README.md) | how StarCi app code and UI are written: app shape, stack, code patterns, grammars, UI rules, vendor parity |
-| [packages/](packages/README.md) | the packages apps install from npm: the canon (ESLint fe and be, stylelint, tsconfig, prettier, jest), the Grammar and its lint families, `hfs`, the shared libraries (heroicons, event-stream, test-world) and the AI pool router |
+| [packages/](packages/README.md) | the packages apps install from npm, one line each in its README |
 | [images/](images/README.md) | canonical Dockerfiles for service images built from pinned fork source, with their build contexts and published provenance |
-| `skills/` | the agent entry for operating the harness (`skills/starci/SKILL.md`) and the design pass that draws an app's gallery before code (`skills/claude-design/SKILL.md`) |
+| `skills/` | the order of steps of one job each, called by name; a skill holds no rule, it links to `contexts/` |
 
 ## Build from source
 
@@ -89,38 +68,10 @@ node dist/main.js doctor
 Run the CLI as `node <checkout>/cli/dist/main.js`, or `npm link` inside `cli/` to put `starci` on the PATH. Harness
 state goes to `<checkout>/.runtime/` (git-ignored).
 
-## Verbs
+## Commands
 
-`starci explain` lists the verbs of the working directory with their flags, effect and json schema (`--json` for
-machines), generated from each verb's one definition as its `--help` is; `starci explain <word>` filters them and prints each one's flags. Every effect is dry until `--execute`. An app shows every verb but the runtime's own; the runtime and
-a folder outside any StarCi tree show every verb. The groups:
-
-| group | for |
-|---|---|
-| `check`, `release` | scoped gates, CI verdict, release planning and publication |
-| `lane` | an app's `dev` landing ([contexts/project/branches.md](contexts/project/branches.md) PROJECT-BRANCH-2): a lane gates and lands itself as ONE squashed commit on `dev` (`lane gate --push --land`: under the dev lock, the newest dev merged in, a fast re-check only when dev moved, never forced), its app's dev checkout is marked for the debounced sync (`dev sync-runner`), each landed lane leaves its outcome in a status file (`lane status`); and a lane worktree is removed only by `lane remove`, which unlinks every junction as a link first |
-| `config` | the harness settings: list, get and set a key of the ops/ yaml that owns it, validated before it is written |
-| `host` | the services of [ops/host.yaml](ops/host.yaml) and [ops/host-roles.yaml](ops/host-roles.yaml) this machine or a managed VPS runs: `status`, `up`, `down`, `install`, `uninstall`, `load`, `guard`, and pure read-only `doctor` (service & embedding-parity probe) |
-| `os` | local-host escape hatch: `os exec --script <file>` (owner-only, dry run with sha256 first, `install-guard` enforced, audited in `.runtime/os-exec.log`) |
-| `ops` | local-host maintenance: `ops reap` stops orphaned harness runs, and `ops reap --temp` sweeps stale OS temp files safely |
-| `connect` | Telegram release alerts ([ops/telegram.yaml](ops/telegram.yaml)) |
-| `uat`, `test` | browser walks in the pinned image and explicitly requested suites |
-| `app` | one product repository: what an app declares, its Sonar scope, and the app commands of `@starci/hfs` (scaffold, sync, check, add, emit, coverage, ci, db, secret, stack, release), run in-process with their arguments forwarded as typed (`starci app <verb> --help` prints @starci/hfs's help); a product pins `starci-harness` as its devDependency and its hooks and CI run `npx --no-install starci app ...` |
-
-## CI
-
-[.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request to main and checks only what the
-change affects. Its `plan` job measures a pull request from its base and a push to main from the last main commit whose run
-succeeded (else its parent), and `starci release affected` names the packages to test, each with the siblings it needs
-(including local dependencies) and whether the harness job runs. CI runs one `gates` job per light gate over the whole tree (anatomy, anchor and search-index checks of
-`contexts/`, the loosening, secret and shape gates, and `check pins`: the CLI's `@starci` packages at their pins), one `package` job per affected package (install and build its siblings
-and itself, its declarations name `.js`, its specs), the `harness` job when `cli/`, `contexts/`, `ops/`, `policy/`
-or a package the CLI requires changed (the CLI's typecheck, lint and build), and the Sonar new-code gate. A change under `.github/`, a manual run or an unreadable base checks
-everything. The `ci` job is the one required check, green when every job the plan needed passed. A newer push cancels the `ci` run
-still going for an older commit, on main too; the new run tests the whole tree. Publication is a separate workflow,
-[.github/workflows/publish.yml](.github/workflows/publish.yml), that starts when a `ci` run of a push to main completes and is never
-cancelled: it publishes every version not yet on npm whose own jobs were green, from the tarballs the `package` jobs packed after their
-specs, then updates CLI pins, tests and publishes the CLI, and pushes that commit ([CONTRIBUTING.md](CONTRIBUTING.md) CONTRIB-20).
+`starci explain` lists the commands of the working directory with their flags, effect and json schema (`--json` for machines);
+`starci explain <word>` filters them. Every effect is dry until `--execute`. An app sees every command but the runtime's own.
 
 ## License
 

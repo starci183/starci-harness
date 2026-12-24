@@ -46,7 +46,7 @@ const KEY_NAME = /^[A-Z][A-Z0-9]*(?:_[A-Z][A-Z0-9]*)+$/
 /**
  * A reference to a secret, never the secret: a `file://` URI the service reads its credential from
  * (`AUTHENTIK_SECRET_KEY: "file:///run/secrets/secret-key"`), the path of a mounted Docker secret (`/run/secrets/db-password`), or
- * a host-config catalog declaration the harness fills at install (`{generate: password}`, ops/host-config/catalog). It names where
+ * a host-config catalog declaration the harness fills at install (`{generate: password}`, infra/catalog). It names where
  * a credential lives or how it is made, like a key's name, and holds none.
  */
 const SECRET_REFERENCE = /^["'`]?(?:file:\/\/\/?[^\s"'`]+|\/run\/secrets\/[\w.-]+|\{\s*generate\s*:\s*[\w-]+\s*\})/
@@ -116,7 +116,7 @@ export const redactSecrets = (text: string): string =>
     )
 
 /**
- * The refusals policy/security.yaml adds to the built-in rules: paths refused whatever they hold (`refusedPaths`: a glob and the
+ * The refusals contexts/checks/security.yaml adds to the built-in rules: paths refused whatever they hold (`refusedPaths`: a glob and the
  * tracked files it does not cover) and key names refused anywhere (`refusedKeys`), a sealed envelope included, since its keys are
  * plaintext: a password key such as VPS_PASSWORD names a credential the harness never keeps.
  */

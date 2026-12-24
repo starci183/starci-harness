@@ -6,12 +6,12 @@ import { DEPLOY_CONFIG_CODE } from '../runtime/scripts/hfs/stack-deploy-config.m
 import { refusal } from './errors.mjs';
 import type { SecretGrant } from './config.mjs';
 
-/** The network the shared monitoring stack scrapes on when the declaration names none (ops/vps.yaml `monitor.network` of the harness). */
+/** The network the shared monitoring stack scrapes on when the declaration names none (infra/vps/policy.yaml `monitor.network` of the harness). */
 export const MONITORING_NETWORK = 'starci-monitor';
 /** Where the shared stack receives OTLP (Alloy, with Tempo on) and profiles (Pyroscope) on that network: `<stack>_<service>` of the harness stack `starci-monitor`. */
 export const OTLP_ENDPOINT = 'http://starci-monitor_alloy:4318';
 export const PYROSCOPE_ENDPOINT = 'http://starci-monitor_pyroscope:4040';
-/** Where a service that pushes its own logs (`logPush`) sends them: the shared stack's Loki, on the monitoring network (ops/vps/monitor/components.yaml loki). */
+/** Where a service that pushes its own logs (`logPush`) sends them: the shared stack's Loki, on the monitoring network (infra/vps/monitor/components.yaml loki). */
 export const LOKI_ENDPOINT = 'http://starci-monitor_loki:3100';
 /** How many probe URLs one environment carries (the shared Prometheus runs one probe job per slot). */
 export const PROBE_SLOTS = 10;
@@ -52,17 +52,17 @@ export interface MonitoringOptIn {
   /** The services that send traces (OTLP) and profiles: `true` is every `metrics` service, a list names them. */
   traces: string[];
   profiles: string[];
-  /** The sealed member that holds this environment's own alert bot (ALERTS_TELEGRAM_BOT_TOKEN; ALERTS_TELEGRAM_CHAT_ID in a legacy member), or null: its alerts are held. */
+  /** The sealed member that holds this environment's own alert bot (ALERTS_TELEGRAM_BOT_TOKEN), or null: its alerts are held. */
   alertsMember: string | null;
-  /** The owner's Telegram username (`alerts.telegram.owner`), lower case without its `@`, or null: the member must seal the chat (legacy). */
+  /** The owner's Telegram username (`alerts.telegram.owner`), lower case without its `@`; null exactly when `alertsMember` is. */
   alertsOwner: string | null;
 }
 
 /** A Telegram username as the owner writes it: `@name` or `name`, 5 to 32 letters, digits and underscores, a letter first. */
 export const TELEGRAM_USERNAME = /^@?[A-Za-z][A-Za-z0-9_]{4,31}$/u;
 
-/** The keys of an environment's alert-bot member (`monitoring.alerts.telegram.member`). */
-export const ALERT_BOT_KEYS = { token: 'ALERTS_TELEGRAM_BOT_TOKEN', chat: 'ALERTS_TELEGRAM_CHAT_ID' } as const;
+/** The key of an environment's alert-bot member (`monitoring.alerts.telegram.member`) that holds the bot token. */
+export const ALERT_BOT_TOKEN_KEY = 'ALERTS_TELEGRAM_BOT_TOKEN';
 
 const NETWORK = /^[a-z][a-z0-9_-]*$/u;
 const PATH = /^\/\S*$/u;
@@ -162,11 +162,11 @@ export function monitoringOf(environment: Parsed, context: { services: Set<strin
   let alertsOwner: string | null = null;
   if (block.alerts !== undefined) {
     const owner = block.alerts?.telegram?.owner;
-    if (owner !== undefined && (typeof owner !== 'string' || !TELEGRAM_USERNAME.test(owner))) problems.push(`alerts.telegram.owner ${JSON.stringify(owner)} is no Telegram username (@name: 5 to 32 letters, digits and underscores, a letter first)`);
-    else if (typeof owner === 'string') alertsOwner = owner.replace(/^@/u, '').toLowerCase();
+    if (typeof owner !== 'string' || !TELEGRAM_USERNAME.test(owner)) problems.push(`alerts.telegram.owner ${owner === undefined ? '(absent)' : JSON.stringify(owner)} is no Telegram username (@name: 5 to 32 letters, digits and underscores, a letter first)`);
+    else alertsOwner = owner.replace(/^@/u, '').toLowerCase();
     const member = block.alerts?.telegram?.member;
     if (typeof member !== 'string' || !/^[a-z][a-z0-9-]*$/u.test(member)) problems.push('alerts.telegram.member is no member name');
-    else if (!members.has(member)) problems.push(`alerts.telegram.member names ${member}, which is not sealed for ${env} (seal ${ALERT_BOT_KEYS.token} into .starcistacks/${env}/secrets/${member}.enc.yaml)`);
+    else if (!members.has(member)) problems.push(`alerts.telegram.member names ${member}, which is not sealed for ${env} (seal ${ALERT_BOT_TOKEN_KEY} into .starcistacks/${env}/secrets/${member}.enc.yaml)`);
     else alertsMember = member;
   }
   if (problems.length > 0) throw refusal(DEPLOY_CONFIG_CODE, `environments.${env}.monitoring: ${problems.slice(0, 6).join('; ')}`);

@@ -20,28 +20,31 @@ export interface CommandLine {
 
 const globalsOf = (command: Command): GlobalOptions => command.optsWithGlobals<GlobalOptions>()
 
+/** The words of a value given many times. */
+const wordsOf = (value: unknown): readonly string[] => (Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [])
+
+/** The one word of a value, undefined when none was given. */
+const wordOf = (value: unknown): string | undefined => (typeof value === "string" ? value : undefined)
+
 /** The flag values commander parsed for a verb: its positionals and options, read through each flag's own spec. */
 const valuesOf = (verb: AnyVerb, command: Command): RawFlagValues => {
-    const options = globalsOf(command)
-    const flags = command.opts<Record<string, string | boolean | readonly string[] | undefined>>()
-    const positionals = Object.keys(verb.flags).filter((name) => verb.flags[name]?.positional === true || verb.flags[name]?.kind === "rest")
     const given = command.processedArgs as unknown[]
-    const operand = (value: unknown, spec: FlagSpec | undefined): string | readonly string[] | undefined => {
-        if (spec?.kind === "rest") return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : []
-        return typeof value === "string" ? value : undefined
-    }
-    const positionalValues = Object.fromEntries(positionals.map((name, index) => [name, operand(given[index], verb.flags[name])]))
-    // commander stores `--max-ticks` as `maxTicks` and `--no-commit` as a negated `commit`, so read each flag through its own option.
-    const optionValue = (name: string, spec: FlagSpec): string | boolean | readonly string[] | undefined => {
-        // The CLI's own --cwd is parsed by the program, whatever verb declares it.
-        if (name === "cwd") return options.cwd
+    const flags = command.opts<Record<string, unknown>>()
+    const positionals = Object.keys(verb.flags).filter((name) => verb.flags[name]?.positional === true || verb.flags[name]?.kind === "rest")
+    const values: Record<string, string | boolean | readonly string[] | undefined> = {}
+    for (const [name, spec] of Object.entries(verb.flags)) {
+        // commander stores `--max-ticks` as `maxTicks` and `--no-commit` as a negated `commit`, so read each flag through its own option.
         const option = command.options.find((candidate) => candidate.long === `--${name}`)
         const value = option === undefined ? undefined : flags[option.attributeName()]
-        if (spec.kind === "list") return typeof value === "object" ? value : []
-        if (spec.kind === "string") return typeof value === "string" ? value : undefined
-        return option?.negate === true ? value === false : value === true
+        if (spec.kind === "rest") values[name] = wordsOf(given[positionals.indexOf(name)])
+        else if (spec.positional === true) values[name] = wordOf(given[positionals.indexOf(name)])
+        // The CLI's own --cwd is parsed by the program, whatever verb declares it.
+        else if (name === "cwd") values[name] = globalsOf(command).cwd
+        else if (spec.kind === "list") values[name] = wordsOf(value)
+        else if (spec.kind === "string") values[name] = wordOf(value)
+        else values[name] = value === (option?.negate !== true)
     }
-    return Object.fromEntries(Object.entries(verb.flags).map(([name, spec]) => [name, spec.positional === true || spec.kind === "rest" ? positionalValues[name] : optionValue(name, spec)]))
+    return values
 }
 
 /** Adds one flag to a verb's command: a rest or positional flag as an argument, any other as an option. */
@@ -62,7 +65,7 @@ const addFlag = (command: Command, flag: string, spec: FlagSpec): void => {
 
 /**
  * Adds one verb to the program, creating its group command on first use; its help is generated from its definition. A one-word verb whose word is also
- * a group (`starci check` beside `starci check lint`) is that group's own action: the group parses only the options before its subcommand, so a
+ * a group (`starci check` beside `starci check secrets`) is that group's own action: the group parses only the options before its subcommand, so a
  * subcommand's flag of the same name (`--base`) stays the subcommand's.
  */
 export const register = (program: Command, verb: AnyVerb, verbs: readonly AnyVerb[], act: (line: CommandLine) => void | Promise<void>): void => {

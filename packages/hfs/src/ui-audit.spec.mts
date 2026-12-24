@@ -14,7 +14,7 @@
 // proves: UI_AUDIT_CONSIDERED_EMPTY
 // proves: HFS_APP_GALLERY_SCREEN_INVALID
 // proves: HFS_APP_GALLERY_SCREEN_INVALID
-// The UI Audit gate (cache/uiaudit-family.mts, rules/screen-yaml.mts; contexts/project/gallery.md PROJECT-GALLERY-8; owner 2026-11-21, train 188): a screen the diff touches carries a
+// The UI Audit gate (cache/uiaudit-family.mts, rules/screen-yaml.mts; contexts/project/gallery.md PROJECT-GALLERY-8, train 188): a screen the diff touches carries a
 // screen.yaml audit whose first cycle passes (2 to 4 rounds of the ten lenses by an auditor who is not the builder, on the shots it records, with the options considered); that pass is its
 // baseline, and after it nothing about the audit (drift, later cycles) is a finding. A malformed audit block is HFS_APP_GALLERY_SCREEN_INVALID for every screen. An unchanged screen is
 // grandfathered; `audit run` prepares the next round and records the baseline; `audit cycle` opens the next cycle.
@@ -176,7 +176,7 @@ test(`the audit block is part of the screen.yaml schema; what the rounds found i
 test(`the three content lenses (business, hand-composed, tech-leak): a round carries all ten; a round from before them carries the seven core ones`, () => {
   assert.deepEqual([...CONTENT_LENSES], ['business', 'hand-composed', 'tech-leak']);
   assert.equal(LENSES.length, CORE_LENSES.length + CONTENT_LENSES.length);
-  for (const lens of CONTENT_LENSES) assert.match(LENS_MEANING[lens], /content\.md|situations\.md/);
+  for (const lens of CONTENT_LENSES) assert.match(LENS_MEANING[lens], /content\.md|contexts\/ui\/pick/);
   const doc = (rounds: unknown[]) => parseScreen(screen({ audit: { builder: { agent: 'Lane-A' }, auditor: { agent: 'lane-b' }, rounds, escalate: null } }), 'customers/list').audit;
   const legacy = (n: number) => ({ n, at: '2026-11-19T12:00:00Z', lenses: Object.fromEntries(Object.entries(round(n).lenses).filter(([lens]) => !(CONTENT_LENSES as readonly string[]).includes(lens))) });
   assert.deepEqual(doc([legacy(1), legacy(2)]), [], 'a round from before the content lenses stays valid');
@@ -283,7 +283,7 @@ test(`R395 reads screen.yaml, flags an invalid one and the route coverage counts
   assert.ok(!legacy.includes('HFS_APP_GALLERY_EXPLAIN_MISSING') && !legacy.includes('HFS_APP_GALLERY_ROUTE_MISSING'), legacy.join(','));
 });
 
-test(`audit run records the shots and writes ten open lenses; status lists it`, (t) => {
+test(`audit run records the shots and writes ten open lenses`, (t) => {
   const { root } = app(t, screen({ audit: null }));
   write(root, `${FOLDER}/1440.png`, 'x');
   write(root, `${FOLDER}/390.png`, 'y');
@@ -293,9 +293,6 @@ test(`audit run records the shots and writes ten open lenses; status lists it`, 
   const written = fs.readFileSync(path.join(root, FOLDER, 'screen.yaml'), 'utf8');
   assert.match(written, new RegExp(sha('x')));
   for (const lens of LENSES) assert.match(written, new RegExp(`${lens}:`));
-  const status = io(root);
-  uiauditMain(['status'], status.io);
-  assert.match(status.out.join(''), /pending\s+customers\/list/);
   const noShots = io(root);
   fs.rmSync(path.join(root, FOLDER, '390.png'));
   assert.equal(uiauditMain(['run', 'customers/list'], noShots.io), 2);

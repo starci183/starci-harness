@@ -1,7 +1,7 @@
 # The committed check cache of the harness
 
 The harness repository commits the verdicts of its own per-package checks in `.cache/`, keyed by content, the way an app commits its results in
-`.starcistacks/cache/` ([project/check-cache.md](../project/check-cache.md)). The harness gate (`starci check`, both levels; `starci release gate` is its deprecated spelling), the lane gate that runs
+`.starcistacks/cache/` ([project/check-cache.md](../project/check-cache.md)). The harness gate (`starci check`, both levels), the lane gate that runs
 it, and CI's plan reuse a green verdict whose key the tree computes now, and run everything else. Its one rule is the app cache's: a reused verdict is the
 one a real run would produce now, and whenever the cache cannot prove that, the step runs. The code is `cli/src/core/release/check-cache.ts`; the record
 writer, parser and hash combiner are `@starci/hfs`'s own (`packages/hfs/cache/jsonl.mts`, `hash.mts`), so both caches share one format. The slot is
@@ -18,7 +18,6 @@ the per-node steps the harness gate and CI's `package (...)` job run:
 | `build` | `npm run build` | the package job's install and build |
 | `declarations` | a built declaration names `.js` only | "Declarations name .js" |
 | `types` | `npm run typecheck` | the harness job's typecheck |
-| `bundles` | `npm run bundles:check` | "Bundle copies match the hfs build" |
 | `lint` | `npm run lint` (the full level) | the harness job's lint (main) |
 | `test` | `npm test`; the CLI's `node --test` over its build (the full level) | "Test" of the package job |
 
@@ -41,7 +40,7 @@ The key of a node's step is `combineHashes` over its parts, the node and the ste
   names by repository path. Files under `node_modules`, `dist` or `.cache` never join a key. Each node's lockfile lies in its own folder, so its slice of
   the pins and the version of every tool a step runs are in its source.
 - **reads**: the tracked trees outside `packages/` the closure reads: a top-level entry a node's own files name by a path that climbs to the root
-  (`../../../ops/vps/recipients.yaml` in an hfs spec), and for the CLI every tree its verbs and tests open from the root (`CLI_READS` of
+  (`../../../packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml` in an hfs spec), and for the CLI every tree its verbs and tests open from the root (`CLI_READS` of
   `core/release/affected.ts`: contexts, ops, policy, skills, `.github` and the root documents).
 - **tool**: the Node and npm majors the step runs on.
 - **steps**: `STEPS_VERSION` of `check-cache.ts`, bumped in the change that alters what a cached step runs or how its verdict is read, so every record
@@ -51,7 +50,7 @@ A change to a package therefore reruns its steps and those of every node whose c
 
 ## Who reuses what
 
-- **The lane gate.** `starci lane gate` of a harness lane runs `starci check --level dev`, which trusts the work tree's records, as an app's host run
+- **The lane gate.** `starci lane gate` of a harness lane runs `starci check`, which trusts the work tree's records, as an app's host run
   does: a step with a green record under its key reports `reused`, and the installs and builds no running step needs are skipped with it, so a lane that
   touched one leaf package runs that package's steps alone. With `--push` a green gate commits the records it wrote (`chore(cache): harness check records
   (lane gate)`, `commitCacheRecords` of `cli/src/core/landing/lane-generated.ts`, which the landing runs again before it merges) before it pushes, so the lane lands its records with its code. The harness gate commits the records it wrote after every finished run, a check-only or red one too, and its last step is a
@@ -59,7 +58,7 @@ A change to a package therefore reruns its steps and those of every node whose c
   settles the records an earlier gate left modified before it merges `origin/dev`: when every tracked change is a cache record it commits them (`LANE_GATE_CACHE_DIRTY` when it cannot), and a merge git
   still stops on uncommitted files is `LANE_GATE_DIRTY` with the files, not a generic abort. A lane never
   edits a record by hand; `trackedWorkChanges` and the landing's cleanup count `.cache/` as records, never work.
-- **The full gate.** `starci check --release` (`--level full`) trusts the committed records by the newest finished `cache-verify.yml` run of `main`, or of the
+- **The full gate.** `starci check --release` trusts the committed records by the newest finished `cache-verify.yml` run of `main`, or of the
   gated sha: green, or none yet, trusts every record; a red run trusts every record but the steps it did not verify (below, "The nightly verify");
   an unreadable run list, or a red run whose verdict says anything else, trusts none and runs every step. The report's `cache:` line says which. `--fresh`
   ignores the cache at either level and rewrites the records.

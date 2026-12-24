@@ -119,7 +119,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "same-line-size": sameLineSize,
 }
 
-defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#SAME-LINE-SIZE")
+defineFamilyRules(rules, "contexts/ui/presentation.md#type")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

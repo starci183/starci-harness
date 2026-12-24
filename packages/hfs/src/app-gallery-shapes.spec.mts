@@ -12,6 +12,7 @@ import { appGalleryFindings, GALLERY_FILES } from '../runtime/scripts/hfs/rules/
 import { changedSince, regionLostFindings } from '../runtime/scripts/hfs/rules/gallery-coupling.mjs';
 import { galleryParams } from '../runtime/scripts/hfs/gallery.mjs';
 import { shapeFindings, shapeRecordProblems } from '../runtime/scripts/hfs/rules/gallery-shapes.mjs';
+import { recordOf, reviewState, shotsOf } from '../runtime/scripts/hfs/shape-yaml.mjs';
 import { shapeMain } from '../uiaudit/shape-cli.mjs';
 
 const ANY = { exists: () => true, screen: () => true, data: () => true };
@@ -114,56 +115,53 @@ const shots = { 'gallery/shapes/blocks/Order/waiting.1440.png': 'a', 'gallery/sh
 const CODE = 'import { SurfaceCard, type SurfaceCardProps } from "@starci/grammar/core"\nimport { OrderQr } from "../OrderQr"\nexport const Order = () => { useState<string>(); return <div><SurfaceCard /></div> }\n';
 const MODELS = ['--builder', 'claude-sonnet-5-6', '--reviewer', 'claude-opus-5-6'];
 
-test('a review goes round by round, and holds only for the pictures it saw', (t) => {
+test('a review goes round by round, and only the reviewer closes it, for the pictures it saw', (t) => {
   const root = repo(t, { [FILE]: V2, 'gallery/data/checkout/order.json': '{}', 'fe/apps/web/src/components/blocks/Order/index.tsx': CODE, ...shots });
-  const state = (): string => (JSON.parse(run(root, 'status', '--json').out) as { shapes: { state: string }[] }).shapes[0]?.state ?? '';
-  const settle = (text: string): void => { const file = path.join(root, FILE); fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/findings: null/u, `findings: ${text}`)); };
-  assert.equal(state(), 'none');
+  const file = path.join(root, FILE);
+  const now = (): string => { const doc = recordOf(fs.readFileSync(file, 'utf8')) as Record<string, unknown>; const { state, detail } = reviewState(doc, shotsOf(path.dirname(file), doc)); return `${state}: ${detail}`; };
+  const edit = (from: string | RegExp, to: string): void => { const text = fs.readFileSync(file, 'utf8'); assert.notEqual(text.replace(from, to), text, String(from)); fs.writeFileSync(file, text.replace(from, to)); };
+  const think = (): void => { for (const line of ['saw', 'job', 'beauty', 'better']) edit(`${line}: null`, `${line}: Một câu`); };
+  assert.equal(now(), 'none: not reviewed yet');
   assert.equal(run(root, 'review', 'blocks/Order').code, 1, 'the first round names its models');
   const first = run(root, 'review', 'blocks/Order', ...MODELS);
   assert.equal(first.code, 0, first.err);
-  assert.match(first.out, /round 1/u);
-  assert.match(first.out, /situations\.md[\s\S]*- Grammar: SurfaceCard\n- App: OrderQr\n- By hand: <div> fe\/apps\/web\/src\/components\/blocks\/Order\/index\.tsx:3/u, 'the brief says what the code draws with');
-  assert.match(first.out, /1\. \*\*What did the reader come here to do\?[\s\S]*9\. \*\*And the other shapes\?/u);
-  for (const file of Object.keys(shots)) assert.ok(first.out.includes(path.basename(file)), file);
-  assert.equal(state(), 'waiting');
-  settle('[{shape: waiting, says: Mất nút huỷ, verdict: open}]');
-  assert.match(run(root, 'review', 'blocks/Order').err, /has no law/u, 'a finding names what it breaks');
-  fs.writeFileSync(path.join(root, FILE), fs.readFileSync(path.join(root, FILE), 'utf8').replace('says: Mất', 'law: PROJECT-GALLERY-11, says: Mất'));
-  assert.equal(state(), 'open');
-  const file = path.join(root, FILE);
-  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('verdict: open', 'verdict: fixed'));
-  assert.equal(state(), 'ok');
+  assert.equal(now(), 'waiting: round 1 waits for saw, job, beauty, better, findings, verdict');
+  edit('findings: null', 'findings: []');
+  assert.equal(now(), 'waiting: round 1 waits for saw, job, beauty, better, verdict', 'an empty list alone is no review');
+  think();
+  edit('findings: []', 'findings: [{shape: waiting, says: Mất nút huỷ, verdict: open}]');
+  assert.match(run(root, 'review', 'blocks/Order').err, /round 1 still waits/u);
+  assert.match(fs.readFileSync(file, 'utf8'), /beauty: Một câu/u, 'what is written stays');
+  edit('verdict: null', 'verdict: fix');
+  assert.equal(now(), 'open: round 1: 1 open', 'a finding needs no law');
+  edit('verdict: open', 'verdict: fixed');
+  assert.equal(now(), 'waiting: round 1 is answered: look again');
+  assert.match(run(root, 'review', 'blocks/Order').out, /round 2[\s\S]*- waiting: Mất nút huỷ \(fixed\)/u);
+  think();
+  edit('findings: null', 'findings: []');
+  edit('verdict: null', 'verdict: pass');
+  assert.equal(now(), 'ok: 2 rounds, reviewed by claude-opus-5-6');
+  const closed = path.join(root, 'gallery/shapes/blocks/Order/closed.390.png');
+  fs.rmSync(closed);
+  assert.match(now(), /^no-picture: no picture here of closed\.390/u, 'a fresh worktree never counts as reviewed');
+  const all = run(root, 'review', '--all', '--out', 'briefs', ...MODELS);
+  assert.equal(all.code, 1);
+  assert.match(all.out, /0 already reviewed, 0 not ready, 1 with no picture here/u);
+  fs.writeFileSync(closed, 'c');
+  assert.match(now(), /^ok: /u, 'the kept sha256 settles it');
   fs.writeFileSync(path.join(root, 'gallery/shapes/blocks/Order/waiting.390.png'), 'new');
-  assert.equal(state(), 'stale');
-  assert.match(run(root, 'review', 'blocks/Order').out, /round 2[\s\S]*Mất nút huỷ/u);
-  settle('[]');
-  assert.equal(state(), 'ok');
-  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/widths:\s+- 390/u, 'widths: [1440, 390]'));
-  assert.equal(state(), 'stale', 'a picture no round judged');
+  assert.match(now(), /^stale: not the picture round 2 judged: waiting\.390/u);
+  fs.writeFileSync(path.join(root, 'gallery/shapes/blocks/Order/waiting.390.png'), 'b');
+  edit(/widths:\s+- 390/u, 'widths: [1440, 390]');
+  assert.match(now(), /^stale: round 2 never judged closed\.1440/u);
 });
 
-test('the brief asks the shared questions in neutral words and adds those of the declared Grammar only', (t) => {
-  const brief = (grammar?: string): string => {
-    const app = { hfs: 3, kind: 'app', project: 'shapes-proof', sides: { fe: { apps: [{ name: 'web', kind: 'next' }], ...(grammar === undefined ? {} : { grammar }) } } };
-    const ran = run(repo(t, { 'hfs.json': JSON.stringify(app), [FILE]: V2, 'gallery/data/checkout/order.json': '{}', ...shots }), 'review', 'blocks/Order', ...MODELS);
-    assert.equal(ran.code, 0, ran.err);
-    return ran.out;
-  };
-  const paint = /\b(?:white|gr[ae]y|pink|violet|ink)\b/iu;
-  const core = brief('core');
-  assert.match(core, /- contexts\/grammars\/core\/look\.md[\s\S]*## And of `core`[\s\S]*white on the grey ground, and grey inside a white surface/u);
-  assert.doesNotMatch(core, /offset-pop|ink line/u);
-  const pop = brief('offset-pop');
-  assert.match(pop, /- contexts\/grammars\/offset-pop\/look\.md[\s\S]*## And of `offset-pop`[\s\S]*ink line all round[\s\S]*wall .*only under what is pressed/u);
-  assert.doesNotMatch(pop, /grammars\/core|white on|40 high/u);
-  for (const [family, reason] of [[undefined, /must explicitly name the selected Grammar family/u], ['paper-cut', /Grammar family paper-cut/u]] as const) {
-    const shared = brief(family);
-    assert.match(shared, reason);
-    assert.doesNotMatch(shared, /## And of `|contexts\/grammars\//u);
-    assert.doesNotMatch(shared, paint);
-  }
-  assert.match(core, /A field parts from the ground it stands on\./u);
+test('the brief sends the reviewer to the audit page and the pictures, never to the text of the record or the code', (t) => {
+  const beside = 'gallery/shapes/overlays/Cancel';
+  const root = repo(t, { [FILE]: V2, [`${beside}/shape.yaml`]: V2.replace('kind: block', 'kind: overlay'), [`${beside}/waiting.390.png`]: 'x', 'gallery/data/checkout/order.json': '{}', 'fe/apps/web/src/components/blocks/Order/index.tsx': CODE, ...shots });
+  const { out } = run(root, 'review', 'blocks/Order', ...MODELS);
+  assert.match(out, /contexts\/ui\/audit\.md[\s\S]*Order\/waiting\.390\.png[\s\S]*Order\/waiting\.1440\.png[\s\S]*Cancel\/waiting\.390\.png[\s\S]*blocks\/Order\/shape\.yaml: open it at question 7/u);
+  assert.doesNotMatch(out, /Mã QR|SurfaceCard|What did the reader come here to do/u);
 });
 
 test('--all writes one brief for each record without a settled review, and names the ones that are not ready', (t) => {

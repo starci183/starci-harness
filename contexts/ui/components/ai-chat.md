@@ -12,6 +12,8 @@ a hand-built thread of bubbles and a composer for an assistant. A chat between p
 
 A grammar without `AiChatThread` says in its README what it uses instead ([offset-pop](../../grammar/offset-pop/README.md#only-here-and-not-here)).
 
+Which component: [pick/talk/message-bubble.thread](../pick/talk/message-bubble.thread.yaml) `message-bubble.choose.thread`.
+
 ## Where it lives
 An ext of the core grammar: `import { AiChatThread } from "@starci/grammar/core/ext/chat"` and `@starci/grammar/core/ext/chat.css` after the
 Grammar's styles. It imports core's components and tokens; core never imports it. `@assistant-ui/react` is an OPTIONAL peer dependency of

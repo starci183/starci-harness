@@ -4,7 +4,7 @@ import test from "node:test"
 import { Linter } from "eslint"
 import tsPlugin from "@typescript-eslint/eslint-plugin"
 import tsParser from "@typescript-eslint/parser"
-import { render } from "../sync/index.mjs"
+import { render } from "../managed/index.mjs"
 
 const linter = new Linter({ configType: "flat" })
 // reason: the typescript-eslint plugin and parser declare their own flat-config types, which ESLint's Linter.Config does not accept.

@@ -120,7 +120,7 @@
         color: var(--default-soft-foreground) !important;
     }
 
-    /* A status chip is its words on its tone, as HeroUI's own default chip: no dot before them (owner 2026-12-22). A dot stands alone only, as `StatusDot`. */
+    /* A status chip is its words on its tone, as HeroUI's own default chip: no dot before them. A dot stands alone only, as `StatusDot`. */
     .grammar-common-root[data-grammar-family="core"] [data-component="Badge"][data-grammar-badge-dot="true"] > .starci-core-status-dot-mark { display: none !important; }
 
     /* A count is HeroUI's badge: a full pill, medium weight, a 1px page-colour edge when it sits on an icon. */

@@ -21,7 +21,7 @@ export type SwitchSize = "md" | "lg" | "control"
 export type SwitchKind = "toggle" | "compact"
 
 /**
- * A Switch with a visible label MUST carry its description (owner, 0.37.5): the row is label + description at the start and the control at the end.
+ * A Switch with a visible label MUST carry its description (0.37.5): the row is label + description at the start and the control at the end.
  * Only a bare control (`isLabelHidden`, an icon-only or theme switch) may go without.
  */
 export type SwitchDescription =

@@ -26,8 +26,8 @@ import { createSlotResolver, declaredAppSides, loadSlotManifest, resolveRepoDecl
 import { declaredHfsView, declaredPackagesHfsView } from '../runtime/scripts/hfs/view.mjs';
 import { archFixture, findings as archFindings, runArch } from './helpers/hfs-arch-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
-import { appSource, renderTargets, type AppSourceFacts } from '../sync/index.mjs';
-import { formatFindings } from '../sync/format.mjs';
+import { appSource, renderTargets, type AppSourceFacts } from '../managed/index.mjs';
+import { formatFindings } from '../managed/format.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { createRequire } from 'node:module';
 
@@ -172,7 +172,7 @@ test('a declared package at packages/<name>/ is no service root, while the same 
   assert.deepEqual(placed(['biz/package.json']), ['biz/package.json'], 'a folder of the app root with a manifest is a service root, declared or not');
 });
 
-test('the coverage: a declared package is measured but its barrels and type modules (owner 2026-11-25), a plain package keeps the barrel and type rules', () => {
+test('the coverage: a declared package is measured but its barrels and type modules, a plain package keeps the barrel and type rules', () => {
   const read = (file: string): string | null => (file === 'hfs.json' ? JSON.stringify(declarationOf({ be: BE, nivoos: NIVOOS })) : null);
   const scopes = declaredPackageScopes(read);
   assert.deepEqual(scopes('packages/biz'), ['src/**/index.ts', 'src/**/*.types.ts', 'src/**/*-types.ts']);

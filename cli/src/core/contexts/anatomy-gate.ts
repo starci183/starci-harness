@@ -5,7 +5,7 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { slotRuleGaps } from "./anatomy-render.js"
 import { CAPABILITIES_FILE, capabilityGaps } from "./capability-owners.js"
-import { judgeFamilyLooks, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
+import { judgeDnaIds, judgeFamilyLooks, judgePicks, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
 import type { KnowledgeFinding } from "./knowledge-gates.js"
 
 /** The finding code of each gap. */
@@ -24,6 +24,8 @@ export const GAP_CODES = {
     "catalog-drift": "ANATOMY_CATALOG_DRIFT",
     "capability-reimplemented": "ANATOMY_CAPABILITY_REIMPLEMENTED",
     "capability-known-stale": "ANATOMY_CAPABILITY_KNOWN_STALE",
+    "pick-file": "ANATOMY_PICK_FILE",
+    "dna-id-unknown": "ANATOMY_DNA_ID_UNKNOWN",
 } as const
 type GapKind = keyof typeof GAP_CODES
 
@@ -174,8 +176,8 @@ const readParsed = <T>(file: string, schema: z.ZodType<T>): T => {
 
 const gap = (kind: GapKind, subject: string, detail: string): Gap => ({ code: GAP_CODES[kind], kind, subject, detail })
 
-// A path a law cites: under contexts/, packages/, policy/ or ops/ of the harness, with an optional `#anchor`.
-const LAW_PATH = /\b((?:contexts|packages|policy|ops)\/[\w./-]*[\w/])(#[\w-]+)?/g
+// A path a law cites: under contexts/, packages/ or infra/ of the harness, with an optional `#anchor`.
+const LAW_PATH = /\b((?:contexts|packages|infra)\/[\w./-]*[\w/])(#[\w-]+)?/g
 
 /** The paths a rule's law cites, as written (`contexts/stack/pins.yaml#peers`). */
 const lawPaths = (law: string): string[] => [...new Set([...law.matchAll(LAW_PATH)].map((match) => match[0]))]
@@ -235,7 +237,7 @@ export const judgeAnatomy = (knowledge: string): GateVerdict => {
     const runtimeFile = join(knowledge, "..", RUNTIME_CATALOG)
     if (existsSync(runtimeFile)) red.push(...catalogDrift(catalog, readParsed(runtimeFile, runtimeCatalogSchema)))
     red.push(...capabilityGaps(join(knowledge, ".."), join(knowledge, CAPABILITIES_FILE)).map((found) => gap(found.kind, found.subject, found.detail)))
-    const knowledgeFindings: KnowledgeFinding[] = [...judgeRuleDocs(knowledge), ...judgeUiFamilies(knowledge), ...judgeFamilyLooks(knowledge)]
+    const knowledgeFindings: KnowledgeFinding[] = [...judgeRuleDocs(knowledge), ...judgeUiFamilies(knowledge), ...judgeFamilyLooks(knowledge), ...judgePicks(knowledge), ...judgeDnaIds(knowledge)]
     red.push(...knowledgeFindings.map((finding) => gap(finding.kind, finding.subject, finding.detail)))
     return { red, planned }
 }

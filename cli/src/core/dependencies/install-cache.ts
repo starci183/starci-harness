@@ -160,7 +160,7 @@ const fromCache = (dir: string, entry: string): void => {
 
 /**
  * The install of a clean checkout's lockfile folder `dir`, shared through the cache keyed by installKey: a hit links
- * the cached node_modules into the checkout without running npm; a miss runs `npm ci` under a heavy-command slot and caches its
+ * the cached node_modules into the checkout without running npm; a miss runs `npm ci`, booked in the pool, and caches its
  * result for the next checkout. A cache entry that cannot be read falls back to `npm ci`.
  */
 export const cachedInstall = async (dir: string, options: RunOptions): Promise<CachedInstall> => {
@@ -288,26 +288,6 @@ ${evidenceTail(cached.run.stdout, cached.run.stderr)}`
     return { status: exitCode === 0 ? "green" : "red", exitCode, detail: `${cached.note}${tail}` }
 }
 
-/**
- * Links the cached install of a lockfile folder `dir` into it when the install cache holds its key (a real node_modules whose
- * every package is a link into the cache, as a clean checkout gets it), without running npm; false on a miss, or when `dir`
- * has no lockfile or already holds a node_modules.
- */
-export const linkCachedInstall = (dir: string): boolean => {
-    assertNotRemoving(dir)
-    if (!existsSync(lockfileOf(dir)) || existsSync(join(dir, "node_modules"))) return false
-    const entry = installCachePath(installKey(dir))
-    if (!existsSync(join(entry, LINKS_FILE))) return false
-    try {
-        fromCache(dir, entry)
-        return true
-    } catch {
-        unlinkInstallLinks(dir)
-        rmSync(join(dir, "node_modules"), { recursive: true, force: true })
-        return false
-    }
-}
-
 const MODULES_DEPTH = 4
 
 /** What a node_modules folder set aside during an install is named after (command/npm/detach.ts): beside it, and never walked as part of the checkout. */
@@ -394,8 +374,8 @@ export interface Reinstalled extends CachedInstall {
  * branch it was cut from, that install was already behind, or npm left no record of it), or that lacks a node_modules the
  * checkout was given (`expected`, folders relative to it: an earlier reinstall stopped half-way), has that node_modules removed
  * (link only when it is a link to the target's install; a real one has its package links unlinked first) and is installed anew
- * through `cachedInstall` under the key of its own inputs: from the cache when that key is cached, else by `npm ci` under a
- * heavy-command slot, one fill per key.
+ * through `cachedInstall` under the key of its own inputs: from the cache when that key is cached, else by `npm ci`,
+ * booked in the pool, one fill per key.
  */
 export const reinstallStale = async (checkout: string, expected: readonly string[], options: RunOptions): Promise<Reinstalled[]> => {
     const owed = new Set(expected)

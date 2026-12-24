@@ -1,6 +1,6 @@
 {
   "name": "@starci/grammar",
-  "version": "0.64.125",
+  "version": "0.64.127",
   "description": "Reusable StarCi React components, compositions, and packaged visual DNA.",
   "keywords": [
     "starci",
@@ -119,15 +119,13 @@
     "prepack": "npm run typecheck && npm run build",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "lint": "eslint --flag unstable_native_nodejs_ts_config . && node --test \"scripts/lint/*.spec.mts\" && stylelint \"src/**/*.css\"",
+    "lint": "eslint --flag unstable_native_nodejs_ts_config . && stylelint \"src/**/*.css\"",
     "ext:demo": "vite ext-demo/graph"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
-    "@dicebear/core": "10.4.0",
-    "@dicebear/styles": "10.4.0",
     "dashjs": "5.3.0",
     "hls.js": "1.7.4",
     "mdast-util-from-markdown": "2.1.0",

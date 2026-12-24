@@ -197,7 +197,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "fragment-css-import": fragmentCssImport,
 }
 
-defineFamilyRules(rules, "knowledge/patterns/fe/ui.yaml#FE-UI")
+defineFamilyRules(rules, "contexts/code/fe/ui.md#fe-ui-1-compose-the-selected-grammar-the-app-makes-no-visual-choice")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

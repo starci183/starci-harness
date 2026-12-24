@@ -76,7 +76,7 @@ export interface ProgressSink {
   step(family: FamilyId, name: string, total: number): StepProgress;
 }
 
-/** How a family decides to run: the global situation (no cache, `--full`, fingerprint, release) already folded in. */
+/** How a family decides to run: the global situation (no cache, `--fresh`, fingerprint, release) already folded in. */
 export interface FamilyDecision {
   readonly mode: RunMode;
   readonly reason: string;
@@ -107,7 +107,7 @@ export interface JournalSink {
 export interface CheckSession {
   readonly root: string;
   readonly index: ContentIndex;
-  /** Whether the family may read the cache this run, and why not when it may not (no cache, `--full`, fingerprint, release). */
+  /** Whether the family may read the cache this run, and why not when it may not (no cache, `--fresh`, fingerprint, release). */
   decide(family: FamilyId): FamilyDecision;
   /** The trusted records of a folder (`lint/be`, `check/format`, `test-coverage`), unfiltered: the step compares hashes itself. */
   records(folder: string): readonly CacheRecord[];

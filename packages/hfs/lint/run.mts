@@ -16,9 +16,9 @@ import { allChildren, completedNode, isHostHeld, isMeasured, isNodeExecutionRefu
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { appRelativeMessages, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { NATIVE_ENFORCERS, TS_SOURCE } from '../runtime/scripts/hfs/architecture/surface.mjs';
-import { STYLE_GLOB } from '../sync/index.mjs';
-import { eslintBudgetMinutes } from '../sync/ci-commands.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { STYLE_GLOB } from '../managed/index.mjs';
+import { eslintBudgetMinutes } from '../managed/ci-commands.mjs';
+import { byCodeUnit } from './order.mjs';
 import { braceVariants, globExpression } from '../runtime/scripts/lib/glob.mjs';
 import { grammarLintFor } from '../runtime/scripts/lib/grammar-lint.mjs';
 import { mergeBase } from '../runtime/scripts/api/git/merge-base.mjs';
@@ -437,7 +437,7 @@ export async function eslintRepository({ repoRoot, app = readRepoDeclaration(loa
   const engine: { sides: Record<string, { files: number; skipped?: string }> } = { sides: {} };
   if (!app.sides) throw new Error('ESLint runs at the app root, the folder of hfs.json');
   const launches = await launchEslint({ app, repoRoot, opts, changed, existing, run, ...(scopes === undefined ? {} : { scopes }), ...(handOutGraph === true ? { handOutGraph } : {}), ...(stream === undefined ? {} : { stream }), ...(part === undefined ? {} : { part }) });
-  const settled = await Promise.allSettled(launches.map(launch => launch.run ?? null));
+  const settled = await Promise.allSettled(launches.map(launch => Promise.resolve(launch.run ?? null)));
   const rejected = settled.filter((run): run is PromiseRejectedResult => run.status === 'rejected');
   const failed = rejected.find(run => isHostHeld(run.reason)) ?? rejected[0];
   if (failed !== undefined) throw failed.reason;

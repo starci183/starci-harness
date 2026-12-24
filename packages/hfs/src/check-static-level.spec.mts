@@ -16,8 +16,8 @@ import { git } from '../cache/git.mjs';
 import { silentProgress } from '../cache/progress.mjs';
 import { createDiskSession } from '../cache/session.mjs';
 import { perFileRules, trackedFiles, type MachineFn } from '../runtime/scripts/hfs/check.mjs';
-import { STAGED_FILE_RULES } from '../sync/hygiene.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { STAGED_FILE_RULES } from '../managed/hygiene.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { analysisNode, structurePass } from './check-cache-structure-support.mjs';
 
 test('every family declares its cost, and the fast level is every static family plus the lane\'s own heavy ones', () => {
@@ -50,7 +50,7 @@ test('the staged level of the commit runs every rule a file alone decides (perFi
   const repo = { kind: 'app', profile: 'app' } as never;
   const ids = perFileRules({ repoRoot: os.tmpdir(), repo, resolver: {} as never, inScope: () => true }).map((rule) => rule.id);
   assert.ok(ids.length > 0);
-  for (const id of ids) assert.ok(Object.hasOwn(STAGED_FILE_RULES, id), `the per-file rule ${id} has its staged judgement in sync/hygiene.mts STAGED_FILE_RULES`);
+  for (const id of ids) assert.ok(Object.hasOwn(STAGED_FILE_RULES, id), `the per-file rule ${id} has its staged judgement in managed/hygiene.mts STAGED_FILE_RULES`);
 });
 
 // --- the hfs pass at the fast level ----------------------------------------------------------------------------------------------------------------------

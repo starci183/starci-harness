@@ -7,7 +7,7 @@ import path from 'node:path';
 import { stacksServiceImageFindings } from '../runtime/scripts/hfs/rules/stacks-service-images.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 

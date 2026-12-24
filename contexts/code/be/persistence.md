@@ -12,8 +12,8 @@ PostgreSQL (the `db` service of its stack, `ruleParams.be.schemaAuthority: sql`)
 
 Every schema change is one `db/migrations/<stamp>_<name>.sql` (`npm run db:new -- <kebab-name>`), applied after the
 managed `db/bootstrap.sql` (made once by the superuser step `starci app db bootstrap`, BE-PERSISTENCE-28) by `starci app db migrate --db-url-env <NAME>`; entities only map tables a migration created. `synchronize` is the literal `false`, no
-`migrationsRun`, no DDL string outside a migration, no entity or migration glob. Seed data is never a migration: it is an entry of
-a seed level of `.starcistacks/` and holds no schema statement ([project/stacks.md](../../project/stacks.md) PROJECT-STACKS-12).
+`migrationsRun`, no DDL string outside a migration, no entity or migration glob, and no database type is generated; CI lints the migrations (slot `app.ci`). Seed data is never a migration: it is an entry of
+a seed level of `.starcistacks/` and holds no schema statement ([project/data.md](../../project/data.md) PROJECT-STACKS-12).
 
 Why: when an ORM diffs the schema at boot, the live schema is whatever the code implies that day and migrations never
 run.
@@ -246,7 +246,7 @@ NOBYPASSRLS, named grants only, none on schema `auth`: accounts are reached only
 `anon`, `authenticated` and `service_role` roles of `db/bootstrap.sql` exist NOLOGIN only so migrations written for a
 hosted provider apply; no door logs in as them.
 
-A login's password is rotated on a k3s server by `starci app stack rotate-login` ([edition.md](../../project/edition.md) "Deploy targets"), never by a person typing or an agent holding it:
+A login's password is rotated on a k3s server by `starci app stack rotate-login` ([production.md](../../project/production.md) "Deploy targets"), never by a person typing or an agent holding it:
 the server makes the password, sets it with `ALTER ROLE` and writes it into the named keys of the cluster's Secret; migrations write no role password.
 
 Why: the back end stays the one authorization boundary, and forced RLS keeps a missed `WHERE` from reading another owner's
@@ -267,7 +267,7 @@ migration chain keeps one baseline and is never edited. The one exception is a o
 older chain and the archive while it is not yet on the base branch; exactly one file carries the marker, no older file stays, the baseline
 is that chain concatenated source by source and is judged as it (R213, R259, R431), and once it is on the base the declaration is spent. A
 drop whose readers still exist waits in `db/pending/<kebab>.sql` (slot `app.db.pending`). The procedure, with its proof, is "Resetting the chain to one baseline" of
-[project/edition.md](../../project/edition.md).
+[project/production.md](../../project/production.md).
 
 Why: a view, definer or configuration change can expose rows while the base table looks protected.
 
@@ -370,7 +370,7 @@ Enforced by: `DB_SHARED_BOOTSTRAP_MISSING` (migrate and adopt refuse a fresh dat
 
 ## BE-PERSISTENCE-29 A database owns one schema, and modules talk through APIs and events
 
-Each database of hfs.json `databases` owns exactly one schema (`core` in `public`, `licensing` in `licensing`, `launch` in `launch`) and stays splittable into its own service later: database per service (owner decision 2026-12-13). A module therefore never reads or writes the tables of another database. It asks the owning module through its API (an application service or a port, BE-PERSISTENCE-9) or reacts to the owner's `@starci/bus` event (transactional outbox + inbox dedupe into a local read projection with zero cross-DB JOINs; BE-EVENT-BUS-3, BE-PERSISTENCE-11); another database's id is a plain column, never a foreign key, and its facts arrive as an event into a local copy.
+Each database of hfs.json `databases` owns exactly one schema (`core` in `public`, `licensing` in `licensing`, `launch` in `launch`) and stays splittable into its own service later: database per service. A module therefore never reads or writes the tables of another database. It asks the owning module through its API (an application service or a port, BE-PERSISTENCE-9) or reacts to the owner's `@starci/bus` event (transactional outbox + inbox dedupe into a local read projection with zero cross-DB JOINs; BE-EVENT-BUS-3, BE-PERSISTENCE-11); another database's id is a plain column, never a foreign key, and its facts arrive as an event into a local copy.
 
 In a migration of database A that means no `references b.x` foreign key, no `from b.x` or `join b.x` inside a view or a function, no trigger `on b.x`, no `insert into b.x`, no function or type of schema `b`. In the back end it means the SQL of a module of database A never names a table of schema `b`. With no cross-schema join and no cross-schema foreign key, taking a module out later is mechanical: `pg_dump --schema=<schema>` of its schema, a restore on the new server, and a new `<N>_DB_URL` for the apps that connect to it. A foreign key or a join across schemas would make that move a rewrite.
 

@@ -7,11 +7,10 @@ import { captureGitSync, currentBranch, git, repositoryRoot, resolveSha, tracked
 import { defineVerb, WRITERS } from "../../shared/verb.js"
 import { loadDevSettings } from "../services/machines.js"
 import type { DevSyncSettings } from "../services/machines.js"
-import { installLocal, installRecordFile, installUnitOf, parseRequested, readInstallRecord, writeInstallRecord } from "../../command/npm/install-local.js"
+import { installLocal, parseRequested, writeInstallRecord } from "../../command/npm/install-local.js"
 import { OLD, outermost, removeAside, stageTree, stagedOutputs, stagedTrackedChanges, swapStaged } from "./stage.js"
 import { declaredImageInputs, declaredProcesses, isImageInput, processesOfApp } from "./declared.js"
 import type { Swapped } from "./stage.js"
-import type { InstallRecord } from "../../command/npm/install-local.js"
 import { PORT } from "../deps/local-registry.js"
 import { appNpm, assertNpm, tail } from "../deps/packages.js"
 import { syncLockFile, withSyncLock } from "./sync-lock.js"
@@ -24,6 +23,8 @@ import type { PrepareFailure } from "../dependencies/prepare-tree.js"
 import { MIGRATIONS_FOLDER } from "../landing/land-profile.js"
 import { appCli, readStackProcesses, stopStackProcesses } from "./stack-stop.js"
 import type { StackProcesses, StackStop } from "./stack-stop.js"
+import { installRecordFile, installUnitOf, readInstallRecord } from "../deps/dev-local.js"
+import type { InstallRecord } from "../deps/dev-local.js"
 
 /** The two sides of a dev stack a sync may restart. */
 export type Side = "be" | "fe"
@@ -57,8 +58,11 @@ export const markResyncWhole = async (root: string, why: string): Promise<void> 
     }
 }
 
+/** The product's Work beside its stacks (contexts/project/work.md) and the design canvas: read by agents, never by a process. */
+const WORK = /^\.starcistacks\/(?:(?:brand|canvas|concepts|writing)\/|master-plan\.yaml$)/
+
 /** Files no running process reads: a change of these alone restarts nothing. */
-const INERT = (file: string): boolean => file.endsWith(".md") || file.startsWith(".starciwork/") || file.startsWith(".github/") || file.startsWith("gallery/")
+const INERT = (file: string): boolean => file.endsWith(".md") || WORK.test(file) || file.startsWith(".github/") || file.startsWith("gallery/")
 
 /**
  * The sides a set of changed files touches: be/ is the api, fe/ the web, anything else a process reads (root manifests, packages/, db/, the stack

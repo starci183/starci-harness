@@ -18,7 +18,7 @@ import { readCacheDir } from '../cache/trust.mjs';
 import { hashText } from '../cache/hash.mjs';
 import { git } from '../cache/git.mjs';
 import { APP_CHECK_COMMAND } from '../release/gate.mjs';
-import { ciWorkflowCommands } from '../sync/ci-commands.mjs';
+import { ciWorkflowCommands } from '../managed/ci-commands.mjs';
 import { pinFindings } from '../runtime/scripts/hfs/pin-findings.mjs';
 import { CHECK_ENVS, checkEnvOf, judgedForEnv, localOnlyCodes, localReported, localVerdictLine, type EnvFinding } from '../runtime/scripts/hfs/check-env.mjs';
 import type { CacheRecord } from '../cache/types.mjs';
@@ -124,7 +124,7 @@ test('records a run on the local build wrote are reused warm after the restore t
   assert.equal(rebuilt.decide('format').mode, 'diff', 'and no other');
 });
 
-const EXPECTED_LOCAL_ONLY = ['FE_I18N_LOCALE_MISSING', 'HFS_APP_GALLERY_BOARD_ROUTE_MISSING', 'HFS_APP_GALLERY_BOARD_SECTION_UNMAPPED', 'HFS_APP_GALLERY_DESIGN_PAGE_MISSING', 'HFS_APP_GALLERY_DESIGN_SHOT_MISSING', 'HFS_APP_GALLERY_DESIGN_SHOT_STALE', 'HFS_APP_GALLERY_ROUTE_AMBIGUOUS', 'HFS_APP_GALLERY_ROUTE_MISSING', 'HFS_APP_GALLERY_SHAPE_MISSING', 'HFS_BRAND_PROMPT_INVALID', 'HFS_CANON_PIN_DRIFT', 'HFS_CHECK_CACHE_UNPORTABLE', 'HFS_CONCEPT_UNCATALOGUED', 'HFS_MCP_TOOLS_SNAPSHOT_MISSING', 'HFS_SOPS_CATCH_ALL', 'HFS_SOPS_MEMBER_RECIPIENTS', 'HFS_SOPS_RECIPIENTS', 'HFS_SOPS_RECIPIENT_UNDECLARED', 'UI_AUDIT_CONSIDERED_EMPTY', 'UI_AUDIT_MISSING', 'UI_AUDIT_NEEDS_OWNER', 'UI_AUDIT_OPEN', 'UI_AUDIT_ROUNDS_FEW', 'UI_AUDIT_SELF_REVIEW', 'UI_AUDIT_STALE', 'UI_PLACE_MISSING', 'UI_REVIEW_DUE'];
+const EXPECTED_LOCAL_ONLY = ['FE_I18N_LOCALE_MISSING', 'HFS_APP_GALLERY_DESIGN_PAGE_MISSING', 'HFS_APP_GALLERY_DESIGN_SHOT_MISSING', 'HFS_APP_GALLERY_DESIGN_SHOT_STALE', 'HFS_APP_GALLERY_ROUTE_AMBIGUOUS', 'HFS_APP_GALLERY_ROUTE_MISSING', 'HFS_APP_GALLERY_SHAPE_MISSING', 'HFS_BRAND_PROMPT_INVALID', 'HFS_CANON_PIN_DRIFT', 'HFS_CHECK_CACHE_UNPORTABLE', 'HFS_CONCEPT_UNCATALOGUED', 'HFS_MCP_TOOLS_SNAPSHOT_MISSING', 'HFS_SOPS_CATCH_ALL', 'HFS_SOPS_MEMBER_RECIPIENTS', 'HFS_SOPS_RECIPIENTS', 'HFS_SOPS_RECIPIENT_UNDECLARED', 'UI_AUDIT_CONSIDERED_EMPTY', 'UI_AUDIT_MISSING', 'UI_AUDIT_NEEDS_OWNER', 'UI_AUDIT_OPEN', 'UI_AUDIT_ROUNDS_FEW', 'UI_AUDIT_SELF_REVIEW', 'UI_AUDIT_STALE', 'UI_PLACE_MISSING', 'UI_REVIEW_DUE'];
 
 test('the local-only finding set is the one list of failure-codes.yaml', () => {
   assert.deepEqual([...localOnlyCodes()].sort(), [...EXPECTED_LOCAL_ONLY].sort());
@@ -177,12 +177,12 @@ test('the managed hook, the CI templates and the release gate judge as prod', ()
   const templates = new URL('../templates/app/', import.meta.url);
   const read = (file: string): string => fs.readFileSync(new URL(file, templates), 'utf8');
   assert.match(read('hooks/husky/pre-push'), /^STARCI_PUSH_GATE=1 node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level full --push-refs "\$refs"$/mu);
-  assert.match(read('hooks/husky/pre-push'), /^  node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level dev --push-refs "\$refs"$/mu, 'the fast level of a landing on dev judges as prod too');
+  assert.match(read('hooks/husky/pre-push'), /^ {2}node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level dev --push-refs "\$refs"$/mu, 'the fast level of a landing on dev judges as prod too');
   for (const flavour of ['ci-workflows']) {
     const verify = read(`${flavour}/github/workflows/cache-verify.yml`);
     assert.match(verify, /starci app check --env prod --fresh \$\{\{ matrix\.args \}\} --verdict /mu, 'every shard of the verify judges as prod');
     const ci = read(`${flavour}/github/workflows/ci.yml`);
-    // The format and boot-proof steps are rendered by sync/ci-commands.mts (`ciFormatRun`, `ciWiringRun`: an off gate renders an echo instead, PROJECT-LINT-4): the placeholder stands for a command that judges as prod.
+    // The format and boot-proof steps are rendered by managed/ci-commands.mts (`ciFormatRun`, `ciWiringRun`: an off gate renders an echo instead, PROJECT-LINT-4): the placeholder stands for a command that judges as prod.
     const rendered = ciWorkflowCommands({ files: [], read: () => { throw Object.assign(new Error('absent'), { code: 'ENOENT' }); } });
     const runs = ci.split('\n').filter((line) => /starci app check\b/u.test(line) && !line.trimStart().startsWith('#'));
     assert.ok(runs.length > 0 || ci.includes('{{ciFormatRun}}'));

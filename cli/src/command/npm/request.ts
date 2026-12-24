@@ -1,5 +1,5 @@
 import { basename, isAbsolute, relative, resolve, sep } from "node:path"
-import { laneIfAny } from "../../core/slot/holder.js"
+import { laneIfAny } from "../../core/lane/holder.js"
 import { assertNotRemoving } from "../../core/worktree/remove-lock.js"
 import { installTarget } from "../../core/dependencies/install-guard.js"
 import { EXIT_USAGE, Refusal, UsageError } from "../../shared/errors.js"
@@ -15,7 +15,7 @@ import type { CommandOutcome, HandedOn } from "../../shared/outcome.js"
 export const SHARED = {
     kind: { kind: "string", summary: "what the command is, when it does not say so itself: tsc, eslint, test, build, appBuild, install or uat" },
     smoke: { kind: "boolean", summary: "only measure its memory: it is stopped at the smoke limit, exits 4 and is never a pass (tsc, eslint, test and build only)" },
-    timeout: { kind: "string", summary: "seconds from its start before it is stopped" },
+    timeout: { kind: "string", summary: "seconds it may go without working (no processor time, no output) before it is stopped" },
 } as const
 
 /** The values of those flags, as the verb parsed them. */
@@ -109,8 +109,8 @@ export const execRequest = (call: NpmCall, command: readonly string[]): RunReque
     if (tool === undefined || tool.startsWith("-")) throw new UsageError("name the program after --: starci npm exec -- eslint .")
     if (tool === "node" && toolKind(command) === undefined && (file === undefined || file.startsWith("-"))) throw new UsageError("name the file node runs, or its test runner: starci npm exec --kind <kind> -- node <file>, starci npm exec -- node --test <files>")
     if (installTarget(unwrapped(command), call.cwd) !== undefined) throw new Refusal("NPM_EXEC_INSTALL", `${command.slice(0, 2).join(" ")} changes node_modules: run starci npm ci or starci npm install <package>`)
-    const words = tool === "node" ? `npm exec node ${file?.startsWith("-") === true ? "--test" : basename(file ?? "")}` : `npm exec ${tool}`
-    return request(call, words, toolKind(command), tool === "node" ? command : ["npx", "--no-install", "--", ...command], command.join(" "))
+    const ran = file?.startsWith("-") === true ? "--test" : basename(file ?? "")
+    return request(call, tool === "node" ? `npm exec node ${ran}` : `npm exec ${tool}`, toolKind(command), tool === "node" ? command : ["npx", "--no-install", "--", ...command], command.join(" "))
 }
 
 /** Runs a request for the caller's lane and returns what it came to, output included; it prints nothing. `door` is the one door for heavy work, or a spec's own. */

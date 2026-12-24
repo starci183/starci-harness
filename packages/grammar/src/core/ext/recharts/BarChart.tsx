@@ -2,9 +2,11 @@
 
 import { Bar, BarChart as RechartsBarChart, Cell, LabelList, ReferenceLine, ResponsiveContainer } from "recharts"
 import { cartesianParts, type ChartAxisProps } from "./Axes.js"
-import { ChartFrame, asNumberText, asText, readX, readY, type ChartBaseProps, type ChartRow } from "./shared.js"
-import { CHART_QUIET_INK, CHART_QUIET_MUTED, CHART_TEXT_FILL, CHART_TEXT_STYLE, chartToneColor, chartToneSoftColor, type ChartTone } from "./tokens.js"
+import { ChartFrame, asNumberText, asText, readY, type ChartBaseProps, type ChartRow } from "./shared.js"
+import { readX } from "./rows.js"
+import { CHART_QUIET_INK, CHART_QUIET_MUTED, CHART_TEXT_FILL, CHART_TEXT_STYLE, chartToneColor, type ChartTone } from "./tokens.js"
 import type { NoChildren } from "../../tier.js"
+import { barFills, barMarkFills, DEFAULT_CHART_HEIGHT } from "./bars.js"
 
 /** Which bars are set apart: the x values of the chosen bars, or a test run on each row. */
 export type BarChartHighlight<Row extends ChartRow> = readonly (string | number)[] | ((row: Row, index: number) => boolean)
@@ -43,34 +45,6 @@ export type BarChartProps<Row extends ChartRow> = NoChildren & ChartBaseProps<Ro
      * that asks for the eye). Keeps a screen of several charts within the 10% accent budget. With `highlight` and no `highlightTone` the chosen bars are the ink and the rest muted.
      */
     readonly quiet?: boolean
-}
-
-export const DEFAULT_CHART_HEIGHT = 240
-
-/** The fill of each of `count` bars: every bar in the tone, or with `highlightLast` the last in the tone and the others in its soft pair. */
-export const barFills = (count: number, tone: ChartTone, highlightLast: boolean): readonly string[] =>
-    Array.from({ length: count }, (_unused, index) => (!highlightLast || index === count - 1 ? chartToneColor(tone) : chartToneSoftColor(tone)))
-
-/** Whether bar `index` of `rows` is one of the chosen bars. */
-const isChosen = <Row extends ChartRow>(highlight: BarChartHighlight<Row>, row: Row, index: number, xKey: keyof Row & string): boolean =>
-    typeof highlight === "function" ? highlight(row, index) : highlight.some((chosen) => chosen === readX(row, xKey) || String(chosen) === String(readX(row, xKey)))
-
-/**
- * The fill of every bar of a chart with chosen bars: the chosen in `chosenTone` (or in the ink of the quiet mode), the rest in the muted step (the quiet mode's, or the tone's soft pair);
- * with none chosen, every bar in the tone (the quiet mode: the ink).
- */
-export const barMarkFills = <Row extends ChartRow>(
-    rows: readonly Row[],
-    xKey: keyof Row & string,
-    options: { readonly tone: ChartTone; readonly highlight?: BarChartHighlight<Row>; readonly highlightTone?: ChartTone; readonly quiet?: boolean },
-): readonly string[] => {
-    const { tone, highlight, highlightTone, quiet = false } = options
-    const base = quiet ? CHART_QUIET_INK : chartToneColor(tone)
-    const chosenFill = highlightTone === undefined ? base : chartToneColor(highlightTone)
-    const resting = quiet ? CHART_QUIET_MUTED : chartToneSoftColor(tone)
-    const chosen = highlight === undefined ? undefined : rows.map((row, index) => isChosen(highlight, row, index, xKey))
-    if (chosen === undefined || !chosen.some(Boolean)) return rows.map(() => base)
-    return chosen.map((is) => (is ? chosenFill : resting))
 }
 
 /** The width a chart assumes before its container is measured (the server render and the first paint): the drawing then fills the container. */

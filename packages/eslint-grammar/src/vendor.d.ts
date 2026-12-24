@@ -3,10 +3,6 @@
  * Each block declares exactly what is imported, read from the JavaScript implementation.
  */
 
-declare module "*/runtime/scripts/lib/source-phrases.mjs" {
-  /** The phrase list `dotKey` (`<group>.<list>`) of `root`, [] when absent. */
-  export function phrasesOf(dotKey: string, root?: string): string[]
-}
 
 declare module "*/runtime/scripts/lib/regex.mjs" {
   /** `text` with every regular-expression metacharacter escaped, so it matches itself literally. */

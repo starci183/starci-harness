@@ -43,12 +43,12 @@ destructive. Pressing scales the button slightly, less for larger buttons. Sizes
 4px from the `md` breakpoint. Icon-only is the same square at the size, the glyph one step smaller at `sm`. The
 corner is `rounded-3xl`, three times `--radius`, so with a mid-size radius every Button is a pill.
 
-House: a Grammar Button takes one of three looks, `variant` primary, border or danger, which the grammar draws with the vendor's `primary`, `outline` and `danger` (no secondary, tertiary, ghost or danger-soft); sizes are held at every breakpoint; `href`
+House: a Grammar Button takes one of four looks, `variant` primary, border, danger or link, which the grammar draws with the vendor's `primary`, `outline`, `danger` and `ghost` (no secondary, tertiary or danger-soft); sizes are held at every breakpoint; `href`
 renders the vendor Link with button paint ([contract](contract.md#roles)).
 
 **Keep:**
 
-- button: variant names and the emphasis ladder, sizes sm md lg, isIconOnly square, embedded Spinner for pending, pressed and focus-visible states; *may change*: fill, border, shadow, font weight, press transform.
+- button: variant names and the emphasis ladder, sizes md lg, isIconOnly square, embedded Spinner for pending, pressed and focus-visible states; *may change*: fill, border, shadow, font weight, press transform.
 - toggle-button: variants default ghost, the Button size scale, selected state; *may change*: selected paint.
 - close-button: accessible name; *may change*: paint.
 - link: anchor semantics; *may change*: colour, underline.

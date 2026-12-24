@@ -1,6 +1,6 @@
 /** Package and factory contracts prove family adoption alongside the independent universal canon. */
 import assert from "node:assert/strict"
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
@@ -51,26 +51,29 @@ test("family rules and universal rules have distinct owners and retain behaviora
   for (const name of Object.keys(why)) assert.ok(rules[name], `${name} has guidance without a rule`)
 })
 
-/** A cited knowledge file: this package's own runtime copy, else the installed @starci/hfs runtime the canons read at run time. */
-const knowledgeFile = (file: string): string => {
-  const own = fileURLToPath(new URL(`../runtime/${file}`, import.meta.url))
-  return existsSync(own) ? own : join(dirname(createRequire(import.meta.url).resolve("@starci/hfs/package.json")), "runtime", file)
-}
+/** A cited file: a context page of this repository (the lint's laws), else the knowledge of the installed @starci/hfs runtime. */
+const citedFile = (file: string): string => file.startsWith("contexts/")
+  ? fileURLToPath(new URL(`../../../${file}`, import.meta.url))
+  : join(dirname(createRequire(import.meta.url).resolve("@starci/hfs/package.json")), "runtime", file)
 
-test("published family citations resolve to real knowledge files and declared YAML ids", () => {
-  const documents = new Map<string, unknown>()
+/** The anchors a context page declares: its headings' slugs. */
+const anchorsOf = (page: string): ReadonlySet<string> => new Set([...page.matchAll(/^#+\s+(.+?)\s*$/gm)]
+  .map((match) => (match[1] ?? "").toLowerCase().replace(/[^\w\- ]/g, "").replaceAll(" ", "-"))
+  .concat([...page.matchAll(/<a id="([^"]+)"/g)].map((match) => match[1] ?? "")))
+
+test("published family citations resolve to a context page or an hfs knowledge file and a declared anchor", () => {
   const declares = (value: unknown, anchor: string): boolean => value !== null && typeof value === "object" &&
     ("id" in value && value.id === anchor || Object.values(value as Record<string, unknown>).some((child) => declares(child, anchor)))
   for (const [name, rule] of Object.entries(rules)) {
     const citations = citationsOf(rule)
     assert.equal(citations.url, citations.knowledge, `${name} publishes two behavioral sources`)
     for (const citation of [citations.knowledge, citations.ownership]) {
-      assert.ok(typeof citation === "string", `${name} cites no knowledge file`)
-      assert.match(citation, /^knowledge\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.yaml(?:#[a-zA-Z0-9-]+)?$/, `${name}: ${citation} must cite canonical knowledge YAML`)
-      const [file, anchor] = citation.split("#")
-      assert.ok(file !== undefined)
-      if (!documents.has(file)) documents.set(file, parseYaml(readFileSync(knowledgeFile(file), "utf8")))
-      if (anchor) assert.ok(declares(documents.get(file), anchor), `${name}: ${citation} does not declare its anchor`)
+      assert.ok(typeof citation === "string", `${name} cites nothing`)
+      assert.match(citation, /^(?:contexts\/[A-Za-z0-9/_-]+\.md#[a-z0-9_-]+|knowledge\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.yaml(?:#[a-zA-Z0-9-]+)?)$/, `${name}: ${citation}`)
+      const [file = "", anchor] = citation.split("#")
+      const text = readFileSync(citedFile(file), "utf8")
+      if (file.endsWith(".md")) assert.ok(anchorsOf(text).has(anchor ?? ""), `${name}: ${citation} does not declare its anchor`)
+      else if (anchor !== undefined) assert.ok(declares(parseYaml(text), anchor), `${name}: ${citation} does not declare its anchor`)
     }
   }
 })

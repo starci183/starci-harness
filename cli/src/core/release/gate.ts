@@ -2,7 +2,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
-import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import { asToolRun, recordPlan, run as runHeavy } from "../../shared/heavy/index.js"
+import type { PlannedStep } from "../../shared/heavy/index.js"
 import { inOrder } from "../../shared/sequential.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
@@ -14,7 +15,7 @@ import { installPackage, tail } from "../deps/packages.js"
 import { affectedBy } from "./affected.js"
 import type { Affected } from "./affected.js"
 import { grammarProofNoticesIn } from "./grammar-proof.js"
-import { isHarnessCheckout } from "./harness-checkout.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { bookOf, CACHED_STEPS, FORGED, hasGreen, isCachedKind, listVerifyRuns, loadPrimitives, readRunVerdict, readTreeFiles, treeKeys, trustOf, verdictOf, writeRecords } from "./check-cache.js"
 import type { KeyParts, Trust, VerifyRun } from "./check-cache.js"
 
@@ -22,7 +23,7 @@ import type { KeyParts, Trust, VerifyRun } from "./check-cache.js"
  * The harness's own two-level gate, the harness counterpart of `app check --level dev|full`. The FAST level (`dev`) is what landing on the harness's `dev` runs once per lane, before the
  * landed packages go to the local registry: the install, build and typecheck of the packages the diff since `--base` changed and of every package
  * that needs one of them (`release affected`, CI's plan), the CLI when it is affected, the cheap checks a publish
- * needs (built declarations name `.js` only; a package's bundled copies match the build they copy, `bundles:check`), and each of those packages'
+ * needs (built declarations name `.js` only), and each of those packages'
  * own `npm test`: the same packages and the same command as CI's `package (...)` jobs on the push to dev, so a package spec the lane breaks is red
  * here, before the landing, and never first in dev's CI. CI's light gates (anatomy, loosening, secrets, shape, pins, publish shape, heavy sites, anchors,
  * search index) run first, once the tree's CLI is built, and a red one stops the FAST gate there. The CLI's own suite and lint are not run at this level.
@@ -33,7 +34,7 @@ export type HarnessLevel = "dev" | "full"
 /** One step of the gate: where it runs and what it runs. */
 export interface GateStep {
     readonly dir: string
-    readonly kind: "install" | "build" | "typecheck" | "declarations" | "bundles" | "lint" | "test" | "check"
+    readonly kind: "install" | "build" | "typecheck" | "declarations" | "lint" | "test" | "check"
     /** A `check` step: the CLI verb CI's gates job runs (`check shape`, `contexts anchor`, ...). */
     readonly args?: readonly string[]
 }
@@ -70,7 +71,7 @@ const CLI_DIR = "cli"
 
 /**
  * The steps of one gate over a plan, in order and each once: every folder of a package's build order is installed and built before the package's own
- * typecheck and publish checks (its built declarations when it builds, its `bundles:check` when it has one), then, at full only, its lint, and at
+ * typecheck and publish checks (its built declarations when it builds), then, at full only, its lint, and at
  * both levels its `npm test` when it declares one (CI's `package (...)` job of the same plan runs exactly that);
  * the CLI is installed, built and typechecked when the plan names it (linted and tested at full only).
  * CI's light gates (`light`) run with the tree's built CLI: at dev first of all, the CLI built for them whatever the lane changed; at full last, with
@@ -98,7 +99,6 @@ export const harnessGateSteps = (
         const inTest = (script: string): boolean => tested && new RegExp(String.raw`\bnpm run ${script}\b`).test(scripts.test ?? "")
         if (scripts.typecheck !== undefined && !inTest("typecheck")) steps.push({ dir, kind: "typecheck" })
         if (dir !== CLI_DIR && scripts.build !== undefined) steps.push({ dir, kind: "declarations" })
-        if (scripts["bundles:check"] !== undefined) steps.push({ dir, kind: "bundles" })
         if (level === "full" && scripts.lint !== undefined && !inTest("lint")) steps.push({ dir, kind: "lint" })
         if (tested) steps.push({ dir, kind: "test" })
     }
@@ -131,9 +131,12 @@ export interface StepRun {
 /** The seam a spec replaces: runs one step in the repository `root`. */
 export type StepRunner = (root: string, step: GateStep) => Promise<StepRun>
 
+const npmLabel = (script: string, dir: string): string => `release gate: npm run ${script} ${dir}`
+const CLI_TESTS = "release gate: the CLI's tests"
+
 const npmStep = async (root: string, dir: string, kind: "tsc" | "eslint" | "test" | "build", script: string): Promise<StepRun> => {
     const folder = join(root, dir)
-    const run = asToolRun(await runHeavy({ kind, label: `release gate: npm run ${script} ${dir}`, cwd: folder, argv: ["npm", "run", script] }))
+    const run = asToolRun(await runHeavy({ kind, label: npmLabel(script, dir), cwd: folder, argv: ["npm", "run", script] }))
     // A test run hands back its whole output: the names of its failed tests sit anywhere in it, and failureMessage keeps the names and the last lines.
     return { ok: run.exitCode === 0, output: kind === "test" ? [run.stdout, run.stderr].join("\n") : tail(run.stdout, run.stderr) }
 }
@@ -171,10 +174,9 @@ export const runStep: StepRunner = async (root, step) => {
             const hits = tsSpecifierDeclarations(folder)
             return { ok: hits.length === 0, output: hits.length === 0 ? "" : `a built declaration imports a .ts specifier: ${hits.slice(0, 10).join(", ")}` }
         }
-        if (step.kind === "bundles") return await npmStep(root, step.dir, "build", "bundles:check")
         if (step.kind === "lint") return await npmStep(root, step.dir, "eslint", "lint")
         if (step.kind === "test" && step.dir === CLI_DIR) {
-            const run = asToolRun(await runHeavy({ kind: "test", label: "release gate: the CLI's tests", cwd: folder, argv: [process.execPath, "--test", "--test-concurrency=2", "dist/**/*.test.js"] }))
+            const run = asToolRun(await runHeavy({ kind: "test", label: CLI_TESTS, cwd: folder, argv: [process.execPath, "--import", "../.github/scripts/spec-temp.mts", "--test", "--test-concurrency=2", "dist/**/*.test.js"] }))
             return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }
         }
         if (step.kind === "test") return await npmStep(root, step.dir, "test", "test")
@@ -183,6 +185,19 @@ export const runStep: StepRunner = async (root, step) => {
     } catch (error) {
         return { ok: false, output: error instanceof Error ? error.message : String(error) }
     }
+}
+
+/** The step as the plan in the gate's log names it: with the label and the kind of the run it starts, `judge` when it starts none. */
+export const plannedStep = (step: GateStep): PlannedStep => {
+    const id = [step.kind, step.dir, ...(step.args ?? [])].join(" ")
+    const npm = (kind: string, script: string): PlannedStep => ({ id, label: npmLabel(script, step.dir), kind })
+    if (step.kind === "install") return { id, label: `npm ci ${step.dir}`, kind: "install" }
+    if (step.kind === "build") return npm("build", "build")
+    if (step.kind === "typecheck") return npm("tsc", "typecheck")
+    if (step.kind === "lint") return npm("eslint", "lint")
+    if (step.kind === "test") return step.dir === CLI_DIR ? { id, label: CLI_TESTS, kind: "test" } : npm("test", "test")
+    if (step.kind === "check") return { id, label: (step.args ?? []).filter((word) => !word.startsWith("-")).join(" "), kind: step.args?.[0] === "check" ? "check" : "task" }
+    return { id, label: id, kind: "judge" }
 }
 
 /** How one step ended: green or red, skipped behind a red build, or reused from a green record (or unneeded preparation) without running. */
@@ -289,17 +304,20 @@ export const neededFolders = (steps: readonly GateStep[], reused: readonly boole
  * green record of the harness check cache already proves for the tree (check-cache.ts): those report `reused` and run nothing, and the installs and
  * builds no running step needs are skipped with them (`neededFolders`).
  */
-export const runHarnessGate = async (root: string, plan: Affected, level: HarnessLevel, scriptsOf: (dir: string) => Readonly<Record<string, string>>, light: readonly LightGate[], run: StepRunner = runStep, say: (line: string) => void = () => undefined, reusable: (step: GateStep) => boolean = () => false): Promise<HarnessGate> => {
+export const runHarnessGate = async (root: string, plan: Affected, level: HarnessLevel, scriptsOf: (dir: string) => Readonly<Record<string, string>>, light: readonly LightGate[], run: StepRunner = runStep, say: (line: string) => void = () => undefined, reusable: (step: GateStep) => boolean = () => false, planned: (steps: readonly PlannedStep[]) => void = () => undefined): Promise<HarnessGate> => {
     const steps = harnessGateSteps(plan, level, scriptsOf, light)
     const reused = steps.map((step) => isCachedKind(step.kind) && reusable(step))
     const needed = neededFolders(steps, reused, plan)
+    // The gate's log names what is to run before the first of it starts: a proven step, and the preparation only such steps need, are not in it.
+    const comes = (step: GateStep, index: number): boolean => (step.kind === "install" || step.kind === "build" ? needed.has(step.dir) : reused[index] !== true)
+    planned(steps.filter(comes).map(plannedStep))
     const broken = new Set<string>()
     let refusedEarly = false
     const needs = new Map(plan.packages.map((pkg) => [pkg.dir, pkg.build]))
     const outcomes: (GateStep & { ok: StepOutcome })[] = []
     const failures: (GateFinding | undefined)[] = []
     // A typecheck reads what its folder and the packages of its build order built before it, and writes nothing, so it starts at its place in the order and the next
-    // steps go on while it runs: the typechecks of the folders run together, each tsc taking its own heavy slot (cli/src/shared/heavy/pool.ts), so the host's pool bounds them.
+    // steps go on while it runs: the typechecks of the folders run together, each tsc booked on its own (cli/src/shared/heavy/pool.ts), so the host's pool bounds them.
     const pending: Promise<void>[] = []
     const record = (index: number, step: GateStep, result: StepRun): void => {
         outcomes[index] = { ...step, ok: result.ok }
@@ -401,31 +419,25 @@ const defaultBase = async (root: string): Promise<string | undefined> => {
     return undefined
 }
 
-/** What the deprecated `starci release gate` prints on stderr before it runs `starci check` with the same flags. */
-export const renamedGateNotice = (level: string | undefined): string => `renamed: use starci check${level === "full" ? " --release" : ""}`
-
 /**
- * `starci check [--release]`: the harness's own check (contexts/project/branches.md PROJECT-BRANCH-3). `--level dev` (the default) is the FAST level
- * `lane gate` runs when the harness lands on dev (the affected packages' own `npm test`, as CI's package jobs; not the CLI's suite); `--release`, the same
- * as `--level full`, is the check of the train's dev -> main merge, tests included. `starci release gate` is its deprecated spelling.
+ * `starci check [--release]`: the harness's own check (contexts/project/branches.md PROJECT-BRANCH-3). Without a flag it is the FAST level
+ * `lane gate` runs when the harness lands on dev (the affected packages' own `npm test`, as CI's package jobs; not the CLI's suite); `--release`
+ * is the check of the train's dev -> main merge, tests included.
  */
 export const checkVerb = defineVerb({
     path: ["check"],
-    summary: "the harness's own check (starci release gate is its deprecated spelling): --release (= --level full, the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; --level dev (default, the FAST level of a landing on dev) installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js, bundles:check) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
+    summary: "the harness's own check: --release (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; without it (the FAST level of a landing on dev) it installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/release-gate",
     flags: {
-        release: { kind: "boolean", summary: "the release check of the train: the same as --level full" },
-        level: { kind: "string", summary: "dev (default: the packages changed since --base and their dependents, built, typechecked and their npm test run) or full (everything, with lint, tests and CI's light gates)" },
-        base: { kind: "string", summary: "the commit the FAST level measures from (default: where HEAD forks from origin/dev, else origin/main); the full level ignores it" },
+        release: { kind: "boolean", summary: "the release check of the train: every package and the CLI, with lint, tests and CI's light gates" },
+        base: { kind: "string", summary: "the commit the FAST level measures from (default: where HEAD forks from origin/dev, else origin/main); --release ignores it" },
         verdict: { kind: "string", summary: "write the gate's verdict (starci/check-verdict: the sha, the forged records it found, the cached steps that did not verify) to this file; the nightly cache-verify.yml uploads it so the release check can trust the records of every step a red run did verify" },
-        fresh: { kind: "boolean", summary: "ignore the harness check cache (.cache/check): run every step, rewrite the records, and report a committed record the run contradicts as HARNESS_CHECK_CACHE_FORGED (the nightly verify runs --level full --fresh)" },
+        fresh: { kind: "boolean", summary: "ignore the harness check cache (.cache/check): run every step, rewrite the records, and report a committed record the run contradicts as HARNESS_CHECK_CACHE_FORGED (the nightly verify runs --release --fresh)" },
     },
     run: async (context, flags) => {
-        if (flags.release && flags.level !== undefined && flags.level !== "full") throw new Refusal("CLI_USAGE", `--release is the full level; it takes no --level ${flags.level}`)
-        const level = flags.release ? "full" : (flags.level ?? "dev")
-        if (level !== "dev" && level !== "full") throw new Refusal("CLI_USAGE", `--level is dev or full, not "${level}"`)
+        const level = flags.release ? "full" : "dev"
         assertPosixSh("check")
         const root = await repositoryRoot(context.cwd)
         if (!isHarnessCheckout(root)) throw new Refusal("RELEASE_GATE_NOT_HARNESS", `${root} is not the harness checkout (cli/, contexts/README.md, packages/); an app checks with starci app check [--level dev|full] [--release]`)
@@ -435,13 +447,13 @@ export const checkVerb = defineVerb({
         const scriptsOf = (dir: string): Readonly<Record<string, string>> => all.find((pkg) => pkg.relativeDir === dir)?.scripts ?? {}
         const light = ciLightGates(readFileSync(join(root, CI_WORKFLOW), "utf8"))
         const cache = await openGateCache(root, plan, level, flags.fresh, plan.head)
-        const gate = await runHarnessGate(root, plan, level, scriptsOf, light, runStep, context.progress, cache.reusable)
+        const gate = await runHarnessGate(root, plan, level, scriptsOf, light, runStep, context.progress, cache.reusable, recordPlan)
         const written = await cache.record(gate)
         const findings = [...gate.findings, ...cache.forged, ...written.contradicted]
         const verdict = findings.length === 0 ? "green" : "red"
         const ran = gate.steps.filter((step) => step.ok === true || step.ok === false).length
         const reusedCount = gate.steps.filter((step) => step.ok === "reused").length
-        // A Grammar component changed without its story or its contract and context (contexts/grammar/contributing.md "Proof by reading"): a notice for the review, never red.
+        // A Grammar component changed without its story or its contract and context (contexts/update/grammar/prove-and-review.md): a notice for the review, never red.
         const notices = level === "dev" ? grammarProofNoticesIn(root, plan.changed) : []
         const skipped = gate.steps.filter((step) => step.ok === "skipped").length
         const lines = [
@@ -455,16 +467,5 @@ export const checkVerb = defineVerb({
         if (flags.verdict !== undefined) writeFileSync(flags.verdict, `${JSON.stringify(verdictOf(gate.steps, cache.forged.length + written.contradicted.length, plan.head), null, 2)}\n`)
         const data: HarnessGate & { readonly cache: { readonly line: string; readonly written: readonly string[] }; readonly notices: readonly string[] } = { ...gate, findings, verdict, cache: { line: cache.line, written: written.files }, notices }
         return { data, message: lines.join("\n"), exitCode: verdict === "green" ? 0 : 1 }
-    },
-})
-
-/** `starci release gate`: the deprecated spelling of `starci check`; it prints the rename on stderr and runs the same check with the same flags. */
-export const releaseGateVerb = defineVerb({
-    ...checkVerb,
-    path: ["release", "gate"],
-    summary: "renamed: use starci check (--level dev) or starci check --release (--level full); this deprecated spelling prints the rename and runs the same check",
-    run: async (context, flags) => {
-        process.stderr.write(`${renamedGateNotice(flags.release ? "full" : flags.level)}\n`)
-        return checkVerb.run(context, flags)
     },
 })

@@ -24,14 +24,14 @@ What a shell on the harness host does differently from the textbook, and the one
 ## The host stack
 
 - **Optional native monitor.** Install the monitor separately in the main checkout's git-ignored `app/` directory. The
-  `whenInstalled` entry in [ops/host.yaml](../../ops/host.yaml) points to its launcher beside the shared state directory.
-  `starci host up --stack starci` includes it when present. Use `starci host status monitor`, `starci host up monitor`
+  `whenInstalled` entry in [infra/host/services.yaml](../../infra/host/services.yaml) points to its launcher beside the shared state directory.
+  `starci host up --stack starci` includes it when present. Use `starci host doctor`, `starci host up monitor`
   and `starci host down monitor` to manage the dashboard independently of the containers. Stop it before removing the app.
 - **One compose stack, defined in the harness.** The containers the harness itself needs on a host (the shared SonarQube, its
   database, its admin bootstrap, its public tunnel, and the local npm registry on 127.0.0.1:4873) are one Compose project,
-  `starci`, whose files are [ops/host/stack/](../../ops/host/stack/) and nowhere else; [ops/host.yaml](../../ops/host.yaml)
+  `starci`, whose files are [infra/host/stack/](../../infra/host/stack/) and nowhere else; [infra/host/services.yaml](../../infra/host/services.yaml)
   declares each as a service with `stack: starci`. Bring it up with `starci host up --stack starci`, read it with
-  `starci host status --stack starci`: both are idempotent and neither recreates a running container. Never start one of these
+  `starci host doctor`: neither recreates a running container. Never start one of these
   containers by hand with `docker run` or from a compose file of another folder: a container compose did not create blocks the
   stack's own, and one loaded from another path keeps running a definition nobody maintains.
 - **Data lives in named volumes.** The stack's volumes (`starci-sonarqube-*`, `starci-local-registry-storage`) outlive their
@@ -41,9 +41,9 @@ What a shell on the harness host does differently from the textbook, and the one
   store fails with `read-only file system` (a build, a container removal) and stays so after space is freed, until Docker
   Desktop restarts. Free space first, then ask the owner to restart it: a restart stops every stack on the host.
 - **Fixed-IP edge network.** The embeddings gate and its tunnel share the named network `<project>-edge`
-  ([embeddings.yaml](../../ops/host/stack/embeddings.yaml): subnet `10.77.84.0/29`, the gate at `10.77.84.2` with the alias
+  ([embeddings.yaml](../../infra/host/stack/embeddings.yaml): subnet `10.77.84.0/29`, the gate at `10.77.84.2` with the alias
   `embeddings-gate`, the tunnel at `10.77.84.3`). The tunnel's ingress calls the gate **by address**
-  ([embeddings-tunnel.yml](../../ops/host/stack/embeddings-tunnel.yml)), so traffic never depends on Docker's embedded DNS
+  ([embeddings-tunnel.yml](../../infra/host/stack/embeddings-tunnel.yml)), so traffic never depends on Docker's embedded DNS
   lookup; the alias stays for other callers. The gate probes Caddy's health port, the distroless tunnel image runs
   `cloudflared tunnel ready`, and both carry `restart: unless-stopped`.
 
@@ -55,10 +55,10 @@ Act on the local host through CLI primitives first; fall back to `starci os exec
 | --- | --- |
 | Drive below `host.diskFloorMb` or `host.diskWarnMb` | `starci lane prune-installs [--idle-hours <n>] [--execute]` (landed/idle worktrees and Docker sweep), `starci ops reap --temp [--temp-minutes <n>] [--execute]` (safe OS temp sweep), `starci lane remove <worktree> --execute` |
 | Orphan harness runs holding RAM or locks | `starci ops reap [--execute]` (stops recorded runs whose launcher is gone past `reap.graceMinutes`, logged in `<lanes>/_reap.log`) |
-| Down host stack services (SonarQube, registry, embeddings) | `starci host status [--stack starci]`, `starci host up [--stack starci]`, or `starci host up --host local --execute` |
+| Down host stack services (SonarQube, registry, embeddings) | `starci host doctor`, `starci host up [--stack starci]`, or `starci vps up local --execute` |
 | Service health or embedding parity check | `starci host doctor [--host <name>]` (pure read-only probe, default `local`) |
-| Dead or stuck lane or heavy slots | `starci slot list`, `starci slot release <kind\|all> --stale`, `starci slot kill <kind> <n> --execute` (last resort) |
-| High host memory or heavy-command queue | `starci host load` (slots, disk/commit floors, queue, top memory holders) |
+| A heavy command or a lock's holder that must stop | `starci lane kill <id> --execute` (last resort; a waiting command names the id, and rows of dead processes are dropped by every start) |
+| High host memory or heavy-command queue | the operating system's process list and free memory, and the `heavy_slots` of the host store |
 | Unhandled local OS operation (no primitive fits) | `starci os exec --script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>]` (dry run first, then `--execute` with owner OK; repeated scripts are promoted to a CLI primitive in a lane) |
 
 - **`starci os exec`** (`--script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>] [--execute]`, `roles: ["owner"]`) is the
@@ -76,7 +76,7 @@ shared; a machine hosts one or more roles, at least one.
 
 ### Roles
 
-[ops/host-roles.yaml](../../ops/host-roles.yaml) is the generic catalog, pushed, with no address, user, port or account id. The roles are
+[infra/roles.yaml](../../infra/roles.yaml) is the generic catalog, pushed, with no address, user, port or account id. The roles are
 the options of a VPS, each chosen per machine; every stack is its own, so a machine takes monitoring without CI, CI without monitoring,
 or both:
 
@@ -91,32 +91,43 @@ or both:
 | `backup` | `pull`: a weekly copy of each app's newest encrypted database dump (the machine `local` only; [managed-vps.md](managed-vps.md) "Backup copies") |
 
 Each service says, per placement (`on.local` for this harness host, `on.remote` for a managed server), its `kind` (`swarm-stack`,
-`host-compose`, `host-units` or `host-schedule`, a job of this machine's own scheduler), the deployer it already had (`via`: the ops/host.yaml services of this machine, `vps service|monitor|ui|edge up` of a
+`host-compose`, `host-units` or `host-schedule`, a job of this machine's own scheduler), the deployer it already had (`via`: the infra/host/services.yaml services of this machine, its step of `vps up` of a
 server, or a host-compose adapter), its images pinned by digest (pins of contexts/stack/pins.yaml where they exist; specs hold them equal
 to the deployers' own files), its limits, its health probe, the secret names it needs (the values stay in the sealed stores) and its network
-and endpoint. Nothing runs differently because of the catalog: the host stack still runs from ops/host/stack/, the VPS embeddings from
-ops/vps/services/embeddings/. BuildKit's entry (`starci.buildkit`, `host-compose`, project `buildkit`) is reserved: lane t190-buildkit
-builds its definition (ops/vps/services/buildkit/) and registers its adapter (render, up, down, ping) in `cli/src/core/services/host-compose.ts`;
+and endpoint. Nothing runs differently because of the catalog: the host stack still runs from infra/host/stack/, the VPS embeddings from
+infra/vps/services/embeddings/. BuildKit's entry (`starci.buildkit`, `host-compose`, project `buildkit`) is reserved: lane t190-buildkit
+builds its definition (infra/vps/services/buildkit/) and registers its adapter (render, up, down, ping) in `cli/src/core/services/host-compose.ts`;
 until then it reads `unbuilt` (`HOST_SERVICE_UNBUILT`) and nothing is deployed for it.
+
+### What `infra/` holds
+
+`infra/` (git-tracked) is what is put on a machine and run there.
+
+| Path | Holds |
+|---|---|
+| `infra/roles.yaml` | the roles a machine can host and the services each turns on, on this host and on a server |
+| `infra/catalog/` | the addon catalog of a server, one file per category ([managed-vps.md](managed-vps.md#the-addon-catalog)) |
+| `infra/host/` | this machine: `services.yaml` (each service's check, start, stop and schedule) and `stack/`, the Compose files of the host stack |
+| `infra/vps/` | a managed server: `policy.yaml`, the `monitor/` and `ci/` stacks, and `services/` |
 
 ### Host settings
 
-The harness keeps its files in three strictly separated directories ([state.md](state.md)): `ops/` holds git-tracked policy and
-templates (`ops/vps/server.example.yaml`); `.config/` (git-ignored) holds all installation-private configuration and sealed
+The harness keeps its files in three strictly separated directories ([state.md](state.md)): `infra/` holds git-tracked declarations,
+`.config.example/` the tracked examples and defaults (`vps/server.example.yaml`, `telegram.yaml`); `.config/` (git-ignored) holds all installation-private configuration and sealed
 envelopes; and `.runtime/` (git-ignored) holds disposable runtime state, SQLite ledgers, caches, and logs — never private
 configuration or sealed envelopes.
 
 Each installation keeps non-secret settings in one `.config/settings.yaml` (CONTRIB-4). Consumers read validated settings through the harness.
-A process may pass a resolved budget to a child. Shared defaults live in `ops/`, measurements in `.runtime/`. The schema and tracked
+A process may pass a resolved budget to a child. Shared defaults live in `infra/` and `.config.example/`, measurements in `.runtime/`. The schema and tracked
 template change together. CI can run with no private file.
 
-The installation reads private overrides in `.config/{heavy,slots,retention}.yaml`. A missing file or field takes the shipped default, which `.config.example/` shows.
+The installation reads private overrides in `.config/{heavy,lanes,telegram}.yaml`. A missing file or field takes the shipped default, which `.config.example/` shows.
 Lists replace their defaults. Invalid settings refuse the first load. A waiting command keeps its last valid rules while a reload fails. Keep a value in one file only.
 
 `.config/heavy.yaml` holds the limits of heavy work ([cli/README.md](../../cli/README.md) "Heavy-command governor"): `ramLimitMb`, the RAM all heavy commands together may book, and
 `pageLimitMb`, the page file beyond it, in MiB. Without them the pool is the machine's RAM and no page file. The page file counts only where the host reports its free
 commit (Windows), and never beyond what is allocated. `commitFloorMb` is the free commit every start leaves the host. `smoke` sets the first run of a command nothing measured. `testWorkers` bounds
-the workers of a test run and `maxHeavyCommands` the number of commands running at once. The pool books memory; Windows chooses which pages it evicts.
+the workers of one test run. The only ceiling is memory: no key limits how many commands run. The pool books memory; Windows chooses which pages it evicts.
 The Codex client manages its own threads.
 
 The private `.config/` folder belongs to one harness installation:
@@ -127,7 +138,7 @@ The private `.config/` folder belongs to one harness installation:
 - `.config/vps/servers/<id>.yaml` and `.config/vps/servers/<id>.enc.yaml`: server inventory and the one sealed envelope per
   server or machine.
 - `.config/vps/cloudflare.enc.yaml`: sealed Cloudflare API token.
-- `.config/secret.env`: the host secret file, every key policy/security.yaml `secretKeys` lists (`KEY=VALUE` lines), read by the one
+- `.config/secret.env`: the host secret file, every key contexts/checks/security.yaml `secretKeys` lists (`KEY=VALUE` lines), read by the one
   secret loader `cli/src/core/config/secret-env.ts` after the process environment; never printed. It is the one place: a `secret.env` at
   the harness root is not read, and a refusal names `.config/secret.env`.
 
@@ -144,7 +155,7 @@ checkout.
 1. `STARCI_LOCAL_ROOT/.config` for a fully isolated state root, including tests.
 2. `STARCI_CONFIG_DIR`, an absolute private directory outside `node_modules`. An installed CLI can select the folder this
    way without changing its state root. It uses that directory alone.
-3. `.config/` under the main checkout of the harness found through `STARCI_OPS_DIR`, then the working folder's harness home,
+3. `.config/` under the main checkout of the harness found through `STARCI_INFRA_DIR`, then the working folder's harness home,
    then the CLI's source checkout. All linked worktrees resolve to the same installation.
 
 `starci config init` previews the paths to create. With `--execute` it creates the missing `.config/settings.yaml` and
@@ -174,36 +185,36 @@ tunnel) and `dev`, until the owner changes it.
 | --- | --- |
 | `starci vps add <name> --host <addr> --user <u> [--port <p>] [--ssh-key <path>] --roles <r1,r2,...>` | registers a machine, no question asked; `--import <.config/vps/servers/<id>.yaml>` (or the inventory file of the same name, when it exists and no `--host` is given) takes its address and keeps its sealed login |
 | `starci vps set <name> --roles +starci.sonar,-starci.embed` | `app-host,starci` replaces the roles, `+monitor`/`-edge` adds or removes one, `+role.service`/`-role.service` turns one service on or off against its role's default; `--host`, `--user`, `--port`, `--ssh-key` change the login |
-| `starci vps list` · `vps show <name>` · `vps remove <name>` | list the machines (and the fleet's health), show one with the services its roles turn on, forget one (the server is untouched; `local` stays) |
+| `starci vps remove <name>` | forget a machine (the server is untouched; `local` stays). The machines and their roles are read in settings.yaml |
 
 settings.yaml keeps the key's path, never the key. A machine that is no inventory file logs in with that key as its user, its host key pinned
 by the user's own `~/.ssh/known_hosts` (StrictHostKeyChecking stays on). The keys a deploy generates (an embeddings gate key, Grafana's admin
 password) are sealed to the owner key in `.config/vps/servers/<name>.enc.yaml`. Every vps verb
 takes a settings.yaml machine as a managed server.
 
-### `host up|status|doctor --host <name>`
+### `vps up <name>` · `host doctor --host <name>`
 
-- **`host status --host <name>`** reads every service the machine's roles turn on: `running` (its stack or compose project runs), `adopted`
+- **`host doctor --host <name>`** reads every service the machine's roles turn on: `running` (its stack or compose project runs), `adopted`
   (it runs under another name, found by its image), `partial` (a monitoring stack that runs without a component), `missing`, `unsupported`
   (no placement for this kind of machine), `unbuilt` (a host-compose service whose definition is not built yet), each with its drift (a
   running image that is not the pin) and, for an owned running service, its config drift: each file its deployer would write now (the same
-  render `vps monitor|ci|service|ui|edge up` or the host-compose adapter compares with `cmp -s` before it redeploys) that differs from the one on
+  render the step of `vps up` or the host-compose adapter compares with `cmp -s` before it redeploys) that differs from the one on
   the server or is not there, read with one sha256 per file and nothing written. Both are listed as findings; neither is a gap. A server is
   read with one read-only probe over its login. `--json` `data.endpoints` lists, per served model, every machine's endpoint in the order a
   router tries them (`starci.embed`: `local` at https://embed.starci.org/v1 first, then each server's `http://embeddings-gate:8080/v1`): the
   list the apps' ai-router profile is made from.
-- **`host up --host <name>`** plans the union; **`--execute`** brings it up. Each service gets one state: `keep` (it runs as its deployer
+- **`vps up <name>`** plans the union; **`--execute`** brings it up. Each service gets one state: `keep` (it runs as its deployer
   renders it), `update` (an owned running service with config drift or image drift, e.g. `update (config drift: monitor/stack.yml differs:
   ...)`), `adopt`, `deploy` or `skip`. An `update` runs the deployer's normal up for that service (the monitor services are one stack: one
-  `vps monitor up` with the machine's monitor components; the ci services are another: one `vps ci up`), then the same health wait; an update that never turns healthy is rolled back with
+  run of the monitoring step with the machine's monitor components; the ci services are another: one run of the CI step), then the same health wait; an update that never turns healthy is rolled back with
   `docker service rollback` of each of its Swarm services (never `docker stack rm`; a host-compose project keeps no previous version and stays
   for inspection). A secret rotated in a sealed file is not seen by the comparison (its value is never opened for a read); a host-stack
   service of `local` has no config drift (compose up --no-recreate). The owner's rule for an ADOPTED service holds: one running under
   another name (traefik and portainer on sv-hk-1) is recorded in settings.yaml (`adopted`) and checked, never redeployed or restarted, its
   config never compared and its image drift reported only. A missing one goes to its deployer (the generated keys sealed from the key
-  model), then `host up` waits for its health and, when it never turns healthy, rolls it back (`docker stack rm`, `compose down`, or a stop
-  of the ops/host.yaml services; volumes stay; `--no-rollback` keeps it for inspection). A monitoring stack that runs without a component is
-  kept as it is (adding one is the owner's `vps monitor up --with`). App stacks are never touched. One writer per host: a local lock and a
+  model), then `vps up` waits for its health and, when it never turns healthy, rolls it back (`docker stack rm`, `compose down`, or a stop
+  of the infra/host/services.yaml services; volumes stay; `--no-rollback` keeps it for inspection). A monitoring stack that runs without a component is
+  kept as it is (adding one is the owner's `vps up <name> --service <name>`). App stacks are never touched. One writer per host: a local lock and a
   lock on the server itself (`/run/starci-host-up.lock`), `HOST_BUSY` naming the holder. An unreachable server is never deployed blind
   (`HOST_UNREACHABLE`).
 - **`starci host doctor [--host <name>]`** (default `local`) is a pure read-only service and embedding-parity probe. It makes one
@@ -212,7 +223,7 @@ takes a settings.yaml machine as a managed server.
   embedded on every machine serving it: equal dimensions and a cosine of at least the catalog's `minCosine` (0.999), else
   `HOST_EMBED_MISMATCH` (mixed vectors would corrupt every app's search). Config and image drift of each service are printed as
   read-only findings; `host doctor` changes nothing.
-- `starci host up --stack starci` and `starci host status --stack starci` operate directly on the `ops/host.yaml` stack, including installed native services.
+- `starci host up --stack starci` and `starci host doctor` operate directly on the `infra/host/services.yaml` stack, including installed native services.
   `--host local` is the role-driven view of the same host services.
 
 ### What an app needs
@@ -223,7 +234,7 @@ An app unit declares the host services it needs in its `.starcistacks/applicatio
 environments:
   prod/app:
     hostServices:
-      # machine: sv-hk-1          # default: the server its deploy.remote.serverRecipient belongs to (ops/vps/recipients.yaml), else local
+      # machine: sv-hk-1          # default: the server its deploy.remote.serverRecipient belongs to (packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml), else local
       needs:
         starci.embed: [local, sv-hk-1]   # the owner's PC first, the VPS as fallback; [] is the landing machine alone
 ```
@@ -236,31 +247,34 @@ runner) says the judgement was skipped: the machines are the owner host's, never
 
 ## Host services
 
+The schedules of the host services are registered once with `starci host install` and removed with `starci host uninstall`. Release alerts on Telegram
+are set up and sent with `starci connect telegram`.
+
 A host service is a model or server the host runs once for every app of every environment, published through the host stack
 the way the SonarQube is, so an app on a workstation, in CI or in production reaches it by one public URL. Each is a service
-of [ops/host.yaml](../../ops/host.yaml) whose check is its doctor and verify row: `starci host status <id>` reads it,
+of [infra/host/services.yaml](../../infra/host/services.yaml) whose check is its doctor and verify row: `starci host doctor` reads it,
 `starci host up <id>` starts what is down.
 
 ### embeddings
 
 The host's GPU embedding model, served at `https://embed.starci.org`: `starci.embed` of the machine `local`. The pinned model is
-`qwen3-embedding:4b` at its native 2560 dimensions, with no truncation, manifest `df5bd2e3c74c…` (ops/host-roles.yaml), the same on every
+`qwen3-embedding:4b` at its native 2560 dimensions, with no truncation, manifest `df5bd2e3c74c…` (infra/roles.yaml), the same on every
 machine.
 
 - **Where it runs.** The model runs in the host's native Ollama on `127.0.0.1:11434` (service `embeddings`, up when
   `/api/tags` lists the pinned model, at any position), never in a container: the native install reaches the GPU today, Docker Desktop's GPU
   passthrough on Windows and WSL is fragile, and the model is already pulled there. The harness never changes that install or
-  its models. In front of it the stack runs two containers from [embeddings.yaml](../../ops/host/stack/embeddings.yaml):
-  the gate `embeddings-gate` (Caddy, [embeddings.Caddyfile](../../ops/host/stack/embeddings.Caddyfile)), which reaches Ollama at
+  its models. In front of it the stack runs two containers from [embeddings.yaml](../../infra/host/stack/embeddings.yaml):
+  the gate `embeddings-gate` (Caddy, [embeddings.Caddyfile](../../infra/host/stack/embeddings.Caddyfile)), which reaches Ollama at
   `host.docker.internal:11434` (Docker Desktop forwards it to the host's loopback) and is also served on `127.0.0.1:11435` for a
   process of the host; and `embeddings-tunnel`, the connector of the locally managed tunnel `starci-host-services`, whose ingress
-  ([embeddings-tunnel.yml](../../ops/host/stack/embeddings-tunnel.yml)) sends `embed.starci.org` to the gate's fixed address on the stack's
-  `edge` network ("Fixed-IP edge network" above). The DNS record is made once with `cloudflared --config ops/host/stack/embeddings-tunnel.yml tunnel route dns
+  ([embeddings-tunnel.yml](../../infra/host/stack/embeddings-tunnel.yml)) sends `embed.starci.org` to the gate's fixed address on the stack's
+  `edge` network ("Fixed-IP edge network" above). The DNS record is made once with `cloudflared --config infra/host/stack/embeddings-tunnel.yml tunnel route dns
   --overwrite-dns starci-host-services embed.starci.org` (the `--config` keeps the record off the tunnel of the home's default
   config.yml, as [project/stacks.md](../project/stacks.md) says for an app's tunnel); no dashboard step.
 - **Auth.** Every call carries `Authorization: Bearer <EMBEDDINGS_API_KEY>`. The token is a host secret: a random value
   appended to the harness `.config/secret.env` once, never printed, read by the secret loader ([rules.md](rules.md) rule 1,
-  policy/security.yaml `secretKeys`) into the one compose process `host up` starts, and by Caddy from its environment when it
+  contexts/checks/security.yaml `secretKeys`) into the one compose process `host up` starts, and by Caddy from its environment when it
   loads the Caddyfile; the tunnel's run token, `HOST_SERVICES_TUNNEL_TOKEN`, is kept the same way. The gate strips the token
   before Ollama. `embeddings-gate` and `embeddings-tunnel` read up only while `GET /v1/models` without the token answers 401,
   so a gate that answered openly reads down.
@@ -276,7 +290,7 @@ machine.
   `starci app secret set --env <env> <member> LOCAL_AI_API_KEY --from-host EMBEDDINGS_API_KEY` seals it without printing it
   ([cli/README.md](../../cli/README.md) "Host secrets"), and a process that needs the value outside the app's runtime reads it
   with `starci app secret get --env <env> <member> LOCAL_AI_API_KEY --to-file` only. The app declares one `@starci/ai-router` embeddings
-  profile with the providers `host status --host local --json` lists in `data.endpoints["starci.embed"]`, in that order: the PC
+  profile with the providers `host doctor --host local --json` lists in `data.endpoints["starci.embed"]`, in that order: the PC
   (`https://embed.starci.org/v1`, a short timeout of about 1.5 s for a query, longer for batch indexing) and the VPS gate
   (`http://embeddings-gate:8080/v1` on the network `starci-embeddings`) as the fallback ("fallback lẫn vps lẫn máy thầy nếu máy thầy k mở thì
   về vps!"), both serving `qwen3-embedding:4b` at 2560 dimensions, no `truncate`. pgvector cannot HNSW-index a `vector` above 2000
@@ -289,11 +303,14 @@ machine.
 
 On a Windows host the WSL VM (vmmem, which Docker Desktop runs in) keeps the Linux page cache as committed memory and gives it back only when
 told: it held 32 GB of commit while its distro used 2 GB, and the host ran out of commit ("paging file is too small") with RAM still free.
-`starci host up --host local` merges `[experimental] autoMemoryReclaim=dropcache` into `%UserProfile%/.wslconfig`, keeping every other key and
+`starci vps up local` merges `[experimental] autoMemoryReclaim=dropcache` into `%UserProfile%/.wslconfig`, keeping every other key and
 section (`cli/src/core/services/wsl-config.ts`), and says so; WSL reads it at its next start, so it takes effect after the owner's next
 `wsl --shutdown` (or reboot), which the harness never runs.
 
 ## Docker's disk
+
+A compose file is started with `starci docker up`, which takes its place in the memory pool and never renews a volume, and stopped with
+`starci docker down`, which keeps volumes and images.
 
 Docker Desktop on Windows keeps its whole store (images, build cache, containers, volumes) in one WSL data disk, a vhdx under its
 `CustomWslDistroDir` (`%APPDATA%/Docker/settings-store.json`; on this host `D:/docker/DockerDesktopWSL/disk/docker_data.vhdx`). The vhdx
@@ -305,7 +322,7 @@ mostly 2026 unused anonymous volumes (~104 GB), 6752 build cache entries (~14 GB
   (`-v` removes its anonymous volumes and never a named one); a plain `rm -f` pre-empts `--rm` and leaves the volume behind. A
   throwaway compose project is taken down with `compose down -v`; a dev stack's `compose down` and the host stack keep their volumes.
 - **The janitor sweeps the rest.** `starci lane prune-installs` ends with the Docker sweep of `janitor.docker` in
-  [.config.example/slots.yaml](../../.config.example/slots.yaml): build cache unused for `buildCacheHours` (72), dangling images, and unused anonymous volumes (a
+  [.config.example/lanes.yaml](../../.config.example/lanes.yaml): build cache unused for `buildCacheHours` (72), dangling images, and unused anonymous volumes (a
   64-hex name, attached to no container), `batch` (50) per docker call, each removal logged in `<lanes>/_docker-janitor.log`; dry run until
   `--execute`. It never removes a named volume (`starci-local-registry-storage`, an app's data), a container or a tagged image. Never
   run one `docker volume prune` over thousands of volumes: a single prune of ~2000 made the Docker Desktop API answer 502 and stopped the engine.
@@ -334,7 +351,8 @@ The judge is one: `installRefusals` of `cli/src/core/dependencies/install-guard.
 (`DEPS_INSTALL_LINKED`, `DEPS_INSTALL_SHARED`, `cli/src/core/deps/packages.ts`), and every agent host asks it before a shell command
 through `starci host guard --hook`, its pre-tool hook (Claude Code: a `PreToolUse` hook on the shell tool running
 `node <runtime root>/cli/dist/main.js host guard --hook`; the verb answers the deny decision on stdout). `starci host guard <line>` judges a
-line by hand. Why: one `npm ci` in a lane whose `node_modules` was a junction emptied the install every other lane ran on.
+line by hand. The same hook judges a file edit when the host runs it on its edit tools too (Claude Code: matcher `Edit|MultiEdit|Write`): it denies nothing and
+names the page of [contexts/update](../update/README.md) for an edit of `cli/`, `contexts/`, the Grammar or an app's pin. Why: one `npm ci` in a lane whose `node_modules` was a junction emptied the install every other lane ran on.
 
 ## Files and folders
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { textLength } from "../../textMeasure.js"
+import { keepUnit, textLength } from "../../textMeasure.js"
 import { useBoardCardRole } from "../../boardCardContext.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type RefObject } from "react"
@@ -185,10 +185,12 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
     const rowCommands = hasActions && !isFoot && (boardRole === null || isRowMenu) ? narrowCommandOf(row, hasLeading || hasMark || row.diff !== undefined) : undefined
     const skeletonActions = (
         <span className="starci-core-list-row-actions">
-            {/* A control loads in its own slot, laid out unseen, so it stands where the loaded one does at every width; a button takes the button's bone. */}
+            {/* A control loads in its own slot, laid out unseen, so it stands where the loaded one does at every width; so does a button whose words are known, and one without takes the button's bone. */}
             {row.control == null ? null : <span className="starci-core-list-row-control" data-contract="GAP-2"><SkeletonPlaceholder shape="block">{row.control}</SkeletonPlaceholder></span>}
-            {isMenuOnly || (row.control != null && row.action === undefined) ? null : <span className="starci-core-list-row-skeleton-action"><Stand slot="row-action-skeleton"><Skeleton shape="rect" /></Stand></span>}
-            {isRowMenu ? <span className="starci-core-list-row-skeleton-action" data-grammar-skeleton-more="true"><Stand slot="row-action-skeleton"><Skeleton shape="rect" /></Stand></span> : null}
+            {isMenuOnly || (row.control != null && row.action === undefined) ? null
+                : row.action === undefined || row.action.label.trim() === "" ? <span className="starci-core-list-row-skeleton-action"><Skeleton shape="button" width="100%" /></span>
+                : <span className="starci-core-list-row-skeleton-action" data-grammar-skeleton-command="true"><SkeletonPlaceholder shape="block"><RowAction action={row.action} /></SkeletonPlaceholder></span>}
+            {isRowMenu ? <span className="starci-core-list-row-skeleton-action" data-grammar-skeleton-more="true"><Skeleton shape="button" width="100%" /></span> : null}
         </span>
     )
     const actions = (
@@ -346,7 +348,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                         />
                         {row.emphasis === "unread" ? <span className="starci-core-list-row-unread" data-grammar-unread-dot="true" aria-hidden="true" /> : null}
                     </span>
-                    {row.description === undefined ? null : <span className="starci-core-list-row-description" data-contract="TONE-2 FONT-2" {...(typeof row.description === "string" ? {} : { "data-grammar-description-rich": "true" })}>{row.description}</span>}
+                    {row.description === undefined ? null : <span className="starci-core-list-row-description" data-contract="TONE-2 FONT-2" {...(typeof row.description === "string" ? {} : { "data-grammar-description-rich": "true" })}>{keepUnit(row.description)}</span>}
                     {row.diff !== "changed" || row.change === undefined ? null : <span className="starci-core-list-row-change" data-grammar-diff-change="true">{row.change.from} <Icon source={glyphSource("arrow-end")} usage="control" /> {row.change.to}</span>}
                 </span>
                 {row.value == null ? null : <span className="starci-core-list-row-value" data-grammar-row-value="true">{row.value}</span>}

@@ -1,7 +1,7 @@
 // A merge git stops on uncommitted files is a dirty-tree refusal with the files, not a generic merge abort; a real conflict still names its files.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { mergeFailure } from "./gate.js"
+import { mergeFailure, redStep } from "./gate.js"
 
 const OVERWRITE = "error: Your local changes to the following files would be overwritten by merge:\n\t.cache/check/test/packages-a.jsonl\n\t.cache/check/types/packages-a.jsonl\nPlease commit your changes or stash them before you merge.\nAborting"
 
@@ -22,4 +22,15 @@ void test("a conflict names its files, and any other failure keeps git's message
     const other = mergeFailure("origin/dev", [], "fatal: refusing to merge unrelated histories")
     assert.equal(other.code, "LANE_GATE_CONFLICT")
     assert.match(other.message, /unrelated histories/u)
+})
+
+void test("a red step names itself, its findings and the log of its whole output, also when it printed nothing", () => {
+    const log = "D:/lane/.git/starci-lane-gate.log"
+    const hook = "HFS_BYPASS_MARKER be/src/a.ts: an inline disable\nmany\nmore\nlines\nof the hook\nerror: failed to push some refs"
+    const [push, ...none] = redStep("app push origin HEAD:lane/x", "LANE_GATE_PUSH", { exitCode: 1, stdout: "", stderr: hook }, log)
+    assert.deepEqual(none, [])
+    assert.equal(push?.message, `app push origin HEAD:lane/x exited 1: HFS_BYPASS_MARKER be/src/a.ts: an inline disable. Its whole output: ${log}`, "the line that says why, however far from the end")
+    const report = JSON.stringify({ ok: false, data: { findings: [{ level: "error", code: "LINT", path: "a.ts", message: "no" }] } })
+    assert.deepEqual(redStep("app check", "LANE_GATE_UNREAD", { exitCode: 1, stdout: report, stderr: "" }, log).map((finding) => finding.code), ["LINT", "LANE_GATE_UNREAD"])
+    assert.equal(redStep("app push", "LANE_GATE_PUSH", { exitCode: 3, stdout: "", stderr: "" }, log)[0]?.message, `app push exited 3: it printed nothing. Its whole output: ${log}`)
 })

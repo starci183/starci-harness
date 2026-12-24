@@ -84,7 +84,7 @@ const opSchema = z.enum(DNA_OPS)
 // A check states its value, except `set`, which asks only that the metric holds one (the app-tone law: each of a custom tone's four tokens is set).
 const checkSchema = z
     .strictObject({ metric: metricSchema, op: opSchema, value: valueSchema.optional() })
-    .refine((check) => check.op === "set" || check.value !== undefined, { message: "a check other than `set` states its value" })
+    .refine((check) => check.op === "set" || check.value !== undefined, { error: "a check other than `set` states its value" })
 
 const contextSchema = z.strictObject({
     pointer: z.enum(["coarse", "fine"]).optional(),

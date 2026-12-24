@@ -54,12 +54,12 @@ Choice: [text field](../../ui/components/text-field.md#choose), [field](../../ui
 - A date or time field and `CopyField` are flat outlined boxes; their focus is the hard offset shadow, red while invalid.
 - Invalid: the bottom edge of an `Input`, a `Textarea` or a `SearchField` is torn, and an icon stands before the sentence that fixes it.
 - Read-only and disabled: the line is dashed and the shade is gone.
-- One value of a setting is a [PickRow](components/keys.md), not a `Select`.
+- There is no `Select`: a few short names are keys in sight ([Choice](#choice)), more of them open from a [PickRow](components/keys.md#choose).
 
 ## Choice
 Choice: [select](../../ui/components/select.md#choose), [field](../../ui/components/field.md#choose); a phone question: [keys](components/keys.md#choose).
 
-- `RadioGroup` is separate latch keys lettered A, B, C, whatever its options hold; the whole key is pressed and the chosen one lies down on a blush face, its letter inverted. `ChoiceCard` and `GradedChoice` are latch keys too.
+- `RadioGroup` is separate latch keys lettered A, B, C, whatever its options hold; the whole key is pressed and the chosen one lies down on a blush face, its letter inverted. Keys with a `logo` stand side by side in equal widths, the logo at 20 between the letter and the name; three on a phone put the name under both. `ChoiceCard` and `GradedChoice` are latch keys too.
 - Graded: right is a star stamp with a tick; wrong is a yellow torn key, struck through, with a cross; the answer named beside a wrong choice has a thick dashed edge.
 - `Checkbox` is a carved square; checked is a pink star stamp with the tick, partly checked with a dash. Disabled, it is the dashed square and the tick alone.
 - `Switch` alone is a lever with a ring on the knob when off and a tick when on. In a row, or with `kind="compact"`, it is a small flat outlined track, pink when on.
@@ -76,7 +76,7 @@ Choice: [chip](../../ui/components/chip.md#choose).
 ## Tabs and navigation
 Choice: [tabs](../../ui/components/tabs.md#choose), [bottom nav](../../ui/components/bottom-nav.md), [sidebar](../../ui/components/sidebar.md#choose).
 
-- Tabs are words on one line with a pink underline under the current one, whose label reads `--accent-soft-foreground`. The line is 1px, and 2px under a page header, where the tabs stand on it. A pill strip keeps the vendor's pill on its track.
+- Tabs are words on one line with a pink underline under the current one, whose label reads `--accent-soft-foreground`. The line is 1px, and 2px under a page header, where the tabs stand on it. The words keep their own width on a phone too, the first on the content edge: the line already spans the row. A pill strip keeps the vendor's pill on its track, and on a phone that track fills the row with tabs of equal shares.
 - `BottomNav` is a white band flush with the screen's edge, 70 plus the safe area, closed on top by a 3px ink line: ink glyphs of 26 with a bold stroke over 12 semibold names. The current place is a pink tile (56 by 52, ink outline, hard shadow, turned -5deg) that stands half out above the line, its name extra bold and straight. It springs up once when the place changes and a press pushes it onto its shadow. The page, a pinned bar and a toast keep the tile's rise (`--offset-pop-bar-rise`) at their end, so it covers nothing. Opening a page moves nothing (TOON-3).
 - `Sidebar`: the current item has the soft pink fill with `--accent-soft-foreground` words, hover is blush. As a drawer it wears the outline and the hard shadow.
 - `TopBar`, the page header and a trail alone over panes are plain bands on the ground, closed by the 2px ink line. The menu trigger is an outlined box with a small hard shadow, pink while open.
@@ -126,7 +126,7 @@ Choice: [speech](components/speech.md#choose), which also holds the shapes of `S
 - `ReplyStrip` and a `Quote` in the thread wear the ink outline.
 
 ## Data views
-Choice: [data views](../../ui/components/data-views.md#choose), [charts](../../ui/components/charts.md).
+Choice: [pick/measure](../../ui/pick/measure/data-views.view.yaml).
 
 - A Board card has the ink outline and the small hard shadow; lifted, the full one. The slot it left is dashed.
 - `Meter`, `ProportionBar`, `SegmentBar` and `FunnelChart` stand in an ink outline; a `Meter` in segments has none. A `Meter` with no tone fills pink.
@@ -134,7 +134,7 @@ Choice: [data views](../../ui/components/data-views.md#choose), [charts](../../u
 - A chart draws its series in the tone tokens, its grid and axes in ink.
 
 ## Progress
-Choice: [journey](components/journey.md#choose) for a flow of stops, [data views](../../ui/components/data-views.md#choose) for a measure. Loading: [the four states](../../ui/loading.md#the-four-states).
+Choice: [journey](pick/state/journey.role.yaml) for a flow of stops, [pick/measure](../../ui/pick/measure/data-views.view.yaml) for a measure. Loading: [the four states](../../ui/loading.md#the-four-states).
 
 - `Progress` is an ink tube with a light along the top of its fill; `steps` are beads, dashed ahead; unmeasured, it is a running striped belt.
 - `Timeline` is a stamp per state (tick, burst with a cross, hourglass, pause, skip, dashed ring) joined by footprints; an entry that needs the reader stands in a speech bubble. It has no pawn.
@@ -156,3 +156,15 @@ Choice: [motion](../../ui/components/motion.md#choose). The laws are [TOON-3 to 
 - An answer to a press takes 140 ms, one beat 320 ms, a whole act 620 ms; a thing goes past its mark and settles.
 - On a public page a section rises 2rem in 480 ms with a small overshoot, 60 ms between neighbours.
 - Reduced motion sets the three durations to 0.
+
+## For the auditor
+Opened at question 7 of [the audit](../../ui/audit.md#2-be-fair-with-the-record-open), never before the pictures.
+
+**Meant here, and no finding:** one ground with no raised pane; thick ink lines and hard shadows; dashes for what is not here yet, locked or off; objects that tilt while the words stand straight; one thing on a
+screen and much empty room; no table, no closed picker and no fold ([layout](layout.md#how-each-place-is-drawn)).
+
+**Ask here:**
+- Which key does the thumb press first? It is the only pink one and as wide as the column; in a job it stands at the bottom.
+- Cover the words. What is pressed stands on a wall, what is typed into is carved, what is read is flat. Has every field its ink line all round, and does a word that is pressed look like one?
+- Is something of the subject to be seen: a ticket, a path, a word in a bubble? White boxes with words in them are Core with outlines.
+- Is the desk a phone blown up? It shows the same single column, with room at its sides.

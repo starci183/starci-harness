@@ -108,7 +108,7 @@ export async function runTestForApp(session: CheckSession, { repoRoot, tracked, 
   return { result, findings };
 }
 
-/** `--test --full --shard i/n`: one shard of the full unit run in the shape the shard merge reads; nothing is recorded. */
+/** `--gate test --shard i/n`: one shard of the full unit run in the shape the shard merge reads; nothing is recorded. */
 export async function runTestShard(repoRoot: string, index: number, total: number, execute?: HeavyNodeRun): Promise<number> {
   const shard = shardArgs(index, total);
   const jestBin = createRequire(path.join(repoRoot, 'be', 'package.json')).resolve('jest/bin/jest');

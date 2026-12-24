@@ -13,7 +13,7 @@ import test from "node:test"
 import { captureNpm } from "../../shared/exec.js"
 import { captureGitSync } from "../../shared/git.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
-import { installLocal, installRecordFile, restoreLocal } from "../../command/npm/install-local.js"
+import { installLocal, restoreLocal } from "../../command/npm/install-local.js"
 import { judgeLocalRegistry, NPMJS_FLAGS } from "../../shared/local-refs.js"
 import { integrityMismatches, judgeLockIntegrity } from "./lock-integrity.js"
 import { installFlags, registryUrl } from "./local-registry.js"
@@ -22,6 +22,7 @@ import { npmCopy } from "./npm-copy.js"
 import type { NpmCopy } from "./npm-copy.js"
 import { sourceDigest } from "./pack-stamped.js"
 import { judgeVersion, planOne } from "../../command/npm/publish-local.js"
+import { installRecordFile } from "./dev-local.js"
 
 const refusal = (code: string) => (error: unknown) => error instanceof Error && "code" in error && error.code === code
 

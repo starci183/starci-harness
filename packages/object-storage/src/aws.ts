@@ -42,7 +42,7 @@ const guarded = async <T>(call: Promise<T>, operation: string, bucket: string): 
 
 /**
  * The S3 transport over the AWS SDK (both clients set `requestChecksumCalculation` and `responseChecksumValidation` to
- * `WHEN_REQUIRED`, typed in @aws-sdk/checksums flexible-checksums constants of client-s3 3.1150.0, so a presigned URL carries no
+ * `WHEN_REQUIRED`, typed in @aws-sdk/checksums flexible-checksums constants of client-s3 3.1194.0, so a presigned URL carries no
  * checksum of an empty body and a plain PUT or GET of the real bytes satisfies it): the one file of an app's dependency tree that imports it. Calls go to the internal
  * endpoint; presigned requests are signed by a second client for the public origin, so the signature covers the host a
  * browser will send the request to.

@@ -4,12 +4,30 @@ import { loadPolicy } from "../config/policy.js"
 import type { CiGatedAction } from "../config/policy.js"
 import { asRefusal, Refusal } from "../../shared/errors.js"
 import { runTool } from "../../shared/exec.js"
-import { gitCommonDir, resolveSha } from "../../shared/git.js"
+import { gitCommonDir } from "../../shared/git.js"
 import { formatTable } from "../../shared/output.js"
-import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { findCiRun, ghReader, requireCiRun, requiredJobsAt } from "./ci-evidence.js"
 import type { CiRunEvidence, GithubReader, RequiredJobs } from "./ci-evidence.js"
+
+/**
+ * The CI verdict of a commit a landing pushed to dev. After a landing (`lane gate --push --land`) one detached watcher
+ * (`starci lane ci-watch`, started through the relay so the landing never waits for it) follows the GitHub runs of that sha: every run of a push
+ * of the sha, read with `gh run list --commit`. The verdict is written into each landed lane's status file (`ci`) and into
+ * `<lanes>/_land-status/_dev-ci/<sha>.json`; a red one is said loudly in the watcher's log and sent to the coordinator session the local settings
+ * name (`ciWatch.notifySession`). A green one of an app starts its automatic release (`afterGreen`, core/app/release-auto.ts). The watcher never blocks or
+ * reverts dev: a red dev is fixed by a lane.
+ */
+export type DevCiState = "green" | "red" | "superseded" | "pending" | "none" | "unreadable" | "skipped"
+
+export interface DevCiVerdict {
+    readonly sha: string
+    readonly state: DevCiState
+    /** What the state means in one line: the run ids and their conclusions, or why nothing could be read. */
+    readonly reason: string
+    readonly runs: readonly { readonly id: number; readonly workflow: string; readonly conclusion: string; readonly url: string }[]
+    readonly at: string
+}
 
 /** One GitHub Actions run of a commit, as `gh run list` reports it. */
 export interface WorkflowRun {
@@ -143,7 +161,7 @@ const urgentRecordOf = async (root: string, sha: string): Promise<UrgentRecord |
 }
 
 /**
- * The require-ci gate of an action: when policy/quality.yaml lists it in requireCi, the action refuses CI_NOT_GREEN unless CI of `sha` is green,
+ * The require-ci gate of an action: when contexts/checks/quality.yaml lists it in requireCi, the action refuses CI_NOT_GREEN unless CI of `sha` is green,
  * or, when the caller asked for the urgent path (`urgent`), unless the commit carries a pushed urgent record, which
  * stands in for CI (contexts/project/cicd.md "The urgent path"), whose full gate runs later as the record's back-fill. Returns the reading
  * (verdict `urgent` when the record stood in), or undefined when the policy does not make the action wait.
@@ -158,7 +176,7 @@ export const requireCiGreen = async (context: VerbContext, root: string, action:
         if (!record.pushed) throw new Refusal("URGENT_RECORD_MISSING", `the urgent release ${record.tag} of ${sha.slice(0, 9)} was never pushed`)
         return { sha, verdict: "urgent", runs: reading.runs, detail: `accepted: urgent record ${record.tag} of ${sha.slice(0, 9)} by ${record.role} (${record.reason}) stands in for CI (${reading.verdict}); the back-fill runs the full gate later` }
     }
-    throw new Refusal("CI_NOT_GREEN", `${action} waits for a green CI (policy/quality.yaml requireCi); CI of ${sha.slice(0, 9)} is ${reading.verdict}: ${reading.detail.split("\n")[0] ?? ""}`)
+    throw new Refusal("CI_NOT_GREEN", `${action} waits for a green CI (contexts/checks/quality.yaml requireCi); CI of ${sha.slice(0, 9)} is ${reading.verdict}: ${reading.detail.split("\n")[0] ?? ""}`)
 }
 
 /** The seams of the run-evidence check: where GitHub is read from and which jobs the CI standard requires; tests hand recorded answers. */
@@ -170,7 +188,7 @@ export interface CiRunDeps {
 /**
  * The in-run evidence gate of a deploy (`starci app stack deploy --ci-run <run>`, contexts/project/cicd.md WP3): accepts only when the GitHub run
  * `ciRun` is a run of the managed CI of exactly `sha` whose every required job (the CI standard of the installed @starci/hfs,
- * never the workflow file, less the jobs the app's own declaration idles with a reason: `gates.lint|test|coverage+codecov: {run: off, reason}`) concluded success. It does not look at policy/quality.yaml requireCi: a deploy that names its run is always judged.
+ * never the workflow file, less the jobs the app's own declaration idles with a reason: `gates.lint|test|coverage+codecov: {run: off, reason}`) concluded success. It does not look at contexts/checks/quality.yaml requireCi: a deploy that names its run is always judged.
  * Refuses CI_NOT_GREEN, CI_RUN_SHA_MISMATCH, CI_RUN_WORKFLOW, CI_RUN_UNREADABLE or CI_RUN_USAGE; nothing is read from or printed of the token.
  */
 export const requireCiRunGreen = async (root: string, sha: string, ciRun: string, deps: CiRunDeps = {}): Promise<CiRunEvidence> =>
@@ -183,27 +201,3 @@ export const requireCiRunGreen = async (root: string, sha: string, ciRun: string
  */
 export const findCiRunGreen = async (root: string, sha: string, deps: CiRunDeps = {}): Promise<CiRunEvidence> =>
     findCiRun(deps.read ?? ghReader(root), sha, deps.standard ?? (await requiredJobsAt(root, sha)))
-
-/**
- * `starci check ci`: the GitHub Actions verdict of one pushed commit (green, red, pending, cancelled, none or unreadable) with its
- * runs (the `ci` runs and the `publish` runs that publish it), the critic after a light push; it exits 0 only when that verdict is
- * green, so a contract waits on it for CI (preset ci-green).
- */
-export const checkCiVerb = defineVerb({
-    path: ["check", "ci"],
-    summary: "read the GitHub Actions verdict of a commit (green, red, pending, cancelled, none or unreadable) and its runs, publish runs included; exit 0 only on green",
-    effect: "read",
-    judges: true,
-    roles: EVERYONE,
-    schema: "starci/check-ci",
-    flags: {
-        sha: { kind: "string", summary: "the commit to judge (default: the commit of --ref)" },
-        ref: { kind: "string", summary: "the ref whose commit is judged when no --sha is given (default HEAD)" },
-    },
-    run: async (context, flags) => {
-        const sha = flags.sha ?? (await resolveSha(context.cwd, flags.ref ?? "HEAD"))
-        const reading = await readCi(context.cwd, sha)
-        const message = reading.verdict === "unreadable" ? `${sha.slice(0, 9)}: unreadable\n${reading.detail}` : reading.detail
-        return { data: reading, message, exitCode: reading.verdict === "green" ? 0 : 1 }
-    },
-})

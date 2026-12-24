@@ -14,8 +14,8 @@ that carries it into the store and of the checks that hold both. The brand the i
   kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), the extension is lowercase, and the first segment is an area folder (`illustrations`, `brand`, `video`).
   The path under `statics/` is the **staticsKey**: `illustrations/empty/customers-v2.png`. Code and data hold the key and nothing else; the URL is
   `${base}/${staticsKey}` (PROJECT-STATICS-4).
-- **`<name>.prompt.yaml`**, beside an AI-made image of that name: the `prompt` that made it (a non-empty string). Its `subject` and the `basePrompt` version
-  it was prompted with are judged against `.starcistacks/brand/` ([brand.md](brand.md) PROJECT-BRAND-2). A prompt file is never loaded into the store.
+- **`<name>.prompt.yaml`**, beside a drawn picture of that name: what it was drawn from, written by `starci app draw`, the one way a project draws ([brand.md](brand.md) PROJECT-BRAND-6). It
+  is judged against `.starcistacks/brand/` (PROJECT-BRAND-2) and never loaded into the store. A picture made smaller keeps its name and its prompt file: `customers.webp` in place of the `customers.png` Codex gave.
 - **`.gitkeep`**, the starter file that keeps an empty folder in git. `starci app scaffold` writes it so `storage-init` can mount the folder from the first commit.
 - **Cache: change the key when the art changes.** Keys are not content-hashed and no `Cache-Control` is set. A redrawn image gets a new key
   (`customers-v2.png`), and the code that shows it changes with it. There is no hash mechanism.
@@ -92,11 +92,11 @@ Preserve existing bucket names, volume claims and access controls. A Swarm stack
 credentials; the ingress routes `storage.<project>` to port 9000, never the console. Its media reach the bucket through the same `static-assets` job image, run by the
 `storage-init` Swarm job (`deploy.mode: replicated-job`, `deploy.images.storage-init: {app: static-assets}`, a bounded `on-failure` restart): the deploy
 converges once the job of the current spec completed (`stack/converge.mts`), so a release whose statics did not change runs nothing. A project that meets the condition has no external S3 endpoint for
-production storage ([edition.md](edition.md) "Backing services").
+production storage ([production.md](production.md) "Backing services").
 
 Enforced by: R440 (`STACK_STORAGE_MISSING`, `STACK_STORAGE_IMAGE_SHAPE` over the Swarm stack and `deploy.images`).
 
 ## Read with
 
-[brand.md](brand.md), [stacks.md](stacks.md) PROJECT-STACKS-10, -11 and -15, [edition.md](edition.md); slot `app.statics` in
+[brand.md](brand.md), [stacks.md](stacks.md) PROJECT-STACKS-10, -11 and -15, [production.md](production.md); slot `app.statics` in
 [hfs/slots.yaml](../hfs/slots.yaml); R438 to R440 in [hfs/rules.yaml](../hfs/rules.yaml).

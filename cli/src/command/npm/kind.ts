@@ -21,7 +21,10 @@ const programWords = (command: readonly string[]): readonly string[] => {
     if (tool !== "node") return [tool, ...rest]
     const file = rest.findIndex((word) => !word.startsWith("-"))
     if ((file === -1 ? rest : rest.slice(0, file)).includes("--test")) return ["node --test"]
-    const named = file === 0 ? /(?:^|[\\/])node_modules[\\/].*[\\/]([\w-]+)(?:\.[cm]?js)?$/u.exec(rest[0] ?? "")?.[1] : undefined
+    const path = file === 0 ? (rest[0] ?? "").split(/[\\/]/u) : []
+    const installed = path.indexOf("node_modules")
+    // A program of a package lies below the package's folder, never right in node_modules.
+    const named = installed !== -1 && installed < path.length - 2 ? /^([\w-]+)(?:\.[cm]?js)?$/u.exec(path.at(-1) ?? "")?.[1] : undefined
     return named === undefined ? ["node"] : [named, ...rest.slice(1)]
 }
 

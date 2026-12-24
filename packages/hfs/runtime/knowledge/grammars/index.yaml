@@ -14,7 +14,7 @@ provenance:
     Component names, tokens and gap tables describe the reference family at observation time.
     Verify actual package identity/version, exported types, CSS and renderer source in the selected
     repository before using snapshot APIs or gaps. Record current source references in the selected
-    .starciwork node; an old source census is not current UAT evidence. The current public consumer
+    product Work record; an old source census is not current UAT evidence. The current public consumer
     entry observed for FE work is @starci/grammar/common — confirm installed exports before import.
     The `common` entry is a DNA snapshot of that semantic entry and nothing more: it declares no palette,
     no family boundary and no composition playbook, because the entry itself ships none of them.
@@ -85,8 +85,8 @@ families:
     scope: |
       DNA snapshot only. This catalog carries no Common-side family boundary, idiom set or composition
       playbook: `@starci/grammar/common` is the semantic/props entry every visual family is defined over
-      (`defineGrammarFamily`), not a family that ships a palette, so `authority`, `reusableStyle`,
-      `productComposition` and `index` have nothing to name here. Universal semantics, renderer anatomy,
+      (`defineGrammarFamily`), not a family that ships a palette, so `authority`, `reusableStyle`
+      and `index` have nothing to name here. Universal semantics, renderer anatomy,
       state and accessibility remain owned by knowledge/ui.
   - id: core
     title: core
@@ -105,7 +105,6 @@ families:
     authority: core/family.yaml
     packageSnapshot: core/DNA.yaml
     reusableStyle: core/idioms.yaml
-    productComposition: core/playbook.yaml
     index: core/index.yaml
   - id: offset-pop
     title: offset-pop
@@ -124,5 +123,4 @@ families:
     authority: offset-pop/family.yaml
     packageSnapshot: offset-pop/DNA.yaml
     reusableStyle: offset-pop/idioms.yaml
-    productComposition: offset-pop/playbook.yaml
     index: offset-pop/index.yaml

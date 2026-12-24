@@ -13,7 +13,10 @@ const gitIn = (cwd: string, ...args: string[]): string => {
     return run.stdout.trim()
 }
 
-const lock = (host: string): string => `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved: `${host}/@starci/hfs/-/hfs-6.2.2.tgz` } } }, null, 2)}\n`
+const lock = (host: string): string => {
+    const resolved = `${host}/@starci/hfs/-/hfs-6.2.2.tgz`
+    return `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved } } }, null, 2)}\n`
+}
 const NPM = "https://registry.npmjs.org"
 const LOCAL = "http://127.0.0.1:4873"
 

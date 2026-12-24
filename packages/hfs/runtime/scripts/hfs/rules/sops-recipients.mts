@@ -1,5 +1,5 @@
-// sops-recipients.mts - R451: every app's sealed members follow the one recipient policy (owner, 2026-11-21, model B; contexts/project/stacks.md
-// PROJECT-STACKS-5; the policy is knowledge/hfs/sops-recipients.yaml, owned by ops/vps/recipients.yaml of the harness repository). Public halves only:
+// sops-recipients.mts - R451: every app's sealed members follow the one recipient policy (model B; contexts/project/stacks.md
+// PROJECT-STACKS-5; the policy is knowledge/hfs/sops-recipients.yaml, its one owner). Public halves only:
 // the rule reads `.sops.yaml` and the cleartext `sops.age` recipients of each member, never a value and never a key.
 //   HFS_SOPS_RECIPIENTS            the rule sops uses for an environment's members does not name exactly the environment's set: dev holds the harness
 //                                  recipient alone; staging and production hold the key of the VPS they deploy to plus that server's backup, and never

@@ -7,15 +7,18 @@ The answer of a phone screen, under the thumb: choose one value (`PickRow`), put
 
 ## Choose
 
-Choice `offset-pop-keys.choose.role`: how a reader gives an answer on an Offset Pop screen. The first row that applies wins.
+Which component: [pick/choose/offset-pop-keys.role](../pick/choose/offset-pop-keys.role.yaml) `offset-pop-keys.choose.role` for blocks and
+verdicts, [pick/choose/select.role](../pick/choose/select.role.yaml) `select.choose.role` for `PickRow`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| order | the answer is an order of known pieces (lines of code, words of a sentence) | `TokenBank`, never typing | judgement |
-| question | one question of a screen, its answers visible | `RadioGroup` (graded with `result`) or `GradedChoice`, then `CheckBar` | judgement |
-| setting | one value of a setting, 2 to 8 choices | `PickRow`; `Select` and `ComboBox` are not in this family | type: `NotInOffsetPop` |
-| number | a small count | `NumberField` | judgement |
-| long | more than 8 choices | a screen of its own with a `SearchField` over a list | judgement |
+A `PickRow` hides its keys behind a press, so something else must need the room. The place decides first, then the number:
+
+- **The only question of a screen** keeps its keys in sight, in a `RadioGroup`, as many as the screen holds; more are a list to search.
+- **Among other values on a settings page** two or three short names are keys in sight under their label; from four on a `PickRow` says the value
+  and opens its keys, and so it does when the names are nearly sentences. At the end of a row stands a `Switch`, never keys, never a pill.
+- **Anywhere else** up to four short names are keys in sight; from five on they open from a `PickRow`.
+
+## Space
+`PickRow`: the row is a block of 8, its sheet's keys stand 12 apart. `TokenBank`: blocks stand 12 by 8. `CheckBar`: the bar's inset is 12, the verdict stands 8 over the button.
 
 ## API
 

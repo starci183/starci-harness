@@ -5,8 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeImageJobs } from '../runtime/scripts/hfs/stack-images-registry.mjs';
 import { stackSideFindings } from '../runtime/scripts/hfs/rules/project-sides.mjs';
-import { declaredStack, stackWorkflowVariables } from '../sync/stack-images.mjs';
-import { imageApps } from '../sync/index.mjs';
+import { declaredStack, stackWorkflowVariables } from '../managed/stack-images.mjs';
+import { imageApps } from '../managed/index.mjs';
 import { loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 
 const MIGRATE = '.starcistacks/images/migrate/Dockerfile';

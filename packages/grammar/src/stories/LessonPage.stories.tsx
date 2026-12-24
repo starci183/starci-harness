@@ -4,7 +4,7 @@ import { userEvent, within } from 'storybook/test';
 import * as G from '../common/index.js';
 
 /**
- * LESSON PAGE PARTS (0.55.1, owner 2026-11-23, StarCi Next lesson pages). The reading roles for a lesson's headline and prose, a standalone
+ * LESSON PAGE PARTS (0.55.1, StarCi Next lesson pages). The reading roles for a lesson's headline and prose, a standalone
  * CodeBlock (file, numbered excerpt, marked lines, note, fold, Copy, dark and light), a GradedChoice question, Sidenotes in the margin and
  * a sticky TableOfContents that follows the scroll.
  */

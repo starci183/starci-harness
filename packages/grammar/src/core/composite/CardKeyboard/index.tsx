@@ -6,9 +6,7 @@ import { Button } from "../../leaf/Button/index.js"
 import { Text } from "../../leaf/Text/index.js"
 import type { NoChildren } from "../../tier.js"
 import { useStanding } from "../../standingContext.js"
-
-/** The most keys one keyboard row holds; a longer row is split into rows of this many, in order, so no key is lost. */
-export const CARD_KEYBOARD_ROW_MAX = 3
+import { CARD_KEYBOARD_ROW_MAX } from "./rowMax.js"
 
 /**
  * One key of a card keyboard: its label and what pressing it does, a destination (`href`) or a command (`onPress`).

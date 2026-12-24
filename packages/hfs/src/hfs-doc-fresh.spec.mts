@@ -143,9 +143,9 @@ test(`HFS_DOC_COMMAND_UNKNOWN@the app verbs are the live CLI registry's (gen-cat
 });
 
 // the doc check of an app judges `starci app` commands only (doc-fresh.mts commandFindings); the resolver it shares judges every group
-test(`HFS_DOC_COMMAND_UNKNOWN@a group that is also a verb (starci check, starci check lint) resolves both`, () => {
+test(`HFS_DOC_COMMAND_UNKNOWN@a group that is also a verb (starci check, starci check secrets) resolves both`, () => {
   assert.ok(CATALOG.groups['check']!.self, 'starci check is the check group\'s self');
-  const text = 'Run `starci check --release`, `starci check --level dev`, `starci check lint --base origin/dev`, `starci explain lanes` and `starci check missing-verb`.';
+  const text = 'Run `starci check --release`, `starci check --base origin/dev`, `starci check secrets --base origin/dev`, `starci explain lanes` and `starci check missing-verb`.';
   // the generated catalog is deeply readonly; the resolver reads a plain copy of it, as doc-fresh.mts hands it the parsed catalog
   const commands: CommandCatalog = JSON.parse(JSON.stringify(CATALOG));
   const issues = extractCommands(text).map((occurrence) => checkCommand(occurrence, commands, { strictProse: true }));

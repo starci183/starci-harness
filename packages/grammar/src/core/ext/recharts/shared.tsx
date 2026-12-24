@@ -34,12 +34,6 @@ export type ChartBaseProps<Row extends ChartRow> = ChartFormatters & {
 export const asText = (value: string | number): string => String(value)
 export const asNumberText = (value: number): string => String(value)
 
-/** The x value of a row as it reads on an axis. */
-export const readX = <Row extends ChartRow>(row: Row, key: keyof Row & string): string | number => {
-    const value: unknown = Reflect.get(row, key)
-    return typeof value === "number" ? value : String(value ?? "")
-}
-
 /** The y number of a row (0 when the cell is not a finite number, so a gap never breaks the scale). */
 export const readY = <Row extends ChartRow>(row: Row, key: keyof Row & string): number => {
     const value: unknown = Reflect.get(row, key)
@@ -161,7 +155,7 @@ export type ChartLegendItem = {
     readonly share?: string
 }
 
-/** A legend row's amount and share keep one line ("21 triệu", never "21" over "triệu"); only the label wraps (owner 2026-12-07). */
+/** A legend row's amount and share keep one line ("21 triệu", never "21" over "triệu"); only the label wraps. */
 const LEGEND_FIGURE_STYLE: CSSProperties = { flex: "none", whiteSpace: "nowrap" }
 /** The share column is as wide as "100%" and ends flush, so every row's amount and share stand in one straight column. */
 const LEGEND_SHARE_STYLE: CSSProperties = { ...LEGEND_FIGURE_STYLE, minInlineSize: "4ch", textAlign: "end" }

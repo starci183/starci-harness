@@ -159,7 +159,7 @@ export const MOTION_LIBRARIES: readonly RegExp[] = [
 ]
 
 /**
- * The libraries an APP owns and the Grammar never imports anywhere (0.64.55, owner 2026-12-03: the core's ext holds only the parts that need
+ * The libraries an APP owns and the Grammar never imports anywhere (0.64.55: the core's ext holds only the parts that need
  * deep customisation): a rich text editor (Tiptap, ProseMirror) and a PDF viewer (pdf.js) are the app's own components, built from public Grammar parts.
  */
 export const APP_OWNED_LIBRARIES: readonly RegExp[] = [/^@tiptap\/[^/]+(?:\/|$)/u, /^prosemirror-[\w-]+(?:\/|$)/u, /^pdfjs-dist(?:\/|$)/u]
@@ -216,7 +216,7 @@ export const noGraphOrAnimationLibrary: Rule.RuleModule = {
 }
 
 /**
- * The core's ext boundary (owner 2026-11-22: "ext import core vào để xài vì nó là 1 phần của core"): an ext imports the core (any
+ * The core's ext boundary: an ext imports the core (any
  * tier, its tokens and its index) and its own files, never another ext, a family or the package by name; the core, the families and
  * Common never import an ext. Paths are read from the relative specifier, so the rule needs no resolver.
  */

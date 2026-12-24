@@ -8,15 +8,7 @@ on the Swarm verbs of `starci app stack`, and it changes neither: it adds the or
 
 ## Dev and prod
 
-An app has two delivery flows, and neither waits for the other. The owner's rules, verbatim:
-
-> ".claude nói rõ tách biệt quy trình dev (đưa lên cloudflare) và prod riêng biệt ko đợi nhau. npm cũng vào local và dev server mở thẳng lun"
-
-> "prod tối cũng dc, tập trung dev cho thầy trc!!!"
-
-> "dev thì chạy trên nhánh dev, code xong cứ merge vào dev, mở server local ra test (build từ code dev hiện tại và chạy để tránh hot-reload), trong quá trình làm có thể upgrade grammars,hfs,... nhưng mà đơn giản là publish local nên dev trơn tru. và cứ từ từ đưa lên .claude các bản vá, đưa lên code, check kĩ, build docker, app check,.. để dần dần lên prod sau dev"
-
-> "merge hết vô local dc không? pin 1 lần prod phát hành ntn kệ nó, và update .claude để tối đa hóa thời gian code local"
+An app has two delivery flows, and neither waits for the other.
 
 Dev is the fast path and comes first; prod is the slow, careful path and may run later the same day. They share no
 checkout and no lock: prod work never moves the dev checkout, and a dev batch never waits for a release.
@@ -25,10 +17,10 @@ checkout and no lock: prod work never moves the dev checkout, and a dev batch ne
 |---|---|---|
 | source | each lane lands itself: `lane gate --push --land` -> `dev` ([branches.md](branches.md) PROJECT-BRANCH-2) | one fixed release sha on `main` |
 | harness packages | local first: every harness change goes to the local registry at once (`starci npm publish-local --execute` in the harness); the app adopts it on dev at once (`starci npm install-local` in a lane, `devSync.local` on the dev checkout); a lane never waits for npm | npm, published once per release train for prod only (the train CI runs after a green dev: promote.yml, then CI publish); the cut pins npm versions ONCE: `starci npm install-local --restore`, then each local pin bumped to its npm version |
-| local pins | committed on `dev` and lane branches when `hfs.json` declares `deps.devAllowsLocalRegistry` (the default for an app on local-first dev) (the deps gate accepts the local-registry codes there, [authority/packages.md](../authority/packages.md) "Dev-only local pins") | refused: `release push`, `release cut`, `app release`, a prod deploy and a push of main hold npm versions |
+| local pins | committed on `dev` and lane branches when `hfs.json` declares `deps.devAllowsLocalRegistry` (the default for an app on local-first dev) (the deps gate accepts the local-registry codes there, [authority/packages.md](../authority/packages.md) "Dev-only local pins") | refused: `release push`, `app release`, a prod deploy and a push of main hold npm versions |
 | checks | the lane's own fast gate, and a fast re-check (codegen, typecheck) when dev moved before it landed | the full checks, docker images built, `app check --env prod`, staging, the tag, CI (below) |
 | runs on | the app's main dev checkout and its dev stack (`starci app stack up --env dev/<stack>`), exposed through the dev tunnel (Cloudflare, PROJECT-STACKS-15) | `staging/<stack>`, then `prod/<stack>` (Docker Swarm or k3s, "Promotion" below) |
-| moves by | `starci dev sync --execute`: by its debounced runner after a landing (`dev sync-runner`), or by hand | `starci release cut --from <sha> --execute`, then the tag's CI and deploy |
+| moves by | `starci dev sync --execute`: by its debounced runner after a landing (`dev sync-runner`), or by hand | `starci app check --release --execute`, then the tag's CI and deploy |
 
 **`starci dev sync [--local <pkg>]... [--dir <checkout>] [--env <env>] [--no-restart] --execute`** brings an app's main dev checkout
 to `origin/dev` and its running dev stack onto that code:
@@ -123,7 +115,7 @@ brings the stack up as after any failed sync, marks the checkout to sync whole (
 the next sync, which `--request` or the next landing starts. A wait outside that window (the heavy queue while the stack still serves) is never judged.
 
 **Warming the cache after a pin move (a design, not built).** A pin or lockfile move that changes a part of the check cache fingerprint
-([check-cache.md](check-cache.md) "The fingerprint") leaves the committed records cold, and the next gate pays for the full run (NIVO's: `hfs structure reused 0 checked 12868`,
+([check-cache.md](check-cache.md) "The fingerprint") leaves the committed records cold, and the next gate pays for the full run (a large app's: `hfs structure reused 0 checked 12868`,
 8m25s). The one data file such a move touched without cause, `canon-pins.yaml`, is now a part of its own and costs nothing. For the moves that do invalidate (an hfs rule change,
 a lint package, Jest, TypeScript), the sync-runner could warm the cache once, and lanes.md permits only this shape of it:
 1. **Never in the dev checkout.** It is sync-owned, and its overlay (`devSync.local`) installs local dev builds, whose fingerprint is unportable
@@ -136,8 +128,8 @@ a lint package, Jest, TypeScript), the sync-runner could warm the cache once, an
    so dev never receives a hand commit. A run that wrote nothing lands nothing and removes its worktree.
 4. **It terminates:** the landing marks the checkout for a sync, but a `chore(cache)` commit moves no pin and no lockfile, so that sync starts no warm lane. A lane that is
    already landing waits on the same dev lock; a conflict in the cache folder is resolved by discarding the lane's records and running again, never by merging them (a record is a function of its key).
-5. **What is not settled and keeps it unbuilt:** the lanes rules define no unattended lane (who owns its slot, what notifies the coordinator when its full run is red, how it
-   yields to a coordinator hotfix or a train that holds the dev lock), a full run takes 8 minutes and 2 of the 16 heavy slots at the moment two apps deploy, and a warm commit lands
+5. **What is not settled and keeps it unbuilt:** the lanes rules define no unattended lane (who owns it, what notifies the coordinator when its full run is red, how it
+   yields to a coordinator hotfix or a train that holds the dev lock), a full run takes 8 minutes and its memory at the moment two apps deploy, and a warm commit lands
    on every sync that moves a pin, so the coordinator's release trains would race it. The owner decides those, by CONTRIB-21, before the sync-runner starts lanes of its own.
 Until then the warm commit is made by the lane that needs it (`lane gate --push` runs the `app push` round, above) or by `starci app push` on a branch.
 
@@ -168,10 +160,10 @@ schema: starci/machines
 devSync:
   afterLand: true
   repos:
-    D:/Repositories/nivoos-lite:
-      checkout: D:/Repositories/nivoos-lite
-    D:/Repositories/starci-next-app:
-      checkout: D:/starci-lanes/_next/devstack
+    D:/Repositories/shop:
+      checkout: D:/Repositories/shop
+    D:/Repositories/school:
+      checkout: D:/starci-lanes/_school/devstack
 ```
 
 `devSync.local` is this machine's standing overlay and the default way dev runs harness builds: the builds that dev keeps running from the
@@ -194,7 +186,7 @@ that is refused or fails is written to the runner's status with its reason, and 
 ### Batch landing
 
 Batch landing is a merge queue over the lanes that passed their own gate: `starci lane batch --push --land [--dir <lanes>] [--lanes a,b,c]`
-(`cli/src/core/lane/batch.ts`, owner 2026-12-18). It is **off unless this machine's settings turn it on**, in `devSync.laneBatch` of
+(`cli/src/core/lane/batch.ts`). It is **off unless this machine's settings turn it on**, in `devSync.laneBatch` of
 `.config/settings.yaml` (never pushed); a missing key is off, and the verb then refuses `LANE_BATCH_OFF` naming the setting:
 
 ```yaml
@@ -202,7 +194,6 @@ devSync:
   laneBatch:
     enabled: false        # true turns `starci lane batch` on; `lane gate --push --land` never reads it and is unchanged either way
     maxLanes: 10          # the most ready lanes one batch takes, oldest first
-    maxParallelGates: 2   # the most gates of one batch at once while it halves a red batch
 ```
 
 The key sits under `devSync`, whose reader keeps keys it does not know, so a CLI older than the verb (an app's pinned `starci-harness`, an older
@@ -236,8 +227,8 @@ The key sits under `devSync`, whose reader keeps keys it does not know, so a CLI
    without it the same way (each lane merged with its trailer, the version step recomputed once by the pin raise over the lanes that stay, the
    contexts regenerated), re-checked by `recheckMoved` and pushed. Only when every lane conflicts does nothing land: the group is reported
    `not-landed` with `LANE_LAND_CONFLICT` naming each lane and its files, never dropped in silence. A dropped lane stays pushed for the next batch
-   once it has merged dev and passed `lane gate --push` again. Red splits the batch in halves, each on its own branch and gate, at most
-   `maxParallelGates` at once, until each red is one lane: those are reported and not landed, the rest land. A parent red only together (both halves
+   once it has merged dev and passed `lane gate --push` again. Red splits the batch in halves, each on its own branch and gate, side by side,
+   until each red is one lane: those are reported and not landed, the rest land. A parent red only together (both halves
    green) lands its first half and holds the second for the next batch; a gate with no verdict blames no lane. No check is dropped to make a batch pass.
 5. **Clean as it goes.** Each group's worktree is removed as soon as nothing needs it, never all at the end: a red or unjudged group right after its
    gate (its halves are merged and gated in worktrees of their own), a green group the search holds once the search ends, a green group once it has
@@ -255,7 +246,7 @@ The invariant holds with or without the flag: **a landed lane has been inside a 
 
 **The harness's own dev and main.** The harness repository has the same two lines ([branches.md](branches.md) PROJECT-BRANCH-3; owner:
 "bản thân .claude cũng tách thành dev main được không? dev code xong merge nhanh để xài local"). Harness lanes land on its `dev` with
-`lane gate --push --land` under the harness profile (the FAST gate `starci check --level dev`: builds, typechecks, publish checks and the
+`lane gate --push --land` under the harness profile (the FAST gate `starci check`: builds, typechecks, publish checks and the
 `npm test` of each affected package, as CI's package jobs, never the CLI's suite; then the squashed commit with `git push`), and each landing that changed a published package goes to the local registry as the dev line and
 into the apps' dev checkouts by their debounced syncs. npm sees only the
 train, which runs by itself after every green `ci` of `dev` (promote.yml): the dev tip passes `starci check --release`, `main` moves to it through
@@ -265,8 +256,8 @@ back into `dev`. CI runs the FAST level on `dev` and the FULL level on
 
 **Prod** is slow and careful, in this order: harness fixes go to npm (the harness's own release), then the app code is pushed
 with its full checks, the docker images are built, `app check --env prod`, staging, the tag, CI, prod (the sections below).
-`starci release cut --from <sha>` cuts the release from that fixed sha in a temporary worktree of its own, removed after the cut,
-so the release never checks out, moves or dirties the dev checkout; without `--from` it cuts the clean checkout's HEAD.
+`starci app check --release --execute` writes the annotated tag on a clean HEAD. To release a fixed sha while dev moves on,
+run it in a worktree of that sha, so the release never checks out, moves or dirties the dev checkout.
 
 ## Triggers and what runs
 
@@ -335,7 +326,7 @@ declared runners. Coverage merges their repository-relative paths inside the job
 with the existing job-scoped identity. The choice is independent of `containerizedFrontend`.
 
 Where the jobs of the managed workflows (`ci.yml`, `images.yml`, `stack-deploy.yml`, `cache-verify.yml`) run is one declaration, `ci.runner` of
-`.starcistacks/application-stacks.yaml`, and the managed templates render every `runs-on` from it (`@starci/hfs` `sync/ci-runner.mts`). The workflows
+`.starcistacks/application-stacks.yaml`, and the managed templates render every `runs-on` from it (`@starci/hfs` `managed/ci-runner.mts`). The workflows
 themselves are the same text whatever it says.
 
 ```yaml
@@ -390,7 +381,7 @@ step, on the harness host where `gh` is signed in:
 
 1. Once per server: `starci vps bootstrap <name> --execute` (Docker's repository and pin) and `starci vps set <name> --roles +ci`.
 2. `starci vps set <name> --setting ci.gh-runners.repos=<owner>/<repo>` (and `ci.gh-runners.count=<n>`, `ci.gh-runners.labels=<labels>` when the
-   defaults, 6 runners and `[starci]`, do not fit), then `starci host up --host <name> --execute`: it registers `<name>-1` .. `<name>-<n>` with a
+   defaults, 6 runners and `[starci]`, do not fit), then `starci vps up <name> --execute`: it registers `<name>-1` .. `<name>-<n>` with a
    registration token read at that moment and handed over ssh on stdin, never printed or stored, and starts each as a user unit.
 3. `starci host doctor --host <name>`: GitHub lists every runner online with `self-hosted`, `linux`, `x64` and the labels.
 4. Switch (`use: variable`): `gh variable set STARCI_CI_RUNNER --repo <owner>/<repo> --body self-hosted`; back with `--body github`. A job that asks
@@ -456,13 +447,13 @@ with the job's `GITHUB_TOKEN` and `packages: write`):
 - the builder is the hosted runner's own, unless the manifest says `ci.imageBuilder: remote`: then each image job first tries the
   rootless BuildKit of a managed VPS over ssh with the repository secrets `starci vps build-key add` sets, and builds on the runner
   when they are absent or it does not answer within 60 s ([harness/managed-vps.md](../harness/managed-vps.md#remote-buildkit));
-  `ci.imageBuilder: buildkit-host` (an app on its own runner, `ci.runner` self-hosted or variable; owner 2026-12-11) builds through the BuildKit
+  `ci.imageBuilder: buildkit-host` (an app on its own runner, `ci.runner` self-hosted or variable) builds through the BuildKit
   daemon the runner names in its environment variable `BUILDKIT_HOST` (`docker buildx create --driver remote`), with no fallback: a runner
   without it fails the job by name; on the hosted image the runner's own builder stays;
 - at most `ci.imageMaxParallel` image jobs run at once (default 4, see below);
 - the job's outputs are `<service>=<repo>@sha256:<digest>` per image, the only form the deploy accepts.
 
-**Image concurrency and transient failures** (owner 2026-12-13; NIVO v0.0.29 ran its 13 image jobs at once against the remote BuildKit on sv-hk-1: three failed at connection
+**Image concurrency and transient failures** (one release ran 13 image jobs at once against one remote BuildKit: three failed at connection
 setup, `context deadline exceeded`, `error reading server preface: EOF`, `failed to list workers`, one at `npm ci` with `ECONNRESET`, on an idle machine).
 
 - *The cap.* `ci.imageMaxParallel` in `.starcistacks/application-stacks.yaml`, beside `ci.imageBuilder` and `ci.imageCache`: a positive integer, default **4**, rendered as
@@ -473,7 +464,7 @@ setup, `context deadline exceeded`, `error reading server preface: EOF`, `failed
   the release retag, the collect job) and the build. A failed attempt's output goes to a log (`tee`, so the job log shows it as before); if the last 200 lines match one of the patterns below the step prints
   `::warning::<what>: attempt N of 3 failed on a transient failure (<pattern>), waiting S s before attempt N+1`, waits 30 s, then 60 s, and runs again, at most **two extra
   attempts**. The loop is bounded and literal (`for delay in 0 30 60`), never `while true` with a sleep, which `HFS_DEPLOY_SCHEDULER` refuses in a deployment source; `stack-workflows-rules.spec.mts` runs every hfs rule over the rendered workflows. Anything else (a compile or type error, a failing test, a Dockerfile error, a missing tag) fails the step at the first attempt. The step keeps `set -euo pipefail` and its outputs.
-- *The list.* One constant, `TRANSIENT_FAILURE_PATTERNS` in `packages/hfs/sync/stack-images.mts` (extended regular expressions for `grep -E`):
+- *The list.* One constant, `TRANSIENT_FAILURE_PATTERNS` in `packages/hfs/managed/stack-images.mts` (extended regular expressions for `grep -E`):
   network `ECONNRESET`, `ETIMEDOUT`, `EAI_AGAIN`, `socket hang up`, `Connection reset by peer`, `Connection timed out`; the builder connection
   `context deadline exceeded`, `error reading server preface`, `failed to list workers`, `ssh: connect to host`, `kex_exchange_identification`, `Connection refused`, `Connection closed by`;
   the registry `HTTP status: 50[234]`, `50[234] (Bad Gateway|Service Unavailable|Gateway Time-?out)`, `toomanyrequests`, `429 Too Many Requests`. A new transient message is added to that constant and to this list (a spec checks both).
@@ -482,7 +473,7 @@ setup, `context deadline exceeded`, `error reading server preface: EOF`, `failed
   (SBOM and provenance) already reads that form, and `HFS_RELEASE_TAG_MISMATCH` (release-provenance) now judges its `--tag` flags like the action's `tags`: a commit name or the key step's `in_tag`, never a release name. With
   `ci.imageCache: gha` a bash build has no cache token, so the job first runs the pinned `crazy-max/ghaction-github-runtime`, which exports the job's runtime to the later steps; a registry cache (also every remote build) needs none.
 
-**Image source keys: nothing unchanged is built again** (owner 2026-12-13, master plan `_handoff/2026-12-13-master-plan-build-cache.md`).
+**Image source keys: nothing unchanged is built again**.
 An image is a function of what its Dockerfile reads, so the images job names each build by that content and builds a content only once:
 
 - *The key.* `starci app artifact key --kind image --name <image> --file <Dockerfile> --build-args-file <file> --part platforms=<list> --part builder=<kind>`
@@ -495,7 +486,7 @@ An image is a function of what its Dockerfile reads, so the images job names eac
   `FROM` (a base that is not `name@sha256:<digest>` is refused `ARTIFACT_KEY_BASE_UNPINNED`; an `ADD` of a URL is refused `ARTIFACT_KEY_REMOTE_ADD`; the verb exits 1 and
   the workflow then builds without a key and says so), the build arguments (their hash, never their values), the platforms and the builder kind. `--json` adds the file count and
   the folders the Dockerfile reads, so a key that moves too often is traced to the `COPY` behind it: an image that copies `fe` whole is keyed by all of `fe`.
-- *The release number is no input.* A release cut raises `version` in the root `package.json` and its lockfile (`version`, `packages[""].version`) and nothing
+- *The release number is no input.* A release raises `version` in the root `package.json` and its lockfile (`version`, `packages[""].version`) and nothing
   else an image reads, so those two files are keyed by their JSON without it (`versionlessId` of `cache/image-inputs.mts`); every other change of them (a script,
   a dependency, a pin) still moves the key. A release that changes only charts, values, sealed secrets or documents therefore builds nothing: every image is
   reused by digest under the new release name. The cost: an image no longer carries its own release number in the root manifest, so an app that shows its
@@ -542,7 +533,7 @@ Pushing before the checks are green is deliberate (the owner's order: build, pus
 
 **Deploy.** One `deploy-<env>-<stack>` job per unit with `deploy.auto`, `needs: verdict`, calling the reusable `stack-deploy.yml`
 (`workflow_call`, which also keeps its `workflow_dispatch` for the owner's manual operations) with the inputs `environment` (`dev`, `staging` or `prod`) and `stack`;
-a k3s unit calls `k3s-deploy.yml` with the same two inputs, and its control gate holds: `workflow_dispatch` only, one actor, `v*` tags ([edition.md](edition.md) "Deploy targets"). A job that calls a reusable
+a k3s unit calls `k3s-deploy.yml` with the same two inputs, and its control gate holds: `workflow_dispatch` only, one actor, `v*` tags ([production.md](production.md) "Deploy targets"). A job that calls a reusable
 workflow cannot bind a GitHub Environment, so the called job binds the unit's GitHub Environment `<env>-<stack>` (restricted to `v*` tags), reads that environment's `SOPS_AGE_KEY` and
 opens the transport; R251 judges both halves. The deployment record sets no environment URL. The job assembles arguments only; the verb does the work:
 
@@ -603,7 +594,7 @@ default (`refused` only when listed). A failing webhook is a line of the result,
 **The brake is a step.** An environment variable is not readable in a job's `if` before the job is bound to its environment, so
 `STARCI_DEPLOY_PAUSED` is read by the first step of the bound deploy job; the later steps wait for it and the job ends green with a
 notice in the run summary.
-A red run is a red CI for the harness, which opens the fix (authority/ci.md).
+A red run is a red CI for the harness, which opens the fix ([checks/README.md](../checks/README.md#tier-3-ci)).
 
 **Strategy.** Rolling, health-gated, `start-first` for stateless services and `stop-first` for a service that mounts a
 single-host volume, exactly as the stacks declare today. Blue/green is not adopted: Swarm has no native traffic switch,
@@ -667,7 +658,7 @@ several databases, and the owner confirms it holds no data to keep; the next dep
 ## Secrets and access
 
 - **Server key.** Each unit's server identity is the `SOPS_AGE_KEY` of its GitHub Environment `<env>-<stack>` (PROJECT-STACKS-5);
-  only jobs bound to that Environment read it. A GitHub Environment is named by the slug of its unit, and renaming one drops its secrets: they are set again by name (`starci app stacks migrate` lists them). The images and check jobs read no secret beyond the Sonar token.
+  only jobs bound to that Environment read it. A GitHub Environment is named by the slug of its unit, and renaming one drops its secrets: they are set again by name. The images and check jobs read no secret beyond the Sonar token.
 - **Transport.** The CI transport lives in one place, the sealed member of the unit
   `.starcistacks/<env>/<stack>/secrets/vps-ci.enc.yaml` (`VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER`), opened with the server
   key the job already holds; GitHub keeps only `SOPS_AGE_KEY`, and the pinned host keys are reviewed in git. It is a key of its
@@ -718,7 +709,7 @@ A bug a file read can find surfaces at the first gate, in seconds, never after a
 cost in one table (`packages/hfs/cache/gate-cost.mts`): a **static** gate only reads files and settles in seconds against the committed cache (the hfs rules, the
 plaintext secret scan, the managed-file sync, the declaration schemas, the docs paths, Prettier, the database rules, the ui-audit list), a **heavy** gate builds,
 boots, analyses the whole program or runs a suite. Every static gate runs at every level: the staged level of the commit for the rules a file alone decides (the
-secret scan and the bypass markers of `app check --staged`, `STAGED_FILE_RULES` of `sync/hygiene.mts`), the fast level of a landing on dev and its pre-push hook,
+secret scan and the bypass markers of `app check --staged`, `STAGED_FILE_RULES` of `managed/hygiene.mts`), the fast level of a landing on dev and its pre-push hook,
 and the main cut. Heavy gates run once at the main cut, except the two a red one of breaks dev for everyone at once, which the fast level runs scoped to the lane:
 types and the lane's own tests. The law: a release check that finds a finding of a static gate the fast level would not have run is a harness defect, fixed by
 declaring that gate's cost, never by a check for the one case; `check-static-level.spec.mts` asserts every static family is in the fast level, every step of the
@@ -729,7 +720,7 @@ which one a push gets.
 |---|---|---|---|
 | staged | the managed pre-commit hook (`app check --staged`) | the per-file static rules over the staged files: the plaintext secret scan and the bypass markers; the data and spec guards; the managed files against their templates | everything that reads more than one file |
 | dev (fast) | a push whose every ref is `dev` or `lane/*` (the managed pre-push hook), `app push` of such a target, `lane gate` (and its `--land` re-check after dev moved: codegen and typecheck only) | every static gate (the hfs rules, the secret scan, format, db, the ui-audit list), the deps gate (dev-local pins allowed where declared), types with its package builds and codegen, the lane's own tests (the changed specs and those whose closure reaches a changed file) | the heavy hfs parts (the contract emit, the architecture machine, the unused-symbol analysis: their committed record is served while the side they key on is unchanged, and the run names what it left), the project and nivoos package checks, the whole test suite and coverage, lint, wiring, sonar, the CI build and the audit |
-| full | a push of `main` or a `v*` tag, any other branch, `release cut`, `release push`, `app release` (its `app-check` row) | every gate: every hfs rule, the first audits of every screen changed since the last main, the full test suite and coverage, sonar, the CI parity families | nothing |
+| full | a push of `main` or a `v*` tag, any other branch, `release push`, `app release` (its `app-check` row) | every gate: every hfs rule, the first audits of every screen changed since the last main, the full test suite and coverage, sonar, the CI parity families | nothing |
 
 The fast level prints one line first naming what it skips and that those gates run at the main cut. One pass per push: a green
 fast run on a clean tree is remembered by its content (outside `.starcistacks/cache`), the env, the harness version and
@@ -753,7 +744,7 @@ running local gate (the new gate prints `superseded by <sha>`).
   URGENT record (the role, the reason, each check's verdict, the commit); a tag pushed by hand carries none, and a record is
   never written by hand. It builds and pushes the images on the operator's machine before the transport reaches the server
   and deploys their digests. `app check`, lint and the tests wait for the back-fill. The record satisfies `requireCi` for
-  `deploy.prod` and `release.cut` when the caller passes `--urgent`; the floor still runs and refuses with its own code when
+  `deploy.prod` when the caller passes `--urgent`; the floor still runs and refuses with its own code when
   a step fails: the rollback target, then the deploy's own database phases (Database migrations below) with a fresh
   encrypted backup taken always, made, receipted and test-decrypted on the manager for a `stack` database (or, on an
   empty database or under `--first-start`, the first start: the proof that the database is empty, every migration and the
@@ -799,5 +790,5 @@ and a manual `docker service update` is invisible. The fix:
 ## Read with
 
 [check-cache.md](check-cache.md) (which run is diff-only and which full, and the trusted base), [stacks.md](stacks.md)
-(environments, custody, the operations and their safety rules), [authority/ci.md](../authority/ci.md), the `app stack`
-and `app release` usage of `@starci/hfs`, and [policy/quality.yaml](../../policy/quality.yaml) (`requireCi`).
+(environments, custody, the operations and their safety rules), [checks/README.md](../checks/README.md#tier-3-ci), the `app stack`
+and `app release` usage of `@starci/hfs`, and [contexts/checks/quality.yaml](../checks/quality.yaml) (`requireCi`).

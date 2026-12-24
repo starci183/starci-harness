@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import prettier from 'prettier';
 import { main } from './main.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { git } from './helpers/pre-push-fixture.mjs';
 import { localOnlyCodes } from '../runtime/scripts/hfs/check-env.mjs';
 import { A15_CODES, FINDERS } from '../runtime/scripts/hfs/rules/a15-findings.mjs';

@@ -91,7 +91,7 @@ An owner that publishes no pending prop is a grammar gap, not an app substitute.
 ### CTA-6 Four looks
 A Button has four looks, one prop: `variant` is `primary`
 (solid, the one main action of the card or region), `border` (an outline, every other action; the default), `danger` (a destructive action) or
-`link` (paints nothing; 0.64.51). `link` is ONLY for a button in a TIGHT spot (owner 2026-12-03): a per-cell action repeated down a
+`link` (paints nothing; 0.64.51). `link` is ONLY for a button in a TIGHT spot: a per-cell action repeated down a
 `DataTable`, an action in a narrow frame head (explorer head, side panel tab strip, pane head), an action inside another control (attach, mic in
 an input or the composer), one of several same-kind icon actions side by side. Page header actions, dialog and form footers, an empty state's call
 to action and the command of a settings row or of a decision that waits ("Đổi", "Duyệt báo giá") are `border` or `primary`. At most one primary per view,
@@ -112,8 +112,8 @@ Who takes it, first claim wins: the way out of what is broken (the filled `actio
 Equal-consequence peers get no commit at all: no paint breaks a tie. A landing may repeat its one conversion
 command once, never in the same viewport (`budgets.commitPerView`).
 Peer choices are not buttons and there is one component for each meaning: `Tabs` switches a view or filters a list that stays in place
-(`kind="filter"`) and `Tabs appearance="primary"` switches a mode or period, a `Select` chooses a value of a form or a toolbar, a `Calendar` with a `Select` of its free times picks a date and a time,
-and separate `Button`s or a `DropdownMenu` carry actions. The Grammar draws no group of attached buttons; the choice is made by [components/tabs.md](components/tabs.md) and [components/select.md](components/select.md), and no commit
+(`kind="filter"`) and `Tabs appearance="primary"` switches a mode or period, a `RadioGroup` keeps one of a few short names, a picker that opens (a `Select`, or the family's own) one of many, a `Calendar` with the free times beside it picks a date and a time,
+and separate `Button`s or a `DropdownMenu` carry actions. The Grammar draws no group of attached buttons; the choice is made by [tabs.choose.role](pick/go/tabs.role.yaml) and [select.choose.role](pick/choose/select.role.yaml), and no commit
 sits among them.
 Lint: `starci-fe/single-commit-per-render`, `starci-fe/no-commit-in-collection-item`.
 
@@ -157,7 +157,7 @@ takes `tone="foreground"` on `Meter` or `Progress`: the fill is the text colour 
 Success, warning and danger appear only where authority reports that state, never as a category, a peer marker
 or decoration. A figure that reports a state keeps the default tone with a toned `Badge` beside it. Status is
 never a text colour choice. A notice is the grammar `Alert`, never a hand-built row and never an `IconTile` posing
-as its indicator: its tone comes from its meaning and its look is the family's ([core](../grammar/core/look.md#notice), [offset-pop](../grammar/offset-pop/look.md#notice)). An informative notice is neutral (the default soft pair) and spends no accent; the `accent` tone is the brand "new" band and counts in the budget. The Alert's action variant per
+as its indicator: its tone comes from its meaning and its look is the family's ([core](../grammar/core/look.md#notice), [offset-pop](../grammar/offset-pop/look.md#notice)). An informative notice is neutral, with no tinted ground, and spends no accent; the `accent` tone is the brand "new" band and counts in the budget. The Alert's action variant per
 tone is contract data. See [components/toast-alert.md](components/toast-alert.md).
 
 ### ACCENT-6 Budget and the one strong mass
@@ -193,7 +193,7 @@ A static surface carries no handler and no hover that implies interaction.
 
 ### STATE-6 Persistent peer choice
 One controlled value drives a peer choice, with no local copy; each tab owns its panel; no node outside the
-published owner carries tab semantics. Which owner holds the choice is [components/tabs.md](components/tabs.md).
+published owner carries tab semantics. Which owner holds the choice: [tabs.choose.role](pick/go/tabs.role.yaml).
 
 ### STATE-7 Controlled disclosure
 A disclosure changes only through its controlled value from one trigger, never on hover; a closed body has nothing
@@ -206,8 +206,8 @@ component in skeleton mode, never a separate generic layout, and let the grammar
 structure: an app draws no skeleton, no fake item list and no row shape. A skeleton means a first load with no data;
 content stays through a refresh; empty appears only after loading ends; an error never reads as empty. The
 [loading rules](loading.md) decides each state. A collection draws `budgets.skeletonRows` rows unless
-its size is known. A failed region fails in place (its `EmptyNotice` with a safe retry, or a soft negative
-`Alert`); a failed route keeps its chrome and puts one negative `Alert` where the first region would be. Each route
+its size is known. A failed region fails in place (its `EmptyNotice isError` with a safe retry); a failed route keeps
+its chrome and page title and shows one `EmptyNotice scope="page" isError` ([pick/state/empty-state.cause](pick/state/empty-state.cause.yaml) `empty-state.choose.cause`). Each route
 ships its own loading and error views. Lint: `starci-fe/no-resting-twin-component`,
 `starci-fe/no-placeholder-prop`.
 
@@ -220,13 +220,13 @@ Loading geometry:
 - **The flag is gated.** It comes from `@starci/next-data`'s `useSkeletonGate` / `skeletonGate` (shown only past 250ms, then held at least 500ms); Grammar has no timer.
 
 ### FEEDBACK-1 Correct at the nearest owner
-A field failure lives on that field (`errorMessage` plus `isError` on the same fact), exactly once; standing
+A field failure lives on that field (`isInvalid` with its `errorMessage`), exactly once; standing
 guidance is the field's `description`, which does not come and go with validation; the entry survives revalidation.
 
 ### FEEDBACK-2 Recover at the smallest owner
 A failed or empty region recovers through its own `EmptyNotice` action, scoped to the failed operation; an unsafe
-repeat (a purchase) becomes a distinct safe operation; work outside the region survives. An empty drawing (map,
-chart, graph) still renders what is known, with the notice under it in its region.
+repeat (a purchase) becomes a distinct safe operation; work outside the region survives. An empty chart or
+map shows its empty words in place of the drawing; only `ScheduleGrid` keeps its grid, with the notice under it.
 
 ### FEEDBACK-3 Claim only after settlement
 Pending clears on a real settlement; the result names the outcome that arrived; one `live="polite"` owner
@@ -265,11 +265,11 @@ A collection is never in a card: it stands in a `Section` (whether on a surface:
 | collection | owner |
 | --- | --- |
 | rows of peers | `Section kind="list"` (COLLECTION-1) |
-| records compared across columns | `Section`, its `filter` row, a flat `DataTable` and the `DataTable footer` pager ([components/list-table.md](components/list-table.md) `list-table.choose.role:table`) |
+| records compared across columns | `Section`, its `filter` row, a flat `DataTable` and the `DataTable footer` pager ([pick/scan/list-table.role](pick/scan/list-table.role.yaml) `list-table.choose.role:table`) |
 | facts of a page or a region | `Section` + `DescriptionList isDivided`; the facts of ONE object stay a `DescriptionList` in that object's card body |
 | key figures | `Section kind="figures"`, the flat figures ([../grammar/contract.md](../grammar/contract.md#section)) |
 | disclosures | `Section` + `Accordion` |
-| a choice of one or several options | `RadioGroup` or `CheckboxGroup` (options with a `description`) in a `Section` or `Form`; a row with an end control is a `Section kind="list"` row's `control` |
+| a choice of one or several options | `RadioGroup` or `CheckboxGroup` (a `description` only where an option needs a sentence) in a `Section` or `Form`; a row with an end control is a `Section kind="list"` row's `control` |
 
 A standalone chart is the surface the same way: its title a `Section title` above it and one `Section caption` below. Measure:
 lint `card-is-object` (COLLECTION-2); lint `rows-in-card` refuses a `DescriptionList` or `Accordion` that stands neither in
@@ -278,32 +278,35 @@ a `Section` nor in the body of an object card.
 ### COLLECTION-3 A group identity shows its members
 A group or conversation identity is one composite of its members' identities, distinguishable from one person's,
 with a count when members overflow; the composite carries the group meaning, so no group glyph sits beside the
-name. Each identity is an uploaded image or the grammar's generated initials. An agent identity adds the grammar's
-bot badge. The family owns renderers, cells and sizes.
+name. Each identity is an uploaded image or the grammar's generated initials. An agent's "AI" follows its name
+(`isAgent`), never on the avatar. The family owns renderers, cells and sizes.
 
 ### COLLECTION-5 One toolbar per collection
 A collection has exactly one toolbar, in the `Section` that owns it, and it carries the whole way the reader narrows and acts on that
-collection, in this order: the view picker, the count, a compact search, the filter and the create action. A view picker (all, a
-status, a saved view) is a `Select`, never a second tab strip under the page's tabs; `Tabs` stay for panels (the page's own
-destinations), not for views of one collection. On desktop the toolbar is one row; on 390 it is two lines (the picker with the
-count above, search, filter and the create action below), never a third strip, and the create action keeps its place. A second
-toolbar, a search that stands apart from the filter, or a view strip repeated under the tabs is one fact on two carriers.
-Two navigation strips and a search row before the first record break LAYOUT-6. See [components/list-table.md](components/list-table.md).
+collection, in this order: the views, the count, a compact search, the filter and the create action. A few views or states (all, in
+progress, done) are `Tabs kind="filter"`, all in sight; under page tabs they are the quieter row 2 of `Page header.tabs`
+([pick/go/tabs.role](pick/go/tabs.role.yaml) `tabs.choose.role:filter`). A picker that opens (`select.choose.role`: a `Select`, or the family's own) stands only where the
+values cannot all be seen: many of them, or no room beside other filters. On desktop the toolbar is one row; on 390 it is two lines (the views with the count
+above, search, filter and the create action below), never a third strip, and the create action keeps its place. A second
+toolbar, or a search that stands apart from the filter, is one fact on two carriers. Two strips of the same weight above one another are a fault of thinking:
+the reader cannot tell which one holds the other (LAYOUT-6). See [components/list-table.md](components/list-table.md).
 
 ## 6. Layout
 
-Choice `grid.choose.content`: which track owner carries the content.
+Which component: [pick/read/grid.content](pick/read/grid.content.yaml) `grid.choose.content`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| week | dated events or appointments belong to seven consecutive day regions | `Grid kind="week"` with an accessible region `label` and seven ordered days, including empty days | one-column agenda in a narrow container, seven tracks at the medium container width |
-| week-summary | each of seven consecutive days reports a daily metric summary | `Grid kind="week-summary"` with an accessible region `label` and seven ordered days | one, four and seven tracks by container width, same reading order |
-| sections | independent named working regions retain separate tasks and heading owners | `Grid kind="sections"` of those regions | one column, two equal tracks in a wide workspace viewport; a theme may draw a hairline between the two tracks with `--starci-core-grid-section-divider` (default none), never before the row-start column nor in one column |
-| pair | two equal portions form one reading or comparison unit | `Grid kind="pair"` with required `leading` and `trailing` slots | one column, two equal tracks when their container supports both measures |
-| featured | one central focus has two symmetric secondary support groups | `Grid kind="featured"` with required `leading`, `featured` and `trailing` slots | one reading column or three symmetric tracks, preserving source order |
-| cards | peers are recognised and opened as a collection | `Grid kind="cards"` of tiles (the card gap, 12 phone / 24 from 48rem, `gap="inline"` for tiles; `align="stretch"` by default so a row stands at one height; a cell that is a `Section fill` lets its `SurfaceCard height="fill"` or `DataTable fill` fill it; `pair` and `featured` slots stretch too) | `card.choose.role:tile` |
-| form | neighbouring fields share aligned control rows | `Grid kind="form"` | `text-field.choose.columns` |
-| main-rail | one task has subordinate support beside it | `Grid kind="main-rail"`; `isDivided` when the two columns are separate subjects of one page (the work beside the agents and the credit): one `--border` rule in the middle of the gap, vertical side by side, horizontal once stacked, never a border an app draws on a column (story `Compositions/GridMainRailDivided`) | one primary and one rail; `DNA-COMMON-MAIN-RAIL-DIVIDER` |
+What each kind of `Grid` does once it is picked:
+
+| Kind | Tracks |
+| --- | --- |
+| `week` | one-column agenda in a narrow container, seven tracks at the medium container width |
+| `week-summary` | one, four and seven tracks by container width, same reading order |
+| `sections` | one column, two equal tracks in a wide workspace viewport; a theme may draw a hairline between the two tracks with `--starci-core-grid-section-divider` (default none), never before the row-start column nor in one column |
+| `pair` | one column, two equal tracks when their container supports both measures; `relation="narrative-media"` 5/7 tracks from 48rem |
+| `featured` | one reading column or three symmetric tracks, preserving source order |
+| `cards` | the card gap, 12 phone / 24 from 48rem, `gap="inline"` for tiles; `align="stretch"` by default so a row stands at one height; a cell that is a `Section fill` lets its `SurfaceCard height="fill"` or `DataTable fill` fill it; `pair` and `featured` slots stretch too |
+| `form` | aligned control rows, `text-field.choose.columns` |
+| `main-rail` | one primary and one rail; `isDivided` draws one `--border` rule in the middle of the gap, vertical side by side, horizontal once stacked, never a border an app draws on a column (story `Compositions/GridMainRailDivided`) |
 
 Each kind's gap holds the proximity law ([presentation](presentation.md#space) G6): `cards`, `week` and `week-summary` inline (8),
 `sections`, `pair`, `featured` and `form` section (24), `main-rail` region (32). These kinds name content relations. An independent working region is not one portion of a reading pair, and a
@@ -339,8 +342,8 @@ Everything else is one press away, behind a trigger that already says its answer
 **The procedure, before any code.** A page is placed first and written second.
 
 1. **List.** Write down every region and every action the page has today, or will have; a page being redrawn starts from its old screen, not from memory.
-2. **Place.** Ask of each, in order, the questions below; the first yes is its place. Write the place and the reason into the screen's `screen.yaml`
-   (`sections[].place`, [PROJECT-GALLERY-8](../project/gallery.md#project-gallery-8-one-file-per-screen-screenyaml-audited-until-it-first-passes)).
+2. **Place.** Ask of each, in order, the questions below; the first yes is its place. Write the place and the reason into the page's `shape.yaml`
+   (`place` and `why` of each part; a gallery that still has screens: `sections[].place` of `screen.yaml`, [PROJECT-GALLERY-8](../project/gallery.md#project-gallery-8-one-file-per-screen-screenyaml-audited-until-it-first-passes)).
 3. **Account.** Every old region and action has a new home, or a reason to be gone. An action that loses its region moves to another; it never vanishes.
 4. **Draw.** Open the layout page of the app's grammar ([core](../grammar/core/layout.md), [offset-pop](../grammar/offset-pop/layout.md)): it says how each place looks there and holds a whole
    page with the same job to start from. The place is the same question in every grammar; how many places a screen holds and what they look like is the family's.
@@ -380,7 +383,7 @@ Polaris), a focus view only for a longer task (Stripe), disclosure in moderation
 
 ### LAYOUT-8 Words stand on the ground, a surface has a reason
 The page ground is where reading happens. A surface (a card, a list's frame, a pane) says "this is one thing you can act on"; drawn round everything, it says nothing.
-This table alone says when a list is bare and when it stands in a surface; every other page points here, and each family says only how the surface is drawn
+This table is the principle; for a list, [list-table.choose.surface](pick/scan/list-table.surface.yaml) gives the same answers with the component of each, and each family says only how the surface is drawn
 ([core](../grammar/core/look.md#list-and-table), [offset-pop](../grammar/offset-pop/look.md#list-and-table)). Ask in order; the first yes decides.
 
 | Ask | Then | Owner |
@@ -426,16 +429,16 @@ width. Order differences across widths are composition only; DOM, reading, focus
 
 ### LAYOUT-6 No two stacked navigation strips of the same level
 Navigation of one level appears once: the page tabs, a view strip, a breadcrumb trail and a step list each stand alone in their band.
-Two strips of the same level stacked under one another (page tabs over view tabs, two tab rows, a pill bar under tabs) are one
-fact on two carriers, and the lower one becomes a `Select` in the collection's toolbar (COLLECTION-5) or a panel inside the tab. The
-shop-table case is the reason: a view strip drawn under the page tabs.
+Two strips of the same level and weight stacked under one another (two tab rows drawn alike, a pill bar under tabs) are one
+fact on two carriers. A filter under page tabs is another level and looks it: the compact row 2 of `Page header.tabs` (COLLECTION-5). A lower strip that
+opens other views becomes a panel inside the tab.
 
 ### FE-APP-SHELL-1..6 App chrome
 | Id | Rule |
 | --- | --- |
 | FE-APP-SHELL-1 | One shell owns the frame: a fixed viewport, a persistent navbar with one full-width separator, an optional sidebar; sidebar and main scroll independently; the document never scrolls; regions sit flush. Inline navigation shows on wide viewports only, with a leading drawer below them. |
-| FE-APP-SHELL-2 | Every bar control shares the bar-control height ([scale.md](scale.md)) and one glyph size. The workspace identity is one named control; search is named and has a visible shortcut hint. The bar is 64 high by default, 56 `compact`, or `density="adaptive"`: 64 from 48rem and 52 below it, its controls staying the md 40; no law fixes the bar height (`DNA-COMMON-BAR-ONE-HEIGHT` measures the controls; evidence NIVO canvas `01-shell-app.html:71`, `:186`, `:216`). |
-| FE-APP-SHELL-3 | The right cluster runs language, theme, notifications, account; notifications are required only when the shell has a notification source (its file calls a hook that reads notifications, `use…Notification…()`), so a shell with none (a platform-admin shell with no workspace) runs language, theme, account and draws no placeholder popover. Sign-out and every destructive menu entry carry danger. A public site's bar (flow shell, no account) is site chrome: brand, links, language, sign-in, one call to action, still at the bar-control height, and it is `TopBar fit` (`navigationItems`, `actionItems`, `overflowLabel`), never hand-built: what does not fit the row moves into the three-line menu, no label wraps and no control is under 40px at 320, 360 and 390 ([presentation.md](presentation.md#controls-and-headers-on-a-phone) PHONE-1..4). |
+| FE-APP-SHELL-2 | Every bar control shares the bar-control height ([scale.md](scale.md)) and one glyph size. The workspace identity is one named control; search is named and has a visible shortcut hint. The bar is 64 high by default, 56 `compact`, or `density="adaptive"`: 64 from 48rem and 52 below it, its controls staying the md 40; no law fixes the bar height. |
+| FE-APP-SHELL-3 | The right cluster runs language, theme, notifications, account; notifications are required only when the shell has a notification source (its file calls a hook that reads notifications, `use…Notification…()`), so a shell with none (a platform-admin shell with no workspace) runs language, theme, account and draws no placeholder popover. Sign-out and every destructive menu entry carry danger. A public site's bar (flow shell, no account) is site chrome: brand, links, language, sign-in, one call to action, still at the bar-control height, and it is `TopBar fit` (`navigationItems`, `actionItems`, `overflowLabel`) when every entry is a plain link, `SiteHeader` when an entry opens a panel of links (`sidebar.choose.places`), never hand-built: what does not fit the row moves into the three-line menu, no label wraps and no control is under 40px at 320, 360 and 390 ([presentation.md](presentation.md#controls-and-headers-on-a-phone) PHONE-1..4). |
 | FE-APP-SHELL-4 | On compact widths the navbar keeps identity, search, notifications and account; a row of the same band height below it holds only the named navigation opener; the drawer opens from the leading edge, holds all groups plus language and theme, traps focus, closes on destination, backdrop or Escape. No tab row. The one bottom bar is the Grammar `BottomNav` as the `compactNavigation` of the `WorkspaceShell` (three to five places, its more place a bottom sheet; the phone slot, drawn below 48rem); a hand-made bottom tab bar and a `BottomNav` anywhere else are refused (R316). |
 | FE-APP-SHELL-5 | A create action lives on the page whose content it changes, never in the navbar. |
 | FE-APP-SHELL-6 | A collapsed sidebar is an icon rail: one icon-only item per destination, tooltip labels, count badges, persisted per user, settings-type groups at the bottom. |
@@ -461,8 +464,8 @@ Exactly one form of a composition exists at a time; the other leaves no layout o
 
 ### RESPONSIVE-5 The page tiers
 Grammar owns every breakpoint of a page, through `Page layout` and `PaneGrid`; an app writes no media query. Desktop is from 1280, tablet 768
-to 1279, phone below 768. Type keeps its roles at every tier (the ten type roles of [presentation](presentation.md)): no size changes with the width. Page inset 32 / 24 / 16; the gap between a report page's cards 24, 16 on a phone
-(`--grammar-card-gap`; both are 12 on a phone until the spacing scale 0 4 8 12 24 32 gains a 16 step); content at most 1280 wide (`--grammar-content-max`).
+to 1279, phone below 768. Type keeps its roles at every tier (the ten type roles of [presentation](presentation.md)): no size changes with the width. Page inset 32 / 24 / 16; the gap between a report page's cards 24, 12 on a phone
+(`--grammar-card-gap`); content at most 1280 wide (`--grammar-content-max`).
 
 | Piece | Desktop | Tablet | Phone |
 | --- | --- | --- | --- |
@@ -508,10 +511,9 @@ over a field, a description, an error or an action. Every other form, including 
 carries no signature moment. A promotional strip never sits on a working page. Proof: TASTE-8, BRAND-2.
 
 ### DISCIPLINE-4 Generated images carry their provenance and show no real person or brand
-An AI-generated image lives in the app's statics folder (`statics/` at the repository root, [project/statics.md](../project/statics.md)) with a
-sibling `<name>.prompt.yaml` holding `prompt`, `model`, `seed`, `ratio`, `aiGenerated: true` and `approvedBy`, so it can be
-regenerated and traces to the person who approved it; the app reads it through a statics key, never a committed copy. An image
-generated at runtime is a draft in object storage and is public only after a person approves it. It never shows a real person or
+A picture of the project is drawn by `starci app draw` from the app's brand and a shot of its own ([PROJECT-BRAND-6](../project/brand.md#project-brand-6-every-picture-of-a-project-is-drawn-by-starci-app-draw)),
+into the app's statics folder ([project/statics.md](../project/statics.md)), beside the `<name>.prompt.yaml` that says what it was drawn from and, once a person has looked, who approved it. The app reads
+it through a statics key, never a committed copy. An image the product generates at runtime is a draft in object storage and is public only after a person approves it. It never shows a real person or
 a third-party brand. Proof: BRAND-2; judgement (no gate reads the files yet).
 
 ## 9. Coverage

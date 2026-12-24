@@ -1,10 +1,11 @@
 // gallery-design.mts - R395, the design pass drawn before code (contexts/project/gallery.md PROJECT-GALLERY-6): `.starcistacks/canvas/design.json` records, per gallery screen id
-// `<area>/<screen>`, how far its design has come (drafted, approved, built, matched against the frame). No owner approval gates the build (owner decision 2026-11-25): an agent draws, builds, and the owner fixes later. The findings:
+// `<area>/<screen>`, how far its design has come (drafted, approved, built, matched against the frame). No approval gates the build: an agent draws, builds, and the owner fixes later. The findings:
 //   HFS_APP_GALLERY_DESIGN_MANIFEST      the manifest is not JSON or not its shape (an error);
 //   HFS_APP_GALLERY_DESIGN_PAGE_MISSING  a built or matched page has no gallery/pages/<area>/<screen>/explain.md;
 //   HFS_APP_GALLERY_DESIGN_SHOT_MISSING  a built or matched page records no sha of its 1440 or 390 shot, or the work tree holds shots of it without that width;
 //   HFS_APP_GALLERY_DESIGN_SHOT_STALE    a shot record that predates the design (a drafted or approved page that carries `shots`), or a shot in the work tree
 //                                         that is not the one recorded.
+// A gallery of shapes (records in gallery/shapes, no screen folder) keeps a built page and its pictures in the record and its review, so a built page is judged there, not here.
 // All but the first are localOnly: a warning in `--env local`, an error in `--env prod`. The shots are never tracked (PROJECT-GALLERY-1 item 5), so the recorded sha
 // is the evidence a fresh checkout judges; the work tree's PNGs are compared with it wherever they exist.
 import crypto from 'node:crypto';
@@ -124,8 +125,8 @@ function sha256(file: string): string | null {
   try { return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); } catch { return null; }
 }
 
-/** Findings of the design manifest against the gallery screens (PROJECT-GALLERY-6); none when the app keeps no `.starcistacks/canvas/design.json`. */
-export function designFindings(repoRoot: string, params: GalleryParams, screens: readonly GalleryScreen[]) {
+/** Findings of the design manifest against the gallery screens (PROJECT-GALLERY-6); none when the app keeps no `.starcistacks/canvas/design.json`. `onlyShapes`: the gallery keeps records of shapes and no screen. */
+export function designFindings(repoRoot: string, params: GalleryParams, screens: readonly GalleryScreen[], onlyShapes = false) {
   const file = DESIGN_FILE;
   const text = readText(repoRoot, file);
   if (text === null) return [];
@@ -143,6 +144,7 @@ export function designFindings(repoRoot: string, params: GalleryParams, screens:
       if (page.shots !== undefined && Object.keys(page.shots).length > 0) findings.push(found('HFS_APP_GALLERY_DESIGN_SHOT_STALE', file, `the page ${id} is ${page.status} and still records shots: a shot recorded before the approval is older than it; drop "shots" when the page is approved or redrawn, the code lane records them again at built ${rule}`, local));
       continue;
     }
+    if (onlyShapes) continue;
     if (!hasExplain(id)) {
       findings.push(found('HFS_APP_GALLERY_DESIGN_PAGE_MISSING', file, `the page ${id} is ${page.status} and ${folder}/explain.md does not exist: build the screen into its gallery folder with the approved explain.md, or correct the page id ${rule}`, local));
       continue;

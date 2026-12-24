@@ -8,23 +8,17 @@ corrected or recovered.
 
 ## Choose
 
-Choice `toast-alert.choose.owner`: who reports the outcome. The first row that applies wins.
+Which component: [pick/state/toast-alert.owner](../pick/state/toast-alert.owner.yaml) `toast-alert.choose.owner`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| field | a field's validation failure | the field's error, not an alert (FEEDBACK-1) | `DNA-COMMON-FIELD-ERROR-DESCRIBES` |
-| progress | running work | the initiator's pending, never a toast (UX-4) | judgement |
-| not read | something could not be loaded: a page, a region, a value | never an alert: the failure stands where the content would stand, at its size ([empty-state.md](empty-state.md#a-read-that-failed)) | judgement |
-| wrong | the content is here and tells that a thing is broken, unpaid, blocked or stale, with a cost or a way out | one negative or cautionary `Alert` at the top of what it concerns; two that share one cause are one alert | judgement |
-| route | the whole route failed to load | `EmptyNotice scope="page" isError`, chrome and page title kept (STATE-8) | judgement |
-| durable | a result that matters later | a durable owner on the page, not only a toast (FEEDBACK-3) | judgement |
-| toast | a transient confirmation of a settled result | a toast, announced once, pausing on hover and focus | `DNA-COMMON-TOASTER-LIVE` |
-| page | something on the page needs the reader's attention | an `Alert` on the canvas, before the collection (HIERARCHY-3) | judgement |
+- An `Alert` stands on the page only when content was read and says something is broken, unpaid, blocked or stale. It stands on the canvas at the top of what it concerns, before the collection (HIERARCHY-3); two with one cause are one.
+- What could not be read is no alert: the failure stands where the content would stand, at its size ([empty-state](empty-state.md#a-read-that-failed)). A route that failed keeps its chrome and page title (STATE-8).
+- A toast is announced once and pauses on hover and focus. It never carries running work that has a place on the page (UX-4), and never alone a result that matters later (FEEDBACK-3).
+- A failed write is a toast in the error tone, through the app's `modules/toast` (FE-TOAST); a failure of one field is on that field (FEEDBACK-1).
 
-How an `Alert` is drawn, its ground, its box and its mark, is the family's ([core](../../grammar/core/look.md#notice), [offset-pop](../../grammar/offset-pop/look.md#notice); bare Common keeps the tone's soft pair, `DNA-COMMON-ALERT-TONE-PAIR-*`). In every family the mark is an outline glyph or
+How an `Alert` is drawn, its ground, its box and its mark, is the family's ([core](../../grammar/core/look.md#notice), [offset-pop](../../grammar/offset-pop/look.md#notice); bare Common keeps the tone's soft pair). In every family the mark is an outline glyph or
 a sign of the tone, pending's is a spinner; the title is 14/20 at 500 and the description 14/20 at 400 (the label.item role). Its meaning picks the tone: informative
 the built-in info tone (never the accent pair: an accent close to danger reads as an error; an app may write its own `--informative-soft` pair), affirmative success, cautionary warning, negative danger, and
-neutral, pending and unavailable the default pair. A `Toast` and the `AlertDialog` follow the same meaning (the dialog's informative icon tile uses the info soft pair `--info-soft` / `--info-soft-foreground`, never `--accent` or `--default-soft`, `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE`); an app that writes `--informative` tokens keeps its own. A toast's look is its own: see "Toast" below. A `Meter` is a measure, not a notice: a neutral or pending reading keeps the accent (ACCENT-4), and `tone="foreground"` fills it with `--foreground` on the empty track, the measure that spends no accent (ACCENT-6; `Progress` takes the same tone). The empty track of every measure (`Progress` and its steps, `Meter` and its segments, `ProportionBar`) is one visible neutral, the theme hook `--starci-core-track` ([core](../../grammar/core/look.md#progress), [offset-pop](../../grammar/offset-pop/look.md#progress)). An alert's buttons take the look the banner gives them (`DNA-COMMON-ALERT-ACTION-IN-TONE`): see "Buttons in a banner" below.
+neutral, pending and unavailable the default pair. A `Toast` and the `AlertDialog` follow the same meaning (the dialog's informative icon tile uses the info soft pair `--info-soft` / `--info-soft-foreground`, never `--accent` or `--default-soft`); an app that writes `--informative` tokens keeps its own. A toast's look is its own: see "Toast" below. A `Meter` is a measure, not a notice: a neutral or pending reading keeps the accent (ACCENT-4), and `tone="foreground"` fills it with `--foreground` on the empty track, the measure that spends no accent (ACCENT-6; `Progress` takes the same tone). The empty track of every measure (`Progress` and its steps, `Meter` and its segments, `ProportionBar`) is one visible neutral, the theme hook `--starci-core-track` ([core](../../grammar/core/look.md#progress), [offset-pop](../../grammar/offset-pop/look.md#progress)). An alert's buttons take the look the banner gives them: see "Buttons in a banner" below.
 
 ## Alert form slot
 An `Alert` that asks for a decision holds the fields of the draft in `form` (a `Section kind="list" layout="keyValue"` or a few fields), a named slot, since a composite takes no `children`. The form stands under the description on the text's edge, and the actions move to a row of their own under it, at the end: `secondaryAction` (`alternative`, "Reject") then `action` (the tone's intent, "Approve"). Not with an `action` of `kind: "row"` (a development error). Loading keeps the box with the form as geometry. Story `Overlays/Alert form slot (0.46.2)`.
@@ -34,7 +28,7 @@ Tone reports a real outcome (ACCENT-5); informative uses the info meaning tone (
 contract's. A toast holds at most one action.
 
 ## Size
-Width follows its region; no size prop.
+Width follows its region; no size prop. Its parts stand inline 8 apart.
 
 ## States
 A toast persists long enough to read and never auto-dismisses one that carries an action; the queue and timing are
@@ -80,7 +74,7 @@ queue (`toastQueue`), and a queue is drawn by one region: when an app mounts sev
 | info | informative, neutral, unavailable | `information-circle` | 5 s |
 | pending | pending | the 24px spinner | until updated or closed |
 
-- **Look:** the ground, the edge and what the mark stands in are the family's ([core](../../grammar/core/look.md#notice), [offset-pop](../../grammar/offset-pop/look.md#notice)); the mark is the glyph of the tone, never a dot (`DNA-COMMON-TOAST-TONE-INFORMATIVE`).
+- **Look:** the ground, the edge and what the mark stands in are the family's ([core](../../grammar/core/look.md#notice), [offset-pop](../../grammar/offset-pop/look.md#notice)); the mark is the glyph of the tone, never a dot.
 - **Words:** a one-line title that says the result, 14 at 500; at most one description line under it, the reason or the next step, 14 at 400,
   cut with an ellipsis (`DNA-COMMON-TOAST-TYPE`).
 - **Action:** at most one, the `border` button, whatever the ground; pressing it runs the action and closes the toast.
@@ -93,4 +87,4 @@ queue (`toastQueue`), and a queue is drawn by one region: when an app mounts sev
   While a dialog or a drawer with a footer is open on a phone, the band stands at the top instead, so a toast never covers the overlay's commands. The Toaster does it; an app passes nothing.
 - **Announcement:** an error is announced assertively, every other toast politely, once per update.
 
-`Toaster` props: `label`, `dismissLabel`, `moreLabel?`, `queue?`, `placement?`, `maxVisible?`. `toastQueue.add({ title, description?, meta?, tone?, action?, timeout? })` answers an id (`meta` joins the description after a middle dot); `update(id, partial)` merges, `replace(id, options)` turns the toast into another (one act is one toast: a check that starts pending is updated in place to its result), `dismiss(id)`, `clear()`. A pending toast is the one act's own progress where the act's outcome is itself a toast; running work that has a place on the page keeps the initiator's pending (UX-4). Laws `DNA-COMMON-ONE-TOASTER`, `DNA-COMMON-TOASTER-LIVE`, `DNA-COMMON-TOAST-TYPE`. Stories `Overlays/Toast Error`, `Toast Success`, `Toast Warning`, `Toast Info`, `Toast stack (5 toasts, +N row)`, `Toast stack at 390 (full-width bottom)`, `ToasterWithMeta`.
+`Toaster` props: `label`, `dismissLabel`, `moreLabel?`, `queue?`, `placement?`, `maxVisible?`. `toastQueue.add({ title, description?, meta?, tone?, action?, timeout? })` answers an id (`meta` joins the description after a middle dot); `update(id, partial)` merges, `replace(id, options)` turns the toast into another (one act is one toast: a check that starts pending is updated in place to its result), `dismiss(id)`, `clear()`. A pending toast is the one act's own progress where the act's outcome is itself a toast; running work that has a place on the page keeps the initiator's pending (UX-4). Laws `DNA-COMMON-ONE-TOASTER`, `DNA-COMMON-TOAST-TYPE`. Stories `Overlays/Toast Error`, `Toast Success`, `Toast Warning`, `Toast Info`, `Toast stack (5 toasts, +N row)`, `Toast stack at 390 (full-width bottom)`, `ToasterWithMeta`.

@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs"
+import { existsSync, lstatSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { DECLARATION, readDeclaration, STACK_ROOT } from "@starci/hfs/runtime/scripts/lib/stack-declaration.mjs"
 import { parseDocument } from "yaml"
@@ -27,16 +27,6 @@ const declaration = (path: string): unknown => {
 export const placementPath = (id: string, dir = configDir()): string => {
     if (!MACHINE_NAME.test(id)) throw new UsageError("expected a VPS id, not a path")
     return join(dir, "vps", `${id}.yaml`)
-}
-
-export const placementIds = (dir = configDir()): string[] => {
-    const root = join(dir, "vps")
-    if (!existsSync(root)) return []
-    return readdirSync(root).filter((name) => name.endsWith(".yaml") && !name.endsWith(".enc.yaml")).map((name) => {
-        const id = name.slice(0, -5)
-        placementPath(id, dir)
-        return id
-    }).sort((a, b) => a.localeCompare(b))
 }
 
 export const readPlacement = (id: string, dir = configDir()): VpsSpec => {

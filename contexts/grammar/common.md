@@ -1,7 +1,7 @@
 # Common
 
 Common is the layer every grammar is drawn over. It owns every renderer, prop and anatomy, the spacing rhythm,
-the size ladder, the presentation states, the three Button looks and the root mechanics, and it owns no colour: the paint is the HeroUI
+the size ladder, the presentation states, the four Button looks and the root mechanics, and it owns no colour: the paint is the HeroUI
 tokens an app sets, or a family's optional `theme.css`.
 What a grammar never changes is behaviour: role, keyboard, focus order and names ([contract](contract.md)). It paints inside its scope, and one with
 custom parity also arranges, sizes and moves its own way, adds components of its own and leaves some of Common's out; its README lists both
@@ -60,7 +60,7 @@ to the caller:
 
 ## Spacing: one scale, roles for gaps and levels for insets
 
-`COMMON_SPACING_SCALE` (0 4 8 12 24 32) is the only scale (`owner: src/common/spacing.ts`); a grammar does not
+`COMMON_SPACING_SCALE` (0 4 8 12 16 24 32; 16 is an inset, never a gap) is the only scale (`owner: src/common/spacing.ts`); a grammar does not
 re-space, and a grammar stylesheet writes no length off it (`starci-grammar/spacing-scale`, run by the package's `npm test`). Common publishes the rhythm as
 five gap roles, each named for the relation it separates, not for its size: `--grammar-identity-gap`,
 `--grammar-inline-gap`, `--grammar-row-gap`, `--grammar-section-gap` and `--grammar-region-gap` are GAP-1 to GAP-5
@@ -74,7 +74,7 @@ the values together in Common, never one of them in a grammar.
 
 ## Size and the Button looks
 
-The shared size ladder, the corner rule, the shared measure bar track (`core/barTrack.tsx` + `common/components-bar-track.css`: `--grammar-bar-track`, `--_bar-fill` defaulting to `--accent` for measures, shared across `Progress`, `Meter`, `ProportionBar`, `SegmentBar`, `FunnelChart` and `IntervalChart`) and the three Button looks are part of every grammar's
+The shared size ladder, the corner rule, the shared measure bar track (`core/barTrack.tsx` + `common/components-bar-track.css`: `--grammar-bar-track`, `--_bar-fill` defaulting to `--accent` for measures, shared across `Progress`, `Meter`, `ProportionBar`, `SegmentBar`, `FunnelChart` and `IntervalChart`) and the four Button looks are part of every grammar's
 interface, so they are stated once in [contract](contract.md#the-shared-scale). Common implements them, including the 40px control height on `TagGroup`'s trailing add control (`onAdd` + `addLabel`).
 
 ## One root
@@ -99,9 +99,9 @@ When an external region must fill its host slot (a grid cell, a flex row or a fi
 a plain border-box block (`inline-size: 100%; block-size: 100%; min-width: 0`) in Grammar's own `starci-grammar-common` layer, with no paint,
 inset or radius, so apps never open `@layer starci-grammar-common` in a fragment sheet. Without `box`, Fragment adds no element at all. It names
 its `reason` (for the lint and the inventory), and is a last resort. The Grammar
-lint reports nothing in its subtree, nor an import used only there; outside it every rule stays. The Grammar ships no graph component and
-imports no graph or animation library (its motion is the CSS transitions its tokens drive); an app uses such a library only inside Fragment,
-and every use is listed by the Fragment inventory.
+lint reports nothing in its subtree, nor an import used only there; outside it every rule stays. The graph, chart and
+video-composition libraries the Grammar wraps live in its optional exts (`core/ext/graph`, `recharts`, `remotion`), never in the core, whose motion is CSS; an app uses any other such library only inside
+Fragment, and every use is listed by the Fragment inventory.
 
 Fragment is Common's, not a grammar's: it adds no paint, so it is the same in every grammar, and its whole law (the reason, the libraries only a region may
 import, who may load its stylesheet, what the stylesheet may hold) is Common's. A graph is never a Fragment: a flow, an ERD or a knowledge map is the core's graph ext
@@ -151,7 +151,7 @@ relationship is a different shape.
 | Full-width page sections & anchors | A page alternates top-level content regions or exposes in-page jump targets | `Section sectionRole="content" \| "callout" \| "brand"` (full-width region centred at `--starci-core-page-measure`, `overflow: visible` so sticky descendants keep sticking; adjacent `content` bands alternate automatically under `Page chrome="document"`; copy on a `callout` or `brand` band takes the band's ink by context, never a tone prop), optional `eyebrow`, and standard `id` (sticky-header scroll clearance) |
 | Object actions | An object card has its ways onward | The card's one `actions` band at its foot, under its hairline |
 | Neutral summary band | A region states a measure before its evidence | The first band on the secondary surface; it is a summary, never a verdict. It takes a state colour only for a proven outcome |
-| Art is a band | Generated imagery belongs to a surface | Its own full-bleed band, the asset's ratio kept, no inset frame; decorative art is `aria-hidden`; standalone pictures use `Image` (`measure="full" | "compact" | "reading"`, with `caption` and `plate="none"` where needed — `MediaFrame` is removed per Law 1) |
+| Art is a band | Generated imagery belongs to a surface | Its own full-bleed band, the asset's ratio kept, no inset frame; decorative art is `aria-hidden`; standalone pictures use `Image` (`measure="full" | "compact" | "reading"`, with `caption` and `plate="none"` where needed) |
 | Page eyebrow and brand callout | A page heading opens with a topic pill, or a form/editorial section carries a non-live brand context band | `PageHeader eyebrow` (data field styled in `PageHeader`'s own CSS section, no standalone `Eyebrow` component) for the pill kicker above a page heading; `Alert kind="callout" tone="accent"` (`role="note"`, `--accent-soft` / `--accent-soft-foreground`) for brand callouts, keeping meaning tones for status notices |
 | Interactive video | A recording or product walkthrough needs Grammar-owned play/pause, seek, mute, captions, speed or chapter controls (or `controls={false}` for a bare ambient loop) | `Video` (`src/core/branch/Video`, `components-media.css`): native/HLS/DASH playback with Grammar-owned `IconButton` and `Slider` transport controls, optional `chapters`, `rates` and `caption`, poster cue, loading shimmer and in-place notice without exposing `className`, `style`, or look props |
 | Title and one supporting line | A row, cell or surface names a thing | Title, then one muted qualifying line, stacked at the tightest gap by `Stack gap="identity"` |
@@ -174,7 +174,7 @@ relationship is a different shape.
 | A part that looks different inside a parent | `Button` on a grey fill, `ListRow` in a list section or a pane, `Badge` or `Avatar` on a white ground, `IconTile` as a step or notice mark | The parent publishes a fact through `Stand` (`src/core/standingContext.tsx`), the child stamps its own `data-grammar-*` attribute and styles itself in its own section; a portal starts again with `StandingReset` (`SurfaceNesting host="overlay"` does it) |
 | Numeric or overflow count pill | A tab, nav item, menu item, board column, icon button, ribbon, or avatar group displays a count | `Badge kind="count"` with `tone` (default `neutral`); hosts that overlap icons, sit on board headers, or fill avatar-overflow cells supply `OverlayCountContext` — never hand-styled count spans |
 | Clamped prose vs quiet details | Long copy overflows a few lines, or an optional technical/evidence block hides under a quiet label | `Expandable` (`lines`, `moreLabel`, `lessLabel`) for clamped prose; `Disclosure kind="quiet"` for hidden optional or technical details |
-| Sibling disclosures | A vertical stack of collapsible sections (FAQ, setup steps, settings groups) | `Section` + `Accordion` (with `allowsMultipleExpanded` for independent open/close and optional item `leading` step mark + trailing `summary`; `DisclosureList` is removed per Law 1) |
+| Sibling disclosures | A vertical stack of collapsible sections (FAQ, setup steps, settings groups) | `Section` + `Accordion` (with `allowsMultipleExpanded` for independent open/close and optional item `leading` step mark + trailing `summary`) |
 
 ## Playbook shapes
 
@@ -215,7 +215,7 @@ A grammar file lists only the shapes it composes differently.
 
 ## Lint
 
-Component-private CSS custom properties use the `--_` prefix and are declared on each owning component's base root selector so ancestor inheritance cannot feed them; the Grammar publishes no private theme hook.
+Component-private CSS custom properties use the `--_` prefix and are declared on each owning component's base root selector so ancestor inheritance cannot feed them. The Grammar publishes no private theme hook: an app themes through [theme-contract](theme-contract.md).
 
 `@starci/eslint-grammar` (`grammarConfig`) holds every Grammar API check: renderer use, anatomy, composition, spacing, size, states, Fragment, and the vendor and
 grammar boundaries. It judges what Common owns, so it holds in every grammar, the family is the one `hfs.json` selects, and no grammar can turn a check off

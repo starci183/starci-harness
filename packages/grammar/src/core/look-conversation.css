@@ -2,7 +2,7 @@
 @layer starci-grammar-lock-core {
     /* @grammar-owner: MessageBubble */
     /*
-     * THE CONVERSATION OF CORE (owner 2026-12-22, HeroUI's chat): the reader's own message is the one bubble, a soft neutral fill at the end side, one corner on every side and no
+     * THE CONVERSATION OF CORE (HeroUI's chat): the reader's own message is the one bubble, a soft neutral fill at the end side, one corner on every side and no
      * avatar; everyone else's message is plain words beside their avatar, no fill, no edge, as wide as the thread. Colour is left for what needs the reader.
      */
         .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-skeleton="true"][data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body {

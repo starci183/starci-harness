@@ -120,6 +120,9 @@ A family paints only inside its root. Each family stylesheet is scoped to
 imports a sibling family's sheet. So two families can share a page, each inside its own root, and
 nested roots resolve to the innermost one.
 
+Enter in the only typed field of a `Dialog` presses its footer's one primary button (story `Overlays/Dialog enter`): not while that button is locked or
+busy, not from a `Textarea`, not with a second typed field, and not where the body is a `Form`, which submits itself.
+
 Overlays follow the same rule. `Dialog`, `AlertDialog`, `Drawer`, `Popover`, `DropdownMenu`, and
 the list and calendar popovers of `Select`, `ComboBox`, `DatePicker` and `DateRangePicker` portal
 into the **nearest** `.grammar-common-root`, not into `document.body`

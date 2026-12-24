@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto"
 import { isRecord } from "@starci/common"
 import type { ErrorParams } from "@starci/common"
 import { AckPolicy, DebugEvents, Events, StorageType, StringCodec, connect as natsConnect } from "nats"
@@ -69,8 +70,11 @@ export const RECONNECT_LONGEST_WAIT_MS = 15_000
 const PING_INTERVAL_MS = 20_000
 const codec = StringCodec()
 
+/** A part of one, for a wait only. */
+const part = (): number => randomInt(1_000) / 1_000
+
 /** The wait before the next dial after `failed` failed ones: doubled each time, bounded, up to a fifth longer so that services do not dial in step. */
-export const reconnectWaitMs = (failed: number, random: () => number = Math.random): number =>
+export const reconnectWaitMs = (failed: number, random: () => number = part): number =>
     Math.round(Math.min(RECONNECT_FIRST_WAIT_MS * 2 ** failed, RECONNECT_LONGEST_WAIT_MS) * (1 + random() / 5))
 
 const defaultConnectFn: NatsConnectFn = async (options): Promise<NatsConnectionLike> => {

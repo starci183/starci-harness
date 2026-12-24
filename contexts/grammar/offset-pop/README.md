@@ -1,10 +1,12 @@
 # offset-pop
 
 `offset-pop` is the cartoon grammar for learning, play and shopping on a phone: one white ground, objects with weight (an ink outline and a
-hard edge under them), one pink for the decision, and motion that answers the finger. It is **another way of seeing, not Core repainted**
-(owner, 2026-12-22: "đổi cách nhìn nhé, đổi cả bố cục nếu cần. 1 component có thể nằm ở core nhma k ở offset và ngược lại"): it arranges, sizes
+hard edge under them), one pink for the decision, and motion that answers the finger. It is **another way of seeing, not Core repainted**: it arranges, sizes
 and moves its own way inside its scope, it has components Core does not have, and it does not have some of Core's. What it never changes is the
 vendor's behaviour underneath: role, keyboard, focus order and names (`parity: custom`).
+
+**Way in.** A screen: [think](../../ui/think.md), then the top of [layout.md](layout.md) and its one page nearest the job, then [pick.md](pick.md) (every choice, one line each, its own answers included) and one choice file per part.
+An audit: [audit](../../ui/audit.md). The rest of this file is for whoever asks why.
 
 Owners: values `@starci/grammar src/offset-pop/dna.ts` (`OFFSET_POP_DNA`: the contract shape plus the `offset`
 group), the default palette as HeroUI tokens `src/offset-pop/theme.css` (optional), bindings `src/offset-pop/styles.css`, component paint `src/offset-pop/components-{forms,overlays,navigation,content}.css` and, over them, the `toon-*.css` sheets,
@@ -14,7 +16,7 @@ this file says why.
 
 ## The cartoon laws
 
-The owner approved these on 2026-12-22. Each can be checked on the picture or in the code; colour removed, every one still reads.
+Each can be checked on the picture or in the code; colour removed, every one still reads.
 
 - **TOON-1 Three materials.** What is pressed stands up on a wall; what is filled in is carved into the ground; what is only read is flat.
   A Badge never has a wall, a button is never carved. The wall's height is the rank: the one main button highest, small keys lowest.
@@ -39,7 +41,7 @@ The owner approved these on 2026-12-22. Each can be checked on the picture or in
 | Core has | Offset Pop has instead | Why |
 | --- | --- | --- |
 | `Stepper` | `Journey` (`kind="road"` or `"strip"`) | on a phone the reader asks where I am and what I do now, not for a row of circles |
-| `Select`, `ComboBox` | `PickRow` | a small popover hides the choices; keys as wide as the column show them |
+| `Select`, `ComboBox` | `RadioGroup` for a few short names and for a screen's only question, `PickRow` for more of them ([where it begins](components/keys.md#choose)), a `SearchField` over a list on its own screen when one sheet cannot show them all | a small popover hides the choices; keys as wide as the column show them |
 | `Slider` | `NumberField`, or keys with ready levels | the thumb covers the handle |
 | `MessageBubble` | `SpeechBubble`, `SpeakerTag`, `Narration` | the tail and the shape say who speaks and how; long words leave the bubble |
 | `AiChatThread`, `CardKeyboard` | `SpeechBubble` and `ReplyTray`, steps as a `Journey` | the answers stand under the thumb |
@@ -49,25 +51,15 @@ A name of the left column does not type-check from `@starci/grammar/offset-pop`:
 
 ## Situations only here
 
-The situations and needs whose answer is a component of this family. Every other one is in [situations](../../ui/situations.md) and [components](../../ui/components/README.md#choosing-a-role).
+The situations only this family has, each with its component, stand in [pick/](pick/) beside the answers this family gives itself to a row of [ui/pick](../../ui/pick/index.yaml);
+[pick.md](pick.md) lists both.
 
-| Situation | Use | Spacing | Story | Refused by | Choose |
-|---|---|---|---|---|---|
-| Something the reader goes into (the current lesson, a round, a booking), Offset Pop | `Ticket` | the column's width; one unused ticket on a screen | `offset-pop-ticket--ready` | type: `action` required; no export outside Offset Pop | [offset-pop-objects](components/objects.md) `offset-pop-objects.choose.shape:enter` |
-| What one short chapter has earned, Offset Pop | `StickerAlbum` | six places share the width, caption inline 8 under them | `offset-pop-stickeralbum--some` | development error above six | [offset-pop-objects](components/objects.md) `offset-pop-objects.choose.shape:earned` |
-| A lesson has just ended, Offset Pop | `FinishScreen` | parts a section apart (24), the buttons at the bottom | `offset-pop-finishscreen--with-sticker` | type: `ticket` and `primaryAction` required | [offset-pop-objects](components/objects.md) `offset-pop-objects.choose.shape:finish` |
-| Offset Pop: one value of a setting with a few choices | `PickRow` (the row shows the value; the choices open as keys in a bottom sheet) | row block 8, sheet keys 12 | `offset-pop-pickrow--states` | type: `Select` and `ComboBox` are `NotInOffsetPop` | [offset-pop-keys](components/keys.md) `offset-pop-keys.choose.role:setting` |
-| Offset Pop: put known pieces in order (code lines, words) | `TokenBank` | blocks 12 by 8 | `offset-pop-tokenbank--states` | type: ids in `value` | [offset-pop-keys](components/keys.md) `offset-pop-keys.choose.role:order` |
-| Offset Pop: the one action and the verdict of a question screen | `CheckBar` | bar inset 12, verdict to button 8 | `offset-pop-checkbar--states` | type: `status` | [offset-pop-keys](components/keys.md) `offset-pop-keys.choose.role:question` |
-| Where am I and what do I do now, on an Offset Pop screen (an order, a sign-up, an assistant's steps, a learning path) | `Journey` (`kind="road"`; `kind="strip"` in a card or above a form; `tone="plain"` for money) | row 12 | `offset-pop-journey--road` | type: `Stepper` does not type-check from `@starci/grammar/offset-pop` | [journey](components/journey.md) `journey.choose.role` |
-| Chat in Offset Pop | `ChatFrame` holding `SpeechBubble`s, a `SpeakerTag` under each run, `Narration` for long content, `ReplyTray` in the footer | one sender identity 4, a sender change row 12 | `offset-pop-replytray--chat` | type: `MessageBubble` is not exported by Offset Pop | [speech](components/speech.md) `speech.choose.form` |
-
-| The need | Page |
-| --- | --- |
-| answer a phone screen of Offset Pop: pick from a sheet, order blocks, check | [offset-pop-keys](components/keys.md) |
-| enter something, show what was earned, end a lesson in Offset Pop | [offset-pop-objects](components/objects.md) |
-| say who speaks and how in an Offset Pop chat, and answer with the thumb | [speech](components/speech.md) |
-| say where the reader is in a flow of stops, on an Offset Pop screen | [journey](components/journey.md) |
+| Choice | Answers with | Page |
+| --- | --- | --- |
+| [offset-pop-keys.choose.role](pick/choose/offset-pop-keys.role.yaml) | `TokenBank`, `CheckBar`, `GradedChoice` | [keys](components/keys.md) |
+| [offset-pop-objects.choose.shape](pick/state/offset-pop-objects.shape.yaml) | `Ticket`, `StickerAlbum`, `FinishScreen` | [objects](components/objects.md) |
+| [journey.choose.role](pick/state/journey.role.yaml) | `Journey` | [journey](components/journey.md) |
+| [speech.choose.form](pick/talk/speech.form.yaml), [speech.choose.tray](pick/talk/speech.tray.yaml) | `SpeechBubble`, `Narration`, `ReplyTray` | [speech](components/speech.md) |
 
 ## Material and why
 

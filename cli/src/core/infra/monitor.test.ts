@@ -1,5 +1,5 @@
 // The shared monitoring stack rendered without a server: the default components' files hold every token filled, the generic alerts of
-// the house standard (replicas, postgres, redis, the edge's 5xx rate, a probe failing 2 minutes, the host thresholds of ops/vps.yaml
+// the house standard (replicas, postgres, redis, the edge's 5xx rate, a probe failing 2 minutes, the host thresholds of infra/vps/policy.yaml
 // health), the swarm-tasks and edge jobs, logs kept 7 days; and the alert routing of PROJECT-MONITORING-5: each app's own bot, read from
 // its sealed alert member on the server, host alerts to every app's bot once, the rest held behind a null receiver; never the harness bot.
 // Built with the CLI, run by `npm test`.
@@ -10,7 +10,7 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
 import { edgeStackFile } from "./plan.js"
-import { alertBotLines, appAlertBots, chatPlaceholder, heldLine, routableAlerts, serverAlerts } from "./alerts.js"
+import { alertBotLines, appAlertBots, heldLine, routableAlerts, serverAlerts } from "./alerts.js"
 import type { AlertBot } from "./alerts.js"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -19,21 +19,21 @@ import type { MonitorFacts } from "./monitor.js"
 import { loadVpsPolicy, parseServer, resolvePins } from "./policy.js"
 import { chooseModel, loadService, renderService, selectServiceComponents, serviceImages } from "./services.js"
 
-const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
-const policy = loadVpsPolicy(opsDir)
-const components = loadMonitorComponents(policy, opsDir)
-const exampleFile = join(opsDir, "vps", "server.example.yaml")
-const server = parseServer(policy, { ...(parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>), ingress: { mode: "edge" } }, join(opsDir, "vps", "example.yaml"), join(opsDir, "vps"))
+const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
+const policy = loadVpsPolicy(infraDir)
+const components = loadMonitorComponents(policy, infraDir)
+const exampleFile = join(infraDir, "..", ".config.example", "vps", "server.example.yaml")
+const server = parseServer(policy, { ...(parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>), ingress: { mode: "edge" } }, join(infraDir, "vps", "example.yaml"), join(infraDir, "vps"))
 
 const render = (facts: MonitorFacts, toggles: Record<string, boolean> = {}): Readonly<Record<string, string>> => {
     const selected = selectComponents(components, toggles, facts.alertBots.length > 0)
-    return renderMonitor(policy, monitorDir(policy, opsDir), components, selected, monitorImages(components, selected, opsDir), facts).files
+    return renderMonitor(policy, monitorDir(policy, infraDir), components, selected, monitorImages(components, selected, infraDir), facts).files
 }
 
 interface Rule { alert: string; expr: string; for?: string }
 const rulesOf = (files: Readonly<Record<string, string>>): Rule[] => (parse(files["alerts.yml"] ?? "") as { groups: { rules: Rule[] }[] }).groups.flatMap((group) => group.rules)
 
-void test("the default stack fills every token, keeps logs 7 days and metrics 30 days, and reads the host thresholds from ops/vps.yaml health", () => {
+void test("the default stack fills every token, keeps logs 7 days and metrics 30 days, and reads the host thresholds from infra/vps/policy.yaml health", () => {
     const files = render({ target: { kind: "server", server }, alertBots: [] })
     // a Grafana dashboard's own {{device}} legends are Grafana's, not the plan's
     for (const [rel, text] of Object.entries(files)) if (!rel.endsWith(".json")) assert.doesNotMatch(text, /\{\{[A-Za-z0-9_.-]+\}\}/, `${rel} holds an unfilled token`)
@@ -63,7 +63,7 @@ void test("Prometheus keeps one series per task Swarm wants running and scrapes 
     assert.ok(stack.services.prometheus?.networks.includes("edge"))
     const local = parse(render({ target: { kind: "local" }, alertBots: [] })["stack.yml"] ?? "") as { services: Record<string, { networks: string[] }> }
     assert.equal(local.services.prometheus?.networks.includes("edge"), false, "the local swarm has no edge network")
-    const edgeFile = edgeStackFile(policy, resolvePins(policy, opsDir))
+    const edgeFile = edgeStackFile(policy, resolvePins(policy, infraDir))
     assert.match(edgeFile, /--entrypoints\.metrics\.address=:8082/)
     assert.match(edgeFile, /--metrics\.prometheus\.entryPoint=metrics/)
     assert.doesNotMatch(edgeFile, /published: 8082/, "the metrics entrypoint is published on no port")
@@ -102,21 +102,20 @@ void test("each app's ready bot is found from its sealed member's key names; the
     t.after(() => {
         rmSync(root, { recursive: true, force: true })
     })
-    const ready = appAt(root, "nivo", "prod/app", ["ALERTS_TELEGRAM_BOT_TOKEN", "ALERTS_TELEGRAM_CHAT_ID"])
-    const noChat = appAt(root, "next", "prod/app", ["ALERTS_TELEGRAM_BOT_TOKEN"])
+    const ready = appAt(root, "nivo", "prod/app", ["ALERTS_TELEGRAM_BOT_TOKEN"], "@StarCi183")
+    const noOwner = appAt(root, "next", "prod/app", ["ALERTS_TELEGRAM_BOT_TOKEN"])
     const owned = appAt(root, "shop", "prod/app", ["ALERTS_TELEGRAM_BOT_TOKEN"], "@StarCi183")
     const none = appAt(root, "plain", "staging/app", null)
     const found = appAlertBots(ready, SERVER)
-    assert.deepEqual(found.bots.map((bot) => [bot.project, bot.env, bot.stack, bot.chat, bot.owner]), [["nivo", "prod/app", "nivo-prod-app", true, null]], "a legacy member names its chat")
+    assert.deepEqual(found.bots.map((bot) => [bot.project, bot.env, bot.stack, bot.owner]), [["nivo", "prod/app", "nivo-prod-app", "starci183"]], "the token sealed and the owner named, lower-cased")
     assert.equal(found.envs, 1, "an environment on another server is not this one's")
-    assert.deepEqual(appAlertBots(owned, SERVER).bots.map((bot) => [bot.chat, bot.owner]), [[false, "starci183"]], "an owner username is ready with no chat id, lower-cased")
-    const alerts = serverAlerts(["nivo", "next", "shop", "plain", "ghost"], [ready, noChat, owned, none], SERVER)
+    const alerts = serverAlerts(["nivo", "next", "shop", "plain", "ghost"], [ready, noOwner, owned, none], SERVER)
     assert.equal(alerts.bots.length, 2)
     const line = heldLine(alerts) ?? ""
     assert.match(line, /alerts are held/)
-    assert.match(line, /next\/prod\/app names no owner \(environments\.prod\/app\.monitoring\.alerts\.telegram\.owner: "@<username>"; starci app alerts setup --env prod\/app\)/)
+    assert.match(line, /next\/prod\/app names no owner \(environments\.prod\/app\.monitoring\.alerts\.telegram\.owner: "@<username>"; starci app alerts --env prod\/app\)/)
     const noBot = routableAlerts(alerts, false)
-    assert.deepEqual(noBot.bots.map((bot) => bot.project), ["nivo"], "without the monitor bot an owner username cannot be routed")
+    assert.deepEqual(noBot.bots, [], "without the monitor bot nothing learns a chat, so nothing is routed")
     assert.match(heldLine(noBot) ?? "", /shop\/prod\/app: its owner @starci183 is connected by the monitor bot, which is off on this server/)
     assert.equal(routableAlerts(alerts, true), alerts)
     assert.match(line, /plain\/staging\/app declares no alert bot/)
@@ -124,7 +123,7 @@ void test("each app's ready bot is found from its sealed member's key names; the
     assert.equal(heldLine(serverAlerts([], [], SERVER)), null)
 })
 
-const bot = (project: string, env: string, admins = false, owner: string | null = null): AlertBot => ({ project, env, stack: `${project}-${env.replace("/", "-")}`, file: `${project}.enc.yaml`, sealed: sealedMember(owner === null ? ["ALERTS_TELEGRAM_BOT_TOKEN", "ALERTS_TELEGRAM_CHAT_ID"] : ["ALERTS_TELEGRAM_BOT_TOKEN"]), admins, chat: owner === null, owner })
+const bot = (project: string, env: string, admins = false): AlertBot => ({ project, env, stack: `${project}-${env.replace("/", "-")}`, file: `${project}.enc.yaml`, sealed: sealedMember(["ALERTS_TELEGRAM_BOT_TOKEN"]), admins, owner: "starci183" })
 
 void test("with no app bot ready every alert goes to the null receiver, no token is mounted and nothing is opened", () => {
     const files = render({ target: { kind: "server", server }, alertBots: [] })
@@ -138,23 +137,20 @@ void test("with no app bot ready every alert goes to the null receiver, no token
 
 void test("an app's alerts go to its own bot, a host alert to one bot of every app once, and the server opens the members", () => {
     const bots = [bot("nivo", "staging/app"), bot("nivo", "prod/app"), bot("next", "prod/app")]
-    const files = render({ target: { kind: "server", server }, alertBots: bots }, { "monitor-bot": false })
-    assert.equal(files["alertmanager.yml"], undefined, "the chat ids are filled on the server")
-    const manager = parse(files["alertmanager.yml.tmpl"] ?? "") as { route: { receiver: string; routes: { matchers: string[]; receiver: string; continue?: boolean }[] }; receivers: { name: string; telegram_configs?: { bot_token_file: string; chat_id: string }[] }[] }
+    const files = render({ target: { kind: "server", server }, alertBots: bots })
+    const manager = parse(files["alertmanager.yml"] ?? "") as { route: { receiver: string; routes: { matchers: string[]; receiver: string; continue?: boolean }[] }; receivers: { name: string }[] }
     assert.equal(manager.route.receiver, "held")
     const host = manager.route.routes.filter((route) => route.matchers[0] === 'stack=""')
     assert.deepEqual(host.map((route) => [route.receiver, route.continue]), [["nivo-staging-app", true], ["next-prod-app", true]], "one bot per app, each once")
     assert.deepEqual(manager.route.routes.filter((route) => route.matchers[0] !== 'stack=""').map((route) => [route.matchers[0], route.receiver]), [['stack="nivo-staging-app"', "nivo-staging-app"], ['stack="nivo-prod-app"', "nivo-prod-app"], ['stack="next-prod-app"', "next-prod-app"]])
-    assert.deepEqual(manager.receivers.find((receiver) => receiver.name === "next-prod-app")?.telegram_configs?.[0], { bot_token_file: "/run/secrets/alerts_2", chat_id: chatPlaceholder(2), send_resolved: true })
-    const stack = parse(files["stack.yml"] ?? "") as { services: Record<string, { secrets?: { source: string }[] }>; secrets: Record<string, { name: string }>; configs: Record<string, { name: string }> }
-    assert.deepEqual(stack.services.alertmanager?.secrets?.map((secret) => secret.source), ["alerts_0", "alerts_1", "alerts_2"])
+    assert.deepEqual(manager.receivers.map((receiver) => receiver.name), ["held", "nivo-staging-app", "nivo-prod-app", "next-prod-app"])
+    const stack = parse(files["stack.yml"] ?? "") as { services: Record<string, { secrets?: { source: string }[] }>; secrets: Record<string, { name: string }> }
     assert.equal(stack.secrets.alerts_1?.name, "${STARCI_MON_ALERTS_1}")
-    assert.equal(stack.configs.alertmanager_yml?.name, "${STARCI_MON_ALERTMANAGER}")
     const lines = alertBotLines(bots, "/opt/starci/monitor", "STARCI_EOF").join("\n")
     assert.match(lines, /SOPS_AGE_KEY_FILE='\/root\/\.config\/sops\/age\/keys\.txt' sops -d --extract '\["ALERTS_TELEGRAM_BOT_TOKEN"\]'/)
     assert.match(lines, /docker secret create --label starci\.monitor=alerts/)
-    assert.match(lines, /s\/__STARCI_ALERTS_CHAT_2__\/\$K\//)
-    assert.doesNotMatch(lines, /echo "\$T"|echo "\$K"/, "no value is echoed")
+    assert.doesNotMatch(lines, /echo "\$T"|echo "\$A"/, "no value is echoed")
+    assert.throws(() => render({ target: { kind: "server", server }, alertBots: bots }, { "monitor-bot": false }), /needs the monitor bot/)
 })
 
 // A container inherits the host's resolv.conf; a short name the embedded DNS does not answer is completed with the host's search domain,
@@ -190,9 +186,9 @@ void test("every in-stack address of the whole monitor stack is the full swarm n
 })
 
 void test("the embeddings stack reaches its model by the swarm name and every service sets dns_search to the root", () => {
-    const service = loadService(policy, opsDir, "embeddings")
+    const service = loadService(policy, infraDir, "embeddings")
     const selected = selectServiceComponents(service)
-    const rendered = renderService(service, selected, serviceImages(service, selected, opsDir), chooseModel(service, undefined, false)).files
+    const rendered = renderService(service, selected, serviceImages(service, selected, infraDir), chooseModel(service, undefined, false)).files
     assert.deepEqual(shortNames(rendered, [service.stack], Object.keys(service.components)), [])
     assert.match(rendered.Caddyfile ?? "", new RegExp(`reverse_proxy ${service.stack}_model:11434 `))
     const services = (parse(rendered["stack.yml"] ?? "") as { services: Record<string, { dns_search?: string[] }> }).services
@@ -206,19 +202,19 @@ void test("the monitor bot runs by default only where an app has a bot ready; Al
     assert.equal(selectComponents(components, { "monitor-bot": false }, true).includes("monitor-bot"), false, "the server file turns it off")
     const bots = [bot("nivo", "staging/app"), bot("nivo", "prod/app", true), bot("next", "prod/app")]
     const files = render({ target: { kind: "server", server }, alertBots: bots })
-    const manager = parse(files["alertmanager.yml"] ?? "") as { route: { routes: { matchers: string[]; receiver: string; continue?: boolean }[] }; receivers: { name: string; webhook_configs?: { url: string; send_resolved: boolean }[]; telegram_configs?: unknown }[] }
-    assert.equal(files["alertmanager.yml.tmpl"], undefined, "Alertmanager holds no chat id: the bot does")
+    const manager = parse(files["alertmanager.yml"] ?? "") as { route: { routes: { matchers: string[]; receiver: string; continue?: boolean }[] }; receivers: { name: string; webhook_configs?: { url: string; send_resolved: boolean }[] }[] }
+    assert.equal(files["alertmanager.yml.tmpl"], undefined, "Alertmanager's file is whole here")
     assert.deepEqual(manager.route.routes.filter((route) => route.matchers[0] === 'stack=""').map((route) => [route.receiver, route.continue]), [["nivo-staging-app", true], ["next-prod-app", true]], "the routing of PROJECT-MONITORING-5 is the same")
     assert.deepEqual(manager.receivers.find((receiver) => receiver.name === "next-prod-app")?.webhook_configs, [{ url: `http://${policy.monitor.stack}_monitor-bot:9095/alert/2`, send_resolved: true, max_alerts: 20 }])
-    assert.equal(manager.receivers.some((receiver) => receiver.telegram_configs !== undefined), false)
     const config = files["monitor-bot/config.json.tmpl"] ?? ""
-    assert.match(config, /"chat": __STARCI_ALERTS_CHAT_1__,/, "the chat id is a number once the server fills it")
+    assert.match(config, /"owner": "starci183",/, "the bot learns the chat of the owner username")
+    assert.match(config, /"state": "\/home\/node\/owner-chats\.json"/)
     assert.match(config, /"admins": "__STARCI_ALERTS_ADMINS_1__"/)
     assert.ok(config.includes(`"loki": "http://${policy.monitor.stack}_loki:3100"`))
     assert.match(config, /"memoryAlertPercent": 90/)
     assert.ok(files["monitor-bot/main.js"]?.includes("long-polls every distinct bot"), "the bot's code is the CLI's compiled folder")
     for (const [rel, text] of Object.entries(files)) if (rel.startsWith("monitor-bot/")) assert.doesNotMatch(text, /sourceMappingURL|\.test\.js/, rel)
-    const stack = parse(files["stack.yml"] ?? "") as { services: Record<string, { image: string; networks: string[]; user?: string; read_only?: boolean; secrets?: { source: string }[]; configs?: { source: string; target: string }[]; deploy: { update_config: { order: string } } }>; configs: Record<string, { name: string; file: string }> }
+    const stack = parse(files["stack.yml"] ?? "") as { services: Record<string, { image: string; networks: string[]; user?: string; read_only?: boolean; volumes?: string[]; secrets?: { source: string }[]; configs?: { source: string; target: string }[]; deploy: { update_config: { order: string } } }>; configs: Record<string, { name: string; file: string }> }
     const service = stack.services["monitor-bot"]
     assert.ok(service !== undefined)
     assert.match(service.image, /^node:22\.20\.0-alpine3\.21@sha256:[0-9a-f]{64}$/)
@@ -227,15 +223,16 @@ void test("the monitor bot runs by default only where an app has a bot ready; Al
     assert.equal(service.read_only, true)
     assert.equal(service.deploy.update_config.order, "stop-first", "two pollers of one token conflict")
     assert.deepEqual(service.secrets?.map((secret) => secret.source), ["alerts_0", "alerts_1", "alerts_2"])
+    assert.deepEqual(service.volumes, ["monitor-bot-data:/home/node"], "what it learns survives a redeploy")
     assert.equal(stack.services.alertmanager?.secrets, undefined, "Alertmanager needs no token behind the bot")
     assert.ok(service.configs?.some((mount) => mount.target === "/app/main.js"))
     assert.ok(service.configs?.some((mount) => mount.target === "/app/package.json"))
     assert.equal(stack.configs.monitor_bot_config_json?.name, "${STARCI_MON_BOT_CONFIG}")
     assert.equal(stack.configs.monitor_bot_config_json.file, "./monitor-bot/config.json")
     assert.match(stack.configs.alertmanager_yml?.name ?? "", /^starci_monitor_alertmanager_yml_[0-9a-f]{12}$/, "Alertmanager's file is shipped whole")
-    const lines = alertBotLines(bots, "/opt/starci/monitor", "STARCI_EOF", [{ rel: "monitor-bot/config.json", env: "STARCI_MON_BOT_CONFIG" }]).join("\n")
+    const lines = alertBotLines(bots, "/opt/starci/monitor", "STARCI_EOF").join("\n")
     assert.match(lines, /cp '\/opt\/starci\/monitor\/monitor-bot\/config\.json\.tmpl' '\/opt\/starci\/monitor\/monitor-bot\/config\.json'\.starci-new/)
-    assert.match(lines, /s\/__STARCI_ALERTS_CHAT_1__\/\$K\/; s\/__STARCI_ALERTS_ADMINS_1__\/\$A\//)
+    assert.match(lines, /s\/__STARCI_ALERTS_ADMINS_1__\/\$A\//)
     assert.equal((lines.match(/--extract '\["ALERTS_TELEGRAM_ADMIN_IDS"\]'/g) ?? []).length, 1, "the admin ids are opened only where the member holds them")
     assert.match(lines, /export STARCI_MON_BOT_CONFIG="starci_monitor_monitor_bot_config_json_\$\(sha256sum/)
     assert.doesNotMatch(lines, /alertmanager\.yml/, "behind the bot Alertmanager's file is not filled on the server")
@@ -243,18 +240,3 @@ void test("the monitor bot runs by default only where an app has a bot ready; Al
     assert.match(none["monitor-bot/config.json"] ?? "", /"bots": \[\]/, "turned on with no bot it polls nothing")
 })
 
-void test("a bot with only its owner username: the config carries the owner, its chat is null on the server, and the bot keeps what it learns on a volume", () => {
-    const bots = [bot("nivo", "staging/app", false, "starci183"), bot("next", "prod/app")]
-    const files = render({ target: { kind: "server", server }, alertBots: bots })
-    const config = files["monitor-bot/config.json.tmpl"] ?? ""
-    assert.match(config, /"chat": __STARCI_ALERTS_CHAT_0__,\s*"owner": "starci183",/)
-    assert.match(config, /"chat": __STARCI_ALERTS_CHAT_1__,\s*"owner": null,/)
-    assert.match(config, /"state": "\/home\/node\/owner-chats\.json"/)
-    const lines = alertBotLines(bots, "/opt/starci/monitor", "STARCI_EOF", [{ rel: "monitor-bot/config.json", env: "STARCI_MON_BOT_CONFIG" }]).join("\n")
-    assert.equal((lines.match(/--extract '\["ALERTS_TELEGRAM_CHAT_ID"\]'/g) ?? []).length, 1, "the chat is opened only where the member seals it")
-    assert.match(lines, /K=null\n/)
-    const stack = parse(files["stack.yml"] ?? "") as { services: Record<string, { volumes?: string[] }>; volumes: Record<string, unknown> }
-    assert.deepEqual(stack.services["monitor-bot"]?.volumes, ["monitor-bot-data:/home/node"])
-    assert.ok("monitor-bot-data" in stack.volumes)
-    assert.throws(() => render({ target: { kind: "server", server }, alertBots: bots }, { "monitor-bot": false }), /needs the monitor bot/)
-})

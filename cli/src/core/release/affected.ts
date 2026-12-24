@@ -12,7 +12,7 @@ import { ciReuse } from "./check-cache.js"
 const NODE = /^(?:packages\/[^/]+|cli)$/
 
 /** Trees the CLI reads at run time, so a change there is the harness job's (the CLI node's). */
-const HARNESS_TREES = ["contexts/", "ops/", "policy/", "hfs.json"]
+const HARNESS_TREES = ["contexts/", "infra/", "policy/", "hfs.json"]
 
 /** Trees whose change makes every node affected: the workflows that run CI. */
 const FULL_TREES = [".github/"]
@@ -136,7 +136,7 @@ export const buildOrder = (start: string, edges: ReadonlyMap<string, ReadonlySet
  * One CI node as the harness check cache keys it (contexts/harness/check-cache.md "The key"): `needs` are the sibling nodes whose files can reach its
  * steps' result (every sibling it requires, installs by `file:`, reads by relative path or names by repository path, in any strength, cycles allowed:
  * the key takes the closure), `reads` the repository's top-level entries outside packages/ its own files name by a relative path that climbs to the root
- * (`../../../ops/vps/recipients.yaml` from a package's spec), whose whole tracked tree joins its key.
+ * (`../../../packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml` from a package's spec), whose whole tracked tree joins its key.
  */
 export interface GraphNode {
     readonly dir: string
@@ -145,7 +145,7 @@ export interface GraphNode {
 }
 
 /** The top-level entries the CLI reads at run time, beyond what its text names: every tree its verbs and tests open from the repository root. */
-export const CLI_READS = ["contexts", "ops", "policy", "skills", "hfs.json", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md", ".github"]
+export const CLI_READS = ["contexts", "infra", "policy", "skills", "hfs.json", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md", ".github"]
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 

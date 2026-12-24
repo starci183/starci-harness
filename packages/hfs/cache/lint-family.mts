@@ -124,7 +124,7 @@ export interface LintSideInput {
   generated: readonly string[];
   /** The merge-base of HEAD with the base branch (what the size-growth rules compare with), or a marker when there is none; `git` inputs depend on it. */
   gitToken?: string;
-  /** Set for `--full` or a full decision: ignore the records and rewrite them. */
+  /** Set for `--fresh` or a full decision: ignore the records and rewrite them. */
   full: string | null;
   /** Whether this run may write the side's records. */
   write: boolean;

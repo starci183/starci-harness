@@ -13,6 +13,7 @@ import { IconButton } from "../../leaf/IconButton/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import type { NoChildren } from "../../tier.js"
 import { TablerAlertCircle, TablerAlertTriangle, TablerChevronRight, TablerCircleCheck, TablerInfoCircle } from "../../leaf/Icon/tabler.js"
+import { keepUnit } from "../../textMeasure.js"
 
 export type AlertUrgency = "polite" | "assertive"
 
@@ -96,7 +97,7 @@ type OneAction = {
 }
 
 /**
- * Several EQUAL actions (0.55.1, owner 2026-11-23): "Message Ads / Message Care / Message Social" under one notice. Each is a tinted button in the banner's
+ * Several EQUAL actions (0.55.1): "Message Ads / Message Care / Message Social" under one notice. Each is a tinted button in the banner's
  * tone, in the order given, and none is primary. Not with `action` or `secondaryAction`.
  */
 type EqualActions = {
@@ -121,7 +122,7 @@ export type AlertProps = NoChildren & AlertBase & (OneAction | EqualActions) & (
 const ALERT_BUILT_IN_TONES: readonly string[] = [...PRESENTATION_STATES, "accent"]
 
 /**
- * THE ALERT ACTION LOOK (0.55.1, owner 2026-11-23, "Chốt, làm luôn"): a button inside a banner takes the BANNER'S TONE. Its fill is one step stronger than
+ * THE ALERT ACTION LOOK (0.55.1): a button inside a banner takes the BANNER'S TONE. Its fill is one step stronger than
  * the banner's soft background (a film of the banner's ink over it, `--_alert-action`), its label is the banner's strong text colour (the tone's
  * soft foreground) at the button label weight (500), its shape Grammar's button pill. Never a white or neutral button on a tinted banner, never a solid
  * primary: `action`, `secondaryAction` and every one of `actions` are the `border` rank painted in that tint, so none is primary. An action with
@@ -150,7 +151,7 @@ const pressOf = (item: AlertPress): { readonly href: string } | { readonly onPre
  * Contract: root FEEDBACK-3 (status/alert urgency on the owner); actions FEEDBACK-2 (recovery in place).
  */
 /**
- * The status mark of each meaning (owner 2026-11-22: "alert nói rõ là icon 24 soft-foreground trên nền soft thôi mà?"): the original Heroicons 24
+ * The status mark of each meaning: the original Heroicons 24
  * outline glyph at its native 24px and stroke, in the banner's soft foreground on the soft box, with NO tile and no plate; pending's spinner is 24px.
  */
 const ALERT_GLYPH: Readonly<Record<Exclude<PresentationState, "pending">, ComponentType<SVGProps<SVGSVGElement>>>> = {
@@ -213,7 +214,7 @@ const AlertInner = (props: AlertProps) => {
             <HeroAlert.Content className="starci-core-alert-content">
                 <HeroAlert.Title className="starci-core-alert-title">{unseen(title)}</HeroAlert.Title>
                 {description === undefined ? null : (
-                    <HeroAlert.Description className="starci-core-alert-description">{unseen(description)}</HeroAlert.Description>
+                    <HeroAlert.Description className="starci-core-alert-description">{unseen(keepUnit(description))}</HeroAlert.Description>
                 )}
                 {form === undefined ? null : <div className="starci-core-alert-form" data-grammar-alert-form-slot="true">{unseen(form)}</div>}
             </HeroAlert.Content>

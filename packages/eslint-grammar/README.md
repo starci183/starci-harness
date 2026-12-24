@@ -17,7 +17,7 @@ export default [...starciFeConfig({ hfs }), ...grammarConfig({ hfs })]
 Every rule uses the `starci-grammar` namespace and runs at error, with no counting cohort or warn rollout. The factory checks the selected
 Grammar and covers the same source files as the universal factory. Shared AST, type, slot and
 binding readers are imported from the universal package's explicit infrastructure exports.
-Family helpers and the generated runtime closure belong to this package.
+Family helpers belong to this package; each rule cites its law in `contexts/` and its `docs/` page explains it offline.
 
 The rule IDs remain stable when their namespace moves. Laws cover the navbar control height,
 Grammar-owned structural elements, glyphs and icon sizes, destructive menu entries,
@@ -30,7 +30,7 @@ The proximity and composition laws each have a doc: `gap-proximity` (a layout el
 Regression checks live in this ESLint package. The Grammar and consuming app front ends carry no specs.
 
 The source is TypeScript in `src/` (`src/lib/` holds the shared readers, `src/vendor.d.ts` types the untyped canon and runtime
-JavaScript it imports); `npm run build` emits `dist/`, which is what the package ships beside `runtime/` and `docs/`.
+JavaScript it imports); `npm run build` emits `dist/`, which is what the package ships beside `docs/`.
 
 ## Fragment
 

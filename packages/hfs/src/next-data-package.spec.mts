@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { canonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
@@ -29,7 +29,7 @@ test(`a starter's web app depends on @starci/next-data at its pin and keys its S
   assert.ok(pin, 'the canon pins name @starci/next-data');
   const [app] = fs.readdirSync(path.join(root, 'fe', 'apps'));
   assert.ok(app);
-  const web = JSON.parse(fs.readFileSync(path.join(root, 'fe', 'apps', app, 'package.json'), 'utf8').replace(/^﻿/, ''));
+  const web = JSON.parse(fs.readFileSync(path.join(root, 'fe', 'apps', app, 'package.json'), 'utf8').replace(/^\uFEFF/, ''));
   assert.equal(web.dependencies['@starci/next-data'], pin.version);
   const src = path.join(root, 'fe', 'apps', app, 'src');
   const providers = fs.readFileSync(path.join(src, 'components', 'providers', 'AppProviders', 'index.tsx'), 'utf8');

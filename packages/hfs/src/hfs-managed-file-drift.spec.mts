@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { renderRepo, writeTargets } from '../sync/index.mjs';
-import { managedFindings } from '../sync/managed.mjs';
+import { renderRepo } from '../managed/index.mjs';
+import { writeTargets } from '../scaffold/write-targets.mjs';
+import { managedFindings } from '../managed/managed.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 
 const synced = async (context: TestContext) => {
@@ -35,7 +36,7 @@ test(`an edited managed hook fails and restoring its render passes`, async conte
   assert.deepEqual(found.map(finding => [finding.code, finding.path, finding.level]), [
     ['HFS_MANAGED_FILE_DRIFT', '.husky/pre-push', 'error'],
   ]);
-  assert.equal(found[0]!.message, '.husky/pre-push differs from its template; apply the diff');
+  assert.equal(found[0]!.message, '.husky/pre-push differs from its template; apply the diff (harness contexts/update/app/take-version.md)');
   assert.match(found[0]!['difference'] as string, /^--- a\/\.husky\/pre-push\n[\s\S]*\n-echo additional-step$/);
   fs.writeFileSync(file, rendered);
   assert.deepEqual(await findings(), []);

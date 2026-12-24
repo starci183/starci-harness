@@ -1,5 +1,5 @@
 // proves: STACKS_IMAGE_CHART_INVALID
-// The release of an app whose deploy target is k3s (contexts/project/edition.md "Deploy targets"): `stack build-args` reads a k3s environment, one app
+// The release of an app whose deploy target is k3s (contexts/project/production.md "Deploy targets"): `stack build-args` reads a k3s environment, one app
 // publishes several images with their own build values (`deploy.images.<service>.image`), a release tag publishes the Helm charts of `images.charts`,
 // stack-deploy.yml is rendered only while a Swarm environment exists, a k3s environment names no server unless it wants the SSH verbs, R453 reads the
 // rosters of every declared environment, and the registry login names of `images.registry.pushSecret` are no drift and no plaintext secret.
@@ -17,8 +17,8 @@ import { loadDeployConfig } from '../stack/config.mjs';
 import { stackContext } from '../stack/context.mjs';
 import { deployK3s, renderK3s, imageReferences } from '../stack/k3s.mjs';
 import { stackMain } from '../stack/cli.mjs';
-import { declaredStack, readDeclaredStack, stackWorkflowVariables } from '../sync/stack-images.mjs';
-import { deployableApps, retiredFiles } from '../sync/index.mjs';
+import { declaredStack, readDeclaredStack, stackWorkflowVariables } from '../managed/stack-images.mjs';
+import { deployableApps, retiredFiles } from '../managed/index.mjs';
 import { loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
@@ -202,7 +202,7 @@ test('k3s-deploy.yml binds the Environment in every job, guards the release tag 
   assert.match(template, /starci app stack rotate-login --env "\$STACK_UNIT" --role "\$LOGIN_ROLE" --secret "\$LOGIN_SECRET" --keys "\$LOGIN_KEYS" --db-service "\$DB_SERVICE" "\$\{rename\[@\]\}" --execute/);
   assert.match(template, /if: \$\{\{ inputs\.operation == 'deploy' \}\}/, 'a rotate-login run never deploys');
   assert.match(template, /starci app stack run-command --env "\$STACK_UNIT" --command "\$COMMAND_NAME" "\$\{args\[@\]\}" --execute/);
-  for (const job of template.split(/\n  (?=deploy:|rollback:|rotate-login:|run-command:)/).slice(1)) {
+  for (const job of template.split(/\n {2}(?=deploy:|rollback:|rotate-login:|run-command:)/).slice(1)) {
     assert.ok(job.indexOf('refs/tags/v*') < job.indexOf('secrets.SOPS_AGE_KEY'), 'the release-tag guard runs before the key is read');
     assert.ok(job.indexOf("process.env.GITHUB_REF_NAME!=='v'+version") < job.indexOf('secrets.SOPS_AGE_KEY'));
   }
@@ -297,8 +297,8 @@ test('deploy.dispatch: a k3s environment only a manual run of its listed actors 
   assert.match(guard, /\[\[ "\$EVENT" == workflow_dispatch \]\] \|\| \{ echo "::error::/);
   assert.match(guard, /"\$TAG" == "\$GITHUB_REF_NAME" && "\$GITHUB_REF" == refs\/tags\/\*/);
   const template = fs.readFileSync(new URL('../templates/app/ci-workflows/github/workflows/k3s-deploy.yml', import.meta.url), 'utf8');
-  for (const job of template.split(/\n  (?=preflight:|deploy:|rollback:|rotate-login:|run-command:)/).slice(1)) assert.match(job, /steps:\n\{\{k3sDispatchGuard\}\}\n/, 'the guard is the first step of every job');
-  assert.match(template, /      tag:\n        description: The release tag v<version> to deploy/);
+  for (const job of template.split(/\n {2}(?=preflight:|deploy:|rollback:|rotate-login:|run-command:)/).slice(1)) assert.match(job, /steps:\n\{\{k3sDispatchGuard\}\}\n/, 'the guard is the first step of every job');
+  assert.match(template, / {6}tag:\n {8}description: The release tag v<version> to deploy/);
   assert.equal(declaredStack({ environments: { 'prod/control': { deploy: { kind: 'k3s', dispatch: { actors: ['starci183'] } } } } }).environments?.[0]?.actors?.[0], 'starci183');
 });
 
@@ -338,5 +338,5 @@ test('no runtime builds a backing image: the matrix holds the app and job images
     assert.match(rendered.imageJobs ?? '', /static-assets/);
   }
   const named = declaredStack({ environments: { 'prod/app': { runtime: 'k3s', deploy: { kind: 'k3s', images: { storage: { app: 'storage' } } } } } });
-  assert.throws(() => deployableApps(app, undefined, named), /HFS_SYNC_STACK_IMAGE/);
+  assert.throws(() => deployableApps(app, undefined, named), /HFS_MANAGED_STACK_IMAGE/);
 });

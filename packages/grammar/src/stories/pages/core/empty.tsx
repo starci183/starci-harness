@@ -4,14 +4,15 @@ import { EmptyNotice, Page } from '../../../common/index.js';
 const noop = (): void => undefined;
 
 export const EmptyPage = () => (
-  <Page header={{ title: 'Lead' }}>
+  <Page header={{ title: 'Khách hàng' }}>
     <EmptyNotice
       scope="page"
       media={{ icon: IconUser }}
-      message="Chưa có lead nào"
-      description="Khách nhắn tin hoặc gửi form thì NIVO ghi thành một lead ở đây."
-      actionLabel="Kết nối Zalo"
+      message="Chưa có khách nào"
+      description="Thêm người đầu tiên, hoặc đưa cả danh bạ đang có vào một lần."
+      actionLabel="Thêm khách"
       onAction={noop}
+      secondary={{ label: 'Nhập từ Excel', onPress: noop }}
     />
   </Page>
 );

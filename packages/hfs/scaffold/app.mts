@@ -6,7 +6,7 @@
 // declared Next app but the marketing landing, which calls no back end: the shared app core, modules/api, auth,
 // toast, redux, the providers and the hooks); an fe `apps/<name>/` folder is the skeleton of the declared fe app <name> alone
 // (landing and app differ); `__project__` in a path is the project name (packages/__project__-ui is packages/<name>-ui). The workspace manifests and every tsconfig.json are written from code, never kept as template files (a
-// tsconfig.json under templates/ would be a TypeScript project of this repository); the managed files are the rendered templates (sync/index.mts), so a fresh app
+// tsconfig.json under templates/ would be a TypeScript project of this repository); the managed files are the rendered templates (managed/index.mts), so a fresh app
 // equals them by construction. The lockfile is never written by hand: once the files are written, npm resolves the real one
 // (`npm install --package-lock-only`, no node_modules, no scripts), so `npm ci` installs the new app as it is. When npm cannot
 // resolve it the scaffold fails (HFS_SCAFFOLD_LOCK_FAILED), names the step and unlinks its own generated entries. Replaced or
@@ -19,7 +19,8 @@ import { spawnSync } from 'node:child_process';
 import { loadSlotManifest, resolveAppDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { HARNESS_PACKAGE, canonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
-import { TEMPLATES_DIR, appSource, imageFiles, render, renderTargets, settleSource, writeTargets, type Presets } from '../sync/index.mjs';
+import { TEMPLATES_DIR, appSource, imageFiles, render, renderTargets, settleSource, type Presets } from '../managed/index.mjs';
+import { writeTargets } from './write-targets.mjs';
 import type { SlotManifest } from '../runtime/scripts/hfs/manifest-shape.mjs';
 import { ScaffoldError } from './service.mjs';
 import { FE_APP_SCRIPTS, PACKAGE_MANAGER, ROOT_PACKAGES_WORKSPACE, WORKSPACES, feAppPackageName } from '../runtime/scripts/hfs/rules/monorepo.mjs';
@@ -40,8 +41,8 @@ import { add } from '../runtime/scripts/api/git/add.mjs';
 import { commit } from '../runtime/scripts/api/git/commit.mjs';
 import { switchBranch } from '../runtime/scripts/api/git/switch.mjs';
 import { insidePath, samePath } from '../runtime/scripts/lib/path-key.mjs';
-import { byCodeUnit } from '../report/order.mjs';
-import { sonarGateName } from '../sync/sonar-key.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
+import { sonarGateName } from '../managed/sonar-key.mjs';
 import { grammarLintFor } from '../runtime/scripts/lib/grammar-lint.mjs';
 
 /** The canon pins by package name (canonPins). */

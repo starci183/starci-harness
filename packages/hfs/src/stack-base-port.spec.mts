@@ -282,9 +282,9 @@ test('the harness home of an app is the nearest ancestor that is a harness check
   const top = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-harness-home-'));
   t.after(() => fs.rmSync(top, { recursive: true, force: true }));
   const home = path.join(top, '.claude');
-  for (const dir of ['cli', 'ops', 'policy']) fs.mkdirSync(path.join(home, dir), { recursive: true });
-  fs.writeFileSync(path.join(home, 'ops', 'checks.yaml'), '');
-  fs.writeFileSync(path.join(home, 'policy', 'quality.yaml'), '');
+  for (const dir of ['cli', 'contexts', 'packages']) fs.mkdirSync(path.join(home, dir), { recursive: true });
+  fs.writeFileSync(path.join(home, 'cli', 'package.json'), '{}');
+  fs.writeFileSync(path.join(home, 'contexts', 'README.md'), '');
   fs.mkdirSync(path.join(top, 'apps', 'shop'), { recursive: true });
   assert.equal(harnessHomeOf(path.join(top, 'apps', 'shop')), home);
   assert.equal(harnessHomeOf(home), home);

@@ -1,4 +1,4 @@
-// db-roles.mts - the four standard roles of every app database (owner decision 2026-12-13), derived from the database name and pure:
+// db-roles.mts - the four standard roles of every app database, derived from the database name and pure:
 //   <db>_owner     NOLOGIN. Owns the schemas and every object in them; nothing logs in as it.
 //   <db>_migrator  LOGIN, a member of <db>_owner. Does DDL at deploy: a migration runs under `SET ROLE <db>_owner`, so every object belongs to the owner.
 //   <db>_app       LOGIN, DML only. The role the running app connects as.

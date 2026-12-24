@@ -163,6 +163,8 @@ export const Sidebar = ({
     const sumTone = (["danger", "warning", "accent", "success", "info"] as const).find((tone) => moreItems.some((item) => typeof item.badge === "number" && item.badge > 0 && item.badgeTone === tone)) ?? "neutral"
     const moreTone = moreCurrent === undefined ? sumTone : moreCurrent.badgeTone ?? "neutral"
     const moreName = moreCurrent?.label ?? more?.label ?? ""
+    // name, icon and count all speak of the one page; the group's own glyph then ends the row, so it still reads as a menu
+    const moreSource = moreCurrent?.source ?? more?.source
     const moreEntries: ReadonlyArray<DropdownMenuEntry> = (more?.groups ?? []).map((group) => ({
         kind: "section",
         id: `sidebar-more:${group.id}`,
@@ -293,14 +295,15 @@ export const Sidebar = ({
                                 data-component="SidebarMore"
                                 data-grammar-current={moreCurrent === undefined ? "false" : "true"}
                                 data-grammar-sidebar-more-trigger="true"
-                                onHoverStart={(event) => showTooltip(event.target, { id: "more", label: moreName, source: more.source }, "hover")}
+                                onHoverStart={(event) => showTooltip(event.target, { id: "more", label: moreName, source: moreSource ?? more.source }, "hover")}
                                 onHoverEnd={() => hideTooltip("hover")}
-                                onFocus={(event) => showTooltip(event.target, { id: "more", label: moreName, source: more.source }, "focus")}
+                                onFocus={(event) => showTooltip(event.target, { id: "more", label: moreName, source: moreSource ?? more.source }, "focus")}
                                 onBlur={() => hideTooltip("focus")}
                             >
-                                <Icon source={more.source} usage="control" />
+                                <Icon source={moreSource ?? more.source} usage="control" />
                                 {collapsed ? null : <span className={sidebarItemLabelClassName} data-contract="FLOW-4 FONT-2">{moreName}</span>}
                                 {moreBadgeText === null ? null : <Stand nav={{ kind: "sidebar", isCurrent: moreCurrent !== undefined }}><OverlayCountContext.Provider value={collapsed ? "overlay" : null}><span aria-hidden className="starci-core-icon-button-badge starci-core-sidebar-item-badge" data-grammar-sidebar-badge="true" data-grammar-badge-tone={moreTone}><Badge kind="count" tone={moreTone}>{moreBadgeText}</Badge></span></OverlayCountContext.Provider></Stand>}
+                                {collapsed || moreCurrent === undefined ? null : <span aria-hidden="true" className="starci-core-sidebar-item-trailing" data-grammar-sidebar-more-mark="true"><Icon source={more.source} usage="control" /></span>}
                             </HeroButton>
                         }
                     />

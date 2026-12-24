@@ -1,0 +1,22 @@
+id: wizard.choose.role
+ask: The task has several parts. Does the reader answer them one at a time?
+vi: "làm từng bước một: thiết lập nhiều bước, khảo sát từng câu, tiếp tục và quay lại, form một trang, theo dõi tiến trình tự chạy"
+look: [who moves it on, does a later question depend on an earlier answer, how much stands on one screen]
+rows:
+  - row: guided
+    when: the reader answers one part, then goes on, because a later part depends on it or all at once is too much
+    use: Wizard
+    how: "`steps` and `labels` as data, `result` for the end; it draws the progress, Back and the one main button of each step"
+    not: { Tabs: "tabs open in any order, so a needed answer is skipped", Dialog: "a flow of steps is its own page" }
+    story: composites-wizard--assessment-flow
+  - row: single-form
+    when: the reader can take in every field on one page and send it once
+    use: Form
+    how: "`Fieldset` for each named group, `Grid kind=\"form\"` for short fields side by side"
+    not: { Wizard: "steps for a handful of fields only add presses" }
+    story: page-examples-core--form-to-fill
+    check: lint `starci-grammar/field-label`
+  - row: progress
+    when: the work runs by itself and the reader only watches which stage it has reached
+    use: by-grammar
+    see: state.choose.progress:process

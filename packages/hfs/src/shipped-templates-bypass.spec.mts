@@ -11,7 +11,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { TEMPLATES_DIR, render, renderTargets, targetsOf } from '../sync/index.mjs';
+import { TEMPLATES_DIR, render, renderTargets, targetsOf } from '../managed/index.mjs';
 import { SCOPES } from '../runtime/scripts/hfs/slot-manifest-shape.mjs';
 import { bypassesIn } from '../runtime/scripts/lib/bypass-markers.mjs';
 import { bypassMarkerFindings } from '../runtime/scripts/hfs/rules/bypass-markers.mjs';

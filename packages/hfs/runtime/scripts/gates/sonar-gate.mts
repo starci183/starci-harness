@@ -4,7 +4,6 @@
 //   scripts/gates/sonar-local.mjs      judges a slice's changed lines (issues, duplication, hotspots) and the coverage of
 //                                       every service it touched (`judgeCoverage`), judges a project's dashboard
 //                                       (`judgeDashboard`), and makes the server gate `gate.name` carry `serverConditions(gate)`
-//   scripts/gates/starcistacks.mts  refuses a declaration whose services.sonar.qualityGate is not `gate.name`
 //   scripts/kernel/sonar-settle.mjs     `judgeSummary` reads the sonar.json an op attached and says whether the
 //                                       op may settle done (`enforcedOps`)
 import fs from 'node:fs';
@@ -23,7 +22,7 @@ export const SCAN_SCHEMA = 'starci/sonar-local-scan';
 export interface GateCoverage { metric: string; minPercent: number }
 /** The bar of one coverage tier: the minimum percent of lines, and of branches when the tier names one, over the tier's files as a whole. */
 export interface TierBar { lines: number; branches?: number }
-/** The overall coverage of the gate: the per-file floor plus the tiers (owner 2026-11-25, BE-TEST-13). */
+/** The overall coverage of the gate: the per-file floor plus the tiers (BE-TEST-13). */
 export interface GateOverallCoverage extends GateCoverage { perFile: true; tiers: Record<string, TierBar>; defaultTier: string; business: TierBar; project: 'ratchet' }
 /** Every coverage number of the canon, read from the gate: the patch bar, the per-file floor, the tiers, the default tier and the business bar. */
 export interface CoverageBar { patch: number; file: number; tiers: Readonly<Record<string, TierBar>>; defaultTier: string; business: TierBar; project: 'ratchet' }
@@ -102,7 +101,7 @@ function tierProblems(coverage: GateOverallCoverage | undefined): string[] {
   return problems;
 }
 
-/** The coverage numbers of the canon gate (owner 2026-11-25): the one reader every renderer and R273 call, so no number is restated. */
+/** The coverage numbers of the canon gate: the one reader every renderer and R273 call, so no number is restated. */
 export function coverageBar(gate: SonarGate = loadSonarGate()): CoverageBar {
   const overall = gate.overall.coverage as GateOverallCoverage;
   return Object.freeze({

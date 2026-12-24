@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { stepStateFor, type StepperStepState } from "../../../core/composite/Stepper/index.js"
+import { type StepperStepState } from "../../../core/composite/Stepper/index.js"
+import { stepStateFor } from "../../../core/composite/Stepper/stepState.js"
 import { Icon } from "../../../core/leaf/Icon/index.js"
 import { HeroCheck, HeroPause, HeroXMark } from "../../../core/leaf/Icon/heroicons.js"
 import { Skeleton } from "../../../core/leaf/Skeleton/index.js"

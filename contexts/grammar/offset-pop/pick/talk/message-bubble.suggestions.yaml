@@ -1,0 +1,18 @@
+answers: message-bubble.choose.suggestions
+rows:
+  - row: question
+    use: ReplyTray
+    how: "`mode=\"choices\"` in the footer of the `ChatFrame`, the question itself in a `SpeechBubble`"
+    not: { ChoiceCard: "it is the body of a card message, which this family has not; the thumb must reach up" }
+    story: offset-pop-replytray--choices
+  - row: in-a-card
+    use: ReplyTray
+    how: "`mode=\"replies\"`, the explanation above it as `Narration`; `onCompose` when the reader may write"
+    not: { Section: "rows in the thread scroll away from the thumb" }
+    story: offset-pop-replytray--replies
+  - row: keyboard
+    use: ReplyTray
+    how: "`mode=\"replies\"`, the one decision `isPrimary`; a pick from a closed set is `choices`, a typed value `compose`"
+    not: { Button: "keys in the thread leave the thumb's reach with the next message" }
+    story: offset-pop-replytray--replies
+    check: "type: `CardKeyboard` is `NotInOffsetPop`"

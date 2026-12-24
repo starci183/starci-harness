@@ -57,7 +57,7 @@ export function routeSegmentsOf(route: string): string[] {
  * The blocks of `--blocks a,b`, as their PascalCase names: each an existing block of the app whose connected half takes no input
  * (`export const X = () =>`), since a generated owner has no value to hand one; a block that takes input is composed by hand.
  */
-export function blocksOf(repoRoot: string, appBase: string, option?: string | undefined): string[] {
+export function blocksOf(repoRoot: string, appBase: string, option?: string  ): string[] {
   if (option === undefined) return [];
   return String(option).split(',').map((value) => value.trim()).filter(Boolean).map((value) => {
     const Name = pascalOf(value);
@@ -76,7 +76,7 @@ export function blocksOf(repoRoot: string, appBase: string, option?: string | un
  * The page tabs of `--tabs a,b`: two or more distinct kebab-case ids, each with its catalog key and its route. The first tab is
  * the page's own route, every other one the sub-route `<route>/<id>`.
  */
-export function tabsOf(route: string, option?: string | undefined): PageTab[] {
+export function tabsOf(route: string, option?: string  ): PageTab[] {
   if (option === undefined) return [];
   const ids = String(option).split(',').map((value) => value.trim()).filter(Boolean);
   if (ids.length < 2 || new Set(ids).size !== ids.length || ids.some((id) => !SEGMENT.test(id))) {

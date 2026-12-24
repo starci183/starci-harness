@@ -50,7 +50,7 @@ export interface LedgerHost {
     readonly projectOf: (db: DatabaseSync, cwd: string) => string
     /** This process: the holder of the rows it opens. */
     readonly self: () => RunProcess
-    /** When the host booted, epoch ms: the one reading `lane_slots.boot` is written from too (`bootMs`), so a row never reads as of another boot by a second source. */
+    /** When the host booted, epoch ms: the one reading `lane_locks.boot` is written from too (`bootMs`), so a row never reads as of another boot by a second source. */
     readonly bootMs: () => number
     /** When the processes now running as `pids` started, epoch ms; absent for a pid whose start is not told, undefined when nothing could be asked. The host's own answer when absent. */
     readonly startsOf?: (pids: readonly number[]) => ReadonlyMap<number, number> | undefined
@@ -152,7 +152,9 @@ export const ledgerOn = (host: LedgerHost): Ledger => {
             const holder = judge(row.holder)
             if (holder === undefined) return []
             const child = row.child === undefined ? "" : judge(row.child)
-            return child === undefined ? [] : [{ row, reason: `holder ${holder}${child === "" ? "" : `; child ${child}`}` }]
+            if (child === undefined) return []
+            const ofChild = child === "" ? "" : `; child ${child}`
+            return [{ row, reason: `holder ${holder}${ofChild}` }]
         })
     }
     return {

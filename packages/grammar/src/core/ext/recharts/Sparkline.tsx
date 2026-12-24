@@ -5,11 +5,9 @@ import { INITIAL_WIDTH } from "./BarChart.js"
 import { ChartFrame, readY, type ChartBaseProps, type ChartRow } from "./shared.js"
 import { chartToneColor } from "./tokens.js"
 import type { NoChildren } from "../../tier.js"
+import { SPARKLINE_HEIGHT } from "./sparklineHeight.js"
 
 export type SparklineProps<Row extends ChartRow> = NoChildren & Pick<ChartBaseProps<Row>, "data" | "xKey" | "yKey" | "ariaLabel" | "isLoading">
-
-/** A sparkline is a fixed small height (px); its width is the container's. */
-export const SPARKLINE_HEIGHT = 32
 
 /**
  * Whether the series is a trend worth a line: at least one point and at least one number that is not zero. No data and a flat-zero

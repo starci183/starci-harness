@@ -11,7 +11,7 @@ import type { Rule } from "eslint"
 type SyntaxNode = Readonly<Record<string, unknown>> & { readonly type: string }
 
 const isNode = (value: unknown): value is SyntaxNode => typeof value === "object" && value !== null && typeof (value as { type?: unknown }).type === "string"
-const nodes = (value: unknown): SyntaxNode[] => (Array.isArray(value) ? value.filter(isNode) : isNode(value) ? [value] : [])
+const nodes = (value: unknown): SyntaxNode[] => (Array.isArray(value) ? value : [value]).filter(isNode)
 
 /** Every node of a tree, the root first. */
 const walk = (root: SyntaxNode): SyntaxNode[] => [root, ...Object.entries(root).flatMap(([key, value]) => (key === "parent" ? [] : nodes(value).flatMap(walk)))]
@@ -45,7 +45,11 @@ const resolved = (from: string, specifier: string): string | undefined => {
 }
 
 /** The command group of a path of cli/src: the folder under command/, or the file of a command of one word. */
-const groupOf = (path: string): string | undefined => /^command\/([^/]+?)(?:\.[a-z.]+)?(?:\/|$)/.exec(path)?.[1]
+const groupOf = (path: string): string | undefined => {
+    if (!path.startsWith("command/")) return undefined
+    const name = path.split("/")[1]?.split(".")[0]
+    return name === "" ? undefined : name
+}
 
 /** Why `from` may not name `to`, or undefined when it may. core/ is the old place: closed to new files, and no import in or into it is judged until it is empty. */
 const importProblem = (from: string, to: string): string | undefined => {
@@ -124,13 +128,19 @@ const loadedModule = (node: SyntaxNode): string | undefined => {
     return LOADERS.has(nameOf(callee) ?? "") ? openingText(nodes(node.arguments)[0]) : undefined
 }
 
+/** The name one specifier takes from its module; `*` for the whole of it. */
+const takenName = (specifier: SyntaxNode): string => {
+    if (specifier.type === "ImportSpecifier") return nameOf(specifier.imported) ?? "*"
+    return (specifier.type === "ExportSpecifier" ? nameOf(specifier.local) : undefined) ?? "*"
+}
+
 /** The names an import or re-export takes as values; `*` for a whole module (a namespace, a default, `export *`). */
 const takenNames = (node: SyntaxNode): readonly string[] => {
     if (node.importKind === "type" || node.exportKind === "type") return []
     if (node.type === "ExportAllDeclaration") return ["*"]
     return nodes(node.specifiers)
         .filter((specifier) => specifier.importKind !== "type" && specifier.exportKind !== "type")
-        .map((specifier) => (specifier.type === "ImportSpecifier" ? nameOf(specifier.imported) : specifier.type === "ExportSpecifier" ? nameOf(specifier.local) : "*") ?? "*")
+        .map(takenName)
 }
 
 const FROM_MODULE = new Set(["ImportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration"])

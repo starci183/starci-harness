@@ -8,23 +8,19 @@ face (COLLECTION-2). A dialog and an overlay are the other surfaces; a collectio
 
 ## Choose
 
-Choice `card.choose.role`: what presents the subject, which is the card's `kind` (a compiler-checked union of `body` and
-`tile`). The first row that applies wins.
+Which component: [pick/scan/card.role](../pick/scan/card.role.yaml) `card.choose.role`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| collection | rows, a table, facts, figures, disclosures or a choice, wherever they stand | not a card: the collection stands flat in a `Section`, by the owner COLLECTION-4 names for it (`list-table.choose.role`) | lint `starci-grammar/card-is-object`, `starci-grammar/rows-in-card` |
-| form | fields with a page around them | not a card: a `Section` and a `Form`, which caps its own width (MEASURE-4) | lint `starci-grammar/card-is-object` |
-| sign-in | the one form with no page around it (sign-in, a sign-in callback) | `SurfaceCard measure="formCompact"`, centred | lint `starci-grammar/card-is-object` passes it |
-| whole | the whole card is one destination or command | `wholeAction`, present only where the card holds no inner control (STATE-5) | type: a nested interactive does not compile |
-| tile | one of several peers repeated in a grid, each a thing to recognise or open (a provider, a template, a product, a table of a floor plan) | `kind="tile"`: its name inside with its typed mark or media poster (or no mark: the name alone), operational badges and one visible action; further commands use its menu, in `Grid kind="cards"` (`size="tile"` for small peers: two a row on a phone); a non-neutral status `tone` tints the whole tile by a status the badge also says (no `groundTone` look prop); a product picture is full-bleed with `poster.bleed` (flush to the top and side edges, clipped by the card's corners) | type: poster image/absence, single/three badges and wholeAction/inner controls are exclusive; a tile has no `label`; R366 |
-| object | one object whose face is free content (a message, an approval, a receipt, a plan) | `SurfaceCard` of the default `body` kind: label outside; its own facts a `DescriptionList` in the body; its commands the one `actions` band at its foot | judgement |
+- **Kinds.** The `kind` is a compiler-checked union: `body` (the default), `tile` and `spotlight`. `wholeAction` stands only where the card holds no inner control (STATE-5).
+- **Tile.** A tile has its name inside with its typed mark or media poster, or the name alone, and its state as `status` at the top end: a dot and its words. It is one link (`wholeAction`), with no button at the foot; a tile that does not open may take one visible `action`, and further commands stand in its `menu`. Poster image or absence, one or three `badges`, and `wholeAction` or an inner `action` exclude each other by type.
+- **Tiles in a grid.** `Grid kind="cards"`, the tiles 8 apart on both axes and 12 under the title, so siblings sit closer than their heading; `size="tile"` for small peers, two a row on a phone. A non-neutral `tone` tints the whole tile by a status its words also say (no `groundTone` look prop). A product picture is full-bleed with `poster.bleed`, flush to the top and side edges and clipped by the card's corners.
+- **Plans side by side.** Composed, never a price-card component: `Grid kind="cards"`, a `SurfaceCard` each and at most one of them featured (`card.choose.emphasis`), a `CheckList` or a `DescriptionList`, `Text role="figure"` for the price, one commit `Button` (R319).
+- **Summary of an agent, a shop or a channel, as its owner sees it.** `wholeAction` round `AgentName` and `InlineStatus`, the role sentence (`Text`), `Section kind="figures"` with three business figures of the period ("Tuần này"), at most one "needs you" `InlineStatus`, and the channel and people `AvatarGroup`s (`hasMemberList={false}`), the slots 12 apart ([content](../content.md) CONTENT-1).
 
 Choice `card.choose.label`: where the card's name sits. The kind decides, in both families.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| section | the card heads a section (`body`) | `label` as an unpainted row above the material, `fact` its one fact, `labelEnd` the action, `note` the muted line under the card | `DNA-COMMON-CARD-LABEL-ABOVE`, `DNA-CORE-CARD-LABEL-OUTSIDE`, `DNA-OFFSET-POP-CARD-LABEL-OUTSIDE`; R354 |
+| section | the card heads a section (`body`) | `label` as an unpainted row above the material, `fact` its one fact, `labelEnd` the action, `note` the muted line under the card | R354 |
 | tile | the card is one peer in a grid | `name` and `mark` inside, no label, fact, labelEnd or ariaLabel title | type; R366 |
 | docked | the region is docked in a layout | not a card: a `Pane` | R345 to R349 |
 
@@ -64,7 +60,7 @@ Norman Group keeps cards out of lists people search. The 450 is this harness's o
 
 ## Look
 Every card, on every ground, is the `--surface` fill at the card radius with its family's edge (BOUNDARY-6,
-`DNA-CORE-EDGE-TOP`, [core](../../grammar/core/look.md#edge-and-shadow), [offset-pop](../../grammar/offset-pop/look.md#edge-and-shadow)); a whole-action card answers hover and press as its family draws it
+[core](../../grammar/core/look.md#edge-and-shadow), [offset-pop](../../grammar/offset-pop/look.md#edge-and-shadow)); a whole-action card answers hover and press as its family draws it
 ([core](../../grammar/core/look.md#card), [offset-pop](../../grammar/offset-pop/look.md#card)), with a 2px `--focus` ring. The card radius is the surface role (`--grammar-radius-surface`, RADIUS-3 of
 [presentation](../presentation.md#radius)), the same for every card kind and a Board column (key figures are flat and have no corner); an app moves it only through
 `--radius`, and an inset, a row or a fill inside the card takes a smaller corner (RADIUS-7). Captions and
@@ -120,6 +116,10 @@ the card body is a `Section kind="list"`, BOUNDARY-7), `starci-grammar/gap-proxi
 A row title names the thing (Telegram, Đơn DH-1001, Chế độ trả lời), never a sentence or a verb phrase; what the row says about it is its subtitle or its value.
 
 ### A row carries one control at its end (CHOICE-ROW-CONTROL)
+A value of two to four short names inside a settings row may stand as a pill (`Tabs`) at the row's end; anywhere else it is a `RadioGroup`, and `Tabs` only
+change what is shown. The room left in the row places the pill, on any screen: at the end while the words keep 10rem beside it, else under them, its names
+sharing the row's width. Never fold it, shorten a name or set a width for it.
+
 A list row's `control` takes Grammar content: a primary `Tabs` pill ("Tự động | Hỏi", 2 to 4 options, the mode of a write
 capability; lint `tabs-switch-zone`, [tabs](tabs.md) `tabs.choose.role:switch`), a `Switch`, a `Badge`, a `Checkbox`. Grammar
 seats it at the row's end centred on the title line; the title and subtitle wrap before it (also at 390). The slot is its own hit
@@ -139,7 +139,7 @@ A family may draw less of `tone` and `isHighlight` than the bullets below say ([
 
 - `SurfaceCard tone` (`neutral`, `accent`, `info`, `success`, `warning`, `danger`): only the edge takes the tone's standard border token
   `--<tone>-border` ("card chờ duyệt có viền vàng" is `tone="warning"`); the fill stays the surface, and the reason is said in words (a status,
-  a needs-you line). Law `DNA-COMMON-CARD-TONE-BORDER`. A card in a chat bubble is `MessageBubble content="card"` and has no tone edge; never wrap a SurfaceCard in the bubble
+  a needs-you line). A card in a chat bubble is `MessageBubble content="card"` and has no tone edge; never wrap a SurfaceCard in the bubble
   (the layout collapses and the edges double).
 - `SurfaceCard isHighlight` (with `tone` `danger`, the default, or `warning`; no other tone): the ONE card on a page that waits on the reader right now.
   Its edge is the neutral `--border` all round; the only colour is one short solid streak in the tone's strong colour (`--danger`, `--warning`)
@@ -149,7 +149,7 @@ A family may draw less of `tone` and `isHighlight` than the bullets below say ([
   Story `Frames/Cards, lists and marks` `HighlightedCard`, `HighlightedCardWarning`.
 - **The alarm.** A `body` or `spotlight` card with `tone="danger"` says something is BROKEN or BLOCKED now (storage full, a payment refused, a connection lost); a card that only waits for an
   answer is `warning` or `isHighlight`. A family may let it move to be noticed ([core](../../grammar/core/look.md#card), [offset-pop](../../grammar/offset-pop/look.md#card)): briefly when it arrives, then at rest, never in a loop. One thing on a page moves: while a danger
-  card stands, a highlighted card keeps its streak still. A loading card raises no alarm, and under reduced motion it is at rest from the start. It is never turned on by hand (owner 2026-12-22). Story `Frames/Cards, lists and marks` `AlarmCard`.
+  card stands, a highlighted card keeps its streak still. A loading card raises no alarm, and under reduced motion it is at rest from the start. It is never turned on by hand. Story `Frames/Cards, lists and marks` `AlarmCard`.
 - In a cards `Grid` every card of a row is the row's height (the grid stretches) and its body grows, so each card's `actions` band stands pinned at
   its foot, on one line across the row, whatever each body holds (story `CardsGridPinnedActions`).
 - A tile whose foot would hold only its `menu` draws no foot: the "..." ends the name's line.

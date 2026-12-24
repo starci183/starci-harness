@@ -55,10 +55,12 @@ Enforced by: `infra-import-owner` (R90).
 ## BE-QUEUES-3 A schedule fires once per deployment
 
 A recurring queue trigger is a BullMQ `QueueSchedulerDefinition` registered in the `worker` app, declaring `queue`,
-`job`, a literal `id`, and either a literal positive `everyMs` or a literal `cron` expression (BE-JOBS-6). A schedule
+`job`, a literal `id`, and either a literal positive `everyMs` or a literal `cron` expression. A schedule
 owned by a data row, such as one agent's next run, is a BullMQ job scheduler keyed by that row, written with the row and
-removed with it. The job runs through the same processor as any enqueued job. Periodic batch and maintenance commands
-run as cluster-scheduled jobs invoking `be/apps/cli` (BE-JOBS-6, BE-CLI-1). No in-process scheduler or cron library,
+removed with it. The job runs through the same processor as any enqueued job and is judged like any other, so a
+scheduled job that fails for good is a dead letter too (BE-JOBS-7). Periodic batch and maintenance work, the retention of the job
+table included (`cli queues prune`, which runs `job_prune_by_kind` in bounded batches), runs as a cluster-scheduled container
+job (a k8s `CronJob` or a Swarm `replicated-job`) invoking `be/apps/cli` (BE-CLI-1). No in-process scheduler or cron library,
 no cron decorator, no `setInterval`, and no host crontab.
 
 R268 reads a scheduler of this pattern as declared by its source: a `QueueSchedulerDefinition` (or an `addScheduler(...)`
@@ -67,7 +69,8 @@ argument or `schedulers` element) with `queue`, `job`, a literal `id`, and a lit
 read statically, or a raw timer, is still a finding.
 
 Why: one Redis-backed BullMQ job scheduler fires once for the whole deployment regardless of worker replica count, where
-an in-process timer fires once per replica; keyed schedulers wake only what is due.
+an in-process timer fires once per replica; keyed schedulers wake only what is due, and a cluster-scheduled
+command keeps batch work out of long-running processes, with an exit code and bounds of its own.
 
 Enforced by: R268, R250 (hfs), `infra-import-owner` (R90).
 

@@ -5,16 +5,16 @@ import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 import test from "node:test"
 import type { LiveContext } from "../dependencies/install-janitor.js"
 import { cleanupLanded, clearMarkersOf, describeSweep, readMarkers, realCleanupDeps, sweepCleanupMarkers, sweepEarlierLandings, transientCode } from "./land-cleanup.js"
 import type { CleanupDeps } from "./land-cleanup.js"
-import type { SlotRules } from "../resources/slots.js"
+import type { LaneRules } from "../resources/lanes.js"
 import { findLinks, removeWorktree, unlinkLinks } from "../worktree/worktree-remove.js"
 
-// A host store of this file's own (STARCI_LOCAL_ROOT/core.sqlite, cli/README.md "Machine-wide slots"): without it every spec process of the checkout
-// shares `<state base>/core.sqlite`, so a lanes folder another spec remembers there (`slot_lock_folders`) and its lock files leak into this file's slots.
+// A host store of this file's own (STARCI_LOCAL_ROOT, cli/README.md "Locks"): without it every spec process of the checkout
+// shares the store of `<state base>`, and the locks of another spec leak into this file's.
 const storeBefore = process.env.STARCI_LOCAL_ROOT
 const store = mkdtempSync(join(tmpdir(), "starci-cleanup-store-"))
 process.env.STARCI_LOCAL_ROOT = store
@@ -59,7 +59,7 @@ const world = (t: { after: (fn: () => void) => void }): World => {
     return { root, main, tree, sha: git(tree, "rev-parse", "HEAD") }
 }
 
-const rules: SlotRules = { schema: "starci/slots", root: null, kinds: { gate: { count: 2, file: "_gate-slot-{n}.lock", warnMinutes: 120, pollSeconds: 1 } }, janitor: { idleHours: 6, touchedMinutes: 60, dirs: ["node_modules"] } }
+const rules: LaneRules = { schema: "starci/lanes", root: null, janitor: { idleHours: 6, touchedMinutes: 60, dirs: ["node_modules"] } }
 
 /** The live context of a quiet host: the given processes, this one spared. */
 const quiet = (root: string, processes: LiveContext["processes"] = []): Promise<LiveContext> => Promise.resolve({ root, rules, processes, spared: new Set([process.pid]) })
@@ -113,12 +113,15 @@ void test("uncommitted non-cache work keeps the worktree; the line names it", as
 
 void test("a stale generated contexts file is no work: the worktree is removed with it", async (t) => {
     const w = world(t)
-    mkdirSync(join(w.tree, "contexts", "project"), { recursive: true })
-    writeFileSync(join(w.tree, "contexts", "project", "index.md"), "landed" + String.fromCharCode(10))
+    const generated = [join(w.tree, "contexts", "project", "anatomy-be.md"), join(w.tree, "contexts", "grammar", "core", "pick.md")]
+    for (const file of generated) {
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, "landed" + String.fromCharCode(10))
+    }
     git(w.tree, "add", "-A")
     git(w.tree, "commit", "-q", "-m", "lane")
     const sha = git(w.tree, "rev-parse", "HEAD")
-    writeFileSync(join(w.tree, "contexts", "project", "index.md"), "regenerated after the landing" + String.fromCharCode(10))
+    for (const file of generated) writeFileSync(file, "regenerated after the landing" + String.fromCharCode(10))
     const result = await cleanupLanded({ ...landed(w), laneSha: sha }, deps(w.root))
     assert.deepEqual({ removed: result.removed, line: result.line }, { removed: true, line: "worktree removed" })
     assert.ok(!existsSync(w.tree))

@@ -5,8 +5,7 @@ import { attributeOf, grammarName, literalString } from "./lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 
 /**
- * ONE CONTROL SIZE (ONE-CONTROL-SIZE, owner 2026-12-02: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay lệch hàng;
- * button cũng thế, k có button nhỏ hơn"). Every Grammar control has ONE height, the field height 40 (`--starci-core-field-min-height`), wherever
+ * ONE CONTROL SIZE (ONE-CONTROL-SIZE). Every Grammar control has ONE height, the field height 40 (`--starci-core-field-min-height`), wherever
  * it stands: a page head, a toolbar, a form, a card, a drawer, a pane head, a phone. There is no smaller Button, IconButton or field. Since
  * @starci/grammar 0.64.49 the deprecated `size="sm"` renders exactly as the default; this rule asks the call site to drop it, so no new small
  * control is written. The rendered half is the DNA law DNA-COMMON-ONE-CONTROL-SIZE.
@@ -62,7 +61,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "one-control-size": oneControlSize,
 }
 
-defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#ONE-CONTROL-SIZE")
+defineFamilyRules(rules, "contexts/ui/scale.md#one-control-size")
 
 /** Controls below the one control size are an error. */
 export const recommended: Record<string, "error"> = { "starci-grammar/one-control-size": "error" }

@@ -1,5 +1,5 @@
 /*
- * MermaidDiagram on the graph canvas (owner 2026-11-23): the frame, dot grid and zoom buttons are the graph's (.starci-graph, shared/styles.css); this
+ * MermaidDiagram on the graph canvas: the frame, dot grid and zoom buttons are the graph's (.starci-graph, shared/styles.css); this
  * sheet draws the diagram's own parts from the tokens: node shapes, containers, a sequence's headers, lifelines, messages, notes and block fields, and
  * the Grammar's diagram theme over Mermaid's own SVG for the kinds the canvas does not lay out.
  */
@@ -257,7 +257,7 @@
     /* A thick Mermaid link (`==>`) is the heavier stroke. */
 
     /*
-     * What a flowchart's edge carries (owner 2026-11-26): a call is solid in the accent, its arrowhead too; data (`-.->`) is dashed in the muted neutral. A
+     * What a flowchart's edge carries: a call is solid in the accent, its arrowhead too; data (`-.->`) is dashed in the muted neutral. A
      * tone below wins over both. A state diagram's transitions keep the quiet line.
      */
 
@@ -353,7 +353,7 @@
         stroke-linecap: butt;
     }
 
-    /* The legend's third mark: the node the learner edits, its accent frame in small (the Essentials canvas, owner 2026-11-26). */
+    /* The legend's third mark: the node the learner edits, its accent frame in small (the Essentials canvas). */
     .starci-graph-diagram-kind-edit {
         inline-size: 14px;
         block-size: 14px;
@@ -361,7 +361,7 @@
     }
 
     /*
-     * Hover focus (owner 2026-11-26): pointing at or focusing a step lights it, its neighbours and the edges between them, and dims the rest; a container
+     * Hover focus: pointing at or focusing a step lights it, its neighbours and the edges between them, and dims the rest; a container
      * keeps its frame. Pointer and keyboard alike; reduced motion drops the fade.
      */
     .starci-graph-diagram .starci-graph-diagram-node[role="button"] {
@@ -378,7 +378,7 @@
         }
     }
 
-    /* The body of a node's drawer (owner 2026-11-28: pressing a node opens a drawer): its brief, then its facts. */
+    /* The body of a node's drawer (pressing a node opens a drawer): its brief, then its facts. */
     .starci-graph-diagram-brief {
         display: flex;
         flex-direction: column;
@@ -513,7 +513,7 @@
 
     /* The node the learner edits (`class O edit`) wears the accent frame, so the eye finds it first; the pencil chip stays beside its words. */
 
-    /* ---------------------------------------------------------------- an architecture drawing (owner 2026-11-28) */
+    /* ---------------------------------------------------------------- an architecture drawing */
 
     /*
      * One concept for every architecture drawing: five node kinds, one shape each (a client a pill, a service a rounded box, a database an upright cylinder,

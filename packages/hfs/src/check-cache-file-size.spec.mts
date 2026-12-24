@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { groupByArea, parseRecords, RECORD_FILE_MAX_BYTES, serializeRecords } from '../cache/jsonl.mjs';
 import { cacheFileLimitMb, freshnessFindings, TOO_LARGE } from '../cache/freshness.mjs';
-import { ciWorkflowCommands } from '../sync/ci-commands.mjs';
+import { ciWorkflowCommands } from '../managed/ci-commands.mjs';
 import type { CacheRecord } from '../cache/types.mjs';
 
 const record = (spec: string, bytes: number): CacheRecord => ({ path: spec, step: 'spec', hash: 'h', findings: [], data: { sources: { 'be/src/a.ts': { s: [[1, 1, 1, 1, 'x'.repeat(bytes)]], f: [], b: [] } } } });

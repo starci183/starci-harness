@@ -70,13 +70,17 @@ export const dockerUp = async (words: DockerWords, call: DockerCall, ports: Dock
     }
 }
 
+/** What a client that ended says of its command. */
+const endOf = (ended: { readonly timedOut: boolean; readonly exitCode: number }): Pick<Outcome, "state" | "exitCode"> & { readonly reason?: string } => {
+    if (ended.timedOut) return { state: "stopped", exitCode: null, reason: TIMED_OUT }
+    return ended.exitCode === 0 ? { state: "passed", exitCode: 0 } : { state: "failed", exitCode: ended.exitCode, reason: `exit ${String(ended.exitCode)}` }
+}
+
 /** `docker compose down`, outside the pool: it gives memory back, and a full machine is when it is needed most. */
 export const dockerDown = async (words: DockerWords, call: DockerCall, ports: DockerPorts): Promise<Outcome> => {
     const [, ...args] = dockerArgv(words)
     const { env, baseEnv, maxOutputBytes, timeoutMs, onOutput } = call
     const startedAt = new Date().toISOString()
     const ended = await ports.client(args, call.cwd, { ...(env === undefined ? {} : { env }), ...(baseEnv === undefined ? {} : { baseEnv }), ...(maxOutputBytes === undefined ? {} : { captureBytes: maxOutputBytes }), ...(timeoutMs === undefined ? {} : { timeoutMs }), ...(onOutput === undefined ? {} : { onData: onOutput }) })
-    const exitCode = ended.timedOut ? null : ended.exitCode
-    const reason = ended.timedOut ? { reason: TIMED_OUT } : exitCode === 0 ? {} : { reason: `exit ${String(exitCode)}` }
-    return { id: null, state: exitCode === 0 ? "passed" : ended.timedOut ? "stopped" : "failed", exitCode, peakMb: null, startedAt, endedAt: new Date().toISOString(), stdout: ended.stdout, stderr: ended.stderr, ...reason }
+    return { id: null, ...endOf(ended), peakMb: null, startedAt, endedAt: new Date().toISOString(), stdout: ended.stdout, stderr: ended.stderr }
 }

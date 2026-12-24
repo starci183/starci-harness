@@ -175,7 +175,7 @@ interface ShapeData extends Record<string, unknown> {
 }
 
 /**
- * The hover focus of a graph (owner 2026-11-26): the node the reader points at or focuses, and the node whose description line is open. The canvas
+ * The hover focus of a graph: the node the reader points at or focuses, and the node whose description line is open. The canvas
  * dims what is not one edge from it; a node reports to it by pointer and keyboard alike.
  */
 interface FocusApi {
@@ -246,7 +246,7 @@ const ShapeNode = ({ data }: NodeProps<Node<ShapeData>>): ReactElement => {
                 ) : null}
             </span>
         )
-    // An architecture node (owner 2026-11-28): a cache's tag over the row, the name row, then its muted lines (port, tables) under it.
+    // An architecture node: a cache's tag over the row, the name row, then its muted lines (port, tables) under it.
     const meta = metaLines(node)
     const words =
         node.kind === undefined ? (
@@ -298,7 +298,7 @@ const ShapeNode = ({ data }: NodeProps<Node<ShapeData>>): ReactElement => {
                 <ellipse className="starci-graph-diagram-lid" cx={width / 2} cy={STORE_CAP} rx={width / 2 - 1} ry={STORE_CAP - 1} />
             </svg>
         ) : node.shape === "tube" ? (
-            // A queue is a cylinder lying down (owner 2026-11-28): messages pass through it left to right, its right end the tinted lid.
+            // A queue is a cylinder lying down: messages pass through it left to right, its right end the tinted lid.
             <svg className="starci-graph-diagram-outline" viewBox={`0 0 ${String(width)} ${String(height)}`} aria-hidden="true">
                 <path d={`M${String(TUBE_CAP)} 1 H${String(width - TUBE_CAP)} A${String(TUBE_CAP - 1)} ${String(height / 2 - 1)} 0 0 1 ${String(width - TUBE_CAP)} ${String(height - 1)} H${String(TUBE_CAP)} A${String(TUBE_CAP - 1)} ${String(height / 2 - 1)} 0 0 1 ${String(TUBE_CAP)} 1 Z`} />
                 <ellipse className="starci-graph-diagram-lid" cx={width - TUBE_CAP} cy={height / 2} rx={TUBE_CAP - 1} ry={height / 2 - 1} />
@@ -323,7 +323,7 @@ const ShapeNode = ({ data }: NodeProps<Node<ShapeData>>): ReactElement => {
 }
 
 /**
- * A subgraph or a composite state: a quiet tinted field, its name in its top corner. The frame of an architecture drawing (owner 2026-11-28: Docker on the
+ * A subgraph or a composite state: a quiet tinted field, its name in its top corner. The frame of an architecture drawing (Docker on the
  * learner's machine) is a dashed line with no fill instead, its logo in its chip in the brand's colour and its name in the foreground, top left.
  */
 const GroupNode = ({ data }: NodeProps<Node<ShapeData>>): ReactElement => (
@@ -500,7 +500,7 @@ const edgeStyle = (edge: DiagramEdge): "back" | "fallback" | "plain" => (edge.ba
 
 /**
  * The xyflow nodes and edges of a laid-out graph: shapes and containers where ELK put them, edges on ELK's routes with their words as pills. Every edge is
- * its own line (owner 2026-11-24: separate, coloured edges, no merge points): the layout gives each its own exit and entry, no route is cut back to
+ * its own line (separate, coloured edges, no merge points): the layout gives each its own exit and entry, no route is cut back to
  * another's line, so no edge draws a junction dot and each keeps its arrowhead; a middle run in another's corridor still moves aside.
  */
 const graphElements = (
@@ -564,7 +564,7 @@ const graphElements = (
         const route = layout.routes[edge.id]
         const drawn = merged.has(edge.id) ? route : once.get(edge.id)
         const dimmed = focus !== null && !focus.edges.has(edge.id)
-        // A flowchart's edge says what it carries (owner 2026-11-28): a call solid in the accent with a filled head, a message through a queue dashed with an
+        // A flowchart's edge says what it carries: a call solid in the accent with a filled head, a message through a queue dashed with an
         // open head, a service reaching its own store dotted and neutral with a small head; a state's transition keeps the quiet line and the open V.
         const carried = graph.kind === "flowchart" ? edgeKind(edge, graph) : undefined
         const head = carried === undefined ? undefined : HEADS[carried]
@@ -727,7 +727,7 @@ const KindLegend = ({ graph, words, isUnder = false }: { readonly graph: Diagram
 )
 
 /**
- * The drawer of a node (owner 2026-11-28: "diagram bấm vào mở drawer"): pressing a node (click, Enter, Space) opens Grammar's right `Drawer` with the
+ * The drawer of a node: pressing a node (click, Enter, Space) opens Grammar's right `Drawer` with the
  * node's logo, its name as the title and its kind under it; then its brief (Mermaid's tooltip, `click O call note() "…"`), what it is and what it does
  * in this lesson, and its facts: the technology its logo names, its port, a store's tables or any other node's detail line. Pointing at a node only lights
  * it and its neighbours; the close button, Escape or a press outside closes the drawer and the focus goes back to the node.
@@ -799,7 +799,7 @@ const Canvas = ({ drawn, icons, own, label, words, height, scheme, themeRevision
     const lit = useMemo((): Lit | null => (graph === null || active === null ? null : { id: active, ...neighbourhood(graph, active) }), [active, graph])
     const pointableIds = useMemo(() => new Set(graph === null ? [] : graph.nodes.filter(pointable).map((node) => node.id)), [graph])
     const describedBy = `${useId().replace(/[^a-zA-Z0-9_-]/gu, "")}-description`
-    // The drawer shows the node pressed open (owner 2026-11-28: "bấm vào mở drawer"); pointing or focusing only lights the neighbourhood.
+    // The drawer shows the node pressed open; pointing or focusing only lights the neighbourhood.
     const briefNode = opened === null ? undefined : graph?.nodes.find((node) => node.id === opened && hasBrief(node))
     /** A node focused by Tab that stands outside the view is panned into it (the canvas never scrolls; the view moves). */
     const reveal = useCallback(
@@ -1035,7 +1035,7 @@ const draw = async (given: ParsedDiagram, source: string, id: string, anchor: HT
 }
 
 /**
- * A Mermaid diagram on the graph ext's canvas (owner 2026-11-23): the author writes Mermaid, Mermaid's own parser reads it, and the Grammar draws it on
+ * A Mermaid diagram on the graph ext's canvas: the author writes Mermaid, Mermaid's own parser reads it, and the Grammar draws it on
  * xyflow with the graph's dot grid, pan and zoom, fit and reset, its nodes, edges, arrowheads and fonts. A flowchart and a state diagram are laid out by
  * ELK (layered, few crossings; `[(db)]` a cylinder, a subgraph or a composite state a container); a sequence is laid out row by row (headers, dashed
  * lifelines, a message an edge between two anchors on their lifelines, notes as soft pills, alt/loop/opt as tinted fields); any other kind (gantt, pie,
@@ -1045,7 +1045,7 @@ const draw = async (given: ParsedDiagram, source: string, id: string, anchor: HT
  * what each edge tone means; a node's `R@{ icon: "name" }` draws `icons[name]` (a built-in logo always in its brand colour, on the inverse plate where
  * its chip would lose it) in a logo chip before its words. `class O edit` marks the node the learner edits with a pencil chip.
  *
- * An architecture drawing (owner 2026-11-28, one concept for every one: a flowchart where some node names its technology with `X@{ icon }` or its kind
+ * An architecture drawing (one concept for every one: a flowchart where some node names its technology with `X@{ icon }` or its kind
  * with `class X queue`) draws five node kinds, one shape each (`archKindOf`): a client a pill, a service a rounded box with its framework's logo, a
  * database an upright cylinder, a cache a cylinder in its own tint with a "cache" tag, a queue a horizontal tube; each its name over a muted line, its
  * port and its tables (`Order Service<br>:4001`). Its frame (the subgraph) is a dashed line with no fill, its logo and name top left. Its edges are three

@@ -29,7 +29,6 @@ updates:
       - /packages/heroicons
       - /packages/hfs
       - /packages/jest-preset
-      - /packages/kubernetes
       - /packages/mail
       - /packages/nest-kit
       - /packages/next-data
@@ -38,7 +37,6 @@ updates:
       - /packages/prettier-config
       - /packages/seed
       - /packages/stylelint-canon
-      - /packages/swarm
       - /packages/test-world
       - /packages/tsconfig
       - /packages/visual-effects

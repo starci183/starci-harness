@@ -104,7 +104,7 @@ export const assertLaneVersions = async (given: { readonly root: string; readonl
         const rows = await judgeVersions(root, packages, mine, fork, withLandBranch(questions, root, fork, onto, packages))
         const blocked = rows.filter((row) => row.action === "refused")
         if (blocked.length > 0) {
-            throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `the lane changes a published package under a number that is already taken: ${blocked.map((row) => blockedLine(row, changed.get(row.package) ?? [])).join("; ")}. Raise each version in its package.json, add its CHANGELOG entry, commit, then run lane gate again (a README counts: npm serves it)`)
+            throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `the lane changes a published package under a number that is already taken: ${blocked.map((row) => blockedLine(row, changed.get(row.package) ?? [])).join("; ")}. Raise each version in its package.json, add its CHANGELOG entry, commit, then run lane gate again (a README counts: npm serves it). How: contexts/update/harness/change-code.md`)
         }
     } catch (error) {
         if (!isUnreachable(error)) throw error

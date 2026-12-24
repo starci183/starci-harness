@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## Unreleased
+## 0.64.127 - 2026-12-24
 
 - Changed: the GROUND decides a tone's token, in every family: on an `x-soft` ground words, numbers and glyphs read `x-soft-foreground`, anywhere else `x`. Field labels' errors and messages, status words (`Text tone`, inline status, trends, diff and graph words), tabs, links, today, "seen" and Offset Pop's accent words are the tone's own colour now. No token value changes; a tone's own colour on a neutral ground is exempt from the contrast thresholds (owner 2026-12-24).
   `check:tones` refuses the other ground's token; a parent that lays the soft ground is declared in `SOFT_GROUNDS`.
@@ -45,6 +45,33 @@ Versioned history starts at beta; earlier history is in git.
   App follow-up: drop `size="sm"` from those controls, write `tabs: [views, { kind: "filter", ... }]` for `subTabs`, and `content="full"` for `surface`.
 - Removed: the empty theme hook list, its export `@starci/grammar/theme-hooks.json` and the `check:hooks` script.
   App follow-up: none unless an app imports the export.
+- A loading `SkeletonPlaceholder` over one button has the button's corner everywhere, as it had in a `ListRow`.
+- Enter in a dialog's one field presses the dialog's primary command.
+- A `Board` stage states its fact on a line of its own under the name, and the first cards of every stage stand level.
+- `PinnedActionBar` `total` draws the amount large in full ink beside its word.
+- A `RadioGroup` tile with a price keeps the option's `description`.
+- `DescriptionList`: a mark and its term are one cell, so the value keeps its column.
+- A wrapped title (headings, `PageHeader`, display type) never leaves one word alone on its last line, and a time never parts from its date in list rows, alerts and facts.
+- `Sidebar`: folded, a group wears the glyph of the open page.
+- `DateField` names its empty segments in Vietnamese.
+- A locked item of a list box or a menu fades and its reason does not; one that is locked on keeps its ink.
+- `StepSequence` facts read one way in every card, `SpecimenCard` centres its artwork in a stretched card, and a `Footer`'s links are touch high on a phone.
+- An `Image` with both a width and a measure obeys the smaller, and an avatar's logo with no plate behind it takes the page's ink.
+- Fixed: a `Popover` leaves the page on Escape and on a press outside, and focus goes back to its trigger. Its scroll fade was an animation that never ends, so the closed panel stayed in the document.
+- Tabs fill a phone's width below 48rem. The names shrink into the room there is, and an Offset Pop strip that folds no longer draws a second line under itself.
+- Logos come from one closed registry (`LogoName`), and `RadioGroup` and `Select` options take a `logo`. A page carries only the logos it names: six are known by name, every other is its own constant (`redisLogo`). A page with one `Button` weighs 2.5 KB gzipped, where it was 27 KB.
+- `Avatar` writes its initials image itself. `@dicebear/core` and `@dicebear/styles` are no longer dependencies, about 33 KB less; the `seed` prop is unchanged.
+- `AvatarData` takes the `mark` that `Avatar` takes: a list row, a tile and a described fact show a provider's logo instead of initials while the picture is missing.
+- A server `Page` with tabs renders, and every public helper and constant can be read on the server.
+- A `bleed` or `panes` page without a header starts at the top: the 32px strip above it stays on `standard` pages only. An app that made up for the strip removes it: a negative top margin, offset or translate, its own zero top padding, a height that adds or takes 32px (`100dvh + 32px`), a sticky or fixed part placed at 32px, and tests or pictures that count it.
+- In a settings row, a pill of choices goes under the words when they would keep less than 10rem beside it, at any screen width. A row that also has a menu keeps its layout.
+- The warning mark carries its glyph, a list row's button loads in its own box, and a step's chips have the height the layout counts.
+- Offset Pop: the finish and the check bar stand under the thumb, the check bar's command is always the primary one, a finished ticket keeps its `note` on the stub, and a talk begins right under its head.
+- An article (`Markdown kind="article"`) that opens with a heading starts at its own edge, with no space above that heading.
+- New stories show the model pages of both families, one app each with real-looking data. Their pictures stand in the harness contexts as teaching material, which the owner approved.
+
+## 0.64.126 - 2026-12-24
+
 - A `Section kind="list"` in the detail of an open `DataTable` row is flat: no card of its own inside the table, its words and the lines between its rows on one edge, and a pressable row keeps the room for its arrow, so the words end before it.
   App follow-up: none.
 

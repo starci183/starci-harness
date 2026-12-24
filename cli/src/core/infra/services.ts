@@ -12,8 +12,8 @@ import type { VpsPlan } from "./plan.js"
 import { shellQuote } from "./ssh.js"
 
 /**
- * The opt-in shared services of a managed VPS (`starci vps service up|status|down|grant <id> --service <name>`, contexts/project/shared-services.md).
- * Each is one catalog entry, ops/vps/services/<name>/components.yaml: one stack per server, its components toggled like the monitoring stack's,
+ * The opt-in shared services of a managed VPS (`starci vps up|down|doctor|grant <id> --service <name>`, contexts/project/shared-services.md).
+ * Each is one catalog entry, infra/vps/services/<name>/components.yaml: one stack per server, its components toggled like the monitoring stack's,
  * its images pinned by digest, its limits, reservations, rollouts and retention its own, and what it needs from the box declared so `up` can
  * refuse a service that does not fit. A service with a `model` pins the model by digest; a variant other than the default is an explicit choice
  * of one server's file and forces a reindex. Nothing here reaches a server; the gate's key reaches it only on the step's stdin (ssh.ts).
@@ -84,37 +84,41 @@ export interface SharedService extends z.infer<typeof fileSchema> {
 }
 
 /** The catalog folder of the policy, absolute. */
-export const servicesDir = (policy: VpsPolicy, opsDir: string): string => join(opsDir, policy.services.dir)
+export const servicesDir = (policy: VpsPolicy, infraDir: string): string => join(infraDir, policy.services.dir)
 
 /** The names of the catalog: every folder of it that holds a components.yaml. */
-export const serviceNames = (policy: VpsPolicy, opsDir: string): string[] => {
-    const dir = servicesDir(policy, opsDir)
+export const serviceNames = (policy: VpsPolicy, infraDir: string): string[] => {
+    const dir = servicesDir(policy, infraDir)
     if (!existsSync(dir)) return []
     return readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory() && NAME.test(entry.name) && existsSync(join(dir, entry.name, "components.yaml"))).map((entry) => entry.name).sort((left, right) => left.localeCompare(right))
 }
 
-/** Loads and validates ops/vps/services/<name>/components.yaml; a name the catalog lacks is refused naming the catalog. */
-export const loadService = (policy: VpsPolicy, opsDir: string, name: string): SharedService => {
-    const names = serviceNames(policy, opsDir)
-    if (!names.includes(name)) throw new Refusal("VPS_SERVICE_UNKNOWN", `${name} is no shared service of ${servicesDir(policy, opsDir)}; the catalog holds ${names.join(", ") || "nothing"}`)
-    const dir = join(servicesDir(policy, opsDir), name)
+/** Why a service's model block cannot stand: its default names no variant, or one that forces a reindex. */
+const modelFault = (model: NonNullable<z.infer<typeof fileSchema>["model"]>): string | undefined => {
+    const fallback = model.variants[model.default]
+    if (fallback === undefined) return `model.default ${model.default} is no variant`
+    return fallback.reindex === false ? undefined : "the default model variant cannot be one that forces a reindex"
+}
+
+/** Loads and validates infra/vps/services/<name>/components.yaml; a name the catalog lacks is refused naming the catalog. */
+export const loadService = (policy: VpsPolicy, infraDir: string, name: string): SharedService => {
+    const names = serviceNames(policy, infraDir)
+    if (!names.includes(name)) throw new Refusal("VPS_SERVICE_UNKNOWN", `${name} is no shared service of ${servicesDir(policy, infraDir)}; the catalog holds ${names.join(", ") || "nothing"}`)
+    const dir = join(servicesDir(policy, infraDir), name)
     const file = join(dir, "components.yaml")
     let raw: unknown
     try {
         raw = parse(readFileSync(file, "utf8"))
     } catch (error: unknown) {
-        throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
+        throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
     const parsed = fileSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     const service = parsed.data
     for (const [component, entry] of Object.entries(service.components))
-        for (const needed of entry.requires ?? []) if (service.components[needed] === undefined) throw new Refusal("OPS_INVALID", `${file}: ${component} requires ${needed}, which is no component`)
-    if (service.model !== undefined) {
-        const fallback = service.model.variants[service.model.default]
-        if (fallback === undefined) throw new Refusal("OPS_INVALID", `${file}: model.default ${service.model.default} is no variant`)
-        if (fallback.reindex !== false) throw new Refusal("OPS_INVALID", `${file}: the default model variant cannot be one that forces a reindex`)
-    }
+        for (const needed of entry.requires ?? []) if (service.components[needed] === undefined) throw new Refusal("INFRA_INVALID", `${file}: ${component} requires ${needed}, which is no component`)
+    const fault = service.model === undefined ? undefined : modelFault(service.model)
+    if (fault !== undefined) throw new Refusal("INFRA_INVALID", `${file}: ${fault}`)
     return { ...service, name, dir }
 }
 
@@ -207,7 +211,7 @@ const TOKEN = /\{\{([A-Za-z0-9_.-]+)\}\}/g
 const fill = (text: string, tokens: Readonly<Record<string, string>>, where: string): string =>
     text.replaceAll(TOKEN, (_whole, key: string) => {
         const value = tokens[key]
-        if (value === undefined) throw new Refusal("OPS_INVALID", `${where} names {{${key}}}, which the shared-service plan does not fill`)
+        if (value === undefined) throw new Refusal("INFRA_INVALID", `${where} names {{${key}}}, which the shared-service plan does not fill`)
         return value
     })
 
@@ -239,7 +243,7 @@ export const renderService = (service: SharedService, selected: readonly string[
         ...(model === null ? {} : { "model.name": model.variant.name, "model.digest": model.variant.digest, "model.id": model.variant.digest.slice(0, 12), "model.manifest": manifestPath(model.variant.name) }),
     }
     const tokensOf = (component: ServiceComponent): Record<string, string> => ({ ...base, ...Object.fromEntries(Object.entries(component.retention).map(([key, value]) => [`retention.${key}`, String(value)])) })
-    const header = `# Written by \`starci vps service up\` from ops/vps/services/${service.name}; a later edit is overwritten.\n`
+    const header = `# Written by \`starci vps up\` for the service ${service.name}; a later edit is overwritten.\n`
     const files: Record<string, string> = {}
     const configs: Record<string, { file: string; name: string }> = {}
     const services: Record<string, unknown> = {}
@@ -251,13 +255,13 @@ export const renderService = (service: SharedService, selected: readonly string[
         if (component === undefined) throw new Refusal("VPS_SERVICE_COMPONENT", `${name} is no component of ${service.name}`)
         const tokens = tokensOf(component)
         const own = fillDeep(component.service ?? {}, tokens, `components.yaml ${name}.service`) as Record<string, unknown>
-        if (/\$(?!\$)/.test(JSON.stringify(own).replaceAll("$$", ""))) throw new Refusal("OPS_INVALID", `components.yaml ${name}.service holds a single $; write $$ for a $ the container sees`)
+        if (/\$(?!\$)/.test(JSON.stringify(own).replaceAll("$$", ""))) throw new Refusal("INFRA_INVALID", `components.yaml ${name}.service holds a single $; write $$ for a $ the container sees`)
         const mounts = Object.entries(component.configs ?? {}).map(([rel, target]) => {
             let text: string
             try {
                 text = readFileSync(join(service.dir, rel), "utf8")
             } catch {
-                throw new Refusal("OPS_INVALID", `the config ${rel} of ${service.name} is not in ${service.dir}`)
+                throw new Refusal("INFRA_INVALID", `the config ${rel} of ${service.name} is not in ${service.dir}`)
             }
             files[rel] = fill(text, tokens, rel)
             const key = rel.replaceAll(/[^a-z0-9]+/gi, "_").toLowerCase()
@@ -302,19 +306,19 @@ export const renderService = (service: SharedService, selected: readonly string[
 }
 
 /** The images of the selected components, pinned by contexts/stack/pins.yaml. */
-export const serviceImages = (service: SharedService, selected: readonly string[], opsDir: string): Record<string, string> =>
-    resolveImages(Object.fromEntries(selected.map((name) => [name, service.components[name]?.image ?? { image: "", pin: "" }])), opsDir)
+export const serviceImages = (service: SharedService, selected: readonly string[], infraDir: string): Record<string, string> =>
+    resolveImages(Object.fromEntries(selected.map((name) => [name, service.components[name]?.image ?? { image: "", pin: "" }])), infraDir)
 
 /** The secret a service step reads from its environment: the gate's key. */
 export const SERVICE_KEY = "SERVICE_KEY" as const
 
-const noSwarm = (target: ServiceTarget): string => `[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run ${target.kind === "local" ? "docker swarm init" : "starci vps swarm init"} first" >&2; exit 7; }`
+const noSwarm = (target: ServiceTarget): string => `[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run ${target.kind === "local" ? "docker swarm init" : "starci vps up"} first" >&2; exit 7; }`
 
-/** The files `vps service up` writes under `base` before it redeploys (its `cmp -s` of each), for the read-only config drift of `host up --host`. */
+/** The files `vps up` writes under `base` before it redeploys (its `cmp -s` of each), for the read-only config drift of `vps up`. */
 export const serviceDesiredFiles = (service: SharedService, render: ServiceRender, base: string): DesiredFile[] => Object.entries(render.files).map(([rel, content]) => ({ path: `${base}/${rel}`, label: `${service.name}/${rel}`, content }))
 
 /**
- * `vps service up`: the shared network, the key as a swarm secret named by its hash, the files and the stack, deployed again only when a file or
+ * `vps up`: the shared network, the key as a swarm secret named by its hash, the files and the stack, deployed again only when a file or
  * the key changed. `base` is where the files go (/opt/starci/services/<name> on a server).
  */
 export const serviceUpPlan = (service: SharedService, target: ServiceTarget, render: ServiceRender, budget: ServiceBudget, model: ChosenModel | null, base: string): VpsPlan => {
@@ -335,7 +339,7 @@ export const serviceUpPlan = (service: SharedService, target: ServiceTarget, ren
         : []
     const name = target.kind === "local" ? "local" : target.server.id
     return {
-        verb: `service up ${service.name}`,
+        verb: `service ${service.name}`,
         server: name,
         steps: [
             {
@@ -366,14 +370,14 @@ export const serviceUpPlan = (service: SharedService, target: ServiceTarget, ren
             `memory budget: ${budget.rows.map((row) => `${row.component} ${String(row.memoryMb)}M`).join(", ")}; total limits ${String(budget.memoryMb)} MB (reservations ${String(budget.reserveMb)} MB); it holds about ${String(budget.needs.memoryMb)} MB once it serves and takes ${String(budget.needs.diskMb)} MB of disk`,
             ...(model === null ? [] : [`the model is ${model.variant.name}, ${model.variant.quantization}, ${String(model.variant.dimensions)} dimensions, manifest sha256 ${model.variant.digest}; the model service refuses to serve any other`]),
             ...(model?.reindex == null ? [] : [`FINDING (reindex acknowledged): ${model.variant.name} is not the catalog default; ${model.reindex}`]),
-            `apps call ${service.app.url} on the network ${service.network} with \`Authorization: Bearer <${service.app.key}>\`; an environment opts in with \`environments.<env>/<stack>.services.${service.name}\` and gets its copy of the key with \`starci vps service grant ${name === "local" ? "--local" : name} --service ${service.name} --app <path> --env <env> --execute\``,
+            `apps call ${service.app.url} on the network ${service.network} with \`Authorization: Bearer <${service.app.key}>\`; an environment opts in with \`environments.<env>/<stack>.services.${service.name}\` and gets its copy of the key with \`starci vps grant ${name} --service ${service.name} --app <path> --env <env> --execute\``,
         ],
     }
 }
 
-/** `vps service down`: removes the stack; the model volume, the network and the key's secret stay, so `up` again serves at once. */
+/** `vps down`: removes the stack; the model volume, the network and the key's secret stay, so `vps up` again serves at once. */
 export const serviceDownPlan = (service: SharedService, target: ServiceTarget): VpsPlan => ({
-    verb: `service down ${service.name}`,
+    verb: `down ${service.name}`,
     server: target.kind === "local" ? "local" : target.server.id,
     steps: [
         {
@@ -409,7 +413,7 @@ export interface Measured {
 }
 
 /**
- * The read-only capacity probe: the memory, CPUs and free disk the box has, the same sources `vps list` reads (/proc/meminfo, nproc, df), and the
+ * The read-only capacity probe: the memory, CPUs and free disk the box has, the sources (/proc/meminfo, nproc, df), and the
  * stacks and volumes that exist. On a server it reads the host; on the local swarm (Docker Desktop) the host is the Docker VM, read through a
  * throwaway container of `image` with no network.
  */
@@ -449,7 +453,7 @@ export interface RunningShared {
     readonly reserveCpus: number
 }
 
-/** What capacity `vps service up` always leaves to the apps (ops/vps.yaml services.capacity). */
+/** What capacity `vps up` always leaves to the apps (infra/vps/policy.yaml services.capacity). */
 export interface Keep {
     readonly memoryMb: number
     readonly cpus: number

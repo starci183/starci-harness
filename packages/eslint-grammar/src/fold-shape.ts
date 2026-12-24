@@ -481,7 +481,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "fold-shape": foldShape,
 }
 
-defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#FOLD-SHAPE")
+defineFamilyRules(rules, "contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

@@ -1,52 +1,8 @@
 # Lint and gates over a project
 
-Which machine judges which kind of fact in a project, where it runs, and which standard facts no machine judges yet.
-What each rule flags is its own documentation (the package's rule, the gate's code); this file only places them.
-Profiles, tiers and gate configuration are [policy/quality.yaml](../../policy/quality.yaml), the canon package of each
-stack is [policy/canon.yaml](../../policy/canon.yaml), the packages are [packages/README.md](../../packages/README.md),
-and the laws with their enforcers are [hfs/rules.yaml](../hfs/rules.yaml).
-
-## Where a check runs
-
-- **Runtime tier**: `starci check run` before a push, scoped to the changed packages below. It widens to every package when the diff touches an app-wide
-  configuration file every side reads (the root paths of the app-root declaration, manifest, lockfile and tool-config
-  slots of [hfs/slots.yaml](../hfs/slots.yaml) and any canon tool's config file, `cli/src/core/check/scope.ts`), so each
-  side's lint config loads and lints its whole package, and such a widened run is judged against the same run at its base,
-  with existing findings recorded separately (`cli/src/core/check/base-findings.ts`). Each package is judged against its workspace
-  dependencies as a consumer sees them: before its typecheck and lint, every dependency in its workspace (npm, yarn or
-  pnpm), transitively and dependencies first, whose manifest entries (`exports`, `main`, `module`, `types`) name a file not on disk is
-  restored from the build cache under its content key or built with its own `build` script. A dependency that cannot be
-  built is red with `CHECK_WORKSPACE_DEP_BUILD_FAILED` naming it, and holds the steps of the packages that import it
-  (`cli/src/core/check/workspace-deps.ts`).
-- **CI tier**: after the push, on main. Nobody waits for it unless `requireCi` lists the action.
-- **The app's own scripts**: hooks and CI steps the app wires (format check, stylelint, `starci app check`, green only with zero
-  error findings that the branch profile does not report), each under the
-  branch profile of the branch it judges (PROJECT-LINT-2). The harness does not call them; they run in the app's CI.
-
-An app may switch gates off for the whole app (PROJECT-LINT-4); every gate a row below names but hfs, secrets and db is then the app's to run.
-
-A profile picks the tiers' gates and its canon stacks. `be` and `fe` are a side repository's, `app` a one-repository
-app's (both sides), `lib` and `runtime` carry no canon. A workspace root is never typechecked as one project: the
-`typecheck` gate skips it and checks each member against its own `tsconfig.json`.
-
-## Packages and gates
-
-| machine | side | profiles | runs at | kind of fact |
-|---|---|---|---|---|
-| gate `secrets` | any | all | runtime (and `release push` on the pushed range) | no credential or unsealed secret in the tree; configured by `policy/security.yaml` |
-| gate `loosening` | any | all | runtime, over the whole tree | no inline disable, ts escape, skipped or focused test, swallowed failure or widened allowlist; exceptions only in `policy/loosening.yaml` |
-| gate `canon` | each changed package | `be`, `fe`, `app` | runtime | the package depends on its stack's canon package for every tool it configures, and the tool's config names it |
-| gate `typecheck` | each changed package with a `tsconfig.json` | all | runtime | the strict flags of `@starci/tsconfig` hold; types compile |
-| gate `lint` | each changed package with an ESLint config | all | runtime, over the changed files | whatever that package's ESLint config enables: the canon below, plus the grammar lint on the front end |
-| `@starci/eslint-canon-be` (enforcer `eslint-be`) | be | `be`, `app` | through `lint` | slot placement, tier direction and imports, naming, typing, persistence and transaction shape, error families, test shape, size budgets; reads [hfs/slots.yaml](../hfs/slots.yaml) |
-| `@starci/eslint-canon-fe` (enforcer `eslint-fe`) | fe | `fe`, `app` | through `lint` | the universal front-end law: slots, imports, function shape, i18n, the one library per concern of [stack/fe.yaml](../stack/fe.yaml), budgets; it names no grammar component |
-| grammar lint (enforcer `eslint-grammar`, the kind of every `starci-grammar/` rule; the rules are in `@starci/eslint-grammar`) | fe | `fe`, `app` | through `lint`, inside the app's ESLint config | calls to the selected grammar's component API: names, props, variants, sizes, tokens |
-| `@starci/stylelint-canon` (enforcer `stylelint`) | fe CSS | `fe`, `app` | `canon` checks the wiring; stylelint itself runs in the app's scripts | grammar tokens only; brand values only in the brand file |
-| `@starci/prettier-config` | both | `be`, `fe`, `app` | `canon` checks the wiring; the format check runs in the app's scripts | layout of the source text |
-| `@starci/jest-preset` | be | `be`, `app` | `canon` checks the wiring; the unit specs run in CI (`unit`), the world layers on request only, on a local machine (R12) | the unit test kit and its doubles |
-| app CLI `@starci/hfs` (enforcers `hfs`, `machine`) | the app root and both sides | apps | the app's scripts and CI (`starci app check`) | the tree against the slot manifest, `hfs.json`, generated contracts, catalogs, the import graph |
-| gate `sonar-new-code` (enforcer `sonar`) | each repository | `be`, `fe`, `app` | CI | coverage, duplication (message catalogs excluded from duplication only) and issues of new code |
-| gates `unit`, `build` | each repository | per profile | CI | the unit suite and the build; the integration, e2e and contract specs run in no workflow and only on request (R12, [cicd.md](cicd.md) "Triggers and what runs") |
+What an app may adjust in its gates, how a fact moves to a machine, and which standard facts no machine judges yet.
+Which gate runs where and which machine judges which kind of fact is [checks/README.md](../checks/README.md); the packages are
+[packages/README.md](../../packages/README.md), and the laws with their enforcers are [hfs/rules.yaml](../hfs/rules.yaml).
 
 ## Facts no machine checks yet
 
@@ -60,14 +16,20 @@ Each leaves this list the day a machine checks it.
 - **Interface decisions.** Which component, rank, ramp step, state coverage and composition a screen uses
   ([contexts/ui](../ui/README.md)); [ui/proof/thresholds.yaml](../ui/proof/thresholds.yaml) holds the numbers a
   proof gate would read, and no gate of this repository runs it.
-- **Work record shape.** The schema and fields of a brand, shell or resource record of [work.md](work.md); no check reads
-  them beyond the paths slot `app.starciwork` admits.
+- **Work record shape.** The schema and fields of a brand record of [work.md](work.md); no check reads
+  them beyond the paths slots `app.starcistacks.concepts` and `app.starcistacks.writing` admit.
 - **Who writes which part of the Work.** PROJECT-WORK-5 in [work.md](work.md), held by review.
 - **The `hfs.json` profile key.** Its spelling and default are PROJECT-1 in [README.md](README.md); no check refuses
   a profile under another key.
 - **Pins.** That an app's `@starci/*` and shared dependencies sit at the versions of [stack/pins.yaml](../stack/pins.yaml):
   no harness gate compares them (`starci app check` compares them with the copy @starci/hfs bundles, and `starci-harness`
   with the version of the CLI that runs it).
+- **A unit spec beside every logic-role file, over the whole tree** (R47, R281): the pre-commit check holds new files, and
+  eslint and coverage the tree, gates PROJECT-LINT-4 lets an app switch off while its product is not settled.
+- **A pinned previous copy of a published contract** (R177): whether a contract is published is not in the tree.
+- **A concept for every folder a task touches** (PROJECT-WORK-7 in [work.md](work.md)): no law requires one.
+- **A CHANGELOG section per published package** (CONTRIB-20): review holds it: `release publish` asks for no section.
+- **A gallery shot per UI round** (R395): nothing couples gallery coverage to a UI change.
 - **The setup commands of a contract.** That a contract carries them (PROJECT-2 in [README.md](README.md)) is its
   author's duty; the clean verify only shows their absence as a red check, and the project keeps no persistent list
   of them yet.
@@ -75,6 +37,8 @@ Each leaves this list the day a machine checks it.
 ## PROJECT-LINT-1 A fact a machine can decide moves to the machine
 
 A fact of a broad recurring class that a machine can decide (CONTRIB-10) is checked once by the machine that owns it.
+A check of a law that requires something to exist refuses its absence as well as a wrong one: a check that judges only what
+exists lets work pass the law by not making the thing, or by putting it elsewhere.
 PROJECT-LINT-8 assigns code patterns and front-end checks to lint and checks, and back-end behaviour to tests. A rule moves into the package or gate that owns
 its kind (the placement test of [code/fe](../code/fe/README.md#fe-rule-ownership-the-placement-test-puts-each-requirement-and-its-check-with-one-owner) decides
 which), its law is added to [hfs/rules.yaml](../hfs/rules.yaml) with the enforcer, the pattern section cites the rule
@@ -100,7 +64,7 @@ branch is refused like naming it. A branch takes its own entry, else every patte
 the stricter mode. The branch name alone decides, so a hook and CI agree; an upstream or a merge target never does.
 
 - **What may be lowered.** Only the polish gates `lint`, `sonar` and `codecov`, on a branch `branchProfiles` of
-  [policy/loosening.yaml](../../policy/loosening.yaml) allows. `hfs` and the safety gates `types`, `wiring`, `db`, `secrets`,
+  [contexts/checks/loosening.yaml](../checks/loosening.yaml) allows. `hfs` and the safety gates `types`, `wiring`, `db`, `secrets`,
   `format` and `test` block on every branch, and the default branch (`main`, `master` or `ci.github.defaultBranch`) is never
   declared, by its name or by a pattern that matches it: it always runs the full gate. A declaration that breaks either is `HFS_BRANCH_PROFILE_INVALID` (R378), a hard
   blocker, and lowers nothing.
@@ -173,14 +137,14 @@ gates:
   `starci app check --profile` lists every gate with its mode.
 - **Release to production.** The release gate drops the rows of a gate declared off, but the `build` rows always run: an image cannot be made without a build. the deps gate always runs on a push of
   `main` or of a `v*` tag, since a pin npm cannot serve breaks the release build; elsewhere it follows its gate.
-- **The default.** An app that declares nothing runs every gate. What a project may switch off at all is `optionalGates` of [policy/loosening.yaml](../../policy/loosening.yaml), which its
+- **The default.** An app that declares nothing runs every gate. What a project may switch off at all is `optionalGates` of [contexts/checks/loosening.yaml](../checks/loosening.yaml), which its
   overlay may narrow and never widen. A gate switched off is a decision of the app's owner, recorded in its declaration with the reason; turning it on is deleting its entry.
 
 ## PROJECT-LINT-3 A project extends the law through its ext folder
 
 A project's own laws (the shape of one of its packages, a schema its specs follow, a naming rule of its modules, a generated file that must be
 fresh) belong to the project, never to the generic harness: the harness only runs them. They live in one place, the folder `ext/` at the app
-root (slot `app.ext`), with rule implementations under `ext/rules/`, and the words and business rules they hold are written in the project's `.starciwork/concepts`. There is no
+root (slot `app.ext`), with rule implementations under `ext/rules/`, and the words and business rules they hold are written in the project's `.starcistacks/concepts`. There is no
 extension point inside a package: a rule reaches a package by naming its paths. Outside `ext/` a repository keeps no check, lint rule or
 lint plugin of its own (R103).
 
@@ -210,7 +174,7 @@ API 1 can still read existing declarations in `ext/hfs/`, `ext/checks/` and `ext
 Move the file and change its declaration together, with a single entry per check.
 
 - **The manifest declares everything.** `ext/manifest.json` (`starci/project-ext`, `packages/hfs/runtime/scripts/lib/project-ext.mts`) holds
-  `api`, the extension API version the folder targets, `rules`, `checks`, `packages` and `secretTargets` (the sealed files outside the stack that `starci app secret --ext <id>` writes, [stacks.md](stacks.md) PROJECT-STACKS-5, R429). Every rule carries an `id` (`APP-SHAPE-1`), a finding `code`, a
+  `api`, the extension API version the folder targets, `rules`, `checks`, `packages` and `secretTargets` (the sealed files outside the stack that `starci app secret --ext <id>` writes, [secrets.md](secrets.md) PROJECT-STACKS-5, R429). Every rule carries an `id` (`APP-SHAPE-1`), a finding `code`, a
   `severity` (`error` or `warning`), its `doc` (a file below `ext/` or an https link), `appliesTo` (app-relative globs that start at a named
   folder: the paths the rule judges) and exactly one engine:
   - `hfs`: a file of `ext/rules/hfs/` whose default export is `(context) => findings`. `starci app check` runs it over the tracked files `appliesTo`
@@ -301,7 +265,7 @@ A finding with no fix yet may be exempted, for a short time, by an exception:
 
 ## PROJECT-LINT-6 Lint has zero errors; a rule that catches a bug is an error, a style rule a warning
 
-The owner's decision (owner 2026-11-25): an app lands with **zero lint errors**, and a lint error is only what catches a real bug or holds
+The owner's decision: an app lands with **zero lint errors**, and a lint error is only what catches a real bug or holds
 the architecture. Every rule of the canon packages (`@starci/eslint-canon-be`, `@starci/eslint-canon-fe`) ships at one level, which the
 factory asserts and no repository can change:
 
@@ -390,6 +354,6 @@ a business assertion into a project script to bypass a disabled suite is outside
 ## Read with
 
 [README.md](README.md) (the profiles a project picks), [anatomy.md](anatomy.md) (the packages each gate judges),
-[work.md](work.md) (the Work facts listed above), [stacks.md](stacks.md), [edition.md](edition.md)
+[work.md](work.md) (the Work facts listed above), [stacks.md](stacks.md), [production.md](production.md)
 (what the one edition runs), [check-cache.md](check-cache.md) (the committed result
 cache of `app check` and unit coverage).

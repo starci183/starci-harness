@@ -18,6 +18,7 @@ import { found, readJson, readText } from './read.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import type { Parsed, Repo, Ts } from './rule-types.mjs';
 import { sideDeclared } from '../project-sides.mjs';
+import { slash } from '../../lib/path-key.mjs';
 
 const MONO_WORKSPACES = 'HFS_MONO_WORKSPACES';
 const MONO_FE_WORKSPACE = 'HFS_MONO_FE_WORKSPACE';
@@ -161,7 +162,7 @@ const typescriptFor = (repoRoot: string) => loadTypescript(repoRoot, HERE);
 function aliasesOf(ts: Ts, dir: string) {
   const file = path.join(dir, 'tsconfig.json');
   if (!fs.existsSync(file)) return [];
-  const read = ts.readConfigFile(file, ts.sys.readFile);
+  const read = ts.readConfigFile(slash(file), ts.sys.readFile);
   if (read.error) return [];
   const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, dir);
   return Object.keys(parsed.options.paths ?? {}).map((key) => (key.endsWith('*') ? { prefix: key.slice(0, -1), exact: false } : { prefix: key, exact: true }));

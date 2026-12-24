@@ -38,15 +38,15 @@ pins:
     source: packages/event-stream/package.json
     why: 'the one server-sent-events client of every front end (fe-stack event-stream): the transport client layer (modules/api/sse/clients) creates one instance for the app with the bearer token source and the stream operations follow on it; it carries Last-Event-ID resume, the capped doubling backoff, the heartbeat timeout, the single 401 renewal and the useSWRSubscription adapter, so no app keeps a hand-written reader.'
   '@starci/next-data':
-    version: 0.2.3
+    version: 0.2.4
     group: starci
     install: registry
     side: fe
     source: packages/next-data/package.json
     why: 'the SWR data helpers of every front end (fe-stack data): pollingRestart, the viewer and tenant key helpers, viewerSwrConfig and the viewer cache; each operation hook stays in the app and the package holds no component.'
   '@starci/grammar':
-    version: 0.64.125
-    range: '~0.64.125'
+    version: 0.64.127
+    range: '~0.64.127'
     group: starci
     install: registry
     side: fe
@@ -84,14 +84,14 @@ pins:
     source: packages/eslint-grammar/package.json
     why: 'the StarCi Grammar component API lint, one package for every family (every renderer, prop and anatomy rule and the Fragment law), versioned with @starci/grammar; front ends compose it after the universal FE canon.'
   '@starci/stylelint-canon':
-    version: 2.10.3
+    version: 2.10.4
     group: starci
     install: registry
     side: fe
     source: packages/stylelint-canon/package.json
     why: 'the front-end stylelint canon: no-class-selector refuses a compound class selector (`div.card`); the brand layer accepts `--font-sans` and `--font-mono`; status-contrast measures the HeroUI soft pairs per theme; brand-layer-shape reads the shared :root,.light,.dark block and the info soft pair; appTokens come from loadAppTokens(import.meta.url) for the managed one-line stylelint.config.mjs; a brand package declares its app palette prefix (`starci.brand.prefix` of its package.json) and its brand.css publishes colour tokens under it, which palette-owner keeps out of every other stylesheet.'
   '@starci/tsconfig':
-    version: 2.1.3
+    version: 2.1.4
     group: starci
     install: registry
     side: both
@@ -103,21 +103,21 @@ pins:
     side: both
     source: packages/prettier-config/package.json
   '@starci/jest-preset':
-    version: 2.12.8
+    version: 2.12.9
     group: starci
     install: registry
     side: be
     source: packages/jest-preset/package.json
     why: 'the Jest preset of a back end: the world runner runs the integration and e2e files on the workers the app declares (`tests.<kind>.workers` of .starcistacks/application-stacks.yaml, one when absent; an exclusive spec runs alone after the parallel batch), each in its own process bound to one data slot of the test world (STARCI_TEST_WORLD_SLOT), and skips a file whose inputs (the spec and its import closure, the be source tree, the world declaration, the lockfile, the stack definition, the test-world and preset versions) are unchanged since its last green run, reporting it cached (records in .starcistacks/cache/test/<kind>/); an app has the same sequence and cache on cache-runner.js, and reads test-world state protocol 2 only: it pairs exactly with @starci/test-world, and any other state file is JEST_PRESET_WORLD_PAIR_MISMATCH. The unit run writes the lcov Sonar and Codecov import (services only); the integration, e2e and contract projects run every spec file in a worker process of its own (world-runner.cjs), so a process-global framework registry (@nestjs/graphql type metadata) never leaks between e2e files; it ships the unit kit (mockEntityManager, fakeTransaction, fakeQueryBuilder, queueQueryBuilders, fakeIds, FakeClock, Outcome matchers) and the recordingOutbox claim side.'
   '@starci/test-world':
-    version: 2.2.7
+    version: 2.2.8
     group: starci
     install: registry
     side: be
     source: packages/test-world/package.json
     why: 'the shared e2e library of every back end (R47, R48), a devDependency of every back end: the warm stack behind toxiproxy, the network-edge fakes, the Nest boot, the typed useTestWorld handle, useSandbox for contract specs and the outage lock. A fake declared https (defineHttpFake) serves TLS with the run''s ephemeral in-memory fake CA and publishes its PEM as w.fake.<name>.ca for the app''s own client to trust; verification is never turned off. The mail sink is real own infra (stacks.mail: the stack mailpit, one container per data slot, SMTP behind toxiproxy and its API read directly; world.mail lists, reads and waits for what the app sent, world.mail.refuse(sender|recipient|authentication) makes the sink refuse with a status, and world.infra.<svc>.stall() leaves a client waiting; a stack mail service is never faked, so an smtp fake beside it is refused by R47). Change data capture is real own infra (stacks.debezium with stacks.postgresql.logicalReplication and stacks.redis: WAL, one Debezium Server per slot, a Redis stream; world.infra.debezium cut, restore, restart, drain; never faked, R47). Kafka is real own infra (the one digest-pinned apache/kafka KRaft image, a broker listener and proxy per slot, slot-prefixed topics, consumer groups and client ids) and Postgres is schema-per-context (a schema and a login role per context in a shared database). Each worker has its own data slot (<ns>_w<k>) with its own databases, Keycloak realm, leased Redis DB, bucket/collection/topic prefixes, fakes host, toxiproxy proxies and outage lock; a run provisions the workers its selected kinds declare in .starcistacks/application-stacks.yaml (one when absent, at most 8), or STARCI_TEST_WORLD_WORKERS when asked for, and state file protocol 2 pairs exactly with @starci/jest-preset (TEST_WORLD_PAIR_MISMATCH otherwise). A modules world boots real peer apps beside its modules, world.apps.<name>.during(fn) is the outage of a peer app, w.keycloak.clientSecret(client) answers the run-generated secret of a confidential realm client, world.keycloak.events/sessions read the realm user events and live sessions, world.infra.postgresql.connection(name) takes one database connection down while the others serve, and world.resolve and scope.resolve take any Nest token. Every path a declaration names (`stack`, seeds, the realm, Dockerfiles) resolves from the app root (the directory of hfs.json); the globalSetup registers the path aliases as TypeScript resolves them. Its CLI main is exported at ./cli for starci app stack.'
   '@starci/ai-router':
-    version: 0.10.4
+    version: 0.10.5
     group: starci
     install: registry
     side: be
@@ -139,28 +139,28 @@ pins:
     why: 'the sign-in of every app: the NestJS module (EdDSA access tokens with a multi-key JWKS, passwords, pluggable sign-in providers with state and PKCE: Google, GitHub; rotating refresh sessions, the sign-in budget, the refresh cookie) at ./server, the complete OIDC client of the identity provider (discovery, JWKS, verifier, Keycloak broker and admin) with the issuer presets (Keycloak, Google ID tokens, GitHub Actions OIDC) at ./oidc, the front-end clients and React bindings, the door contracts and test doubles with the fake issuer; the one importer of the identity libraries, reached by a back end only through integrations/passport; @starci/jest-preset compiles it as an ESM-only dependency.'
 
   '@starci/object-storage':
-    version: 0.3.5
+    version: 0.3.6
     group: starci
     install: registry
     side: be
     source: packages/object-storage/package.json
     why: 'object storage of a back end: a NestJS module and the ObjectStorage port over S3-compatible storage (presigned PUT and GET that sign the content type and size, head, get, put, list, whole-bucket key listing, delete, bucket setup, size and content-type limits, coded errors), with @starci/object-storage/testing for its specs; the only importer of @aws-sdk/client-s3 and @aws-sdk/s3-request-presigner (R331).'
   '@starci/mail':
-    version: 0.3.3
+    version: 0.3.4
     group: starci
     install: registry
     side: be
     source: packages/mail/package.json
     why: 'outgoing mail of a back end: a NestJS module and the Mailer port over SMTP (connect, greeting, socket and total timeouts, STARTTLS required by default, recipient, message and attachment checks, a shared SMTP target policy, coded errors, typed escaping render helpers returning { subject, text, html }), with @starci/mail/testing for its specs; the only importer of nodemailer (R90).'
   '@starci/seed':
-    version: 0.3.4
+    version: 0.3.5
     group: starci
     install: registry
     side: both
     source: packages/seed/package.json
     why: 'the data standard of a project: the StoreAdapter and DriverAdapter ports, one export written to several copies, the copy contract and the line protocol, with the store and driver contract suites (./testing) and the git driver (./git, with renderStandard and runStandardAdapter, the adapter of a standard that keeps raw/: R434); the starter back end implements StoreAdapter for its database in integrations/seed, the one importer of the package (R426, R90), and imports only its types.'
   '@starci/gallery':
-    version: 0.1.71
+    version: 0.1.73
     group: starci
     install: registry
     side: fe
@@ -174,7 +174,7 @@ pins:
     source: packages/bus/package.json
     why: 'the typed event bus of a back end: in-process EventEmitter2 or NATS JetStream, reached only through platform/event-bus or integrations/bus (R90).'
   '@starci/hfs':
-    version: 6.18.78
+    version: 6.18.81
     group: starci
     install: registry
     side: both
@@ -536,16 +536,6 @@ pins:
     group: ui
     side: fe
     why: 'the base of the one application icon set (fe-stack icons, with @starci/heroicons for the glyphs it lacks); eslint-grammar (icon.mjs) admits @heroicons/react/24/outline and /16/solid.'
-  '@dicebear/core':
-    version: 10.4.0
-    group: ui
-    side: fe
-    why: 'runtime dependency of @starci/grammar for its seeded circle avatars; apps use the Avatar seed prop and never declare or import @dicebear/*; pinned with @dicebear/styles.'
-  '@dicebear/styles':
-    version: 10.4.0
-    group: ui
-    side: fe
-    why: 'runtime dependency of @starci/grammar supplying its fixed avatar DNA style; apps use the Avatar seed prop and never declare or import @dicebear/*; pinned with @dicebear/core.'
   'next-themes':
     version: 0.4.6
     group: ui
@@ -688,20 +678,20 @@ pins:
     side: be
     why: 'the Apollo driver of @nestjs/graphql; the example app resolution on 2026-10-13. Stays on 13.x with @nestjs/graphql (accepted advisory, major deferred to alpha.19).'
   '@aws-sdk/client-s3':
-    version: 3.1150.0
+    version: 3.1194.0
     group: framework
     side: be
-    why: 'the S3 transport inside @starci/object-storage, the one ObjectStorage adapter (MinIO, S3, Spaces), which depends on it at exactly this version and which no app file imports; 3.1150.0 is the release of 2026-10-12.'
+    why: 'the S3 transport inside @starci/object-storage, the one ObjectStorage adapter (MinIO, S3, Spaces), which depends on it at exactly this version and which no app file imports; 3.1194.0 is the release of 2026-12-18.'
   '@aws-sdk/s3-request-presigner':
-    version: 3.1150.0
+    version: 3.1194.0
     group: framework
     side: be
     why: 'signs the presigned PUT and GET inside @starci/object-storage locally, the same release as client-s3; no app file imports it.'
   nodemailer:
-    version: 10.1.7
+    version: 10.6.8
     group: framework
     side: be
-    why: 'the SMTP client inside @starci/mail, which depends on it at exactly this version and which no app file imports; 10.1.7 is the release of 2026-10-18.'
+    why: 'the SMTP client inside @starci/mail, which depends on it at exactly this version and which no app file imports; 10.6.8 is the release of 2026-12-19.'
   '@apollo/server':
     version: 5.5.1
     group: framework

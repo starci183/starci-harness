@@ -73,10 +73,10 @@ void test("reapTemp respects dry-run, age threshold, active _runs/*.json cwds, a
     const root = mkdtempSync(join(tmpdir(), "starci-temp-reap-"))
     try {
         const fakeTemp = join(root, "temp")
-        const slotRoot = join(root, "slots")
+        const lanesRoot = join(root, "slots")
         const protectedTarget = join(root, "protected-target")
         mkdirSync(fakeTemp, { recursive: true })
-        mkdirSync(join(slotRoot, "_runs"), { recursive: true })
+        mkdirSync(join(lanesRoot, "_runs"), { recursive: true })
         mkdirSync(protectedTarget, { recursive: true })
         writeFileSync(join(protectedTarget, "precious.txt"), "intact")
 
@@ -90,12 +90,12 @@ void test("reapTemp respects dry-run, age threshold, active _runs/*.json cwds, a
         const staleFile = join(fakeTemp, "ctxprobe-old.tmp")
         writeFileSync(staleFile, "probe")
 
-        // 3. Active run directory recorded in <slotRoot>/_runs/99999.json (nested cwd).
+        // 3. Active run directory recorded in <lanesRoot>/_runs/99999.json (nested cwd).
         const activeDir = join(fakeTemp, "hfs-active-1")
         const activeSub = join(activeDir, "app")
         mkdirSync(activeSub, { recursive: true })
         writeFileSync(
-            join(slotRoot, "_runs", "99999.json"),
+            join(lanesRoot, "_runs", "99999.json"),
             JSON.stringify({
                 pid: 99999,
                 startMs: Date.now(),
@@ -122,7 +122,7 @@ void test("reapTemp respects dry-run, age threshold, active _runs/*.json cwds, a
         const dry = reapTemp({
             tempDir: fakeTemp,
             ageMinutes: 60,
-            slotRoot,
+            lanesRoot,
             nowMs: futureNowMs,
             execute: false,
         })
@@ -141,7 +141,7 @@ void test("reapTemp respects dry-run, age threshold, active _runs/*.json cwds, a
         const exec = reapTemp({
             tempDir: fakeTemp,
             ageMinutes: 60,
-            slotRoot,
+            lanesRoot,
             nowMs: futureNowMs,
             execute: true,
         })

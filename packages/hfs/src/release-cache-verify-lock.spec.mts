@@ -89,7 +89,7 @@ test('a red or unreadable nightly verify never refuses the release check: it run
   assert.match((green.lines ?? []).join('\n'), /diff-only against the committed cache; cache verify {3}green/u);
 });
 
-test('--fresh reads no verify and runs fresh; --full no longer means fresh: it changes nothing and says so', async (t) => {
+test('--fresh reads no verify and runs fresh', async (t) => {
   const greenRuns = { status: 0, stdout: JSON.stringify([run(2, 'success', '2026-11-03T00:00:00Z')]) };
   const asked = contextOf(t, greenRuns);
   const fresh = await gate(asked.ctx, { fresh: true });
@@ -97,10 +97,6 @@ test('--fresh reads no verify and runs fresh; --full no longer means fresh: it c
   assert.deepEqual(asked.asked, [], 'an explicit --fresh asks gh nothing');
   assert.deepEqual(fresh.data!.cache, { use: 'fresh', because: 'asked', verify: null });
   assert.match((fresh.lines ?? []).join('\n'), /fresh \(--fresh\): the app-check row runs `app check --env prod --fresh`/u);
-  const full = await gate(contextOf(t, greenRuns).ctx, { full: true });
-  assert.equal(full.ok, true);
-  assert.equal((full.data!.cache as { use: string }).use, 'diff', '--full alone reuses the trusted cache');
-  assert.match((full.lines ?? []).join('\n'), /--full changes nothing: the release check always runs every row, and it no longer means --fresh/u);
 });
 
 test('every gate row reads the warm cache by default, and only a fresh run gives the app-check row --fresh', () => {

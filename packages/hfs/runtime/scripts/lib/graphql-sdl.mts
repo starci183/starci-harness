@@ -44,7 +44,7 @@ export function tokenize(source: string): Token[] {
     const char = source.charAt(index);
     if (char === '#') {
       index = commentEnd(source, index);
-    } else if (/[\s,﻿]/.test(char)) {
+    } else if (/[\s,\uFEFF]/.test(char)) {
       index += 1;
     } else if (source.startsWith('...', index)) {
       tokens.push({ kind: 'spread', value: '...' });

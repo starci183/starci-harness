@@ -9,20 +9,17 @@ Preview one actual color value as content, with an accessible name; or let a per
 
 ## Choose
 
-Choice `color-swatch.choose.role`: what the color means.
+Which component: [pick/choose/color-swatch.role](../pick/choose/color-swatch.role.yaml) `color-swatch.choose.role`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| value | a palette, material sample or color specification reports an actual value | `ColorSwatch` with the data `color` and an accessible `label`, beside visible name and value copy | the preview reports the actual value; the words remain available without color perception |
-| state | color communicates an operational outcome or category | the existing `Badge`, `StatusDot` or state carrier with its semantic tone | status keeps words and a non-color cue |
-| pick | a person chooses a colour (a tenant's brand accent, a label colour) | `ColorPicker`: one 40 field, the swatch button at its start and the hex as editable text; the swatch opens the vendor's colour area, hue slider and the app's `presets` | the value is any `#RRGGBB`; `onValueChange` hands canonical capitals |
+- **`ColorSwatch`** reports the actual value; the visible name and value beside it stay available without colour perception.
+- **`ColorPicker`** is one 40 field, the swatch button at its start and the hex as editable text; the swatch opens the vendor's colour area, hue slider and the app's
+  `presets`. The value is any `#RRGGBB`; `onValueChange` hands canonical capitals.
 
-Choice `color-swatch.choose.specimen`: how a brand kit presents an approved specimen or an example slot. The first row that applies wins.
+A brand kit's approved specimen or example slot: [pick/recognise/color-swatch.specimen](../pick/recognise/color-swatch.specimen.yaml) `color-swatch.choose.specimen`. Their props, each a discriminated `kind` union
+(`NoChildren`), with `isLoading`:
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| specimen | an approved logo lockup (`kind: "artwork"`) or typography sample with diacritics (`kind: "type"`) | `SpecimenCard` (`kind: "artwork"` with `artwork`, `label`, `artworkInk`, `caption` \| `kind: "type"` with `glyph`, `sample`, `marks`, `label`; `isLoading`) | type: discriminated `kind` union (`NoChildren`) |
-| placeholder | an explicitly tagged example slot showing where a customer mark or story format will sit | `PlaceholderSlot` (`kind: "mark"` with `label`, `tag` \| `kind: "card"` with `tag`, `eyebrow`, `meta`, `headline`, `summary`, `footnote`; `isLoading`) | type: discriminated `kind` union (`NoChildren`) |
+- **`SpecimenCard`**: `kind: "artwork"` with `artwork`, `label`, `artworkInk`, `caption`; `kind: "type"` with `glyph`, `sample`, `marks`, `label`.
+- **`PlaceholderSlot`**: `kind: "mark"` with `label`, `tag`; `kind: "card"` with `tag`, `eyebrow`, `meta`, `headline`, `summary`, `footnote`.
 
 ## Anatomy and states
 

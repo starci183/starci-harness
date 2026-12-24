@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { main } from './main.mjs';
-import { bundledPresets, renderRepo } from '../sync/index.mjs';
+import { bundledPresets, renderRepo } from '../managed/index.mjs';
 import { nativeCommand, orchestrateWith, outcomeStep } from './fixtures/orchestrate.mts';
 
 const HARNESS = { version: '1.1.0-alpha.3' };
@@ -107,7 +107,7 @@ test('check --staged is the pre-commit guard alone', async (t) => {
   fs.writeFileSync(path.join(root, 'hfs.json'), '{}\n');
   const unreadable = await run(['check', '--staged'], { cwd: root });
   assert.equal(unreadable.code, 2, 'a declaration nobody can read renders no template: the guard stops, it does not pass');
-  assert.match(unreadable.err, /^HFS_SYNC_HFS_INVALID: /);
+  assert.match(unreadable.err, /^HFS_MANAGED_HFS_INVALID: /);
 });
 
 test('the pre-commit guard refuses a managed file that differs from its template and prints the lines to edit, and writes nothing', async (t) => {
@@ -122,7 +122,7 @@ test('the pre-commit guard refuses a managed file that differs from its template
   fs.writeFileSync(properties, drifted);
   const found = await run(['check', '--staged'], { cwd: root });
   assert.equal(found.code, 1);
-  assert.match(found.out, /^HFS_SONAR_CONFIG sonar-project\.properties differs from its template; apply the diff$/m);
+  assert.match(found.out, /^HFS_SONAR_CONFIG sonar-project\.properties differs from its template; apply the diff \(harness contexts\/update\/app\/take-version\.md\)$/m);
   assert.ok(found.out.includes(`\n      -sonar.cpd.exclusions=hand/**\n      +${wanted}\n`), found.out);
   assert.equal(fs.readFileSync(properties, 'utf8'), drifted, 'the check writes nothing');
 });

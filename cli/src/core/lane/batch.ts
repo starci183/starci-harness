@@ -26,7 +26,7 @@ import type { GroupGate, LaneCandidate, PackageAt, PackageBump, SkippedLane } fr
 import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
- * `starci lane batch`: batch landing, a merge queue over the lanes that passed their own gate (owner 2026-12-18). Off unless `devSync.laneBatch.enabled`
+ * `starci lane batch`: batch landing, a merge queue over the lanes that passed their own gate. Off unless `devSync.laneBatch.enabled`
  * of this machine's settings is true; `lane gate` never reads the setting and never runs this code.
  *
  * 1. Collect: the ready lanes of the repository's worktrees in the lanes folder (pushed at HEAD by their green `lane gate --push`, clean, not landed), at most maxLanes.
@@ -38,7 +38,7 @@ import { worktreeGit } from "../worktree/worktree-turn.js"
  *    (raise-pins.ts), its changelog sections (merged by the union merge of .gitattributes) folded into one section.
  * 4. Gate once: `starci lane gate <batch> [--push]` on the batch branch, the very gate a lane runs at its level. Green lands the batch on the land branch as it is
  *    (fast-forward, under the dev lock, with the dev publish, dev sync, CI watch and lane cleanup of a lane landing). Red halves the batch, each half on its own
- *    branch and gate, at most maxParallelGates at once, until the failing lanes are isolated; they are reported and not landed, the rest land.
+ *    branch and gate until the failing lanes are isolated; they are reported and not landed, the rest land.
  *    When the land branch moved while the group gated, the group is rebuilt on its newest commit (the lanes merged again, the bump recomputed against it)
  *    and re-checked as a lane landing re-checks (`recheckMoved`), then pushed; a push refused because it moved again repeats that, LAND_PUSH_TRIES at most.
  *    A lane that no longer merges with the moved land branch is dropped from that landing and reported LANE_LAND_CONFLICT with its files; the rest land.
@@ -137,7 +137,7 @@ export const readCandidates = async (main: string, dir: string, into: string): P
     return found
 }
 
-/** The message of a lane's merge commit on a batch branch: the lane, the batch, its branch and sha, and its Landed-lane trailer (lane status and the CI watch read it). Pure. */
+/** The message of a lane's merge commit on a batch branch: the lane, the batch, its branch and sha, and its Landed-lane trailer (the CI watch reads it). Pure. */
 export const batchMergeMessage = (stamp: string, batch: string, lane: { readonly lane: string; readonly branch: string; readonly sha: string }, into: string): string =>
     [`land lane ${lane.lane} onto ${into} in ${batch} (${stamp})`, "", `- ${lane.lane} (${lane.branch} ${lane.sha})`, "", `${LANDED_TRAILER}: ${lane.lane} ${lane.sha}`].join("\n")
 
@@ -386,7 +386,8 @@ const afterLanding = async (group: BatchGroup, landed: GroupLanded, given: { rea
                 const done = await deps.publish(group.worktree, landed.sha, say)
                 published = done.published
                 const failed = done.failed.map((failure) => `${failure.package}@${failure.version} (${failure.reason})`)
-                say(`dev publish: ${published.length === 0 && failed.length === 0 ? "the landing changed no published package" : [published.length === 0 ? "" : `published ${published.join(", ")}`, failed.length === 0 ? "" : `FAILED ${failed.join("; ")}: run starci npm publish-dev --execute in the harness checkout once fixed`].filter((part) => part !== "").join("; ")}`)
+                const parts = [...(published.length === 0 ? [] : [`published ${published.join(", ")}`]), ...(failed.length === 0 ? [] : [`FAILED ${failed.join("; ")}: run starci npm publish-dev --execute in the harness checkout once fixed`])]
+                say(`dev publish: ${parts.length === 0 ? "the landing changed no published package" : parts.join("; ")}`)
             } catch (error) {
                 say(`dev publish: starci npm publish-dev failed (${firstLine(error)}): run starci npm publish-dev --execute in the harness checkout`)
             }
@@ -490,7 +491,7 @@ export const runLaneBatch = async (given: { readonly main: string; readonly dir:
             // A group that is not green never lands: its halves, if the search splits it, are merged and gated in worktrees of their own.
             if (result.verdict !== "green") await drop(group.worktree)
             return result
-        }, given.settings.maxParallelGates)
+        })
         // A green group the search holds (green alone, red together) does not land in this run.
         const landing = new Set(found.green.map((green) => groups.get(green.path)?.worktree))
         for (const group of groups.values()) if (!landing.has(group.worktree)) await drop(group.worktree)
@@ -561,7 +562,7 @@ const laneList = (flag: string | undefined): string[] | undefined => (flag === u
 
 export const laneBatchVerb = defineVerb({
     path: ["lane", "batch"],
-    summary: "batch landing, a merge queue (off unless devSync.laneBatch.enabled of the local settings is true; refused LANE_BATCH_OFF otherwise): take the lanes of this repository in the lanes folder that passed their own gate (pushed at HEAD by lane gate --push, clean, not landed; --ungated also takes committed lanes that did not pass their own gate; --lanes narrows them), at most laneBatch.maxLanes, oldest first; merge them into a branch <prefix>batch-<n> from origin/<land branch> with git merge --no-ff (one revertible merge commit per lane; a lane that does not merge is left out and reported); give each published package it changes ONE version step above the land branch's (pins a lane raised kept equal, changelog sections folded into one); run lane gate on the batch branch once, the same gate at the same level; green lands it as it is (fast-forward under the dev lock, with the dev publish, dev sync, CI watch and lane cleanup of a lane landing); red halves the batch, each half on its own branch and gate, at most laneBatch.maxParallelGates at once, until the failing lanes are isolated: they are reported and not landed, the rest land; lane gate itself is unchanged",
+    summary: "batch landing, a merge queue (off unless devSync.laneBatch.enabled of the local settings is true; refused LANE_BATCH_OFF otherwise): take the lanes of this repository in the lanes folder that passed their own gate (pushed at HEAD by lane gate --push, clean, not landed; --ungated also takes committed lanes that did not pass their own gate; --lanes narrows them), at most laneBatch.maxLanes, oldest first; merge them into a branch <prefix>batch-<n> from origin/<land branch> with git merge --no-ff (one revertible merge commit per lane; a lane that does not merge is left out and reported); give each published package it changes ONE version step above the land branch's (pins a lane raised kept equal, changelog sections folded into one); run lane gate on the batch branch once, the same gate at the same level; green lands it as it is (fast-forward under the dev lock, with the dev publish, dev sync, CI watch and lane cleanup of a lane landing); red halves the batch, each half on its own branch and gate beside the others until the failing lanes are isolated: they are reported and not landed, the rest land; lane gate itself is unchanged",
     effect: "remote",
     roles: WRITERS,
     schema: "starci/lane-batch",
@@ -573,8 +574,8 @@ export const laneBatchVerb = defineVerb({
         keep: { kind: "boolean", summary: "with --land: keep each landed lane's worktree (default: removed as lane gate --land removes it)" },
         into: { kind: "string", summary: "the branch to merge from and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev)" },
         prefix: { kind: "string", summary: "the prefix of the batch branch (default: the <word>- every chosen lane's name starts with, e.g. h-, else none)" },
-        wait: { kind: "string", summary: "seconds each gate waits for its slot before SLOT_BUSY (default: until one frees)" },
-        dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)" },
+        wait: { kind: "string", summary: "seconds each gate waits for a lock another process holds before LOCK_BUSY (default: until it is free)" },
+        dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml)" },
         profile: { kind: "string", summary: "app or harness (default: harness in the harness checkout, else app)" },
     },
     run: async (context, flags) => {

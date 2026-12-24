@@ -1,0 +1,18 @@
+id: h08
+grammar: core
+size: page
+reader: The person who has just signed up and wants to know if this works.
+leads: The one thing to do first.
+parts:
+  - { id: what, must: "What will stand here once it works", use: [EmptyNotice] }
+  - { id: first, must: "One first act, connect a channel, as the only filled button", use: [EmptyNotice, Button] }
+  - { id: steps, must: "The two to five steps to the first message, the done ones marked", use: [EmptyNotice, Stepper, Section] }
+wrong:
+  - The usual page with zeros, an empty table, tabs and filters (extra part)
+  - A tour in dialogs over an empty page (fails what)
+  - Invented sample customers not marked as samples (fails what)
+  - Three equal buttons (fails first)
+  - A drawing where an icon is enough, taking half the screen (fails what)
+decide:
+  - Is exactly one button filled?
+  - Is there any control on the page with nothing to act on?

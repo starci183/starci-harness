@@ -34,7 +34,7 @@ the logic files a slot declares (`logic`) and the exclusions. A repository has n
   runs on code that does not type-check.
 - **Coverage of the measured logic, per-file floor.** `collectCoverageFrom` is one glob per `coverage.roots` entry covering `<root>/**/*.{<roles>}.ts`
   (the `ruleParams.be.logicRoles` of the rendered scope) plus each `coverage.files` entry (a logic file its slot declares), minus its `excludes`, `dist` and `coverage`, and `coverageThreshold` holds
-  the rendered `coverage.perFile` (the per-file floor of the coverage tiers, owner 2026-11-25; its number is @starci/hfs knowledge/sonar-gate.yaml's, never this package's) on one union glob
+  the rendered `coverage.perFile` (the per-file floor of the coverage tiers; its number is @starci/hfs knowledge/sonar-gate.yaml's, never this package's) on one union glob
   of those roots and files. Jest applies a glob threshold to each file on its own, so every file of a `ruleParams.be.logicRoles` role inside a measured slot, and every declared logic file,
   must reach the floor on every metric (an average never passes); a scope rendered without `perFile` is refused. The tier bars, which hold a group of modules as a whole, are R273's and
   Codecov's, since a jest glob key cannot hold a group. The

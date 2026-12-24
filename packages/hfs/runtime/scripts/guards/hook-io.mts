@@ -17,7 +17,7 @@ export const writeHookOutput = (stream: HookOutput, text: string): Promise<boole
     // A Writable reports callback failure before emitting its error event. Keep the listener through that turn.
     if (error) setImmediate(() => stream.removeListener?.('error', onError));
     else stream.removeListener?.('error', onError);
-    if (error) reject(error);
+    if (error) reject(error as Error);
     else resolve(true);
   };
   const timer = setTimeout(() => {
@@ -54,7 +54,7 @@ export const readInput = (stream: HookInput, { timeoutMs = HOOK_INPUT_LIMITS.min
     stream.pause();
     stream.unref?.();
     stream.destroy();
-    if (error) reject(error);
+    if (error) reject(error as Error);
     else resolve(Buffer.concat(chunks, bytes).toString('utf8'));
   };
   const onData = (chunk: Buffer | string): void => {

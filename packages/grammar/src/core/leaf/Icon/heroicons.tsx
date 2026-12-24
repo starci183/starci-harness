@@ -1,7 +1,7 @@
 import { createElement, type ReactElement, type SVGProps } from "react"
 
 /*
- * THE RUN-STATE GLYPHS (0.64.19, owner 2026-11-30 on NIVO /agents: "sao có lỗi x nhỏ vậy? ... heroicons có sẵn mà"): Heroicons 24 outline,
+ * THE RUN-STATE GLYPHS (0.64.19): Heroicons 24 outline,
  * drawn from @heroicons/react 2.2.0 (MIT, Copyright (c) Tailwind Labs, https://github.com/tailwindlabs/heroicons), vendored path for path like
  * `tabler.tsx`, for the status mark of a run state only (`InlineStatus`). Stroke 1.5 in `currentColor`, round caps and joins.
  */
@@ -33,7 +33,7 @@ export const HeroQuestionMarkCircle = heroicon(["M9.879 7.519c1.171-1.025 3.071-
 export const HeroMinusCircle = heroicon(["M15 12H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"])
 
 /*
- * The marks a line of words carries (owner 2026-12-02: no typed arrow, check or triangle as a glyph anywhere in Grammar): Heroicons 24 outline `check`
+ * The marks a line of words carries (no typed arrow, check or triangle as a glyph anywhere in Grammar): Heroicons 24 outline `check`
  * (the case a run took, a boolean's yes), `arrow-up`, `arrow-down` and `minus` (a figure's trend). Same source and stroke as the run-state glyphs above.
  */
 export const HeroPause = heroicon(["M15.75 5.25v13.5m-7.5-13.5v13.5"])

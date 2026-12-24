@@ -19,6 +19,7 @@ import { buildArtifacts } from '../runtime/scripts/hfs/program-artifacts.mjs';
 import { codegenInputKey, codegenScript, isGeneratedOutput } from './codegen.mjs';
 import { builtPackagesOf } from './built-packages.mjs';
 import type { ContentIndex } from './types.mjs';
+import { slash } from '../runtime/scripts/lib/path-key.mjs';
 
 export interface SideKey {
   readonly key: string;
@@ -34,7 +35,7 @@ export function untrackedProgramInputs(root: string, side: string, tracked: Read
   const tsconfig = path.join(root, side, tsconfigName);
   if (ts === null || !fs.existsSync(tsconfig)) return [];
   try {
-    const read = ts.readConfigFile(tsconfig, ts.sys.readFile);
+    const read = ts.readConfigFile(slash(tsconfig), ts.sys.readFile);
     if (read.error !== undefined) return [];
     const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, path.join(root, side));
     const found: string[] = [];

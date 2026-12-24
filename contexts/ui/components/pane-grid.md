@@ -10,22 +10,15 @@ inset.
 
 ## Choose
 
-Choice `pane-grid.choose.frame`: what frames a multi-pane screen.
+Which component: [pick/go/pane-grid.frame](../pick/go/pane-grid.frame.yaml) `pane-grid.choose.frame`. The two choices below are inside `PaneGrid`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| grid | several regions share one bounded height or width, touching, divided by lines (list, main, details) | `PaneGrid` with one `Pane` per area | lint `starci-grammar/pane-grid-children`, `starci-fe/no-hand-built-panes` |
-| resizable | two adjacent workspace panes whose split ratio the reader may drag or keyboard-adjust | `ResizableSplitPane` (`label`, `primary`, `secondary`, `orientation`, `defaultRatio`, `minPrimary`, `minSecondary`) with an ARIA `separator` handle | type: named pane slots; A11Y `role="separator"` with `aria-valuenow` |
-| rail | one persistent supporting column beside a page | `Grid kind="main-rail"` | judgement |
-| cards | separate objects with their own faces | object `SurfaceCard`s in a `Page` or in a main pane of cards (`content="cards"`); never in a side pane (a list column, a header, a footer, an info rail), which is itself the face, never wrapping the grid, and never around a list, a table or figures, which stand flat in their `Section` (COLLECTION-4) | lint `starci-grammar/no-raised-surface-in-surface` (R340) |
-
-Never wrap the panes in a `SurfaceCard`: the panes are the faces, the dividers are the only edges.
+Never wrap the panes in a `SurfaceCard`: the panes are the faces, the dividers are the only edges. Cards stand in a `Page` or in a main pane of cards (`content="cards"`); never in a side pane (a list column, a header, a footer, an info rail), which is itself the face, and never around a list, a table or figures, which stand flat in their `Section` (COLLECTION-4). Held by lint `starci-grammar/no-raised-surface-in-surface` (R340) and `starci-grammar/pane-grid-children`.
 
 Choice `pane-grid.choose.page`: where a pane grid is mounted.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| page | a tabbed app page (an instance's setup, a dossier browser, a chat) whose body is panes | `Page chrome="panes"` with the page header band or the trail, the tabs in `header.tabs`, and exactly one `PaneGrid` element written as its child (a component that renders the grid is not one; Page throws at run time): the grid attaches flush under the tab line, full width and to the viewport bottom, with no card, radius or gap, never a card around the panes | lint `starci-grammar/pane-grid-page`; `DNA-COMMON-PAGE-PANES-FLUSH` |
+| page | a tabbed app page (an instance's setup, a dossier browser, a chat) whose body is panes | `Page chrome="panes"` with the page header band or the trail, the tabs in `header.tabs`, and exactly one `PaneGrid` element written as its child (a component that renders the grid is not one; Page throws at run time): the grid attaches flush under the tab line, full width and to the viewport bottom, with no card, radius or gap, never a card around the panes | lint `starci-grammar/pane-grid-page` |
 | nested | one pane of a grid is itself several panes (a routed tab's own list, thread and side) | a `PaneGrid` as the one child of a `Pane` with `inset="flush"` | lint `starci-grammar/pane-grid-page` |
 | single | the page or this tab has one column and is no working area (settings, versions, a run list) | none: a `Page` with its content on the ground (LAYOUT-8); a tabbed page takes `chrome="panes"` only while a canvas, thread or editor tab is open | gallery shooter `judgeFirstView` (empty slab) |
 | region | a grid inside a page of cards | none: a card page does not host a pane grid; use `SurfaceCard`s or a `Grid kind="main-rail"` | lint `starci-grammar/pane-grid-page` |
@@ -41,10 +34,10 @@ Choice `pane-grid.choose.band`: which `PaneSection` a band of a pane is.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| head | a title or identity row centred in a shared grid row | `PaneSection align="center"` holding a `PaneHeader` (`back` where a phone shows the pane alone, `headingLevel={1}` on the pane that holds the page's subject). A head holds ONE primary `Button` in `actions`; more text commands are `secondary` (Buttons from 36rem of the head's own width, one "..." menu below), never a second `Button`. Below 36rem the primary `Button` stays on the title's row only in a head of words and that `Button` alone, while the words fit whole beside it; else it takes a line of its own under the title row, start-aligned, and the title and the description are one line each, ended in an ellipsis (on a phone the title takes up to two lines) | `DNA-COMMON-PANE-HEADER-TOUCH-HEIGHT` |
+| head | a title or identity row centred in a shared grid row | `PaneSection align="center"` holding a `PaneHeader` (`back` where a phone shows the pane alone, `headingLevel={1}` on the pane that holds the page's subject). A head holds ONE primary `Button` in `actions`; more text commands are `secondary` (Buttons from 36rem of the head's own width, one "..." menu below), never a second `Button`. Below 36rem the primary `Button` stays on the title's row only in a head of words and that `Button` alone, while the words fit whole beside it; else it takes a line of its own under the title row, start-aligned, and the title and the description are one line each, ended in an ellipsis (on a phone the title takes up to two lines) | judgement |
 | fixed | a search field, a filter row, a meter, a composer, a hint line | `PaneSection`, one per band; its own children are spaced by `gap` | lint `starci-grammar/no-pane-section-padding` |
 | list | a list or table that takes the rest of the height and scrolls | `PaneSection grow` holding the `ListBox`, or `scroll` when the band is its own scroll owner |
-| chat | the pane is one conversation: who the reader talks to, the thread, the composer or decision actions | no section: `Pane content="chat"` holding one `ChatFrame` ([message-bubble.md](message-bubble.md) "The chat frame"); the pane takes no `footer`, `head`, `surface` or `inset` | `DNA-COMMON-CHAT-FRAME` |
+| chat | the pane is one conversation: who the reader talks to, the thread, the composer or decision actions | no section: `Pane content="chat"` holding one `ChatFrame` ([message-bubble.md](message-bubble.md) "The chat frame"); the pane takes no `footer`, `head`, `surface` or `inset` | judgement |
 | chips | one row of chips or tabs that scrolls horizontally and reaches both pane edges | `PaneSection bleed="inline"` | judgement |
 | stack | blocks under one heading in a side or detail pane | `PaneSection gap="section"` | judgement |
 | nested | the pane is only another grid | no section: one `PaneGrid` | lint `starci-grammar/pane-children` |
@@ -66,11 +59,20 @@ a padded wrapper is never the outermost element of a band.
   horizontal scroller reaches both pane edges and takes the inset as scroll padding), `gap` (`inline`, `row`,
   `section`) between its own children, `as` (`div`, `header`, `footer`). A section takes no class and no style.
 
+## Panes the reader resizes
+`ResizableSplitPane` is for touching panes whose widths the reader sets. The main pane is its `children` and takes the room that is left; `leading` and `trailing` are optional and each takes `content`, `minWidth`, `maxWidth`, `resizeLabel` and a `defaultWidth`, or a controlled `width` with `onWidthChange`.
+The Grammar owns the handle: one hairline in `--border`, twice as wide and in the accent while it is pointed at or dragged, an ARIA `separator` with `aria-valuenow` that the arrow keys move by a step. `isResizable={false}` holds a pane still.
+It does not stack on a narrow screen: there the app leaves out `leading` or `trailing`. Stories `Layout/ResizableSplitPane, Sticky Aside and Anchor Nav` (`ThreePaneWorkspace`, `TwoPaneUncontrolled`).
+
+## A page of a manual
+`DocsFrame` places a reading article (`children`) between an optional `navigation` (the tree of pages) and an optional sticky `aside` (this page's outline), each with its landmark name (`navigationLabel`, `asideLabel`; `label` names the whole).
+From 64rem of its own width the rails stand beside the text and stick; under that they stand above and below it, and an aside that holds only a `TableOfContents` is not drawn. Stories `Frames/DocsFrame (A19-21)` (`ThreeRailsDesktop`, `ThreeRailsPhone`, `ArticleWithAside`).
+
 ## Size
 It fills its host's block and inline size; the host supplies a definite height, or `Page chrome="panes"` measures it.
-Panes sit with no gap. A pane side that faces a divider takes the container inset (PADDING-3, 12 at every breakpoint); a side on the grid's
+Panes sit with no gap; the bands of one pane stand inline 8 apart. A pane side that faces a divider takes the container inset (PADDING-3, 12 at every breakpoint); a side on the grid's
 outer edge takes `--grammar-pane-outer-inset-inline`, which is the container inset too, except on `Page chrome="panes"`, where it is the page inset
-(a family that raises a pane keeps the pane and the page title on one start edge: [core](../../grammar/core/look.md#ground-and-surfaces), [offset-pop](../../grammar/offset-pop/look.md#ground-and-surfaces)) (32 / 24 / 12, owner 2026-11-30 "sao chào buổi tối bị hẹp vậy"): the header band keeps the page inset as on a report page, so the title, the first
+(a family that raises a pane keeps the pane and the page title on one start edge: [core](../../grammar/core/look.md#ground-and-surfaces), [offset-pop](../../grammar/offset-pop/look.md#ground-and-surfaces)) (32 / 24 / 12): the header band keeps the page inset as on a report page, so the title, the first
 tab, the first pane's content start and the last pane's content end share the page's edges, and a panes page reads like a standard one
 ([presentation](../presentation.md#space) P1, P8). A grid nested in a pane takes the container inset on its outer sides. A `flush` pane (a canvas,
 a nested grid) and a chat pane keep their own insets.
@@ -86,7 +88,7 @@ the same inset, and the drawer header's inline padding is the pane inset, so the
   gap between a pane's sections, the full-bleed scroller with the inset inside it); a `ListBox` in a pane resolving the
   panel inset and an unpainted secondary tab track dropping its track padding, so a box starts at the pane content edge
   and text inside a box keeps the vendor's own padding; `Page chrome="panes"` and its measured fill box.
-- **Knowledge decides:** grid vs rail vs cards; where the grid is mounted; surface vs canvas per pane; which band kind a
+- **Knowledge decides:** grid vs rail vs cards ([pick/go](../pick/index.yaml)); where the grid is mounted; surface vs canvas per pane; which band kind a
   piece of content is (the tables above).
 - **App author decides:** the areas and tracks, which panes are surface, scroll, drawer or flush, and the bands with
   their content. Never a padding, margin, class or style on a pane or a band; a short separator inside a band's content
@@ -100,7 +102,7 @@ A list in the aside is a `Section kind="list"` or a `ListBox`, bare beside the c
 
 ## Scroll law
 The sidebar and the page header band (breadcrumbs, title, tabs, sub-tabs) never scroll away: the band and the trail are sticky. Layout A (report): the page body scrolls as one block under the band. Layout B (workspace): the page
-does not scroll; each pane scrolls on its own with no visible scrollbar and its head (title, tabs, search) sticky; a chat pane keeps its header and footer fixed and scrolls only the thread: in a `ChatFrame` the thread is the only scroller (`DNA-COMMON-CHAT-FRAME-SCROLL`).
+does not scroll; each pane scrolls on its own with no visible scrollbar and its head (title, tabs, search) sticky; a chat pane keeps its header and footer fixed and scrolls only the thread: in a `ChatFrame` the thread is the only scroller.
 
 ## The grid owns scroll and height
 In layout B the page never scrolls: the shell is one viewport (dvh) under the app bar, the page band is fixed, and the PaneGrid owns the height chain at every level. A pane that holds a nested PaneGrid clips (it is not a scroller) and its stack is bounded by the pane
@@ -135,7 +137,7 @@ of the breakpoints (the grid's own width). Lint: `starci-grammar/pane-grid-child
 ## Pane head slot
 `Pane head={{ title, description?, onClose?, closeLabel? }}` draws a sticky one-row head for an aside or detail pane: the title, a muted sublabel and a small close icon button at the end. It is the first band of the pane's stack (a `PaneSection align="center"` holding a `PaneHeader`), so the head-row mode (row / lone / none) and `--_pane-head-size` apply, and it stays at the top while the body scrolls.
 
-**Split panes apply the page's tab tiers per pane** (owner 2026-12-02). `Pane head={{ title, description?, actions?, tabs? }}`, `tabs` the page
+**Split panes apply the page's tab tiers per pane**. `Pane head={{ title, description?, actions?, tabs? }}`, `tabs` the page
 header's tuple (`[views]` or `[views, filter]`). The head is then a sub-head, not the shared row (the grid's heads stand alone, `lone`): pane top 12,
 the title row, 8, row 1 flush on its line, which spans the pane's edges and meets the divider (the tab text on the pane's content edge); with row 2,
 8, the compact filter row (its `lead`, its `end`, its chips and "Xoá lọc", its phone sheet), 8, and the head's ONE closing hairline; the content
@@ -147,7 +149,7 @@ a main-rail that needs fixed heads and its own scroll per column is a `PaneGrid`
 
 ## Stacked panes grow with their content (PANE-GRID-STACKED)
 Below the stacking breakpoint (the grid's own width under 48rem), and from 48rem up to the wide step (70rem, 1120) whenever the arrangement shown
-stacks panes in more than one row (owner 2026-12-02: two panes at half the height each and a third row clipped), the grid, its tracks and its panes stop owning height and scroll: they grow with their content (rows auto), the page fill is a floor, and the page (or the shell's primary region) scrolls ONCE. The aside is the first block of the well as the app's `base` areas order it; nothing is clipped and the well never overlaps it. The grid marks itself `data-grammar-pane-stacked="grow"`; a grid that holds a `ChatFrame`, a scrolling `PaneSection` or a pane footer keeps its bounded height and only those scroll inside their pane. Story `Surfaces/Pane grid stacked`.
+stacks panes in more than one row (two panes at half the height each and a third row clipped), the grid, its tracks and its panes stop owning height and scroll: they grow with their content (rows auto), the page fill is a floor, and the page (or the shell's primary region) scrolls ONCE. The aside is the first block of the well as the app's `base` areas order it; nothing is clipped and the well never overlaps it. The grid marks itself `data-grammar-pane-stacked="grow"`; a grid that holds a `ChatFrame`, a scrolling `PaneSection` or a pane footer keeps its bounded height and only those scroll inside their pane. Story `Surfaces/Pane grid stacked`.
 
 ## A pane grid from a server component
 `Page chrome="panes"` checks its one child is the pane grid by a marker, not by identity: `PaneGrid` carries `displayName` and a static `grammarFrame` marker, a client reference (the server side of the RSC boundary) is read by its id ending in `#PaneGrid`, and a lazy element not yet resolved is let through. A server component may render `<Page chrome="panes"><PaneGrid …></Page>` without `PAGE_PANES_CHILD_NOT_PANE_GRID`. Story `Surfaces/Figures, rows, bands and pages (0.48.0)` (PagePaneGridMarker).

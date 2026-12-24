@@ -8,17 +8,16 @@ overlay has its own one commit (CTA-1).
 
 ## Choose
 
-Choice `dialog-drawer.choose.role`: what holds the task above the page. The first row that applies wins.
+Which component: [pick/act/dialog-drawer.role](../pick/act/dialog-drawer.role.yaml) `dialog-drawer.choose.role`. The app's places on a phone are [pick/go/bottom-nav.compact](../pick/go/bottom-nav.compact.yaml) `bottom-nav.choose.compact`; one search of the whole app is `command-palette.choose.search` there.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| confirm | an irreversible action needs its confirmation | `AlertDialog`: dismiss first and focused, solid danger confirm last, no commit (CTA-4) | `DNA-COMMON-ALERTDIALOG-DISMISS-FIRST` |
-| none | a non-destructive action would only be acknowledged | nothing: no step exists only to acknowledge (UX-2) | judgement |
-| inform | information that does not block | an inline region, a popover or `toast-alert.choose.owner`, not a modal | judgement |
-| nav | compact navigation | the shell's navigation drawer from the leading edge (FE-APP-SHELL-4); for a few daily places, a [bottom-nav](bottom-nav.md) whose "more" place opens a bottom `Drawer` | judgement |
-| search | one search of the whole app that groups its results | [command-palette](command-palette.md): a `Dialog` standing at the top of the page, the screen at 390 | judgement |
-| long | a longer secondary task that keeps page context (add documents, edit details, filters, more than five fields) | `Drawer` from the trailing edge; a large form is a page (LAYOUT-7) | judgement |
-| short | a short focused task that blocks the page (rename, invite, one setting of up to five fields, LAYOUT-7) | `Dialog` | judgement |
+What its rows leave to this page:
+- **`AlertDialog`** (CTA-4): the `border` cancel first and focused, the `danger` confirm last, 8 apart, and no `primary`.
+- **How many fields** (LAYOUT-7): a `Dialog` up to five, a `Drawer` for more, a page for a large form.
+- **Spacing**: the inset of an overlay's parts is 12.
+
+## Point at one thing
+`Spotlight` wraps the target and rings it for a moment (a new item, the target of a tour): `isActive`, `onEnd`, `shape` (`rounded`, `pill`, `circle`) and `isBlock`. It is an accent ring with a soft pulse for 3 s, static under reduced
+motion, and takes no layout space. An app never draws it with outline utilities. Story `Navigation & Data/Spotlight`.
 
 ## Variants
 The backdrop and the size are the contract's; the app picks a size only by content measure. Nested fields and tabs
@@ -37,7 +36,7 @@ never wraps a popover's content in a fixed-width box. A panel that needs more th
 `Popover size` is `sm` (18rem: a short note, a small action menu), `md` (26rem, the default) or `lg` (36rem: a list of wide rows or a small form), each capped at the viewport less 2rem, so on a phone all three are the same full-width panel. The panel never takes its trigger's width, and an app sets no width of its own. Story `Overlays/Popover width (0.45.1)` (Sizes).
 
 ## Popover edge and the phone sheet
-The panel reads as a layer over any surface, by the family's own edge or shadow (`DNA-COMMON-POPOVER-EDGE`; [core](../../grammar/core/look.md#layers), [offset-pop](../../grammar/offset-pop/look.md#layers)). At 480px and narrower the popover is a sheet: fixed to the bottom edge at the full width, its top corners rounded, at most 85% of the screen tall, over a scrim that dims the page; a press on the scrim is outside and closes it, and the arrow is not drawn (`DNA-COMMON-POPOVER-PHONE-SHEET` at 320, 360 and 390). The app passes nothing: the width decides. Story `Overlays/Popover sheet and the palette on a phone (0.48.0)`.
+The panel reads as a layer over any surface, by the family's own edge or shadow ([core](../../grammar/core/look.md#layers), [offset-pop](../../grammar/offset-pop/look.md#layers)). At 480px and narrower the popover is a sheet: fixed to the bottom edge at the full width, its top corners rounded, at most 85% of the screen tall, over a scrim that dims the page; a press on the scrim is outside and closes it, and the arrow is not drawn. The app passes nothing: the width decides. Story `Overlays/Popover sheet and the palette on a phone (0.48.0)`.
 
 ## Scrolling
 A body that outgrows its sheet scrolls with no scrollbar: the edge fades where content continues and wheel, touch and keyboard still scroll

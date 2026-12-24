@@ -9,6 +9,7 @@ import path from 'node:path';
 import type TypeScript from 'typescript';
 import { DECLARATION, SCRIPT, TYPESCRIPT, declarationSurface } from '../runtime/scripts/lib/declaration-surface.mjs';
 import { hashText } from './hash.mjs';
+import { slash } from '../runtime/scripts/lib/path-key.mjs';
 
 type Ts = typeof TypeScript;
 
@@ -45,7 +46,7 @@ export const posix = (file: string): string => file.replace(/\\/g, '/').replace(
 export function compilerOptionsOf(ts: Ts, sideRoot: string, readText: (file: string) => string | null, fileExists: (file: string) => boolean): TypeScript.CompilerOptions {
   const configPath = path.join(sideRoot, 'tsconfig.json');
   if (!fileExists(configPath)) return { allowJs: true, resolveJsonModule: true };
-  const read = ts.readConfigFile(configPath, (file) => readText(file) ?? undefined);
+  const read = ts.readConfigFile(slash(configPath), (file) => readText(file) ?? undefined);
   if (read.error || read.config === undefined) return { allowJs: true, resolveJsonModule: true };
   const host: TypeScript.ParseConfigHost = {
     useCaseSensitiveFileNames: true,

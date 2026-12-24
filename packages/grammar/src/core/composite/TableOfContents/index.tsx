@@ -69,7 +69,7 @@ const reachedSection = (items: readonly TableOfContentsItem[], offset: number): 
 }
 
 /**
- * COMPOSITE - `TableOfContents`: the sticky outline of a long page (owner 2026-11-23, a lesson's "why" part). Its sections are links on a
+ * COMPOSITE - `TableOfContents`: the sticky outline of a long page (a lesson's "why" part). Its sections are links on a
  * quiet rail (flat `items` or named `groups`); the one in view (scroll spy, whatever element scrolls) is marked on the rail in the foreground and `aria-current`. A press
  * jumps to the section (smoothly unless the reader asks for reduced motion), moves focus to it and updates the address hash. A section
  * may carry a short `meta` lead (a time) or a trailing `count` (questions in a group), and the outline may carry a `footer` slot (e.g. a share row). `kind="bar"` (0.58.0) is the same outline on a phone: one sticky selector naming the section in

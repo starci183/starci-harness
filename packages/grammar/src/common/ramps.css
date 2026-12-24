@@ -11,16 +11,16 @@
         /* No text under 12 (0.64.64, the mobile standard): the 2xs step is the 12 floor, kept as a name for the parts that read it. */
         --grammar-text-2xs: 0.75rem;
         --grammar-text-xs: 0.75rem;
-        /* THE FINAL TYPE SCALE (owner, 2026-11-09): no 13 anywhere. `sm` is retired into the UI step (14) and kept as a name. */
+        /* THE FINAL TYPE SCALE: no 13 anywhere. `sm` is retired into the UI step (14) and kept as a name. */
         --grammar-text-sm: 0.875rem;
         --grammar-text-md: 0.875rem;
         --grammar-text-lg: 1rem;
         --grammar-text-xl: 1.125rem;
-        /* THE CONSOLE SCALE (0.48.0, owner 2026-11-19, _TYPOGRAPHY.md): five roles, size / line / weight; Inter; only 400 and 500.
+        /* THE CONSOLE SCALE (0.48.0, _TYPOGRAPHY.md): five roles, size / line / weight; Inter; only 400 and 500.
            title 18 / 26 / 500 (page h1, dialog and drawer titles) · heading 16 / 24 / 500 (section, empty-state and card titles) · label 16 / 24 / 400 primary (row title, key, setting name, field label)
            · body 14 / 20 / 400 (primary alone, secondary under a label) · meta 12 / 16 / 400 secondary (breadcrumbs, timestamps, chip counts, group labels, captions, table headers). */
         --grammar-leading-page-title: 1.625rem;
-        /* A section's title (0.48.0, owner 2026-11-19): the 16 step at the semibold weight, set apart from the 16 / 400 labels under it by weight and place. */
+        /* A section's title (0.48.0): the 16 step at the semibold weight, set apart from the 16 / 400 labels under it by weight and place. */
         --grammar-text-title: var(--grammar-text-lg);
         --grammar-leading-title: var(--grammar-leading-lg);
         --grammar-text-2xl: 1.25rem;
@@ -46,12 +46,12 @@
         --grammar-leading-relaxed: 1.65;
         --grammar-weight-regular: 400;
         --grammar-weight-medium: 500;
-        /* The console has two weights, 400 and 500 (0.48.0, owner 2026-11-19, _TYPOGRAPHY.md): the heavier steps keep their names and resolve to 500, so nothing in a console is bold. The one exception (owner 2026-12-22) is the current name of Core's BottomNav, 600 (core/look-navigation.css). */
+        /* The console has two weights, 400 and 500 (0.48.0, _TYPOGRAPHY.md): the heavier steps keep their names and resolve to 500, so nothing in a console is bold. The one exception is the current name of Core's BottomNav, 600 (core/look-navigation.css). */
         --grammar-weight-semibold: 500;
         --grammar-weight-bold: 500;
         --grammar-weight-extrabold: 500;
         --grammar-weight-black: 500;
-        /* THE TYPE ROLES (0.54.0, owner 2026-11-21, "ok chốt vậy đi"): ten roles, each a size, a line height and a weight (400 or 500 only).
+        /* THE TYPE ROLES (0.54.0): ten roles, each a size, a line height and a weight (400 or 500 only).
            `<Text role>` and the public classes `starci-type-<role>` (styles.css) read these; a Grammar part reads the role it draws.
            title.page 22 / 28 is the one role under the 1.33x line height Vietnamese diacritics want (1.27): the owner's numbers stand. */
         --grammar-type-figure-size: 1.5rem;
@@ -80,13 +80,13 @@
         --grammar-type-caption-weight: var(--grammar-weight-regular);
         --grammar-type-badge-size: 0.75rem;
         --grammar-type-badge-line: 1rem;
-        /* A chip or badge label is regular (owner 2026-11-27: "font weight 400 for chip/badge labels"); counts in ribbons and titles keep 500 through their own roles. */
+        /* A chip or badge label is regular; counts in ribbons and titles keep 500 through their own roles. */
         --grammar-type-badge-weight: var(--grammar-weight-regular);
         /* code names no weight in the owner's table: it reads the regular weight, in the mono stack. */
         --grammar-type-code-size: 0.75rem;
         --grammar-type-code-line: 1.125rem;
         --grammar-type-code-weight: var(--grammar-weight-regular);
-        /* THE READING GROUP (0.55.1, owner 2026-11-23, StarCi Next lesson pages): long-form prose a learner reads, never console chrome.
+        /* THE READING GROUP (0.55.1, StarCi Next lesson pages): long-form prose a learner reads, never console chrome.
            reading.title (28 / 38, 500, a little tracking) is the question or the lesson's headline; reading.body (17 / 29, 400) its prose and
            steps. Both step down on a phone (at most 30rem, the @media block after this rule): 23 / 32 and 16 / 27. Lines hold the 1.33x floor. */
         --grammar-type-reading-title-size: 1.75rem;
@@ -96,7 +96,7 @@
         --grammar-type-reading-body-size: 1.0625rem;
         --grammar-type-reading-body-line: 1.8125rem;
         --grammar-type-reading-body-weight: var(--grammar-weight-regular);
-        /* THE SITE GROUP (0.55.0, owner 2026-11-21, "3. THÊM NHÓM", then "cook"): five roles for the public marketing site only,
+        /* THE SITE GROUP (0.55.0): five roles for the public marketing site only,
            never the console (`starci-grammar/site-type-role`). Measured on the NIVO site (D:/starci-lanes/_display-roles/measure.md) and
            held to the owner's ranges: hero about 40-48, section about 28-32, lead about 18. Weights 400 and 500 only; every line is at
            least 1.33x its size. The values below are the 390 phone; the two @media blocks after this rule step them up from 48rem and
@@ -153,7 +153,7 @@
         --grammar-link-arrow-travel: 0.1875rem;
 
         /*
-         * BARS (owner 2026-11-23, "= size progress của heroui cả"). Every bar-like data mark (Meter and its segments, Progress and its
+         * BARS. Every bar-like data mark (Meter and its segments, Progress and its
          * steps, ProportionBar, a FunnelChart stage, the DonutChart ring) is HeroUI v3 ProgressBar's own track: its height in steps of the
          * vendor's `--spacing` (sm h-1 4px, md h-2 8px, lg h-3 12px) and its corner a step of `--radius` (xs, sm, md: a quarter, a half,
          * three quarters), never a full pill and never a height of the grammar's own.
@@ -191,6 +191,8 @@
         --grammar-brand-google-green: #34a853;
         --grammar-brand-google-yellow: #fbbc05;
         --grammar-brand-google-red: #ea4335;
+        /* Claude's own colour (a `logo` named "claude"), the same in light and dark. */
+        --grammar-brand-claude: #d97757;
         --grammar-stroke-fine: 1.5px;
         --grammar-ring-width: 2px;
         /* The height of a vault's tab rows (NoteTabs, the SidePanel strip beside it): the touch size, 44, the head height of a shared head row that holds them (0.64.55). */
@@ -216,7 +218,7 @@
 
         /* OPACITY. A disabled part is HeroUI's `--disabled-opacity`; these are the other three steps a part uses. */
         --grammar-opacity-hover: 0.7;
-        /* The link look's content (0.64.53, owner 2026-12-03): clear at rest, dimmed on hover and press, faint when disabled. */
+        /* The link look's content (0.64.53): clear at rest, dimmed on hover and press, faint when disabled. */
         --grammar-link-dim: 0.6;
         --grammar-link-disabled: 0.3;
         --grammar-opacity-secondary: 0.8;
@@ -411,7 +413,7 @@
         /* The icon of an Avatar mark (a provider or a channel on its brand circle): a share of the avatar's size; a Zalo group tile gets a smaller share. */
         --grammar-avatar-mark-ratio: 0.5;
         --grammar-avatar-tile-mark-ratio: 0.45;
-        /* The message hover rail (owner 2026-11-21): the opacity fade, and the reaction picker's emoji (28px) in their cells (the 40px control step) with the small hover grow. */
+        /* The message hover rail: the opacity fade, and the reaction picker's emoji (28px) in their cells (the 40px control step) with the small hover grow. */
         --grammar-message-actions-fade: 120ms;
         /* The room of the whole rail beside a bubble: its three controls, the gaps between them and the gap to the bubble. */
         --grammar-message-actions-room: calc(3 * (var(--starci-core-control-min-size) + var(--grammar-inline-gap)));
@@ -419,23 +421,23 @@
         --grammar-message-emoji-cell: var(--starci-core-control-min-size);
         --grammar-message-emoji-grow: 1.15;
         /*
-         * THE ICON TABLE (owner 2026-11-23). One set (Tabler outline), never filled, not even for a current or selected state (that is shown by
+         * THE ICON TABLE. One set (Tabler outline), never filled, not even for a current or selected state (that is shown by
          * colour and background); four roles, never pixels in an app (Icon `usage`):
          *   control  16: the ONE leading icon beside words, always 14px words (body, label.item, label.field, a button label, a menu or
          *            list entry) one inline step (8) away; every labelled button glyph (sm, md, lg), a field's or chip's, a navigation
-         *            entry's (14px label); an icon-only button is 20 at 40 (--grammar-icon-alone), 16 at 32; every meaning-icon beside 14px words.          --grammar-icon-control
+         *            entry's (14px label); an icon-only button is 20 (--grammar-icon-alone); every meaning-icon beside 14px words.          --grammar-icon-control
          *   row      20 in the 40 round tile (--grammar-radius-round) that leads a list row (IconTile size row).    --grammar-icon-row, --grammar-tile-row-*
          *   head     24 in the 48 round tile (--grammar-radius-round) beside a page title or in an empty state (IconTile size head). A heading (18 to 28)
          *            never carries a leading icon: it takes this tile.                       --grammar-icon-head, --grammar-tile-head-*
          *   text     1em of its words, at any size, in their colour: a caret or "go" arrow AFTER them, a breadcrumb separator, a receipt,
          *            and a status glyph BEFORE them (circle-check done, circle-x failed, empty circle pending, triangle warning).
          *            A 12px caption or meta line carries no leading icon: words only.        --grammar-icon-text
-         * THE ICON STROKE (owner 2026-11-24): every icon strokes 1.5, buttons included; the stroke never follows the text weight (icons are
+         * THE ICON STROKE: every icon strokes 1.5, buttons included; the stroke never follows the text weight (icons are
          * bigger now). It is written once, on the glyph (styles.css "THE ICON STROKE"); there is no stroke variable.
          */
         --grammar-icon-text: 1em;
         --grammar-icon-control: 1rem;
-        /* The glyph of an icon-only 40 button (IconButton md): 20, the one control glyph with no words beside it; a 32 one (sm) is 16. */
+        /* The glyph of an icon-only 40 button (IconButton md): 20, the one control glyph with no words beside it; the deprecated `sm` draws as `md`. */
         --grammar-icon-alone: 1.25rem;
         --grammar-icon-row: 1.25rem;
         --grammar-icon-head: 1.5rem;

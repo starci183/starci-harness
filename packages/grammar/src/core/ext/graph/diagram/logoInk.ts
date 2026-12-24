@@ -1,5 +1,5 @@
 /**
- * The colour a built-in tech logo is drawn in (pure). A logo fills with its brand's own hex (simple-icons' `hex`, `TECH_ICON_HEX`) when that hex stands
+ * The colour a built-in tech logo is drawn in (pure). A logo fills with its brand's own hex (simple-icons' `hex`, `TECH_LOGOS`) when that hex stands
  * out from the chip it sits on, in the theme in force: a WCAG 2 contrast of at least `LOGO_CONTRAST` (3:1, the non-text contrast of a graphic). Under it
  * (Express and Next.js black on a dark chip, React and JavaScript pale on a light one) the logo falls back to the node's ink, `currentColor`, so a mark is
  * never lost on its own background. The chip's colour is read from the page (`getComputedStyle` of a probe chip), so every theme and family is judged
@@ -116,7 +116,7 @@ export interface LogoPaint {
 }
 
 /**
- * The paint of a built-in logo (owner 2026-11-28: "logos render in their brand colours", Express drawn grey was the bug): the brand hex ALWAYS, never the
+ * The paint of a built-in logo ("logos render in their brand colours", Express drawn grey was the bug): the brand hex ALWAYS, never the
  * node's ink. On the plain chip while it keeps `LOGO_PLATE_BELOW` (2:1) against it, which every mid-tone brand does (Docker's blue, Redis's red on a
  * light chip); under it (Express and Next.js black on a dark chip, React and JavaScript pale on a light one) the chip becomes the inverse plate, the
  * foreground's tint, where the same hex stands out, provided it keeps that contrast there too. Undefined (the ink) only when neither surface holds it, when

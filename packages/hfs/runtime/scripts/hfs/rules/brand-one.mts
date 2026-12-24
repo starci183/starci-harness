@@ -3,7 +3,7 @@
 // The colour literals in TypeScript, in CSS and in inline styles are R61's lint (eslint-canon-fe `no-raw-brand-value`, stylelint `raw-brand-value`); this
 // rule judges what a lint of the source cannot:
 //   FE_BRAND_NOT_ONE             (front end) the web apps of a front end have no `modules/brand/brand.css`, or more than one: two files are two brands.
-//   FE_BRAND_CANVAS_LITERAL      (app root) a canvas generator under `.starcistacks/canvas/gen/` (the claude-design `gen/kit/` copy aside) writes a colour
+//   FE_BRAND_CANVAS_LITERAL      (app root) a canvas generator under `.starcistacks/canvas/gen/` (the `/design` kit copy `gen/kit/` aside) writes a colour
 //                                literal (hex, colour function, a named colour in a colour property, a Tailwind arbitrary or palette colour): the canvas takes
 //                                its colours from tokens, as the app does.
 //   FE_BRAND_CANVAS_TOKENS_STALE (app root) `.starcistacks/canvas/tokens.css` is not the file `canvas-tokens.mjs` generates from the brand file: absent, hand

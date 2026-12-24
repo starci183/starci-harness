@@ -7,35 +7,30 @@ Tell the reader a region or a page has nothing yet (or could not load) and offer
 
 ## Choose
 
-Choice `empty-state.choose.cause`: what to show when a list or any region has no data, why it is empty, and what its notice offers. The first row that
-applies wins.
+Which component: [pick/state/empty-state.cause](../pick/state/empty-state.cause.yaml) `empty-state.choose.cause`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| failed | the region's read failed | `EmptyNotice isError` naming what could not load, its `reason`, and a retry when it is safe (FEEDBACK-2) | judgement |
-| filtered | a filter left no results | `EmptyNotice` offering to clear the filter | judgement |
-| drawing | a chart, map or graph has no data | the drawing still renders what is known; the notice stands under it in its region | judgement |
-| first-run | the whole page has never held content | `EmptyNotice scope="page"` with the subject's icon, one sentence and one way to start | judgement |
-| not-ready | the region cannot work until a setup step is done (a connection not made, a key not set) | `EmptyNotice` stating the state in plain words with the one next step as its action; on an item, the state is a `Badge` and the item's one action | `DNA-COMMON-EMPTY-ACTIONS`; judgement |
-| empty | a collection has no items | `EmptyNotice` in the collection's place: title, one line, the action that ends the emptiness | `DNA-COMMON-EMPTY-ACTIONS` |
+**One page shows one kind of empty**. When several parts of a page are empty, not ready or not read for one reason, they become ONE notice that says the reason once, with its one action, in the
+place of them all; never the same notice in each region. Two parts with two different reasons keep their own.
+
+**A failed read is drawn like an empty one**, never as an `Alert`: the same notice in the same place, with the icon of its reason and a retry when a retry is safe (FEEDBACK-2).
 
 Choice `empty-state.choose.scope`: how large the state is, which decides its media. The first row that applies wins.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
 | page | the state is the whole page: a first visit, a page with nothing yet, a paywall, a not-found (404), a server failure (500) | `scope="page"`, and its mark is an icon; only the 404 and the 500 take an `illustration`, and say so with `systemPage` | type: an `illustration` only with `systemPage`, on `scope="page"` |
-| line | a no-match after a filter or a search, an empty panel, a palette with no result, an empty sub-section | `mark="none"`: the plain line, one muted 14 / 400 line at the region's start edge, no tile, no picture, no card; its action, if any, a small button after it, its own width on a phone too | `DNA-COMMON-EMPTY-LINE-PLAIN`, `DNA-COMMON-EMPTY-LINE-NO-MARK`; type: `media` is refused with it |
+| line | a no-match after a filter or a search, an empty panel, a palette with no result, an empty sub-section | `mark="none"`: the plain line, one muted 14 / 400 line at the region's start edge, no tile, no picture, no card; its action, if any, a small button after it, its own width on a phone too | type: `media` is refused with it |
 | region | the state is inside a page: an empty Section, list or table that the reader can fill | `scope="region"` (the default), and its `media` is an `icon` | type: `illustration` is refused on a region |
 
 Why icons: a picture on every empty page is a picture the reader meets on every new screen, and each one has to be drawn, checked and kept in one style. The 404 and the 500 are the two pages with no
-content of their own to show, so only they carry art (owner, 2026-12-22).
+content of their own to show, so only they carry art.
 
-Choice `empty-state.choose.place`: where the notice stands (owner, 2026-12-23). The first row that applies wins.
+Choice `empty-state.choose.place`: where the notice stands. The first row that applies wins.
 
 | Row | When | Stands | Measure |
 | --- | --- | --- | --- |
 | page | the whole page has nothing, or could not be read | in the middle of the page body, both axes (`scope="page"`) | story `Media/Empty state` PageEmptyStateCentred |
-| line | a filter or a search found nothing | one line at the start of the list (`mark="none"`) | `DNA-COMMON-EMPTY-LINE-PLAIN` |
+| line | a filter or a search found nothing | one line at the start of the list (`mark="none"`) | judgement |
 | pane | it is alone in a big pane: a reading pane, an editor, a detail with nothing picked, a failed read of the pane | in the middle of the pane, by itself: put it straight in a `PaneSection grow` (or `scroll`) and pass no `align` | stories LoneNoticeCentredInPane, LoneNoticeCentredInScrollBand, LoneFailureCentredInPane |
 | drawer | it is alone in a `Drawer`'s body, straight in it or as the `empty` of its one headless `Section`: nothing yet, or a failed read | in the middle of the body, by itself; a phone sheet as tall as its content stays compact | stories LoneNoticeCentredInDrawer, LoneFailureCentredInDrawer, LoneNoticeCompactInSheet |
 | region | it is in a card, a `Section` or a list further down a page | where the content will be, as tall as its words: the card never grows to fill the screen | judgement |
@@ -82,6 +77,7 @@ While the region is empty, its notice owns the region's command as the view's co
 `{ systemPage, illustration }`, never both (DISCIPLINE-3).
 
 ## Size
+The stack's gap is 12, the line to its action row 12; a region's inset is 24.
 Its media is the grammar's: the icon is neutral, at the head size ([core](../../grammar/core/look.md#notice), [offset-pop](../../grammar/offset-pop/look.md#notice); never the brand's or a status tone: in an app whose accent is close to danger, an empty region would read as an alert); the illustration is 160px square at 1440
 and 120px below 48rem (`--grammar-illustration-state`). A page-scope notice fills the page body, from its own top under the page header down to the viewport bottom (less a phone's bottom navigation and the page's bottom step), and centres its stack there on both axes, on every page and at every viewport height; taller content grows it and the page scrolls. What the page draws under the notice (quick links after a 404) keeps its place in view: the notice gives it that height, down to its own words. Inside a pane (a workspace page) the pane owns the height and centres it, at either scope, and on a phone, where stacked panes have no height of their own, the page body's does (owner: `@starci/grammar` src/common/components-media.css, `usePageStateFill`; story `Media/Empty state` PageEmptyStateCentred). Its primary
 action takes `md` on a page-level state and `sm` inside a page; an action that leads somewhere (a page, a setup step) takes `actionEndArrow`,
@@ -93,13 +89,14 @@ Recovery pending is forwarded through the notice (CTA-3). The empty state keeps 
 the layout does not jump (TASTE-10). Its illustration loads under a shimmer in its own box and keeps the stack when the file fails.
 
 ## The plain line, the page title and the way back
-The illustration rule: a picture only on the 404 and the 500. A no-match, a panel, a palette and a sub-section take `EmptyNotice mark="none"`, the plain line: no icon tile, no art, no card, the muted line on the region's start edge (`DNA-COMMON-EMPTY-LINE-PLAIN`, `-EMPTY-LINE-NO-MARK`). In a `DataTable`'s empty slot the line starts under the first column's head. A page-level state is titled at the page-title tier, 18 / 26 / 500 (`DNA-COMMON-EMPTY-PAGE-TITLE-18`); a region's title stays 16 / 500.
+The illustration rule: a picture only on the 404 and the 500. A no-match, a panel, a palette and a sub-section take `EmptyNotice mark="none"`, the plain line: no icon tile, no art, no card, the muted line on the region's start edge. In a `DataTable`'s empty slot the line starts under the first column's head. A page-level state is titled at the page-title tier, 18 / 26 / 500; a region's title stays 16 / 500.
 
 ### A read that failed
 Size the failure to what is missing. It stands in the place of the content, says once what could not be read, and holds the retry of exactly that read.
 
 | Missing | Draw |
 | --- | --- |
+| several regions, one reason | one notice in the place of them all, and one retry that reads them all again |
 | the whole page | the page title stays; `EmptyNotice scope="page" isError` in the middle: the icon of its reason, one sentence, "Thử lại" |
 | one region (a list, a chart, a tab) | the region's title stays; `EmptyNotice isError` inside it; the rest of the page works |
 | one value in a list of rows | the row stays: "Chưa tải được" as its value and "Thử lại" as its button |
@@ -107,8 +104,7 @@ Size the failure to what is missing. It stands in the place of the content, says
 
 Two values that failed are two rows, never two banners, and a failure said on its row is not said again anywhere. An `Alert` is for content that was read and tells bad news.
 
-
-A failed read (`EmptyNotice isError`, an `ErrorView`) takes a way back: `secondary={{ label, href }}` on the notice (`ErrorData.back` on a component's `error`) draws a neutral button after the retry ("Về danh sách"), and both take the md step, the 40px control height, at every scope (`DNA-COMMON-RETRY-CONTROL-HEIGHT`, story `Chat surfaces / Failed thread`). The app's `SlotView` passes it as `back`, and draws a failed or refused main read at page scope with `scope="page"` (template `fe/units/slot/SlotView.tsx.tpl`).
+A failed read (`EmptyNotice isError`, an `ErrorView`) takes a way back: `secondary={{ label, href }}` on the notice (`ErrorData.back` on a component's `error`) draws a neutral button after the retry ("Về danh sách"), and both take the md step, the 40px control height, at every scope (story `Chat surfaces / Failed thread`). The app's `SlotView` passes it as `back`, and draws a failed or refused main read at page scope with `scope="page"` (template `fe/units/slot/SlotView.tsx.tpl`).
 
 "Thử lại" has ONE look wherever a read failed: the outlined `border` button (`RETRY_VARIANT`) in an `ErrorView`, an `EmptyNotice isError` and a negative `Alert` alike, unless the family fills the way out of the alert ([core](../../grammar/core/look.md#notice)); a retry destroys nothing, so it never wears the destructive fill (`DNA-COMMON-RETRY-ONE-LOOK`). Stories `Media/Empty notice line, page title and the retry (0.48.0)`.
 

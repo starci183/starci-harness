@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { USAGE, main, VERBS } from './main.mjs';
 
 test('the app implementation loads with no installed dependency and refuses a missing verb with its usage', async () => {
@@ -17,7 +18,7 @@ test('the app implementation loads with no installed dependency and refuses a mi
   assert.match(err, /^starci app scaffold <name>/m);
   assert.match(err, /^starci app secret list/m);
   assert.match(err, /^starci app coverage merge --out <lcov>/m);
-  assert.deepEqual(VERBS, ['scaffold', 'add', 'check', 'stack', 'stacks', 'world', 'desktop', 'release', 'slot', 'emit', 'secret', 'ci', 'db', 'data', 'coverage', 'audit', 'uiaudit', 'shape', 'artifact']);
+  assert.deepEqual(VERBS, ['scaffold', 'add', 'check', 'stack', 'world', 'desktop', 'release', 'slot', 'emit', 'secret', 'ci', 'db', 'data', 'coverage', 'audit', 'uiaudit', 'shape', 'draw', 'artifact']);
   assert.match(err, /^starci app desktop build /m);
 });
 
@@ -76,7 +77,7 @@ test('the shared parser refuses a flag of another verb and a value flag that wou
 });
 
 /** The flag lists a verb's parser table may carry. */
-interface FlagsSpec { boolean?: readonly string[]; value?: readonly string[]; list?: readonly string[]; retired?: readonly string[] }
+interface FlagsSpec { boolean?: readonly string[]; value?: readonly string[]; list?: readonly string[] }
 
 // HARNESS-CLI-10 (contexts/harness/cli.md): the actions behind `starci app`; cli/src/command/check/registry.test.ts holds the commands themselves.
 test('no verb, action or flag is named after migrating or syncing code; the named ones change no code', () => {
@@ -98,14 +99,14 @@ test('no verb, action or flag is named after migrating or syncing code; the name
 test('the usage is generated from the parser tables: every flag every verb parses appears on that verb\'s lines', async (t) => {
   const { out } = await app(t, ['--help']);
   const { FLAGS: STACK_FLAGS, ACTIONS: STACK_ACTIONS } = await import('../stack/cli.mjs');
-  const { RELEASE_FLAGS } = await import('../release/index.mjs');
+  const { RELEASE_CHECK_FLAGS, RELEASE_FLAGS } = await import('../release/index.mjs');
   const { SECRET_FLAGS } = await import('../runtime/scripts/hfs/secret.mjs');
   const { COMMANDS: CI_COMMANDS } = await import('../ci/cli.mjs');
   const { LOCAL_FLAGS } = await import('../ci/local.mjs');
   const { BASELINE_OPTIONS } = await import('../runtime/scripts/hfs/db-baseline-verb.mjs');
   const { RESTAMP_OPTIONS } = await import('../runtime/scripts/hfs/db-restamp-verb.mjs');
   const db = Object.fromEntries(await Promise.all(['migrate', 'post-cutover', 'dump', 'new', 'drift'].map(async (verb: string): Promise<[string, FlagsSpec]> => [verb, (await import(`../db/${verb}.mjs`)).SPEC])));
-  const flagsOfSpec = (spec: FlagsSpec) => [...(spec.boolean ?? []), ...(spec.value ?? []), ...(spec.list ?? [])].filter((flag) => !(spec.retired ?? []).includes(flag));
+  const flagsOfSpec = (spec: FlagsSpec) => [...(spec.boolean ?? []), ...(spec.value ?? []), ...(spec.list ?? [])];
   const lines = (prefix: string) => out.split('\n').filter((text) => text.startsWith(`starci app ${prefix} `) || text === `starci app ${prefix}`);
   const expect = (prefix: string, flags: readonly string[]) => {
     const text = lines(prefix).join('\n');
@@ -115,6 +116,7 @@ test('the usage is generated from the parser tables: every flag every verb parse
   assert.deepEqual(new Set(Object.keys(STACK_FLAGS)), new Set(STACK_ACTIONS), 'every stack action declares its flags');
   for (const action of STACK_ACTIONS) expect(`stack ${action}`, [...STACK_FLAGS[action], '--json']);
   for (const [action, spec] of Object.entries(RELEASE_FLAGS)) expect(`release ${action}`, flagsOfSpec(spec));
+  expect('check --release', flagsOfSpec(RELEASE_CHECK_FLAGS));
   for (const flag of flagsOfSpec(SECRET_FLAGS).filter((name) => name !== '--cwd')) assert.ok(lines('secret').some((text) => text.includes(`${flag} `) || text.includes(`${flag}]`)), `secret usage lacks ${flag}`);
   for (const [command, options] of Object.entries(CI_COMMANDS)) expect(`ci ${command}`, options.map((name) => `--${name}`));
   expect('ci local', flagsOfSpec(LOCAL_FLAGS));
@@ -129,10 +131,21 @@ test('the usage is generated from the parser tables: every flag every verb parse
   assert.doesNotMatch(out, /app (hygiene|explain|new|sonar)\b|--plan|--write|--check\b|--into\b(?!-)|--report|app stack <up/, 'the usage lists no old spelling');
 });
 
+test('no template names an app command that does not exist', () => {
+  const folder = fileURLToPath(new URL('../templates/', import.meta.url));
+  const named = fs.readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).flatMap((entry) => {
+    const text = fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf8').replaceAll('{{appBinary}}', 'starci app');
+    return [...text.matchAll(/\bstarci app ([a-z][a-z-]*)/g)].map(([, verb = '']) => ({ file: entry.name, verb }));
+  });
+  assert.ok(named.length > 0);
+  // These two are commands of the CLI alone (cli/src/core/app/).
+  const known = [...VERBS, 'push', 'master-plan'];
+  assert.deepEqual(named.filter(({ verb }) => !known.includes(verb)), []);
+});
+
 test('the scaffold hint and the managed scripts name commands that exist', async () => {
   const source = fs.readFileSync(new URL('./main.mjs', import.meta.url), 'utf8');
   assert.match(source, /next: npm ci \(the lockfile/);
-  assert.doesNotMatch(source, /starci npm/, 'the CLI has no npm group');
   const { ACTIONS: STACK_ACTIONS } = await import('../stack/cli.mjs');
   const scripts = fs.readFileSync(new URL('../templates/app/package-scripts/package.json', import.meta.url), 'utf8');
   // The template names the binary through {{appBinary}}, which renders as `starci app`.

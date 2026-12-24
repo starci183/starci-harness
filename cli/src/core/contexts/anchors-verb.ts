@@ -38,7 +38,7 @@ export const contextsAnchorVerb = defineVerb({
     schema: "starci/contexts-anchor",
     flags: {
         id: { kind: "string", positional: true, summary: "the anchor id to resolve (none: judge every anchor; exit 1 when an id names two places, or a link fragment or an eval expectation names none)" },
-        cwd: { kind: "string", summary: "the tree to read instead of the harness's own (contexts/, ops/, policy/, skills/starci, docs)" },
+        cwd: { kind: "string", summary: "the tree to read instead of the harness's own (contexts/, infra/, skills/, docs)" },
     },
     run: (context, flags) => {
         const root = corpusRoot(context.cwd, flags.cwd)

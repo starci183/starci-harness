@@ -8,7 +8,7 @@
     /* The shadow draws a 1px ring: a surface that keeps its own edge takes no shadow. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-surface:is([data-grammar-surface-highlight], [data-grammar-tone-edge], [data-grammar-in-bento-featured]):not([data-grammar-surface-featured]) { box-shadow: none !important; }
     /*
-     * THE ALARM (SurfaceCard tone="danger", owner 2026-12-22): a card that reports something broken or blocked glows in --danger, beats three times when it arrives, then rests
+     * THE ALARM (SurfaceCard tone="danger"): a card that reports something broken or blocked glows in --danger, beats three times when it arrives, then rests
      * on a faint glow. It beats, the highlight's streak runs: the two stay apart where the brand's accent is red too. While one stands, a highlight on the page keeps still.
      * --_alarm (0 to 1) is how far the glow is out; under reduced motion it stays at rest. A loading card does not know yet, so it does not glow.
      */

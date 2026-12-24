@@ -8,7 +8,7 @@ import path from 'node:path';
 import { refusal } from '../stack/errors.mjs';
 import { databasesOf } from '../runtime/scripts/hfs/databases.mjs';
 import { GRANTS_DIR, grantProblem, grantee, isGrantsFile, readGrants } from '../runtime/scripts/hfs/db-grants.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 import type { DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
 import type { DatabaseGrant } from '../runtime/scripts/hfs/db-grants.mjs';
 

@@ -18,7 +18,7 @@ import type TypeScript from 'typescript';
 import { explainPath } from '../runtime/scripts/hfs/check.mjs';
 import { loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import type { SlotManifest } from '../runtime/scripts/hfs/manifest-shape.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 import { databasePrefix } from '../runtime/scripts/hfs/databases.mjs';
 
 export class ScaffoldError extends Error {

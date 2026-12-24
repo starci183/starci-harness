@@ -136,7 +136,7 @@ const badFileGate = (gated: string[]): BatchGate => (group) => {
     return Promise.resolve(existsSync(join(group.worktree, "bad.txt")) ? { verdict: "red", detail: "red: BAD" } : { verdict: "green", detail: "green" })
 }
 
-const settings = { enabled: true, maxLanes: 10, maxParallelGates: 2 }
+const settings = { enabled: true, maxLanes: 10 }
 
 void test("a batch of three ready lanes, one of them bad: the two good lanes land on dev with one merge commit each and one version step, the bad one is reported and not landed", async (t) => {
     const changelog = (bullet: string): string => `# Changelog\n\n## 1.0.1\n\n- ${bullet}\n\n## 1.0.0\n\n- first\n`

@@ -22,7 +22,7 @@
     /* @grammar-owner: Link */
 
     /*
-     * A Link is HeroUI v3's own link, exactly (owner 2026-11-23): `--link` (the theme sets it to the foreground, never the accent), weight 500, no
+     * A Link is HeroUI v3's own link, exactly: `--link` (the theme sets it to the foreground, never the accent), weight 500, no
      * underline at rest; on hover a 1.5px underline 4px below the text in the muted colour, on press the full muted colour (the vendor's `.link`).
      * Grammar draws none of it: it only lets the text wrap and paints `--link` where the vendor's utility class may be missing. A Link only ever goes
      * to another page; a command is a Button. A current link keeps its own look (below).
@@ -334,8 +334,8 @@
     }
 
     /*
-     * The marker (the status-mark rule, case 1 "how far along is it?"; owner 2026-12-02, a number is always 20): the round 20 item tile, grey but for
-     * the current step (owner 2026-12-22, green marks on a brand line read as three signals): complete is the check on a grey plate and its line grey; the
+     * The marker (the status-mark rule, case 1 "how far along is it?", a number is always 20): the round 20 item tile, grey but for
+     * the current step (green marks on a brand line read as three signals): complete is the check on a grey plate and its line grey; the
      * current step, the reader's own, its number on the filled ink circle; error the bare x on danger soft; paused the empty outline circle; upcoming its number inside the outline circle, no plate. The step's label names the step.
      */
     .starci-core-step-marker {
@@ -794,6 +794,12 @@
         list-style: none;
     }
 
+    /* A finger needs the whole target (A11Y-4): on a phone each link is a touch-high line across its column, with no gap between two of them. */
+    @media (max-width: 40rem) {
+        .starci-core-footer-links { gap: 0; }
+        .starci-core-footer-links > li > .starci-core-link { min-block-size: var(--grammar-touch-size); inline-size: 100%; }
+    }
+
     /*
      * Footer columns, brand placement and link tone (0.64.80). `columns` sets the directory's columns at the full width: 2 on a phone, 3 from 48rem (when it has more),
      * the count from 64rem. `brandPlacement="last"` stands the brand block under the directory across the whole width, after a hairline, with the source order unchanged.
@@ -880,7 +886,7 @@
     }
 
     /*
-     * A mark that carries the app's own brand LOGO (`mark.logo`, owner 2026-12-02) is the plain logo: no plate behind it and no ring, the logo filling the
+     * A mark that carries the app's own brand LOGO (`mark.logo`) is the plain logo: no plate behind it and no ring, the logo filling the
      * avatar's box. Only the generic channel glyph (no logo passed) keeps the plate. A broken account's danger ring is a status, not a plate, and stays.
      */
 
@@ -927,7 +933,7 @@
     .starci-core-avatar-skeleton { display: inline-flex; }
 
     /*
-     * Round at every size (0.60.0, owner 2026-11-26, "logo nhóm sao không tròn"): a circle avatar is a square box (its size on both axes, an aspect ratio of 1, never
+     * Round at every size (0.60.0): a circle avatar is a square box (its size on both axes, an aspect ratio of 1, never
      * squeezed by a flex row or stretched by a grid slot) clipped by a 50% radius, so the image, the initials and the plate are all inside one true circle at `md`, at
      * `sm` and wherever a size variable lands. `square` keeps its own rule below.
      */
@@ -1058,7 +1064,7 @@
     }
 
     /*
-     * --- RowExpander: the caret at the END of an expandable table row (owner 2026-12-02) ---
+     * --- RowExpander: the caret at the END of an expandable table row ---
      * One chevron, down when closed and turned up when open, 1em of the row's words in their colour (muted), with the short motion; the press target is the
      * PlainPressable round it.
      */
@@ -1991,6 +1997,16 @@
         display: block;
     }
 
+    /* A term with a mark is one cell: the mark and its word, so the value keeps its own column beside them. */
+    .starci-core-description-term[data-grammar-description-led="true"] {
+        display: inline-flex;
+        min-width: 0;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-pair:has(> [data-grammar-description-led="true"]) { align-items: center; }
+
     /* Header meta strip (HeaderMetaContext from PageHeader/PaneHeader): one wrapping line of inline facts, each with an optional 16 glyph or 24 avatar lead, muted term with " ·", and foreground value at the host meta line's size. */
     .starci-core-description-list[data-grammar-in-header-meta="true"] {
         display: flex;
@@ -2021,7 +2037,7 @@
     /* @grammar-owner: DescriptionList */
 
     /*
-     * THE FLAT FIGURES (owner 2026-12-11, "A đi"; 0.64.71, replacing the figure tiles of 0.64.68-0.64.70): the one look of a strip of key figures
+     * THE FLAT FIGURES (0.64.71): the one look of a strip of key figures
      * (`Section kind="figures"`, `data-grammar-description-layout="stat-strip"`), wherever it stands (the page, a pane, a drawer). Each figure is a
      * small `--muted` label over a large `--foreground` value in tabular numerals, an optional soft delta chip right after the value; there is NO
      * tile, no ground, no border, no shadow and no line, on a figure or on the strip: the figures are parted by whitespace only (the column gap,
@@ -2055,7 +2071,7 @@
      * so the figures of one row share their rows: a label that wraps to two lines grows its row, and every value of that row still starts on
      * the same line, the labels staying at the top. A row with no figure holding a meta or a trend has no height there.
      *
-     * THE INNER HAIRLINES (0.64.72, owner 2026-12-11, "kiểu có divider mỏng giữa các ribbon"): a 1px `--border` line between two figures of a row
+     * THE INNER HAIRLINES (0.64.72): a 1px `--border` line between two figures of a row
      * and between two rows, like a plus sign on a 2 x 2; never on the strip's outer edge. A figure draws its own start and top edge (an inset
      * shadow, set by the layout of the width: only the figures that have a figure before them in the row, or a row above them), and keeps
      * 18 of padding either side of a vertical line and 12 above and below a horizontal one. The figures at the strip's ends carry no padding on the
@@ -2262,7 +2278,7 @@
     }
 
     /*
-     * A figure that is a link draws no chevron or arrow (0.60.0, owner 2026-11-26): the whole cell is the one press target and shows it with the pointer cursor
+     * A figure that is a link draws no chevron or arrow (0.60.0): the whole cell is the one press target and shows it with the pointer cursor
      * and the row hover fill (--surface-secondary) under a pointer.
      */
     .starci-core-description-pair[data-grammar-figure-destination="true"]:has(> dd > .starci-core-figure-link) { cursor: pointer; }
@@ -2399,7 +2415,7 @@
         gap: var(--grammar-inline-gap);
     }
 
-    /* The label of a disclosure is regular (text that carries an icon is regular, owner 2026-11-23). */
+    /* The label of a disclosure is regular (text that carries an icon is regular). */
 
     .starci-core-disclosure-title,
     .starci-core-generic-accordion-title {
@@ -2419,7 +2435,7 @@
     .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-title:not(:has(+ .starci-core-disclosure-summary)) { flex: 1 1 auto; }
 
     /*
-     * ONE CARET, ONE SIDE (owner 2026-11-28, reconfirmed 2026-12-02): every disclosure-like head ends in HeroUI's caret, AFTER the words and the summary: pointing down
+     * ONE CARET, ONE SIDE: every disclosure-like head ends in HeroUI's caret, AFTER the words and the summary: pointing down
      * closed, turned up (-180) when open, one glyph rotated and never swapped. The vendor indicator carries `margin-inline-start: auto`, which pushes the caret to the
      * end of a row-wide head (and sits it right after the words of a quiet, auto-width one); the vendor sheet's layer is not ours to order, hence `!important`.
      */
@@ -2436,7 +2452,7 @@
     :is(.starci-core-disclosure[data-grammar-disclosure-state="open"] .starci-core-disclosure-indicator) { transform: rotate(-180deg); }
 
     /*
-     * The accordion is HeroUI's (owner 2026-11-28: "đọc kĩ accordion của heroui"): the title fills the head, the caret stands at its END
+     * The accordion is HeroUI's: the title fills the head, the caret stands at its END
      * pointing down, and turns up (-180) when the section opens; the sections are split by the hairline between them, no frame around them.
      */
     .starci-core-generic-accordion-leading { flex: none; order: 0; display: inline-flex; align-items: center; }
@@ -2509,13 +2525,13 @@
     .starci-core-generic-accordion-item:has(.starci-core-generic-accordion-title .starci-core-icon-tile[data-size="row"]) .starci-core-generic-accordion-body {
         padding-inline-start: calc(var(--grammar-tile-row-size) + var(--grammar-row-gap));
     }
-    /* A head that leads with a number (owner 2026-11-28: every number is 20): the open body stands in the title's column, one item tile and one row gap in. */
+    /* A head that leads with a number (every number is 20): the open body stands in the title's column, one item tile and one row gap in. */
     .starci-core-generic-accordion-item:has(.starci-core-generic-accordion-title .starci-core-icon-tile[data-size="item"]) .starci-core-generic-accordion-body {
         padding-inline-start: calc(var(--grammar-tile-item-size) + var(--grammar-row-gap));
     }
 
     /*
-     * kind="quiet": a small muted line (owner 2026-11-23: the secondary text colour, never the link or the accent), its caret the size of its words; its
+     * kind="quiet": a small muted line (the secondary text colour, never the link or the accent), its caret the size of its words; its
      * hit row is the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49), so a quiet trigger stands as tall as every other trigger row.
      */
     .starci-core-disclosure[data-grammar-disclosure-kind="quiet"] .starci-core-disclosure-trigger {
@@ -2534,9 +2550,15 @@
 
     /* ---------- Image ---------- */
     /* @grammar-owner: Image */
-    /* A given `width` caps the frame: the picture is never drawn wider than the size its caller states (a cut-in card face excepted). */
+    /* A given `width` caps the frame: the picture is never drawn wider than the size its caller states (a cut-in card face excepted), nor than its `measure` when both are given. */
     :is(.starci-core-image, .starci-core-image-figure)[style*="--_starci-image-width"]:not([data-grammar-in-framed-ground], .starci-core-link[data-grammar-link-media-size] > *) {
         inline-size: min(100%, var(--_starci-image-width));
+    }
+    :is(.starci-core-image, .starci-core-image-figure)[style*="--_starci-image-width"][data-grammar-image-measure="compact"]:not([data-grammar-in-framed-ground], .starci-core-link[data-grammar-link-media-size] > *) {
+        inline-size: min(100%, var(--_starci-image-width), var(--starci-core-form-compact-measure));
+    }
+    :is(.starci-core-image, .starci-core-image-figure)[style*="--_starci-image-width"][data-grammar-image-measure="reading"]:not([data-grammar-in-framed-ground], .starci-core-link[data-grammar-link-media-size] > *) {
+        inline-size: min(100%, var(--_starci-image-width), var(--starci-core-reading-measure));
     }
 
     .starci-core-image {
@@ -2630,7 +2652,7 @@
 
     /* ---------- Timeline ---------- */
     /*
-     * THE STEP PROGRESS (0.64.64, owner 2026-12-10, the approved step design): one round 20 tile per step in a 20 column, the title (label.item,
+     * THE STEP PROGRESS (0.64.64, the approved step design): one round 20 tile per step in a 20 column, the title (label.item,
      * 14 / 20 / 500) on the tile's centre line and one muted meta line under it (caption). A 2px connector runs from under one tile to the next:
      * the success tone under a done step, a quiet grey seen at 3:1 under any other. It holds at a 360 phone: the copy column shrinks and wraps, nothing
      * reaches past the list.
@@ -2852,7 +2874,7 @@
 
     /* ---------------------------------------------------------------- expandable */
     /*
-     * Expandable (owner, 2026-11-21): the trigger is HeroUI's `link` on a native button. This only resets the button's own box (no border, background,
+     * Expandable: the trigger is HeroUI's `link` on a native button. This only resets the button's own box (no border, background,
      * padding or font of its own), so the vendor link paints it; nothing animates.
      */
     .starci-core-expandable {
@@ -3119,8 +3141,10 @@
         background: var(--_avatar-mark-plate) !important;
         color: var(--_avatar-mark-ink) !important;
     }
+    /* No plate, so a logo its owner draws in black (GitHub, OpenAI, X) takes the page's ink, never the ink meant for a plate. */
     .starci-core-avatar [data-grammar-avatar-mark]:has(> [data-grammar-avatar-logo="app"]) {
         background: transparent !important;
+        color: var(--foreground) !important;
     }
     .starci-core-avatar[data-grammar-avatar-tone="danger"] {
         outline: var(--grammar-ring-width) solid var(--danger) !important;
@@ -3661,6 +3685,12 @@
         background: var(--accent-soft) !important;
         color: var(--accent-soft-foreground) !important;
     }
+    /* A locked choice fades, its reason does not; a choice that is locked ON is the value in force, so its words keep their ink and only its tick fades. */
+    .starci-core-list-box-item[data-disabled="true"]:is([data-selected="true"], :has([data-grammar-item-description])),
+    .starci-core-list-box-item[data-disabled="true"] [data-grammar-item-description],
+    .starci-core-list-box-item[data-disabled="true"][data-selected="true"] [data-grammar-item-label] { opacity: 1 !important; }
+    .starci-core-list-box-item[data-disabled="true"]:not([data-selected="true"]):has([data-grammar-item-description]) :is([data-grammar-item-label], [data-grammar-list-leading], [data-grammar-list-meta], [data-grammar-list-trailing]),
+    .starci-core-list-box-item[data-disabled="true"][data-selected="true"] > [data-slot="list-box-item-indicator"] { opacity: var(--disabled-opacity) !important; }
     .starci-core-list-box-item:not(:focus-visible):not([data-focus-visible="true"]) {
         outline: none !important;
         box-shadow: none !important;

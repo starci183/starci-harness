@@ -314,7 +314,7 @@ export function imageInputs({ root, dockerfile, context = '.', ids, buildArgs = 
   for (const file of copied) add(file);
   // A lockfile is an input only when the build reads it (a COPY, an ADD or a bind mount names it): a context file reaches a build no other way, so an image that
   // installs nothing from the app (a database image, a static server) is not rebuilt by a pin it never reads.
-  // The release number of the app root's manifest is no build input: a release cut raises it and nothing else, so it would rebuild every image of a release
+  // The release number of the app root's manifest is no build input: a release raises it and nothing else, so it would rebuild every image of a release
   // that changed only a chart, a value or a document. The root manifest and its npm lockfile are keyed without it (`versionlessId`).
   const rootPrefix = contextDir === '.' ? '' : `${contextDir}/`;
   for (const name of ROOT_MANIFESTS) {

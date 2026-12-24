@@ -7,7 +7,7 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool, headline, runTool, startDetached, ToolNotStarted } from "../../shared/exec.js"
 import { hostLauncherPath, runtimeRoot, sharedStateBase, stateBase } from "../../shared/state/ledger.js"
-import { locateOps } from "../config/ops.js"
+import { locateInfra } from "../config/infra.js"
 import { lookupSecret, secretHome } from "../config/secret-env.js"
 import { inOrder } from "../../shared/sequential.js"
 
@@ -50,7 +50,7 @@ const serviceSchema = z.strictObject({
             detach: z.boolean().default(false),
             // Plain environment for the started process, on top of this process's session-free one.
             env: z.record(z.string().regex(/^[A-Za-z_]\w*$/), z.string()).optional(),
-            // Secret keys (policy/security.yaml secretKeys) the secret loader resolves into the started process's environment; never argv, a file or output.
+            // Secret keys (contexts/checks/security.yaml secretKeys) the secret loader resolves into the started process's environment; never argv, a file or output.
             secrets: z.array(z.string().regex(/^[A-Za-z_]\w*$/)).optional(),
         })
         .optional(),
@@ -106,10 +106,10 @@ const hostSchema = z
         for (const message of [...declarationProblems(host.services), ...requiresProblems(host.services)]) issues.addIssue({ code: "custom", message })
     })
 
-/** ops/host.yaml, validated: the services a host runs for the harness. */
+/** infra/host/services.yaml, validated: the services a host runs for the harness. */
 export type HostConfig = z.infer<typeof hostSchema>
 
-/** One service of ops/host.yaml. */
+/** One service of infra/host/services.yaml. */
 export type HostService = HostConfig["services"][number]
 
 /** A platform a service or an install targets. */
@@ -118,17 +118,17 @@ export type HostPlatform = HostService["platform"]
 /** A service's schedule, when it registers one. */
 export type HostSchedule = z.infer<typeof scheduleSchema>
 
-/** Loads and validates ops/host.yaml from the ops folder (STARCI_OPS_DIR honoured). */
-export const loadHost = (dir: string = locateOps()): HostConfig => {
-    const file = join(dir, "host.yaml")
+/** Loads and validates infra/host/services.yaml from infra/ (STARCI_INFRA_DIR honoured). */
+export const loadHost = (dir: string = locateInfra()): HostConfig => {
+    const file = join(dir, "host", "services.yaml")
     let raw: unknown
     try {
         raw = parse(readFileSync(file, "utf8"))
     } catch (error: unknown) {
-        throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
+        throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
     const parsed = hostSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     return parsed.data
 }
 
@@ -143,14 +143,14 @@ const expandToken = (token: string): string =>
         if (name === "state") return stateBase()
         if (name === "shared-state") return sharedStateBase()
         if (name === "runtime") return runtimeRoot()
-        if (name === "starci") throw new Refusal("OPS_INVALID", `{starci} must be a whole argv token, not part of ${token}`)
+        if (name === "starci") throw new Refusal("INFRA_INVALID", `{starci} must be a whole argv token, not part of ${token}`)
         const variable = name.slice("env:".length)
         const value = process.env[variable]
         if (value === undefined || value === "") throw new Refusal("HOST_ENV_MISSING", `${token} names ${variable}, which is not set on this host`)
         return value
     })
 
-/** An argv of ops/host.yaml with its tokens resolved for this host; `{starci}` becomes this Node and this CLI's main.js. */
+/** An argv of infra/host/services.yaml with its tokens resolved for this host; `{starci}` becomes this Node and this CLI's main.js. */
 export const expandArgv = (argv: readonly string[]): string[] => argv.flatMap((token) => (token === "{starci}" ? [process.execPath, mainScript()] : [expandToken(token)]))
 
 /** The platforms a service runs on, judged against a target platform. */
@@ -163,17 +163,18 @@ const missingInstallation = (service: HostService): string | undefined => {
 }
 
 /**
- * The services ids name, in ops/host.yaml order. Bulk requests omit absent optional services. With `stack`, the services of that stack (its ids
+ * The services ids name, in infra/host/services.yaml order. Bulk requests omit absent optional services. With `stack`, the services of that stack (its ids
  * narrow it). Refuses a stack no service declares and an id that is no service, or no service of the stack.
  */
 export const selectServices = (config: HostConfig, ids: readonly string[], stack?: string): HostService[] => {
     const pool = stack === undefined ? config.services : config.services.filter((service) => service.stack === stack)
     if (stack !== undefined && pool.length === 0) {
         const stacks = [...new Set(config.services.flatMap((service) => (service.stack === undefined ? [] : [service.stack])))]
-        throw new Refusal("HOST_UNKNOWN_STACK", `no stack ${stack} in ops/host.yaml (stacks: ${stacks.join(", ")})`)
+        throw new Refusal("HOST_UNKNOWN_STACK", `no stack ${stack} in infra/host/services.yaml (stacks: ${stacks.join(", ")})`)
     }
     const unknown = ids.filter((id) => !pool.some((service) => service.id === id))
-    if (unknown.length > 0) throw new Refusal("HOST_UNKNOWN_SERVICE", `no service ${unknown.join(", ")} in ${stack === undefined ? "ops/host.yaml" : `stack ${stack} of ops/host.yaml`} (services: ${pool.map((service) => service.id).join(", ")})`)
+    const where = stack === undefined ? "infra/host/services.yaml" : `stack ${stack} of infra/host/services.yaml`
+    if (unknown.length > 0) throw new Refusal("HOST_UNKNOWN_SERVICE", `no service ${unknown.join(", ")} in ${where} (services: ${pool.map((service) => service.id).join(", ")})`)
     return ids.length === 0 ? pool.filter((service) => missingInstallation(service) === undefined) : pool.filter((service) => ids.includes(service.id))
 }
 
@@ -329,7 +330,7 @@ export interface SchedulePlan {
  * its log, every token double-quoted. So the scheduler's command line holds one quoted path and never the service's own argv,
  * and `/s` strips only the outer pair of quotes, whatever the path holds (spaces, &, ^).
  */
-export const planSchedule = (service: HostService, source = "starci host install from ops/host.yaml"): SchedulePlan => {
+export const planSchedule = (service: HostService, source = "starci host install from infra/host/services.yaml"): SchedulePlan => {
     if (service.install.kind !== "schedule") throw new Refusal("HOST_NO_SCHEDULE", `${service.id} registers no schedule (install kind none)`)
     const schedule = service.install
     const batch = hostLauncherPath(service.id, "cmd")
@@ -389,13 +390,13 @@ export interface ServiceStatus {
     readonly schedule?: { readonly name: string; readonly state: ScheduleState | "unsupported"; readonly evidence: string }
 }
 
-/** A StarCi-named scheduled task that no service of ops/host.yaml declares: listed, never changed. */
+/** A StarCi-named scheduled task that no service of infra/host/services.yaml declares: listed, never changed. */
 export interface ForeignTask extends ScheduledTask {
     readonly kind: "legacy, disabled" | "not this harness's"
     readonly hint: string
 }
 
-/** The host as `host status` reports it. */
+/** The state of the host and its services. */
 export interface HostStatus {
     readonly platform: string
     readonly services: readonly ServiceStatus[]
@@ -441,12 +442,12 @@ const foreignOf = (config: HostConfig, tasks: readonly ScheduledTask[] | string,
         .filter((task) => /starci/i.test(task.name) && !ours.has(task.name.toLowerCase()))
         .map((task) =>
             task.enabled
-                ? { ...task, kind: "not this harness's" as const, hint: "no service of ops/host.yaml declares it; it runs something else (read its action), and host verbs never change it" }
+                ? { ...task, kind: "not this harness's" as const, hint: "no service of infra/host/services.yaml declares it; it runs something else (read its action), and host verbs never change it" }
                 : { ...task, kind: "legacy, disabled" as const, hint: `not this harness's and never changed by it; when unneeded the owner removes it: schtasks /Delete /TN "${task.name}"` },
         )
 }
 
-/** Reads every service of the host and the StarCi-named tasks it does not own (`owned`: the schedules of ops/host-roles.yaml); changes nothing. */
+/** Reads every service of the host and the StarCi-named tasks it does not own (`owned`: the schedules of infra/roles.yaml); changes nothing. */
 export const hostStatus = async (config: HostConfig, services: readonly HostService[], cwd: string, owned: readonly string[] = []): Promise<HostStatus> => {
     const tasks = process.platform === "win32" ? await listScheduledTasks(cwd) : []
     const statuses = await Promise.all(services.map((service) => statusOf(service, config, tasks, cwd)))
@@ -502,10 +503,10 @@ const SESSION_VARIABLE = /^(CLAUDE|CLAUDECODE$|ANTHROPIC_|CODEX_|OPENAI_|STARCI_
 export const serviceEnv = (): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(process.env).filter(([name]) => !SESSION_VARIABLE.test(name)))
 
 /** The environment a started service gets: the session-free one, the service's plain `env`, and each of its `secrets` from the secret loader (HOST_SECRET_MISSING names a key that is unset, never a value). */
-export const startEnv = (start: NonNullable<HostService["start"]>): Record<string, string> => {
+export const startEnv = (start: NonNullable<HostService["start"]>, root?: string): Record<string, string> => {
     const env: Record<string, string> = Object.fromEntries(Object.entries(start.env ?? {}).map(([key, value]) => [key, expandToken(value)]))
     for (const key of start.secrets ?? []) {
-        const secret = lookupSecret(key)
+        const secret = lookupSecret(key, root)
         if (secret === undefined) throw new Refusal("HOST_SECRET_MISSING", `${key} is not set: ${secretHome(key)}`)
         env[key] = secret.value
     }
@@ -586,7 +587,7 @@ export const hostDown = async (config: HostConfig, services: readonly HostServic
         if (!appliesTo(service, process.platform)) return { id: service.id, outcome: "other platform", evidence: `runs on ${service.platform}` }
         const status = await statusOf(service, config, tasks, cwd)
         if (status.state !== "up") return { id: service.id, outcome: "already down", evidence: status.evidence }
-        if (service.stop === undefined || service.check === undefined) return { id: service.id, outcome: "not stoppable", evidence: "ops/host.yaml declares no stop for it" }
+        if (service.stop === undefined || service.check === undefined) return { id: service.id, outcome: "not stoppable", evidence: "infra/host/services.yaml declares no stop for it" }
         progress(`stopping ${service.id}`)
         const waitSeconds = service.waitSeconds ?? config.waitSeconds
         const [tool, ...args] = expandArgv(service.stop.argv)

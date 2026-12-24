@@ -220,7 +220,7 @@
 }
 
 /*
- * BottomNav, the family's own bar (owner 2026-12-22): a white band closed by a thick ink line, ink glyphs over heavy names, and the current place a pink sticker standing
+ * BottomNav, the family's own bar: a white band closed by a thick ink line, ink glyphs over heavy names, and the current place a pink sticker standing
  * half out above the line. The shell's slot reaches `--offset-pop-bar-rise` above the line and is clear there, so what measures the bar counts the sticker, and the
  * content keeps the same step at its end: the sticker never covers the last action.
  */

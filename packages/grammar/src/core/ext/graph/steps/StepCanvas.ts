@@ -38,7 +38,7 @@ const NODE_TYPES = { part: PartNode }
 const EDGE_TYPES = { wire: WireEdge }
 
 /**
- * The smallest xyflow host for a top-down step graph drawn with the step parts (owner 2026-12-02): every node a part at the place the layout gave it,
+ * The smallest xyflow host for a top-down step graph drawn with the step parts: every node a part at the place the layout gave it,
  * every road the app's `StepWire` on its route, fitted on load, never dragged and nothing selected. An app with a canvas of its own (NIVO's) draws the
  * same parts the same way; this one serves a page with no canvas of its own and the stories. The parent gives it a height.
  */

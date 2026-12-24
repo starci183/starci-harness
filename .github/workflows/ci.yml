@@ -119,13 +119,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - gate: anatomy drift (contexts/project/anatomy.md)
+          - gate: anatomy drift (contexts/project/anatomy-*.md)
             scope: harness
             run: contexts anatomy
-          - gate: loosening (policy/loosening.yaml)
+          - gate: loosening (contexts/checks/loosening.yaml)
             scope: repo
             run: check loosening
-          - gate: secret scan of the whole tree (policy/security.yaml)
+          - gate: secret scan of the whole tree (contexts/checks/security.yaml)
             scope: repo
             run: check secrets --all
           - gate: harness shape (contexts/hfs/harness.yaml)
@@ -211,12 +211,6 @@ jobs:
         if: matrix.cached != 'true'
         working-directory: ${{ matrix.package }}
         run: npm test
-      # hfs's build (run by its test above) is the source of the runtime copies the canon packages bundle; a copy that
-      # drifted from it, or a file in one that its runtime/bundle.json does not list, fails here.
-      - name: Bundle copies match the hfs build
-        if: matrix.package == 'packages/hfs' && matrix.cached != 'true'
-        working-directory: ${{ matrix.package }}
-        run: npm run bundles:check
       # The tested bits are the bits that publish: the package is packed here, once, after its specs and checks, and publish.yml
       # publishes this tarball as it is (stamped with the commit, never rebuilt). A private package is never published.
       - name: Pack ${{ matrix.package }}
@@ -241,7 +235,7 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-  # The CLI and the trees it reads (cli/, contexts/, ops/, policy/, or a package the CLI requires changed).
+  # The CLI and the trees it reads (cli/, contexts/, infra/, policy/, or a package the CLI requires changed).
   harness:
     needs: plan
     if: needs.plan.outputs.harness == 'true'
@@ -272,7 +266,7 @@ jobs:
       # The CLI's own tests (node --test over the built tests): a red one keeps publish.yml from publishing the CLI.
       - name: Test the CLI
         working-directory: cli
-        run: node --test --test-concurrency=2 "dist/**/*.test.js"
+        run: node --import ../.github/scripts/spec-temp.mts --test --test-concurrency=2 "dist/**/*.test.js"
 
   # Once per pull request into main and push to main (the FULL level; dev skips it): the CLI is analysed for issues and duplication, never coverage
   # (sonar-project.properties), so it needs nothing the other jobs build.
@@ -285,7 +279,7 @@ jobs:
         with:
           # Sonar reads the history to find new code.
           fetch-depth: 0
-      - name: Sonar (new-code gate, policy/quality.yaml ci.sonar-new-code)
+      - name: Sonar (new-code gate, contexts/checks/quality.yaml sonarNewCode)
         uses: SonarSource/sonarqube-scan-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

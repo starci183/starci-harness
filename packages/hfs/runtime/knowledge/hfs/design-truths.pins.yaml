@@ -3,7 +3,7 @@
 # exceptions is a reviewed change of this file; src/loosening-state.spec.mts holds the pins to the files.
 schema: starci/design-truths-pins
 pins:
-  knowledge/hfs/design-truths.yaml: 0e2334f2187aac2aa31db4611b293e63a016acc662fe6b243776c79d0884ae2f
+  knowledge/hfs/design-truths.yaml: eb7d4088da4d11cdf95582b088cc0da7a6498a71f337f2822c8bdd5703f375df
   packages/hfs/src/fixtures/loosening/forms.mjs: c8b3bb3e2985bde59d180bd45c1d5232846e6d96e63c6cb1b4b98d6b283c3664
   packages/hfs/src/fixtures/loosening/swallows.mjs: 6d7a711037a680a01a522fa4fe41f374ff23868bac5f765eb1c2b591b2000581
   packages/hfs/src/fixtures/loosening/adversarial.mjs: 78f10d660472d119194706ee3d0232f13ca2b77cf09d8bf2d7468b3a1b265b7f

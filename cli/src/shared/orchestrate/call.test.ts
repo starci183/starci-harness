@@ -142,8 +142,8 @@ void test("a step whose verb has a row of its own when typed has it here too, un
 })
 
 void test("app check has a row for its own process, and app emit none beside the one its plan writes", () => {
-    assert.equal(profileOf(verb(["app", "check"], { effect: "local-write" }), {}), "check")
-    assert.equal(profileOf(verb(["app", "emit"], { effect: "local-write" }), {}), undefined)
+    assert.equal(profileOf(verb(["app", "check"], { effect: "local-write" })), "check")
+    assert.equal(profileOf(verb(["app", "emit"], { effect: "local-write" })), undefined)
 })
 
 void test("a registry of hundreds of commands reads a step in little time", () => {

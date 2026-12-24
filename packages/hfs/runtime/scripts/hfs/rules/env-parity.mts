@@ -49,7 +49,8 @@ const ENV_SOURCE = /(?:\.env|\.config)\.ts$/u;
 const APP_MAIN = /(?:^|\/)apps\/[^/]+\/src\/main\.ts$/u;
 const SEALED_MEMBER = new RegExp(String.raw`^${UNIT_PATH_SOURCE}secrets/[^/]+\.enc(?:\.yaml)?$`, 'u');
 const KEYS_ROSTER = new RegExp(String.raw`^${UNIT_PATH_SOURCE}runtime/env/KEYS\.md$`, 'u');
-const STACK_YAML = /^\.starcistacks\/.+\.ya?ml$/u;
+/** A yaml of the stacks themselves; the Work beside them (brand, concepts, writing, the Master Plan, the canvas) declares no key. */
+const STACK_YAML = /^\.starcistacks\/(?!(?:brand|canvas|concepts|writing)\/|master-plan\.yaml$).+\.ya?ml$/u;
 const KEY_NAME = /^[A-Za-z_]\w*$/u;
 const FILE_SUFFIX = /_FILE$/u;
 const EXAMPLE_LINE = /^[ \t]*(?:export[ \t]+)?([A-Za-z_]\w*)[ \t]*=(.*)$/u;

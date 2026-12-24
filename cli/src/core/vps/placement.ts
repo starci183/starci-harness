@@ -1,13 +1,11 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { stringify } from "yaml"
-import { z } from "zod"
 import { checkPrivate } from "../services/machines.js"
 import { placementPath, readAppPlacement, readPlacement } from "../infra/placement-files.js"
 import { planVpsPlacement } from "../infra/placement-plan.js"
-import { vpsSpecSchema } from "../infra/spec.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
-import { defineVerb, EVERYONE } from "../../shared/verb.js"
+import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { EXECUTE, OWNER, READERS } from "./shared.js"
 
@@ -16,7 +14,7 @@ type Plan = ReturnType<typeof planVpsPlacement>
 /** Import only validated declarations. Credentials, execution state and other hosts stay outside this operation. */
 export const vpsImportVerb = defineVerb({
     path: ["vps", "import"],
-    summary: "validate one private host file from <from>/vps/<id>.yaml. With --execute create a private .config/vps/<id>.yaml without overwriting an existing file or reaching any server",
+    summary: "validate one private server file from <from>/vps/<id>.yaml. With --execute create a private .config/vps/<id>.yaml without overwriting an existing file or reaching any server",
     effect: "local-write",
     roles: OWNER,
     schema: "starci/vps-import",
@@ -79,18 +77,5 @@ export const vpsPlanVerb = defineVerb({
         const apps = flags.app.map((app) => readAppPlacement(context.cwd, app))
         const plan = planVpsPlacement(flags.id, spec, apps, outside(flags.reserved))
         return Promise.resolve({ data: plan, message: summary(plan), exitCode: plan.status === "FITS" ? 0 : 1 })
-    },
-})
-
-export const vpsSchemaVerb = defineVerb({
-    path: ["vps", "schema"],
-    summary: "print the JSON schema of .config/vps/<id>.yaml for an editor. Use vps plan for catalog and cross-file constraints",
-    effect: "read",
-    roles: EVERYONE,
-    schema: "starci/vps-schema",
-    flags: {},
-    run: (): Promise<VerbResult<unknown>> => {
-        const data = z.toJSONSchema(vpsSpecSchema, { io: "input" })
-        return Promise.resolve({ data, message: JSON.stringify(data, null, 2) })
     },
 })

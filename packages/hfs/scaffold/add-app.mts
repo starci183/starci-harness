@@ -5,7 +5,7 @@ import {
   readRepoDeclaration,
   resolveAppDeclaration,
 } from "../runtime/scripts/hfs/slots.mjs";
-import { appSource, imageFiles, render, TEMPLATES_DIR } from "../sync/index.mjs";
+import { appSource, imageFiles, render, TEMPLATES_DIR } from "../managed/index.mjs";
 import { ScaffoldError, pascalOf } from "./service.mjs";
 import { PARTIAL_VARIABLES, coreFeApps, jsonText, packageJsonText } from "./app.mjs";
 

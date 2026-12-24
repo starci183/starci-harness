@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { loadTypescript } from '../../lib/package-at.mjs';
 import { readText } from './read.mjs';
 import type { Parsed, Ts } from './rule-types.mjs';
+import { slash } from '../../lib/path-key.mjs';
 
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -18,7 +19,7 @@ export const typescriptFor = (repoRoot: string) => loadTypescript(repoRoot, HERE
 function optionsOf(ts: Ts, sideRoot: Parsed) {
   const file = path.join(sideRoot, 'tsconfig.json');
   if (!fs.existsSync(file)) return {};
-  const read = ts.readConfigFile(file, ts.sys.readFile);
+  const read = ts.readConfigFile(slash(file), ts.sys.readFile);
   if (read.error) return {};
   return ts.parseJsonConfigFileContent(read.config, ts.sys, sideRoot).options;
 }

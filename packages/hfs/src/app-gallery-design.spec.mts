@@ -10,7 +10,7 @@
 // proves: HFS_APP_GALLERY_DESIGN_SHOT_STALE
 // R395, the design pass drawn before code (rules/gallery-design.mts; contexts/project/gallery.md PROJECT-GALLERY-6): .starcistacks/canvas/design.json records each screen's design status
 // (drafted, approved, built, matches); a built page has its screen and the sha256 of its 1440 and 390 shots, recorded after the approval and equal to the shots in the work tree
-// wherever they exist; a screen needs no owner approval to be built (owner decision 2026-11-25). The manifest's shape is an error; the rest are `local` (report-only in `--env local`).
+// wherever they exist; a screen needs no owner approval to be built. The manifest's shape is an error; the rest are `local` (report-only in `--env local`).
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -105,6 +105,13 @@ test(`a built page with no gallery screen is HFS_APP_GALLERY_DESIGN_PAGE_MISSING
   assert.deepEqual(codes(found), ['HFS_APP_GALLERY_DESIGN_PAGE_MISSING']);
   assert.match(found[0]?.message ?? '', /customers\/list is built and gallery\/pages\/customers\/list\/explain\.md does not exist/u);
   assert.equal(found[0]?.local, true);
+});
+
+test('in a gallery of shapes a built page is judged by its record: no screen folder and no recorded shot is asked for', (t) => {
+  const root = app(t, [], { areas: ['customers'], pages: { 'customers/list': { status: 'built', board: BOARD, approvedAt: APPROVED }, 'customers/list-empty': { status: 'approved', board: BOARD, approvedAt: APPROVED, shots: SHOTS } } });
+  assert.deepEqual(codes(design(run(root))), ['HFS_APP_GALLERY_DESIGN_PAGE_MISSING', 'HFS_APP_GALLERY_DESIGN_SHOT_STALE']);
+  write(root, 'gallery/shapes/pages/CustomersPage/shape.yaml', 'schema: 2\nkind: page\n');
+  assert.deepEqual(codes(design(run(root))), ['HFS_APP_GALLERY_DESIGN_SHOT_STALE']);
 });
 
 test(`a screen of a designed area with no entry or a drafted one is built without any finding: design needs no owner approval`, (t) => {

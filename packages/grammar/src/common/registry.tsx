@@ -1,5 +1,3 @@
-"use client"
-
 import {
     Badge, Button, CalendarDay, Code, MessageActions, MessageBubble, MessageStatus, PaneGrid, Pane, PaneSection, ChatFrame, PaneHeader, Hero, PageToolbar, Inset, PrimaryRailLayout, ResizableSplitPane, Board, ScheduleGrid, ProportionBar, Divider, Sublabel, EmptyNotice, Fragment, GrammarRoot,
     EntryFrame, GlossaryTerm, Heading, HorizontalScrollRegion, Icon, IconButton, IconTile, Input,

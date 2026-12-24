@@ -133,7 +133,7 @@ export const StaticFieldError = ({ id, children }: { readonly id: string, readon
 )
 
 /**
- * ONE field size (0.64.49, owner 2026-12-02, DNA-COMMON-ONE-CONTROL-SIZE): every single-line field (Input, Select, ComboBox, SearchField,
+ * ONE field size (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE): every single-line field (Input, Select, ComboBox, SearchField,
  * NumberField) is the one control size, 40, in a form, a toolbar, a list head or a pane head alike.
  */
 export type FieldSizeProps = {
@@ -327,8 +327,7 @@ const controlBones = (control: FieldSkeletonControl): ReactNode => {
 }
 
 /**
- * Loading view of a form control (knowledge STATE-8; owner, 2026-11-21: "ý là đơn giản code ske là if else, if trả về Skeleton của heroui thôi chứ không đi sửa màu hay gì"
- * and "không có plain text như label -> ske nốt"). A loading control is `isLoading ? <FieldSkeletonScope … /> : <Control … />`: this draws HeroUI's own Skeleton as shipped,
+ * Loading view of a form control (knowledge STATE-8). A loading control is `isLoading ? <FieldSkeletonScope … /> : <Control … />`: this draws HeroUI's own Skeleton as shipped,
  * in the field's anatomy, and nothing real. The label, the description and the control are each a Skeleton shape of about their size (a label line, a 40px field box,
  * a Switch track at its kind's size, a check box beside a line, choice rows, pills, marks, a slider track, a drop zone), with one fill, no border, no ring and no tone.
  * The parts keep the field's slots (`data-slot="label"`, `data-grammar-field-control`, `data-grammar-field-description`), so a form grid places them as it places a ready

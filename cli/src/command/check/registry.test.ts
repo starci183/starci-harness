@@ -47,15 +47,15 @@ const mayHold = (file: string): boolean => {
 const placeProblem = ({ verb, file }: Command): string | undefined => {
     const [first, second] = verb.path
     const homes = second === undefined ? [`command/${first}.ts`, `command/${first}/${first}.ts`] : [`command/${first}/${second}.ts`]
-    if (!homes.some(mayHold)) return `"${first}" is no command group. Name the command after the group it belongs to; a new group is the owner's word (HARNESS-CLI-9)`
+    if (!homes.some(mayHold)) return `"${first}" is no command group. Name the command after the group it belongs to; a new group is the owner's word (HARNESS-CLI-9, contexts/update/harness/add-command-or-flag.md)`
     const folder = /^command\/([^/]+?)(?:\.ts$|\/)/.exec(file)?.[1]
-    return folder === undefined || folder === first ? undefined : `its file lies in command/${folder}/. Move it to command/${first}/, or give the command the name of its group`
+    return folder === undefined || folder === first ? undefined : `its file lies in command/${folder}/. Move it to command/${first}/, or give the command the name of its group (contexts/update/harness/add-command-or-flag.md)`
 }
 
 const oldNames = (command: string, verb: AnyVerb): Finding[] =>
     [[command, verb.summary] as const, ...Object.entries(verb.flags).map(([flag, spec]) => [`${command} --${flag}`, spec.summary] as const)]
         .filter(([, summary]) => OLD_NAME.test(summary))
-        .map(([subject]) => ({ rule: "HARNESS-CLI-7", subject, text: "its help offers an old or second spelling. Keep one name and delete the other with every use of it, in this change" }))
+        .map(([subject]) => ({ rule: "HARNESS-CLI-7", subject, text: "its help offers an old or second spelling. Keep one name and delete the other with every use of it, in this change (contexts/update/harness/remove-or-rename.md)" }))
 
 /** `migrate` or `sync` as a word of a name, `sync-runner` included; `async` is another word. */
 const REWRITES = /(?:^|[ -])(?:migrate|sync)(?=$|[ -])/
@@ -66,7 +66,7 @@ const NOT_CODE = new Set(["db migrate"])
 const rewriteNames = (command: string, verb: AnyVerb): Finding[] =>
     [command, ...Object.keys(verb.flags).map((flag) => `${command} --${flag}`)]
         .filter((subject, index) => !NOT_CODE.has(command) && REWRITES.test(index === 0 ? subject : subject.slice(command.length + 3)))
-        .map((subject) => ({ rule: "HARNESS-CLI-10", subject, text: "no command migrates or syncs code. Let a check show the lines expected and found, and the agent edits the file; name a command that does something else after what it does" }))
+        .map((subject) => ({ rule: "HARNESS-CLI-10", subject, text: "no command migrates or syncs code. Let a check show the lines expected and found, and the agent edits the file; name a command that does something else after what it does (contexts/update/harness/change-rule.md)" }))
 
 /** What breaks HARNESS-CLI-2, 6, 7 and 10 in a registry. */
 const judge = (commands: readonly Command[]): Finding[] =>
@@ -79,8 +79,8 @@ const judge = (commands: readonly Command[]): Finding[] =>
             ...(place === undefined ? [] : [{ rule: "HARNESS-CLI-2", subject, text: place }]),
             ...(verb.effect !== "read" || verb.judges === true || ABOUT_ITSELF.has(subject)
                 ? []
-                : [{ rule: "HARNESS-CLI-6", subject, text: "it only reads. Read the file, git, gh, docker or the state database directly and drop the command; if something red makes it exit 1 it is a check: say judges: true" }]),
-            ...(twin === undefined ? [] : [{ rule: "HARNESS-CLI-7", subject, text: `it is a second name of "${spellingOf(twin.verb)}" (the same spelling, handler or json schema). Keep one and delete the other` }]),
+                : [{ rule: "HARNESS-CLI-6", subject, text: "it only reads. Read the file, git, gh, docker or the state database directly and drop the command; if something red makes it exit 1 it is a check: say judges: true (contexts/update/harness/add-command-or-flag.md)" }]),
+            ...(twin === undefined ? [] : [{ rule: "HARNESS-CLI-7", subject, text: `it is a second name of "${spellingOf(twin.verb)}" (the same spelling, handler or json schema). Keep one and delete the other (contexts/update/harness/remove-or-rename.md)` }]),
             ...oldNames(subject, verb),
             ...rewriteNames(subject, verb),
         ]

@@ -1,0 +1,17 @@
+id: o17
+grammar: offset-pop
+size: part
+trap: ô nhập
+reader: A learner on a phone who should think about word order, not spelling.
+leads: The sentence being built.
+parts:
+  - { id: build, must: "Put the given words in order by pressing, and take one back", use: [TokenBank] }
+  - { id: ask, must: "What the sentence must say", use: [Text, Heading, SpeechBubble, Label] }
+  - { id: check, must: "Check, and say why it is wrong", use: [CheckBar] }
+wrong:
+  - Input or Textarea, which test typing (fails build)
+  - TagGroup, chips that are not an answer (fails build)
+  - Dragging as the only way to move a word (fails build)
+decide:
+  - Can the whole task be done with presses only, and undone?
+  - Is a placed word marked as used where it came from?

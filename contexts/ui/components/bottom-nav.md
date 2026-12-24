@@ -5,20 +5,12 @@ Contract: [shell](../../grammar/contract.md#shell). Vendor: [Drawer, ListBox](..
 ## Job
 Put the few places a person uses every day under the thumb at the compact width, with the rest one press away in a bottom sheet.
 
-Evidence (Rule 1: the need is a drawn page, not a guess). NIVO console shell canvas, repository `nivoos-lite` at `8759c8ab`, `.starcistacks/canvas/`:
-- `pages/01-shell-app.html:248-251`: "Thanh dưới 390", five places (Office with a count, Overview, Work flow, Duties with a count, More) drawn as the compact navigation; `:343` the sheet of the rest ("Thêm"); `:385` the offline strip over the same bar.
-- `pages/01-shell-app.html:214` and `briefs/01-shell-app.md:7`: the lane asks for `WorkspaceShell` `compactNavigation` and records the conflict with FE-APP-SHELL-4 on purpose ("vẽ theo canvas chủ đã duyệt").
-- `GRAMMAR-GAPS.md:29`: the sheet itself is `Drawer placement="bottom"`; the bar had no component.
-
 ## Choose
 
-Choice `bottom-nav.choose.compact`: how the compact width reaches the app's places. The first row that applies wins.
+Which component: [pick/go/bottom-nav.compact](../pick/go/bottom-nav.compact.yaml) `bottom-nav.choose.compact`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| few | five places or fewer cover what a person does daily | `WorkspaceShell` `compactNavigation` holding a `BottomNav` of those places | `DNA-COMMON-NO-BOTTOM-TABS` |
-| more | the app has more places than a thumb reaches | the same `BottomNav` with `more`: the first four places in the bar, the rest in the sheet | `DNA-COMMON-NO-BOTTOM-TABS` |
-| drawer | every place is equal and none is daily | no bar: `WorkspaceShell` `navigationDrawer` with a `Sidebar presentation="drawer"` (FE-APP-SHELL-4) | judgement |
+An app of three to five places gives them all to `items`. With more, `items` holds the first four daily places at most and `more` the rest, in the sheet. When no place is daily there is no bar: the shell's `navigationDrawer` holds a
+`Sidebar presentation="drawer"`, which opens from the leading edge (FE-APP-SHELL-4).
 
 A bar with one or two places is not a navigation (two are the page's tabs): three to five places, the "more" place included (a dev-time error otherwise). A destination in the bar is a place the person
 returns to, never a command (a command lives in the page's actions).

@@ -25,7 +25,7 @@ interface Repo {
 
 const manifest = (name: string, scripts: Readonly<Record<string, string>>, extra: object = {}): string => JSON.stringify({ name, version: "1.0.0", scripts, ...extra })
 
-/** grammar; gallery, which installs grammar as a `file:` copy; heroicons, which reads neither; hfs, whose spec reads ops/ from the root; the CLI. */
+/** grammar; gallery, which installs grammar as a `file:` copy; heroicons, which reads neither; hfs, whose spec reads infra/ from the root; the CLI. */
 const harnessLike = (): Repo => {
     const root = mkdtempSync(join(tmpdir(), "starci-check-cache-"))
     const git = (...args: string[]): string => {
@@ -41,7 +41,7 @@ const harnessLike = (): Repo => {
     }
     write({
         "contexts/README.md": "# contexts\n",
-        "ops/vps/recipients.yaml": "recipients: []\n",
+        "infra/roles.yaml": "roles: {}\n",
         "packages/grammar/package.json": manifest("@starci/grammar", { build: "tsc", typecheck: "tsc --noEmit" }),
         "packages/grammar/src/tabs.ts": "export const tabs = 1\n",
         "packages/gallery/package.json": manifest("@starci/gallery", { build: "tsc", typecheck: "tsc --noEmit", test: "node --test" }, { devDependencies: { "@starci/grammar": "file:../grammar" } }),
@@ -49,7 +49,7 @@ const harnessLike = (): Repo => {
         "packages/heroicons/package.json": manifest("@starci/heroicons", { build: "tsc", test: "node --test" }),
         "packages/heroicons/src/index.ts": "export const icon = 1\n",
         "packages/hfs/package.json": manifest("@starci/hfs", { test: "node --test" }),
-        "packages/hfs/src/recipients.spec.mts": "const owner = new URL('../../../ops/vps/recipients.yaml', import.meta.url)\n",
+        "packages/hfs/src/recipients.spec.mts": "const owner = new URL('../../../infra/roles.yaml', import.meta.url)\n",
         "cli/package.json": manifest("starci-harness", { build: "tsc", typecheck: "tsc --noEmit", test: "node --test" }),
         "cli/src/main.ts": "export {}\n",
     })
@@ -91,7 +91,7 @@ const fakeRunner = (red: readonly string[] = []): { readonly run: StepRunner; re
     }
 }
 
-/** One FAST-level gate over the full plan with the cache, the way `release gate` runs it: open, run, record. */
+/** One FAST-level gate over the full plan with the cache, the way `starci check` runs it: open, run, record. */
 const gateOnce = async (repo: Repo, options: { readonly fresh?: boolean; readonly red?: readonly string[] } = {}) => {
     const plan = await fullPlan(repo)
     const cache = await openGateCache(repo.root, plan, "dev", options.fresh === true, plan.head)
@@ -102,10 +102,10 @@ const gateOnce = async (repo: Repo, options: { readonly fresh?: boolean; readonl
 }
 
 void test("outside reads: a package's spec that climbs to the root names that top-level tree, and nothing it does not climb to", () => {
-    const tops = ["contexts", "ops", "packages", "cli", "README.md"]
-    assert.deepEqual(outsideReads("packages/hfs", ["const owner = new URL('../../../ops/vps/recipients.yaml', import.meta.url)"], tops), ["ops"])
+    const tops = ["contexts", "infra", "packages", "cli", "README.md"]
+    assert.deepEqual(outsideReads("packages/hfs", ["const owner = new URL('../../../infra/roles.yaml', import.meta.url)"], tops), ["infra"])
     assert.deepEqual(outsideReads("packages/grammar", ['readFileSync(join(here, "..", "..", "..", "contexts", "ui"))'], tops), ["contexts"])
-    assert.deepEqual(outsideReads("packages/gallery", ['import "../grammar/dist/index.js"', "const ops = 1"], tops), [])
+    assert.deepEqual(outsideReads("packages/gallery", ['import "../grammar/dist/index.js"', "const infra = 1"], tops), [])
     assert.deepEqual(outsideReads("packages/hfs", ['import type { Affected } from "../../cli/src/core/release/affected.js"'], tops), ["cli"])
 })
 
@@ -145,10 +145,10 @@ void test("keying: a root tree a package's spec reads joins its key, so an edit 
     try {
         const plan = await fullPlan(repo)
         const hfs = plan.graph.find((node) => node.dir === "packages/hfs")
-        assert.ok(hfs?.reads.includes("ops") === true && hfs.reads.includes("contexts"), "a spec that climbs to the root may read any tree there: every top-level tree joins its key")
+        assert.ok(hfs?.reads.includes("infra") === true && hfs.reads.includes("contexts"), "a spec that climbs to the root may read any tree there: every top-level tree joins its key")
         assert.deepEqual(hfs.needs, ["cli", "packages/gallery", "packages/grammar", "packages/heroicons"], "and every node")
         const before = await treeKeys(repo.root, plan.graph)
-        repo.commit({ "ops/vps/recipients.yaml": "recipients: [age1]\n" })
+        repo.commit({ "infra/roles.yaml": "roles: {a: 1}\n" })
         const after = await treeKeys(repo.root, plan.graph)
         assert.notEqual(after.key("packages/hfs", "test"), before.key("packages/hfs", "test"))
         assert.equal(after.key("packages/heroicons", "test"), before.key("packages/heroicons", "test"))

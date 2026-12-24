@@ -4,15 +4,18 @@ import { cn, skeletonVariants } from "@heroui/react"
 import { useContext, type ReactNode } from "react"
 import { Icon, type IconSource } from "../Icon/index.js"
 import { HeroCheck, HeroXMark } from "../Icon/heroicons.js"
+import { TablerExclamationMark } from "../Icon/tabler.js"
 import type { NoChildren } from "../../tier.js"
 import type { CustomTone } from "../../../common/tones.js"
 import { useCustomTone } from "../../useCustomTone.js"
-import { MARK_STATE_TONE, StatusGlyph, StatusTile, type MarkState } from "../../statusMark.js"
+import { StatusGlyph, StatusTile, type MarkState } from "../../statusMark.js"
+import { MARK_STATE_TONE } from "../../markStates.js"
 import { useMarkerHost } from "../../markerContext.js"
 import { useInDiagramChip } from "../../diagramChipContext.js"
 import { isToneSlot, toneSlotStyle, type ToneSlot } from "../../toneSlot.js"
 import { StepHostContext } from "../../stepHostContext.js"
 import { tileStanding, useStanding } from "../../standingContext.js"
+import { type TILE_ACTIVITIES, TILE_ACTIVITY_LOOK } from "./activity.js"
 
 export type IconTileBuiltInTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger"
 /** HeroUI's palette tones, and any tone the app declared in `GrammarToneRegistry`. */
@@ -32,16 +35,16 @@ type IconTileShared = NoChildren & {
      * The tile by the place it leads (the icon table, ramps.css): `row` (default) the 40 round tile, with a 20 glyph, leading a list row (a run,
      * a document); `head` the 48 round tile, with a 24 glyph, leading a page head or an empty state. A status mark is the round 40, or the
      * round 20 of `item`.
-     * `item` (owner 2026-11-28: "icon tile 24", then "size = 20"): the round 20 tile that leads ONE LINE of a checklist (what a case must hold, what a lesson teaches),
+     * `item`: the round 20 tile that leads ONE LINE of a checklist (what a case must hold, what a lesson teaches),
      * with a 12 glyph or the item's number, and the 20 subject tile (`activity`) of a workflow named inside a line of text (0.64.17); never a list
      * row's or a page's tile. A status mark at this size that has not run (`notRun`, `skipped`)
-     * is the empty circle alone, no glyph inside it (owner: "chưa chạy là hình tròn thôi").
+     * is the empty circle alone, no glyph inside it.
      */
     readonly size?: IconTileSize
 }
 
 /**
- * The tiles of the icon table, picked by one question (owner 2026-11-28, chốt; contexts/ui/components/identity-mark.md "IconTile sizes"): can the
+ * The tiles of the icon table, picked by one question (chốt; contexts/ui/components/identity-mark.md "IconTile sizes"): can the
  * reader press what it leads? `head` 48: the identity beside a page title or in an empty state. `row` 40: a row pressed or selected in a list
  * (an accordion section's head, a navigation row). `item` 20: a mark riding one line of content the reader only reads (a procedure's steps, a
  * run's stages, conditions, what a lesson teaches, the parts of an open row). Pressable 40, read only 20, page head 48.
@@ -60,7 +63,7 @@ type IconTileIdentity = IconTileShared & {
 }
 
 /**
- * (D) A step tile (owner 2026-11-27 "icon tile cũng hỗ trợ số trong mình chứ? để làm step by step"): the step's NUMBER on the same plate and tone
+ * (D) A step tile: the step's NUMBER on the same plate and tone
  * as an identity tile, for a step-by-step list or `StepSequence`. Defaults to the round 20 `item` tile for inline checklists; callers or a parent
  * host (`StepHostContext`, e.g. `StepSequence`) may place it on the existing place ramp (`item` 20, `row` 40, `head` 48). The numeral is the
  * Grammar's own font in tabular figures. Read as `ariaLabel`, default `Step N`. The intended look: focal or current step `tone="accent"`, ordinary
@@ -70,7 +73,7 @@ type IconTileStep = IconTileShared & {
     /** The step's number, a whole number from 1 to 99 (a value outside is clamped, a fraction dropped). */
     readonly step: number
     /**
-     * Where the reader stands on this step (owner 2026-12-02), for a procedure, a Stepper or a checklist: `current` the number on the info soft plate (the step
+     * Where the reader stands on this step, for a procedure, a Stepper or a checklist: `current` the number on the info soft plate (the step
      * in progress), `done` the bare check on the success soft plate, `todo` a step not reached yet: the outline circle alone with the number inside it (no
      * plate, no ring inside). Left out, the number on the plate of `tone` (a numbered list that is no progress: the lessons of a course).
      */
@@ -80,26 +83,6 @@ type IconTileStep = IconTileShared & {
     readonly state?: never
     readonly activity?: never
 }
-
-/**
- * What a SUBJECT tile is doing (0.64.17): the eight states of a workflow run, plus the subject at rest, after the owner's run-state table of
- * 2026-11-30 (owner: "ok sửa"; it replaces the three looks of 0.64.1, rest, running and error). One look for a workflow (or a run of it, or any
- * subject the app runs) wherever it stands, a page head, a run head, a list row, a chip inside a sentence, always on the ROUND plate (owner
- * 2026-11-27 "tất cả ô logo đều tròn") and always a SOFT pair (the soft tone rule: solid hue-50 ground, hue-800 glyph):
- * - `running` (Đang chạy) info, blue, still (the status beside it turns);
- * - `inProgress` (Đang làm: a person is on it, over hours or days) info, blue, still;
- * - `needsYou` (Chờ bạn: approve, choose or fill in) warning, amber, pulsing gently;
- * - `ask` (Hỏi bạn: the agent asks back in the chat) pink, Grammar's own pink pair; the app's glyph may be its own mark (a star);
- * - `pending` (Đang đợi: a customer, a time, a payment) neutral, still;
- * - `done` (Xong) success, green, still;
- * - `error` (Lỗi) danger, the danger red and never the brand's accent, still;
- * - `expired` (Hết hạn) neutral, dimmed;
- * - `stopped` (Đã dừng) neutral, still;
- * - `idle` (at rest, not run yet) neutral, still.
- * Motion is for `needsYou` alone (a running tile is still: its status beside it turns), and it stands still under reduced motion. Never the brand's accent, never
- * a solid plate. The neutral states look alike on purpose: the status words beside the tile tell them apart.
- */
-export const TILE_ACTIVITIES = ["idle", "running", "inProgress", "needsYou", "ask", "pending", "done", "error", "expired", "stopped"] as const
 export type TileActivity = (typeof TILE_ACTIVITIES)[number]
 
 /** The plate tone of a subject tile: a built-in tone's soft pair, or `pink`, Grammar's own pair for a question (common/tones-soft.css). */
@@ -110,36 +93,13 @@ export type TileActivityTone = "neutral" | "info" | "warning" | "pink" | "succes
  */
 export type TileActivityMotion = "pulse" | "none"
 
-/** The look of each activity: its soft pair, its motion and whether the plate is dimmed (`expired`). */
-export const TILE_ACTIVITY_LOOK: Readonly<Record<TileActivity, { readonly tone: TileActivityTone; readonly emphasis: "soft"; readonly motion: TileActivityMotion; readonly isDimmed: boolean }>> = {
-    idle: { tone: "neutral", emphasis: "soft", motion: "none", isDimmed: false },
-    running: { tone: "info", emphasis: "soft", motion: "none", isDimmed: false },
-    inProgress: { tone: "info", emphasis: "soft", motion: "none", isDimmed: false },
-    needsYou: { tone: "warning", emphasis: "soft", motion: "pulse", isDimmed: false },
-    ask: { tone: "pink", emphasis: "soft", motion: "none", isDimmed: false },
-    pending: { tone: "neutral", emphasis: "soft", motion: "none", isDimmed: false },
-    done: { tone: "success", emphasis: "soft", motion: "none", isDimmed: false },
-    error: { tone: "danger", emphasis: "soft", motion: "none", isDimmed: false },
-    expired: { tone: "neutral", emphasis: "soft", motion: "none", isDimmed: true },
-    stopped: { tone: "neutral", emphasis: "soft", motion: "none", isDimmed: false },
-}
-
-/**
- * The activity of a subject from the state of its run's step marks (the status-mark states): running is running, waiting (on a person's approval)
- * is `needsYou`, done is done, error is error, and skipped or not run is the subject at rest. A run state the step marks lack (`ask`, `pending`,
- * `expired`, `stopped`) is passed as the activity itself. An app with a run's state passes it through this, never its own map.
- */
-export const MARK_STATE_ACTIVITY: Readonly<Record<MarkState, TileActivity>> = {
-    done: "done", running: "running", waiting: "needsYou", error: "error", skipped: "idle", notRun: "idle",
-}
-
 /**
  * (C) A subject tile (0.64.1; eight run states 0.64.17): the app's glyph of a subject (a workflow's own icon) on the round plate of what it is doing
  * (`TILE_ACTIVITY_LOOK`), the one tile of that subject everywhere: `size="head"` (48) beside a page title, `row` (40, default) leading a list row,
  * `item` (20) riding a line of text (a workflow named inside a sentence, a chip). `tone` is the activity's, never the app's.
  */
 /**
- * The subject's own picture on its tile (owner 2026-12-02, a workflow's uploaded image): the image, round and covering, inside the tile, with the state's soft
+ * The subject's own picture on its tile (a workflow's uploaded image): the image, round and covering, inside the tile, with the state's soft
  * plate showing round it as its ring, so a row with a picture keeps the colour of what it is doing. Still, like every subject tile (one motion per running
  * thing). `alt` is the app's words; "" for a picture the row's title already names.
  */
@@ -217,7 +177,7 @@ const TONE_CONTRACT: Partial<Record<IconTileBuiltInTone, string>> = {
 }
 
 /**
- * Soft-tone icon tile: an outline icon on a round `row` (40) or `head` (48) plate (the icon table, owner 2026-11-23; round since 2026-11-29), with its tone pair and loading geometry.
+ * Soft-tone icon tile: an outline icon on a round `row` (40) or `head` (48) plate (the icon table; round since 2026-11-29), with its tone pair and loading geometry.
  * With `state` it is the status mark (B) of the status-mark rule, contexts/ui/components/identity-mark.md; with `activity` the subject tile (C);
  * with `step` the step tile (D), its number on the identity plate.
  */
@@ -244,12 +204,14 @@ export const IconTile = (props: IconTileProps) => {
             )
         }
         // At the checklist's 24 a line not run yet is the empty circle alone: its plate is the outline, no ring drawn inside it.
-        // Waiting at 20 is a line not reached yet, the same empty circle (owner 2026-11-28: no ring inside a ring).
-        // Running at 20 is the circle itself turning (owner 2026-11-28: "quay xung quanh cái tròn"), drawn by its own edge, no glyph inside.
-        const isEmpty = isItem && source === undefined && image === undefined && (state === "notRun" || state === "skipped" || state === "waiting" || state === "running")
+        // Waiting at 20 is a warning beside the check and the x (a verdict, a person's turn): the bare exclamation mark on the warning plate, never an empty circle, which
+        // reads as a box nobody ticked. A `Stepper` keeps its own empty ring for a paused step.
+        // Running at 20 is the circle itself turning, drawn by its own edge, no glyph inside.
+        const isWarning = isItem && state === "waiting" && markerHost === false && source === undefined && image === undefined
+        const isEmpty = isItem && !isWarning && source === undefined && image === undefined && (state === "notRun" || state === "skipped" || state === "waiting" || state === "running")
         return (
             <StatusTile tone={MARK_STATE_TONE[state]} state={state} hasSubject={source !== undefined || image !== undefined} label={ariaLabel} size={props.size ?? "row"}>
-                {image !== undefined ? <TileImageFace image={image} /> : isEmpty ? null : source === undefined ? <StatusGlyph kind={state} /> : <Icon source={source} usage="row" />}
+                {image !== undefined ? <TileImageFace image={image} /> : isEmpty ? null : isWarning ? <TablerExclamationMark aria-hidden="true" className="starci-core-status-glyph" data-grammar-status-glyph="waiting" /> : source === undefined ? <StatusGlyph kind={state} /> : <Icon source={source} usage="row" />}
             </StatusTile>
         )
     }

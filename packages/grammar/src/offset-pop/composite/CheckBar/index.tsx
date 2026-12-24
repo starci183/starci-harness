@@ -32,7 +32,7 @@ export const CheckBar = ({ status, actionLabel, title, message, onAction }: Chec
                 {isGraded && message !== undefined ? <span className="starci-offset-check-bar-message">{message}</span> : null}
             </div>
             <Button
-                variant={status === "right" ? "border" : "primary"}
+                variant="primary"
                 width="fill"
                 size="lg"
                 isDisabled={status === "idle"}

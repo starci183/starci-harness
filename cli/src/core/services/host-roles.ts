@@ -3,13 +3,13 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal, UsageError } from "../../shared/errors.js"
-import { locateOps } from "../config/ops.js"
+import { locateInfra } from "../config/infra.js"
 import { resolveImages } from "../infra/policy.js"
 import { scheduleSchema } from "./host.js"
 
 /**
- * The host roles of ops/host-roles.yaml: what a machine can host (contexts/harness/host.md "Roles"). A machine lists one or more roles in
- * the local settings.yaml (core/services/machines.ts) and may toggle single services; `host up|status|doctor --host <name>` work on the union of the
+ * The host roles of infra/roles.yaml: what a machine can host (contexts/harness/host.md "Roles"). A machine lists one or more roles in
+ * the local settings.yaml (core/services/machines.ts) and may toggle single services; `vps up` and `host doctor --host <name>` work on the union of the
  * services its roles turn on. This module only reads the generic catalog and computes that union; it reaches no machine.
  */
 
@@ -107,7 +107,7 @@ const catalogSchema = z
         for (const id of Object.keys(catalog.local.services)) if (serviceOf(catalog.roles, id) === undefined) issues.addIssue({ code: "custom", message: `local toggles ${id}, which is no service` })
     })
 
-/** ops/host-roles.yaml, validated. */
+/** infra/roles.yaml, validated. */
 export type HostRoles = z.infer<typeof catalogSchema>
 /** One role of the catalog. */
 export type HostRole = z.infer<typeof roleSchema>
@@ -125,17 +125,17 @@ function serviceOf(roles: Readonly<Record<string, HostRole>>, id: string): RoleS
     return role === undefined || service === undefined ? undefined : roles[role]?.services[service]
 }
 
-/** Loads and validates ops/host-roles.yaml (STARCI_OPS_DIR honoured). */
-export const loadHostRoles = (dir: string = locateOps()): HostRoles => {
-    const file = join(dir, "host-roles.yaml")
+/** Loads and validates infra/roles.yaml (STARCI_INFRA_DIR honoured). */
+export const loadHostRoles = (dir: string = locateInfra()): HostRoles => {
+    const file = join(dir, "roles.yaml")
     let raw: unknown
     try {
         raw = parse(readFileSync(file, "utf8"))
     } catch (error: unknown) {
-        throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
+        throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
     const parsed = catalogSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     return parsed.data
 }
 
@@ -145,7 +145,7 @@ export const serviceIds = (catalog: HostRoles): string[] => Object.entries(catal
 /** One service of the catalog by id; an unknown id is refused naming the catalog's. */
 export const roleService = (catalog: HostRoles, id: string): RoleService => {
     const found = serviceOf(catalog.roles, id)
-    if (found === undefined) throw new Refusal("HOST_SERVICE_UNKNOWN", `${id} is no service of ops/host-roles.yaml; the services are ${serviceIds(catalog).join(", ")}`)
+    if (found === undefined) throw new Refusal("HOST_SERVICE_UNKNOWN", `${id} is no service of infra/roles.yaml; the services are ${serviceIds(catalog).join(", ")}`)
     return found
 }
 
@@ -156,7 +156,7 @@ export const canonicalService = (catalog: HostRoles, name: string): string => {
         return name
     }
     const matches = serviceIds(catalog).filter((id) => id.endsWith(`.${name}`))
-    if (matches.length !== 1) throw new Refusal("HOST_SERVICE_UNKNOWN", matches.length === 0 ? `${name} is no service of ops/host-roles.yaml; the services are ${serviceIds(catalog).join(", ")}` : `${name} names several services (${matches.join(", ")}); write <role>.<service>`)
+    if (matches.length !== 1) throw new Refusal("HOST_SERVICE_UNKNOWN", matches.length === 0 ? `${name} is no service of infra/roles.yaml; the services are ${serviceIds(catalog).join(", ")}` : `${name} names several services (${matches.join(", ")}); write <role>.<service>`)
     return matches[0] ?? name
 }
 
@@ -170,15 +170,17 @@ export interface RoleChoice {
 export const stackKindOf = (placement: Placement): "monitor" | "ci" | undefined => (placement.via === "vps-monitor" ? "monitor" : placement.via === "vps-ci" ? "ci" : undefined)
 
 /**
- * Refuses a choice that names an unknown role or service, or lists no role at all ("tối thiểu 1 cái"). A toggle settings.yaml still holds for a
+ * Refuses a choice that names an unknown role or service, or lists no role at all. A toggle settings.yaml still holds for a
  * service the catalog no longer has (one that moved to another role, or was removed) is refused naming the command that drops it (`name`: the machine).
  */
 export const validateChoice = (catalog: HostRoles, choice: RoleChoice, name = "<name>"): void => {
     if (choice.roles.length === 0) throw new Refusal("HOST_ROLES_EMPTY", `a machine hosts at least one role (${Object.keys(catalog.roles).join(", ")})`)
     const unknown = choice.roles.filter((role) => catalog.roles[role] === undefined)
-    if (unknown.length > 0) throw new Refusal("HOST_ROLE_UNKNOWN", `${unknown.join(", ")} is no role of ops/host-roles.yaml; the roles are ${Object.keys(catalog.roles).join(", ")}`)
+    if (unknown.length > 0) throw new Refusal("HOST_ROLE_UNKNOWN", `${unknown.join(", ")} is no role of infra/roles.yaml; the roles are ${Object.keys(catalog.roles).join(", ")}`)
     const gone = Object.keys(choice.services).filter((id) => serviceOf(catalog.roles, id) === undefined)
-    if (gone.length > 0) throw new Refusal("HOST_SERVICE_UNKNOWN", `the machine toggles ${gone.join(", ")}, which ${gone.length === 1 ? "is no service" : "are no services"} of ops/host-roles.yaml (the services are ${serviceIds(catalog).join(", ")}); drop ${gone.length === 1 ? "it" : "them"} with \`starci vps set ${name} --roles ${gone.map((id) => `-${id}`).join(",")}\`, adding the role that hosts it now when it moved (\`+<role>\`)`)
+    if (gone.length === 0) return
+    const drop = gone.map((id) => `-${id}`).join(",")
+    throw new Refusal("HOST_SERVICE_UNKNOWN", `the machine toggles ${gone.join(", ")}, which ${gone.length === 1 ? "is no service" : "are no services"} of infra/roles.yaml (the services are ${serviceIds(catalog).join(", ")}); drop ${gone.length === 1 ? "it" : "them"} with \`starci vps set ${name} --roles ${drop}\`, adding the role that hosts it now when it moved (\`+<role>\`)`)
 }
 
 /** The services a machine hosts: each default-on service of its roles, plus the ones it turns on, minus the ones it turns off; in catalog order. */
@@ -208,7 +210,7 @@ export const applyRoles = (catalog: HostRoles, current: RoleChoice | undefined, 
         const name = part.replace(/^[+-]/, "")
         if (part.startsWith("-")) roles = roles.filter((role) => role !== name)
         else {
-            if (catalog.roles[name] === undefined) throw new Refusal("HOST_ROLE_UNKNOWN", `${name} is no role of ops/host-roles.yaml; the roles are ${Object.keys(catalog.roles).join(", ")}`)
+            if (catalog.roles[name] === undefined) throw new Refusal("HOST_ROLE_UNKNOWN", `${name} is no role of infra/roles.yaml; the roles are ${Object.keys(catalog.roles).join(", ")}`)
             if (!roles.includes(name)) roles = [...roles, name]
         }
     }
@@ -237,9 +239,9 @@ export type Site = "local" | "remote"
 export const placementOf = (catalog: HostRoles, id: string, site: Site): Placement | undefined => roleService(catalog, id).on[site]
 
 /** The images of a placement as `repo:tag@digest`, pins resolved by contexts/stack/pins.yaml. */
-export const placementImages = (placement: Placement, opsDir: string = locateOps()): string[] => {
+export const placementImages = (placement: Placement, infraDir: string = locateInfra()): string[] => {
     const pinned = Object.fromEntries(placement.images.flatMap((image, index) => ("pin" in image ? [[String(index), image]] : [])))
-    const resolved = resolveImages(pinned, opsDir)
+    const resolved = resolveImages(pinned, infraDir)
     return placement.images.map((image, index) => ("ref" in image ? image.ref : (resolved[String(index)] ?? "")))
 }
 

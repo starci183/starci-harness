@@ -5,31 +5,19 @@ import { Icon, IconTile, Text, type IconSource } from "../../../index.js"
 import { glyphSource } from "../../../leaf/Icon/glyphs.js"
 import type { LayoutPort } from "../layout.js"
 import { HeroCheck } from "../../../leaf/Icon/heroicons.js"
-import { STEP_CARD, STEP_CARD_GLYPHS, STEP_PILL, type StepCardActivity } from "../StepCard.js"
-import { hasModeBadge, hasTopChip, modeBadge, stepStateTone, topSlot, waitingLine, type StepEditTag, type StepEditTagLabels, type StepRunStatus, type StepSetupSlots } from "./state.js"
-import { triggersSlot, triggersWords, type StepTriggerSlots } from "./triggers.js"
+import { type StepCardActivity } from "../StepCard.js"
+import { hasTopChip, type StepEditTag, type StepEditTagLabels } from "./slots.js"
+import { modeBadge, topSlot, waitingLine, type StepRunStatus, type StepSetupSlots } from "./state.js"
+import { hasModeBadge, stepStateTone } from "./stateRules.js"
+import { triggersSlot, type StepTriggerSlots } from "./triggers.js"
+import { triggersWords } from "./triggersWords.js"
+import { LOOP_GLYPHS, LOOP_NODE, loopNodeFrame, loopNodePorts } from "./loopNodeSize.js"
 
 /**
  * The two loops of a workflow: `forEach` runs one round per item of a list it knows (its total known: "3/5"), `until` runs a round, checks its condition
  * after it and stops when the condition holds or its limit runs out (its total unknown: "Lần 3 · tối đa 5").
  */
 export type LoopVariant = "forEach" | "until"
-
-/** A Heroicons-24-outline-style glyph: one or more paths, stroke 1.5, round ends. */
-const glyph =
-    (...paths: readonly string[]): IconSource =>
-    (props) =>
-        h(
-            "svg",
-            { ...props, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" },
-            ...paths.map((d, index) => h("path", { key: index, d })),
-        )
-
-/** The glyph of each loop when the app gives none: a list with checks for `forEach`, the repeat arrows for `until`. */
-export const LOOP_GLYPHS: Readonly<Record<LoopVariant, IconSource>> = {
-    forEach: glyph("M10.5 6.75h9.75M10.5 12h9.75m-9.75 5.25h9.75", "m3.75 6.75 1.5 1.5 2.25-2.25", "m3.75 12 1.5 1.5 2.25-2.25", "m3.75 17.25 1.5 1.5 2.25-2.25"),
-    until: STEP_CARD_GLYPHS.loop,
-}
 
 /**
  * A way out of a loop, drawn as a pill on the node's edge: `next` (the loop is done: every item ran, or the condition held) leaves the bottom-mid and goes
@@ -42,37 +30,8 @@ export interface LoopExit {
     readonly taken?: boolean
 }
 
-/** The box of a loop node: a step card's (196 by 96), the canvas lays it out at this size. */
-export const LOOP_NODE = { width: STEP_CARD.width, height: STEP_CARD.height } as const
-
-/** The footer row a loop node's mode badge stands on, inside its frame under the head (rule 3): 8px over its 16 line and 8 under it. */
-export const LOOP_NODE_FOOT = 24
-
 /** What a loop node's box depends on: its triggers pill and its mode badge. */
 export type LoopNodeText = StepTriggerSlots & Pick<StepSetupSlots, "mode" | "modeLabels">
-
-/** The frame height of a loop node: `LOOP_NODE.height`, and its mode badge's footer row (`LOOP_NODE_FOOT`) when it has one. */
-export const loopNodeFrame = (text?: LoopNodeText): number => LOOP_NODE.height + (text !== undefined && hasModeBadge(text) ? LOOP_NODE_FOOT : 0)
-
-/**
- * The layout box of a loop node: its frame (`loopNodeFrame`) and, under a triggers pill, the pill's half that stands below the frame (`STEP_PILL.below`),
- * so the `next` wire starts at the pill's bottom. Pass the node's props (`triggers`, `triggerLabel`, `mode`, `modeLabels`); left out, the frame.
- */
-export const loopNodeBox = (text?: LoopNodeText): { readonly width: number; readonly height: number } => ({
-    width: LOOP_NODE.width,
-    height: loopNodeFrame(text) + (triggersWords(text) === undefined ? 0 : STEP_PILL.below),
-})
-
-/**
- * The ports of a loop node: `in` at its top-mid, `next` at the bottom-mid of its box (below a triggers pill), and `exhausted` at its right-mid of the
- * frame for an `until`.
- */
-export const loopNodePorts = (variant: LoopVariant, text?: LoopNodeText): readonly LayoutPort[] => {
-    const { width, height } = loopNodeBox(text)
-    const ports: LayoutPort[] = [{ id: "in", side: "NORTH", at: { x: width / 2, y: 0 } }, { id: "next", side: "SOUTH", at: { x: width / 2, y: height } }]
-    if (variant === "until") ports.push({ id: "exhausted", side: "EAST", at: { x: width, y: loopNodeFrame(text) / 2 } })
-    return ports
-}
 
 export interface LoopNodeProps extends StepSetupSlots, StepTriggerSlots {
     /** The loop step's id, given back by `onLoopOpen`. */
@@ -118,7 +77,7 @@ export interface LoopNodeProps extends StepSetupSlots, StepTriggerSlots {
 }
 
 /**
- * A loop of a step graph as ONE compact node (owner 2026-12-02: "không cần giải thích từng bước"): the round 40 tile with the loop's glyph on the state's
+ * A loop of a step graph as ONE compact node: the round 40 tile with the loop's glyph on the state's
  * plate, the name, one condition line and a chevron that says it opens; in a run the state chip on the top edge. No body rows, no round dots and no back
  * edge: the body is drawn only in the subgraph the app opens on `onLoopOpen`, with the same shapes (a loop inside it is again one compact node), and the
  * rounds in a `RoundStrip` above that subgraph. Leaving the loop goes on down the main road (`next`), or out of its right side when an `until` runs out

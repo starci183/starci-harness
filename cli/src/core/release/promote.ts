@@ -5,7 +5,7 @@ import type { VerbContext } from "../../shared/verb.js"
 import { backMergeSettled } from "./back-merge.js"
 import type { BackMerge, BackMergeGit } from "./back-merge.js"
 import { checkVerb } from "./gate.js"
-import { isHarnessCheckout } from "./harness-checkout.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { pushJudged } from "./push.js"
 
 /**
@@ -89,7 +89,7 @@ export const promote = async (given: { readonly root: string; readonly remote?: 
 export const realPromoteDeps = (context: VerbContext): PromoteDeps => ({
     git: gitOutcome,
     check: async () => {
-        const run = await checkVerb.run(context, { release: true, level: undefined, base: undefined, verdict: undefined, fresh: false })
+        const run = await checkVerb.run(context, { release: true, base: undefined, verdict: undefined, fresh: false })
         return { green: (run.exitCode ?? 0) === 0, message: run.message }
     },
     backMerge: (root, remote) => backMergeSettled({ root, remote, execute: true, say: context.progress }),

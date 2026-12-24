@@ -12,7 +12,7 @@ import {
   ADAPTER_ENTRY, STANDARD_GUARD, STANDARD_HOOK, STANDARD_WORKFLOW, adapterDriftFindings, adapterGuardFindings, blobId, isAdapterOutput, renderAdapter, stripTypesFlags,
 } from '../runtime/scripts/hfs/rules/data-adapter.mjs';
 import type { Rendered } from '../runtime/scripts/hfs/rules/data-adapter.mjs';
-import { judge } from '../sync/hygiene.mjs';
+import { judge } from '../managed/hygiene.mjs';
 import { pinnedStandardVerifier, standardGate, standardPins } from '../stack/standard-gate.mjs';
 import type { PinVerifier, StandardPin } from '../stack/standard-gate.mjs';
 import type { RunResult, StackContext } from '../stack/context.mjs';
@@ -287,7 +287,7 @@ fs.rmSync(scratch, { recursive: true, force: true });`);
 test('R434 under a real pre-commit hook the adapter runs without the hook\'s GIT_* environment: the branch keeps only the user\'s commit and the index is untouched', (t) => {
   const root = standardRepository(t, SCRATCH_GIT_ADAPTER);
   const hook = path.join(root, '.git', 'hooks', 'pre-commit');
-  const judgeUrl = new URL('../sync/hygiene.mjs', import.meta.url).href;
+  const judgeUrl = new URL('../managed/hygiene.mjs', import.meta.url).href;
   fs.writeFileSync(path.join(root, '.git', 'hooks', 'guard.mjs'), `import { judge } from ${JSON.stringify(judgeUrl)};\nconst found = judge(process.cwd(), []).findings.filter((finding) => finding.code.startsWith('HFS_DATA_'));\nfor (const finding of found) console.error(finding.code + ' ' + finding.file);\nprocess.exitCode = found.length === 0 ? 0 : 1;\n`);
   fs.writeFileSync(hook, `#!/bin/sh\nexec ${JSON.stringify(process.execPath.split(path.sep).join('/'))} .git/hooks/guard.mjs\n`, { mode: 0o755 });
   const staged = git(root, 'ls-files', '-s');

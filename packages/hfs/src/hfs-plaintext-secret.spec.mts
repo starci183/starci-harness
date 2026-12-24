@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 
-import { hygieneFindings } from '../sync/hygiene.mjs';
+import { hygieneFindings } from '../managed/hygiene.mjs';
 import { secretFileFindings } from '../runtime/scripts/hfs/rules/secrets.mjs';
 
 const code = 'HFS_PLAINTEXT_SECRET';

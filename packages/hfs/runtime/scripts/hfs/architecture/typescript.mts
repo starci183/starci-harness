@@ -365,7 +365,7 @@ function workspaceBuildLayout(ts: TypeScriptApi, workspace: WorkspaceRecord): Bu
   for (const name of ['tsconfig.build.json', 'tsconfig.json']) {
     const file = path.join(workspace.root, name);
     if (!fs.existsSync(file)) continue;
-    const read = ts.readConfigFile(file, ts.sys.readFile);
+    const read = ts.readConfigFile(slash(file), ts.sys.readFile);
     if (read.error) continue;
     const { options } = ts.parseJsonConfigFileContent(read.config, ts.sys, workspace.root, undefined, file);
     if (options.outDir) { workspace.layout = { rootDir: options.rootDir ? path.resolve(options.rootDir) : path.join(workspace.root, 'src'), outDir: path.resolve(options.outDir) }; break; }

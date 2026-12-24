@@ -12,15 +12,3 @@ export const shapeReviewVerb = defineVerb({
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "shape", ["review", ...flags.args], false),
 })
-
-/** `starci shape status`: where the review of each gallery record stands. */
-export const shapeStatusVerb = defineVerb({
-    path: ["shape", "status"],
-    summary: "list the gallery records whose review waits for its reviewer, has an open finding, judged an older picture or needs the owner, with the count of reviewed and not yet reviewed ones (--json for machines); a reminder, never a gate",
-    effect: "read",
-    roles: WRITERS,
-    schema: "starci/shape-status",
-    forward: true,
-    flags: FORWARDED,
-    run: (context, flags) => runHfs(context, "shape", ["status", ...flags.args], true),
-})

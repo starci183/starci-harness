@@ -47,7 +47,7 @@ const SidenotesContext = createContext<SidenotesContextValue | null>(null)
 const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
 
 /**
- * FRAME - `Sidenotes`: prose with its terms explained in the margin (owner 2026-11-23, a lesson's vocabulary). On a wide frame the notes
+ * FRAME - `Sidenotes`: prose with its terms explained in the margin (a lesson's vocabulary). On a wide frame the notes
  * stand in a column beside the prose, in reading order from the heading down, each level with the dotted term it explains only where that costs at most two gaps of room (no void in the column); a frame with no notes draws no heading;
  * hovering or focusing a term marks its note, and its note is the term's description. On a narrow frame (under 52rem) the column folds
  * into one quiet line under the prose, "Terms (n)", and pressing a term opens it at that note; with `narrow="inline"` (0.58.0) there is no

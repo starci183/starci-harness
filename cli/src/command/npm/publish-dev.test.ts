@@ -20,8 +20,8 @@ const NODES: DevNode[] = [
     node("hfs", "packages/hfs", "6.17.8", ["seed"]),
     node("tsconfig", "packages/tsconfig", "2.1.1"),
     node("eslint-canon-fe", "packages/eslint-canon-fe", "9.22.0", ["hfs"]),
-    node("eslint-grammar-core", "packages/eslint-grammar-core", "0.55.0", ["eslint-canon-fe", "hfs"]),
-    node("eslint-grammar-offset-pop", "packages/eslint-grammar-offset-pop", "0.55.0", ["eslint-grammar-core"]),
+    node("eslint-grammar", "packages/eslint-grammar", "0.55.0", ["eslint-canon-fe", "hfs"]),
+    node("stylelint-canon", "packages/stylelint-canon", "0.55.0", ["eslint-grammar"]),
     node("grammar", "packages/grammar", "0.55.0"),
     node("gallery", "packages/gallery", "0.1.20", ["grammar"]),
     node("jest-preset", "packages/jest-preset", "2.12.0"),
@@ -33,7 +33,7 @@ void test("the closure of a change is the changed packages and every package tha
     assert.deepEqual([...devClosure(NODES, new Set(["@starci/grammar"]))].toSorted((left, right) => left.localeCompare(right)), ["@starci/gallery", "@starci/grammar"])
     assert.deepEqual(
         [...devClosure(NODES, new Set(["@starci/hfs"]))].toSorted((left, right) => left.localeCompare(right)),
-        ["@starci/eslint-canon-fe", "@starci/eslint-grammar-core", "@starci/eslint-grammar-offset-pop", "@starci/hfs", "starci-harness"],
+        ["@starci/eslint-canon-fe", "@starci/eslint-grammar", "@starci/hfs", "@starci/stylelint-canon", "starci-harness"],
     )
     assert.deepEqual([...devClosure(NODES, new Set(["@starci/jest-preset"]))], ["@starci/jest-preset"], "a package nobody pins is published alone")
     assert.equal(devClosure(NODES, new Set(["@starci/tsconfig"])).size, 1, "devDependencies (file: tsconfig) never pull a dependent in")
@@ -57,7 +57,7 @@ void test("a dev build is the next release with a monotonic dev number", () => {
 })
 
 void test("the publish copy carries the dev version and pins the dev line exactly; devDependencies and file: specs stay", () => {
-    const committed = `${JSON.stringify({ name: "@starci/eslint-grammar-core", version: "0.55.0", peerDependencies: { "@starci/eslint-canon-fe": "~9.22.0", "@starci/hfs": "~6.17.0", eslint: "^10" }, devDependencies: { "@starci/hfs": "file:../hfs" } }, null, 4)}\n`
+    const committed = `${JSON.stringify({ name: "@starci/eslint-grammar", version: "0.55.0", peerDependencies: { "@starci/eslint-canon-fe": "~9.22.0", "@starci/hfs": "~6.17.0", eslint: "^10" }, devDependencies: { "@starci/hfs": "file:../hfs" } }, null, 4)}\n`
     const pins = new Map([["@starci/hfs", "6.17.9-dev.2"], ["@starci/eslint-canon-fe", "9.22.1-dev.1"]])
     const copy = JSON.parse(devManifest(committed, "0.55.1-dev.1", pins)) as Record<string, Record<string, string> | string>
     assert.equal(copy.version, "0.55.1-dev.1")
@@ -170,7 +170,7 @@ void test("writing devSync.local round-trips settings.yaml: laneBatch, comments,
     try {
         const file = join(folder, ".config", "settings.yaml")
         mkdirSync(join(folder, ".config"), { recursive: true })
-        const laneBatch = "  laneBatch:\n    enabled: true # owner turned it on\n    maxLanes: 6\n    maxParallelGates: 3\n"
+        const laneBatch = "  laneBatch:\n    enabled: true # owner turned it on\n    maxLanes: 6\n"
         const tail = "ciWatch:\n  notifySession: 0f2c-session\n"
         writeFileSync(file, `# my own header\nschema: starci/machines\nmachines: {}\ndevSync:\n  afterLand: true\n  local:\n    - "@starci/hfs@6.17.9-dev.9"\n${laneBatch}  futureKey: kept\n${tail}`)
         writeDevSyncLocal(file, ["@starci/grammar@0.55.1-dev.1"])
@@ -181,7 +181,7 @@ void test("writing devSync.local round-trips settings.yaml: laneBatch, comments,
         assert.ok(after.endsWith(tail))
         assert.doesNotMatch(after, /debounceSeconds|landInto|stallMinutes/u, "no default is written into the file")
         assert.deepEqual(loadDevSettings(file).devSync.local, ["@starci/grammar@0.55.1-dev.1"])
-        assert.deepEqual(loadDevSettings(file).devSync.laneBatch, { enabled: true, maxLanes: 6, maxParallelGates: 3 })
+        assert.deepEqual(loadDevSettings(file).devSync.laneBatch, { enabled: true, maxLanes: 6 })
     } finally {
         rmSync(folder, { recursive: true, force: true })
     }
@@ -192,12 +192,12 @@ void test("a failed package is reported and the rest of the line is published: o
     try {
         const settings = join(folder, ".config", "settings.yaml")
         mkdirSync(join(folder, ".config"), { recursive: true })
-        const overlay = ["@starci/eslint-canon-fe@9.22.1-dev.37", "@starci/eslint-grammar-core@0.55.1-dev.3", "@starci/hfs@6.17.9-dev.9"]
+        const overlay = ["@starci/eslint-canon-fe@9.22.1-dev.37", "@starci/eslint-grammar@0.55.1-dev.3", "@starci/hfs@6.17.9-dev.9"]
         writeFileSync(settings, stringify({ schema: "starci/machines", devSync: { local: overlay } }))
         const files = { record: join(folder, "dev-publish.json"), counter: join(folder, "dev-counter.json"), settings }
         writeFileSync(files.record, `${JSON.stringify({ schema: "starci/dev-publish", sha: "e".repeat(40), at: "2026-11-24T00:00:00.000Z", versions: overlay })}\n`)
         const plan = await planDevPublish({ nodes: NODES, changed: new Set(["@starci/hfs"]), order: ORDER, overlay, asked: asked(new Set(NODES.map((one) => `${one.name}@${one.version}`))) })
-        assert.deepEqual(plan.rows.map((row) => row.package), ["@starci/hfs", "@starci/eslint-canon-fe", "@starci/eslint-grammar-core", "@starci/eslint-grammar-offset-pop", "starci-harness"])
+        assert.deepEqual(plan.rows.map((row) => row.package), ["@starci/hfs", "@starci/eslint-canon-fe", "@starci/eslint-grammar", "@starci/stylelint-canon", "starci-harness"])
         const byDir = new Map(NODES.map((one) => [one.dir, one]))
         const packages = ORDER.map((dir) => workspacePackage(dir, folder, byDir.get(dir) ?? NODES[0] ?? node("x", dir, "0.0.0")))
         const said: string[] = []
@@ -213,11 +213,11 @@ void test("a failed package is reported and the rest of the line is published: o
             },
         })
         assert.deepEqual(done.published, ["@starci/hfs@6.17.9-dev.1", "starci-harness@1.1.0-alpha.195.dev.1"], "hfs and the CLI are published although a sibling failed")
-        assert.deepEqual(done.failed.map((failure) => failure.package), ["@starci/eslint-canon-fe", "@starci/eslint-grammar-core", "@starci/eslint-grammar-offset-pop"])
+        assert.deepEqual(done.failed.map((failure) => failure.package), ["@starci/eslint-canon-fe", "@starci/eslint-grammar", "@starci/stylelint-canon"])
         assert.match(done.failed[0]?.reason ?? "", /ERR_MODULE_NOT_FOUND/u, "the cause is named, not only npm's closing line")
         assert.match(done.failed[1]?.reason ?? "", /pins @starci\/eslint-canon-fe/u)
         assert.equal(readDevRecord(files.record)?.sha, "e".repeat(40), "the record stays at the last complete publish, so the next run makes the failed builds again")
-        assert.deepEqual(loadDevSettings(settings).devSync.local, ["@starci/eslint-canon-fe@9.22.1-dev.37", "@starci/eslint-grammar-core@0.55.1-dev.3", "@starci/hfs@6.17.9-dev.1", "starci-harness@1.1.0-alpha.195.dev.1"])
+        assert.deepEqual(loadDevSettings(settings).devSync.local, ["@starci/eslint-canon-fe@9.22.1-dev.37", "@starci/eslint-grammar@0.55.1-dev.3", "@starci/hfs@6.17.9-dev.1", "starci-harness@1.1.0-alpha.195.dev.1"])
         assert.ok(said.some((line) => line.startsWith("PUBLISH FAILED @starci/eslint-canon-fe")))
     } finally {
         rmSync(folder, { recursive: true, force: true })
@@ -264,7 +264,7 @@ void test("every folder a row needs is installed and built, in order, before any
         events.length = 0
         const red = await run("packages/eslint-canon-fe")
         assert.ok(!events.includes("build packages/eslint-canon-fe"), "a folder whose install failed is not built")
-        assert.deepEqual(red.failed.map((failure) => failure.package), ["@starci/eslint-canon-fe", "@starci/eslint-grammar-core", "@starci/eslint-grammar-offset-pop"])
+        assert.deepEqual(red.failed.map((failure) => failure.package), ["@starci/eslint-canon-fe", "@starci/eslint-grammar", "@starci/stylelint-canon"])
         assert.match(red.failed[0]?.reason ?? "", /install failed: .*ENOSPC/u)
     } finally {
         rmSync(folder, { recursive: true, force: true })

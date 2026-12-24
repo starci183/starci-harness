@@ -1,5 +1,5 @@
 /**
- * The entry of the monitor-bot container (`node /app/main.js`, ops/vps/monitor/components.yaml `monitor-bot`): reads its config and each
+ * The entry of the monitor-bot container (`node /app/main.js`, infra/vps/monitor/components.yaml `monitor-bot`): reads its config and each
  * app bot's token file, long-polls every distinct bot, serves Alertmanager's webhooks on the stack's internal network (`/alert/<slot>`) and
  * `/healthz`, and posts the daily report. One process serves every app bot of the server. Nothing here is imported by the CLI; the CLI
  * ships this folder's compiled files as swarm configs.
@@ -27,7 +27,7 @@ const log = (line: string): void => {
 
 /**
  * The entries grouped into bots: one per token and project. The first project of a token polls it; another project sharing the same token
- * posts its alerts but polls nothing (two pollers of one token conflict, and one chat must never see two apps), which is logged.
+ * polls nothing (two pollers of one token conflict, and one chat must never see two apps), so it learns no chat and its alerts wait, which is logged.
  */
 export const groupByToken = (entries: readonly BotEntry[], tokenOf: (entry: BotEntry) => string, warn: (line: string) => void): { readonly token: string; readonly poll: boolean; readonly entries: BotEntry[] }[] => {
     const groups: { token: string; project: string; poll: boolean; entries: BotEntry[] }[] = []
@@ -39,7 +39,7 @@ export const groupByToken = (entries: readonly BotEntry[], tokenOf: (entry: BotE
             continue
         }
         const poller = groups.find((group) => group.token === token && group.poll)
-        if (poller !== undefined) warn(`${entry.project}/${entry.env} shares the bot of ${poller.project}: it posts its alerts but answers no command (one bot per app)`)
+        if (poller !== undefined) warn(`${entry.project}/${entry.env} shares the bot of ${poller.project}: it learns no chat, so its alerts wait (one bot per app)`)
         groups.push({ token, project: entry.project, poll: poller === undefined, entries: [entry] })
     }
     return groups.map(({ token, poll, entries: members }) => ({ token, poll, entries: members }))

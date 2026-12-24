@@ -27,7 +27,7 @@ For a lane, a lead, an app session and CI alike:
    package carries no source digest ([The fingerprint](#the-fingerprint)). `--env local` lists them marked `LOCAL, REPORT ONLY`, never red, writes no
    cache for an unportable install, and ends `gate: green for local (not pushable)` when only they remain. `--env prod` blocks them like every
    other finding: the cache is portable and warm and every pin is served by npm.
-2. The cache records a run writes are committed with the code it judged, by `starci app push`, the lane's landing and the release cut ([The release](#the-release)), never by hand and never to turn a run green: a run whose only complaint is that its commit lacks the records it just wrote (`HFS_CHECK_CACHE_UNWARMED`) is green, the finding is info. Never edit a record by hand (`HFS_CHECK_CACHE_FORGED`).
+2. The cache records a run writes are committed with the code it judged, by `starci app push`, the lane's landing and the release ([The release](#the-release)), never by hand and never to turn a run green: a run whose only complaint is that its commit lacks the records it just wrote (`HFS_CHECK_CACHE_UNWARMED`) is green, the finding is info. Never edit a record by hand (`HFS_CHECK_CACHE_FORGED`).
 3. The managed pre-push hook, the managed CI (`ci.yml`, `cache-verify.yml`) and the release check `starci app check --release` run `--env prod`. **Push with `npx --no-install starci app push [git push args]`: one round.** The hook cannot add a commit to a push under way, so a plain `git push` of a tree whose cache a real run changes is refused by the hook, whose run alone (`STARCI_PUSH_GATE=1`) makes `HFS_CHECK_CACHE_UNWARMED` an error, after the run wrote the records, and costs a commit and a second push (a third when the commit moved a record). `app push` runs that same `app check --env prod` first, commits the records it wrote as their own commit (`chore(cache): warm the check cache for <sha>`, never an amend, the commit hook runs), repeats the run until it writes nothing (three runs at most) and then runs `git push`, whose hook finds a warm cache. It refuses a tree with uncommitted work outside `.starcistacks/cache` (`HFS_PUSH_DIRTY_TREE`: the records would describe files the push does not carry) and a check red for any reason other than the cache, and it never bypasses a hook; the plain `git push` still works and is still judged by the hook. A push whose every ref is dev or a lane branch (the lane gate's `app push origin HEAD:lane/<lane>` is one) runs no check of its own first, since the hook's fast level needs no warm cache, and the records that hook's run writes are committed by the lane's landing before it merges ([branches.md](branches.md) PROJECT-BRANCH-2); a push git itself rejects (its `! [rejected]` line) is never read as an unwarmed cache: the verb prints git's own text, runs no check and commits nothing, and a lane push whose remote branch is no ancestor is refused before the push (`LANE_PUSH_NOT_FAST_FORWARD`, [branches.md](branches.md) PROJECT-BRANCH-2); the managed hook exits 0 without a check when git hands it no refs, since there is nothing to judge and git reports the rejection; when that hook instead ran its full gate and refused the push `HFS_CHECK_CACHE_UNWARMED` (the records its run wrote are in the tree), the verb reads that refusal and falls into the same round: check, commit the records, push again. It does so only for a push of the checked-out commit (`HEAD`, the branch, no refspec): the landing's squash (`<sha>:refs/heads/dev`) is another commit that no cache commit on `HEAD` can ride with, so it is refused with that reason (`cli/src/core/app/push.ts` `warmAndPush`). Push, and let
    CI judge. When CI fails, pull the failure and fix it. Don't repeat local full runs before a push.
 4. A bug in `app check` itself (a false finding, wrong env, a path the gate breaks) is fixed in the harness, never worked
@@ -39,8 +39,7 @@ For a lane, a lead, an app session and CI alike:
 
 `starci app check` is the one check command, and the release is its `--release` form: `starci app check --release [--execute] [--fresh]` runs every row of the
 release on a clean HEAD (the `app-check` row, the CI evidence for the sha, the cache-verify trust, the npm-only pins and locks, the prod stack render, the tag
-preconditions), then with `--execute` writes the L4 record and the annotated tag. `starci app release gate` is its deprecated spelling: it prints
-`renamed: use starci app check --release` and runs the same check with the same flags.
+preconditions), then with `--execute` writes the L4 record and the annotated tag.
 
 An executed cut (not a back-fill) first warms the cache it judges, so no cache record ever needs a lane of its own: when HEAD is dev's tip it runs the warm round of
 `app push` (`app check --env prod --level full`, the records it wrote committed as their own commit, again until a run writes nothing) and pushes that cache commit to
@@ -52,8 +51,7 @@ write only cache records, the check refuses `RELEASE_TREE_DIRTY` naming them and
 The release reuses the cache by default. Its `app-check` row is `app check --env prod`, diff-only against the warm committed cache, trusted only while the newest
 cache verify of the default branch or of the release's own sha is green, or none has run yet ([The nightly verify](#the-nightly-verify)). A red or unreadable
 verify never refuses the release: the row runs as `app check --env prod --fresh` (every family recomputed, the records rewritten) and the plan line names the verify
-(`HFS_CHECK_CACHE_VERIFY_LOCKED`). Fresh runs only then, with an explicit `--fresh`, and in the nightly verify; `--full` is accepted, changes nothing and says so (it
-no longer means fresh). The L4 record keeps which it was (`cache: { use: diff|fresh, because, verify }`). With the cache trusted and the committed cache matching the tree, the `app-check` row does
+(`HFS_CHECK_CACHE_VERIFY_LOCKED`). Fresh runs only then, with an explicit `--fresh`, and in the nightly verify. The L4 record keeps which it was (`cache: { use: diff|fresh, because, verify }`). With the cache trusted and the committed cache matching the tree, the `app-check` row does
 almost no work: it reads the records and runs only what differs. The check judges the work once, in that row:
 
 - **Reused rows.** When the app declares the build gate off, the release runs its build rows, typecheck script and database drift check directly. The app check has no build verdict to reuse for those rows. A row `app check` already judges runs no command when the `app-check` row of the same run is green: `audit`, `format-check`, `typecheck`, `build-be`, `build-fe`, `lint`,
@@ -170,7 +168,7 @@ state and stay out of git; `.starcistacks/cache/` holds results only. The journa
 The managed `.github/workflows/cache-verify.yml` (slot `app.ci-cache-verify`) proves the trust every CI run and the release check put in the committed cache. It is
 sharded the way `ci.yml` is, so it fits the CI time of a large app: a matrix of jobs, one per family the cache holds records of (`hfs`, `secrets`, `format`, `db`,
 `wiring`, `types`, `test`, `build`) and the `lint` family once per side (`be`, `fe`, `packages`), each running
-`starci app check --env prod --fresh --gate <family> [--side <side>]` (`ciVerifyShards` of `packages/hfs/sync/ci-commands.mts`, the sides the lint matrix of `ci.yml` names). A job
+`starci app check --env prod --fresh --gate <family> [--side <side>]` (`ciVerifyShards` of `packages/hfs/managed/ci-commands.mts`, the sides the lint matrix of `ci.yml` names). A job
 recomputes its family from scratch and fails when the committed records are not the ones it produced (the job asserts that
 `git status` shows the cache folder unchanged; `app check` itself reports the difference as the info finding `HFS_CHECK_CACHE_UNWARMED`); the `verdict` job is green only when every shard is. A job's timeout is `timeoutVerify`, the largest of the lint, test and build
 timeouts of `ci.jobs`. The audit and the Sonar scan keep no record and are not shards. The unit run is one job (`--gate test --fresh`): its records and its coverage threshold are
@@ -304,7 +302,7 @@ the local build writes records that stay valid after `starci npm install-local -
 ([Trust](#trust)), reruns nothing for them; a different source yields different keys.
 
 **A pure-data file that only always-run rules read is a part of its own.** The source digest covers every tracked file of the package, so a Grammar-only release that
-moved `runtime/knowledge/hfs/canon-pins.yaml` (a pin the release itself bumps) made the `hfs` part differ and re-ran every hfs-run family: NIVO's full gate after such a bump
+moved `runtime/knowledge/hfs/canon-pins.yaml` (a pin the release itself bumps) made the `hfs` part differ and re-ran every hfs-run family: the full gate of a large app after such a bump
 logged `hfs structure 9508/9508 reused 0 checked 12868` and took 8m25s for a data file no cached record depends on. The packed manifest therefore carries the digest in parts
 (`starciSourceParts`, beside the unchanged `starciSource`: `core`, the digest of every file but the split ones, and one digest per split file;
 `cli/src/core/deps/pack-stamped.ts` `SOURCE_SPLITS`), and the fingerprint names them (`SPLIT_PARTS`, `packages/hfs/cache/fingerprint.mts`): the `hfs` and `pkg:@starci/hfs` parts
@@ -421,7 +419,7 @@ holds a moving remote ref or untracked build output is therefore *machine-local*
 merge-base with `origin/main`), the nivoos package checks (`origin/dev` and the built tools) and a project check that names `refs`. A run keeps
 them in the untracked tool cache of slot `app.tool-cache` (`local-records/<folder>.jsonl`, headed by the digest of the family's fingerprint parts,
 read only under the same digest) through `CheckSession.localRecords` / `replaceLocal`, reuses them there exactly as before, and never writes them
-into `.starcistacks/cache/`; a run whose committed folder still holds one an older harness wrote drops it there. They are no part of the
+into `.starcistacks/cache/`. They are no part of the
 `written`/`removed` set the push gate judges, and CI, which keeps no tool cache, judges them every run. The guard is
 `packages/hfs/src/check-cache-determinism.spec.mts`: a checkout of the cache-warm commit with a framework build's artifacts and other
 `origin/dev` and `origin/main` refs writes nothing into the committed cache.
@@ -658,7 +656,7 @@ ledger and its retry after a measured run are that command's and are written onc
 | `checks` | those and `build` | the project checks, the nivoos packages and the distribution build in place and keep their verdicts beside those of `build` |
 | `sonar-scan` | every step but the ratchet | uploads their findings, and runs only when they are green |
 
-`format`, `db`, `audit` and `uiaudit` wait for nothing. No step is after another for want of room: the one pool of the host decides what runs, by memory and cores, and a step's
+`format`, `db`, `audit` and `uiaudit` wait for nothing. No step is after another for want of room: the one pool of the host decides what runs, by memory alone, and a step's
 priority only orders what waits in its queue. The check reads no memory. Work is split by a fixed measure alone (the files and source size of an ESLint chunk, one program per `tsc`),
 so the same tree makes the same children on every host. A step asks for all the chunks of a side, or all its programs, at once; one that waits is a list of paths, and its answer is
 folded in list order whatever order they end in. Findings, report lines and family reports are folded in graph and family order, so the report is the same whatever ended first.
@@ -686,7 +684,7 @@ Before its families run, `app check` measures the cache records and the indexed 
 
 The parent budget in MiB is the configured base plus the cache MiB times `perRecordMb`, indexed source file count times `perFileMb`, and estimated thousands of lines times `perKlocMb`. Clamp this sum to the configured minimum and maximum and round up to 512 MiB. The coefficients are estimates: what judges runs in children, which the plan does not size.
 
-The governor stores peak samples per project and job in core.sqlite. A local check on a lane writes the estimates in MiB to the app declaration under heavyMemoryMiB. A new host seeds its estimates from that mapping.
+The governor stores peak samples per project and job in the host store. A local check on a lane writes the estimates in MiB to the app declaration under heavyMemoryMiB. A new host seeds its estimates from that mapping.
 The hook invocations with `--profile`, `--staged` and `--ratchet` have separate memory histories. They leave the app declaration untouched. A profile query still enters the queue and skips the source scan and heap sizing.
 The host sets the pool and its floors in `.config/heavy.yaml`. The [host settings](../harness/host.md#host-settings)
 and the [CLI governor](../../cli/README.md#heavy-command-governor) describe the limits and admission rules.
@@ -777,5 +775,5 @@ its rules above (families, fingerprint, sides) applies to it.
 ## Read with
 
 [lint.md](lint.md) (which machine judges what and where it runs), [stacks.md](stacks.md) (the `.starcistacks/` shape),
-the `app check` usage of `@starci/hfs`, and [policy/quality.yaml](../../policy/quality.yaml)
+the `app check` usage of `@starci/hfs`, and [contexts/checks/quality.yaml](../checks/quality.yaml)
 for the profiles the verdict runs under.

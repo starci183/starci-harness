@@ -41,9 +41,9 @@ The app's one workflow (`.github/workflows/ci.yml`, managed) runs on main: a fas
 floor (BE-TEST-13), the build of the back end and of each front-end app, the Sonar gate on `v*` tags, and the database
 migration checks and the row types. A red CI gets a separate fix scoped to the failing checks.
 
-Why: the runtime tier keeps a task fast; everything slower is judged once, on main, by the same workflow in every app.
+Why: the checks before a push stay fast; everything slower is judged once, on main, by the same workflow in every app.
 
-Enforced by: R05 (slot `app.ci`); `starci check ci` reads the result.
+Enforced by: R05 (slot `app.ci`); `gh run list --commit <sha>` reads the result.
 
 ## SHARED-SCRIPTS-4 Commit only the scoped change
 

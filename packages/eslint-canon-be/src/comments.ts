@@ -486,7 +486,7 @@ export const rules = {
  * one reason is easier to obey, and impossible to satisfy by switching alphabets.
  */
 export const recommended: Recommended = {
-  // The JSDoc rules are style (lib/config.ts STYLE, owner 2026-11-25): reported and counted, never failing a land. no-non-ascii-source stays an error:
+  // The JSDoc rules are style (lib/config.ts STYLE): reported and counted, never failing a land. no-non-ascii-source stays an error:
   // a non-ASCII character in code is a homoglyph or a user string that skipped the catalog, never a matter of form.
   "starci-be/require-export-jsdoc": "warn",
   "starci-be/require-enum-member-jsdoc": "warn",

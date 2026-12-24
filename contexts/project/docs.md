@@ -72,14 +72,14 @@ R143's, so a workspace entry for `docs/*` is `HFS_MONO_WORKSPACES`). It declares
 The app's own gates do not judge a site's code: its `package.json` is read by neither the one-version rule (R14) nor the canon pins
 (R15), the root typecheck, lint, test and coverage reach only the sides and the workspaces, and the formatter skips it (each site's
 folder is a managed `.prettierignore` line). What its build writes is the slot `app.docs-site-build`, ignored through the managed
-`.gitignore` lines the managed templates render from `docs.sites` (`@starci/hfs sync/docs-sites.mts`; `node_modules/` and `.next/`
+`.gitignore` lines the managed templates render from `docs.sites` (`@starci/hfs managed/docs-sites.mts`; `node_modules/` and `.next/`
 are the base list's). Known gap: `starci app check` never installs or builds a site, so a page that fails the stack's build (a broken
 MDX component, a Docusaurus broken link) is found by the site's own `npm run build`, run before a change to the site is committed.
 
 ## PROJECT-DOCS-5 A site is written from the app's own sources and changes with them
 
 A page states what the code does now, read from the sources it documents: the packages' code and READMEs, each command line's README
-and `--help`, the `starci explain` of a verb, and the repository's `.starciwork/concepts` for its terms and rules; never from memory
+and `--help`, the `starci explain` of a verb, and the repository's `.starcistacks/concepts` for its terms and rules; never from memory
 or from another product's documentation. A change to a documented package, command or concept changes its page, in both locales, in
 the same commit. A page names a secret by its key or its custody (`.starcistacks/<env>/<stack>/secrets/<slug>.enc`), never by its value; the
 plaintext-secret rule (R06) and the push scan read every tracked file of a site as they read the rest of the tree. Site pages are

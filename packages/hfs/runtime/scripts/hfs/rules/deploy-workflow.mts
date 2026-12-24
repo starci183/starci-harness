@@ -19,7 +19,7 @@ const DEPLOY = 'HFS_DEPLOY_WORKFLOW';
 const TOOL = 'HFS_CI_TOOL_INSTALL';
 const TRIGGER = 'HFS_APP_WORKFLOW_TRIGGER';
 // Only the age identity and SSH transport credentials belong in the CI secret store, plus SEED_STANDARD_TOKEN: a read-only token for the
-// private repositories a declared data set is cloned from on the deploy runner (the seed standard), owner 2026-11-29 ("thầy tạo token").
+// private repositories a declared data set is cloned from on the deploy runner (the seed standard).
 const CI_SECRET_ENV_NAMES = new Set(['SOPS_AGE_KEY', 'SEED_STANDARD_TOKEN', 'SSH_KEY', 'SSH_PRIVATE_KEY', 'SSH_KNOWN_HOSTS', 'VPS_SSH_KEY', 'VPS_SSH_PRIVATE_KEY', 'VPS_KNOWN_HOSTS', 'VPS_SSH_KNOWN_HOSTS', 'DEPLOY_SSH_KEY', 'DEPLOY_SSH_PRIVATE_KEY', 'DEPLOY_KNOWN_HOSTS', 'DEPLOY_SSH_KNOWN_HOSTS']);
 const nonempty = (value: Parsed) => typeof value === 'string' && value.trim().length > 0;
 function executable(script: Parsed) {

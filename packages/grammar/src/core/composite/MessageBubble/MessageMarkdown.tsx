@@ -11,7 +11,7 @@ import { isExternalUrl, isSafeLink } from "../../safeUrls.js"
 import type { NoChildren } from "../../tier.js"
 
 /**
- * The Markdown a chat message may carry (0.60.0, owner 2026-11-26: "chat hỗ trợ render markdown"): bold, italic, strikethrough, inline code, links, line breaks,
+ * The Markdown a chat message may carry (0.60.0): bold, italic, strikethrough, inline code, links, line breaks,
  * paragraphs and lists (bulleted, numbered). Everything else a longer document has (headings, tables, images, fences, quotes, raw HTML) is NOT drawn as such: its
  * words stay, as plain text, so a message never grows a heading or loads an image and the bubble keeps its face.
  */

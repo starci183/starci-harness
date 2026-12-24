@@ -14,7 +14,7 @@ const identity = (kind: string, name: string) => `${kind}:${name}`;
 const atCi = (section: Parsed) => `${DECLARATION}#ci.${section}`;
 /**
  * The variables the managed workflows themselves read; an app declares none of them. STARCI_DEPLOY_PAUSED is the brake of the automatic deploy, set per GitHub
- * environment by the owner; STARCI_CI_RUNNER is the runner switch of an app that declares `ci.runner.use: variable` (sync/ci-runner.mts RUNNER_VARIABLE).
+ * environment by the owner; STARCI_CI_RUNNER is the runner switch of an app that declares `ci.runner.use: variable` (managed/ci-runner.mts RUNNER_VARIABLE).
  */
 const MANAGED_VARIABLES = ['STARCI_DEPLOY_PAUSED', 'STARCI_CI_RUNNER'];
 

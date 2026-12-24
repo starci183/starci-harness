@@ -12,7 +12,7 @@ host:
   # The limits of heavy work live in .config/heavy.yaml.
 
 # The servers this host reaches (the synthesized `local` is never listed). Add one with
-# `starci vps add <name> --host <addr> --user <user> --roles <r1,r2>`; a role is one of ops/host-roles.yaml `roles`.
+# `starci vps add <name> --host <addr> --user <user> --roles <r1,r2>`; a role is one of infra/roles.yaml `roles`.
 # `starci vps set local --roles ... --setting ...` writes an entry `local` for this host itself, once its roles or settings differ from the default:
 #   local:
 #     roles: [starci, dev, backup]
@@ -42,7 +42,6 @@ devSync:
   laneBatch:
     enabled: false
     maxLanes: 10
-    maxParallelGates: 2
 
 # The watcher of a landed sha's CI: how long it follows the runs, and the coordinator session a red run is sent to.
 ciWatch:

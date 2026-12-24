@@ -62,7 +62,7 @@ export const testRunEnv = (sizing: TestRunSizing, inherited: string, preload: st
 const RUNNER = /^(jest|vitest)(?:\.[cm]?js)?$/
 
 /**
- * The argv of a test runner (jest or vitest, named in the argv) with `--maxWorkers` of the sizing its slot was admitted with and, for jest,
+ * The argv of a test runner (jest or vitest, named in the argv) with `--maxWorkers` of the sizing it was admitted with and, for jest,
  * `--workerIdleMemoryLimit` at the worker cap (a worker that grows past it is recycled), each unless the argv sets it already. An argv that
  * names neither runner is returned as it is, but for node's own runner (`node --test`), which takes them as `--test-concurrency`.
  */
@@ -106,10 +106,11 @@ const HEAP_EXHAUSTED = /heap out of memory|ERR_WORKER_OUT_OF_MEMORY|ran out of m
 export const ranOutOfHeap = (output: string): boolean => HEAP_EXHAUSTED.test(output)
 
 /** The line that names the cause when a command's output shows it ran out of memory: the caps it ran under and the memory free at its admission. Empty otherwise. */
-export const oomNote = (output: string, limits: ChildLimits, freeMb: number): string =>
-    ranOutOfHeap(output)
-        ? `starci: heap cap ${String(limits.heapMb)} MB reached${limits.test === undefined ? "" : ` (workers ${String(limits.test.workerMb)} MB each)`}; free RAM was ${String(freeMb)} MB at admission; the caps are in .config/heavy.yaml\n`
-        : ""
+export const oomNote = (output: string, limits: ChildLimits, freeMb: number): string => {
+    if (!ranOutOfHeap(output)) return ""
+    const workers = limits.test === undefined ? "" : ` (workers ${String(limits.test.workerMb)} MB each)`
+    return `starci: heap cap ${String(limits.heapMb)} MB reached${workers}; free RAM was ${String(freeMb)} MB at admission; the caps are in .config/heavy.yaml\n`
+}
 
 /** The limits @starci/hfs reads from its environment, from their one owner here: the heap of its ESLint children, their time budget and that of the boot proof's worker. */
 export const hfsLimitsEnv = (rules: HeavyRules): Readonly<Record<string, string>> => ({

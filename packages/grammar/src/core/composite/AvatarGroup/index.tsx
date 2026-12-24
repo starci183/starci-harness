@@ -48,7 +48,7 @@ export type AvatarGroupProps = NoChildren & {
     readonly items: ReadonlyArray<AvatarGroupItem>
     /**
      * `row` (default) overlaps the items in a line, for providers and channels beside a name; `grid` is the group's identity, the size of a single Avatar, drawn the
-     * way Zalo draws it (owner 2026-11-26): NOT one big circle cut into tiles, but small round member avatars set close in a 2 by 2 cluster (two members stand on
+     * way Zalo draws it: NOT one big circle cut into tiles, but small round member avatars set close in a 2 by 2 cluster (two members stand on
      * the diagonal, three are two over one, four or more are three members and a count cell that reads the number of members). The cluster is never clipped by an
      * outer circle. `row` follows the overflow rule of `max`.
      */
@@ -65,7 +65,7 @@ export type AvatarGroupProps = NoChildren & {
     readonly photo?: string
     /**
      * `md` 40px (default), the common size: a header, a detail view, a list lead. `sm` 24px, the icon size: inline beside text, in a table cell or a chip, the agents on
-     * an account row. There is no other size (owner 2026-11-22: "giữ 2 size phổ biến 40 và 24 thôi, không có 32"); the 56 `lg` is a lone edited Avatar's alone.
+     * an account row. There is no other size; the 56 `lg` is a lone edited Avatar's alone.
      */
     readonly size?: AvatarGroupSize
     /** App-owned accessible text for hidden members in either layout, e.g. "3 more people". The tile shows "+N" for the same N. */
@@ -87,7 +87,7 @@ export type AvatarGroupProps = NoChildren & {
 const itemTone = (item: AvatarGroupItem) => item.tone ?? "default"
 
 /**
- * The "+N" mark: always the NEUTRAL muted pair (the default plate, the muted ink), never a hashed or accent colour (owner 2026-11-22: "+2 màu muted chớ"). The cluster's
+ * The "+N" mark: always the NEUTRAL muted pair (the default plate, the muted ink), never a hashed or accent colour. The cluster's
  * count cell passes the number of members as its own `text` (no plus: Zalo reads "29", the whole group).
  */
 const OverflowCount = ({ count, text }: { readonly count: number; readonly text?: string }) => (
@@ -102,7 +102,7 @@ const OverflowCount = ({ count, text }: { readonly count: number; readonly text?
 const HOVER_CLOSE_MS = 150
 
 /**
- * The member list (owner 2026-11-22): hover, focus or a tap on the group opens a list of EVERY member, shown and hidden, each row its avatar (`sm`), its name and,
+ * The member list: hover, focus or a tap on the group opens a list of EVERY member, shown and hidden, each row its avatar (`sm`), its name and,
  * for an agent, the small "AI" Chip (`AgentName`). It is a non-modal popover: it takes no focus; Escape, a blur, the pointer leaving or a press outside closes it.
  */
 const useMemberList = () => {

@@ -32,6 +32,7 @@ import { replaySql } from './role-replay.mjs';
 import type { EngineOwned } from '../runtime/scripts/hfs/engine-owned.mjs';
 import { engineOwnedOk } from '../runtime/scripts/hfs/engine-owned.mjs';
 import { SYSTEM_SCHEMAS } from '../runtime/scripts/hfs/architecture/sql-tokens.mjs';
+import { slash } from '../runtime/scripts/lib/path-key.mjs';
 
 export { BOOTSTRAP_FILE };
 
@@ -65,7 +66,7 @@ const needsDatabase = (reason: string): Error => refusal(NEEDS_DATABASE, `needs 
 function aliases(ts: AppModule, root: string): [string, string][] {
   const file = path.join(root, 'be', 'tsconfig.json');
   if (!fs.existsSync(file)) return [];
-  const { config } = ts.readConfigFile(file, ts.sys.readFile);
+  const { config } = ts.readConfigFile(slash(file), ts.sys.readFile);
   const options = config?.compilerOptions ?? {};
   const base = path.resolve(path.dirname(file), options.baseUrl ?? '.');
   return (Object.entries(options.paths ?? {}) as [string, string[] | undefined][]).flatMap(([pattern, targets]): [string, string][] => (pattern.endsWith('/*') && targets?.[0]?.endsWith('/*')

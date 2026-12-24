@@ -12,7 +12,7 @@ import { captureGitSync } from "../../shared/git.js"
 import { landPaths } from "../landing/lane-state.js"
 import { listPackages } from "../../shared/workspace.js"
 import { consumedPackages, devNodes } from "../../command/npm/publish-dev.js"
-import { hotfixAbort, hotfixLand, hotfixMessage, hotfixStatus } from "./land.js"
+import { hotfixAbort, hotfixLand, hotfixMessage } from "./land.js"
 import type { HotfixDeps } from "./land.js"
 import { passFile, passFor } from "./pass.js"
 import { loadHotfixRules } from "./rules.js"
@@ -101,7 +101,7 @@ const land = (world: World, deps: HotfixDeps, extra: { readonly healthUrl?: stri
 
 const refusedWith = (code: string, text = "") => (error: unknown): boolean => error instanceof Error && "code" in error && error.code === code && error.message.includes(text)
 
-void test("ops/hotfix.yaml holds the owner's limits: 5 files and 200 changed lines", () => {
+void test("contexts/authority/hotfix.yaml holds the owner's limits: 5 files and 200 changed lines", () => {
     const rules = loadHotfixRules()
     assert.equal(rules.maxFiles, 5)
     assert.equal(rules.maxLines, 200)
@@ -314,9 +314,6 @@ void test("dev sync's local overlay (the manifests and lockfiles install-local.j
     writeInstallRecord(world.checkout, { schema: "starci/deps-install-local", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/hfs", version: "6.17.10-dev.13", pins: ["package.json", "gallery/package.json", "fe/apps/web/package.json"].map((file) => ({ file, field: "dependencies", spec: "6.17.9" })) }] })
     assert.deepEqual(overlayFiles(world.checkout), overlaid)
     writeFileSync(join(world.checkout, "fe", "copy.ts"), "export const hello = 'hello'\n")
-    const status = await hotfixStatus({ root: world.checkout, dir: world.dir, profile: "app", rules: RULES, only: ["fe/copy.ts"] }, fakeDeps(seenOf()))
-    assert.deepEqual(status.foreign, [], "the overlay is not foreign")
-    assert.deepEqual(status.overlay, overlaid)
     const named = await land(world, fakeDeps(seenOf()), { only: ["fe/copy.ts"] })
     assert.deepEqual(named.files, ["fe/copy.ts"], "no HOTFIX_FOREIGN for the overlay")
     assert.equal(gitIn(world.checkout, "show", "--name-only", "--format=", "HEAD"), "fe/copy.ts", "the overlay is never committed")
@@ -437,15 +434,19 @@ void test("the CLI copy: rebuilt only when the hotfix touches what the CLI is bu
     repoint(cliCurrent(dir), old)
     assert.equal(realpathSync(cliCurrent(dir)), realpathSync(old))
     const calls: string[] = []
-    const ports = (fail?: "npm" | "build"): CliCopyPorts => ({
+    const ports = (fail?: "install" | "build"): CliCopyPorts => ({
         git: (_cwd, args) => {
             calls.push(`git ${args.slice(0, 3).join(" ")}`)
             mkdirSync(String(args[3]), { recursive: true })
             return Promise.resolve({ exitCode: 0, stdout: "", stderr: "", timedOut: false })
         },
-        npm: (args, _cwd, _label, kind) => {
-            calls.push(`npm ${args[0] ?? ""}`)
-            return Promise.resolve({ exitCode: (fail === "npm" && kind === "install") || (fail === "build" && kind === "build") ? 1 : 0, stdout: "", stderr: "boom", timedOut: false })
+        install: () => {
+            calls.push("install")
+            return fail === "install" ? Promise.reject(new Error("npm ci failed: boom")) : Promise.resolve()
+        },
+        build: () => {
+            calls.push("build")
+            return Promise.resolve({ exitCode: fail === "build" ? 1 : 0, stdout: "", stderr: "boom", timedOut: false })
         },
         built: () => false,
         exists: (path) => existsSync(path),
@@ -457,10 +458,12 @@ void test("the CLI copy: rebuilt only when the hotfix touches what the CLI is bu
     const failed = await rebuildCliCopy({ root: base, dir, sha, files: ["cli/a.ts"], say: () => undefined }, ports("build"))
     assert.equal(failed.state, "failed")
     assert.match(failed.note, /npm run build exited 1.*_cli-current is unchanged/u)
+    const uninstalled = await rebuildCliCopy({ root: base, dir, sha, files: ["cli/a.ts"], say: () => undefined }, ports("install"))
+    assert.match(uninstalled.note, /npm ci failed: boom; _cli-current is unchanged/u)
     assert.equal(realpathSync(cliCurrent(dir)), realpathSync(old), "the machine's CLI is not moved by a failed build")
     const built = await rebuildCliCopy({ root: base, dir, sha: "b".repeat(40), files: ["cli/a.ts"], say: () => undefined }, ports())
     assert.equal(built.state, "built")
-    assert.deepEqual(calls.slice(-3), ["git worktree add --detach", "npm ci", "npm run"])
+    assert.deepEqual(calls.slice(-3), ["git worktree add --detach", "install", "build"])
     assert.equal(realpathSync(cliCurrent(dir)), realpathSync(join(dir, "_cli-bbbbbbbbb")))
     assert.ok(linkTarget(cliCurrent(dir)) !== undefined)
     assert.equal(existsSync(old), true, "the old copy stays; only the link moved")
@@ -495,15 +498,10 @@ void test("--dry-run prints the size and the plan and takes no lock; the check-c
     assert.equal(existsSync(landPaths(world.dir).devLock), false)
 })
 
-void test("status reads the edit against the limits; abort restores tracked files from HEAD and deletes new ones, dry until --execute", async (t) => {
+void test("abort restores tracked files from HEAD and deletes new ones, dry until --execute", async (t) => {
     const world = scratch(t)
     writeFileSync(join(world.checkout, "a.txt"), "two\n")
     writeFileSync(join(world.checkout, "new.txt"), "new\n")
-    const status = await hotfixStatus({ root: world.checkout, dir: world.dir, profile: "app", rules: RULES, only: ["a.txt", "new.txt"] }, { busy: () => Promise.resolve(undefined) })
-    assert.deepEqual(status.files, ["a.txt", "new.txt"])
-    assert.equal(status.scope.ok, true)
-    assert.equal(status.branch, "dev")
-    assert.equal(status.devLock, null)
     const dry = await hotfixAbort({ root: world.checkout, execute: false, only: ["a.txt", "new.txt"] })
     assert.deepEqual(dry, { restore: ["a.txt"], remove: ["new.txt"] })
     assert.equal(existsSync(join(world.checkout, "new.txt")), true, "a dry run changes nothing")
@@ -533,7 +531,10 @@ void test("the commit message carries the subject and the Hotfix: trailer", () =
 })
 
 /** A lockfile whose one harness package comes from `host`. */
-const lockFrom = (host: string): string => `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved: `${host}/@starci/hfs/-/hfs-6.2.2.tgz` } } }, null, 2)}\n`
+const lockFrom = (host: string): string => {
+    const resolved = `${host}/@starci/hfs/-/hfs-6.2.2.tgz`
+    return `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved } } }, null, 2)}\n`
+}
 
 void test("a hotfix onto a dev whose lockfile names the local registry says [skip ci], though the hotfix itself touches no lockfile; one onto npm's pins does not", async (t) => {
     for (const [host, skips] of [["http://127.0.0.1:4873", true], ["https://registry.npmjs.org", false]] as const) {

@@ -7,19 +7,18 @@ Guide the reader through a multi-step questionnaire or assessment one prompt at 
 
 ## Choose
 
-Choice `wizard.choose.role`: which flow carries a multi-step prompt. The first row that applies wins.
-
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| guided | a multi-step questionnaire, diagnostic, or assessment advancing one prompt per screen with forward/back navigation to a terminal `result` summary | `Wizard` (`label`, `steps`, `currentStepId`, `onNext`, `onBack`, `result` panel) | type: typed `steps` and `result` (`NoChildren`); R319 one commit per render |
-| single-form | a single-page submission of grouped fields | `Form` with `Fieldset` and `Grid kind="form"` | lint `starci-grammar/field-label` |
-| progress | live progress of an ongoing background run or multi-stage process | `Stepper` (`list-table.choose.role:process`) | type: `currentStepId` and typed `steps` |
+Which component: [pick/go/wizard.role](../pick/go/wizard.role.yaml) `wizard.choose.role`.
 
 ## Variants
-`steps` holds typed prompts; `result` renders the settled outcome view once the final step completes. One primary commit advances each step; secondary navigation (`onBack`) stays `border`.
+- `steps` holds the prompts as data (`id`, `label`, `title`, `description`, `content`, `isNextDisabled` with its `nextDisabledReason`); `labels` holds every word of the frame (`progress`, `back`, `next`, `finish`, `restart`, `stepOf`). It takes no children.
+- The step is its own state, or the app's with `activeStepId` and `onStepChange`. `allowStepSelect` lets the reader jump between steps; without it the progress is a bar read in order.
+- `onComplete` runs on the last step's commit, `isSubmitting` holds it pending; `result` draws the settled outcome once `isComplete`, with `onRestart` to begin again.
+- One primary commit advances each step; Back stays `border`.
+
+Stories `composites-wizard--assessment-flow`, `--jumpable-deployment-steps`, `--loading-and-submitting`.
 
 ## Size
-Steps keep the single `40px` control size (`scale.one-control-size`); progress bar, prompt, and actions stand at the section gap (24).
+Steps keep the single `40px` control size (`scale.one-control-size`); progress bar, prompt, and actions stand at the section gap (24), inline 8 between the actions.
 
 When a step's heading is its own label, the bar does not print the label a second time.
 
@@ -32,4 +31,4 @@ Active step, disabled commit until the step has a valid answer, transitioning/lo
 - **App author decides:** step definitions, labels, validation, handlers, and result data.
 
 ## Rules
-CTA-1 (R319 one commit per render), `DNA-COMMON-ONE-CONTROL-SIZE`, `STATE-8`.
+CTA-1 (R319 one commit per render), `STATE-8`.

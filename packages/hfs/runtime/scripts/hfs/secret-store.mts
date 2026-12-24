@@ -122,7 +122,7 @@ function sealSecretMap({
 function publishSealed(
   file: string,
   sealed: string,
-  write?: ((file: string, sealed: string) => void) | undefined,
+  write?: ((file: string, sealed: string) => void)  ,
 ): void {
   if (write) { write(file, sealed); return; }
   fs.mkdirSync(path.dirname(file), { recursive: true });

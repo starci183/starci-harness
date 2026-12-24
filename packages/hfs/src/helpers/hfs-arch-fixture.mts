@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import type { TestContext } from 'node:test';
-import { checkArchitecture } from '../../runtime/scripts/hfs/architecture.mjs';
+import { checkArchitecture } from '../../runtime/scripts/hfs/architecture/index.mjs';
 import type { ArchitectureCheckOptions, ArchitectureCheckResult } from '../../runtime/scripts/hfs/architecture/index.mjs';
 
 const require = createRequire(import.meta.url);

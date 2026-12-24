@@ -1,4 +1,4 @@
-// preflight.mts - `starci app stack preflight`: what a k3s deploy needs, proved BEFORE a release builds anything (contexts/project/edition.md "Deploy targets").
+// preflight.mts - `starci app stack preflight`: what a k3s deploy needs, proved BEFORE a release builds anything (contexts/project/production.md "Deploy targets").
 //   starci app stack preflight --env <env>/<stack> [--tag v<version> | --sha <commit> | --image <service>=<ref>...] [--execute]
 // A release tag run of ci.yml runs it first, and the images job waits for it; a manual deploy of k3s-deploy.yml runs it before `stack deploy`. It changes nothing on the
 // cluster but one short probe pod per declared probe, and fails fast with a named reason:
@@ -11,6 +11,7 @@
 //            is asked for key NAMES only, by a go-template that prints each Secret's name and the names of its keys: no value leaves the server;
 //   seed     with deploy.k3s.seed, the CronJob and the StatefulSet the seed step runs in are rendered by the chart or on the cluster;
 //   probes   each probe of deploy.k3s.preflight runs `wget` (url) or `nc -z` (tcp) in a short pod of the declared digest-pinned image, inside the cluster.
+import { randomBytes } from 'node:crypto';
 import type { DeployConfig, K3sProbe } from './config.mjs';
 import type { StackContext } from './context.mjs';
 import { failure } from './errors.mjs';
@@ -178,7 +179,7 @@ export function probeRun(k3s: K3sDeploy['k3s'], probe: K3sProbe, image: string, 
 }
 
 /** A short random suffix for a probe pod name. */
-const suffixOf = (): string => Math.random().toString(36).slice(2, 7).padEnd(5, '0');
+const suffixOf = (): string => randomBytes(3).toString('hex').slice(0, 5);
 
 /** The keys a sealed member lacks for the Secrets the deploy makes (the values are read into memory and dropped; only names are reported). */
 function sealedChecks(ctx: StackContext, config: K3sDeploy): PreflightCheck[] {

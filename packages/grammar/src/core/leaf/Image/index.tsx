@@ -9,6 +9,7 @@ import { reportUnresolvedStatics, useMediaUrl, type MediaSourceRef } from "./med
 import { ImageLightbox } from "./ImageLightbox.js"
 import { StateGlyph } from "./StateGlyph.js"
 import type { NoChildren } from "../../tier.js"
+import { renditionSrcSet } from "./renditions.js"
 
 export type { AssetSlotProps } from "./assetSlot.js"
 export type { MediaSourceRef } from "./mediaSource.js"
@@ -71,16 +72,6 @@ export type ImageProps = NoChildren & AssetSlotProps & ImageFacts & MediaSourceR
      * capped to the compact measure), or `"reading"` (editorial figure capped to the reading column measure).
      */
     readonly measure?: ImageMeasure
-}
-
-/** The `srcset` value of a list of renditions, with the URL each resolves to; renditions that resolve to nothing are left out. */
-export const renditionSrcSet = (renditions: readonly ImageRendition[], urlOf: (source: MediaSourceRef) => string | null): string | undefined => {
-    const parts = renditions.flatMap((rendition) => {
-        const url = urlOf(rendition)
-        if (url === null) return []
-        return [`${url} ${rendition.width === undefined ? `${rendition.density}x` : `${rendition.width}w`}`]
-    })
-    return parts.length === 0 ? undefined : parts.join(", ")
 }
 
 /**

@@ -78,8 +78,8 @@ test('records group into area files of the first two folders, a root file in roo
 });
 
 test('the fake session serves its trusted records, remembers replacements and logs progress', () => {
-  const session = createFakeSession({ files: { 'a.ts': 'x' }, records: { 'check/format': [record('a.ts', hashText('x'))] }, mode: 'full', fullReason: '--full' });
-  assert.deepEqual(session.decide('format'), { mode: 'full', reason: '--full' });
+  const session = createFakeSession({ files: { 'a.ts': 'x' }, records: { 'check/format': [record('a.ts', hashText('x'))] }, mode: 'full', fullReason: '--fresh' });
+  assert.deepEqual(session.decide('format'), { mode: 'full', reason: '--fresh' });
   assert.equal(session.records('check/format').length, 1);
   assert.deepEqual(session.records('lint/be'), []);
   const step = session.progress.step('format', 'prettier', 1);

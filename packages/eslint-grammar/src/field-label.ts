@@ -80,7 +80,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "field-label": fieldLabel,
 }
 
-defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#FIELD-LABEL")
+defineFamilyRules(rules, "contexts/grammar/contract.md#input")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

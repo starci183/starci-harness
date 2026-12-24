@@ -173,7 +173,7 @@ export function createSshSession(ctx: StackContext, { argv, env = ctx.env, contr
   function installSignals(): void {
     const signals: [NodeJS.Signals, number][] = [['SIGINT', 130], ['SIGTERM', 143]];
     for (const [signal, code] of signals) {
-      const handler = () => { Promise.resolve(close()).finally(() => process.exit(code)); };
+      const handler = () => { void Promise.resolve(close()).finally(() => process.exit(code)); };
       signalHandlers.set(signal, handler);
       process.once(signal, handler);
     }

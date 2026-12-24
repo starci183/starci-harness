@@ -7,7 +7,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { landPaths, takeDevLock } from "../landing/lane-state.js"
-import { takeLiveLock } from "../resources/slots.js"
+import { takeLiveLock } from "../resources/lanes.js"
 
 const lanes = (t: { after: (fn: () => void) => void }): string => {
     const dir = mkdtempSync(join(tmpdir(), "lock-liveness-"))

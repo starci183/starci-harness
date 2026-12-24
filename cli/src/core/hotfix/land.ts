@@ -23,7 +23,7 @@ import type { Change, Changes, Scope } from "./scope.js"
 
 /**
  * `starci hotfix land` (contexts/authority/lanes.md "Hotfix"): the coordinator edited the dev checkout in place, and
- * this lands that edit on dev and restarts dev at once. It judges NOTHING but the size: at most `maxFiles` files and `maxLines` changed lines (ops/hotfix.yaml), else it
+ * this lands that edit on dev and restarts dev at once. It judges NOTHING but the size: at most `maxFiles` files and `maxLines` changed lines (contexts/authority/hotfix.yaml), else it
  * refuses "quá lớn cho hotfix (N file / M dòng), mở lane". No typecheck, no hfs rule sweep, no secret scan, no spec; the push passes the pre-push gate by the pass
  * of core/hotfix/pass.ts, the one sanctioned way past it, and the CI watch (the same one every landing starts) judges the commit after the fact.
  *
@@ -308,33 +308,6 @@ const afterLock = async (given: { readonly root: string; readonly dir: string; r
     return { dryRun: false, sha: given.sha, base: given.base, files: given.files, scope: given.scope, escalation: given.escalation, published: given.published, consumed: given.consumed, publishFailed: given.publishFailed, restarts: given.restarts, ...(given.cliCopy === undefined ? {} : { cliCopy: given.cliCopy }), health }
 }
 
-/** Where a hotfix stands in the dev checkout: its size against the limits, whether it would restart light, and what would stop it. */
-export interface HotfixStatus {
-    readonly root: string
-    readonly branch: string | null
-    readonly files: readonly string[]
-    readonly scope: Scope
-    readonly escalation: readonly string[]
-    readonly behind: number
-    readonly devLock: string | null
-    readonly syncBusy: string | null
-    /** Tracked changes outside `only`: they stop a hotfix. */
-    readonly foreign: readonly string[]
-    /** Untracked files a hotfix leaves alone unless `only` names them. */
-    readonly untracked: readonly string[]
-    /** The files dev sync's local overlay rewrote: sync-owned, left alone (scope.ts overlayFiles). */
-    readonly overlay: readonly string[]
-}
-
-/** `hotfix status`: reads only. */
-export const hotfixStatus = async (given: { readonly root: string; readonly dir: string; readonly profile: LandProfileName; readonly rules: HotfixRules; readonly only?: readonly string[] }, deps: Pick<HotfixDeps, "busy"> = realHotfixDeps): Promise<HotfixStatus> => {
-    const { root } = given
-    const { changes, foreign, untracked, overlay } = await readChanges(root, given.only ?? [], overlayFiles(root))
-    const lock = landPaths(given.dir, lockScope(given.profile)).devLock
-    const behind = Number((await git(root, ["rev-list", "--count", "HEAD..origin/dev"])).out) || 0
-    return { root, branch: (await currentBranch(root)) ?? null, files: changes.map((change) => change.path), scope: scopeOf(changes, given.rules), escalation: given.profile === "harness" ? [] : escalationOf(changes.map((change) => change.path)), behind, devLock: existsSync(lock) ? readFileSync(lock, "utf8").trim() : null, syncBusy: (await deps.busy(root)) ?? null, foreign, untracked, overlay }
-}
-
 /** `hotfix abort`: the paths it restores from HEAD (tracked) and deletes (new files); `execute` does it. */
 export const hotfixAbort = async (given: { readonly root: string; readonly execute: boolean; readonly only?: readonly string[] }): Promise<{ readonly restore: readonly string[]; readonly remove: readonly string[] }> => {
     const { changes } = await readChanges(given.root, given.only ?? [], overlayFiles(given.root))
@@ -357,4 +330,3 @@ export const hotfixAbort = async (given: { readonly root: string; readonly execu
     }
     return { restore, remove }
 }
-

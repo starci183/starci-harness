@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BrandMark, Progress, RadioGroup, Section, Stack, Switch } from '../core/index.js';
+import { Progress, RadioGroup, Section, Stack, Switch } from '../core/index.js';
 
 const meta: Meta = { title: 'Navigation & Data/Review rows' };
 export default meta;
@@ -7,7 +7,7 @@ export default meta;
 export const SwitchToolAndProgress: StoryObj = {
   render: () => (
     <Stack gap="section">
-      <RadioGroup label="Công cụ bạn dùng" value="a" options={[{ value: 'a', label: 'Sổ kho', logo: <BrandMark name="google" /> }, { value: 'b', label: 'Sổ nợ', logo: <BrandMark name="github" /> }]} />
+      <RadioGroup label="Công cụ bạn dùng" value="a" options={[{ value: 'a', label: 'Sổ kho', logo: 'google' }, { value: 'b', label: 'Sổ nợ', logo: 'github' }]} />
       <Switch label="Chỉ đơn chưa giao" description="Ẩn các đơn anh Bảy đã nhận." />
       <Section
         kind="list"

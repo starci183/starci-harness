@@ -24,7 +24,7 @@ export type TimelineItem = {
      */
     readonly state?: PresentationState
     /**
-     * The step's status (0.64.64, owner 2026-12-10, the step-progress design): ONE round 20 tile per step, never a ring inside a tile. `done` the
+     * The step's status (0.64.64, the step-progress design): ONE round 20 tile per step, never a ring inside a tile. `done` the
      * success soft plate with a small check; `running` a small dot with a thin arc turning round it in the running tone (info) (still under reduced
      * motion); `waiting`, `skipped` and `notRun` a small grey dot only, no plate and no ring, the title muted; `error` the danger soft plate with a
      * small x. The `title` names the step; the meta line under it (time, duration or detail) never repeats the status in words.

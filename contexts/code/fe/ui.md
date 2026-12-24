@@ -60,7 +60,7 @@ Enforced by: R61 (stylelint `globals-shape`, `source-resolves`).
 
 `modules/brand/brand.css` is the only app file with colour values, and an app has ONE (the marketing site, the console and every other web app of a
 front end import the same file): it sets HeroUI's tokens (the app's theme, in the modes it chooses; no gate judges its colours), matching the
-product's brand record in `.starciwork`. A colour is written in no other place: not in a TypeScript or TSX component (a hex, `rgb()`, `hsl()`,
+product's brand record in `.starcistacks`. A colour is written in no other place: not in a TypeScript or TSX component (a hex, `rgb()`, `hsl()`,
 `oklch()`, a named colour or a Tailwind arbitrary or default-palette colour class: `bg-[#fff]`, `text-[red]`, `bg-red-500`), not in a stylesheet other
 than the brand file (the globals only alias `var()` tokens), not in an inline `style`, and not in a canvas generator under `.starcistacks/canvas/gen/`.
 The canvas reads `.starcistacks/canvas/tokens.css`, which `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` generates from the brand
@@ -70,7 +70,7 @@ holds a `px` length, declares a grammar token, uses a class selector, `!importan
 Why: one file keeps the brand reviewable, the site and the app cannot drift apart, and the grammar's token layer keeps dark mode and contrast its
 responsibility.
 
-- A brand package may publish an app palette: tokens under the prefix its `package.json` declares (`"starci": { "brand": { "prefix": "--nivo-" } }`), defined as colours in the brand file's light and dark blocks and nowhere else, read by every other stylesheet and component with `var()` (stylelint `theme-layer-shape`, `palette-owner`). HeroUI's and the Grammar's tokens are still never redefined (`no-token-redefinition`).
+- A brand package may publish an app palette: tokens under the prefix its `package.json` declares (`"starci": { "brand": { "prefix": "--shop-" } }`), defined as colours in the brand file's light and dark blocks and nowhere else, read by every other stylesheet and component with `var()` (stylelint `theme-layer-shape`, `palette-owner`). HeroUI's and the Grammar's tokens are still never redefined (`no-token-redefinition`).
 - When a colour you need has no token → add the token to the brand file (and, if the Grammar lacks the role, mark "cần Grammar"); never write the value where it is used.
 - After a brand change → run `canvas-tokens.mjs` and commit `tokens.css`.
 

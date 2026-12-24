@@ -9,14 +9,10 @@ Grammar, in the grammar's tokens, without the page jumping while it draws.
 
 ## Choose
 
-Choice `diagram.choose.renderer`: which component draws the structure. The first row that applies wins.
+Which component: [pick/measure/diagram.renderer](../pick/measure/diagram.renderer.yaml) `diagram.choose.renderer`; which graph for data, `graph.choose.map`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| authored | the structure is Mermaid text the content carries (an article's `mermaid` code fence, a lesson body) | `MermaidDiagram` of `@starci/grammar/core/ext/graph` with the fence's text as `source` and a `label` naming what it shows; inside `Markdown`, its `renderDiagram` slot hands each fence to it | `DNA-COMMON-DIAGRAM-NAMED` |
-| data | the reader must SEE a structure of steps, relations or clusters held as data: a run's flow, a data ERD, a knowledge map | the core's graph ext, `@starci/grammar/core/ext/graph` (`FlowGraph`, `SchemaMap`, `ErdMap`, `KnowledgeMap`; see [graph](graph.md)); no `Fragment`, it is Grammar | judgement |
-| placed | the app supplies pre-positioned nodes with typed node/edge render slots and camera actions (`center`, `fit`) | `PlacedGraph` of `@starci/grammar/core/ext/graph` (`nodes` with `id`, `position`, `width`, `height`, `kind: "step" \| "shape" \| "jump" \| "custom"`, `render`; `edges`; declared height/fill prop) | `starci-grammar/ext-boundary`, `starci-grammar/fragment-only-library` |
-| list | the structure is a sequence of steps with no branches | not a diagram: `Stepper` or `Timeline` | judgement |
+`source` is the fence's text and `label` names what it shows. Inside `Markdown`, its `renderDiagram` slot hands each
+`mermaid` fence to this component.
 
 ## The canvas
 Authors keep writing Mermaid; Mermaid is the parser and the graph ext is the renderer. Every diagram stands in the graph's frame: its dot
@@ -87,14 +83,13 @@ edge takes a tone to tell two flows apart (a read path and a write path): by Mer
 by its place among the links counted from 1, `edgeTones={{ 2: "info" }}` (the map wins); its line, arrowhead and words take the tone. `legend` names
 what each edge tone means, one short line in the tone and its words per item, as a row under the canvas above the caption. A node may name an icon with
 Mermaid's own `R@{ icon: "redis" }` (the shape `R[(…)]` gave it stays); Grammar draws the name itself:
-the built-in tech logos of `techIcons` (exported from `@starci/grammar/core/ext/graph`) are the default, so every app shows the same ones and passes nothing. Built-in names, exactly as
-written in the source: `postgresql`, `mongodb`, `mysql`, `redis`, `express`, `nestjs`, `nodedotjs`, `docker`, `kubernetes`, `rabbitmq`, `apachekafka`, `nginx`, `graphql`, `typescript`, `javascript`, `go`, `python`, `react`, `nextdotjs`, `elasticsearch`, `minio` (simple-icons, CC0;
-`amazons3` is not shipped there), the generic outline marks `database` (any store without a logo) and `service` (any program without one), and the aliases
-`postgres`, `pg`, `mongo`, `nodejs`, `node`, `kafka`, `k8s`, `nextjs`, `next`, `golang`, `nest`, `elastic`, `ts`, `js`. A logo stands in its own
+the built-in tech logos of `techIcons` (exported from `@starci/grammar/core/ext/graph`) are the default, so every app shows the same ones and passes nothing. The names and their aliases:
+[identity-mark](identity-mark.md) "A product's logo", row technologies (simple-icons, CC0; `amazons3` is not shipped there; `database` marks any store without a logo, `service`
+any program without one). A logo stands in its own
 **logo chip** before the words (26px, the neutral tint, the mark 18px inside, `LogoChip`) and is hidden from a screen reader (the node's words name it). It is
-**brand-coloured**: it fills with its brand's official hex (simple-icons' `hex`, `techIconColors`) when that hex keeps a WCAG contrast of 3:1 (`LOGO_CONTRAST`)
-against the chip in the theme in force, read from the page (`logoInk.ts`); under it, it falls back to the node's ink (Express and Next.js black on a dark chip, React
-and JavaScript pale on a light one). The built-in set is simple-icons with its hex, not Iconify's `logos:` originals: one CC0 path per logo, no new dependency,
+always **brand-coloured**: its brand's official hex (simple-icons' `hex`, `techIconColors`) on the plain chip while the two keep a
+contrast of 2:1 (`LOGO_PLATE_BELOW`) in the theme in force, read from the page (`logoPaint` in `logoInk.ts`); under it (Express and Next.js black on a dark chip, React
+and JavaScript pale on a light one) the chip becomes the inverse plate and the logo keeps its hex. Only a hex that neither holds is drawn in the node's ink. The built-in set is simple-icons with its hex, not Iconify's `logos:` originals: one CC0 path per logo, no new dependency,
 and a contrast rule that keeps every mark legible in light and dark, where a multi-colour original often carries its own dark ink. `database` and `service`
 stay in the ink. `icons={{ redis: <img … /> }}` adds a name or overrides a built-in one, and keeps its own colours (no brand colour is laid over it);
 a name neither has draws nothing and takes no room. A subgraph takes an icon the same way (`D@{ icon: "docker" }`), drawn before its name.
@@ -141,6 +136,6 @@ whom, with their words); a sequence's messages in order (who to whom: what) with
 STATE-8, OVERFLOW-4. Stack: [diagrams](../../stack/fe.yaml) (Mermaid is the Grammar's dependency, xyflow and ELK the graph ext's optional
 peers; an app imports `MermaidDiagram` from `@starci/grammar/core/ext/graph` and its stylesheet once, never `mermaid`). Story
 `Content/Lesson diagrams (0.55.1)`: a sequence and one with blocks, a flowchart across and down, a state diagram, other kinds, loading and
-error, each light and dark, with tones; `TonedPaths` two toned flows through the same stores with a legend and icons; `TechLogos` the shop-giay architecture with the built-in logos in their brand colours and the ink fallback (express, postgresql, redis, docker on its group),
+error, each light and dark, with tones; `TonedPaths` two toned flows through the same stores with a legend and icons; `TechLogos` the shop-giay architecture with the built-in logos in their brand colours and the inverse plate (express, postgresql, redis, docker on its group),
 the ports, the edit mark on payments, the store cylinders, calls and data with the legend chip; `HoverFocus` the same drawing pointed at and focused, with a
 description line opened by Enter.

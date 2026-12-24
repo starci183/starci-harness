@@ -14,7 +14,7 @@ const PILL_TONE: Readonly<Record<string, BadgeTone>> = { taken: "success", runni
 const DOT = 4
 const ARROW = 10
 /**
- * The arrowhead is an open V (owner 2026-11-27: "M1 1 L11 6 L1 11", no fill, the line's colour and width, round corners), its point at the route's end on the
+ * The arrowhead is an open V ("M1 1 L11 6 L1 11", no fill, the line's colour and width, round corners), its point at the route's end on the
  * target's border; the stylesheet moves it back by half its stroke (`--_graph-edge-width`) so the drawn point touches the border. The line runs on
  * into the V and stops that far short of the border too.
  */
@@ -64,7 +64,7 @@ export const roundedPath = (given: readonly Point[], radius: number): string => 
 
 /**
  * The point of a route nearest to `at` (each segment's closest point, the nearest of them): a step graph's edge words are centred there, on the line, so
- * the pill ELK reserved room for beside the edge moves onto the edge it names (owner 2026-12-02, decision 3).
+ * the pill ELK reserved room for beside the edge moves onto the edge it names (decision 3).
  */
 export const nearestOnRoute = (points: readonly Point[], at: Point): Point => {
     let best: Point = points[0] ?? at

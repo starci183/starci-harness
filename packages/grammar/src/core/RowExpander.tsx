@@ -15,7 +15,7 @@ export type RowExpanderProps = {
 }
 
 /**
- * The caret of an expandable table row (owner 2026-12-02; HeroUI's accordion): put it in the LAST cell of the row, so it stands at the row's END, the
+ * The caret of an expandable table row (HeroUI's accordion): put it in the LAST cell of the row, so it stands at the row's END, the
  * same caret as the Accordion's. ONE chevron that points down when the detail is closed and turns up (180 degrees, with the short motion, never swapped
  * for another glyph) when it is open. It is a real button (`aria-expanded`, named by `label`); its press never presses the row. The detail itself is
  * the app's: it draws it under the row's words, or in a row of its own, from its own `isExpanded` state (`DataTable` has no expansion state). Its press

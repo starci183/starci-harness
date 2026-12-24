@@ -4,13 +4,12 @@ import { candidateConfig, readHeavyRules, runtimeConfig } from "./runtime-config
 import { existsSync, mkdirSync, cpSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { isMap, isScalar, isSeq, parseDocument, stringify } from "yaml"
+import { isMap, parseDocument, stringify } from "yaml"
 import type { Document, ToStringOptions } from "yaml"
 import { Refusal, asRefusal } from "../../shared/errors.js"
-import { retentionLimits } from "../resources/retention.js"
 import { loadHost } from "../services/host.js"
-import { loadOps, locateOps } from "./ops.js"
-import { loadSlotRules } from "../resources/slots.js"
+import { locateInfra } from "./infra.js"
+import { loadLaneRules } from "../resources/lanes.js"
 import { loadTelegram } from "../integration/telegram.js"
 import { loadUat } from "../testing/uat.js"
 import { loadVpsPolicy } from "../infra/policy.js"
@@ -19,16 +18,15 @@ import { loadHotfixRules } from "../hotfix/rules.js"
 /**
  * Every settings file by name, with the validated view its own loaders give of a folder holding it. A key is a
  * setting when it resolves in that view, so the loaders' schemas decide the key set; nothing here restates them.
+ * A file of the tree lies where TREE_FILES says; the others are a tracked default under a private override in .config/.
  */
 const SETTINGS: Readonly<Record<string, (dir: string) => unknown>> = {
-    retention: () => retentionLimits(),
     heavy: () => readHeavyRules(),
-    checks: (dir) => ({ presets: loadOps(dir).presets }),
     host: (dir) => loadHost(dir),
     uat: (dir) => loadUat(dir),
-    telegram: (dir) => loadTelegram(dir),
+    telegram: () => loadTelegram(),
     vps: (dir) => loadVpsPolicy(dir),
-    slots: () => loadSlotRules(),
+    lanes: () => loadLaneRules(),
     hotfix: (dir) => loadHotfixRules(dir),
 }
 
@@ -84,22 +82,33 @@ export const settingsFileOf = (name: string): string => {
     return file
 }
 
-const privateFiles = new Map(["slots", "retention", "heavy"].map((file) => [file, `${file}.yaml`] as const))
+const privateFiles = new Map(["lanes", "heavy", "telegram"].map((file) => [file, `${file}.yaml`] as const))
 
-const pathOf = (dir: string, file: string): string => {
-    const name = privateFiles.get(file)
-    return name ? join(configDir(), name) : join(dir, file + ".yaml")
+/** Each file of the tree: its folder below the root, and its path in that folder. */
+const TREE_FILES: Readonly<Record<string, readonly [folder: string, path: string]>> = {
+    host: ["infra", "host/services.yaml"],
+    uat: ["contexts/checks", "uat.yaml"],
+    vps: ["infra", "vps/policy.yaml"],
+    hotfix: ["contexts/authority", "hotfix.yaml"],
 }
 
-const effective = (dir: string, file: string): Document => {
+/** The folder a file's loader reads, below `root`; a private file reads none. */
+const folderOf = (root: string, file: string): string => join(root, TREE_FILES[file]?.[0] ?? ".")
+
+const pathOf = (root: string, file: string): string => {
     const name = privateFiles.get(file)
-    const path = pathOf(dir, file)
+    return name ? join(configDir(), name) : join(folderOf(root, file), TREE_FILES[file]?.[1] ?? `${file}.yaml`)
+}
+
+const effective = (root: string, file: string): Document => {
+    const name = privateFiles.get(file)
+    const path = pathOf(root, file)
     return documentOf(path, name ? stringify(runtimeConfig(name)) : readFileSync(path, "utf8"))
 }
 
 const documentOf = (file: string, text: string): Document => {
     const doc = parseDocument(text)
-    if (doc.errors.length > 0) throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${doc.errors.map((error) => error.message).join("; ")}`)
+    if (doc.errors.length > 0) throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${doc.errors.map((error) => error.message).join("; ")}`)
     return doc
 }
 
@@ -107,35 +116,7 @@ const resolve = (value: unknown, path: readonly Segment[]): unknown =>
     path.reduce<unknown>((at, segment) => (typeof at === "object" && at !== null && Object.hasOwn(at, segment) ? (at as Record<string, unknown>)[String(segment)] : undefined), value)
 
 // The leaves of a node: every scalar and every empty collection, each with its path.
-const leavesOf = (node: unknown, path: readonly Segment[]): { readonly path: readonly Segment[]; readonly node: unknown }[] => {
-    if (isMap(node) && node.items.length > 0) return node.items.flatMap((pair) => leavesOf(pair.value, [...path, String(isScalar(pair.key) ? pair.key.value : pair.key)]))
-    if (isSeq(node) && node.items.length > 0) return node.items.flatMap((item, index) => leavesOf(item, [...path, index]))
-    return [{ path, node }]
-}
-
 const jsonOf = (node: unknown): unknown => (typeof node === "object" && node !== null && "toJSON" in node && typeof node.toJSON === "function" ? (node.toJSON as () => unknown)() : node)
-
-/** Every setting of the named files (default all) in ops/: each leaf the file writes that its loaders read, the root `schema` tag aside. */
-export const listSettings = (files: readonly string[] = SETTINGS_FILES, dir: string = locateOps()): Setting[] =>
-    files.flatMap((file) => {
-        const path = pathOf(dir, file)
-        const view = SETTINGS[file]?.(dir)
-        return leavesOf(effective(dir, file).contents, [])
-            .filter((leaf) => leaf.path[0] !== "schema" && resolve(view, leaf.path) !== undefined)
-            .map((leaf) => ({ key: keyOf(file, leaf.path), value: jsonOf(leaf.node), file: path }))
-    })
-
-/** One setting by its key: the value its file writes there (a whole block for a key that names one). */
-export const getSetting = (key: string, dir: string = locateOps()): Setting => {
-    const { file, path } = parseKey(key)
-    const filePath = pathOf(dir, file)
-    const node = effective(dir, file).getIn(path, true)
-    if (node === undefined || resolve(SETTINGS[file]?.(dir), path) === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", `${filePath} holds no setting ${key}`)
-    const setting = { key: keyOf(file, path), value: jsonOf(node), file: filePath }
-    if (!privateFiles.has(file)) return setting
-    const overridden = existsSync(filePath) && documentOf(filePath, readFileSync(filePath, "utf8")).hasIn(path)
-    return { ...setting, source: overridden ? "override" : "core" }
-}
 
 /** A value as the command line gives it: JSON when it parses (a number, true, null, an array, a quoted string), else the text itself. */
 export const parseValue = (raw: string): unknown => {
@@ -146,56 +127,67 @@ export const parseValue = (raw: string): unknown => {
     }
 }
 
+/** Validates a private file with the value in it, by the loader of its settings. */
+const validatePrivate = (root: string, file: string, name: string, key: string, path: readonly Segment[], data: Record<string, unknown>): void => {
+    try {
+        const view = candidateConfig.run({ name, data }, () => SETTINGS[file]?.(folderOf(root, file)))
+        if (resolve(view, path) === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", key)
+    } catch (error) {
+        throw new Refusal("CONFIG_INVALID", key + " was refused: " + asRefusal(error).message)
+    }
+}
+
+/** Lists replace defaults as a whole: the one a key lies in is copied from `current` into a private file that has none yet. */
+const copyList = (doc: Document, current: Document, path: readonly Segment[]): void => {
+    const index = path.findIndex((part) => typeof part === "number")
+    const list = path.slice(0, index)
+    if (index > 0 && !doc.hasIn(list)) doc.setIn(list, current.getIn(list, true))
+}
+
 /**
  * Sets one key in the file that owns it. The new text keeps every comment and every other byte; the whole file is validated
- * by its own loaders on a copy of ops/ before anything is written, and the write is a rename over the file. A key the
+ * by its own loaders on a copy of its folder before anything is written, and the write is a rename over the file. A key the
  * loaders do not read is CONFIG_KEY_UNKNOWN and a value they refuse CONFIG_INVALID; either leaves the file untouched.
  */
-export const setSetting = (key: string, value: unknown, dir: string = locateOps()): Setting & { readonly previous: unknown } => {
+export const setSetting = (key: string, value: unknown, root: string = dirname(locateInfra())): Setting & { readonly previous: unknown } => {
     const { file, path } = parseKey(key)
-    const filePath = pathOf(dir, file)
+    const filePath = pathOf(root, file)
     const name = privateFiles.get(file)
     const text = name && !existsSync(filePath) ? "{}\n" : readFileSync(filePath, "utf8")
     const doc = documentOf(filePath, text)
     if (doc.toString(PRINT) !== text) throw new Refusal("CONFIG_UNPRESERVED", `${filePath} does not reprint byte for byte, so a write would reformat it; edit it by hand`)
-    const current = name ? effective(dir, file) : doc
+    const current = name ? effective(root, file) : doc
     const previous = current.getIn(path, true)
     if (name && previous === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", key + " is not in " + name)
-    // Lists replace defaults as a whole. Copy only that list when overriding one item.
-    const index = path.findIndex((part) => typeof part === "number")
-    if (name && index > 0 && !doc.hasIn(path.slice(0, index))) doc.setIn(path.slice(0, index), current.getIn(path.slice(0, index), true))
+    if (name) copyList(doc, current, path)
     const before = previous === undefined ? null : jsonOf(previous)
     if (previous === undefined && !isMap(doc.getIn(path.slice(0, -1), true))) throw new Refusal("CONFIG_KEY_UNKNOWN", `${filePath} holds no setting ${key}`)
     if (name && isMap(doc.contents) && doc.contents.items.length === 0) doc.contents.flow = false
     doc.setIn(path, value)
     const next = doc.toString(PRINT)
     if (name) {
-        const data = doc.toJS() as Record<string, unknown>
-        try {
-            const view = candidateConfig.run({ name, data }, () => SETTINGS[file]?.(dir))
-            if (resolve(view, path) === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", key)
-        } catch (error) {
-            throw new Refusal("CONFIG_INVALID", key + " was refused: " + asRefusal(error).message)
-        }
+        validatePrivate(root, file, name, key, path, doc.toJS() as Record<string, unknown>)
         mkdirSync(dirname(filePath), { recursive: true })
-    } else validatePolicy(dir, file, key, value, path, next)
+    } else validatePolicy(root, file, key, value, path, next)
     const staged = filePath + "." + randomUUID() + ".tmp"
     writeFileSync(staged, next, { flag: "wx" })
     renameSync(staged, filePath)
     return { key: keyOf(file, path), value, file: filePath, previous: before }
 }
 
-const validatePolicy = (dir: string, file: string, key: string, value: unknown, path: readonly Segment[], next: string): void => {
-    const filePath = pathOf(dir, file)
+const validatePolicy = (root: string, file: string, key: string, value: unknown, path: readonly Segment[], next: string): void => {
+    const filePath = pathOf(root, file)
+    const dir = folderOf(root, file)
     const scratch = mkdtempSync(join(tmpdir(), "starci-config-"))
     try {
-        cpSync(dir, scratch, { recursive: true })
+        const copy = folderOf(scratch, file)
+        cpSync(dir, copy, { recursive: true })
         writeFileSync(pathOf(scratch, file), next)
         let view: unknown
         try {
-            view = SETTINGS[file]?.(scratch)
+            view = SETTINGS[file]?.(copy)
         } catch (error: unknown) {
-            throw new Refusal("CONFIG_INVALID", `${key} = ${JSON.stringify(value)} is refused and the file is unchanged: ${asRefusal(error).message.replaceAll(scratch, dir)}`)
+            throw new Refusal("CONFIG_INVALID", `${key} = ${JSON.stringify(value)} is refused and the file is unchanged: ${asRefusal(error).message.replaceAll(copy, dir)}`)
         }
         if (resolve(view, path) === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", `${filePath} reads no setting ${key}; the file is unchanged`)
     } finally {

@@ -8,7 +8,7 @@ A business is **one repository**, and everything it runs lives there:
 
 | part | what it is | where | judged by |
 |---|---|---|---|
-| the app | the business's own services (a CRM, an API, a worker) as a StarCi app: its `be/` (and `fe/`), stack, CI and hooks ([edition.md](edition.md)) | `be/`, `fe/`, `.starcistacks/` | `starci app check`, the canon of its side |
+| the app | the business's own services (a CRM, an API, a worker) as a StarCi app: its `be/` (and `fe/`), stack, CI and hooks ([production.md](production.md)) | `be/`, `fe/`, `.starcistacks/` | `starci app check`, the canon of its side |
 | the nivoos package | what the business's agents run from, authored with the nivoos SDK: agents, workflows, cells, steps, brain documents, accounts and the seed document `nivoos package build` writes | `packages/<name>/` | the SDK authoring lint profile, `nivoos package check` |
 | the seed standard | how a new environment is born: the business's reference data, plain and pinned by commit (PROJECT-STACKS-13) | the repository `<project>-seed-standard`, named by `data.sets` of the stack declaration | the data rules R400 to R435 |
 
@@ -43,10 +43,10 @@ One class per cell, step, event kind, brain document, agent, workflow and worksp
 {
   "hfs": 3,
   "kind": "app",
-  "project": "nivo-web-lite",
+  "project": "shop-web",
   "sides": {
     "be": { "apps": [{ "name": "api", "kind": "api", "contract": "rest" }], "kinds": ["api"] },
-    "nivoos": { "packages": [{ "name": "nivo-web" }] }
+    "nivoos": { "packages": [{ "name": "shop" }] }
   }
 }
 ```
@@ -70,7 +70,7 @@ A declared package is the slot `app.nivoos-package`, and the slot's `lintProfile
 
 Everything else stays an error, and the findings left are real source: `schema-bounded` (a zod string without `.max(n)`; the shapes of a CRM answer bound at the CRM's real limits), `require-export-jsdoc`, `no-inline-object-type`, `array-type`, `no-duplicate-import`, `prefer-at`. A relaxation is added only with the finding that shows it, the reason the rule's purpose does not hold for SDK code and a spec in `nivoos-profile.spec.ts`; a rule that merely annoys stays.
 
-Coverage follows the owner's tiers (owner 2026-11-25, BE-TEST-13): a declared package is measured at the business bar, 60% of its lines as a whole (knowledge/sonar-gate.yaml `overall.coverage.business`), every file at the per-file floor, and every cell and flow has a spec beside it (`<name>.cell.ts` its `<name>.cell.spec.ts`, `<name>.workflow.ts` its `<name>.flow.spec.ts`; `HFS_NIVOOS_SPEC_MISSING`, R436). The managed templates still treat it as no library package for the build: it is not a `build:modules` or `dev:be` watch entry of `package.json` and not a `sonar.sources`, `sonar.tests` or `sonar.typescript.tsconfigPaths` entry of `sonar-project.properties` (`libraryPackageFolders`, `sync/index.mts`), since a Sonar analysis would need the SDK installed, which CI cannot resolve while the SDK is linked (the known gap below). Its coverage is measured: it is a folder of the `packages` option of `be/jest.config.js` (its specs run in the unit run, compiled with its own `tsconfig.json`, its `src/` less its barrels and type modules measured, each file at the per-file floor), a path of `codecov.yml` and the `tier-business` component at the business bar; R273 holds the package's files together to that bar. A library package beside it keeps everything it had. Its source stays linted (the managed root `eslint.config.mjs` reaches it) and `nivoos package check` stays the proof of its seed. Its scripts are `typecheck`, `check` and `seed`; a script named `build` would be run by `build:modules` (`turbo run build --filter=./packages/*`) and rewrite the seed on every build.
+Coverage follows the owner's tiers (BE-TEST-13): a declared package is measured at the business bar, 60% of its lines as a whole (knowledge/sonar-gate.yaml `overall.coverage.business`), every file at the per-file floor, and every cell and flow has a spec beside it (`<name>.cell.ts` its `<name>.cell.spec.ts`, `<name>.workflow.ts` its `<name>.flow.spec.ts`; `HFS_NIVOOS_SPEC_MISSING`, R436). The managed templates still treat it as no library package for the build: it is not a `build:modules` or `dev:be` watch entry of `package.json` and not a `sonar.sources`, `sonar.tests` or `sonar.typescript.tsconfigPaths` entry of `sonar-project.properties` (`libraryPackageFolders`, `managed/index.mts`), since a Sonar analysis would need the SDK installed, which CI cannot resolve while the SDK is linked (the known gap below). Its coverage is measured: it is a folder of the `packages` option of `be/jest.config.js` (its specs run in the unit run, compiled with its own `tsconfig.json`, its `src/` less its barrels and type modules measured, each file at the per-file floor), a path of `codecov.yml` and the `tier-business` component at the business bar; R273 holds the package's files together to that bar. A library package beside it keeps everything it had. Its source stays linted (the managed root `eslint.config.mjs` reaches it) and `nivoos package check` stays the proof of its seed. Its scripts are `typecheck`, `check` and `seed`; a script named `build` would be run by `build:modules` (`turbo run build --filter=./packages/*`) and rewrite the seed on every build.
 
 ### The check
 
@@ -88,6 +88,6 @@ There is no scaffold flag for a package yet: `starci app scaffold <name>` writes
 4. Write the package against the SDK; run `npm run seed` to write `seed/<name>@<version>.json` and commit it; `starci app check` proves it.
 5. Seed data goes in the business's seed standard, never in this repository (PROJECT-STACKS-13); the package's seed document is the package's own build output, not business data.
 
-To move a package in from another repository (the way `nivo-web` came from the platform checkout): copy it to `packages/<name>/` with its history, declare it as above, set its seed script to the raw build, rebuild the seed once and fix the findings the profile leaves.
+To move a package in from another repository: copy it to `packages/<name>/` with its history, declare it as above, set its seed script to the raw build, rebuild the seed once and fix the findings the profile leaves.
 
 Known gap: while the SDK and CLI are not published, a package links them with `file:` dependencies on a sibling checkout (lane `sdk-external`), which `npm ci` at the root cannot resolve in CI, and the root `workspaces` entry `packages/*` includes the package. Until they are published a business installs the package on its own and keeps CI's install out of it; no harness rule judges that yet.

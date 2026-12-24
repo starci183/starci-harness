@@ -330,7 +330,7 @@ export function declaredPackageSlots(read: (file: string) => string | null): (fo
 
 /**
  * The globs a declared nivoos package leaves unmeasured (package-relative): its barrels and type modules, like every root package. The rest of its src/
- * is measured at the business bar (owner 2026-11-25, BE-TEST-13: knowledge/sonar-gate.yaml `overall.coverage.business`) and the per-file floor.
+ * is measured at the business bar (BE-TEST-13: knowledge/sonar-gate.yaml `overall.coverage.business`) and the per-file floor.
  */
 export const NIVOOS_UNMEASURED: readonly string[] = PACKAGE_ALWAYS_UNMEASURED;
 

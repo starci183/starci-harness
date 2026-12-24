@@ -1,7 +1,10 @@
 # Markdown: the core's markdown ext
 
-`@starci/grammar/core/ext/markdown` is part of Grammar core, used ONLY for long authored documents (an article, a lesson, a report
-written as markdown). A short plain-text note is core `Markdown` or `Text`; everything else is core ([situations](../situations.md)).
+`@starci/grammar/core/ext/markdown` is part of Grammar core, used ONLY for long authored documents that hold directives, highlighted passages, Shiki colours or
+figures drawn ahead. Any other markdown is core `Markdown`, plain words are `Text`.
+
+Which component: [pick/read/markdown.renderer](../pick/read/markdown.renderer.yaml) `markdown.choose.renderer`.
+
 The ext imports the core; the core entry never imports the ext, so an app that draws no document installs none of its libraries
 (`unified`, `remark-*`, `mdast-util-directive`, `shiki`, `beautiful-mermaid` are optional peers of `@starci/grammar`), and an app never
 imports them itself. A mermaid figure the import-time renderer cannot draw is drawn in the browser by the Grammar's own Mermaid.
@@ -56,8 +59,7 @@ const { diagrams } = await prerender(text) // store beside the text, pass as <Ma
 | prop | |
 |---|---|
 | `profile` | `prose` (default), `stem`, `option` or `report`: an allow-list; what it does not allow is not drawn |
-| `source` / `tree` | the text, or a tree from `parse` / `prepare` (a tree wins) |
-| `parseOptions` | `{ legacyCaption: RegExp }`: a paragraph under a captionless mermaid fence matching it becomes the caption |
+| `tree` (required) | the tree from `parse` or `prepare`; `parse(text, { legacyCaption: RegExp })` makes a paragraph under a captionless mermaid fence that matches it the caption |
 | `diagrams` | prerendered figures by key; a missing one is drawn in the browser |
 | `labels` | copy, copied, copyError, tabs, code, preview, tab, expected, received, table, diagram, diagramError, info, warn, danger, tip |
 | `highlights` | `{ id, start, end, note?, tone? }[]` |

@@ -26,7 +26,7 @@ manifest this package ships in `runtime/` (a byte copy of `knowledge/hfs/slots.y
 (`parserOptions.projectService`) over every `.ts/.mts/.cts/.js/.mjs/.cjs`, ignores `dist/`, `coverage/` and
 `node_modules/` only, `noInlineConfig` with unused-disable reporting, the borrowed typescript-eslint rules, every canon
 rule at `error` but the pure style rules of `STYLE` (`src/lib/config.ts`: array-type and the JSDoc and naming-form rules), which ship at
-`warn` (owner 2026-11-25, PROJECT-LINT-6), and `settings.starci.hfs` - the slot view each path-scoped rule asks (`src/lib/hfs.ts`). The factory takes
+`warn` (PROJECT-LINT-6), and `settings.starci.hfs` - the slot view each path-scoped rule asks (`src/lib/hfs.ts`). The factory takes
 no globs, ignores or rule overrides, and refuses a recommendation with any rule not at its canon level. A rule the standard no
 longer holds is deleted from the plugin; every rule that ships is on.
 
@@ -42,7 +42,7 @@ file comment; the same code in an undeclared package is judged by the whole cano
 - `no-non-ascii-source` is not applied (Vietnamese copy and comments are expected; identifiers stay ASCII by the package convention), and `explicit-export-surface`, `require-public-member-jsdoc`, `job-shape` and `throw-domain-error` are not applied, each with its reason in `NIVOOS_RELAXED` (nothing imports a package's source and the SDK's
   interfaces type its members; a member is a field of the SDK interface; `.step.ts` is a workflow step, not a job step; an SDK node fails by a thrown coded `Error`).
 
-[contexts/project/business-repo.md](../../contexts/project/business-repo.md) owns the page; the findings each relaxation held are those of the first package, `nivo-web`.
+[contexts/project/business-repo.md](../../contexts/project/business-repo.md) owns the page.
 
 ## What it actually catches
 

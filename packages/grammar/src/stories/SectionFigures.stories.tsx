@@ -64,7 +64,7 @@ export const TrendAndSparkline: Story = {
 };
 
 /**
- * THE FLAT FIGURES WITH INNER HAIRLINES (0.64.72, owner 2026-12-11, "kiểu có divider mỏng giữa các ribbon"). No tile, no ground and no outer border: a muted
+ * THE FLAT FIGURES WITH INNER HAIRLINES (0.64.72). No tile, no ground and no outer border: a muted
  * label over a foreground value, a 1px hairline between the figures (inner lines only). A figure that needs the reader carries a soft `flag` chip under its value
  * (no tone dot any more); the label and the digits stay neutral.
  */

@@ -95,4 +95,4 @@ export const rules: Record<string, Rule.RuleModule> = {
   "type-nesting": typeNesting,
 }
 
-defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#TYPE-NESTING")
+defineFamilyRules(rules, "contexts/ui/presentation.md#nesting-and-siblings")

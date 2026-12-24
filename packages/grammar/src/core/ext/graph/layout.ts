@@ -149,7 +149,7 @@ export interface LayoutSettings {
     readonly measure?: Measure
     /**
      * How `layoutLayered` spaces the graph. `roomy` (default): `LAYERED_SPACING`. `steps`: a workflow step graph as NIVO's canvas draws it:
-     * `LAYERED_STEP_SPACING` (owner 2026-12-01: generous, every wire on its own track), the main road on one straight row (Brandes-Koepf aligned
+     * `LAYERED_STEP_SPACING` (generous, every wire on its own track), the main road on one straight row (Brandes-Koepf aligned
      * LEFTDOWN) and a branch's other ways stacked below it; a row's wire carries no words (its row says them), any other edge's words are a real label
      * box. A control step's entry port stands level with its first row, so the road runs straight through it.
      */
@@ -474,7 +474,7 @@ export const layoutFlow = async (nodes: readonly SizedNode[], links: readonly Li
 export const STRAIGHT_SNAP = 8
 
 /**
- * The edge-routing law of every graph (owner: "Chốt", 2026-11-23). An edge whose ends share a rank line (their boxes overlap across the flow, or stand within
+ * The edge-routing law of every graph. An edge whose ends share a rank line (their boxes overlap across the flow, or stand within
  * `STRAIGHT_SNAP`) is one straight run, no jog. A port-less edge between offset nodes takes exactly one bend: it leaves its source by the side facing its target
  * across the flow (a decision's other branch turns to the side) and enters its target by the side facing the flow, so every node keeps one entry; when that
  * L would cross a node, the other L (out along the flow, then into the target's top or bottom) is tried, and ELK's own route is kept when both would. The

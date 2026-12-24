@@ -1,0 +1,7 @@
+answers: message-bubble.choose.thread
+rows:
+  - row: assistant
+    use: ReplyTray
+    how: "in the footer of a `ChatFrame` of `SpeechBubble`s; the assistant's steps are a `Journey`"
+    not: { AiChatThread: "plain text and a composer: no one speaks, and a phone's keyboard covers the answer" }
+    story: offset-pop-replytray--chat

@@ -1,12 +1,9 @@
-import { readFileSync } from "node:fs"
-import { join } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
-import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { now } from "../../shared/state/ledger.js"
 import { textOf, withCore } from "../../shared/state/store.js"
-import { locateOps } from "../config/ops.js"
+import { runtimeConfig } from "../config/runtime-config.js"
 import { lookupSecret, secretHome } from "../config/secret-env.js"
 import type { SecretSource } from "../config/secret-env.js"
 import { trimEndChars } from "../../shared/trim.js"
@@ -25,20 +22,13 @@ const configSchema = z.strictObject({
     releasePollMinutes: z.number().int().positive(),
 })
 
-/** ops/telegram.yaml, validated: the owner's Telegram channel. */
+/** telegram.yaml, validated: the owner's Telegram channel. */
 export type TelegramConfig = z.infer<typeof configSchema>
 
-/** Loads and validates ops/telegram.yaml from the ops folder (STARCI_OPS_DIR honoured). */
-export const loadTelegram = (dir: string = locateOps()): TelegramConfig => {
-    const file = join(dir, "telegram.yaml")
-    let raw: unknown
-    try {
-        raw = parse(readFileSync(file, "utf8"))
-    } catch (error: unknown) {
-        throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
-    }
-    const parsed = configSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+/** Loads and validates .config.example/telegram.yaml with the override of `local` (default the harness .config/) over it. */
+export const loadTelegram = (local?: string): TelegramConfig => {
+    const parsed = configSchema.safeParse(runtimeConfig("telegram.yaml", local))
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `telegram.yaml is invalid: ${z.prettifyError(parsed.error)}`)
     return parsed.data
 }
 
@@ -127,7 +117,7 @@ export const sendMessage = async (bot: TelegramBot, chatId: string, text: string
 export const chatName = (chat: TelegramMessage["chat"]): string => chat.title ?? (chat.username === undefined ? (chat.first_name ?? String(chat.id)) : `@${chat.username}`)
 
 /**
- * The channel's tables in the host store (core.sqlite), additive like shared/state/store.ts's:
+ * The channel's tables in the host store (shared/state/schema.ts):
  * - telegram_channel: the one owner chat (`connect telegram discover-chat`), when it was connected (no fact older is noticed),
  *   the getUpdates offset, and the running bridge's pid and beat.
  * - telegram_notices: release delivery attempts keyed by the release failure.

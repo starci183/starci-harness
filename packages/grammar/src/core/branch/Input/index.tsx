@@ -68,7 +68,7 @@ export type InputProps = NoChildren & FieldSizeProps & {
     /** Called with the copied value after it reached the clipboard. */
     readonly onCopy?: (value: string) => void
     /**
-     * The accessible names of a secret field's toggle (owner 2026-11-29: "thay hiện mật khẩu = con mắt, đồng bộ với copy"): the toggle is the eye icon
+     * The accessible names of a secret field's toggle: the toggle is the eye icon
      * (`revealIcon`, default Tabler `eye`) and, while the value shows, the crossed eye (`hideIcon`, default Tabler `eye-off`); the words are never drawn.
      */
     readonly revealLabel?: string

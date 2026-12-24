@@ -33,7 +33,7 @@ enforcerKinds:
   stylelint: a rule of the @starci/stylelint-canon package
   machine: a check of the architecture machine (scripts/hfs/architecture), which reads the import graph
   hfs: a check of the hfs CLI that reads the repository tree, configuration, contracts or catalogs
-  work-validate: "a check of scripts/work/validate/work-validate.mjs over a .starciwork tree; runs only inside the runtime, so no package spec holds it (RUNTIME_ONLY_ENFORCERS in scripts/hfs/rule-catalog.mjs)"
+  work-validate: "a check of scripts/work/validate/work-validate.mjs over a Work tree; runs only inside the runtime, so no package spec holds it (RUNTIME_ONLY_ENFORCERS in scripts/hfs/rule-catalog.mjs)"
   sonar: a condition of the Sonar quality gate
   runtime: "a rule module of the runtime check (scripts/hfs/runtime-check.mjs, scripts/hfs/runtime-rules/*) or an emitter whose findings it judges, over the runtime repository; runs only inside the runtime, so no package spec holds it and no example app is judged by it (RUNTIME_ONLY_ENFORCERS in scripts/hfs/rule-catalog.mjs; the package clean-test and the scaffold e2e are the runtime's tests)"
 rules:
@@ -97,7 +97,7 @@ rules:
     gates: [land, ci]
     failureCodes: ["HFS_GITIGNORE_BLOCK_DRIFT"]
     enforcers:
-      - {kind: hfs, id: gitignore-block-drift, at: packages/hfs/sync/managed.mjs}
+      - {kind: hfs, id: gitignore-block-drift, at: packages/hfs/managed/managed.mjs}
     proves:
       - packages/hfs/src/hfs-gitignore-block-drift.spec.mjs
     exemplifiedBy:
@@ -113,7 +113,7 @@ rules:
     gates: [land, ci]
     failureCodes: ["HFS_MANAGED_FILE_DRIFT"]
     enforcers:
-      - {kind: hfs, id: managed-file-drift, at: packages/hfs/sync/managed.mjs}
+      - {kind: hfs, id: managed-file-drift, at: packages/hfs/managed/managed.mjs}
     proves:
       - packages/hfs/src/hfs-managed-file-drift.spec.mjs
     exemplifiedBy:
@@ -129,7 +129,7 @@ rules:
     failureCodes: ["HFS_PLAINTEXT_SECRET"]
     enforcers:
       - {kind: hfs, id: plaintext-secret, at: scripts/hfs/rules/secrets.mjs}
-      - {kind: hfs, id: plaintext-secret-staged, at: packages/hfs/sync/hygiene.mjs}
+      - {kind: hfs, id: plaintext-secret-staged, at: packages/hfs/managed/hygiene.mjs}
     docs: [docs/legacy-managed-rule-coverage.md#r06-plaintext-secrets]
     templateNa: "Encrypted secrets are supplied by the app secret command; plaintext secret files are forbidden and are never scaffolded."
     proves: [packages/hfs/src/hfs-plaintext-secret.spec.mjs, packages/hfs/src/check-cache-secret-records.spec.mjs]
@@ -139,7 +139,7 @@ rules:
       - {path: packages/hfs/src/hfs-plaintext-secret.spec.mjs, codes: [HFS_PLAINTEXT_SECRET]}
   - id: R07
     code: "HFS_AGENT_DATA_TRACKED"
-    law: "`.starciwork` holds product records only."
+    law: "The Work in `.starcistacks/` (concepts, brand, writing, the Master Plan) holds product records only."
     kinds: [check, codemod]
     gates: [pre-commit, pre-push, settle, land, ci]
     failureCodes: ["HFS_AGENT_DATA_TRACKED"]
@@ -159,7 +159,7 @@ rules:
   - id: R10
     code: "HFS_STACKS_SHAPE"
     docs: [docs/legacy-tree-rule-coverage.md#r10]
-    law: "`.starcistacks` has the standard shape and the host Sonar owner: `.starcistacks/<env>/<stack>/` with `<env>` one of dev, staging, prod and `<stack>` what runs, declared as `stacks:` and `environments.<env>/<stack>` in application-stacks.yaml, `.starcistacks/<env>/` holding stack folders only and the one-level layout refused (STACKS_LEGACY_LAYOUT, `starci app stacks migrate`). STACK-DEV keeps every dependency in Docker Linux containers in development (the db service among them); application processes follow their declared development profile. Production runs the app and dependencies, its db service included, on Docker Swarm. Swarm stacks have digest-pinned images, healthchecks, rollout, rollback and restart policies, versioned external secrets, ingress-only published ports and declared schedulers for replicated jobs. Recurring work is app-owned; host crontab installation is forbidden. An app declares its db service as backing (backing.db) and runs no other backing-service component beyond those hfs.json sides.be.backing declares."
+    law: "`.starcistacks` has the standard shape and the host Sonar owner: `.starcistacks/<env>/<stack>/` with `<env>` one of dev, staging, prod and `<stack>` what runs, declared as `stacks:` and `environments.<env>/<stack>` in application-stacks.yaml, `.starcistacks/<env>/` holding stack folders only and the one-level layout refused (STACKS_LEGACY_LAYOUT). STACK-DEV keeps every dependency in Docker Linux containers in development (the db service among them); application processes follow their declared development profile. Production runs the app and dependencies, its db service included, on Docker Swarm. Swarm stacks have digest-pinned images, healthchecks, rollout, rollback and restart policies, versioned external secrets, ingress-only published ports and declared schedulers for replicated jobs. Recurring work is app-owned; host crontab installation is forbidden. An app declares its db service as backing (backing.db) and runs no other backing-service component beyond those hfs.json sides.be.backing declares."
     kinds: [check, codemod]
     gates: [settle, land, ci]
     failureCodes: ["HFS_STACKS_SHAPE"]
@@ -168,7 +168,6 @@ rules:
       - {kind: hfs, id: stacks-runtime, at: scripts/hfs/rules/stacks-runtime.mjs}
       - {kind: hfs, id: stacks-evidence-runtime, at: scripts/hfs/stacks-gate.mjs}
       - {kind: hfs, id: starcistacks-runtime, at: scripts/hfs/starcistacks-runtime.mjs}
-      - {kind: hfs, id: starcistacks-runtime-gate, at: scripts/gates/starcistacks.mjs}
     exemplifiedBy:
       - packages/hfs/templates/app/skeleton/.starcistacks/application-stacks.yaml
       - packages/hfs/src/hfs-stacks-shape.spec.mjs
@@ -185,7 +184,7 @@ rules:
     gates: [land, ci]
     failureCodes: ["HFS_SONAR_CONFIG"]
     enforcers:
-      - {kind: hfs, id: sonar-config, at: packages/hfs/sync/managed.mjs}
+      - {kind: hfs, id: sonar-config, at: packages/hfs/managed/managed.mjs}
     proves:
       - packages/hfs/src/hfs-sonar-config.spec.mjs
     exemplifiedBy:
@@ -272,7 +271,7 @@ rules:
     gates: [land, ci]
     failureCodes: ["HFS_TOOL_CONFIG_LOCAL"]
     enforcers:
-      - {kind: hfs, id: tool-config-local, at: packages/hfs/sync/managed.mjs}
+      - {kind: hfs, id: tool-config-local, at: packages/hfs/managed/managed.mjs}
       - {kind: hfs, id: tool-config-forbidden, at: scripts/hfs/check.mjs}
     proves:
       - packages/hfs/src/hfs-tool-config-local.spec.mjs
@@ -293,7 +292,7 @@ rules:
     gates: [land, ci]
     failureCodes: ["HFS_RULE_OFF_WITHOUT_REPLACEMENT"]
     enforcers:
-      - {kind: hfs, id: rule-off-without-replacement, at: packages/hfs/sync/managed.mjs}
+      - {kind: hfs, id: rule-off-without-replacement, at: packages/hfs/managed/managed.mjs}
     proves:
       - packages/hfs/src/hfs-rule-off-without-replacement.spec.mjs
     exemplifiedBy:
@@ -322,7 +321,7 @@ rules:
     gates: [land, ci]
     failureCodes: ["HFS_FORMAT"]
     enforcers:
-      - {kind: hfs, id: format, at: packages/hfs/sync/format.mjs}
+      - {kind: hfs, id: format, at: packages/hfs/managed/format.mjs}
     proves:
       - packages/hfs/src/hfs-format.spec.mjs
     exemplifiedBy:
@@ -367,7 +366,7 @@ rules:
       - {kind: eslint-fe, id: no-type-assertion}
       - {kind: eslint-fe, id: no-non-null-assertion}
       - {kind: eslint-fe, id: no-explicit-any}
-      - {kind: hfs, id: ts-strict, at: packages/hfs/sync/ts-strict.mjs}
+      - {kind: hfs, id: ts-strict, at: packages/hfs/managed/ts-strict.mjs}
       - {kind: eslint-fe, id: no-double-cast}
     proves:
       - {path: packages/hfs/src/hfs-ts-strict.spec.mjs, codes: [HFS_TS_STRICT]}
@@ -2785,7 +2784,7 @@ rules:
     gates: [land, ci]
     failureCodes: ["HFS_COVERAGE_SCOPE_DRIFT"]
     enforcers:
-      - {kind: hfs, id: coverage-scope-drift, at: packages/hfs/sync/managed.mjs}
+      - {kind: hfs, id: coverage-scope-drift, at: packages/hfs/managed/managed.mjs}
     proves:
       - packages/hfs/src/coverage-scope-evidence.spec.mjs
     exemplifiedBy:
@@ -2795,8 +2794,8 @@ rules:
       - {path: packages/hfs/src/coverage-scope-evidence.spec.mjs, codes: [HFS_COVERAGE_SCOPE_DRIFT]}
   - id: R212
     code: "HFS_STARCIWORK_FORBIDDEN"
-    docs: [contexts/project/edition.md]
-    law: "An app has ONE edition, what the live apps run. (a) The code structure, slots, patterns and back-end unit specs. (b) No Work features catalog: `.starciwork` is optional and admits only .gitignore, workspace.yaml, brand/** and the product concepts. (c) Chat agents code directly and run the app gates before each commit. (d) The app runs its own stack on Docker Swarm with the backing services it declares: its own PostgreSQL db service, S3-compatible storage, Passport identity, and one minimal instance of each backing service hfs.json sides.be.backing declares (Redis for the queue, Qdrant for vectors); a client library of an undeclared backing service is HFS_BACKING_UNDECLARED and a declared service no dependency consumes (and no imported back-end module src/modules/integrations/<service>/, the client an app writes over the service's own protocol) is HFS_BACKING_UNUSED. The event bus is pgmq in the db service, the queue BullMQ on the declared Redis fed by the Postgres outbox. (e) The integration and e2e test world (useTestWorld, a browser journey) is allowed and runs only on request (R12)."
+    docs: [contexts/project/production.md]
+    law: "An app has ONE edition, what the live apps run. (a) The code structure, slots, patterns and back-end unit specs. (b) No Work features catalog: the Work is `.starcistacks/` (`concepts/`, `master-plan.yaml`, `brand/`, and `writing/` in an app that writes content) and admits no `features/`; an app that still has the retired Work folder beside it is refused once, and is edited by hand. (c) Chat agents code directly and run the app gates before each commit. (d) The app runs its own stack on Docker Swarm with the backing services it declares: its own PostgreSQL db service, S3-compatible storage, Passport identity, and one minimal instance of each backing service hfs.json sides.be.backing declares (Redis for the queue, Qdrant for vectors); a client library of an undeclared backing service is HFS_BACKING_UNDECLARED and a declared service no dependency consumes (and no imported back-end module src/modules/integrations/<service>/, the client an app writes over the service's own protocol) is HFS_BACKING_UNUSED. The event bus is pgmq in the db service, the queue BullMQ on the declared Redis fed by the Postgres outbox. (e) The integration and e2e test world (useTestWorld, a browser journey) is allowed and runs only on request (R12)."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_STARCIWORK_FORBIDDEN", "HFS_BACKING_UNDECLARED", "HFS_BACKING_UNUSED"]
@@ -2804,12 +2803,12 @@ rules:
       - {kind: hfs, id: edition, at: scripts/hfs/rules/edition.mjs}
       - {kind: hfs, id: brand-work, at: scripts/hfs/path-findings.mjs}
       - {kind: work-validate, id: brand-work, at: scripts/work/validate/work-boundary-check.mjs}
-    proves: [packages/hfs/src/hfs-starciwork-forbidden.spec.mjs, packages/hfs/src/hfs-backing-declared.spec.mjs]
+    proves: [packages/hfs/src/hfs-work-folder.spec.mjs, packages/hfs/src/hfs-backing-declared.spec.mjs]
     exemplifiedBy:
-      - packages/hfs/src/hfs-starciwork-forbidden.spec.mjs
+      - packages/hfs/src/hfs-work-folder.spec.mjs
       - packages/hfs/src/hfs-backing-declared.spec.mjs
     witness:
-      - {path: packages/hfs/src/hfs-starciwork-forbidden.spec.mjs, codes: [HFS_STARCIWORK_FORBIDDEN]}
+      - {path: packages/hfs/src/hfs-work-folder.spec.mjs, codes: [HFS_STARCIWORK_FORBIDDEN]}
       - {path: packages/hfs/src/hfs-backing-declared.spec.mjs, codes: [HFS_BACKING_UNDECLARED, HFS_BACKING_UNUSED]}
   - id: R213
     code: "DB_MIGRATION_SHAPE"
@@ -3093,7 +3092,7 @@ rules:
     code: "HFS_DEPLOY_WORKFLOW"
     docs:
       - docs/application-stacks.md#r251-deploy-workflow
-    law: "In every app, deployment jobs declare a protected environment, explicit permissions and concurrency, materialize sealed secrets through SOPS_AGE_KEY or starci app secret materialize, and reference only the age key, the transport SSH key/known_hosts secrets and SEED_STANDARD_TOKEN (a read-only token the seed step clones a private data-set repository with on the runner, owner 2026-11-29); every job that reads secrets.SOPS_AGE_KEY, a deployment job or not, is bound to the GitHub Environment (`<env>-<stack>`) whose members it opens, so it reads that environment's server key and never a repository secret of that name. Deployment jobs never embed a dotenv blob or write a dotenv file. Every remote workflow action uses a 40-hex commit SHA (local actions are allowed and container actions require a full sha256 digest); supply-chain reports each unpinned uses reference at its source line, including disabled jobs and steps; installed tools are checksum or digest verified, or supplied by a pinned action. App workflows start only on release tags [v*], the release candidate branches release/candidate-* (required in ci.yml: starci app release push waits for that run), workflow_call or workflow_dispatch, and the managed nightly verify of the check cache (cache-verify.yml) on its schedule; ci.yml also runs on main and on pull_request to main (read-only workflow permissions, no environment bound in the file), and other branch pushes are refused. A release deploys through the reusable stack-deploy.yml (a Swarm environment) or k3s-deploy.yml (a k3s environment, bound to its GitHub Environment, R294): the job of ci.yml that calls it (deploy-<env>-<stack>, after the verdict job) holds permissions, concurrency and with.environment, the called deploy job binds the GitHub Environment (deployment refs restricted to v* tags) and reads SOPS_AGE_KEY there, and the transport is the sealed member vps-ci opened with that key, so the CI deploy key, the host and the pinned host keys are never GitHub secrets, workflow text or log lines; STARCI_DEPLOY_PAUSED on the environment stops the automatic deploy. The secrets allowlist and the dotenv ban are judged on the deployment jobs, not on the check jobs beside them."
+    law: "In every app, deployment jobs declare a protected environment, explicit permissions and concurrency, materialize sealed secrets through SOPS_AGE_KEY or starci app secret materialize, and reference only the age key, the transport SSH key/known_hosts secrets and SEED_STANDARD_TOKEN (a read-only token the seed step clones a private data-set repository with on the runner); every job that reads secrets.SOPS_AGE_KEY, a deployment job or not, is bound to the GitHub Environment (`<env>-<stack>`) whose members it opens, so it reads that environment's server key and never a repository secret of that name. Deployment jobs never embed a dotenv blob or write a dotenv file. Every remote workflow action uses a 40-hex commit SHA (local actions are allowed and container actions require a full sha256 digest); supply-chain reports each unpinned uses reference at its source line, including disabled jobs and steps; installed tools are checksum or digest verified, or supplied by a pinned action. App workflows start only on release tags [v*], the release candidate branches release/candidate-* (required in ci.yml: starci app release push waits for that run), workflow_call or workflow_dispatch, and the managed nightly verify of the check cache (cache-verify.yml) on its schedule; ci.yml also runs on main and on pull_request to main (read-only workflow permissions, no environment bound in the file), and other branch pushes are refused. A release deploys through the reusable stack-deploy.yml (a Swarm environment) or k3s-deploy.yml (a k3s environment, bound to its GitHub Environment, R294): the job of ci.yml that calls it (deploy-<env>-<stack>, after the verdict job) holds permissions, concurrency and with.environment, the called deploy job binds the GitHub Environment (deployment refs restricted to v* tags) and reads SOPS_AGE_KEY there, and the transport is the sealed member vps-ci opened with that key, so the CI deploy key, the host and the pinned host keys are never GitHub secrets, workflow text or log lines; STARCI_DEPLOY_PAUSED on the environment stops the automatic deploy. The secrets allowlist and the dotenv ban are judged on the deployment jobs, not on the check jobs beside them."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_DEPLOY_WORKFLOW", "HFS_WORKFLOW_PIN", "HFS_CI_TOOL_INSTALL", "HFS_APP_WORKFLOW_TRIGGER"]
@@ -3481,7 +3480,7 @@ rules:
       - {path: packages/hfs/src/hfs-boot-proof.spec.mjs}
   - id: R273
     code: "HFS_COVERAGE_BELOW"
-    law: "An app check supplied with a coverage-from lcov report proves the coverage bar (owner 2026-11-25, BE-TEST-13): every tracked back-end logic file (a logic-role file or a file its slot declares in `logic`) in the slot-derived measured scope reaches the per-file floor of lines, functions and branches, and each coverage tier (the modules hfs.json `sides.be.coverageTiers` puts in it, the default tier the rest) reaches its lines and branches bar over its files as a whole; the numbers are knowledge/sonar-gate.yaml's (`overall.coverage`), never restated. A missing source record or unavailable metric is refused. The unit runner also enforces statement coverage. Reports list the measured scope and the source files outside it, including features, cli and webhooks. A root package's type module (`<name>.types.ts`, `<name>-types.ts`), which the scope leaves out with its workbench, public face, client and barrels, holds types only: one that emits code is refused. These are test and coverage obligations: judged only while the app's test and coverage gates run; an app that declares either off (PROJECT-LINT-4) is not judged and the run reports `off (declared: <reason>)`."
+    law: "An app check supplied with a coverage-from lcov report proves the coverage bar (BE-TEST-13): every tracked back-end logic file (a logic-role file or a file its slot declares in `logic`) in the slot-derived measured scope reaches the per-file floor of lines, functions and branches, and each coverage tier (the modules hfs.json `sides.be.coverageTiers` puts in it, the default tier the rest) reaches its lines and branches bar over its files as a whole; the numbers are knowledge/sonar-gate.yaml's (`overall.coverage`), never restated. A missing source record or unavailable metric is refused. The unit runner also enforces statement coverage. Reports list the measured scope and the source files outside it, including features, cli and webhooks. A root package's type module (`<name>.types.ts`, `<name>-types.ts`), which the scope leaves out with its workbench, public face, client and barrels, holds types only: one that emits code is refused. These are test and coverage obligations: judged only while the app's test and coverage gates run; an app that declares either off (PROJECT-LINT-4) is not judged and the run reports `off (declared: <reason>)`."
     kinds: [check]
     gates: [ci]
     failureCodes: ["HFS_COVERAGE_BELOW"]
@@ -3809,7 +3808,7 @@ rules:
       - examples/app/.github/workflows/stack-deploy.yml
   - id: R294
     code: "STACKS_DEPLOY_CONFIG_INVALID"
-    law: "In every app, every docker-swarm environment of .starcistacks/application-stacks.yaml that declares environments.<env>/<stack>.deploy declares a coherent block: it is judged by the same normalizeDeploy the `starci app stack` verbs use, against the real tree. Unknown fields are refused, names, keys, volumes, hosts, URLs and commands match their patterns, the config and public environment files exist below .starcistacks/<env>/<stack>/, every service names a service of the first stack source, every sealed member has a secrets/<member>.enc file (a grant source declared required: false whose member is not sealed yet is left out of the render and reported as the warning STACKS_SEALED_MEMBER_PENDING), verify entries and configs are well formed with unique config names, every postDeploy entry names a task declared under deploy.tasks, and the backup helper image is pinned by a real sha256 digest (no placeholder). Each problem is one finding at environments.<env>/<stack>.<field>; an environment without a deploy block is not a finding. A k3s environment (`runtime: k3s` with `deploy.kind: k3s`, docs/edition: contexts/project/edition.md \"Deploy targets\") is judged by the same normalizeDeploy: it declares `deploy.k3s` (namespace, a chart path whose Chart.yaml exists, value files below infra/k3s/ that exist, optional release, timeoutSeconds, kubeconfig, sudo, Secrets made from sealed members and `commands`: named one-shot commands for `stack run-command`, each a Deployment, a fixed argv of plain words, declared arguments of kind token or text, stdin generated-password and one or more distinct age recipients; `seed`: the CronJob whose pod template the seed step copies, the database StatefulSet that holds the receipts and the seed pod's memory), optionally `deploy.remote` (without it the release is rolled by hand on the server and the verbs that reach a server refuse), `deploy.auto: true` only with `deploy.remote` and custody `environment` (CI deploys it through k3s-deploy.yml inside its GitHub Environment), `deploy.dispatch: {actors: [<GitHub login>...]}` (who may deploy it: alone, only a manual run of k3s-deploy.yml one of them started; with `deploy.auto` beside it, also every green release tag one of them pushed, after its preflight and the images) only with `deploy.remote` and custody `environment`, and none of the Swarm-only fields; runtime and deploy.kind must agree (STACKS_K3S_KIND_MISMATCH). An image of `deploy.images` may take its own published name `image` (default its app, never the app itself nor another image's app), so one app's Dockerfile publishes several images with their own build values; the services publishing one name build it alike. The top-level `images.registry` (host, namespace, visibility, pushSecret and pullSecret names, mirrorGhcr; absent means ghcr.io) is judged by normalizeImagesRegistry: a registry other than ghcr.io declares a namespace and the push secret names, and ghcr.io takes no namespace (STACKS_IMAGES_REGISTRY_INVALID). The top-level `images.charts` (a list of {path, repository}: a `charts/<name>` folder holding a Chart.yaml, and an oci:// repository on the host and under the namespace of images.registry) names the Helm charts a release tag run packages at the tag version and pushes with the registry login; an invalid entry is STACKS_IMAGE_CHART_INVALID."
+    law: "In every app, every docker-swarm environment of .starcistacks/application-stacks.yaml that declares environments.<env>/<stack>.deploy declares a coherent block: it is judged by the same normalizeDeploy the `starci app stack` verbs use, against the real tree. Unknown fields are refused, names, keys, volumes, hosts, URLs and commands match their patterns, the config and public environment files exist below .starcistacks/<env>/<stack>/, every service names a service of the first stack source, every sealed member has a secrets/<member>.enc file (a grant source declared required: false whose member is not sealed yet is left out of the render and reported as the warning STACKS_SEALED_MEMBER_PENDING), verify entries and configs are well formed with unique config names, every postDeploy entry names a task declared under deploy.tasks, and the backup helper image is pinned by a real sha256 digest (no placeholder). Each problem is one finding at environments.<env>/<stack>.<field>; an environment without a deploy block is not a finding. A k3s environment (`runtime: k3s` with `deploy.kind: k3s`, docs/edition: contexts/project/production.md \"Deploy targets\") is judged by the same normalizeDeploy: it declares `deploy.k3s` (namespace, a chart path whose Chart.yaml exists, value files below infra/k3s/ that exist, optional release, timeoutSeconds, kubeconfig, sudo, Secrets made from sealed members and `commands`: named one-shot commands for `stack run-command`, each a Deployment, a fixed argv of plain words, declared arguments of kind token or text, stdin generated-password and one or more distinct age recipients; `seed`: the CronJob whose pod template the seed step copies, the database StatefulSet that holds the receipts and the seed pod's memory), optionally `deploy.remote` (without it the release is rolled by hand on the server and the verbs that reach a server refuse), `deploy.auto: true` only with `deploy.remote` and custody `environment` (CI deploys it through k3s-deploy.yml inside its GitHub Environment), `deploy.dispatch: {actors: [<GitHub login>...]}` (who may deploy it: alone, only a manual run of k3s-deploy.yml one of them started; with `deploy.auto` beside it, also every green release tag one of them pushed, after its preflight and the images) only with `deploy.remote` and custody `environment`, and none of the Swarm-only fields; runtime and deploy.kind must agree (STACKS_K3S_KIND_MISMATCH). An image of `deploy.images` may take its own published name `image` (default its app, never the app itself nor another image's app), so one app's Dockerfile publishes several images with their own build values; the services publishing one name build it alike. The top-level `images.registry` (host, namespace, visibility, pushSecret and pullSecret names, mirrorGhcr; absent means ghcr.io) is judged by normalizeImagesRegistry: a registry other than ghcr.io declares a namespace and the push secret names, and ghcr.io takes no namespace (STACKS_IMAGES_REGISTRY_INVALID). The top-level `images.charts` (a list of {path, repository}: a `charts/<name>` folder holding a Chart.yaml, and an oci:// repository on the host and under the namespace of images.registry) names the Helm charts a release tag run packages at the tag version and pushes with the registry login; an invalid entry is STACKS_IMAGE_CHART_INVALID."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["STACKS_DEPLOY_CONFIG_INVALID", "STACKS_SEALED_MEMBER_PENDING", "STACKS_IMAGES_REGISTRY_INVALID", "STACKS_K3S_KIND_MISMATCH", "STACKS_IMAGE_JOB_INVALID", "STACKS_IMAGE_CHART_INVALID"]
@@ -3978,7 +3977,7 @@ rules:
     failureCodes: ["HFS_BYPASS_MARKER"]
     enforcers:
       - {kind: hfs, id: bypass-markers, at: scripts/hfs/rules/bypass-markers.mjs}
-      - {kind: hfs, id: bypass-guard, at: packages/hfs/sync/hygiene.mjs}
+      - {kind: hfs, id: bypass-guard, at: packages/hfs/managed/hygiene.mjs}
     docs:
       - docs/hfs-authored-file-boundaries.md#r303
     templateNa: "A bypass is prohibited, so no template scaffolds one."
@@ -4207,7 +4206,7 @@ rules:
       - {path: packages/eslint/fe/button-intent.spec.mjs, codes: [FE_BUTTON_INTENT, FE_SINGLE_COMMIT_PER_RENDER, FE_NO_COMMIT_IN_COLLECTION_ITEM]}
     witness:
       - {path: packages/eslint/fe/button-intent.spec.mjs, codes: [FE_BUTTON_INTENT, FE_SINGLE_COMMIT_PER_RENDER, FE_NO_COMMIT_IN_COLLECTION_ITEM]}
-    templateNa: "Which action is the primary comes from the product decision in the .starciwork specification; a template cannot choose it."
+    templateNa: "Which action is the primary comes from the product decision in the product's specification; a template cannot choose it."
 
   - id: R320
     code: "FE_CONTROL_HEIGHT"
@@ -4967,7 +4966,7 @@ rules:
     enforcers:
       - {kind: hfs, id: seeds-shape, at: scripts/hfs/rules/seeds.mjs}
     docs:
-      - contexts/project/stacks.md#project-stacks-12-seed-data-lives-in-the-seed-levels-of-the-stack
+      - contexts/project/data.md#project-stacks-12-seed-data-lives-in-the-seed-levels-of-the-stack
     proves:
       - packages/hfs/src/hfs-seeds-shape.spec.mjs
   - id: R377
@@ -4988,7 +4987,7 @@ rules:
       - {path: packages/hfs/src/hfs-flow-failure.spec.mjs}
   - id: R378
     code: "HFS_BRANCH_PROFILE_INVALID"
-    law: "An app's branch profile (`branches` of .starcistacks/application-stacks.yaml) lowers only the polish gates lint, sonar and codecov, to report or off, on a branch, or a branch pattern (`ui/*`: a literal first segment, never release/, `*` any characters but `/`), policy/loosening.yaml branchProfiles allows; the safety gates hfs, types, wiring, db, secrets, format and test block on every branch, and the default branch (main, master or ci.github.defaultBranch) is never declared, by its name or by a pattern that matches it, and always runs the full gate, as does a pull request into it; a refused profile lowers nothing."
+    law: "An app's branch profile (`branches` of .starcistacks/application-stacks.yaml) lowers only the polish gates lint, sonar and codecov, to report or off, on a branch, or a branch pattern (`ui/*`: a literal first segment, never release/, `*` any characters but `/`), contexts/checks/loosening.yaml branchProfiles allows; the safety gates hfs, types, wiring, db, secrets, format and test block on every branch, and the default branch (main, master or ci.github.defaultBranch) is never declared, by its name or by a pattern that matches it, and always runs the full gate, as does a pull request into it; a refused profile lowers nothing."
     kinds: [check]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["HFS_BRANCH_PROFILE_INVALID"]
@@ -5231,10 +5230,10 @@ rules:
       - {path: packages/hfs/src/stack-live-checks.spec.mjs}
   - id: R395
     code: "HFS_APP_GALLERY_MISSING"
-    law: "Every app source repository carries the screenshot gallery at `gallery/` (a Vite app rendered from the managed templates) that serves on the app's base port + `ruleParams.gallery.portOffset`; every UI fix round saves its shots in `gallery/pages/<area>/<screen>/` (one folder is one screen: one agent, one state; only `1440.png`, `390.png`, `explain.md` and an optional `links.json`; no `before/`) beside an `explain.md` (front matter `title`, `route`, `area`; one `## <region name>` per visible region with the lines `Vì sao:`, `Luật:` and `Grammar:`): a screen folder with shots and no `explain.md`, any other file name in a screen folder, a `links.json` or `flows.json` that names a screen folder that does not exist, a `page.tsx` route of the front end (`fe/apps/<app>/src/app`, a dynamic segment is one screen) with no screen folder whose `explain.md` front matter `route` matches it and no reasoned exclusion in `gallery/routes.json` (a warning in `--env local`), and, where the app keeps `.starcistacks/canvas/design.json` (the design pass drawn before code, PROJECT-GALLERY-6), a manifest that is not its shape, a built page with no screen folder, a built page that records no sha256 of its 1440 or 390 shot or whose shot in the work tree is not the recorded one, and a shot record on a page not yet built (all but the first are warnings in `--env local`; the design needs no owner approval before code, owner decision 2026-11-25), and, where the app keeps `gallery/board/board.yaml` (the design board, PROJECT-GALLERY-9), a record that is not its shape or a section without its module, a `page.tsx` route with no board section, and a board section whose route is neither coded nor marked `planned`, or marked `planned` while coded (both the last two are warnings in `--env local`), and, where the app keeps `gallery/shapes/` (the gallery by shape, PROJECT-GALLERY-11), a `shape.yaml` that is not its form, has two shapes of the same parts, lists loading or a failed read as a shape or names a path or a screen that does not exist, and a folder of `components/blocks` in no record (a warning in `--env local`) fail."
+    law: "Every app source repository carries the screenshot gallery at `gallery/` (a Vite app rendered from the managed templates) that serves on the app's base port + `ruleParams.gallery.portOffset`; every UI fix round saves its shots in `gallery/pages/<area>/<screen>/` (one folder is one screen: one agent, one state; only `1440.png`, `390.png`, `explain.md` and an optional `links.json`; no `before/`) beside an `explain.md` (front matter `title`, `route`, `area`; one `## <region name>` per visible region with the lines `Vì sao:`, `Luật:` and `Grammar:`): a screen folder with shots and no `explain.md`, any other file name in a screen folder, a `links.json` or `flows.json` that names a screen folder that does not exist, a `page.tsx` route of the front end (`fe/apps/<app>/src/app`, a dynamic segment is one screen) with no screen folder whose `explain.md` front matter `route` matches it and no reasoned exclusion in `gallery/routes.json` (a warning in `--env local`), and, where the app keeps `.starcistacks/canvas/design.json` (the design pass drawn before code, PROJECT-GALLERY-6), a manifest that is not its shape, a built page with no screen folder, a built page that records no sha256 of its 1440 or 390 shot or whose shot in the work tree is not the recorded one, and a shot record on a page not yet built (all but the first are warnings in `--env local`; the design needs no owner approval before code), and, where the app keeps `gallery/shapes/` (the gallery by shape, PROJECT-GALLERY-11), a `shape.yaml` that is not its form, has two shapes of the same parts, lists loading or a failed read as a shape or names a path or a screen that does not exist, and a folder of `components/blocks` in no record (a warning in `--env local`) fail."
     kinds: [check]
     gates: [settle, land, ci]
-    failureCodes: ["HFS_APP_GALLERY_MISSING", "HFS_APP_GALLERY_EXPLAIN_MISSING", "HFS_APP_GALLERY_FRONT_MATTER", "HFS_APP_GALLERY_SCREEN_FILE", "HFS_APP_GALLERY_LINKS", "HFS_APP_GALLERY_ROUTE_MISSING", "HFS_APP_GALLERY_ROUTE_AMBIGUOUS", "HFS_APP_GALLERY_SCREEN_INVALID", "HFS_APP_GALLERY_REGION_LOST", "UI_AUDIT_MISSING", "UI_AUDIT_STALE", "UI_AUDIT_SELF_REVIEW", "UI_AUDIT_ROUNDS_FEW", "UI_AUDIT_OPEN", "UI_AUDIT_NEEDS_OWNER", "UI_AUDIT_CONSIDERED_EMPTY", "UI_PLACE_MISSING", "UI_REVIEW_DUE", "HFS_APP_GALLERY_DESIGN_MANIFEST", "HFS_APP_GALLERY_DESIGN_PAGE_MISSING", "HFS_APP_GALLERY_DESIGN_SHOT_MISSING", "HFS_APP_GALLERY_DESIGN_SHOT_STALE", "HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING", "HFS_APP_GALLERY_DESIGN_PENDING", "HFS_APP_GALLERY_BOARD_INVALID", "HFS_APP_GALLERY_BOARD_ROUTE_MISSING", "HFS_APP_GALLERY_BOARD_SECTION_UNMAPPED", "HFS_APP_GALLERY_SHAPE_INVALID", "HFS_APP_GALLERY_SHAPE_MISSING"]
+    failureCodes: ["HFS_APP_GALLERY_MISSING", "HFS_APP_GALLERY_EXPLAIN_MISSING", "HFS_APP_GALLERY_FRONT_MATTER", "HFS_APP_GALLERY_SCREEN_FILE", "HFS_APP_GALLERY_LINKS", "HFS_APP_GALLERY_ROUTE_MISSING", "HFS_APP_GALLERY_ROUTE_AMBIGUOUS", "HFS_APP_GALLERY_SCREEN_INVALID", "HFS_APP_GALLERY_REGION_LOST", "UI_AUDIT_MISSING", "UI_AUDIT_STALE", "UI_AUDIT_SELF_REVIEW", "UI_AUDIT_ROUNDS_FEW", "UI_AUDIT_OPEN", "UI_AUDIT_NEEDS_OWNER", "UI_AUDIT_CONSIDERED_EMPTY", "UI_PLACE_MISSING", "UI_REVIEW_DUE", "HFS_APP_GALLERY_DESIGN_MANIFEST", "HFS_APP_GALLERY_DESIGN_PAGE_MISSING", "HFS_APP_GALLERY_DESIGN_SHOT_MISSING", "HFS_APP_GALLERY_DESIGN_SHOT_STALE", "HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING", "HFS_APP_GALLERY_DESIGN_PENDING", "HFS_APP_GALLERY_SHAPE_INVALID", "HFS_APP_GALLERY_SHAPE_MISSING"]
     enforcers:
       - {kind: hfs, id: gallery, at: runtime/scripts/hfs/rules/gallery.mjs}
     docs:
@@ -5313,7 +5312,7 @@ rules:
       - {kind: hfs, id: data-copies, at: runtime/scripts/hfs/rules/data-copies.mjs}
     templateNa: "A new app tracks no data and declares no copy repository; the rule guards the boundary once data exists."
     docs:
-      - contexts/project/stacks.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
+      - contexts/project/data.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
     proves:
       - packages/hfs/src/data-copies.spec.mjs
     witness:
@@ -5386,7 +5385,7 @@ rules:
       - {kind: hfs, id: data-stores, at: runtime/scripts/hfs/rules/data-stores.mjs}
     templateNa: "The scaffold declares no stateful component beyond its database and the rule judges the declaration once it exists."
     docs:
-      - contexts/project/stacks.md#project-stacks-14-every-store-that-must-be-kept-has-an-adapter-every-copy-is-written-through-a-driver
+      - contexts/project/data.md#project-stacks-14-every-store-that-must-be-kept-has-an-adapter-every-copy-is-written-through-a-driver
     proves:
       - packages/hfs/src/data-stores.spec.mjs
     witness:
@@ -5401,7 +5400,7 @@ rules:
       - {kind: hfs, id: data-sets, at: runtime/scripts/hfs/rules/data-sets.mjs}
     templateNa: "A new app declares no data sets; the rule guards the declaration once it exists."
     docs:
-      - contexts/project/stacks.md#project-stacks-14-every-store-that-must-be-kept-has-an-adapter-every-copy-is-written-through-a-driver
+      - contexts/project/data.md#project-stacks-14-every-store-that-must-be-kept-has-an-adapter-every-copy-is-written-through-a-driver
     proves:
       - packages/hfs/src/data-sets.spec.mjs
     witness:
@@ -5431,14 +5430,14 @@ rules:
       - {kind: hfs, id: secret-targets, at: runtime/scripts/hfs/rules/secret-targets.mjs}
     templateNa: "A new app declares no secret target; the rule guards the declaration once the project ext holds one."
     docs:
-      - contexts/project/stacks.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated
+      - contexts/project/secrets.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated
     proves:
       - packages/hfs/src/secret-ext.spec.mjs
     witness:
       - {path: packages/hfs/src/secret-ext.spec.mjs}
   - id: R430
     code: "HFS_GATE_DECLARATION_INVALID"
-    law: "An app's `gates` block (.starcistacks/application-stacks.yaml, PROJECT-LINT-4) switches off, for the whole app and every branch, any gate but the three that are the harness's own rules: `hfs`, `secrets` and `db` are never switched off, whatever the declaration says; every other id (lint, format, sonar, codecov, test, coverage, types, build, audit, wiring, checks, deps) may be, each as `{ run: off, reason }` with a mandatory reason and only where policy/loosening.yaml optionalGates lists it; an id that is no gate, a gate that is never switchable, a missing reason, a `run` other than off and a switched-off gate whose reader stays on (test needs coverage, codecov and sonar; lint needs sonar; coverage needs codecov) are HFS_GATE_DECLARATION_INVALID, and a refused block switches nothing off. One reader (readGateDeclarations, folded by activeProfile) serves `starci app check` in both envs, the managed hooks, the release gate (whose build rows always run) and the rendered CI, and every one reports an off gate as `off (declared: <reason>)`, never as passed."
+    law: "An app's `gates` block (.starcistacks/application-stacks.yaml, PROJECT-LINT-4) switches off, for the whole app and every branch, any gate but the three that are the harness's own rules: `hfs`, `secrets` and `db` are never switched off, whatever the declaration says; every other id (lint, format, sonar, codecov, test, coverage, types, build, audit, wiring, checks, deps) may be, each as `{ run: off, reason }` with a mandatory reason and only where contexts/checks/loosening.yaml optionalGates lists it; an id that is no gate, a gate that is never switchable, a missing reason, a `run` other than off and a switched-off gate whose reader stays on (test needs coverage, codecov and sonar; lint needs sonar; coverage needs codecov) are HFS_GATE_DECLARATION_INVALID, and a refused block switches nothing off. One reader (readGateDeclarations, folded by activeProfile) serves `starci app check` in both envs, the managed hooks, the release gate (whose build rows always run) and the rendered CI, and every one reports an off gate as `off (declared: <reason>)`, never as passed."
     kinds: [check]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["HFS_GATE_DECLARATION_INVALID"]
@@ -5484,14 +5483,14 @@ rules:
       - {path: packages/hfs/src/failure-class-conventions.spec.mjs}
   - id: R433
     code: "HFS_CONCEPT_CONVENTIONS_MISSING"
-    law: "Every app keeps a `conventions` concept: `.starciwork/concepts/conventions.md` is tracked and the catalog `.starciwork/concepts/README.md` has a row linking it, and the catalog has one row per concept (every tracked `.starciwork/concepts/<topic>.md` is linked by a row, and every row links a tracked concept); the check reads the tree and the catalog, never the concept's content, which is held by review."
+    law: "Every app keeps a `conventions` concept: `.starcistacks/concepts/conventions.md` is tracked and the catalog `.starcistacks/concepts/README.md` has a row linking it, and the catalog has one row per concept (every tracked `.starcistacks/concepts/<topic>.md` is linked by a row, and every row links a tracked concept); the check reads the tree and the catalog, never the concept's content, which is held by review."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_CONCEPT_CONVENTIONS_MISSING", "HFS_CONCEPT_UNCATALOGUED"]
     enforcers:
       - {kind: hfs, id: concept-conventions, at: scripts/hfs/rules/concepts-conventions.mjs}
     exemplifiedBy:
-      - packages/hfs/templates/app/skeleton/.starciwork/concepts/conventions.md
+      - packages/hfs/templates/app/skeleton/.starcistacks/concepts/conventions.md
     docs:
       - contexts/project/work.md#project-work-7-a-products-concepts-hold-its-persistent-shared-context-and-are-read-before-its-code
     proves:
@@ -5509,7 +5508,7 @@ rules:
       - {kind: hfs, id: standard-gate, at: stack/standard-gate.mjs}
     templateNa: "A new app tracks no copy repository; the rule judges a seed-standard repository that carries an adapter/, which `starci data standard init --adapter` scaffolds."
     docs:
-      - contexts/project/stacks.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
+      - contexts/project/data.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
     proves:
       - packages/hfs/src/data-adapter.spec.mjs
     witness:
@@ -5524,14 +5523,14 @@ rules:
       - {kind: hfs, id: standard-load, at: stack/standard-load.mjs}
     templateNa: "A new app reads no seed-standard; the rule guards the one path once the app declares one in data.sets."
     docs:
-      - contexts/project/stacks.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
+      - contexts/project/data.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
     proves:
       - packages/hfs/src/standard-load.spec.mjs
     witness:
       - {path: packages/hfs/src/standard-load.spec.mjs}
   - id: R436
     code: "HFS_NIVOOS_PACKAGE_MISSING"
-    law: "The nivoos packages a project declares (hfs.json `sides.nivoos.packages`, each `{ name, entry?, out? }`, a kebab-case folder `packages/<name>/` once, `entry` defaulting to `src/<name>.package.ts` and `out` to `seed`; declaring one declares the packages side) agree with its tree and its check, each way: a declared package tracks its `package.json`, `tsconfig.json` and entry (HFS_NIVOOS_PACKAGE_MISSING); a root package that depends on the nivoos SDK or its CLI is declared (HFS_NIVOOS_UNDECLARED), since the slot `app.nivoos-package` is what hands its source to the SDK authoring lint profile of `@starci/eslint-canon-be` (Vietnamese copy in string and template literals, the default export of the entry; the canon otherwise whole) and what leaves it unmeasured; and `nivoos package check <entry> --out <out>`, run from the package folder in the `checks` step of `starci app check`, passes: a package that does not type-check, a committed seed or secrets template that differs from a fresh build, or a nivoos CLI that is not installed for it is HFS_NIVOOS_PACKAGE_CHECK, which is never cached. Every cell (`<name>.cell.ts`) and flow (`<name>.workflow.ts`) below the src/ of a declared package has its spec beside it (`<name>.cell.spec.ts`, `<name>.flow.spec.ts` or `<name>.workflow.spec.ts`, HFS_NIVOOS_SPEC_MISSING; owner 2026-11-25, BE-TEST-13). The spec of every cell and flow is a test obligation: judged only while the app's test and coverage gates run; an app that declares either off (PROJECT-LINT-4) is not judged for it."
+    law: "The nivoos packages a project declares (hfs.json `sides.nivoos.packages`, each `{ name, entry?, out? }`, a kebab-case folder `packages/<name>/` once, `entry` defaulting to `src/<name>.package.ts` and `out` to `seed`; declaring one declares the packages side) agree with its tree and its check, each way: a declared package tracks its `package.json`, `tsconfig.json` and entry (HFS_NIVOOS_PACKAGE_MISSING); a root package that depends on the nivoos SDK or its CLI is declared (HFS_NIVOOS_UNDECLARED), since the slot `app.nivoos-package` is what hands its source to the SDK authoring lint profile of `@starci/eslint-canon-be` (Vietnamese copy in string and template literals, the default export of the entry; the canon otherwise whole) and what leaves it unmeasured; and `nivoos package check <entry> --out <out>`, run from the package folder in the `checks` step of `starci app check`, passes: a package that does not type-check, a committed seed or secrets template that differs from a fresh build, or a nivoos CLI that is not installed for it is HFS_NIVOOS_PACKAGE_CHECK, which is never cached. Every cell (`<name>.cell.ts`) and flow (`<name>.workflow.ts`) below the src/ of a declared package has its spec beside it (`<name>.cell.spec.ts`, `<name>.flow.spec.ts` or `<name>.workflow.spec.ts`, HFS_NIVOOS_SPEC_MISSING, BE-TEST-13). The spec of every cell and flow is a test obligation: judged only while the app's test and coverage gates run; an app that declares either off (PROJECT-LINT-4) is not judged for it."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_NIVOOS_PACKAGE_MISSING", "HFS_NIVOOS_UNDECLARED", "HFS_NIVOOS_PACKAGE_CHECK", "HFS_NIVOOS_SPEC_MISSING"]
@@ -5547,7 +5546,7 @@ rules:
       - {path: packages/hfs/src/nivoos-package.spec.mjs}
   - id: R437
     code: "HFS_BRAND_INVALID"
-    law: "An app that keeps AI-generated images prompts them from its brand sheet: `.starcistacks/brand/illustration.yaml` holds `basePrompt: { version: <integer from 1>, text }`, the block every image prompt starts with, and every `statics/**/*.prompt.yaml` records the `basePrompt.version` it was built from, a `subject` and a `prompt` that starts with the current base text; a brand sheet whose basePrompt is not that shape (HFS_BRAND_INVALID, an error), a prompt file in an app with no illustration.yaml, a prompt file whose recorded version is absent or not the current one and a prompt file with no subject, not YAML or whose prompt does not start with the base text fail HFS_BRAND_PROMPT_INVALID; the prompt findings are a warning in `--env local` and an error in `--env prod`. A named media base lives in the optional `.starcistacks/brand/media.yaml` as `bases: { <lowercase-kebab-name>: { version: <integer from 1>, text } }` (`illustration` is reserved: it is the basePrompt of illustration.yaml, read as the base named `illustration`); a prompt file names its base in `basePrompt.name` (default `illustration`) and is judged against that base's version and text, a media.yaml not of that shape is HFS_BRAND_INVALID too, and a prompt file naming a base neither file defines fails HFS_BRAND_PROMPT_INVALID (a warning in `--env local`, an error in `--env prod`). `starci app scaffold` writes the starter folder once (brand.md, illustration.md, illustration.yaml, media.md, media.yaml, references/) and no command overwrites it (PROJECT-BRAND-1, PROJECT-BRAND-2)."
+    law: "An app that keeps AI-generated images prompts them from its brand sheet: `.starcistacks/brand/illustration.yaml` holds `basePrompt`, either `{ version: <integer from 1>, text }` or `{ version, medium }` with the other fields of an art direction (line, colour, texture, light, shape, characters, references, negative), which is rendered to the block every image prompt starts with, and every `statics/**/*.prompt.yaml` records the `basePrompt.version` it was built from, a `subject` and a `prompt` that starts with the current base text; a brand sheet whose basePrompt is not that shape (HFS_BRAND_INVALID, an error), a prompt file in an app with no illustration.yaml, a prompt file whose recorded version is absent or not the current one and a prompt file with no subject, not YAML or whose prompt does not start with the base's block fail HFS_BRAND_PROMPT_INVALID; the prompt findings are a warning in `--env local` and an error in `--env prod`. A named media base lives in the optional `.starcistacks/brand/media.yaml` as `bases: { <lowercase-kebab-name>: <a base of the same two forms> }` (`illustration` is reserved: it is the basePrompt of illustration.yaml, read as the base named `illustration`); a prompt file names its base in `basePrompt.name` (default `illustration`) and is judged against that base's version and text, a media.yaml not of that shape is HFS_BRAND_INVALID too, and a prompt file naming a base neither file defines fails HFS_BRAND_PROMPT_INVALID (a warning in `--env local`, an error in `--env prod`). `starci app scaffold` writes the starter folder once (brand.md, illustration.md, illustration.yaml, media.md, media.yaml, references/, shots/) and no command overwrites it (PROJECT-BRAND-1, PROJECT-BRAND-2)."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_BRAND_INVALID", "HFS_BRAND_PROMPT_INVALID"]
@@ -5556,7 +5555,7 @@ rules:
     exemplifiedBy:
       - packages/hfs/templates/app/skeleton/.starcistacks/brand/illustration.yaml
     docs:
-      - contexts/project/brand.md#project-brand-2-an-ai-image-is-its-baseprompt-plus-a-subject-and-its-prompt-file-says-which-baseprompt
+      - contexts/project/brand.md#project-brand-2-a-picture-is-a-brand-and-a-shot-and-its-prompt-file-says-which
     proves:
       - packages/hfs/src/app-brand.spec.mjs
     witness:
@@ -5626,7 +5625,7 @@ rules:
 
   - id: R445
     code: "FE_BRAND_NOT_ONE"
-    law: "The colours of a product live in ONE brand token file: the web apps of a front end hold exactly one `modules/brand/brand.css`, which every global stylesheet imports (a colour literal elsewhere is R61's lint, which also refuses a named colour and a Tailwind arbitrary or palette colour), and the canvas holds none of its own: `.starcistacks/canvas/tokens.css` is generated from the brand file by `canvas-tokens.mjs`, and no generator under `.starcistacks/canvas/gen/` (the claude-design `gen/kit/` aside) writes a colour literal."
+    law: "The colours of a product live in ONE brand token file: the web apps of a front end hold exactly one `modules/brand/brand.css`, which every global stylesheet imports (a colour literal elsewhere is R61's lint, which also refuses a named colour and a Tailwind arbitrary or palette colour), and the canvas holds none of its own: `.starcistacks/canvas/tokens.css` is generated from the brand file by `canvas-tokens.mjs`, and no generator under `.starcistacks/canvas/gen/` (the design kit copy `gen/kit/` aside) writes a colour literal."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["FE_BRAND_NOT_ONE", "FE_BRAND_CANVAS_LITERAL", "FE_BRAND_CANVAS_TOKENS_STALE"]
@@ -5682,16 +5681,16 @@ rules:
       - {path: packages/hfs/src/hfs-boot-entry.spec.mjs}
   - id: R449
     code: "HFS_MASTER_PLAN_INVALID"
-    law: "An app root keeps its Master Plan in `.starciwork/master-plan.yaml` (schema `starci/master-plan`): the nine layers business, tech, patterns, ui, data, testing, security, observability and domains in that order, each with its `decisions[]`, its `reason`, its `rules[]` (each `{ id, kind: always|never, text, enforcedBy? }`, ids unique) and an optional `roadmap[]`; a file that is not that shape, or whose `enforcedBy` names an hfs rule id the catalog does not hold, is refused (HFS_MASTER_PLAN_INVALID), and an app that tracks none yet is the warning HFS_MASTER_PLAN_MISSING; the check reads the shape and the ids, never whether a decision is right, which is held by review."
+    law: "An app root keeps its Master Plan in `.starcistacks/master-plan.yaml` (schema `starci/master-plan`): the nine layers business, tech, patterns, ui, data, testing, security, observability and domains in that order, each with its `decisions[]`, its `reason`, its `rules[]` (each `{ id, kind: always|never, text, enforcedBy? }`, ids unique) and an optional `roadmap[]`; a file that is not that shape, or whose `enforcedBy` names an hfs rule id the catalog does not hold, is refused (HFS_MASTER_PLAN_INVALID), and an app that tracks none yet is the warning HFS_MASTER_PLAN_MISSING; the check reads the shape and the ids, never whether a decision is right, which is held by review."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_MASTER_PLAN_INVALID", "HFS_MASTER_PLAN_MISSING"]
     enforcers:
       - {kind: hfs, id: master-plan, at: scripts/hfs/rules/master-plan.mjs}
     exemplifiedBy:
-      - packages/hfs/templates/app/skeleton/.starciwork/master-plan.yaml
+      - packages/hfs/templates/app/skeleton/.starcistacks/master-plan.yaml
     docs:
-      - contexts/project/master-plan-record.md#project-master-plan-1-a-project-keeps-its-master-plan-as-nine-layers-of-data
+      - contexts/project/work.md#project-master-plan-1-a-project-keeps-its-master-plan-as-nine-layers-of-data
   - id: R450
     code: "HFS_CUTOVER_EXPIRED"
     law: "An environment of `.starcistacks/application-stacks.yaml` that still runs the previous release while the branch carries the next shape may declare `cutover: { state: pending, reason, until: <YYYY-MM-DD>, keep?: [<member> | <member>/<KEY>] }` (PROJECT-STACKS-20): `starci app check` in both envs then reports, for that environment alone, the findings of the codes modules/core/failure-codes.yaml marks `cutoverTolerant` (`true`: any finding about the environment; `kept`: only one about a member or key `keep` names) and lists them in a section of their own, while every other finding still blocks; a block that is not that shape is HFS_CUTOVER_DECLARATION_INVALID and a declaration past its `until` is HFS_CUTOVER_EXPIRED, both blocking and neither tolerating anything; while the block is present at all, `stack deploy` in every form (image, --ci-run, --urgent, --adopt, the managed stack-deploy.yml) and `stack prepare --execute` refuse the environment with STACK_CUTOVER_PENDING, and the cutover runbook removes the block as its last step."
@@ -5712,7 +5711,7 @@ rules:
       - {path: packages/hfs/src/stack-cutover.spec.mjs}
   - id: R451
     code: "HFS_SOPS_RECIPIENTS"
-    law: "Every app's sealed members follow the one recipient policy of knowledge/hfs/sops-recipients.yaml (owned by the harness repository's ops/vps/recipients.yaml, public halves only): the rule sops uses for an environment's members names exactly that environment's set, dev the harness recipient alone and every deployed environment (staging, production) the key of the VPS it deploys to (deploy.remote.serverRecipient) plus that server's one backup recipient, never the harness key, and no recipient that is not a declared key, which is an app-only identity (HFS_SOPS_RECIPIENTS); an environment whose set cannot be resolved (no recorded server, a server not declared, a backup not minted) is HFS_SOPS_RECIPIENT_UNDECLARED; a rule that reaches the members of an environment the app does not declare is HFS_SOPS_CATCH_ALL; and a sealed member whose cleartext sops.age recipients are not exactly its environment's set is HFS_SOPS_MEMBER_RECIPIENTS; the severity is data: while the policy's `enforce` (a server's own `enforce` for the environments deploying to it) is false, each is a warning in every env, so a fresh app with no server yet and an app awaiting its migration pass --env prod; once true, each is an error, report-only in --env local and blocking in --env prod; the check reads no value and no key. The SOPS_AGE_KEY guard compares the public recipient of the identity the lookup takes with a dev member's recipients before sops runs (stack up refuses SECRET_IDENTITY_MISMATCH, app check --env local warns HFS_SOPS_IDENTITY_MISMATCH), naming the file read and the recipient prefix expected."
+    law: "Every app's sealed members follow the one recipient policy of knowledge/hfs/sops-recipients.yaml (owned by the harness repository's packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml, public halves only): the rule sops uses for an environment's members names exactly that environment's set, dev the harness recipient alone and every deployed environment (staging, production) the key of the VPS it deploys to (deploy.remote.serverRecipient) plus that server's one backup recipient, never the harness key, and no recipient that is not a declared key, which is an app-only identity (HFS_SOPS_RECIPIENTS); an environment whose set cannot be resolved (no recorded server, a server not declared, a backup not minted) is HFS_SOPS_RECIPIENT_UNDECLARED; a rule that reaches the members of an environment the app does not declare is HFS_SOPS_CATCH_ALL; and a sealed member whose cleartext sops.age recipients are not exactly its environment's set is HFS_SOPS_MEMBER_RECIPIENTS; the severity is data: while the policy's `enforce` (a server's own `enforce` for the environments deploying to it) is false, each is a warning in every env, so a fresh app with no server yet and an app awaiting its migration pass --env prod; once true, each is an error, report-only in --env local and blocking in --env prod; the check reads no value and no key. The SOPS_AGE_KEY guard compares the public recipient of the identity the lookup takes with a dev member's recipients before sops runs (stack up refuses SECRET_IDENTITY_MISMATCH, app check --env local warns HFS_SOPS_IDENTITY_MISMATCH), naming the file read and the recipient prefix expected."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_SOPS_RECIPIENTS", "HFS_SOPS_RECIPIENT_UNDECLARED", "HFS_SOPS_CATCH_ALL", "HFS_SOPS_MEMBER_RECIPIENTS", "HFS_SOPS_IDENTITY_MISMATCH"]
@@ -5721,7 +5720,7 @@ rules:
       - {kind: hfs, id: sops-identity-guard, at: scripts/hfs/secret-identity-guard.mjs}
     templateNa: "The scaffold writes the dev rule for the harness recipient and no catch-all; a deployed environment's rule waits for its server and backup keys, so the rule guards the policy afterwards."
     docs:
-      - contexts/project/stacks.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated
+      - contexts/project/secrets.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated
     proves:
       - packages/hfs/src/sops-recipients.spec.mjs
     witness:
@@ -5743,7 +5742,7 @@ rules:
       - {path: packages/hfs/src/docs-sites.spec.mjs}
   - id: R453
     code: "HFS_DIST_CHECK_FAILED"
-    law: "An app MAY carry a self-hosted distribution at its repository root (owner decision 2026-12-10), beside .starcistacks, which stays the app's own Swarm production and compose dev environments and admits no k8s or terraform tree: `charts/<chart>/` (one Helm 3 chart per app, published as an OCI artifact; slot `app.dist-chart`), `deploy/k3s/` (the one install script, `*.sh`; slot `app.deploy`) and `terraform/` (the vendor's own infrastructure and customer examples, a root module being any folder tracking .tf files; slot `app.dist-terraform`, its plugins, state and variable files `app.dist-terraform-state`, never tracked); k3s is the reference runtime. Where the app tracks any of them, `starci app check` judges them as a part of its `checks` step: each chart passes `helm lint` and `helm template` piped to `kubeconform -strict`, once per `charts/<chart>/ci/*.yaml` values file when it has some (HFS_DIST_CHECK_FAILED), a chart whose Chart.yaml declares dependencies being judged in a temporary copy of the tracked charts/ tree after `helm dependency build` filled them from its tracked Chart.lock (the working tree is never written), a failed fetch being HFS_DIST_DEPS_FAILED (offline: a warning on a dev machine and an error in CI; a broken lock: always an error); each terraform root module passes `terraform fmt -check`, `terraform init -backend=false` and `terraform validate`; the install scripts pass `shellcheck`; a tool missing from the machine is HFS_DIST_TOOL_MISSING, a warning naming the install command on a dev machine and an error in CI (CI or GITHUB_ACTIONS set); and the env var names and the images a rendered chart hands its containers are declared by `.starcistacks/application-stacks.yaml` (a component image, the published name of a `deploy.images` entry or an `images.jobs` image) and the key rosters of its environments (`.starcistacks/<env>/<stack>/runtime/env/KEYS.md` of every environment it declares), never invented (HFS_DIST_DRIFT)."
+    law: "An app MAY carry a self-hosted distribution at its repository root, beside .starcistacks, which stays the app's own Swarm production and compose dev environments and admits no k8s or terraform tree: `charts/<chart>/` (one Helm 3 chart per app, published as an OCI artifact; slot `app.dist-chart`), `deploy/k3s/` (the one install script, `*.sh`; slot `app.deploy`) and `terraform/` (the vendor's own infrastructure and customer examples, a root module being any folder tracking .tf files; slot `app.dist-terraform`, its plugins, state and variable files `app.dist-terraform-state`, never tracked); k3s is the reference runtime. Where the app tracks any of them, `starci app check` judges them as a part of its `checks` step: each chart passes `helm lint` and `helm template` piped to `kubeconform -strict`, once per `charts/<chart>/ci/*.yaml` values file when it has some (HFS_DIST_CHECK_FAILED), a chart whose Chart.yaml declares dependencies being judged in a temporary copy of the tracked charts/ tree after `helm dependency build` filled them from its tracked Chart.lock (the working tree is never written), a failed fetch being HFS_DIST_DEPS_FAILED (offline: a warning on a dev machine and an error in CI; a broken lock: always an error); each terraform root module passes `terraform fmt -check`, `terraform init -backend=false` and `terraform validate`; the install scripts pass `shellcheck`; a tool missing from the machine is HFS_DIST_TOOL_MISSING, a warning naming the install command on a dev machine and an error in CI (CI or GITHUB_ACTIONS set); and the env var names and the images a rendered chart hands its containers are declared by `.starcistacks/application-stacks.yaml` (a component image, the published name of a `deploy.images` entry or an `images.jobs` image) and the key rosters of its environments (`.starcistacks/<env>/<stack>/runtime/env/KEYS.md` of every environment it declares), never invented (HFS_DIST_DRIFT)."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_DIST_CHECK_FAILED", "HFS_DIST_TOOL_MISSING", "HFS_DIST_DEPS_FAILED", "HFS_DIST_DRIFT"]
@@ -5751,7 +5750,7 @@ rules:
       - {kind: hfs, id: distribution-checks, at: cache/distribution-checks.mjs}
     templateNa: "A new app carries no distribution; the rule judges the tree once it adds one."
     docs:
-      - contexts/project/edition.md#infrastructure-the-project-runs
+      - contexts/project/production.md#infrastructure-the-project-runs
     proves:
       - packages/hfs/src/distribution-checks.spec.mjs
     witness:

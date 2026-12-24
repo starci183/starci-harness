@@ -13,7 +13,7 @@ import type { CacheRecord } from '../cache/types.mjs';
 import type { MachineFn } from '../runtime/scripts/hfs/check.mjs';
 import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
 import { runNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 
 export const PORTABLE = { parts: [{ name: 'hfs', sha256: 'h1' }], portable: true, localReasons: [] };
 

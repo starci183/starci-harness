@@ -1,7 +1,6 @@
 import { Badge, CoreGrammarRoot, Heading, IconButton, Tabs, Text, Tooltip, TopBar } from "@starci/grammar/core"
 import { useState } from "react"
 import type { ComponentProps, ReactElement } from "react"
-import { Board } from "./Board.tsx"
 import { data } from "./data.ts"
 import { fill, labelsFor } from "../labels.ts"
 import type { Labels } from "../labels.ts"
@@ -20,7 +19,7 @@ import { CompareModes, Viewer, ViewSwitches } from "./Viewer.tsx"
 
 type TabsProps = Extract<ComponentProps<typeof Tabs>, { readonly appearance: "primary" }>
 
-const { model, devUrl, board, shapes } = data
+const { model, devUrl, shapes } = data
 const labels: Labels = labelsFor(data.locale)
 const IS_ONLY_SHAPES = model.counts.total === 0 && shapes.length > 0
 
@@ -37,16 +36,15 @@ function summary(): string {
     ].join(" · ")
 }
 
-/** The views the gallery has: the shapes and the board only when the app keeps them. */
+/** The views the gallery has: the shapes only when the app keeps them. */
 function viewTabs(): TabsProps["items"] {
     const screens = { id: "screens", label: labels.screens }
     const flows = { id: "flows", label: labels.flows }
     const shapesTab = { id: "shapes", label: labels.shapesView }
-    const boardTab = { id: "board", label: labels.boardView }
-    if (shapes.length === 0) return board === null ? [screens, flows] : [screens, flows, boardTab]
+    if (shapes.length === 0) return [screens, flows]
     // a gallery whose screens all became shapes has no view of screens (PROJECT-GALLERY-12)
-    if (IS_ONLY_SHAPES) return board === null ? [shapesTab, flows] : [shapesTab, flows, boardTab]
-    return board === null ? [screens, shapesTab, flows] : [screens, shapesTab, flows, boardTab]
+    if (IS_ONLY_SHAPES) return [shapesTab, flows]
+    return [screens, shapesTab, flows]
 }
 
 const PANEL_KEY = "starci-gallery:explain-open"
@@ -72,7 +70,7 @@ export function App(): ReactElement {
         }
     }
     const [asked, go] = useRoute()
-    const route = IS_ONLY_SHAPES && !asked.flows && !asked.board && asked.shapes === null ? { ...asked, screen: null, shapes: "" } : asked
+    const route = IS_ONLY_SHAPES && !asked.flows && asked.shapes === null ? { ...asked, screen: null, shapes: "" } : asked
     const narrow = useNarrow()
     const [pane, setPane] = useState<Pane>("design")
     const screen = route.screen === null ? null : (model.screens[route.screen] ?? null)
@@ -80,13 +78,13 @@ export function App(): ReactElement {
     const hasShot = screen?.shots.includes(route.width) ?? false
     const view = effectiveView(route.view, hasDesign, hasShot)
     const open = (id: string): void => {
-        go({ screen: id, flows: false, board: false, shapes: null })
+        go({ screen: id, flows: false, shapes: null })
     }
     const [filter, setFilter] = useState(() => wallStart(shapes))
     const thing = route.shapes === null ? null : (shapes.find((one) => one.id === route.shapes) ?? null)
     if (route.shapes !== null || (IS_ONLY_SHAPES && route.flows)) {
         const openThing = (id: string): void => {
-            go({ screen: null, flows: false, board: false, shapes: id })
+            go({ screen: null, flows: false, shapes: id })
             window.scrollTo(0, 0)
         }
         return (
@@ -100,7 +98,7 @@ export function App(): ReactElement {
                             label={labels.view}
                             labelVisibility="always"
                             selectedKey={route.flows ? "flows" : "shapes"}
-                            onSelect={(key) => { go({ flows: key === "flows", board: key === "board", shapes: key === "shapes" ? "" : null, screen: null }) }}
+                            onSelect={(key) => { go({ flows: key === "flows", shapes: key === "shapes" ? "" : null, screen: null }) }}
                             items={viewTabs()}
                         />
                     }
@@ -129,9 +127,9 @@ export function App(): ReactElement {
                     <Tabs
                         appearance="primary"
                         label={labels.view}
-                        selectedKey={route.board ? "board" : route.flows ? "flows" : "screens"}
+                        selectedKey={route.flows ? "flows" : "screens"}
                         onSelect={(key) => {
-                            go({ flows: key === "flows", board: key === "board", shapes: key === "shapes" ? "" : null, screen: key === "screens" ? route.screen : null })
+                            go({ flows: key === "flows", shapes: key === "shapes" ? "" : null, screen: key === "screens" ? route.screen : null })
                         }}
                         items={viewTabs()}
                     />
@@ -139,7 +137,7 @@ export function App(): ReactElement {
                     {screen !== null && !route.flows && !narrow ? (
                         <Tooltip
                             content={explainOpen ? labels.hideExplain : labels.showExplain}
-                            trigger={<IconButton glyph="panel-end" variant="border" size="sm" label={explainOpen ? labels.hideExplain : labels.showExplain} isActive={explainOpen} aria-expanded={explainOpen} onPress={toggleExplain} />}
+                            trigger={<IconButton glyph="panel-end" variant="border" label={explainOpen ? labels.hideExplain : labels.showExplain} isActive={explainOpen} aria-expanded={explainOpen} onPress={toggleExplain} />}
                         />
                     ) : null}
                 </header>
@@ -148,7 +146,6 @@ export function App(): ReactElement {
                 </nav>
                 <main className="sg-main">
                     {route.flows ? <FlowMap model={model} labels={labels} onOpen={open} /> : null}
-                    {route.board && board !== null ? <Board board={board} model={model} labels={labels} onOpen={open} /> : null}
                     {!route.flows && screen !== null ? (
                         <>
                             <States screen={screen} model={model} labels={labels} onOpen={open} />
@@ -200,7 +197,7 @@ export function App(): ReactElement {
                             )}
                         </>
                     ) : null}
-                    {!route.flows && !route.board && screen === null ? <Text tone="muted">{model.counts.total === 0 ? labels.empty : labels.screens}</Text> : null}
+                    {!route.flows && screen === null ? <Text tone="muted">{model.counts.total === 0 ? labels.empty : labels.screens}</Text> : null}
                 </main>
                 {!route.flows && screen !== null && explainOpen && !narrow ? (
                     <aside className="sg-explain" aria-label={labels.explain}>

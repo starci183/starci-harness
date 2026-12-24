@@ -471,7 +471,7 @@ test('stack status reports a service Swarm rolled back by itself and fails', asy
   const { deps } = statusWorld([serviceOf('api', OLD_API, 'rollback_completed'), serviceOf('db', DB)]);
   const result = await statusStack(contextOf({}), configOf({ stack: 'shop' }), {}, deps);
   assert.equal(result.ok, false);
-  assert.match(result.lines.join('\n'), /DRIFT  api  rolled back by swarm: update state rollback_completed/u);
+  assert.match(result.lines.join('\n'), /DRIFT {2}api {2}rolled back by swarm: update state rollback_completed/u);
   assert.match(result.lines.at(-1) ?? '', /1 service\(s\) differ/u);
   assert.equal((result.data as { drift: unknown[] }).drift.length, 1);
 });
@@ -496,7 +496,7 @@ test('stack verify fails a service that runs another digest than the pinned stac
   assert.equal((await run([serviceOf('api', NEW_API), serviceOf('db', DB)])).ok, true);
   const swapped = await run([serviceOf('api', OLD_API), serviceOf('db', DB)]);
   assert.equal(swapped.ok, false);
-  assert.match(swapped.lines.join('\n'), /FAIL  drift: the services run the digests of the stack file  api: updated outside a release/u);
+  assert.match(swapped.lines.join('\n'), /FAIL {2}drift: the services run the digests of the stack file {2}api: updated outside a release/u);
   assert.equal((await run([serviceOf('api', OLD_API, 'rollback_completed'), serviceOf('db', DB)])).lines.join('\n').includes('api: rolled back by swarm'), true);
 });
 

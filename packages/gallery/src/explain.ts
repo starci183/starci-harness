@@ -126,7 +126,7 @@ const inlineMarkdown = (html: string): string =>
         .trim()
 
 /**
- * The note of a canvas fragment (`<div class="note">`, skills/claude-design references/format.md) as the explain.md it copies: `.fm` is the front matter
+ * The note of a canvas fragment (`<div class="note">`, skills/design references/format.md) as the explain.md it copies: `.fm` is the front matter
  * (`title: … · route: … · area: …`), `.intro` the introduction, each `<h4>` a region and the `<p>` lines under it its Vì sao, Luật and Grammar lines.
  */
 export function noteToMarkdown(noteHtml: string): string {

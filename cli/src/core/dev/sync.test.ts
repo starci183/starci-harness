@@ -9,7 +9,6 @@ import test from "node:test"
 import { loadDevSettings } from "../services/machines.js"
 import { captureGitSync } from "../../shared/git.js"
 import { writeInstallRecord } from "../../command/npm/install-local.js"
-import type { InstallRecord } from "../../command/npm/install-local.js"
 import { ASIDE, installPlaces, realInstallFs } from "./safe-install.js"
 import type { InstallFs } from "./safe-install.js"
 import { parseStackStatus, stopTargets } from "./stack-stop.js"
@@ -18,6 +17,7 @@ import { PREPARE_SCRIPTS, prepareTree } from "../dependencies/prepare-tree.js"
 import { declaredImageInputs } from "./declared.js"
 import { changedSides, devSync,overlayFiles, overlayLine, overlayOf, processesFor, summaryLine, syncLocal } from "./sync.js"
 import type { DevSyncDeps, DevSyncRequest } from "./sync.js"
+import type { InstallRecord } from "../deps/dev-local.js"
 
 const PROCESSES = { be: ["api"], fe: ["web"] }
 
@@ -27,7 +27,8 @@ void test("a change under be/ restarts the api, under fe/ the web, anything a pr
     assert.deepEqual(changedSides(["be/x.ts", "fe/y.tsx"]), ["be", "fe"])
     assert.deepEqual(changedSides(["package-lock.json"]), ["be", "fe"])
     assert.deepEqual(changedSides(["packages/ui/src/a.ts"]), ["be", "fe"])
-    assert.deepEqual(changedSides(["README.md", ".starciwork/cache/x.json", ".github/workflows/ci.yml"]), [])
+    assert.deepEqual(changedSides(["README.md", ".starcistacks/concepts/orders.md", ".starcistacks/master-plan.yaml", ".starcistacks/brand/index.yaml", ".starcistacks/writing/README.md", ".starcistacks/canvas/pages/home.html", ".github/workflows/ci.yml"]), [])
+    assert.deepEqual(changedSides([".starcistacks/dev/self-hosted/runtime/env/api.env.tpl"]), ["be", "fe"])
     assert.deepEqual(processesFor(["be"], PROCESSES), ["api"])
     assert.deepEqual(processesFor(["be", "fe"], { be: ["api", "worker"], fe: ["web"] }), ["api", "worker", "web"])
     assert.deepEqual(processesFor([], PROCESSES), [])

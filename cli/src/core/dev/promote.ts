@@ -13,7 +13,8 @@ import { skipCiOf, skipsCi, withSkipCi } from "../../shared/skip-ci.js"
 import { installWorktree } from "../landing/lane-install.js"
 import { devSyncForRepo, landBranchSchema, loadDevSettings } from "../services/machines.js"
 import { prepareTree } from "../dependencies/prepare-tree.js"
-import { loadSlotRules, slotRoot, withSlot } from "../resources/slots.js"
+import { gateLock, withLock } from "../resources/locks.js"
+import { lanesRoot } from "../resources/lanes.js"
 import { planRemoval, removeWorktree } from "../worktree/worktree-remove.js"
 import { startDevCiWatch } from "../integration/dev-ci-watch.js"
 import { publishDev } from "../../command/npm/publish-dev.js"
@@ -64,22 +65,21 @@ export const promoteMessage = (from: string, tip: string, lanes: readonly Landed
 
 /**
  * Runs `work` in a detached worktree of the app `repo` at `sha` under the lanes folder (`_<holder>`), installed as a lane is (the shared install, else npm ci)
- * and prepared (codegen, build:modules), under a gate slot, so the app's own CLI (`appCli`) and its pre-push hook judge that very tree; the worktree is
+ * and prepared (codegen, build:modules), so the app's own CLI (`appCli`) and its pre-push hook judge that very tree; the worktree is
  * removed by the lane removal (links unlinked first) whatever happens. `label` names the refusals' step (`DEV_PROMOTE`, `APP_RELEASE_AUTO`).
  */
-export const inAppWorktree = async <T>(given: { readonly repo: string; readonly sha: string; readonly lanes: string; readonly holder: string; readonly label: string; readonly say: (line: string) => void }, work: (tree: string, spawned: (pid: number) => void, slot: number) => Promise<T>): Promise<T> => {
+export const inAppWorktree = async <T>(given: { readonly repo: string; readonly sha: string; readonly lanes: string; readonly holder: string; readonly label: string; readonly say: (line: string) => void }, work: (tree: string, spawned: (pid: number) => void) => Promise<T>): Promise<T> => {
     const { repo, sha, lanes, holder, label, say } = given
-    const rules = loadSlotRules()
-    const slots = slotRoot(lanes, rules)
+    const slots = lanesRoot(lanes)
     const tree = join(lanes, `_${holder}`)
     const added = await worktreeGit(repo, ["add", "--detach", tree, sha])
     if (added.exitCode !== 0) throw new Refusal(`${label}_WORKTREE`, `git worktree add ${tree}: ${added.stderr.trim()}`)
     try {
-        await installWorktree({ root: tree, holder, slots, rules, wait: undefined, ref: "origin/dev", force: false, devSyncCheckout: devSyncForRepo(loadDevSettings().devSync, repo).checkout, say })
+        await installWorktree({ root: tree, holder, slots, wait: undefined, ref: "origin/dev", force: false, devSyncCheckout: devSyncForRepo(loadDevSettings().devSync, repo).checkout, say })
         const prepared = await prepareTree(tree, `${holder} ${sha.slice(0, 9)}`)
         if (prepared.failure !== undefined) throw new Refusal(`${label}_PREPARE`, `${prepared.failure.command} exited ${String(prepared.failure.exitCode)} at ${sha.slice(0, 10)}: ${prepared.failure.output.split("\n").slice(-3).join(" ")}`)
         if (!existsSync(appCli(tree))) throw new Refusal(`${label}_NO_APP_CLI`, `${appCli(tree)} is missing after the install: the app pins starci-harness`)
-        return await withSlot(slots, rules, "gate", holder, { say }, (taken) => work(tree, taken.spawned, taken.n))
+        return await withLock(slots, gateLock(holder), { lane: holder, say }, (held) => work(tree, held.spawned))
     } finally {
         try {
             await removeWorktree(await planRemoval(tree, repo, true), holder, () => undefined)
@@ -94,8 +94,8 @@ export const inAppWorktree = async <T>(given: { readonly repo: string; readonly 
  * very tree dev receives.
  */
 export const pushFromWorktree = (repo: string, sha: string, lanes: string, say: (line: string) => void): Promise<ToolRun> =>
-    inAppWorktree({ repo, sha, lanes, holder: `promote-${sha.slice(0, 9)}`, label: "DEV_PROMOTE", say }, (tree, spawned, slot) => {
-        say(`app push origin ${sha.slice(0, 10)}:refs/heads/dev from ${tree} (gate slot ${String(slot)}); its pre-push hook judges this tree`)
+    inAppWorktree({ repo, sha, lanes, holder: `promote-${sha.slice(0, 9)}`, label: "DEV_PROMOTE", say }, (tree, spawned) => {
+        say(`app push origin ${sha.slice(0, 10)}:refs/heads/dev from ${tree}; its pre-push hook judges this tree`)
         return captureTool(process.execPath, [appCli(tree), "app", "push", "origin", `${sha}:refs/heads/dev`], tree, { onSpawn: spawned })
     })
 
@@ -209,7 +209,7 @@ export const devPromoteVerb = defineVerb({
     flags: {
         dir: { kind: "string", summary: "a checkout of the app (default: the current folder)" },
         from: { kind: "string", summary: "the integration branch (default: devSync.repos.<repo>.landInto of the local settings)" },
-        lanes: { kind: "string", summary: "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else slots.root)" },
+        lanes: { kind: "string", summary: "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else lanes.root)" },
         execute: { kind: "boolean", summary: "push dev (default: report what would arrive on dev only)" },
     },
     run: async (context, flags) => {

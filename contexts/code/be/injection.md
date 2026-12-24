@@ -1,11 +1,11 @@
 ---
-slots: [be.app, be.app.api, be.feature, be.feature.application]
+slots: [be.app, be.app.api, be.feature, be.feature.application, be.platform]
 ---
 # Dependency injection
 
 How a dependency reaches a class: infrastructure through a zero-argument `Inject<Thing>()` injector over a
 `unique symbol` token, a domain service by its class, and no provider reaching itself. Module registration is
-BE-ARCHITECTURE-3.
+BE-ARCHITECTURE-3. Where code reads "now" or mints an id, and how a spec drives both, is BE-TEMPORAL-1.
 
 ## BE-INJECTION-1 Infrastructure arrives through an injector; a domain service by class
 
@@ -117,3 +117,19 @@ Enforced by: R448 (`BE_BOOT_ENTRY_FAILED`, `BE_BOOT_ENTRY_UNJUDGED`): `starci ap
 runs and a project that switched the wiring gate off still has its entry composed; its verdict is the `boot-entry` record of `check/build/`
 ([project/check-cache.md](../../project/check-cache.md)); an app that declares no `boot` runs nothing. The shape of the
 declaration is judged with the rest of `hfs.json` (`HFS_DECLARATION_INVALID`).
+
+## BE-TEMPORAL-1 The current time in a service comes from the injected Clock so tests control it; the Clock and Ids ports are the only ambient readers
+
+`platform/clock` exports `Clock { now(): Date }`, `SystemClockService` (the one ambient reader) and `InjectClock()`;
+`platform/ids` exports `Ids { next(): string }` and `InjectIds()`. Outside them, `Date.now`, an argument-less
+`new Date()`, `performance.now`, `process.hrtime`, `Temporal.Now`, `randomUUID` and the uuid, nanoid and ulid
+generators are never referenced, specs included. A service stamps `this.clock.now()` once per operation and passes it
+down (or writes it as a `$n::timestamptz` parameter); `new Date(value)` from a value in hand is not ambient. Specs drive
+`FakeClock` and `fakeIds()`. A root package whose host cannot hand it a clock or ids (a dsh plugin) declares its one
+composition root in its manifest, `"starci": { "runtime": { "name": "processRuntime", "file": "src/plugin/runtime.ts" } }`:
+that one file may build them, every other file of the package takes them injected.
+
+Why: an ambient read cannot be replaced in a spec, so "expires after thirty minutes" cannot be driven to a chosen
+instant and an id cannot be asserted exactly.
+
+Enforced by: `no-ambient-clock` (R79), `no-ambient-id` (R142).

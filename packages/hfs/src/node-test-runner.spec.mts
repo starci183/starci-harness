@@ -1,5 +1,5 @@
 // The package's spec run (scripts/node-test.mts) never hangs: a test that outlives the timeout fails at error level, and a spec process held open after its tests passed is ended.
-// Before, `node --test` waited for either for ever (sync-prettier.spec.mts held a gate for 50 minutes).
+// Before, `node --test` waited for either for ever (managed-prettier.spec.mts held a gate for 50 minutes).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

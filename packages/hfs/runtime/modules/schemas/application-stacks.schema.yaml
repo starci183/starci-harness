@@ -13,30 +13,34 @@ required: [schema, components, stacks, environments, k8s]
 properties:
   schema: {type: string, const: starci/application-stacks}
   heavyMemoryMiB:
-    description: Initial per-command process tree budgets in MiB for a machine without local history.
+    description: >-
+      Initial per-command process tree budgets in MiB for a machine without local history, by tool, folder and cache mode. A command that asks a daemon to work is
+      named by its program alone and holds one number.
     type: object
+    properties:
+      docker: {type: integer, minimum: 1}
+      docker-build: {type: integer, minimum: 1}
+      docker-compose-up: {type: integer, minimum: 1}
     additionalProperties:
-      oneOf:
-        - {type: integer, minimum: 1}
-        - type: object
-          minProperties: 1
-          additionalProperties:
-            type: object
-            minProperties: 1
-            additionalProperties: false
-            properties:
-              cache:
-                oneOf:
-                  - {type: integer, minimum: 1}
-                  - type: object
-                    minProperties: 1
-                    additionalProperties: {type: integer, minimum: 1}
-              no-cache:
-                oneOf:
-                  - {type: integer, minimum: 1}
-                  - type: object
-                    minProperties: 1
-                    additionalProperties: {type: integer, minimum: 1}
+      type: object
+      minProperties: 1
+      additionalProperties:
+        type: object
+        minProperties: 1
+        additionalProperties: false
+        properties:
+          cache:
+            oneOf:
+              - {type: integer, minimum: 1}
+              - type: object
+                minProperties: 1
+                additionalProperties: {type: integer, minimum: 1}
+          no-cache:
+            oneOf:
+              - {type: integer, minimum: 1}
+              - type: object
+                minProperties: 1
+                additionalProperties: {type: integer, minimum: 1}
   sides:
     description: >-
       The sides of the project (contexts/project/README.md PROJECT-1), each true or false; they equal the sides hfs.json declares, and no
@@ -50,7 +54,7 @@ properties:
       packages: {type: boolean}
   data:
     description: >-
-      The project's data declaration (contexts/project/stacks.md PROJECT-STACKS-13, PROJECT-STACKS-14): the stores that must be kept (each
+      The project's data declaration (contexts/project/data.md PROJECT-STACKS-13, PROJECT-STACKS-14): the stores that must be kept (each
       with its adapter), the components rebuilt from a store (derived), and the data sets, each a seed-standard or a seed-backup with its
       destinations (R426 data-stores, R427 data-sets). Absent when the project has no stateful component.
     type: object
@@ -217,7 +221,7 @@ properties:
     description: >-
       The deployable units, keyed <env>/<stack>: <env> is the safety level, exactly dev, staging or prod; <stack> is a key of stacks. The key is
       the unit's folder below .starcistacks/ (its infra, runtime, secrets, seeds, README.md and environment.json). A key of one level (the layout
-      before stacks) is refused with STACKS_LEGACY_LAYOUT: starci app stacks migrate moves it.
+      before stacks) is refused with STACKS_LEGACY_LAYOUT.
     type: object
     minProperties: 1
     propertyNames: {pattern: '^(?:dev|staging|prod)/(?!(?:infra|runtime|secrets|seeds)$)[a-z][a-z0-9-]*$'}
@@ -264,7 +268,7 @@ properties:
   ci: {$ref: '#/$defs/ciDeclaration'}
   images:
     description: >-
-      The app's image settings (contexts/project/stacks.md contexts/project/edition.md "Deploy targets"). `registry` says where CI pushes the images and where the deploys pull them from;
+      The app's image settings (contexts/project/production.md "Deploy targets"). `registry` says where CI pushes the images and where the deploys pull them from;
       absent, ghcr.io as before. R294 judges it (STACKS_IMAGES_REGISTRY_INVALID).
     type: object
     additionalProperties: false
@@ -296,7 +300,7 @@ properties:
     description: >-
       Quality gates this app does not run, on every branch and in every runner (starci app check in both envs, the managed pre-commit and pre-push hooks, the release gate and the rendered
       CI): per gate `{ run: off, reason }`, the reason mandatory. Every gate but hfs, secrets and db (the harness's own rules, never switched off) may be, and only those
-      policy/loosening.yaml optionalGates lists. A gate left out runs; a gate whose reader stays on (test: coverage, codecov, sonar; lint: sonar; coverage: codecov) is refused. An off gate is reported as `off (declared: <reason>)`, never counted as passed. scripts/lib/stack-declaration.mjs
+      contexts/checks/loosening.yaml optionalGates lists. A gate left out runs; a gate whose reader stays on (test: coverage, codecov, sonar; lint: sonar; coverage: codecov) is refused. An off gate is reported as `off (declared: <reason>)`, never counted as passed. scripts/lib/stack-declaration.mjs
       readGateDeclarations judges it (HFS_GATE_DECLARATION_INVALID); a refused block switches nothing off.
     type: object
     additionalProperties: false
@@ -316,7 +320,7 @@ properties:
   branches:
     description: >-
       Branch profiles: per branch, or per branch pattern (ui/*: a literal first segment, * any characters but /, never release/), the mode of each gate it names (blocking, report: run, print and record but never count, off: not run); a gate left
-      out blocks. Only lint, sonar and codecov may be lowered, only on a branch policy/loosening.yaml branchProfiles allows, and the default branch is
+      out blocks. Only lint, sonar and codecov may be lowered, only on a branch contexts/checks/loosening.yaml branchProfiles allows, and the default branch is
       never declared, by name or by a pattern that matches it; scripts/lib/stack-declaration.mjs readBranchProfiles judges it (HFS_BRANCH_PROFILE_INVALID) and starci app check, the hooks and
       the rendered CI apply it.
     type: object
@@ -347,10 +351,7 @@ properties:
       services (those are `components`). One entry per service id from the closed catalog below; a
       service the repository does not use is still declared `mode: disabled` when its CI or config
       mentions it. Every product states these unambiguously so no Kernel or
-      op misreads them and asks the owner again. Optional in this schema so older declarations
-      stay loadable; scripts/gates/starcistacks.mjs requires it for a new repository or a
-      new leg (contract change starcistacks-services) and reports its absence as a suspect with a
-      planned follow-up everywhere else.
+      op misreads them and asks the owner again. Optional in this schema.
     type: object
     minProperties: 1
     additionalProperties: false
@@ -384,7 +385,7 @@ $defs:
     properties:
       provider:
         description: >-
-          Closed per service id (check-starcistacks.mjs PROVIDERS): sonar sonarqube|sonarcloud,
+          Closed per service id: sonar sonarqube|sonarcloud,
           container-registry ghcr|dockerhub|ecr|gar, analytics posthog|plausible|umami|google-analytics,
           error-tracking sentry|glitchtip.
         type: string
@@ -431,8 +432,7 @@ $defs:
       qualityGate:
         description: >-
           sonar only: the name of the one quality gate the repository is held to. The thresholds are not restated
-          here - knowledge/sonar-gate.yaml owns them and scripts/gates/starcistacks.mjs refuses any other name
-          (STACKS_QUALITY_GATE_DRIFT).
+          here - knowledge/sonar-gate.yaml owns them, and `starci app check` refuses any other name (HFS_SONAR_CONFIG).
         type: string
         pattern: '^[a-z][a-z0-9-]*$'
       host:
@@ -467,8 +467,7 @@ $defs:
       runtimeSecrets:
         description: >-
           An app that lives inside the runtime repository (an example) holds no custody: it names the variables of the runtime's untracked
-          .claude/secret.env it reads (and, in CI, the repository secret or variable of the same name). A product declares credentials instead;
-          scripts/gates/starcistacks.mjs refuses each form for the other kind (STACKS_EXAMPLE_FORM, STACKS_PRODUCT_FORM).
+          .claude/secret.env it reads (and, in CI, the repository secret or variable of the same name). A product declares credentials instead.
         type: array
         minItems: 1
         items: {type: string, pattern: '^[A-Z][A-Z0-9_]*$'}
@@ -546,7 +545,7 @@ $defs:
           Where the images job builds: runner (default, the GitHub-hosted runner's own builder) or remote (the rootless BuildKit of a managed VPS,
           reached over ssh with the repository secrets STARCI_BUILDER_SSH_KEY, STARCI_BUILDER_HOST and STARCI_BUILDER_KNOWN_HOSTS that
           `starci vps build-key add` sets; when they are absent or the builder does not answer, the job builds on the runner). A build for
-          another architecture than linux/amd64 stays on the runner. buildkit-host (owner 2026-12-11): with ci.runner self-hosted or variable,
+          another architecture than linux/amd64 stays on the runner. buildkit-host: with ci.runner self-hosted or variable,
           the images job builds through the BuildKit daemon the app's own runner names in its environment variable BUILDKIT_HOST
           (`docker buildx create --driver remote`), with no fallback: a runner without it fails the job by name; on the hosted image it is the runner's builder.
         enum: [runner, remote, buildkit-host]
@@ -822,7 +821,7 @@ $defs:
             items: {type: string, pattern: '^[a-z0-9][a-z0-9._-]*(?:/[A-Za-z_][A-Za-z0-9_]*)?$'}
       runtime:
         description: >-
-          docker-compose (the dev kind), docker-swarm (the VPS delivery), or k3s (a k3s server installed by helm: contexts/project/edition.md "Deploy targets"; its deploy block declares kind: k3s
+          docker-compose (the dev kind), docker-swarm (the VPS delivery), or k3s (a k3s server installed by helm: contexts/project/production.md "Deploy targets"; its deploy block declares kind: k3s
           and k3s, its infra tree is .starcistacks/<env>/<stack>/infra/k3s/ and it declares no composeFiles).
         enum: [docker-compose, docker-swarm, k3s]
       composeFiles:
@@ -944,7 +943,7 @@ $defs:
         additionalProperties: false
         properties:
           network:
-            description: "The external attachable overlay network the shared Prometheus scrapes on (default starci-monitor, ops/vps.yaml monitor.network)."
+            description: "The external attachable overlay network the shared Prometheus scrapes on (default starci-monitor, infra/vps/policy.yaml monitor.network)."
             type: string
             pattern: '^[a-z][a-z0-9_-]*$'
           logs:
@@ -1013,15 +1012,14 @@ $defs:
               Where the server's Alertmanager sends this environment's alerts (contexts/project/monitoring.md PROJECT-MONITORING-5): the app's own
               Telegram bot, never the harness bot. `telegram.member` is the sealed member (sealed like every member of the environment: its server,
               backup and CI recipients) holding ALERTS_TELEGRAM_BOT_TOKEN; `telegram.owner` is the owner's Telegram username, plain config: the
-              server's monitor bot learns his chat when he first writes to the bot (`starci app alerts setup` writes both). A member that seals
-              ALERTS_TELEGRAM_CHAT_ID (legacy) names the chat itself. Absent, the alerts of this environment are held behind a null receiver.
+              server's monitor bot learns their chat when they first write to the bot (`starci app alerts` writes both). Absent, the alerts of this environment are held behind a null receiver.
             type: object
             additionalProperties: false
             properties:
               telegram:
                 type: object
                 additionalProperties: false
-                required: [member]
+                required: [member, owner]
                 properties:
                   member: {type: string, pattern: '^[a-z][a-z0-9-]*$'}
                   owner:
@@ -1031,7 +1029,7 @@ $defs:
       services:
         description: >-
           Optional, docker-swarm only: the shared services of the server this environment calls (contexts/project/shared-services.md), each deployed
-          once per server by `starci vps service up <id> --service <name>`. Absent, the stack renders exactly as without it. Present, `starci app stack
+          once per server by `starci vps up <id> --service <name>`. Absent, the stack renders exactly as without it. Present, `starci app stack
           render` joins each consumer to the service's external network, sets its URL variable, and grants it the sealed key the service's gate checks
           (`<KEY>_FILE`). A key whose member is not sealed yet renders without it and is reported (STACKS_SEALED_MEMBER_PENDING) unless `required: true`.
         type: object
@@ -1044,7 +1042,7 @@ $defs:
             required: [member]
             properties:
               member:
-                description: "The sealed member of this environment that holds the gate's key (`starci vps service grant <id> --service embeddings --app . --env <env> --member <member> --execute` seals it)."
+                description: "The sealed member of this environment that holds the gate's key (`starci vps grant <id> --service embeddings --app . --env <env> --member <member> --execute` seals it)."
                 type: string
                 pattern: '^[a-z][a-z0-9-]*$'
               key: {description: "The key of the member (default EMBEDDINGS_API_KEY); the consumers read it through <KEY>_FILE.", type: string, pattern: '^[A-Z][A-Z0-9_]*$'}
@@ -1059,7 +1057,7 @@ $defs:
               urlEnv: {description: "The variable the URL is set in (default EMBEDDINGS_BASE_URL).", type: string, pattern: '^[A-Z][A-Z0-9_]*$'}
       hostServices:
         description: >-
-          Optional: the host services this environment needs (the harness's ops/host-roles.yaml, contexts/harness/host.md "What an app needs"),
+          Optional: the host services this environment needs (the harness's infra/roles.yaml, contexts/harness/host.md "What an app needs"),
           judged by the starci CLI against the owner host's own config.yaml (the machines are never in a repository). `starci app check --env prod`
           and `starci app stack deploy` refuse HOST_SERVICE_MISSING when no machine of a need's list hosts the service, HOST_ROLE_MISSING when the
           server the environment lands on lacks the app-host role, and HOST_MACHINE_UNKNOWN when config.yaml does not know it; a host with no
@@ -1069,7 +1067,7 @@ $defs:
         required: [needs]
         properties:
           machine:
-            description: "The machine the environment lands on; default the server its deploy.remote.serverRecipient belongs to (the harness ops/vps/recipients.yaml), else local."
+            description: "The machine the environment lands on; default the server its deploy.remote.serverRecipient belongs to (the harness packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml), else local."
             type: string
             pattern: '^[a-z][a-z0-9-]{0,30}[a-z0-9]$'
           needs:
@@ -1174,7 +1172,7 @@ $defs:
         description: >-
           A k3s environment only (R294; owner 2026-12-11 "Chỉ bạn được bấm"): who may deploy it, `actors` (GitHub logins). Alone, CI deploys it ONLY by a
           manual run of k3s-deploy.yml dispatched on a release tag (input `tag` = that tag) by one of `actors`; a tag push still builds and pushes the
-          images and charts and deploys nothing. With auto: true beside it (owner 2026-12-20), ci.yml also deploys every green release tag one of `actors`
+          images and charts and deploys nothing. With auto: true beside it, ci.yml also deploys every green release tag one of `actors`
           pushed, after its preflight and the images. The first step of every job refuses another event, actor (github.actor and github.triggering_actor)
           or tag before any secret is read. Needs deploy.remote and custody environment.
         type: object
@@ -1500,7 +1498,7 @@ $defs:
       mirrorGhcr: {type: boolean, default: false}
   deployK3s:
     description: >-
-      How a k3s environment is installed (contexts/project/edition.md "Deploy targets"): `helm upgrade --install --atomic` of `release` in `namespace` from the chart at `chart` (a path from the repository root) with the value files
+      How a k3s environment is installed (contexts/project/production.md "Deploy targets"): `helm upgrade --install --atomic` of `release` in `namespace` from the chart at `chart` (a path from the repository root) with the value files
       `values` (below .starcistacks/<env>/<stack>/infra/k3s/), over the sealed SSH remote when the environment declares deploy.remote (without it the deploy, verify, status and rollback verbs
       refuse and the release is rolled by hand on the server from what `stack render` writes). With deploy.auto: true (deploy.remote required, custody environment) a release tag's CI deploys it through k3s-deploy.yml inside its GitHub Environment (deployment refs v* tags; with approval reviewers, once a reviewer approves; without, the gate is who pushes the tag). `secrets` are Kubernetes Secrets made from the keys of sealed members. `kubeconfig` is the file on the server (default
       /etc/rancher/k3s/k3s.yaml); `sudo` runs helm and kubectl through sudo.
@@ -1530,7 +1528,7 @@ $defs:
             keys: {$ref: '#/$defs/deployKeyList'}
       commands:
         description: >-
-          Named one-shot commands run by `starci app stack run-command --command <name>` (contexts/project/edition.md "Deploy targets"): `argv` is fixed here and runs
+          Named one-shot commands run by `starci app stack run-command --command <name>` (contexts/project/production.md "Deploy targets"): `argv` is fixed here and runs
           inside the Deployment `deployment` (its `container`, else the default one) by `kubectl exec -i`; only the declared `args` come from the caller, each passed
           as `--<name> <value>` (two argv entries; `token`: ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$, `text`: letters, marks, digits, single spaces, . _ -, at most 80).
           `stdin: generated-password`: the server makes a password, pipes it on the command's stdin and returns it only age-encrypted (ASCII armor) to `recipients`.
@@ -1562,7 +1560,7 @@ $defs:
               items: {type: string, pattern: '^age1[a-z0-9]+$'}
       preflight:
         description: >-
-          What `starci app stack preflight` probes from inside the cluster before a release builds its images (contexts/project/edition.md "Deploy targets"), besides
+          What `starci app stack preflight` probes from inside the cluster before a release builds its images (contexts/project/production.md "Deploy targets"), besides
           what it always checks (the chart renders with the value files, every Secret and key the rendered manifests reference exists on the cluster, the server
           tools). Each probe names exactly one of `url` (an HTTP(S) URL that answers 2xx or 3xx) and `tcp` (`host:port` that accepts a connection) and runs in a short
           pod of `image`, a digest-pinned image carrying wget and nc. Probe only what exists before the deploy (an identity provider, a database outside the chart).
@@ -1583,7 +1581,7 @@ $defs:
                 tcp: {type: string, pattern: '^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?:[1-9][0-9]{0,4}$'}
       seed:
         description: >-
-          What the seed step of a k3s deploy runs in (contexts/project/stacks.md PROJECT-STACKS-12), and `starci app stack seed`. `cronJob`: a CronJob of the release whose
+          What the seed step of a k3s deploy runs in (contexts/project/data.md PROJECT-STACKS-12), and `starci app stack seed`. `cronJob`: a CronJob of the release whose
           pod runs the cli image; the seed pod copies its template (image, environment, Secrets) and runs the app commands of the seeds. `database`: the
           StatefulSet that holds the receipts. `memory`: the seed pod's limit, large enough for the content of a pinned standard; omitted, the CronJob's own.
           Required when the environment loads a pinned seed-standard (STACK_K3S_SEED_UNDECLARED).
@@ -1606,7 +1604,7 @@ $defs:
       visibility: {enum: [public, private], default: public}
   deployRenamedFrom:
     description: >-
-      The stack this environment's stack was renamed from (contexts/project/stacks.md PROJECT-STACKS-18). `stack deploy --adopt` takes over its copied
+      The stack this environment's stack was renamed from (contexts/project/data.md PROJECT-STACKS-18). `stack deploy --adopt` takes over its copied
       data instead of a first start, `stack volume copy` copies each old volume into the new one, and `stack standby --renamed-from` / `stack resume
       --renamed-from` act on the old stack. Absent, the environment renders and deploys exactly as before. The normaliser checks that `stack` is not this
       environment's own stack and that every new volume is one of `volumes`.
@@ -1626,7 +1624,7 @@ $defs:
         additionalProperties: {$ref: '#/$defs/deployVolumeName'}
   deployDbUpgrade:
     description: >-
-      The database volume of a Postgres major upgrade that keeps the stack name (contexts/project/stacks.md PROJECT-STACKS-19). `stack db-upgrade`
+      The database volume of a Postgres major upgrade that keeps the stack name (contexts/project/data.md PROJECT-STACKS-19). `stack db-upgrade`
       restores the old volume into the new one with the target major, and `stack deploy --adopt` then starts the database alone on it. The normaliser
       checks that the one new volume is one of `volumes` and differs from the old one. Absent, the environment renders and deploys exactly as before.
     type: object

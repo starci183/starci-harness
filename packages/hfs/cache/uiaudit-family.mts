@@ -1,5 +1,5 @@
 // uiaudit-family.mts - the local UI audit list of `starci app check --env local` (`--gate uiaudit`, contexts/project/gallery.md PROJECT-GALLERY-8): every gallery screen the diff touches since the
-// base that carries no passed audit in its screen.yaml. A UX/UI to-do list, never a gate (owner 2026-11-27): main.mts skips it under `--env prod`. Diff-only by construction: a screen the diff does not touch (its source, or its own audited screen.yaml) is grandfathered and never read, so the
+// base that carries no passed audit in its screen.yaml. A UX/UI to-do list, never a gate: main.mts skips it under `--env prod`. Diff-only by construction: a screen the diff does not touch (its source, or its own audited screen.yaml) is grandfathered and never read, so the
 // gate costs the touched screens alone and stores no record (a record per touched screen would only be churn in every lane's committed cache). A screen is touched when
 //   - its route's source changed (the page and the feature folders it imports, the same screen-to-source mapping as the gallery coupling), or
 //   - a file its route's page reaches through imports changed (a shared composite, a hook, a module, a workspace package, an imported catalog: screen-reach.mts, the
@@ -143,7 +143,7 @@ export function uiAuditFindings({ repoRoot, changed, base }: { repoRoot: string;
     if (!changedSet.has(file) && ![...changedSet].some((one) => drawn.some((source) => one === source || one.startsWith(`${source}/`)))) { grandfathered += 1; continue; }
     touched.push(id);
     const { state, detail } = reviewState(doc, shotsOf(path.join(repoRoot, ...path.posix.dirname(file).split('/')), doc));
-    if (state !== 'ok') findings.push(found('UI_REVIEW_DUE', file, `${id} changed: ${detail}. Shoot it and run \`starci shape review ${id}\`; a reviewer that did not build it fills the round (PROJECT-GALLERY-12)`, { local: true }) as CheckFinding);
+    if (state !== 'ok') findings.push(found('UI_REVIEW_DUE', file, `${id} changed: ${detail}. Shoot it and run \`starci shape review ${id}\`; a reviewer that did not build it fills the round (PROJECT-GALLERY-12; what a new Grammar version changed: contexts/update/app/take-grammar-version.md)`, { local: true }) as CheckFinding);
   }
   return { findings, touched, grandfathered, pending: skipped, capped: [...capped] };
 }

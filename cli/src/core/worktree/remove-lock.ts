@@ -9,8 +9,8 @@ import { sharedStateBase } from "../../shared/state/ledger.js"
 /**
  * The removal lock of a worktree (`starci lane remove`): while it is held, no install path of the harness (`starci npm`, any
  * heavy npm command, the install cache) runs in that worktree or under it, so no new directory junction appears while
- * `lane remove` is unlinking the ones there are. One lock file per worktree in the slot root (STARCI_LANES_DIR, else
- * `<shared harness state>/slots`), named by the hash of the worktree path and written in the slot line format of core/resources/slots.ts:
+ * `lane remove` is unlinking the ones there are. One lock file per worktree in the lanes folder (STARCI_LANES_DIR, else
+ * `<shared harness state>/lanes`), named by the hash of the worktree path and written in one line:
  * `<lane> <taken> pid=<pid> boot=<host boot> host=<host> path=<url-encoded worktree>`. It is taken whole and alone (a hard link of a
  * written file) and released only by the holder it names. It is stale only on evidence: its pid is not alive, or the host booted after it.
  */
@@ -18,10 +18,10 @@ import { sharedStateBase } from "../../shared/state/ledger.js"
 const PREFIX = "_remove-"
 const BOOT_TOLERANCE_MS = 300_000
 
-/** The folder that holds the removal locks: the slot root. */
+/** The folder that holds the removal locks: the lanes folder. */
 export const removeLockRoot = (): string => {
     const env = process.env.STARCI_LANES_DIR
-    return env !== undefined && env !== "" ? resolve(env) : join(sharedStateBase(), "slots")
+    return env !== undefined && env !== "" ? resolve(env) : join(sharedStateBase(), "lanes")
 }
 
 const spell = (path: string): string => {
@@ -128,7 +128,7 @@ export const releaseRemoveLock = (lock: RemoveLock): boolean => {
 
 /**
  * Refuses when `dir` is a worktree under removal or inside one: the guard every install path calls before it writes a `node_modules` or
- * links one. Cheap: it lists the lock files of the slot root and reads the ones named `_remove-*`.
+ * links one. Cheap: it lists the lock files of the lanes folder and reads the ones named `_remove-*`.
  */
 export const assertNotRemoving = (dir: string, root: string = removeLockRoot()): void => {
     let names: string[]

@@ -336,7 +336,7 @@ for (const [name, sql, violates] of cases) {
 }
 
 test('the be side takes sides.be.engineOwned as one capability, its tables, the table whose partitions it owns, a view prefix and a manifest, and refuses any other shape', () => {
-  const engine = { capability: 'entity-engine', tables: ['records', 'record_links'], partitionsOf: 'records', views: 'v_*', manifest: '.starciwork/entities.manifest.json' };
+  const engine = { capability: 'entity-engine', tables: ['records', 'record_links'], partitionsOf: 'records', views: 'v_*', manifest: 'ext/entities.manifest.json' };
   const problems = (engineOwned: unknown, side: 'be' | 'fe' = 'be') => declarationShapeProblems({ hfs: 3, kind: 'app', project: 'demo',
     sides: { be: { apps: [{ name: 'api', kind: 'api' }], ...(side === 'be' ? { engineOwned } : {}) }, fe: { apps: [{ name: 'web', kind: 'next' }], grammar: 'core', ...(side === 'fe' ? { engineOwned } : {}) } } }, ['be', 'fe']).filter((problem) => problem.includes('engineOwned'));
   assert.deepEqual(problems(engine), []);

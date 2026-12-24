@@ -30,9 +30,9 @@
  *
  * The accent foreground is the ink, not white: white on the family pink is 3.40:1, which fails
  * AA for button-size text. The same reasoning puts ink on the critical red (white is 3.77:1).
- * Pink as body-size TEXT on the light canvas is only 3.22:1, so `accent` stays the fill and the
- * focus ring and every place the accent paints text reads `accentText` instead: a deeper
- * raspberry in light, a lighter candy pink in dark. `accentText` and `accentSoft` (the selected
+ * `accent` is the fill, the focus ring and the accent words off a tint; `accentText` is the ink
+ * on an accent-soft ground: a deeper raspberry in light, a lighter candy pink in dark.
+ * `accentText` and `accentSoft` (the selected
  * and soft tint, the blush secondary surface in light and the plum one in dark) mirror Core's
  * keys of the same names.
  */

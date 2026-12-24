@@ -5,7 +5,7 @@ import { isProductSource } from "./shared/scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 
 /**
- * The Fragment reason-form law (Discipline 6, contributing.md Law 8):
+ * The Fragment reason-form law (Discipline 6, contexts/update/grammar/README.md law 8):
  * `<Fragment reason="...">` is permitted only for depicting another company's product (for example
  * `external: ChatGPT`, `external: Claude`, `external: Zalo`, `external: phone apps`) or a third-party
  * embedded editor (`external: Tiptap`, `external: Monaco`). Interim `"needs Grammar: ..."` reasons,
@@ -91,7 +91,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "fragment-reason-form": fragmentReasonForm,
 }
 
-defineFamilyRules(rules, "knowledge/patterns/fe/ui.yaml#FE-UI")
+defineFamilyRules(rules, "contexts/code/fe/ui.md#fe-ui-1-compose-the-selected-grammar-the-app-makes-no-visual-choice")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(

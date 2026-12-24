@@ -1,6 +1,6 @@
 {
   "name": "@starci/hfs",
-  "version": "6.18.78",
+  "version": "6.18.81",
   "description": "The StarCi app command implementation for scaffolding, linting, checking and synchronizing one product repository.",
   "type": "module",
   "license": "MIT",
@@ -32,11 +32,12 @@
     "./runtime/*": "./runtime/*"
   },
   "dependencies": {
-    "@starci/seed": "0.3.4",
+    "@starci/seed": "0.3.5",
     "libpg-query": "18.1.5",
     "smol-toml": "1.9.0"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@graphql-codegen/cli": "7.4.6",
     "@graphql-codegen/client-preset": "6.2.3",
     "@nestjs/common": "11.2.5",
@@ -57,6 +58,7 @@
     "prettier": "3.9.6",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
+    "sharp": "0.35.5",
     "typeorm": "0.3.31",
     "typescript": "5.9.3",
     "undici": "6.29.1",
@@ -81,10 +83,9 @@
     "uiaudit/**",
     "lint/**",
     "scaffold/**",
-    "report/**",
     "runtime/**",
     "!runtime/.runtime/**",
-    "sync/**",
+    "managed/**",
     "templates/**",
     "!**/*.mts",
     "!**/*.cts",
@@ -102,9 +103,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint --flag unstable_native_nodejs_ts_config .",
     "prepack": "npm run build",
-    "bundles": "npm run build && node scripts/sync-bundles.mjs",
-    "bundles:check": "node scripts/sync-bundles.mjs --check",
-    "test": "npm run typecheck && npm run build && node scripts/node-test.mjs \"src/*.spec.mts\""
+    "test": "npm run typecheck && npm run lint && npm run build && node scripts/node-test.mjs \"src/*.spec.mts\""
   }
 }

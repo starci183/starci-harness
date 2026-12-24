@@ -3,7 +3,7 @@
 import { withRegionLoading } from "../../regionScope.js"
 import { Avatar as HeroAvatar } from "@heroui/react"
 import { createElement, isValidElement, useEffect, useId, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react"
-import { avatarDataUri } from "./dicebear.js"
+import { avatarDataUri } from "./initialsImage.js"
 import { AVATAR_PALETTE, avatarHue, avatarInitials } from "./identity.js"
 import { PlainPressable } from "../../PlainPressable.js"
 import { navigationClassName } from "../../navigationClassNames.js"
@@ -13,12 +13,12 @@ import type { IconSource } from "../Icon/index.js"
 import type { NoChildren } from "../../tier.js"
 import { isToneSlot, toneSlotStyle, type ToneSlot } from "../../toneSlot.js"
 import { TablerMessageDots } from "../Icon/tabler.js"
-import { CHANNEL_LOGOS } from "./channelLogos.js"
+import { CHANNEL_LOGOS } from "../../logos/channelLogos.js"
 import { useAvatarGroupContext } from "../../avatarGroupContext.js"
 import { useStanding } from "../../standingContext.js"
 
 /**
- * The round-mark sizes (owner 2026-11-22: "giữ 2 size phổ biến 40 và 24 thôi, không có 32. 24 là size icon, avatargroup lúc này như icon, còn 40 là size phổ thông"):
+ * The round-mark sizes:
  * `md` 40px, the common size (a header, a detail view, a list lead, the control height of a bar), and `sm` 24px, the icon size (inline beside text, in a table cell or
  * a chip, the agents on an account row, a fact of a page head). `lg` 56px (0.64.28) is the identity being EDITED alone: the picture beside a "name and picture"
  * setting, never a list, a group or a head. No 32 exists.
@@ -28,8 +28,8 @@ export type AvatarSize = "sm" | "md" | "lg"
 export type AvatarGroupSize = Exclude<AvatarSize, "lg">
 /**
  * `person` and `agent` are people; `logo` is a brand or channel logo image (Google, Facebook, Zalo…, the app's `src`): the FULL image in the avatar's size
- * box (`object-fit: contain`), no circle clip, plate, border or ring (owner 2026-12-02); with no image it falls back to the initials on the round plate. A logo row is an `AvatarGroup` of them, and a
- * lone logo is an `Avatar` of the same `size` (owner 2026-11-23: sized by the `size` prop only, never by hand).
+ * box (`object-fit: contain`), no circle clip, plate, border or ring; with no image it falls back to the initials on the round plate. A logo row is an `AvatarGroup` of them, and a
+ * lone logo is an `Avatar` of the same `size` (sized by the `size` prop only, never by hand).
  */
 export type AvatarKind = "person" | "agent" | "logo"
 export type AvatarShape = "circle" | "square" | "rounded"
@@ -77,7 +77,7 @@ export type AvatarProps = NoChildren & {
      */
     readonly tone?: AvatarTone | ToneSlot
     /**
-     * The channel this person writes from (0.60.0, owner 2026-11-26): a small round badge with the channel's logo on the avatar's bottom end corner, on a white plate
+     * The channel this person writes from (0.60.0): a small round badge with the channel's logo on the avatar's bottom end corner, on a white plate
      * ringed in the surface so it reads on a photo and on initials alike. It is outside the avatar's round clip, never inside it. The badge is named by `channelLabel`
      * (the brand's own name when omitted) so the avatar and its channel are one image for assistive technology.
      */
@@ -95,7 +95,7 @@ export type AvatarProps = NoChildren & {
 }
 
 export { avatarInitials, avatarHue, avatarGroupTiles, avatarGroupSlots, avatarClusterCells, AVATAR_PALETTE, type AvatarTile, type AvatarClusterCell, type AvatarClusterSlot } from "./identity.js"
-export { CHANNEL_LOGOS } from "./channelLogos.js"
+export { CHANNEL_LOGOS } from "../../logos/channelLogos.js"
 
 /**
  * The generated avatar image (DiceBear Initials, drawn locally): two letters on a solid Grammar tone, the colour from `seed` (else the name). The same image
@@ -160,7 +160,7 @@ const avatarImageKey = (src: string): string => {
 }
 
 /**
- * The uploaded picture, steady across a new `src` (owner 2026-12-02: the avatar flashed to its initials on every refetch of a presigned URL). The vendor `Avatar.Image`
+ * The uploaded picture, steady across a new `src` (the avatar flashed to its initials on every refetch of a presigned URL). The vendor `Avatar.Image`
  * resets to "loading" on every `src` change, which removes the img and shows the Fallback until the new one loads. So the vendor image is only ever given a source
  * that has ALREADY loaded: a probe loads the incoming `src` off screen and, on load, swaps it in (the browser holds it decoded, so the vendor sees it complete in
  * the same layout pass and nothing paints between). Rules: the picture on screen stays until the new one has loaded; a failed new source keeps the picture on screen
@@ -222,7 +222,7 @@ const plateOf = (tone: AvatarPlate): Exclude<AvatarPlate, "danger"> => tone === 
 /**
  * A MARK (0.55.0): the round identity of a provider or a channel, its brand LOGO on a circle of one colour, shown beside people in the same `AvatarGroup`. It is
  * decorative (the avatar's `name` names it). A provider always shows its real brand logo, never initials ("ZA", "FA"): Grammar ships no brand logos, the app
- * passes its own through `logo` (owner 2026-11-22, overview-v2).
+ * passes its own through `logo` (overview-v2).
  */
 export type AvatarMark = {
     /**

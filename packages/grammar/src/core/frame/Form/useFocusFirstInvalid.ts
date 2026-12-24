@@ -1,3 +1,5 @@
+"use client"
+
 import { useEffect, useRef } from "react"
 
 /** What a field in error carries: the vendor's state, Grammar's own, and the control's `aria-invalid`. */

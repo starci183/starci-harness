@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 /**
- * Contract check (the final type scale, owner 2026-11-09): 14 for all UI text, 12 for small names, no 13 (`--grammar-text-sm` is
+ * Contract check (the final type scale): 14 for all UI text, 12 for small names, no 13 (`--grammar-text-sm` is
  * 14), display sizes 18 (page title) and 20 (figure value) only. Before it, the type roles of 0.28: The rules that draw a role are pinned to its tokens, so a
  * later edit cannot drift a tab, a body Text or a table cell off its step: every tab sm 13; Text md 14 / sm 13 / xs 12, `isStrong` 500;
  * page title xl 18 / 500; card title lg 16 / 500; row primary md 14 / 500, its description sm 13, its meta xs 12; table header xs 12,
@@ -42,7 +42,7 @@ const PINS: readonly { readonly selector: string; readonly holds: readonly strin
     { selector: ".starci-core-data-table .table__column", holds: ["border-block-end: var(--grammar-seam-width) solid var(--border)"] },
     { selector: ".starci-core-data-table .table__row .table__cell", holds: ["border-block-end: var(--grammar-seam-width) solid var(--separator)"] },
     { selector: '.starci-core-data-table-row[data-grammar-selected="true"]', holds: ["background: var(--accent-soft)"] },
-    /* THE FLAT FIGURES (0.64.72, owner 2026-12-11): no tile, no ground, no outer border; the figures touch and draw inner hairlines only. */
+    /* THE FLAT FIGURES (0.64.72): no tile, no ground, no outer border; the figures touch and draw inner hairlines only. */
     { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"]', holds: ["gap: 0", "border: 0", "background: transparent"] },
     { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair', holds: ["border: 0", "background: transparent"] },
     { selector: ".starci-core-section-caption", holds: ["font-size: var(--grammar-text-xs)"] },
@@ -61,7 +61,7 @@ const problems: string[] = []
 const ramps = readFileSync(resolve(common, "ramps.css"), "utf8")
 const all = sheets.map(({ text }) => text).join("\n")
 if (!/--grammar-text-sm:\s*0\.875rem;/.test(ramps)) problems.push("ramps.css: --grammar-text-sm must be 0.875rem (no 13 anywhere)")
-/* 0.54.0: 13 is the label.field role alone (owner 2026-11-21); no other rule or token is 13. */
+/* 0.54.0: 13 is the label.field role alone; no other rule or token is 13. */
 if (/0\.8125rem/.test(all + ramps.replace("--grammar-type-label-field-size: 0.8125rem;", ""))) problems.push("a 13px size (0.8125rem) outside the label.field role")
 /* THE TYPE ROLES (0.54.0): ten roles, three tokens each, one public class each reading them; weights 400 and 500 only. */
 const ROLES: readonly (readonly [string, string, string, "regular" | "medium"])[] = [
@@ -79,7 +79,7 @@ for (const [role, size, line, weight] of ROLES) {
     if (roleMatch === null || !["font-size", "line-height", "font-weight"].every((part) => reads(part).test(body))) problems.push(`styles.css: .starci-type-${role} must read its three role tokens`)
 }
 /*
- * THE SITE GROUP (0.55.0, owner 2026-11-21, "3. THÊM NHÓM"): five roles of the public site, each with its 390 value and its steps from 48rem and
+ * THE SITE GROUP (0.55.0, "3. THÊM NHÓM"): five roles of the public site, each with its 390 value and its steps from 48rem and
  * 64rem in ramps.css; the display roles track -0.02em; every line holds the 1.33x floor for Vietnamese diacritics.
  */
 const SITE_ROLES: readonly { readonly role: string; readonly weight: "regular" | "medium"; readonly tracking: boolean; readonly steps: readonly (readonly [string, string, string])[] }[] = [

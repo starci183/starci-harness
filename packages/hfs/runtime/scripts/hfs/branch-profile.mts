@@ -44,7 +44,7 @@ export function activeProfile(repoRoot: string, env: NodeJS.ProcessEnv = process
   const profile = branchProfile(repoRoot, env, declaration.doc);
   const modes = { ...profile.modes };
   for (const gate of Object.keys(switched.off) as ProfileGate[]) modes[gate] = 'off';
-  // The UI audit never blocks (owner 2026-11-27): a profile that names it blocking still only reports it.
+  // The UI audit never blocks: a profile that names it blocking still only reports it.
   if (modes.uiaudit === 'blocking') modes.uiaudit = 'report';
   return { ...profile, modes, declaredOff: switched.off };
 }

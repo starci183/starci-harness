@@ -4,7 +4,7 @@ import * as G from '../common/index.js';
 import { HomeGlyph, noop, placeholderImage } from './fixtures.js';
 
 /**
- * CARDS, LISTS AND MARKS (owner 2026-12-02). The card that waits on the reader (`SurfaceCard isHighlight`: a neutral edge and one short streak in the tone's
+ * CARDS, LISTS AND MARKS. The card that waits on the reader (`SurfaceCard isHighlight`: a neutral edge and one short streak in the tone's
  * strong colour travelling round it, still under reduced motion); a brand logo as the plain image; a number always on the round 20 tile (a Stepper, a step
  * mark, `IconTile step progress`); a subject's own picture ringed by its state's plate; a list inside a pane keeping the row's 16 inset, its rows carrying a
  * detail line, a trailing chip and a bordered action with no card, their ends aligned in columns (`trail="aligned"`); a cards Grid pinning each card's

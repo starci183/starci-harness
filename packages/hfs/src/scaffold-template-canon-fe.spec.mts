@@ -12,7 +12,7 @@ import { ESLint } from 'eslint';
 import type { Linter } from 'eslint';
 import { loadHfs, starciFeConfig } from '../../eslint-canon-fe/src/index.ts';
 import type { LockResult } from '../scaffold/app.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { gitAdd, installTypeScript } from './helpers/hfs-cli-fixture.mjs';

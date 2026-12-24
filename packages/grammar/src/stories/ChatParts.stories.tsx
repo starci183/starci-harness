@@ -231,7 +231,7 @@ const ChoiceCardDemo = (props: { readonly destructive?: boolean }) => {
 }
 
 /**
- * ChoiceCard (owner 2026-11-23): a clarifying question with its answers as ONE card: the question on top, the answers as cells separated by hairlines, a long
+ * ChoiceCard: a clarifying question with its answers as ONE card: the question on top, the answers as cells separated by hairlines, a long
  * one on its own row, two short ones to a row, "Việc khác…" last. Choosing one fills it with the accent soft pair and the check and closes the card. A destructive
  * answer is the danger ink only and asks once more.
  */

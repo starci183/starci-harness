@@ -5,7 +5,7 @@
 //                   a hook or a workflow, a warning budget, a pass-with-no-tests flag, a hook skipped (scripts/lib/bypass-markers.mjs);
 //   list-extra      an entry of an ignore or exclude list (codecov, sonar, jest, eslint, stylelint, tsconfig, a *ignore file) that the canon does not
 //                   derive and the design-truths manifest does not allow FOR THAT FILE;
-//   threshold       a coverage target or jest threshold below the canon's per-file floor (knowledge/sonar-gate.yaml, owner 2026-11-25), a threshold
+//   threshold       a coverage target or jest threshold below the canon's per-file floor (knowledge/sonar-gate.yaml), a threshold
 //                   above 0, a gate limit looser than the manifest's;
 //   setting         a switch that relaxes a gate (`require_ci_to_pass: false`, `informational: true`, `passWithNoTests`, `requireCi: false`) that the
 //                   manifest does not allow;
@@ -207,7 +207,7 @@ function boundOf(table: Record<string, number> | undefined, path: readonly strin
 /**
  * The gate limits of the file the manifest names (the Sonar gate): a floor lowered or a ceiling raised against the manifest's numbers. A number is
  * known by its key path in the block YAML (the keys of the lines above it, by indentation), so one key name carries its own bound in each place
- * (the coverage tiers, owner 2026-11-25: `tiers.A.lines` 85, `tiers.C.lines` 60; `newCode.coverage.minPercent` 80, `overall.coverage.minPercent` 50).
+ * (the coverage tiers: `tiers.A.lines` 85, `tiers.C.lines` 60; `newCode.coverage.minPercent` 80, `overall.coverage.minPercent` 50).
  */
 function limitFindings(file: string, text: string, limits: TruthsDocument): LooseningFinding[] {
   const found: LooseningFinding[] = [];

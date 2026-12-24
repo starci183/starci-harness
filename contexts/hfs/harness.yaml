@@ -25,7 +25,7 @@ slots:
       - "**/{.env,*.env}.example"
     presence: forbidden
     holds: an env or secret file; secrets stay on the machine, read only by the CLI's secret loader for the keys secretKeys lists
-    rule: policy/security.yaml neverRead; .gitignore
+    rule: contexts/checks/security.yaml neverRead; .gitignore
   - id: never.examples
     path: "**/examples/"
     presence: forbidden
@@ -49,8 +49,7 @@ slots:
       - "packages/grammar/tsconfig.{specs,spec,test,tests}.json"
     presence: forbidden
     holds: >-
-      a spec, test, snapshot, test folder or test-runner config in the Grammar package, with no exception. The owner, 2026-11-26:
-      "xóa tests grammars và ghi rules chặt vì useless". A Grammar change is proven by its code, its stories, its contract row and
+      a spec, test, snapshot, test folder or test-runner config in the Grammar package, with no exception. A Grammar change is proven by its code, its stories, its contract row and
       its family context, read in review
     rule: contexts/ui/proof.md GRAMMAR-NO-TESTS
   - id: never.grammar-shots
@@ -60,8 +59,7 @@ slots:
       - "packages/grammar/**/{shoot,shots,screenshot,screenshots}.{ts,mts,cts,js,mjs,cjs}"
     presence: forbidden
     holds: >-
-      a screenshot of the Grammar, a folder of them or a script that takes them, with no exception. The owner, 2026-11-26:
-      "Grammar chụp hình làm gì code ra story dc r? Đọc code là dc mà? Bỏ vụ chụp hình đi, xoá luôn". The proof of a Grammar
+      a screenshot of the Grammar, a folder of them or a script that takes them, with no exception. The proof of a Grammar
       change is its code and its stories, read in review
     rule: contexts/ui/proof.md GRAMMAR-NO-TESTS
   - id: never.cli-js
@@ -105,10 +103,10 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            add.ts, alerts.test.ts, alerts.ts, artifact.ts, audit.ts, check.ts, ci.ts, coverage.ts, data.ts, db-job.test.ts, db.ts, desktop.ts,
-            emit.ts, fast-check.test.ts, fast-check.ts, hfs-command-runner.test.ts, hfs-modules.d.ts, hfs.ts, info.ts, input-bounds.ts,
-            master-plan.ts, push.test.ts, push.ts, release-auto.test.ts, release-auto.ts, release.ts, scaffold.ts, secret.ts, shape.ts, skew.test.ts,
-            skew.ts, slot.ts, stack.ts, stacks.ts, ui-audit.ts, world.ts
+            add.ts, alerts.test.ts, alerts.ts, artifact.ts, audit.ts, check.ts, ci.ts, coverage.ts, data.ts, db-job.test.ts, db.ts, desktop.ts, emit.ts,
+            fast-check.test.ts, fast-check.ts, hfs-command-runner.test.ts, hfs-modules.d.ts, hfs.ts, input-bounds.ts, push.test.ts, push.ts,
+            release-auto.test.ts, release-auto.ts, release.ts, scaffold.ts, secret.ts, shape.ts, skew.test.ts, skew.ts, slot.ts, stack.ts, ui-audit.ts,
+            world.ts
           ]
       - path: cli/src/core/check/
         until: "2027-01-31"
@@ -116,10 +114,9 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            base-findings.ts, canon.ts, ci-evidence.test.ts, ci-evidence.ts, ci.test.ts, ci.ts, cli-pins.ts, code-text.ts, config-extends.ts,
-            esm-dist.test.ts, esm-dist.ts, exceptions.ts, heavy-sites.ts, lint.ts, loosening-scan.ts, loosening.ts, markers.ts, pins.ts,
-            publish-shape.ts, run.ts, scope.ts, secrets-scan.ts, secrets.ts, shape-grammar-tests.test.ts, shape-manifest.ts, shape-scan.ts, shape.ts,
-            sonar-properties.ts, sonar-scope.ts, tree-files.ts, tsconfigs.test.ts, typecheck-incremental.test.ts, workspace-deps.ts
+            ci-evidence.test.ts, ci-evidence.ts, ci.test.ts, ci.ts, cli-pins.ts, code-text.ts, esm-dist.test.ts, esm-dist.ts, exceptions.ts, heavy-sites.ts,
+            loosening-scan.ts, loosening.ts, markers.ts, pins.ts, publish-shape.ts, secrets-scan.ts, secrets.ts, shape-grammar-tests.test.ts,
+            shape-manifest.ts, shape-scan.ts, shape.ts, sonar-properties.ts, sonar-scope.ts, tree-files.ts, tsconfigs.test.ts, workspace-deps.ts
           ]
       - path: cli/src/core/config/
         until: "2027-01-31"
@@ -127,8 +124,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            defaults.ts, get.ts, host-settings.ts, init.ts, list.ts, ops.ts, policy-gate.test.ts, policy.ts, runtime-config.ts, secret-env.test.ts,
-            secret-env.ts, set.ts, settings.test.ts, settings.ts
+            defaults.ts, host-settings.ts, infra.ts, init.ts, policy-gate.test.ts, policy.ts, runtime-config.ts, secret-env.test.ts, secret-env.ts, set.ts,
+            settings.test.ts, settings.ts
           ]
       - path: cli/src/core/connect/
         until: "2027-01-31"
@@ -145,8 +142,8 @@ slots:
         files:
           [
             anatomy-cwd.test.ts, anatomy-gate.test.ts, anatomy-gate.ts, anatomy-render.ts, anatomy.ts, anchors-parse.ts, anchors-verb.ts, anchors.ts,
-            capability-owners.test.ts, capability-owners.ts, index-render.ts, knowledge-gates.test.ts, knowledge-gates.ts, search-build.ts,
-            search-corpus.ts, search-embed.ts, search-eval.json, search-index.ts, search-rank.ts, search.ts, sectioned-docs.ts, sections-render.ts
+            capability-owners.test.ts, capability-owners.ts, knowledge-gates.test.ts, knowledge-gates.ts, search-build.ts, search-corpus.ts, search-embed.ts,
+            search-eval.json, search-index.test.ts, search-index.ts, search-rank.ts, search.ts, sectioned-docs.ts, sections-render.ts
           ]
       - path: cli/src/core/data/
         until: "2027-01-31"
@@ -162,8 +159,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            install-cache.ts, install-guard.test.ts, install-guard.ts, install-janitor.test.ts, install-janitor.ts, pinned-hfs.ts, place-chunk.ts,
-            place-worker.ts, prepare-tree.ts, shared-install.test.ts, shared-install.ts
+            install-cache.ts, install-guard.test.ts, install-guard.ts, install-janitor.test.ts, install-janitor.ts, place-chunk.ts, place-worker.ts,
+            prepare-tree.ts, shared-install.test.ts, shared-install.ts
           ]
       - path: cli/src/core/deps/
         until: "2027-01-31"
@@ -171,10 +168,10 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            app-publishes.test.ts, app-publishes.ts, dev-local.test.ts, dev-local.ts, local-registry.test.ts,
-            local-registry.ts, lock-integrity.ts, lockfile.ts, npm-copy.ts, pack-stamped.test.ts, pack-stamped.ts, packages.test.ts, packages.ts,
-            peer-line.test.ts, peer-line.ts, pin-data.test.ts, publish-pins.test.ts, publish-pins.ts, push-gate.ts, same-version.test.ts,
-            tarball.test.ts, tarball.ts, workspace-pins.ts
+            app-publishes.test.ts, app-publishes.ts, dev-local.test.ts, dev-local.ts, local-registry.test.ts, local-registry.ts, lock-integrity.ts,
+            lockfile.ts, npm-copy.ts, pack-loads.test.ts, pack-loads.ts, pack-stamped.test.ts, pack-stamped.ts, packages.test.ts, packages.ts,
+            peer-line.test.ts, peer-line.ts, pin-data.test.ts, publish-pins.test.ts, publish-pins.ts, push-gate.ts, same-version.test.ts, tarball.test.ts,
+            tarball.ts, workspace-pins.ts
           ]
       - path: cli/src/core/dev/
         until: "2027-01-31"
@@ -182,8 +179,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            declared.test.ts, declared.ts, promote.test.ts, promote.ts, safe-install.ts, smoke.test.ts, smoke.ts, stack-stop.ts, stage.test.ts,
-            stage.ts, sync-lock.ts, sync-runner.test.ts, sync-runner.ts, sync.test.ts, sync.ts
+            declared.test.ts, declared.ts, promote.test.ts, promote.ts, safe-install.ts, smoke.test.ts, smoke.ts, stack-stop.ts, stage.test.ts, stage.ts,
+            sync-lock.ts, sync-runner.test.ts, sync-runner.ts, sync.test.ts, sync.ts
           ]
       - path: cli/src/core/dna/
         until: "2027-01-31"
@@ -207,24 +204,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            catalog-test.ts, catalog.test.ts, catalog.ts, edge.ts, host-config.test.ts, host.ts, mirror.test.ts, model.ts, probe.ts,
-            registry-backups.test.ts, schema.ts, sso.test.ts, sso.ts
-          ]
-      - path: cli/src/core/host-config/fixtures/
-        until: "2027-01-31"
-        owner: the move of cli/src/core
-        why: moves to its place after nivoos v0.0.47, in one lane
-        files:
-          [
-            box-1.yaml
-          ]
-      - path: cli/src/core/host-config/providers/
-        until: "2027-01-31"
-        owner: the move of cli/src/core
-        why: moves to its place after nivoos v0.0.47, in one lane
-        files:
-          [
-            catalog.ts, docker.ts, index.ts, k3s.ts, libvirt.ts, monitor.ts
+            catalog.test.ts, catalog.ts
           ]
       - path: cli/src/core/host/
         until: "2027-01-31"
@@ -232,8 +212,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            backup.ts, catalog.ts, config.ts, doctor.ts, down.ts, guard.ts, install.ts, load.ts, machine.ts, runners.ts, status.ts, uninstall.ts,
-            up.ts
+            backup.ts, doctor.ts, down.ts, guard.ts, install.ts, machine.ts, runners.ts, uninstall.ts, up.ts
           ]
       - path: cli/src/core/hotfix/
         until: "2027-01-31"
@@ -249,10 +228,9 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            alerts.ts, app-placement.ts, buildkit.test.ts, buildkit.ts, ci.test.ts, cloudflare.ts, drift.ts, fleet.ts, install.test.ts, install.ts,
-            local.ts, login.test.ts, monitor-ingest.test.ts, monitor-ingest.ts, monitor.test.ts, monitor.ts, placement-files.ts,
-            placement-plan.test.ts, placement-plan.ts, plan.ts, policy.ts, probe.ts, runner.test.ts, runner.ts, sealed.ts, services.ts, spec.test.ts,
-            spec.ts, ssh.ts, vps.test.ts
+            alerts.ts, app-placement.ts, buildkit.test.ts, buildkit.ts, ci.test.ts, cloudflare.ts, drift.ts, fleet.ts, install.test.ts, install.ts, local.ts,
+            login.test.ts, monitor-ingest.test.ts, monitor-ingest.ts, monitor.test.ts, monitor.ts, placement-files.ts, placement-plan.test.ts,
+            placement-plan.ts, plan.ts, policy.ts, probe.ts, runner.test.ts, runner.ts, sealed.ts, services.ts, spec.test.ts, spec.ts, ssh.ts, vps.test.ts
           ]
       - path: cli/src/core/infra/monitor-bot/
         until: "2027-01-31"
@@ -260,8 +238,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            alerting.ts, bot.ts, clients.ts, commands.ts, config.ts, handlers.ts, json.ts, main.ts, monitor-bot.test.ts, owners.ts, queries.ts,
-            render.ts, schedule.ts, telegram.ts
+            alerting.ts, bot.ts, clients.ts, commands.ts, config.ts, handlers.ts, json.ts, main.ts, monitor-bot.test.ts, owners.ts, queries.ts, render.ts,
+            schedule.ts, telegram.ts
           ]
       - path: cli/src/core/integration/
         until: "2027-01-31"
@@ -269,7 +247,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            dev-ci-watch.test.ts, dev-ci-watch.ts, release-notices.test.ts, release-notices.ts, telegram-bridge.ts, telegram.ts
+            dev-ci-run.ts, dev-ci-watch.test.ts, dev-ci-watch.ts, release-notices.test.ts, release-notices.ts, telegram-bridge.ts, telegram.ts
           ]
       - path: cli/src/core/landing/
         until: "2027-01-31"
@@ -278,7 +256,8 @@ slots:
         files:
           [
             changelog-union.test.ts, land-cleanup.test.ts, land-cleanup.ts, land-profile.test.ts, land-profile.ts, land.ts, lane-fast-forward.test.ts,
-            lane-fast-forward.ts, lane-generated.test.ts, lane-generated.ts, lane-install.ts, lane-state.ts, supersede.test.ts, supersede.ts
+            lane-fast-forward.ts, lane-generated.test.ts, lane-generated.ts, lane-install.test.ts, lane-install.ts, lane-state.ts, supersede.test.ts,
+            supersede.ts
           ]
       - path: cli/src/core/lane/
         until: "2027-01-31"
@@ -286,9 +265,9 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            batch-plan.test.ts, batch-plan.ts, batch.test.ts, batch.ts, ci-watch.ts, gate-merge.test.ts, gate.ts, hooks.ts, into.ts,
-            land-direct.test.ts, land-direct.ts, prune-installs.ts, raise-pins.test.ts, raise-pins.ts, remove.ts, status.ts, version-gate.test.ts,
-            version-gate.ts
+            batch-plan.test.ts, batch-plan.ts, batch.test.ts, batch.ts, ci-watch.ts, gate-merge.test.ts, gate.ts, holder.ts, hooks.ts, into.ts,
+            land-direct.test.ts, land-direct.ts, prune-installs.ts, raise-pins.test.ts, raise-pins.ts, remove.ts, run-argv.test.ts, run-argv.ts,
+            version-gate.test.ts, version-gate.ts
           ]
       - path: cli/src/core/ops/
         until: "2027-01-31"
@@ -306,21 +285,13 @@ slots:
           [
             exec.ts
           ]
-      - path: cli/src/core/pkg/
-        until: "2027-01-31"
-        owner: the move of cli/src/core
-        why: moves to its place after nivoos v0.0.47, in one lane
-        files:
-          [
-            branch.ts, edit.ts, handoff.ts, test.ts
-          ]
       - path: cli/src/core/quality/
         until: "2027-01-31"
         owner: the move of cli/src/core
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            a08-enforcement.test.ts, dna.test.ts, dna.ts, master-plan.ts, rule-book.ts
+            a08-enforcement.test.ts, dna.test.ts, dna.ts, rule-book.ts
           ]
       - path: cli/src/core/release/
         until: "2027-01-31"
@@ -329,10 +300,9 @@ slots:
         files:
           [
             affected-follow.test.ts, affected.test.ts, affected.ts, back-merge-step.ts, back-merge.test.ts, back-merge.ts, check-cache.test.ts,
-            check-cache.ts, check-rename.test.ts, cut-from.test.ts, cut.ts, gate-selection.test.ts, gate.test.ts, gate.ts, grammar-proof.ts,
-            harness-checkout.ts, package-choice.ts, peer-range.test.ts, peer-range.ts, pin-range.ts, pin-served.test.ts, pin-served.ts,
-            promote.test.ts, promote.ts, publish-judge.test.ts, publish-judge.ts, publish-shape.test.ts, publish-shape.ts, publish-tarballs.test.ts,
-            publish-workflow.test.ts, publish.ts, push-gate.test.ts, push-gate.ts, push.ts
+            check-cache.ts, gate-selection.test.ts, gate.test.ts, gate.ts, grammar-proof.ts, peer-range.test.ts, peer-range.ts, pin-range.ts,
+            pin-served.test.ts, pin-served.ts, promote.test.ts, promote.ts, publish-judge.test.ts, publish-judge.ts, publish-shape.test.ts, publish-shape.ts,
+            publish-tarballs.test.ts, publish-workflow.test.ts, publish.ts, push-gate.test.ts, push-gate.ts, push.ts
           ]
       - path: cli/src/core/resources/
         until: "2027-01-31"
@@ -340,8 +310,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            disk-warning.test.ts, disk-warning.ts, memory-plan.test.ts, memory-plan.ts, retention.ts, slot-store.ts, slots.test.ts, slots.ts,
-            store.test.ts
+            disk-warning.test.ts, disk-warning.ts, lanes.ts, lock-store.ts, locks.test.ts, locks.ts, memory-plan.test.ts, memory-plan.ts, store.test.ts
           ]
       - path: cli/src/core/services/
         until: "2027-01-31"
@@ -350,16 +319,8 @@ slots:
         files:
           [
             backup-pull.test.ts, backup-pull.ts, docker-janitor.test.ts, docker-janitor.ts, fleet-ops.test.ts, host-compose.ts, host-drift.test.ts,
-            host-holders.ts, host-machine.ts, host-needs.ts, host-restart.test.ts, host-restart.ts, host-roles.test.ts, host-roles.ts,
-            host-schedule.ts, host.test.ts, host.ts, machines.ts, os-exec.test.ts, os-exec.ts, wsl-config.test.ts, wsl-config.ts
-          ]
-      - path: cli/src/core/slot/
-        until: "2027-01-31"
-        owner: the move of cli/src/core
-        why: moves to its place after nivoos v0.0.47, in one lane
-        files:
-          [
-            holder.ts, kill.ts, list.ts, prune.ts, release.ts, run.test.ts, run.ts, take.ts
+            host-machine.ts, host-needs.ts, host-roles.test.ts, host-roles.ts, host-schedule.ts, host.test.ts, host.ts, machines.ts, os-exec.test.ts,
+            os-exec.ts, wsl-config.test.ts, wsl-config.ts
           ]
       - path: cli/src/core/state/
         until: "2027-01-31"
@@ -383,7 +344,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            check-reuse.ts, clean-verify.ts, coverage-scope.ts, custody.ts, run-checks.ts, uat-preamble.ts, uat.ts
+            coverage-scope.ts, custody.ts, run-checks.ts, uat-preamble.ts, uat.ts
           ]
       - path: cli/src/core/uat/
         until: "2027-01-31"
@@ -399,8 +360,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            access.ts, act.ts, build-key.ts, ci.ts, domain.ts, exec.test.ts, exec.ts, install.ts, machines.ts, monitor.ts, placement.ts, read.ts,
-            seal.test.ts, seal.ts, service.ts, shared.ts
+            access.ts, act.ts, build-key.ts, domain.ts, exec.test.ts, exec.ts, install.ts, machines.ts, placement.ts, read.ts, seal.test.ts, seal.ts,
+            shared.ts
           ]
       - path: cli/src/core/worktree/
         until: "2027-01-31"
@@ -408,9 +369,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            gc.ts, lock-liveness.test.ts, reap.ts, remove-lock.ts, temp-reap.test.ts, temp-reap.ts, worktree-busy.ts, worktree-gc.test.ts,
-            worktree-gc.ts, worktree-preserve.ts, worktree-remove.test.ts, worktree-remove.ts, worktree-turn.test.ts, worktree-turn.ts,
-            worktree.test.ts, worktree.ts
+            gc.ts, lock-liveness.test.ts, reap.ts, remove-lock.ts, temp-reap.test.ts, temp-reap.ts, worktree-busy.ts, worktree-gc.test.ts, worktree-gc.ts,
+            worktree-preserve.ts, worktree-remove.test.ts, worktree-remove.ts, worktree-turn.test.ts, worktree-turn.ts, worktree.test.ts, worktree.ts
           ]
     holds: a file of the CLI in core/, which is being emptied; a command goes to command/<group>/ and what several groups use to shared/
     rule: contexts/harness/cli.md HARNESS-CLI-1
@@ -458,8 +418,9 @@ slots:
       - "packages/*/runtime/engine/yaml.mjs"
       # generated modules
       - "packages/**/*.generated.*"
-      # the lint bundles' runtime copies: runtime/bundle.json names each file, generated from hfs's build output or kept as its own
-      - "packages/{eslint-canon-be,eslint-canon-fe,eslint-grammar}/runtime/**"
+      # the runtime files the two app canons own (the slot packages.lint-runtime lists each file)
+      - "packages/{eslint-canon-be,eslint-canon-fe}/runtime/scripts/{api/git/recorded-lines,hfs/project-graph,hfs/project-rule,lib/jsdoc,lib/line-count,lib/sonar-syntax-rules,lib/sonar-way}.mjs"
+      - "packages/eslint-canon-fe/runtime/scripts/lib/next-contract.mjs"
     presence: forbidden
     holds: hand-written JavaScript or hand-written declarations in a package; a package is TypeScript in src/ built to dist/
     rule: every package is TypeScript source built to JavaScript
@@ -478,7 +439,7 @@ slots:
   - id: root.contributing
     path: CONTRIBUTING.md
     presence: required
-    holds: the contribution laws CONTRIB-1 to CONTRIB-20
+    holds: the contribution laws (every CONTRIB id) and the pointer to contexts/update/
     rule: CONTRIB-4
   - id: root.license
     path: LICENSE
@@ -512,16 +473,17 @@ slots:
     requires:
       - .config.example/secret.env.example
       - .config.example/settings.example.yaml
-      - .config.example/slots.yaml
+      - .config.example/lanes.yaml
       - .config.example/heavy.yaml
-      - .config.example/retention.yaml
-    holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, and the default limits of heavy work, of the lane slots and of the kept history
-    rule: policy/security.yaml secretKeys; contexts/harness/host.md "Host settings"
+      - .config.example/telegram.yaml
+      - .config.example/vps/server.example.yaml
+    holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, the default limits of heavy work, where the lanes lie with what is cleaned up after them, the Telegram channel and an example server file
+    rule: contexts/checks/security.yaml secretKeys; contexts/harness/host.md "Host settings"
   - id: root.sonar
     path: sonar-project.properties
     presence: optional
     holds: the Sonar scope of the repository
-    rule: policy/quality.yaml ci.sonar-new-code
+    rule: contexts/checks/quality.yaml sonarNewCode
   - id: github.ci
     path: ".github/workflows/ci.yml"
     presence: required
@@ -530,7 +492,7 @@ slots:
   - id: github.scripts
     path: [".github/scripts/*.mts", ".github/scripts/tsconfig.json"]
     presence: optional
-    holds: scripts a CI job runs (the publish gate that picks the packages whose own jobs are green), typechecked by their own tsconfig
+    holds: scripts a CI job runs (the publish gate that picks the packages whose own jobs are green) and the preload of every spec run (spec-temp.mts), typechecked by their own tsconfig
     rule: CONTRIB-20
   - id: github.actions
     path: ".github/actions/*/action.yml"
@@ -550,7 +512,7 @@ slots:
 
   # --- the committed check cache of the harness itself
   - id: cache.check
-    path: ".cache/check/{build,types,declarations,bundles,lint,test}/*.jsonl"
+    path: ".cache/check/{build,types,declarations,lint,test}/*.jsonl"
     presence: optional
     holds: the harness check cache, one green verdict per CI node (a package or the CLI) and step under its content key, written by `starci check` and committed by `lane gate --push`; reused by the lane gate, the full gate and CI's plan, proved nightly by cache-verify.yml
     rule: contexts/harness/check-cache.md
@@ -577,7 +539,7 @@ slots:
     path: charts/README.md
     presence: optional
     holds: which shared charts exist, the rules every chart holds (Bitnami common, one replica, existing secrets only), how they are tested and published
-    rule: charts/README.md; contexts/project/edition.md
+    rule: charts/README.md; contexts/project/production.md
   - id: charts.config
     path: "charts/{charts.json,ct.yaml}"
     presence: optional
@@ -602,85 +564,81 @@ slots:
     rule: CONTRIB-10 general checks only
   - id: contexts.knowledge
     path: "contexts/**/*.{md,yaml,html}"
+    presence: required
+    requires:
+      - contexts/checks/README.md
+      - contexts/checks/loosening.yaml
+      - contexts/checks/quality.yaml
+      - contexts/checks/security.yaml
+      - contexts/checks/uat.yaml
+      - contexts/authority/hotfix.yaml
+    holds: every piece of knowledge an agent loads (harness, authority, checks, hfs, code, ui, grammar, stack, project), product-agnostic, and the data the CLI validates beside it (profiles, banned markers, the secret scan, the UAT and hotfix bounds)
+    rule: CONTRIB-4; CONTRIB-9; CONTRIB-11
+  - id: contexts.model-page-pictures
+    path: "contexts/grammar/*/pages/*.webp"
     presence: optional
-    holds: every piece of knowledge an agent loads (harness, hfs, code, ui, grammar, stack, project), product-agnostic
-    rule: CONTRIB-4
-  - id: misc.know-how
-    path: "misc/*.md"
-    presence: optional
-    holds: know-how for work that is neither code nor the harness (filming a product demo and the like), indexed by misc/README.md and read on demand from AGENTS.md "Misc work"
-    rule: AGENTS.md "Misc work"
+    holds: the pictures of a family's whole model pages, linked from its layout page; teaching material, never proof of a Grammar change
+    rule: contexts/ui/proof.md GRAMMAR-NO-TESTS
 
-  # --- machine rules: ops/ and policy/
-  - id: ops.map
-    path: ops/README.md
+  # --- machine rules: infra/ and the data of contexts/
+  - id: infra.roles
+    path: infra/roles.yaml
     presence: required
-    holds: the map of ops/, the router's steps, failure classes and their accounting
-    rule: CONTRIB-4
-  - id: ops.data
-    path: "ops/*.yaml"
-    presence: required
-    requires:
-      - ops/checks.yaml
-      - ops/host.yaml
-      - ops/uat.yaml
-      - ops/telegram.yaml
-    holds: check presets, routes, lanes, the host, the uat image and the Telegram channel, as data the CLI validates
+    holds: the roles a machine can host and the services each turns on, as data cli/src/core/services/host-roles.ts validates
     rule: CONTRIB-9 data is data
-  - id: ops.host-services
-    path: "ops/host/**"
+  - id: infra.catalog
+    path: "infra/catalog/*.yaml"
     presence: optional
-    holds: the compose files of the host stack ops/host.yaml declares in ops/host/stack (Sonar, its database, the tunnel, the local npm registry and its config), as data the host verbs run
+    holds: the addon catalog of a server, one file per category (schema starci/host-catalog), as data cli/src/core/host-config/catalog.ts validates
     rule: CONTRIB-9 data is data
-  - id: ops.host-catalog
+  - id: infra.host-services
+    path: infra/host/services.yaml
+    presence: required
+    holds: the services of this machine (liveness, start, stop, schedule), as data the host verbs run
+    rule: CONTRIB-9 data is data
+  - id: infra.host-stack
+    path: "infra/host/stack/**"
+    presence: optional
+    holds: the compose files of the host stack infra/host/services.yaml declares (Sonar, its database, the tunnel, the local npm registry and its config, the embeddings gate), as data the host verbs run
+    rule: CONTRIB-9 data is data
+  - id: infra.vps-policy
+    path: infra/vps/policy.yaml
+    presence: required
+    holds: the managed VPS policy; real server declarations and sealed envelopes live only in the private .config/vps/ folder
+    rule: CONTRIB-9 data is data
+  - id: infra.vps-monitor
+    path: "infra/vps/monitor/**"
+    presence: optional
+    holds: the shared monitoring stack of a managed VPS (components.yaml with each component's toggle, pin, limits and retention, and the Prometheus, Alertmanager, Loki, Alloy, Tempo, Pyroscope, blackbox and Grafana provisioning files), as data `starci vps up` renders and deploys
+    rule: CONTRIB-9 data is data
+  - id: infra.vps-ci
+    path: "infra/vps/ci/**"
+    presence: optional
+    holds: the CI stack of a managed VPS that hosts the role ci (components.yaml in the monitoring components' shape, and the shared Jenkins's configuration as code and pinned plugin list), a stack of its own beside the monitoring stack, as data `starci vps up` renders and deploys
+    rule: CONTRIB-9 data is data
+  - id: infra.vps-services
+    path: "infra/vps/services/**"
+    presence: optional
+    holds: the catalog of opt-in shared services of a managed VPS, one folder per service (components.yaml with its stack, network, key, pinned model variants and each component's toggle, pin, limits, rollout and retention, and the config files it mounts, the embeddings gate's Caddyfile first), as data `starci vps up` renders and deploys; and the host-compose service buildkit (service.yaml, compose.yaml and buildkitd.toml of the rootless remote BuildKit the host roles deploy)
+    rule: CONTRIB-9 data is data
+  - id: policy.cli-exceptions
+    path: "policy/cli.yaml"
+    presence: required
+    holds: the commands that break the CLI's structure today, by rule, until a date
+    rule: contexts/harness/cli.md
+
+  # --- the exams of the harness: evals/
+  - id: evals.sets
     path:
-      - ops/host-config/README.md
-      - "ops/host-config/catalog/*.yaml"
+      - "evals/pick/{README.md,*.yaml}"
+      - "evals/screens/README.md"
+      - "evals/screens/{open,held}/questions.yaml"
+      - "evals/screens/{open,held}/answers/*.yaml"
+      - "evals/screens/eyes/*.yaml"
+      - "evals/screens/eyes/pictures/*.png"
     presence: optional
-    holds: the addon catalog of host files, one file per category (schema starci/host-catalog) and its README, as data cli/src/core/host-config/catalog.ts validates
-    rule: CONTRIB-9 data is data
-  - id: ops.vps-example
-    path: ops/vps/server.example.yaml
-    presence: required
-    holds: the example server file of the managed VPS policy ops/vps.yaml declares; real server declarations and sealed envelopes live only in the private .config/vps/ folder
-    rule: CONTRIB-9 data is data
-  - id: ops.vps-recipients
-    path: "ops/vps/recipients.yaml"
-    presence: required
-    holds: the public age recipients of every app's sealed members (the harness recipient for dev, each managed VPS's server and backup recipient for the environments it serves; public halves only), owned here and shipped to @starci/hfs as knowledge/hfs/sops-recipients.yaml for R451
-    rule: CONTRIB-9 data is data
-  - id: ops.vps-monitor
-    path: "ops/vps/monitor/**"
-    presence: optional
-    holds: the shared monitoring stack of a managed VPS (components.yaml with each component's toggle, pin, limits and retention, and the Prometheus, Alertmanager, Loki, Alloy, Tempo, Pyroscope, blackbox and Grafana provisioning files), as data `starci vps monitor up` renders and deploys
-    rule: CONTRIB-9 data is data
-  - id: ops.vps-ci
-    path: "ops/vps/ci/**"
-    presence: optional
-    holds: the CI stack of a managed VPS that hosts the role ci (components.yaml in the monitoring components' shape, and the shared Jenkins's configuration as code and pinned plugin list), a stack of its own beside the monitoring stack, as data `starci vps ci up` renders and deploys
-    rule: CONTRIB-9 data is data
-  - id: ops.vps-services
-    path: "ops/vps/services/**"
-    presence: optional
-    holds: the catalog of opt-in shared services of a managed VPS, one folder per service (components.yaml with its stack, network, key, pinned model variants and each component's toggle, pin, limits, rollout and retention, and the config files it mounts, the embeddings gate's Caddyfile first), as data `starci vps service up` renders and deploys; and the host-compose service buildkit (service.yaml, compose.yaml and buildkitd.toml of the rootless remote BuildKit the host roles deploy)
-    rule: CONTRIB-9 data is data
-  - id: ops.readme
-    path: "ops/README.md"
-    presence: required
-    holds: the operations policy index
-    rule: CONTRIB-9
-  - id: policy.rules
-    path: "policy/{README.md,*.yaml}"
-    presence: required
-    requires:
-      - policy/README.md
-      - policy/canon.yaml
-      - policy/cli.yaml
-      - policy/loosening.yaml
-      - policy/quality.yaml
-      - policy/security.yaml
-    holds: gate tiers, profiles, overlays, banned markers, the secret scan, the canon packages per stack and the business identifiers the tree never holds
-    rule: CONTRIB-9; CONTRIB-11
+    holds: requests, accepted answers and pictures that measure whether an agent who reads contexts/ picks the right shape; no package ships them and no rule quotes them
+    rule: evals/screens/README.md
 
   # --- the one CLI: cli/
   - id: cli.package
@@ -758,7 +716,7 @@ slots:
     rule: every package is TypeScript source built to JavaScript
   - id: packages.hfs-source
     path:
-      - "packages/hfs/{audit,cache,ci,coverage,data,db,desktop,emit,lint,release,report,scaffold,scripts,stack,sync,uiaudit}/**/*.{mts,cts}"
+      - "packages/hfs/{audit,cache,ci,coverage,data,db,desktop,emit,lint,managed,release,scaffold,scripts,stack,uiaudit}/**/*.{mts,cts}"
       - packages/hfs/src/main.mts
       - packages/hfs/vendor-types.d.mts
     presence: optional
@@ -782,9 +740,18 @@ slots:
     presence: optional
     holds: a package's tests kept apart from src/ (ai-router)
     rule: CONTRIB-2
+  - id: packages.lint-runtime
+    path:
+      - "packages/{eslint-canon-be,eslint-canon-fe}/runtime/packages/hfs/templates/app/package-scripts/package.json"
+      - "packages/{eslint-canon-be,eslint-canon-fe}/runtime/scripts/{api/git/recorded-lines,hfs/project-graph,hfs/project-rule,lib/jsdoc,lib/line-count,lib/sonar-syntax-rules,lib/sonar-way}.mjs"
+      - "packages/eslint-canon-fe/runtime/scripts/lib/next-contract.mjs"
+    presence: optional
+    holds: the files a lint package ships under runtime/ and owns; a file there that this list does not name has no slot
+    rule: CONTRIB-4 one owner per fact
+
   - id: packages.generated
     path:
-      - "packages/<name>/runtime/"
+      - "packages/hfs/runtime/"
       - "packages/<name>/**/*.generated.*"
     presence: optional
     generated:
@@ -824,7 +791,7 @@ slots:
 
   # --- skills
   - id: skills.skill
-    path: "skills/<skill>/{SKILL.md,references/*.md,agents/*.yaml,kit/*.{css,mjs}}"
+    path: "skills/<skill>/{SKILL.md,references/*.md,kit/*.{css,mjs}}"
     presence: required
     per: "skills/<skill>/"
     requires:

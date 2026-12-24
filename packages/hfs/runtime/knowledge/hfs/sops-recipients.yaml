@@ -1,8 +1,8 @@
 # The public age recipients of the owner's apps and fleet. PUBLIC HALVES ONLY: an `age1...` recipient is the public
 # half of an age key, safe in this public repository; a private key (AGE-SECRET-KEY-1...) never enters any tracked file.
 #
-# This file is the owner of the recipients; @starci/hfs ships an equal copy (packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml, kept equal by
-# packages/hfs/src/sops-recipients.spec.mts) so `starci app check` judges every app the same on any machine, with or without a key.
+# This file is the one owner of the recipients. @starci/hfs ships it, so `starci app check` judges every app the same on any machine, with or
+# without a key; the fleet verbs of the CLI read it from the harness checkout (else from the installed @starci/hfs).
 #
 #   dev         the harness recipient alone: the public half of SOPS_AGE_KEY in the harness secret.env. Every app's dev rule names it and
 #               nothing else; there is no app-only identity.

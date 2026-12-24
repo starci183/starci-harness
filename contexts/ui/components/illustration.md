@@ -7,15 +7,11 @@ Draw decorative and generated character (mascot) art: it says nothing the words 
 
 ## Choose
 
-Choice `illustration.choose.place`: where decorative or character art may stand. The first row that applies wins.
+Which component: [pick/recognise/illustration.place](../pick/recognise/illustration.place.yaml) `illustration.choose.place`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| character | the art is the product's generated character (first-run wizard, split sign-in, a 404 or a 500) | `Illustration` with `fit="contain"` (transparent ground, no plate) and non-empty `assetSlot` provenance, in an `EntryFrame` `artwork`, a page-level `EmptyNotice`, or a bounded layout track | R338, R339 (`starci-grammar/illustration-asset-slot-required`) |
-| page state | the not-found page (404) or the server failure (500), and no other state | the `illustration` of an `EmptyNotice` with `scope="page"` and `systemPage` ([empty-state](empty-state.md)) | type: only with `systemPage` |
-| hero | a landing hero or a split screen gives the art its own half | `Illustration` beside the headline (a `Grid kind="pair"` trailing), or in the `artwork` of an `EntryFrame` with `ratio="fill"` | judgement |
-| banner | a strip across a marketing page | `Illustration` with `ratio="21:9"` and a `compact` crop | judgement |
-| else | anywhere inside a working page (a section, a list, a table, a panel) | none: a working page carries no art (DISCIPLINE-3) | DISCIPLINE-3 |
+The product's generated character (a first-run wizard, a split sign-in, a 404 or a 500) stands with `fit="contain"` on a transparent ground with no plate, in an `EntryFrame` `artwork`, a page-level `EmptyNotice` or a bounded layout track,
+and names its provenance in a non-empty `assetSlot` (R338, R339). A 404 and a 500 are the only empty states with art ([empty-state](empty-state.md)). A working page carries none (DISCIPLINE-3).
+Art beside a headline stands a section step (24) from it.
 
 Choice `illustration.choose.ratio`: `1:1` or `4:3` for art beside a headline, `16:9` or `21:9` for a band, `fill` for art that takes the whole box
 of its host. A crop that differs on a phone (a wide band becomes a taller picture) is `compact`: another file and, when its shape differs,

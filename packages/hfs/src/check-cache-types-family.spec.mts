@@ -174,7 +174,7 @@ test('the .tsbuildinfo goes to the untracked tool cache, one file per program, a
   assert.doesNotThrow(() => tsBuildInfoPath('/home/cache/app-check', '/work/app', BE));
 });
 
-test('a tsc that did not complete stores nothing, a program whose files changed during the run stores nothing, and --full ignores the records', async () => {
+test('a tsc that did not complete stores nothing, a program whose files changed during the run stores nothing, and --fresh ignores the records', async () => {
   const h = harness();
   const first = await runOnce(h, files(), []);
   h.outcomes['be'] = { status: 1, output: 'Segmentation fault\n', files: [] };

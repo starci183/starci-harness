@@ -1,5 +1,5 @@
-import { STEP_PILL } from "../StepCard.js"
-import { hasTopChip, type StepSlotSlots } from "./state.js"
+import { STEP_PILL } from "../stepCardSize.js"
+import { hasTopChip, type StepSlotSlots } from "./slots.js"
 import { portKey, type FlowLayout, type LinkEnds, type PortSide, type Route, type SizedNode } from "../layout.js"
 
 /**
@@ -10,7 +10,7 @@ export const STEP_CHIP_RISE = STEP_PILL.height / 2
 
 /**
  * The `SizedNode.rise` of a step: `STEP_CHIP_RISE` when its top slot draws a chip (the run status, or the editor's edit tag: `hasTopChip`), else 0. The
- * wire into the step's top always ends on the top of whichever chip is shown (owner 2026-12-18, rule 7).
+ * wire into the step's top always ends on the top of whichever chip is shown (rule 7).
  */
 export const stepChipRise = (slots: StepSlotSlots | undefined): number => (hasTopChip(slots) ? STEP_CHIP_RISE : 0)
 
@@ -58,7 +58,7 @@ interface Candidate {
 }
 
 /**
- * THE ONE-BEND WIRES of a step graph (owner 2026-12-07: "node chỉ có 4 hướng, đường nối thẳng hoặc gấp khúc 1 lần"). After ELK placed the steps, every
+ * THE ONE-BEND WIRES of a step graph. After ELK placed the steps, every
  * forward road is drawn again between the four ports of its two steps (the top, on the chip's top when the step has one; the bottom-mid; the left-mid;
  * the right-mid), as one straight run or one L:
  * - a road down one column is straight, bottom into top;
@@ -245,7 +245,7 @@ export const straightenSteps = (nodes: readonly SizedNode[], links: readonly Lin
     }
     return { routes, done }
     }
-    // A road with no one-bend drawing moves its target to a new column (owner 2026-12-07: "nếu L cắt qua node thì dời node đó sang cột mới"): right of every
+    // A road with no one-bend drawing moves its target to a new column: right of every
     // step and jump room across the rows from the highest of its sources down to its own bottom. The move stands only when it leaves fewer roads undrawn and
     // every road in or out of the moved step drawn (an ELK route of the old place would no longer meet it). A step in a container or with jumps beside it
     // keeps its place.

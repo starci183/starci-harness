@@ -1,8 +1,9 @@
 "use client"
 
 import { keepUnit, textLength } from "../../textMeasure.js"
-import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode } from "react"
+import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react"
 import { withRegionLoading } from "../../regionScope.js"
+import { BrandMark, type LogoSource } from "../../leaf/BrandMark/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { Radio as HeroRadio, RadioGroup as HeroRadioGroup } from "@heroui/react"
 import {
@@ -16,10 +17,11 @@ import {
 import type { ChoiceOption, ChoiceOrientation } from "../CheckboxGroup/index.js"
 import type { NoChildren } from "../../tier.js"
 import { TablerCheck, TablerPlus } from "../../leaf/Icon/tabler.js"
+import { radioGroupAppearanceOf, radioVerdictOf } from "./rules.js"
 
 /**
  * One option of a `RadioGroup`: a `ChoiceOption` with the facts that say WHAT is being chosen. The group draws itself from them
- * (contributing.md: a fact in, a look out); the app never names a shape.
+ * (a fact in, a look out: contexts/update/grammar/README.md); the app never names a shape.
  */
 export type RadioOption = ChoiceOption & {
     /** Content shown under the description only while the option is selected (a people picker under "Only the people chosen"). */
@@ -29,8 +31,11 @@ export type RadioOption = ChoiceOption & {
      * Decorative and never interactive: the `label` alone names the option.
      */
     readonly preview?: ReactNode
-    /** The mark of the thing the option names (a tool's or a brand's logo element), drawn before the name. Decorative: the `label` alone names it. */
-    readonly logo?: ReactElement
+    /**
+     * The logo of what the option names (a tool, a provider, a channel), by a core logo's name (`claude`) or another logo's constant (`redisLogo`): the plain mark beside the `label`. Decorative:
+     * the label says the name. Options with a logo and no sentence stand as equal tiles side by side.
+     */
+    readonly logo?: LogoSource
     /** The colour the option IS (any CSS colour): the options stand as round swatches, `label` naming each for assistive technology. */
     readonly color?: string
     /** An amount's second figure, a few characters ("400.000đ"): `label` over it, the options standing as a grid of tiles. */
@@ -59,12 +64,6 @@ export type RadioResult = {
 }
 
 const RESULT_LABELS: RadioResultLabels = { right: "Correct", wrong: "Not quite", answer: "Answer" }
-
-/** What a graded group says about one option. */
-export const radioVerdictOf = (value: string, chosen: string | null, answer: string): keyof RadioResultLabels | undefined => {
-    if (value === answer) return chosen === answer ? "right" : "answer"
-    return value === chosen ? "wrong" : undefined
-}
 
 /** The look of a `RadioGroup`: `rows`, the grouped card (one bordered card, hairline seams, a row per option); `plain`, bare radios. */
 export type RadioGroupAppearance = "plain" | "rows"
@@ -95,12 +94,8 @@ export type RadioGroupProps = NoChildren & FieldControlProps & {
     readonly isLoading?: boolean
 }
 
-/** The appearance a group takes when the app names none: the grouped card as soon as one option carries a sentence or a reveal. */
-export const radioGroupAppearanceOf = (options: ReadonlyArray<RadioOption>, appearance?: RadioGroupAppearance): RadioGroupAppearance =>
-    appearance ?? (options.some((option) => option.description != null || option.reveal != null || option.disabledReason != null) ? "rows" : "plain")
-
 /** What a group draws as, from what is chosen. `rows` and `plain` are the text looks `appearance` may force. */
-export type RadioGroupShape = RadioGroupAppearance | "tiles" | "swatches" | "amounts" | "segments"
+export type RadioGroupShape = RadioGroupAppearance | "tiles" | "swatches" | "amounts" | "logos" | "segments"
 
 /** The characters a detail holds on the one line of a narrow amount tile; a longer one takes the wider tile. */
 const AMOUNT_TILE_LINE = 12
@@ -110,8 +105,8 @@ export const RADIO_GROUP_SEGMENT_MAX = 16
 
 /**
  * The shape of a group, one rule: a `color` makes swatches, a `preview` picture tiles, a `detail` amount tiles; else `appearance`
- * when the app names it; else a sentence (`description`, `reveal`, `disabledReason`) makes the cards, two or three short words the
- * segmented control, anything else bare radios.
+ * when the app names it; else a sentence (`description`, `reveal`, `disabledReason`) makes the cards, a `logo` the logo tiles, two or
+ * three short words the segmented control, anything else bare radios.
  */
 export const radioGroupShapeOf = (options: ReadonlyArray<RadioOption>, appearance?: RadioGroupAppearance): RadioGroupShape => {
     if (options.some((option) => option.color !== undefined)) return "swatches"
@@ -119,6 +114,7 @@ export const radioGroupShapeOf = (options: ReadonlyArray<RadioOption>, appearanc
     if (options.some((option) => option.detail !== undefined)) return "amounts"
     const text = radioGroupAppearanceOf(options, appearance)
     if (appearance !== undefined || text === "rows") return text
+    if (options.some((option) => option.logo !== undefined)) return "logos"
     const isShort = options.length >= 2 && options.length <= 3 && options.every((option) => typeof option.label === "string" && option.label.length <= RADIO_GROUP_SEGMENT_MAX)
     return isShort ? "segments" : "plain"
 }
@@ -151,7 +147,7 @@ const keepRevealKeys = (event: KeyboardEvent<HTMLElement>) => {
 /**
  * Exactly one of a few visible choices (`role="radiogroup"`). Arrow keys move and select within the
  * group, Tab leaves it - roving focus is the vendor's. In the grouped card a press anywhere on a row
- * (its description included, its reveal excluded) selects it. Tiles, swatches, amounts, cards and segments are the same radio
+ * (its description included, its reveal excluded) selects it. Tiles, swatches, amounts, logos, cards and segments are the same radio
  * group: only their drawing differs, and a chosen one is marked by a shape (edge, check, raised pill), never by colour alone.
  */
 const RadioGroupControl = ({
@@ -212,7 +208,9 @@ const RadioGroupControl = ({
                     const isSelected = current === option.value
                     const verdict = result === undefined ? undefined : radioVerdictOf(option.value, current ?? null, result.answer)
                     const isOff = option.isDisabled === true || option.disabledReason != null
-                    const line = keepUnit(option.disabledReason ?? (look === "amounts" ? option.detail : option.description))
+                    const line = keepUnit(option.disabledReason ?? (look === "amounts" ? option.detail ?? option.description : option.description))
+                    // a tile with a price says both: the price, then what the choice gives
+                    const extra = look === "amounts" && option.disabledReason == null && option.detail != null ? option.description : undefined
                     const label = keepUnit(option.label)
                     return (
                         <div
@@ -236,12 +234,13 @@ const RadioGroupControl = ({
                                     <HeroRadio.Control className="starci-core-choice-control" data-grammar-choice-control="radio">
                                         <HeroRadio.Indicator />
                                     </HeroRadio.Control>
-                                    {option.logo === undefined ? null : <span className="starci-core-choice-logo" aria-hidden="true">{option.logo}</span>}
+                                    {option.logo === undefined ? null : <span className="starci-core-choice-logo" aria-hidden="true"><BrandMark name={option.logo} /></span>}
                                     <FieldLabel>{isDataLoading ? <SkeletonPlaceholder>{label}</SkeletonPlaceholder> : label}</FieldLabel>
                                     {verdict === undefined ? null : <span className="starci-core-choice-verdict" data-grammar-choice-verdict={verdict}>{words[verdict]}</span>}
                                     {look === "plain" || look === "segments" ? null : <span className="starci-core-choice-check" aria-hidden="true"><TablerCheck /></span>}
                                 </HeroRadio.Content>
                                 <FieldDescription>{isDataLoading && line != null ? <SkeletonPlaceholder>{line}</SkeletonPlaceholder> : line}</FieldDescription>
+                                {extra == null ? null : <FieldDescription>{isDataLoading ? <SkeletonPlaceholder>{extra}</SkeletonPlaceholder> : extra}</FieldDescription>}
                             </HeroRadio>
                             {isSelected && option.reveal != null && isTextLook && !isDataLoading ? (
                                 <div className="starci-core-choice-reveal" data-grammar-choice-reveal="true" onKeyDown={keepRevealKeys}>

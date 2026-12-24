@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { addWebhookInbox } from '../scaffold/add-webhook-inbox.mjs';
-import { TEMPLATES_DIR } from '../sync/index.mjs';
+import { TEMPLATES_DIR } from '../managed/index.mjs';
 import { parseSql } from '../runtime/scripts/hfs/sql/pg-parse.mjs';
 // reason: parsed-input boundary; the statements are the parsed SQL AST
 import type { Parsed } from '../runtime/scripts/hfs/rules/rule-types.mjs';

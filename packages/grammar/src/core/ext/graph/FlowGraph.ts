@@ -18,9 +18,11 @@ import type { FlowLayout, LinkEnds, SizedNode } from "./layout.js"
 import type { LayoutSettings } from "./layout.js"
 import { STEP_CHIP_RISE } from "./steps/straighten.js"
 import { StepEdge } from "./shared/StepEdge.js"
-import { STEP_CARD_GLYPHS, StepCard } from "./StepCard.js"
+import { StepCard } from "./StepCard.js"
+import { STEP_CARD_GLYPHS } from "./stepCardLook.js"
 import { badgeTone, findConcurrentRunning, markState, nodeClassName, statusTone } from "./shared/status.js"
 import type { FlowChip, FlowKindTones, FlowLegendItem, FlowNode, FlowStatus, FlowStatusLabels, GraphCanvasProps, GraphEdge, GraphLinkComponent } from "./types.js"
+import { FLOW_READABLE_ZOOM } from "./readableZoom.js"
 
 export interface FlowGraphProps extends GraphCanvasProps {
     readonly nodes: readonly FlowNode[]
@@ -52,12 +54,6 @@ export interface FlowGraphProps extends GraphCanvasProps {
      */
     readonly collapse?: FlowCollapse
 }
-
-/**
- * The least zoom a flow opens and fits at: a card of the spine layout stays at least 210px wide and its words readable; a longer or wider flow is panned,
- * never shrunk past it. The first view fits the frame's width, and a tall flow runs on below its focus.
- */
-export const FLOW_READABLE_ZOOM = 0.75
 
 /** The room the card body leaves for its ports, from the layout's own sizes plus the 8px gap: the column down the end side (LR) or the row along the bottom (TB). */
 const PORTS_GAP = 8
@@ -105,7 +101,7 @@ const statusChip = (status: FlowStatus, word: string): ReactElement =>
     )
 
 /**
- * The node's ONE badge slot, centred on its top border (owner 2026-12-18, rule 7; a diamond's top vertex): the run status, or, on a node with a `tag` and no
+ * The node's ONE badge slot, centred on its top border (rule 7; a diamond's top vertex): the run status, or, on a node with a `tag` and no
  * status of its own (a setup or editor view), the tag. No badge of a node sits in a corner.
  */
 const topSlot = (data: FlowRfNode["data"]): ReactElement =>
@@ -221,7 +217,7 @@ const makeNodeTypes = (Link: ElementType | undefined): NodeTypes => {
     }
 
     /**
-     * An end (owner 2026-12-02): a state machine's final state, a filled dark dot inside a ring (`FLOW_END`), entered at the ring, its reason (the node's
+     * An end: a state machine's final state, a filled dark dot inside a ring (`FLOW_END`), entered at the ring, its reason (the node's
      * label: "Xong", "Bị từ chối") as small words under it top-down or after it across. No chip, no card, no pill: an end does not run.
      */
     const endView = (data: FlowRfNode["data"], sourcePosition: Position | undefined, targetPosition: Position | undefined): ReactElement => {

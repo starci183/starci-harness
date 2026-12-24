@@ -62,7 +62,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "rows-in-card": rowsInCard,
 }
 
-defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#ROWS-IN-CARD")
+defineFamilyRules(rules, "contexts/ui/composition.md#collection-4-a-collection-stands-flat-in-a-section")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

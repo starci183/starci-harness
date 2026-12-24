@@ -1,5 +1,5 @@
 # The limits of all heavy work on this host (compilers, linters, tests, builds, installs, containers), by example: .config/heavy.yaml overrides these defaults by
-# key. Fields: cli/README.md "Heavy-command governor". The defaults suit a machine of any size.
+# key. Fields: cli/README.md "Heavy-command governor". The defaults suit a machine of any size. The only ceiling is memory: no key limits how many commands run.
 
 # The RAM all heavy commands together may book, in MiB. Left out: all the machine (or its cgroup) has.
 # ramLimitMb: 49152
@@ -9,9 +9,9 @@ pageLimitMb: 0
 commitFloorMb: 8192
 commitRampSeconds: 60
 # The defaults of a host whose settings.yaml sets no host.diskFloorMb and host.diskWarnMb.
+# The disk floor counts no commands: it holds new ones back while the drive they work on is nearly full, which would break every one of them.
 diskFloorMb: 15360
 diskWarnMb: 51200
-# maxHeavyCommands: 8
 
 # The first run of a command nothing measured: started at once while minFreeMb is free, stopped at maxSeconds, then run for real at its peak times margin.
 # A kind that is not listed, and work a stop would leave half done, starts the same way and is measured to its end.
@@ -22,7 +22,8 @@ smoke:
   kinds: [tsc, eslint, test, build]
 
 pollSeconds: 2
-sampleIntervalMs: 250
+# How often the memory of the running commands and the free commit are read, in whole seconds, at least 1.
+sampleSeconds: 5
 # How long others pass a command that waits for room running commands will give back; then nothing new starts before it.
 backfillSeconds: 120
 # While a command waits for memory outside the pool: how long others pass it, then how long nothing new starts.
@@ -76,6 +77,7 @@ testWorkers: 50%
 testRun:
   parentMb: 2048
   workerMb: 1536
+# How long a command may go without working (no processor time of its process tree and no output) before it is ended. One that works is never ended.
 timeoutMinutes:
   install: 15
   tsc: 10
@@ -83,7 +85,6 @@ timeoutMinutes:
 timeoutMinutesPer1000Files:
   eslint: 5
 bootProofTimeoutSeconds: 300
-scannerCpuPercent: 50
 
 # Source-size estimates, kept beside a measured peak for comparison only: nothing books them.
 bytesPerLine: 52

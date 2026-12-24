@@ -8,7 +8,7 @@ name: publish
 # the newer commit publishes every version not yet on npm, its own and the older ones.
 #
 # GitHub files a workflow_run run under the head of the default branch, not under the commit it publishes, so the run is named after
-# that commit (`starci check ci` finds a commit's publish runs by this name, cli/src/core/check/ci.ts `publishRunsOf`). A failed
+# that commit (the require-ci gate finds a commit's publish runs by this name, cli/src/core/check/ci.ts `publishRunsOf`). A failed
 # run is red for that commit.
 run-name: publish ${{ github.event.workflow_run.head_sha }}
 
@@ -196,7 +196,7 @@ jobs:
           git add cli/package.json cli/package-lock.json CHANGELOG.md
           git commit -m "$(grep '^message=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2-)"
           # The install above replaced the commit's packed siblings by the registry copies the lockfile names: build and test the CLI on those.
-          (cd cli && npm run build && node --test --test-concurrency=2 "dist/**/*.test.js")
+          (cd cli && npm run build && node --import ../.github/scripts/spec-temp.mts --test --test-concurrency=2 "dist/**/*.test.js")
           echo "followed=true" >> "$GITHUB_OUTPUT"
       - name: Judge the plan and the held siblings of the CLI
         if: steps.plan.outputs.go == 'true' && steps.due.outputs.cli == 'true'

@@ -1,6 +1,6 @@
 {
   "name": "@starci/test-world",
-  "version": "2.2.7",
+  "version": "2.2.8",
   "description": "The shared e2e library of every StarCi back end, including the implementation behind starci app stack.",
   "license": "MIT",
   "author": "starci183",
@@ -96,7 +96,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run typecheck && npm run lint && npm run build && node --test \"dist/**/*.spec.js\"",
+    "test": "npm run typecheck && npm run lint && npm run build && node --import ../../.github/scripts/spec-temp.mts --test \"dist/**/*.spec.js\"",
     "prepack": "npm run build",
     "lint": "eslint . --max-warnings 0"
   }

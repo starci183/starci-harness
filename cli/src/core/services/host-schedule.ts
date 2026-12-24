@@ -9,7 +9,7 @@ import type { HostService, Launcher } from "./host.js"
 import type { HostRoles, Placement } from "./host-roles.js"
 
 /**
- * The jobs a role registers with this machine's own scheduler (ops/host-roles.yaml `via: host-schedule`): one adapter per scheduler, the Windows
+ * The jobs a role registers with this machine's own scheduler (infra/roles.yaml `via: host-schedule`): one adapter per scheduler, the Windows
  * Task Scheduler (the hidden launcher of services/host.ts) and systemd user timers. A job runs this Node and this CLI's main.js by their full paths,
  * never a `starci` shim, and is refused when either is not there to run.
  */
@@ -29,7 +29,7 @@ interface Scheduler {
     readonly remove: (job: HostService, cwd: string) => Promise<string>
 }
 
-const SOURCE = "starci host up from ops/host-roles.yaml"
+const SOURCE = "starci host up from infra/roles.yaml"
 
 const windows: Scheduler = {
     state: async (job, cwd) => scheduleState(planSchedule(job, SOURCE), await listScheduledTasks(cwd)),
@@ -114,7 +114,7 @@ const schedulerOf = (platform: string = process.platform): Scheduler => {
 /** The job of a placement as a host service with a schedule; its id is the service's, dashed. */
 export const jobOf = (id: string, placement: SchedulePlacement): HostService => ({ id: id.replaceAll(".", "-"), summary: placement.schedule.name, platform: "any", install: placement.schedule, requires: [] })
 
-/** The names of the jobs the catalog registers, so `host status` knows them as the harness's own. */
+/** The names of the jobs the catalog registers, so the report of the host knows them as the harness's own. */
 export const scheduleNames = (catalog: HostRoles): string[] =>
     Object.values(catalog.roles).flatMap((role) => Object.values(role.services).flatMap((service) => (service.on.local?.via === "host-schedule" ? [service.on.local.schedule.name] : [])))
 

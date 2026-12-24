@@ -9,10 +9,13 @@ import { Refusal, UsageError } from "../../shared/errors.js"
 import { declaredUnits, resolveUnit, unitSlug } from "../../shared/stack-units.js"
 import { git, mainCheckout } from "../../shared/git.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
-import { loadSlotRules, slotRoot, withSlot } from "../resources/slots.js"
+import { coordinate } from "../../shared/heavy/index.js"
+import { heavyRules } from "../../shared/heavy/host.js"
+import { lanesRoot } from "../resources/lanes.js"
+import { registerRun } from "../state/runs.js"
 import { projectOf, registeredRoots } from "../infra/alerts.js"
-import { appRootOf, appStore } from "../app/alerts.js"
-import { laneHolder, positiveInt, waitSeconds } from "../slot/holder.js"
+import { laneIfAny, positiveInt } from "../lane/holder.js"
+import { appRootAbove, appStore } from "../app/hfs.js"
 
 /** The app's own declaration of how its running stack is looked at: `gallery/look.json` (contexts/project/gallery.md PROJECT-GALLERY-7 step 2b). */
 export const LOOK_CONFIG = "gallery/look.json"
@@ -212,7 +215,7 @@ export const lookStamp = (at: Date): string => at.toISOString().replace(/[-:]/gu
 const appRoot = (cwd: string, app: string | undefined): string => {
     let here: string | undefined
     try {
-        here = appRootOf(cwd)
+        here = appRootAbove(cwd)
     } catch {
         here = undefined
     }
@@ -317,25 +320,44 @@ const unitOf = (root: string, env: string): string => {
     }
 }
 
-/** The evidence folder of a look: `--out`, else `<app root>/.starciwork/evidence/look/<stamp>-<env>-<stack>`, which git ignores. */
+/** The evidence folder of a look: `--out`, else `<app root>/reports/look/<stamp>-<env>-<stack>`, which git ignores. */
 const evidenceDir = (root: string, out: string | undefined, cwd: string, env: string, at: Date): string => {
     if (out !== undefined && out !== "") return resolve(cwd, out)
-    const evidence = join(root, ".starciwork", "evidence")
+    const evidence = join(root, "reports", "look")
     mkdirSync(evidence, { recursive: true })
     const ignore = join(evidence, ".gitignore")
     if (!existsSync(ignore)) writeFileSync(ignore, "# local look evidence (starci app look): shots are never source\n*\n")
-    return join(evidence, "look", `${lookStamp(at)}-${unitSlug(env)}`)
+    return join(evidence, `${lookStamp(at)}-${unitSlug(env)}`)
+}
+
+/** Opens one route, waits until it is settled and shoots it whole; `problem` says why the picture shows nothing of worth. */
+const shoot = async (page: Page, shot: LookShot, file: string, settle: number): Promise<Pick<LookIndexShot, "landed" | "status" | "problem">> => {
+    let status: number | null = null
+    let problem: string | null = null
+    try {
+        status = (await page.goto(shot.url, { waitUntil: "domcontentloaded", timeout: 60_000 }))?.status() ?? null
+        await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined)
+        await page.addStyleTag({ content: "nextjs-portal{display:none !important}" }).catch(() => undefined)
+        await page.waitForTimeout(settle)
+        await page.screenshot({ path: file, fullPage: true })
+    } catch (error: unknown) {
+        problem = error instanceof Error ? (error.message.split("\n")[0] ?? "failed") : "failed"
+    }
+    const landed = page.url()
+    if (problem === null && signedOut(landed)) problem = `landed on the sign-in page (${landed}): the session did not hold`
+    if (problem === null && status !== null && status >= 400) problem = `answered ${String(status)}`
+    return { landed, status, problem }
 }
 
 /**
  * `starci app look --env dev --paths /chat,/leads`: look at the RUNNING dev stack with real data (PROJECT-GALLERY-7 step 2b). It never
- * starts a server: it checks the declared web and api answer, takes a machine-wide shoot slot, signs in as the app's seed owner through the
+ * starts a server: it checks the declared web and api answer, books the memory of its browser in the pool, signs in as the app's seed owner through the
  * app's api (the password read from the app's secret custody, never printed), opens every route at every width in the installed Chrome
  * with that session, full-page, and writes the PNGs plus `index.json` (route, width, time, the dev sha) into the lane's evidence bundle.
  */
 export const appLookVerb = defineVerb({
     path: ["app", "look"],
-    summary: "look at the running dev stack with real data (PROJECT-GALLERY-7 step 2b): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome under a shoot slot, write PNGs and index.json (route, width, time, dev sha) into .starciwork/evidence/look/ or --out; never starts a server",
+    summary: "look at the running dev stack with real data (PROJECT-GALLERY-7 step 2b): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/app-look",
@@ -345,11 +367,9 @@ export const appLookVerb = defineVerb({
         paths: { kind: "list", summary: "the routes the change reaches, comma-separated or repeated (/chat,/leads); prefixed by the workspace route when a workspace is chosen", required: true },
         workspace: { kind: "string", summary: "the workspace id (default: the declared demo workspace; none: paths are taken as typed)" },
         widths: { kind: "list", summary: "viewport widths, comma-separated (default 1440,390)" },
-        out: { kind: "string", summary: "the folder for the PNGs and index.json (default: <app>/.starciwork/evidence/look/<stamp>-<env>-<stack>)" },
+        out: { kind: "string", summary: "the folder for the PNGs and index.json (default: <app>/reports/look/<stamp>-<env>-<stack>)" },
         settle: { kind: "string", summary: "milliseconds to wait after the page settles, before the shot (default 1500)" },
-        lane: { kind: "string", summary: "the lane that holds the shoot slot (default: STARCI_LANE, else the branch lane/<lane>)" },
-        wait: { kind: "string", summary: "seconds to wait for a shoot slot before SLOT_BUSY (default: until one frees)" },
-        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder" },
+        dir: { kind: "string", summary: "the lanes folder, where the run is recorded for starci ops reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)" },
     },
     run: async (context, flags) => {
         const say = context.progress
@@ -360,17 +380,14 @@ export const appLookVerb = defineVerb({
         const workspace = flags.workspace === "none" ? undefined : (flags.workspace ?? settings.workspace?.default)
         const plan = lookPlan(settings, listValues(flags.paths), widthsOf(flags.widths), workspace)
         const settle = positiveInt("settle", flags.settle) ?? 1500
-        const lane = await laneHolder(context.cwd, flags.lane)
         for (const url of [settings.web, settings.api]) if (!(await reachable(url))) throw new Refusal("LOOK_DEV_DOWN", `${url} does not answer: app look looks at the running ${env} stack and never starts it (starci dev sync --execute in the app's dev checkout)`)
         const started = new Date()
         const out = evidenceDir(root, flags.out, context.cwd, env, started)
         mkdirSync(out, { recursive: true })
         const devSha = await devShaOf(root)
         const chromium = await loadChromium(root)
-        const rules = loadSlotRules()
-        const slots = slotRoot(flags.dir, rules)
-        const shots = await withSlot(slots, rules, "shoot", lane, { waitSeconds: waitSeconds(flags.wait), say }, async (taken) => {
-            say(`shoot slot ${String(taken.n)} held by ${lane}`)
+        const recorded = await registerRun(lanesRoot(flags.dir), `app look ${env}`, root)
+        const shots = await coordinate({ kind: "task", label: "app look browser", cwd: root, lane: await laneIfAny(context.cwd), ownMb: heavyRules().caps.uat.capMb, tree: true }, async () => {
             const browser = await chromium.launch({ channel: "chrome", headless: true })
             const results: LookIndexShot[] = []
             try {
@@ -381,22 +398,9 @@ export const appLookVerb = defineVerb({
                         await browserContext.addCookies(await signIn(root, env, settings))
                         const page = await browserContext.newPage()
                         for (const shot of plan.filter((each) => each.width === width)) {
-                            let status: number | null = null
-                            let problem: string | null = null
-                            try {
-                                status = (await page.goto(shot.url, { waitUntil: "domcontentloaded", timeout: 60_000 }))?.status() ?? null
-                                await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined)
-                                await page.addStyleTag({ content: "nextjs-portal{display:none !important}" }).catch(() => undefined)
-                                await page.waitForTimeout(settle)
-                                await page.screenshot({ path: join(out, shot.file), fullPage: true })
-                            } catch (error: unknown) {
-                                problem = error instanceof Error ? (error.message.split("\n")[0] ?? "failed") : "failed"
-                            }
-                            const landed = page.url()
-                            if (problem === null && signedOut(landed)) problem = `landed on the sign-in page (${landed}): the session did not hold`
-                            if (problem === null && status !== null && status >= 400) problem = `answered ${String(status)}`
-                            say(`${shot.route} @${String(width)}: ${problem ?? shot.file}`)
-                            results.push({ route: shot.route, url: shot.url, width, file: shot.file, time: new Date().toISOString(), landed, status, problem })
+                            const seen = await shoot(page, shot, join(out, shot.file), settle)
+                            say(`${shot.route} @${String(width)}: ${seen.problem ?? shot.file}`)
+                            results.push({ route: shot.route, url: shot.url, width, file: shot.file, time: new Date().toISOString(), ...seen })
                         }
                     } finally {
                         await browserContext.close()
@@ -406,7 +410,7 @@ export const appLookVerb = defineVerb({
                 await browser.close()
             }
             return results
-        })
+        }).finally(recorded.done)
         const index = lookIndex({ app: projectOf(root) ?? basename(root), env, web: settings.web, workspace: workspace ?? null, devSha, startedAt: started.toISOString() }, shots)
         writeFileSync(join(out, "index.json"), `${JSON.stringify(index, null, 2)}\n`)
         const failed = shots.filter((shot) => shot.problem !== null)

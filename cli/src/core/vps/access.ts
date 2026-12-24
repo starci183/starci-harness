@@ -3,18 +3,22 @@ import { basename, join, resolve } from "node:path"
 import { stringify } from "yaml"
 import { runPlan, sessionFor } from "../infra/fleet.js"
 import { confirm, fingerprints, generateKey, keyscan, promptHidden, publicKeyOf, withPrivateDir } from "../infra/local.js"
-import { inventoryDir, loadVpsPolicy, locateFleetOps, parseServer } from "../infra/policy.js"
+import { inventoryDir, loadVpsPolicy, locateFleetInfra, parseServer } from "../infra/policy.js"
 import { deployUser, grantPlan, revokePlan } from "../infra/plan.js"
 import { ownerStore, requireKey, SERVER_KEYS } from "../infra/sealed.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { isUnitId } from "../../shared/stack-units.js"
 import { headline } from "../../shared/exec.js"
 import { defineVerb } from "../../shared/verb.js"
-import type { VerbResult } from "../../shared/verb.js"
+import type { VerbContext, VerbResult } from "../../shared/verb.js"
 import { runHfs } from "../app/hfs.js"
 import { registerMachine } from "./machines.js"
 import { EXECUTE, OWNER, planResult, scopeOf, SERVER_ID } from "./shared.js"
 import type { VpsData } from "./shared.js"
+import { sharedName } from "../../command/vps/down.js"
+import { grantService, serviceScope } from "../../command/vps/up-services.js"
+import type { GrantFlags } from "../../command/vps/up-services.js"
+import { LOCAL } from "../services/machines.js"
 
 /**
  * `starci vps add <name> --host <addr> --user <user> [--port] [--ssh-key <path>] --roles <r1,r2>`: registers a machine in this host's settings.yaml
@@ -30,7 +34,7 @@ import type { VpsData } from "./shared.js"
  */
 export const vpsAddVerb = defineVerb({
     path: ["vps", "add"],
-    summary: "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (ops/host-roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev, backup), no question asked, --import <.config/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write .config/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
+    summary: "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (infra/roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev, backup), no question asked, --import <.config/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write .config/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-add",
@@ -60,8 +64,8 @@ export const vpsAddVerb = defineVerb({
             return { data: registered.data, message: registered.lines.join("\n") }
         }
         if (flags.host === undefined || flags.os === undefined || flags.provider === undefined) throw new UsageError("starci vps add <name> takes --roles <r1,r2> to register a machine (with --host and --user), or --host, --os and --provider to enroll a managed server")
-        const opsDir = locateFleetOps()
-        const policy = loadVpsPolicy(opsDir)
+        const infraDir = locateFleetInfra()
+        const policy = loadVpsPolicy(infraDir)
         const dir = inventoryDir(policy)
         const port = flags.port === undefined ? 22 : Number(flags.port)
         const document = {
@@ -131,6 +135,10 @@ const appOf = (path: string): { readonly root: string; readonly project: string 
     return { root, project: basename(root).toLowerCase() }
 }
 
+/** `vps grant <id> --service <name>`: the shared service's key into an app environment; `local` reads this machine's sealed file. */
+const grantShared = (name: string, flags: GrantFlags & { readonly id: string }, context: VerbContext): Promise<VerbResult<VpsData>> =>
+    grantService(serviceScope(flags.id === LOCAL ? undefined : flags.id, sharedName(name)), flags, context)
+
 const APP_AND_ENV = {
     app: { kind: "string", summary: "the app's root folder (its name is the project the server's file must allow)", required: true },
     env: { kind: "string", summary: "the app's unit the access is for, <env>/<stack> (its .starcistacks/<env>/<stack>)", required: true },
@@ -143,12 +151,21 @@ const APP_AND_ENV = {
  */
 export const vpsGrantVerb = defineVerb({
     path: ["vps", "grant"],
-    summary: "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (PROJECT-STACKS-5); a grant again rotates the key; a dry run until --execute",
+    summary: "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (PROJECT-STACKS-5); a grant again rotates the key; with --service <name>: seal that shared service's key into the environment's member through `app secret set` instead, which reaches no server (the environment opts in with `services.<name>`); a dry run until --execute",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-grant",
-    flags: { id: SERVER_ID, ...APP_AND_ENV, execute: EXECUTE },
+    flags: {
+        id: SERVER_ID,
+        ...APP_AND_ENV,
+        service: { kind: "string", summary: "instead of deploy access: the shared service (embeddings) whose key the app environment gets; the id local reads this machine's swarm" },
+        member: { kind: "string", summary: "with --service: the sealed member that holds the key (default the catalog's app.member, ai)" },
+        key: { kind: "string", summary: "with --service: the key name in that member (default the catalog's app.key, EMBEDDINGS_API_KEY)" },
+        execute: EXECUTE,
+    },
     run: async (context, flags): Promise<VerbResult<VpsData>> => {
+        if (flags.service !== undefined) return grantShared(flags.service, flags, context)
+        if (flags.member !== undefined || flags.key !== undefined) throw new UsageError("--member and --key belong to --service <name>")
         const scope = scopeOf(flags.id)
         const app = appOf(flags.app)
         if (!isUnitId(flags.env)) throw new UsageError(`--env ${flags.env} is no unit: name one as <env>/<stack> (dev, staging or prod, then the stack)`)

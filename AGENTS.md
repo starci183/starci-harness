@@ -4,14 +4,15 @@ Before planning, reading source or running a verb, read [contexts/README.md](con
 what to read for your task, where state lives, how a project is found and the hard rules.
 
 This checkout is the runtime root: the `starci` CLI is `node cli/dist/main.js` after `npm ci` in `cli/`. Tracked policy and
-templates live in `ops/`, installation-private configuration and sealed envelopes live in `.config/` (git-ignored), and
+templates live in `infra/`, `contexts/checks/` and `.config.example/`, installation-private configuration and sealed envelopes live in `.config/` (git-ignored), and
 disposable runtime state lives in `.runtime/` (git-ignored), never in a product repository ([contexts/harness/state.md](contexts/harness/state.md)).
 When you delegate or change directory, pass this checkout's path and the project root on explicitly.
 
 ## Where the rules are
 
-- Before adding anything to the harness, or removing or replacing something in it: [CONTRIBUTING.md](CONTRIBUTING.md) CONTRIB-21
-  (challenge the addition first; a removal migrates NIVO and Next and leaves nothing behind).
+- Before you change anything in the harness, or take a new harness version into an app: [contexts/update/README.md](contexts/update/README.md). Its table names the
+  one short page for your moment (a command, a flag, a removal, a rule, a setting, shared state, other code, the Grammar, an app's new version), then the laws of every
+  change and the short list of what you ask the owner.
 - Before adding, moving or splitting a `starci` command: [contexts/harness/cli.md](contexts/harness/cli.md) (HARNESS-CLI-1..10: its folder, tool or orchestrator,
   no command that only reads; the structure changes only on the owner's word).
 - Whenever a new general, product-agnostic runtime concept arises (a transport/protocol adapter, NestJS runtime capability, or shared FE/BE primitive usable across apps): birth it directly in `packages/<name>` as `@starci/<name>`, never duplicated inside an app: [CONTRIBUTING.md](CONTRIBUTING.md) CONTRIB-22 and [contexts/authority/packages.md](contexts/authority/packages.md).
@@ -19,7 +20,7 @@ When you delegate or change directory, pass this checkout's path and the project
   [contexts/harness/rules.md](contexts/harness/rules.md) rule 7, as [contexts/README.md](contexts/README.md) "Looking a rule up" says.
 - Before changing anything in a repository, read its `.starcistacks/application-stacks.yaml` WHOLE (gates declared off with
   their reasons, components, environments, ports, tunnel, secret members, backing services) and the `.starcistacks/<env>/<stack>/README.md`
-  of each unit the task touches; then its `.starciwork/concepts` (`concepts/README.md`, the `conventions` concept, then
+  of each unit the task touches; then its `.starcistacks/concepts` (`concepts/README.md`, the `conventions` concept, then
   the concept of every folder the task touches); only then its code. They hold its persistent shared context (terms, data model,
   naming, business rules), and a task across repositories reads each one's. A task that contradicts a declaration stops and asks:
   [contexts/harness/rules.md](contexts/harness/rules.md) rule 10. The harness itself holds no app's business: rule 9.
@@ -31,7 +32,7 @@ When you delegate or change directory, pass this checkout's path and the project
   recommended one marked, then one short question. A plain yes/no or a credential step needs none:
   [contexts/harness/rules.md](contexts/harness/rules.md) rule 12.
 - What your role may edit, commit, merge and push: [contexts/authority/README.md](contexts/authority/README.md); a branch:
-  [contexts/authority/branch.md](contexts/authority/branch.md); a package edit and its local build:
+  [contexts/checks/README.md](contexts/checks/README.md#tier-1-a-branch); a package edit and its local build:
   [contexts/authority/packages.md](contexts/authority/packages.md); removing a worktree: [contexts/authority/README.md](contexts/authority/README.md) "Worktrees".
 - Integration and e2e suites run on request only (a `starci` verb or npm script the person invokes, `npm run test:e2e`), never in CI, a
   hook or a default gate row: an agent proves a change by the typecheck and the gates its contract declares, and runs a suite only
@@ -43,18 +44,18 @@ When you delegate or change directory, pass this checkout's path and the project
 - The host environment (Windows shims, Devin's `ACP_BACKEND`, `robocopy`, PowerShell encodings):
   [contexts/harness/host.md](contexts/harness/host.md).
 
-## Skills: procedures that need the harness and ops
+## Skills: the order of the steps of each job
 
 The default skill is `/starci`. A procedure that needs the harness together with ops (installing or repairing a VPS, the remote BuildKit and
 its build keys, the GitHub runners, the harness release train, an app release and its deploy) lives in a skill of its own under
-[skills/](skills/); an agent follows that skill and never improvises its steps (owner 2026-12-12: "quy trình cần harness + ops thì ghi skills").
+[skills/](skills/); an agent follows that skill and never improvises its steps.
 A procedure that has no skill yet is written as one, in a lane, before it is run.
 
 | skill | for | where |
 |---|---|---|
 | `/starci` (default) | all coding work: lanes, gates, land, `app check` | [skills/starci](skills/starci/SKILL.md) |
-| `/design` | drawing a canvas or a design board, published as an Artifact | [skills/design](skills/design/SKILL.md), which runs [skills/claude-design](skills/claude-design/SKILL.md) |
-| `/install-vps <id>` | installing or repairing a VPS from its file `.config/vps/<id>.yaml` (Traefik, monitoring, BuildKit and build keys, runners): the agent reads the file and `starci vps scan <id>` and calls the `starci vps` primitives (`vps bootstrap`, `vps install <component>`, `vps swarm init`, `host up --host`), each a dry run, then `--execute` with the owner's yes, and ends with `vps verify <id>` green ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file") | [skills/install-vps](skills/install-vps/SKILL.md) |
+| `/design` | drawing a canvas, published as an Artifact | [skills/design](skills/design/SKILL.md) |
+| `/install-vps <id>` | installing or repairing a VPS from its file `.config/vps/<id>.yaml` (Traefik, monitoring, BuildKit and build keys, runners): the agent reads the file and `starci vps scan <id>` and calls the `starci vps` primitives (`vps bootstrap`, `vps set --roles`, `vps up <id>`), each a dry run, then `--execute` with the owner's yes, and ends with `vps doctor <id>` green and each URL of the file's `verify` list answering 200 ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file") | [skills/install-vps](skills/install-vps/SKILL.md) |
 | `/release` | release an app from a fixed commit or follow the harness release train | [skills/release](skills/release/SKILL.md) |
 | `/deploy` | deploy one unit and verify its workloads, migrations and domains | [skills/deploy](skills/deploy/SKILL.md) |
 
@@ -64,13 +65,10 @@ primitives first ([contexts/harness/host.md](contexts/harness/host.md#host-opera
 `starci os exec --script <file>` (dry run first, `--execute` with owner OK, audited in `.runtime/os-exec.log`) when no primitive fits.
 A custom script that repeats becomes a primitive in a lane ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file").
 
-## Misc work: read misc/ first
+## Filming a product demo
 
-Work that is not code and not the harness (filming, cutting and voicing a demo video, a recording, a pitch asset) has its
-know-how in [misc/](misc/README.md), a folder beside `contexts/`. Before doing such a job, read the file its row names:
-
-- Film, record, cut, zoom or voice a product demo (screen clips of an app, mocked "before" scenes, the phone scenes, the
-  automatic camera, the voice-over): [misc/film.md](misc/film.md) — the tech stack and the rules of a shoot.
+Filming, cutting and voicing a demo of an app (screen clips, mocked "before" scenes, the phone scenes, the automatic camera, the
+voice-over): read [contexts/media/film.md](contexts/media/film.md) before the job.
 
 ## Dev and prod: two flows that never wait for each other
 
@@ -81,7 +79,7 @@ other's checkout ([contexts/project/cicd.md](contexts/project/cicd.md) "Dev and 
   commit on `dev` and pushes it ([contexts/project/branches.md](contexts/project/branches.md) PROJECT-BRANCH-2). The app's dev checkout syncs by
   its debounced runner and runs built artifacts, never a watcher; it is the one web and the one api of the app, and a lane looks at it, never starts its own
   ([contexts/authority/lanes.md](contexts/authority/lanes.md) "Gate and land", "Shots and looks"). A harness change reaches apps through the local registry at once.
-- **Hotfix.** A small coordinator-only fix (the limits of `ops/hotfix.yaml`) goes straight to `dev` with `starci hotfix land` and no lane
+- **Hotfix.** A small coordinator-only fix (the limits of `contexts/authority/hotfix.yaml`) goes straight to `dev` with `starci hotfix land` and no lane
   ([contexts/authority/lanes.md](contexts/authority/lanes.md) "Hotfix").
 - **Prod.** A release is cut from one fixed sha on `main` with the full checks, npm pins, docker images, staging, the tag and CI
   ([contexts/project/cicd.md](contexts/project/cicd.md)).

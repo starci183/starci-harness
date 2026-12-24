@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { Refusal } from "../../shared/errors.js"
 import { resourceDefaults } from "./defaults.js"
+import { exampleFile } from "./infra.js"
 import { configDir } from "../services/machines.js"
 import { readHostSettings } from "./host-settings.js"
 import type { HostSettings } from "./host-settings.js"
@@ -18,14 +19,14 @@ const object = (value: unknown): value is Settings => typeof value === "object" 
 
 const read = (file: string): Settings => {
     const value: unknown = parse(readFileSync(file, "utf8"))
-    if (!object(value)) throw new Refusal("OPS_INVALID", `${file} must contain a mapping`)
+    if (!object(value)) throw new Refusal("INFRA_INVALID", `${file} must contain a mapping`)
     return value
 }
 
 const overlay = (defaults: Settings, local: Settings): Settings => {
     const result = { ...defaults }
     for (const [name, value] of Object.entries(local)) {
-        if (["__proto__", "prototype", "constructor"].includes(name)) throw new Refusal("OPS_INVALID", `invalid config key ${name}`)
+        if (["__proto__", "prototype", "constructor"].includes(name)) throw new Refusal("INFRA_INVALID", `invalid config key ${name}`)
         const base = defaults[name]
         result[name] = object(base) && object(value) ? overlay(base, value) : value
     }
@@ -34,8 +35,10 @@ const overlay = (defaults: Settings, local: Settings): Settings => {
 
 /** Read one optional override. No checkout templates or private files are required. */
 export const runtimeConfig = (name: string, local?: string): Settings => {
-    if (!Object.hasOwn(resourceDefaults, name)) throw new Refusal("CONFIG_KEY_UNKNOWN", name)
-    const defaults: Settings = structuredClone(resourceDefaults[name as keyof typeof resourceDefaults])
+    // telegram.yaml has its defaults in its tracked example; the resource files have theirs in defaults.ts, which their examples repeat.
+    const fromExample = name === "telegram.yaml"
+    if (!fromExample && !Object.hasOwn(resourceDefaults, name)) throw new Refusal("CONFIG_KEY_UNKNOWN", name)
+    const defaults: Settings = fromExample ? read(exampleFile(name)) : structuredClone(resourceDefaults[name as keyof typeof resourceDefaults])
     const candidate = candidateConfig.getStore()
     if (candidate?.name === name) return overlay(defaults, candidate.data)
     let folder = local
@@ -50,7 +53,7 @@ export const runtimeConfig = (name: string, local?: string): Settings => {
     try {
         return overlay(defaults, read(file))
     } catch (error) {
-        throw new Refusal("OPS_INVALID", `${file}: ${String(error)}`)
+        throw new Refusal("INFRA_INVALID", `${file}: ${String(error)}`)
     }
 }
 

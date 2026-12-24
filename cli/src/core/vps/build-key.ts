@@ -114,7 +114,7 @@ export const vpsBuildKeyVerb = defineVerb({
     run: async (context, flags): Promise<VerbResult<VpsData>> => {
         const action = requireAction(flags.action, ["add", "list", "remove"], "build-key")
         const scope = scopeOf(flags.id)
-        const service = loadBuildkit(scope.opsDir)
+        const service = loadBuildkit(scope.infraDir)
         if (action === "list") return list(scope, service)
         if (flags.repo === undefined) throw new Refusal("BUILDKIT_REPO_INVALID", `build-key ${action} needs --repo <owner>/<name>`)
         buildKeyComment(flags.repo)

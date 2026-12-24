@@ -16,7 +16,7 @@ import { sideKey } from '../cache/side-key.mjs';
 import type { CommandRun } from '../cache/steps.mjs';
 import type { MachineFn } from '../runtime/scripts/hfs/check.mjs';
 import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { analysisNode, appRepo, FILES, PORTABLE, structurePass, write } from './check-cache-structure-support.mjs';
 
 const json = (value: unknown): string => `${JSON.stringify(value)}\n`;

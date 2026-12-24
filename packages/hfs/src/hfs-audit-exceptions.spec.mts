@@ -17,10 +17,10 @@ import { auditMain } from '../audit/cli.mjs';
 import { judge, parseExceptions, rootsReaching } from '../audit/judge.mjs';
 import type { AuditReport, Lockfile } from '../audit/judge.mjs';
 import { parityStepsOf, familyOfStep } from '../cache/parity-family.mjs';
-import { ciWorkflowCommands } from '../sync/ci-commands.mjs';
+import { ciWorkflowCommands } from '../managed/ci-commands.mjs';
 import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
 import { supplyChainFindings } from '../runtime/scripts/hfs/rules/supply-chain.mjs';
-import { renderTargets } from '../sync/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 import { OR_TRUE } from './fixtures/loosening/swallows.mjs';
 

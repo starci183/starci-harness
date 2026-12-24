@@ -44,7 +44,7 @@ tokens:
            field-background, field-foreground, field-placeholder, field-border, field-shadow]
   motion: [--grammar-motion-ease-out, --grammar-motion-ease-in-out, --grammar-motion-duration-base, --grammar-motion-duration-reveal, --grammar-motion-duration-count, --grammar-motion-stagger, --grammar-motion-distance-reveal, --grammar-motion-distance-step, --grammar-loop-marquee, --grammar-loop-marquee-compact, --grammar-story-pin-top, --grammar-story-height, --grammar-scroll-stage-pin-top, --grammar-scroll-stage-viewport, --grammar-scroll-stage-step-height, --grammar-scroll-stage-tail-height, --grammar-scroll-stage-dot-size, --grammar-loop-bento-track, --grammar-bento-track-view]   # 0.47.3 marketing motion: durations, easing and distances of Reveal, Marquee, CountUp, StickyStory and ScrollStage; Common's ramps, a family overrides a step on its own root
   extension: [info, info-foreground]              # the one pair HeroUI lacks: each read falls back to accent, a family's theme.css sets both, an app may; no gate needs it set
-  shape: [radius]                                 # the primary corner knob an app tunes (HeroUI's field-radius is the surface role, set by Common); --grammar-radius-* roles remain CSS custom properties on .grammar-common-root
+  shape: [radius]                                 # the primary corner knob an app tunes (HeroUI's field-radius is the surface role, set by Common); an app has no other geometry hook
   corner: [--grammar-radius-round, --grammar-radius-pill, --grammar-radius-surface, --grammar-radius-item,
            --grammar-radius-overlay, --grammar-radius-chip]   # the six corner roles of Common's ramps.css; every component corner is one of them
   elevation: [shadow-surface]
@@ -57,7 +57,7 @@ tokens:
               --grammar-control-padding-inline-sm, --grammar-control-padding-inline-md, --grammar-control-padding-inline-lg,
               --grammar-control-padding-glyph-sm, --grammar-control-padding-glyph-md, --grammar-control-padding-glyph-lg]
     controlHeight: [--grammar-control-height-sm, --grammar-control-height-md, --grammar-control-height-lg]
-    target: [--grammar-target-coarse, --grammar-target-fine]
+    target: [--starci-core-control-min-size, --grammar-touch-size]   # 40 and 44, the room of a part drawn smaller
 
 dna:
   required:
@@ -81,13 +81,13 @@ buttonVariant:
   variants: [primary, border, danger, link]
   default: border
   vendor: { primary: primary, border: outline, danger: danger, link: ghost }   # heroui.md "Button"
-  tone: { of: primary, values: [accent, info, success, warning] }  # the colour of a primary, never a fourth look
+  tone: { of: primary, values: [accent, info, success, warning] }  # the colour of a primary, never a look of its own
   hostContext: "GroundContext (A10-02): Toast, Alert, CardKeyboard and header bars (TopBar, EntryFrame, SiteHeader) provide GroundContext; Button and IconButton stamp their own data-grammar-host-ground / data-grammar-in-key attributes and own all look rules in their own CSS section (0 cross-component overrides, no look props)"
 
 sizes:
   owner: common
   steps:
-    md: the ONE control size (40px, the field height) of every control wherever it stands; a deprecated sm renders as md (DNA-COMMON-ONE-CONTROL-SIZE, owner 2026-12-02)
+    md: the ONE control size (40px, the field height) of every control wherever it stands; a deprecated sm renders as md (lint one-control-size)
     lg: a landing hero call to action only
   increments: equal                               # reference 40 / 48 px, held at every breakpoint; no step below 40
   control: a control inside a bar row; set only by the bar composition, rendered at md height, never passed by an app
@@ -95,27 +95,25 @@ sizes:
   labels: badges, status dots and glyphs keep their own smaller scales
   target:                                         # drawn height and hit area are separate facts
     floors: [coarse, fine]                        # values: ../ui/proof/thresholds.yaml target.coarse, target.fine
-    rule: every pressable part extends its hit area to the floor without redrawing its box
+    rule: a control is pressed where it is drawn, at 40; only a part drawn smaller takes a minimum size or an invisible area (tokens.ownedByCommon.target), never a taller look
 
 lint:
   required: true                                  # a grammar with no factory fails closed
   package: "@starci/eslint-grammar"
   factory: "grammarConfig"                        # one factory; the family is the one hfs.json selects
 
-doc: contexts/grammar/<id>.md                   # how the grammar fills each role below
+doc: contexts/grammar/<id>/README.md                # how the grammar fills each role below
 
 roles:
   - id: card
     ui: ui/components/card.md
     renderers: [SurfaceCard]
-    slots: ["label (a card that heads a section: outside the material)", "name with mark or typed poster, or the name alone (tile identity inside)", "tone (body/spotlight: 1px status border; tile: non-neutral status soft ground pair, no groundTone look prop)", "spotlight: owns its soft ground in CSS automatically; optional full-bleed media half beside the content on wide viewports", "Grid kind=cards size: card (16rem track floor) or tile (9rem, two to a row on a phone)", "tile poster: Image-owned data or localized absence, one preserved media frame; poster bleed: the frame flush to the card's top and side edges, clipped by its corners", "tile facts: plain text; badge or up to three typed badges; primary ItemAction and typed overflow ItemMenu", fact, labelEnd, content, "actions (body/spotlight: the one band of commands at the object's foot, under a --separator hairline; Tabs, SearchField and Divider throw there in development)", note, "wholeAction: excludes inner actions and menu", "ItemAction: Button.isPending preserves action-owned busy state"]
+    slots: ["label (a card that heads a section: outside the material)", "name with mark or typed poster, or the name alone (tile identity inside)", "tone (body/spotlight: 1px status border; tile: non-neutral status soft ground pair, no groundTone look prop)", "spotlight: owns its soft ground in CSS automatically; optional full-bleed media half beside the content on wide viewports", "Grid kind=cards size: card (16rem track floor) or tile (9rem, two to a row on a phone)", "tile poster: Image-owned data or localized absence, one preserved media frame; poster bleed: the frame flush to the card's top and side edges, clipped by its corners", "tile facts: plain text; badge or up to three typed badges; primary ItemAction and typed overflow ItemMenu", content, "actions (body/spotlight: the one band of commands at the object's foot, under a --separator hairline; Tabs, SearchField and Divider throw there in development)", "wholeAction: excludes inner actions and menu", "ItemAction: Button.isPending preserves action-owned busy state"]
     variants:
       kind: { values: [body, tile, spotlight], chosenBy: app, compiler: "a discriminated union; a card is one object, a dialog or an overlay, and a collection (list, table, facts, figures, disclosures, a choice) is never a card; spotlight is a featured showcase object with open inset, overlay corner radius and optional split media" }
       labelPlacement: { values: [outside, inside], chosenBy: "the card's kind, never an app or a family: outside for a card that heads a section, inside for a tile repeated in a grid" }
-      measure: { values: [content, narrow, formCompact], chosenBy: app }
       featured: { values: [false, true], chosenBy: "context (FeaturedSurfaceContext, e.g. Grid kind=featured): never a look prop on SurfaceCard; the reason stays in words beside it" }
       isHighlight: { values: [false, true], chosenBy: "app: the one card on a page that waits on the reader now (tone danger or warning), the neutral edge and a travelling streak" }
-    sizes: none
     states: [neutral, pending, PresentationState]
     grammarMayChange: [surface paint, edge, the label's paint]
     dna: [DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-SCREEN-OWNER-REVIEWED, DNA-COMMON-ONE-HIGHLIGHT-CARD]
@@ -127,7 +125,6 @@ roles:
     slots: [title, meta, number, kicker, "action: label with onAction or href", "FinishScreen: title, ticket, album, earnedId, note, primaryAction, secondaryAction", "labels.used"]
     variants:
       isUsed: { values: [false, true], chosenBy: "app from the fact that it was entered", applies: Ticket }
-    sizes: none
     states: [ready, used, loading]
     grammarMayChange: ["offset-pop only; Core has no ticket"]
     dna: []
@@ -139,7 +136,6 @@ roles:
     variants:
       shape: { values: [hexagon, diamond, circle, shield, burst], chosenBy: "app: the sticker's identity in its chapter" }
       tone: { values: [accent, success, warning], chosenBy: "app: the sticker's identity in its chapter" }
-    sizes: none
     states: [none earned, some, all, loading]
     grammarMayChange: ["offset-pop only; Core has no album"]
     dna: []
@@ -147,14 +143,14 @@ roles:
   - id: button
     ui: ui/components/button.md
     renderers: [Button, IconButton, FileButton, TextAction, BrandMark, SocialSignIn, ShareTargets]
-    slots: [label, startContent, startBrand, endContent, disabledReason, "SocialSignIn: providers, dividerLabel, pendingId, pendingLabel, isDisabled, onChoose (a border fill Button per provider with its logo, then the divider)", "ShareTargets: label, targets (id, label, logo or source, href or onPress; equal cells, the mark on the neutral round tile over its name, the whole cell the press target)", "isPending: initiating Button or IconButton busy state", "isLoading: unresolved inert geometry"]
+    slots: ["SocialSignIn: providers, dividerLabel, pendingId, pendingLabel, isDisabled, onChoose (a border fill Button per provider with its logo, then the divider)", "ShareTargets: label, targets (id, label, logo or source, href or onPress; equal cells, the mark on the neutral round tile over its name, the whole cell the press target)", "isPending: initiating Button or IconButton busy state", "isLoading: unresolved inert geometry"]
     variants:
       variant: { values: [primary, border, danger], default: border, chosenBy: app from button.choose.variant }
-      tone: { values: [accent, info, success, warning], of: primary, chosenBy: app (a solid primary in a tone's colour; an Alert's buttons take the banner's tint instead, DNA-COMMON-ALERT-ACTION-IN-TONE) }
+      tone: { values: [accent, info, success, warning], of: primary, chosenBy: app (a solid primary in a tone's colour; an Alert's buttons take the banner's tint instead) }
       width: { values: [content, fill], chosenBy: app }
       kind: { values: [command (onPress), destination (href)], chosenBy: app }
     buttonVariant: buttonVariant
-    sizes: { steps: [md, lg], default: md, deprecated: { sm: renders as md }, bar: control }
+    sizes: { steps: [md, lg], default: md, deprecated: { sm: renders as md } }
     states: [rest, hover, pressed, focus-visible, disabled, pending, skeleton]
     grammarMayChange: [paint per variant through tokens, press motion]
     dna: [DNA-COMMON-DISABLED-REASON, DNA-COMMON-ONE-ACCENT-FILL, DNA-COMMON-ONE-ACCENT-FILL-PER-STATE, DNA-COMMON-ONE-PRIMARY-PER-REGION, DNA-OFFSET-POP-INK-ON-PINK]
@@ -162,7 +158,7 @@ roles:
   - id: link
     ui: ui/components/button.md
     renderers: [Link]
-    slots: ["children: string text label, exclusive with media", "media: existing ImageProps data, no arbitrary node", "label: required destination name for media", href, onFollow]
+    slots: ["children: string text label, exclusive with media", "media: existing ImageProps data, no arbitrary node", "label: required destination name for media"]
     contextHosts: ["LinkHostContext (row/footer host typography and pressable hit-area stretching owned in Link's own CSS section)"]
     variants:
       content: { values: [text, media], chosenBy: app from the destination's content; compiler rejects mixing the forms }
@@ -175,10 +171,9 @@ roles:
   - id: radio-group
     ui: ui/components/select.md
     renderers: [RadioGroup]
-    slots: ["options: value, label, description, detail, color, preview, disabledReason, isDisabled, reveal", "ownColor: label of the system colour picker swatch (colour options only)", "label, description, errorMessage (the Field contract)"]
+    slots: ["options: value, label, description, logo (a core logo by name, any other of the registry by its constant, decorative beside the label), detail, color, preview, disabledReason, isDisabled, reveal", "ownColor: label of the system colour picker swatch (colour options only)", "label, description, errorMessage (the Field contract)"]
     variants:
-      shape: { values: [plain, rows, segments, tiles, swatches, amounts], chosenBy: "Grammar from the option facts (color, preview, detail, a sentence, two or three short labels); appearance plain or rows may force a text shape" }
-    sizes: none
+      shape: { values: [plain, rows, segments, tiles, swatches, amounts, logos], chosenBy: "Grammar from the option facts (color, preview, detail, a sentence, a logo, two or three short labels); appearance plain or rows may force a text shape" }
     states: [rest, chosen, focus-visible, disabled, locked with reason, invalid, isLoading]
     grammarMayChange: [card, tile, swatch and segment paint]
     dna: []
@@ -188,7 +183,6 @@ roles:
     renderers: [FileDropzone]
     slots: ["prompt, accept, onFilesChange, label, description, errorMessage", "image: src, alt, progress, onRetry, labels (one picture; excludes multiple, icon and hideFileList)"]
     variants: {}
-    sizes: none
     states: [idle, drag-over, uploading, done, failed with retry, disabled, isLoading]
     grammarMayChange: [frame edge and ground]
     dna: []
@@ -205,7 +199,7 @@ roles:
     dna: []
 
   - id: specimen-card
-    ui: ui/components/specimen-card.md
+    ui: ui/components/color-swatch.md
     renderers: [SpecimenCard]
     slots: ["kind='artwork': artwork (named ReactNode slot), label, artworkInk ('dark' | 'light' | 'accent'), caption", "kind='type': glyph, sample, marks, label"]
     variants:
@@ -217,7 +211,7 @@ roles:
     dna: []
 
   - id: placeholder-slot
-    ui: ui/components/placeholder-slot.md
+    ui: ui/components/color-swatch.md
     renderers: [PlaceholderSlot]
     slots: ["kind='mark': label, optional tag", "kind='card': required tag, eyebrow, meta, headline, summary, footnote"]
     variants:
@@ -243,7 +237,7 @@ roles:
     slots: ["items: label, leading, count, href, isDisabled, progress (0..1, an auto-advancing strip's per-tab line; underline tabs only)", "advance: { every, isPaused? } (auto-advances enabled underline tabs on a fixed ms interval, drawing the active tab's progress line automatically and pausing on hover, focus, hidden document, isPaused, and prefers-reduced-motion)", panels]
     variants:
       kind: { values: [views, filter], meaning: "views: switch views of a page, in the page head; filter: narrow one list (a Section's filter row, a list pane, or level 2 in a toolbar tier), the same underline with a count chip per tab, with no line of its own (its hit row the one control size, 40) only in a PageToolbar; a value of a form is a `Select` or `RadioGroup`, never a tab bar", chosenBy: app by tabs.choose.role }
-      inset: { values: [page, none], chosenBy: app }
+      width: { values: [content, fill], chosenBy: "Grammar: a tab track fills its row under 48rem, its tabs in equal shares never narrower than their words; it hugs its labels on a wide screen, beside an `end`, and in the TopBar subnavigation" }
     sizes: { steps: none, bar: md }
     states: [selected, focus-visible, disabled]
     grammarMayChange: [track, indicator and label paint; current label reads accent text]
@@ -254,7 +248,6 @@ roles:
     renderers: [PickRow]
     slots: [label, "value (the chosen option's label)", "options: id, label, description, isDisabled, reason", "labels: question, empty, done, close"]
     variants: none
-    sizes: none
     states: [rest, pressed, focus-visible, disabled, skeleton]
     grammarMayChange: [offset-pop only]
     dna: []
@@ -265,7 +258,6 @@ roles:
     slots: [label, "tokens: id, label", "value: ids in order", result, labels]
     variants:
       result: { values: [right, wrong], chosenBy: app from a settled grade }
-    sizes: none
     states: [rest, pressed, focus-visible, disabled, skeleton, graded]
     grammarMayChange: [offset-pop only]
     dna: []
@@ -276,7 +268,6 @@ roles:
     slots: [actionLabel, title, message]
     variants:
       status: { values: [idle, ready, checking, right, wrong], chosenBy: app from where the question stands }
-    sizes: none
     states: [idle, ready, checking, right, wrong]
     grammarMayChange: [offset-pop only]
     dna: []
@@ -284,7 +275,7 @@ roles:
   - id: chip
     ui: ui/components/chip.md
     renderers: [Badge, StatusDot, TagGroup, InlineStatus]
-    slots: [label, startContent, "aria-label (a StatusDot)"]
+    slots: ["aria-label (a StatusDot)"]
     variants:
       tone: { values: [neutral, accent, success, warning, danger, muted (Badge only)], chosenBy: app from a settled fact }
       kind: { values: [status, count], default: status, chosenBy: "app or Grammar host: count draws the single compact tabular-numeral count pill (`Badge kind=\"count\"`), reading `OverlayCountContext` for overlapping-icon backing, board headers, and avatar-group overflow" }
@@ -293,7 +284,7 @@ roles:
       badgeDot: { values: [dot, live], chosenBy: app, meaning: "Badge isDot is a status with its words; isLive makes it a live feed (the dot echoes, a polite live region)" }
       reorder: { values: [none, TagGroup onReorder], chosenBy: app }
       add: { values: [none, "TagGroup onAdd + addLabel"], chosenBy: app, meaning: "the place one more item of a set will stand: a dashed trailing pill with the plus and command at the end of TagGroup" }
-    sizes: { badge: below the ramp, statusDot: { steps: [sm, md, lg], default: md }, badgeDot: { steps: [sm], equals: the vendor Chip of the same size }, tagGroup: { steps: [sm, md], default: sm }, tagGroupAdd: { steps: [md], default: md } }
+    sizes: { badge: below the ramp, statusDot: { steps: [sm, md, lg], default: md }, badgeDot: { steps: [sm], equals: the vendor Chip of the same size }, tagGroup: { steps: [sm, md, lg], default: md }, tagGroupAdd: { steps: [md], default: md } }
     states: [disabled, echo (StatusDot, off under reduced motion), live (Badge isDot isLive: a polite live region, the words carry the state)]
     grammarMayChange: [tone paint through tokens]
     dna: [DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-TONE-CUSTOM-COMPLETE]
@@ -303,7 +294,6 @@ roles:
     renderers: [Quote, Inset]
     slots: [children (the words), source (a short word: Brain, Chat, Template), byline (where and when), "Inset: children (rows or a block), label, isLoading"]
     variants: none
-    sizes: none
     states: [skeleton]
     grammarMayChange: [ground tint through tokens]
     dna: []
@@ -311,7 +301,7 @@ roles:
   - id: input
     ui: ui/components/text-field.md
     renderers: [Input, Textarea, SearchField, NumberField, DateField, TimeField, Field, OtpInput, Grid]
-    slots: [label, control, description, errorMessage, prefix, suffix, "Textarea composer: send (its own 40px commit Button after the box), startAction (one sm icon button inside the box at its start)"]
+    slots: [prefix, suffix, "Textarea composer: send (its own 40px commit Button after the box), startAction (one sm icon button inside the box at its start)"]
     variants:
       variant: { values: [primary, secondary], meaning: { primary: on the canvas, secondary: inside a surface }, chosenBy: context }
       inComposer: { values: [false, true], meaning: { true: "inside a framed composer box (AiChat via ComposerContext); Textarea stamps data-grammar-in-composer and drops its outer field chrome in its own CSS section (no appearance look prop)" }, chosenBy: context, applies: Textarea }
@@ -325,7 +315,7 @@ roles:
   - id: select
     ui: ui/components/select.md
     renderers: [Select, ComboBox, DatePicker, DateRangePicker]
-    slots: [label, description, errorMessage, "options: label, description, leading", "Select icon: a decorative glyph at the start of the trigger, before prefix and value", "SectionFilterContext: Select inside Section FilterRow self-stamps data-grammar-in-section-filter and owns its nowrap typography"]
+    slots: ["options: label, description, leading", "Select options: logo (a core logo by name, any other of the registry by its constant, decorative, drawn before the label in the list and in the trigger)", "Select icon: a decorative glyph at the start of the trigger, before prefix and value", "SectionFilterContext: Select inside Section FilterRow self-stamps data-grammar-in-section-filter and owns its nowrap typography"]
     variants:
       variant: { values: [primary, secondary], chosenBy: context }
     sizes: { steps: [md], default: md }
@@ -336,7 +326,7 @@ roles:
   - id: copy-field
     ui: ui/components/text-field.md
     renderers: [CopyField]
-    slots: [label, control (the value and the copy action at its end), description, "errorMessage (copyErrorLabel)", "action: copyLabel, copiedLabel"]
+    slots: ["control (the value and the copy action at its end)", "errorMessage (copyErrorLabel)", "action: copyLabel, copiedLabel"]
     variants:
       masked: { values: [false, true], meaning: { false: "the value, truncated in the middle with the whole value in a tooltip", true: "bullets and the last four characters (lastFour), or a longer text with its secret hidden (shown); the clear value comes only from onCopy" }, chosenBy: app from the fact (a secret) }
       variant: { values: [primary, secondary], chosenBy: context }
@@ -348,7 +338,7 @@ roles:
   - id: dialog
     ui: ui/components/dialog-drawer.md
     renderers: [Dialog, AlertDialog, Drawer, Popover, Tooltip]
-    slots: [title, description, body, footer, trigger, closeLabel]
+    slots: [body]
     variants:
       dialogSize: { values: [sm, md, lg, full], chosenBy: app }
       presentation: { values: [modal, inline], default: modal, chosenBy: "app: inline draws the dialog's panel in place with no backdrop, portal or trap, for a demo frame, a reel or a design board", applies: Dialog }
@@ -363,7 +353,7 @@ roles:
   - id: command-palette
     ui: ui/components/command-palette.md
     renderers: [CommandPalette]
-    slots: ["label: required title and field name", closeLabel, "query and onQueryChange: the app searches, the palette never filters", "groups: id, label, items of id, label, hint, source, shortcut, href, isDisabled", onAction, "empty: required notice", isLoading, error, footer, "isOpen, defaultOpen, onOpenChange"]
+    slots: ["label: required title and field name", "query and onQueryChange: the app searches, the palette never filters", "groups: id, label, items of id, label, hint, source, shortcut, href, isDisabled", "empty: required notice", "isOpen, defaultOpen, onOpenChange"]
     variants: {}
     sizes: a lg dialog standing at the top of the page; the screen below 40rem
     states: [closed, open with results, no result, loading, failed]
@@ -388,7 +378,6 @@ roles:
     slots: ["GraphView: nodes of id, kind note|record|file, label, radius, x, y, isCurrent, tags, path, tone danger; edges of source, target; bounds; labels; settings with onSettingsChange (filters, groups, labels, arrows applied; nodeSize and forces reported); onOpen; compact", "KnowledgeGraph (0.64.46, xyflow): nodes of id, kind note|record|file, label, x, y (centre), width, height (the exact box, KNOWLEDGE_GRAPH_BOX minimums), isCurrent, tags, path, tone danger; edges; bounds; labels (+ minimap); settings with onSettingsChange (in a Popover); onOpen; compact"]
     variants:
       graph: { values: [full, compact], chosenBy: "app from the place: the page or a side panel" }
-    sizes: none
     states: ["graph hover (neighbours lit)", node pinned, settings open, "node title cut (tooltip)"]
     grammarMayChange: [node and link paint through tokens]
     dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
@@ -408,10 +397,9 @@ roles:
   - id: menu
     ui: ui/components/menu.md
     renderers: [DropdownMenu]
-    slots: [trigger, sections, "items: label, description, shortcut, iconSource or mark, submenu"]
+    slots: [sections, "items: label, description, shortcut, iconSource or mark, submenu"]
     variants:
       itemTone: { values: [neutral, danger], chosenBy: app from the consequence }
-    sizes: none
     states: [open, focused, selected, disabled]
     grammarMayChange: [item paint, "arrangement: indicator side, leading glyph size, separators"]
     dna: [DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-MENU-DANGER]
@@ -419,11 +407,10 @@ roles:
   - id: list
     ui: ui/components/list-table.md
     renderers: [ListBox, DataTable]
-    slots: ["items: label, description, leading, trailing, href", "Accordion: items (id, title, content, leading?: StepLeading, summary?, isDisabled?), allowsMultipleExpanded", "Section list trail: aligned (the rows' time, chip and command in shared columns, each row a subgrid)", "ListRowData actionsInert: the command, menu and control drawn as a picture (no pointer, no focus, not in the accessibility tree; a press over them reaches the row); the chevron-only end of a pressable row never takes a press", "ListRowData leading image: the subject's picture ringed by its activity or state plate", "ListRowData: string title; href links its title with optional Link.onFollow; without href, no onFollow", "ListRowData actionsAtRest: shown (default) or hidden (the command and menu drawn on hover, focus inside or an open menu, always under hover none; the box kept)", "columns: editor, priority, isMultiline (cells hold wrapping prose sentences)", "rows: href", "DataTable scrollHint (app-owned words shown under a sideways-scrolling table while it overflows)", emptyContent]
+    slots: ["items: label, description, leading, trailing, href", "Accordion: items (id, title, content, leading?: StepLeading, summary?, isDisabled?), allowsMultipleExpanded", "Section list trail: aligned (the rows' time, chip and command in shared columns, each row a subgrid)", "ListRowData actionsInert: the command, menu and control drawn as a picture (no pointer, no focus, not in the accessibility tree; a press over them reaches the row); the chevron-only end of a pressable row never takes a press", "ListRowData leading image: the subject's picture ringed by its activity or state plate", "ListRowData: string title; href links its title with optional Link.onFollow; without href, no onFollow", "ListRowData actionsAtRest: shown (default) or hidden (the command and menu drawn on hover, focus inside or an open menu, always under hover none; the box kept)", "columns: editor, priority, isMultiline (cells hold wrapping prose sentences)", "rows: href", "DataTable scrollHint (app-owned words shown under a sideways-scrolling table while it overflows)"]
     variants:
       descriptionLines: { values: [wrap, 1, 2, 3], meaning: { wrap: the ListBox default, 1: the ListRow default }, chosenBy: app }
       leadingSize: { values: [sm, md, lg], chosenBy: app from the leading content }
-      selectionIndicator: { values: [check, none], chosenBy: app }
       inset: { values: [default, panel], chosenBy: context }
       emphasis: { values: [unread], chosenBy: app from the fact (a ListBox item, and a ListRowData: strong title weight and an accent dot) }
       phone: { values: [list, table, cards], meaning: { list: compact list items without column labels, table: horizontal-scrolling table with optional scrollHint, cards: labelled cards stacking each remaining column under its column heading }, chosenBy: app from the row content }
@@ -435,12 +422,11 @@ roles:
   - id: alert
     ui: ui/components/toast-alert.md
     renderers: [Alert, Toaster, toastQueue]
-    slots: [title, description, meta, leading, action, secondaryAction, actions, form, dismissLabel]
+    slots: [meta]
     variants:
       tone: { values: "PresentationState | accent | CustomTone", chosenBy: "app from a settled fact; accent is brand-only (welcome, context strip, editorial callout) and never replaces meaning tones" }
       kind: { values: [notice, callout], chosenBy: "app from the fact: notice (default) is a live status announcement; callout is a static contextual or editorial note (role=note, no default status glyph unless leading is passed)", default: notice }
       urgency: { values: [polite, assertive], chosenBy: tone }
-    sizes: none
     states: [persistent (action or negative), timed, paused on hover or focus, callout (static note), isLoading]
     grammarMayChange: [tone paint, toast spacing]
     dna: [DNA-COMMON-ONE-TOASTER, DNA-COMMON-TOAST-TYPE, DNA-COMMON-RETRY-ONE-LOOK]
@@ -448,7 +434,7 @@ roles:
   - id: empty-state
     ui: ui/components/empty-state.md
     renderers: [EmptyNotice]
-    slots: [message, description, "media: icon (an in-page state) or illustration (the 404 and the 500 only, with systemPage: a statics key or src, optional compact crop, assetSlot, drawn by Illustration at the state step)", "actions: one primary (label, onAction or actionHref, pending) and at most one secondary (label, href or onPress)"]
+    slots: ["media: icon (an in-page state) or illustration (the 404 and the 500 only, with systemPage: a statics key or src, optional compact crop, assetSlot, drawn by Illustration at the state step)", "actions: one primary (label, onAction or actionHref, pending) and at most one secondary (label, href or onPress)"]
     variants:
       scope: { values: [region, page], chosenBy: "app by empty-state.choose.scope: page for a whole-page state (first visit, empty page, paywall, 404, 500), region for every state inside a page", default: region, compiler: "the type allows an illustration with systemPage only" }
       media: { values: [icon, illustration], chosenBy: "icon always; illustration on the 404 and the 500" }
@@ -463,28 +449,26 @@ roles:
   - id: image
     ui: ui/components/image.md
     renderers: [Image]
-    slots: ["source: src (URL or inline data: URI) or staticsKey (exactly one)", "alt (required; empty only for decorative art)", "renditions: src or staticsKey with width or density, and sizes", caption, "zoom: openLabel, closeLabel", "provenance: assetSlot, assetSha256, assetPrompt", "measure: full | compact | reading"]
+    slots: ["source: src (URL or inline data: URI) or staticsKey (exactly one)", "alt (required; empty only for decorative art)", "renditions: src or staticsKey with width or density, and sizes", "zoom: openLabel, closeLabel", "provenance: assetSlot, assetSha256, assetPrompt", "measure: full | compact | reading"]
     variants:
       ratio: { values: ["1:1", "4:3", "3:4", "16:9", "9:16", "21:9", auto], chosenBy: app by image.choose.ratio, default: auto }
       fit: { values: [cover, contain], chosenBy: app by image.choose.fit, default: cover }
       loading: { values: [lazy, eager], chosenBy: "app: eager for the first screen only; inline data: URIs paint synchronously without shimmer", default: lazy }
       measure: { values: [full, compact, reading], chosenBy: "app on Image: full container width (default), compact spot picture/QR, or reading column figure", default: full }
       inFramedGround: { values: [mascot, link], meaning: { mascot: "inside Mascot (FramedGroundContext): drops plate and corner radius in Image's own CSS section", link: "inside media Link (FramedGroundContext): keeps unclipped plate-less corners in Image's own CSS section" }, chosenBy: context }
-    sizes: none
     states: [loading (shimmer in the ready box), loaded, "error (a neutral glyph on the plate, the alt kept)", isLoading (the ready box under a shimmer), "zoom open (a lightbox)"]
     grammarMayChange: [plate paint, glyph, radius from the theme token]
 
   - id: video
     ui: ui/components/video.md
     renderers: [Video]
-    slots: ["title (the accessible name)", "sources: src or staticsKey with a type (video/mp4, video/webm, video/ogg, application/vnd.apple.mpegurl, application/x-mpegURL, application/dash+xml), in order of preference", "poster: src or staticsKey", "tracks: WebVTT captions or subtitles, label, srcLang, isDefault (toggled from the controls bar when controls !== false)", "chapters: named timeline jump targets with per-chapter progress", "rates: playback speeds offered as a radiogroup when two or more are listed", "caption: optional note beneath the video", labels]
+    slots: ["title (the accessible name)", "sources: src or staticsKey with a type (video/mp4, video/webm, video/ogg, application/vnd.apple.mpegurl, application/x-mpegURL, application/dash+xml), in order of preference", "poster: src or staticsKey", "tracks: WebVTT captions or subtitles, label, srcLang, isDefault (toggled from the controls bar when controls !== false)", "chapters: named timeline jump targets with per-chapter progress", "rates: playback speeds offered as a radiogroup when two or more are listed", "caption: optional note beneath the video"]
     variants:
       ratio: { values: ["16:9", "9:16", "1:1"], chosenBy: app by video.choose.ratio, default: "16:9" }
       controls: { values: [true, false], meaning: { true: "Grammar-owned play/pause, seek scrubber, mute, captions, playback speed and chapter controls plus poster play cue", false: "bare video frame for ambient loops" }, chosenBy: app by video.choose.behaviour, default: true }
       playback: { values: [native, native-hls, hls.js, dash.js], chosenBy: "the grammar, from each source's type and the browser's capability; the first listed source that can play wins" }
       autoPlay: { meaning: "muted and inline by construction, skipped under reduced motion", chosenBy: app by video.choose.behaviour }
       loading: { values: [lazy, eager], meaning: { lazy: "no stream is requested until the box is within 200px of the viewport", eager: "attached at once" }, default: lazy }
-    sizes: none
     states: [idle (poster and play cue when controls !== false, nothing requested), loading (shimmer over the poster), ready, playing, paused, muted, captions-on, "error (in-place notice, controls disabled)", "unsupported (no listed source can play, controls disabled)", isLoading]
     grammarMayChange: [stage plate and border paint, controls bar surface and border paint, active chapter and rate accent tint, notice paint, radius from the theme token]
 
@@ -493,7 +477,6 @@ roles:
     renderers: [CompositionPlayer]
     slots: ["label (the region's accessible name)", "component (the Remotion composition) and inputProps (its data)", "durationInFrames, fps, compositionWidth, compositionHeight (the aspect ratio the box keeps)", "playbackRate, initialFrame, loop, autoPlay (dropped under reduced motion), acknowledgeRemotionLicense", "ref: CompositionPlayerRef, Remotion's PlayerRef (play, pause, toggle, seekTo, getCurrentFrame, isPlaying, addEventListener): the app's own controls drive it"]
     variants: {}
-    sizes: none
     states: [paused, playing, "still (reduced motion: no autoplay, the initialFrame shown)"]
     grammarMayChange: [nothing: the composition paints itself]
     dna: [DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH, DNA-COMMON-COMPOSITION-PLAYER-RATIO, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
@@ -506,19 +489,18 @@ roles:
       ratio: { values: ["1:1", "4:3", "3:4", "16:9", "9:16", "21:9", fill], chosenBy: app by illustration.choose.ratio, default: "4:3" }
       fit: { values: [cover, contain], chosenBy: app, default: cover }
       meaning: { values: ["decorative (alt empty, aria-hidden)", "meaningful (a non-empty alt names it)"], chosenBy: app by illustration.choose.meaning, default: decorative }
-    sizes: none
     states: [loading (shimmer), loaded, "error (the plate, no mark)", isLoading]
     grammarMayChange: [plate paint, radius from the theme token]
 
   - id: avatar
     ui: ui/components/identity-mark.md
     renderers: [Avatar, AvatarGroup, AgentName, IconTile, DescriptionList]
-    slots: [src, name, seed, kind, "mark: an icon on a brand-colour circle (a Grammar token or a brand colour passed in), for a provider or a channel; with the app's logo it is the plain logo, no plate", "kind logo: the plain image, no plate, border or ring", "tone: danger rings a broken account", "AvatarGroup items: a person or a mark, max, size sm 24 or md 40; provides AvatarGroupContext so each Avatar owns its own ring, clip and danger outline with zero look props; hover, focus or a tap opens the member list (avatar, name, the AI Chip)", "AvatarGroup layout grid: the Zalo-style cluster of small round members (two on the diagonal, three as two over one, four or more as three and the headcount), photo: a group photo that replaces it", "Avatar channel and channelLabel: a customer's channel as a small round logo badge on the avatar's corner (simple-icons logos)", "isAgent and agentLabel on the name slots of ListRow, the card head, MessageBubble and the members list (ListBox)", "DescriptionList items (inside PageHeader/PaneHeader meta via HeaderMetaContext): a head's labelled facts, each optionally led by a 16 glyph or the 24 avatar of the person or agent it names", "Avatar size lg 56: the one identity being edited, alone"]
+    slots: ["mark: an icon on a brand-colour circle (a Grammar token or a brand colour passed in), for a provider or a channel; with the app's logo it is the plain logo, no plate", "kind logo: the plain image, no plate, border or ring", "tone: danger rings a broken account", "AvatarGroup items: a person or a mark, max, size sm 24 or md 40; provides AvatarGroupContext so each Avatar owns its own ring, clip and danger outline with zero look props; hover, focus or a tap opens the member list (avatar, name, the AI Chip)", "AvatarGroup layout grid: the Zalo-style cluster of small round members (two on the diagonal, three as two over one, four or more as three and the headcount), photo: a group photo that replaces it", "Avatar channel and channelLabel: a customer's channel as a small round logo badge on the avatar's corner (simple-icons logos)", "isAgent and agentLabel on the name slots of ListRow, the card head, MessageBubble and the members list (ListBox)", "DescriptionList items (inside PageHeader/PaneHeader meta via HeaderMetaContext): a head's labelled facts, each optionally led by a 16 glyph or the 24 avatar of the person or agent it names", "Avatar size lg 56: the one identity being edited, alone"]
     variants:
       kind: { values: [person, agent], chosenBy: app from the fact, meaning: "names the avatar for assistive technology; the avatar draws no badge, the AI Chip follows the NAME (AgentName)" }
       item: { values: [person, mark], chosenBy: app from what the item is (a member, a provider or a channel) }
       groupLayout: { values: [row, grid], chosenBy: app }
-    sizes: { steps: [sm, md, lg], default: md, bar: control }
+    sizes: { steps: [sm, md, lg], default: md }
     states: [image, initials fallback, mark, "ringed (tone danger)", "channel badge", "group cluster", "group photo", skeleton]
     grammarMayChange: [ring, fallback paint]
     dna: [DNA-COMMON-AVATAR-ROW-GROUP]
@@ -533,10 +515,10 @@ roles:
       scroll: [true, false]
       collapse: [drawer]
       inset: { values: [content, flush], chosenBy: app from pane-grid.choose.page }
-      content: { values: [cards, full, chat], chosenBy: "app from what the pane holds: a well of cards, a full-bleed canvas, or one ChatFrame (chat, DNA-COMMON-CHAT-FRAME; the pane takes no footer, head, surface or inset)" }
+      content: { values: [cards, full, chat], chosenBy: "app from what the pane holds: a well of cards, a full-bleed canvas, or one ChatFrame (chat; the pane takes no footer, head, surface or inset)" }
       section: { values: [grow, scroll, align, bleed, gap, as], chosenBy: app from pane-grid.choose.band }
       headingLevel: { values: [1, 2], chosenBy: app from the fact that the pane holds the page's subject }
-      track: [auto, fill, fill-2, fill-3, compact, standard, wide]
+      track: [auto, fill, fill-2, fill-3, compact, standard, wide, list]
       breakpoint: [base, medium, wide]
     sizes: { fills: "its host's block and inline size" }
     states: [drawer-open, head-loading]
@@ -550,7 +532,6 @@ roles:
     slots: ["Board: the handles boardCardOf(root, id), BoardCardGhost (a card drawn lifted outside a column, from its row) and boardCardGhostHtml (the same from a card node); Board and BoardCardGhost provide BoardCardContext so ListRow stamps data-grammar-board-card (card | ghost) on itself and owns its card face with zero look props; each column carries data-grammar-board-column and each card data-grammar-row-id; carriedId marks the carried source card with data-grammar-board-carried and hides it in place while preserving layout space", "Board: label, columns (id, title, count, items as list rows (actionsAtRest hidden: the card's secondary commands shown on hover, focus inside or an open menu, always on a touch screen), empty, canDrop answering boardAllow, boardRefuse(reason) or boardNeedsData(kind), dropHint), endBand (id, label, canDrop), carriedId, onMove, onRefuse, onNeedsData, moveLabels", "ScheduleGrid: label, columns (todayAt), rows (isGroup, isCollapsed, parent), items placed by row and column (title, meta, tone, endColumn, progress, form, after, resize, onPress), cellLabels, empty, onDrop (source grid or outside), onCellPress, onRowToggle; startScheduleDrag for a list beside it", "ProportionBar: label, parts (id, label, value, valueLabel, tone), empty, size (sm, md, lg)", "SegmentBar: label, series (id, label, tone), rows (id, label, values, valueLabel), empty, size (sm, md, lg), quiet", "IntervalChart: label, rows (label, low, high, point, tone, isReference, valueLabel), empty, format", "FunnelChart: label, stages (label, count, value, tone, stepLabel), empty, format, layout (rows, steps), lost (label, count, note), quiet", "Legend: label, items (id, label, tone, form)", "GeoMap: label, points (id, lat, lng, count, label), labels, tiles (url, attribution, maxZoom), empty, height, defaultView, onSelect", "every view: isLoading, error (message, description, actionLabel, onAction)"]
     variants:
       tone: { values: [neutral, accent, success, warning, danger], chosenBy: app from the entry's state (ScheduleGrid items, Legend items) }
-    sizes: none
     states: [ready, loading, empty, error]
     grammarMayChange: [column width, bar width, tone paint through tokens, "shared measure track (`--grammar-bar-track`, `--_bar-fill`, MEASURE-5)"]
     dna: [DNA-COMMON-BOARD-CARD-OWNER]
@@ -561,7 +542,6 @@ roles:
     slots: ["SchemaForm: label, schema (the JSON Schema subset a zod schema emits), value, onChange, labels, marks (edited, writing), proposals, onProposal, meters, upload, onUpload, readOnly, editable, layout (form, kv), showMissing", "ApprovalCard: title, meta, schema, value, editable, onSave, formLabels, labels, marks, proposals, onProposal, meters, approve, open, menu, note, tone", "every form: isLoading"]
     variants:
       layout: { values: [form, kv], chosenBy: the form is a form to fill (form) or a card of facts (kv) }
-    sizes: none
     states: [ready, loading]
     grammarMayChange: ["control paint through the field tokens, the gap of the rows"]
     dna: []
@@ -572,7 +552,6 @@ roles:
     renderers: [ConflictCard]
     slots: ["ConflictCard: title, current, proposed (label, text, source), choices, note, isLoading"]
     variants: {}
-    sizes: none
     states: [ready, loading]
     grammarMayChange: ["card gaps through the spacing tokens"]
     dna: []
@@ -584,7 +563,6 @@ roles:
     slots: ["children: the app's own markup, code and libraries (its own plain div and CSS included)", "reason: required, why no Grammar component fits"]
     variants:
       box: { values: [fill], chosenBy: whether the external region must fill its host container in Grammar's own common layer }
-    sizes: none
     states: []
     grammarMayChange: ["nothing: it adds no paint, inset or radius"]
     dna: [DNA-COMMON-FRAGMENT-REASON, DNA-COMMON-FRAGMENT-FILL-BOX, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
@@ -653,7 +631,6 @@ roles:
   - id: cluster
     ui: ui/composition.md
     renderers: [Cluster]
-    slots: [children]
     variants:
       gap: { values: [identity, inline, row, section], chosenBy: the relation between siblings }
       align: { values: [start, center, baseline, end], chosenBy: the shared cross-axis alignment }
@@ -667,7 +644,7 @@ roles:
   - id: grid
     ui: ui/composition.md
     renderers: [Grid]
-    slots: ["children: peer cards, aligned fields, independent named working sections, or seven consecutive day regions", "label: required accessible region name for week kinds", primary, rail, "leading and trailing: required two portions for pair", "leading, featured and trailing: required focus and symmetric support for featured"]
+    slots: ["children: peer cards, aligned fields, independent named working sections, or seven consecutive day regions", "label: required accessible region name for week kinds", "leading and trailing: required two portions for pair", "leading, featured and trailing: required focus and symmetric support for featured"]
     variants:
       kind: { values: [cards, form, main-rail, sections, pair, featured, week, week-summary], chosenBy: app from grid.choose.content, never the desired breakpoint }
       weekLayout: { values: [agenda then seven tracks, summaries in one then four then seven tracks], chosenBy: kind and the grid container width }
@@ -685,7 +662,6 @@ roles:
     variants:
       kind: { values: [rise, stagger], chosenBy: "app by motion.choose.reveal: one region, or a set of peers that follow one another", default: rise, applies: Reveal }
       stage: { values: [start, end], chosenBy: "app: the side the pinned stage stands on, in reading order", default: end, applies: StickyStory }
-    sizes: none
     states: ["static (the base of every piece: content complete, nothing hidden, moving or drawn twice; reduced motion, a failed script and a browser without scroll timelines land here)", "scroll-driven (animation-timeline: view(), no script)", "observed (a small observer marks the state where the browser has no scroll timeline)", "counting (CountUp: the moving figure is aria-hidden, the final value stays in the accessibility tree)", "paused (Marquee under the pointer or focus)", "pinned (StickyStory on a wide screen with motion allowed; ScrollStage across its step runway under motion allowed, collapsing to static unpinned flow under reduced motion)"]
     grammarMayChange: [the ramp values of the motion tokens on the family root, the easing, the distance and the cycle]
     dna: [DNA-COMMON-MOTION-TOKENS-BOUND, DNA-COMMON-SCROLL-STAGE-PINS, DNA-COMMON-SCROLL-STAGE-REDUCED-STATIC, DNA-COMMON-SCROLL-STAGE-PHONE-NO-DOTS, DNA-COMMON-SCROLL-STAGE-ACTIVE-ACCENT, DNA-COMMON-LAYER-STACK-PICTURE, DNA-COMMON-LAYER-STACK-FIRST-ON-TOP, DNA-COMMON-LAYER-STACK-OTHERS-FADED, DNA-COMMON-LAYER-STACK-REDUCED-STILL, DNA-COMMON-DEMO-STAGE-FLOAT-REDUCED-STATIC, DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE, DNA-COMMON-DEMO-STAGE-TILES-PICTURE, DNA-COMMON-DEMO-STAGE-TILE-SURFACE, DNA-COMMON-DEMO-STAGE-TILES-REDUCED-STILL, DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER, DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE]
@@ -711,7 +687,7 @@ roles:
     dna: [DNA-COMMON-PRODUCT-FRAME-CLIP, DNA-COMMON-PRODUCT-FRAME-RADIUS]
 
   - id: editor-menus
-    ui: ui/components/editor-menus.md
+    ui: ui/components/menu.md
     renderers: [CaretMenu, SelectionToolbar]
     slots: ["CaretMenu: label, isOpen, items (CaretMenuItem), activeId, onSelect, onDismiss, anchor (EditorAnchorRect), isLoading, emptyContent", "SelectionToolbar: label, isOpen, actions (SelectionToolbarAction), inlinePrompt (SelectionToolbarPrompt), anchor (EditorAnchorRect), onDismiss"]
     variants: {}
@@ -772,7 +748,6 @@ roles:
     slots: ["accent: optional #RGB or #RRGGBB tenant pick (derived in light and dark via deriveBrandAccent)", "scope: document (default) or subtree", "mode: optional light or dark for subtree previews", "GRAMMAR_THEME_CONTRACT: closed public CSS token contract for build-time app theme.css overrides (zero --starci-core-*/--grammar-*/--offset-pop-* private tokens)", "ToneSlot: token-only { soft: var(--...), ink: var(--...) } validated by toneSlotStyle (GRAMMAR_TONE_SLOT_INVALID)", "Custom tones: assertToneDeclared verifies presence and WCAG AA 4.5:1 contrast via checkToneContrast (GRAMMAR_TONE_CONTRAST_LOW)"]
     variants:
       scope: { values: [document, subtree], default: document, chosenBy: "app: document for the branded console root, subtree for a live preview beside a picker" }
-    sizes: none
     states: [default app theme when no accent is set, branded accent scope, Meter uses brand accent for neutral/informative/pending measure fills (Decision 9) while notices use fixed meaning tones (Principle 6)]
     grammarMayChange: [none; brand derivation, public theme contract, token-only ToneSlot validation, and WCAG AA tone contrast are Common]
     dna: []
@@ -780,7 +755,7 @@ roles:
   - id: shell
     ui: ui/composition.md
     renderers: [WorkspaceShell, TopBar, Sidebar, BottomNav, Page, Grid, SiteHeader, DocsFrame, Footer]
-    slots: ["header: identity, navigation, actions", navigation, compactHeader, "compactNavigation: a BottomNav of three to five places, its \"more\" place a bottom Drawer of a Sidebar, flat `more.items` or grouped `more.groups` (ui/components/bottom-nav.md)", primary, floatingLayer, "fullscreenLayer: full-viewport layer covering the shell (e.g. a fullscreen dock)", "Sidebar item: label, source, description, trailing, href, badge with badgeLabel, badgeMax and badgeTone (neutral default, accent, success, warning, danger)", "SiteHeader (a public site's header, 0.64.65): label, navigationLabel, brand, entries (links, or menus of columns of items with an optional feature and overview), tools (ghost icon buttons), secondary, primary with shortLabel, phoneMenu words, wideFrom md|lg|xl, position, shrinksOnScroll", "DocsFrame (A19-21): children (primary reading article), optional navigation (leading contents rail), optional aside (trailing on-this-page rail), navigationLabel, asideLabel, label; track layout follows from present rails (`both`, `navigation`, `aside`, `none`)"]
+    slots: ["header: identity, navigation, actions", "compactNavigation: a BottomNav of three to five places, its \"more\" place a bottom Drawer of a Sidebar, flat `more.items` or grouped `more.groups` (ui/components/bottom-nav.md)", "fullscreenLayer: full-viewport layer covering the shell (e.g. a fullscreen dock)", "Sidebar item: label, source, description, trailing, href, badge with badgeLabel, badgeMax and badgeTone (neutral default, accent, success, warning, danger)", "SiteHeader (a public site's header, 0.64.65): label, navigationLabel, brand, entries (links, or menus of columns of items with an optional feature and overview), tools (ghost icon buttons), secondary, primary with shortLabel, phoneMenu words, wideFrom md|lg|xl, position, shrinksOnScroll", "DocsFrame (A19-21): children (primary reading article), optional navigation (leading contents rail), optional aside (trailing on-this-page rail), navigationLabel, asideLabel, label; track layout follows from present rails (`both`, `navigation`, `aside`, `none`)"]
     variants:
       viewport: { values: [fixed, flow], chosenBy: app kind (workspace or public site) }
       sidebarPresentation: { values: [rail, drawer], chosenBy: viewport width }
@@ -810,11 +785,10 @@ roles:
   - id: section
     ui: ui/components/list-table.md
     renderers: [Section]
-    slots: ["eyebrow (optional short kicker line drawn directly above the section title, Q04=B)", "title (the heading and landmark name; a region, a list or a figures strip the surrounding heading already names takes ariaLabel instead and draws none)", headingLevel, "id (in-page jump target with sticky-header scroll clearance)", "filter (Tabs kind=filter, a SearchField and its Selects: one flat wrapping row under the head, the controls on one bottom edge; below the narrow step the tabs and the search a line each, compact selects sharing the next at their content width; on kind list it narrows the rows, on kind region everything the section holds)", "items (kind list: typed rows; kind figures: shared Figure data)", "children (kind region)", "action (the page command, at the end of the titled head row)", "empty (required for list) and error (ErrorData)"]
+    slots: ["eyebrow (optional short kicker line drawn directly above the section title, Q04=B)", "title (the heading and landmark name; a region, a list or a figures strip the surrounding heading already names takes ariaLabel instead and draws none)", "id (in-page jump target with sticky-header scroll clearance)", "filter (Tabs kind=filter, a SearchField and its Selects: one flat wrapping row under the head, the controls on one bottom edge; below the narrow step the tabs and the search a line each, compact selects sharing the next at their content width; on kind list it narrows the rows, on kind region everything the section holds)", "items (kind list: typed rows; kind figures: shared Figure data)", "children (kind region)", "action (the page command, at the end of the titled head row)", "empty (required for list) and error (ErrorData)"]
     variants:
       kind: { values: [region, list, figures], chosenBy: app from list-table.choose.role or card.choose.role for contained figures }
       sectionRole: { values: [content, callout, brand], chosenBy: "app: content role of a full-width top-level page section (content primary reading/document flow with adjacent content bands alternating automatically in CSS under Page chrome=document, callout emphasis/commitment region, brand call-to-action region); keeps overflow visible for sticky descendants" }
-    sizes: none
     states: [ready, loading (isLoading), error (the error slot), empty (kind list: required)]
     grammarMayChange: [heading weight]
     dna: [DNA-COMMON-SECTION-ROLE-OVERFLOW, DNA-COMMON-SECTION-ANCHOR-OFFSET, DNA-COMMON-SECTION-BAND-INK-CALLOUT, DNA-COMMON-SECTION-BAND-INK-BRAND, DNA-COMMON-SECTION-BAND-INK-SURFACE-RESET]
@@ -826,7 +800,6 @@ roles:
     slots: ["MermaidDiagram: source, label, errorTitle"]
     variants:
       height: { values: [sm, md, lg], chosenBy: "app from the drawing" }
-    sizes: none
     states: [loading (skeleton at the reserved box), ready, error (title and the source as code, in the region)]
     grammarMayChange: [frame paint through tokens]
     dna: []
@@ -837,7 +810,6 @@ roles:
     slots: ["data, xKey, yKey, ariaLabel, emptyLabel", "AreaChart: series, stacked", "DonutChart: data of label, value, tone; centerFigure, centerCaption, otherLabel, maxSegments, formatValue, formatShare, size"]
     variants:
       tone: { values: [default, accent, info, success, warning, danger], chosenBy: "app from the measure" }
-    sizes: none
     states: [loading (skeleton at the chart box), empty (the emptyLabel), ready]
     grammarMayChange: [series, area fill, segment, grid, axis and tooltip paint through tokens]
     dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
@@ -848,7 +820,6 @@ roles:
     renderers: [Dropzone]
     slots: ["onFiles, accept, maxSize, maxFiles, multiple, folders, target, items, onRetry, labels"]
     variants: {}
-    sizes: none
     states: [loading (skeleton at the zone and rows), idle, drag-over (info soft), rejected (danger soft, the reasons in words), rows (waiting, uploading with percent, done, error with retry)]
     grammarMayChange: [zone edge, soft surfaces and row paint through tokens]
     dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
@@ -859,26 +830,24 @@ roles:
     renderers: [AiChatThread]
     slots: ["messages, isRunning, onSend, onStop, onRetry, preview, onApprove, onRevise, labels, header, disabled"]
     variants: {}
-    sizes: none
     states: [empty (the app's empty words), conversation, thinking (running mark), streaming (stop in place of send), tool call (running, done, error), preview (waiting, approving, approved), disabled (read-only composer)]
     grammarMayChange: [frame, column and tool row paint through tokens]
     dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
     lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
 
   - id: checklist
-    ui: ui/situations.md
+    ui: ui/components/list-table.md
     renderers: [CheckList]
     slots: ["label (aria-label), items ({ id, label, description?, kind?, tone?, icon? }: icon, on an included item only, is the point's own glyph drawn on the toned disc in place of the check, the icon bullet list of A21), tone, isLoading"]
     variants:
       kind: [included, excluded]
       tone: [accent, success, info, warning, danger, neutral]
-    sizes: none
     states: [ready, in-surface (reads SurfaceHostContext and tightens gap automatically inside a SurfaceCard), loading (skeleton parity on known items, or 3 shimmer rows when empty), empty (renders nothing)]
     grammarMayChange: [disc soft ground and ink through HeroUI tone tokens]
     dna: [DNA-COMMON-CHECKLIST-MARK-DISC, DNA-COMMON-CHECKLIST-ICON-DISC]
 
   - id: resizable-split-pane
-    ui: ui/components/layout.md
+    ui: ui/components/pane-grid.md
     renderers: [ResizableSplitPane]
     slots: ["children: primary flexible pane", "leading: optional start resizable pane config", "trailing: optional end resizable pane config", "onDraggingChange, label"]
     variants: {}
@@ -889,7 +858,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: sticky-aside-and-anchor-nav
-    ui: ui/components/layout.md
+    ui: ui/components/lesson.md
     renderers: [PrimaryRailLayout, TableOfContents]
     slots: ["PrimaryRailLayout: primary, rail, isRailSticky", "TableOfContents: title, items | groups, count per item, note, footer"]
     variants:
@@ -902,41 +871,36 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: clause
-    ui: ui/components/clause.md
+    ui: ui/components/editorial.md
     renderers: [Clause]
     slots: ["number (tabular clause identifier)", "body (prose or inline links/code)", "heading (optional short clause name)", "id (optional anchor)"]
-    variants:
-      kind: { values: [paragraph, entry], chosenBy: app }
-    sizes: none
     states: [ready, loading (skeleton lines inside the clause container)]
     grammarMayChange: [border hairline and number accent through tokens]
     dna: []
     lint: [starci-grammar/tier-props]
 
   - id: figure-frame
-    ui: ui/components/figure-frame.md
+    ui: ui/components/editorial.md
     renderers: [FigureFrame]
     slots: ["children (subject frame: ProductFrame, SurfaceCard, Image, Video, DataTable or CodeBlock)", "caption (required <figcaption>)", "label (optional reference prefix such as Figure 1)", "source (optional attribution)", "id (optional anchor)"]
     variants: {}
-    sizes: none
     states: [ready]
     grammarMayChange: [caption ink and label weight through tokens]
     dna: []
     lint: [starci-grammar/tier-props]
 
   - id: changelog-entry
-    ui: ui/components/changelog-entry.md
+    ui: ui/components/editorial.md
     renderers: [ChangelogEntry]
-    slots: ["date (visible release date)", "dateTime (ISO 8601 <time>)", "title", "headingLevel (2, 3 or 4)", "summary (optional muted prose)", "category (optional Badge label and tone)", "version (optional monospace release tag)", "items (optional change bullet list)", "id (optional anchor)"]
+    slots: ["date (visible release date)", "dateTime (ISO 8601 <time>)", "headingLevel (2, 3 or 4)", "summary (optional muted prose)", "category (optional Badge label and tone)", "version (optional monospace release tag)", "items (optional change bullet list)", "id (optional anchor)"]
     variants: {}
-    sizes: none
     states: [ready, loading (skeleton lines inside the article container)]
     grammarMayChange: [top hairline and meta paint through tokens]
     dna: []
     lint: [starci-grammar/tier-props]
 
   - id: bento-grid
-    ui: ui/components/layout.md
+    ui: ui/components/data-views.md
     renderers: [BentoGrid, BentoCell]
     slots: ["BentoGrid: children (BentoCell items), label", "BentoCell: children (SurfaceCard or frame), span (2 | 3 | 4 | 6), isFeatured (every cell publishes BentoContext; SurfaceCard owns its featured edge, CheckList and Meter their tile motion)"]
     variants:
@@ -949,7 +913,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: tier-scale
-    ui: ui/components/layout.md
+    ui: ui/components/data-views.md
     renderers: [TierScale]
     slots: ["label, items ({ id, marker, title, description, state? })"]
     variants:
@@ -962,7 +926,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: media-row
-    ui: ui/components/layout.md
+    ui: ui/components/image.md
     renderers: [MediaRow]
     slots: ["media, children, mediaPosition (start | end)"]
     variants:
@@ -974,11 +938,10 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: expandable
-    ui: ui/components/disclosure.md
+    ui: grammars/common.md
     renderers: [Expandable]
-    slots: ["content (clamped prose)", "lines (1-12, default 3)", "moreLabel", "lessLabel", "isExpanded", "defaultExpanded", "onExpandedChange"]
+    slots: ["content (clamped prose)", "lines (1-12, default 3)"]
     variants: {}
-    sizes: none
     states: [closed (clamped to lines, toggle hidden when content fits), open (full prose shown)]
     grammarMayChange: [trigger link ink through tokens]
     dna: []
@@ -992,14 +955,13 @@ roles:
       voice: { values: [say, think, shout, whisper], default: say, chosenBy: app by speech.choose.voice }
       side: { values: [start, end], default: start, chosenBy: whose words they are }
       mode: { values: [replies, choices, compose, stop], chosenBy: app by speech.choose.tray }
-    sizes: none
     states: [ready, wrong (a choice), loading (the same shape, dashed)]
     grammarMayChange: [outline, fills and shadow through tokens]
     dna: []
     lint: [starci-grammar/tier-props]
 
 # The DNA: every constraint a grammar keeps, each one law with the measurement a DNA gate performs on a render.
-# Layer 1 of ../README.md#three-layers-decide-an-interface: a DNA entry is a constraint, never a judgement; a choice rule moves here
+# Layer 1 of ../ui/README.md#three-layers-decide-an-interface: a DNA entry is a constraint, never a judgement; a choice rule moves here
 # only once it has a measure. A gate run for grammar <id> measures `common` plus `<id>`; roles[].dna lists the ids.
 mustKeep:
   shape:
@@ -1211,7 +1173,7 @@ mustKeep:
     # --- phone fixes
     - id: DNA-COMMON-RETRY-ONE-LOOK
       role: [empty-state, alert]
-      law: "\"Try again\" has one look wherever a read failed: the retry of an ErrorView (and of an EmptyNotice isError) and the action of a negative Alert are the border look (in a banner the border rank painted in the banner tint, DNA-COMMON-ALERT-ACTION-IN-TONE), never the danger fill (a negative Alert's action is danger only when it destroys: isDestructive). On Core the way out in a negative Alert is that same rank painted with the primary fill; a failed read is no Alert."
+      law: "\"Try again\" has one look wherever a read failed: the retry of an ErrorView (and of an EmptyNotice isError) and the action of a negative Alert are the border look (in a banner the border rank painted in the banner tint), never the danger fill (a negative Alert's action is danger only when it destroys: isDestructive). On Core the way out in a negative Alert is that same rank painted with the primary fill; a failed read is no Alert."
       measure:
         kind: attr
         metric: data-grammar-variant
@@ -1261,9 +1223,9 @@ mustKeep:
       law: "A Section with id sets positive scroll-margin-top so in-page fragment links land with the section head clear of sticky headers."
       measure: { kind: style, select: '[data-component="Section"][id]', checks: [{ metric: scroll-margin-top, op: ">", value: 0px }] }
       owner: contract roles.section
-    # The three type laws of nesting (owner 2026-11-28). The measures below hold a Section's lines against its title and every
+    # The three type laws of nesting. The measures below hold a Section's lines against its title and every
     # section-level heading to one type; a card, an Accordion item, a Disclosure, the weight and sibling lines across blocks are
-    # measured on the live page by the app's lesson type probe (starci-next scripts/integration/lesson-type-probe.mts); the static
+    # measured on the live page by a type probe the app keeps; the static
     # half is lint:starci-grammar/type-nesting. A figure (a value) and the site's display roles are no lines of copy and are exempt.
     - id: DNA-COMMON-TYPE-NESTED-NOT-LARGER
       role: root
@@ -1531,7 +1493,7 @@ mustKeep:
       owner: ui/components/page-header.md; ui/presentation.md FONT-4
     - id: DNA-COMMON-PAGE-HEADER-SEPARATOR
       role: page
-      law: "The band ends in its own bottom border, which runs the band's full width at its bottom edge; no Divider is drawn beside it. The border is always drawn: row 1's baseline, the toolbar tier's one closing hairline, or, in a band with no tab row and no toolbar, the divider between the header and the content (owner 2026-12-11)."
+      law: "The band ends in its own bottom border, which runs the band's full width at its bottom edge; no Divider is drawn beside it. The border is always drawn: row 1's baseline, the toolbar tier's one closing hairline, or, in a band with no tab row and no toolbar, the divider between the header and the content."
       measure: { kind: count, scope: '[data-component="PageHeader"]', select: '[data-component="Divider"]', op: "=", value: 0 }
       owner: ui/components/page-header.md
     # --- page
@@ -1594,7 +1556,7 @@ mustKeep:
         kind: style
         select: '[data-component="ResizableSplitPane"] [role="separator"]'
         checks: [{ metric: cursor, op: "=", value: col-resize }]
-      owner: ui/components/layout.md
+      owner: ui/components/pane-grid.md
     - id: DNA-COMMON-PRIMARY-RAIL-STICKY
       role: sticky-aside-and-anchor-nav
       law: "PrimaryRailLayout with isRailSticky pins the rail region in view while side by side and flows normally when stacked in one column."
@@ -1603,7 +1565,7 @@ mustKeep:
         context: { widths: [1920] }
         select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"] > .starci-core-rail-region'
         checks: [{ metric: position, op: "=", value: sticky }]
-      owner: ui/components/layout.md
+      owner: ui/components/lesson.md
     - id: DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS
       role: sticky-aside-and-anchor-nav
       law: "A sticky PrimaryRailLayout rail region flows normally (not pinned) when the layout is stacked in one column on a phone, unless it holds a responsive outline, which is the contents bar (DNA-COMMON-TOC-COLLAPSED-BAR)."
@@ -1612,7 +1574,7 @@ mustKeep:
         context: { widths: [390] }
         select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"]:not(:has(> .starci-core-rail-region [data-grammar-toc-collapses="true"])) > .starci-core-rail-region'
         checks: [{ metric: position, op: "=", value: static }]
-      owner: ui/components/layout.md
+      owner: ui/components/lesson.md
     - id: DNA-COMMON-TOC-ACTIVE-LOCATION
       role: sticky-aside-and-anchor-nav
       law: "TableOfContents marks the active section link with aria-current=\"location\" across both flat items and grouped anchor lists."
@@ -1620,7 +1582,7 @@ mustKeep:
         kind: style
         select: '[data-component="TableOfContents"] [data-grammar-toc-active="true"]'
         checks: [{ metric: text-decoration-line, op: "=", value: none }]
-      owner: ui/components/layout.md
+      owner: ui/components/lesson.md
     - id: DNA-COMMON-TOC-COLLAPSED-BAR
       role: sticky-aside-and-anchor-nav
       law: "On a phone a rail TableOfContents in a collapsed main-rail layout is the contents bar: its rail region sticks for the layout's whole length, the bar is drawn, the rail title is not and the closed list stays folded."
@@ -1633,7 +1595,7 @@ mustKeep:
           - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-bar', metric: display, value: flex }
           - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-title', metric: display, value: none }
           - { select: '[data-grammar-toc-collapses="true"][data-grammar-toc-open="false"] > .starci-core-toc-fold', metric: display, value: none }
-      owner: ui/components/layout.md
+      owner: ui/components/lesson.md
     - id: DNA-COMMON-TOC-WIDE-RAIL
       role: sticky-aside-and-anchor-nav
       law: "Beside the column (the main-rail layout side by side) the same responsive TableOfContents is the rail: no bar, its list open."
@@ -1644,7 +1606,7 @@ mustKeep:
         cases:
           - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-bar', metric: display, value: none }
           - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-fold', metric: display, value: flex }
-      owner: ui/components/layout.md
+      owner: ui/components/lesson.md
     - id: DNA-COMMON-SPOTLIGHT-CARD-INSET
       role: card
       law: "A spotlight SurfaceCard (kind='spotlight') owns its open inset (--grammar-inset-open) and overlay corner radius (--grammar-radius-overlay) without any look prop."
@@ -1664,7 +1626,7 @@ mustKeep:
         metric: data-grammar-in-bento-featured
         op: "="
         value: "true"
-      owner: ui/components/layout.md
+      owner: ui/components/data-views.md
     - id: DNA-COMMON-BENTO-CHECKLIST-TRACK
       role: bento-grid
       law: "In a BentoCell a CheckList of more than three rows shows the bento track view (--grammar-bento-track-view) and slides through the rest; three rows or fewer stand still."
@@ -1675,7 +1637,7 @@ mustKeep:
           - { select: '[data-component="BentoCell"] .starci-core-checklist-view[data-grammar-in-bento]', metric: max-height, value: { token: --grammar-bento-track-view } }
           - { select: '[data-component="BentoCell"] .starci-core-checklist[data-grammar-in-bento]', metric: animation-name, value: starci-core-checklist-track }
           - { select: '[data-component="BentoCell"] .starci-core-checklist:not([data-grammar-in-bento])', metric: animation-name, value: none }
-      owner: ui/components/layout.md
+      owner: ui/components/data-views.md
     - id: DNA-COMMON-BENTO-MOTION-REDUCED-STATIC
       role: bento-grid
       law: "Under reduced motion the moving parts of a bento tile stand still and complete: a long CheckList shows every row unclipped and a Meter fill runs no rise."
@@ -1687,7 +1649,7 @@ mustKeep:
           - { select: '[data-component="BentoCell"] .starci-core-checklist[data-grammar-in-bento]', metric: animation-name, value: none }
           - { select: '[data-component="BentoCell"] .starci-core-checklist-view[data-grammar-in-bento]', metric: max-height, value: none }
           - { select: '[data-component="BentoCell"] [data-component="Meter"][data-grammar-in-bento] .starci-core-meter-fill', metric: animation-name, value: none }
-      owner: ui/components/layout.md
+      owner: ui/components/data-views.md
     - id: DNA-COMMON-TIER-SCALE-ORDERED
       role: tier-scale
       law: "TierScale renders an ordered list whose current rung carries aria-current=\"step\" and whose tentative rung draws a dashed border."
@@ -1695,7 +1657,7 @@ mustKeep:
         kind: style
         select: '[data-component="TierScale"] [data-grammar-tier-state="tentative"]'
         checks: [{ metric: border-top-style, op: "=", value: dashed }]
-      owner: ui/components/layout.md
+      owner: ui/components/data-views.md
     - id: DNA-COMMON-MARKDOWN-EXT-CODEBLOCK
       role: page
       law: "Fenced code and diff blocks rendered by @starci/grammar/core/ext/markdown compose Grammar's core CodeBlock ([data-component='CodeBlock']) with no duplicated .starci-md-pre or .starci-md-line code grid."
@@ -1704,7 +1666,7 @@ mustKeep:
   core:
     - id: DNA-CORE-ACCENT-TEXT
       role: root
-      law: "Where the accent is text other than a link (the soft accent pairing, a number on an accent tint) it reads the text-safe accent --accent-soft-foreground, never the fill accent. A text Link is no accent at all: it is the foreground (DNA-CORE-LINK-ACCENT-TEXT)."
+      law: "Where the accent is text other than a link (the soft accent pairing, a number on an accent tint) it reads the text-safe accent --accent-soft-foreground, never the fill accent. A text Link is no accent at all: it is the foreground."
       measure: { kind: count, select: '*:not(:empty):not(a, a *)', where: { metric: color, op: "=", value: { token: --accent } }, op: "=", value: 0 }
       owner: grammar/core/README.md; owner overrule of P2 (links)
       followUp: "other components paint accent as text (a ring number, today in the Calendar, a step, a message status): rule on accent-as-text beyond links. The current tab is the foreground and the section eyebrow is muted, so neither is accent"

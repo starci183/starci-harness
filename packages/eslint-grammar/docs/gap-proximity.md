@@ -1,6 +1,6 @@
 # Children stand closer than their container's siblings
 
-Law module: `gap-proximity.ts`. Knowledge: `knowledge/ui/presentation/grammar-laws.yaml#GAP-PROXIMITY`. Finding code: `FE_GAP_PROXIMITY`.
+Law module: `gap-proximity.ts`. Knowledge: `contexts/ui/presentation.md#laws`. Finding code: `FE_GAP_PROXIMITY`.
 
 Inside any container, its children stand at least one step closer than the container stands to its siblings. The gap roles rise strictly: identity 4, inline 8, row 12, section 24, region 32.
 

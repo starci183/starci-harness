@@ -1,6 +1,6 @@
 # A fold states its answer, stops at two levels and hides nothing that is wrong
 
-Law module: `fold-shape.ts`. Finding code: `FE_FOLD_SHAPE`. Knowledge: `knowledge/ui/presentation/grammar-laws.yaml#FOLD-SHAPE` (`contexts/ui/composition.md`, LAYOUT-7 "Show the decision, fold the rest").
+Law module: `fold-shape.ts`. Finding code: `FE_FOLD_SHAPE`. Knowledge: `contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest` (`contexts/ui/composition.md`, LAYOUT-7 "Show the decision, fold the rest").
 
 Every rule below is an error in `grammarConfig`; none can be switched off or suppressed inline. There is no allowlist and no option.
 

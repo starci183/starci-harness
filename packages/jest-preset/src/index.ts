@@ -37,7 +37,7 @@ export interface StarciCoverageMetrics {
  * The coverage scope the managed templates render from the slot manifest: the measured roots (a directory pattern per measured slot, a placeholder
  * folder written as a star), the logic roles measured in them, the logic files a slot declares (`logic`: a file that carries logic without a
  * logic-role suffix, measured like one), the directories inside a root that are never measured (each ending in a double star) and the per-file
- * floor every measured file reaches on every metric (`perFile`, the canon's number in @starci/hfs knowledge/sonar-gate.yaml; owner 2026-11-25).
+ * floor every measured file reaches on every metric (`perFile`, the canon's number in @starci/hfs knowledge/sonar-gate.yaml).
  */
 export interface StarciCoverageScope {
   readonly roots: readonly string[]
@@ -151,7 +151,7 @@ function transform(tsconfig: string | Record<string, unknown>): Record<string, [
 }
 
 /**
- * The runtime dependencies of a back end that ship ECMAScript modules only (jose, @kubernetes/client-node, openid-client, `@starci/kubernetes`, `@starci/swarm`, ...):
+ * The runtime dependencies of a back end that ship ECMAScript modules only (jose, @kubernetes/client-node, openid-client, `@starci/bus`, ...):
  * jest's CommonJS runtime cannot load them, so their files are compiled to CommonJS like the repository's own (ts-jest with `allowJs`) instead of being skipped as
  * node_modules. There is no list to keep: the packages are found from the install, by what each one's own package.json says (`isEsmOnly`), so a new package of ours
  * or a third party's is compiled the day it is installed.

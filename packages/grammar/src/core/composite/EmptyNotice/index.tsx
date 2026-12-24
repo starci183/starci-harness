@@ -18,7 +18,7 @@ import type { NoChildren } from "../../tier.js"
 import { Stand } from "../../standingContext.js"
 
 /**
- * The picture of the two system pages, the 404 and the 500 (owner, 2026-12-22): decorative art the app delivers
+ * The picture of the two system pages, the 404 and the 500: decorative art the app delivers
  * as a statics key (or a resolved `src`), drawn by `Illustration` at the state step: 160px, 120px below 48rem. It is
  * decorative (`aria-hidden`): the title says the state.
  */

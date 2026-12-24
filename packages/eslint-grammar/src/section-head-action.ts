@@ -88,7 +88,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "section-head-action": sectionHeadAction,
 }
 
-defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#SECTION-HEAD-ACTION")
+defineFamilyRules(rules, "contexts/ui/components/list-table.md#section-head")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

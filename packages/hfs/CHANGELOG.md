@@ -2,12 +2,53 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## Unreleased
+## 6.18.81 - 2026-12-24
 
+- Removed: `starci app check --release --full`, which changed nothing. The release check always runs every row; `--fresh` recomputes every family. App follow-up: none, no app passes it.
+- Changed: `monitoring.alerts.telegram` of `application-stacks.yaml` needs `owner` beside `member`; a sealed `ALERTS_TELEGRAM_CHAT_ID` is read nowhere. App follow-up: none, no app declares `monitoring.alerts` on dev.
+- Fixed: rethrown errors carry their cause: an unreadable `@starci/jest-preset`, a manifest outside the repository, a schema rollback that failed. The package lints its own source (`npm run lint`, in `npm test`).
+- Fixed: on Windows a `tsconfig.json` that is no valid JSON no longer ends `starci app check` with TypeScript's "Debug Failure"; the check goes on and names the file.
+- Removed: the design board (`gallery/board`, slot `app.gallery-board`, `HFS_APP_GALLERY_BOARD_*`). The canvas (`.starcistacks/canvas`) is the one drawing. App follow-up: none, no app kept a board.
+- Changed: in a gallery of shapes a built page of `design.json` is judged by its record: `HFS_APP_GALLERY_DESIGN_PAGE_MISSING`, `_SHOT_MISSING` and `_CRITIQUE_MISSING` are not raised there.
+- Changed: the project pages an app is pointed to are sorted by subject. `contexts/project/edition.md` is `production.md`; PROJECT-STACKS-5 and 7 are in `secrets.md`, PROJECT-STACKS-12, 13, 14, 18 and 19 and the two chain-reshaping runbooks in `data.md`, the Master Plan in `work.md`. The rule ids are unchanged; the rules, slots, schema and templates name the new pages. The one template an app renders that changes is the comment of `k3s-deploy.yml`.
+- Changed: `enforcedBy` of a Master Plan rule takes an hfs rule id (`R<n>`) or `review`; a check preset name is `HFS_MASTER_PLAN_INVALID`.
+  App follow-up: none where the plan names only those.
+- Changed: the findings for a canon pin and for a managed file that differs from its template name the harness page `contexts/update/app/take-version.md`. App follow-up: none.
+- Changed: `sync/` is `managed/`: it renders what an app must match and compares, and nothing in it writes into an app. The writer of managed files stands with the generators (`scaffold/write-targets.mjs`). `report/` is in `lint/`. The error codes `HFS_SYNC_*` are `HFS_MANAGED_*`. No app imports a moved path.
+- Removed: what nothing reached: `scaffold/json-append`, the test-world renderer and `templates/be/test-world/`, the drawing tools of `runtime/scripts/work/`, the `scripts/gates/starcistacks*` gate with its helpers (R10 is held by the stacks checks of `app check`), the git pathspec guard of `runtime/scripts/guards/` (`release-push-gate.mjs` stays), `scripts/hfs/grammar-presentation` with the two Grammar playbooks and `knowledge/ui/presentation/`, `scripts/hfs/architecture.mjs` (the machine is `architecture/index.mjs`), and the copy of runtime files into the lint packages (`sync-bundles`, `runtime/bundle.json`).
+- Removed: `.starcistacks/hosts/` is no reserved stack folder and no slot holds a host file: `starci host plan|apply` are gone.
+- Changed: the UI audit brief cites `contexts/ui/README.md`, and the harness design skill is named `/design` in comments and rule texts.
+- Changed: the Work of an app lives in `.starcistacks/`. `concepts/`, `brand/` and `master-plan.yaml` keep their names, and `prompts/` is `writing/`, which only an app that writes content has. `concepts` and `writing` are reserved names: no environment can take them.
+- Breaking: `.starciwork` is retired. A repository that still has it gets one `HFS_STARCIWORK_FORBIDDEN`, whatever the folder holds. The message says where each part goes, and the app is edited by hand.
+- Breaking: `starci app stacks migrate` is gone. No command converts an app; its files are edited.
+- `workspace.yaml` is gone: `hfs.json` names the project and its sides.
+- Added: a base of `illustration.yaml` or `media.yaml` may be an art direction, field by field, in place of one `text`. Only `version` and `medium` are a must, and a base with a `text` gives the prompt it gave before. R437 judges a prompt file against the block the fields render to.
+- `starci app draw` keeps the brand's margin: `margin: 10` on a base (or on one shot) is measured in the picture after Codex drew it, because a model does not hold one it is told. It writes a `.webp` under 2 MiB beside the original, with the app's own `sharp`.
+- The scaffold no longer writes `brand/index.yaml`: the brand is `brand.md` and the sheets beside it.
+- Added: `starci app draw <shot>` joins the brand with `.starcistacks/brand/shots/<shot>.yaml` and prints the prompt. `--execute` has the Codex CLI of this machine draw it, on the sign-in Codex already has, and writes the picture and its `.prompt.yaml` under `statics/` as a draft. It never draws over an approved picture. An app that wants it writes one shot a picture; nothing refuses an app that does not.
+- The brand a new app starts with is an art direction for flat editorial drawing, with a first shot for the 404 page. An app that has a brand keeps it.
+- `shape.yaml` holds the thinking that comes before the code: `purpose` (what the page is for), per part `component`, `pick` (the choice it was made by) and `not` (what was passed over, and why), and per shape `leads` (what the eye meets first). People read these fields. None is required, and only `pick` is checked: a text or a list of texts.
+- A record may be written before its code: it is `planned` until a file or a picture of it exists. `starci app shape status` says `planned`, `none`, `waiting`, `open`, `needs-owner`, `stale` or `ok`, and `--proposals` lists what reviewers put to the owner.
+- A review compares pictures: the brief hands the reviewer those of the record and of the other records at the same address. It no longer lists the components the code draws with. A round from before a reviewer wrote what it saw counts as `stale` and starts again.
+- The brief points to `contexts/ui/pick`, one page per choice, from what a screen needs to its component. On a held set of 94 choices an agent with these pages took the right one 82 times (87 %), and 79 of 96 (82 %) with the pages before them; the 9 in 10 aimed at was not reached.
+- Pins Grammar 0.64.127 and gallery 0.1.73; the `@dicebear` pins are gone, because Grammar no longer ships it.
+
+## 6.18.80 - 2026-12-24
+
+- Breaking: `heavyMemoryMiB` of `application-stacks.yaml` holds a number only for a program that asks a daemon to work (`docker`, `docker-build`, `docker-compose-up`); every other budget is by tool, folder and cache mode.
+  App follow-up: delete the flat keys (`tsc.be.w2: 4096`); the nested ones beside them stay.
+- Fixed: the header of `scripts/codegen.mts` names no removed command. App follow-up: its first line, like that of every managed file.
+- Changed: the pre-push hook asks `starci lane into` for the branch lanes land into, without a way round for a CLI that lacks the command.
+- Fixed: the machine registry of the harness home is found by what stays in a checkout (`cli/package.json`, `contexts/README.md`, `packages/`), no longer by `ops/checks.yaml` and `policy/quality.yaml`.
+  App follow-up: raise the hfs pin, before the harness checkout loses `ops/` or `policy/`.
 - Removed: `app sync`, `app shape migrate` and `app secret migrate`. No command converts an app to another form or writes its files from a template (HARNESS-CLI-10). `app check` shows what to edit: each managed-file finding carries `difference`, the diff from the file to its template, or the whole text of a file or block that is missing; it is printed whole, however many files differ. It now also reports a missing managed file and a deploy workflow no environment uses, which only `app sync` did. `app check --staged` compares the managed files, in the place of the hook's `app sync` line.
 - Changed: `app secret split` takes one target for every key (`--group KEY=member` for each): it renames a member, merges it with `--into-existing`, or seals it again to its environment's rule. `app secret audit` prints the command.
 - Changed: `app desktop init` creates the desktop files that do not exist and names the managed files left to edit; it writes over none.
 - App follow-up, by hand, in the commit that raises the pin: delete the line `npx --no-install starci app sync || exit $?` from `.husky/pre-commit` first (the command is gone and the hook would stop on it); then apply what `npx starci app check` shows. The header line of the managed files and the marker lines of the `.gitignore`, README and Sonar blocks no longer name `app sync`, so most of it is one line a file; replace an older marked block, never keep two.
+- New finding of R248, `ENV_PLAIN_UNREAD`: a plain key that a chart of `deploy.k3s` or its value files pass to a container of the app is named by the code of that service. Before, only sealed keys were judged, so a chart could pass `MESSAGE_NATS_URL` to code that reads `NATS_URL`. Not judged: a container whose image is no app of the repository, an app with an import that does not resolve, and the keys Node.js, npm, Next.js, the operating system, libpq, the AWS SDK, OpenTelemetry or the harness CLI read themselves.
+- Breaking: the block `uat` of the runtime's `config.yaml` (`uat.maxConcurrent`) and `uatSettings` are gone, and an unknown key is refused by its name. No number limits how many UAT runs share a host; memory does.
+- The bundled canon pins name `@starci/bus` 0.1.5 (a NATS outage is logged and readiness sees it).
+
 - Changed: a check knows nothing of the host's memory. Work is split by a fixed measure (files and source size of an ESLint chunk, one program per `tsc`) and every child is handed to the CLI's runner at once with its kind; the one pool of the host decides how many run together. `heavyRoom` of the CLI's IO, `onAdmit` and `files` of a child request, `parallel` of `cachedLinters`, `concurrency` of the types family and `STARCI_TSC_HEAP_MB` are gone. A child's time budget is computed here from its file count and counts from its start.
 - Changed: a child's result says how its run ended (`state`), when it ran and the workers it was given. A child that was only `measured` is neither a pass nor a fail: the check goes on to the next child, keeps no record or journal of it and ends `HEAVY_MEASURED`, never green; `stopped` and `lost` are incomplete.
 - Fixed: the steps table counts a child from its admission. A child waiting in the queue read as one that ran, so the parallelism and the RAM peak of a step were too high on a busy host.
@@ -22,19 +63,22 @@ Versioned history starts at beta; earlier history is in git.
 - Fixed: a lint record holds for the generated files it read. The key left them out, so the errors of a lint without them were served after they existed, until `--fresh`. A workspace package counts in it by its sources too: its lockfile entry is a link, so an edit of its types left the lint of its importers as it was.
 - Changed: when the generation or a package build fails, what reads its output is not judged and is named (`not judged: lint, ...`). The failure is the finding, and no branch profile turns it into a report. `types` used to report it, so a run without that gate did not say it.
 - Changed: the rules of the structure step run in a node child of their own. They held close to 1 GB on a large app inside the check's own process, most of it outside the V8 heap.
-- Changed: Prettier judges a long list in node children, 2000 files each. It ran in up to eight threads of the check's own process, whose memory and cores nothing booked.
+- Changed: Prettier judges a long list in node children, 2000 files each. It ran in up to eight threads of the check's own process, whose memory nothing booked.
 - Fixed: hashing a file reads it through one fixed buffer, and the last write of a run hashes each file once, not once per record. On a large app the check's own process grew by some 700 MB while it wrote its records.
 - Changed: the steps table shows `took` and `waited`, so a step whose children stood in the queue no longer reads as a slow one.
 - Changed: an ESLint child is `node <file>` with its heap set by the CLI alone; the preload of a bound run is in `NODE_OPTIONS`.
 - Fixed: a child that reached the deadline its step set (the boot proof) is that step's finding. It was reported as an interrupted run, and the check ended without a verdict.
 - Fixed: a workbench of a nivoos package counts as installed when npm's record of the install holds what its lockfile names, not when the record is newer than the lockfile. A workbench with no `package-lock.json` is a finding; it was installed at whatever versions the registry gave.
-- Removed: the CPU lanes of a check. They bounded one check only; the pool of the host books cores beside memory for all of them.
+- Removed: the CPU lanes of a check. They bounded one check only; the one pool of the host decides for all of them, by memory alone.
 - App follow-up: raise `@starci/hfs` and `starci-harness` together. In `.husky/pre-commit`, `starci slot run npm -- npx <program>` becomes `starci npm exec -- <program>` (`starci npm exec --kind build -- turbo run build` for the package builds). In `.husky/pre-push`, the separate `deps` calls go and the one check is `starci app check --env prod --level full --push-refs "$refs"`. A workbench of a package without a `package-lock.json` commits one.
+- Pins Grammar 0.64.126 and `@starci/gallery` 0.1.72.
+
+## 6.18.79 - 2026-12-24
+
+- Changed: the k3s preflight names its probe pod with a suffix from node:crypto (Sonar S2245), not Math.random.
 
 ## 6.18.78 - 2026-12-24
 
-- New finding of R248, `ENV_PLAIN_UNREAD`: a plain key that a chart of `deploy.k3s` or its value files pass to a container of the app is named by the code of that service. Before, only sealed keys were judged, so a chart could pass `MESSAGE_NATS_URL` to code that reads `NATS_URL`. Not judged: a container whose image is no app of the repository, an app with an import that does not resolve, and the keys Node.js, npm, Next.js, the operating system, libpq, the AWS SDK, OpenTelemetry or the harness CLI read themselves.
-- The bundled canon pins name `@starci/bus` 0.1.5 (a NATS outage is logged and readiness sees it).
 - Fixed: a job whose worker died is not lost. A delivery that met the live claim of a dead worker was completed, and BullMQ dropped a job in silence after its second stop; the delivery is now put back until the claim ends (`job_held_until`), a stop counts as an attempt, and a job whose worker stopped on every attempt is parked with its alert. An app with an older jobs table takes `jobs-held-until.sql.tpl` as a migration.
 - Changed: `JobsModule` and `QueueModule` take `schema`; the migrations, the worker and the cli are written with the schema hfs.json declares. `starci app add queue|cli` also writes what its files import.
 - Fixed: a back-end cli command that fails exits non-zero. nest-commander swallowed the failure and the process exited 0, so a failed migration or seed read as done; the template logs it once and sets exit code 1, and the check refuses an entry that does not (`BE_CLI_FAILURE_EXIT`).

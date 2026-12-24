@@ -87,7 +87,7 @@ export interface PolicyRules {
 }
 
 /**
- * The creation rules of the recipient policy (owner, 2026-11-21, model B; lib/sops-recipients.mts): one rule per environment the stack declares,
+ * The creation rules of the recipient policy (model B; lib/sops-recipients.mts): one rule per environment the stack declares,
  * written before any app-wide rule. A dev environment gets the harness recipient alone; a deployed one its server key plus the server's backup,
  * public halves only (this machine never needs or looks for a private server key). An environment a rule already reaches keeps that rule: init
  * never rotates a recipient. One whose set cannot be resolved yet gets no rule, and the reason is returned.

@@ -1,0 +1,26 @@
+# The eye test: 24 pictures in `pictures/`. An auditor gets this file and the pictures, never `key.yaml`.
+# `for` says who reads the screen and why they came. It says nothing on whether the picture is good.
+- { id: "01", wide: 1440, for: "A shop's staff books a time for one customer" }
+- { id: "02", wide: 1440, for: "A learner of programming chooses what to learn towards" }
+- { id: "03", wide: 1440, for: "A learner has opened an address that does not exist" }
+- { id: "04", wide: 1440, for: "A learner changes how many days a week they want to learn" }
+- { id: "05", wide: 1440, for: "A shop's staff signs in" }
+- { id: "06", wide: 1440, for: "An owner sets up a voice service and must choose a voice" }
+- { id: "07", wide: 1440, for: "An owner is about to pause one AI agent" }
+- { id: "08", wide: 390, for: "A salesperson looks for the lead to call next, on a phone" }
+- { id: "09", wide: 1440, for: "A teacher hands one item to somebody else to review" }
+- { id: "10", wide: 1440, for: "A shop's staff looks for the customers to answer today" }
+- { id: "11", wide: 1440, for: "A learner answers a memory card" }
+- { id: "12", wide: 1440, for: "A salesperson records why a lead was lost" }
+- { id: "13", wide: 1440, for: "An owner tries an automation and is asked to approve its answer" }
+- { id: "14", wide: 1440, for: "A member is about to leave a workspace" }
+- { id: "15", wide: 390, for: "A learner chooses how to pay for Premium, on a phone" }
+- { id: "16", wide: 1440, for: "An owner chooses a plan, the first step of an order" }
+- { id: "17", wide: 1440, for: "A user has just opened the search of the whole app" }
+- { id: "18", wide: 1440, for: "An owner looks at past decisions before there are any" }
+- { id: "19", wide: 1440, for: "An owner invites somebody and gives them a role" }
+- { id: "20", wide: 1440, for: "An owner checks what the AI read from a price list" }
+- { id: "21", wide: 1440, for: "An owner changes the main colour of their workspace" }
+- { id: "22", wide: 1440, for: "A learner signs in" }
+- { id: "23", wide: 1440, for: "An owner moves to another plan" }
+- { id: "24", wide: 1440, for: "A learner looks at how far they have come" }

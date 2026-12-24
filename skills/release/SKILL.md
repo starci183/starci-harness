@@ -17,7 +17,7 @@ An app releases by itself (PROJECT-BRANCH-1 item 6): once the CI of a landed dev
 tag CI deploys every `deploy.auto` environment. To release, a lane raises the version; following it is reading the watcher's log
 (`<lanes>/_land-status/_dev-ci/<sha>.log`) and the tag CI. The steps below are that release by hand, for when the watcher cannot run it:
 
-1. Record the scope per [wave](../../contexts/authority/wave.md). Check the diff from remote main through the chosen
+1. Record the scope per [wave](../../contexts/checks/README.md#tier-2-a-wave). Check the diff from remote main through the chosen
    commit on dev, the root version, the published dependency pins and the absence of a conflicting tag. Use a clean
    release checkout detached at that commit, separate from the running app. Follow
    [Dev and prod](../../contexts/project/cicd.md#dev-and-prod) for the install and npm pins.
@@ -35,11 +35,22 @@ tag CI deploys every `deploy.auto` environment. To release, a lane raises the ve
 4. An environment with `deploy.auto` deploys from the tag run itself: follow its deploy job to green. Any other unit
    is deployed by [deploy](../deploy/SKILL.md), also routine once the tag is green ([rule 5](../../contexts/harness/rules.md)).
 
-## Harness
+## Harness: the train
 
-The train runs by itself (PROJECT-BRANCH-3 item 4): a green `ci` of dev starts promote.yml (`starci release promote --execute`: the release check,
-the release record, `release push`'s judgements, main fast-forwarded), main's green `ci` publishes, and publish.yml's back-merge job brings main back
-into dev; no one's OK is awaited ([rule 5](../../contexts/harness/rules.md)). Following it is reading its runs (`gh run list --workflow promote.yml`,
-then `starci check ci --sha <main's commit>`), and a red one is a failure to fix in a lane on dev, never a step to take by hand. Only when CI cannot
-run the train, follow [the release reference](../starci/references/release.md) for the push, CI and publication by hand under
-[CONTRIB-20](../../CONTRIBUTING.md#contrib-20-publishing-is-cis).
+The train runs by itself ([PROJECT-BRANCH-3](../../contexts/project/branches.md#project-branch-3-the-harness-repository-itself-has-dev-and-main-too)
+item 4). Follow its runs: `gh run list --workflow promote.yml`, then `gh run list --commit <main's commit>`. A red run is fixed in a
+lane on dev.
+
+## Harness, when CI cannot
+
+Only when CI cannot run the train. Each command without `--execute` is a dry run.
+
+1. In a clean checkout of dev's tip, `starci release promote` says what the train would do.
+2. In a clean checkout, `main` fast-forwarded to that commit: `starci check --release`, `starci release push`, then `starci release push --execute`.
+3. `gh run list --commit <commit>` until every run of it is green.
+4. `starci release publish` prints the plan. Show it to the owner and, on a yes for those packages and versions
+   ([rule 5](../../contexts/harness/rules.md#hard-rules), [CONTRIB-20](../../CONTRIBUTING.md#contrib-20-publishing-is-cis)), run it with `--execute`.
+5. `starci release back-merge`, then with `--execute`: main back into dev.
+
+The refusals of these commands are in [the CLI's README](../../cli/README.md). Report the pushed commit, the published
+versions and the CI verdict, saying so while CI is pending.

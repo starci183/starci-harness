@@ -15,7 +15,7 @@
 //     tracks it (an untracked target is generated during the build); a copied tsconfig's relative `extends` and `references` are copied. Test files (`*.spec.*`,
 //     `*.test.*`, a `tests`, `test` or `__tests__` folder) are no part of an image build and are not read;
 //   - the canon root inputs: an image that builds a workspace copies hfs.json (the root a package reads a shared folder from) and statics/brand when the repository
-//     holds it (R187; the scaffold writes both into every image, sync/index.mts `imageFiles`).
+//     holds it (R187; the scaffold writes both into every image, managed/index.mts `imageFiles`).
 // Every tracked Dockerfile is judged with the app root as its build context, as the images workflow builds it. The imports are read with TypeScript's own
 // pre-processor and a tsconfig as TypeScript resolves it (monorepo.mts does the same), never by a regular expression.
 import { isBuiltin } from 'node:module';
@@ -28,6 +28,7 @@ import { commandsOf } from './docker.mjs';
 import { DEP_SECTIONS, packageOf } from './monorepo.mjs';
 import { found, readJson, readText } from './read.mjs';
 import type { Finding, Parsed, Ts } from './rule-types.mjs';
+import { slash } from '../../lib/path-key.mjs';
 
 const IMAGE_INPUT_MISSING = 'HFS_IMAGE_INPUT_MISSING';
 /** The canon root inputs of an image that builds a workspace (R187): the repository root marker and the shared brand, when the repository holds them. */
@@ -333,7 +334,7 @@ function aliasesFor(facts: RepoFacts, dir: string): Alias[] {
 /** The `paths` of the tsconfig `config` (repository-relative), each target made repository-relative; a host that lists no folder keeps it cheap. */
 function readAliases(ts: Ts, repoRoot: string, config: string): Alias[] {
   const absolute = path.join(repoRoot, config);
-  const read = ts.readConfigFile(absolute, ts.sys.readFile);
+  const read = ts.readConfigFile(slash(absolute), ts.sys.readFile);
   if (read.error !== undefined) return [];
   const host = { useCaseSensitiveFileNames: ts.sys.useCaseSensitiveFileNames, readDirectory: (): string[] => [], fileExists: ts.sys.fileExists, readFile: ts.sys.readFile };
   const parsed = ts.parseJsonConfigFileContent(read.config, host, path.dirname(absolute));

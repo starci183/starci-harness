@@ -1,7 +1,9 @@
 # Contributing to the harness
 
-These rules hold for every edit of this repository: `cli/`, `ops/`, `policy/`, `contexts/`, `packages/`, `skills/`
-and the root documents. Read [contexts/README.md](contexts/README.md) first. Each rule is a heading with a stable id (`CONTRIB-<n>`), so
+About to change something? [contexts/update/README.md](contexts/update/README.md) names the one page for that moment: a command, a flag, a removal, a rule, a
+setting, shared state, other code, or an app that takes a new version. This file holds the numbered laws those pages cite.
+
+These rules hold for every edit of this repository, whatever the folder. Read [contexts/README.md](contexts/README.md) first. Each rule is a heading with a stable id (`CONTRIB-<n>`), so
 a task can name the ids it applied.
 
 ## Setup and the checks you run
@@ -16,30 +18,30 @@ node cli/dist/main.js check loosening
 node cli/dist/main.js check secrets
 ```
 
-Which checks you run, and when, is [contexts/authority/](contexts/authority/README.md): a branch runs at most a typecheck
-or lint of the files it touched, the merged batch runs one scoped round (`starci check run` runs the runtime tier of this
-repository's profile, `runtime` in [hfs.json](hfs.json), over the round's diff), and CI the rest. A package under
+Which checks you run, and when, is [contexts/checks/](contexts/checks/README.md): a branch runs at most a typecheck
+or lint of the files it touched, the merged batch runs one scoped round (the typecheck and lint of each package the round's diff
+changed, `starci check secrets` and `starci check loosening`), and CI the rest. A package under
 `packages/` is installed and built inside its own folder ([packages/README.md](packages/README.md) says how, including
 the siblings that must be installed together).
 
 ## How a change is proved
 
-### CONTRIB-1 The CLI keeps no spec suite
+### CONTRIB-1 A CLI change comes with its spec
 
-A CLI change is proved by running the built CLI (`node cli/dist/main.js ...`) against a scratch git repository created
-under a temp directory, with `STARCI_LOCAL_ROOT` pointed at a temp state base, in the wave round on the merged tree
-([contexts/authority/wave.md](contexts/authority/wave.md)). The proof is scoped to what the change touches; never run it
-inside a real project or this checkout's `.runtime/`. Do not add a test framework to `cli/`.
+The spec is a `node:test` file beside the code it proves (`<file>.test.ts`). `npm test` in `cli/` builds and runs them all, and so do dev's CI and the release
+train; the lane's gate does not. A change that touches processes or files is also run once, built (`node cli/dist/main.js ...`), against a scratch git repository
+under a temp directory with `STARCI_LOCAL_ROOT` pointed at a temp state base: never inside a real project or this checkout's `.runtime/`.
 
 ### CONTRIB-2 Packages keep their specs
 
 Each package under `packages/` proves itself with its own `node:test` specs (`npm test` in its folder), which CI runs. A
-rule change in a canon comes with the spec that holds it. The Grammar is exempt and keeps none, by the owner's order of 2026-11-26 ("xóa tests grammars và ghi rules chặt vì useless"): it takes no shots either (the owner, same day: "Bỏ vụ chụp hình đi, xoá luôn"): it is proven by its code, its stories and its contract, read in review, and the shape gate slots `never.grammar-tests` and `never.grammar-shots` refuse a spec, test, runner config or screenshot there ([contexts/ui/proof.md](contexts/ui/proof.md) GRAMMAR-NO-TESTS).
+rule change in a canon comes with the spec that holds it. The Grammar is exempt: it keeps no specs and takes no shots. It is proven by its code, its stories and its contract, read in review, and the shape gate slots `never.grammar-tests` and `never.grammar-shots` refuse a spec, test, runner config or screenshot there ([contexts/ui/proof.md](contexts/ui/proof.md) GRAMMAR-NO-TESTS).
 
 ### CONTRIB-3 Test only what you changed
 
-A branch runs no tests, the wave runs the tests its scope decision names, and the full suite is CI's, after the push
-([contexts/authority/](contexts/authority/README.md)).
+An edit runs no tests. The lane's gate runs the `npm test` of each package the lane changed and of its dependents, a wave round the tests its scope decision
+names, and CI the rest after the push, the CLI's specs included ([contexts/checks/](contexts/checks/README.md),
+[contexts/project/branches.md](contexts/project/branches.md) PROJECT-BRANCH-3).
 
 ## CONTRIB-4 One owner per fact
 
@@ -49,18 +51,20 @@ A second copy is a defect even while both agree.
 | fact | owner |
 |---|---|
 | a verb: path, flags, effect, roles, json schema | its one `defineVerb({...})` file, listed in `cli/src/registry.ts`; `starci explain` prints it |
-| other installation-specific non-secret settings | `.config/settings.yaml`, validated in `cli/src/core/services/machines.ts` and documented in `.config.example/settings.example.yaml`. Extend the owning block. No per-command settings files or independent environment overrides. Credentials and server inventories follow [Host settings](contexts/harness/host.md#host-settings). |
-| check presets and the uat image | `ops/checks.yaml`, `ops/uat.yaml` |
-| lane slots and host resources | tracked defaults in [.config.example/](.config.example/) and private overrides at the same paths under `.config/` ([state](contexts/harness/state.md)) |
-| shared operational declarations | [ops/README.md](ops/README.md) |
-| gate tiers, profiles, project overlays, banned markers, the secret scan's configuration | the files of [policy/](policy/README.md), mapped by its README |
+| every other non-secret setting of one installation | `.config/settings.yaml`, validated in `cli/src/core/services/machines.ts` and documented in `.config.example/settings.example.yaml`. A new setting extends the block or the file that owns its subject; it brings no file and no environment variable of its own. Credentials and server inventories follow [Host settings](contexts/harness/host.md#host-settings). |
+| the bounds of a UAT run and the image it runs in | `contexts/checks/uat.yaml`, `contexts/stack/pins.yaml` |
+| heavy work, and where the lanes lie with what is cleaned up after them | `heavy.yaml` and `lanes.yaml`: tracked defaults in [.config.example/](.config.example/) and private overrides at the same paths under `.config/` ([state](contexts/harness/state.md)) |
+| what is put on a machine (roles, services, catalog, server stacks) | `infra/`, mapped in [host.md](contexts/harness/host.md) |
+| gate tiers, profiles, banned markers, the secret scan's configuration, the bounds of a UAT run | the files of [contexts/checks/](contexts/checks/README.md), mapped by its README |
 | what each gate and marker detects | `cli/src/core/check/` and `cli/src/shared/secrets.ts` |
 | every state path | `cli/src/shared/state/ledger.ts` |
 | the structure of the CLI: folders, imports, tools and orchestrators | [contexts/harness/cli.md](contexts/harness/cli.md) |
 | CLI build, verb standard and implementation | [cli/README.md](cli/README.md) |
 | load order | [contexts/README.md](contexts/README.md) |
+| what to do at the moment of a change | one page each in [contexts/update/](contexts/update/README.md) |
 | who may edit, commit, merge, push and publish, and which tier of checks each role runs | [contexts/authority/](contexts/authority/README.md) |
-| axes, roles, where state lives and how a project is found, the host environment, hard rules, open questions | one file each in [contexts/harness/](contexts/README.md#harness) |
+| which tier runs which check, and what each gate judges | [contexts/checks/](contexts/checks/README.md) |
+| axes, roles, where state lives and how a project is found, the host environment, hard rules | one file each in [contexts/harness/](contexts/harness/README.md) |
 | what the harness is, how it works, how to install it, the verb groups, CI | [README.md](README.md) |
 | how a release is published and the secret it needs | CONTRIB-20 below |
 | what each CLI release changed | [CHANGELOG.md](CHANGELOG.md); a package's, its own `CHANGELOG.md` |
@@ -82,7 +86,7 @@ A change is a change to a concept, never a line added beside the rules that alre
 harness for that concept, then:
 
 1. **Name it.** Write down the concept the change touches and every term, rule id and synonym it goes by.
-2. **Find every place it lives.** Search the whole tree for those terms (`contexts/`, `ops/`, `policy/`, `skills/`,
+2. **Find every place it lives.** Search the whole tree for those terms (`contexts/`, `infra/`, `skills/`,
    `cli/src/`, `cli/README.md`, the root documents) and read each hit in its paragraph, not as a line.
 3. **Rewrite those places.** Rules A, B, C and D that the change touches become A', B', C' and D', so the general rule is
    true with the change. A new sentence is written only when the concept had no home, and then in its owner (CONTRIB-4).
@@ -102,8 +106,8 @@ Owner feedback and owner decisions become a code change that removes the cause, 
 file. Never a check written for that one case ([CONTRIB-10](#contrib-10-general-checks-only)). There is
 one rule book, `contexts/` and this file: a decision is written once, as the rule that holds now, and never logged a
 second time, attributed or dated. A rule cites other rules by their ids, never a ruling, a decision log or a date, and a
-CHANGELOG entry says what changed, never which ruling asked for it. A question that awaits the owner is one entry of
-[contexts/harness/questions.md](contexts/harness/questions.md) until it is answered. It never becomes a case note
+CHANGELOG entry says what changed, never which ruling asked for it. A question that awaits the owner stays in the report of the lane that
+met it until the owner answers. It never becomes a case note
 beside a rule or a "lessons" section. No design document sits beside the owners: plans, phases and history live in git,
 not in a file.
 
@@ -114,14 +118,14 @@ code or remove the claim.
 
 ### CONTRIB-9 Data is data
 
-`ops/` and `policy/` hold declarative YAML the CLI validates; a key no code reads is
+`infra/` and `contexts/checks/` hold declarative YAML the CLI validates; a key no code reads is
 deleted. Numbers live there once and are never repeated in prose.
 
 ### CONTRIB-10 General checks only
 
 Checks are general. A one-off mistake gets no check: fix its root cause (an
 API or generator change that removes the choice, or the fix in the owning component) or rewrite the general rule in its
-one place. A new check, lint rule, finding code or refusal needs all of:
+one place. A command may refuse bad input of its own. A new check, lint rule or finding code needs all of:
 
 1. a broad bug class, stated without naming one app, file, component or literal;
 2. evidence that it recurred in more than one place or app;
@@ -131,13 +135,38 @@ one place. A new check, lint rule, finding code or refusal needs all of:
 Widen an existing check before adding a code. A rule with no gate is held by review, and that is a complete state, not a
 debt.
 
+## House rules for editing contexts
+
+Editing `contexts/` follows one owner per fact (CONTRIB-4), present tense with no ghosts (CONTRIB-5), and every change
+rewritten where its concept lives, never appended beside it (CONTRIB-6). Knowledge is product-agnostic: product records
+go to the product's `.starcistacks`. What is specific to contexts:
+
+1. **Cite the code owner.** A value code owns (a token, a size, a lint rule, a component) is named by its owner
+   (`owner: @starci/grammar src/common/spacing.ts`), never restated. A rule cites other rules by their rule ids and never
+   a decision of the owner by its id, a decision log or a date: the rule says what holds now, and its history lives in git.
+2. **Product-agnostic, English only.** No product names, locales as examples, or product records; those belong to the
+   product's `.starcistacks`. The law for every source of the harness is [contexts/harness/rules.md](contexts/harness/rules.md) rule 9.
+3. **Shortest wording that keeps the reasoning.** State the rule, then why. No generated census copies, no prose
+   that restates a lint rule (link its id).
+4. **Markdown for reasoning, YAML for data.** YAML only when a machine reads it, with a `schema`. Every folder has a
+   short README: what it holds, who reads it, reading order.
+5. **How an owner decision enters.** The owner decides; the decision is written once, as plain present-tense law in the
+   file that owns the concept, and nowhere else: there is one rule book, the files of `contexts/` and this one. A choice that
+   awaits the owner stays in the report of the lane that met it, with the alternatives; once the owner
+   answers, the answer is written into its owner.
+6. **Open gaps are listed.** Grammars and knowledge are under test; an open gap is listed where its concept lives, never
+   papered over. A gate that cannot enforce something an app relies on is such a gap: the rule that owns the gate says, in a
+   sentence opening with "Known gap", what the gate reads and what it leaves unread, so `starci contexts search "known gap"`
+   lists them all. Use [PROJECT-LINT-7 and PROJECT-LINT-8](contexts/project/lint.md) to assign the missing evidence to
+   the right engine or suite. For a project extension, follow PROJECT-LINT-3. A green gate proves only what it checked.
+
 ## Code rules
 
 ### CONTRIB-11 No loosening
 
 ESLint `strictTypeChecked` plus `stylisticTypeChecked` with `noInlineConfig`. Never `eslint-disable`, `ts-ignore`,
 `as any`, `NOSONAR`, a skipped check, `|| true` or `--no-verify`. Change the code, not the gate; an unavoidable marker
-is an exception in `policy/loosening.yaml` with its reason, never inline.
+is an exception in `contexts/checks/loosening.yaml` with its reason, never inline.
 
 ### CONTRIB-12 One verb, one file
 
@@ -153,35 +182,20 @@ Host processes run without a shell through `cli/src/shared/exec.ts`; git goes th
 4-space indent, no semicolons, double quotes, a one-line JSDoc on every export, comments only where they carry a rule.
 No new dependency without a reason the owner accepts. Line endings are LF (`.gitattributes`).
 
-### CONTRIB-21 Add only what is missing; remove completely
+### CONTRIB-21 Add only what is missing
 
-The harness has two consumers before beta, NIVO and StarCi Next. Before adding anything (a Grammar component or prop, an hfs rule
-or enforcer, a lint rule, a CLI verb or flag, a contexts page or section), challenge it in this order, and add it only when every
-answer says add:
+Before adding anything (a Grammar component or prop, an hfs rule or enforcer, a lint rule, a CLI verb or flag, a contexts page or section), challenge it in this
+order, and add it only when every answer says add:
 
 1. **Does it exist?** Search Grammar, hfs, the lint packages and `contexts/` (`starci contexts search`). If it exists, use it or cite it.
 2. **Can an existing thing take it** as a parameter, variant or option instead?
 3. **Does the compiler, a type or an existing check already catch it?** Then no lint rule and no hfs rule (CONTRIB-10).
-4. **Do NIVO or Next need it now?** If not, it waits for beta.
+4. **Does an app need it now?** If not, it is not added.
 
-A Grammar component or prop then enters `@starci/grammar` only through
-[contexts/grammar/contributing.md](contexts/grammar/contributing.md): tier, budget, types, lint, knowledge, its stories in both
-families and modes, its contract row and family section, and the change reviewed by a person.
+A Grammar component or prop then enters `@starci/grammar` only through [contexts/update/grammar/README.md](contexts/update/grammar/README.md).
 
-When something is removed or replaced:
-
-1. **Migrate the consumers** to the replacement in the same change, through NIVO's and Next's own lanes, landed with or before
-   the harness lane.
-2. **Delete it completely:** code, types, exports, stories, fixtures, styles, baselines, lint rules, enforcer and catalog rows, docs
-   and every link to it. No tombstone page, no "removed / replaced by" note, no deprecated alias or re-export, no compat shim, no
-   old flag still accepted, no guard lint: the compiler and the missing export are the guard.
-3. **Rewrite the owning pages** to describe only what exists now (CONTRIB-5); a CHANGELOG records no pre-beta removal.
-4. **Prove it is gone:** a grep for the old name across `D:/.claude`, `D:/Repositories/nivoos-lite` and the Next repositories finds
-   nothing outside git history.
-5. **Stop and ask the owner** when a removal breaks a consumer flow that has no replacement yet; never keep a shim instead.
-
-A lane's report carries one line for each: for an addition, what it searched and why nothing existing fit; for a removal, the
-empty grep. Held by review. From beta on, a removal keeps a deprecation, a migration note and a CHANGELOG entry.
+What an addition replaces goes in the same change: [remove-or-rename.md](contexts/update/harness/remove-or-rename.md). A lane's report carries one line
+for each addition: what it searched and why nothing existing fit. Held by review.
 
 ### CONTRIB-22 General runtime capabilities ship as reusable `@starci/*` packages
 
@@ -205,7 +219,7 @@ Commit with hooks, in small commits whose message says what the change does.
 
 ### CONTRIB-18 Push after a green scoped check
 
-Main is pushed right after a green wave round ([contexts/authority/wave.md](contexts/authority/wave.md)) with
+Main is pushed right after a green wave round ([contexts/checks/README.md](contexts/checks/README.md#tier-2-a-wave)) with
 `starci release push --execute` (dry without it; it refuses a dirty tree, a non fast-forward and a secret in the pushed range). In this repository the
 push is the last step of the train CI runs after a green dev (`starci release promote`, the same judgements through `pushJudged` of
 `cli/src/core/release/push.ts`; CONTRIB-20), and the verb by hand is the step when CI cannot. In this repository it also
@@ -216,7 +230,7 @@ everything else.
 
 ### CONTRIB-19 A red CI is the next commit
 
-A red CI is fixed by the next commit, scoped to the red checks (`starci check ci` names them). It does not
+A red CI is fixed by the next commit, scoped to the red checks (`gh run list --commit <sha>` names them). It does not
 block the next push.
 
 ### CONTRIB-20 Publishing is CI's
@@ -234,7 +248,7 @@ packs its package once, after its specs, and keeps the tarball as the artifact `
 cancelled: every job green, the Sonar quality gate included), reads that run's jobs, plan and tarballs, and publishes; it checks out the run's commit, is never cancelled and queues one
 run at a time (group `publish-main`; a queued run is replaced by a newer queued one). It publishes nothing when its commit is no longer main's
 tip when its turn comes (an older commit published after a newer one could move its dist-tag back; the run of the newer commit publishes
-every version not yet on npm, the older ones included). Its run is named `publish <sha>` and is red for that sha when it fails: `starci check ci`
+every version not yet on npm, the older ones included). Its run is named `publish <sha>` and is red for that sha when it fails: the require-ci gate
 counts it ([cli/README.md](cli/README.md) "CI verdict and publication"). `starci release publish --base <the plan's base>` judges the plan (its dry run), then with `--execute` publishes in two phases every package under
 `packages/` and then the CLI (`starci-harness`, from `cli/`) whose version is not on npm yet, a dependency before its
 dependent, skipping a private one and a version already on npm, with npm provenance, under the dist-tag a prerelease version names
@@ -242,16 +256,16 @@ dependent, skipping a private one and a version already on npm, with npm provena
 their specs (`--tarballs`: the tested bits, stamped with the commit, never rebuilt; a due package no job packed, its folder unchanged since a green base,
 is built and packed in the run), four `npm publish` at a time, and read back together. A package publishes once the repo-wide gates (`gate (repo)`: secrets, loosening, shape) are green and so is the
 `package` job of every folder of its build order the plan tested, itself and the siblings it needs,; a due package any of them failed is held and named, and so is each dependent of it ([.github/scripts/publish-gate.mts](.github/scripts/publish-gate.mts)).
-The CLI follows in the same run, once the harness job and every gate are green. A red Sonar quality gate holds every package and
-the CLI (2026-11-17): nothing publishes from a ci run that is not green as a whole. A `publish` run is never cancelled, so a publication is never cut short, and a
+The CLI follows in the same run, once the harness job and every gate are green, and once its packed copy works on what its manifest pins: `release publish` installs the tarball in an empty
+folder from npm, runs `starci explain` there and loads what the CLI imports late, else refuses `CLI_PACK_BROKEN` (`cli/src/core/deps/pack-loads.ts`; the same before `npm publish-local` and `npm publish-dev`). A red Sonar quality gate holds every package and
+the CLI: nothing publishes from a ci run that is not green as a whole. A `publish` run is never cancelled, so a publication is never cut short, and a
 re-run (of the failed jobs) publishes only what is still missing. The plan is refused, before anything reaches npm, when a package changed since the base (its
 specs and test folders aside) while its version is already on npm (`RELEASE_VERSION_NOT_BUMPED`, judged by the content digest `starciContent` each tarball carries; only a copy published without one is measured from the
 commit npm recorded for that version), and a new version whose content equals the newest on npm is not published (`RELEASE_UNCHANGED_UNDER_NEW_VERSION`, a finding), and when a due package requires a sibling (`dependencies`, `peerDependencies`)
 at another version than the sibling's folder holds at that commit (a same-minor range `~x.y.z` is met by any patch of it), or at a
 version that is neither on npm nor due in the same run. The Grammar family takes
 a same-minor range in the canon pins: a Grammar patch publishes the Grammar packages alone, and a minor raises the
-range in `@starci/hfs` and releases the whole family ([contexts/grammar/contributing.md](contexts/grammar/contributing.md) "Patch or
-minor"). A raised version npm does not serve is published whatever its content, even with an empty diff, because the stack pins name it and an immutable registry needs it; `unchanged` never appears in the plan. A stack pin of a package at a version npm does not serve and this run does not publish refuses `RELEASE_PIN_UNPUBLISHED`. A package the plan publishes, or one a stack pin names at the version its folder holds, whose
+range in `@starci/hfs` and releases the whole family ([release](contexts/update/grammar/release.md)). A raised version npm does not serve is published whatever its content, even with an empty diff, because the stack pins name it and an immutable registry needs it; `unchanged` never appears in the plan. A stack pin of a package at a version npm does not serve and this run does not publish refuses `RELEASE_PIN_UNPUBLISHED`. A package the plan publishes, or one a stack pin names at the version its folder holds, whose
 `peerDependencies` range excludes the version a sibling is pinned at (or published at) refuses `RELEASE_PEER_RANGE_EXCLUDES_PIN` (`cli/src/core/release/peer-range.ts`): an
 app installs the pinned set, and an excluded peer fails `npm ci` with ERESOLVE. The canons peer `@starci/hfs` by a same-minor range and read its runtime at run time, so an hfs patch does not release them and
 an hfs minor moves their peer range in the commit that raises the pin. The canons that peer hfs are `eslint-canon-be`, `eslint-canon-fe` and the Common Grammar
@@ -260,7 +274,7 @@ patch, in that commit: the range stays same-minor and is never widened, since a 
 A canon or Grammar release cut on an older hfs minor while a newer one is open serves that older line only, and the newer line
 takes its own cut. `packages/hfs/src/canon-pins.spec.mts` holds each canon's peer admitting the hfs folder's version, and
 `starci npm publish-local` holds the same line on the local registry ([contexts/authority/packages.md](contexts/authority/packages.md) "The local registry"). A change to a package therefore raises the version in its `package.json` and sets its CHANGELOG
-(the CLI's is [CHANGELOG.md](CHANGELOG.md)) to a `## <version>` section with a one-line summary in the commit that makes it; a package and the sibling version it requires
+(the CLI's is [CHANGELOG.md](CHANGELOG.md)) to a `## <version>` section with a one-line summary, in the last commit of the lane that makes it; a package and the sibling version it requires
 move in one commit. The CLI is the one exception, held for the second phase: `cli/package-lock.json` installs its
 siblings from npm, so its commit requires each at a version npm serves, and it requires every `@starci` package
 (`cli/package.json` and each copy its lockfile resolves) at its pin in [contexts/stack/pins.yaml](contexts/stack/pins.yaml),

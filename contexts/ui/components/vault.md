@@ -11,13 +11,7 @@ them, a graph of the links and a quick switcher.
 
 ## Choose
 
-Choice `vault.choose.page`: which page holds linked notes. The first row that applies wins.
-
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| vault | the person writes and links many notes and moves between them all day | `VaultFrame` with `Ribbon`, `FileTree`, `NoteTabs`, the app's own note editor in the `center` slot, a `SidePanel`, a `StatusBar` and the items mode of `CommandPalette` | judgement |
-| document | one long authored document is read, not written here | `Markdown kind="article"` ([markdown](markdown.md)) | judgement |
-| list | the notes are rows to filter and open elsewhere | `Section kind="list"` ([list-table](list-table.md)) | judgement |
+Which component: [pick/measure/vault.page](../pick/measure/vault.page.yaml) `vault.choose.page`; the graph inside the vault, `graph.choose.map:notes`.
 
 ## Parts
 
@@ -28,8 +22,8 @@ Choice `vault.choose.page`: which page holds linked notes. The first row that ap
   the same buttons, named `leftLabel` and `rightLabel`.
 - **`Ribbon`** (composite): the column of 40 square glyph buttons at the far start; the name of each in a `Tooltip` after it
   (`placement="end"`), the current one on the accent soft pair, a count on its top end (danger for a `tone: "danger"` place), `bottomItems` at the foot.
-- **`FileTree`** (composite): folders, notes and records, one row each, indented by depth, the caret at the row END (down, up when open:
-  `DNA-COMMON-DISCLOSURE-CHEVRON-END`). A press opens a note (`onOpen`) or toggles a folder. Drag a node onto a folder (`onMove`; a note row
+- **`FileTree`** (composite): folders, notes and records, one row each, indented by depth, the caret at the row END (down, up when
+  open). A press opens a note (`onOpen`) or toggles a folder. Drag a node onto a folder (`onMove`; a note row
   drops into its folder; never into itself; a closed folder held under the pointer opens). The menu (right click, a long press on a touch
   screen, the row's more button, Shift F10 or the menu key) holds the app's commands per node (`menuFor`, `onMenuAction`) and, with
   `moveLabel`, a submenu of the folders the node can move to: the keyboard way to move. Rename in place with `renamingId` (Enter or leaving
@@ -75,7 +69,7 @@ at 200). The fit never zooms above 100%.
 
 ## One nav item
 
-Every item a person moves between in a column is ONE box (0.64.46, owner 2026-12-02 "Grammar phải chốt 1 size"), the tokens
+Every item a person moves between in a column is ONE box (0.64.46), the tokens
 `--grammar-nav-item-*`: height 40, the one control size on every pointer and width (0.64.49, `scale.one-control-size`), inline padding 8, 8 from a 16 glyph to 14 words on a
 20 line, the md corner, row actions 40, and the class `.starci-core-nav-item` that applies them (any page's own column of items, a
 providers list or a settings nav, takes the class instead of a size of its own). The `Sidebar` entry and the `FileTree` row carry the class; each
@@ -106,6 +100,6 @@ jump to the narrowest and widest. The palettes: as [command-palette](command-pal
   the pickers, the layout of the graph (positions, no overlap) and what opening a link does.
 
 ## Rules
-A11Y-2, FOCUS-1, OVERFLOW-3, STATE-3, STATE-8, RESPONSIVE-1, `DNA-COMMON-DISCLOSURE-CHEVRON-END`, `DNA-COMMON-OVERLAY-IN-ROOT`,
+A11Y-2, FOCUS-1, OVERFLOW-3, STATE-3, STATE-8, RESPONSIVE-1, `DNA-COMMON-OVERLAY-IN-ROOT`,
 `DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY` (no editor library in the Grammar). Stories: `Vault/Parts (0.64.43)`,
 `Vault/Graph view (0.64.43)`, `Vault/Knowledge graph (0.64.46)`, `Vault/Vault (0.64.43)`.

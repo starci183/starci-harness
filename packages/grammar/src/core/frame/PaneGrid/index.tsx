@@ -107,7 +107,7 @@ export type PaneHeadSlot = {
     /** The pane's commands at the end of the title row: icon buttons and at most one `Button`. */
     readonly actions?: ReactNode
     /**
-     * The pane's own tab rows (owner 2026-12-02, split panes), the page header's tuple: row 1 under the title, 8 below it, flush on the head's bottom
+     * The pane's own tab rows (split panes), the page header's tuple: row 1 under the title, 8 below it, flush on the head's bottom
      * line, which spans the pane's edges and meets the divider (the tab text keeps the pane's content edge); row 2, the compact filter row that narrows
      * this pane only, on the pane's toolbar tier 8 under that line. A filter that narrows every pane (a 7 / 30 day period) is the page header's row 2.
      * The head stays fixed while the pane body scrolls on its own.
@@ -388,7 +388,7 @@ const useHeadRowMode = () => {
         const decide = () => {
             const leaves = Array.from(tracks.querySelectorAll(".starci-core-pane")).filter((pane) => pane.querySelector(".starci-core-pane-grid") === null)
             const heads = leaves.filter(paneHasHead).length
-            // A head that ends in its own tab strip (owner 2026-12-02: split panes, each with its own head and tabs) is a sub-head taller than the row: no
+            // A head that ends in its own tab strip (split panes, each with its own head and tabs) is a sub-head taller than the row: no
             // shared row line can cross it, so every head of the grid then stands alone on its own line.
             const tabbed = leaves.some((pane) => paneHasHead(pane) && pane.querySelector(".starci-core-pane-stack > .starci-core-pane-section:first-child > .starci-core-tabs-frame") !== null)
             const mode: PaneHeadRowMode = heads === 0 ? "none" : heads === leaves.length && !tabbed ? "row" : "lone"
@@ -477,7 +477,7 @@ const useStackedMode = () => {
         const decide = () => {
             // A grid with a chat frame, a scrolling band or a pane footer keeps its bounded height: only those scroll inside their pane. A `Pane scroll` is no such band: stacked, it grows too and the page scrolls once.
             const hasBounded = grid.querySelector('.starci-core-pane[data-grammar-pane-footer="true"], .starci-core-pane-section[data-grammar-pane-section-scroll="true"], .starci-core-chat-frame') !== null
-            // Between the stacking step and the wide step (768 to 1120, owner 2026-12-02) an arrangement that stacks panes in more than one row shared the
+            // Between the stacking step and the wide step (768 to 1120) an arrangement that stacks panes in more than one row shared the
             // bounded height in equal shares (two panes at half height, a third row clipped): stacked panes take their natural height there too.
             const width = grid.getBoundingClientRect().width
             const tracks = grid.querySelector<HTMLElement>(":scope > .starci-core-pane-grid-tracks")

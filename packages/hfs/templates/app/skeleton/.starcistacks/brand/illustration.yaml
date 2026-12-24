@@ -1,14 +1,17 @@
-# The machine-readable half of illustration.md (contexts/project/brand.md PROJECT-BRAND-2). Every image prompt is basePrompt.text followed by the image's own subject;
-# its prompt file records this version. Change the text, raise the version, make the images again.
+# The art direction of every picture of the app (contexts/project/brand.md PROJECT-BRAND-2): `starci app draw <shot>` joins it with shots/<shot>.yaml.
+# Change a word of basePrompt, raise its version, draw the pictures again. A value that holds a colour stands in quotes: ` #` starts a comment in YAML.
 basePrompt:
   version: 1
-  text: >-
-    A single 3D clay, soft-plastic object, centred on a plain white background, lit softly from the top left with a gentle contact shadow.
-    One object plus at most one small accent element. Use only the brand colour TODO(brand) with neutral grey and cream. No text, no letters,
-    no medical crosses, no faces. Square composition, 1024 by 1024 pixels, generous empty space around the object.
+  medium: calm, flat editorial illustration with soft shading, on a plain off-white ground
+  line: thin, clean, dark-grey outlines of one even weight
+  colour: "off-white and light grey; TODO(brand) (the brand colour in words and as #RRGGBB) is the one accent, on one thing"
+  light: soft daylight from the upper left, a pale shadow under the subject and nowhere else
+  shape: simple rounded shapes, one clear silhouette that still reads at 120 px; people are flat figures with plain, faceless heads
+  margin: 10               # percent of the shorter side kept empty on each side; `starci app draw` measures it in the picture, no prompt says it
+  # texture: paper grain, print dots, brush marks; leave it out when there is none
+  # characters:            # only when the product has its own; each is drawn only when a shot's subject names it
+  #   <name>: what it looks like, mark by mark, and what it is like
+  # references:            # approved pictures in references/, in the order they are sent
+  #   - { file: references/<name>.png, use: what to take from it, keep: strict }   # strict: copy it exactly; loose: the feeling only
+  negative: [text, letters, numbers, logo, watermark, user interface, human face, extra limbs, 3D render, clay, glossy plastic, photo texture, neon, busy background, cropped subject]
 ratio: "1:1"
-size: 1024
-placements: [first-visit, empty-page, paywall, not-found, server-error]
-render:
-  "1440": 160
-  "390": 120

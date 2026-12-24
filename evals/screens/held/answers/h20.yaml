@@ -1,0 +1,19 @@
+id: h20
+grammar: offset-pop
+size: page
+reader: A learner who comes to change one thing.
+leads: The reminder, on or off, and its hour.
+parts:
+  - { id: remind, must: "Reminder on or off, at once", use: [Switch] }
+  - { id: hour, must: "The hour of the reminder", use: [TimeField, PickRow] }
+  - { id: sound, must: "Sound on or off, at once", use: [Switch] }
+  - { id: out, must: "Sign out, apart from the rest and quiet", use: [Button, TextAction, Section] }
+wrong:
+  - Checkbox with a save button; these hold at once (fails remind, sound)
+  - A free text Input for the hour (fails hour)
+  - Sign out as the filled button (fails out)
+  - The hour open to change while the reminder is off, with nothing said (fails hour)
+  - Select or Slider, which this Grammar does not have (fails hour)
+decide:
+  - Is there no save button?
+  - What does the hour do when the reminder is off, and does the record say it?

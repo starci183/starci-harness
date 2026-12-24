@@ -4,8 +4,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { judgeAnatomy } from "./anatomy-gate.js"
-import { judgeFamilyLooks, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
-import { scopeOf } from "./search-corpus.js"
+import { judgeDnaIds, judgeFamilyLooks, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
 
 const put = (root: string, path: string, content: string): void => {
     mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -17,13 +16,13 @@ const sandbox = (): { root: string; knowledge: string; done: () => void } => {
     return { root, knowledge: join(root, "contexts"), done: () => { rmSync(root, { recursive: true, force: true }); } }
 }
 
-void test("a rule no living page names has no doc; the generated project folder does not count", () => {
+void test("a rule no living page names has no doc; a generated section index does not count", () => {
     const { root, knowledge, done } = sandbox()
     try {
         put(root, "contexts/hfs/rules.yaml", "rules:\n  - id: R100\n  - id: R101\n  - id: R102\n")
         put(root, "contexts/code/fe/ui.md", "R100 is taught here.\n")
         put(root, "contexts/hfs/notes.yaml", "R101 only in data.\n")
-        put(root, "contexts/project/index.md", "R102 only in the index.\n")
+        put(root, "contexts/project/work-sections.md", "R102 only in a generated index.\n")
         assert.deepEqual(judgeRuleDocs(knowledge).map((finding) => finding.subject), ["R101", "R102"])
     } finally {
         done()
@@ -116,9 +115,14 @@ void test("both findings make the anatomy gate red", () => {
     })
 })
 
-test("the Grammar's change workflows are searched with the Grammar", () => {
-    assert.equal(scopeOf("contexts/grammar/contract.md"), "grammar")
-    assert.equal(scopeOf("contexts/update/grammar/release.md"), "grammar")
-    assert.equal(scopeOf("contexts/update/app/take-grammar-version.md"), "grammar")
-    assert.equal(scopeOf("contexts/update/app/take-version.md"), "harness")
+void test("a DNA id is cited only while the contract declares it; a family of ids needs one id under its name", () => {
+    split(
+        {
+            "grammar/contract.yaml": `${CONTRACT}mustKeep:\n  core:\n    - { id: DNA-CORE-ONE, law: "one" }\n`,
+            "ui/page.md": "Held by `DNA-CORE-ONE`, `DNA-CORE-*`, `DNA-CORE-GONE` and `DNA-COMMON-*`.\n",
+        },
+        (knowledge) => {
+            assert.deepEqual(judgeDnaIds(knowledge).map((finding) => finding.subject).sort((left, right) => left.localeCompare(right)), ["DNA-COMMON-*", "DNA-CORE-GONE"])
+        },
+    )
 })

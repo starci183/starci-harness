@@ -361,15 +361,15 @@ test('a record whose file differs is judged for real, and a record outside the s
   assert.equal(third.written?.some((record) => record.path === 'src/d.ts'), false);
 });
 
-test('--full ignores the records and rewrites them', async (context) => {
+test('--fresh ignores the records and rewrites them', async (context) => {
   const world = new World(context);
   seed(world);
   const first = await world.run([]);
   world.eslintCalls.length = 0;
-  const second = await world.run(first.written as CacheRecord[], { full: '--full' });
+  const second = await world.run(first.written as CacheRecord[], { full: '--fresh' });
   assert.deepEqual(world.eslintCalls, [null]);
   assert.equal(second.outcome.stats.mode, 'full');
-  assert.equal(second.outcome.stats.reason, '--full');
+  assert.equal(second.outcome.stats.reason, '--fresh');
   assert.ok(second.written);
 });
 

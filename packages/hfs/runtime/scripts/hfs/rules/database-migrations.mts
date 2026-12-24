@@ -859,7 +859,7 @@ export function destructiveMigrationFindings({ repoRoot, migrations, files }: { 
   const context = schemaContext(repoRoot);
   const references = ts ? sources.map((file: string) => ({ file, scopes: sourceNameScopes(ts, readText(repoRoot, file) ?? '', file, context) })) : [];
   const rulings = destructiveRulings(repoRoot);
-  const units = migrationUnits(repoRoot, [...migrations].sort(), (file) => readText(repoRoot, file));
+  const units = migrationUnits(repoRoot, [...migrations].map(String).sort(), (file) => readText(repoRoot, file));
   const replacements = replacementsOf(units, context);
   const findings: Parsed[] = [...replacements.problems.map((problem) => found(DB_MIGRATION_DESTRUCTIVE, problem.file, problem.message, {})),
     ...units.flatMap((unit) => destructiveUnitFindings(unit, references, context, rulings.get(unit.name), replacements.byDrop.get(unit.name)))];

@@ -57,7 +57,7 @@ const published = async (root: string, name: string, spec: string): Promise<bool
 
 /**
  * The push gate of an app's `@starci` dependencies, run by `app check --push-refs` (the app's pre-push hook, app/fast-check.ts), `release push`,
- * `release cut` and `app release`. A pin that names a workspace member of the same repository at exactly its version (the committed lockfile links it,
+ * and `app release`. A pin that names a workspace member of the same repository at exactly its version (the committed lockfile links it,
  * `"link": true`) is satisfied by the workspace and never asked of npm; the member still publishes through the normal release. It refuses DEPS_PIN_UNPUBLISHED when a package.json committed at `revision` pins a
  * `@starci` package to a spec npm cannot install (no published version matches, a path or protocol, a version only the local registry
  * holds), since CI would fail to install it. A lockfile or .npmrc committed at `revision` that names a registry on this machine (a
@@ -65,7 +65,7 @@ const published = async (root: string, name: string, spec: string): Promise<bool
  * another integrity (a build of the local registry) is DEPS_LOCK_INTEGRITY, in any repository. Every npm question here is pinned to the public registry (`NPMJS_FLAGS`). Outside a
  * StarCi app (the harness itself, whose packages the release plan judges) it judges nothing else. A push whose `target` lands on dev, of an app
  * that declares hfs.json `deps.devAllowsLocalRegistry` at `revision`, accepts the three codes for the local registry only (dev-local.ts);
- * `release push`, `release cut` and `app release` pass no target, so they always refuse.
+ * `release push` and `app release` pass no target, so they always refuse.
  */
 export const judgePush = async (root: string, revision = "HEAD", options: PushGateOptions = {}): Promise<PushJudgement> => {
     const devLocal = landsOnDev(options.target, integrationRefs(root)) && (await declaresDevLocal(root, revision))
@@ -101,7 +101,7 @@ export const judgePush = async (root: string, revision = "HEAD", options: PushGa
     const unpublished = verdicts.filter((pin) => !pin.published && pin.local !== true)
     if (unpublished.length > 0) {
         const listed = unpublished.map((pin) => `${pin.file} ${pin.field} ${pin.name}@${pin.spec}`).join("; ")
-        throw new Refusal("DEPS_PIN_UNPUBLISHED", `CI cannot install these committed @starci pins: ${listed}. Publish the package (starci release publish --execute) or pin a published version (a local version goes back with starci npm install-local --restore), then commit`)
+        throw new Refusal("DEPS_PIN_UNPUBLISHED", `CI cannot install these committed @starci pins: ${listed}. Publish the package (starci release publish --execute) or pin a published version (a local version goes back with starci npm install-local --restore), then commit. The order of the steps: harness contexts/update/app/take-version.md`)
     }
     if (verdicts.some((pin) => pin.local === true)) accepted.add("DEPS_PIN_UNPUBLISHED")
     return { app: true, revision, pins: verdicts, notes: notesOf(), accepted: [...accepted] }

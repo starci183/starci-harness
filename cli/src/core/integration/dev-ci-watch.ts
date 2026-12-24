@@ -6,51 +6,25 @@ import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { startRelayed } from "../../shared/relay.js"
 import { skipsCi } from "../../shared/skip-ci.js"
+import { ensureCiRun, judgingRuns, listCommitRuns, realCiRunDeps } from "./dev-ci-run.js"
+import type { CiRunDeps, CiRunFound, DevCiRun } from "./dev-ci-run.js"
 import { landPaths, writeJsonWhole, writeStatus } from "../landing/lane-state.js"
 import type { LaneStatus } from "../landing/lane-state.js"
 import { loadDevSettings } from "../services/machines.js"
-
-/**
- * The CI verdict of a commit a landing pushed to dev. After a landing (`lane gate --push --land`) one detached watcher
- * (`starci lane ci-watch`, started through the relay so the landing never waits for it) follows the GitHub runs of that sha: every run of a push
- * of the sha, read with `gh run list --commit`. The verdict is written into each landed lane's status file (`ci`) and into
- * `<lanes>/_land-status/_dev-ci/<sha>.json`; a red one is said loudly in the watcher's log and sent to the coordinator session the local settings
- * name (`ciWatch.notifySession`). A green one of an app starts its automatic release (`afterGreen`, core/app/release-auto.ts). The watcher never blocks or
- * reverts dev: a red dev is fixed by a lane.
- */
-export type DevCiState = "green" | "red" | "superseded" | "pending" | "none" | "unreadable" | "skipped"
-
-/** One GitHub run of the sha, as `gh run list --json` gives it. */
-export interface DevCiRun {
-    readonly databaseId: number
-    readonly workflowName: string
-    readonly event: string
-    readonly status: string
-    readonly conclusion: string
-    readonly url: string
-}
-
-export interface DevCiVerdict {
-    readonly sha: string
-    readonly state: DevCiState
-    /** What the state means in one line: the run ids and their conclusions, or why nothing could be read. */
-    readonly reason: string
-    readonly runs: readonly { readonly id: number; readonly workflow: string; readonly conclusion: string; readonly url: string }[]
-    readonly at: string
-}
+import type { DevCiVerdict } from "../check/ci.js"
 
 const RED = new Set(["failure", "timed_out", "startup_failure", "action_required"])
 
 /**
- * The verdict of the runs of one sha, pure. Only push runs count (a pull request or a dispatch of the same sha is another question). No run yet is
+ * The verdict of the runs of one sha, pure. Only the runs that judge a landed commit count (`judgingRuns`). No run yet is
  * `none`; a run still going is `pending`; any red conclusion is `red`; a run cancelled with none red is `superseded` (a newer push cancels the run of
  * the commit it replaces, cicd.md "CI"); every run success, skipped or neutral is `green`.
  */
 export const devCiVerdict = (sha: string, runs: readonly DevCiRun[], at: string = new Date().toISOString()): DevCiVerdict => {
-    const pushed = runs.filter((run) => run.event === "push")
+    const pushed = judgingRuns(runs)
     const listed = pushed.map((run) => ({ id: run.databaseId, workflow: run.workflowName, conclusion: run.status === "completed" ? run.conclusion : run.status, url: run.url }))
     const said = listed.map((run) => `${run.workflow} ${String(run.id)}: ${run.conclusion}`).join(", ")
-    if (pushed.length === 0) return { sha, state: "none", reason: "no push run of this sha yet", runs: listed, at }
+    if (pushed.length === 0) return { sha, state: "none", reason: "GitHub has no run of this commit yet", runs: listed, at }
     const red = pushed.filter((run) => run.status === "completed" && RED.has(run.conclusion))
     if (red.length > 0) return { sha, state: "red", reason: said, runs: listed, at }
     if (pushed.some((run) => run.status !== "completed")) return { sha, state: "pending", reason: said, runs: listed, at }
@@ -68,21 +42,13 @@ export interface CiWatchDeps {
     readonly afterGreen?: (root: string, dir: string, sha: string, say: (line: string) => void) => Promise<void>
 }
 
-const realListRuns = async (root: string, sha: string): Promise<readonly DevCiRun[]> => {
-    const run = await captureTool("gh", ["run", "list", "--commit", sha, "--limit", "50", "--json", "databaseId,workflowName,event,status,conclusion,url"], root, { timeoutMs: 60_000 })
-    if (run.exitCode !== 0) throw new Error(`gh run list --commit ${sha.slice(0, 10)} exited ${String(run.exitCode)}: ${run.stderr.trim().split("\n")[0] ?? ""}`)
-    const parsed: unknown = JSON.parse(run.stdout)
-    if (!Array.isArray(parsed)) throw new Error("gh run list did not answer a list")
-    return parsed as DevCiRun[]
-}
-
 /**
  * Tells the coordinator session: a headless `claude -p --resume <session>` with the message, one turn, no tool allowed beyond the defaults of print mode.
  * Whether a resumed print turn reaches a session that is open in a desktop window is the host's; the loud log line is the verdict's record either way.
  */
 const realNotify = (session: string, message: string): Promise<ToolRun> => captureTool("claude", ["-p", "--resume", session, "--max-turns", "1", message], process.cwd(), { timeoutMs: 120_000 })
 
-export const realCiWatchDeps: CiWatchDeps = { listRuns: realListRuns, pause: (ms) => sleep(ms).then(() => undefined), now: Date.now, notify: realNotify }
+export const realCiWatchDeps: CiWatchDeps = { listRuns: listCommitRuns, pause: (ms) => sleep(ms).then(() => undefined), now: Date.now, notify: realNotify }
 
 export interface CiWatchGiven {
     readonly root: string
@@ -95,6 +61,9 @@ export interface CiWatchGiven {
     readonly notifySession?: string
     readonly say: (line: string) => void
 }
+
+/** How long a commit may stand without any run before that is the verdict: the landing has already looked for one and tried to start it. */
+const NO_RUN_MS = 3 * 60_000
 
 /** Where the verdict of a dev sha is kept. */
 export const devCiFile = (dir: string, sha: string): string => join(landPaths(dir).status, "_dev-ci", `${sha}.json`)
@@ -126,13 +95,14 @@ export const redBanner = (verdict: DevCiVerdict, lanes: readonly string[]): stri
 
 /**
  * Follows the runs of `sha` until they settle or `limitMs` passes, then writes the verdict (pending when the limit came first, unreadable when gh
- * could not answer the last time it was asked). A red verdict is said loudly and sent to `notifySession` when one is set; a failed send is said, never
+ * could not answer the last time it was asked). A commit GitHub still has no run of after three minutes is red: nothing judges it, and waiting starts none. A red verdict is said loudly and sent to `notifySession` when one is set; a failed send is said, never
  * thrown. Never touches dev.
  */
 export const watchDevCi = async (given: CiWatchGiven, deps: CiWatchDeps = realCiWatchDeps): Promise<DevCiVerdict> => {
     const { root, dir, sha, lanes, limitMs, say } = given
     const pollMs = given.pollMs ?? 30_000
     const until = deps.now() + limitMs
+    const runBy = deps.now() + Math.min(limitMs, NO_RUN_MS)
     let verdict: DevCiVerdict
     for (;;) {
         try {
@@ -141,9 +111,12 @@ export const watchDevCi = async (given: CiWatchGiven, deps: CiWatchDeps = realCi
             verdict = { sha, state: "unreadable", reason: error instanceof Error ? error.message : String(error), runs: [], at: new Date(deps.now()).toISOString() }
         }
         if (verdict.state === "red" || verdict.state === "green" || verdict.state === "superseded") break
+        if (verdict.state === "none" && deps.now() + pollMs > runBy) {
+            verdict = { ...verdict, state: "red", reason: "GitHub has no run of this commit, so nothing judged it: start ci.yml on its branch (gh workflow run ci.yml --ref <branch>)" }
+            break
+        }
         if (deps.now() + pollMs > until) {
-            if (verdict.state === "none") verdict = { ...verdict, reason: `no push run of ${sha.slice(0, 10)} within ${String(Math.round(limitMs / 60_000))} min` }
-            else if (verdict.state === "pending") verdict = { ...verdict, reason: `still running after ${String(Math.round(limitMs / 60_000))} min: ${verdict.reason}` }
+            if (verdict.state === "pending") verdict = { ...verdict, reason: `still running after ${String(Math.round(limitMs / 60_000))} min: ${verdict.reason}` }
             break
         }
         await deps.pause(pollMs)
@@ -181,20 +154,36 @@ export const watcherScript = (dir: string, running: string = mainScript(), exist
     return { script: running, note: `no machine CLI copy at ${machine}: the watcher runs ${running}, which holds that install until it ends` }
 }
 
+/** The search never stops a landing: what GitHub or git did not answer is said, and the watcher asks again. */
+const findRun = async (root: string, sha: string, deps: CiRunDeps): Promise<CiRunFound> => {
+    try {
+        return await ensureCiRun(root, sha, deps)
+    } catch (error) {
+        return { state: "none", said: `its run could not be looked up (${error instanceof Error ? error.message : String(error)})` }
+    }
+}
+
 /**
  * Starts the watch of a landed sha detached (the relay), so the landing returns at once; its output goes to `<lanes>/_land-status/_dev-ci/<sha>.log`.
- * A failure to start is said, never thrown: the landing stands. A commit GitHub starts no run for (shared/skip-ci.ts) is not watched: its verdict is `skipped` at once.
+ * A failure to start is said, never thrown: the landing stands. A commit that says GitHub shall start no run (shared/skip-ci.ts) is not watched: its verdict is `skipped` at
+ * once. Any other needs a run: the landing says which one it is, or starts it (dev-ci-run.ts), or says there is none, and then the watcher ends red.
  */
-export const startDevCiWatch = async (root: string, dir: string, sha: string, lanes: readonly string[], say: (line: string) => void, start: typeof startRelayed = startRelayed): Promise<void> => {
+export const startDevCiWatch = async (root: string, dir: string, sha: string, lanes: readonly string[], say: (line: string) => void, seams: { readonly start: typeof startRelayed; readonly run: CiRunDeps } = { start: startRelayed, run: realCiRunDeps }): Promise<void> => {
     if (await skipsCi(root, sha)) {
         writeDevCiVerdict(dir, lanes, { sha, state: "skipped", reason: "the commit says [skip ci]: GitHub starts no run", runs: [], at: new Date().toISOString() })
         say(`dev CI of ${sha.slice(0, 10)}: skipped by the commit itself, so nothing is watched`)
         return
     }
+    const found = await findRun(root, sha, seams.run)
+    say(`dev CI of ${sha.slice(0, 10)}: ${found.said}`)
+    if (found.state === "superseded") {
+        writeDevCiVerdict(dir, lanes, { sha, state: "superseded", reason: found.said, runs: [], at: new Date().toISOString() })
+        return
+    }
     const log = join(landPaths(dir).status, "_dev-ci", `${sha}.log`)
     try {
         const { script, note } = watcherScript(dir)
-        const pid = await start([process.execPath, script, "lane", "ci-watch", sha, "--dir", dir, "--lanes", lanes.join(",")], root, log)
+        const pid = await seams.start([process.execPath, script, "lane", "ci-watch", sha, "--dir", dir, "--lanes", lanes.join(",")], root, log)
         say(`dev CI of ${sha.slice(0, 10)}: watched in the background (pid ${String(pid)}, ${String(loadDevSettings().ciWatch.minutes)} min limit); verdict in ${devCiFile(dir, sha)} and the lanes' status, log ${log}${note === undefined ? "" : `; ${note}`}`)
     } catch (error) {
         say(`dev CI of ${sha.slice(0, 10)}: the watcher did not start (${error instanceof Error ? error.message : String(error)}); check it with gh run list --commit ${sha}`)

@@ -4,7 +4,7 @@
 
 The slots of an app at its root and under `fe/`, cut from [anatomy.md](anatomy.md), which says why the tree
 has this shape and how a line reads: path, slot, presence, the topics that teach it, the ids of the rules that judge it. Which
-lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`starci contexts search "<rule id>"`).
+lint rule or gate enforces a rule is in [hfs/rules.yaml](../hfs/rules.yaml) and the rule's page (`starci contexts search "<rule id>"`).
 
 ### app root
 
@@ -46,7 +46,6 @@ lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`
   - `routes.json` — **app.gallery-routes** optional · R395
   - `look.json` — **app.gallery-look** optional
   - `{shoot.json,fixtures/**,screens/**/*.state.json}` — **app.gallery-shoot** optional
-  - `board/{board.yaml,**/*.tsx}` — **app.gallery-board** optional · R395
   - `shapes/**/shape.yaml` — **app.gallery-shapes** optional · R395
   - `data/**` — **app.gallery-data** optional
 - `scripts/`
@@ -62,10 +61,11 @@ lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`
   - `src-tauri/{icons/**,capabilities/*.json,Cargo.lock}` — **app.desktop** optional
 - `{be,fe}/` — **app.sides** required
 - `ext/` — **app.ext** optional · R381, R06, R103, R402
-- `.starciwork/` — **app.starciwork** optional · R07, R09, R449
-- `.starcistacks/` — **app.starcistacks** required · R10, R01, R06, R09, R375, R259
+- `.starcistacks/` — **app.starcistacks** required · R10, R01, R06, R09, R375, R259, R07, R449
   - `cache/` — **app.starcistacks.cache** optional
   - `brand/` — **app.starcistacks.brand** optional · R437
+  - `concepts/` — **app.starcistacks.concepts** optional · R10, R433
+  - `writing/` — **app.starcistacks.writing** optional · R10
   - `canvas/` — **app.starcistacks.canvas** optional · R395
   - `security/` — **app.starcistacks.security** optional · R269
 - `.sops.yaml` — **app.sops** required

@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import { choiceIds, headingAnchors, isAnchorId, linkFragments, parseHeading, slug } from "./anchors-parse.js"
 import type { LinkFragment } from "./anchors-parse.js"
-import { repeatingFiles } from "./index-render.js"
+import { isRepeating } from "./sectioned-docs.js"
 
 /** The scopes a search can be narrowed to: a folder of contexts/, or `harness` for the harness's own documents and data. */
 export const SEARCH_SCOPES = ["ui", "grammar", "code", "hfs", "stack", "project", "harness"] as const
@@ -11,7 +11,7 @@ export const SEARCH_SCOPES = ["ui", "grammar", "code", "hfs", "stack", "project"
 export type SearchScope = (typeof SEARCH_SCOPES)[number]
 
 /** Bumped whenever chunking changes, so an index built by another chunker reads as stale. */
-export const CHUNKER_VERSION = 5
+export const CHUNKER_VERSION = 7
 
 /** One searchable piece of the corpus: a Markdown section or a yaml entry, named by the anchor a worker cites. */
 export interface Chunk {
@@ -56,26 +56,24 @@ const filesUnder = (root: string, dir: string, pattern: RegExp): string[] =>
               .map((entry) => relative(root, join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
         : []
 
-/** The files searched, relative to the runtime root: contexts/, the op files and ops data, policy/, the skills and the harness documents. */
+/** The files searched, relative to the runtime root: contexts/, the data of infra/, the examples of .config/, the skills and the harness documents. */
 export const corpusFiles = (root: string): string[] => {
-    const skip = new Set([...repeatingFiles()].map((file) => `contexts/${file}`))
     const docs = ["README.md", "CONTRIBUTING.md", "cli/README.md", "packages/README.md"].filter((file) => existsSync(join(root, file)))
     return [
         ...filesUnder(root, "contexts", /\.(md|ya?ml)$/),
-        ...filesUnder(root, "ops", /\.(md|ya?ml)$/),
+        ...filesUnder(root, "infra", /\.(md|ya?ml)$/),
         ...filesUnder(root, ".config.example", /\.(md|ya?ml)$/),
-        ...filesUnder(root, "policy", /\.(md|ya?ml)$/),
         ...filesUnder(root, "skills", /\.md$/),
         ...docs,
     ]
-        .filter((file) => !skip.has(file))
+        .filter((file) => !(file.startsWith("contexts/") && isRepeating(file.slice("contexts/".length))))
         .sort(byCodeUnit)
 }
 
 /** The scope of a corpus file. */
 export const scopeOf = (path: string): SearchScope => {
-    // The Grammar's change workflows live under contexts/update/ and are the Grammar's knowledge: an app's search of that scope must find them.
-    if (/^contexts\/update\/(grammar\/|app\/take-grammar-version\.md$)/.test(path)) return "grammar"
+    // The pages for the moment of a Grammar change belong to the Grammar's scope: a search of `ui,grammar` has to find them.
+    if (path.startsWith("contexts/update/grammar/") || path === "contexts/update/app/take-grammar-version.md") return "grammar"
     const folder = /^contexts\/([^/]+)\//.exec(path)?.[1]
     const scope = SEARCH_SCOPES.find((item) => item === folder)
     return scope ?? "harness"
@@ -255,6 +253,33 @@ const yamlChunks = (path: string, lines: readonly string[]): Chunk[] => {
     return chunks
 }
 
+/** A pick file (contexts/ui/pick/<job>/, contexts/grammar/<family>/pick/<job>/): one choice between components, a row a situation. */
+const PICK_FILE = /^contexts\/(?:ui|grammar\/[^/]+)\/pick\/[^/]+\/[^/]+\.yaml$/
+const PICK_HEAD = /^(id|answers):\s*(\S+)/
+const PICK_ROW = /^ {2}- row:\s*([a-z0-9-]+)/
+
+/**
+ * The chunks of a pick file: the choice by its id (`select.choose.role`) and each row by `<id>:<row>`.
+ * What one family answers to a shared row is named by its file, since the id is the shared row's.
+ */
+const pickChunks = (path: string, lines: readonly string[]): Chunk[] => {
+    const head = lines.flatMap((line) => PICK_HEAD.exec(line)?.slice(1, 3) ?? [])
+    const [kind, id = path] = head
+    const starts = lines.flatMap((line, at) => (PICK_ROW.test(line) ? [at] : []))
+    const text = (from: number, to: number | undefined): string => lines.slice(from, to).join("\n").trim()
+    const scope = scopeOf(path)
+    const owns = kind === "id"
+    const choice: Chunk = { anchor: owns ? id : `${path}#top`, aliases: owns ? [`${path}#top`] : [], path, line: 1, scope, title: `${path} › ${id}`, text: text(0, starts[0]) }
+    return [
+        choice,
+        ...starts.map((from, at) => {
+            const row = PICK_ROW.exec(lines[from] ?? "")?.[1] ?? ""
+            const place = `${path}#${row}`
+            return { anchor: owns ? `${id}:${row}` : place, aliases: owns ? [place] : [], path, line: from + 1, scope, title: `${path} › ${id}:${row}`, text: text(from, starts[at + 1]) }
+        }),
+    ]
+}
+
 /** One file read: its chunks, its link fragments and the slugs GitHub renders for it. */
 interface FileRead {
     readonly chunks: Chunk[]
@@ -264,6 +289,7 @@ interface FileRead {
 
 const readFile = (path: string, text: string): FileRead => {
     const lines = text.replaceAll("\r\n", "\n").split("\n")
+    if (PICK_FILE.test(path)) return { chunks: pickChunks(path, lines), links: [], slugs: [] }
     if (!path.endsWith(".md")) return { chunks: yamlChunks(path, lines), links: [], slugs: [] }
     const sections = markdownSections(lines)
     return { chunks: markdownChunks(path, sections), links: linkFragments(path, lines).map((link) => ({ ...link, from: path })), slugs: renderedSlugsOf(path, sections) }

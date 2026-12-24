@@ -6,13 +6,7 @@ Name one date's region without selecting a date.
 
 ## Choose
 
-Choice `calendar-day.choose.role`: who owns a date shown by an interface. First matching row wins.
-
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| select | choosing a date is the task | `Calendar` or the form's date picker | vendor keyboard and selection behavior |
-| region | a schedule or calendar cell needs a passive date heading | `CalendarDay` | native time and current-date semantics |
-| prose | a date is ordinary narrative or metadata rather than a calendar region | existing text or relative-time owner | judgement |
+Which component: [pick/measure/calendar-day.role](../pick/measure/calendar-day.role.yaml) `calendar-day.choose.role`.
 
 ## Variants
 
@@ -35,4 +29,4 @@ selection control. The app supplies the date, translated label and current-date 
 
 ## Rules
 
-LAYOUT-2, TRUTH-1, ACCENT-1; CONTRIB-21 and the Grammar contribution laws.
+LAYOUT-2, TRUTH-1, ACCENT-1; CONTRIB-21 and the [Grammar laws](../../update/grammar/README.md#the-grammar-laws).

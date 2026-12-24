@@ -1,0 +1,16 @@
+id: o19
+grammar: offset-pop
+size: part
+reader: A learner who wants to feel the chapter fill up.
+leads: Five done, three to go.
+parts:
+  - { id: chapter, must: "Eight places, five filled, three open", use: [StickerAlbum, Journey, Progress, Meter] }
+  - { id: words, must: "The same as words, 5 of 8", use: [StickerAlbum, Journey, Progress, Meter, Text] }
+wrong:
+  - 62% or 62.5%; eight things are counted, not measured (fails words)
+  - Stepper, which this Grammar does not have (fails chapter)
+  - Points, coins or a level beside it (extra part)
+  - An album and a bar together, saying the count twice (extra part)
+decide:
+  - If Progress or Meter is used, is it in eight steps, and not one smooth bar?
+  - Is the count in words exactly once?

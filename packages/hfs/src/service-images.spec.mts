@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { DB_BASE_IMAGE, DB_BASE_MAJOR, MC_IMAGE } from '../db/image.mjs';
-import { REDIS_IMAGE } from '../sync/index.mjs';
+import { REDIS_IMAGE } from '../managed/index.mjs';
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
 const IMAGES = path.join(REPOSITORY, 'images');

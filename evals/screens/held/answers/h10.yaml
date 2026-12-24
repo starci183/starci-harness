@@ -1,0 +1,20 @@
+id: h10
+grammar: core
+size: page
+reader: A learner who will stay on this page for half an hour.
+leads: The place to write code, with the task in sight.
+parts:
+  - { id: frame, must: "Two panes that share the height; the reader can give one more room", use: [ResizableSplitPane, PaneGrid] }
+  - { id: task, must: "The task, with samples of input and output", use: [Markdown, MarkdownArticle] }
+  - { id: editor, must: "Write code", use: [Textarea, Fragment] }
+  - { id: result, must: "What the trial run gave, case by case or as a log", use: [Terminal, Section, DataTable, CodeBlock] }
+  - { id: act, must: "Run and Submit, Submit the main one", use: [Button] }
+wrong:
+  - CodeBlock as the editor; it only shows code (fails editor)
+  - Task and code in tabs at 1440 (fails frame)
+  - Run and Submit both filled (fails act)
+  - The result in a Dialog over the code (fails result)
+decide:
+  - After a failed run, are the code and the failure visible together?
+  - If Fragment holds an outside editor, does the record give the reason?
+  - Is it said what a phone shows?

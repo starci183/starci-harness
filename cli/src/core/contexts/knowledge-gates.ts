@@ -2,10 +2,11 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, posix, relative } from "node:path"
 import { parse } from "yaml"
 import { parseHeading, slug } from "./anchors-parse.js"
+import { pickFaults } from "../../command/contexts/pick-files.js"
 
 /** One finding of a knowledge gate: what is wrong, where. */
 export interface KnowledgeFinding {
-    readonly kind: "rule-no-doc" | "ui-names-family" | "family-look-headings"
+    readonly kind: "rule-no-doc" | "ui-names-family" | "family-look-headings" | "pick-file" | "dna-id-unknown"
     readonly subject: string
     readonly detail: string
 }
@@ -25,11 +26,11 @@ const walk = (dir: string, accept: (name: string) => boolean, skip: (path: strin
     return into
 }
 
-/** The generated pages: the contexts index, the anatomy and its slices, the section indexes. */
-const GENERATED_PAGE = /^(?:index|anatomy(?:-[a-z]+-[a-z]+)?)\.md$|-sections\.md$/
+/** Whether a page is generated: an index of choices or a section index. The anatomy slices name rules where their slots lie, so they count. */
+const isGenerated = (name: string): boolean => name === "pick.md" || name.endsWith("-sections.md")
 
 /** The knowledge that states what is true now: every page but the generated ones. */
-const livingKnowledge = (knowledge: string): string[] => walk(knowledge, (name) => /\.(?:md|yaml)$/.test(name) && !GENERATED_PAGE.test(name))
+const livingKnowledge = (knowledge: string): string[] => walk(knowledge, (name) => /\.(?:md|yaml)$/.test(name) && !isGenerated(name))
 
 /**
  * R-doc: every rule of hfs/rules.yaml has a doc, a page of the living knowledge that names it by id. A rule nobody explains is a
@@ -65,7 +66,7 @@ const familiesOf = (knowledge: string): string[] => {
 const uiPages = (knowledge: string, folder: string): Page[] => {
     const dir = join(knowledge, folder)
     if (!existsSync(dir)) return []
-    return walk(dir, (name) => name.endsWith(".md") && !GENERATED_PAGE.test(name))
+    return walk(dir, (name) => name.endsWith(".md") && !isGenerated(name))
         .map((file) => ({ path: relative(knowledge, file).replaceAll("\\", "/"), body: read(file) }))
         .sort((left, right) => left.path.localeCompare(right.path))
 }
@@ -183,3 +184,39 @@ export const judgeFamilyLooks = (knowledge: string): KnowledgeFinding[] => {
     )
     return [...absent, ...drift, ...broken]
 }
+
+const DNA_ID = /\bDNA(?:-[A-Z0-9]+)+(?:-\*)?/g
+
+/** Every id the contract declares (`id: DNA-...`), at any depth. */
+const declaredDna = (value: unknown, into = new Set<string>()): Set<string> => {
+    if (Array.isArray(value)) for (const item of value) declaredDna(item, into)
+    else
+        for (const [key, item] of Object.entries(object(value))) {
+            if (key === "id" && text(item).startsWith("DNA-")) into.add(text(item))
+            else declaredDna(item, into)
+        }
+    return into
+}
+
+/**
+ * A `DNA-*` id is evidence only while contexts/grammar/contract.yaml declares it: a page that cites another one names a check nobody runs.
+ * A family of ids is written `DNA-CORE-*`, and needs one id under that name.
+ */
+export const judgeDnaIds = (knowledge: string): KnowledgeFinding[] => {
+    const file = join(knowledge, "grammar", "contract.yaml")
+    if (!existsSync(file)) return []
+    const ids = declaredDna(parse(read(file)))
+    if (ids.size === 0) return []
+    const known = (cited: string): boolean => (cited.endsWith("-*") ? [...ids].some((id) => id.startsWith(cited.slice(0, -1))) : ids.has(cited))
+    const places = new Map<string, Set<string>>()
+    for (const path of livingKnowledge(knowledge))
+        for (const match of read(path).matchAll(DNA_ID)) {
+            if (known(match[0])) continue
+            const named = places.get(match[0]) ?? new Set()
+            places.set(match[0], named.add(`contexts/${relative(knowledge, path).replaceAll("\\", "/")}`))
+        }
+    return [...places].map(([id, files]) => ({ kind: "dna-id-unknown" as const, subject: id, detail: `${id} is cited by ${[...files].join(", ")} and contexts/grammar/contract.yaml declares no such id: take the citation out and keep the fact` }))
+}
+
+/** What is wrong with the pick files, each on its file. */
+export const judgePicks = (knowledge: string): KnowledgeFinding[] => pickFaults(knowledge).map((fault) => ({ kind: "pick-file" as const, subject: fault.file, detail: `${fault.file}: ${fault.detail}` }))

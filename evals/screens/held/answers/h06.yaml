@@ -1,0 +1,20 @@
+id: h06
+grammar: core
+size: part
+reader: A lead looking for a group of tickets in a long list.
+leads: What the list is narrowed by now.
+parts:
+  - { id: state, must: "Narrow by state, the few states in sight", use: [Tabs, CheckboxGroup, TagGroup] }
+  - { id: channel, must: "Narrow by channel", use: [Select, CheckboxGroup, TagGroup] }
+  - { id: person, must: "Narrow by one of many people", use: [ComboBox, Select] }
+  - { id: dates, must: "From one day to another", use: [DateRangePicker] }
+  - { id: active, must: "What narrows the list now, each can be dropped alone", use: [PageToolbar, TagGroup] }
+  - { id: clear, must: "Drop them all", use: [PageToolbar, Button, TextAction] }
+wrong:
+  - Everything behind one "Filter" button at 1440, with only a count outside (fails active)
+  - Two DateFields with no link between start and end (fails dates)
+  - An "Apply" button after each choice at 1440 (extra part)
+  - The active filters as chips and again as a sentence (fails active)
+decide:
+  - With two filters on, can the reader name both without a press?
+  - On a phone, is it said where the filters go?

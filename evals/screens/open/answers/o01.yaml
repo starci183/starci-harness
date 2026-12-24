@@ -1,0 +1,20 @@
+id: o01
+grammar: core
+size: page
+reader: A support agent at the start of a shift, with many customers waiting at once.
+leads: The conversations that wait for an answer, the longest wait first.
+parts:
+  - { id: rows, must: "One row per conversation: who, the last message, the way into it", use: [Section, DataTable] }
+  - { id: wait, must: "How long each customer has waited, on the row", use: [RelativeTime, Text] }
+  - { id: narrow, must: "Switch between waiting for an answer, mine and all, with the choices in sight", use: [Tabs, PageToolbar] }
+  - { id: find, must: "Find one customer by name or number", use: [SearchField, PageToolbar] }
+  - { id: channel, must: "Which channel it came from, by its logo beside the name", use: [BrandMark, Avatar] }
+wrong:
+  - Rows sorted by newest only, so the longest wait sinks (fails the lead)
+  - A strip of totals above the rows that nobody asked for (extra part)
+  - Waiting said by a chip, by a colour and by a heading at the same time (fails wait)
+  - A card per conversation in a grid (fails rows)
+decide:
+  - Does the record state the order of the rows, and does it put the longest wait first?
+  - Can the agent see "waiting for an answer" as a choice without opening anything?
+  - Is the row itself the way in, with no separate "Open" button on every row?

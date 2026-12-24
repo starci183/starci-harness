@@ -30,9 +30,9 @@ export interface UnreadPeer { repoRoot: string; why: string }
 /** What the machine's registries hold besides this app: the projects compared, the checkouts that could not be read, the registries read. */
 export interface MachinePeers { peers: PeerBase[]; unread: UnreadPeer[]; registries: string[] }
 
-/** True when `dir` is a harness checkout: the folder that holds cli/, ops/checks.yaml and policy/quality.yaml. */
-const isHarnessCheckout = (dir: string): boolean =>
-  fs.existsSync(path.join(dir, 'cli')) && fs.existsSync(path.join(dir, 'ops', 'checks.yaml')) && fs.existsSync(path.join(dir, 'policy', 'quality.yaml'));
+/** True when `dir` is a harness checkout. This package cannot import the CLI, so this is its copy of cli/src/shared/harness-checkout.ts (src/harness-checkout.spec.mts holds them equal). */
+export const isHarnessCheckout = (dir: string): boolean =>
+  fs.existsSync(path.join(dir, 'cli', 'package.json')) && fs.existsSync(path.join(dir, 'contexts', 'README.md')) && fs.existsSync(path.join(dir, 'packages'));
 
 /** The harness home of `from`: the nearest ancestor (itself included) that is a harness checkout, or whose `.claude` folder is one; null when none. */
 export function harnessHomeOf(from: string): string | null {

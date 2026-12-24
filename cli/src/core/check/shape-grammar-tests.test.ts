@@ -1,4 +1,4 @@
-// The Grammar carries no tests (owner 2026-11-26: "xóa tests grammars và ghi rules chặt vì useless"; contexts/ui/proof.md
+// The Grammar carries no tests (contexts/ui/proof.md
 // GRAMMAR-NO-TESTS). The harness shape's gate slot `never.grammar-tests` (contexts/hfs/harness.yaml) holds the rule, and CI's
 // `check shape` row runs it. These specs read the real manifest, so a slot loosened or given an exception turns them red.
 // They belong to the harness's own suite, never to the Grammar's. Built with the CLI, run by `npm test`.

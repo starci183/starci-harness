@@ -1,0 +1,81 @@
+# The twenty kept back for a second try. An agent under test gets one entry as its request: `grammar` and `prompt`, nothing else.
+- id: h01
+  grammar: core
+  size: page
+  prompt: "Màn hình trả lời khách: bên trái danh sách, giữa là tin nhắn, bên phải thông tin khách."
+- id: h02
+  grammar: core
+  size: part
+  prompt: "Thêm menu gán ticket cho nhân viên, team có khoảng 40 người."
+- id: h03
+  grammar: core
+  size: part
+  prompt: "Làm cái card hiển thị 5 ticket mới nhất."
+- id: h04
+  grammar: core
+  size: page
+  prompt: "Trang kết nối các kênh: Zalo, Facebook, Messenger, Email. Kênh nào đang lỗi phải thấy liền."
+- id: h05
+  grammar: core
+  size: part
+  prompt: "Cho cái switch để đổi giữa giao diện sáng, tối và theo máy."
+- id: h06
+  grammar: core
+  size: part
+  prompt: "Bộ lọc ticket theo trạng thái, kênh, nhân viên, ngày tạo. Lọc xong phải thấy đang lọc gì."
+- id: h07
+  grammar: core
+  size: page
+  prompt: "Trang lịch sử: ai đã làm gì với ticket này, từ lúc mở tới lúc đóng."
+- id: h08
+  grammar: core
+  size: page
+  prompt: "First time a team opens the console there is nothing yet. What should they see?"
+- id: h09
+  grammar: core
+  size: part
+  prompt: "Làm cái table cho 4 đáp án của câu hỏi, chọn xong là chấm luôn và giải thích vì sao."
+- id: h10
+  grammar: core
+  size: page
+  prompt: "Trang làm bài tập code: đề bên trái, chỗ viết code bên phải, chạy thử rồi nộp."
+- id: h11
+  grammar: core
+  size: page
+  prompt: "Trang hồ sơ học viên để gửi nhà tuyển dụng: học được gì, dự án nào đã làm, liên hệ sao."
+- id: h12
+  grammar: core
+  size: part
+  prompt: "A place to upload a screenshot when reporting a bug in a lesson."
+- id: h13
+  grammar: core
+  size: part
+  prompt: "Làm phân trang cho phần hướng dẫn cài đặt 5 bước, xong bước nào đánh dấu bước đó."
+- id: h14
+  grammar: offset-pop
+  size: page
+  prompt: "Màn hình đăng ký: tên, mục tiêu học, mỗi ngày mấy phút. Hỏi từng cái một."
+- id: h15
+  grammar: offset-pop
+  size: part
+  prompt: "Làm slider chỉnh mỗi ngày học bao nhiêu phút: 5, 10, 15, 20."
+- id: h16
+  grammar: offset-pop
+  size: page
+  prompt: "Danh sách từ vựng đã học, từ nào hay quên thì cho ôn lại."
+- id: h17
+  grammar: offset-pop
+  size: part
+  prompt: "Cho cái thông báo popup khi trả lời sai, nói vì sao sai."
+- id: h18
+  grammar: offset-pop
+  size: page
+  prompt: "Lộ trình học 12 bài dạng timeline, bài nào xong, đang học, còn khoá."
+- id: h19
+  grammar: offset-pop
+  size: part
+  prompt: "Add a card that says the reader has a free trial lesson with a real teacher tomorrow at 8pm, and lets them join."
+- id: h20
+  grammar: offset-pop
+  size: page
+  prompt: "Trang cài đặt: nhắc học mỗi ngày, giờ nhắc, âm thanh, đăng xuất."

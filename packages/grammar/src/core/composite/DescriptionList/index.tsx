@@ -8,6 +8,7 @@ import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { useInHeaderMeta } from "../../headerMetaContext.js"
 import type { AvatarData } from "../../surfaceCardData.js"
 import type { NoChildren } from "../../tier.js"
+import { keepUnit } from "../../textMeasure.js"
 
 /**
  * The lead of a fact item: either a 16px control glyph or a 24px avatar of the person or agent the fact names.
@@ -88,19 +89,21 @@ const DescriptionListInner = (props: DescriptionListProps) => {
                         {...(avatar.kind === undefined ? {} : { kind: avatar.kind })}
                         {...(avatar.tone === undefined ? {} : { tone: avatar.tone })}
                         {...(avatar.shape === undefined ? {} : { shape: avatar.shape })}
+                        {...(avatar.mark === undefined ? {} : { mark: avatar.mark })}
                     />
                 ) : (
                     <Icon source={item.lead.icon} usage="control" isLoading={isLoading} />
                 )
                 return (
                     <div key={item.id} className="starci-core-description-pair" data-grammar-description-pair="true">
-                        {leadNode === null ? null : <span className="starci-core-description-lead">{leadNode}</span>}
+                        {leadNode === null || item.term !== undefined ? null : <span className="starci-core-description-lead">{leadNode}</span>}
                         {item.term === undefined ? null : (
-                            <dt className="starci-core-description-term">
+                            <dt className="starci-core-description-term" {...(leadNode === null ? {} : { "data-grammar-description-led": "true" })}>
+                                {leadNode === null ? null : <span className="starci-core-description-lead">{leadNode}</span>}
                                 {inHeaderMeta ? <>{item.term} ·</> : item.term}
                             </dt>
                         )}
-                        <dd className="starci-core-description-value">{isLoading ? pending(item.description) : item.description}</dd>
+                        <dd className="starci-core-description-value">{isLoading ? pending(keepUnit(item.description)) : keepUnit(item.description)}</dd>
                     </div>
                 )
             })}

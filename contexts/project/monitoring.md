@@ -7,7 +7,7 @@ proxy ([harness/managed-vps.md](../harness/managed-vps.md)). An app unit opts in
 
 ## PROJECT-MONITORING-1 One stack per server, every component a toggle
 
-`starci vps monitor up <id>` deploys the stack from `ops/vps/monitor/components.yaml`. Each component has its own entry:
+`starci vps up <id>` deploys the stack from `infra/vps/monitor/components.yaml`. Each component has its own entry:
 
 - its `default` (whether it runs when nothing else is said);
 - its image, pinned by `repo:tag@sha256` in [stack/pins.yaml](../stack/pins.yaml);
@@ -15,8 +15,7 @@ proxy ([harness/managed-vps.md](../harness/managed-vps.md)). An app unit opts in
 - its own `update_config` (`failure_action: rollback`) and `rollback_config` (`failure_action: pause`, the only other value Docker takes there);
 - its retention.
 
-A server's file (`.config/vps/servers/<id>.yaml`, gitignored) turns components on or off with `monitor: {components: {tempo: true, cadvisor: false}}`. `--with <component>` and
-`--without <component>` change one run. The plan refuses a component whose `requires` are off (`VPS_MONITOR_REQUIRES`).
+A server's file (`.config/vps/servers/<id>.yaml`, gitignored) turns components on or off with `monitor: {components: {tempo: true, cadvisor: false}}`. The plan refuses a component whose `requires` are off (`VPS_MONITOR_REQUIRES`).
 
 The stack file and the config files are built from the components that run. Each component adds its own pieces:
 
@@ -46,7 +45,7 @@ budget of exactly what runs.
 | pyroscope | off | continuous profiling | 384M | needs an SDK in the app and costs memory; retention 168h |
 | consul | off | one Consul server and its UI behind the door | 128M | see "Consul" below |
 | uptime-kuma | off | a status page | 192M | blackbox and Grafana already cover the same monitoring |
-| ingest | off | the public door of customer installs' pushes: checks each Bearer token at its app's verify URL (PROJECT-MONITORING-7) | 64M | only the shared monitor whose host file routes `ingest.<monitor zone>` to it |
+| ingest | off | the public door of customer installs' pushes: checks each Bearer token at its app's verify URL (PROJECT-MONITORING-7) | 64M | only the shared monitor whose edge routes `ingest.<monitor zone>` to it |
 | ingest-metrics | off | vmagent: the installs' remote write, the verified instance label appended, on to Prometheus's receiver (on only with it) | 256M | with the ingest |
 | ingest-logs | off | Alloy: the installs' Loki pushes, the instance label from the verified tenant, capped per instance, PII safety net | 256M | with the ingest |
 | glitchtip, glitchtip-worker, glitchtip-postgres, glitchtip-redis | off | Sentry-compatible error tracking, with its own Postgres and Redis (never an app's) | 512M + 384M + 256M + 64M = 1216M | the heaviest add-on; run it only on a server with room |
@@ -107,33 +106,33 @@ A docker-compose environment declares no monitoring block.
 
 ## PROJECT-MONITORING-3 Doors, credentials and alerts
 
-- **Grafana's URL** is `https://grafana-<id>.starci.org`: `components.yaml` `grafana.door.subdomain` under ops/vps.yaml `ingress.domain`.
+- **Grafana's URL** is `https://grafana-<id>.starci.org`: `components.yaml` `grafana.door.subdomain` under infra/vps/policy.yaml `ingress.domain`.
   The owner opens it once with `starci vps domain add <id> grafana-<id> --to starci-monitor_grafana:3000 --execute`, through the server's
   tunnel or its Traefik. On an edge server, the stack file already carries the same Traefik labels, so a redeploy keeps the route. Grafana
   keeps its own login: anonymous access, sign-up and basic auth are off. Put a Cloudflare Access application in front of it, as for the UI.
   Consul (`consul-<id>`), Uptime Kuma (`status-<id>`) and GlitchTip (`errors-<id>`) answer the same way when they are on.
 - **Secrets are sealed only.** The Grafana admin password and GlitchTip's database password and secret key are generated on the first
-  `monitor up --execute` and sealed to the owner key in `.config/vps/servers/<id>.enc.yaml` (`monitorGrafanaAdminPassword`,
+  `vps up --execute` and sealed to the owner key in `.config/vps/servers/<id>.enc.yaml` (`monitorGrafanaAdminPassword`,
   `monitorGlitchtipDbPassword`, `monitorGlitchtipSecretKey`). `sops -d` shows them to the owner. Each reaches the server only on the step's
   stdin and becomes a Swarm secret named by its hash. The containers read them by file (`GF_SECURITY_ADMIN_PASSWORD__FILE`,
   `bot_token_file`, `POSTGRES_PASSWORD_FILE`). Grafana reads its admin password only when its database is first made; to rotate it later,
   use `grafana cli admin reset-admin-password` in the container.
-- **Alerts go to each app's own bot**, never the harness bot of ops/telegram.yaml (PROJECT-MONITORING-5).
-- **The rules are generic** (`ops/vps/monitor/alerts.yml` and each component's `alerts`); a rule whose metric no target serves stays silent:
+- **Alerts go to each app's own bot**, never the harness bot of .config.example/telegram.yaml (PROJECT-MONITORING-5).
+- **The rules are generic** (`infra/vps/monitor/alerts.yml` and each component's `alerts`); a rule whose metric no target serves stays silent:
   - TargetDown; ServiceReplicasBelowDesired (a task Swarm wants running that does not run, 5 minutes; the `swarm-tasks` job keeps one series
     per such task by scraping only Prometheus's own one-series federate answer and dropping every sample); ServiceRestarting (more than 3 new
     containers in 15 minutes); ServiceMemoryNearLimit;
-  - HostDiskFull and HostMemoryLow at ops/vps.yaml `health.diskAlertPercent` and `memoryAlertPercent`; HostCpuBusy;
+  - HostDiskFull and HostMemoryLow at infra/vps/policy.yaml `health.diskAlertPercent` and `memoryAlertPercent`; HostCpuBusy;
   - PostgresDown, PostgresConnectionsNearMax (80% of max_connections) and PostgresSlowQueries (mean over 1s; only where the exporter collects
     pg_stat_statements, which the sidecar does not turn on yet), RedisDown and RedisMemoryNearMax (90% of maxmemory), from the exporter sidecars;
   - EdgeErrorRate: over 2% 5xx for one edge service for 5 minutes, once it serves more than 3 requests a minute. The edge Traefik serves its
     metrics on an entrypoint `:8082` published on no port; Prometheus joins the edge network and scrapes `tasks.<edge stack>_proxy:8082`. A
-    running edge picks the entrypoint up on its next `starci vps edge up`;
+    running edge picks the entrypoint up on its next `starci vps up`;
   - with blackbox: ProbeFailed (2 minutes) and CertificateExpiresSoon (under 14 days).
 
 ## PROJECT-MONITORING-4 Dev parity
 
-`starci vps monitor up --local --execute` runs the same components on this machine's swarm: `docker swarm init` first, and the scripts
+`starci vps up local --service monitor.prometheus --execute` runs the default components on this machine's swarm: `docker swarm init` first, and the scripts
 run in Git for Windows' bash. Differences from a server:
 
 - the doors are published on `localPort` (Grafana on `http://localhost:3300`), and the `edge` network is left out;
@@ -143,7 +142,7 @@ run in Git for Windows' bash. Differences from a server:
 ## PROJECT-MONITORING-5 Each app's own alert bot
 
 A server's monitor bot is not the harness bot: it is set up per project in `.starcistacks`. The harness bot
-(ops/telegram.yaml) carries the owner's questions; it never carries a server's alerts.
+(.config.example/telegram.yaml) carries the owner's questions; it never carries a server's alerts.
 
 ```yaml
 environments:
@@ -159,29 +158,26 @@ environments:
   server, backup and CI recipients), and his Telegram username, plain config (`@name`: 5 to 32 letters, digits and underscores, a letter
   first). The Bot API cannot message a user by username, and a bot reaches a user only after he wrote to it, so the chat id is the harness's
   to learn: the server's monitor bot learns it from the owner's first message (PROJECT-MONITORING-6 "The owner's chat").
-- **`starci app alerts setup --env <env> [--owner @name] [--token]`** is the one step. It writes `member` (the declared one, else `alerts`) and
+- **`starci app alerts --env <env> [--owner @name] [--token]`** is the one step. It writes `member` (the declared one, else `alerts`) and
   `owner` into `monitoring.alerts.telegram`, keeping every other line of the file as written. When the member holds no
   ALERTS_TELEGRAM_BOT_TOKEN (or with `--token`), it asks the token at a masked prompt (a redirected stdin gives it), checks it with getMe
   and seals it with `starci app secret set`. It ends with the owner's step, `Mở bot @<bot> và bấm Start`. Which keys the member holds is read
   from its plain sops key names, so the username path opens nothing and works when the member is sealed only to the server and CI keys
   (the bot is then named without its username).
-- **Legacy: a sealed chat.** A member that holds `ALERTS_TELEGRAM_CHAT_ID` still names the chat itself, and wins over `owner`.
-  `starci app alerts discover-chat --env <env> [--chat <id>]` seals it from the bot's updates; it needs an identity here that opens the member.
-- **The routes.** `vps monitor up <id>` reads the apps of the server's `projects`: their checkouts registered with this harness, or
-  `--app <dir>`. An environment whose `deploy.remote.serverRecipient` is this server's key (ops/vps/recipients.yaml), whose member holds the
-  token (read from the sops envelope's plain key names) and that names its `owner` (or seals the chat) has a bot ready. A bot known by its
-  owner alone is routed through the monitor bot, which learns the chat; with the monitor bot off on that server it is held by name
-  (`routableAlerts`). Alertmanager sends an alert carrying an app's `stack` label to
+- **The routes.** `vps up <id>` reads the apps of the server's `projects`: their checkouts registered with this harness, or
+  `--app <dir>`. An environment whose `deploy.remote.serverRecipient` is this server's key (packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml), whose member holds the
+  token (read from the sops envelope's plain key names) and that names its `owner` has a bot ready. It is routed through the monitor bot,
+  which learns the chat; with the monitor bot off on that server it is held by name (`routableAlerts`). Alertmanager sends an alert carrying an app's `stack` label to
   that environment's bot; a host alert (no stack label: disk, memory, CPU, the edge) to one bot of every app, each once (`continue`);
   everything else to the null receiver `held`.
 - **No value leaves the sealed files on this machine.** The plan ships each member's ciphertext to the server, whose own key
   (`/root/.config/sops/age/keys.txt`, `starci app secret server-key`) opens it there with `sops`: the token becomes a swarm secret named by its
-  hash and read by file (`bot_token_file`); a sealed chat id fills `alertmanager.yml` (or the monitor bot's config) from its template, whose
-  config is named by the filled file's hash, and an environment without one gets `null` there. A server without sops or its key stops the
+  hash, which the monitor bot reads by file; the admin ids fill the monitor bot's config from its template, and that config is named by the
+  filled file's hash. A server without sops or its key stops the
   step, naming which.
 - **Held, never refused.** With no bot ready, the stack still comes up with every alert behind `held`, and the run prints one line naming
   each app (or environment) that lacks a bot and why. `starci host doctor --host <name>` reports the same as `monitor.alert-bots`, a warning.
-  A later `monitor up` with a bot rewires the receiver. A missing chat id never holds an environment that names its owner.
+  A later `vps up` with a bot rewires the receiver.
 
 ## PROJECT-MONITORING-6 The monitor bot: commands and alerts with buttons
 
@@ -190,17 +186,15 @@ image (`monitor-bot-node` in [stack/pins.yaml](../stack/pins.yaml)). Its code is
 by the CLI build and shipped as swarm configs mounted under `/app`. It uses Node's built-ins only, so no image is built and no package
 is installed. It runs read-only as uid 1000 and stops first on an update, because two pollers of one token conflict.
 
-- **When it runs.** Its default is `alert-bots`: `vps monitor up` turns it on when an app on the server has a bot ready
-  (PROJECT-MONITORING-5). The server file's `monitor.components` or `--with/--without monitor-bot` overrides that. `host up` never forces it
-  on. In ops/host-roles.yaml, `monitor.bot` is off by default; with `+monitor.bot`, host doctor judges it on a machine.
+- **When it runs.** Its default is `alert-bots`: `vps up` turns it on when an app on the server has a bot ready
+  (PROJECT-MONITORING-5). The server file's `monitor.components` overrides that. In infra/roles.yaml, `monitor.bot` is off by default; with `+monitor.bot`, host doctor judges it on a machine.
 - **Two ways.**
   - It long-polls each app's bot, with no public webhook. Bots that share a token are polled once. A second project on the same token
-    posts its alerts but answers no command.
-  - With the bot on, each Alertmanager receiver is a webhook to the bot's slot (`http://monitor-bot:9095/alert/<slot>`) instead of a
-    telegram_config. The routes stay the same: an app's alerts go to its environment's bot, and a host alert goes to one bot of every app,
-    once. The grouping is also the same: one message per group, repeated at most every `repeat_interval`. The bot posts each group with
-    its buttons. If Telegram refuses the message, the bot answers 500 and Alertmanager retries.
-- **The owner's chat.** An environment that names its `owner` and seals no chat has its chat learned here (`monitor-bot/owners.ts`):
+    learns no chat and its alerts wait, so each project makes a bot of its own; the log names it.
+  - Each Alertmanager receiver is a webhook to the bot's slot (`http://<stack>_monitor-bot:9095/alert/<slot>`): an app's alerts go to its
+    environment's bot, and a host alert goes to one bot of every app, once. A group is one message, repeated at most every
+    `repeat_interval`. The bot posts each group with its buttons. If Telegram refuses the message, the bot answers 500 and Alertmanager retries.
+- **The owner's chat.** The chat of an environment's `owner` is learned here (`monitor-bot/owners.ts`):
   - When a user whose username matches the owner, case-insensitively, writes to the bot in a private chat (/start or any message), the bot
     takes that chat for every environment of that owner on the bot whose chat is not known yet. A backlog counts: he may press Start before
     the bot runs, since Telegram keeps an update 24 hours. Any other user, a group, or the owner's username in a group learns nothing.
@@ -210,13 +204,12 @@ is installed. It runs read-only as uid 1000 and stops first on an update, becaus
   - The learned chats persist in `/home/node/owner-chats.json` on the bot's volume `monitor-bot-data` (mounted on the image's /home/node,
     owned by uid 1000, so the read-only container writes it), written whole and renamed; a restart or a redeploy keeps them.
   - A learned chat is pinned: a later private chat under the same username is ignored, since a username can change hands. A changed `owner`
-    in the config drops the old chat until the new owner writes. A sealed `ALERTS_TELEGRAM_CHAT_ID` always wins and is never relearned.
-  - Known gap: a project that shares another project's token posts but polls nothing, so it learns no chat; it seals its chat (legacy).
+    in the config drops the old chat until the new owner writes.
 - **Who it answers.**
-  - It answers only the owner chat of an environment (the sealed or the learned one) and ignores every other chat.
+  - It answers only the owner chat of an environment and ignores every other chat.
   - A write (`/silence`, or the silence button under an alert) needs an admin: a user id in the member's optional
     `ALERTS_TELEGRAM_ADMIN_IDS` (a comma list, sealed with `starci app secret set --env <env> alerts ALERTS_TELEGRAM_ADMIN_IDS`). With no
-    list, the admin is the owner chat's own user, in a private chat.
+    list, the admin is the owner.
   - Each write is confirmed by a button pressed by an admin within 5 minutes. The confirmation lives in memory only. After a restart,
     messages older than 2 minutes are skipped, never replayed.
   - An app's silence always matches that app's own stacks. A host alert reaches every app, so no app's bot can silence it.
@@ -231,7 +224,7 @@ is installed. It runs read-only as uid 1000 and stops first on an update, becaus
 |---|---|
 | /status | per environment: the version (the image tag), uptime, p95 and 5xx over 1h at the edge; the machine's CPU, RAM and disk |
 | /cpu [1h\|6h\|24h] | the machine's CPU with a bar and a sparkline over the period; the app's services using the most CPU |
-| /ram [1h\|6h\|24h] | used/total, a bar, a sparkline, the alert threshold (ops/vps.yaml `health.memoryAlertPercent`); the app's top services by memory |
+| /ram [1h\|6h\|24h] | used/total, a bar, a sparkline, the alert threshold (infra/vps/policy.yaml `health.memoryAlertPercent`); the app's top services by memory |
 | /disk | each file system: use, size, 7-day growth and the days until it is full at that pace; the alert threshold |
 | /svc | each service of the app: replicas running of wanted, uptime, restarts over 24h, database connections (postgres exporter) |
 | /logs &lt;svc&gt; [15m\|1h\|6h] | the newest 15 errors and warnings of one service from Loki, and the Grafana Explore link of the same query |
@@ -260,13 +253,14 @@ is installed. It runs read-only as uid 1000 and stops first on an update, becaus
 ## PROJECT-MONITORING-7 Ingest from customer installs
 
 The shared monitor also takes metrics and logs pushed by the installs of a registered app on its customers' servers. One entry of
-`ops/vps/monitor/ingest.yaml` is an app's whole registration: its public `host`, its `verify` URL, the `header` the verify answer names the
+`infra/vps/monitor/ingest.yaml` is an app's whole registration: its public `host`, its `verify` URL, the `header` the verify answer names the
 instance in, the `label` every series and stream gets, and its caps. The code is `cli/src/core/infra/monitor-ingest.ts`.
 
 Three components, off by default, each a toggle of the server file (`monitor.components`):
 
-- **`ingest`** (nginx, the one public door). The host file's monitor addon routes the app's host to it with `components.ingest: {expose: true}`
-  (open at the edge, `auth: public` by default: the gateway is the auth). For each push it asks the app's verify URL through `auth_request`
+- **`ingest`** (nginx, the one public door). The server's edge routes the app's host to `<stack>_ingest:8080`, with no guard in front of it (the gateway is the
+  auth): `starci vps domain add <server> <host> --to <stack>_ingest:8080 --execute` writes the route as labels of the service. A deploy of the monitoring
+  stack writes the service's own labels again, without the route, so the command runs again after a `vps up` that redeployed it. For each push it asks the app's verify URL through `auth_request`
   with the push's `Authorization`, plus `X-Ingest-Signal: metrics|logs` and `X-Original-URI`. A 200 naming an instance id
   (`[A-Za-z0-9_-]{1,64}`) lets the push through; a 401 or 403 is returned to the client; a 200 without a valid id is a 403. The answer is cached
   per token and signal (200 for 60 seconds, 401/403 for 10). Any other verify answer (a 404, a 5xx, a timeout, a host that does not resolve)
@@ -307,19 +301,10 @@ The contract an install follows:
 
 ## Consul
 
-Consul is off by default. It is offered only for a workload outside Swarm or for use across several hosts. Swarm already does what Consul
-would do on a single VPS:
+Consul is off by default. It is offered only for a workload outside Swarm or for use across several hosts: on one server Swarm already discovers, checks
+and replaces tasks, and Prometheus and Alloy read Swarm natively. Turned on, it is one server (`-bootstrap-expect=1`) with its UI behind the server's door
+with auth, and Prometheus scrapes its own metrics. The app block has no Consul field.
 
-- **Discovery**: its embedded DNS answers `<service>` (the VIP) and `tasks.<service>` (every task). The stack always uses the full swarm
-  name (`<stack>_<component>`, `tasks.<stack>_<component>`) and every service sets `dns_search: ["."]`: a container inherits the host's
-  resolv.conf, and a short name the embedded DNS does not answer is completed by the host's search domain, whose provider wildcard answers
-  with the server's public IP.
-- **Health**: it replaces a failing task by its healthcheck and rolls an update back by `update_config`.
-- **Scraping**: Prometheus discovers Swarm natively (`dockerswarm_sd_configs`, the roles tasks, services and nodes), and so does Alloy
-  (`discovery.docker` over the same socket proxy).
-
-On one VPS, a Consul server would be a single-node raft with no HA, plus registration code that no part of the stack reads. The local
-smoke test showed the opted-in services found, scraped and their logs kept without Consul (see the lane report of train 182).
-
-When Consul is turned on, it is one server (`-bootstrap-expect=1`) with its UI behind the server's door with auth, and Prometheus scrapes
-its own metrics. The app block has no Consul field.
+The stack always uses the full swarm name (`<stack>_<component>`, `tasks.<stack>_<component>`) and every service sets `dns_search: ["."]`. A container
+inherits the host's resolv.conf, and a short name the embedded DNS does not answer is completed by the host's search domain, whose provider wildcard
+answers with the server's public IP.

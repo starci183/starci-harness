@@ -27,10 +27,10 @@ import { releaseProvenanceFindings } from '../runtime/scripts/hfs/rules/release-
 import { supplyChainFindings } from '../runtime/scripts/hfs/rules/supply-chain.mjs';
 import { workflowContextsFindings } from '../runtime/scripts/hfs/rules/workflow-contexts.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
-import { renderTargets } from '../sync/index.mjs';
-import { AGE_SHA256, AGE_VERSION } from '../sync/stack-images.mjs';
-import type { DeclaredStack } from '../sync/stack-images.mjs';
-import { declaredStack } from '../sync/stack-images.mjs';
+import { renderTargets } from '../managed/index.mjs';
+import { AGE_SHA256, AGE_VERSION } from '../managed/stack-images.mjs';
+import type { DeclaredStack } from '../managed/stack-images.mjs';
+import { declaredStack } from '../managed/stack-images.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 
 // reason: a workflow document is parsed-YAML-shaped data the cases read freely.
@@ -219,7 +219,7 @@ test(`stack-deploy.yml is reusable and dispatchable, brakes on STARCI_DEPLOY_PAU
   assert.equal(run.env.PUBLIC_HOST, '${{ vars.PUBLIC_HOST }}');
   // Nothing but the server identity is a secret of a deploy: the transport is the sealed member vps-ci, and the log names no host.
   const secrets = [...text.matchAll(/secrets\.([A-Z_]+)/gu)].map((match) => match[1]);
-  // The age key, and the read-only seed token the deploy step clones a private data-set repository with (owner 2026-11-29).
+  // The age key, and the read-only seed token the deploy step clones a private data-set repository with.
   assert.deepEqual([...new Set(secrets)], ['SOPS_AGE_KEY', 'SEED_STANDARD_TOKEN']);
   assert.doesNotMatch(text, /VPS_SSH_KEY|VPS_KNOWN_HOSTS|VPS_HOST|VPS_USER/u);
   assert.match(text, /vps-ci/u);
@@ -323,10 +323,10 @@ test(`a ci-key environment dispatches by choice, binds no Environment for its na
   const unguardedImages = workflows['images']!.replaceAll('          [[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1\n', '');
   assert.notEqual(unguardedImages, workflows['images']);
   assert.match(judge({ ...workflows, images: unguardedImages }).join('\n'), /images\.yml: job image-sealed leaves prod\/app without an environment .*its first steps must be the release-tag guard/u);
-  const withoutInherit = workflows['ci']!.replace(/(  deploy-staging-app:\n(?:    .*\n)*?    uses: \.\/\.github\/workflows\/stack-deploy\.yml\n)    secrets: inherit\n/u, '$1');
+  const withoutInherit = workflows['ci']!.replace(/( {2}deploy-staging-app:\n(?: {4}.*\n)*? {4}uses: \.\/\.github\/workflows\/stack-deploy\.yml\n) {4}secrets: inherit\n/u, '$1');
   assert.notEqual(withoutInherit, workflows['ci']);
   assert.match(judge({ ...workflows, ci: withoutInherit }).join('\n'), /ci\.yml: job deploy-staging-app calls stack-deploy\.yml without `secrets: inherit`/u, 'every stack-deploy caller inherits');
-  const inheritsElsewhere = workflows['ci']!.replace(/(  deploy-staging-app:\n(?:    .*\n)*?)    uses: \.\/\.github\/workflows\/stack-deploy\.yml\n/u, '$1    uses: ./.github/workflows/other-deploy.yml\n');
+  const inheritsElsewhere = workflows['ci']!.replace(/( {2}deploy-staging-app:\n(?: {4}.*\n)*?) {4}uses: \.\/\.github\/workflows\/stack-deploy\.yml\n/u, '$1    uses: ./.github/workflows/other-deploy.yml\n');
   assert.notEqual(inheritsElsewhere, workflows['ci']);
   assert.match(judge({ ...workflows, ci: inheritsElsewhere }).join('\n'), /ci\.yml: inherited secrets are forbidden/u, 'only a stack-deploy.yml call inherits');
   assert.match(judge({ ...workflows, 'api-deploy': text }).join('\n'), /api-deploy\.yml: job deploy leaves prod-app without an environment .*only stack-deploy\.yml may leave a name unbound/u);

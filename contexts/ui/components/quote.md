@@ -8,25 +8,17 @@ surface that hosts them without becoming a surface.
 
 ## Choose
 
-Choice `quote.choose.words`: how words that come from elsewhere are shown. The first row that applies wins.
+Which component: [pick/read/quote.words](../pick/read/quote.words.yaml) `quote.choose.words`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| outcome | the text reports what happened to the reader's action (saved, failed, sent) | `Alert`, never `Quote` ([toast-alert](toast-alert.md)) | judgement |
-| source | the text is the words of a source the reader can name and the host is a pane, a card or a drawer | `Quote` with `source` as one short word and `byline` for where and when | judgement |
-| message | the text is one message of a conversation thread | `MessageBubble`, with the thread kept by the app | judgement |
-| plain | the words are the page's own copy | `Text`; a ground would claim a source the words do not have | judgement |
-
-Choice `quote.choose.host`: where a `Quote` stands. The first row that applies wins.
+Choice `quote.choose.host`: where a `Quote` stands.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
 | pane | the words sit in a `PaneSection` band | `Quote` directly in the band, on no card (a side pane is itself the face and holds no card, `pane-grid.choose.frame:cards`) | judgement |
 | card | the words belong to the subject of a card | `Quote` in the card's content; it is not a surface, so it does not nest one | judgement |
 | drawer | the words are part of a task beside the page | `Quote` in the drawer body | judgement |
-| group | rows or a block (not words) need the same quiet ground inside a surface: an approver panel, a short summary | `Inset` with an optional `label`; never a card inside a card | judgement |
-| answer | the words are the line a chat message answers, shown over that answer inside its bubble | `ReplyStrip` ([message-bubble](message-bubble.md)), never `Quote` | judgement |
-| contradiction | two sources disagree on one fact | a `Section` whose title is the question, the two `Quote`s side by side in a `Cluster` (each names its source), and the answers as a decision group below (`action-group.choose.kind:decision`) | judgement |
+
+Two sources that disagree stand side by side in a `Cluster`, each naming its source, row 12 from the question above and the answers below.
 
 ## Variants
 None. `source` and `byline` are optional facts, not variants: a quote with neither is the words alone. Replied-to chat messages use `ReplyStrip`, never `Quote`.

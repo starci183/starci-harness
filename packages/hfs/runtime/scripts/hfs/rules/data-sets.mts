@@ -1,4 +1,4 @@
-// data-sets.mts - R427: every copy is written through a driver (contexts/project/stacks.md PROJECT-STACKS-14), over `data.sets[]` of
+// data-sets.mts - R427: every copy is written through a driver (contexts/project/data.md PROJECT-STACKS-14), over `data.sets[]` of
 // .starcistacks/application-stacks.yaml:
 //   DATA_SET_INVALID    the code of R427 but DATA_COPY_NAME; its message names which of these it is:
 //     - a set with no id (or a twin), a purpose outside {seed-standard, seed-backup}, no or an unknown store, no or an

@@ -168,7 +168,7 @@ function admitWorkspace(root: string, directories: Set<string>, queue: string[],
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
-    if (strict) throw new Error(message.startsWith(label) ? message : `${label} must resolve to a regular package.json inside the repository.`);
+    if (strict) throw new Error(message.startsWith(label) ? message : `${label} must resolve to a regular package.json inside the repository.`, { cause: error });
     return;
   }
   const relative = slash(path.relative(root, absolute));
@@ -334,7 +334,7 @@ function assertFrontendRolesDisjoint(root: string, frontend: Record<FrontendRole
   }
 }
 
-const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git', 'dist', '.next', '.turbo', 'coverage', 'test-results', '.starciwork', '.starcistacks']);
+const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git', 'dist', '.next', '.turbo', 'coverage', 'test-results', '.starcistacks']);
 
 function directoriesUnder(root: string, relative: string, depth: number): string[] {
   const out: string[] = [];

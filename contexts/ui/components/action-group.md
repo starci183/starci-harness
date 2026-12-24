@@ -8,16 +8,12 @@ object) look alike and must not be confused.
 
 ## Choose
 
-Choice `action-group.choose.kind`: which kind of group the actions form. The first row that applies wins.
+Which component: [pick/act/action-group.kind](../pick/act/action-group.kind.yaml) `action-group.choose.kind`. Commands on one row of a collection are `menu.choose.placement` there.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| value | the actions choose one value | not a group of buttons: a `Select`, or `Tabs` when the value switches a view, a filter or a mode (`tabs.choose.role`, `select.choose.role`) | judgement |
-| item | per-item commands on a collection row | the row's actions slot: one visible `border`, the rest behind `menu.choose.placement:overflow` | candidate: at most one visible command per item |
-| pinned | a page decision that must stay in thumb reach on a narrow screen | `PinnedActionBar`: the one primary, or a `summary` (a selection count, unsaved changes) with its `border` way out and its `primary` | judgement |
-| decision | one decision with its way out and maybe an alternative, unequal in rank: a dialog, drawer, form or wizard footer, a page-header decision | separate `Button`s at the inline gap (GAP-2) at the footer's trailing edge, ordered way out, alternative, commit (CTA-5); stacked on a phone the order is the same, top to bottom, so the commit is last | candidate: in a footer the commit is the last button and the gaps equal `--grammar-inline-gap` |
-| approval | something waits on a person's yes: what it is, who asked, why | a `SurfaceCard` labelled with what, a `DescriptionList` of who and why, and a decision group: the `border` way out, a `border` alternative when one exists, and the `primary` named for the act ("Approve and send", never "OK") | candidate: the card holds one commit (CTA-1) |
-| peers | the group of buttons in a toolbar: 2 to 5 commands of the same look on one object, none outranking another (zoom in, out, fit; align left, centre, right), none destructive | separate `Button`s (or `IconButton`s) at the inline gap in a labelled `Cluster`, or a `DropdownMenu` for the overflow | judgement |
+What its rows leave to this page:
+- **A decision group** stands at the inline gap (GAP-2) at the footer's trailing edge, ordered way out, alternative, commit (CTA-5). Candidate gate: in a footer the commit is the last button and the gaps equal `--grammar-inline-gap`.
+- **A pinned bar** holds the one primary, or a `summary` (a selection count, unsaved changes) with its `border` way out and its `primary`.
+- **An approval** says what it is in the card's label, who asked and why in a `DescriptionList` 12 above the band of `actions`: the `border` way out, a `border` alternative when one exists, the `primary` named for the act ("Approve and send", never "OK"). The card holds one commit (CTA-1). Several that wait together are one `Section kind="list"`, a row each with its own named `border` action.
 
 A decision and its way out are never drawn as equals, and a destructive command never stands among peers: each keeps its
 own button so its rank and consequence stay visible.

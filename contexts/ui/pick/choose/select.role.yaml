@@ -1,0 +1,88 @@
+# From "what is it for" to "what do the options look like": the first row that is true wins.
+id: select.choose.role
+ask: How does the reader pick one or several known values?
+vi: "chọn một hay nhiều giá trị có sẵn: một trong hai công cụ, khung giờ, kích cỡ, tỉnh thành, mức nạp tiền, màu nhãn, bật tắt, ô tích, bộ lọc nhiều nhãn"
+look: ["does a press act, show something else or answer a question", one or several, can all options be seen at once, what tells them apart]
+rows:
+  - row: action
+    when: pressing an entry does something at once (rename, export, delete) and leaves no value behind
+    use: DropdownMenu
+    not: { Select: "it would go on showing the last command as if it were a setting" }
+    see: menu.choose.placement
+    story: overlays--dropdown-menu
+  - row: view
+    when: the choice opens another view, narrows a list, or shows one thing another way (a period, a unit, a format)
+    use: Tabs
+    how: "a filter with many values (an owner, a branch), or one more beside such tabs, is `select` or `combo`"
+    not: { Select: "the other views are hidden, so nobody knows they exist", RadioGroup: "it sets a value, the reader expects nothing to move" }
+    see: tabs.choose.role
+    story: navigation-data-tabs-fill-a-phone--equal-tabs
+  - row: switch
+    when: one setting that stands alone, is on or off, and takes effect when pressed
+    use: Switch
+    how: "the `control` of a settings row, `kind=\"compact\"`. Where words, an hour or a number are changed with it, on and off is `agree`, in their editor, under one save"
+    not: { Checkbox: "it waits for the form to be sent", RadioGroup: "on and off are one setting, not two options" }
+    story: controls-switch-row--compact-settings-rows
+    check: "type: `description` is required beside a visible label"
+  - row: agree
+    when: one yes or no that counts only when what it belongs to is sent or saved (the terms of a form, a reminder and its time)
+    use: Checkbox
+    not: { Switch: "it says the change has already happened" }
+    story: forms-checkbox--states
+  - row: colour
+    when: one value, and the options are a few given colours
+    use: RadioGroup
+    how: "`color` on each option draws swatches; `ownColor={{ label }}` adds one of the reader's own"
+    not: { ColorPicker: "it offers every colour where only a few are meant", Select: "a colour's name is read, the colour is not seen" }
+    story: forms-radiogroup-shapes--seen
+  - row: seen
+    when: one value, and each option can be drawn (a theme, a layout, a template)
+    use: RadioGroup
+    how: "`preview` on each option draws picture tiles with the name under them"
+    not: { Select: "it hides the picture the eye would choose by", SurfaceCard: "a card opens something, it does not choose it" }
+    story: forms-radiogroup-shapes--seen
+  - row: amount
+    when: one value, and each option is two short figures (credit and its price), all in view together
+    use: RadioGroup
+    how: "`label` is the first figure, `detail` the second: a grid of tiles"
+    not: { Select: "amounts are weighed side by side, not one at a time" }
+    story: forms-radiogroup-shapes--amounts
+  - row: radio
+    when: one value, and each option needs a sentence before anybody can choose
+    use: RadioGroup
+    how: "`description` on each; `disabledReason` where one is closed; `reveal` for a field one option brings; a product's `logo`"
+    not: { Select: "the sentences are hidden until after the press", SurfaceCard: "options in boxes of their own no longer read as one question" }
+    story: forms-radiogroup-shapes--sentences
+    check: lint `starci-grammar/card-is-object`
+  - row: words
+    when: "one value, a few short names, all seen at once (two tools, three sizes)"
+    use: RadioGroup
+    how: "labels only; a product also carries its `logo` and becomes a tile. Inside a settings row two to four may stand as a pill in it (`tabs.choose.role:switch`)"
+    not: { Select: "it hides half the answer behind a press", Tabs: "outside a settings row it only changes what is shown, this answers a question of the app" }
+    see: identity-mark.choose.logo:option
+    story: forms-option-logos--radio-tiles
+  - row: combo
+    when: one value, and the reader knows its name and would rather type than scroll (a province, a time zone)
+    use: by-grammar
+  - row: select
+    when: one value, more names than the eye takes in at once, or no room to lay them out (a toolbar with other filters)
+    use: by-grammar
+  - row: multi-visible
+    when: several values, and every option can stand in view
+    use: CheckboxGroup
+    how: "`description` on an option that needs a sentence"
+    not: { TagGroup: "chips select nothing", RadioGroup: "it holds one value" }
+    story: forms-checkbox-group--states
+    check: lint `starci-grammar/card-is-object`
+  - row: multi
+    when: several values from a list too long to lay out in the form
+    use: ListBox
+    how: "`selectionMode=\"multiple\"`; a `SearchField` over it when the reader looks for a name"
+    not: { CheckboxGroup: "the rest of the form is pushed out of sight" }
+    story: navigation-data--list-box
+  - row: multi-toolbar
+    when: several values of one filter, in a toolbar
+    use: DropdownMenu
+    how: "one section with `selection={{ mode: \"multiple\", selectedIds, onChange }}` behind a button that names the filter"
+    not: { TagGroup: "chips show what is active and remove it, they do not choose" }
+    story: overlays-dropdownmenu--sections-switches-and-danger

@@ -12,7 +12,7 @@
 //   HFS_FORBIDDEN_PRESENT         a tracked path in a forbidden / `external` slot; in the slot be.tool-config-local (.eslintrc*,
 //                                 .eslintignore, a second eslint.config.*, another prettier or jest config) the code is HFS_TOOL_CONFIG_LOCAL instead
 //   HFS_MANAGED_FILE_DRIFT, HFS_TOOL_CONFIG_LOCAL (content), HFS_TS_STRICT
-//                                 the managed files: produced by packages/hfs/sync/managed.mts, which renders the templates,
+//                                 the managed files: produced by packages/hfs/managed/managed.mts, which renders the templates,
 //                                 and passed in as `extraFindings` (this module does not read the templates)
 //   HFS_SLOT_REQUIRED_MISSING     a file or directory a required slot (or an instance of one) must contain
 //   HFS_MIN_INSTANCES             fewer instances of a slot than minInstances
@@ -50,8 +50,8 @@
 //   DB_CROSS_SCHEMA_REFERENCE, BE_CROSS_DATABASE_SQL   (R459, R460, rules/database-cross-schema.mts) a migration or a back-end module of one database that names an object of another declared database's schema
 //   FE_WIRE_GENERATED, FE_I18N_PLACEMENT, FE_I18N_CATALOG   (R52, R59, R60, rules/frontend.mjs) the front-end tree of each app
 //   FE_I18N_LOCALE_MISSING        (R60, rules/i18n-locales.mts) a locale defineI18n declares with no catalog, or a catalog of an undeclared locale
-//   HFS_GITIGNORE_BLOCK_DRIFT, HFS_SONAR_CONFIG, HFS_COVERAGE_SCOPE_DRIFT   (R04, R11, R204) produced by packages/hfs/sync/managed.mts, which renders the templates
-//   HFS_FORMAT                    (R19) produced by packages/hfs/sync/format.mts, which runs the repository's own prettier
+//   HFS_GITIGNORE_BLOCK_DRIFT, HFS_SONAR_CONFIG, HFS_COVERAGE_SCOPE_DRIFT   (R04, R11, R204) produced by packages/hfs/managed/managed.mts, which renders the templates
+//   HFS_FORMAT                    (R19) produced by packages/hfs/managed/format.mts, which runs the repository's own prettier
 //                                 both are passed in as `extraFindings`: this module reads no template and starts no tool
 //   HFS_CANON_PIN_DRIFT           a dependency whose declared version is not the pinned one
 //   BE_SOURCE_FORM                (be) a tracked src/apps .ts file whose name is not index.ts, main.ts, a migration or <kebab>.<suffix>.ts with a suffix of ruleParams.be.suffixes
@@ -60,11 +60,10 @@
 //   HFS_UNTRACKED_ROOT_ENTRY      an entry git neither tracks nor ignores, outside an `ignored` slot (R03)
 // A runtime repository (hfs.json kind runtime, judged with knowledge/hfs/runtime-slots.yaml) gets the per-path slot findings,
 // the required files and minimum instances and the tree findings only; scripts/hfs/runtime-check.mjs adds the runtime rules.
-// checkRepository() is the whole `starci app check`: checkRepo() plus the architecture machine (scripts/hfs/architecture.mts, one
+// checkRepository() is the whole `starci app check`: checkRepo() plus the architecture machine (scripts/hfs/architecture/index.mts, one
 // implementation; the published bundle carries a byte copy), its violations and errors reported as findings under their own
 // codes; `fast` limits both to the owners changed since the merge-base. Every finding carries its code and the Vietnamese why text of modules/core/failure-codes.yaml. Only `error`
 // findings fail the check.
-import fs from 'node:fs';
 import { extensionWhy } from '../lib/project-ext.mjs';
 import path from 'node:path';
 import { appWiring, BOOT_PROOF_CODE, BOOT_PROOF_TIMEOUT, DI_RING_CODE } from './app-wiring.mjs';
@@ -100,7 +99,8 @@ import { repoLocalCheckFindings } from './rules/repo-local-checks.mjs';
 import { sealedSecretFindings } from './rules/secret-custody.mjs';
 import { readmeManifestOf, untrackedSecretFindings } from './rules/secrets.mjs';
 import { memoFiles, type FileRule } from './rule-memo.mjs';
-import { starciworkFinding, pathFindings } from './path-findings.mjs';
+import { isLegacyWorkPath, LEGACY_WORK_DIR, legacyWorkFolderOf } from '../lib/legacy-work.mjs';
+import { legacyWorkFinding, pathFindings } from './path-findings.mjs';
 import { onLintSurface } from './architecture/surface.mjs';
 import type { Surface } from './architecture/index.mjs';
 import { checkAppRoot, trackedTreeView } from './architecture/hfs.mjs';
@@ -290,9 +290,9 @@ function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pin
   if (isRoot) {
     findings.push(
       ...appRootFindings({ repoRoot, files, all, repo, resolver, pins, phase }),
-      ...conceptConventionsFindings({ repoRoot, files: files.filter((file) => inScope(file) || file.startsWith('.starciwork/concepts/')) }),
+      ...(files.some(isLegacyWorkPath) ? [] : conceptConventionsFindings({ repoRoot, files: files.filter((file) => inScope(file) || file.startsWith('.starcistacks/concepts/')) })), // the retired folder is one finding (R212), its concepts judged once they moved
       ...logPushFindings({ repoRoot, all }),
-      ...checkAppRoot({ root: repoRoot, resolver, tree: trackedTreeView(all) }).violations.map((item) => ({ code: item.ruleId, level: 'error', path: item.path, line: item.line, column: item.column, source: 'machine', message: `${item.path}: ${item.message}` })),
+      ...checkAppRoot({ root: repoRoot, resolver, tree: trackedTreeView(all) }).violations.filter((item) => item.path !== LEGACY_WORK_DIR).map((item) => ({ code: item.ruleId, level: 'error', path: item.path, line: item.line, column: item.column, source: 'machine', message: `${item.path}: ${item.message}` })),
     );
   } else if (repo.profile === 'be') {
     findings.push(...contractFindings({ repoRoot, files, repo, resolver }), ...mcpToolsSnapshotFindings({ repoRoot, files, repo }), ...testTopologyFindings({ repoRoot, files }), ...testInfraPlacementFindings({ repoRoot, files }), ...failureClassFindings({ repoRoot, files: files.filter((file) => inScope(file)) }));
@@ -304,7 +304,7 @@ function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pin
 
 /**
  * The findings of one scope: the app root (profile app; its own files, and the rules of the files only the root holds: the one
- * package.json and lockfile, CI, hooks, .starciwork, .starcistacks) or one side (profile be or fe; the side folder is `repoRoot` and every path is
+ * package.json and lockfile, CI, hooks, .starcistacks) or one side (profile be or fe; the side folder is `repoRoot` and every path is
  * relative to it, exactly as the standalone repository root was). `files` are the scope's tracked paths; `all` (root only) every
  * tracked path of the app, for the rules that read across it (dependency skew, proof commands).
  */
@@ -433,7 +433,7 @@ function machineFindings(report: MachineReport): CheckFinding[] {
  * Vietnamese why of their codes and the side prefixed onto their paths. `fast` judges only what changed since the merge-base (`base`
  * names another ref): the per-path slot and pin checks on the changed paths, the machine on the owners of the changed source files
  * without clones and dead exports, and no file-system tree checks. `extraFindings` are the findings of the emitters that render
- * templates or run the formatter (packages/hfs/sync), judged with checkRepo's own. `machine` is injectable for specs. A missing
+ * templates or run the formatter (packages/hfs/managed), judged with checkRepo's own. `machine` is injectable for specs. A missing
  * merge-base under `fast` is an Error, never a silent full pass. `repoRoot` may also be a side folder: that side alone is checked.
  */
 export interface CheckRepositoryInput {
@@ -532,8 +532,7 @@ export function explainPath({ repoRoot, input, root = skillRoot, declaration, ma
   const resolver = createSlotResolver(manifest, repo);
   const why = readWhy(root);
   const c = resolver.classifyPath(input);
-  const dir = /[\\/]$/.test(input) || (repoRoot && fs.existsSync(path.join(repoRoot, c.path)) && fs.statSync(path.join(repoRoot, c.path)).isDirectory()) as boolean;
-  const workFinding = starciworkFinding(c.path, resolver, { dir });
+  const workFolder = legacyWorkFolderOf(c.path), workFinding = workFolder === null ? null : legacyWorkFinding(workFolder);
   if (workFinding) {
     const entry = why[workFinding.code] as Why;
     return { ...c, ...workFinding, status: 'forbidden', titleVi: entry.titleVi, whyVi: entry.whyVi };

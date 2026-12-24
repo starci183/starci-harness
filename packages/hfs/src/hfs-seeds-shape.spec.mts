@@ -18,7 +18,7 @@ import { secretFileFindings } from '../runtime/scripts/hfs/rules/secrets.mjs';
 import { addSeedEntries, entryDigest, normalizeSeeds, readSeedLevel, resolveSecrets, secretReference, secretReferences } from '../runtime/scripts/hfs/stack-seeds-config.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
 const DECLARATION = `schema: starci/application-stacks

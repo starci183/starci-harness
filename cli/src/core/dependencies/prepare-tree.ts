@@ -17,7 +17,7 @@ export interface PrepareFailure {
     readonly output: string
 }
 
-/** One npm script run at a root; the real one runs under a heavy build slot. */
+/** One npm script run at a root; the real one is booked in the pool as a build. */
 export type ScriptRunner = (root: string, script: string, label: string) => Promise<ToolRun>
 
 /** `npm run <script> --silent --if-present` at `root` through the one door for heavy work (shared/heavy). */

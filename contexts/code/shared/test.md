@@ -14,9 +14,8 @@ existing lint and project check mechanisms. For screens, also run UAT and obtain
 Automated checks can catch a broken transformation or invalid layout before review. UAT covers the rendered
 screen and interactions that those checks cannot observe.
 
-R97 FE_NO_TESTS and R47 BE_TEST_TOPOLOGY enforce placement. The standalone `fe` profile in
-[policy/quality.yaml](../../../policy/quality.yaml) keeps typechecking and lint in the runtime tier and build and Sonar in CI.
-The `be` and combined `app` profiles keep the back-end unit gate.
+R97 FE_NO_TESTS and R47 BE_TEST_TOPOLOGY enforce placement. A front end is typechecked and linted before a push and
+built and read by Sonar in CI; a back end also runs its unit suite there ([contexts/checks/README.md](../../checks/README.md) "Where a gate runs").
 
 ## SHARED-TEST-2 An author tests what it changed and runs only those tests
 
@@ -48,7 +47,7 @@ what the spec proves, never its size: an **integration** spec proves one module 
 through its real infrastructure, with no door of ours; an **e2e** spec proves a whole flow, `useTestWorld({ apps })`: it boots
 the full app(s), seeds a real package through the app's deploy door, drives the app only through its external doors (HTTP, a
 webhook, GraphQL), fakes only at the network edge and asserts persisted state ([be/test.md](../be/test.md) BE-TEST-12). An app runs both on its local db service; the
-browser journey is opt-in ([project/edition.md](../../project/edition.md) "What CI runs"). Every one of them runs only when a
+browser journey is opt-in ([project/production.md](../../project/production.md) "What CI runs"). Every one of them runs only when a
 person asks (R12), and an e2e flow never replaces the wiring proof of the app.
 
 Why: one rule for which kind a spec is makes its place and its runner mechanical, and a flow that reaches past the doors is
@@ -60,18 +59,8 @@ wiring proof stays the gate), R47 BE_TEST_TOPOLOGY and BE_SPEC_WORLD_MISSING (ev
 
 ## SHARED-TEST-4 Integration and e2e run on the slots `.starcistacks` declares, exclusive specs alone, with a cache
 
-When a person asks for an integration or e2e run, it is `starci test integration` or `starci test e2e` (or the app's `npm run test:integration`
-and `npm run test:e2e`, the same run without the verb's report). The files of a kind run in parallel on as many world slots as
-`.starcistacks/application-stacks.yaml` declares (`tests: { integration: { workers: n }, e2e: { workers: n } }`, one when absent: one file at a time);
-a spec that declares itself exclusive (`useTestWorld({ apps, exclusive: true })`: a latency budget, a soak, a load run) runs alone after the parallel
-batch. A spec file whose inputs are unchanged since its last green run is skipped and reported `cached`; only changed, new or previously red files
-run. `--full` ignores the cache, `--spec <path>` runs one file regardless, `--workers <n>` overrides the declared workers for one run. The records are
-the app's, committed under `.starcistacks/cache/test/<kind>/`; the declaration, the inputs, the records and the report are
-[be/test.md](../be/test.md) BE-TEST-17. A task or lane runs a world suite only when it names one (SHARED-TEST-2), and then through this run, so a
-repeated run costs the changed files only.
-
-Why: the app declares the parallelism its machine can hold, the cache turns a repeated world run into the changed files, and one verb makes the
-slots, the exclusive batch, the cache and the report the same for an agent and a person.
+An integration or e2e run a person asks for is `starci test integration` or `starci test e2e`; the slots the app declares, the exclusive specs, the
+cache and its records are [be/test.md](../be/test.md) BE-TEST-17.
 
 Enforced by: R12 (when a world suite may run); `HFS_STACKS_SHAPE` (the `tests` declaration); the run itself is `@starci/jest-preset`'s world runner and
 `starci test integration|e2e`.

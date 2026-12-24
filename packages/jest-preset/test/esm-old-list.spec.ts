@@ -8,7 +8,7 @@ import type { Files } from './esm-fixture.ts';
 /**
  * The packages of the hand-kept list this preset used to carry (`ESM_ONLY_DEPENDENCIES`, deleted: detection is the only mechanism). Each must be found from its own package.json.
  * The @starci ones are read from this repository's packages/<name>/package.json and the test fails when one is missing. The third-party ones are not installed in this
- * repository's tree, so each keeps the real package.json shape (type, main, exports) of the version named beside it, copied from the install of packages/kubernetes, auth and bus.
+ * repository's tree, so each keeps the real package.json shape (type, main, exports) of the version named beside it, copied from the install of packages/auth and bus.
  */
 const THIRD_PARTY: ReadonlyArray<{ name: string; version: string; esmOnly: boolean; shape: Record<string, unknown> }> = [
   { name: 'jose', version: '6.2.12', esmOnly: true, shape: { type: 'module', main: './dist/webapi/index.js', exports: { '.': { types: './dist/types/index.d.ts', default: './dist/webapi/index.js' }, './key/import': { types: './dist/types/key/import.d.ts', default: './dist/webapi/key/import.js' }, './jwks/remote': { types: './dist/types/jwks/remote.d.ts', default: './dist/webapi/jwks/remote.js' } } } },
@@ -29,8 +29,6 @@ const STARCI: ReadonlyArray<{ name: string; esmOnly: boolean }> = [
   { name: 'nest-kit', esmOnly: true },
   { name: 'common', esmOnly: false },
   { name: 'seed', esmOnly: true },
-  { name: 'kubernetes', esmOnly: true },
-  { name: 'swarm', esmOnly: true },
 ];
 
 test('every package of the old hand-kept list is judged from its own package.json: ESM-only ones are detected, the CommonJS ones (nats 2.x, @starci/common\'s dist/cjs) are rightly left alone', (t) => {

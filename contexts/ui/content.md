@@ -10,13 +10,13 @@ a business reader's summary. It may sit in a detail tab of the thing it describe
 
 Every `screen.yaml` states the 2 or 3 questions its screen answers, as `questions` ([../project/gallery.md](../project/gallery.md)
 PROJECT-GALLERY-8). An agent's summary is composed from `SurfaceCard wholeAction`, `AgentName`, `InlineStatus`, `Section kind="figures"`, and `AvatarGroup`: its role sentence and its three weekly business figures
-("Every agent shows 3 weekly business figures"; owner: "agent nào cũng có 3 chỉ số tuần này… enforce interface"), results the owner reads,
+(every agent shows three), results the owner reads,
 never run or workflow counts.
 
 ## CONTENT-2 The app declares its audience
 
-Each front-end app says who reads it, `audience` in `hfs.json` (`sides.fe.apps[]`): `business` (a shop owner and their staff: NIVO) or
-`technical` (a developer or an operator: StarCi Next). It is the concept the content is written to and the audit judges against; no check
+Each front-end app says who reads it, `audience` in `hfs.json` (`sides.fe.apps[]`): `business` (a shop owner and their staff) or
+`technical` (a developer or an operator). It is the concept the content is written to and the audit judges against; no check
 reads the copy.
 
 - **business**: business concepts only (CONTENT-1, CONTENT-3).
@@ -44,6 +44,11 @@ Write the right column the first time. When the reader needs the raw fact (to se
 
 An internal id never names a thing on screen (a uuid, a PSID, a file key, a numeric run id as a title): the thing's own business name does.
 English engine text never reaches a business reader; the app writes its own Vietnamese sentence for each situation.
+
+## CONTENT-4 A drawing carries real sample data
+
+A drawn screen reads like the product on a working day: natural copy in the app's default locale and real-looking records (names, amounts with
+their currency, dates as the locale writes them). No placeholder text and no external image: a picture is inline SVG, a person an initials avatar.
 
 ## How it is held
 

@@ -107,42 +107,24 @@ Enforced by: R155.
 
 ## BE-JOBS-6 Recurring queue triggers are BullMQ schedulers in the worker; periodic maintenance runs through the ops cli
 
-Recurring queue triggers are BullMQ `QueueSchedulerDefinition`s registered in the `worker` app (`platform/queue`,
-BE-QUEUES-3), supporting either `everyMs` or `cron` schedules. Each firing enqueues onto its queue and runs through its
-processor like any enqueued job: the runner judges a scheduled delivery with the same classifier and ladders as any
-other (BE-JOBS-7), so a scheduled job that fails for good is a dead letter too.
-
-Periodic batch and maintenance work — including database job retention (`cli queues prune`, which runs
-`job_prune_by_kind` in bounded batches) — runs as cluster-scheduled container jobs (`k8s CronJob` or Swarm
-`replicated-job`) invoking `be/apps/cli` (BE-CLI-1). No in-process scheduler or cron library is imported anywhere, and
-no file uses a cron decorator or raw timer.
-
-Why: BullMQ schedulers in Redis fire once for the whole deployment regardless of worker replica count, and
-cluster-scheduled `cli` jobs keep batch maintenance out of long-running daemons with clear exit codes and resource
-bounds.
+A schedule is declared, fires once per deployment and runs through its queue's processor; periodic batch work is a cluster-scheduled `be/apps/cli`
+command: [queues.md](queues.md) BE-QUEUES-3.
 
 Enforced by: R268, R250 (hfs), `infra-import-owner` (R90).
 
 ## BE-JOBS-7 One judge, one ladder per class of flow, then a dead letter a person resumes
 
-`JobRunnerService` of `platform/jobs` is the only place a job failure is judged: `classifyFailure(cause, DomainError)` of
-`@starci/nest-kit` (BE-RESILIENCE-2) names the class (`transient`, `input`, `config`, `code`; a retry hint counts as transient). A
-domain method that ends early for a typed business reason returns; anything else throws. No feature or domain code catches to wait,
-loop, retry, count tries or swallow.
-
-A retry ladder is DECLARED per class of flow, never written in a job or a flow: `platform/jobs` declares each ladder once, its
-number of tries and the pause before each, in `job-ladders.policy.ts`, and a job names the ladder of its class once, in its
-declaration (BE-JOBS-9). The classes are `background` (nobody waits: a few short tries, such as 5, 10 and 20 seconds) and `waited`
-(a person waits on the result: minutes, such as 1, 2, 4 and 8); the numbers are the app's declaration, and a change of them is one
-edit of that policy. A transient failure with starts left is `fail`ed and handed back to the queue with the ladder's pause; the
-broker's own attempt count is a ceiling above every ladder. A job's start is counted before its work runs, so a crash is a counted
-start.
+`JobRunnerService` of `platform/jobs` is the only place a job failure is judged. What class a failure has and how long a transient one waits is
+[resilience.md](resilience.md) BE-RESILIENCE-2; a job names the ladder of its class once, in its declaration (BE-JOBS-9). A domain method that ends early
+for a typed business reason returns; anything else throws. No feature or domain code catches to wait, loop, retry, count tries or swallow. A job's start is
+counted before its work runs, so a crash is a counted start.
 
 The end of the ladder is a DEAD LETTER: anything but a transient failure at once, a transient failure on its last start, a payload
 its guard refuses, and a delivery whose counted start is past its ladder (it killed its worker every time; it is not run again).
-The runner parks the row as `failed_awaiting_fix` with `failure_class`, `parked_build`, `parked_at` and the park episode, the
+The runner parks the row (`JobClaims.park`) as `failed_awaiting_fix`, never as a silent final state, with `failure_class`, `parked_build`, `parked_at` and the park episode, the
 domain row shows the state the job's failure hook wrote (resumable), and `park` answers whether the ONE item for a person of the
-episode is due (`alerted_at`; BE-JOBS-8). Scheduled jobs (BE-JOBS-6) and an event consumer's buried event (BE-EVENT-BUS-4) are
+episode is due (`alerted_at`; BE-JOBS-8). `FlowAlerts` raises it with the job id and the request's correlation id; the app binds it to
+its person's UI, and until it does the item is a log line. Scheduled jobs (BE-QUEUES-3) and an event consumer's buried event (BE-EVENT-BUS-4) are
 judged by the same classifier and raise the same item; a buried event has a person's requeue door.
 
 A dead letter is handed back, each time as `<jobKey>:r<resume_count>` (the `:` is the outbox's, whose check
@@ -156,9 +138,10 @@ A dead letter is handed back, each time as `<jobKey>:r<resume_count>` (the `:` i
   `QueueModule.register({ isGlobal: true, outboxOnly: true, schema })`, or `ParkedJobResumerService.resume({ jobId })` inside
   the `worker`) hands back one job and opens a new episode with its own item.
 
-A resumed job claims its own row again, so its recorded steps and its settled effects are kept and nothing repeats.
+A resumed job claims its own row again, so its recorded steps (`claims.advance`) and the outputs they stored are kept, and no outside effect
+repeats: it is settled in the effect ledger under its key (BE-JOBS-3), and a saga transition keeps its version fence.
 
-Why: classifying in one place and bounding every wait by a declared ladder means no flow retries forever and none stops silently:
+Why: one judge and one row per job mean no flow stops silently:
 each ends as a dead letter with one item, and a new build, a bounded sweep or a person brings it back as soon as its cause is
 fixed, with the row, the fence and the effect ledger making the rerun safe.
 

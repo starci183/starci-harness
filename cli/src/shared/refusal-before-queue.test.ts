@@ -7,6 +7,7 @@ import { tmpdir } from "node:os"
 import { delimiter, dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
+import { HOST_FILE } from "./state/schema.js"
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), "..", "main.js")
 
@@ -21,7 +22,6 @@ const REFUSED: readonly (readonly [string, readonly string[]])[] = [
     ["RUN_SMOKE_KIND", ["npm", "exec", "--smoke", "--kind", "install", "--", "thing"]],
     ["CLI_USAGE", ["npm", "install", "../elsewhere"]],
     ["NPM_NO_LOCKFILE", ["npm", "ci"]],
-    ["SLOT_NPM_OWNED", ["slot", "run", "npm", "--", "npm", "ci"]],
 ]
 
 for (const [code, words] of REFUSED) {
@@ -38,8 +38,8 @@ for (const [code, words] of REFUSED) {
         const env = { ...process.env, STARCI_LOCAL_ROOT: state, STARCI_LANE: "refusal", PATH: [bin, dirname(process.execPath)].join(delimiter), Path: undefined }
         const ran = spawnSync(process.execPath, [CLI, "--json", ...words], { cwd: app, env, encoding: "utf8", timeout: 60_000 })
         assert.equal((JSON.parse(ran.stdout) as { code?: string }).code, code, ran.stderr)
-        assert.equal(ran.status, ["NPM_SCRIPT_UNKNOWN", "NPM_EXEC_INSTALL", "NPM_NO_LOCKFILE", "SLOT_NPM_OWNED"].includes(code) ? 1 : 2)
+        assert.equal(ran.status, ["NPM_SCRIPT_UNKNOWN", "NPM_EXEC_INSTALL", "NPM_NO_LOCKFILE"].includes(code) ? 1 : 2)
         assert.equal(existsSync(mark), false, "the docker client was started")
-        assert.equal(existsSync(join(state, "core.sqlite")), false, "it took a place in the queue")
+        assert.equal(existsSync(join(state, HOST_FILE)), false, "it took a place in the queue")
     })
 }

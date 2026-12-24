@@ -1,5 +1,5 @@
 /*
- * THE MOBILE STANDARD (0.64.64, owner 2026-12-10: "chuẩn hóa ux ui cho mobile"; "lỗi ui gom về ui": a look bug is fixed once here and every app
+ * THE MOBILE STANDARD (0.64.64: a look bug is fixed once here and every app
  * takes it). The defaults below hold at a 360 and a 375 phone with no prop and no app CSS. What other sheets already own is named, not restated:
  * the one control size (styles.css "ONE CONTROL SIZE", DNA-COMMON-ONE-CONTROL-SIZE), the full-width side drawer under 48rem
  * (components-overlays.css "drawer / bottom sheet"), the popover sheet under 30rem, the DataTable phone list (`phone`, automatic from three

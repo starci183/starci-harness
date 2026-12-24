@@ -1,14 +1,14 @@
 // The @starci/hfs implementation behind `starci app`: one repository, `<app>/`, with one package.json, lockfile and node_modules
 // at its root and two sides, be/ and fe/, declared by the one hfs.json of kind app. Every verb runs at the app root.
-//   starci app check --release [--execute] [--fresh] [--sha <ref>] [--tag-prefix <prefix>] [--backfill <tag>] [--json]: the release check (release/index.mts;
-//                                            `starci app release gate` is its deprecated spelling): every release row, the L4 record and the tag, reusing the trusted cache
+//   starci app check --release [--execute] [--fresh] [--sha <ref>] [--tag-prefix <prefix>] [--backfill <tag>] [--json]: the release check (release/index.mts):
+//                                            every release row, the L4 record and the tag, reusing the trusted cache
 //   starci app check [--cwd <dir>] [--json] [--gate <hfs|format|db|secrets|wiring|types|lint|test|sonar|uiaudit|build|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--env local|prod] [--level full|dev] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
 //                                            every tracked path has a slot; required files exist; nothing forbidden or
 //                                            tracked-that-must-be-ignored; pins match; every managed file equals its render
-//                                            (sync/managed.mts, the .gitignore block and sonar-project.properties included); no empty or ghost
+//                                            (managed/managed.mts, the .gitignore block and sonar-project.properties included); no empty or ghost
 //                                            directory, no untracked entry outside an ignored slot; plaintext secrets, the .starcistacks shape, CI
 //                                            and pre-push canon steps, dependency version skew, the contract snapshot and the test, wire and i18n
-//                                            trees; prettier over every tracked file through the repository's own install (sync/format.mts; a repository
+//                                            trees; prettier over every tracked file through the repository's own install (managed/format.mts; a repository
 //                                            without prettier is a refusal); soft-size backlog (report only); then the whole
 //                                            architecture machine (tiers, owners, clones, dead exports, module registration, the
 //                                            front-end and back-end source rules), each violation a finding with its why.
@@ -28,14 +28,14 @@
 //                                            local-registry loop causes (failure-codes.yaml `localOnly`) as report-only, prod (the hook, CI, the release gate) blocks on them.
 //                                            Each family prints one diagnosis line (full or diff and why, checked, reused, findings new, known, fixed);
 //                                            progress goes to stderr (--quiet silences it).
-//                                            --level full|dev (default full): full is every gate, the main cut, a push of main, release cut, release push and app release; dev is the
+//                                            --level full|dev (default full): full is every gate, the main cut, a push of main, release push and app release; dev is the
 //                                            FAST level of a landing on dev (cache/fast-level.mts): types with its package builds and codegen, the lane's own tests, db and the design
 //                                            approval, and it prints one line naming what it skips (they run once at the main cut). It takes only --json, --env and --fresh.
 //                                            --coverage-from <lcov> judges a coverage report produced elsewhere (the merge of a sharded unit run) and records nothing.
 //                                            --side be|fe|packages limits the lint gate to one side or to the root packages (a CI matrix runs one per scope). --out <file> writes every finding of the run as ONE
 //                                            Sonar Generic Issue Import document (engine ids starci-hfs, eslint, stylelint). --fix runs ESLint and stylelint with --fix before the
 //                                            check and is refused unless --gate lint is selected.
-//                                            --staged: the pre-commit guard alone (the managed files against their templates, sync/managed.mts, and sync/hygiene.mts: staged .starciwork and .starcistacks paths, the secrets
+//                                            --staged: the pre-commit guard alone (the managed files against their templates, managed/managed.mts, and managed/hygiene.mts: staged .starcistacks paths, the secrets
 //                                            guard, the bypass guard and the data guard (R400) over every staged file read from the index, a new back-end
 //                                            logic file staged without its unit spec); it takes no other flag.
 //                                            Every run is under the branch profile of the branch it judges (runtime/scripts/hfs/branch-profile.mts, `branches` of
@@ -47,7 +47,7 @@
 //                                            Exit 1 with any error finding that is not report-only (gate-verdict.mts). The root checks run once and
 //                                            the side checks and the machine once per side, the side folder as their root; every path is app-relative.
 //   starci app scaffold <name> [--cwd <dir>] [--without <side[,side]>] [--contract graphql|rest] [--base-port <n>]  a new app <dir>/<name>/ (<dir> is the global --cwd): the root
-//                                            (hfs.json, package.json, managed files, .starciwork) and the skeletons of the sides it declares, be and fe unless
+//                                            (hfs.json, package.json, managed files, .starcistacks) and the skeletons of the sides it declares, be and fe unless
 //                                            --without leaves one out (PROJECT-1; scaffold/app.mts); --contract rest makes the be api app a rest app. Accepts an empty unborn main Git root.
 //                                            The dev base port overlaps no project the machine's registries know (PROJECT-STACKS-10, scaffoldBase): --base-port
 //                                            names one and is refused HFS_SCAFFOLD_BASE_PORT_TAKEN with the next free base; without it the name's base, or the next free hundred.
@@ -117,9 +117,9 @@ import { gateVerdict } from '../runtime/scripts/hfs/gate-verdict.mjs';
 import { activeProfile, familyModes, offLine, profileLabel, profileNotices, type ActiveProfile } from '../runtime/scripts/hfs/branch-profile.mjs';
 import { PROFILE_GATES } from '../runtime/scripts/lib/stack-declaration.mjs';
 import {  HfsSlotsError, SIDES, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { runWorkHygiene } from '../sync/hygiene.mjs';
-import { managedFileFindings } from '../sync/managed.mjs';
-import { STYLE_GLOB, SyncError, bundledPresets } from '../sync/index.mjs';
+import { runWorkHygiene } from '../managed/hygiene.mjs';
+import { managedFileFindings } from '../managed/managed.mjs';
+import { STYLE_GLOB, ManagedError, bundledPresets } from '../managed/index.mjs';
 import { emitContractsAsync } from '../emit/contracts.mjs';
 import { ScaffoldError, newService, newSpec } from '../scaffold/service.mjs';
 import { ScaffoldRefusal } from '../scaffold/scaffold-gate.mjs';
@@ -169,10 +169,10 @@ import { writeRunLog } from '../cache/run-log.mjs';
 import { runUiAuditFamily } from '../cache/uiaudit-family.mjs';
 import { CACHE_DIR, FAMILIES, type FamilyId, type FamilyReport } from '../cache/types.mjs';
 import { SECRET_CODES as SECRET_CODE_LIST } from '../cache/hfs-family.mjs';
-import { linterReport, mergeReports, sonarReport, sourceRootsOf, writeReport } from '../report/sonar.mjs';
-import { stylelintFindings } from '../report/stylelint-findings.mjs';
+import { linterReport, mergeReports, sonarReport, sourceRootsOf, writeReport } from '../lint/sonar.mjs';
+import { stylelintFindings } from '../lint/stylelint-findings.mjs';
 import { ACTIONS as STACK_ACTIONS, FLAGS as STACK_FLAGS, OPERANDS as STACK_OPERANDS, READ_ONLY as STACK_READ_ONLY, REPEAT as STACK_REPEAT, VALUE as STACK_VALUE, stackMain as deployStackMain } from '../stack/cli.mjs';
-import { RELEASE_CHECK_FLAG, RELEASE_FLAGS, releaseCheckMain, releaseMain } from '../release/index.mjs';
+import { RELEASE_CHECK_FLAG, RELEASE_CHECK_FLAGS, RELEASE_FLAGS, releaseCheckMain, releaseMain } from '../release/index.mjs';
 import { SPEC as DB_MIGRATE_FLAGS, dbMigrateMain } from '../db/migrate.mjs';
 import { SPEC as DB_BOOTSTRAP_FLAGS, dbBootstrapMain } from '../db/bootstrap.mjs';
 import { SPEC as DB_POST_CUTOVER_FLAGS, dbPostCutoverMain } from '../db/post-cutover.mjs';
@@ -191,7 +191,6 @@ import { LOCAL_FLAGS as CI_LOCAL_FLAGS } from '../ci/local.mjs';
 import { USAGE as COVERAGE_USAGE } from '../coverage/cli.mjs';
 import { USAGE as AUDIT_USAGE } from '../audit/cli.mjs';
 import { USAGE as ARTIFACT_USAGE } from '../ci/artifact.mjs';
-import { MigrateRefusal, stacksMain } from '../stack/units-migrate.mjs';
 import { declaredUnits, legacyEnvironmentKeys, legacyLayoutError, resolveUnit } from '../runtime/scripts/lib/stack-units.mjs';
 import { findStackDeclaration } from '../runtime/scripts/lib/stack-declaration.mjs';
 import type { VerbIo } from '../release/index.mjs';
@@ -199,17 +198,17 @@ import type { GhSpawn } from '../ci/github.mjs';
 import type { Prompt } from '../runtime/scripts/hfs/secret-prompt.mjs';
 import type { AgeHost, SecretToolOverrides } from '../runtime/scripts/hfs/secret-init.mjs';
 import type { SecretSops } from '../runtime/scripts/hfs/secret-sops.mjs';
-import { formatFiles, loadPrettier, type Prettier } from '../sync/format.mjs';
+import { formatFiles, loadPrettier, type Prettier } from '../managed/format.mjs';
 import { lsFiles } from '../runtime/scripts/api/git/ls-files.mjs';
 import { createHash } from 'node:crypto';
 import type { LinterRunner } from '../lint/run.mjs';
-import type { Presets } from '../sync/index.mjs';
+import type { Presets } from '../managed/index.mjs';
 
 // reason: results of the check machine and the declaration readers (runtime/scripts/hfs/*.mjs) are plain objects whose shape those modules own; this entry only prints them
 type Dynamic = any;
 
 /** The flags a verb takes, by kind. */
-interface FlagTable { boolean?: readonly string[]; value?: readonly string[]; list?: readonly string[]; retired?: readonly string[] }
+interface FlagTable { boolean?: readonly string[]; value?: readonly string[]; list?: readonly string[] }
 /** The parsed arguments of a verb: the operands and each flag by name. */
 interface Opts { positional: string[]; [flag: string]: string | boolean | string[] | undefined }
 /** A value flag as parse stores it: the string given, else undefined. */
@@ -246,7 +245,7 @@ type UsageForm = ParsedVerb['forms'][number];
 /** An argument the parser refuses (an unknown flag, a missing value, a form a verb does not take): the one error `main` follows with the usage. */
 export class UsageError extends Error {}
 
-export const VERBS = Object.freeze(['scaffold', 'add', 'check', 'stack', 'stacks', 'world', 'desktop', 'release', 'slot', 'emit', 'secret', 'ci', 'db', 'data', 'coverage', 'audit', 'uiaudit', 'shape', 'artifact']);
+export const VERBS = Object.freeze(['scaffold', 'add', 'check', 'stack', 'world', 'desktop', 'release', 'slot', 'emit', 'secret', 'ci', 'db', 'data', 'coverage', 'audit', 'uiaudit', 'shape', 'draw', 'artifact']);
 const DATABASE_VERBS = new Map<string | undefined, (argv: string[], io: VerbIo) => Promise<number> | number>([['baseline', dbBaselineMain], ['restamp', dbRestampMain],['migrate', dbMigrateMain], ['bootstrap', dbBootstrapMain], ['post-cutover', dbPostCutoverMain], ['dump', dbDumpMain], ['size', dbSizeMain], ['restore', dbRestoreMain], ['new', dbNewMain], ['drift', dbDriftMain], ['adopt', dbAdoptMain]]);
 
 /**
@@ -296,8 +295,8 @@ const PLACEHOLDERS: Record<string, string> = {
 const flagUsage = (flag: string, { value = false, repeat = false, placeholders = PLACEHOLDERS }: { value?: boolean; repeat?: boolean; placeholders?: Record<string, string> } = {}): string => `[${flag}${value ? ` ${placeholders[flag] ?? `<${flag.slice(2)}>`}` : ''}]${repeat ? '...' : ''}`;
 const line = (...parts: unknown[]): string => parts.flat().filter(Boolean).join(' ');
 /** The flags of a { boolean, value, list } spec as usage text. */
-const specUsage = ({ boolean = [], value = [], list = [], retired = [] }: FlagTable, placeholders: Record<string, string> = PLACEHOLDERS): string[] => [
-  ...boolean.filter((flag) => !retired.includes(flag)).map((flag) => flagUsage(flag)),
+const specUsage = ({ boolean = [], value = [], list = [] }: FlagTable, placeholders: Record<string, string> = PLACEHOLDERS): string[] => [
+  ...boolean.map((flag) => flagUsage(flag)),
   ...value.map((flag) => flagUsage(flag, { value: true, placeholders })),
   ...list.map((flag: string) => flagUsage(flag, { value: true, repeat: true, placeholders })),
 ];
@@ -321,7 +320,7 @@ const VERB_USAGE: Record<string, string[]> = {
     'starci app stack down --env <env> [--execute] [--json]',
     'starci app stack logs --env <env> --service <name> [--lines <n>] [--json]',
   ],
-  release: Object.entries(RELEASE_FLAGS).map(([action, spec]) => line(`starci app release ${action}`, specUsage(spec), action === 'gate' ? '(deprecated: starci app check --release)' : '')),
+  release: Object.entries(RELEASE_FLAGS).map(([action, spec]) => line(`starci app release ${action}`, specUsage(spec))),
   secret: SECRET_VERBS.map((verb: string) => line(`starci app secret ${verb}`, secretUsage(verb))),
   ci: [
     ...Object.entries(CI_COMMANDS).map(([command, options]) => line(`starci app ci ${command}`, command.endsWith(' set') ? '<NAME>' : '',
@@ -333,11 +332,12 @@ const VERB_USAGE: Record<string, string[]> = {
   coverage: COVERAGE_USAGE.replace(/^usage: /, '').split(' | ').map((text) => text.replace(' [--cwd <dir>]', '')),
   audit: [AUDIT_USAGE.replace(/^usage: /, '').replace(' [--cwd <dir>]', '')],
   artifact: ARTIFACT_USAGE.replace(/^usage: /, '').split(' | ').map((text) => text.replace(' [--cwd <dir>]', '')),
-  uiaudit: ['starci app uiaudit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]', 'starci app uiaudit cycle <area>/<screen> --reason <why>', 'starci app uiaudit status [--json]'],
-  shape: ['starci app shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]', 'starci app shape review --all --out <folder> [--builder <model>] [--reviewer <model>]', 'starci app shape status [--json]'],
+  uiaudit: ['starci app uiaudit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]', 'starci app uiaudit cycle <area>/<screen> --reason <why>'],
+  shape: ['starci app shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]', 'starci app shape review --all --out <folder> [--builder <model>] [--reviewer <model>]'],
+  draw: ['starci app draw <shot> [--execute] [--redraw] [--json]'],
 };
-// The release check is a form of `check` (release/index.mts releaseCheckMain); `release gate` stays as its deprecated spelling.
-VERB_USAGE.check = [...(VERB_USAGE.check ?? []), line('starci app check --release', specUsage(RELEASE_FLAGS.gate as FlagTable))];
+// The release check is a form of `check` (release/index.mts releaseCheckMain).
+VERB_USAGE.check = [...(VERB_USAGE.check ?? []), line('starci app check --release', specUsage(RELEASE_CHECK_FLAGS as FlagTable))];
 export const USAGE = `${VERBS.flatMap((verb) => VERB_USAGE[verb]).join('\n')}
 every verb: [--cwd <dir>] [--quiet] [--help]
 `;
@@ -408,7 +408,7 @@ function printCheckOverview(result: Dynamic, out: (text: string) => unknown): vo
   }
 }
 
-/** What an agent applies by hand for a managed file (sync/difference.mts), set in under its finding. */
+/** What an agent applies by hand for a managed file (managed/difference.mts), set in under its finding. */
 const differenceText = (difference: unknown): string => (typeof difference === 'string' ? `${difference.replace(/\n$/, '').split('\n').map((text) => `      ${text}`).join('\n')}\n` : '');
 
 /** The pre-commit guard: the hygiene of the staged files, then the managed files against their templates. */
@@ -795,7 +795,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   }
   if (session !== undefined && selected.has('uiaudit')) {
     bodies.set('uiaudit', async () => {
-      // The UI audit is a local UX/UI helper, never a gate (owner 2026-11-27): a prod run (the hook, CI, the release gate) does not judge it at all.
+      // The UI audit is a local UX/UI helper, never a gate: a prod run (the hook, CI, the release gate) does not judge it at all.
       if (env !== 'local') {
         found.set('uiaudit', []);
         said.set('uiaudit', ['  ui audit: a local UX/UI to-do list (`--env local`), not judged under --env prod: it never refuses a push, a tag or a release']);
@@ -1219,7 +1219,7 @@ async function worldAppMain(argv: string[], { cwd, stackMain, stdout: out, stder
   return run(argv, { cwd, out, err }) as Promise<number>;
 }
 
-const DIRECT_VERBS = new Map<string, (argv: string[], io: AppIo) => Promise<number> | number>([['ci', async (argv: string[], io: AppIo) => (await import('../ci/cli.mjs')).ciMain(argv, io)], ['secret', secretMain], ['db', databaseMain], ['data', dataMain], ['stack', stackAppMain], ['world', worldAppMain], ['desktop', (argv: string[], io: AppIo) => desktopMain(argv, io)], ['release', releaseMain], ['coverage', async (argv: string[], io: AppIo) => (await import('../coverage/cli.mjs')).coverageMain(argv, io)], ['audit', async (argv: string[], io: AppIo) => (await import('../audit/cli.mjs')).auditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['uiaudit', async (argv: string[], io: AppIo) => (await import('../uiaudit/cli.mjs')).uiauditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['shape', async (argv: string[], io: AppIo) => (await import('../uiaudit/shape-cli.mjs')).shapeMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['artifact', async (argv: string[], io: AppIo) => (await import('../ci/artifact.mjs')).artifactMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['stacks', (argv: string[], io: AppIo) => stacksMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })]]);
+const DIRECT_VERBS = new Map<string, (argv: string[], io: AppIo) => Promise<number> | number>([['ci', async (argv: string[], io: AppIo) => (await import('../ci/cli.mjs')).ciMain(argv, io)], ['secret', secretMain], ['db', databaseMain], ['data', dataMain], ['stack', stackAppMain], ['world', worldAppMain], ['desktop', (argv: string[], io: AppIo) => desktopMain(argv, io)], ['release', releaseMain], ['coverage', async (argv: string[], io: AppIo) => (await import('../coverage/cli.mjs')).coverageMain(argv, io)], ['audit', async (argv: string[], io: AppIo) => (await import('../audit/cli.mjs')).auditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['uiaudit', async (argv: string[], io: AppIo) => (await import('../uiaudit/cli.mjs')).uiauditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['shape', async (argv: string[], io: AppIo) => (await import('../uiaudit/shape-cli.mjs')).shapeMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['draw', async (argv: string[], io: AppIo) => (await import('../emit/brand-draw.mjs')).drawMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['artifact', async (argv: string[], io: AppIo) => (await import('../ci/artifact.mjs')).artifactMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })]]);
 
 /** The verbs whose `--env` names a unit of the stack declaration (`<env>/<stack>`, or a bare environment holding one stack). */
 const UNIT_VERBS: ReadonlySet<string> = new Set(['stack', 'secret', 'db', 'data', 'ci']);
@@ -1234,8 +1234,8 @@ function findAppRoot(cwd: string): string {
 
 /**
  * The arguments of a unit verb with its `--env` resolved to a unit id (stack-units.mts resolveUnit): a bare `prod` names the app's one prod stack,
- * several refuse STACKS_UNIT_AMBIGUOUS. An app still on the one-level layout is refused STACKS_LEGACY_LAYOUT before any verb reads it, naming
- * `starci app stacks migrate`; nothing reads the old layout. An app without a declaration is left to the verb.
+ * several refuse STACKS_UNIT_AMBIGUOUS. An app still on the one-level layout is refused STACKS_LEGACY_LAYOUT before any verb reads it;
+ * nothing reads the old layout. An app without a declaration is left to the verb.
  */
 export function unitArgv(verb: string, argv: readonly string[], cwd: string): string[] {
   if (!UNIT_VERBS.has(verb)) return [...argv];
@@ -1253,7 +1253,7 @@ export function unitArgv(verb: string, argv: readonly string[], cwd: string): st
 function dispatchMain(verb: string, givenArgv: string[], io: AppIo): Promise<number> | number {
   const argv = unitArgv(verb, givenArgv, io.cwd);
 
-  // `check --release` is the release check (formerly `release gate`): its own flags, parsed by the release verb.
+  // `check --release` is the release check : its own flags, parsed by the release verb.
   if (verb === 'check' && argv.includes(RELEASE_CHECK_FLAG)) return releaseCheckMain(argv.filter((arg) => arg !== RELEASE_CHECK_FLAG), io);
   const direct = DIRECT_VERBS.get(verb);
   if (direct) return direct(argv, io);
@@ -1262,11 +1262,9 @@ function dispatchMain(verb: string, givenArgv: string[], io: AppIo): Promise<num
 
 /** What `main` prints for a thrown error: the usage only after a usage error; a refusal or a tool failure prints its code and message alone. */
 function errorMessage(error: unknown): string {
-  if (error instanceof ScaffoldRefusal || error instanceof HfsSlotsError || error instanceof SyncError) return `${(error as Error).message}\n`;
+  if (error instanceof ScaffoldRefusal || error instanceof HfsSlotsError || error instanceof ManagedError) return `${(error as Error).message}\n`;
   if (error instanceof ScaffoldError || error instanceof SideRefusal || error instanceof DesktopRefusal) return `${(error as { code: string }).code}: ${(error as Error).message}\n`;
   if (error instanceof UsageError) return `starci app: ${error.message}\n${USAGE}`;
-  if (error instanceof MigrateRefusal) return `starci app: ${error.code}: ${error.message}
-`;
   return `starci app: ${(error as Error).message}\n`;
 }
 

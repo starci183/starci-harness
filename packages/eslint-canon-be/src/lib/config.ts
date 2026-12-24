@@ -13,7 +13,7 @@
  * `settings.starci.hfs` - the slot view each path-scoped rule asks instead of a path pattern.
  *
  * NO RULE IS OFF. A rule that catches a real bug or holds the architecture (un-awaited promises, unsafe any, layer imports, feature-thin R203,
- * unused code) ships `error` and blocks a land; a pure style rule (`STYLE`, owner 2026-11-25, PROJECT-LINT-5) ships `warn`: reported and counted
+ * unused code) ships `error` and blocks a land; a pure style rule (`STYLE`, PROJECT-LINT-5) ships `warn`: reported and counted
  * by `starci app check --gate lint`, never failing it. The factory refuses a recommendation in which any rule is at another level than that, so a
  * rule cannot be published weakened and still look adopted. The factory takes no rule overrides, globs or ignores: there is no parameter through
  * which a repository could weaken the canon.
@@ -48,7 +48,7 @@ export const IGNORED = Object.freeze(["dist/**", "coverage/**", "**/node_modules
 const ROOT_SCRIPTS = Object.freeze(["*.js", "*.mjs", "*.cjs"])
 
 /**
- * The style rules of the canon (owner 2026-11-25, PROJECT-LINT-5), each with why it is form and not a bug: they ship at `warn`. Every other rule
+ * The style rules of the canon (PROJECT-LINT-5), each with why it is form and not a bug: they ship at `warn`. Every other rule
  * of the canon and every borrowed rule ships at `error`. A rule joins this list only when breaking it changes no behaviour and no boundary.
  */
 export const STYLE: Readonly<Record<string, string>> = Object.freeze({

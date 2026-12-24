@@ -14,13 +14,8 @@ core's components and tokens; core never imports it. `recharts` is an OPTIONAL p
 
 ## Choose
 
-| Row | When | Choose |
-| --- | --- | --- |
-| trend beside a number | a few to a few dozen points, no axes needed | `Sparkline` (fixed 32px high, width of its box, neutral line; nothing for no data or all zeros) |
-| amounts to compare | one value per category or period | `BarChart` |
-| a measure over time | one value per date | `LineChart` |
-| activity over time | one or a few counts per date, read as volume (lessons done, messages sent); stacked when the series add up to a total | `AreaChart` (`series`, `stacked`) |
-| parts of one whole | two to six shares of a total (topics, progress, done and left) | `DonutChart` (centre figure, legend of value and share); past six parts the rest fold into Other |
+Which component: [pick/measure/data-views.view](../pick/measure/data-views.view.yaml) `data-views.choose.view` (rows `trend`, `bars`, `activity`, `line`, `shares`). Which props of
+the one you picked: the API below.
 
 ## API
 - `data` (rows), `xKey`, `yKey`: the keys read from each row.
@@ -49,3 +44,6 @@ gradient from `--grammar-opacity-faded` to none (to `--grammar-opacity-dimmed` w
 by a 2px `--surface` stroke; Other is the muted tone. The drawing is the one named image; a legend (names `body`, values `body`
 strong, shares `caption`) and a donut's centre are real text beside it, so every value the image draws is read as text too. The box keeps its height in every state. At 390 the chart
 is the same drawing, narrower.
+
+Spacing is the component's: bars stand inline 8 apart; a `Sparkline` 4 under its value; an `AreaChart` legend inline 8 under the drawing;
+a donut's ring and legend 16 apart, wrapping on a phone, its legend rows 8 apart.

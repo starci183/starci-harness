@@ -14,7 +14,7 @@ import type { VerbContext, VerbResult } from '../release/index.mjs';
 import { bareType, compareEngineCatalog, compareSchema, driftCheck, loadEntityColumns, migrationFiles } from '../db/drift.mjs';
 import type { DriftFinding, EngineCatalog, EntityColumn, SchemaColumn } from '../db/drift.mjs';
 import { normalizeRelease } from '../release/gate.mjs';
-import { ciWorkflowCommands } from '../sync/ci-commands.mjs';
+import { ciWorkflowCommands } from '../managed/ci-commands.mjs';
 
 const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'db-drift', 'app');
 
@@ -200,7 +200,7 @@ test('the columns a table entity inherits from the entity base of platform/datab
 
 // ---- engine-owned objects (hfs.json sides.be.engineOwned): R333 compares partitions, views, CHECKs and indexes with the engine manifest
 
-const ENGINE = { capability: 'entity-engine', tables: ['records', 'record_links', 'entity_sequences'], partitionsOf: 'records', views: 'v_*', manifest: '.starciwork/entities.manifest.json' };
+const ENGINE = { capability: 'entity-engine', tables: ['records', 'record_links', 'entity_sequences'], partitionsOf: 'records', views: 'v_*', manifest: 'ext/entities.manifest.json' };
 const MANIFEST = { version: 1 as const, entities: [
   { entity: 'order', partition: 'records_order', view: 'v_order', checks: ['records_order_total_check'], indexes: ['records_order_status_idx'] },
   { entity: 'note', partition: 'records_note' },
@@ -241,7 +241,7 @@ function engineApp(manifest: unknown): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-drift-engine-'));
   fs.writeFileSync(path.join(dir, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'engine', databases: { core: { schema: 'public', apps: ['api'] } }, sides: { be: { apps: [], engineOwned: ENGINE }, fe: { apps: [] } } }));
   if (manifest !== undefined) {
-    fs.mkdirSync(path.join(dir, '.starciwork'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'ext'), { recursive: true });
     fs.writeFileSync(path.join(dir, ENGINE.manifest), typeof manifest === 'string' ? manifest : JSON.stringify(manifest));
   }
   return dir;

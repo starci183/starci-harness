@@ -13,7 +13,7 @@ import { loadDevSettings } from "../services/machines.js"
 import type { DevSyncSettings } from "../services/machines.js"
 import { listProcesses } from "../../shared/process-table.js"
 import type { HostProcess } from "../../shared/process-table.js"
-import { takeLiveLock } from "../resources/slots.js"
+import { takeLiveLock } from "../resources/lanes.js"
 import { devSync, markResyncWhole } from "./sync.js"
 import { appCli, readStackProcesses } from "./stack-stop.js"
 

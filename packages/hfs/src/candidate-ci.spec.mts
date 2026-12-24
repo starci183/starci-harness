@@ -3,8 +3,8 @@
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import type { VerbContext } from '../release/index.mjs';
-import type { RenderedTarget } from '../sync/index.mjs';
-import { renderTargets } from '../sync/index.mjs';
+import type { RenderedTarget } from '../managed/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
 import assert from 'node:assert/strict';

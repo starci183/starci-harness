@@ -6,8 +6,9 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
-import { installRecordFile, parseRequested, readInstallRecord, restoreLocal, withPin, writeInstallRecord } from "./install-local.js"
+import { parseRequested, restoreLocal, withPin, writeInstallRecord } from "./install-local.js"
 import { isHarnessPackage, packageName, pinsOf, parseManifest } from "../../core/deps/packages.js"
+import { installRecordFile, readInstallRecord } from "../../core/deps/dev-local.js"
 
 void test("a package argument is a name, scoped or not, with an optional version", () => {
     assert.deepEqual(parseRequested("grammar"), { name: "@starci/grammar", version: undefined })
@@ -63,7 +64,7 @@ void test("the CLI's own unscoped name resolves: the packages of the harness are
     )
 })
 
-void test("the install record lands in the untracked tool cache, never in .starciwork, and reads back", (t) => {
+void test("the install record lands in the untracked tool cache, never in .starcistacks, and reads back", (t) => {
     const root = scratch(t)
     const cache = join(root, "..", "tool-cache")
     const before = process.env.STARCI_CACHE_HOME
@@ -74,12 +75,12 @@ void test("the install record lands in the untracked tool cache, never in .starc
     })
     const file = installRecordFile(root)
     assert.ok(file.startsWith(cache), `${file} is under the tool cache ${cache}`)
-    assert.ok(!file.includes(".starciwork"))
+    assert.ok(!file.includes(".starcistacks"))
     assert.equal(readInstallRecord(root), undefined)
     const record = { schema: "starci/deps-install-local" as const, registry: "http://127.0.0.1:4873", packages: [{ name: "starci-harness", version: "1.1.0-alpha.91", pins: [{ file: "package.json", field: "devDependencies", spec: "1.1.0-alpha.90" }] }] }
     writeInstallRecord(root, record)
     assert.deepEqual(readInstallRecord(root), record)
-    assert.equal(existsSync(join(root, ".starciwork")), false)
+    assert.equal(existsSync(join(root, ".starcistacks")), false)
 })
 
 void test("--restore without a record: uncommitted local pins go back with git; committed ones are named with what to edit by hand", async (t) => {
@@ -90,7 +91,8 @@ void test("--restore without a record: uncommitted local pins go back with git; 
     }
     const put = (version: string, host: string): void => {
         writeFileSync(join(root, "package.json"), `${JSON.stringify({ name: "app", devDependencies: { "@starci/hfs": version, "@starci/tsconfig": "2.1.1" } }, null, 2)}\n`)
-        writeFileSync(join(root, "package-lock.json"), `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version, resolved: `${host}/@starci/hfs/-/hfs-${version}.tgz` } } }, null, 2)}\n`)
+        const resolved = `${host}/@starci/hfs/-/hfs-${version}.tgz`
+        writeFileSync(join(root, "package-lock.json"), `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version, resolved } } }, null, 2)}\n`)
     }
     put("6.2.2", "https://registry.npmjs.org")
     git("add", ".")

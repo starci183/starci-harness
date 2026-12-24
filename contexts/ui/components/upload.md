@@ -4,7 +4,7 @@ Contract: [Upload](../../grammar/contract.md#upload). Vendor: [small members](..
 
 ## Job
 Take files and folders from the reader for the app to upload, and show each upload until it is done. Apps use this extension for
-EVERY upload: never `react-dropzone` (or another upload library) imported directly (`DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY`, lint
+every upload but one picture (`FileDropzone image`, below): never `react-dropzone` (or another upload library) imported directly (`DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY`, lint
 `starci-grammar/no-graph-or-animation-library`). The upload itself (a presigned PUT, the queue, the retry) is the app's; the zone gives it
 the files and draws the status the app reports.
 
@@ -16,15 +16,13 @@ so a page without an upload never fetches it.
 
 ## Choose
 
-| Row | When | Choose |
-| --- | --- | --- |
-| upload | the reader hands the product files or folders to keep (an attachment set, a document, a batch of photos) | `Dropzone` with `onFiles` and the app's `items` |
-| one image | one picture that is shown once chosen (a logo, an avatar, a cover) | `FileDropzone` with `image` (core, no extension): the frame is the drop zone |
-| one file | a single file that is not a picture (one contract) | `Dropzone multiple={false}`: one file, no folder picker |
-| a file as one action among others | a paperclip in a composer, an upload command in a toolbar | `FileButton` (`button.choose.role:file`); the files it gives go to the same upload |
+Which component: [pick/choose/upload.role](../pick/choose/upload.role.yaml) `upload.choose.role`.
+
+`FileDropzone` without `image` is only for a file that is sent with its form's own submit and is never uploaded on its own. The files of a `FileButton` go to the same
+upload as a zone's.
 
 ## One image
-`<FileDropzone label prompt image={{ src, alt, progress, onRetry, labels }} onFilesChange />` (`@starci/grammar/common`). The square frame is a
+`<FileDropzone label prompt image={{ src, alt, progress, onRetry, labels }} onFilesChange />` (`@starci/grammar/common`). The square frame, 144 with its caption 8 under it, is a
 native file input, so pressing and dropping both work with no library; `accept` defaults to `image/*`. The app uploads: it gives `src` (its own
 object URL while the upload runs), `progress` (0..100), and on failure `errorMessage` with `image.onRetry`. The picture stands at the start and its label, words and
 commands stand in one start-aligned column beside it, under it on a phone; a command of the app ("Remove") goes in the same `Cluster` and joins that column.
@@ -69,4 +67,4 @@ A polite status region says the drag-over title, the refusal or the summary of t
 
 ## Look
 At 390 the zone is the same drawing, narrower; the buttons wrap under each other. The zone keeps one minimum height in every state
-and as its Skeleton, so the rows under it never move.
+and as its Skeleton, so the rows, 12 under it, never move.

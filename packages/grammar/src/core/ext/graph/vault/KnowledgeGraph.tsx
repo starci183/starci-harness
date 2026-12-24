@@ -54,7 +54,7 @@ const OpenContext = createContext<((id: string) => void) | null>(null)
 const FIT_MARGIN = 0.9
 const FIT_MAX_ZOOM = 1
 /**
- * 0.64.53 (owner 2026-12-03, "too small"): the fit never goes below this, so cards and chips stay at real size (titles 13 to 14px on screen); a graph larger
+ * 0.64.53: the fit never goes below this, so cards and chips stay at real size (titles 13 to 14px on screen); a graph larger
  * than the pane at this zoom is centred on the current note (else on its middle) and panned, never shrunk further. The compact local graph may go a little smaller.
  */
 const FIT_MIN_ZOOM = 0.9
@@ -456,7 +456,7 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
  * (the floating rule, `knowledgeEdgeLine`), arrowed only with `showArrows`. Pointing at a node dims everything but it and its neighbours.
  *
  * Pan and zoom, the zoom buttons at the bottom start (in, out, fit), the overview map at the bottom end; the graph opens fitted and centred in its pane, and stays so while the pane settles;
- * nodes are never draggable (graph canvases are laid out by an algorithm, owner 2026-12-01). The settings (filters, colour groups, display,
+ * nodes are never draggable (graph canvases are laid out by an algorithm). The settings (filters, colour groups, display,
  * forces: GraphView's own panel) open in a Popover from the settings button at the top end; node size and forces are only reported
  * (`onSettingsChange`), the app asks the server for a new layout. `compact`: no settings, no map, small zoom buttons.
  * Contract: A11Y-2 (the canvas named, each node a named button), DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY.

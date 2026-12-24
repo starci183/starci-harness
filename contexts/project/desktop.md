@@ -6,7 +6,7 @@ shell that installs it, registers its deep links and updates it. The same declar
 
 ## PROJECT-DESKTOP-1 The desktop app is a Tauri shell around the deployed web app
 
-**The shell loads the deployed origin; it does not bundle the web app.** `sides.desktop.origin` (for example `https://app.nivo.vn`) is what the window shows
+**The shell loads the deployed origin; it does not bundle the web app.** `sides.desktop.origin` (for example `https://app.shop.example`) is what the window shows
 in a release build, and `devOrigin` (`http://localhost:3000` by default) is what `starci app desktop dev` shows. Why, and what it costs:
 
 | | remote-origin shell (the rule) | static export bundled in the shell |
@@ -29,12 +29,12 @@ system browser.
 ```json
 "desktop": {
   "app": "web",
-  "name": "NIVO",
-  "identifier": "vn.nivo.desktop",
-  "origin": "https://app.nivo.vn",
+  "name": "Shop",
+  "identifier": "example.shop.desktop",
+  "origin": "https://app.shop.example",
   "devOrigin": "http://localhost:3000",
   "allowedOrigins": ["https://accounts.google.com"],
-  "schemes": ["nivo"],
+  "schemes": ["shop"],
   "targets": ["macos", "windows", "linux"],
   "updater": { "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6...", "endpoint": "https://github.com/<owner>/<repo>/releases/latest/download/latest.json" }
 }
@@ -44,11 +44,11 @@ system browser.
 |---|---|---|
 | `app` | the `sides.fe.apps` app the shell wraps | must be declared |
 | `name` | the product name: window title, installer name | 1 to 40 characters of letters, digits, space, `.`, `-`, `_` |
-| `identifier` | the reverse-DNS name the operating system knows the app by; **never change it after a first release**, an update cannot cross it | `vn.nivo.desktop`; does not end in `.app` |
+| `identifier` | the reverse-DNS name the operating system knows the app by; **never change it after a first release**, an update cannot cross it | `example.shop.desktop`; does not end in `.app` |
 | `origin` | the deployed web app the release build loads | `https://host[:port]`, no path, not a local host |
 | `devOrigin` | what a debug build loads (default `http://localhost:3000`) | a local host |
 | `allowedOrigins` | origins the window may navigate to besides `origin` (a sign-in provider); every other http(s), `mailto` and `tel` link opens in the system browser | https origins, no wildcard |
-| `schemes` | deep link schemes (`nivo://crm/leads?id=3` opens `<origin>/crm/leads?id=3`) | lowercase, not `http`, `https`, `file`, `tauri`, ... |
+| `schemes` | deep link schemes (`shop://crm/leads?id=3` opens `<origin>/crm/leads?id=3`) | lowercase, not `http`, `https`, `file`, `tauri`, ... |
 | `targets` | the systems the release workflow builds (default all three) | `macos`, `windows`, `linux` |
 | `updater` | the public key the installed apps verify updates with, and the manifest URL they poll; omit it and the release ships plain installers | `pubkey` is the **content** of the `.pub` file, never a path and never the private key |
 
@@ -73,7 +73,7 @@ desktop/
 .github/workflows/desktop-release.yml rendered: the release workflow
 ```
 
-The files follow from the declaration (`sync/desktop.mts`); `HFS_MANAGED_FILE_DRIFT` shows the lines that differ from it. To
+The files follow from the declaration (`managed/desktop.mts`); `HFS_MANAGED_FILE_DRIFT` shows the lines that differ from it. To
 change the app you change `hfs.json`, then apply those lines. The managed `.prettierignore` lists `desktop/` (the rendered files are byte-for-byte) and the managed
 `.gitignore` lists `target/` and `gen/`.
 

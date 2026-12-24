@@ -3,7 +3,6 @@
 ## Supported versions
 
 Only the latest published version of `starci-harness` and of each package under `packages/` receives security fixes.
-While the CLI is in its `1.0.0-alpha` line, a fix lands in the next alpha.
 
 ## Reporting a vulnerability
 

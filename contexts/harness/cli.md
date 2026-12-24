@@ -3,8 +3,7 @@
 Where a file of `cli/src` lies, what a command may do and which command calls which. How a verb is written (flags, output, exit codes) is
 [cli/README.md](../../cli/README.md) "The verb standard".
 
-The owner, 2026-12-24: "Cli là bộ công cụ lập trình mỗi cái lệnh nhỏ còn harness mới quyết định dùng cli nào thông qua context" (the CLI is a box of tools, each
-command small; the harness decides through its contexts which one to use). Every rule below follows from that.
+The CLI is a box of tools, each command small; the harness decides through its contexts which one to use. Every rule below follows from that.
 
 ```text
 cli/src/
@@ -43,9 +42,8 @@ Held by the lint rule `structure/imports` (`cli/src/command/check/structure-lint
 ## HARNESS-CLI-4 A command is a tool or an orchestrator
 
 - A **tool** does one thing itself.
-- An **orchestrator** names steps and their order and does no work itself. It starts no process, writes no file and holds no copy of a tool's logic. The owner,
-  2026-12-24: "app check phải orchestrate và call cli chứ ko viết lại logic, đấy là nguyên tắc" (app check must orchestrate and call the CLI, never write the logic
-  again; that is the principle). Its definition says `orchestrator: true`; without it a command is a tool.
+- An **orchestrator** names steps and their order and does no work itself. It starts no process, writes no file and holds no copy of a tool's logic:
+  `app check` calls the CLI and never writes its logic again. Its definition says `orchestrator: true`; without it a command is a tool.
 
 An orchestrator has two sorts of step. A **command step** names a command and its arguments, as a person would type them. A **judge step** decides from the results
 so far: it may read, and it may ask for more steps. It starts no process and writes no source file. The steps run through `shared/orchestrate`.
@@ -92,8 +90,7 @@ Held by `starci check heavy-sites`.
 
 ## HARNESS-CLI-6 No command that only reads
 
-A command changes something, runs something or checks something. The owner, 2026-12-24: "Mutate only mới chạy cli còn read thì tự xử" (the CLI only for what changes;
-reading you do yourself). To read, open the file or use `git`, `gh`, `docker ps` or a query of the state database.
+A command changes something, runs something or checks something. Reading you do yourself: open the file or use `git`, `gh`, `docker ps` or a query of the state database.
 
 A command that judges is a check, not a read: something red makes it exit 1. Its definition says `effect: "read"` and `judges: true`. `version` and `explain` stay:
 they answer about the CLI itself, which nothing else can.
@@ -102,8 +99,8 @@ Held by `cli/src/command/check/registry.test.ts`. That `judges: true` is true is
 
 ## HARNESS-CLI-7 One command, one name
 
-No alias, no old name kept beside the new one, no flag that repeats another, no help text that offers an old spelling. A rename changes every caller, document and hook in the
-same change ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-21).
+No alias, no old name kept beside the new one, no flag that repeats another, no help text that offers an old spelling. A rename changes every caller, document and hook of this
+repository in the same change, and each app follows when it takes the version ([update/harness/remove-or-rename.md](../update/harness/remove-or-rename.md)).
 
 Held by `cli/src/command/check/registry.test.ts` (a second command with the same spelling, handler or json schema; a summary that offers an old name) and by the lint of
 `main.ts`, which refuses commander's `alias`. A second name with a handler of its own is held by review.
@@ -116,7 +113,7 @@ run first, unless its own work would break without it. Held by review.
 
 ## HARNESS-CLI-9 Adding a command, changing the structure
 
-To add a command:
+To add a command ([update/harness/add-command-or-flag.md](../update/harness/add-command-or-flag.md) is the page for that moment):
 
 1. Ask whether it is needed: CONTRIB-21, then HARNESS-CLI-6.
 2. Take the group its first word names. One command, one file: `command/<group>/<command>.ts` with its one `defineVerb`, listed in `registry.ts`.
@@ -126,19 +123,21 @@ To add a command:
 6. Write its line where a reader decides: the context or skill that says when to use it, and [cli/README.md](../../cli/README.md) for how it works.
 
 The structure is this page, the CLI slots of `harness.yaml` and the two lint rules: a new group, a new folder of `cli/src`, a wider import, a command that only reads.
-It changes only on the owner's word. The same change quotes the word with its date on this page and moves the page, the guard and its spec together. An
+It changes only on the owner's word, and the same change moves the page, the guard and its spec together. An
 agent whose work does not fit stops and asks. Held by review.
 
 ## HARNESS-CLI-10 No command writes an app's code into another form
 
-The owner, 2026-12-24: "K có luật migrate hay sync gì trò hiểu k? Tự sửa code thôi à" (there is no migrate or sync; you edit the code yourself), and "Trong đống cli mới của
-harness mà có cli nào cần sync code, mirgrate code là bỏ nhé" (any command of the new CLI that syncs or migrates code goes).
+A command that rewrites an app hides the edit from the one who has to understand it, so there is none.
 
 - No command converts the files of an app to a new form, and none brings an app's files back to a template. A check says which file is wrong, the lines expected and the
   lines found; the agent edits the file. A missing file is shown whole. `starci app check` does this for every managed file.
 - The words `migrate` and `sync` name no command, action or flag, except where what changes is not code: `app db migrate` (a database), `app data sync` (seed data),
   `app ci var sync` (the variables of a GitHub repository).
 - `app scaffold` and `app add` create what is not there yet. `contexts anatomy --execute` writes the harness's own index.
+
+The page for a check whose message replaces such a command: [update/harness/change-rule.md](../update/harness/change-rule.md). The order of an app's edits:
+[update/app/take-version.md](../update/app/take-version.md).
 
 Held by `cli/src/command/check/registry.test.ts` (the commands and their flags) and by `packages/hfs/src/main.spec.mts` (the actions behind `starci app`). That a command of
 another name does not do the same is held by review.
@@ -152,7 +151,7 @@ nothing, and the next plain run puts them back.
 
 The commands of before lie in `cli/src/core/` and move in one lane after nivoos v0.0.47. Until then:
 
-- Every file `core/` held on 2026-12-24 is named in the slot `never.cli-core`. A new file there is red. A file that leaves takes its name off the list.
+- Every file `core/` still holds is named in the slot `never.cli-core`. A new file there is red. A file that leaves takes its name off the list.
 - Every command that breaks HARNESS-CLI-2, 4, 6, 7 or 10 is named in [policy/cli.yaml](../../policy/cli.yaml). A command that is not named is red, and so is a name that breaks
   nothing any more.
 - Both lists end on 2027-01-31. A date that has passed is red.

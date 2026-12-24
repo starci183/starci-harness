@@ -2,8 +2,9 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## Unreleased
+## 2.10.4 - 2026-12-24
 
+- Changed: the README and a code comment no longer name `starci app sync`; no rule changes.
 - Removed `starci/component-owns-look`: it judged only the Grammar's own stylesheets, and is now a rule of that package's lint. App follow-up: none.
 - Changed: the token vocabulary is read from the Grammar's source, every family's sheets, not from a copy kept here; the private `--_` properties are not listed. Names no sheet holds any more left the vocabulary (`--informative*`, `--muted-surface`, the old `--starci-*` component names, the `63.999rem` breakpoint); names the copy lacked joined it (`--shiki-*`, `--scroll-shadow-size`, `--avatar-group-overlap`, `29.999rem`, `30.001rem`).
 - Removed: the theme hook list (empty since the theme lock).

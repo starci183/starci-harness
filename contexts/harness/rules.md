@@ -2,13 +2,13 @@
 
 These hold for every role and every task. A rule with a gate names it; the others are held by review.
 
-1. **No secret is read, printed or committed.** Never open a file that `policy/security.yaml` `neverRead` lists
+1. **No secret is read, printed or committed.** Never open a file that `contexts/checks/security.yaml` `neverRead` lists
    (`.env`, `secret.env`, keys, credentials); judge it by name.
    A verb that needs a credential gets it from the CLI's secret loader, which alone reads the keys
    `secretKeys` lists (`cli/src/core/config/secret-env.ts`). Never echo a token. `starci check secrets` and
    `release push` scan for leaks; this repository is public and tracks no secret envelope.
 2. **No loosening.** No inline disable, `ts-ignore`, `NOSONAR`, skipped or focused test, `|| true`, `--no-verify` or
-   widened allowlist. Change the code, not the gate. `starci check loosening` reads the tree as it stands; an exception lives only in `policy/loosening.yaml`, pinned to the exact lines of a fixture, template or detector file, or of a file a rule of the rule book covers, citing that rule,
+   widened allowlist. Change the code, not the gate. `starci check loosening` reads the tree as it stands; an exception lives only in `contexts/checks/loosening.yaml`, pinned to the exact lines of a fixture, template or detector file, or of a file a rule of the rule book covers, citing that rule,
    and so does the one exception that lowers a gate: its `branchProfiles`, the polish gates (lint, sonar, codecov) an app's
    branch profile may report or turn off on the branches it names, never main and never a safety gate
    ([contexts/project/lint.md](../project/lint.md) PROJECT-LINT-2).
@@ -16,17 +16,17 @@ These hold for every role and every task. A rule with a gate names it; the other
    force push or a branch switch in a checkout that holds someone's uncommitted work. Work in your own worktree.
 4. **Two tools never touch the same checkout.** Parallel agents or tools each write in their own checkout.
    A defect found outside your paths goes into your report.
-5. **Releasing is routine once the checks are green; any other public action waits for the owner.** When the app's or the
+5. **Releasing is routine once the checks are green; any other public action waits for the owner.** An approval is for the exact
+   thing shown and lasts while its scope stays; silence and a question grant none, and calling a skill grants no permission. When the app's or the
    harness's checks are green (the gate its role runs, then CI), releasing, publishing through CI and deploying (a
    `deploy.auto` environment deploys itself; a manual deploy by a listed `deploy.dispatch` actor) run without asking the owner
-   (owner 2026-12-20: "tự xử đi", a release must not stall while the owner sleeps; "ý là auto hết, push cũng auto, publish npm
-   cũng auto"). On the harness the whole chain runs by itself, with no human step: a green `ci` run of dev starts the train
+   (a release must not stall while the owner sleeps). On the harness the whole chain runs by itself, with no human step: a green `ci` run of dev starts the train
    (`.github/workflows/promote.yml`, `starci release promote`: `starci check --release`, the release record, `release push`'s
    judgements, main fast-forwarded), main's green `ci` publishes (publish.yml), and publish.yml brings main back into dev
    ([contexts/project/branches.md](../project/branches.md) PROJECT-BRANCH-3; [CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20). An app's
    release runs by itself too: once the CI of a landed `dev` commit is green, the dev CI watcher releases `dev`'s untagged version
    (`starci app auto-release`: `app check --release --execute`, then `app release push --execute`; PROJECT-BRANCH-1 item 6), and its tag CI
-   deploys every `deploy.auto` environment. A failed step pushes nothing past itself and reaches the owner's channel as a failure to fix (ops/telegram.yaml `release`), never as
+   deploys every `deploy.auto` environment. A failed step pushes nothing past itself and reaches the owner's channel as a failure to fix (.config.example/telegram.yaml `release`), never as
    a question. `release push --execute` and `app release push --execute` by the role that holds them (Debug, an app session) stay
    routine. Who pushes main, and after which checks, is [contexts/authority/](../authority/README.md). The safety stays: never a
    force push (rule 3), never a secret (rule 1), and no action outside the repository that the release flow does not define (a
@@ -37,27 +37,29 @@ These hold for every role and every task. A rule with a gate names it; the other
    customers ([managed-vps.md](managed-vps.md)), restoring data or rolling back over a data loss window
    ([contexts/project/cicd.md](../project/cicd.md)), and `release publish --execute` from a workstation (CI publishes;
    the workstation is only the fallback).
-6. **No examples.** The harness ships no example apps and no `examples/` tree. A behaviour is proved by running the
-   built CLI against a scratch repository; a package keeps its own specs.
+6. **No examples.** The harness ships no example apps and no `examples/` tree. A behaviour is proved by its
+   spec, and by a run of the built CLI against a scratch repository ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-1, CONTRIB-2).
 7. **Look the rule up; never quote it from memory.** Before an answer, a plan or a brief, and again after a context
    compaction, translate the request into English and look it up as [contexts/README.md](../README.md) "Looking a rule up"
    says (several phrasings through `starci contexts search --also`, the area's scope and index); open the hit's file and
    cite its rule id and path. A brief's "never", "must" or "wait for" carries that citation, and a subagent's brief tells
-   it to look up the same way. A rule found missed is recorded and closed as "When a rule was missed" says. The step is
+   it to look up the same way. A rule found missed is recorded and closed as [When a rule was missed](../update/harness/change-rule.md#when-a-rule-was-missed) says. The step is
    the agent's own, the same for every runtime (Claude, Codex, Devin): it lives in this file, which
    [AGENTS.md](../../AGENTS.md) links for every host, never in one runtime's hooks or settings. Held by review (the brief check of "Looking a
    rule up"); `starci contexts search --eval` measures that every recorded miss is found.
 8. **Machine actions are the harness's.** An agent never installs Playwright or browsers, or runs Docker by hand: a
    tester walking a screen writes a short Playwright script and calls `starci uat run`, which runs it in the image pinned in
-   [ops/uat.yaml](../../ops/uat.yaml) and keeps the playwright package inside that image, never in the product.
-9. **The harness holds no app's business.** No source of this repository (`cli/`, `ops/`, `policy/`, `contexts/`,
+   [contexts/checks/uat.yaml](../checks/uat.yaml) and keeps the playwright package inside that image, never in the product
+   ([A browser walk](../checks/README.md#a-browser-walk)).
+9. **The harness holds no app's business.** No source of this repository (`cli/`, `infra/`, `contexts/`,
    `packages/`, `skills/`, `app/`, `images/`, the templates and the root documents) names or encodes one app: no product
    or app name, no named third-party provider an app integrates, no business domain rule, and no rule, check, template,
-   generator, fixture or example whose only reason is one app. The harness holds the mechanism every app shares; what one
+   generator, fixture or example whose only reason is one app. The one exception is the name `nivoos`: it is an SDK other
+   businesses build on, like a framework, and not one app's business, so the harness may name it. The harness holds the mechanism every app shares; what one
    app needs beyond it lives in that app's repository: its own rules and checks in its `ext/` folder, which the harness
    runs according to the selected gates, check level and scope ([contexts/project/lint.md](../project/lint.md)
    PROJECT-LINT-3; R381, R382, R402), and its own words, data model, naming and business rules in its
-   `.starciwork/concepts` ([contexts/project/work.md](../project/work.md) PROJECT-WORK-7). There is no extension point
+   `.starcistacks/concepts` ([contexts/project/work.md](../project/work.md) PROJECT-WORK-7). There is no extension point
    inside a package: a project rule reaches a package by naming its paths. To apply it: before adding anything here, ask
    whether a second, unrelated app would use it unchanged; when it would, write it with neutral names (`an app`, `item`,
    `gateway`) — and when it is a general runtime capability, birth it directly as a reusable `@starci/<name>` package under
@@ -69,7 +71,7 @@ These hold for every role and every task. A rule with a gate names it; the other
 10. **Read the repository's declarations, then its concepts, before its code.** Before any change in a repository, read
    that repository's `.starcistacks/application-stacks.yaml` whole (the gates it declares off and their reasons, its components,
    environments, ports, tunnel, secret members and backing services) and the `.starcistacks/<env>/<stack>/README.md` of every unit the
-   task touches ([contexts/project/stacks.md](../project/stacks.md)); then its `.starciwork/concepts`: `concepts/README.md` first, the
+   task touches ([contexts/project/stacks.md](../project/stacks.md)); then its `.starcistacks/concepts`: `concepts/README.md` first, the
    `conventions` concept, then the concept of every folder the task touches, and only then the code
    ([contexts/project/work.md](../project/work.md) PROJECT-WORK-7). A task that contradicts a declaration (it needs a gate the app
    declares off, a port, a component or a service the stack does not declare) stops and asks the owner with both statements. They hold the persistent shared context of
@@ -104,3 +106,7 @@ These hold for every role and every task. A rule with a gate names it; the other
 14. **The CLI changes or runs; reading is yours, and so is the order.** Read with the native tools, and take the command and the order from the contexts:
    [cli.md](cli.md) HARNESS-CLI-6 and HARNESS-CLI-8. An install, a build, a test, a lint and a container go through `starci npm` and `starci docker`
    ([cli/README.md](../../cli/README.md) "npm and docker"), never through npm or docker directly. Held by review.
+15. **An app follows a new form by editing its code; no command converts it.** The harness has no command that turns an app into a new form
+   and none that brings its files in line with a template. When a rule or a form changes, the check says what is wrong and what is expected, and
+   the agent edits the app's code itself. Never offer such a command as the way out, in a message, a document or a plan. Database
+   migrations are not meant: they change data, not code. Held by review.

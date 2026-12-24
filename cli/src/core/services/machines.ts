@@ -5,6 +5,7 @@ import { parse, parseDocument, stringify } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureGitSync } from "../../shared/git.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { LOCAL_ROOT_ENV, mainCheckoutOf, runtimeRoot } from "../../shared/state/ledger.js"
 import { harnessHomeOf } from "../config/secret-env.js"
 
@@ -33,7 +34,7 @@ const machineSchema = z.strictObject({
     server: z.string().regex(MACHINE_NAME).optional(),
     roles: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).min(1, "a machine hosts at least one role"),
     services: z.record(z.string().regex(/^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/), z.boolean()).default({}),
-    // A service's own settings this machine overrides against the catalog's defaults (ops/host-roles.yaml `settings`, host-roles.ts serviceSettings).
+    // A service's own settings this machine overrides against the catalog's defaults (infra/roles.yaml `settings`, host-roles.ts serviceSettings).
     settings: z.record(z.string().regex(/^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/), z.record(z.string().regex(/^[a-z][a-zA-Z0-9]*$/), z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]))).default({}),
     // Services found running under another name and adopted by `host up`: recorded and checked, never redeployed.
     adopted: z.record(z.string(), adoptedSchema).default({}),
@@ -101,12 +102,10 @@ export const devSyncSchema = z.object({
      * Optional, never defaulted, so a file without it parses, prints and is rewritten exactly as before.
      */
     laneBatch: z
-        .object({
+        .strictObject({
             enabled: z.boolean().default(false),
             /** The most ready lanes one batch takes (default 10). */
             maxLanes: z.number().int().min(1).default(10),
-            /** The most gates of one batch run at once while it halves a red batch (default 2). */
-            maxParallelGates: z.number().int().min(1).default(2),
         })
         .optional(),
 })
@@ -154,8 +153,8 @@ export const LOCAL = "local"
 export interface MachinesBaseInputs {
     /** STARCI_LOCAL_ROOT: the whole state base, as for every other host state. */
     readonly localRoot?: string | undefined
-    /** STARCI_OPS_DIR: the harness ops/ folder, whose checkout holds the state. */
-    readonly opsDir?: string | undefined
+    /** STARCI_INFRA_DIR: the harness infra/ folder, whose checkout holds the state. */
+    readonly infraDir?: string | undefined
     /** The harness home of the working folder (secret-env.ts harnessHomeOf): the checkout itself or an ancestor's `.claude`. */
     readonly home?: string | undefined
     /** The harness checkout this CLI is built in; undefined for a published CLI (its own package is never the home). */
@@ -166,7 +165,7 @@ const insideNodeModules = (path: string): boolean => resolve(path).split(sep).so
 
 /**
  * The folder of the machines' sealed files: STARCI_LOCAL_ROOT, else the `.runtime` of the harness main checkout found as the
- * fleet's ops/ is (vps/policy.ts locateFleetOps): STARCI_OPS_DIR's checkout, else the harness home of the working folder, else the checkout
+ * fleet's infra/ is (vps/policy.ts locateFleetInfra): STARCI_INFRA_DIR's checkout, else the harness home of the working folder, else the checkout
  * the CLI is built in. A published CLI's own package copy is never it, and no folder inside node_modules is: with none found it is refused.
  */
 export const machinesBaseOf = (inputs: MachinesBaseInputs): string => {
@@ -175,25 +174,35 @@ export const machinesBaseOf = (inputs: MachinesBaseInputs): string => {
         if (insideNodeModules(local)) throw new Refusal("HOST_STATE_NOT_FOUND", `${LOCAL_ROOT_ENV}=${local} is inside node_modules; machine state is never written into a package`)
         return resolve(local)
     }
-    const homes = [inputs.opsDir === undefined || inputs.opsDir === "" ? undefined : dirname(resolve(inputs.opsDir)), inputs.home, inputs.checkout]
+    const homes = [inputs.infraDir === undefined || inputs.infraDir === "" ? undefined : dirname(resolve(inputs.infraDir)), inputs.home, inputs.checkout]
     const found = homes.find((home): home is string => home !== undefined && !insideNodeModules(home))
     const looked = homes.filter((home) => home !== undefined).join(", ")
-    if (found === undefined) throw new Refusal("HOST_STATE_NOT_FOUND", `no harness home holds machine state (looked at ${looked === "" ? "STARCI_OPS_DIR, the working folder's harness home and the CLI's checkout" : looked}): run from the harness checkout (or below the folder whose .claude is one), or set STARCI_OPS_DIR or ${LOCAL_ROOT_ENV}; a published CLI never writes into its own package`)
+    if (found === undefined) throw new Refusal("HOST_STATE_NOT_FOUND", `no harness home holds machine state (looked at ${looked === "" ? "STARCI_INFRA_DIR, the working folder's harness home and the CLI's checkout" : looked}): run from the harness checkout (or below the folder whose .claude is one), or set STARCI_INFRA_DIR or ${LOCAL_ROOT_ENV}; a published CLI never writes into its own package`)
     return join(mainCheckoutOf(found), ".runtime")
 }
 
-/** The checkout this CLI is built in (cli/ and ops/checks.yaml side by side), or undefined for a published copy. */
+/** The checkout this CLI is built in, or undefined for a published copy. */
 const builtCheckout = (): string | undefined => {
     const root = runtimeRoot()
-    return existsSync(join(root, "cli", "package.json")) && existsSync(join(root, "ops", "checks.yaml")) ? root : undefined
+    return isHarnessCheckout(root) ? root : undefined
 }
 
 /** The machine state base for this process, including its sealed files. */
 export const machinesBase = (cwd: string = process.cwd()): string =>
-    machinesBaseOf({ localRoot: process.env[LOCAL_ROOT_ENV], opsDir: process.env.STARCI_OPS_DIR, home: harnessHomeOf(cwd), checkout: builtCheckout() })
+    machinesBaseOf({ localRoot: process.env[LOCAL_ROOT_ENV], infraDir: process.env.STARCI_INFRA_DIR, home: harnessHomeOf(cwd), checkout: builtCheckout() })
+
+/** What lies at `path`, or undefined. A path through a file holds nothing: Windows calls that no entry, Linux an error of its own. */
+const entryAt = (path: string): ReturnType<typeof lstatSync> => {
+    try {
+        return lstatSync(path, { throwIfNoEntry: false })
+    } catch (error) {
+        if (error instanceof Error && "code" in error && error.code === "ENOTDIR") return undefined
+        throw error
+    }
+}
 
 const regular = (path: string, kind: "directory" | "file"): boolean => {
-    const stat = lstatSync(path, { throwIfNoEntry: false })
+    const stat = entryAt(path)
     if (stat === undefined) return false
     if (kind === "directory" ? !stat.isDirectory() : !stat.isFile()) throw new Refusal("MACHINES_INVALID", `${path} must be a regular ${kind}, not a link`)
     return true
@@ -270,12 +279,11 @@ export const devSyncForRepo = (settings: DevSyncSettings, repo: string): DevSync
 export interface LaneBatchSettings {
     readonly enabled: boolean
     readonly maxLanes: number
-    readonly maxParallelGates: number
 }
 
 export const laneBatchOf = (settings: DevSyncSettings): LaneBatchSettings => {
     const own = settings.laneBatch
-    return { enabled: own?.enabled === true, maxLanes: own?.maxLanes ?? 10, maxParallelGates: own?.maxParallelGates ?? 2 }
+    return { enabled: own?.enabled === true, maxLanes: own?.maxLanes ?? 10 }
 }
 
 /**
