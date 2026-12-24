@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, posix } from "node:path"
+import { isDeepStrictEqual } from "node:util"
 import { Refusal, UsageError } from "../../shared/errors.js"
-import { gitOutcome, repositoryRoot } from "../../shared/git.js"
+import { captureGitSync, gitOutcome, repositoryRoot } from "../../shared/git.js"
 import { inOrder } from "../../shared/sequential.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { integrityMismatches } from "../../core/deps/lock-integrity.js"
@@ -9,7 +10,7 @@ import { localReferences, NPMJS_FLAGS, NPMJS_REGISTRY } from "../../shared/local
 import { lockedHere, lockedPackages, withoutLocked } from "../../core/deps/lockfile.js"
 import { installFlags, latestLocal, PORT, registryAnswers, registryUrl, registryVersions } from "../../core/deps/local-registry.js"
 import { npmCopy } from "../../core/deps/npm-copy.js"
-import { appNpm, assertNpm, manifestFiles, packageName, readManifest, workingPins } from "../../core/deps/packages.js"
+import { appNpm, assertNpm, manifestFiles, packageName, parseManifest, readManifest, workingPins } from "../../core/deps/packages.js"
 import { installRecordFile, installUnitOf, LOCKFILE_NAME, readInstallRecord } from "../../core/deps/dev-local.js"
 import type { InstallRecord } from "../../core/deps/dev-local.js"
 
@@ -224,6 +225,19 @@ const revertedTexts = (root: string, record: InstallRecord): { readonly texts: M
     return { texts, skipped }
 }
 
+/**
+ * The manifests of a record that hold more than its pins: with those put back they still differ from HEAD, so somebody edited them. Putting such a file back
+ * with git would take that edit. A lockfile is npm's to write and is not judged.
+ */
+export const editedBeside = (root: string, record: InstallRecord): string[] =>
+    [...new Set(record.packages.flatMap((one) => one.pins.map((pin) => pin.file)))].filter((file) => {
+        if (!existsSync(join(root, file))) return true
+        const shown = captureGitSync(["show", `HEAD:${file}`], root)
+        const pins = record.packages.map((one) => ({ ...one, pins: one.pins.filter((pin) => pin.file === file) }))
+        const text = revertedTexts(root, { ...record, packages: pins }).texts.get(file) ?? readFileSync(join(root, file), "utf8")
+        return shown.exitCode !== 0 || !isDeepStrictEqual(parseManifest(text, file), parseManifest(shown.stdout, file))
+    })
+
 /** The lines of the given units' lockfiles that name a registry on this machine. */
 const lockfileReferences = (root: string, folders: readonly string[]): string[] =>
     folders.flatMap((folder) => {
@@ -260,8 +274,8 @@ export const applyRestore = async (root: string, record: InstallRecord, npm: Uni
 }
 
 /**
- * What to do by hand where no record tells which pins an install changed: it stays in the cache of the checkout that installed, so another worktree has none. Pins that
- * were never committed go back with git; committed ones are what git would give back, so the pins themselves are edited.
+ * What to do by hand where no record tells which pins an install changed: it stays in the cache of the checkout that installed, so another worktree has none. The pins
+ * alone are edited: git would take every other uncommitted edit of the file with them, and gives a committed pin back as it is.
  */
 const withoutRecord = async (root: string, folders: readonly string[], stale: readonly string[]): Promise<string> => {
     const head = `no install-local record here (it stays in the checkout that installed), but ${stale.slice(0, 3).join(", ")} names a registry on this machine`
@@ -269,7 +283,14 @@ const withoutRecord = async (root: string, folders: readonly string[], stale: re
         const shown = await gitOutcome(root, ["show", `HEAD:${lockPath(folder)}`])
         return shown.ok ? localReferences(lockPath(folder), shown.out) : []
     })).flat()
-    if (committed.length === 0) return `${head}, and HEAD does not: put the package.json and package-lock.json files back with git checkout -- <file>, then starci npm ci`
+    if (committed.length === 0) {
+        return [
+            `${head}, and HEAD does not. By hand, for the pins this install wrote and nothing else:`,
+            "1. read git diff of the package.json files and set each pin that names a local version back to the one HEAD has; any other edit there stays (contexts/lane/worktree/move-edit.yaml)",
+            `2. delete from the lockfile every "node_modules/..." entry whose "resolved" names this machine: ${stale.join(", ")}`,
+            "3. run starci npm install in the lockfile's folder: npm resolves the entries that are gone",
+        ].join("\n")
+    }
     const local = (await workingPins(root)).filter((pin) => committed.some((one) => one.url.includes(`/${pin.name}/-/`)))
     const pins = local.map((pin) => `${pin.file} ${pin.field} ${pin.name} ${pin.spec}`)
     const named = pins.length === 0 ? "" : `: ${pins.join("; ")}`

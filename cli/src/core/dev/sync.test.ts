@@ -17,6 +17,7 @@ import { PREPARE_SCRIPTS, prepareTree } from "../dependencies/prepare-tree.js"
 import { declaredImageInputs } from "./declared.js"
 import { changedSides, devSync,overlayFiles, overlayLine, overlayOf, processesFor, summaryLine, syncLocal } from "./sync.js"
 import type { DevSyncDeps, DevSyncRequest } from "./sync.js"
+import { installRecordFile } from "../deps/dev-local.js"
 import type { InstallRecord } from "../deps/dev-local.js"
 
 const PROCESSES = { be: ["api"], fe: ["web"] }
@@ -145,6 +146,19 @@ void test("a plain sync drops a recorded overlay: the committed pins come back a
     assert.match(dry.message, /would run npm ci/u)
     assert.match(dry.message, /local overlay in effect: @starci\/grammar@0\.52\.4-local\.1/u)
     assert.deepEqual(dry.data.sides, ["be", "fe"], "an overlay that goes reinstalls both sides")
+})
+
+void test("an edit beside the overlay's pins in the same package.json is refused and stays, and so does the overlay", async (t) => {
+    const { checkout } = scratch(t)
+    const file = join(checkout, "package.json")
+    const pinned = readFileSync(file, "utf8")
+    writeInstallRecord(checkout, { schema: "starci/deps-install-local", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/grammar", version: "0.52.4-local.1", pins: [{ file: "package.json", field: "dependencies", spec: "0.52.3" }] }] })
+    const overlay = { ...(JSON.parse(pinned.replace("0.52.3", "0.52.4-local.1")) as Record<string, unknown>), description: "somebody's edit" }
+    writeFileSync(file, JSON.stringify(overlay))
+    const edited = readFileSync(file, "utf8")
+    await assert.rejects(devSync(request(checkout, { execute: true })), { code: "LANE_PULL_DIRTY", message: /package\.json in .* holds an edit beside the pins of the local overlay .*move-edit\.yaml$/u })
+    assert.equal(readFileSync(file, "utf8"), edited)
+    assert.ok(existsSync(installRecordFile(checkout)))
 })
 
 void test("a tracked change that is no overlay's, and a checkout off dev, are refused before anything moves", async (t) => {
