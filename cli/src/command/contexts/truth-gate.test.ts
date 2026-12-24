@@ -108,7 +108,7 @@ void test("one question is asked once, but two families may each ask it", () => 
 
 void test("an answer is given once", () => {
     const said = "A region that waits keeps the size it will have when it is filled, so that nothing on the page jumps under the hand of the reader."
-    only({ "contexts/ui/state/size.yaml": `ask: How large is a wait?\nanswer: ${said}\n`, "contexts/ui/state/jump.yaml": `ask: What must not jump?\nanswer: ${said}\n` }, "truth-twice", "contexts/ui/state/jump.yaml", /in the words of ui\/state\/size\.yaml/)
+    only({ "contexts/ui/state/size.yaml": `ask: How large is a wait?\nanswer: ${said}\n`, "contexts/ui/state/waits.yaml": `ask: What must not jump?\nanswer: ${said}\n` }, "truth-twice", "contexts/ui/state/waits.yaml", /in the words of ui\/state\/size\.yaml/)
     const family = (name: string): string => `contexts/grammar/${name}/why/wait.yaml`
     assert.deepEqual(judged({ [family("core")]: `ask: How large is a wait?\nanswer: ${said}\n`, [family("offset-pop")]: `ask: How large is a wait?\nanswer: ${said}\n` }), [])
 })
