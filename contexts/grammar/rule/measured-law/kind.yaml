@@ -11,4 +11,4 @@ data:
   text: "rendered text of each match; metric text, first-letter (uppercase or lowercase) or lines (rendered line count)"
   tokens: "custom properties resolved on the family root; metric is a list of names or { contract: tokens.<group> }, the names in token/<group>.yaml; an order op (> <) compares each name with the next"
   interaction: "`act` steps on each match (press <key>, focus, hover, press, open (the fixture opens the overlay the match belongs to), state <name> (the fixture sets that state), resize <inline-size>), then `then`, a measure on the same match (kind defaults to style) or on `then.select`"
-  source: "a static check another gate owns: lint:<rule id>, parity:<mode> or conformance; the DNA gate verifies the check exists and is green"
+  source: "a static check another gate owns: lint:<rule id> or parity:<mode>; the DNA gate verifies the check exists and is green"
