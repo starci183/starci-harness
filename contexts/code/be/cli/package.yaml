@@ -1,0 +1,8 @@
+ask: What does a client cli ship as?
+answer: An npm package from `be/apps/<app>`, never an image, so no Dockerfile is tracked there and the root `docker:build*` scripts and images workflow never name it.
+rows:
+  - { when: "`package.json`", then: "the name, `bin` `{ \"<command>\": \"dist/apps/<app>/src/main.js\" }`, not private, `files` `[\"dist\"]`, a version, runtime dependencies at the app root's pins" }
+  - { when: "`tsconfig.build.json`", then: "extends `../../tsconfig.build.json`; `outDir` `./dist`, `rootDir` `../..`, `files` `[\"src/main.ts\"]`, `include` `[]`" }
+  - { when: build and publish, then: "`npm run build:<app>` compiles the closure of `main.ts` into `be/apps/<app>/dist/`; `npm pack`, `npm publish` from there" }
+why: The harness publishes no app package, so its dependency list and publication are held by review.
+held: [R397]

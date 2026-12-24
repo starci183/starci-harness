@@ -1,0 +1,11 @@
+ask: How is a client cli installed and run?
+rows:
+  - { when: install, then: "one command, `npm i -g @starci/<name>`; docs and the app's console show it, never `npx` (at most a footnote)" }
+  - { when: names, then: "the package scoped `@starci`, `bin` a short unscoped command; the owner names both" }
+  - { when: self-contained, then: "no workspace-only dependency (bundled into `dist` or published on its own); every runtime dependency pinned exactly" }
+  - { when: runtime, then: "`engines.node` `>=22`; `<bin> --version` prints the package version" }
+  - { when: status, then: "`<bin> status` says whether it is set up and connected, in the user's language" }
+  - { when: publishing, then: "`npm pack --dry-run` and `npm publish --dry-run` in the lane; the publish and the npm account are the owner's" }
+why: A package that needs the monorepo, or a doc teaching three ways, breaks on the customer's machine.
+held: [review, R397]
+code: BE-CLI-6

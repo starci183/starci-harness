@@ -1,0 +1,5 @@
+ask: How does a cli that keeps a connection open start again?
+answer: >-
+  `<bin> install-service` and `<bin> uninstall-service` set it to start at login at user level, no admin: Windows Startup or a user task, a macOS
+  launchd user agent, a Linux systemd user unit.
+held: [review]

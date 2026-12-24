@@ -92,7 +92,7 @@ export const isDocsFile = (file: string): boolean => {
 
 /**
  * The dev-line packages the apps consume that `files` change: changedNodes of the files that are not docs or contexts. `packages/hfs/stack/local-edge.mts`
- * names `@starci/hfs`; `contexts/code/be/cli.md` names none (the CLI's tarball carries contexts/, yet no app restarts or syncs for a rule's wording). Pure.
+ * names `@starci/hfs`; `contexts/code/be/cli/` names none (the CLI's tarball carries contexts/, yet no app restarts or syncs for a rule's wording). Pure.
  */
 export const consumedPackages = (nodes: readonly DevNode[], files: readonly string[]): string[] =>
     [...changedNodes(nodes, files.filter((file) => !isDocsFile(file)))].toSorted((left, right) => left.localeCompare(right))
@@ -463,7 +463,7 @@ export const withDevPublishLock = async <T>(folder: string, say: (line: string) 
  */
 export const publishDev = async (given: { readonly root: string; readonly head?: string | undefined; readonly since?: string | undefined; readonly execute: boolean; readonly say: (line: string) => void; readonly folder?: string | undefined; readonly settings?: string | undefined }): Promise<DevPublishData> => {
     const { root, execute, say } = given
-    if (!isHarnessCheckout(root)) throw new Refusal("PUBLISH_LOCAL_NOT_HARNESS", `${root} is not a harness checkout (cli/, contexts/ and packages/): the dev line is the harness's`)
+    if (!isHarnessCheckout(root)) throw new Refusal("PUBLISH_LOCAL_NOT_HARNESS", `${root} is not a harness checkout (cli/, and hfs.json of kind runtime): the dev line is the harness's`)
     const head = await resolveSha(root, given.head ?? "HEAD")
     const files = { ...devLineFiles(given.folder), settings: given.settings ?? machinesFile() }
     if (!execute) return planOrPublish(given, head, files)

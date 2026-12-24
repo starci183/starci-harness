@@ -1,0 +1,5 @@
+ask: What does the app's install page of a client cli hold?
+answer: >-
+  A help page "Cài <tên>" in the user's language: prerequisites, the install command, first use, auto-start, update (`npm i -g <package>@latest`),
+  remove (`npm rm -g <package>`), common errors. The console's setup step shows the same commands, copyable, under "Chi tiết kỹ thuật".
+held: [review]
