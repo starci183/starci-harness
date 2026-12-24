@@ -1,6 +1,6 @@
 # Button variant: the one primary (CTA-6)
 
-Owner: contexts/ui/composition/cta.yaml
+Owner: contexts/ui/structure/action/button-look.yaml
 
 A Grammar `Button` and `IconButton` have three looks, one prop: `variant` is `primary` (solid, the one main action of a card or region), `border` (the default: an outline, every secondary action) or `danger` (a destructive action). There is no intent, step, ghost, tertiary, secondary or soft-danger look. These laws apply to every Grammar family in both app editions; aliases and namespace imports retain the same obligations.
 

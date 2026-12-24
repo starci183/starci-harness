@@ -9,7 +9,7 @@ PROJECT-GALLERY-6's) and committed on the lane's branch.
 - `tokens.css`: the app's Grammar look (the brand token names are the ones `.starcistacks/brand/brand.md` lists, [media/brand/read-first](../../../contexts/media/brand/read-first.yaml)). Custom properties taken from the app's brand.css and the Grammar's theme hooks
   (`--bg`, `--fg`, `--fg2`, `--muted`, `--faint`, `--border`, `--sep`, `--hover`, `--fill`, `--selected`, `--accent`,
   `--accent-soft`, `--accent-text`, the `--ok`, `--warn`, `--err` and `--info` pairs, `--r`, `--r-card`, `--shadow-pop`), and one
-  class per Grammar role a lane draws, named after the role in `contexts/ui/components/` (`.btn.primary`, `.btn.secondary`,
+  class per Grammar role a lane draws, named after the role in `contexts/grammar/role/` (`.btn.primary`, `.btn.secondary`,
   `.input`, `.card`, `.badge` with `.b-ok`, `.b-warn`, `.b-err`, `.b-info`, `.b-neutral`, `table.t`, `.nav-item`, `.ribbon`,
   `.pop`...), so a lane draws roles, never styles.
 
