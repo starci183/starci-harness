@@ -16,7 +16,7 @@ import { lokiWithIngest, renderIngest } from "./monitor-ingest.js"
 import { shellQuote } from "./ssh.js"
 
 /**
- * The shared monitoring stack of a managed VPS (`starci vps up`, contexts/project/monitoring.md). Every component is one entry of
+ * The shared monitoring stack of a managed VPS (`starci vps up`, contexts/machine/monitoring/owner.yaml). Every component is one entry of
  * infra/vps/monitor/components.yaml and one toggle: its default, turned on or off by the server's file. The plan assembles the stack file
  * and the config files of exactly the components that run (Prometheus jobs, alert groups, Grafana datasources and dashboards, the Alloy
  * pipeline each component adds), names every config and secret by its content's hash, and prints the memory budget of what runs.
@@ -205,7 +205,7 @@ export const botConfig = (policy: VpsPolicy, server: string, bots: readonly Aler
     const config = {
         server,
         telegram: "https://api.telegram.org",
-        // The full swarm names: a short one falls through to the host's search domain (contexts/project/monitoring.md, dns_search).
+        // The full swarm names: a short one falls through to the host's search domain (contexts/machine/monitoring/service-names.yaml, dns_search).
         prometheus: `http://${policy.monitor.stack}_prometheus:9090`,
         loki: options.loki ? `http://${policy.monitor.stack}_loki:3100` : null,
         alertmanager: `http://${policy.monitor.stack}_alertmanager:9093`,
@@ -530,7 +530,7 @@ export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: 
         notes: [
             ...render.doors.map((door) => (target.kind === "local" ? `${door.component} answers on ${door.url}` : `${door.component} answers on ${door.url} once \`starci vps domain add ${target.server.id} ${door.url.replace(/^https:\/\//, "").split(".")[0] ?? ""} --to ${door.target} --execute\` opened its door; put a Cloudflare Access application in front of it as for the UI`)),
             `memory budget: ${budget.rows.map((row) => `${row.component} ${String(row.memoryMb)}M`).join(", ")}; total limits ${String(budget.memoryMb)} MB (reservations ${String(budget.reserveMb)} MB)`,
-            ...(kind === "ci" ? [] : ["an app environment opts in with `environments.<env>/<stack>.monitoring` of its .starcistacks/application-stacks.yaml (contexts/project/monitoring.md)"]),
+            ...(kind === "ci" ? [] : ["an app environment opts in with `environments.<env>/<stack>.monitoring` of its .starcistacks/application-stacks.yaml (contexts/machine/monitoring/opt-in.yaml)"]),
         ],
     }
 }

@@ -101,7 +101,7 @@ export interface LaneBatch {
 
 /** Refuses LANE_BATCH_OFF unless this machine's settings turn batch landing on. */
 export const assertBatchEnabled = (settings: LaneBatchSettings, file: string): void => {
-    if (!settings.enabled) throw new Refusal("LANE_BATCH_OFF", `batch landing is off on this machine: set devSync.laneBatch.enabled: true in ${file} to turn it on (contexts/project/cicd.md "Batch landing"); until then each lane lands alone with starci lane gate --push --land`)
+    if (!settings.enabled) throw new Refusal("LANE_BATCH_OFF", `batch landing is off on this machine: set devSync.laneBatch.enabled: true in ${file} to turn it on (contexts/lane/land/one-batch.yaml); until then each lane lands alone with starci lane gate --push --land`)
 }
 
 const firstLine = (error: unknown): string => ((error instanceof Error ? error.message : String(error)).split(/\r?\n/u)[0] ?? "").slice(0, 300)

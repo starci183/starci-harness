@@ -163,7 +163,7 @@ const urgentRecordOf = async (root: string, sha: string): Promise<UrgentRecord |
 /**
  * The require-ci gate of an action: when contexts/lane/data/quality.yaml lists it in requireCi, the action refuses CI_NOT_GREEN unless CI of `sha` is green,
  * or, when the caller asked for the urgent path (`urgent`), unless the commit carries a pushed urgent record, which
- * stands in for CI (contexts/project/cicd.md "The urgent path"), whose full gate runs later as the record's back-fill. Returns the reading
+ * stands in for CI (contexts/release/deploy/urgent.yaml), whose full gate runs later as the record's back-fill. Returns the reading
  * (verdict `urgent` when the record stood in), or undefined when the policy does not make the action wait.
  */
 export const requireCiGreen = async (context: VerbContext, root: string, action: CiGatedAction, sha: string, options: { readonly urgent?: boolean } = {}): Promise<CiReading | undefined> => {
@@ -186,7 +186,7 @@ export interface CiRunDeps {
 }
 
 /**
- * The in-run evidence gate of a deploy (`starci app stack deploy --ci-run <run>`, contexts/project/cicd.md WP3): accepts only when the GitHub run
+ * The in-run evidence gate of a deploy (`starci app stack deploy --ci-run <run>`, contexts/release/deploy/gate.yaml WP3): accepts only when the GitHub run
  * `ciRun` is a run of the managed CI of exactly `sha` whose every required job (the CI standard of the installed @starci/hfs,
  * never the workflow file, less the jobs the app's own declaration idles with a reason: `gates.lint|test|coverage+codecov: {run: off, reason}`) concluded success. It does not look at contexts/lane/data/quality.yaml requireCi: a deploy that names its run is always judged.
  * Refuses CI_NOT_GREEN, CI_RUN_SHA_MISMATCH, CI_RUN_WORKFLOW, CI_RUN_UNREADABLE or CI_RUN_USAGE; nothing is read from or printed of the token.

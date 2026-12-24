@@ -12,7 +12,7 @@ import type { VpsPlan } from "./plan.js"
 import { shellQuote } from "./ssh.js"
 
 /**
- * The opt-in shared services of a managed VPS (`starci vps up|down|doctor|grant <id> --service <name>`, contexts/project/shared-services.md).
+ * The opt-in shared services of a managed VPS (`starci vps up|down|doctor|grant <id> --service <name>`, contexts/machine/shared-services/owner.yaml).
  * Each is one catalog entry, infra/vps/services/<name>/components.yaml: one stack per server, its components toggled like the monitoring stack's,
  * its images pinned by digest, its limits, reservations, rollouts and retention its own, and what it needs from the box declared so `up` can
  * refuse a service that does not fit. A service with a `model` pins the model by digest; a variant other than the default is an explicit choice

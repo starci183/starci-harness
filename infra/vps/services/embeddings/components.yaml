@@ -1,5 +1,5 @@
 # The shared embeddings server of a managed VPS: ONE per server, CPU only, shared by every app environment that opts in.
-# Read by cli/src/core/infra/services.ts (`starci vps up|down|doctor|grant <id> --service embeddings`); contexts/project/shared-services.md.
+# Read by cli/src/core/infra/services.ts (`starci vps up|down|doctor|grant <id> --service embeddings`); contexts/machine/shared-services/embeddings-server.yaml.
 # It is the on.remote placement of `starci.embed` in infra/roles.yaml: `starci vps up <name> --execute` deploys it on a machine whose
 # roles turn starci.embed on, through `vps up`.
 #
@@ -55,7 +55,7 @@ model:
       blob: 3fcd3febec8b3fd64435204db75bf0dd73b91e8d0661e0331acfe7e7c3120b85
       quantization: Q4_K_M
       dimensions: 4096
-      # Measured on CPU, ollama 0.30.11, OLLAMA_NUM_PARALLEL 2, context 4096 (contexts/project/shared-services.md "Capacity"): resident
+      # Measured on CPU, ollama 0.30.11, OLLAMA_NUM_PARALLEL 2, context 4096 (contexts/machine/shared-services/capacity.yaml): resident
       # memory 6.6 GB, image 8.0 GB unpacked plus the model 4.7 GB on disk.
       needs: {memory: 7G, disk: 13G}
       reindex: "another model and 4096 dimensions instead of 2560: no vector it makes is comparable with qwen3-embedding:4b's, so every app re-embeds every stored vector"

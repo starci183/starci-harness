@@ -32,7 +32,7 @@ export const scopeOf = (changes: readonly Change[], rules: Pick<HotfixRules, "ma
 
 /** The refusal of a hotfix over the limit: the owner's words, then the limits. Pure. */
 export const tooBigMessage = (scope: Scope, rules: Pick<HotfixRules, "maxFiles" | "maxLines">): string =>
-    `quá lớn cho hotfix (${String(scope.files)} file / ${String(scope.lines)} dòng), mở lane\nthe limits are ${String(rules.maxFiles)} files and ${String(rules.maxLines)} changed lines (contexts/lane/data/hotfix.yaml); open a lane: contexts/authority/lanes.md`
+    `quá lớn cho hotfix (${String(scope.files)} file / ${String(scope.lines)} dòng), mở lane\nthe limits are ${String(rules.maxFiles)} files and ${String(rules.maxLines)} changed lines (contexts/lane/data/hotfix.yaml); open a lane: contexts/lane/worktree/lane.yaml`
 
 /** What makes a hotfix restart with the full sync steps instead of the light restart: a lockfile, a migration, a schema or a workspace package. Pure. */
 export const escalationOf = (files: readonly string[]): string[] => {
