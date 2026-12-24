@@ -23,7 +23,7 @@ export const profileOf = (verb: AnyVerb, flags: RawFlagValues): CoordinatorKind 
     if (key === "slot run" && flags.kind === "npm") return undefined
     // `app check` books what its own process holds, and its plan (shared/orchestrate) hangs from that row.
     if (verb.path[0] === "check" || ["app check", "dna check", "contract check"].includes(key)) return "check"
-    if (["test", "release", "pkg"].includes(verb.path[0]) || ["npm install-local", "npm publish-local", "npm publish-dev", "gallery shoot", "app look", "app coverage", "app audit", "uat run", "app stack", "app release", "app auto-release", "audit run", "slot run"].includes(key)) return "task"
+    if (["test", "release"].includes(verb.path[0]) || ["npm install-local", "npm publish-local", "npm publish-dev", "gallery shoot", "app look", "app coverage", "app audit", "uat run", "app stack", "app release", "app auto-release", "audit run", "slot run"].includes(key)) return "task"
     if (key === "contexts search" || verb.effect === "read" || ["host", "os", "slot", "config", "vps", "connect"].includes(verb.path[0])) return undefined
     // Each of these is one command, which judges its words and then queues for itself (shared/heavy), so a refused one opens no row.
     if (["npm ci", "npm install", "npm run", "npm exec", "app emit"].includes(key) || verb.path[0] === "docker") return undefined

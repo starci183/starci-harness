@@ -91,9 +91,6 @@ import { npmRunVerb } from "./command/npm/run.js"
 import { npmPublishLocalVerb } from "./command/npm/publish-local.js"
 import { npmPublishDevVerb } from "./command/npm/publish-dev.js"
 import { npmInstallLocalVerb } from "./command/npm/install-local.js"
-import { pkgBranchVerb } from "./core/pkg/branch.js"
-import { pkgHandoffVerb } from "./core/pkg/handoff.js"
-import { pkgTestVerb } from "./core/pkg/test.js"
 import { devSyncVerb } from "./core/dev/sync.js"
 import { devSyncRunnerVerb } from "./core/dev/sync-runner.js"
 import { devPromoteVerb } from "./core/dev/promote.js"
@@ -236,9 +233,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     dockerBuildVerb,
     dockerUpVerb,
     dockerDownVerb,
-    pkgBranchVerb,
-    pkgHandoffVerb,
-    pkgTestVerb,
     laneStatusVerb,
     laneHooksVerb,
     laneIntoVerb,

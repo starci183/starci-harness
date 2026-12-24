@@ -14,7 +14,6 @@ const CLI = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "main.js")
 
 const REFUSED: readonly (readonly string[])[] = [
     ["slot", "run", "gate", "--wait", "soon", "--", "npm", "ci"],
-    ["pkg", "branch", "none-such"],
     ["lane", "batch"],
 ]
 

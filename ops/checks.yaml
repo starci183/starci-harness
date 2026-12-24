@@ -33,14 +33,6 @@ presets:
       kind: command
       run: "{command}"
       coverage: changed
-  # Run package checks from the harness lane containing the edit.
-  package-specs:
-    summary: the harness runs the package's own typecheck, lint and specs (npm test) in packages/<name> of this app's package edit worktree, each under a heavy-command slot, and they pass
-    behavioural: true
-    args: [package]
-    check:
-      kind: starci
-      args: [pkg, test, "{package}"]
   # A verify task reports a suite; the harness reruns it on the clean checkout and the result's verdict must agree with the exit.
   suite-verdict:
     summary: the harness reruns the suite on the clean checkout and the result's verdict agrees with its exit (0 passed, else failed)

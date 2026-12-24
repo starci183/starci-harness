@@ -66,7 +66,7 @@ What a command may do and call is [contexts/harness/cli.md](../contexts/harness/
   | an output path | `--out <path>`; `--backup-out` is a deploy's second output |
   | a GitHub repository | `--repo <owner/name>` |
   | a git remote | `--remote <name>` |
-  | a justification | `--reason "<text>"`; `--note` is free content (a package handoff) |
+  | a justification | `--reason "<text>"`; `--note` is free content |
   | a status filter | `--status`; `--all` widens a list |
   | a list of values | a repeatable flag or a comma list, both accepted |
   | `app check`'s gates | `--gate <name>`, repeatable; with none every family runs; `--env local|prod` (default `local`) says whether the findings only a local-registry loop causes are report-only or block ([check-cache.md](../contexts/project/check-cache.md) owns the cache flags and the environments); the CLI forwards the arguments to `@starci/hfs` |
@@ -251,7 +251,7 @@ harness never runs.
 
 ### Machine-wide slots
 
-Every lane and heavy command uses the same core.sqlite on the host. The core-store pointer locates this same file for the registry, package handoffs and release notifications. A checkout and its worktrees use the main checkout's .runtime folder. Tests use STARCI_LOCAL_ROOT or their own checkout. The heavy governor's `heavy_slots` (above) and the lane slots of `core/resources/slots.ts` live there, one table each:
+Every lane and heavy command uses the same core.sqlite on the host. The core-store pointer locates this same file for the registry and release notifications. A checkout and its worktrees use the main checkout's .runtime folder. Tests use STARCI_LOCAL_ROOT or their own checkout. The heavy governor's `heavy_slots` (above) and the lane slots of `core/resources/slots.ts` live there, one table each:
 `lane_slots` coordinates the lanes themselves (one gate of a lane at a time, the shared stack, shots, installs; .config.example/slots.yaml: each kind's count, burst,
 free-RAM floor, poll and `warnMinutes`) for `slot take|release|list|run|kill`, `lane gate` (a fresh worktree's install is hard-linked from the per-repository
 install cache, `core/dependencies/shared-install.ts`, and the gate prints its phase timings), `gallery shoot` and `app look`; `slot_events` logs every take, release,
@@ -333,7 +333,7 @@ runs the packages its lockfile names.
 The push gate is
 `judgePush` (`core/deps/push-gate.ts`), run by `app check --push-refs` (the app pre-push hook of
 `@starci/hfs`), `release push`, `release cut` and an executed `app release`.
-Use a [harness lane](../contexts/authority/packages.md) for a package fix and `pkg test <package>` for its checks.
+Use a [harness lane](../contexts/authority/packages.md) for a package fix and the package's own `npm test` for its checks.
 A package build installs only a stale install: one whose npm record (`node_modules/.package-lock.json`, read through a junction too) lacks a package of the lockfile at its locked version (`installSatisfies`), so a worktree that links a cached install builds against it however new its lockfile is. A stale install behind a `node_modules` junction or symlink is refused
 `DEPS_INSTALL_LINKED` before npm changes it (`core/deps/packages.ts`):
 materialize a private install, or unlink the link itself and install that checkout's lockfile, preserving its shared target; a real

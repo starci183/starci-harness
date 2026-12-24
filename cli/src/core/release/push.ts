@@ -1,6 +1,5 @@
 import { loadPolicy, refusalRules } from "../config/policy.js"
 import { judgePush } from "../deps/push-gate.js"
-import { assertMayPushBranch } from "../pkg/edit.js"
 import { exceptSecrets } from "../check/secrets-scan.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureGit, currentBranch, git, nulPaths, isAncestor, refExists, repositoryRoot, resolveSha, trackedChanges } from "../../shared/git.js"
@@ -91,8 +90,6 @@ export const releasePushVerb = defineVerb({
         const root = await repositoryRoot(context.cwd)
         const remote = flags.remote ?? "origin"
         const branch = flags.branch ?? "main"
-        assertMayPushBranch(branch)
-        assertMayPushBranch(await currentBranch(root))
         if ((await currentBranch(root)) !== branch) throw new Refusal("PUSH_NOT_ON_BRANCH", `check out ${branch} first; only ${branch} is pushed`)
         return pushJudged(root, remote, branch, !flags.execute)
     },

@@ -26,9 +26,6 @@ exceptions:
       - hotfix land
       - hotfix status
       - ops reap
-      - pkg branch
-      - pkg handoff
-      - pkg test
       - shape review
       - shape status
       - slot kill

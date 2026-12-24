@@ -20,7 +20,7 @@ The harness stores policy, configuration and runtime state in separate directori
   `cache/`, `local-registry/`, `models/`, `locks/`, `slots/`, `uat/`, `*.log`) — never private configuration or sealed envelopes.
 
 - **Harness state** lives under the runtime root (this checkout, or the folder of an installed `starci-harness`
-  package) in `.runtime/`, git-ignored. `core.sqlite` holds slot reservations, queue events, memory samples, package handoffs, the
+  package) in `.runtime/`, git-ignored. `core.sqlite` holds slot reservations, queue events, memory samples, the
   host registry and release notifications. `projects/<ledger_id>/` holds per-repository data. Keep [lanes](../authority/lanes.md) outside the repository.
   See [worktree safety](../authority/README.md#worktrees) before cleanup.
   `STARCI_LOCAL_ROOT` replaces the whole state base and `STARCI_PROJECTS_ROOT` only `projects/`; under `npx`, whose

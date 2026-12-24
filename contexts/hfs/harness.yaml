@@ -306,14 +306,6 @@ slots:
           [
             exec.ts
           ]
-      - path: cli/src/core/pkg/
-        until: "2027-01-31"
-        owner: the move of cli/src/core
-        why: moves to its place after nivoos v0.0.47, in one lane
-        files:
-          [
-            branch.ts, edit.ts, handoff.ts, test.ts
-          ]
       - path: cli/src/core/quality/
         until: "2027-01-31"
         owner: the move of cli/src/core

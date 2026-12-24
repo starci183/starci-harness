@@ -12,7 +12,7 @@ Fix package defects in the package itself. Use a [tier 1 branch](branch.md) in t
 3. Publish the changed package to the local registry, the one build a branch takes, and install it in the app (below).
 4. Hand the lane and commit to the person responsible for landing it.
 
-For package proof, `starci pkg test <package>` runs the package's typecheck, lint and specs at the package edit.
+For package proof, run the package's own typecheck, lint and specs (`npm test`) in `packages/<name>` of the lane.
 Use the [check tiers](README.md) to decide when to run it. The lane lands on dev, and the [CI train](ci.md)
 promotes and publishes the new version. Update the consumer's pin only for the edited package.
 
