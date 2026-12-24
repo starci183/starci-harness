@@ -1,8 +1,8 @@
 steps:
   - do: "`starci` in an app is `node_modules/.bin/starci` of this worktree; in the harness `node <build>/cli/dist/main.js`, where `<build>` is the worktree `_cli-<sha>` the coordinator
       names (`contexts/lane/worktree/which-cli.yaml`). Once the worktree is gone it is the CLI of the harness checkout"
-  - do: "open each file your table names once more, now that the change stands, and hold the change against it, sentence by sentence: what it asks to do, to prove, to ask or to name.
-      What is not done is done now, or the report names it with its reason"
+  - do: "fill the column `kept` of your table: open each file it names once more, and write for each act of the row where it stands in the change, or `not done` and why
+      (`contexts/every-task/needs.yaml`). What can still be done is done first"
   - do: "commit only your own paths, git hooks on: `git diff --cached --stat` shows them before each commit"
   - do: "the stage drew a screen: `git log --reverse --stat --format=%h origin/<branch>..` shows the canvas in a commit before the first one of that screen's code. It does not: hold the
       code against each frame now, mend what differs, and say in the report that it was coded before it was drawn"
@@ -21,7 +21,7 @@ steps:
       through only with the owner's OK on what dev shows; the pictures of its gallery and the review come after that, a stage of their own (`contexts/media/ui-change/order.yaml`).
       Nothing to see, as after a rename or a text of the documentation: the report says so. Nobody looked: it says `not looked at on dev`"
   - do: "read `ci` in `<lanes>/_land-status/<lane>.json` before the last word. Red: a new stage mends exactly those checks, forward. Not settled: the report says `pending`"
-  - do: "report the sha on dev, the whole table of `contexts/every-task/needs.yaml`, each row with its file and its result so that a reviewer can hold one against the other, where the
-      code went against a truth, what is open and what only the owner can do"
-stopped: "commit what stands, leave the worktree, and report its path, its last commit and what is missing"
+  - do: "report the sha on dev, the whole table of `contexts/every-task/needs.yaml`, each row with its file, its result and its `kept`, none of them empty, where the code went against a
+      truth, what is open and what only the owner can do"
+stopped: "commit what stands, leave the worktree, and report its path, its last commit, the table with each `kept` as far as it goes, and what is missing"
 done: the change stands on dev and was seen to work there, its worktree is gone, and the report names the sha

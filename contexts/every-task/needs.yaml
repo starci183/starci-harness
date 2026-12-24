@@ -1,6 +1,6 @@
 ask: What must I have before I start to make something?
 answer: "One table in your plan, settled before the first edit: a row for each part of the base context, and for every line of `guideline` in the flows you chose. Its columns are the part, what must be known,
-  where you found it, and the result. A line that asks several things gets a row for each. The table goes into your last report, never into a file."
+  where you found it, the result, and `kept`, which stays empty until the end. A line that asks several things gets a row for each. The table goes into your last report, never into a file."
 rows:
   - { when: "it is the business, the repository, a file or how it works today", then: "clear: name the place in the repository (`every-task/base-context`)" }
   - { when: "a truth you opened answers it", then: "a rule: the place is its yaml file, the result every sentence of it that asks something of this change, each as an act:
@@ -12,13 +12,17 @@ rows:
       state: one sentence of a help text changes, no gap, width, colour or state`. Bad: `state: the button does that itself`" }
   - { when: "none, after every place of `every-task/where-to-look`", then: "missing: do not invent it. `missing: stop` asks before any work; `missing: leave` does the rest, leaves that one answer out and names it in the
       report with the question that would close it; no flow, step or drawing is ever left out by it" }
+  - { when: "the hook of the end asks for `kept`", then: "open the file of the row again, and write for each act of its result where it stands: the file and line, the command with its outcome, the question
+      with its answer; or `not done` and why. Good: `order.type.ts:41 the new field, :38 the reason of the old one; its removal: in the report, under open`. Bad: `done`. An act of a later step gets its
+      entry when that step is done; a row that asks nothing gets `-`, once the diff bears it out" }
   - { when: "the line belongs to a stage another agent does later, as the review", then: "settled when that stage starts, by whoever does it; your plan names the stage" }
   - { when: "only the result of one flow shows that another is needed", then: "the lines of that other flow are added when it does, and settled before it begins" }
-  - { when: "the stage has the hook `small`", then: "no table: open the truth of what you change, and name its file and what it says in the report" }
+  - { when: "the stage has the hook `small`", then: "no table: open the truth of what you change, and name its file and what it says in the report, at the end with its `kept`" }
   - { when: "the task is a big one", then: "split it first, one table for each piece: `every-task/improve` or `every-task/build-new`" }
 never:
   - a line of a chosen flow that stands in no row
   - "a folder as the place, its `about.yaml`, which only names what the folder holds and has no `ask`, or a file you did not open: a row is no proof of a reading, what the file says is"
+  - "a last report with an empty `kept`: the work is not finished"
   - "`not touched` because you know it already or because a component takes care of it"
 why: What nobody wrote down looks like freedom to whoever did not look. The answer to a question becomes a truth, so nobody asks twice.
 held: [review]

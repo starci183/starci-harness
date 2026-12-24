@@ -1,13 +1,13 @@
 steps:
   - do: "`starci` is still `node <lanes>/_cli-current/cli/dist/main.js`, not the one of the checkout you edit"
   - do: "read the edit with `git status` and `git diff --stat`: its size, and that nothing of somebody else is in it"
-  - do: "open the truth you went by once more and hold the edit against it, sentence by sentence: what it asks to do, to prove, to ask or to name. What is not done is done now, or the
-      report names it with its reason"
+  - do: "open each truth you went by once more, and write its line `kept`: for each act it asks, where it stands in the edit, or `not done` and why (`contexts/every-task/needs.yaml`).
+      What can still be done is done first"
   - run: starci lane hotfix --message "<what it fixes>" --only <path>      # one --only a path; it lands on dev and restarts what changed
   - do: "refused: the line says why, and the edit is still there. Mend it and run the command again; too large: it moves into a lane as `contexts/lane/worktree/move-edit.yaml` says"
   - do: "see it work on dev. A screen: `starci test look --env <dev unit> --paths <route,...>`, and open the pictures. An operation: call it as its caller does, and read the answer. What
       fails there opens a new stage. Nothing to see, as after a rename or a text of the documentation: the report says so"
-  - do: "report the sha on dev, the truth you went by with what it says, and what you saw. The CI judges after the landing; a red one is mended forward by the next change"
+  - do: "report the sha on dev, each truth you went by with what it says and its `kept`, and what you saw. The CI judges after the landing; a red one is mended forward by the next change"
 stopped: "unless it landed, the edit leaves the dev checkout, but is kept: a patch first, then only your own hunks out, as `contexts/lane/worktree/move-edit.yaml` says.
   The report names the patch and says what is missing"
 done: the hotfix is on dev, dev runs it, and somebody saw it work there
