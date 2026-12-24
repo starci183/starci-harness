@@ -14,7 +14,7 @@ import { cgroupRoomMb, commitFloorHeld } from "./host-floors.js"
 import { HEAVY_PARENTS_ENV, HOST_HELD, coordinatorLabel, withCoordinator, memorySamples, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, physicalCapMb, programOf, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
 import { runtimeConfig } from "../config/runtime-config.js"
 import { withCore } from "../state/store.js"
-import { captureTool } from "../../shared/exec.js"
+import { captureTool, type ToolRun } from "../../shared/exec.js"
 import { corePath } from "../state/ledger.js"
 import { headTurn } from "../host/load.js"
 
@@ -674,7 +674,9 @@ void test("a server that is up books what it takes, so a head its estimate held 
     const stop = new AbortController()
     await stderrOf(async () => {
         // It books 4096 of the 5120 MiB there are, and takes some tens.
-        const serving = governed(on, "build", "npx next dev", state, { server: true }, (held) => captureTool(process.execPath, ["-e", "setInterval(() => undefined, 1000)"], state, { ...held.options, helperSignal: stop.signal })).catch(() => undefined)
+        // A server that idles until the spec stops it; the governed call below books it as the dev server it stands for.
+        const idle = (held: Held): Promise<ToolRun> => captureTool(process.execPath, ["-e", "setInterval(() => undefined, 1000)"], state, { ...held.options, helperSignal: stop.signal })
+        const serving = governed(on, "build", "npx next dev", state, { server: true }, idle).catch(() => undefined)
         await pause(150)
         const head = run(on, "install", "head", order)
         await Promise.race([head, pause(30_000)])
