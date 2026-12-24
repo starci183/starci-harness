@@ -12,7 +12,7 @@ import type { PushTarget } from "../deps/dev-local.js"
  * `app check --level dev` is the FAST level of a landing on dev: the deps gate here (local-registry pins accepted for an app that declares
  * hfs.json deps.devAllowsLocalRegistry), then @starci/hfs's fast families: every static gate (the hfs rules without their heavy parts, the secret scan,
  * format, db, the ui-audit list) and, of the heavy ones, types with its package builds and codegen and the lane's own tests (packages/hfs/cache/gate-cost.mts). `--level full` (the default) is every gate, run once at the main cut: a push
- * of main or a release tag, `release push`, `app release`. One pass per push: a green fast run on a clean tree is remembered by
+ * of main or a release tag, `release promote`, `app release`. One pass per push: a green fast run on a clean tree is remembered by
  * the content of its tree (outside the cache folder), so the pre-push hook of the push that follows `lane gate` finds
  * the same tree judged and does not run it again.
  */
@@ -35,6 +35,15 @@ export const fastTarget = (pushRefs: string | undefined): PushTarget => {
 
 /** The level a push of `target` is judged at: dev when every ref is dev, a lane branch or the repository's integration branch `integration` names (each lands on a dev line), else full. */
 export const levelOfTarget = (target: PushTarget | undefined, integration: readonly string[] = []): CheckLevel => (landsOnDev(target, integration) ? "dev" : "full")
+
+/**
+ * The level a check runs at: `--level` when it is given; else, for a push (`--push-refs`, the pre-push hook), the level of its refs, a push judged as main
+ * (`asMain`) at the full one; else the full one.
+ */
+export const levelOfCheck = (given: string | undefined, pushRefs: string | undefined, integration: readonly string[], asMain: boolean): CheckLevel => {
+    if (given !== undefined || pushRefs === undefined || asMain) return given === "dev" ? "dev" : "full"
+    return levelOfTarget(prePushTarget(pushRefs), integration)
+}
 
 /**
  * The remote refs `git push <args>` updates, as git would read them from the command line: each `src:dst` names dst, a bare `src` itself

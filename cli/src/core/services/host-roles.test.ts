@@ -17,7 +17,7 @@ import type { Observed } from "./host-machine.js"
 import { judgeNeeds, readHostNeeds, requireHostServices, serverOfRecipient, targetOf } from "./host-needs.js"
 import { applyRoles, canonicalService, imageRepository, loadHostRoles, machineServices, placementImages, placementOf, roleService, serviceIds } from "./host-roles.js"
 import type { HostRoles, Placement } from "./host-roles.js"
-import { allMachines, checkPrivate, configDir, importedFields, machineSealedFile, machinesBaseOf, initSettings, readMachines, editSettings, writeMachine } from "./machines.js"
+import { allMachines, checkPrivate, configDir, importedFields, machineSealedFile, machinesBaseOf, readMachines, editSettings, writeMachine } from "./machines.js"
 import type { MachinesRead } from "./machines.js"
 import { loadServer, loadVpsPolicy } from "../infra/policy.js"
 import { loadService } from "../infra/services.js"
@@ -218,7 +218,7 @@ void test("vps add registers a machine in settings.yaml with no question, local 
     assert.throws(() => importedFields({ schema: "starci/vps-server", id: "sv-z", host: "203.0.113.11", sshPort: "ssh" }, "f"), { code: "HOST_IMPORT_INVALID" })
 })
 
-void test("config init initializes a private .config folder, respecting an isolated state root", (t) => {
+void test("the first write makes the private .config folder, respecting an isolated state root", (t) => {
     const dir = withState(t)
     const config = join(dir, ".config")
     const saved = process.env.STARCI_CONFIG_DIR
@@ -228,14 +228,11 @@ void test("config init initializes a private .config folder, respecting an isola
     })
     process.env.STARCI_CONFIG_DIR = join(dir, "other")
     assert.equal(configDir(), config)
-    assert.equal(initSettings(false).target, join(config, "settings.yaml"))
-    assert.equal(existsSync(config), false)
-    assert.equal(initSettings(true).steps.length, 3)
-    assert.ok(existsSync(join(config, "vps")))
-    assert.ok(existsSync(join(config, "vps", "servers")))
     assert.equal(readMachines().file, join(config, "settings.yaml"))
+    assert.equal(existsSync(config), false)
+    editSettings(readMachines().file, ["host"], { diskWarnMb: 27000 })
+    assert.equal(readMachines().exists, true)
     assert.equal(machineSealedFile("box-1"), join(config, "vps", "servers", "box-1.enc.yaml"))
-    assert.deepEqual(initSettings(true).steps, [])
     delete process.env.STARCI_LOCAL_ROOT
     assert.equal(configDir(), join(dir, "other"))
     assert.equal(readMachines().exists, false)
@@ -282,25 +279,19 @@ void test("a lane resolves its main checkout's private configuration beside the 
     assert.equal(machineSealedFile("box-1"), join(main, ".config", "vps", "servers", "box-1.enc.yaml"))
 })
 
-void test("config init preserves existing settings and creates only missing paths", (t) => {
+void test("a write to one key keeps every other setting", (t) => {
     const dir = withState(t)
     const file = join(dir, ".config", "settings.yaml")
     const original = "# machine settings\nschema: starci/machines\nhost: {diskFloorMb: 17000}\nmachines:\n  box-1: {roles: [monitor]}\n"
     mkdirSync(dirname(file))
     writeFileSync(file, original)
-    const dry = initSettings(false)
-    assert.equal(dry.target, file)
-    assert.deepEqual(dry.steps, [`create ${join(dirname(file), "vps")}`, `create ${join(dirname(file), "vps", "servers")}`])
-    assert.doesNotMatch(JSON.stringify(dry), /box-1|17000/u)
-    const done = initSettings(true)
-    assert.deepEqual(done.steps, dry.steps)
-    assert.equal(readFileSync(file, "utf8"), original)
     const current = readMachines()
     assert.equal(current.doc.host?.diskFloorMb, 17000)
     assert.deepEqual(current.doc.machines["box-1"]?.roles, ["monitor"])
     editSettings(current.file, ["host"], { diskWarnMb: 27000 })
     assert.equal(readMachines().doc.host?.diskWarnMb, 27000)
-    assert.deepEqual(initSettings(true).steps, [])
+    assert.deepEqual(readMachines().doc.machines["box-1"]?.roles, ["monitor"])
+    assert.match(readFileSync(file, "utf8"), /^# machine settings/u)
 })
 
 void test("settings are confined to the private folder and the exact machine schema", (t) => {
@@ -308,16 +299,16 @@ void test("settings are confined to the private folder and the exact machine sch
     const other = join(dir, "settings.yaml")
     writeFileSync(other, "schema: starci/machines\nhost: {diskFloorMb: 20000}\n")
     assert.equal(readMachines().exists, false)
-    const current = initSettings(true)
-    const { doc } = readMachines()
+    const { file, doc } = readMachines()
     assert.equal(doc.schema, "starci/machines")
     assert.equal(doc.host, undefined)
     assert.throws(() => readMachines(other), { code: "MACHINES_INVALID" })
     assert.throws(() => { writeMachine(other, "box-1", undefined); }, { code: "MACHINES_INVALID" })
     for (const invalid of ["schema: starci/machines-extra", "machines: {}", "schema: starci/machines\nunknown: true", "schema: [private-value"]) {
-        writeFileSync(current.target, invalid)
-        assert.throws(() => initSettings(true), { code: "MACHINES_INVALID", message: /^(?!.*private-value).+$/u })
-        assert.equal(readFileSync(current.target, "utf8"), invalid)
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, invalid)
+        assert.throws(() => { editSettings(file, ["host"], { diskWarnMb: 27000 }) }, { code: "MACHINES_INVALID", message: /^(?!.*private-value).+$/u })
+        assert.equal(readFileSync(file, "utf8"), invalid)
     }
 })
 
@@ -339,8 +330,7 @@ void test("a linked VPS directory is never used as a private installation direct
     mkdirSync(config)
     mkdirSync(other)
     symlinkSync(other, join(config, "vps"), process.platform === "win32" ? "junction" : "dir")
-    assert.throws(() => initSettings(true), { code: "MACHINES_INVALID" })
-    assert.equal(existsSync(join(config, "settings.yaml")), false)
+    assert.throws(() => configDir(), { code: "MACHINES_INVALID" })
     rmSync(join(config, "vps"), { recursive: true, force: true })
     mkdirSync(join(config, "vps"))
     symlinkSync(other, join(config, "vps", "servers"), process.platform === "win32" ? "junction" : "dir")

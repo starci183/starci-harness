@@ -1,6 +1,6 @@
 import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { sweepDocker, sweepLines } from "../services/docker-janitor.js"
 import { emptyTrash, installTargets, lastActivityMs, laneTrees, liveContext, liveReasons, pruneLine, pruneTree, sizeMb } from "../dependencies/install-janitor.js"
 import type { PrunedTree } from "../dependencies/install-janitor.js"
@@ -31,7 +31,7 @@ export const lanePruneInstallsVerb = defineVerb({
     path: ["lane", "prune-installs"],
     summary: "delete the reinstallable folders (janitor.dirs of .config/lanes.yaml: node_modules, .next, dist, .turbo, and safe-install trash) of every lane worktree of the lanes folder idle at least --idle-hours that nothing holds (no removal lock, no live lock of its lane, no git operation, no process working inside it); links are unlinked first, never deleted through; the worktree, its branch and every tracked file stay; then the Docker sweep of janitor.docker: build cache unused for buildCacheHours (72), dangling images, and unused anonymous volumes (64-hex name, attached to no container) removed batch (50) per docker call, each removal logged in <lanes>/_docker-janitor.log, never a named volume, a container or a tagged image (dry run until --execute, printing what and how many MB)",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/lane-prune-installs",
     flags: {
         "idle-hours": { kind: "string", summary: "take a worktree only when it has not moved for this many hours (default: janitor.idleHours of .config/lanes.yaml)" },

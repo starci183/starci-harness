@@ -8,7 +8,7 @@ import { z } from "zod"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { declaredUnits, resolveUnit, unitSlug } from "../../shared/stack-units.js"
 import { git, mainCheckout } from "../../shared/git.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { coordinate } from "../../shared/heavy/index.js"
 import { heavyRules } from "../../shared/heavy/host.js"
 import { lanesRoot } from "../resources/lanes.js"
@@ -359,7 +359,7 @@ export const testLookVerb = defineVerb({
     path: ["test", "look"],
     summary: "look at the running dev stack with real data (PROJECT-GALLERY-7 step 2b): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/test-look",
     flags: {
         app: { kind: "string", summary: "the app: its hfs.json project or folder name, or its folder (default: the app around the working folder)" },

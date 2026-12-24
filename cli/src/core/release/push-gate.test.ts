@@ -1,4 +1,4 @@
-// What `release push` judges in the harness repository: only a harness checkout is judged, and a dangling anchor refuses the push
+// What `release promote` judges in the harness repository: only a harness checkout is judged, and a dangling anchor refuses the push
 // with PUSH_ANCHORS_RED. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"

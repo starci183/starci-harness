@@ -96,6 +96,14 @@ test('no verb, action or flag is named after migrating or syncing code; the name
   assert.deepEqual(named.sort(), Object.keys(NOT_CODE).sort());
 });
 
+test('--help after a verb prints the lines of that verb alone; an unknown verb gets them all', async (t) => {
+  const world = await app(t, ['world', '--help']);
+  assert.match(world.out, /^starci test world <up\|down\|status> .*\nevery verb: .*\n$/);
+  const release = await app(t, ['release', 'push', '--help']);
+  assert.ok(release.out.trimEnd().split('\n').slice(0, -1).every((text) => text.startsWith('starci app release ')), release.out);
+  assert.equal((await app(t, ['nope', '--help'])).out, (await app(t, ['--help'])).out);
+});
+
 test('the usage is generated from the parser tables: every flag every verb parses appears on that verb\'s lines', async (t) => {
   const { out } = await app(t, ['--help']);
   const { FLAGS: STACK_FLAGS, ACTIONS: STACK_ACTIONS } = await import('../stack/cli.mjs');

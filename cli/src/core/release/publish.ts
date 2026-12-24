@@ -278,7 +278,7 @@ const planOf = async (packages: readonly WorkspacePackage[], ask: PublishQuestio
         }),
     )
 
-/** The rows that are not simply on npm, as a table: what `release push` and `release publish` print (package, version, action, reason). */
+/** The rows that are not simply on npm, as a table: what `release promote` and `release publish` print (package, version, action, reason). */
 export const planTable = (rows: readonly PlanRow[]): string => {
     const shown = rows.filter((row) => row.action !== "published" && row.action !== "private")
     if (shown.length === 0) return "no package to publish; every version is on npm with the content it holds here"
@@ -299,7 +299,7 @@ export const judgeVersions = async (root: string, packages: readonly WorkspacePa
 export const refusedLine = (row: PlanRow): string => `${row.package}@${row.version}: ${row.reason}`
 
 /**
- * The plan judgement of CI's publish step, one function for `release publish` and `release push`: every package's row, the
+ * The plan judgement of CI's publish step, one function for `release publish` and `release promote`: every package's row, the
  * sibling requirements of each due package, the stack pins (each a version npm serves or this run publishes, and no peer range that excludes a pinned or published sibling), and with a base the packages changed since it that are already on npm.
  */
 export const judgePlan = async (root: string, packages: readonly WorkspacePackage[], base: string | undefined, ask: PublishQuestions = askTheWorld(root)): Promise<PlanRow[]> => {
@@ -375,7 +375,7 @@ export const releasePublishVerb = defineVerb({
             await captureGit(["fetch", "--quiet", "origin", "main"], root)
             const head = await resolveSha(root, "HEAD")
             if (!(await refExists(root, "origin/main")) || !(await onMainOrFollowsIt(root, head))) {
-                throw new Refusal("PUBLISH_NOT_ON_REMOTE_MAIN", "push the commit first (starci release push --execute); a published version must come from a commit on main")
+                throw new Refusal("PUBLISH_NOT_ON_REMOTE_MAIN", "push the commit first (starci release promote --execute); a published version must come from a commit on main")
             }
             await requireCiGreen(context, root, "release.publish", head)
             await publishDue(due, all, root, published, flags.tarballs)

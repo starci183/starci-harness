@@ -1,4 +1,4 @@
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { lanesDir } from "../landing/lane-state.js"
@@ -11,7 +11,7 @@ export const laneCiWatchVerb = defineVerb({
     path: ["lane", "ci-watch"],
     summary: "follow the GitHub CI runs of a dev commit a landing pushed (gh run list --commit) until they settle or ciWatch.minutes (45) passes, then write the verdict (green, red, superseded, pending, none, unreadable) into <lanes>/_land-status/_dev-ci/<sha>.json and the ci of each landed lane's status; a red one is printed loudly and sent to ciWatch.notifySession of the local settings (claude -p --resume) when set; a green one of an app starts its automatic release (starci app auto-release: dev's untagged version released through app check --release --execute and app release push --execute). Never reverts or blocks dev. lane gate --land starts it detached after each landing",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/lane-ci-watch",
     flags: {
         sha: { kind: "string", summary: "the dev commit to follow", positional: true },

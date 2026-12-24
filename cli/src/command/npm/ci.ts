@@ -8,7 +8,7 @@ import { EXIT_TIMEOUT } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { TIMED_OUT } from "../../shared/heavy/index.js"
 import type { RunResult } from "../../shared/heavy/index.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { installRoot, ownModules, recoverAside, setAside } from "./detach.js"
 import { assertPrivate, npmPorts } from "./install.js"
 import type { NpmPorts } from "./install.js"
@@ -68,7 +68,7 @@ export const npmCiVerb = defineVerb({
     path: ["npm", "ci"],
     summary: "install the lockfile's packages from scratch: from this host's shared install cache when it holds that lockfile, else npm ci; the old node_modules comes back when it fails; a second install of the same folder waits for the first",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/npm-ci",
     flags: {
         "ignore-scripts": { kind: "boolean", summary: "run no lifecycle script of any package; such an install neither comes from the shared cache nor fills it" },

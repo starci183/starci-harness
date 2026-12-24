@@ -13,7 +13,7 @@ void test("the harness checkout lands with the harness profile, any other reposi
         mkdirSync(join(harness, "cli"), { recursive: true })
         writeFileSync(join(harness, "cli", "package.json"), "{}")
         writeFileSync(join(harness, "hfs.json"), '{ "kind": "runtime" }')
-        assert.equal(profileNameFor(harness, undefined), "harness", "the marker release push and publish-local read")
+        assert.equal(profileNameFor(harness, undefined), "harness", "the marker release promote and publish-local read")
         assert.equal(profileNameFor(app, undefined), "app")
         assert.equal(profileNameFor(app, "harness"), "harness")
         assert.equal(profileNameFor(harness, "app"), "app")

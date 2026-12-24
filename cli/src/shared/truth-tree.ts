@@ -96,7 +96,7 @@ export type VendorData = z.infer<(typeof DATA)["vendor"]>
 
 /**
  * The head of a folder: `holds` is its line in the index, `not` what a reader looks for here and finds elsewhere. `slots` and `files` tie a
- * topic of code/ to hfs/slots.yaml; `families` names the families of the Grammar, each a folder of it.
+ * topic of code/ to hfs/slot/; `families` names the families of the Grammar, each a folder of it.
  */
 const about = z.strictObject({
     holds: words,

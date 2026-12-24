@@ -4657,12 +4657,12 @@ COVERAGE_NEW_CODE_BELOW:
 BRANCH_MAIN_NOT_ON_DEV:
   title: "main moves only to a commit on dev"
   title_vi: "main chỉ được dời tới một commit nằm trên dev"
-  meaning_vi: "Hook pre-push của app đã chặn lần đẩy main: không có nhánh dev, hoặc commit đẩy không nằm trên dev ở máy và trên remote. main là nhánh phát hành: chỉ đi tới một commit đã có trên dev, bằng fast-forward qua starci release push."
+  meaning_vi: "Hook pre-push của app đã chặn lần đẩy main: không có nhánh dev, hoặc commit đẩy không nằm trên dev ở máy và trên remote. main là nhánh phát hành: chỉ đi tới một commit đã có trên dev, bằng fast-forward qua starci app release push."
   causes_vi:
     - "Vi phạm R388: commit trực tiếp trên main."
     - "dev chưa được đẩy, hoặc dev trên remote chưa chứa commit sắp phát hành."
     - "App chưa có nhánh dev."
-  nextStep_vi: "Đưa công việc vào dev và đẩy dev trước, rồi fast-forward main tới dev (git merge --ff-only dev) và chạy starci release push. App chưa có dev thì tạo từ main và đẩy lên."
+  nextStep_vi: "Đưa công việc vào dev và đẩy dev trước, rồi fast-forward main tới dev (git merge --ff-only dev) và chạy starci app release push. App chưa có dev thì tạo từ main và đẩy lên."
   kind: verb-refusal
 
 BRANCH_DEV_NOT_ON_MAIN:
@@ -4681,7 +4681,7 @@ BRANCH_MAIN_NOT_CHECKED_OUT:
   meaning_vi: "Hook pre-push của app đã chặn lần đẩy main vì commit đẩy không phải HEAD đang checkout: starci app check của hook chạy trên cây đang checkout với cổng đầy đủ của main, nên chỉ commit đó mới được đẩy."
   causes_vi:
     - "Vi phạm R388: đẩy một commit khác HEAD tới main (ví dụ git push origin <sha>:main)."
-  nextStep_vi: "Checkout commit cần phát hành (main sau khi fast-forward tới dev) rồi chạy starci release push."
+  nextStep_vi: "Checkout commit cần phát hành (main sau khi fast-forward tới dev) rồi chạy starci app release push."
   kind: verb-refusal
 
 LANE_PUSH_NOT_FAST_FORWARD:
@@ -4849,7 +4849,7 @@ RIGHTS_PUSH_NOT_RELEASE:
     - "Đẩy main không phải fast-forward của main trên remote (force push, rewind hoặc nhánh rẽ)"
     - "Vùng đẩy chứa ứng viên bí mật (tên tệp, dòng và mẫu, không bao giờ giá trị)"
     - "Đẩy thẻ v* không phải thẻ annotated"
-  nextStep_vi: "Gỡ hoặc mã hóa ứng viên bí mật, fetch main rồi đẩy lại bằng starci release push; thẻ thì tạo bằng git tag -a trên commit đã lên main."
+  nextStep_vi: "Gỡ hoặc mã hóa ứng viên bí mật, fetch main rồi đẩy lại bằng starci app release push; thẻ thì tạo bằng git tag -a trên commit đã lên main."
   kind: verb-refusal
 
 SCAN_SMELL:

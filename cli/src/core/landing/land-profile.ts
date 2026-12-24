@@ -46,7 +46,7 @@ export const harnessProfile = (cliMain: string): LandProfile => ({
 
 /**
  * The profile a repository lands with: the one `flag` names (`--profile app|harness`), else the harness when `root` is the harness checkout (the
- * marker `release push` and `starci npm publish-local` read: cli/ and an hfs.json of kind runtime), else an app.
+ * marker `release promote` and `starci npm publish-local` read: cli/ and an hfs.json of kind runtime), else an app.
  */
 export const profileNameFor = (root: string, flag: string | undefined, isHarness: (root: string) => boolean = isHarnessCheckout): LandProfileName => {
     if (flag === "app" || flag === "harness") return flag

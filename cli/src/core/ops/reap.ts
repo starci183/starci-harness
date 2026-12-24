@@ -1,5 +1,5 @@
 import { Refusal } from "../../shared/errors.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { liveReapProbe, reapLines, reapRuns } from "../state/runs.js"
 import { loadLaneRules, lanesRoot } from "../resources/lanes.js"
 import { parseTempMinutes, reapTemp, tempReapLines } from "../worktree/temp-reap.js"
@@ -13,7 +13,7 @@ export const laneReapVerb = defineVerb({
     path: ["lane", "reap"],
     summary: "stop the harness-started runs (lane locks, lane gates, installs, gallery shoots and looks, app checks; recorded in <lanes>/_runs/ with their launchers) whose launcher has been gone longer than reap.graceMinutes of .config/lanes.yaml: the run's whole process tree goes and each stop is logged in <lanes>/_reap.log; a process the harness did not record is never touched (dry run until --execute; an --execute also stamps when an orphan was first seen; --temp also reaps stale scratch entries in the OS temp folder)",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/lane-reap",
     flags: {
         dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)" },

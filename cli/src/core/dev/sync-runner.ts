@@ -6,7 +6,7 @@ import { captureGit, repositoryRoot } from "../../shared/git.js"
 import { captureTool, killPidTree } from "../../shared/exec.js"
 import { declaredProcesses } from "./declared.js"
 import { startRelayed } from "../../shared/relay.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { writeJsonWhole } from "../landing/lane-state.js"
 import { loadDevSettings } from "../services/machines.js"
@@ -380,7 +380,7 @@ export const lanePullRunnerVerb = defineVerb({
     path: ["lane", "pull-runner"],
     summary: "the debounced lane pull of an app's dev checkout: --request marks the checkout as wanting a sync and starts its one runner detached (lane gate --land does this after a landing); the runner waits devSync.debounceSeconds (120 s) with no newer landing, stops the checkout's stray dev servers, syncs once to the newest origin/dev (lane pull --execute: the new tree built first, the api and web swapped last) and writes its status, a failure with its reason; --status prints it",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/lane-pull-runner",
     flags: {
         dir: { kind: "string", summary: "the app's dev checkout (default: the current one)" },

@@ -8,7 +8,7 @@ import { inOrder } from "../../shared/sequential.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import { captureGit, refExists, repositoryRoot } from "../../shared/git.js"
-import { defineVerb, WRITERS } from "../../shared/verb.js"
+import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { listPackages } from "../../shared/workspace.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
 import { installPackage, tail } from "../deps/packages.js"
@@ -428,7 +428,7 @@ export const checkVerb = defineVerb({
     path: ["check"],
     summary: "the harness's own check: --release (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; without it (the FAST level of a landing on dev) it installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/release-gate",
     flags: {
         release: { kind: "boolean", summary: "the release check of the train: every package and the CLI, with lint, tests and CI's light gates" },

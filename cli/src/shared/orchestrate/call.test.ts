@@ -12,7 +12,7 @@ import { doorOn, ownStore, steadyMachine } from "../heavy/virtual-host-fixture.j
 import { STEP_FACTS, orchestrate } from "./index.js"
 import type { CommandStep, StepFacts } from "./index.js"
 import { withCore } from "../state/store.js"
-import { WRITERS } from "../verb.js"
+import { EVERYONE } from "../verb.js"
 import type { AnyVerb, RawFlagValues, VerbContext, VerbResult } from "../verb.js"
 
 const store = ownStore("starci-call-")
@@ -22,7 +22,7 @@ mkdirSync(other)
 
 const seen: { readonly path: string; readonly context: VerbContext; readonly flags: RawFlagValues }[] = []
 const verb = (path: AnyVerb["path"], more: Partial<AnyVerb> = {}, answer: VerbResult<unknown> = { data: path.join(" "), message: "said" }): AnyVerb => ({
-    path, summary: "a verb of the spec", effect: "read", roles: WRITERS, schema: "starci/spec", flags: {}, ...more,
+    path, summary: "a verb of the spec", effect: "read", roles: EVERYONE, schema: "starci/spec", flags: {}, ...more,
     run: (context, flags) => {
         seen.push({ path: path.join(" "), context, flags })
         return Promise.resolve(answer)

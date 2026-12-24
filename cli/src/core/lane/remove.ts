@@ -1,4 +1,4 @@
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { clearMarkersOf } from "../landing/land-cleanup.js"
 import { removeLockOf } from "../worktree/remove-lock.js"
@@ -29,7 +29,7 @@ export const laneRemoveVerb = defineVerb({
     path: ["lane", "remove"],
     summary: "remove a lane worktree safely, the only sanctioned way: refuse a main or unregistered checkout or tracked changes, hold a removal lock the install paths respect, unlink every junction and symlink as a link (never its target), check none remains, then git worktree remove and prune; the branch is kept (dry until --execute)",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/lane-remove",
     flags: {
         worktree: { kind: "string", summary: "the worktree folder to remove (a registered git worktree, not the main checkout)", required: true, positional: true },
