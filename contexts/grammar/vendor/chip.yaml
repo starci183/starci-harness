@@ -17,7 +17,7 @@ data:
           reason: "Core restores HeroUI's neutral chip ink on --default, which Common's warm neutral soft pair replaces"
         - kind: slot
           target: ".chip"
-          reason: "Grammar Badge uses --grammar-radius-pill and sentence-case caption scale (check:type)"
+          reason: "a Badge takes the corner of its family and the sentence-case caption scale (check:type)"
         - kind: style
           target: "Chip.Root:background"
           reason: "EdgeSlotContext Badge straddling a graph node border paints an opaque --surface mask, so the wire does not show through"

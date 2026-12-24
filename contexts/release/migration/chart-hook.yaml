@@ -3,4 +3,4 @@ answer: >-
   In a hook job of the `cli` image: `starci app db adopt --if-pending`, then `starci app db migrate`, both with `--execute` and with
   `STARCI_DB_ARMED=1` in the job's environment.
 held: [DB_NOT_ARMED]
-see: [release/migration/adopt]
+see: [code/be/database/adopt]

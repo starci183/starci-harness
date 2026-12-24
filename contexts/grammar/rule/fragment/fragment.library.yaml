@@ -1,3 +1,6 @@
 ask: Which libraries may an app import only inside a Fragment?
-answer: Motion and graph toolkits. The libraries the Grammar wraps itself live in its optional exts, never in the core.
+answer: >-
+  Motion and graph toolkits, and there only to show the product the `Fragment` names. The app's own motion and graphs are the Grammar's. The
+  libraries the Grammar wraps itself live in its optional exts, never in the core.
 held: [starci-grammar/fragment-only-library]
+see: [grammar/rule/fragment/fragment.use]

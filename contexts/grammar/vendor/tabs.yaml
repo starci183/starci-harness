@@ -4,7 +4,7 @@ data:
   ships: >-
     `primary` is a soft track with a segment that slides under the selected tab, `secondary` a line with a thin indicator. The bar comes out at the height of a button, so it needs no size prop.
   keep:
-    - 'the names: `primary` is the pill, `secondary` the underline'
+    - 'the two names, `primary` and `secondary`; the family draws each'
     - 'the required Indicator'
     - 'panels owned by their tabs'
     - 'the roving keyboard'

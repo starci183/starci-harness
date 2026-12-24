@@ -14,4 +14,4 @@ data:
       overrides:
         - kind: slot
           target: ".card"
-          reason: "Grammar SurfaceCard draws a --border edge with no shadow (BOUNDARY-6, check:type)"
+          reason: "a SurfaceCard draws the one edge of its family, a border, a shadow or an outline (check:type)"
