@@ -1,82 +1,15 @@
-import { spawn } from "node:child_process"
-import { fileURLToPath } from "node:url"
 import { sessionFor } from "../infra/fleet.js"
 import { loadBuildkit } from "../infra/buildkit.js"
-import { componentCommands, componentOf, readScanFacts, scanScript } from "../infra/install.js"
-import type { ComponentCommand, ScanFacts } from "../infra/install.js"
+import { readScanFacts, scanScript } from "../infra/install.js"
+import type { ScanFacts } from "../infra/install.js"
 import { edgeAddressOf } from "../infra/policy.js"
 import { ownerStore } from "../infra/sealed.js"
-import { loadHostRoles } from "../services/host-roles.js"
-import { readMachines } from "../services/machines.js"
 import { headline } from "../../shared/exec.js"
 import { Refusal } from "../../shared/errors.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
-import { EXECUTE, OWNER, pinsOf, READERS, scopeOf, SERVER_ID } from "./shared.js"
+import { pinsOf, READERS, scopeOf, SERVER_ID } from "./shared.js"
 import type { VpsData } from "./shared.js"
-
-/** The CLI entry of this build: a mapped verb runs as its own `starci` process, so it keeps its own refusals, locks and output. */
-const MAIN = fileURLToPath(new URL("../../main.js", import.meta.url))
-
-/** Runs one `starci` command to its end, forwarding its lines as progress; resolves its exit code. */
-const runStarci = (argv: readonly string[], progress: (line: string) => void): Promise<number> =>
-    new Promise((settle) => {
-        progress(`$ starci ${argv.join(" ")}`)
-        const child = spawn(process.execPath, [MAIN, ...argv], { cwd: process.cwd(), env: process.env, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] })
-        const forward = (chunk: Buffer): void => {
-            for (const line of chunk.toString("utf8").split(/\r?\n/)) if (line.trim() !== "") progress(`  ${line}`)
-        }
-        child.stdout.on("data", forward)
-        child.stderr.on("data", forward)
-        child.on("error", () => { settle(1) })
-        child.on("close", (code) => { settle(code ?? 1) })
-    })
-
-const commandLine = (command: ComponentCommand, execute: boolean): string => `starci ${command.argv.join(" ")}${command.local || !execute ? "" : " --execute"}`
-
-/**
- * `starci vps install <component> <id> [--execute]`: installs one component on a managed server through the verbs that already deploy it
- * (core/infra/install.ts componentCommands). The dry run prints the commands and runs the dry run of each remote one that does not wait on
- * a settings.yaml change before it; --execute runs them in order, the settings.yaml write first, and stops at the first that fails.
- */
-export const vpsInstallVerb = defineVerb({
-    path: ["vps", "install"],
-    summary: "`install <component> <id>`: install one component on a managed server through the verbs that already deploy it: docker (vps bootstrap, which adopts an engine already there), k3s (declared, not built: refused), edge [--ip <addr>] (vps edge up, then edge address), monitor (vps monitor up), buildkit [--repo <r>...] (starci.buildkit on in settings.yaml, host up --host, vps build-key add), runners --repo <r>... [--count <n>] [--label <l>...] (ci.gh-runners on with its settings, host up --host); a dry run until --execute, stopping at the first command that fails",
-    effect: "remote",
-    roles: OWNER,
-    schema: "starci/vps-install",
-    flags: {
-        component: { kind: "string", summary: "docker | k3s | edge | monitor | buildkit | runners", required: true, positional: true },
-        id: SERVER_ID,
-        ip: { kind: "string", summary: "edge: the address Traefik answers on beside another web server (ingress.edgeAddress)" },
-        repo: { kind: "list", summary: "buildkit: a repository that builds through it (a build key each); runners: a repository the runners register to; repeatable" },
-        count: { kind: "string", summary: "runners: runners per repository" },
-        label: { kind: "list", summary: "runners: a custom label beside self-hosted, linux and x64; repeatable" },
-        execute: EXECUTE,
-    },
-    run: async (context, flags): Promise<VerbResult<VpsData>> => {
-        const component = componentOf(flags.component)
-        scopeOf(flags.id)
-        const commands = componentCommands(loadHostRoles(), component, flags.id, readMachines().doc.machines[flags.id], { ...(flags.ip === undefined ? {} : { ip: flags.ip }), repos: flags.repo, ...(flags.count === undefined ? {} : { count: flags.count }), labels: flags.label })
-        const lines = [`vps install ${component} ${flags.id}: ${flags.execute ? "executing" : "dry run (add --execute to apply)"}`, ...commands.map((command, index) => `  ${String(index + 1)}. ${commandLine(command, flags.execute)}  (${command.why})`)]
-        const outcomes: { readonly command: string; readonly exitCode: number }[] = []
-        let waits = false
-        for (const command of commands) {
-            if (!flags.execute && (command.local || waits)) {
-                waits ||= command.local
-                continue
-            }
-            const exitCode = await runStarci(flags.execute && !command.local ? [...command.argv, "--execute"] : command.argv, context.progress)
-            outcomes.push({ command: commandLine(command, flags.execute), exitCode })
-            if (exitCode !== 0) {
-                lines.push(`  FAILED: ${commandLine(command, flags.execute)} exited ${String(exitCode)}${flags.execute ? "; the commands after it did not run" : ""}`)
-                return { data: { component, commands, outcomes, execute: flags.execute }, message: lines.join("\n"), exitCode: 1 }
-            }
-        }
-        if (!flags.execute && waits) lines.push("  the dry runs after the settings.yaml change print once it is written (--execute)")
-        return { data: { component, commands, outcomes, execute: flags.execute }, message: lines.join("\n") }
-    },
-})
 
 const factLines = (facts: ScanFacts): string[] => [
     `os ${facts.os}`,

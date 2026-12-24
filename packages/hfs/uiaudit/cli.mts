@@ -1,17 +1,16 @@
-// cli.mts - `starci app uiaudit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]`, `starci app uiaudit cycle <area>/<screen> --reason <why>`,
-// `starci app uiaudit status [--json]` (reached as `starci audit run|cycle`; contexts/project/gallery.md PROJECT-GALLERY-8). The harness itself never calls a model: `run` prepares the round (the shot hashes taken now, the next round written as a
+// cli.mts - `starci app uiaudit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]`, `starci app uiaudit cycle <area>/<screen> --reason <why>`
+// (reached as `starci audit run|cycle`; contexts/project/gallery.md PROJECT-GALLERY-8). The harness itself never calls a model: `run` prepares the round (the shot hashes taken now, the next round written as a
 // skeleton of ten open lenses in the screen's screen.yaml) and prints the brief an auditor agent, a different agent from the builder, reads and fills. The rounds are evidence
 // for later fixes, never a gate (owner, 2026-11-21): no check judges what the auditor wrote. `cycle` closes a cycle into `considered` and opens the next, the lawful way back
-// after round 4. `status` lists every screen with its audit state.
+// after round 4.
 // Exit 0 done, 1 a screen could not be prepared, 2 bad usage.
 import fs from 'node:fs';
 import path from 'node:path';
 import { galleryParams } from '../runtime/scripts/hfs/gallery.mjs';
-import { galleryScreens } from '../runtime/scripts/hfs/rules/gallery.mjs';
 import { cropShots } from '../runtime/scripts/hfs/shot-crops.mjs';
-import { auditBrief, lensesOf, nextCycle, nextRound, parseScreen, SCREEN_FILE, shotsOnDisk, stringifyYaml, MAX_ROUNDS, MIN_ROUNDS, type Audit } from '../runtime/scripts/hfs/screen-yaml.mjs';
+import { auditBrief, nextCycle, nextRound, parseScreen, SCREEN_FILE, shotsOnDisk, stringifyYaml, type Audit } from '../runtime/scripts/hfs/screen-yaml.mjs';
 
-export const USAGE = 'usage: starci audit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>] | starci audit cycle <area>/<screen> --reason <why> | uiaudit status [--json]';
+export const USAGE = 'usage: starci audit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>] | starci audit cycle <area>/<screen> --reason <why>';
 
 /** The laws an auditor holds a screen to: where they live in the repository the harness serves. */
 const LAWS = [
@@ -27,17 +26,12 @@ interface Io { cwd: string; stdout: (text: string) => unknown; stderr: (text: st
 const readText = (file: string): string | null => { try { return fs.readFileSync(file, 'utf8'); } catch { return null; } };
 
 interface RunOptions { action: 'run'; screen: string; builder?: string; auditor?: string; out?: string }
-interface StatusOptions { action: 'status'; json: boolean }
 interface CycleOptions { action: 'cycle'; screen: string; reason: string }
 
 const SCREEN_ID = /^[a-z0-9-]+\/[a-z0-9-]+$/u;
 
-function parseAudit(argv: readonly string[]): RunOptions | StatusOptions | CycleOptions {
+function parseAudit(argv: readonly string[]): RunOptions | CycleOptions {
   const [action, ...rest] = argv;
-  if (action === 'status') {
-    if (rest.some((arg) => arg !== '--json')) throw new Error(USAGE);
-    return { action, json: rest.includes('--json') };
-  }
   if (action === 'cycle') {
     const at = rest.indexOf('--reason');
     const reason = at < 0 ? undefined : rest[at + 1];
@@ -63,44 +57,11 @@ function parseAudit(argv: readonly string[]): RunOptions | StatusOptions | Cycle
   return opts;
 }
 
-/** How one screen stands, for `status`. */
-export type AuditState = 'grandfathered' | 'invalid' | 'pending' | 'open' | 'needs-owner' | 'few-rounds' | 'stale' | 'ok' | 'no-shots';
-
-/** The audit state of one screen: what `uiaudit status` prints. */
-export function stateOf(repoRoot: string, folder: string, id: string): { state: AuditState; detail: string } {
-  const text = readText(path.join(repoRoot, ...folder.split('/'), SCREEN_FILE));
-  if (text === null) return { state: 'invalid', detail: `no ${SCREEN_FILE} (PROJECT-GALLERY-8)` };
-  const parsed = parseScreen(text, id);
-  if (parsed.parseError !== null || parsed.doc.length > 0) return { state: 'invalid', detail: (parsed.parseError ?? parsed.doc[0]) as string };
-  const audit = parsed.value?.['audit'];
-  if (audit === null || audit === undefined) return { state: 'grandfathered', detail: 'audit: null, audited when its code changes' };
-  if (parsed.audit.length > 0) return { state: 'invalid', detail: parsed.audit[0] as string };
-  const a = audit as unknown as Audit;
-  const last = a.rounds.at(-1);
-  const disk = shotsOnDisk(repoRoot, folder);
-  const shots = (parsed.value?.['shots'] ?? {}) as Record<string, { sha256: string | null } | undefined>;
-  if (last === undefined) return { state: 'pending', detail: 'no round yet' };
-  if (lensesOf(last.lenses).some((lens) => last.lenses[lens].notes?.startsWith('auditor: fill this lens'))) return { state: 'pending', detail: `round ${last.n} waits for the auditor` };
-  if (['1440', '390'].some((width) => disk[width] !== undefined && shots[width]?.sha256 !== disk[width])) return { state: 'stale', detail: 'the shots on disk are not the audited ones' };
-  const open = lensesOf(last.lenses).filter((lens) => last.lenses[lens].verdict === 'open');
-  if (open.length > 0) return a.rounds.length >= MAX_ROUNDS ? { state: 'needs-owner', detail: `open after round ${MAX_ROUNDS}: ${open.join(', ')}` } : { state: 'open', detail: `round ${last.n}: ${open.join(', ')}` };
-  if (a.rounds.length < MIN_ROUNDS) return { state: 'few-rounds', detail: `${a.rounds.length} of ${MIN_ROUNDS} rounds` };
-  return { state: 'ok', detail: `${a.rounds.length} rounds, auditor ${a.auditor.agent}` };
-}
-
-/** `starci app uiaudit`: run or status. */
+/** `starci app uiaudit`: run or cycle. */
 export function uiauditMain(argv: string[], { cwd, stdout, stderr }: Io): number {
-  let opts: RunOptions | StatusOptions | CycleOptions;
+  let opts: RunOptions | CycleOptions;
   try { opts = parseAudit(argv); } catch (error) { stderr(`starci audit: ${(error as Error).message}\n`); return 2; }
   const params = galleryParams();
-  if (opts.action === 'status') {
-    const rows = galleryScreens(cwd, params).screens.map(({ area, screen }) => ({ screen: `${area}/${screen}`, ...stateOf(cwd, `${params.pages}/${area}/${screen}`, `${area}/${screen}`) }));
-    if (opts.json) { stdout(`${JSON.stringify({ screens: rows })}\n`); return 0; }
-    const attention = rows.filter((row) => !['grandfathered', 'ok'].includes(row.state));
-    for (const row of attention) stdout(`${row.state.padEnd(13)} ${row.screen}  ${row.detail}\n`);
-    stdout(`ui audit: ${rows.length} screen(s): ${rows.filter((row) => row.state === 'ok').length} audited, ${rows.filter((row) => row.state === 'grandfathered').length} grandfathered, ${attention.length} needing attention\n`);
-    return 0;
-  }
   const folder = `${params.pages}/${opts.screen}`;
   const file = path.join(cwd, ...folder.split('/'), SCREEN_FILE);
   const text = readText(file);

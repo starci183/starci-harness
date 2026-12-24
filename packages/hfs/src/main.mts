@@ -1,7 +1,7 @@
 // The @starci/hfs implementation behind `starci app`: one repository, `<app>/`, with one package.json, lockfile and node_modules
 // at its root and two sides, be/ and fe/, declared by the one hfs.json of kind app. Every verb runs at the app root.
-//   starci app check --release [--execute] [--fresh] [--sha <ref>] [--tag-prefix <prefix>] [--backfill <tag>] [--json]: the release check (release/index.mts;
-//                                            `starci app release gate` is its deprecated spelling): every release row, the L4 record and the tag, reusing the trusted cache
+//   starci app check --release [--execute] [--fresh] [--sha <ref>] [--tag-prefix <prefix>] [--backfill <tag>] [--json]: the release check (release/index.mts):
+//                                            every release row, the L4 record and the tag, reusing the trusted cache
 //   starci app check [--cwd <dir>] [--json] [--gate <hfs|format|db|secrets|wiring|types|lint|test|sonar|uiaudit|build|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--env local|prod] [--level full|dev] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
 //                                            every tracked path has a slot; required files exist; nothing forbidden or
 //                                            tracked-that-must-be-ignored; pins match; every managed file equals its render
@@ -28,7 +28,7 @@
 //                                            local-registry loop causes (failure-codes.yaml `localOnly`) as report-only, prod (the hook, CI, the release gate) blocks on them.
 //                                            Each family prints one diagnosis line (full or diff and why, checked, reused, findings new, known, fixed);
 //                                            progress goes to stderr (--quiet silences it).
-//                                            --level full|dev (default full): full is every gate, the main cut, a push of main, release cut, release push and app release; dev is the
+//                                            --level full|dev (default full): full is every gate, the main cut, a push of main, release push and app release; dev is the
 //                                            FAST level of a landing on dev (cache/fast-level.mts): types with its package builds and codegen, the lane's own tests, db and the design
 //                                            approval, and it prints one line naming what it skips (they run once at the main cut). It takes only --json, --env and --fresh.
 //                                            --coverage-from <lcov> judges a coverage report produced elsewhere (the merge of a sharded unit run) and records nothing.
@@ -172,7 +172,7 @@ import { SECRET_CODES as SECRET_CODE_LIST } from '../cache/hfs-family.mjs';
 import { linterReport, mergeReports, sonarReport, sourceRootsOf, writeReport } from '../lint/sonar.mjs';
 import { stylelintFindings } from '../lint/stylelint-findings.mjs';
 import { ACTIONS as STACK_ACTIONS, FLAGS as STACK_FLAGS, OPERANDS as STACK_OPERANDS, READ_ONLY as STACK_READ_ONLY, REPEAT as STACK_REPEAT, VALUE as STACK_VALUE, stackMain as deployStackMain } from '../stack/cli.mjs';
-import { RELEASE_CHECK_FLAG, RELEASE_FLAGS, releaseCheckMain, releaseMain } from '../release/index.mjs';
+import { RELEASE_CHECK_FLAG, RELEASE_CHECK_FLAGS, RELEASE_FLAGS, releaseCheckMain, releaseMain } from '../release/index.mjs';
 import { SPEC as DB_MIGRATE_FLAGS, dbMigrateMain } from '../db/migrate.mjs';
 import { SPEC as DB_BOOTSTRAP_FLAGS, dbBootstrapMain } from '../db/bootstrap.mjs';
 import { SPEC as DB_POST_CUTOVER_FLAGS, dbPostCutoverMain } from '../db/post-cutover.mjs';
@@ -320,7 +320,7 @@ const VERB_USAGE: Record<string, string[]> = {
     'starci app stack down --env <env> [--execute] [--json]',
     'starci app stack logs --env <env> --service <name> [--lines <n>] [--json]',
   ],
-  release: Object.entries(RELEASE_FLAGS).map(([action, spec]) => line(`starci app release ${action}`, specUsage(spec), action === 'gate' ? '(deprecated: starci app check --release)' : '')),
+  release: Object.entries(RELEASE_FLAGS).map(([action, spec]) => line(`starci app release ${action}`, specUsage(spec))),
   secret: SECRET_VERBS.map((verb: string) => line(`starci app secret ${verb}`, secretUsage(verb))),
   ci: [
     ...Object.entries(CI_COMMANDS).map(([command, options]) => line(`starci app ci ${command}`, command.endsWith(' set') ? '<NAME>' : '',
@@ -332,12 +332,12 @@ const VERB_USAGE: Record<string, string[]> = {
   coverage: COVERAGE_USAGE.replace(/^usage: /, '').split(' | ').map((text) => text.replace(' [--cwd <dir>]', '')),
   audit: [AUDIT_USAGE.replace(/^usage: /, '').replace(' [--cwd <dir>]', '')],
   artifact: ARTIFACT_USAGE.replace(/^usage: /, '').split(' | ').map((text) => text.replace(' [--cwd <dir>]', '')),
-  uiaudit: ['starci app uiaudit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]', 'starci app uiaudit cycle <area>/<screen> --reason <why>', 'starci app uiaudit status [--json]'],
-  shape: ['starci app shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]', 'starci app shape review --all --out <folder> [--builder <model>] [--reviewer <model>]', 'starci app shape status [--json]'],
+  uiaudit: ['starci app uiaudit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]', 'starci app uiaudit cycle <area>/<screen> --reason <why>'],
+  shape: ['starci app shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]', 'starci app shape review --all --out <folder> [--builder <model>] [--reviewer <model>]'],
   draw: ['starci app draw <shot> [--execute] [--redraw] [--json]'],
 };
-// The release check is a form of `check` (release/index.mts releaseCheckMain); `release gate` stays as its deprecated spelling.
-VERB_USAGE.check = [...(VERB_USAGE.check ?? []), line('starci app check --release', specUsage(RELEASE_FLAGS.gate as FlagTable))];
+// The release check is a form of `check` (release/index.mts releaseCheckMain).
+VERB_USAGE.check = [...(VERB_USAGE.check ?? []), line('starci app check --release', specUsage(RELEASE_CHECK_FLAGS as FlagTable))];
 export const USAGE = `${VERBS.flatMap((verb) => VERB_USAGE[verb]).join('\n')}
 every verb: [--cwd <dir>] [--quiet] [--help]
 `;
@@ -1253,7 +1253,7 @@ export function unitArgv(verb: string, argv: readonly string[], cwd: string): st
 function dispatchMain(verb: string, givenArgv: string[], io: AppIo): Promise<number> | number {
   const argv = unitArgv(verb, givenArgv, io.cwd);
 
-  // `check --release` is the release check (formerly `release gate`): its own flags, parsed by the release verb.
+  // `check --release` is the release check : its own flags, parsed by the release verb.
   if (verb === 'check' && argv.includes(RELEASE_CHECK_FLAG)) return releaseCheckMain(argv.filter((arg) => arg !== RELEASE_CHECK_FLAG), io);
   const direct = DIRECT_VERBS.get(verb);
   if (direct) return direct(argv, io);

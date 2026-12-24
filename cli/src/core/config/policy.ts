@@ -9,17 +9,8 @@ import type { RefusalRules } from "../../shared/secrets.js"
 import { runtimeRoot } from "../../shared/state/ledger.js"
 import { ruleBookIds } from "../quality/rule-book.js"
 
-/** The runtime gates the CLI implements: `starci check run` runs those a profile selects, in this order of cost. */
-export const RUNTIME_GATES = ["secrets", "loosening", "canon", "typecheck", "lint"] as const
-
-/** A runtime gate. */
-export type RuntimeGate = (typeof RUNTIME_GATES)[number]
-
-/** The gates CI runs on main after the push; the CLI only names them. */
-export const CI_GATES = ["unit", "build", "sonar-new-code"] as const
-
 /** The actions that can wait for a green CI; deploy.prod is held by `app stack deploy --env prod --execute` (core/app/stack.ts). */
-export const CI_GATED_ACTIONS = ["release.cut", "release.publish", "deploy.prod"] as const
+export const CI_GATED_ACTIONS = ["release.publish", "deploy.prod"] as const
 
 /** An action listed in requireCi. */
 export type CiGatedAction = (typeof CI_GATED_ACTIONS)[number]
@@ -43,50 +34,22 @@ export const LOOSENING_MARKERS = [
 /** One loosening marker. */
 export type LooseningMarker = (typeof LOOSENING_MARKERS)[number]
 
-/** The tools whose config a canon package provides; which file marks a tool's use is code (core/check/canon.ts). */
-export const CANON_TOOLS = ["eslint", "stylelint", "tsconfig", "prettier", "jest"] as const
-
-/** One canon tool. */
-export type CanonTool = (typeof CANON_TOOLS)[number]
-
-const ciGates = z.enum(CI_GATES)
-
-const profileSchema = z.object({
-    summary: z.string().min(1),
-    canon: z.array(z.string().min(1)),
-    runtime: z.array(z.enum(RUNTIME_GATES)).min(1),
-    ci: z.array(ciGates),
-})
-
-/** One profile of quality.yaml: its canon stacks and the gates of each tier. */
-export type Profile = z.infer<typeof profileSchema>
-
 const qualitySchema = z.strictObject({
     schema: z.literal("starci/quality-policy"),
-    runtime: z.object({ stepTimeoutSeconds: z.number().int().positive().max(3600),
-        /** Package folders with no ESLint config, linted by the compiler's unused checks over each of their tsconfigs (core/check/scope.ts compilerLintPackage). */
-        compilerLint: z.array(z.string().min(1)).default([]),
-    }),
     requireCi: z.array(z.enum(CI_GATED_ACTIONS)),
     defaults: z.object({ none: z.string().min(1), app: z.string().min(1), runtime: z.string().min(1) }),
-    profiles: z.record(z.string().min(1), profileSchema),
-    ci: z.partialRecord(ciGates, z.record(z.string(), z.unknown())).optional(),
+    /** Each profile a project may name, with what it is for. */
+    profiles: z.record(z.string().min(1), z.strictObject({ summary: z.string().min(1) })),
+    /** The new-code gate of the harness's own Sonar project, as it is set on the server. */
+    sonarNewCode: z.record(z.string(), z.unknown()),
 }, {
     error: (issue) => issue.code === "unrecognized_keys"
         ? `quality.yaml has no ${issue.keys.map((key) => `\`${key}\``).join(", ")}${issue.keys.includes("gate") ? ": `starci app check` is green only with zero error findings, so there is no gate.errorLimit to set" : ""}`
         : undefined,
 })
 
-/** quality.yaml: the tiers, the profiles and the actions that wait for CI. */
+/** quality.yaml: the profiles, the actions that wait for CI and the harness's own new-code gate. */
 export type QualityPolicy = z.infer<typeof qualitySchema>
-
-const canonSchema = z.object({
-    schema: z.literal("starci/canon-policy"),
-    stacks: z.record(z.string().min(1), z.partialRecord(z.enum(CANON_TOOLS), z.string().regex(/^@[a-z0-9-]+\/[a-z0-9.-]+$/))),
-})
-
-/** canon.yaml: stack -> tool -> canon package name. */
-export type CanonPolicy = z.infer<typeof canonSchema>
 
 // An exception names one literal repository file: a glob or a folder would widen the gate past what was reviewed.
 const literalPath = z
@@ -264,7 +227,6 @@ const refuseUncited = (file: string, profiles: BranchProfilePolicy, optional: Op
 export interface Policy {
     readonly dir: string
     readonly quality: QualityPolicy
-    readonly canon: CanonPolicy
     readonly loosening: LooseningPolicy
     readonly security: SecurityPolicy
 }
@@ -272,7 +234,6 @@ export interface Policy {
 /** The profile a project runs under and why. */
 export interface ProfileChoice {
     readonly name: string
-    readonly profile: Profile
     readonly source: string
 }
 
@@ -288,7 +249,7 @@ export const locateContexts = (): string => {
     return found
 }
 
-/** The contexts/checks/ folder: quality.yaml, canon.yaml, loosening.yaml and security.yaml. */
+/** The contexts/checks/ folder: quality.yaml, loosening.yaml and security.yaml. */
 export const locateChecks = (): string => join(locateContexts(), "checks")
 
 const readYaml = <T>(file: string, schema: z.ZodType<T>): T => {
@@ -334,17 +295,9 @@ const isRuntimeRepository = (repositoryRoot: string, dir: string): boolean => {
     return project !== undefined && sameDir(runtime, project)
 }
 
-const profileProblems = (name: string, profile: QualityPolicy["profiles"][string], canon: CanonPolicy): string[] => {
-    const problems: string[] = []
-    for (const stack of profile.canon) if (!(stack in canon.stacks)) problems.push(`profile ${name} names unknown canon stack ${stack}`)
-    if (profile.canon.length > 0 && !profile.runtime.includes("canon")) problems.push(`profile ${name} names canon stacks but its runtime tier has no canon gate`)
-    return problems
-}
-
-const checkCrossReferences = (dir: string, quality: QualityPolicy, canon: CanonPolicy, security: SecurityPolicy): void => {
+const checkCrossReferences = (dir: string, quality: QualityPolicy, security: SecurityPolicy): void => {
     const problems: string[] = []
     for (const [kind, name] of Object.entries(quality.defaults)) if (!(name in quality.profiles)) problems.push(`defaults.${kind} names unknown profile ${name}`)
-    for (const [name, profile] of Object.entries(quality.profiles)) problems.push(...profileProblems(name, profile, canon))
     for (const name of Object.keys(security.sopsEnvelopes.profiles ?? {})) if (!(name in quality.profiles)) problems.push(`security sopsEnvelopes names unknown profile ${name}`)
     if (problems.length > 0) throw new Refusal("POLICY_INVALID", `${dir}: ${problems.join("; ")}`)
 }
@@ -355,19 +308,18 @@ const checkCrossReferences = (dir: string, quality: QualityPolicy, canon: CanonP
  */
 export const loadPolicy = (repositoryRoot?: string, dir: string = locateChecks()): Policy => {
     const quality = readYaml(join(dir, "quality.yaml"), qualitySchema)
-    const canon = readYaml(join(dir, "canon.yaml"), canonSchema)
     let loosening = readYaml(join(dir, "loosening.yaml"), looseningSchema)
     let security = readYaml(join(dir, "security.yaml"), securitySchema)
     refuseUnqualified(join(dir, "loosening.yaml"), loosening.exceptions)
     refuseUnqualified(join(dir, "security.yaml"), security.exceptions)
     refuseUncited(join(dir, "loosening.yaml"), loosening.branchProfiles, loosening.optionalGates)
-    checkCrossReferences(dir, quality, canon, security)
+    checkCrossReferences(dir, quality, security)
     // The runtime's exceptions name the runtime repository's own files; any other repository (not a worktree of it) starts with none.
     if (repositoryRoot !== undefined && !isRuntimeRepository(repositoryRoot, dir)) {
         loosening = { ...loosening, exceptions: [] }
         security = { ...security, exceptions: [] }
     }
-    return { dir, quality, canon, loosening, security }
+    return { dir, quality, loosening, security }
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null
@@ -379,9 +331,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 export const resolveProfile = (policy: Policy, treeRoot: string | undefined): ProfileChoice => {
     const { profiles, defaults } = policy.quality
     const pick = (name: string, source: string): ProfileChoice => {
-        const profile = profiles[name]
-        if (profile === undefined) throw new Refusal("POLICY_PROFILE_UNKNOWN", `${source} names profile ${name}; profiles: ${Object.keys(profiles).join(", ")}`)
-        return { name, profile, source }
+        if (!Object.hasOwn(profiles, name)) throw new Refusal("POLICY_PROFILE_UNKNOWN", `${source} names profile ${name}; profiles: ${Object.keys(profiles).join(", ")}`)
+        return { name, source }
     }
     const file = treeRoot === undefined ? undefined : join(treeRoot, "hfs.json")
     if (file === undefined || !existsSync(file)) return pick(defaults.none, "default (no hfs.json)")
@@ -397,19 +348,6 @@ export const resolveProfile = (policy: Policy, treeRoot: string | undefined): Pr
         return pick(record.policy, `${file} "policy"`)
     }
     return record.kind === "runtime" ? pick(defaults.runtime, "default (hfs.json kind runtime)") : pick(defaults.app, "default (hfs.json app)")
-}
-
-/** The canon packages of a profile, per tool: every stack it names contributes its package (several when stacks differ). */
-export const canonOf = (policy: Policy, profile: Profile): Readonly<Partial<Record<CanonTool, readonly string[]>>> => {
-    const byTool: Partial<Record<CanonTool, string[]>> = {}
-    for (const stack of profile.canon) {
-        for (const tool of CANON_TOOLS) {
-            const name = policy.canon.stacks[stack]?.[tool]
-            const known = byTool[tool] ?? []
-            if (name !== undefined && !known.includes(name)) byTool[tool] = [...known, name]
-        }
-    }
-    return byTool
 }
 
 /** True when the CLI must never open `file` (repository-relative, forward slashes). */

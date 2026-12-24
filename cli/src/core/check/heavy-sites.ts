@@ -45,7 +45,7 @@ const LIGHT: Readonly<Record<string, string>> = {
     "shared/heavy/host.ts commitShell()": "asks the OS for the free commit; the pool itself waits for it",
     "core/worktree/reap.ts taskkill": "ends processes",
     "core/worktree/worktree.ts process.execPath": "writes the git hooks of a worktree",
-    "core/vps/monitor.ts bash": "a shell of the machine it watches, over ssh",
+    "command/vps/up-monitor.ts bash": "a shell of the machine it watches, over ssh",
     "core/testing/coverage-scope.ts process.execPath": "jest prints its configuration and runs no test",
     "core/services/docker-janitor.ts \"docker\"": "lists and removes what docker left behind; it frees memory and must run on a full host",
     "core/services/host.ts tool": "a service of infra/host/services.yaml, asked, started or stopped: the host's own upkeep must run on a full host",

@@ -1,4 +1,4 @@
-# Written by `starci vps monitor up`: Tempo as one process, blocks on its volume, receiving OTLP from
+# Written by `starci vps up`: Tempo as one process, blocks on its volume, receiving OTLP from
 # Alloy only (no port is published), the compactor deleting blocks older than the retention (components.yaml tempo.retention.hours).
 stream_over_http_enabled: true
 server:

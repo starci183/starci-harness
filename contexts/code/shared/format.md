@@ -13,7 +13,7 @@ computes as Prettier does, `packages/hfs/managed/canon-layout.mts`), so formatti
 R05 drift.
 
 Why: a formatter that decides layout removes a class of review noise; and nothing between the op and the push checks
-format (the runtime tier runs no format gate and the harness commit runs no hook, SHARED-SCRIPTS-4), so an unformatted file first fails
+format (the checks before a push read no format and the harness commit runs no hook, SHARED-SCRIPTS-4), so an unformatted file first fails
 in CI's `format:check`.
 
 ```sh

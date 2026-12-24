@@ -23,7 +23,7 @@ One code change, from an open lane to a removed worktree. What may be edited, la
    `git worktree add <lanes>/<lane> -b lane/<lane> origin/<that branch>`, `starci lane hooks` inside it, and the install
    (`starci npm ci` in each folder you will build).
 4. **Change.** When a reader of the app can see it, follow [references/screen.md](references/screen.md).
-5. **Check while working:** `starci app check` in an app, `starci check run` in the harness. Commit.
+5. **Check while working:** `starci app check` in an app, the package's typecheck, lint and touched specs in the harness. Commit.
 6. **Land:** `starci lane gate --push --land` ([gate and land](../../contexts/authority/lanes.md#gate-and-land)).
 7. **Look on dev** when the change is visible, after the app's dev sync:
    `starci app look --env dev --paths <route,...>` ([PROJECT-GALLERY-7](../../contexts/project/gallery.md#project-gallery-7-a-ui-change-goes-board-first-then-code-then-the-gallery-then-one-review) item 2b).

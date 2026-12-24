@@ -17,7 +17,7 @@ export const ownsCwd = (verb: AnyVerb): boolean => verb.flags.cwd !== undefined
 export const profileOf = (verb: AnyVerb, flags: RawFlagValues): CoordinatorKind | undefined => {
     const key = spellingOf(verb)
     if (key === "lane batch") return "batch"
-    if (["lane gate", "release gate", "app push", "check"].includes(key)) return "gate"
+    if (["lane gate", "app push", "check"].includes(key)) return "gate"
     if (["hotfix land", "dev promote"].includes(key)) return "land"
     // Refused by name (core/slot/run.ts), so it opens no row.
     if (key === "slot run" && flags.kind === "npm") return undefined

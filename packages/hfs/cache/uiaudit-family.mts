@@ -143,7 +143,7 @@ export function uiAuditFindings({ repoRoot, changed, base }: { repoRoot: string;
     if (!changedSet.has(file) && ![...changedSet].some((one) => drawn.some((source) => one === source || one.startsWith(`${source}/`)))) { grandfathered += 1; continue; }
     touched.push(id);
     const { state, detail } = reviewState(doc, shotsOf(path.join(repoRoot, ...path.posix.dirname(file).split('/')), doc));
-    if (state !== 'ok') findings.push(found('UI_REVIEW_DUE', file, `${id} changed: ${detail}. Shoot it and run \`starci shape review ${id}\`; a reviewer that did not build it fills the round (PROJECT-GALLERY-12)`, { local: true }) as CheckFinding);
+    if (state !== 'ok') findings.push(found('UI_REVIEW_DUE', file, `${id} changed: ${detail}. Shoot it and run \`starci shape review ${id}\`; a reviewer that did not build it fills the round (PROJECT-GALLERY-12; what a new Grammar version changed: contexts/update/app/take-grammar-version.md)`, { local: true }) as CheckFinding);
   }
   return { findings, touched, grandfathered, pending: skipped, capped: [...capped] };
 }

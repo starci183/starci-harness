@@ -16,7 +16,7 @@ projects:
   - example-app
 # The server's door under the domain of infra/vps/policy.yaml: tunnel (default) or edge. On an edge server whose Traefik binds an address other
 # than `host` (the host's own web server keeps 80/443 there), `edgeAddress` names it: every edge A record points at it
-# (`starci vps edge address <id> <ip> --execute` checks Traefik binds it and writes it; `vps doctor` flags a mismatch).
+# (`starci vps up <id> --service edge.traefik --ip <ip> --execute` checks Traefik binds it and writes it; `vps doctor` flags a mismatch).
 ingress:
   mode: tunnel
   # edgeAddress: 203.0.113.11
@@ -25,7 +25,7 @@ ingress:
 # Optional: the monitoring components this server turns on or off against their defaults (infra/vps/monitor/components.yaml).
 # monitor:
 #   components: {blackbox: true, tempo: true}
-# Optional: choices for the shared services (infra/vps/services/<name>/components.yaml) this server runs with `starci vps service up`.
+# Optional: choices for the shared services (infra/vps/services/<name>/components.yaml) this server runs with `starci vps up`.
 # A model variant other than the catalog default changes the vector space and forces a full reindex (`up` refuses it without --acknowledge-reindex).
 # services:
 #   embeddings: {components: {gate: true}}

@@ -33,7 +33,7 @@ worktree of the repository links its `node_modules` or `dist` (the root's or a p
 would leave that lane without an install. That lane unlinks the link itself and runs `npm ci`, or is removed first. The branch is kept. A lane that lands with
 `lane gate --push --land` is removed this way by the verb itself once dev is pushed (`--keep` skips it; [lanes.md](lanes.md) "Gate and land" step 5).
 
-Worktrees left behind by landed package branches and retired projects are collected with `starci worktree gc`, a dry run until `--execute`.
+Worktrees left behind by retired projects are collected with `starci worktree gc`, a dry run until `--execute`.
 
 The CLI runs `git worktree add`, `remove` and `prune` one at a time per repository (`cli/src/core/worktree/worktree-turn.ts`), because git fails on a worktree
 folder another git is still writing or deleting. The lock lies in the git common dir and is held only while the git command runs; the lock of a process that is

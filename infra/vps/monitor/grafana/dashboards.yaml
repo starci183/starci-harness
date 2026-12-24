@@ -1,4 +1,4 @@
-# Written by `starci vps monitor up`: the dashboards of the dashboards folder,
+# Written by `starci vps up`: the dashboards of the dashboards folder,
 # provisioned as code; an edit in the UI is not kept (the files are the source).
 apiVersion: 1
 providers:

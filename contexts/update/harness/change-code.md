@@ -14,7 +14,7 @@ The smallest change in the place that owns the behaviour, with its spec and its 
 3. Write the spec that fails without the change, beside the code (CONTRIB-1, CONTRIB-2). The Grammar has none.
 4. Ask who reads what you change: importers, the hooks and workflows that read an exit code or a json field, and older copies on this host ([change-shared-state](change-shared-state.md)). If an app can turn red, read [change-rule](change-rule.md) as well.
 5. Raise each package you changed in the lane's last commit: `package.json`, its lockfile, a `## <version>` section in its CHANGELOG that ends with `App follow-up:`, and its rows in [stack/pins.yaml](../../stack/pins.yaml) and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`.
-6. A file of `infra/` or an image pin describes running machines. Landing it applies nothing: say in your report what still has to be applied, with `starci host up` on this machine or `starci host up --host <id>` on a server. A chart follows [charts/README.md](../../../charts/README.md), an image [images/README.md](../../../images/README.md).
+6. A file of `infra/` or an image pin describes running machines. Landing it applies nothing: say in your report what still has to be applied, with `starci host up` on this machine or `starci vps up <id>` on a server. A chart follows [charts/README.md](../../../charts/README.md), an image [images/README.md](../../../images/README.md).
 7. A workflow runs for the first time after the push. Watch that run and repair it in the next commit (CONTRIB-19).
 
 **Never**

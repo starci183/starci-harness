@@ -14,9 +14,8 @@ existing lint and project check mechanisms. For screens, also run UAT and obtain
 Automated checks can catch a broken transformation or invalid layout before review. UAT covers the rendered
 screen and interactions that those checks cannot observe.
 
-R97 FE_NO_TESTS and R47 BE_TEST_TOPOLOGY enforce placement. The standalone `fe` profile in
-[contexts/checks/quality.yaml](../../checks/quality.yaml) keeps typechecking and lint in the runtime tier and build and Sonar in CI.
-The `be` and combined `app` profiles keep the back-end unit gate.
+R97 FE_NO_TESTS and R47 BE_TEST_TOPOLOGY enforce placement. A front end is typechecked and linted before a push and
+built and read by Sonar in CI; a back end also runs its unit suite there ([contexts/checks/README.md](../../checks/README.md) "Where a gate runs").
 
 ## SHARED-TEST-2 An author tests what it changed and runs only those tests
 

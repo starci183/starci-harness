@@ -450,20 +450,20 @@ them, streams redacted output, and appends an audit record to `.runtime/os-exec.
 Include outside reservations once via `--reserved cpus,memoryGiB,diskGiB`. The plan never deploys or grants access.
 See [Install from one file](../contexts/harness/managed-vps.md#install-from-one-file) for the contract and scope.
 
-`starci host up|status|doctor --host <name>` work on a machine of this host's settings.yaml (`.config/settings.yaml`, never pushed,
+`starci vps up <name>` and `starci host doctor --host <name>` work on a machine of this host's settings.yaml (`.config/settings.yaml`, never pushed,
 written by `starci vps add|set|remove`; `local` always there) and the union of the services its roles turn on
 ([infra/roles.yaml](../infra/roles.yaml): `app-host`, `starci`, `monitor`, `ci`, `edge`, `dev`, `backup`; `cli/src/core/services/host-roles.ts`,
-`machines.ts`, `host-machine.ts`, `core/host/machine.ts`). `status` judges each one running, adopted (found by its image under another
+`machines.ts`, `host-machine.ts`, `core/host/machine.ts`). `host doctor --host` judges each one running, adopted (found by its image under another
 name), partial, missing, unsupported or unbuilt, with its drift, and lists in `--json` `data.endpoints` every served model's endpoints in
-router order (local first). `up` is a dry run that observes the machine; `--execute` adopts (recorded, never redeployed or restarted),
-deploys only what is missing through its deployer (`host up` of infra/host/services.yaml here, `vps service|monitor|ci|ui|edge up` on a server, a
+router order (local first). `vps up` is a dry run that observes the machine; `--execute` adopts (recorded, never redeployed or restarted),
+deploys only what is missing through its deployer (`host up` of infra/host/services.yaml here, its own step on a server, a
 host-compose adapter of `core/services/host-compose.ts`), waits for its health and rolls it back when it never turns healthy (`--no-rollback`
 keeps it), under a local lock and a lock on the server (`HOST_BUSY`); no app stack is touched. `doctor [--host <name>]` (default `local`) is a pure read-only service and embedding-parity probe: it makes one real call per running
 service, compares the embed vectors of every machine serving `starci.embed` (`HOST_EMBED_MISMATCH`), and reports config and image drift
 without changing anything. Codes: `HOST_MACHINE_UNKNOWN`,
 `HOST_MACHINE_EXISTS`, `HOST_MACHINE_LOCAL`, `HOST_ROLE_UNKNOWN`, `HOST_ROLES_EMPTY`, `HOST_SERVICE_UNKNOWN`, `HOST_SERVICE_UNBUILT`,
 `HOST_UNREACHABLE`, `HOST_BUSY`, `HOST_EMBED_MISMATCH`, `HOST_JOB_NO_ROAD`, `HOST_IMPORT_INVALID`, `HOST_SSH_KEY_MISSING`, `MACHINES_INVALID`. `starci host backup [status|run|login]` is the
-role `backup` of this machine: weekly copies of the apps' encrypted database dumps (contexts/harness/managed-vps.md "Backup copies"); `host up --host local
+role `backup` of this machine: weekly copies of the apps' encrypted database dumps (contexts/harness/managed-vps.md "Backup copies"); `vps up local
 --execute` installs its job and removes it once the role is gone. Codes: `BACKUP_ROLE_OFF`, `BACKUP_SETTINGS_INVALID`, `BACKUP_APP_UNKNOWN`, `BACKUP_NOT_READY`,
 `BACKUP_LOGIN_MISSING`, `BACKUP_LOGIN_EMPTY`, `BACKUP_LOGIN_REFUSED`, `BACKUP_FOLDER`. An app
 environment's `hostServices` (contexts/harness/host.md "What an app needs") is judged before `app check --env prod` and `app stack deploy`:

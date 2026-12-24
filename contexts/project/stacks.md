@@ -259,7 +259,7 @@ called. Static analysis and coverage are required: a missing token, an unreachab
 job, never a skip, and the analysis row passes only on the server's quality gate for that analysis, never on the
 scanner's exit code. A shared analysis server the host runs for every project is declared host-owned, and a project
 never copies its Compose files. The app's CI follows the one CI standard, delivered only by the managed templates (R299, R301);
-its thresholds are `sonar-new-code` in [contexts/checks/quality.yaml](../checks/quality.yaml).
+its thresholds are `sonarNewCode` in [contexts/checks/quality.yaml](../checks/quality.yaml).
 
 The connection profile lives in this product's manifest: provider, mode, project keys and public local/hosted URLs.
 A private URL is `host.fromCredential`, referencing a sealed URL key; username and password each have a credential
@@ -520,7 +520,7 @@ Enforced by: `STACK_SEED_COMMAND` and `STACK_SEED_DOOR_REFUSED` carry the tail; 
 ## PROJECT-STACKS-17 Monitoring is the server's, opted into per environment
 
 A Swarm environment that wants metrics, logs, probes, traces or profiles declares `environments.<env>/<stack>.monitoring`. It never runs its own
-Prometheus or Grafana: the server's one shared monitoring stack (`starci vps monitor up`, its components toggled in
+Prometheus or Grafana: the server's one shared monitoring stack (`starci vps up`, its components toggled in
 `infra/vps/monitor/components.yaml`) scrapes and keeps what the block names. An environment without the block renders byte for byte as before.
 The block's fields, the labels and sidecars the render adds, the doors and secrets, and why Consul is not part of it are in
 [monitoring.md](monitoring.md) (held by `HFS_STACKS_SHAPE` and the render's `STACKS_DEPLOY_CONFIG_INVALID`).
@@ -528,7 +528,7 @@ The block's fields, the labels and sidecars the render adds, the doors and secre
 ## PROJECT-STACKS-21 Shared services are the server's, opted into per environment
 
 A Swarm environment that calls a service the server shares (the embeddings server first) declares `environments.<env>/<stack>.services`. It never
-runs its own copy: the server's one stack of that service (`starci vps service up <id> --service <name>`, infra/vps/services/<name>/) serves
+runs its own copy: the server's one stack of that service (`starci vps up <id> --service <name>`, infra/vps/services/<name>/) serves
 every opted-in environment, and the render joins each consumer to the service's network, sets its URL and grants the sealed key the service's
 gate checks. An environment without the block renders byte for byte as before. A grant source declared `required: false`, and an opt-in not
 marked required, renders without its key while the member is not sealed yet (`STACKS_SEALED_MEMBER_PENDING`, report only), so the declaration

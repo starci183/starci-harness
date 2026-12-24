@@ -109,7 +109,6 @@ test('a record written before its code is valid and planned; once it has a pictu
   const invalid = (root: string): string => shapeFindings(root, galleryParams()).filter(({ code }) => code === 'HFS_APP_GALLERY_SHAPE_INVALID').map(({ message }) => message).join();
   const root = repo(t, { [`${HOURS}/shape.yaml`]: PLANNED.replace('at: /branch', 'with: [fe/apps/app/src/components/blocks/Week]\nat: /branch') });
   assert.equal(invalid(root), '');
-  assert.match(run(root, 'status').out, /^planned +pages\/BranchHours  its code is not there yet\nshapes: 2 record\(s\): 0 reviewed, 1 not reviewed yet, 1 planned, 0 needing attention/mu);
   const all = run(root, 'review', '--all', '--out', 'briefs', ...MODELS);
   assert.deepEqual([all.code, /1 brief\(s\).*0 not ready, 1 planned/u.test(all.out)], [0, true], all.out);
   fs.writeFileSync(path.join(root, HOURS, 'quiet.390.png'), 'x');
@@ -118,7 +117,7 @@ test('a record written before its code is valid and planned; once it has a pictu
   assert.match(invalid(repo(t, { [`${HOURS}/shape.yaml`]: PLANNED.replace('review: null', review) })), /page\.tsx does not exist/u);
   const built = repo(t, { [`${HOURS}/shape.yaml`]: PLANNED, 'fe/apps/app/src/app/branch/hours/page.tsx': '' });
   assert.equal(invalid(built), '');
-  assert.doesNotMatch(run(built, 'status').out, /planned/u);
+  assert.doesNotMatch(run(built, 'review', '--all', '--out', 'briefs', ...MODELS).out, /planned/u);
 });
 
 test('the thinking is read by people: a value of another type breaks no record', () => {
@@ -130,20 +129,18 @@ test('the thinking is read by people: a value of another type breaks no record',
   assert.match(page('leads: holiday }', 'lead: holiday }'), /unknown keys lead/u, 'a typo is still named');
 });
 
-test('a pick is never held beside the code: status and the brief suggest nothing', (t) => {
+test('a pick is never held beside the code: the brief suggests nothing', (t) => {
   const root = repo(t, { [FILE]: YAML.replace('{title: Công cụ}', '{title: Công cụ, pick: "select.choose.role:words"}') });
-  assert.equal(run(root, 'status').out, 'shapes: 1 record(s): 0 reviewed, 1 not reviewed yet, 0 needing attention\n');
   const brief = run(root, 'review', 'blocks/Use', ...MODELS);
   assert.equal(brief.code, 0, brief.err);
   assert.doesNotMatch(brief.out, /Picked and drawn|suggested/u);
 });
 
-test('a proposal for a law stays in the review from round to round and is listed with its picture', (t) => {
+test('a proposal for a law stays in the review from round to round with its picture', (t) => {
   const with_ = (proposals: string): string => YAML.replace('review: null', `review: {builder: a, reviewer: b, proposals: ${proposals}, rounds: [{n: 1, at: "2026-12-23T00:00:00.000Z", shots: {}, findings: []}]}`);
   const root = repo(t, { [FILE]: with_('[{picture: main.390, says: Hai hàng nút sát nhau trông nặng}]') });
-  assert.match(run(root, 'status', '--proposals').out, /blocks\/Use\/main\.390\.png  Hai hàng nút sát nhau trông nặng\nshapes: 1 proposal/u);
   assert.equal(run(root, 'review', 'blocks/Use').code, 0);
-  assert.match(run(root, 'status', '--proposals').out, /1 proposal/u);
+  assert.match(fs.readFileSync(path.join(root, FILE), 'utf8'), /proposals:\s+- picture: main\.390\s+says: Hai hàng nút sát nhau trông nặng/u);
   assert.match(run(repo(t, { [FILE]: with_('[{says: x}]') }), 'review', 'blocks/Use').err, /review\.proposals is not a list/u);
 });
 

@@ -7,7 +7,7 @@ proxy ([harness/managed-vps.md](../harness/managed-vps.md)). An app unit opts in
 
 ## PROJECT-MONITORING-1 One stack per server, every component a toggle
 
-`starci vps monitor up <id>` deploys the stack from `infra/vps/monitor/components.yaml`. Each component has its own entry:
+`starci vps up <id>` deploys the stack from `infra/vps/monitor/components.yaml`. Each component has its own entry:
 
 - its `default` (whether it runs when nothing else is said);
 - its image, pinned by `repo:tag@sha256` in [stack/pins.yaml](../stack/pins.yaml);
@@ -15,8 +15,7 @@ proxy ([harness/managed-vps.md](../harness/managed-vps.md)). An app unit opts in
 - its own `update_config` (`failure_action: rollback`) and `rollback_config` (`failure_action: pause`, the only other value Docker takes there);
 - its retention.
 
-A server's file (`.config/vps/servers/<id>.yaml`, gitignored) turns components on or off with `monitor: {components: {tempo: true, cadvisor: false}}`. `--with <component>` and
-`--without <component>` change one run. The plan refuses a component whose `requires` are off (`VPS_MONITOR_REQUIRES`).
+A server's file (`.config/vps/servers/<id>.yaml`, gitignored) turns components on or off with `monitor: {components: {tempo: true, cadvisor: false}}`. The plan refuses a component whose `requires` are off (`VPS_MONITOR_REQUIRES`).
 
 The stack file and the config files are built from the components that run. Each component adds its own pieces:
 
@@ -113,7 +112,7 @@ A docker-compose environment declares no monitoring block.
   keeps its own login: anonymous access, sign-up and basic auth are off. Put a Cloudflare Access application in front of it, as for the UI.
   Consul (`consul-<id>`), Uptime Kuma (`status-<id>`) and GlitchTip (`errors-<id>`) answer the same way when they are on.
 - **Secrets are sealed only.** The Grafana admin password and GlitchTip's database password and secret key are generated on the first
-  `monitor up --execute` and sealed to the owner key in `.config/vps/servers/<id>.enc.yaml` (`monitorGrafanaAdminPassword`,
+  `vps up --execute` and sealed to the owner key in `.config/vps/servers/<id>.enc.yaml` (`monitorGrafanaAdminPassword`,
   `monitorGlitchtipDbPassword`, `monitorGlitchtipSecretKey`). `sops -d` shows them to the owner. Each reaches the server only on the step's
   stdin and becomes a Swarm secret named by its hash. The containers read them by file (`GF_SECURITY_ADMIN_PASSWORD__FILE`,
   `bot_token_file`, `POSTGRES_PASSWORD_FILE`). Grafana reads its admin password only when its database is first made; to rotate it later,
@@ -128,12 +127,12 @@ A docker-compose environment declares no monitoring block.
     pg_stat_statements, which the sidecar does not turn on yet), RedisDown and RedisMemoryNearMax (90% of maxmemory), from the exporter sidecars;
   - EdgeErrorRate: over 2% 5xx for one edge service for 5 minutes, once it serves more than 3 requests a minute. The edge Traefik serves its
     metrics on an entrypoint `:8082` published on no port; Prometheus joins the edge network and scrapes `tasks.<edge stack>_proxy:8082`. A
-    running edge picks the entrypoint up on its next `starci vps edge up`;
+    running edge picks the entrypoint up on its next `starci vps up`;
   - with blackbox: ProbeFailed (2 minutes) and CertificateExpiresSoon (under 14 days).
 
 ## PROJECT-MONITORING-4 Dev parity
 
-`starci vps monitor up --local --execute` runs the same components on this machine's swarm: `docker swarm init` first, and the scripts
+`starci vps up local --service monitor.prometheus --execute` runs the default components on this machine's swarm: `docker swarm init` first, and the scripts
 run in Git for Windows' bash. Differences from a server:
 
 - the doors are published on `localPort` (Grafana on `http://localhost:3300`), and the `edge` network is left out;
@@ -167,7 +166,7 @@ environments:
   (the bot is then named without its username).
 - **Legacy: a sealed chat.** A member that holds `ALERTS_TELEGRAM_CHAT_ID` still names the chat itself, and wins over `owner`.
   `starci app alerts discover-chat --env <env> [--chat <id>]` seals it from the bot's updates; it needs an identity here that opens the member.
-- **The routes.** `vps monitor up <id>` reads the apps of the server's `projects`: their checkouts registered with this harness, or
+- **The routes.** `vps up <id>` reads the apps of the server's `projects`: their checkouts registered with this harness, or
   `--app <dir>`. An environment whose `deploy.remote.serverRecipient` is this server's key (packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml), whose member holds the
   token (read from the sops envelope's plain key names) and that names its `owner` (or seals the chat) has a bot ready. A bot known by its
   owner alone is routed through the monitor bot, which learns the chat; with the monitor bot off on that server it is held by name
@@ -181,7 +180,7 @@ environments:
   step, naming which.
 - **Held, never refused.** With no bot ready, the stack still comes up with every alert behind `held`, and the run prints one line naming
   each app (or environment) that lacks a bot and why. `starci host doctor --host <name>` reports the same as `monitor.alert-bots`, a warning.
-  A later `monitor up` with a bot rewires the receiver. A missing chat id never holds an environment that names its owner.
+  A later `vps up` with a bot rewires the receiver. A missing chat id never holds an environment that names its owner.
 
 ## PROJECT-MONITORING-6 The monitor bot: commands and alerts with buttons
 
@@ -190,9 +189,8 @@ image (`monitor-bot-node` in [stack/pins.yaml](../stack/pins.yaml)). Its code is
 by the CLI build and shipped as swarm configs mounted under `/app`. It uses Node's built-ins only, so no image is built and no package
 is installed. It runs read-only as uid 1000 and stops first on an update, because two pollers of one token conflict.
 
-- **When it runs.** Its default is `alert-bots`: `vps monitor up` turns it on when an app on the server has a bot ready
-  (PROJECT-MONITORING-5). The server file's `monitor.components` or `--with/--without monitor-bot` overrides that. `host up` never forces it
-  on. In infra/roles.yaml, `monitor.bot` is off by default; with `+monitor.bot`, host doctor judges it on a machine.
+- **When it runs.** Its default is `alert-bots`: `vps up` turns it on when an app on the server has a bot ready
+  (PROJECT-MONITORING-5). The server file's `monitor.components` overrides that. In infra/roles.yaml, `monitor.bot` is off by default; with `+monitor.bot`, host doctor judges it on a machine.
 - **Two ways.**
   - It long-polls each app's bot, with no public webhook. Bots that share a token are polled once. A second project on the same token
     posts its alerts but answers no command.

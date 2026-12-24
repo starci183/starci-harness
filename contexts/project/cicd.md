@@ -382,7 +382,7 @@ step, on the harness host where `gh` is signed in:
 
 1. Once per server: `starci vps bootstrap <name> --execute` (Docker's repository and pin) and `starci vps set <name> --roles +ci`.
 2. `starci vps set <name> --setting ci.gh-runners.repos=<owner>/<repo>` (and `ci.gh-runners.count=<n>`, `ci.gh-runners.labels=<labels>` when the
-   defaults, 6 runners and `[starci]`, do not fit), then `starci host up --host <name> --execute`: it registers `<name>-1` .. `<name>-<n>` with a
+   defaults, 6 runners and `[starci]`, do not fit), then `starci vps up <name> --execute`: it registers `<name>-1` .. `<name>-<n>` with a
    registration token read at that moment and handed over ssh on stdin, never printed or stored, and starts each as a user unit.
 3. `starci host doctor --host <name>`: GitHub lists every runner online with `self-hosted`, `linux`, `x64` and the labels.
 4. Switch (`use: variable`): `gh variable set STARCI_CI_RUNNER --repo <owner>/<repo> --body self-hosted`; back with `--body github`. A job that asks
@@ -745,7 +745,7 @@ running local gate (the new gate prints `superseded by <sha>`).
   URGENT record (the role, the reason, each check's verdict, the commit); a tag pushed by hand carries none, and a record is
   never written by hand. It builds and pushes the images on the operator's machine before the transport reaches the server
   and deploys their digests. `app check`, lint and the tests wait for the back-fill. The record satisfies `requireCi` for
-  `deploy.prod` and `release.cut` when the caller passes `--urgent`; the floor still runs and refuses with its own code when
+  `deploy.prod` when the caller passes `--urgent`; the floor still runs and refuses with its own code when
   a step fails: the rollback target, then the deploy's own database phases (Database migrations below) with a fresh
   encrypted backup taken always, made, receipted and test-decrypted on the manager for a `stack` database (or, on an
   empty database or under `--first-start`, the first start: the proof that the database is empty, every migration and the

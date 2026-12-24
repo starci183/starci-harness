@@ -74,7 +74,7 @@ const install = z.discriminatedUnion("by", [
     z.strictObject({ by: z.literal("manifest"), version: z.string(), /** The namespaces its manifests make (judged as its own, never as strangers). */ namespaces: z.array(z.string().regex(ID)).optional(), manifests: z.array(z.strictObject({ url: z.url(), sha256: z.string().regex(/^[0-9a-f]{64}$/) })).min(1) }),
     /** An entry with fields of its own kind (the zot registry, the GitHub runner plus BuildKit). */
     z.strictObject({ by: z.literal("provider"), kind: z.enum(["registry", "runner"]) }),
-    /** A component of a stack another verb owns (`starci vps monitor up`, `starci vps ci up`): adopted and judged, never deployed here. */
+    /** A component of a stack another verb owns (the monitoring and CI steps of `starci vps up`): adopted and judged, never deployed here. */
     z.strictObject({ by: z.literal("owner-verb"), verb: z.string().min(1), stack: z.string().regex(ID), service: z.string().regex(ID), image: z.strictObject({ image: z.string().min(1), pin: z.string().regex(PIN) }).optional(), toggle: z.string().min(1) }),
     /** Nothing to install: the harness's own practice (its own apply verb, the owner's sealed secrets). */
     z.strictObject({ by: z.literal("builtin"), note: z.string().min(1) }),

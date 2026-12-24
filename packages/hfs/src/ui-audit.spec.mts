@@ -283,7 +283,7 @@ test(`R395 reads screen.yaml, flags an invalid one and the route coverage counts
   assert.ok(!legacy.includes('HFS_APP_GALLERY_EXPLAIN_MISSING') && !legacy.includes('HFS_APP_GALLERY_ROUTE_MISSING'), legacy.join(','));
 });
 
-test(`audit run records the shots and writes ten open lenses; status lists it`, (t) => {
+test(`audit run records the shots and writes ten open lenses`, (t) => {
   const { root } = app(t, screen({ audit: null }));
   write(root, `${FOLDER}/1440.png`, 'x');
   write(root, `${FOLDER}/390.png`, 'y');
@@ -293,9 +293,6 @@ test(`audit run records the shots and writes ten open lenses; status lists it`, 
   const written = fs.readFileSync(path.join(root, FOLDER, 'screen.yaml'), 'utf8');
   assert.match(written, new RegExp(sha('x')));
   for (const lens of LENSES) assert.match(written, new RegExp(`${lens}:`));
-  const status = io(root);
-  uiauditMain(['status'], status.io);
-  assert.match(status.out.join(''), /pending\s+customers\/list/);
   const noShots = io(root);
   fs.rmSync(path.join(root, FOLDER, '390.png'));
   assert.equal(uiauditMain(['run', 'customers/list'], noShots.io), 2);

@@ -39,8 +39,7 @@ For a lane, a lead, an app session and CI alike:
 
 `starci app check` is the one check command, and the release is its `--release` form: `starci app check --release [--execute] [--fresh]` runs every row of the
 release on a clean HEAD (the `app-check` row, the CI evidence for the sha, the cache-verify trust, the npm-only pins and locks, the prod stack render, the tag
-preconditions), then with `--execute` writes the L4 record and the annotated tag. `starci app release gate` is its deprecated spelling: it prints
-`renamed: use starci app check --release` and runs the same check with the same flags.
+preconditions), then with `--execute` writes the L4 record and the annotated tag.
 
 An executed cut (not a back-fill) first warms the cache it judges, so no cache record ever needs a lane of its own: when HEAD is dev's tip it runs the warm round of
 `app push` (`app check --env prod --level full`, the records it wrote committed as their own commit, again until a run writes nothing) and pushes that cache commit to

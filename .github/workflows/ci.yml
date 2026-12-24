@@ -279,7 +279,7 @@ jobs:
         with:
           # Sonar reads the history to find new code.
           fetch-depth: 0
-      - name: Sonar (new-code gate, contexts/checks/quality.yaml ci.sonar-new-code)
+      - name: Sonar (new-code gate, contexts/checks/quality.yaml sonarNewCode)
         uses: SonarSource/sonarqube-scan-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

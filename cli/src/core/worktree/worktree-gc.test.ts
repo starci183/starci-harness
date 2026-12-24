@@ -64,12 +64,11 @@ const linked = (root: string, base: string, name: string): string => {
     return path
 }
 
-void test("a repository collection cannot remove another repository's landed package or retired worktree", async (t) => {
+void test("a repository collection cannot remove another repository's worktree or its retired one", async (t) => {
     const { base, a, b, c } = fixture(t)
     const packageTree = linked(b, base, "package-b")
     const retiredTree = linked(c, join(projectDir(c), "worktrees"), "retired-c")
     const machine = openCore()
-    machine.prepare("INSERT INTO package_handoffs (branch,head,harness,worktree,app,packages,urgent,at) VALUES (?,?,?,?,?,'[]',0,CURRENT_TIMESTAMP)").run("package-b", git(b, "rev-parse", "HEAD"), b, packageTree, a)
     machine.prepare("UPDATE ledgers SET state = 'retired' WHERE repo_root = ?").run(c)
     machine.close()
     assert.deepEqual(await worktreeGc(a, true), [])

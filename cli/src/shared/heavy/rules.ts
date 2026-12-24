@@ -56,7 +56,6 @@ export const heavySchema = z.strictObject({
     timeoutMinutes: z.partialRecord(z.enum(RUN_KINDS), z.number().positive()),
     timeoutMinutesPer1000Files: z.partialRecord(z.enum(RUN_KINDS), z.number().positive()),
     bootProofTimeoutSeconds: z.number().int().positive(),
-    scannerCpuPercent: z.number().positive(),
     bytesPerLine: z.number().positive(),
     /** Source-size costs, for the `sourceEstimateMb` of a sample only: no booking reads them. */
     workload: z.partialRecord(z.enum(FIXED_KINDS), costSchema),
@@ -97,7 +96,6 @@ export const heavyDefaults = {
     timeoutMinutes: { install: 15, tsc: 10, eslint: 10 },
     timeoutMinutesPer1000Files: { eslint: 5 },
     bootProofTimeoutSeconds: 300,
-    scannerCpuPercent: 50,
     bytesPerLine: 52,
     workload: {
         eslint: { baseMb: 4096, perFileMb: 0.75, perKlocMb: 8 },

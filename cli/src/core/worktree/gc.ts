@@ -3,10 +3,10 @@ import { formatTable } from "../../shared/output.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
 
-/** Collect landed package edits and retired project checkouts, or exclusively the paths selected for review. */
+/** Collect retired project checkouts, or exclusively the paths selected for review. */
 export const worktreeGcVerb = defineVerb({
     path: ["worktree", "gc"],
-    summary: "collect landed package and retired project worktrees or exclusively selected --path checkouts; preserve Git work and refs, quarantine proven project remnants whole, and block selected live, primary, caller or foreign folders (dry until --execute)",
+    summary: "collect retired project worktrees or exclusively selected --path checkouts; preserve Git work and refs, quarantine proven project remnants whole, and block selected live, primary, caller or foreign folders (dry until --execute)",
     effect: "local-write",
     roles: ["owner", "debug", "agent"],
     schema: "starci/worktree-gc",

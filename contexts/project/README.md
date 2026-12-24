@@ -48,7 +48,7 @@ are two tasks.
 | edition | `edition`: an app has one edition, and any value is ignored with the warning HFS_EDITION_DEPRECATED (R212) | nothing, [production.md](production.md) |
 | grammar | `sides.fe.grammar` | which grammar package and grammar lint the front end composes ([grammars](../grammar/README.md)) |
 | docs sites | `docs.sites`, each `{ name, stack, locales, defaultLocale }` | the developer documentation sites at `docs/<site>/`, built with Nextra or Docusaurus in Vietnamese and English ([docs.md](docs.md), R452) |
-| policy profile | `policy` | which canon stacks and gates run ([lint.md](lint.md); profiles and defaults are [contexts/checks/quality.yaml](../checks/quality.yaml)) |
+| policy profile | `policy` | whether the tree may track sealed envelopes ([contexts/checks/README.md](../checks/README.md) "Where a gate runs") |
 
 A profile left undeclared takes the default of its kind, so a side repository that is only `be` or only `fe`
 declares `"policy": "be"` or `"policy": "fe"`; the key is `policy`, and any other spelling is not read.

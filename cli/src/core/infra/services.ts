@@ -12,7 +12,7 @@ import type { VpsPlan } from "./plan.js"
 import { shellQuote } from "./ssh.js"
 
 /**
- * The opt-in shared services of a managed VPS (`starci vps service up|status|down|grant <id> --service <name>`, contexts/project/shared-services.md).
+ * The opt-in shared services of a managed VPS (`starci vps up|down|doctor|grant <id> --service <name>`, contexts/project/shared-services.md).
  * Each is one catalog entry, infra/vps/services/<name>/components.yaml: one stack per server, its components toggled like the monitoring stack's,
  * its images pinned by digest, its limits, reservations, rollouts and retention its own, and what it needs from the box declared so `up` can
  * refuse a service that does not fit. A service with a `model` pins the model by digest; a variant other than the default is an explicit choice
@@ -239,7 +239,7 @@ export const renderService = (service: SharedService, selected: readonly string[
         ...(model === null ? {} : { "model.name": model.variant.name, "model.digest": model.variant.digest, "model.id": model.variant.digest.slice(0, 12), "model.manifest": manifestPath(model.variant.name) }),
     }
     const tokensOf = (component: ServiceComponent): Record<string, string> => ({ ...base, ...Object.fromEntries(Object.entries(component.retention).map(([key, value]) => [`retention.${key}`, String(value)])) })
-    const header = `# Written by \`starci vps service up\` for the service ${service.name}; a later edit is overwritten.\n`
+    const header = `# Written by \`starci vps up\` for the service ${service.name}; a later edit is overwritten.\n`
     const files: Record<string, string> = {}
     const configs: Record<string, { file: string; name: string }> = {}
     const services: Record<string, unknown> = {}
@@ -308,13 +308,13 @@ export const serviceImages = (service: SharedService, selected: readonly string[
 /** The secret a service step reads from its environment: the gate's key. */
 export const SERVICE_KEY = "SERVICE_KEY" as const
 
-const noSwarm = (target: ServiceTarget): string => `[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run ${target.kind === "local" ? "docker swarm init" : "starci vps swarm init"} first" >&2; exit 7; }`
+const noSwarm = (target: ServiceTarget): string => `[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run ${target.kind === "local" ? "docker swarm init" : "starci vps up"} first" >&2; exit 7; }`
 
-/** The files `vps service up` writes under `base` before it redeploys (its `cmp -s` of each), for the read-only config drift of `host up --host`. */
+/** The files `vps up` writes under `base` before it redeploys (its `cmp -s` of each), for the read-only config drift of `vps up`. */
 export const serviceDesiredFiles = (service: SharedService, render: ServiceRender, base: string): DesiredFile[] => Object.entries(render.files).map(([rel, content]) => ({ path: `${base}/${rel}`, label: `${service.name}/${rel}`, content }))
 
 /**
- * `vps service up`: the shared network, the key as a swarm secret named by its hash, the files and the stack, deployed again only when a file or
+ * `vps up`: the shared network, the key as a swarm secret named by its hash, the files and the stack, deployed again only when a file or
  * the key changed. `base` is where the files go (/opt/starci/services/<name> on a server).
  */
 export const serviceUpPlan = (service: SharedService, target: ServiceTarget, render: ServiceRender, budget: ServiceBudget, model: ChosenModel | null, base: string): VpsPlan => {
@@ -335,7 +335,7 @@ export const serviceUpPlan = (service: SharedService, target: ServiceTarget, ren
         : []
     const name = target.kind === "local" ? "local" : target.server.id
     return {
-        verb: `service up ${service.name}`,
+        verb: `service ${service.name}`,
         server: name,
         steps: [
             {
@@ -366,14 +366,14 @@ export const serviceUpPlan = (service: SharedService, target: ServiceTarget, ren
             `memory budget: ${budget.rows.map((row) => `${row.component} ${String(row.memoryMb)}M`).join(", ")}; total limits ${String(budget.memoryMb)} MB (reservations ${String(budget.reserveMb)} MB); it holds about ${String(budget.needs.memoryMb)} MB once it serves and takes ${String(budget.needs.diskMb)} MB of disk`,
             ...(model === null ? [] : [`the model is ${model.variant.name}, ${model.variant.quantization}, ${String(model.variant.dimensions)} dimensions, manifest sha256 ${model.variant.digest}; the model service refuses to serve any other`]),
             ...(model?.reindex == null ? [] : [`FINDING (reindex acknowledged): ${model.variant.name} is not the catalog default; ${model.reindex}`]),
-            `apps call ${service.app.url} on the network ${service.network} with \`Authorization: Bearer <${service.app.key}>\`; an environment opts in with \`environments.<env>/<stack>.services.${service.name}\` and gets its copy of the key with \`starci vps service grant ${name === "local" ? "--local" : name} --service ${service.name} --app <path> --env <env> --execute\``,
+            `apps call ${service.app.url} on the network ${service.network} with \`Authorization: Bearer <${service.app.key}>\`; an environment opts in with \`environments.<env>/<stack>.services.${service.name}\` and gets its copy of the key with \`starci vps grant ${name} --service ${service.name} --app <path> --env <env> --execute\``,
         ],
     }
 }
 
-/** `vps service down`: removes the stack; the model volume, the network and the key's secret stay, so `up` again serves at once. */
+/** `vps down`: removes the stack; the model volume, the network and the key's secret stay, so `vps up` again serves at once. */
 export const serviceDownPlan = (service: SharedService, target: ServiceTarget): VpsPlan => ({
-    verb: `service down ${service.name}`,
+    verb: `down ${service.name}`,
     server: target.kind === "local" ? "local" : target.server.id,
     steps: [
         {
@@ -409,7 +409,7 @@ export interface Measured {
 }
 
 /**
- * The read-only capacity probe: the memory, CPUs and free disk the box has, the same sources the health probe reads (/proc/meminfo, nproc, df), and the
+ * The read-only capacity probe: the memory, CPUs and free disk the box has, the sources (/proc/meminfo, nproc, df), and the
  * stacks and volumes that exist. On a server it reads the host; on the local swarm (Docker Desktop) the host is the Docker VM, read through a
  * throwaway container of `image` with no network.
  */
@@ -449,7 +449,7 @@ export interface RunningShared {
     readonly reserveCpus: number
 }
 
-/** What capacity `vps service up` always leaves to the apps (infra/vps/policy.yaml services.capacity). */
+/** What capacity `vps up` always leaves to the apps (infra/vps/policy.yaml services.capacity). */
 export interface Keep {
     readonly memoryMb: number
     readonly cpus: number

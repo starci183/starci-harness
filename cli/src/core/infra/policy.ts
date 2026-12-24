@@ -76,7 +76,7 @@ const policySchema = z.strictObject({
     monitor: z.strictObject({ stack: z.string().regex(/^[a-z][a-z0-9-]*$/), network: z.string().regex(/^[a-z][a-z0-9_-]*$/), components: z.string().regex(/\.yaml$/) }),
     // The CI stack of a server that hosts the role ci: the same shape as the monitoring stack, built by the same machinery (vps/monitor.ts StackName).
     ci: z.strictObject({ stack: z.string().regex(/^[a-z][a-z0-9-]*$/), network: z.string().regex(/^[a-z][a-z0-9_-]*$/), components: z.string().regex(/\.yaml$/) }),
-    // The catalog of opt-in shared services (infra/vps/services/<name>/components.yaml) and the room `vps service up` always leaves to the apps.
+    // The catalog of opt-in shared services (infra/vps/services/<name>/components.yaml) and the room `vps up` always leaves to the apps.
     services: z.strictObject({
         dir: z.string().min(1),
         capacity: z.strictObject({ keepMemory: z.string().regex(/^\d+(?:\.\d+)?[MG]$/), keepCpus: z.number().min(0), keepDisk: z.string().regex(/^\d+(?:\.\d+)?[MG]$/) }),
@@ -216,7 +216,7 @@ export const parseServer = (policy: VpsPolicy, raw: unknown, file: string, dir: 
 
 /**
  * The address an edge server's names point at: its file's `ingress.edgeAddress`, else its host. A box with several addresses whose
- * Traefik binds one of them (another web server holding the host's 80/443) names that one; `vps edge address` sets it, `vps doctor` judges it.
+ * Traefik binds one of them (another web server holding the host's 80/443) names that one; `vps up --ip` sets it, `vps doctor` judges it.
  */
 export const edgeAddressOf = (server: Pick<ManagedServer, "host" | "ingress">): string => server.ingress?.edgeAddress ?? server.host
 
@@ -290,9 +290,6 @@ export const loadServer = (policy: VpsPolicy, id: string, dir: string = inventor
     }
     return parseServer(policy, readYaml(file), file, dir)
 }
-
-/** Loads every server of the inventory. */
-export const loadInventory = (policy: VpsPolicy, dir: string = inventoryDir(policy)): ManagedServer[] => serverIds(policy, dir).map((id) => loadServer(policy, id, dir))
 
 const pinsSchema = z.looseObject({
     images: z.record(z.string(), z.looseObject({ version: z.string().min(1) })),

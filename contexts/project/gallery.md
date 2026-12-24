@@ -586,12 +586,13 @@ only the ones someone doubts. What the reviewer asks, how it weighs a fault and 
    | `open` | a finding is open | the builder |
    | `needs-owner` | the verdict is `owner`, or a finding is open after round four | the owner |
    | `stale` | a picture changed, a shape was never judged, or the round holds no `think` | the coordinator: shoot, open a round |
+   | `no-picture` | the last round passed, but a picture it judged is not on this machine (git keeps none, so a fresh worktree has none) | the coordinator: shoot; the kept sha256 then says `ok` or `stale` |
    | `ok` | the reviewer wrote `pass` on the pictures there are now | nobody |
 
    A half-written round waits; it is no broken file. A review whose last round holds no `think`, and one whose fourth round is settled, start again at round 1: what they found stays under `earlier`.
 4. **The commands.** `starci shape review <kind>s/<Name> --builder <model> --reviewer <model> [--out <brief.md>]` records the pictures, opens the next round and prints the brief: the page to follow, the
    pictures (390 first), those of up to eight other records at the same address, what the round before found, and last the path of the record. It prints no part and no reason, so that the eye stays fresh.
-   `starci shape review --all --out <folder>` writes one brief for every record that waits for a reviewer. Each record's `review` says where it stands. **The harness never calls a
+   `starci shape review --all --out <folder>` writes one brief for every record that waits for a reviewer, and its last line counts them: reviewed, not ready, and those with no picture here, which never count as reviewed. Each record's `review` says where it stands. **The harness never calls a
    model**: the coordinator hands each brief to a reviewer agent.
 5. **It reminds, it never blocks.** `--env local` lists a record whose code or file changed and whose review is not `ok` as `UI_REVIEW_DUE`, level `info`. Only a malformed `review` is a broken file
    (`HFS_APP_GALLERY_SHAPE_INVALID`) and does block.

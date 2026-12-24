@@ -150,7 +150,7 @@ export const prepareAppCheck = (cwd: string, argv: readonly string[], write: (te
 
 /**
  * The runner of the dev verbs' heavy commands (`starci app stack up`: `npm ci`, a compose build or up) and of the
- * rows `starci app release gate` still runs itself: one run of the one door per command, without a shell. A `build` @starci/hfs asks for is an app's own build
+ * rows `starci app check --release` still runs itself: one run of the one door per command, without a shell. A `build` @starci/hfs asks for is an app's own build
  * (`appBuild`, the heaviest), never the package build the CLI's own `build` kind is. These are the app's commands: what a stop part way leaves the harness cannot
  * vouch for, so none is smoked.
  */

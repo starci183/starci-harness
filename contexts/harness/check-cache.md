@@ -1,7 +1,7 @@
 # The committed check cache of the harness
 
 The harness repository commits the verdicts of its own per-package checks in `.cache/`, keyed by content, the way an app commits its results in
-`.starcistacks/cache/` ([project/check-cache.md](../project/check-cache.md)). The harness gate (`starci check`, both levels; `starci release gate` is its deprecated spelling), the lane gate that runs
+`.starcistacks/cache/` ([project/check-cache.md](../project/check-cache.md)). The harness gate (`starci check`, both levels), the lane gate that runs
 it, and CI's plan reuse a green verdict whose key the tree computes now, and run everything else. Its one rule is the app cache's: a reused verdict is the
 one a real run would produce now, and whenever the cache cannot prove that, the step runs. The code is `cli/src/core/release/check-cache.ts`; the record
 writer, parser and hash combiner are `@starci/hfs`'s own (`packages/hfs/cache/jsonl.mts`, `hash.mts`), so both caches share one format. The slot is

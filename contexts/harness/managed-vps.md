@@ -17,7 +17,7 @@ starci vps set sv-hk-1 --roles +ci                                   # one more 
 starci vps set sv-hk-1 --roles +starci.buildkit,-starci.sonar        # one service on or off against its role's default
 starci vps set sv-hk-1 --setting ci.gh-runners.repos=<owner>/<name>  # a service's own setting (infra/roles.yaml `settings`)
 starci host doctor --host sv-hk-1        # what runs, what is adopted, the gaps, the drift
-starci host up --host sv-hk-1 --execute  # deploys only what is missing, each with its rollback; adopts traefik and portainer
+starci vps up sv-hk-1 --execute     # deploys only what is missing, each with its rollback; adopts traefik and portainer
 starci host doctor --host sv-hk-1        # one real call per service, the embed parity across machines
 ```
 
@@ -26,10 +26,10 @@ The roles are the options of a VPS, each chosen per machine, at least one:
 | role | what the machine then hosts | its stack | brought up by |
 |---|---|---|---|
 | `app-host` | the app stacks, on the engine the role names: `swarm` (built) or `k3s` (declared, not built) | each app's own | the app's `stack deploy` |
-| `starci` | the harness services: `embed`, `buildkit`, `sonar`, `registry` | one each | `vps service up`, a host-compose adapter |
-| `monitor` | the monitoring stack and the Swarm UI | `starci-monitor`, `starci-ui` | `vps monitor up`, `vps ui up` |
-| `ci` | the CI stack: a shared Jenkins ("The CI stack" below); the GitHub Actions runners of the machine's repositories ("GitHub Actions runners" below) | `starci-ci`; the runners are no stack | `vps ci up`; `host up` for the runners |
-| `edge` | Traefik on 80 and 443 | `starci-edge` | `vps edge up` |
+| `starci` | the harness services: `embed`, `buildkit`, `sonar`, `registry` | one each | `vps up`, a host-compose adapter |
+| `monitor` | the monitoring stack and the Swarm UI | `starci-monitor`, `starci-ui` | `vps up` |
+| `ci` | the CI stack: a shared Jenkins ("The CI stack" below); the GitHub Actions runners of the machine's repositories ("GitHub Actions runners" below) | `starci-ci`; the runners are no stack | `vps up` |
+| `edge` | Traefik on 80 and 443 | `starci-edge` | `vps up` |
 | `dev` | the owner's workstation tools (the machine `local` only) | none | `host up` |
 | `backup` | copies of the apps' encrypted database dumps, kept off the server they come from (the machine `local` only; "Backup copies" below) | none | `host up` |
 
@@ -72,7 +72,7 @@ listeners as facts (`coexist`, never red), and `vps bootstrap` observes the box 
 
 Each step prints `changed` or `unchanged` with a note of what it adapted to, prints its rollback in the plan, stays a dry run until
 `--execute`, and changes nothing on a second run. When 80/443 are held by another web server, the edge answers on a secondary address
-(the server file's `ingress.edgeAddress`, set with `starci vps edge address`), as sv-hk-1's Traefik does beside DirectAdmin's nginx.
+(the server file's `ingress.edgeAddress`, set with `starci vps up <id> --service edge.traefik --ip <ip>`), as sv-hk-1's Traefik does beside DirectAdmin's nginx.
 
 ## Install from one file
 
@@ -126,8 +126,8 @@ tool of its category. A catalog file that does not parse is `HOST_CATALOG_INVALI
 
 **The harness reads context and calls the CLI.** The CLI holds primitives only, each idempotent, a dry run with its rollbacks until
 `--execute`; choosing them is the agent's, by the table below, and never a CLI engine. The order of the steps is the skill
-[`/install-vps`](../../skills/install-vps/SKILL.md). Each component of `vps install` is a thin mapping onto the verbs that already deploy
-it (`cli/src/core/infra/install.ts` `componentCommands`). Every chosen primitive runs as a dry run, then with `--execute` only on the
+[`/install-vps`](../../skills/install-vps/SKILL.md). What a server hosts is its roles (`vps set <id> --roles ... --setting ...`), and `vps up <id>`
+brings it to them; k3s is declared, not built. Every chosen primitive runs as a dry run, then with `--execute` only on the
 owner's yes for that run, in order, stopping at the first failure; each URL of the file's `verify` list must then answer 200
 (`vps plan <id>` validates the file), and `vps scan` judges nothing (`vps doctor` judges against infra/vps/policy.yaml).
 
@@ -138,22 +138,22 @@ is skipped.
 
 | the scan says | the file says | call |
 |---|---|---|
-| `docker none` | any | `starci vps install docker <id>` (bootstrap): it installs Docker at its pin and adapts to a panel (keeps its sshd logins, adds ports to its firewall without a reload, lfd instead of fail2ban) |
+| `docker none` | any | `starci vps bootstrap <id>`: it installs Docker at its pin and adapts to a panel (keeps its sshd logins, adds ports to its firewall without a reload, lfd instead of fail2ban) |
 | the firewall is active and its `tcp in` lacks the ssh port, or 80/443 with `edge` on | `firewall: append` or `own` | `starci vps bootstrap <id>` (adds the ports; never reloads or restarts the firewall) |
 | `firewall none` on a box with nothing else | any | `starci vps bootstrap <id>` (writes the firewall) |
 | `firewall none` beside a panel or another web server | `append` | nothing: none is imposed beside other software |
 | a box with nothing else | `sshd: harden` | `starci vps bootstrap <id>`; with `sshd: keep` on such a box, bootstrap would turn password login off: ask the owner |
 | CSF with `DOCKER` not `"0"` while Docker runs | any | stop and tell the owner: a csf restart under Docker flushes its chains, so this is fixed in a maintenance window, never live |
 | `docker` off the pin | `docker: adopt` | nothing: an engine there is adopted, never upgraded in place |
-| `swarm inactive` (or `none` before bootstrap) | any | `starci vps swarm init <id>` |
+| `swarm inactive` (or `none` before bootstrap) | any | `starci vps up <id>`: it makes the one-manager swarm first |
 | `k3s present` | any | nothing: the harness stacks run on the swarm beside it |
-| `traefik answers 443` on the edge address, or on every address | `edge.traefik: true` | nothing for Traefik (`host up` adopts it) |
-| no Traefik, and no web listener on 80/443 | `edge.traefik: true` | `starci vps install edge <id>` |
-| no Traefik, another web server holds 80/443 | `web: secondary-ip` | the server file needs `ingress.edgeAddress` (a second address of the box): `starci vps install edge <id> --ip <ip>`; until Traefik can bind it, the fallback of the file (`tunnel`: a Cloudflare Tunnel door, `starci vps domain add` for a name under the owner's zone); ask the owner which address |
+| `traefik answers 443` on the edge address, or on every address | `edge.traefik: true` | nothing for Traefik (`vps up` adopts it) |
+| no Traefik, and no web listener on 80/443 | `edge.traefik: true` | `starci vps up <id> --service edge.traefik` |
+| no Traefik, another web server holds 80/443 | `web: secondary-ip` | the server file needs `ingress.edgeAddress` (a second address of the box): `starci vps up <id> --service edge.traefik --ip <ip>`; until Traefik can bind it, the fallback of the file (`tunnel`: a Cloudflare Tunnel door, `starci vps domain add` for a name under the owner's zone); ask the owner which address |
 | ingress `tunnel` in the server file | `edge.traefik: true` | ask the owner: the server file and the install file disagree |
 | `cgroup v1` | `ci.gh-runners` on | stop and tell the owner: the runners' rootless Docker needs cgroup v2 (a reboot with systemd.unified_cgroup_hierarchy=1) |
-| any | stacks (monitor, ci, starci, edge) | `starci host up --host <id>`: every missing service of the roles, each with its rollback; running ones are adopted |
-| `build keys` lacks a repository of `buildKeys` | `buildKeys` | `starci vps install buildkit <id> --repo <owner>/<name>` per missing one |
+| any | stacks (monitor, ci, starci, edge) | `starci vps up <id>`: every missing service of the roles, each with its rollback; running ones are adopted |
+| `build keys` lacks a repository of `buildKeys` | `buildKeys` | `starci vps build-key add <id> --repo <owner>/<name>` per missing one |
 
 A fact this table does not cover: tell the owner what the scan says and what you propose. When no primitive fits, the step is a
 script run by `starci vps exec <id> --script <file>`, dry run first and `--execute` with the owner's yes; if it is a step that will
@@ -212,7 +212,7 @@ The secret scan refuses any key named like VPS_PASSWORD, ROOT_PASSWORD or SSH_PA
 **A server that allows password login only** gets a key before the harness can touch it: run `starci vps add <id> --host <ip>
 --os <os> --provider <name> --generate-key --execute`, then paste the printed public key into root's `~/.ssh/authorized_keys` through the
 provider's web console or the panel's SSH-keys page. That is the provider's side, which no verb can reach; everything after it (the box's
-policy, its swarm, its role services) is a verb: `vps bootstrap`, `vps swarm init`, `host up --host <id> --execute`.
+policy, its swarm, its role services) is a verb: `vps bootstrap`, `vps up <id> --execute`.
 
 The host keys are pinned at `vps add` by ssh-keyscan, after the owner confirms one SHA256 fingerprint against the provider's
 console (on the terminal, or `--fingerprint SHA256:...`). Every later session runs with `StrictHostKeyChecking=yes`.
@@ -228,19 +228,18 @@ stdin (`cli/src/core/infra/ssh.ts`, the pattern of @starci/hfs `stack/remote.mts
 | `vps add <name> --host --user [--port] [--ssh-key] --roles <r1,r2>` | registers a machine in this host's settings.yaml (never pushed), no question asked; `--import <file>` (or the inventory file of the same name) takes its address and keeps its sealed login |
 | `vps set <name> --roles ... [--setting <role>.<service>.<key>=<value>]` · `vps remove <name>` | changes a machine's roles (`+starci.sonar,-starci.embed`), a service's settings (`ci.gh-runners.count=6`; no `=` drops it back to the default) or its login, forgets it (the server untouched) |
 | `vps add <id> --host --os --provider [--port] [--user] [--panel-kind] [--panel-url] [--project ...] [--ingress] [--firewall] [--role] [--generate-key] [--fingerprint]` | writes `.config/vps/servers/<id>.yaml`, seals `VPS_USER`, `privateKey`, `knownHosts` in `.config/vps/servers/<id>.enc.yaml` to the owner key |
-| `vps install <component> <id>` | one component through the verbs that deploy it: docker (bootstrap), edge [--ip] (edge up, edge address), monitor (monitor up), buildkit [--repo] (settings.yaml, host up, build-key add), runners --repo [--count] [--label] (settings.yaml, host up); k3s refused, not built ("Install from one file") |
 | `vps plan <id> [--app <root>]...` | offline shared and per-project resource plan, no SSH |
 | `vps exec <id> --script <file> [--timeout <s>]` | the escape hatch: a local script as root over the sealed login, output streamed and redacted, logged in `<runtime>/vps-exec.log` |
 | `vps scan <id>` | the box's facts, read-only, judged by nothing: what the skill `/install-vps` reads ("Install from one file") |
 | `vps doctor <id>` | read-only: whether the box is clean, sshd's effective settings, public listening ports, firewall, fail2ban or lfd, Docker against its pin, swarm, pending security updates and reboot |
 | `vps bootstrap <id>` | beside whatever else the box runs ("Only the stacks it installs"): ops user, sshd drop-in (`sshd -t` before reload), firewall (ufw, firewalld or a CSF the owner installed: 80, 443 and ssh only; CSF with DOCKER="0" and a csfpost.sh that restarts Docker), fail2ban or CSF lfd, automatic security updates, Docker at `contexts/stack/pins.yaml` `hosts.docker-ce`; the login moves to the ops user only after it is proven |
-| `vps swarm init <id>` | a one-manager swarm and the attachable overlay network `edge` |
-| `vps ui up <id>` | Portainer CE and its agent (digests pinned) as the `starci-ui` stack, published on no port |
-| `vps edge up <id>` | Traefik (digest pinned) as the `starci-edge` swarm stack on 80/443 in host mode, routing to labelled services of the `edge` network, certificates by ACME DNS-01 through Cloudflare; the token is a swarm secret named by its hash |
-| `vps monitor up <id> [--with <c>] [--without <c>]`, `monitor up --local` | the shared monitoring stack `starci-monitor` of the components infra/vps/monitor/components.yaml and the server file turn on (Prometheus, Alertmanager to the owner's Telegram, Grafana, Loki, Alloy, node-exporter, cAdvisor, a read-only socket proxy by default; blackbox, Tempo, Pyroscope, Consul, Uptime Kuma, GlitchTip optional), digests pinned, its memory budget printed; app environments opt in ([project/monitoring.md](../project/monitoring.md)) |
-| `vps ci up <id>`, `ci up --local` | the CI stack `starci-ci` of a machine with the role `ci` (infra/vps/ci/components.yaml: a shared Jenkins), a stack and a network of its own beside the monitoring stack, digests pinned, its memory budget printed ("The CI stack" below) |
-| `vps service restart <id> --service <name> [--execute]` | re-renders and restarts ONE host-compose service of a server (`buildkit`), judged alone, never the machine's other services: refused when it is not turned on for the machine, adopted, not running or not a compose project of its own; a dry run reads the server and prints the files that differ with their changed lines and each container's memory limits now against the rendered ones; `--execute` takes the host lock and runs that one deployer step (a change to the service's file is applied with this, not with a full `host up --host`) |
-| `vps service up\|status\|down\|grant <id> --service <name>`, `service ... --local` | an opt-in shared service of infra/vps/services/<name>/components.yaml, one stack per server (the embeddings server: qwen3-embedding:4b, 2560 dimensions, pinned by digest on CPU behind a bearer-key gate), its components toggled, digests pinned, refused when it does not fit the measured memory, CPUs and disk beside the other shared stacks; `grant` seals its key into an app environment's member; app environments opt in ([project/shared-services.md](../project/shared-services.md)) |
+| `vps up <id> [--service <name>] [--execute]` | brings a machine to its roles: a server that is no swarm yet gets a one-manager swarm and the attachable network `edge`, then each missing service is deployed and each owned drifted one updated by its own step, health awaited, rolled back when never healthy (`--no-rollback` keeps it); an adopted one is never redeployed; `local` is a machine like any other |
+| the Swarm UI step of `vps up` | Portainer CE and its agent (digests pinned) as the `starci-ui` stack, published on no port |
+| the edge step of `vps up` | Traefik (digest pinned) as the `starci-edge` swarm stack on 80/443 in host mode, routing to labelled services of the `edge` network, certificates by ACME DNS-01 through Cloudflare; the token is a swarm secret named by its hash; `--service edge.traefik --ip <ip>` writes the address it answers on |
+| the monitoring step of `vps up` | the shared monitoring stack `starci-monitor` of the components infra/vps/monitor/components.yaml, the machine's roles and the server file turn on (Prometheus, Alertmanager to the owner's Telegram, Grafana, Loki, Alloy, node-exporter, cAdvisor, a read-only socket proxy by default; blackbox, Tempo, Pyroscope, Consul, Uptime Kuma, GlitchTip optional), digests pinned, its memory budget printed; app environments opt in ([project/monitoring.md](../project/monitoring.md)) |
+| the CI step of `vps up` | the CI stack `starci-ci` of a machine with the role `ci` (infra/vps/ci/components.yaml: a shared Jenkins), a stack and a network of its own beside the monitoring stack, digests pinned, its memory budget printed ("The CI stack" below) |
+| `vps restart <id> --service <name> [--execute]` | restarts ONE host-compose service of a server (`buildkit`), judged alone, never the machine's other services: refused when it is not turned on for the machine, adopted, not running or not a compose project of its own; a dry run reads the server and prints the files that differ with their changed lines and each container's memory limits now against the rendered ones; `--execute` takes the host lock, runs its deployer when it drifted and restarts its containers when it did not |
+| `vps down <id> --service <name>` · `vps grant <id> --service <name>` | a shared service of infra/vps/services/<name>/components.yaml, one stack per server (the embeddings server: qwen3-embedding:4b, 2560 dimensions, pinned by digest on CPU behind a bearer-key gate): `vps up` deploys it (refused when it does not fit the measured memory, CPUs and disk beside the other shared stacks), `vps doctor` shows it, `down` removes its stack and keeps its data, `grant` seals its key into an app environment's member ([project/shared-services.md](../project/shared-services.md)) |
 | `vps domain add <id> <sub> --to <service:port\|port\|ui\|ssh>`, `domain list <id>`, `domain remove <id> <sub>` | a name `<sub>.starci.org` for the server (below) |
 | `vps cloudflare set-token --account <id>`, `cloudflare status` | the owner's Cloudflare API token, masked, verified, sealed |
 | `vps grant <id> --app <path> --env <env>` | a deploy user with a key made here, sealed into the app through `starci app secret set` |
@@ -257,8 +256,8 @@ files under `/opt/starci/ci` and its own verb; the monitoring stack holds nothin
 
 ```
 starci vps set <name> --roles +ci           # the machine takes the role (ci.jenkins is on with it)
-starci host up --host <name> --execute      # deploys what is missing, the CI stack among it, waits for its health, rolls it back if it never turns healthy
-starci vps ci up <name> --execute           # or the CI stack alone; `ci up --local` on this machine's swarm (Jenkins on http://localhost:3304)
+starci vps up <name> --execute             # deploys what is missing, the CI stack among it, waits for its health, rolls it back if it never turns healthy
+starci vps up <name> --service jenkins --execute   # or the CI stack alone; `vps up local --service jenkins` on this machine's swarm (Jenkins on http://localhost:3304)
 starci vps domain add <name> jenkins-<name> --to starci-ci_jenkins:8080 --execute   # its door, once
 ```
 
@@ -310,7 +309,7 @@ pins, hash-named configs and secrets, health wait and config drift under `host u
   peak, so a build on the built-in executor has roughly 400 MB: enough for a small job, not for the typecheck or the build of a large app,
   which the kernel kills at the limit. Such a build runs on an inbound agent: a machine with room that the owner adds as a node in the UI
   and that connects out to the door over WebSocket (`agent.jar -url https://jenkins-<id>.<domain>/ -webSocket`), so the server opens no
-  port for it. The capacity check of `vps service up` counts the stack beside the monitoring stack.
+  port for it. The capacity check of `vps up` counts the stack beside the monitoring stack.
 - Known gap: no test starts the container. The specs read the rendered stack file, configuration and plugin list; that the pinned image
   boots with them is proved by the first `ci up --execute`, on the local swarm (`--local`) or a server.
 
@@ -324,7 +323,7 @@ The service `ci.gh-runners` of the role `ci` (beside `ci.jenkins`, on by default
 starci vps set <name> --roles +ci                                        # the role (ci.jenkins and ci.gh-runners on; -ci.jenkins keeps the runners alone)
 starci vps set <name> --setting ci.gh-runners.repos=<owner>/<name>       # the repositories; count (runners per repository, 6) and labels ([starci]) have defaults
 starci host doctor --host <name>                                         # what the deploy would do; nothing deploys while no repository is set
-starci host up --host <name> --execute                                   # deploys, tops up, repairs and retires the runners
+starci vps up <name> --execute                                           # deploys, tops up, repairs and retires the runners
 starci host doctor --host <name>                                         # GitHub lists each <name>-<n> online with self-hosted, linux, x64 and the labels
 ```
 
@@ -379,7 +378,7 @@ downloads, verifies and stores ciphertext, and no code of it decrypts a dump or 
 ```
 starci vps set local --roles +backup --setting backup.pull.from=<app> --setting backup.pull.to=<folder>
 starci host backup login --app <app>            # dry run; --execute reads the registry password at a masked prompt or on stdin and seals it
-starci host up --host local                     # dry run: the plan and what is still missing; --execute installs the job
+starci vps up local                             # dry run: the plan and what is still missing; --execute installs the job
 starci host backup run --execute                # pull now (without --execute: what it would pull)
 starci host backup                              # the job, and per app the date of the last good copy
 ```
@@ -407,7 +406,7 @@ The settings, `machines.local.settings` in settings.yaml (defaults in [infra/rol
   setting, launcher, task argument or log.
 - **The road.** The job runs this Node and the harness checkout's `cli/dist/main.js` by their full paths, never a `starci` shim. An installation
   is refused when either is missing, when the CLI is a lane's (`HOST_JOB_NO_ROAD`), or when a setting, the drive or a password is missing (`BACKUP_NOT_READY`).
-- **Taking it away.** `starci vps set local --roles -backup`, then `starci host up --host local --execute` removes the job; the copies stay.
+- **Taking it away.** `starci vps set local --roles -backup`, then `starci vps up local --execute` removes the job; the copies stay.
 
 ## Remote BuildKit
 
@@ -459,14 +458,14 @@ the UI once its name answers. An app service (`--to <service>:<port>`) goes the 
   (`--token-file`), never an environment value. `domain add` adds the ingress rule and a proxied CNAME to
   `<tunnel id>.cfargotunnel.com`. The same pattern as the host stack's tunnels ([host.md](host.md), `infra/host/stack/tunnel.yaml`),
   but remotely managed so the CLI writes the rules through the API.
-- **edge**: `vps edge up` runs Traefik as a swarm stack on 80/443 of the box; `domain add` makes a DNS-only A record to the server's
+- **edge**: `vps up` runs Traefik as a swarm stack on 80/443 of the box; `domain add` makes a DNS-only A record to the server's
   edge address and puts the Traefik labels (router rule, websecure entrypoint, resolver, port) on the service, joining it to the `edge` network.
   Traefik gets and renews the certificate itself by ACME DNS-01 through Cloudflare.
 
 **The edge address** is where every edge name's A record points: the server file's `ingress.edgeAddress`, else its `host`. A box with
 several addresses whose Traefik binds only one of them (an adopted proxy, while the host's own web server keeps 80/443 on the login
-address) names that one, or every edge name lands on the other web server. `starci vps edge address <id>` prints it beside the addresses
-Traefik really publishes 443 on; `vps edge address <id> <ip> --execute` writes it, refused when Traefik does not answer there; then
+address) names that one, or every edge name lands on the other web server. `starci vps doctor <id>` judges it against the addresses
+Traefik really publishes 443 on; `vps up <id> --service edge.traefik --ip <ip> --execute` writes it, refused when Traefik does not answer there; then
 `domain add` again re-points an existing name. `vps doctor` on an edge server is red when Traefik does not bind the edge address, or when
 a name Traefik routes under the owner's domain has an A/AAAA record (read from Cloudflare) at an address Traefik does not listen on.
 

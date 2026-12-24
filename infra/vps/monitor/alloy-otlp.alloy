@@ -1,5 +1,5 @@
 
-// Added by `starci vps monitor up` when Tempo runs (components.yaml tempo.alloy): Alloy receives OTLP on the monitoring network
+// Added by `starci vps up` when Tempo runs (components.yaml tempo.alloy): Alloy receives OTLP on the monitoring network
 // (4317 grpc, 4318 http) from the services of an environment with `monitoring.traces`, and forwards the traces to Tempo.
 otelcol.receiver.otlp "apps" {
   grpc {

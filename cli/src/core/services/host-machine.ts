@@ -26,9 +26,9 @@ export interface RunnerObservation {
 }
 
 /**
- * The role-driven host verbs' pure half (`starci host up|status|doctor --host <name>`, contexts/harness/host.md "Roles"): which services a
+ * The role-driven host verbs' pure half (`starci vps up`, `starci host doctor --host <name>`, contexts/harness/host.md "Roles"): which services a
  * machine hosts, what a server's Docker says runs, how each service is judged (running, adopted, missing, unsupported, unbuilt), the plan of
- * `up`, the parity of the embedding vectors and the endpoint list the apps' router reads. The half that reaches a machine is core/host/machine.ts.
+ * `up`, the parity of the embedding vectors and the endpoint list the apps' router reads. The half that reads a machine is core/host/machine.ts, what changes one command/vps/.
  */
 
 /** One machine resolved: its name, entry, site, the catalog and the services its roles turn on. */
@@ -100,11 +100,11 @@ export interface ServiceState {
     readonly via: Placement["via"] | null
     /** What it was found running as (a swarm service or a container), when found. */
     readonly found: readonly { readonly as: string; readonly image: string; readonly replicas: string | null }[]
-    /** Each running image that is not the catalog's pin: `host up` updates an owned running service for it, an adopted one only reports it. */
+    /** Each running image that is not the catalog's pin: `vps up` updates an owned running service for it, an adopted one only reports it. */
     readonly drift: readonly string[]
     /**
      * Each file its deployer would write now that differs from the one on the server (or is not there): the config drift of an owned running
-     * service (vps/drift.ts), which `host up` updates; never read for an adopted, partial or local service.
+     * service (vps/drift.ts), which `vps up` updates; never read for an adopted, partial or local service.
      */
     readonly configDrift: readonly string[]
     readonly images: readonly string[]
@@ -126,7 +126,7 @@ const driftOf = (pinned: readonly string[], found: readonly { readonly image: st
 
 /**
  * Judges one service of a server from what its Docker runs. Found under its stack (or compose project) it is running; a vps-monitor or vps-ci service whose
- * stack runs without its components is partial (an adopted stack `host up` never changes); found only by its image under another name it is adopted;
+ * stack runs without its components is partial (an adopted stack `vps up` never changes); found only by its image under another name it is adopted;
  * else it is missing. A host-compose project no adapter is registered for, and not running, is unbuilt.
  */
 export const judgeRemote = (id: string, summary: string, placement: Placement, images: readonly string[], observed: Observed, registry: HostComposeRegistry): ServiceState => {
@@ -136,7 +136,7 @@ export const judgeRemote = (id: string, summary: string, placement: Placement, i
         if (placement.via === "vps-monitor" || placement.via === "vps-ci") {
             const missing = placement.components.filter((component) => !own.some((item) => item.as === `${placement.stack}_${component}`))
             const mine = own.filter((item) => placement.components.some((component) => item.as === `${placement.stack}_${component}`))
-            if (missing.length > 0) return { ...base, state: "partial", evidence: `the stack ${placement.stack} runs without ${missing.join(", ")}; host up never changes a running stack; adding them is the owner's choice (${placement.via === "vps-ci" ? "starci vps ci up <name>" : `starci vps monitor up <name> --with ${missing.join(" --with ")}`})`, found: mine, drift: driftOf(images, mine), configDrift: [] }
+            if (missing.length > 0) return { ...base, state: "partial", evidence: `the stack ${placement.stack} runs without ${missing.join(", ")}; vps up never changes a running stack unless the service is named; starci vps up <name> --service ${id} --execute adds them`, found: mine, drift: driftOf(images, mine), configDrift: [] }
             return { ...base, state: "running", evidence: mine.map((item) => `${item.as} ${item.replicas ?? ""}`.trim()).join(", "), found: mine, drift: driftOf(images, mine), configDrift: [] }
         }
         return { ...base, state: "running", evidence: `${placement.kind === "swarm-stack" ? "stack" : "compose project"} ${placement.stack}: ${own.map((item) => `${item.as}${item.replicas === null ? "" : ` ${item.replicas}`}`).join(", ")}`, found: own, drift: driftOf(images, own), configDrift: [] }
@@ -180,7 +180,7 @@ export const engineLine = (scope: MachineScope, observed: Observed | null): stri
     if (!scope.machine.roles.includes("app-host")) return null
     const engine = scope.catalog.roles["app-host"]?.engine ?? "swarm"
     if (observed === null) return `engine ${engine}: not observed`
-    return engine === "swarm" ? `engine swarm: ${observed.swarm}${observed.swarm === "active" ? "" : " (starci vps swarm init <name> makes it one)"}` : `engine ${engine}: declared, not built`
+    return engine === "swarm" ? `engine swarm: ${observed.swarm}${observed.swarm === "active" ? "" : " (starci vps up <name> makes it one)"}` : `engine ${engine}: declared, not built`
 }
 
 /**
@@ -189,17 +189,17 @@ export const engineLine = (scope: MachineScope, observed: Observed | null): stri
  */
 export const withConfigDrift = (state: ServiceState, drift: readonly string[]): ServiceState => (state.state === "running" ? { ...state, configDrift: drift } : state)
 
-/** What `host up` will do for one service. */
+/** What `vps up` will do for one service. */
 export interface UpStep {
     readonly id: string
-    readonly action: "keep" | "adopt" | "update" | "deploy" | "skip" | "remove"
+    readonly action: "keep" | "adopt" | "update" | "deploy" | "skip" | "remove" | "restart"
     readonly detail: string
     readonly rollback: string | null
 }
 
 const rollbackOf = (placement: Placement): string => {
     if (placement.via === "host-stack") return `starci host down ${placement.ids.join(" ")} (a stop; no container, volume or data is removed)`
-    if (placement.via === "vps-service") return `starci vps service down <name> --service ${placement.name} --execute (docker stack rm ${placement.stack}; its volumes stay)`
+    if (placement.via === "vps-service") return `starci vps down <name> --service ${placement.name} --execute (docker stack rm ${placement.stack}; its volumes stay)`
     if (placement.via === "host-compose") return `docker compose -p ${placement.project} down (its volumes stay)`
     if (placement.via === "host-schedule") return `the job ${placement.schedule.name} removed from this machine's scheduler (what it copied stays)`
     if (placement.via === "gh-runners") return "every runner unit stopped and disabled (registrations, folders and the user stay)"
@@ -208,11 +208,11 @@ const rollbackOf = (placement: Placement): string => {
 
 const deployOf = (placement: Placement): string => {
     if (placement.via === "host-stack") return `starci host up ${placement.ids.join(" ")} (compose up --no-recreate)`
-    if (placement.via === "vps-service") return `starci vps service up <name> --service ${placement.name} --execute`
-    if (placement.via === "vps-monitor") return `starci vps monitor up <name> with ${placement.components.join(", ")} --execute`
-    if (placement.via === "vps-ci") return `starci vps ci up <name> --execute (${placement.components.join(", ")})`
-    if (placement.via === "vps-ui") return "starci vps ui up <name> --execute"
-    if (placement.via === "vps-edge") return "starci vps edge up <name> --execute"
+    if (placement.via === "vps-service") return `the shared service ${placement.name}`
+    if (placement.via === "vps-monitor") return `the monitoring stack with ${placement.components.join(", ")}`
+    if (placement.via === "vps-ci") return `the CI stack (${placement.components.join(", ")})`
+    if (placement.via === "vps-ui") return "the Swarm UI stack"
+    if (placement.via === "vps-edge") return "the edge proxy stack"
     if (placement.via === "host-schedule") return `register the job ${placement.schedule.name} with this machine's scheduler`
     if (placement.via === "gh-runners") return "the runners' deployer (infra/vps/policy.yaml runner, the machine's ci.gh-runners settings: a token per repository read with gh, on stdin only)"
     return `the ${placement.project} host-compose adapter (infra/${placement.dir})`
@@ -232,7 +232,7 @@ export const driftLine = (state: Pick<ServiceState, "drift" | "configDrift">): s
     [...(state.configDrift.length === 0 ? [] : [`config drift: ${state.configDrift.join(", ")}`]), ...(state.drift.length === 0 ? [] : [`image drift: ${state.drift.join("; ")}`])].join("; ")
 
 /**
- * The plan of `host up`: keep what runs as rendered, update an owned running service whose deployer would render it otherwise (config drift) or
+ * The plan of `vps up`: keep what runs as rendered, update an owned running service whose deployer would render it otherwise (config drift) or
  * whose pinned images moved (image drift), adopt what runs under another name (its drift reported only, never acted on), deploy what is missing
  * (each with its rollback), skip the rest. A partial monitor stack is kept: adding components is the owner's choice.
  */
@@ -254,15 +254,15 @@ export const removeStep = (scope: MachineScope, id: string): UpStep => {
     return { id, action: "remove", detail: `no role of ${scope.name} turns it on any more: ${placement === undefined ? "its job is removed" : rollbackOf(placement)}`, rollback: null }
 }
 
-/** What `host up --host` did for one service. */
+/** What `vps up` did for one service. */
 export interface UpOutcome {
     readonly id: string
     readonly action: UpStep["action"]
-    readonly outcome: "kept" | "adopted" | "updated" | "deployed" | "rolled back" | "failed" | "skipped" | "removed" | "planned"
+    readonly outcome: "kept" | "adopted" | "updated" | "deployed" | "rolled back" | "failed" | "skipped" | "removed" | "restarted" | "planned"
     readonly detail: string
 }
 
-/** The calls `runUpPlan` makes to reach a machine: its deployers, the health wait and the rollback (core/host/machine.ts; a spec's fakes). */
+/** The calls `runUpPlan` makes to reach a machine: its deployers, the health wait and the rollback (command/vps/apply.ts; a spec's fakes). */
 export interface UpHooks {
     /** Hands one placement to its deployer's normal up (the same call for a deploy and an update); ok when the deployer reported no failure. */
     readonly deploy: (step: UpStep, placement: Placement) => Promise<{ readonly ok: boolean; readonly detail: string }>
@@ -274,9 +274,9 @@ export interface UpHooks {
 }
 
 /**
- * Runs the plan of `host up --execute`: keep, adopt and skip change nothing; a remove takes the job of a service no role turns on away; a deploy or an update goes to its deployer's normal up, then waits for
+ * Runs the plan of `vps up --execute`: keep, adopt and skip change nothing; a remove takes the job of a service no role turns on away; a deploy or an update goes to its deployer's normal up, then waits for
  * its health and is rolled back (unless `rollback` is off) when it never turns healthy. The monitor services of a machine are one stack, and its ci
- * services another: the first deploy or update of a stack runs its up (`vps monitor up`, `vps ci up`) once and its other services share the outcome.
+ * services another: the first deploy or update of a stack is deployed once and its other services share the outcome.
  */
 export const runUpPlan = async (scope: MachineScope, plan: readonly UpStep[], hooks: UpHooks, options: { readonly rollback: boolean }): Promise<UpOutcome[]> => {
     const done: UpOutcome[] = []
@@ -446,7 +446,7 @@ export const withLocalLock = async <T>(name: string, work: () => Promise<T>): Pr
     const file = localLockFile(name)
     if (existsSync(file)) {
         const holder = Number(readFileSync(file, "utf8").trim())
-        if (Number.isInteger(holder) && holder > 0 && holder !== process.pid && pidAlive(holder)) throw new Refusal("HOST_BUSY", `another host up of ${name} runs on this machine (pid ${String(holder)}); one writer per host`)
+        if (Number.isInteger(holder) && holder > 0 && holder !== process.pid && pidAlive(holder)) throw new Refusal("HOST_BUSY", `another vps up or restart of ${name} runs on this machine (pid ${String(holder)}); one writer per host`)
     }
     writeFileSync(file, String(process.pid), "utf8")
     try {

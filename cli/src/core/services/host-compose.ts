@@ -18,7 +18,7 @@ export interface HostComposeAdapter {
     readonly up: (policy: VpsPolicy, server: ManagedServer, infraDir: string) => VpsPlan
     /** The rollback: `docker compose -p <project> down` (its volumes stay). */
     readonly down: (policy: VpsPolicy, server: ManagedServer) => VpsPlan
-    /** The files `up` writes before it runs compose (the same render), for the read-only config drift of `host up|status|doctor --host`. */
+    /** The files `up` writes before it runs compose (the same render), for the read-only config drift of `vps up` and `host doctor --host`. */
     readonly files: (policy: VpsPolicy, server: ManagedServer, infraDir: string) => DesiredFile[]
     /** The doctor's real call, run on the server: its last line is `ok <evidence>` or `fail <why>` (BuildKit: `buildctl debug workers` over the gate). */
     readonly ping: (server: ManagedServer) => string

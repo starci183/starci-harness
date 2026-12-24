@@ -16,7 +16,7 @@ The rules are [managed VPS](../../contexts/harness/managed-vps.md): what the har
 ([state](../../contexts/harness/state.md)); `starci explain <word>` prints a command's flags.
 
 1. **The file.** `.config/vps/<id>.yaml`. When it is missing: `starci config init` for the folder, then
-   `starci vps import <id> --from <config folder>` (both dry until `--execute`; `starci vps schema` prints the shape). A server with
+   `starci vps import <id> --from <config folder>` (both dry until `--execute`; the shape is the example of [one file](../../contexts/harness/managed-vps.md#install-from-one-file)). A server with
    no inventory entry (`VPS_SERVER_UNKNOWN`) is added by the owner with `starci vps add`.
 2. **Plan offline:** `starci vps plan <id> --app <checkout>`, one `--app` for each participating app.
 3. **Read the box:** `starci vps scan <id>`, and `starci vps doctor <id>` when you need a verdict.
@@ -26,5 +26,5 @@ The rules are [managed VPS](../../contexts/harness/managed-vps.md): what the har
 5. **Dry run** every chosen command (without `--execute`) and read each plan.
 6. **Ask once:** show the scan's relevant lines and the numbered commands, one yes or no for that box.
 7. **Execute** on the yes, in order, with `--execute`; stop at the first failure and report its output and the rollback its plan printed.
-8. **Verify:** `starci vps verify <id>`, then `starci host status --host <id>` and `starci vps doctor <id>`. Report each primitive's
+8. **Verify:** request each URL of the file's `verify` list, then `starci host doctor --host <id>` and `starci vps doctor <id>`. Report each primitive's
    outcome and each URL's answer; a red result is reported as red.

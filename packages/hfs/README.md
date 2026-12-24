@@ -352,8 +352,8 @@ and execute it once, so twelve public names retain eleven families. Predictions 
 `sonar-project.properties`, the token from its sealed secrets, the quality gate the server holds for the project, as a `local/<user>` branch or the derived project
 `<projectKey>-local`; a scanner failure or red gate is an error, a missing token, server or permission the warning `CI_PARITY_SONAR_SKIPPED`); Codecov uploads keep their
 existing ownership and verdicts. `app check --staged` remains the separate pre-commit guard. Each family prints `<family>: <full|diff> (<reason>), checked n, reused n;
-findings n new, n known, n fixed`. Progress goes to stderr (`--quiet` silences it). The release is `app check --release` (`app release gate` is its deprecated
-spelling, which prints the rename): it reuses the committed cache while the newest `cache-verify.yml` (`app check --fresh`) is green, and a red or unreadable one
+findings n new, n known, n fixed`. Progress goes to stderr (`--quiet` silences it). The release is `app check --release` : it
+reuses the committed cache while the newest `cache-verify.yml` (`app check --fresh`) is green, and a red or unreadable one
 (`HFS_CHECK_CACHE_VERIFY_LOCKED`) or an explicit `--fresh` runs its `app-check` row as `--fresh` instead of refusing, except that a red verify whose shard verdicts (`--verdict`, uploaded by each shard) show it red only because some
 families' checks failed, with no forged or rewritten record, reuses every other family and runs those with `--fresh-gate <family>`; `--full` no longer means fresh. The release check judges once, in its `app-check` row: the rows that command covers (`audit`, `format-check`, `typecheck`,
 `build-be`, `build-fe`, `lint`, `db-lint`, `test`, `db-drift` under their default commands) run nothing and take its verdict for the same sha (the L4 record entry has `reused` and `reusedFrom`; `db-drift` runs when

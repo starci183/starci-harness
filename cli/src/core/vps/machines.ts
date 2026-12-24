@@ -127,7 +127,7 @@ export const registerMachine = (input: RegisterInput, infraDir: string = locateF
     const machine: Machine = { ...login, roles: [...choice.roles], services: { ...choice.services }, settings: {}, adopted: {} }
     putMachine(read, input.name, machine)
     const view = machineView(catalog, input.name, machine)
-    const next = input.name === LOCAL ? `starci host up --host local --execute` : `starci host doctor --host ${input.name}, then starci host up --host ${input.name} --execute`
+    const next = input.name === LOCAL ? `starci vps up local --execute` : `starci host doctor --host ${input.name}, then starci vps up ${input.name} --execute`
     return { data: { machine: view, file: read.file, imported: importFile ?? null }, lines: [`registered ${input.name} in ${read.file} (never pushed)${importFile === undefined ? "" : `, imported from ${importFile}`}`, ...viewLines(view), `  next: ${next}`] }
 }
 
@@ -180,7 +180,7 @@ export const vpsSetVerb = defineVerb({
         const view = machineView(catalog, flags.name, machine)
         // The job of the database copies follows the role at the next `host up`, which this verb never runs.
         const had = flags.name === LOCAL && machineServices(catalog, current).includes(BACKUP_SERVICE)
-        const next = had && view.backups === null ? ["  next: starci host up --host local --execute removes the copy job; the copies stay"] : !had && view.backups !== null ? ["  next: starci host backup login --app <name> --execute, then starci host up --host local --execute installs the copy job"] : []
+        const next = had && view.backups === null ? ["  next: starci vps up local --execute removes the copy job; the copies stay"] : !had && view.backups !== null ? ["  next: starci host backup login --app <name> --execute, then starci vps up local --execute installs the copy job"] : []
         return Promise.resolve({ data: { machine: view, file: read.file }, message: [`changed ${flags.name} in ${read.file}`, ...viewLines(view), ...next].join("\n") })
     },
 })

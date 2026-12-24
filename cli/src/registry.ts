@@ -3,7 +3,7 @@ import { explainVerb } from "./core/explain.js"
 import { releaseAffectedVerb } from "./core/release/affected.js"
 import { releasePublishVerb } from "./core/release/publish.js"
 import { releasePushVerb } from "./core/release/push.js"
-import { checkVerb, releaseGateVerb } from "./core/release/gate.js"
+import { checkVerb } from "./core/release/gate.js"
 import { releaseBackMergeVerb } from "./core/release/back-merge.js"
 import { releasePromoteVerb } from "./core/release/promote.js"
 import { versionVerb } from "./core/version.js"
@@ -54,16 +54,16 @@ import { hostDoctorVerb } from "./core/host/doctor.js"
 import { hostUninstallVerb } from "./core/host/uninstall.js"
 import { osExecVerb } from "./core/os/exec.js"
 import { vpsDoctorVerb } from "./core/vps/read.js"
-import { vpsInstallVerb, vpsScanVerb } from "./core/vps/install.js"
+import { vpsScanVerb } from "./core/vps/install.js"
 import { vpsImportVerb, vpsPlanVerb } from "./core/vps/placement.js"
 import { vpsExecVerb } from "./core/vps/exec.js"
-import { vpsBootstrapVerb, vpsSwarmVerb, vpsUiVerb } from "./core/vps/act.js"
+import { vpsBootstrapVerb } from "./core/vps/act.js"
 import { vpsAddVerb, vpsGrantVerb, vpsRevokeVerb } from "./core/vps/access.js"
 import { vpsRemoveVerb, vpsSetVerb } from "./core/vps/machines.js"
-import { vpsCloudflareVerb, vpsDomainVerb, vpsEdgeVerb } from "./core/vps/domain.js"
-import { vpsCiVerb } from "./core/vps/ci.js"
-import { vpsMonitorVerb } from "./core/vps/monitor.js"
-import { vpsServiceVerb } from "./core/vps/service.js"
+import { vpsCloudflareVerb, vpsDomainVerb } from "./core/vps/domain.js"
+import { vpsUpVerb } from "./command/vps/up.js"
+import { vpsDownVerb } from "./command/vps/down.js"
+import { vpsRestartVerb } from "./command/vps/restart.js"
 import { vpsBuildKeyVerb } from "./core/vps/build-key.js"
 import { vpsDeployKeyVerb, vpsSealVerb } from "./core/vps/seal.js"
 import { configSetVerb } from "./core/config/set.js"
@@ -112,7 +112,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     releasePublishVerb,
     releaseAffectedVerb,
     checkVerb,
-    releaseGateVerb,
     releaseBackMergeVerb,
     releasePromoteVerb,
     appAddVerb,
@@ -169,19 +168,15 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     vpsSetVerb,
     vpsRemoveVerb,
     vpsBootstrapVerb,
-    vpsInstallVerb,
+    vpsUpVerb,
+    vpsDownVerb,
+    vpsRestartVerb,
     vpsImportVerb,
     vpsPlanVerb,
     vpsScanVerb,
     vpsExecVerb,
-    vpsSwarmVerb,
-    vpsUiVerb,
     vpsGrantVerb,
     vpsRevokeVerb,
-    vpsEdgeVerb,
-    vpsMonitorVerb,
-    vpsCiVerb,
-    vpsServiceVerb,
     vpsBuildKeyVerb,
     vpsSealVerb,
     vpsDeployKeyVerb,

@@ -1,4 +1,4 @@
-# Written by `starci vps monitor up`: Pyroscope as one process, its blocks on its volume, the
+# Written by `starci vps up`: Pyroscope as one process, its blocks on its volume, the
 # compactor deleting blocks older than the retention (components.yaml pyroscope.retention.hours).
 server:
   http_listen_port: 4040

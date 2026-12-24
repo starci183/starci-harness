@@ -399,17 +399,14 @@ const defaultBase = async (root: string): Promise<string | undefined> => {
     return undefined
 }
 
-/** What the deprecated `starci release gate` prints on stderr before it runs `starci check` with the same flags. */
-export const renamedGateNotice = (level: string | undefined): string => `renamed: use starci check${level === "full" ? " --release" : ""}`
-
 /**
  * `starci check [--release]`: the harness's own check (contexts/project/branches.md PROJECT-BRANCH-3). `--level dev` (the default) is the FAST level
  * `lane gate` runs when the harness lands on dev (the affected packages' own `npm test`, as CI's package jobs; not the CLI's suite); `--release`, the same
- * as `--level full`, is the check of the train's dev -> main merge, tests included. `starci release gate` is its deprecated spelling.
+ * as `--level full`, is the check of the train's dev -> main merge, tests included.
  */
 export const checkVerb = defineVerb({
     path: ["check"],
-    summary: "the harness's own check (starci release gate is its deprecated spelling): --release (= --level full, the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; --level dev (default, the FAST level of a landing on dev) installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
+    summary: "the harness's own check: --release (= --level full, the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; --level dev (default, the FAST level of a landing on dev) installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/release-gate",
@@ -453,16 +450,5 @@ export const checkVerb = defineVerb({
         if (flags.verdict !== undefined) writeFileSync(flags.verdict, `${JSON.stringify(verdictOf(gate.steps, cache.forged.length + written.contradicted.length, plan.head), null, 2)}\n`)
         const data: HarnessGate & { readonly cache: { readonly line: string; readonly written: readonly string[] }; readonly notices: readonly string[] } = { ...gate, findings, verdict, cache: { line: cache.line, written: written.files }, notices }
         return { data, message: lines.join("\n"), exitCode: verdict === "green" ? 0 : 1 }
-    },
-})
-
-/** `starci release gate`: the deprecated spelling of `starci check`; it prints the rename on stderr and runs the same check with the same flags. */
-export const releaseGateVerb = defineVerb({
-    ...checkVerb,
-    path: ["release", "gate"],
-    summary: "renamed: use starci check (--level dev) or starci check --release (--level full); this deprecated spelling prints the rename and runs the same check",
-    run: async (context, flags) => {
-        process.stderr.write(`${renamedGateNotice(flags.release ? "full" : flags.level)}\n`)
-        return checkVerb.run(context, flags)
     },
 })

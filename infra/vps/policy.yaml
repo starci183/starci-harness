@@ -1,4 +1,4 @@
-# The managed-VPS policy, read by cli/src/core/infra/policy.ts (`starci vps add|doctor|bootstrap|swarm|ui|grant|revoke|domain|cloudflare`).
+# The managed-VPS policy, read by cli/src/core/infra/policy.ts (`starci vps add|up|doctor|bootstrap|grant|revoke|domain|cloudflare`).
 # The owner's fleet of servers is managed centrally from the harness host; a project's own deploy access to one of them stays
 # in that project (PROJECT-STACKS-5 `vps` member), handed out by `starci vps grant` (contexts/harness/managed-vps.md).
 #
@@ -79,13 +79,13 @@ docker:
   repository:
     debian: https://download.docker.com/linux
     rhel: https://download.docker.com/linux
-# `vps swarm init`: a one-manager swarm advertised on the server's own address; more nodes are a design of their own (PROJECT-STACKS-3).
+# `vps up`: a one-manager swarm advertised on the server's own address; more nodes are a design of their own (PROJECT-STACKS-3).
 swarm:
   advertise: host
   autolock: false
   # The attachable overlay network every managed stack (the UI, the tunnel connector, the edge proxy, the apps) attaches to.
   network: edge
-# `vps ui up`: Portainer CE and its agent as one Swarm stack, published on no port; the server's Cloudflare tunnel (with an Access
+# `vps up`: Portainer CE and its agent as one Swarm stack, published on no port; the server's Cloudflare tunnel (with an Access
 # application in front) is its only door, whatever the server's ingress mode.
 ui:
   stack: starci-ui
@@ -94,14 +94,14 @@ ui:
   # The UI answers on <subdomain>.<domain>: one flat label per server, since Cloudflare's universal certificate covers one level only.
   subdomain: "ui-{id}"
   port: 9000
-# `vps edge up`: Traefik as the swarm stack below, publishing 80 and 443 in host mode on every address of the box (a clean box owns
+# `vps up`: Traefik as the swarm stack below, publishing 80 and 443 in host mode on every address of the box (a clean box owns
 # them), routing to the swarm services of the network above that carry its labels. Certificates come by ACME DNS-01 through
 # Cloudflare: the owner's token is the swarm secret the proxy reads as CF_DNS_API_TOKEN_FILE; acme.json lives in a named volume.
 edge:
   stack: starci-edge
   proxy: {image: traefik, pin: traefik}
   resolver: cf
-# `vps monitor up`: the one shared monitoring stack of a server (contexts/project/monitoring.md): Prometheus, Alertmanager, Grafana,
+# `vps up`: the one shared monitoring stack of a server (contexts/project/monitoring.md): Prometheus, Alertmanager, Grafana,
 # Loki, Alloy, node-exporter, cAdvisor and a read-only docker-socket-proxy, its files in infra/vps/monitor/. An app environment opts in with
 # `environments.<env>/<stack>.monitoring` of its .starcistacks/application-stacks.yaml: its scraped services join `network` with scrape labels.
 # Grafana answers on grafana-<id>.<domain> through the server's door (`vps domain add <id> grafana-<id> --to <stack>_grafana:3000`);
@@ -111,7 +111,7 @@ monitor:
   network: starci-monitor
   # Every component of the stack, each its own toggle with its image pin, limits, rollout and retention.
   components: vps/monitor/components.yaml
-# `vps ci up`: the CI stack of a server that hosts the role `ci` (contexts/harness/managed-vps.md "The CI stack"): a shared Jenkins, its files in
+# `vps up`: the CI stack of a server that hosts the role `ci` (contexts/harness/managed-vps.md "The CI stack"): a shared Jenkins, its files in
 # infra/vps/ci/. A stack of its own beside the monitoring stack, built by the same machinery. Jenkins answers on jenkins-<id>.<domain> through the
 # server's door (`vps domain add <id> jenkins-<id> --to <stack>_jenkins:8080`); its admin password is made once and sealed in the server's <id>.enc.yaml.
 ci:
@@ -119,7 +119,7 @@ ci:
   # The attachable overlay network of the stack, which a build agent running on the same swarm joins.
   network: starci-ci
   components: vps/ci/components.yaml
-# `vps service up|status|down|grant <id> --service <name>`: the opt-in shared services of a server (contexts/project/shared-services.md),
+# `vps up|down|doctor|grant <id> --service <name>`: the opt-in shared services of a server (contexts/project/shared-services.md),
 # one stack each, from the catalog `dir`/<name>/components.yaml (the embeddings server first). An app environment opts in with
 # `environments.<env>/<stack>.services` of its .starcistacks/application-stacks.yaml. `up` refuses a service that does not fit the server's measured
 # memory, CPUs and disk beside the other shared stacks that run; `capacity` is what it always leaves to the apps.
@@ -151,13 +151,14 @@ grant:
   groups: [docker]
   # The sealed member of the app that receives VPS_HOST, VPS_USER, privateKey and knownHosts (PROJECT-STACKS-5, SEALED_SSH_KEYS).
   member: vps
-# Server health: what turns a probed server's figures into an alert.
+# Server health. Failed SSH logins: `vps doctor` warns from failedLoginsAlert on, counted over failedLoginsHours. Disk and memory: the thresholds of the
+# monitoring stack's alerts and of its bot.
 health:
   failedLoginsHours: 24
   failedLoginsAlert: 20
   diskAlertPercent: 85
   memoryAlertPercent: 90
-# The GitHub Actions runners of a machine with the role ci (infra/roles.yaml `ci.gh-runners`, deployed by `starci host up --host <name>`;
+# The GitHub Actions runners of a machine with the role ci (infra/roles.yaml `ci.gh-runners`, deployed by `starci vps up <name>`;
 # contexts/harness/managed-vps.md "GitHub Actions runners", contexts/project/cicd.md "The runner"). The machine's own settings (`repos`, `count`,
 # `labels`) live in its settings.yaml entry (`starci vps set <name> --setting ci.gh-runners.repos=<owner>/<name>`). The runners may share a box with an
 # environment's stack because their user is never in the host's `docker` group: jobs talk to a rootless Docker of that user alone, every process of

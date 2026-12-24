@@ -427,7 +427,7 @@ void test("host up brings ci up when the machine has the role: its own deployer 
     const plan = planUp(scope, scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), infraDir), seen, new Set())))
     const byId = Object.fromEntries(plan.map((step) => [step.id, step]))
     assert.equal(byId["ci.jenkins"]?.action, "deploy")
-    assert.match(byId["ci.jenkins"].detail, /starci vps ci up box-1 --execute \(jenkins\)/u)
+    assert.match(byId["ci.jenkins"].detail, /the CI stack \(jenkins\)/u)
     assert.match(byId["ci.jenkins"].rollback ?? "", /docker stack rm starci-ci /u)
     assert.deepEqual(plan.filter((step) => step.id.startsWith("monitor.") && step.action === "deploy"), [], "the monitoring stack is kept")
     const deployed: string[] = []

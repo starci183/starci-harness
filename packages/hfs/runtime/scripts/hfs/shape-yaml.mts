@@ -266,13 +266,13 @@ export function shotsOf(dir: string, doc: Record<string, unknown>): Record<strin
   return out;
 }
 
-export type ReviewState = 'none' | 'waiting' | 'open' | 'needs-owner' | 'stale' | 'ok';
+export type ReviewState = 'none' | 'waiting' | 'open' | 'needs-owner' | 'stale' | 'no-picture' | 'ok';
 
 /**
  * Where the review of a record stands, read from its last round: `none` (never reviewed), `waiting` (the reviewer has not written all of it, or its findings are answered and it looks again),
  * `needs-owner` (the reviewer asks the owner, or a finding is open after round four), `open` (a finding is not settled), `stale` (the round is from before a reviewer wrote what it saw, it
- * never judged one of the shapes, or a picture on this machine is not the one it judged), or `ok`, which only the reviewer's own `pass` gives. A picture absent from this machine is not
- * stale: a fresh checkout has none.
+ * never judged one of the shapes, or a picture on this machine is not the one it judged), `no-picture` (it passed, but a picture it judged is not on this machine, as in a fresh worktree, so nothing here says
+ * the review still holds), or `ok`, which only the reviewer's own `pass` on the very pictures of this machine gives.
  */
 export function reviewState(doc: Record<string, unknown>, disk: Readonly<Record<string, string>>): { state: ReviewState; detail: string } {
   const review = doc['review'];
@@ -293,6 +293,8 @@ export function reviewState(doc: Record<string, unknown>, disk: Readonly<Record<
   if (unseen.length > 0) return { state: 'stale', detail: `${round} never judged ${unseen.slice(0, 4).join(', ')}${unseen.length > 4 ? `, and ${String(unseen.length - 4)} more` : ''}` };
   const changed = Object.entries(disk).filter(([key, sha]) => shots[key] !== sha).map(([key]) => key);
   if (changed.length > 0) return { state: 'stale', detail: `not the picture ${round} judged: ${changed.slice(0, 4).join(', ')}${changed.length > 4 ? `, and ${String(changed.length - 4)} more` : ''}` };
+  const absent = shotKeys(doc).filter((key) => disk[key] === undefined);
+  if (absent.length > 0) return { state: 'no-picture', detail: `no picture here of ${absent.slice(0, 4).join(', ')}${absent.length > 4 ? `, and ${String(absent.length - 4)} more` : ''}: shoot it, and the hashes of ${round} say whether it is the one judged` };
   const count = (review['rounds'] as unknown[]).length;
   return { state: 'ok', detail: `${String(count)} round${count === 1 ? '' : 's'}, reviewed by ${String(review['reviewer'])}` };
 }

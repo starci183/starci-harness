@@ -98,7 +98,7 @@ test('no verb, action or flag is named after migrating or syncing code; the name
 test('the usage is generated from the parser tables: every flag every verb parses appears on that verb\'s lines', async (t) => {
   const { out } = await app(t, ['--help']);
   const { FLAGS: STACK_FLAGS, ACTIONS: STACK_ACTIONS } = await import('../stack/cli.mjs');
-  const { RELEASE_FLAGS } = await import('../release/index.mjs');
+  const { RELEASE_CHECK_FLAGS, RELEASE_FLAGS } = await import('../release/index.mjs');
   const { SECRET_FLAGS } = await import('../runtime/scripts/hfs/secret.mjs');
   const { COMMANDS: CI_COMMANDS } = await import('../ci/cli.mjs');
   const { LOCAL_FLAGS } = await import('../ci/local.mjs');
@@ -115,6 +115,7 @@ test('the usage is generated from the parser tables: every flag every verb parse
   assert.deepEqual(new Set(Object.keys(STACK_FLAGS)), new Set(STACK_ACTIONS), 'every stack action declares its flags');
   for (const action of STACK_ACTIONS) expect(`stack ${action}`, [...STACK_FLAGS[action], '--json']);
   for (const [action, spec] of Object.entries(RELEASE_FLAGS)) expect(`release ${action}`, flagsOfSpec(spec));
+  expect('check --release', flagsOfSpec(RELEASE_CHECK_FLAGS));
   for (const flag of flagsOfSpec(SECRET_FLAGS).filter((name) => name !== '--cwd')) assert.ok(lines('secret').some((text) => text.includes(`${flag} `) || text.includes(`${flag}]`)), `secret usage lacks ${flag}`);
   for (const [command, options] of Object.entries(CI_COMMANDS)) expect(`ci ${command}`, options.map((name) => `--${name}`));
   expect('ci local', flagsOfSpec(LOCAL_FLAGS));

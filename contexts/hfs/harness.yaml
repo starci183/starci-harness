@@ -322,7 +322,7 @@ slots:
         files:
           [
             backup-pull.test.ts, backup-pull.ts, docker-janitor.test.ts, docker-janitor.ts, fleet-ops.test.ts, host-compose.ts,
-            host-drift.test.ts, host-machine.ts, host-needs.ts, host-restart.test.ts, host-restart.ts, host-roles.test.ts, host-roles.ts,
+            host-drift.test.ts, host-machine.ts, host-needs.ts, host-roles.test.ts, host-roles.ts,
             host-schedule.ts, host.test.ts, host.ts, machines.ts, os-exec.test.ts, os-exec.ts, wsl-config.test.ts, wsl-config.ts
           ]
       - path: cli/src/core/slot/
@@ -371,8 +371,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            access.ts, act.ts, build-key.ts, ci.ts, domain.ts, exec.test.ts, exec.ts, install.ts, machines.ts, monitor.ts, placement.ts, read.ts,
-            seal.test.ts, seal.ts, service.ts, shared.ts
+            access.ts, act.ts, build-key.ts, domain.ts, exec.test.ts, exec.ts, install.ts, machines.ts, placement.ts, read.ts,
+            seal.test.ts, seal.ts, shared.ts
           ]
       - path: cli/src/core/worktree/
         until: "2027-01-31"
@@ -496,7 +496,7 @@ slots:
     path: sonar-project.properties
     presence: optional
     holds: the Sonar scope of the repository
-    rule: contexts/checks/quality.yaml ci.sonar-new-code
+    rule: contexts/checks/quality.yaml sonarNewCode
   - id: github.ci
     path: ".github/workflows/ci.yml"
     presence: required
@@ -580,13 +580,12 @@ slots:
     presence: required
     requires:
       - contexts/checks/README.md
-      - contexts/checks/canon.yaml
       - contexts/checks/loosening.yaml
       - contexts/checks/quality.yaml
       - contexts/checks/security.yaml
       - contexts/checks/uat.yaml
       - contexts/authority/hotfix.yaml
-    holds: every piece of knowledge an agent loads (harness, authority, checks, hfs, code, ui, grammar, stack, project), product-agnostic, and the data the CLI validates beside it (gate tiers, profiles, banned markers, the secret scan, the canon packages per stack, the UAT and hotfix bounds)
+    holds: every piece of knowledge an agent loads (harness, authority, checks, hfs, code, ui, grammar, stack, project), product-agnostic, and the data the CLI validates beside it (profiles, banned markers, the secret scan, the UAT and hotfix bounds)
     rule: CONTRIB-4; CONTRIB-9; CONTRIB-11
   - id: contexts.model-page-pictures
     path: "contexts/grammar/*/pages/*.webp"
@@ -623,17 +622,17 @@ slots:
   - id: infra.vps-monitor
     path: "infra/vps/monitor/**"
     presence: optional
-    holds: the shared monitoring stack of a managed VPS (components.yaml with each component's toggle, pin, limits and retention, and the Prometheus, Alertmanager, Loki, Alloy, Tempo, Pyroscope, blackbox and Grafana provisioning files), as data `starci vps monitor up` renders and deploys
+    holds: the shared monitoring stack of a managed VPS (components.yaml with each component's toggle, pin, limits and retention, and the Prometheus, Alertmanager, Loki, Alloy, Tempo, Pyroscope, blackbox and Grafana provisioning files), as data `starci vps up` renders and deploys
     rule: CONTRIB-9 data is data
   - id: infra.vps-ci
     path: "infra/vps/ci/**"
     presence: optional
-    holds: the CI stack of a managed VPS that hosts the role ci (components.yaml in the monitoring components' shape, and the shared Jenkins's configuration as code and pinned plugin list), a stack of its own beside the monitoring stack, as data `starci vps ci up` renders and deploys
+    holds: the CI stack of a managed VPS that hosts the role ci (components.yaml in the monitoring components' shape, and the shared Jenkins's configuration as code and pinned plugin list), a stack of its own beside the monitoring stack, as data `starci vps up` renders and deploys
     rule: CONTRIB-9 data is data
   - id: infra.vps-services
     path: "infra/vps/services/**"
     presence: optional
-    holds: the catalog of opt-in shared services of a managed VPS, one folder per service (components.yaml with its stack, network, key, pinned model variants and each component's toggle, pin, limits, rollout and retention, and the config files it mounts, the embeddings gate's Caddyfile first), as data `starci vps service up` renders and deploys; and the host-compose service buildkit (service.yaml, compose.yaml and buildkitd.toml of the rootless remote BuildKit the host roles deploy)
+    holds: the catalog of opt-in shared services of a managed VPS, one folder per service (components.yaml with its stack, network, key, pinned model variants and each component's toggle, pin, limits, rollout and retention, and the config files it mounts, the embeddings gate's Caddyfile first), as data `starci vps up` renders and deploys; and the host-compose service buildkit (service.yaml, compose.yaml and buildkitd.toml of the rootless remote BuildKit the host roles deploy)
     rule: CONTRIB-9 data is data
   - id: policy.cli-exceptions
     path: "policy/cli.yaml"

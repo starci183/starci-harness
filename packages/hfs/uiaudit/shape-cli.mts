@@ -1,6 +1,6 @@
-// shape-cli.mts - `starci shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`, `shape status [--proposals] [--json]`
+// shape-cli.mts - `starci shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`
 // (contexts/project/gallery.md PROJECT-GALLERY-11, -12). The harness never calls a model: `review` records the pictures, prepares the next round in shape.yaml and prints the brief
-// a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. `status` says where each review stands. A record in an older schema is written again by hand (PROJECT-GALLERY-12).
+// a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. A record in an older schema is written again by hand (PROJECT-GALLERY-12).
 // Exit 0 done, 1 a record could not be prepared, 2 bad usage.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,9 +9,8 @@ import { galleryParams } from '../runtime/scripts/hfs/gallery.mjs';
 import { shapeRecords, shapeWorld } from '../runtime/scripts/hfs/rules/gallery-shapes.mjs';
 import type { ShapeRecord } from '../runtime/scripts/hfs/rules/gallery-shapes.mjs';
 import { isAnswerDue, isPictured, isPlanned, nextReview, recordProblems, reviewBrief, reviewState, SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, shotKeys, shotsOf } from '../runtime/scripts/hfs/shape-yaml.mjs';
-import type { Proposal } from '../runtime/scripts/hfs/shape-yaml.mjs';
 
-export const USAGE = 'usage: starci shape review <blocks|pages|layouts|overlays>/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>] | starci shape review --all --out <folder> [--builder <model>] [--reviewer <model>] | shape status [--proposals] [--json]';
+export const USAGE = 'usage: starci shape review <blocks|pages|layouts|overlays>/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>] | starci shape review --all --out <folder> [--builder <model>] [--reviewer <model>]';
 
 interface Io { cwd: string; stdout: (text: string) => unknown; stderr: (text: string) => unknown }
 
@@ -76,13 +75,14 @@ function reviewAll(records: readonly ShapeRecord[], flags: ReadonlyMap<string, s
   const out = flags.get('out');
   if (out === undefined) throw new Error(`--all needs --out <folder> for its briefs; ${USAGE}`);
   const world = shapeWorld(cwd, galleryParams());
-  let [ready, settled, waits, planned] = [0, 0, 0, 0];
+  let [ready, settled, waits, planned, absent] = [0, 0, 0, 0, 0];
   for (const record of records) {
     const dir = path.join(cwd, ...path.posix.dirname(record.file).split('/'));
     if (record.doc?.['schema'] === SHAPE_SCHEMA) {
       if (isPlanned(record.doc, world, isPictured(dir))) { planned += 1; continue; }
       const { state, detail } = reviewState(record.doc, shotsOf(dir, record.doc));
       if (state === 'ok') { settled += 1; continue; }
+      if (state === 'no-picture') { absent += 1; stdout(`${state.padEnd(12)} ${record.id}  ${detail}\n`); continue; }
       // an open finding is the builder's or the owner's to settle before anyone looks again
       if (isAnswerDue(record.doc)) { waits += 1; stdout(`${state.padEnd(12)} ${record.id}  ${detail}\n`); continue; }
     }
@@ -93,8 +93,8 @@ function reviewAll(records: readonly ShapeRecord[], flags: ReadonlyMap<string, s
     fs.writeFileSync(brief, `${made.brief}\n`);
     ready += 1;
   }
-  stdout(`shape review: ${String(records.length)} record(s): ${String(ready)} brief(s) in ${out}, ${String(settled)} already reviewed, ${String(waits)} not ready${planned === 0 ? '' : `, ${String(planned)} planned`}\n`);
-  return waits === 0 ? 0 : 1;
+  stdout(`shape review: ${String(records.length)} record(s): ${String(ready)} brief(s) in ${out}, ${String(settled)} already reviewed, ${String(waits)} not ready${absent === 0 ? '' : `, ${String(absent)} with no picture here`}${planned === 0 ? '' : `, ${String(planned)} planned`}\n`);
+  return waits === 0 && absent === 0 ? 0 : 1;
 }
 
 function review(argv: readonly string[], io: Io): number {
@@ -115,38 +115,11 @@ function review(argv: readonly string[], io: Io): number {
   return 0;
 }
 
-function status(argv: readonly string[], { cwd, stdout }: Io): number {
-  const { on, rest } = parse(argv, [], ['--json', '--proposals']);
-  if (rest.length > 0) throw new Error(USAGE);
-  const records = shapeRecords(cwd, galleryParams());
-  if (on.has('proposals')) {
-    const proposals = records.flatMap(({ id, doc }) => ((doc?.['review'] as { proposals?: Proposal[] } | null | undefined)?.proposals ?? []).map(({ picture, says }) => ({ id, picture: `${id}/${picture}.png`, says })));
-    if (on.has('json')) { stdout(`${JSON.stringify({ proposals })}\n`); return 0; }
-    for (const { picture, says } of proposals) stdout(`${picture}  ${says}\n`);
-    stdout(`shapes: ${String(proposals.length)} proposal(s) for a law\n`);
-    return 0;
-  }
-  const world = shapeWorld(cwd, galleryParams());
-  const rows = records.map(({ id, file, doc }) => {
-    if (doc === null) return { id, state: 'invalid', detail: `${file} is not YAML` };
-    if (doc['schema'] !== SHAPE_SCHEMA) return { id, state: 'invalid', detail: 'not schema 2: write it again by hand (PROJECT-GALLERY-12)' };
-    const dir = path.join(cwd, ...path.posix.dirname(file).split('/'));
-    if (isPlanned(doc, world, isPictured(dir))) return { id, state: 'planned', detail: 'its code is not there yet' };
-    return { id, ...reviewState(doc, shotsOf(dir, doc)) };
-  });
-  if (on.has('json')) { stdout(`${JSON.stringify({ shapes: rows })}\n`); return 0; }
-  for (const row of rows) if (row.state !== 'ok' && row.state !== 'none') stdout(`${row.state.padEnd(12)} ${row.id}  ${row.detail}\n`);
-  const count = (state: string): number => rows.filter((row) => row.state === state).length;
-  stdout(`shapes: ${String(rows.length)} record(s): ${String(count('ok'))} reviewed, ${String(count('none'))} not reviewed yet, ${count('planned') === 0 ? '' : `${String(count('planned'))} planned, `}${String(rows.length - count('ok') - count('none') - count('planned'))} needing attention\n`);
-  return 0;
-}
-
-/** `starci shape`: review or status. */
+/** `starci shape review`. */
 export function shapeMain(argv: string[], io: Io): number {
   const [action, ...rest] = argv;
   try {
     if (action === 'review') return review(rest, io);
-    if (action === 'status') return status(rest, io);
     throw new Error(USAGE);
   } catch (error) { io.stderr(`starci shape: ${(error as Error).message}\n`); return 2; }
 }

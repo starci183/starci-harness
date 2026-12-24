@@ -17,7 +17,7 @@ import { URGENT_RULING, URGENT_SCHEMA, greenRow, parseUrgentTrailers, recordRow,
 
 /**
  * The fast local checks of an urgent release, by gate name, in the order they run: what can break production, the types and the build.
- * App check, lint and the tests wait for the back-fill (`release gate --backfill`).
+ * App check, lint and the tests wait for the back-fill (`check --release --backfill`).
  */
 export const URGENT_CHECKS = Object.freeze(['typecheck', 'build', 'build-be', 'build-fe']);
 const REASON_MAX = 500;

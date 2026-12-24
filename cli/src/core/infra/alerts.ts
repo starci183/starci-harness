@@ -11,7 +11,7 @@ import { shellQuote } from "./ssh.js"
  * `monitoring.alerts.telegram` of its .starcistacks/application-stacks.yaml: `member`, a sealed member of that environment (its server, backup
  * and CI recipients) holding ALERTS_TELEGRAM_BOT_TOKEN, and `owner`, the owner's plain Telegram username. The monitor bot learns the owner's
  * chat on the server when he first writes to the bot (monitor-bot/owners.ts). A member that seals ALERTS_TELEGRAM_CHAT_ID (legacy) still names
- * the chat itself. This machine never opens the member: `vps monitor up` ships its ciphertext to the server, whose own key opens it there,
+ * the chat itself. This machine never opens the member: `vps up` ships its ciphertext to the server, whose own key opens it there,
  * into a swarm secret (the token, read by file) and, when sealed, the chat id. Which keys a member holds is read from its sops envelope,
  * whose key names are plain; no value is read here.
  */
@@ -154,7 +154,7 @@ export const serverAlerts = (projects: readonly string[], roots: readonly string
     for (const project of projects) {
         const root = byProject.get(project)
         if (root === undefined) {
-            lacking.push(`${project}: no checkout of it is known here (vps monitor up --app <dir>, or a checkout registered with this harness)`)
+            lacking.push(`${project}: no checkout of it is known here (vps up --app <dir>, or a checkout registered with this harness)`)
             continue
         }
         const found = appAlertBots(root, serverRecipient)
@@ -174,7 +174,7 @@ export const routableAlerts = (alerts: ServerAlerts, monitorBot: boolean): Serve
     const unroutable = alerts.bots.filter((bot) => !bot.chat)
     return {
         bots: alerts.bots.filter((bot) => bot.chat),
-        lacking: [...alerts.lacking, ...unroutable.map((bot) => `${bot.project}/${bot.env}: its owner @${bot.owner ?? "?"} is connected by the monitor bot, which is off on this server (--with monitor-bot)`)],
+        lacking: [...alerts.lacking, ...unroutable.map((bot) => `${bot.project}/${bot.env}: its owner @${bot.owner ?? "?"} is connected by the monitor bot, which is off on this server (turn monitor.bot on: starci vps set <name> --roles +monitor.bot)`)],
     }
 }
 

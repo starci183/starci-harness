@@ -1,26 +1,25 @@
 import { randomBytes } from "node:crypto"
 import { existsSync, mkdirSync } from "node:fs"
-import { dirname, join, resolve } from "node:path"
+import { dirname, join } from "node:path"
 import { stateBase } from "../../shared/state/ledger.js"
-import { configDir } from "../services/machines.js"
-import { heldLine, registeredRoots, routableAlerts, serverAlerts, serverRecipientOf } from "../infra/alerts.js"
-import type { ServerAlerts } from "../infra/alerts.js"
-import { runPlan, runSteps } from "../infra/fleet.js"
-import { loadMonitorComponents, monitorBudget, monitorDir, monitorImages, monitorUpPlan, MONITOR_SECRETS, renderMonitor, selectComponents } from "../infra/monitor.js"
-import type { MonitorRender, MonitorSecret, MonitorTarget, StackName } from "../infra/monitor.js"
-import type { VpsPlan } from "../infra/plan.js"
-import { inventoryDir, loadServer, loadVpsPolicy, locateFleetInfra } from "../infra/policy.js"
-import type { ManagedServer, VpsPolicy } from "../infra/policy.js"
-import { ownerStore } from "../infra/sealed.js"
-import type { SealedStore } from "../infra/sealed.js"
-import { remoteInput } from "../infra/ssh.js"
-import type { SshSession } from "../infra/ssh.js"
-import { Refusal, UsageError } from "../../shared/errors.js"
+import { configDir } from "../../core/services/machines.js"
+import { heldLine, registeredRoots, routableAlerts, serverAlerts, serverRecipientOf } from "../../core/infra/alerts.js"
+import type { ServerAlerts } from "../../core/infra/alerts.js"
+import { runPlan, runSteps } from "../../core/infra/fleet.js"
+import { loadMonitorComponents, monitorBudget, monitorDir, monitorImages, monitorUpPlan, MONITOR_SECRETS, renderMonitor, selectComponents } from "../../core/infra/monitor.js"
+import type { MonitorRender, MonitorSecret, MonitorTarget, StackName } from "../../core/infra/monitor.js"
+import type { VpsPlan } from "../../core/infra/plan.js"
+import { inventoryDir, loadServer, loadVpsPolicy } from "../../core/infra/policy.js"
+import type { ManagedServer, VpsPolicy } from "../../core/infra/policy.js"
+import { ownerStore } from "../../core/infra/sealed.js"
+import type { SealedStore } from "../../core/infra/sealed.js"
+import { remoteInput } from "../../core/infra/ssh.js"
+import type { SshSession } from "../../core/infra/ssh.js"
+import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
-import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
-import { EXECUTE, OWNER, planResult, requireAction } from "./shared.js"
-import type { VpsData } from "./shared.js"
+import { planResult } from "../../core/vps/shared.js"
+import type { VpsData } from "../../core/vps/shared.js"
 
 /** The keys of the sealed file (the server's <id>.enc.yaml, or the local one) that hold the generated secrets of the monitoring and CI stacks. */
 const SEALED_KEYS: Readonly<Record<MonitorSecret, string>> = {
@@ -67,7 +66,7 @@ const generatedSecrets = (store: SealedStore, file: string, kinds: readonly Moni
     return out
 }
 
-/** What `vps monitor up` (or `vps ci up`) renders for a server (or the local swarm): the components, their budget, the alert bots, the files and the plan. */
+/** What `vps up` renders for a server (or the local swarm): the components, their budget, the alert bots, the files and the plan. */
 export interface MonitorRun {
     readonly policy: VpsPolicy
     readonly server: ManagedServer | undefined
@@ -81,9 +80,9 @@ export interface MonitorRun {
 }
 
 /**
- * Renders the monitoring stack exactly as `vps monitor up` deploys it, writing nothing: the server file's components with the run's toggles, the
- * alert bots of the registered checkouts (and `apps`), the files under /opt/starci/monitor (the local swarm: the state base). `host up --host`
- * reads its files for the config drift (vps/drift.ts) and hands an update to the verb itself. `kind` names the stack: the CI stack (vps/ci.ts)
+ * Renders the monitoring stack exactly as `vps up` deploys it, writing nothing: the server file's components with the run's toggles, the
+ * alert bots of the registered checkouts (and `apps`), the files under /opt/starci/monitor (the local swarm: the state base). `vps up`
+ * reads its files for the config drift (vps/drift.ts) and hands an update to stackUp. `kind` names the stack: the CI stack (up-ci.ts)
  * renders its own components file under /opt/starci/ci, reads no server-file toggle and no alert bot.
  */
 export const monitorRunFor = (infraDir: string, id: string | undefined, toggled: { readonly with: readonly string[]; readonly without: readonly string[]; readonly apps: readonly string[] }, kind: StackName = "monitor"): MonitorRun => {
@@ -108,7 +107,7 @@ export const monitorRunFor = (infraDir: string, id: string | undefined, toggled:
 
 /**
  * Runs a rendered stack's plan: a dry run prints it; with `execute` the secrets it reads are opened (each made and sealed the first time), then
- * the steps run on the server over its login, or on this machine's swarm. The one run of `vps monitor up` and `vps ci up`.
+ * the steps run on the server over its login, or on this machine's swarm. The one run of the monitoring and the CI stack.
  */
 export const stackUp = async (run: MonitorRun, kind: StackName, execute: boolean, progress: (line: string) => void): Promise<VerbResult<VpsData>> => {
     const { policy, server, selected, budget, alerts, held, render, plan } = run
@@ -123,29 +122,3 @@ export const stackUp = async (run: MonitorRun, kind: StackName, execute: boolean
     const result = planResult(plan, outcomes, held)
     return { ...result, data: { ...result.data, ...data } }
 }
-
-/**
- * `starci vps monitor up <id> [--with <component>] [--without <component>] [--execute]`, or `up --local`: the shared monitoring stack of a
- * managed server (or of this machine's swarm) with the components its file turns on; a dry run prints the plan and the memory budget.
- */
-export const vpsMonitorVerb = defineVerb({
-    path: ["vps", "monitor"],
-    summary: "`monitor up <id>` (or `up --local`): deploy the shared monitoring stack of a managed server (infra/vps/monitor/components.yaml: Prometheus, Alertmanager to each app's own Telegram bot (monitoring.alerts; held behind a null receiver until one is ready), the two-way monitor bot when an app has a bot ready, Grafana, Loki, Alloy, node-exporter, cAdvisor, a read-only socket proxy, and the optional components its file turns on), digests pinned, with its memory budget; a dry run until --execute",
-    effect: "remote",
-    roles: OWNER,
-    schema: "starci/vps-monitor",
-    flags: {
-        action: { kind: "string", summary: "up", required: true, positional: true },
-        id: { kind: "string", summary: "the server id (its .config/vps/servers/<id>.yaml); omitted with --local", positional: true },
-        local: { kind: "boolean", summary: "the swarm of this machine (Docker Desktop) instead of a server: the same components, doors on localhost, no alert sent" },
-        with: { kind: "list", summary: "a component to turn on for this run, beside the server file's monitor.components (repeat)" },
-        without: { kind: "list", summary: "a component to turn off for this run (repeat)" },
-        app: { kind: "list", summary: "an app checkout whose alert bots (environments.<env>/<stack>.monitoring.alerts) this server's Alertmanager reads, beside the checkouts registered with this harness (repeat)" },
-        execute: EXECUTE,
-    },
-    run: async (context, flags): Promise<VerbResult<VpsData>> => {
-        requireAction(flags.action, ["up"], "monitor")
-        if (flags.local === (flags.id !== undefined)) throw new UsageError("starci vps monitor up takes a server id or --local, one of them")
-        return stackUp(monitorRunFor(locateFleetInfra(), flags.id, { with: flags.with, without: flags.without, apps: flags.app.map((dir) => resolve(context.cwd, dir)) }), "monitor", flags.execute, context.progress)
-    },
-})

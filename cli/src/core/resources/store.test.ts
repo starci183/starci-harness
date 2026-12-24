@@ -31,7 +31,7 @@ void test("registry, lane reservations and heavy accounting share one core datab
     try {
         assert.equal(db.prepare("SELECT subject FROM host_events WHERE kind = 'probe'").get()?.subject, "slot")
         const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((row) => row.name)
-        for (const table of ["runs", "lane_slots", "heavy_slots", "ledgers", "package_handoffs", "telegram_channel"]) assert.ok(tables.includes(table))
+        for (const table of ["runs", "lane_slots", "heavy_slots", "ledgers", "telegram_channel"]) assert.ok(tables.includes(table))
         for (const table of ["seats", "tickets", "workflows", "tasks", "supervisor_workers"]) assert.ok(!tables.includes(table))
     } finally {
         db.close()

@@ -192,10 +192,6 @@ CREATE TABLE IF NOT EXISTS ledgers (
   file TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'active' CHECK (state IN ('active', 'idle', 'retired')),
   schema_version INTEGER, registered_at TEXT NOT NULL);
 
-CREATE TABLE IF NOT EXISTS package_handoffs (
-  branch TEXT NOT NULL, head TEXT NOT NULL, harness TEXT NOT NULL, worktree TEXT NOT NULL, app TEXT NOT NULL, packages TEXT NOT NULL,
-  urgent INTEGER NOT NULL, note TEXT, by_role TEXT, at TEXT NOT NULL, PRIMARY KEY (branch, head));
-
 CREATE TABLE IF NOT EXISTS telegram_channel (
   id INTEGER PRIMARY KEY CHECK (id = 1), chat_id TEXT, chat_name TEXT, connected_at TEXT, update_offset INTEGER NOT NULL DEFAULT 0,
   bridge_pid INTEGER, bridge_beat TEXT);
@@ -425,6 +421,10 @@ const metaVersion = (db: DatabaseSync): number => {
     return Number(db.prepare("SELECT value FROM meta WHERE key = 'version'").get()?.value ?? 0)
 }
 
+/** The refusal of a ledger a newer harness wrote: this copy would read it wrong, so it is the copy that has to be raised. */
+const newerLedger = (file: string, recorded: number): Refusal =>
+    new Refusal("LEDGER_NEWER", `${file} is ledger version ${String(recorded)}, newer than this build's ${String(LEDGER_VERSION)}. In an app raise starci-harness (contexts/update/app/take-version.md); in the harness checkout take the newest dev and build cli/`)
+
 /**
  * Opens (and creates or migrates) the project's ledger, `<state base>/projects/<ledger_id>/runtime.sqlite`, shared by every
  * linked worktree of the repository; with WAL and a busy timeout for concurrent commands.
@@ -437,7 +437,7 @@ export const openLedger = (root: string): DatabaseSync => {
     try {
         const recorded = metaVersion(db)
         if (recorded > LEDGER_VERSION) {
-            throw new Refusal("LEDGER_NEWER", `${file} is ledger version ${String(recorded)}, newer than this build's ${String(LEDGER_VERSION)}; update the harness (cd cli && npm run build) before using it`)
+            throw newerLedger(file, recorded)
         }
         db.exec(SCHEMA)
         // Written only when it rises, so an older build never lowers it and a current one writes nothing.
@@ -464,7 +464,7 @@ export const openExistingLedger = (root: string): DatabaseSync | undefined => {
     try {
         const recorded = metaVersion(db)
         if (recorded > LEDGER_VERSION) {
-            throw new Refusal("LEDGER_NEWER", `${file} is ledger version ${String(recorded)}, newer than this build's ${String(LEDGER_VERSION)}; update the harness (cd cli && npm run build) before using it`)
+            throw newerLedger(file, recorded)
         }
         db.exec(SCHEMA)
     } catch (error: unknown) {

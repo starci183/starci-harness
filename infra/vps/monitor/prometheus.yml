@@ -1,4 +1,4 @@
-# Written by `starci vps monitor up`: the shared Prometheus of one server.
+# Written by `starci vps up`: the shared Prometheus of one server.
 # Its own job and the apps job are here; every other component adds its own job (components.yaml scrape) when it runs. The apps
 # job keeps every app service that opted in (`environments.<env>/<stack>.monitoring` of its
 # .starcistacks/application-stacks.yaml), found by Swarm discovery through the read-only socket proxy and scraped on {{network}}.

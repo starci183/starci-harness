@@ -117,7 +117,7 @@ export const judgeNeeds = (catalog: HostRoles, read: MachinesRead, needs: HostNe
             return machine !== undefined && machineServices(catalog, machine).includes(id)
         })
         served[id] = by ?? null
-        if (by === undefined) missing.push(`${id} (none of ${candidates.join(", ")} hosts it: starci vps set ${candidates[0] ?? target} --roles +${id}, then starci host up --host ${candidates[0] ?? target} --execute)`)
+        if (by === undefined) missing.push(`${id} (none of ${candidates.join(", ")} hosts it: starci vps set ${candidates[0] ?? target} --roles +${id}, then starci vps up ${candidates[0] ?? target} --execute)`)
     }
     if (missing.length > 0) return { env: needs.env, target, state: "refused", code: "HOST_SERVICE_MISSING", served, detail: `environments.${needs.env} on ${target} needs ${missing.join("; ")}` }
     return { env: needs.env, target, state: "ok", code: null, served, detail: Object.entries(served).map(([id, by]) => `${id} by ${String(by)}`).join(", ") }

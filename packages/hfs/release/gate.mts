@@ -1,4 +1,4 @@
-// gate.mts - `starci app check --release` (formerly `starci app release gate`): the honest release check. It runs the app's own gates on a clean HEAD and when all required gates pass it
+// gate.mts - `starci app check --release`: the honest release check. It runs the app's own gates on a clean HEAD and when all required gates pass it
 // writes the L4 record <git-common-dir>/starci-release/<HEAD sha>.l4.json (head, tag, per-gate log path and sha256) and creates the annotated tag.
 // The canon pre-push hook lets main and v* tags through only for a HEAD with that tag and that record. Nothing is pushed here (see push.mts).
 // The gate list comes from the optional `release:` block of .starcistacks/application-stacks.yaml, else from the app's managed package scripts.
@@ -32,7 +32,7 @@ export interface Gate {
 // reason: the quality services come from the YAML-parsed stack declaration (ci-declaration.mts qualityServices); the gate reads only the fields it names
 type Services = any;
 type SonarProvider = any;
-/** The release block normalised, with the package version: what `release gate` and `release push` run. */
+/** The release block normalised, with the package version: what the release check and `release push` run. */
 export interface ReleaseConfig {
   root?: string; version?: string; gates: Gate[]; tagPrefix: string; defaultBranch: string; requireCi: boolean; services: Services;
 }
@@ -670,7 +670,7 @@ export function cachePlan(ctx: VerbContext, defaultBranch: string, head: string,
 }
 
 /**
- * `starci app check --release` (the deprecated `starci app release gate` runs it too): dry run prints the preconditions, the gate list, the head and the tag; --execute runs every gate and, only if required gates pass,
+ * `starci app check --release` : dry run prints the preconditions, the gate list, the head and the tag; --execute runs every gate and, only if required gates pass,
  * writes the L4 record and creates the annotated tag. options: { execute, source (the --sha ref), tagPrefix, platform, backfill, openTicket }.
  * With `backfill` (a tag pushed by `release push --urgent`, checked out at HEAD) the same full gate judges that commit: green writes its L4 record
  * (promotedFrom the urgent record) and marks the urgent record promoted, with no new tag and no push; red opens a fix ticket through `openTicket`.

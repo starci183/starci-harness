@@ -71,7 +71,7 @@ void test("an imported machine whose inventory files are not in the inventory fo
     const server = loadServer(policy, "sv-x", inventory)
     assert.equal(server.login, undefined)
     assert.match(server.loginGap ?? "", /settings\.yaml gives sv-x no sshKey; it was imported from the managed server sv-x, whose inventory files \(sv-x\.yaml and sv-x\.enc\.yaml/)
-    // Its own sealed file holds only what was generated for it (a stack's passwords), as after a first `monitor up --execute`.
+    // Its own sealed file holds only what was generated for it (a stack's passwords), as after a first `vps up --execute`.
     const store = storeOf({ [server.sealedFile]: { monitorGrafanaAdminPassword: "generated" } })
     mkdirSync(dirname(server.sealedFile), { recursive: true })
     writeFileSync(server.sealedFile, "sealed")

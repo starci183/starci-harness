@@ -12,6 +12,7 @@ import { appGalleryFindings, GALLERY_FILES } from '../runtime/scripts/hfs/rules/
 import { changedSince, regionLostFindings } from '../runtime/scripts/hfs/rules/gallery-coupling.mjs';
 import { galleryParams } from '../runtime/scripts/hfs/gallery.mjs';
 import { shapeFindings, shapeRecordProblems } from '../runtime/scripts/hfs/rules/gallery-shapes.mjs';
+import { recordOf, reviewState, shotsOf } from '../runtime/scripts/hfs/shape-yaml.mjs';
 import { shapeMain } from '../uiaudit/shape-cli.mjs';
 
 const ANY = { exists: () => true, screen: () => true, data: () => true };
@@ -117,7 +118,7 @@ const MODELS = ['--builder', 'claude-sonnet-5-6', '--reviewer', 'claude-opus-5-6
 test('a review goes round by round, and only the reviewer closes it, for the pictures it saw', (t) => {
   const root = repo(t, { [FILE]: V2, 'gallery/data/checkout/order.json': '{}', 'fe/apps/web/src/components/blocks/Order/index.tsx': CODE, ...shots });
   const file = path.join(root, FILE);
-  const now = (): string => { const row = (JSON.parse(run(root, 'status', '--json').out) as { shapes: { state: string; detail: string }[] }).shapes[0]; return `${row?.state ?? ''}: ${row?.detail ?? ''}`; };
+  const now = (): string => { const doc = recordOf(fs.readFileSync(file, 'utf8')) as Record<string, unknown>; const { state, detail } = reviewState(doc, shotsOf(path.dirname(file), doc)); return `${state}: ${detail}`; };
   const edit = (from: string | RegExp, to: string): void => { const text = fs.readFileSync(file, 'utf8'); assert.notEqual(text.replace(from, to), text, String(from)); fs.writeFileSync(file, text.replace(from, to)); };
   const think = (): void => { for (const line of ['saw', 'job', 'beauty', 'better']) edit(`${line}: null`, `${line}: Một câu`); };
   assert.equal(now(), 'none: not reviewed yet');
@@ -140,6 +141,14 @@ test('a review goes round by round, and only the reviewer closes it, for the pic
   edit('findings: null', 'findings: []');
   edit('verdict: null', 'verdict: pass');
   assert.equal(now(), 'ok: 2 rounds, reviewed by claude-opus-5-6');
+  const closed = path.join(root, 'gallery/shapes/blocks/Order/closed.390.png');
+  fs.rmSync(closed);
+  assert.match(now(), /^no-picture: no picture here of closed\.390/u, 'a fresh worktree never counts as reviewed');
+  const all = run(root, 'review', '--all', '--out', 'briefs', ...MODELS);
+  assert.equal(all.code, 1);
+  assert.match(all.out, /0 already reviewed, 0 not ready, 1 with no picture here/u);
+  fs.writeFileSync(closed, 'c');
+  assert.match(now(), /^ok: /u, 'the kept sha256 settles it');
   fs.writeFileSync(path.join(root, 'gallery/shapes/blocks/Order/waiting.390.png'), 'new');
   assert.match(now(), /^stale: not the picture round 2 judged: waiting\.390/u);
   fs.writeFileSync(path.join(root, 'gallery/shapes/blocks/Order/waiting.390.png'), 'b');

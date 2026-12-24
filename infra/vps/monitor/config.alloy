@@ -1,4 +1,4 @@
-// Written by `starci vps monitor up`: Alloy keeps the logs of every Swarm container of this server that
+// Written by `starci vps up`: Alloy keeps the logs of every Swarm container of this server that
 // carries `starci.monitor.logs=true` (an app environment's monitoring opt-in renders it) or belongs to a harness stack (`starci-*`), labelled
 // by stack and service, and pushes them to Loki. A `logPush` service of an app pushes its own lines to Loki and carries no such label, so
 // Alloy never ships its stdout a second time. It reads the Docker API only through the read-only socket proxy.

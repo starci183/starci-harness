@@ -3,7 +3,7 @@ import type { ManagedServer, VpsPins, VpsPolicy } from "./policy.js"
 import { cleanScript, edgeBindScript, edgeListScript, openPorts, traefikServes } from "./plan.js"
 
 /**
- * The read-only probes of a server's health and of `vps doctor` (settings): one script each that prints `key=value` lines, and the
+ * The read-only probes of `vps doctor`: one script each that prints `key=value` lines, and the
  * pure readers that judge them. A probe changes nothing on the server and prints no secret.
  */
 
@@ -17,88 +17,22 @@ export const probeValues = (stdout: string): ReadonlyMap<string, string> => {
     return values
 }
 
+/** Counts the failed SSH logins of the last `hours`, from the journal or, without one, from the auth log. */
 const failedLogins = (hours: number): string => `
 if command -v journalctl >/dev/null 2>&1; then
   N=$(journalctl -q --no-pager --since "-${String(hours)} hours" -t sshd -t sshd-session 2>/dev/null | grep -cE 'Failed (password|publickey)|Invalid user|authentication failure' || true)
 else
   N=$(cat /var/log/auth.log /var/log/secure 2>/dev/null | grep -cE 'Failed (password|publickey)|Invalid user' || true)
 fi
-echo "ssh.failed=\${N:-0}"`
+echo "ssh.failed=\${N:-0}"`.trim()
 
-/** The health probe: uptime, CPU, load, memory, disk, failed ssh logins of the window, swarm state, nodes and services. */
-export const healthScript = (policy: VpsPolicy): string =>
-    `
-echo "uptime.seconds=$(cut -d. -f1 /proc/uptime)"
-echo "cpu.count=$(nproc)"
-echo "load.1=$(cut -d' ' -f1 /proc/loadavg)"
-awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{print "mem.totalKb=" t; print "mem.availableKb=" a}' /proc/meminfo
-df -P / | awk 'NR==2{gsub("%","",$5); print "disk.usedPercent=" $5; print "disk.totalKb=" $2}'
-${failedLogins(policy.health.failedLoginsHours)}
-S=$(docker info --format '{{.Swarm.LocalNodeState}}' 2>/dev/null || echo none)
-echo "swarm.state=\${S:-none}"
-if [ "$S" = active ]; then
-  echo "swarm.nodes=$(docker node ls -q 2>/dev/null | wc -l)"
-  echo "swarm.services=$(docker service ls -q 2>/dev/null | wc -l)"
-fi`.trim()
-
-/** One server's health, as the UI shows it. */
-export interface VpsHealth {
-    readonly reachable: boolean
-    readonly error: string | null
-    readonly uptimeSeconds: number | null
-    readonly cpuCount: number | null
-    readonly load1: number | null
-    readonly memoryPercent: number | null
-    readonly diskPercent: number | null
-    readonly failedLogins: number | null
-    readonly swarm: { readonly state: string; readonly nodes: number | null; readonly services: number | null } | null
-    readonly alerts: readonly string[]
-}
-
-const num = (values: ReadonlyMap<string, string>, key: string): number | null => {
-    const raw = values.get(key)
-    if (raw === undefined || raw === "") return null
-    const value = Number(raw)
-    return Number.isFinite(value) ? value : null
-}
-
-/** An unreachable server's health: the reason, no figures, one alert. */
-export const unreachable = (error: string): VpsHealth => ({ reachable: false, error, uptimeSeconds: null, cpuCount: null, load1: null, memoryPercent: null, diskPercent: null, failedLogins: null, swarm: null, alerts: ["unreachable"] })
-
-/** Reads the health probe's output and judges it against the policy's thresholds. */
-export const readHealth = (policy: VpsPolicy, stdout: string): VpsHealth => {
-    const values = probeValues(stdout)
-    const total = num(values, "mem.totalKb")
-    const available = num(values, "mem.availableKb")
-    const memoryPercent = total === null || available === null || total === 0 ? null : Math.round(((total - available) / total) * 100)
-    const diskPercent = num(values, "disk.usedPercent")
-    const failed = num(values, "ssh.failed")
-    const state = values.get("swarm.state") ?? "none"
-    const alerts = [
-        ...(failed !== null && failed >= policy.health.failedLoginsAlert ? [`${String(failed)} failed ssh logins in ${String(policy.health.failedLoginsHours)}h`] : []),
-        ...(diskPercent !== null && diskPercent >= policy.health.diskAlertPercent ? [`disk ${String(diskPercent)}% used`] : []),
-        ...(memoryPercent !== null && memoryPercent >= policy.health.memoryAlertPercent ? [`memory ${String(memoryPercent)}% used`] : []),
-    ]
-    return {
-        reachable: true,
-        error: null,
-        uptimeSeconds: num(values, "uptime.seconds"),
-        cpuCount: num(values, "cpu.count"),
-        load1: num(values, "load.1"),
-        memoryPercent,
-        diskPercent,
-        failedLogins: failed,
-        swarm: { state, nodes: num(values, "swarm.nodes"), services: num(values, "swarm.services") },
-        alerts,
-    }
-}
-
-/** The probe of every server: what else runs there, sshd, ports, firewall, intrusion guard, Docker, swarm, updates. */
+/** The probe of every server: what else runs there, sshd, failed logins, ports, firewall, intrusion guard, Docker, swarm, updates. */
 const doctorBaseScript = (policy: VpsPolicy): string =>
     `
 ${cleanScript(policy)}
 . /etc/os-release; echo "os=$ID"
 sshd -T 2>/dev/null | awk '$1 ~ /^(passwordauthentication|permitrootlogin|kbdinteractiveauthentication|pubkeyauthentication|permitemptypasswords)$/ {print "sshd." $1 "=" $2}'
+${failedLogins(policy.health.failedLoginsHours)}
 echo "listen=$(ss -Htln 2>/dev/null | awk '{print $4}' | grep -vE '^(127\\.|\\[::1\\]|::1)' | sed -E 's/.*:([0-9]+)$/\\1/' | sort -un | paste -sd, -)"
 if command -v csf >/dev/null 2>&1; then echo firewall=csf; csf -l >/dev/null 2>&1 && echo firewall.active=yes || echo firewall.active=no
 elif command -v ufw >/dev/null 2>&1; then echo firewall=ufw; ufw status 2>/dev/null | grep -q '^Status: active' && echo firewall.active=yes || echo firewall.active=no
@@ -115,7 +49,7 @@ echo "updates.security=\${N:-0}"
 [ -f /var/run/reboot-required ] && echo reboot.required=yes || echo reboot.required=no`.trim()
 
 /**
- * The doctor probe: what else runs on the box (a control panel, a listener on 80/443 that is not Docker), sshd's effective settings, public listening ports,
+ * The doctor probe: what else runs on the box (a control panel, a listener on 80/443 that is not Docker), sshd's effective settings, failed SSH logins, public listening ports,
  * firewall, intrusion guard, Docker, swarm, pending security updates; on an edge server also the addresses Traefik binds and the names it routes.
  */
 export const doctorScript = (policy: VpsPolicy, server?: Pick<ManagedServer, "ingressMode">): string =>
@@ -142,7 +76,7 @@ export type EdgeRecords = ReadonlyMap<string, readonly string[]> | string
  */
 export const judgeEdge = (server: Pick<ManagedServer, "id" | "host" | "ingress">, binds: readonly string[], records: EdgeRecords): DoctorFinding[] => {
     const address = edgeAddressOf(server)
-    const fix = `\`starci vps edge address ${server.id} <address Traefik binds> --execute\``
+    const fix = `\`starci vps up ${server.id} --service edge.traefik --ip <address Traefik binds> --execute\``
     const served = traefikServes(binds, address)
     const addressFinding: DoctorFinding =
         binds.length === 0
@@ -171,6 +105,8 @@ export const judgeDoctor = (policy: VpsPolicy, server: ManagedServer, pins: VpsP
     const swarmPorts = new Set(["2377", "7946"])
     const extra = listening.filter((port) => !allowed.has(port) && !swarmPorts.has(port))
     const security = value("updates.security")
+    const failed = /^\d+$/.test(value("ssh.failed")) ? Number(value("ssh.failed")) : undefined
+    const window = `in the last ${String(policy.health.failedLoginsHours)}h (the policy warns from ${String(policy.health.failedLoginsAlert)})`
     const firewallKind = value("firewall")
     const lfd = firewallKind === "csf" || server.firewallKind === "csf"
     const guard = lfd ? value("intrusion.lfd") : value("intrusion.fail2ban")
@@ -197,6 +133,7 @@ export const judgeDoctor = (policy: VpsPolicy, server: ManagedServer, pins: VpsP
         sshdFinding("sshd.keyboard", "KbdInteractiveAuthentication", value("sshd.kbdinteractiveauthentication") === "no"),
         sshdFinding("sshd.root", "PermitRootLogin", ROOT_LOGINS.has(value("sshd.permitrootlogin"))),
         finding("sshd.empty", value("sshd.permitemptypasswords") === "no", `PermitEmptyPasswords ${value("sshd.permitemptypasswords")}`),
+        finding("sshd.failed", failed !== undefined && failed < policy.health.failedLoginsAlert, failed === undefined ? "the failed SSH logins could not be counted" : `${String(failed)} failed SSH login(s) ${window}`, "warn"),
         finding("firewall", firewallOn && (firewallKind === server.firewallKind || !alone), `${firewallKind} ${firewallOn ? "active" : "not active"}, the file says ${server.firewallKind}${firewallOn && firewallKind !== server.firewallKind && !alone ? " (the box's own, adopted)" : ""}`, alone ? "red" : "warn"),
         alone
             ? finding("ports", extra.length === 0, extra.length === 0 ? `listening publicly on ${listening.join(", ") || "nothing"}` : `listening publicly beyond the policy on ${extra.join(", ")} (the firewall must close them)`, "warn")

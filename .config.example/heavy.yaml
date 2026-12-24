@@ -83,7 +83,6 @@ timeoutMinutes:
 timeoutMinutesPer1000Files:
   eslint: 5
 bootProofTimeoutSeconds: 300
-scannerCpuPercent: 50
 
 # Source-size estimates, kept beside a measured peak for comparison only: nothing books them.
 bytesPerLine: 52

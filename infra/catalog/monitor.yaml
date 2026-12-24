@@ -7,7 +7,7 @@ entries:
     title: Prometheus
     why: "the metrics store and the alert rules of the server's monitoring stack (the standard rule pack in infra/vps/monitor/alerts.yml)"
     platforms: [swarm]
-    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: prometheus, image: {image: prom/prometheus, pin: prometheus}, toggle: "monitor.components.prometheus"}
+    install: {by: owner-verb, verb: "starci vps up", stack: starci-monitor, service: prometheus, image: {image: prom/prometheus, pin: prometheus}, toggle: "monitor.components.prometheus"}
     ui: {service: prometheus, port: 9090, auth: basic}
     sso: {mode: proxy, group: metrics}
     health: {path: /-/ready, note: "starci-monitor_prometheus 1/1"}
@@ -18,7 +18,7 @@ entries:
     title: Grafana
     why: "the dashboards, provisioned as code per component plus the Deployments board of every catalog tool"
     platforms: [swarm]
-    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: grafana, image: {image: grafana/grafana, pin: grafana}, toggle: "monitor.components.grafana"}
+    install: {by: owner-verb, verb: "starci vps up", stack: starci-monitor, service: grafana, image: {image: grafana/grafana, pin: grafana}, toggle: "monitor.components.grafana"}
     ui: {service: grafana, port: 3000, auth: app}
     sso: {mode: oidc, callback: /login/generic_oauth}
     health: {path: /api/health, note: "starci-monitor_grafana 1/1"}
@@ -29,7 +29,7 @@ entries:
     title: Alertmanager
     why: "routes the rule pack's alerts to Zalo, Telegram and email; each route's token is sealed by the owner"
     platforms: [swarm]
-    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: alertmanager, image: {image: prom/alertmanager, pin: alertmanager}, toggle: "monitor.components.alertmanager"}
+    install: {by: owner-verb, verb: "starci vps up", stack: starci-monitor, service: alertmanager, image: {image: prom/alertmanager, pin: alertmanager}, toggle: "monitor.components.alertmanager"}
     ui: {service: alertmanager, port: 9093, auth: basic}
     sso: {mode: proxy, group: metrics}
     health: {path: /-/ready, note: "starci-monitor_alertmanager 1/1"}
@@ -40,7 +40,7 @@ entries:
     title: node-exporter
     why: "the host's CPU, memory, disk and network"
     platforms: [swarm]
-    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: node-exporter, image: {image: prom/node-exporter, pin: node-exporter}, toggle: "monitor.components.node-exporter"}
+    install: {by: owner-verb, verb: "starci vps up", stack: starci-monitor, service: node-exporter, image: {image: prom/node-exporter, pin: node-exporter}, toggle: "monitor.components.node-exporter"}
     health: {note: "global, one task per node"}
     backup: []
     monitor: {dashboard: host, alerts: [HostMemoryLow, HostDiskFull, HostCpuBusy]}
@@ -49,7 +49,7 @@ entries:
     title: cAdvisor
     why: "every container's CPU and memory against its limit, by stack and service: the budget check of the catalog"
     platforms: [swarm]
-    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: cadvisor, image: {image: gcr.io/cadvisor/cadvisor, pin: cadvisor}, toggle: "monitor.components.cadvisor"}
+    install: {by: owner-verb, verb: "starci vps up", stack: starci-monitor, service: cadvisor, image: {image: gcr.io/cadvisor/cadvisor, pin: cadvisor}, toggle: "monitor.components.cadvisor"}
     health: {note: "global, one task per node"}
     backup: []
     monitor: {dashboard: services, alerts: [ServiceMemoryNearLimit, ServiceRestarting]}
@@ -58,7 +58,7 @@ entries:
     title: Blackbox exporter
     why: "HTTP and certificate probes of every declared host name: uptime and certificate expiry"
     platforms: [swarm]
-    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: blackbox, image: {image: prom/blackbox-exporter, pin: blackbox-exporter}, toggle: "monitor.components.blackbox"}
+    install: {by: owner-verb, verb: "starci vps up", stack: starci-monitor, service: blackbox, image: {image: prom/blackbox-exporter, pin: blackbox-exporter}, toggle: "monitor.components.blackbox"}
     health: {note: "starci-monitor_blackbox 1/1"}
     backup: []
     monitor: {dashboard: deployments, alerts: [ProbeFailed, CertificateExpiresSoon]}
@@ -197,7 +197,7 @@ entries:
     title: Ingest gateway
     why: "the public door where customer installs push their own metrics and logs (infra/vps/monitor/ingest.yaml): each Bearer token checked at its app's verify URL, each series and stream stored under the verified instance id; its metrics and logs pipelines are the components ingest-metrics and ingest-logs"
     platforms: [swarm]
-    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: ingest, image: {image: nginx, pin: ingest-gateway}, toggle: "monitor.components.ingest (with ingest-metrics and ingest-logs)"}
+    install: {by: owner-verb, verb: "starci vps up", stack: starci-monitor, service: ingest, image: {image: nginx, pin: ingest-gateway}, toggle: "monitor.components.ingest (with ingest-metrics and ingest-logs)"}
     ui: {service: ingest, port: 8080, auth: public}
     health: {path: /healthz, note: "starci-monitor_ingest 1/1; ingest.<monitor zone> routed by the server's edge with no guard in front: the gateway is the auth"}
     backup: []

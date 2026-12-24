@@ -1,4 +1,4 @@
-# Written by `starci vps monitor up`: the alerts go to the bot of each app the server runs, never the
+# Written by `starci vps up`: the alerts go to the bot of each app the server runs, never the
 # harness bot (contexts/project/monitoring.md PROJECT-MONITORING-5). An app's alerts (its stack's label) reach the bot its environment seals in
 # `monitoring.alerts.telegram.member`; a host alert (no stack label) reaches one bot of every app, each once; the rest, and everything while no
 # app has a bot ready, go to the null receiver `held`. Each bot token is a swarm secret read by file; the chat ids are filled on the server.

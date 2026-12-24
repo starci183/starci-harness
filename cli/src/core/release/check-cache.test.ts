@@ -91,7 +91,7 @@ const fakeRunner = (red: readonly string[] = []): { readonly run: StepRunner; re
     }
 }
 
-/** One FAST-level gate over the full plan with the cache, the way `release gate` runs it: open, run, record. */
+/** One FAST-level gate over the full plan with the cache, the way `starci check` runs it: open, run, record. */
 const gateOnce = async (repo: Repo, options: { readonly fresh?: boolean; readonly red?: readonly string[] } = {}) => {
     const plan = await fullPlan(repo)
     const cache = await openGateCache(repo.root, plan, "dev", options.fresh === true, plan.head)
