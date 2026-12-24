@@ -14,7 +14,13 @@ export const resourceDefaults = {
         "commitRampSeconds": 60,
         "sampleIntervalMs": 250,
         "diskFloorMb": 15360,
-        "diskWarnMb": 51200
+        "diskWarnMb": 51200,
+        "probe": {
+            "minFreeMb": 8192,
+            "maxSeconds": 180,
+            "margin": 1.5,
+            "kinds": ["tsc", "eslint", "test"]
+        }
     },
     "liveness.yaml": {
         "heavy": {
@@ -144,6 +150,13 @@ export const resourceDefaults = {
                 "capMb": 4096
             }
         },
+        "tools": {
+            "helm": 1024,
+            "terraform": 1024,
+            "kubeconform": 1024,
+            "shellcheck": 1024,
+            "docker-compose-up": 4096
+        },
         "plan": {
             "parent": {
                 "baseMb": 1024,
@@ -165,6 +178,25 @@ export const resourceDefaults = {
         "historySize": 5,
         "nestedWaitSeconds": 180,
         "backfillSeconds": 120,
+        "outside": {
+            "passSeconds": 600,
+            "drainSeconds": 120
+        },
+        "cold": {
+            "factor": 2,
+            "peers": 3
+        },
+        "shortRun": {
+            "mb": 1024,
+            "maxMs": 1000
+        },
+        "server": {
+            "upSeconds": 60,
+            "measureSeconds": 60,
+            "margin": 1.25,
+            "idleMinutes": 20,
+            "idleCpuPercent": 3
+        },
         "baseMb": {
             "gate": 1024,
             "batch": 1024,

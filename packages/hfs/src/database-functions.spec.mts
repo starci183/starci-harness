@@ -10,7 +10,7 @@ import { databaseFunctionFindings } from '../runtime/scripts/hfs/rules/database-
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
 const TEMPLATES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'templates', 'be', 'patterns');
-const template = (file: string): string => fs.readFileSync(path.join(TEMPLATES, file), 'utf8');
+const template = (file: string): string => fs.readFileSync(path.join(TEMPLATES, file), 'utf8').replaceAll('@@schema@@', 'public');
 const OUTBOX = 'be/src/modules/platform/queue/queue-outbox.service.ts';
 const CORE = 'db/migrations/core/20261201000000_queue.sql';
 const databases = { core: { schema: 'public', apps: ['api'] }, shop: { schema: 'shop', apps: ['shop-api'] } };
@@ -25,14 +25,14 @@ test('DB_FUNCTION_MISSING: the queue template without its migration is refused, 
   const code = { [OUTBOX]: template('queues/platform/queue-outbox.service.ts.tpl') };
   const missing = judge(t, code);
   assert.equal(missing.length, 1);
-  assert.match(missing[0] ?? '', /DB_FUNCTION_MISSING .*queue-outbox\.service\.ts:\d+ calls public\.queue_write/u);
+  assert.match(missing[0] ?? '', /DB_FUNCTION_MISSING .*queue-outbox\.service\.ts:\d+ calls <schema>\.queue_write/u);
   assert.deepEqual(judge(t, { ...code, [CORE]: template('queues/platform/queue-outbox.sql.tpl') }), []);
 });
 
 test('DB_FUNCTION_MISSING: every function of the jobs template is seen, also through a helper', (t) => {
   const code = { 'be/src/modules/platform/jobs/job-claim.service.ts': template('jobs/platform/job-claim.service.ts.tpl') };
   const missing = judge(t, code).join('\n');
-  for (const name of ['job_claim', 'job_advance', 'job_complete', 'job_fail', 'job_park', 'job_resume', 'job_awaiting_fix']) assert.match(missing, new RegExp(`public\\.${name},`, 'u'));
+  for (const name of ['job_claim', 'job_held_until', 'job_advance', 'job_complete', 'job_fail', 'job_park', 'job_resume', 'job_awaiting_fix']) assert.match(missing, new RegExp(`<schema>\\.${name},`, 'u'));
   assert.deepEqual(judge(t, { ...code, [CORE]: template('jobs/platform/jobs.sql.tpl') }), []);
 });
 

@@ -34,6 +34,15 @@ export interface RunOptions {
     readonly timeoutMs?: number
     /** Scope of indexed inputs when a command runs from a monorepo root. */
     readonly workloadDir?: string
+    /** The program the command runs, for the weight of one that is no node tool (core/resources/heavy.ts `heavy.tools`). */
+    readonly program?: string | undefined
+    /** The command serves until it is stopped: once up, the governor books what it takes (core/resources/server-booking.ts). */
+    readonly server?: boolean
+    /**
+     * False when a stop part way leaves work outside the command's own process tree that running it again does not undo (a test world's containers and
+     * migrations, a publish, the sources `--fix` rewrites): the governor never probes it (core/resources/heavy.ts `governed`).
+     */
+    readonly restartable?: boolean
     /** Cache reuse known at the point this child was selected. */
     readonly cacheMode?: "cache" | "no-cache" | "unknown"
     /** How many source files the command judges: the heavy-command budget of a kind that scales with its work (core/resources/heavy.ts `heavyTimeoutMinutes`) grows with it. */

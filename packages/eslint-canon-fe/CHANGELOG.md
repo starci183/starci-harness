@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.26 - 2026-12-24
+
+- Changed: built and tested against @starci/hfs 6.18.78; no rule changes.
+
 ## 9.22.25 - 2026-12-23
 
 - `starci-fe/swr-hook-family` (R285) admits one more importer of an API query: a server reader, `hooks/<domain>/<name>.server.ts`, for the head and preview picture of a public page. It opens with `import "server-only"`, exports no hook, calls queries only and never a session one, does not throw, and is imported only by a route file or by a feature's exported metadata function.

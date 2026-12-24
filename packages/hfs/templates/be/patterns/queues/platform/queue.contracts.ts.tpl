@@ -35,14 +35,23 @@ export interface QueueDelivery {
     readonly queue: string
     /** The payload the producer wrote. */
     readonly payload: object
-    /** How many deliveries were started, this one included. */
+    /** How many deliveries were started, this one included; one that stopped with its worker counts like one that failed. */
     readonly attempt: number
 }
 
-/** The handler of one queue: it receives every delivery of the queue; a return completes the BullMQ job and a throw lets BullMQ retry it. */
+/** A delivery handed back untouched: it comes again at the instant named, and costs the job no attempt. */
+export interface QueueDeferral {
+    /** When the delivery comes again. */
+    readonly redeliverAt: Date
+}
+
+/** What handling a delivery answers: nothing when it is finished, or the deferral that puts it back. */
+export type QueueHandling = QueueDeferral | undefined
+
+/** The handler of one queue: it receives every delivery of the queue; a return completes the BullMQ job, a deferral puts it back and a throw lets BullMQ retry it. */
 export interface QueueHandler {
     /** The queue this handler consumes. */
     readonly queue: string
     /** Handles one delivery. */
-    handle(delivery: QueueDelivery): Promise<void>
+    handle(delivery: QueueDelivery): Promise<QueueHandling>
 }

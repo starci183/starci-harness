@@ -22,6 +22,7 @@ import { landInto } from "./gate.js"
 import { PUBLISHED_DIR, changelogOf, commonPrefix, foldChangelog, isolate, nextBatchName, planBumps, selectLanes } from "./batch-plan.js"
 import { raisePins } from "./raise-pins.js"
 import type { GroupGate, LaneCandidate, PackageAt, PackageBump, SkippedLane } from "./batch-plan.js"
+import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
  * `starci lane batch`: batch landing, a merge queue over the lanes that passed their own gate (owner 2026-12-18). Off unless `devSync.laneBatch.enabled`
@@ -144,8 +145,8 @@ const COMMIT = ["-c", "commit.gpgsign=false"]
 /** Creates the batch branch `branch` from `base` in its own worktree `<dir>/_<branch>`, from the main checkout (which is never switched). */
 export const addBatchWorktree = async (main: string, dir: string, branch: string, base: string): Promise<string> => {
     const worktree = join(dir, `_${branch}`)
-    const added = await gitOut(main, ["worktree", "add", "-q", "-b", branch, worktree, base])
-    if (!added.ok) throw new Refusal("LANE_BATCH_WORKTREE", `git worktree add ${worktree}: ${added.err}`)
+    const added = await worktreeGit(main, ["add", "-q", "-b", branch, worktree, base])
+    if (added.exitCode !== 0) throw new Refusal("LANE_BATCH_WORKTREE", `git worktree add ${worktree}: ${added.stderr.trim()}`)
     return worktree
 }
 
@@ -425,16 +426,24 @@ export const runLaneBatch = async (given: { readonly main: string; readonly dir:
     const gates: { branch: string; lanes: string[]; verdict: string; detail: string }[] = []
     const outcomes: BatchLaneOutcome[] = []
     const made = deps.worktrees ?? { add: (branch: string) => addBatchWorktree(main, dir, branch, base), remove: (worktree: string) => removeWorktreeFolder(main, worktree) }
+    // The halves of a red group run at the same time, but git reads every folder of .git/worktrees when it adds a worktree and fails on one another process
+    // is still writing ("failed to read .git/worktrees/<name>/commondir"): this run adds and removes its worktrees one at a time.
+    let turn: Promise<unknown> = Promise.resolve()
+    const alone = <T>(work: () => Promise<T>): Promise<T> => {
+        const done = turn.then(work)
+        turn = done.catch(() => undefined)
+        return done
+    }
     const live = new Set<string>()
     const add = async (branch: string): Promise<string> => {
-        const worktree = await made.add(branch)
+        const worktree = await alone(() => made.add(branch))
         live.add(worktree)
         return worktree
     }
     // Removes one of this run's worktrees; a removal that fails is tried again by the final sweep, which says so when it fails there too.
     const drop = async (worktree: string, last = false): Promise<void> => {
         if (!live.has(worktree)) return
-        const removed = await made.remove(worktree)
+        const removed = await alone(() => made.remove(worktree))
         if (removed.removed) live.delete(worktree)
         else if (last) say(`${worktree}: not removed (${removed.detail}); remove it with starci lane remove ${worktree} --execute`)
     }

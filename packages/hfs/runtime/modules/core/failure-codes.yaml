@@ -381,6 +381,16 @@ BE_CLI_BOOTSTRAP:
   nextStep_vi: "Viết `main.ts` của app cli là `CommandFactory.run(AppModule, logger)` và bỏ mọi phần tạo server khỏi app cli."
   kind: check-finding
 
+BE_CLI_FAILURE_EXIT:
+  title: "A command of a cli app that fails exits 0"
+  title_vi: "Lệnh của app cli bị lỗi nhưng thoát với mã 0"
+  meaning_vi: "`be/apps/<app>/src/main.ts` của một app cli không đưa cho `CommandFactory` một `serviceErrorHandler` đặt mã thoát khác 0. nest-commander bắt mọi lỗi mà lệnh ném ra; hàm mặc định của nó chỉ in lỗi rồi để tiến trình thoát 0, nên CronJob, bước deploy hay script tưởng là lệnh đã xong."
+  causes_vi:
+    - "Vi phạm luật R148: chỉ có `errorHandler`, mà nó chỉ nhận lỗi cú pháp dòng lệnh của commander."
+    - "`serviceErrorHandler` viết tại chỗ chỉ ghi log mà không đặt mã thoát."
+  nextStep_vi: "Thêm `serviceErrorHandler: createCommandFailureHandler(logger)` vào options của `CommandFactory.run`; hàm này ghi log rồi đặt `process.exitCode = 1`, có sẵn trong template platform/logging của hfs. Sau đó xem lại các CronJob và bước deploy từng dựa vào mã 0."
+  kind: check-finding
+
 BE_CLI_CLIENT:
   title: "A client cli is not declared, rooted or packaged as one"
   title_vi: "Client cli chưa được khai báo, đặt gốc hoặc đóng gói đúng"

@@ -8,13 +8,15 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { treeSample, peakProbe, sampleSource } from "../../shared/peak-rss.js"
 import { parseDocument } from "yaml"
-import { demandFor, memoryBlock, nextDemand, recordDemand, syncMemory } from "./memory-history.js"
+import { coldEstimate, demandFor, familyOf, memoryBlock, nextDemand, recordDemand, syncMemory } from "./memory-history.js"
 import { readHostSettings } from "../config/host-settings.js"
 import { cgroupRoomMb, commitFloorHeld } from "./host-floors.js"
-import { HEAVY_PARENTS_ENV, HOST_HELD, coordinatorLabel, withCoordinator, memorySamples, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, physicalCapMb, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
+import { HEAVY_PARENTS_ENV, HOST_HELD, coordinatorLabel, withCoordinator, memorySamples, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, physicalCapMb, programOf, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
 import { runtimeConfig } from "../config/runtime-config.js"
 import { withCore } from "../state/store.js"
+import { captureTool, type ToolRun } from "../../shared/exec.js"
 import { corePath } from "../state/ledger.js"
+import { headTurn } from "../host/load.js"
 
 const state = mkdtempSync(join(tmpdir(), "starci-governor-"))
 process.env.STARCI_LOCAL_ROOT = state
@@ -583,13 +585,374 @@ const blockedFamilies = async (machine: Governed): Promise<void> => {
 }
 void test("two blocked gate families unwind one child and finish the other", () => blockedFamilies({ ...small, totalMb: 5 * GB }))
 
-void test("blocked parents cannot strand the page allowance when physical memory is already reserved", () => blockedFamilies({
+const paged: Governed = {
     ...host,
     freeMb: () => 0,
     pageFileMb: 20 * GB,
     commitMb: () => 32 * GB,
     rules: { ...host.rules, pageBudgetMb: 5 * GB, commitRampSeconds: 0, coordinator: { ...must(host.rules.coordinator), nestedWaitSeconds: 3 } },
-}))
+}
+
+void test("the page bookings of parents that only wait do not hold the commands they wait for", async () => {
+    // Both gates book 1 GiB of the 5 GiB page allowance and wait; each child needs 4 GiB, so 3 GiB free held both for good.
+    const order: string[] = []
+    const ready = gate()
+    let count = 0
+    const family = (name: string): Promise<void> => withCoordinator("gate", name, state, async () => {
+        if (++count === 2) ready.open()
+        await ready.wait
+        await run(paged, "uat", name, order)
+    }, paged)
+    await Promise.all([family("A"), family("B")])
+    assert.deepEqual([...order].sort((a, b) => a.localeCompare(b)), ["A", "B"])
+    // One parent whose only child is the head: nothing behind it, nothing running, and it was refused at the end of its wait.
+    const wide = { ...paged, rules: { ...paged.rules, caps: { ...paged.rules.caps, uat: { capMb: 4608 } } } }
+    await withCoordinator("gate", "C", state, () => run(wide, "uat", "C", order), wide)
+    assert.equal(order.at(-1), "C")
+    assert.equal(heavySlots().length, 0)
+})
+
+void test("the bookings of parents that wait do not hold the head while another command runs", async () => {
+    // The compose case: no free RAM beyond the reserve, so the page allowance is all there is, and the bookings of waiting checks were what the head lacked,
+    // although something else ran. Freeing RAM below the reserve changed nothing.
+    const order: string[] = []
+    const holder = gate()
+    const on: Governed = { ...paged, rules: { ...paged.rules, coordinator: { ...must(paged.rules.coordinator), nestedWaitSeconds: 30 } } }
+    await stderrOf(async () => {
+        // The worker fits in no more than its own booking; it stays up for the whole test.
+        const worker = withCoordinator("task", "worker", state, () => holder.wait, on)
+        await pause(150)
+        const parents = ["A", "B"].map((name) => withCoordinator("gate", name, state, () => run(on, "install", name, order), on))
+        await Promise.race([Promise.all(parents), pause(5000)])
+        try {
+            assert.deepEqual([...order].sort((a, b) => a.localeCompare(b)), ["A", "B"])
+        } finally {
+            holder.open()
+            await Promise.all([worker, ...parents])
+        }
+    })
+})
+
+void test("a 12288 MiB head enters a 16384 MiB page budget while 13 waiting slot runs, two waiting checks and a working push hold their bookings", async () => {
+    // The host of 2026-12-23: no free RAM beyond the reserve, a page budget of 16384 MiB, and bookings of 4219 MiB, so 12165 MiB was left for a head that needs 12288.
+    const on: Governed = { ...paged, totalMb: 64 * GB, pageFileMb: 64 * GB, commitMb: () => 64 * GB, rules: { ...paged.rules, pageBudgetMb: 16 * GB, coordinator: { ...must(paged.rules.coordinator), nestedWaitSeconds: 60 } } }
+    const booked = (mb: number): Governed => ({ ...on, rules: { ...on.rules, coordinator: { ...must(on.rules.coordinator), baseMb: { ...must(on.rules.coordinator).baseMb, task: mb } } } })
+    const order: string[] = []
+    const [push, together] = [gate(), gate()]
+    let up = 0
+    let booking = 0
+    const family = (name: string, mb: number): Promise<void> => withCoordinator("task", name, state, async () => {
+        if (++up === 15) {
+            booking = heavySlots().reduce((sum, slot) => sum + slot.weight, 0)
+            together.open()
+        }
+        await together.wait
+        // Every one of them waits for a command of its own; the first to ask is the head.
+        await run(on, "appBuild", name, order)
+    }, booked(mb))
+    await stderrOf(async () => {
+        const pushing = withCoordinator("task", "app push", state, () => push.wait, booked(149))
+        await pause(150)
+        const slotRuns = Array.from({ length: 13 }, (_, index) => family(`slot run ${String(index + 1)}`, 150))
+        const families = [family("app check 1", 1341), family("app check 2", 779), ...slotRuns]
+        const finished = Promise.all(families)
+        try {
+            await Promise.race([finished, pause(20_000)])
+            assert.equal(booking, 4219, "the bookings of the parents and the push")
+            assert.equal(order.length, 15, `every head entered, one after the other: ${order.join(", ")}`)
+        } finally {
+            push.open()
+            await Promise.all([pushing, finished])
+        }
+    })
+})
+
+void test("a server that is up books what it takes, so a head its estimate held starts while it still runs", async () => {
+    const order: string[] = []
+    const server = { upSeconds: 0.2, measureSeconds: 0.5, margin: 1.25, idleMinutes: 20, idleCpuPercent: 3 }
+    const on: Governed = { ...paged, rules: { ...paged.rules, coordinator: { ...must(paged.rules.coordinator), server } } }
+    const stop = new AbortController()
+    await stderrOf(async () => {
+        // It books 4096 of the 5120 MiB there are, and takes some tens.
+        // A server that idles until the spec stops it; the governed call below books it as the dev server it stands for.
+        const idle = (held: Held): Promise<ToolRun> => captureTool(process.execPath, ["-e", "setInterval(() => undefined, 1000)"], state, { ...held.options, helperSignal: stop.signal })
+        const serving = governed(on, "build", "npx next dev", state, { server: true }, idle).catch(() => undefined)
+        await pause(150)
+        const head = run(on, "install", "head", order)
+        await Promise.race([head, pause(30_000)])
+        try {
+            assert.deepEqual(order, ["head"])
+            const slot = must(heavySlots().find((one) => one.label === "npx next dev"))
+            assert.ok(slot.weight > 0 && slot.weight < 1000, `it books its tree: ${String(slot.weight)}`)
+            assert.notEqual(slot.workedAt, null)
+        } finally {
+            stop.abort()
+            await Promise.all([serving, head])
+        }
+    })
+    assert.equal(heavySlots().length, 0)
+})
+
+void test("a compose up is weighed by its declared weight, and its light client never lowers it", async () => {
+    const seen: number[] = []
+    const root = mkdtempSync(join(state, "compose-"))
+    spawnSync("git", ["init", "-q"], { cwd: root })
+    const on: Governed = { ...host, rules: { ...host.rules, tools: { ...host.rules.tools, "docker-compose-up": 4096 } } }
+    for (let index = 0; index < 2; index += 1) {
+        await governed(on, "appBuild", "demo compose up", root, { program: programOf(["docker", "compose", "-p", "demo", "up", "-d", "--build"]) }, () => {
+            seen.push(...heavySlots().map((slot) => slot.weight))
+            return Promise.resolve({ exitCode: 0 })
+        })
+        const demand = must(demandFor(root, "appBuild", "demo compose up", 4096))
+        withCore((db) => recordDemand(db, demand, { peakMb: 60, success: true, oom: false, heapMb: 4096 }, 1.2, 5))
+    }
+    assert.deepEqual(seen, [4096, 4096])
+    assert.equal(programOf(["docker", "build", "."]), "docker")
+    assert.equal(programOf(["terraform", "fmt"]), "terraform")
+})
+
+void test("page bookings count again as soon as something runs that will release memory", async () => {
+    const order: string[] = []
+    const holder = gate()
+    await stderrOf(async () => {
+        const worker = run(paged, "install", "worker", order, holder.wait)
+        await pause(150)
+        const parent = withCoordinator("gate", "P", state, () => run(paged, "uat", "child", order), { ...paged, rules: { ...paged.rules, coordinator: { ...must(paged.rules.coordinator), nestedWaitSeconds: 30 } } })
+        await pause(400)
+        assert.deepEqual(order, ["worker"])
+        holder.open()
+        await Promise.all([worker, parent])
+    })
+    assert.deepEqual(order, ["worker", "child"])
+})
+
+void test("a new command is estimated from its measured family, and light neighbours never lower an unknown one", () => {
+    const wanted = { tool: "build", scope: "packages/hfs", mode: "no-cache", pool: "", family: "aaaa" }
+    const row = (job: string, family: string | null, ...peaks: number[]): Record<string, unknown> => ({ job, family, peaks: JSON.stringify(peaks), mb: Math.ceil(peaks.reduce((a, b) => a + b, 0) * 1.2 / peaks.length) })
+    const cold = { factor: 2, peers: 3 }
+    const at = (rows: Record<string, unknown>[], over: Partial<typeof wanted> = {}): number => coldEstimate(rows, { ...wanted, ...over }, 4096, cold)
+    assert.equal(at([]), 4096)
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "aaaa", 400, 500)]), 1080)
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "aaaa", 20)]), 256)
+    // A light check of the same kind and folder says nothing about a command of another family.
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "bbbb", 20)]), 4096)
+    // The folder's build took more than the cap: a new command of the folder (npm pack runs that build) starts from it.
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "bbbb", 9600)]), 11520)
+    const elsewhere = ["a", "b", "c"].map((name) => row(`build.packages/${name}.no-cache.0123456789ab`, "aaaa", 500))
+    assert.equal(at(elsewhere.slice(0, 2)), 4096)
+    assert.equal(at(elsewhere), 1200)
+    assert.equal(at([...elsewhere, row("build.packages/d.no-cache.0123456789ab", "aaaa", 9000)]), 4096)
+    // Warm evidence never lowers a cold run; a warm run may use cold evidence. Another pool or tool is another command.
+    assert.equal(at([row("build.packages/hfs.cache.0123456789ab", "aaaa", 100)]), 4096)
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "aaaa", 500)], { mode: "cache" }), 1200)
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "aaaa", 500)], { pool: "w8" }), 4096)
+    assert.equal(at([row("test.packages/hfs.no-cache.w8.0123456789ab", "aaaa", 500)], { tool: "test", pool: "w8" }), 1200)
+    assert.equal(familyOf("npm run build @starci/hfs"), familyOf("npm run build packages/grammar"))
+    assert.notEqual(familyOf("npm pack @starci/hfs"), familyOf("npm run build @starci/hfs"))
+    assert.equal(familyOf("app check distribution terraform validate terraform/app"), "app check distribution terraform validate")
+})
+
+void test("a tool that is no node program has its own weight, and a command too short to sample is learned", async () => {
+    const root = mkdtempSync(join(state, "tools-"))
+    spawnSync("git", ["init", "-q"], { cwd: root })
+    const on = { ...host, rules: { ...defaults, ramReserveMb: 0, pageBudgetMb: 0, pollSeconds: 0.05 } }
+    const weights: number[] = []
+    const once = async (label: string, program?: string): Promise<void> => {
+        await governed(on, "appBuild", label, root, program === undefined ? {} : { program }, () => {
+            weights.push(must(heavySlots().find((row) => row.label === label)).weight)
+            return Promise.resolve({ exitCode: 0 })
+        })
+    }
+    await once("app check distribution helm lint charts/app", "helm")
+    await once("app check distribution terraform validate terraform/app", "terraform")
+    await once("app check distribution kubeconform charts/app", "kubeconform.exe")
+    await once("app check something quick")
+    await once("app check something quick")
+    // Before: 12288 each time, however often it ran; helm lint and terraform validate measure 500 to 900 MiB. The light tools after the first take the
+    // figure the first one, too short to sample, left in the folder (1024 times the safety factor).
+    assert.deepEqual(weights, [1024, 1229, 1229, 12288, 1229])
+})
+
+void test("a command never measured is estimated from its measured family in the folder, through the history", () => {
+    const root = mkdtempSync(join(state, "family-"))
+    spawnSync("git", ["init", "-q"], { cwd: root })
+    const cold = { factor: 2, peers: 3 }
+    const demand = (label: string) => must(demandFor(root, "build", label, 4096, undefined, "no-cache", cold))
+    assert.equal(demand("npm run build packages/one").estimateMb, 4096)
+    const one = demand("npm run build packages/one")
+    withCore((db) => recordDemand(db, one, { peakMb: 600, success: true, oom: false, heapMb: 4096 }, 1.2, 5))
+    // Before: 4096 for every new operand.
+    assert.equal(demand("npm run build packages/two").estimateMb, 1440)
+    assert.equal(demand("npm pack packages/two").estimateMb, 4096)
+})
+
+void test("a head that waits for memory outside the governor does not hold the small commands behind it, and still starts first when it fits", async () => {
+    // 20 GiB free and nothing heavy running, a head of 24 GiB: before, everything behind it waited until some other program gave memory back.
+    let free = 20 * GB
+    const on: Governed = { ...host, totalMb: 64 * GB, freeMb: () => free, rules: { ...host.rules, caps: { ...host.rules.caps, eslint: { capMb: 24 * GB } } } }
+    const order: string[] = []
+    await stderrOf(async () => {
+        const big = run(on, "eslint", "big", order)
+        await pause(200)
+        await Promise.race([Promise.all([run(on, "install", "small one", order), run(on, "install", "small two", order)]), pause(5000)])
+        try {
+            assert.deepEqual([...order].sort((a, b) => a.localeCompare(b)), ["small one", "small two"])
+        } finally {
+            free = 40 * GB
+            await big
+        }
+    })
+    assert.equal(order.at(-1), "big")
+})
+
+void test("a nested head that waits for memory outside the governor does not hold the small commands of others either", async () => {
+    // The terraform case: a running check asks for more than the machine can free, and every other lane waited behind it.
+    let free = 20 * GB
+    const on: Governed = { ...host, totalMb: 64 * GB, freeMb: () => free, rules: { ...host.rules, caps: { ...host.rules.caps, eslint: { capMb: 24 * GB } } } }
+    const order: string[] = []
+    const started = gate()
+    await stderrOf(async () => {
+        const check = governed(on, "build", "check", state, {}, async () => {
+            const child = run(on, "eslint", "big child", order)
+            started.open()
+            await child
+        })
+        await started.wait
+        await pause(200)
+        const small = run(on, "install", "small", order)
+        await Promise.race([small, pause(5000)])
+        try {
+            assert.deepEqual(order, ["small"])
+        } finally {
+            free = 40 * GB
+            await Promise.all([check, small])
+        }
+    })
+    assert.deepEqual(order, ["small", "big child"])
+})
+
+void test("a large head is not starved by small commands that keep passing it, although they take more than they reserve", async () => {
+    // 26 GiB free on an idle machine, a head of 24 GiB. Each small command reserves 3 GiB and takes 6, so while one runs the head looks as if it could not fit
+    // even on an emptied queue, and the next small one passes: with a steady supply of them the head never started.
+    let taken = 0
+    let supply = true
+    const on: Governed = {
+        ...host, totalMb: 64 * GB, freeMb: () => 26 * GB - taken,
+        rules: { ...host.rules, caps: { ...host.rules.caps, eslint: { capMb: 24 * GB } }, coordinator: { ...must(host.rules.coordinator), outside: { passSeconds: 1, drainSeconds: 1 } } },
+    }
+    const order: string[] = []
+    const stream = async (name: string): Promise<void> => {
+        for (let index = 0; supply; index += 1) {
+            await governed(on, "install", `${name} ${String(index)}`, state, {}, async () => {
+                order.push("small")
+                taken += 6 * GB
+                await pause(400)
+                taken -= 6 * GB
+            })
+        }
+    }
+    await stderrOf(async () => {
+        const streams = [stream("a")]
+        await pause(200)
+        streams.push(stream("b"))
+        await pause(100)
+        const big = run(on, "eslint", "big", order)
+        await Promise.race([big, pause(8000)])
+        const inTime = order.includes("big")
+        const before = order.length
+        supply = false
+        await Promise.all([...streams, big])
+        assert.ok(before > 2, "small commands did pass while the head could not fit")
+        assert.ok(inTime, "the head started while the supply of small commands went on")
+    })
+})
+
+void test("with nothing at work, a head too large for the memory the host has lets the commands that fit pass at every poll, and starts once memory comes free", async () => {
+    // The jam of 2026-12-24 05:08-05:29: nothing ran, a 14 GiB test head could not fit in the 7.7 GB available, and 13 commands that fit waited 21 minutes.
+    // A drain window (here from 0.3 s of every 0.3 + 30 s) holds nothing new back while no command is at work: it would only hold the queue.
+    let free = 7700
+    const on: Governed = {
+        ...host, totalMb: 64 * GB, freeMb: () => free,
+        rules: { ...host.rules, caps: { ...host.rules.caps, eslint: { capMb: 14 * GB } }, coordinator: { ...must(host.rules.coordinator), backfillSeconds: 0, outside: { passSeconds: 0.3, drainSeconds: 30 } } },
+    }
+    const order: string[] = []
+    await stderrOf(async () => {
+        const big = run(on, "eslint", "big", order)
+        await pause(200)
+        try {
+            for (let index = 0; index < 4; index += 1) {
+                // One after another, past the pass window: each finds nothing at work and the head no closer to fitting.
+                await Promise.race([run(on, "install", `small ${String(index)}`, order), pause(3000)])
+                await pause(150)
+            }
+            assert.deepEqual(order, ["small 0", "small 1", "small 2", "small 3"])
+        } finally {
+            free = 20 * GB
+            await big
+        }
+    })
+    assert.equal(order.at(-1), "big")
+})
+
+void test("a waiting coordinator is no command at work: the commands that fit pass a head too large while only the commands that started them run", async () => {
+    let free = 7700
+    const on: Governed = {
+        ...host, totalMb: 64 * GB, freeMb: () => free,
+        rules: { ...host.rules, caps: { ...host.rules.caps, eslint: { capMb: 14 * GB } }, coordinator: { ...must(host.rules.coordinator), backfillSeconds: 0, outside: { passSeconds: 0.3, drainSeconds: 30 } } },
+    }
+    const order: string[] = []
+    const started = gate()
+    await stderrOf(async () => {
+        const check = governed(on, "build", "check", state, {}, async () => {
+            const child = run(on, "eslint", "big child", order)
+            started.open()
+            await child
+        })
+        await started.wait
+        await pause(600)
+        const small = run(on, "install", "small", order)
+        await Promise.race([small, pause(3000)])
+        try {
+            assert.deepEqual(order, ["small"], "past the pass window, with only the check that waits for its child running")
+        } finally {
+            free = 20 * GB
+            await Promise.all([check, small])
+        }
+    })
+    assert.deepEqual(order, ["small", "big child"])
+})
+
+void test("a head that running commands will make room for keeps its turn", async () => {
+    let held = 0
+    const on: Governed = { ...host, totalMb: 64 * GB, freeMb: () => 26 * GB - held, rules: { ...host.rules, caps: { ...host.rules.caps, eslint: { capMb: 24 * GB } } } }
+    const order: string[] = []
+    const holder = gate()
+    await stderrOf(async () => {
+        held = 3 * GB
+        const first = run(on, "install", "runs", order, holder.wait.then(() => { held = 0 }))
+        await pause(150)
+        const big = run(on, "eslint", "big", order)
+        await pause(150)
+        const small = run(on, "install", "small", order)
+        await pause(300)
+        try {
+            assert.deepEqual(order, ["runs"])
+        } finally {
+            holder.open()
+            await Promise.all([first, big, small])
+        }
+    })
+    assert.deepEqual(order, ["runs", "big", "small"])
+})
+
+void test("the status names what holds the head, not a start that does not come", () => {
+    const on = { ...rules, ramReserveMb: 0, pageBudgetMb: 0 }
+    const load = admission(on, { used: 0, weight: 24 * GB, what: "big", budget: memoryBudget(on, 20 * GB, null, 0, 0, 0, 64 * GB), totalMb: 64 * GB })
+    assert.equal(load.admits, false)
+    assert.match(headTurn(load), /MiB/u)
+    assert.doesNotMatch(headTurn(load), /next poll/u)
+    assert.equal(headTurn({ ...load, pressure: false }), "admitted at its next poll")
+})
 
 void test("private overrides merge fields, absent settings fall back, broken settings refuse", () => {
     const dir = mkdtempSync(join(state, "config-"))

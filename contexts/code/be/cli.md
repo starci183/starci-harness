@@ -22,7 +22,11 @@ options and compose groups follow BE-ARCHITECTURE-2. A client cli (BE-CLI-5) boo
 Why: one image for every operator action gives one place to find, deploy and audit them, and a process that never
 listens cannot become an unguarded door.
 
-Enforced by: `cli-bootstrap` (R148), R147, and the boot proof R272.
+A command that throws ends the process non-zero: `main.ts` hands `CommandFactory.run` the `serviceErrorHandler`
+`createCommandFailureHandler(logger)` of `platform/logging`, which logs the failure and sets `process.exitCode = 1`. The default
+handler of nest-commander prints the error and exits 0, and `errorHandler` receives only a wrong command line.
+
+Enforced by: `cli-bootstrap` and `cli-failure` (R148: `BE_CLI_FAILURE_EXIT`), R147, and the boot proof R272.
 
 ## BE-CLI-2 Commands are groups and sub-commands under the feature root of their cli app
 

@@ -1,7 +1,13 @@
 import type { InjectionToken } from "@nestjs/common"
 
+/** Where the job table is: what both registrations, the running app and a one-off process, know of it. */
+export interface JobsLocation {
+    /** The schema that holds the job table, its outbox and their functions. */
+    readonly schema: string
+}
+
 /** What the jobs of one app need: the connection that holds the job table, who this worker is, and how long a claim lasts. */
-export interface JobsOptions {
+export interface JobsOptions extends JobsLocation {
     /** The runtime registration owns the runner, the claims, the resume and the sweep. */
     readonly requestsOnly?: false
     /** The token of the shared entity manager of the connection that holds the job table of the app. */
@@ -17,7 +23,7 @@ export interface JobsOptions {
 }
 
 /** A one-off process (the cli) only asks the running app to resume parked jobs: it writes the request and exits. */
-export interface JobsRequestsOnlyOptions {
+export interface JobsRequestsOnlyOptions extends JobsLocation {
     /** Registers only the resume requests, leaving the resume to the running app. */
     readonly requestsOnly: true
     /** The token of the shared entity manager of the connection that holds the outbox of the job table. */

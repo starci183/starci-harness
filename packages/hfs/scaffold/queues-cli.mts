@@ -180,9 +180,9 @@ const FILES: ReadonlyArray<readonly [string, string]> = [
 ];
 
 /** The registrations the cli app's platform group gains: the outbox writer and the jobs capability's resume requests. */
-const platformImports = (database: string): ReadonlyArray<readonly [string, string]> => [
-  ['import { JobsModule } from "@modules/platform/jobs"', `JobsModule.register({ isGlobal: true, requestsOnly: true, connection: entityManagerToken("${database}") })`],
-  ['import { QueueModule } from "@modules/platform/queue"', 'QueueModule.register({ isGlobal: true, outboxOnly: true })'],
+const platformImports = ({ name: database, schema }: { readonly name: string; readonly schema: string }): ReadonlyArray<readonly [string, string]> => [
+  ['import { JobsModule } from "@modules/platform/jobs"', `JobsModule.register({ isGlobal: true, requestsOnly: true, connection: entityManagerToken("${database}"), schema: "${schema}" })`],
+  ['import { QueueModule } from "@modules/platform/queue"', `QueueModule.register({ isGlobal: true, outboxOnly: true, schema: "${schema}" })`],
 ];
 
 const readText = (file: string): string => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
@@ -193,7 +193,7 @@ function composeCliPlatform(root: string): string {
   const file = path.join(root, ...relative.split('/'));
   if (!fs.existsSync(file)) throw new ScaffoldError('HFS_ADD_WIRE_MISSING', `the queues cli group registers its capabilities in ${relative}, which does not exist`);
   let text = readText(file);
-  const PLATFORM_IMPORTS = platformImports(databaseOf(root).name);
+  const PLATFORM_IMPORTS = platformImports(databaseOf(root));
   const closing = text.lastIndexOf('\n]');
   if (closing < 0) throw new ScaffoldError('HFS_ADD_WIRE_INVALID', `${relative} has no platformModules array`);
   const entries = PLATFORM_IMPORTS.filter(([, entry]) => !text.includes(entry)).map(([, entry]) => `    ${entry},`);

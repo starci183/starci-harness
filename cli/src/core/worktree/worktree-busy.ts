@@ -19,7 +19,7 @@ const BUSY_BACKOFF_BASE_MS = 60_000
 const BUSY_BACKOFF_MAX_MS = 60 * 60_000
 
 /** What the host says when a folder or a file in it is held: Node's and git's words on Windows and POSIX. */
-const BUSY = /\bEBUSY\b|\bEPERM\b|\bEACCES\b|resource busy|device or resource busy|permission denied|being used by another process|access is denied|open in another program/i
+const BUSY = /\bEBUSY\b|\bEPERM\b|\bEACCES\b|resource busy|device or resource busy|permission denied|being used by another process|access is denied|open in another program|WORKTREE_TURN_BUSY/i
 
 /** True when a removal failure reads as the folder being held, not as a missing or invalid worktree. */
 export const isBusyFailure = (detail: string): boolean => BUSY.test(detail)

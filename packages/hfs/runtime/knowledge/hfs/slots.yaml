@@ -436,6 +436,7 @@ ruleParams:
       - {name: to_regproc, reason: "callDbFunction: whether an optional database function exists"}
       - {name: gen_random_uuid, reason: "callDbFunction: a random uuid from the database (PG13+ core, pg_catalog) where a token is minted in the transaction"}
       - {name: public.job_claim, reason: "platform/jobs (add job): the fenced claim upsert of jobs.sql"}
+      - {name: public.job_held_until, reason: "platform/jobs (add job): when a delivery that met the live claim of another worker may come again"}
       - {name: public.job_advance, reason: "platform/jobs (add job): the token-guarded step write of jobs.sql"}
       - {name: public.job_complete, reason: "platform/jobs (add job): the token-guarded completion of jobs.sql"}
       - {name: public.job_fail, reason: "platform/jobs (add job): the token-guarded failure of jobs.sql"}

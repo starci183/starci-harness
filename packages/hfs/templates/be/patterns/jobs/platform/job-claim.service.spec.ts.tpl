@@ -4,17 +4,19 @@ import type { MockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
 import { JobsError, JobsErrorCode } from "./errors/jobs.error"
 import type { ClaimedJob } from "./jobs.contracts"
-import { JOBS_MANAGERS } from "./jobs.decorators"
+import { JOBS_MANAGERS, JOBS_OPTIONS } from "./jobs.decorators"
 import { JobClaimService } from "./job-claim.service"
 
 // The statements callDbFunction of platform/database sends for each job function.
-const CLAIM_JOB = 'SELECT * FROM "public"."job_claim"($1, $2, $3, $4, $5, $6)'
-const ADVANCE_JOB = 'SELECT * FROM "public"."job_advance"($1, $2, $3, $4)'
-const COMPLETE_JOB = 'SELECT * FROM "public"."job_complete"($1, $2, $3)'
-const FAIL_JOB = 'SELECT * FROM "public"."job_fail"($1, $2, $3, $4)'
-const PARK_JOB = 'SELECT * FROM "public"."job_park"($1, $2, $3, $4, $5, $6)'
-const RESUME_JOB = 'SELECT * FROM "public"."job_resume"($1, $2, $3, $4)'
-const AWAITING_FIX = 'SELECT * FROM "public"."job_awaiting_fix"()'
+const CLAIM_JOB = 'SELECT * FROM "shop_jobs"."job_claim"($1, $2, $3, $4, $5, $6)'
+const ADVANCE_JOB = 'SELECT * FROM "shop_jobs"."job_advance"($1, $2, $3, $4)'
+const COMPLETE_JOB = 'SELECT * FROM "shop_jobs"."job_complete"($1, $2, $3)'
+const FAIL_JOB = 'SELECT * FROM "shop_jobs"."job_fail"($1, $2, $3, $4)'
+const PARK_JOB = 'SELECT * FROM "shop_jobs"."job_park"($1, $2, $3, $4, $5, $6)'
+const RESUME_JOB = 'SELECT * FROM "shop_jobs"."job_resume"($1, $2, $3, $4)'
+const AWAITING_FIX = 'SELECT * FROM "shop_jobs"."job_awaiting_fix"()'
+
+const HELD_UNTIL = 'SELECT * FROM "shop_jobs"."job_held_until"($1)'
 
 const AT = "2026-02-03T04:05:06.000Z"
 
@@ -23,6 +25,7 @@ const build = async (manager: MockEntityManager) => {
         providers: [
             JobClaimService,
             { provide: JOBS_MANAGERS, useValue: [manager] },
+            { provide: JOBS_OPTIONS, useValue: { schema: "shop_jobs" } },
             { provide: CLOCK, useValue: new FakeClock(AT) },
         ],
     }).compile()
@@ -34,6 +37,7 @@ const buildWithoutConnection = async () => {
         providers: [
             JobClaimService,
             { provide: JOBS_MANAGERS, useValue: [] },
+            { provide: JOBS_OPTIONS, useValue: { schema: "shop_jobs" } },
             { provide: CLOCK, useValue: new FakeClock(AT) },
         ],
     }).compile()
@@ -80,6 +84,18 @@ describe("JobClaimService", () => {
             await expect(
                 claims.claim({ correlationId: "request-1", kind: "mail", jobKey: "k-1", payload: {}, workerId: "w-1", leaseMs: 1000 }),
             ).resolves.toBeNull()
+        })
+    })
+
+    describe("heldUntil", () => {
+        it("answers when a delivery without a claim may come again, and null when the job is over", async () => {
+            const lease = new Date("2026-02-03T04:06:06.000Z")
+            const held = mockEntityManager({ query: [HELD_UNTIL, [{ lease_expires_at: lease }]] })
+            await expect((await build(held)).claims.heldUntil("k-1")).resolves.toBe(lease)
+            expect(held.query).toHaveBeenCalledWith(HELD_UNTIL, ["k-1"])
+
+            const over = mockEntityManager({ query: [HELD_UNTIL, []] })
+            await expect((await build(over)).claims.heldUntil("k-1")).resolves.toBeNull()
         })
     })
 
@@ -178,7 +194,7 @@ describe("JobClaimService", () => {
             const { claims } = await build(manager)
 
             await expect(claims.resume({ jobId: "j-1" })).resolves.toEqual([
-                { jobId: "j-1", kind: "mail", deliveryId: "k-1-r2", payload: { id: "m-1" }, correlationId: "resume:j-1" },
+                { jobId: "j-1", kind: "mail", deliveryId: "k-1:r2", payload: { id: "m-1" }, correlationId: "resume:j-1" },
             ])
             await claims.resume({ parkedBefore: "b-2" })
             await claims.resume({ sweep: true })

@@ -33,9 +33,10 @@ Enforced by: `queue-producer-shape`, `outbox-write-tx` (R154, R152).
 ## BE-QUEUES-2 `platform/queue` alone speaks to the broker; the job id is the outbox id
 
 Only `platform/queue` imports BullMQ or Redis for the queue. An `api` app composes
-`QueueModule.register({ isGlobal: true, outboxOnly: true })` so it writes outbox rows in its domain transactions without
+`QueueModule.register({ isGlobal: true, outboxOnly: true, schema })` so it writes outbox rows in its domain transactions without
 starting relays, workers, or schedulers; a `worker` app composes `QueueModule` (`outboxOnly: false`) to run the outbox
-relay, BullMQ workers, and `QueueSchedulerDefinition` schedulers (BE-BACKGROUND-1). The BullMQ transport wraps the
+relay, BullMQ workers, and `QueueSchedulerDefinition` schedulers (BE-BACKGROUND-1). `schema` is the schema that holds the
+outbox and its functions in the database. The BullMQ transport wraps the
 explicit `correlationId` and the business `payload` in an envelope with `schema: "starci/queue"`. It rejects a missing
 or mismatched marker before delivery. Business fields, including any `schema` of the job itself, stay inside `payload`.
 

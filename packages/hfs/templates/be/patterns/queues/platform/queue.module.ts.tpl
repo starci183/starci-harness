@@ -1,5 +1,5 @@
 import { Module, type DynamicModule } from "@nestjs/common"
-import { Queue, Worker } from "bullmq"
+import { DelayedError, Queue, Worker } from "bullmq"
 import type { EntityManager } from "typeorm"
 import {
     QUEUE_FACTORY,
@@ -13,8 +13,8 @@ import { ConfigurableModuleClass, OPTIONS_TYPE } from "./queue.module-definition
 import { BullmqQueueTransportClient } from "./bullmq-queue-transport.client"
 import type {
     BullmqConnection,
-    BullmqJob,
     BullmqJobData,
+    BullmqProcessor,
     BullmqQueue,
     BullmqWorker,
     BullmqWorkerOptions,
@@ -57,9 +57,20 @@ export class QueueModule extends ConfigurableModuleClass {
                             new Queue<object>(name, options),
                         worker: (
                             name: string,
-                            processor: (job: BullmqJob) => Promise<void>,
+                            processor: BullmqProcessor,
                             options: BullmqWorkerOptions,
-                        ): BullmqWorker => new Worker<BullmqJobData>(name, processor, options),
+                        ): BullmqWorker =>
+                            new Worker<BullmqJobData>(
+                                name,
+                                async (job, token) => {
+                                    const deferral = await processor(job)
+                                    if (deferral === undefined) return
+                                    await job.moveToDelayed(deferral.redeliverAt.getTime(), token)
+                                    // BullMQ's own signal that the job was moved and must be neither completed nor failed.
+                                    throw new DelayedError()
+                                },
+                                options,
+                            ),
                     },
                 },
                 BullmqQueueTransportClient,
