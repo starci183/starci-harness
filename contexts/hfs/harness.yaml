@@ -1,6 +1,6 @@
 # The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where. It is the
 # runtime's counterpart of slots.yaml, in the same field vocabulary; `starci check shape` reads it and places every file
-# of the tree as it stands (tracked and untracked, never what .gitignore ignores). Field meanings are in hfs/README.md
+# of the tree as it stands (tracked and untracked, never what .gitignore ignores). Field meanings are in hfs/harness-fields.yaml
 # ("The harness's own shape"); the code that judges them is cli/src/core/check/shape-scan.ts.
 #
 # Order: forbidden gate slots judge first, then forbidden target slots, then a file goes to the first other slot whose
@@ -30,7 +30,7 @@ slots:
     path: "**/examples/"
     presence: forbidden
     holds: example apps and example re-pins; a proof is a scratch repository, a package proves itself with its specs
-    rule: CONTRIB-2
+    rule: update/rule/proof
   - id: never.plans
     path:
       - "**/{PLAN,Plan,plan,MASTER,ROADMAP,TODO}*.md"
@@ -38,7 +38,7 @@ slots:
       - "**/plans/"
     presence: forbidden
     holds: a plan, roadmap or master file; a decided plan is stated as rules, each fact in its owner
-    rule: CONTRIB-4 one owner per fact; CONTRIB-5 present tense, no ghosts
+    rule: update/rule/one-home; update/rule/present-tense
   - id: never.grammar-tests
     path:
       - "packages/grammar/**/*.{spec,test}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"
@@ -66,7 +66,7 @@ slots:
     path: "cli/src/**/*.{js,mjs,cjs,jsx}"
     presence: forbidden
     holds: JavaScript source in the CLI; the CLI is TypeScript built to cli/dist
-    rule: CONTRIB-11; cli/README.md
+    rule: every-task/loosening; cli/README.md
   - id: never.cli-elsewhere
     path: "cli/src/**"
     except:
@@ -74,7 +74,7 @@ slots:
       - "cli/src/{command,shared,core}/"
     presence: forbidden
     holds: anything of the CLI outside its four places; cli/src holds command/, shared/, main.ts and registry.ts, so a command goes to command/<group>/ and what several groups use to shared/
-    rule: contexts/harness/cli.md HARNESS-CLI-1
+    rule: harness/cli/top-folders
   - id: never.cli-group
     path: "cli/src/command/**"
     except:
@@ -82,7 +82,7 @@ slots:
       - "cli/src/command/{doctor,explain,version}.ts"
     presence: forbidden
     holds: a file of command/ outside the command groups; put the command in the group its first word names, directly in that folder, and what several groups use in shared/. A new group is a change of the structure, the owner's
-    rule: contexts/harness/cli.md HARNESS-CLI-2, HARNESS-CLI-9
+    rule: harness/cli/group, harness/cli/structure-change
   - id: never.cli-core
     path: "cli/src/core/"
     presence: forbidden
@@ -372,7 +372,7 @@ slots:
             worktree-preserve.ts, worktree-remove.test.ts, worktree-remove.ts, worktree-turn.test.ts, worktree-turn.ts, worktree.test.ts, worktree.ts
           ]
     holds: a file of the CLI in core/, which is being emptied; a command goes to command/<group>/ and what several groups use to shared/
-    rule: contexts/harness/cli.md HARNESS-CLI-1
+    rule: harness/cli/top-folders
   - id: never.build-output
     path:
       - "cli/dist/"
@@ -385,7 +385,7 @@ slots:
       - "packages/{cli,*-cli}/"
     presence: forbidden
     holds: a second CLI package; the CLI is one, cli/ (starci-harness)
-    rule: the CLI is one package, cli/; CONTRIB-4
+    rule: the CLI is one package, cli/; update/rule/one-home
   - id: never.second-cli-bin
     path: "**/package.json"
     except:
@@ -395,7 +395,7 @@ slots:
     jsonKey: bin
     presence: forbidden
     holds: a package that declares a bin, which makes it a second CLI; only cli/package.json declares one
-    rule: the CLI is one package, cli/; CONTRIB-4
+    rule: the CLI is one package, cli/; update/rule/one-home
   - id: never.knowledge-outside-contexts
     path:
       - "docs/"
@@ -403,7 +403,7 @@ slots:
       - "notes/"
     presence: forbidden
     holds: knowledge outside contexts/; knowledge an agent loads lives only in contexts/
-    rule: CONTRIB-4; contexts/index/main.md
+    rule: update/rule/one-home; contexts/index/main.md
   - id: never.package-js
     path:
       - "packages/<name>/**/*.{js,mjs,cjs,jsx}"
@@ -429,17 +429,17 @@ slots:
     path: hfs.json
     presence: required
     holds: the tree declaration (hfs 1, kind runtime) a tree is recognised by
-    rule: contexts/harness/state.md
+    rule: harness/state/kind-of-tree
   - id: root.readme
     path: README.md
     presence: required
     holds: what the harness is, how it works, how to install it, the verb groups and CI
-    rule: CONTRIB-4
+    rule: update/rule/one-home
   - id: root.contributing
     path: CONTRIBUTING.md
     presence: required
-    holds: the contribution laws (every CONTRIB id) and the pointer to contexts/update/
-    rule: CONTRIB-4
+    holds: the way in for a person on GitHub; the laws are contexts/update/
+    rule: update/rule/one-home
   - id: root.license
     path: LICENSE
     presence: required
@@ -452,12 +452,12 @@ slots:
       - CLAUDE.md
       - AGENTS.md
     holds: the agent bootstrap each agent host reads first; both lead to contexts/index/main.md
-    rule: contexts/harness/rules.md rule 7
+    rule: every-task/needs
   - id: root.community
     path: "{CHANGELOG.md,CODE_OF_CONDUCT.md,SECURITY.md}"
     presence: optional
     holds: the CLI changelog, the conduct expected and how to report a vulnerability
-    rule: CONTRIB-4
+    rule: update/rule/one-home
   - id: root.git-meta
     path: "{.gitignore,.gitattributes}"
     presence: required
@@ -465,7 +465,7 @@ slots:
       - .gitignore
       - .gitattributes
     holds: what git ignores (env files, build output, state) and the LF line endings
-    rule: CONTRIB-14
+    rule: update/rule/code-style
   - id: root.config-example
     path: ".config.example/**"
     presence: required
@@ -487,22 +487,22 @@ slots:
     path: ".github/workflows/ci.yml"
     presence: required
     holds: the CI that plans the affected packages, runs the gates, those packages' specs (and packs each once), and the harness job; a newer push cancels an older run, and it writes to neither npm nor main
-    rule: CONTRIB-3; CONTRIB-20
+    rule: update/rule/tests-to-run; harness/publish/order
   - id: github.scripts
     path: [".github/scripts/*.mts", ".github/scripts/tsconfig.json"]
     presence: optional
     holds: scripts a CI job runs (the publish gate that picks the packages whose own jobs are green) and the preload of every spec run (spec-temp.mts), typechecked by their own tsconfig
-    rule: CONTRIB-20
+    rule: harness/publish/order
   - id: github.actions
     path: ".github/actions/*/action.yml"
     presence: optional
     holds: composite steps the CI jobs share (the CLI install over the repo's own packages)
-    rule: CONTRIB-20
+    rule: harness/publish/order
   - id: github.workflows
     path: ".github/workflows/*.yml"
     presence: optional
     holds: further CI workflows (publish.yml, which publishes the tested tarballs and moves the CLI, never cancelled)
-    rule: CONTRIB-20
+    rule: harness/publish/order
   - id: github.meta
     path: ".github/{dependabot.yml,pull_request_template.md,ISSUE_TEMPLATE/*.yml}"
     presence: optional
@@ -521,12 +521,12 @@ slots:
     path: images/README.md
     presence: optional
     holds: which StarCi service images exist, where each is built, how one is changed and how an app uses it
-    rule: CONTRIB-4; images/README.md
+    rule: update/rule/one-home; images/README.md
   - id: images.sources
     path: images/sources.json
     presence: optional
     holds: per StarCi service image its recipe repository and commit, upstream image or release by digest, platforms, build arguments and published reference
-    rule: CONTRIB-4; CONTRIB-9
+    rule: update/rule/one-home; update/rule/data
   - id: images.dockerfile
     path: "images/<image>/{Dockerfile,README.md}"
     presence: optional
@@ -551,16 +551,11 @@ slots:
     rule: charts/README.md
 
   # --- knowledge: only in contexts/
-  - id: contexts.readme
-    path: contexts/README.md
-    presence: required
-    holds: how the folder is built; its presence marks a harness checkout
-    rule: CONTRIB-4
   - id: contexts.harness-shape
     path: contexts/hfs/harness.yaml
     presence: required
     holds: this manifest, the harness repository's own shape
-    rule: CONTRIB-10 general checks only
+    rule: update/rule/new-check
   - id: contexts.knowledge
     path: "contexts/**/*.{md,yaml,html}"
     presence: required
@@ -571,7 +566,7 @@ slots:
       - contexts/lane/data/uat.yaml
       - contexts/lane/data/hotfix.yaml
     holds: every piece of knowledge an agent loads, product-agnostic, and the data the CLI validates beside it (profiles, banned markers, the secret scan, the UAT and hotfix bounds)
-    rule: CONTRIB-4; CONTRIB-9; CONTRIB-11
+    rule: update/rule/one-home; update/rule/data; every-task/loosening
   - id: contexts.model-page-pictures
     path: "contexts/grammar/*/pages/*.webp"
     presence: optional
@@ -583,47 +578,47 @@ slots:
     path: infra/roles.yaml
     presence: required
     holds: the roles a machine can host and the services each turns on, as data cli/src/core/services/host-roles.ts validates
-    rule: CONTRIB-9 data is data
+    rule: update/rule/data
   - id: infra.catalog
     path: "infra/catalog/*.yaml"
     presence: optional
     holds: the addon catalog of a server, one file per category (schema starci/host-catalog), as data cli/src/core/host-config/catalog.ts validates
-    rule: CONTRIB-9 data is data
+    rule: update/rule/data
   - id: infra.host-services
     path: infra/host/services.yaml
     presence: required
     holds: the services of this machine (liveness, start, stop, schedule), as data the host verbs run
-    rule: CONTRIB-9 data is data
+    rule: update/rule/data
   - id: infra.host-stack
     path: "infra/host/stack/**"
     presence: optional
     holds: the compose files of the host stack infra/host/services.yaml declares (Sonar, its database, the tunnel, the local npm registry and its config, the embeddings gate), as data the host verbs run
-    rule: CONTRIB-9 data is data
+    rule: update/rule/data
   - id: infra.vps-policy
     path: infra/vps/policy.yaml
     presence: required
     holds: the managed VPS policy; real server declarations and sealed envelopes live only in the private .config/vps/ folder
-    rule: CONTRIB-9 data is data
+    rule: update/rule/data
   - id: infra.vps-monitor
     path: "infra/vps/monitor/**"
     presence: optional
     holds: the shared monitoring stack of a managed VPS (components.yaml with each component's toggle, pin, limits and retention, and the Prometheus, Alertmanager, Loki, Alloy, Tempo, Pyroscope, blackbox and Grafana provisioning files), as data `starci vps up` renders and deploys
-    rule: CONTRIB-9 data is data
+    rule: update/rule/data
   - id: infra.vps-ci
     path: "infra/vps/ci/**"
     presence: optional
     holds: the CI stack of a managed VPS that hosts the role ci (components.yaml in the monitoring components' shape, and the shared Jenkins's configuration as code and pinned plugin list), a stack of its own beside the monitoring stack, as data `starci vps up` renders and deploys
-    rule: CONTRIB-9 data is data
+    rule: update/rule/data
   - id: infra.vps-services
     path: "infra/vps/services/**"
     presence: optional
     holds: the catalog of opt-in shared services of a managed VPS, one folder per service (components.yaml with its stack, network, key, pinned model variants and each component's toggle, pin, limits, rollout and retention, and the config files it mounts, the embeddings gate's Caddyfile first), as data `starci vps up` renders and deploys; and the host-compose service buildkit (service.yaml, compose.yaml and buildkitd.toml of the rootless remote BuildKit the host roles deploy)
-    rule: CONTRIB-9 data is data
+    rule: update/rule/data
   - id: policy.cli-exceptions
     path: "policy/cli.yaml"
     presence: required
     holds: the commands that break the CLI's structure today, by rule, until a date
-    rule: contexts/harness/cli.md
+    rule: harness/cli/top-folders
 
   # --- the exams of the harness: evals/
   - id: evals.sets
@@ -650,7 +645,7 @@ slots:
       - cli/tsconfig.build.json
       - cli/eslint.config.ts
     holds: the one CLI package (starci-harness), how it is built and linted
-    rule: the CLI is one package, cli/; CONTRIB-11
+    rule: the CLI is one package, cli/; every-task/loosening
   - id: cli.entry
     path: "cli/src/{main.ts,registry.ts}"
     presence: required
@@ -658,33 +653,33 @@ slots:
       - cli/src/main.ts
       - cli/src/registry.ts
     holds: the entry point and the registry, the only place verb types are erased
-    rule: CONTRIB-12
+    rule: harness/cli/group
   - id: cli.verbs
     path:
       - "cli/src/command/*.ts"
       - "cli/src/command/<group>/*.ts"
     presence: optional
     holds: each verb as one defineVerb file at command/<group>/<verb>.ts (command/<verb>.ts for a command of one word with no group), beside its group's helpers and specs
-    rule: contexts/harness/cli.md HARNESS-CLI-2; CONTRIB-12 one verb, one file
+    rule: harness/cli/group; update/harness/add-command-or-flag
   - id: cli.verb-data
     path: "cli/src/command/<group>/*.json"
     presence: optional
     holds: data a verb group reads and owns (the search evaluation set)
-    rule: CONTRIB-9
+    rule: update/rule/data
   - id: cli.shared
     path:
       - "cli/src/shared/*.ts"
       - "cli/src/shared/<module>/*.ts"
     presence: required
     holds: what several command groups use (verb standard, errors, git, exec, output, role, tree), one file or one folder per module (heavy, state, orchestrate)
-    rule: contexts/harness/cli.md HARNESS-CLI-1, HARNESS-CLI-3; CONTRIB-13 no shell
+    rule: harness/cli/top-folders, harness/cli/imports; update/rule/code-style
 
   # --- packages: TypeScript in src/, built to dist/
   - id: packages.map
     path: packages/README.md
     presence: required
     holds: the map of packages and their build and install convention
-    rule: CONTRIB-4
+    rule: update/rule/one-home
   - id: packages.package
     path: "packages/<name>/{package.json,package-lock.json,README.md,LICENSE,CHANGELOG.md,.gitignore,.npmrc}"
     presence: required
@@ -695,7 +690,7 @@ slots:
       - README.md
       - LICENSE
     holds: one npm package per folder, its manifest, lockfile, readme, license and changelog
-    rule: CONTRIB-2; CONTRIB-20
+    rule: update/rule/proof; harness/publish/order
   - id: packages.build-config
     path:
       - "packages/<name>/{tsconfig.json,tsconfig.*.json,eslint.config.ts,stylelint.config.ts}"
@@ -737,7 +732,7 @@ slots:
     path: "packages/<name>/test/"
     presence: optional
     holds: a package's tests kept apart from src/ (ai-router)
-    rule: CONTRIB-2
+    rule: update/rule/proof
   - id: packages.lint-runtime
     path:
       - "packages/{eslint-canon-be,eslint-canon-fe}/runtime/packages/hfs/templates/app/package-scripts/package.json"
@@ -745,7 +740,7 @@ slots:
       - "packages/eslint-canon-fe/runtime/scripts/lib/next-contract.mjs"
     presence: optional
     holds: the files a lint package ships under runtime/ and owns; a file there that this list does not name has no slot
-    rule: CONTRIB-4 one owner per fact
+    rule: update/rule/one-home
 
   - id: packages.generated
     path:
@@ -760,7 +755,7 @@ slots:
         - contexts/package/stack/fe.yaml
       how: copies of the owner files in contexts/ a package ships; one owner per fact means the package makes them at build, never by hand
     holds: generated runtime copies and generated modules a package ships
-    rule: CONTRIB-4 one owner per fact (a copy is generated from its owner)
+    rule: update/rule/one-home
   - id: packages.data
     path:
       - "packages/<name>/fixtures/"
@@ -769,12 +764,12 @@ slots:
       - "packages/<name>/**/*.{fixture,partial}"
     presence: optional
     holds: data a package reads and never compiles (lint fixtures that keep their violations, app templates, emit partials, SQL migrations a package ships for the app to render)
-    rule: CONTRIB-9 data is data
+    rule: update/rule/data
   - id: packages.rule-docs
     path: "packages/<name>/docs/*.md"
     presence: optional
     holds: the page a lint rule's message links to; it names its owner in contexts/ and never restates the law
-    rule: CONTRIB-4
+    rule: update/rule/one-home
   - id: packages.presets
     path: ["packages/tsconfig/*.json", "packages/tsconfig/config.spec.ts"]
     presence: optional
@@ -794,4 +789,4 @@ slots:
     requires:
       - SKILL.md
     holds: a skill an agent host loads, with its references and, for a skill that ships one, its kit (stylesheets and node scripts it copies or runs)
-    rule: CONTRIB-4
+    rule: update/rule/one-home
