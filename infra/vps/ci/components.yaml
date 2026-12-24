@@ -1,5 +1,5 @@
 # The components of the CI stack of a managed VPS (the role `ci` of infra/roles.yaml), read by cli/src/core/infra/monitor.ts through
-# cli/src/core/vps/ci.ts (`starci vps up`). It is a stack of its own (infra/vps/policy.yaml `ci`: its stack, its network), never a part of the
+# cli/src/command/vps/up-ci.ts (`starci vps up`). It is a stack of its own (infra/vps/policy.yaml `ci`: its stack, its network), never a part of the
 # monitoring stack, built by the same machinery: a component here is written exactly as one of infra/vps/monitor/components.yaml (its header
 # names every field and token), and deploys with the same rollout, rollback and digest pins. Its files are this folder's.
 schema: starci/vps-ci
