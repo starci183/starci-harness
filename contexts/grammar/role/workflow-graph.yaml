@@ -3,7 +3,7 @@ title: Workflow graph
 ui: ui/components/graph.md
 renderers: [ StepCard, StepShape, LoopNode, FlowGraph, PlacedGraph ]
 variants:
-  top slot: { chosenBy: "Grammar: the status of the run, else the one tag of the editor" }
+  top slot: { chosenBy: "Grammar, by `graph.badge-place`" }
   height: { chosenBy: "app, from the place of the graph" }
 states: [ set up, edited, running, not reached, selected, dimmed, placeholder ]
 grammarMayChange: [ "the paint of chip and outline, through tokens" ]

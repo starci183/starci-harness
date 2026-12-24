@@ -1934,7 +1934,7 @@ Laws a render is measured by:
 
 | What varies | Chosen by |
 | --- | --- |
-| top slot | Grammar: the status of the run, else the one tag of the editor |
+| top slot | Grammar, by [`graph.badge-place`](rule/ext/graph.badge-place.yaml) |
 | height | app, from the place of the graph |
 
 - **States**: set up, edited, running, not reached, selected, dimmed, placeholder
