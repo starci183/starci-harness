@@ -1,6 +1,11 @@
 import { captureGitSync, git } from "../../shared/git.js"
 import { landIntoForRepo } from "../services/machines.js"
 import { LOOPBACK, PORT } from "./local-registry.js"
+import { existsSync, readFileSync } from "node:fs"
+import { join, posix } from "node:path"
+import { toolCacheDir } from "@starci/hfs/tool-cache"
+import { z } from "zod"
+import { Refusal } from "../../shared/errors.js"
 
 /**
  * DEV-ONLY LOCAL-REGISTRY PINS.
@@ -91,3 +96,53 @@ export const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/
 /** The one note line of a dev push that accepted codes. */
 export const devLocalNote = (refs: readonly string[], accepted: readonly DevLocalCode[]): string =>
     `dev-local: ${refs.join(", ")} of an app declaring hfs.json deps.${DEV_LOCAL_KEY} accepts ${accepted.join(", ")} (local registry ${LOCAL_REGISTRY_ADDRESS}); release push, app release, a prod deploy and a push of main refuse them`
+
+/** The file an app's install of local packages is recorded in: the untracked tool cache of this checkout (slot `app.tool-cache`, beside the check journal), since the pins it changed are this checkout's files and an app holds no `.starciwork` there. */
+export const installRecordFile = (root: string): string => join(toolCacheDir(root), "install-local.json")
+
+const recordSchema = z.object({
+    schema: z.literal("starci/deps-install-local"),
+    registry: z.string(),
+    packages: z.array(
+        z.object({
+            name: z.string(),
+            version: z.string(),
+            /** Each requirement the install replaced: its manifest, field and original spec (null: the entry did not exist and the install added it). */
+            pins: z.array(z.object({ file: z.string(), field: z.string(), spec: z.string().nullable() })),
+        }),
+    ),
+})
+
+/** What `starci npm install-local` recorded: each package at its local version and the requirements it replaced. */
+export type InstallRecord = z.infer<typeof recordSchema>
+
+/** The checkout's install record, or undefined when nothing is installed locally. */
+export const readInstallRecord = (root: string): InstallRecord | undefined => {
+    const file = installRecordFile(root)
+    if (!existsSync(file)) return undefined
+    let raw: unknown
+    try {
+        raw = JSON.parse(readFileSync(file, "utf8"))
+    } catch {
+        raw = undefined
+    }
+    const parsed = recordSchema.safeParse(raw)
+    if (!parsed.success) throw new Refusal("INSTALL_LOCAL_RECORD_UNREADABLE", `${file} is not a starci/deps-install-local record; delete it and restore the pins by hand (git checkout -- package.json package-lock.json)`)
+    return parsed.data
+}
+
+export const LOCKFILE_NAME = "package-lock.json"
+
+/**
+ * The install unit a manifest belongs to: the nearest folder at or above it (a repository path, "" for the root) that holds a
+ * package-lock.json. The root and its workspaces share the root's lockfile; a package in a subfolder with a lockfile of its own (a
+ * separate npm package, not a workspace) is installed alone in its folder, with its own lockfile.
+ */
+export const installUnitOf = (root: string, file: string): string => {
+    let folder = posix.dirname(file)
+    for (;;) {
+        const here = folder === "." ? "" : folder
+        if (here === "" || existsSync(join(root, here, LOCKFILE_NAME))) return here
+        folder = posix.dirname(here)
+    }
+}
