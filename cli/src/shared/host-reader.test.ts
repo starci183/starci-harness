@@ -38,7 +38,54 @@ void test("a helper that ends or says nothing answers undefined, and none is sta
     assert.deepEqual(await Promise.all([ending("table"), ending("list")]), [undefined, undefined])
     assert.equal(await ending("table"), undefined)
     assert.equal(starts, 1)
-    assert.equal(await helperOn(() => answering("process.stdin.resume()"), 200)("table"), undefined)
+    assert.equal(await helperOn(() => answering("process.stdin.resume()"), { answerMs: 200 })("table"), undefined)
+})
+
+void test("a late helper is kept: its late answer is dropped, and it serves the next question with that question's own answer", async () => {
+    let starts = 0
+    // It answers in order, as the real one does: the first question holds the second up.
+    const slow = "let n=0;require('node:readline').createInterface({input:process.stdin}).on('line',(q)=>{if(++n===1)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,1500);console.log(q+' '+n)})"
+    const ask = helperOn(() => {
+        starts += 1
+        return answering(slow)
+    }, { answerMs: 1000, restMs: 0 })
+    // The first answer comes 1.5 s after its question at the earliest, so who asks has stopped waiting.
+    assert.equal(await ask("table"), undefined)
+    let said: string | undefined
+    for (let tries = 0; said === undefined && tries < 60; tries += 1) said = await ask("list")
+    assert.match(said ?? "", /^list \d+$/u)
+    assert.equal(starts, 1)
+})
+
+void test("ten late readings in a row leave one helper", async () => {
+    let starts = 0
+    const ask = helperOn(() => {
+        starts += 1
+        return answering("process.stdin.resume()")
+    }, { answerMs: 50, restMs: 0 })
+    const said: (string | undefined)[] = []
+    for (let late = 0; late < 10; late += 1) said.push(await ask("table"))
+    assert.deepEqual(said, Array.from({ length: 10 }, () => undefined))
+    assert.equal(starts, 1)
+})
+
+void test("a helper that dies, or owes an answer for too long, is replaced by one", async () => {
+    let starts = 0
+    const dying = helperOn(() => {
+        starts += 1
+        return answering(starts === 1 ? "process.exit(1)" : COUNTS)
+    }, { restMs: 0 })
+    assert.equal(await dying("table"), undefined)
+    assert.deepEqual(await Promise.all([dying("table"), dying("list")]), ["table 1", "list 2"])
+    assert.equal(starts, 2)
+    starts = 0
+    const silent = helperOn(() => {
+        starts += 1
+        return answering(starts === 1 ? "process.stdin.resume()" : COUNTS)
+    }, { answerMs: 200, deadMs: 200, restMs: 0 })
+    assert.equal(await silent("table"), undefined)
+    await silent("list")
+    assert.equal(starts, 2)
 })
 
 void test("an answer is read by its fields, and one without a table or a commit is none", () => {
@@ -99,6 +146,44 @@ console.log(JSON.stringify({ shells, passed: ended.filter((each) => each.state =
         const ran = spawnSync(process.execPath, [join(folder, "many.mjs")], { cwd: folder, encoding: "utf8", env: { ...process.env, STARCI_LOCAL_ROOT: folder, CI: "" } })
         assert.equal(ran.status, 0, ran.stderr)
         assert.deepEqual(JSON.parse(ran.stdout.trim().split("\n").at(-1) ?? ""), { shells: 1, passed: 20, measured: 20 })
+    } finally {
+        rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
+    }
+})
+
+void test("while the PowerShell of a process is late, the free commit is the one last read and no other is started", onWindows, () => {
+    const folder = mkdtempSync(join(tmpdir(), "late-"))
+    const host = JSON.stringify(pathToFileURL(fileURLToPath(new URL("./heavy/host.js", import.meta.url))).href)
+    try {
+        writeFileSync(join(folder, "late.mjs"), `
+import cp from "node:child_process"
+import { syncBuiltinESMExports } from "node:module"
+let shells = 0
+const { spawn } = cp
+// The first question is answered at once, the second never.
+const slow = "let n=0;require('node:readline').createInterface({input:process.stdin}).on('line',()=>{if(++n===1)console.log('2048,1024|7,4,1048576,1,0')})"
+cp.spawn = (tool, args, options) => {
+    if (!/powershell/iu.test(String(tool))) return spawn(tool, args, options)
+    shells += 1
+    return spawn(process.execPath, ["-e", slow], options)
+}
+cp.spawnSync = () => {
+    shells += 1
+    return { status: 1, stdout: "", stderr: "" }
+}
+syncBuiltinESMExports()
+const { connectHeavy, freeCommitMb, heavyRules, lookAtHost } = await import(${host})
+const rules = { ...heavyRules(), sampleSeconds: 0.1 }
+connectHeavy({ rules: () => rules, silent: () => true })
+await lookAtHost()
+await new Promise((resolve) => setTimeout(resolve, 1000))
+void lookAtHost()
+console.log(JSON.stringify({ free: [freeCommitMb(), freeCommitMb()], shells }))
+process.exit(0)
+`)
+        const ran = spawnSync(process.execPath, [join(folder, "late.mjs")], { cwd: folder, encoding: "utf8", env: { ...process.env, STARCI_LOCAL_ROOT: folder, CI: "" } })
+        assert.equal(ran.status, 0, ran.stderr)
+        assert.deepEqual(JSON.parse(ran.stdout.trim().split("\n").at(-1) ?? ""), { free: [2048, 2048], shells: 1 })
     } finally {
         rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
     }
