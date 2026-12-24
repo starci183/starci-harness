@@ -4,4 +4,4 @@ answer: >-
   `*_contract_*` of a later release, when no accepted code uses the target any more.
 why: "The release before keeps running on the wider schema, so going back after a migration is safe."
 held: ["`app check --gate db`"]
-see: [BE-PERSISTENCE-19, release/migration/when]
+see: [code/be/migration/policy, release/migration/when]
