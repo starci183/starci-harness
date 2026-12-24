@@ -8,7 +8,7 @@ guideline:
   - { know: "which file holds which setting, and which one is a secret", where: machine/settings, missing: leave }
   - { know: "which copies of backups it keeps", where: machine/backup, missing: leave }
 steps:
-  - do: "measure before you change anything: free memory and disk by the tools of the system, and what runs, waits and holds a lock from the store of the harness (`lane/lock/see`)"
+  - do: "measure before you change anything: free memory and disk by the tools of the system, and what runs, waits and holds a lock from the store of the harness (`lane/lock/read`)"
   - run: starci host doctor    # what runs of the services of this computer
   - do: "a service is down: `starci host up <id>`, or all of them with `--stack starci`; the monitor is `monitor`; to stop one, `starci host down <id>`. The services its roles turn on: `starci vps up local`, dry, then with `--execute`; a role
       more, or less, first: `starci host config set settings.machines.local.roles +<role>`, or `-- -<role>`. Their schedules: `starci host install --execute` once, `starci host uninstall` takes them away"

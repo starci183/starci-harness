@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join, posix, relative } from "node:path"
+import { fits, isOpen } from "../../shared/flow-tree.js"
 import { DOMAINS, ROOT_ROLE, namesOf } from "../../shared/truth-tree.js"
 import type { FlowTree } from "../../shared/flow-tree.js"
 import type { LawData, Truth, TruthTree } from "../../shared/truth-tree.js"
@@ -117,11 +118,14 @@ const answeredTwice = (truths: readonly Truth[]): TruthFinding[] => {
 const DOMAIN_NAMES = DOMAINS.join("|")
 /** Not the folder contexts/ of the CLI's own code, `core/contexts/` or a relative `./contexts/`. */
 const OWN = "(?<![\\w-]|[^.]/|(?<!\\.)\\./)"
-/** A path that names a truth, a folder of truths, a flow or another file of contexts/, in backticks or with `contexts/` before it. */
-const NAMED = new RegExp(`\`((?:${DOMAIN_NAMES}|flows|hooks/(?:start|end))/[\\w./-]*[\\w-](?::[\\w-]+)?)\`|${OWN}contexts/([\\w./-]*[\\w-])`, "g")
+/** A path that names a truth, a folder of truths, a flow or another file of contexts/, in backticks or with `contexts/` before it. A whole name of it may be left to the task, `<family>`; `release/candidate-<version>` is a branch. */
+const NAMED = new RegExp(`\`((?:${DOMAIN_NAMES}|flows|hooks/(?:start|end))(?:/(?:<[\\w-]+>|[\\w.-]+))+(?::[\\w-]+)?)\`|${OWN}contexts/([\\w./-]*[\\w-])`, "g")
 const PRINTED_NAME = /^(?:DNA(?:-[A-Z0-9]+)+|R\d+)$/
 
-/** Says of a name whether a truth, a folder of truths, a flow, a page of the index or a file of the harness has it. */
+/** Every name `NAMED` finds in a text, once. */
+const namedIn = (text: string): string[] => [...new Set([...text.matchAll(NAMED)].flatMap((match) => match[1] ?? match[2] ?? []))]
+
+/** Says of a name whether a truth, a folder of truths, a flow, a page of the index or a file of the harness has it; one that leaves a part to the task (`grammar/<family>/look`) fits a truth. */
 const resolver = (knowledge: string, tree: TruthTree): ((name: string) => boolean) => {
     const known = new Set<string>(["index"])
     for (const truth of tree.truths) {
@@ -134,6 +138,7 @@ const resolver = (knowledge: string, tree: TruthTree): ((name: string) => boolea
     }
     return (name) => {
         const plain = name.replace(/^contexts\//, "").replace(/\/$/, "")
+        if (isOpen(plain)) return tree.truths.some(({ file }) => fits(plain, file) || fits(plain, file.replace(/\.yaml$/, "/")))
         return known.has(plain) || existsSync(join(knowledge, plain)) || existsSync(join(knowledge, `${plain}.yaml`)) || ["", ".yaml"].some((end) => existsSync(join(knowledge, "..", `${name}${end}`)))
     }
 }
@@ -142,16 +147,20 @@ const resolver = (knowledge: string, tree: TruthTree): ((name: string) => boolea
 const nameFindings = (tree: TruthTree, isThere: (name: string) => boolean, isRule: (id: string) => boolean): TruthFinding[] =>
     tree.truths.flatMap((truth) => {
         const { doc, file, name } = truth
-        const said = JSON.stringify({ ...doc, see: undefined })
-        const inText = [...said.matchAll(NAMED)].flatMap((match) => match[1] ?? match[2] ?? [])
         const held = (doc.held ?? []).map((one) => one.split(": ")[0] ?? "").filter((one) => PRINTED_NAME.test(one) && !isThere(one) && !isRule(one))
         return [
             ...(doc.see ?? []).filter((one) => !isThere(one) && !isRule(one)).map((one) => `see names ${one}, which is no truth and no file`),
-            ...[...new Set(inText)].filter((one) => !isThere(one)).map((one) => `names ${one}, which is no truth and no file`),
+            ...namedIn(JSON.stringify({ ...doc, see: undefined })).filter((one) => !isThere(one)).map((one) => `names ${one}, which is no truth and no file`),
             ...held.map((one) => `held names ${one}, which no file of contexts/ has`),
             ...((doc.see ?? []).includes(name) ? ["see names itself"] : []),
         ].map((detail) => finding("truth-see", file, detail))
     })
+
+/** What a flow, a hook or the head of a folder names in any of its words or comments is there. */
+const wordFindings = (knowledge: string, { abouts }: TruthTree, { flows, opens, closes }: FlowTree, isThere: (name: string) => boolean): TruthFinding[] =>
+    [...[...flows, ...opens, ...closes].map(({ file }) => posix.join("..", file)), ...[...abouts.keys()].map((folder) => `${folder}/about.yaml`)].flatMap((file) =>
+        namedIn(readFileSync(join(knowledge, file), "utf8")).filter((one) => !isThere(one)).map((one) => finding("truth-see", file, `names ${one}, which is no truth and no file`)),
+    )
 
 /** A law names roles of the Grammar, and the truth that says why it stands. */
 const lawFindings = (tree: TruthTree, isThere: (name: string) => boolean): TruthFinding[] => {
@@ -235,6 +244,7 @@ export const judgeTruths = (knowledge: string, tree: TruthTree, { flows, verbs, 
         ...askedTwice(tree.truths),
         ...answeredTwice(tree.truths),
         ...nameFindings(tree, isThere, isRule),
+        ...wordFindings(knowledge, tree, flows, isThere),
         ...lawFindings(tree, isThere),
         ...lookFindings(tree),
         ...strayFindings(knowledge),

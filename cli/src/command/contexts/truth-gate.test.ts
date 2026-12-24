@@ -137,6 +137,16 @@ void test("`see`, `held` and the paths in a text name what exists, and a law nam
     only(changed(LAW, "owner: grammar/role/card", "owner: grammar/role/gone"), "truth-see", LAW, /names its owner grammar\/role\/gone/)
 })
 
+void test("a flow, a hook and the head of a folder name in their words only what is there", () => {
+    only(changed(HARNESS, "do: write it", 'do: "write it, as `lane/land/gone` says"'), "truth-see", HARNESS, /names lane\/land\/gone/)
+    only(changed(HARNESS, "know: how a lane lands", 'know: "how a lane lands (`lane/gone`)"'), "truth-see", HARNESS, /names lane\/gone/)
+    only(changed(OPEN, "do: open a worktree", 'do: "open one: `lane/open`"'), "truth-see", OPEN, /names lane\/open/)
+    only(changed(CLOSE, "stopped: leave the worktree", 'stopped: "leave it (`flows/gone`)"'), "truth-see", CLOSE, /names flows\/gone/)
+    only({ "contexts/lane/about.yaml": 'holds: "lanes, first `lane/gone`"\n' }, "truth-see", "contexts/lane/about.yaml", /names lane\/gone/)
+    only(changed(HARNESS, "do: write it", 'do: "look in `grammar/<family>/gone`"'), "truth-see", HARNESS, /names grammar\/<family>\/gone/)
+    for (const there of ["lane/land/landing", "lane/land", "grammar/<family>/look", "grammar/<family>/look/button.kind", "flows/harness", "release/candidate-<version>"]) assert.deepEqual(judged(changed(HARNESS, "do: write it", `do: "write it (\`${there}\`)"`)), [], there)
+})
+
 void test("a file outside contexts/ names only what is there", () => {
     const outside = (files: Files): string[] => judged(files).map((one) => `${one.kind} ${one.file} ${one.detail}`)
     assert.deepEqual(outside({ "AGENTS.md": "Read contexts/authority/lanes.md.\n" }), ["truth-see ../AGENTS.md names contexts/authority/lanes.md, which is not there"])
