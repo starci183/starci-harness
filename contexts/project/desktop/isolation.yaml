@@ -1,0 +1,10 @@
+ask: What may the page inside the desktop window reach?
+answer: Nothing of the shell; the page is remote code.
+rows:
+  - { when: navigation, then: "one window, created in Rust (`app.windows` empty in the config), with a handler: the declared origin, `allowedOrigins` and the shell's own page stay; other http(s), `mailto` and `tel` links open in the system browser; everything else is refused" }
+  - { when: commands, then: "no `invoke_handler`, no capability naming the origin (nor `remote.urls` with a bare wildcard or plain http), no `withGlobalTauri`, no `dangerous*` switch" }
+  - { when: the shell's own page, then: "a CSP without `unsafe-eval` or a wildcard" }
+  - { when: deep links, then: "through the single-instance plugin (a second launch reaches the running window); only the declared schemes are handled" }
+  - { when: updates, then: "the public key and an https endpoint; `dangerousInsecureTransportProtocol` is never set" }
+held: [HFS_MANAGED_FILE_DRIFT]
+paths: ["<app>/desktop/**"]

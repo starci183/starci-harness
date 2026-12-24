@@ -1,0 +1,5 @@
+ask: What does a user see when a desktop installer is not signed?
+rows:
+  - { when: macOS without the Apple secrets, then: "Gatekeeper refuses the app until the user overrides it" }
+  - { when: Windows, then: "SmartScreen warns until the app gains reputation; signing is not wired, and a certificate (OV/EV or Azure Trusted Signing) is the owner's decision, arriving as `bundle.windows` and its secrets" }
+  - { when: Linux, then: "no certificate is needed" }

@@ -1,0 +1,4 @@
+ask: May the desktop app's identifier change after a release?
+answer: No, never after a first release.
+why: An update cannot cross it.
+held: [review]

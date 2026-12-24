@@ -1,0 +1,10 @@
+ask: Which files of desktop/ are written by hand?
+answer: >-
+  Only the owned ones; the rest follows from `hfs.json`. To change the app, change the declaration and apply the lines `starci app check` shows.
+  Slots: `app.desktop-config`, `app.desktop`, `app.desktop-build`, and `app.ci-desktop-release` for the workflow.
+rows:
+  - { when: "rendered", then: "`desktop/frontend/index.html` (never shown; a build needs the folder), `src-tauri/{tauri.conf.json,Cargo.toml,build.rs,src/main.rs,src/lib.rs}` and `.github/workflows/desktop-release.yml`" }
+  - { when: "owned and tracked", then: "`src-tauri/icons/` (written by `cargo tauri icon <1024px.png>`; a build bundles it), `Cargo.lock` (a release builds what was tested), optional `capabilities/*.json`, none naming the remote origin with a wildcard" }
+  - { when: "ignored", then: "`src-tauri/target/` and `gen/`" }
+held: [HFS_MANAGED_FILE_DRIFT]
+paths: ["<app>/desktop/**"]

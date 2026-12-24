@@ -1,0 +1,8 @@
+ask: Which command handles the desktop app?
+answer: "`starci app desktop <verb>`; only `build`, `dev` and `keygen` need the Rust toolchain."
+rows:
+  - { when: "declare it (`init --name --identifier --origin`, `--help` lists the flags)", then: "writes `sides.desktop`, adds the CI secret names to `ci.secrets` and the files that do not exist; prints the owner steps and the files an agent brings to their template" }
+  - { when: "see what this machine has (`doctor`)", then: "reports `rustc`, `cargo`, `cargo-tauri`; exit 1 only reports" }
+  - { when: "build an installer (`build`)", then: "`cargo tauri build` for this machine's own system only, at the pinned CLI version" }
+  - { when: "run the window on `devOrigin` (`dev`)", then: "needs the web app running" }
+  - { when: "make the updater key (`keygen --out <file>`)", then: "refuses a path inside the repository or an existing file" }
