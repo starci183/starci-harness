@@ -1,4 +1,10 @@
-ask: Which changes follow the drawn, coded, shot, reviewed order?
-answer: >-
-  Any change a user can see on a screen (a new screen, a redesign, a fix round, a moved region, a changed copy or state), by every author, people
-  and agents. A change with no visible region (rename, refactor, type fix) needs no drawing.
+ask: Which change of a screen is drawn before it is coded?
+answer: One whose frame would look different before and after, however small it is and whoever makes it, a person or an agent.
+rows:
+  - { when: "an element is new or gone, or a state is new", then: "drawn first: the states it touches (`media/canvas/states`)" }
+  - { when: "an element has another order, component, size or colour, or its state looks different", then: "drawn first, the same way" }
+  - { when: "a word or a value is another, and its line now wraps, or no longer does", then: "drawn first, the same way" }
+  - { when: "a word or a value is another, of about the same length", then: "no drawing; a frame that shows it is changed in the commit of the code" }
+  - { when: "nothing a reader sees is different (a rename, a refactor, a type fix)", then: "no drawing" }
+held: [review]
+see: [media/ui-change/order, media/canvas/compose]
