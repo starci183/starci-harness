@@ -4,5 +4,5 @@ do:
   - "Create `packages/<name>/` by hand: `package.json` (SDK and zod pinned; `nivoos` and `@starci/tsconfig` in devDependencies; scripts as `project/business-repo/npm-scripts`), `tsconfig.json` and the entry, as `project/business-repo/package-layout`."
   - "Declare it as `project/business-repo/declare`, then apply what `starci app check` shows (`eslint.config.mjs`, the workspace entry, the coverage scope)."
   - "Write the package against the SDK, run `npm run seed`, commit `seed/<name>@<version>.json` and run `starci app check`."
-  - "Put seed data in the business's seed standard (PROJECT-STACKS-13), never in this repository; the package's seed document is its build output."
+  - "Put seed data in the business's seed standard (`project/data/seed-copies`), never in this repository; the package's seed document is its build output."
 held: [R436]
