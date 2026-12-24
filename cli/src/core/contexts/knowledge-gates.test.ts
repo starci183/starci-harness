@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { judgeAnatomy } from "./anatomy-gate.js"
-import { judgeDnaIds, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
+import { judgeDnaIds, judgeUiFamilies } from "./knowledge-gates.js"
 
 const put = (root: string, path: string, content: string): void => {
     mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -15,20 +15,6 @@ const sandbox = (): { root: string; knowledge: string; done: () => void } => {
     const root = mkdtempSync(join(tmpdir(), "knowledge-gates-"))
     return { root, knowledge: join(root, "contexts"), done: () => { rmSync(root, { recursive: true, force: true }); } }
 }
-
-void test("a rule no truth of any domain names has no doc; the catalog itself and the index do not count", () => {
-    const { root, knowledge, done } = sandbox()
-    try {
-        put(root, "contexts/hfs/rules.yaml", "rules:\n  - id: R100\n  - id: R101\n  - id: R102\n  - id: R103\n")
-        put(root, "contexts/code/fe/ui.yaml", "held: [R100]\n")
-        put(root, "contexts/lane/check/fast.yaml", "held: [R101]\n")
-        put(root, "contexts/hfs/slot/app/page.yaml", "held: [R102]\n")
-        put(root, "contexts/index/part/hfs.md", "R103\n")
-        assert.deepEqual(judgeRuleDocs(knowledge).map((finding) => finding.subject), ["R102", "R103"])
-    } finally {
-        done()
-    }
-})
 
 const INDEX = "holds: how each component looks\nfamilies: [core, offset-pop]\n"
 

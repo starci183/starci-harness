@@ -51,7 +51,7 @@ const inTree = <T>(files: Files, use: (knowledge: string) => T): T => {
     }
 }
 
-const judged = (files: Files, verbs: readonly AnyVerb[] = [GATE]): TruthFinding[] => inTree(files, (knowledge) => judgeTruths(knowledge, readTruthTree(knowledge), { verbs, isRule: (id) => id === "R12" }))
+const judged = (files: Files, verbs: readonly AnyVerb[] = [GATE]): TruthFinding[] => inTree(files, (knowledge) => judgeTruths(knowledge, readTruthTree(knowledge), { verbs }))
 
 /** The one finding a change of the green tree makes. */
 const only = (files: Files, kind: TruthFinding["kind"], file: string, says: RegExp, verbs?: readonly AnyVerb[]): void => {

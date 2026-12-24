@@ -6,6 +6,7 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { Refusal } from "../../shared/errors.js"
+import { putHfs } from "../../shared/hfs-fixture.js"
 import { GENERATED_COMMIT_MESSAGE, assertCleanAfterGate, commitCacheRecords, commitGenerated, settleCacheRecords } from "./lane-generated.js"
 import type { StepRunner } from "../release/gate.js"
 
@@ -25,19 +26,18 @@ const put = (root: string, path: string, content: string): void => {
 
 const git = (root: string, ...args: string[]): string => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.test", ...args], { cwd: root, encoding: "utf8" }).trim()
 
-/** A harness worktree with a stale slice, committed. */
+/** A harness worktree with a stale index page, committed. */
 const lane = (): string => {
     const root = mkdtempSync(join(tmpdir(), "lane-generated-"))
     put(root, "cli/package.json", '{"type":"module"}')
     put(root, ".gitignore", "cli/dist/\n")
     put(root, "contexts/README.md", "# Contexts\n")
     put(root, "packages/.gitkeep", "")
-    put(root, "contexts/hfs/slots.yaml", "slots: []\n")
-    put(root, "contexts/hfs/rules.yaml", "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n")
+    putHfs(root, { rules: "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n" })
     mkdirSync(join(root, "contexts/code/be"), { recursive: true })
     put(root, "contexts/code/be/.gitkeep", "")
     put(root, "contexts/code/fe/.gitkeep", "")
-    put(root, "contexts/project/anatomy-be.md", "stale\n")
+    put(root, "contexts/index/main.md", "stale\n")
     git(root, "init", "-q")
     // commitGenerated commits with the repository's own identity, as a lane worktree has one; a CI runner has no global identity, so the fixture sets a local one.
     git(root, "config", "user.name", "t")
@@ -55,15 +55,14 @@ void test("a lane's gate regenerates the stale generated files and commits only 
         git(root, "commit", "-q", "-m", "lane: a docs change")
         put(root, "notes.txt", "not generated, not committed")
         const done = await commitGenerated(root, undefined, sameCli)
-        assert.ok(done.files.includes("contexts/project/anatomy-be.md"), "the stale slice is regenerated")
-        assert.ok(done.files.includes("contexts/project/anatomy-fe.md"), "the missing slice is written")
+        assert.ok(done.files.includes("contexts/index/main.md"), "the stale page is regenerated")
         assert.ok(!done.files.includes("notes.txt"))
         assert.equal(git(root, "log", "-1", "--format=%s"), GENERATED_COMMIT_MESSAGE)
         assert.equal(git(root, "log", "-1", "--format=%H"), done.sha)
         const committed = git(root, "show", "--name-only", "--format=", "HEAD").split("\n").sort((left, right) => left.localeCompare(right))
         assert.deepEqual(committed, [...done.files].sort((left, right) => left.localeCompare(right)))
         assert.equal(git(root, "status", "--porcelain"), "?? notes.txt", "only the unrelated file stays outside the commit")
-        assert.ok(git(root, "show", "HEAD:contexts/project/anatomy-be.md").startsWith("# Project anatomy"), "the committed slice is the generated one")
+        assert.ok(git(root, "show", "HEAD:contexts/index/main.md").startsWith("#"), "the committed page is the generated one")
     } finally {
         rmSync(root, { recursive: true, force: true })
     }
@@ -91,7 +90,7 @@ void test("a lane that changes the generator is written by its own CLI, the one 
             if (step.kind === "build") {
                 put(tree, "cli/dist/main.js", `import { writeFileSync } from "node:fs"
 import { join } from "node:path"
-const file = join(process.cwd(), "contexts/project/anatomy-be.md")
+const file = join(process.cwd(), "contexts/index/main.md")
 writeFileSync(file, "the lane's generator\\n")
 console.log(JSON.stringify({ data: { files: [{ file }] } }))
 `)
@@ -100,8 +99,8 @@ console.log(JSON.stringify({ data: { files: [{ file }] } }))
         }
         const done = await commitGenerated(root, undefined, ownCli)
         assert.deepEqual(built, ["install cli", "build cli"], "the lane's CLI is built from its tree first")
-        assert.deepEqual(done.files, ["contexts/project/anatomy-be.md"])
-        assert.equal(git(root, "show", "HEAD:contexts/project/anatomy-be.md"), "the lane's generator")
+        assert.deepEqual(done.files, ["contexts/index/main.md"])
+        assert.equal(git(root, "show", "HEAD:contexts/index/main.md"), "the lane's generator")
     } finally {
         rmSync(root, { recursive: true, force: true })
     }
@@ -166,7 +165,7 @@ void test("a tree with work changes beside the records is left to the dirty-tree
     const root = cached()
     try {
         put(root, ".cache/check/test/packages-a.jsonl", '{"hash":"one"}\n{"hash":"two"}\n')
-        put(root, "contexts/hfs/rules.yaml", "enforcerKinds:\n  hfs: edited\nrules: []\n")
+        putHfs(root, { rules: "enforcerKinds:\n  hfs: edited\nrules: []\n" })
         const head = git(root, "rev-parse", "HEAD")
         assert.deepEqual((await settleCacheRecords(root, "harness")).files, [])
         assert.equal(git(root, "rev-parse", "HEAD"), head)
