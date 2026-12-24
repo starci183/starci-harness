@@ -2,7 +2,7 @@
 
 Law module: `choice-controls.ts`. Catalogue: R380 FE_GROUPED_CHOICE_CONTROL.
 
-A choice among a few has one component by meaning (owned by `contexts/ui/components/select.md` for a form value and `tabs.md` for views). The rules below hold what is still writable: buttons dressed as tabs and misused primary tabs.
+A choice among a few has one component by meaning (owned by `contexts/ui/use/select/laid-out.yaml` for a form value and `contexts/ui/use/tabs/use.yaml` for views). The rules below hold what is still writable: buttons dressed as tabs and misused primary tabs.
 
 Every rule below is an error in `grammarConfig`; none can be switched off or suppressed inline.
 

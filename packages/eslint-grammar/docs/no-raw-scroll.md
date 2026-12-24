@@ -1,6 +1,6 @@
 # No raw scroll
 
-Law module: `no-raw-scroll.ts`. Finding code: `FE_NO_RAW_SCROLL`. Knowledge: `contexts/ui/presentation.md#overflow`.
+Law module: `no-raw-scroll.ts`. Finding code: `FE_NO_RAW_SCROLL`. Knowledge: `contexts/ui/structure/width/overflow.yaml`.
 
 Grammar never shows scrollbars. Every scroll area is drawn by Grammar with HeroUI's ScrollShadow behaviour: a fading edge where content continues, the bar hidden, wheel, touch and keyboard scrolling kept. An app element that makes its own scroll area with an `overflow-y-auto` or `overflow-auto` class has no fading edge.
 
@@ -25,4 +25,4 @@ The `className` (or `class`) of any element in product source is a finding when 
 <VerticalScrollRegion isScrollable aria-label="Files">{rows}</VerticalScrollRegion>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

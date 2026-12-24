@@ -23,4 +23,4 @@ A Grammar `Text` or `Label`, or a plain `label` or `span` with literal text, sta
 <Input label="Name" value={name} onChange={setName} />
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

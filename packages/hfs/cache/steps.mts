@@ -1,4 +1,4 @@
-// steps.mts - the plan `starci app check` hands the CLI and what comes back (contexts/project/check-cache.md, "Orchestration"). A step is one CLI command with its
+// steps.mts - the plan `starci app check` hands the CLI and what comes back (contexts/lane/app-check/run.yaml). A step is one CLI command with its
 // arguments, or a judge that reads what earlier steps came to and may ask for more steps. The CLI's orchestrator runs them; @starci/hfs starts no process of its own. The
 // families keep the two seams they have always asked their children through, a node child (`HeavyNodeRun`) and a command (`CommandRun`): here each request becomes one step.
 import path from 'node:path';

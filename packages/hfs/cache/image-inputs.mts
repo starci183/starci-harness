@@ -333,7 +333,7 @@ const ROOT_MANIFESTS = ['package.json', 'package-lock.json', 'npm-shrinkwrap.jso
  * The id of a root manifest (or npm lockfile) without its release number: the sha256 of its JSON with the root `version` (and a lockfile's `packages[""].version`)
  * removed, re-serialised in its own key order, so a Windows and a Linux checkout agree and only a change npm reads moves it. Undefined when the file is not a JSON
  * object (the blob id then stands). Why it is safe: `npm ci` resolves the same tree whatever the root's own version says; what an image could still read of it is
- * the number itself (a `/version` route reading package.json), which a deploy names at run time instead (contexts/project/cicd.md "Image source keys").
+ * the number itself (a `/version` route reading package.json), which a deploy names at run time instead (contexts/release/image/reuse.yaml).
  */
 export function versionlessId(root: string, file: string, lockfile: boolean): string | undefined {
   let parsed: unknown;

@@ -1,4 +1,4 @@
-// stack-units.mts - the two axes of an app's .starcistacks (contexts/project/stacks.md PROJECT-STACKS-1): the ENVIRONMENT, one of exactly
+// stack-units.mts - the two axes of an app's .starcistacks (contexts/project/stacks/home.yaml): the ENVIRONMENT, one of exactly
 // dev | staging | prod (the safety level), and the STACK, what runs (an app's own names: control, self-hosted, saas, app). A deployable unit is one
 // (environment, stack) pair; its id is `<env>/<stack>`, which is at once its key under `environments:` of application-stacks.yaml and its folder
 // below .starcistacks/ (`.starcistacks/<env>/<stack>/{infra,runtime,secrets,seeds,README.md,environment.json}`). Every reader that names "an
@@ -47,7 +47,7 @@ export const unitSlug = (id: string): string => id.replace('/', '-');
 /** The message of the one-level layout, naming what was found and where it belongs. */
 export const legacyLayoutMessage = (what: string): string =>
   `${what} is the one-level layout (.starcistacks/<env>/); an app's stacks live at .starcistacks/<env>/<stack>/ with <env> one of ${ENVIRONMENT_LEVELS.join(', ')}, `
-  + `declared as environments.<env>/<stack>: move the folder, correct its key and every reference by hand (contexts/project/stacks.md PROJECT-STACKS-1)`;
+  + `declared as environments.<env>/<stack>: move the folder, correct its key and every reference by hand (contexts/project/stacks/home.yaml)`;
 
 /** A refusal of the one-level layout: an Error with `code` STACKS_LEGACY_LAYOUT. */
 export const legacyLayoutError = (what: string): Error & { code: string } => Object.assign(new Error(`${LEGACY_LAYOUT}: ${legacyLayoutMessage(what)}`), { code: LEGACY_LAYOUT });

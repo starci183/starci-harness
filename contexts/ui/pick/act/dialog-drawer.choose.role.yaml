@@ -1,4 +1,4 @@
-ask: Does the task need a layer over the page, and which one?
+ask: Which layer over the page does this task need, if any?
 look: [can it be undone, does the reader need the page behind it, how much is there to do]
 rows:
   - row: confirm

@@ -1,4 +1,4 @@
-// databases.mts - the databases an app declares BY NAME (contexts/code/be/persistence.md BE-PERSISTENCE-27, R454): hfs.json `databases` holds
+// databases.mts - the databases an app declares BY NAME (contexts/code/be/database/names.yaml, R454): hfs.json `databases` holds
 //   "databases": { "core": { "schema": "public", "apps": ["api", "mcp"] }, "licensing": { "schema": "licensing", "apps": ["license"] } }
 // one entry per database: its name (kebab-case), the schema it lives in and the be apps that connect to it. Nothing is hard-coded: no database is
 // called `primary`, and an app with a back end that has a database declares them all here. Per database `<N>` (the name in UPPER_SNAKE) the

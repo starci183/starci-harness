@@ -163,7 +163,7 @@ const prepareApp = async (root: string, timeoutMs: number, progress: (line: stri
 /** `starci uat run <script>`: runs a Playwright script in the pinned Playwright image, with host ports forwarded on 127.0.0.1 and an evidence folder. */
 export const uatRunVerb = defineVerb({
     path: ["uat", "run"],
-    summary: "run a Playwright ESM script in the pinned Playwright image (contexts/checks/uat.yaml), after giving the checkout what a wave gives the checkout it judges, its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, its evidence folder at /evidence; exit 0 is green. The harness keeps a receipt of the run (script digest, image, container, exit, times, every evidence file by digest in its store), the only source a uat-flow check reads observations from, and the pages the walk opened; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED, an environment failure",
+    summary: "run a Playwright ESM script in the pinned Playwright image (contexts/lane/data/uat.yaml), after giving the checkout what a wave gives the checkout it judges, its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, its evidence folder at /evidence; exit 0 is green. The harness keeps a receipt of the run (script digest, image, container, exit, times, every evidence file by digest in its store), the only source a uat-flow check reads observations from, and the pages the walk opened; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED, an environment failure",
     effect: "host",
     roles: ["worker", "agent", "owner"],
     schema: "starci/uat-run",
@@ -171,7 +171,7 @@ export const uatRunVerb = defineVerb({
         script: { kind: "string", summary: "the script (.mjs): `import { chromium } from \"playwright\"`, work at top level, relative paths land in /evidence", required: true, positional: true },
         forward: { kind: "string", summary: "host ports the browser reaches on 127.0.0.1 inside the container (port,port,...)" },
         out: { kind: "string", summary: "the evidence folder, relative to the repository root, created (default uat-evidence/<container>)" },
-        timeout: { kind: "string", summary: "seconds to the deadline of the run; the container is killed and removed at it (default contexts/checks/uat.yaml timeoutMs)" },
+        timeout: { kind: "string", summary: "seconds to the deadline of the run; the container is killed and removed at it (default contexts/lane/data/uat.yaml timeoutMs)" },
         image: { kind: "string", summary: "another official Playwright image (<repo>:v<x.y.z>-<distro>) instead of the pinned one" },
         env: { kind: "string", summary: "variables of this process's environment handed to the script by name only (NAME,NAME,...); the values never reach argv or the output" },
         args: { kind: "rest", summary: "after --: arguments handed to the script as process.argv" },

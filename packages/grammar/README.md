@@ -152,7 +152,7 @@ A heavy library is an optional peer of one extension. Install it only when the a
 
 ## Package checks
 
-`npm test` runs these; the package has no spec, test or screenshot (the rule is `GRAMMAR-NO-TESTS` in the harness's `contexts/ui/proof.md`).
+`npm test` runs these; the package has no spec, test or screenshot (the rule is `GRAMMAR-NO-TESTS` in the harness's `contexts/ui/judge/grammar-no-tests.yaml`).
 
 | Command | Refuses |
 | --- | --- |

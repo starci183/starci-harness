@@ -7,7 +7,7 @@
 # eslint of the staged files of the root workspace packages through the managed root eslint.config.mjs (the packages are built first: they import each other's
 # emitted types) and stylelint over the staged CSS of fe; where a branch profile reports lint, the lint ratchet (starci app check --ratchet: no staged file
 # gains a lint finding over HEAD, a new one carries none); where it is off, nothing. An app can declare gates off for every branch (`gates` of the declaration,
-# contexts/project/lint.md PROJECT-LINT-4): lint and format are then skipped here and the hook says so (`starci app check --profile` lists each reason); the unit-spec guard
+# contexts/lane/lint/gate-off.yaml): lint and format are then skipped here and the hook says so (`starci app check --profile` lists each reason); the unit-spec guard
 # of `app check --staged` follows the test gate. hfs, secrets and db are never off.
 npx --no-install starci app check --staged || exit $?
 lint=$(npx --no-install starci app check --profile --gate lint) || exit $?

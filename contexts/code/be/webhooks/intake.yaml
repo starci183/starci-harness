@@ -4,5 +4,5 @@ answer: "The intake parses the raw body through the guard of its owner. Then one
   the receipt (`inbox.claimRow`), returns on a repeat, and enqueues the job with the same manager. Nothing is processed there: no provider, no bus, no
   other service. The job reads the committed receipt and does the work."
 why: Receipt and job commit together, so a crash neither loses nor doubles a delivery, and slow work stays out of the provider's request.
-held: [ "inbox-dedupe-required: R80", webhook-inbox-key, "outbox-write-tx: R152" ]
+held: [ "inbox-dedupe-required: R80", "webhook-inbox-key and webhook-scope: R263", "outbox-write-tx: R152" ]
 see: [ code/be/idempotency/provider-receipt, code/be/webhooks/own-receipt ]

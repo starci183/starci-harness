@@ -6,7 +6,7 @@ answer: >-
   No layout or module imports `brand.css`.
 rows:
   - { when: "the app draws with a core-ext stylesheet (`@starci/grammar/core/ext/graph.css`, `.../markdown.css`)", then: "import it right after the grammar's; R93 accepts a `core/ext/<name>.css` the installed Grammar exports and refuses any other Grammar CSS path" }
-example: |
+data: |
   @import "tailwindcss";
   @import "@heroui/styles/css";
   @import "@starci/grammar/common.css";

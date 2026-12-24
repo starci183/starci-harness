@@ -1,5 +1,5 @@
-// nivoos.mts - R436: the nivoos packages a project declares (hfs.json `sides.nivoos.packages`, nivoos-side.mts, contexts/project/business-repo.md
-// PROJECT-BUSINESS-1) agree with its tree, each way:
+// nivoos.mts - R436: the nivoos packages a project declares (hfs.json `sides.nivoos.packages`, nivoos-side.mts, contexts/project/business-repo/declare.yaml)
+// agree with its tree, each way:
 //   HFS_NIVOOS_PACKAGE_MISSING   a declared package lacks its folder's package.json, tsconfig.json or its entry (default src/<name>.package.ts);
 //   HFS_NIVOOS_UNDECLARED        a root package (packages/<name>/package.json) depends on the nivoos SDK or its CLI but hfs.json does not declare it:
 //                                the canon back-end lint would judge its SDK-authored source (default exports, Vietnamese copy) and refuse it.

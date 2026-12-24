@@ -1,7 +1,7 @@
 // Spec: the release gate reuses what `app check` already judged and governs what it still runs. The `app-check` row is `app check --env prod` (whole run,
 // governed step by step); the rows it covers (format, typecheck, build, lint, db lint, test + coverage, audit, entity drift) run nothing and take its verdict
 // for the same sha, the L4 record says from which run; a red `app-check` stops the gate; Sonar on the main project and the tag stay real; every row that still
-// runs a heavy command goes through the governor (`ctx.heavy`), never as a raw child. (contexts/project/check-cache.md "Release with starci app release gate")
+// runs a heavy command goes through the governor (`ctx.heavy`), never as a raw child. (contexts/release/train/rows.yaml)
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';

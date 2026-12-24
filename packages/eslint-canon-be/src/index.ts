@@ -238,7 +238,7 @@ export const starciBeConfig = async ({ hfs }: { hfs?: HfsView | null | undefined
 ]
 
 /**
- * The lint rules of the project's extension (ext/manifest.json and ext/lint/, contexts/project/lint.md PROJECT-LINT-3) for one scope: the one sanctioned way a
+ * The lint rules of the project's extension (ext/manifest.json and ext/lint/, contexts/lane/lint/own-rules.yaml) for one scope: the one sanctioned way a
  * project adds a lint law, loaded by this factory so no tool config of the app defines a rule. A refused extension throws (HFS_EXT_INVALID): a lint run never guesses.
  *
  * @param hfs - The HFS view the config was built for (its repoRoot is the folder of the eslint.config.mjs).
@@ -309,7 +309,7 @@ const packageRecommended: Recommended = Object.fromEntries(
     Object.entries(recommended).filter(([name]) => !(name in projectGraphRecommended) && !PACKAGE_EXCLUDED.has(name)),
 )
 
-// The result cache of `starci app check --gate lint` (contexts/project/check-cache.md) reads these two declarations of the installed canon.
+// The result cache of `starci app check --gate lint` (contexts/lane/cache/what.yaml) reads these two declarations of the installed canon.
 export { crossFileInputs } from "./lib/cross-file-inputs.ts"
 export type { CrossFileInput } from "./lib/cross-file-inputs.ts"
 export { projectGraph, projectGraphSnapshot } from "./project-graph.ts"

@@ -18,7 +18,7 @@ const awaitsPublication = async (skew: PinSkew, due: ReadonlyMap<string, string>
 }
 
 /**
- * `starci check pins`: the CLI's @starci requirements and locked installs agree with contexts/stack/pins.yaml; red names each skew.
+ * `starci check pins`: the CLI's @starci requirements and locked installs agree with contexts/package/stack/pins.yaml; red names each skew.
  * A skew whose pinned version is this commit's own unpublished package version is pending, not red: the CLI follows once npm serves it.
  */
 export const checkPinsVerb = defineVerb({

@@ -1,4 +1,4 @@
-// brand-draw.mts - `starci app draw <shot> [--execute] [--redraw] [--json]` (contexts/project/brand.md PROJECT-BRAND-6): joins a base of `.starcistacks/brand/` and `shots/<shot>.yaml` in one fixed
+// brand-draw.mts - `starci app draw <shot> [--execute] [--redraw] [--json]` (contexts/media/brand/one-road.yaml): joins a base of `.starcistacks/brand/` and `shots/<shot>.yaml` in one fixed
 // order (runtime/scripts/hfs/brand-prompt.mts) and prints the prompt. With --execute the Codex CLI of this machine draws it (codex.mts); the picture and its `<name>.prompt.yaml` are written under statics/.
 // Exit 0 done, 1 the sheets or Codex gave no picture (nothing is written), 2 bad usage.
 import { createHash } from 'node:crypto';

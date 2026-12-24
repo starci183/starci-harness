@@ -84,4 +84,4 @@ and a page owner under it draws its body only:
 
 **Finding code:** `FE_ROUTE_PAGE_OUTSIDE_PAGE`
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

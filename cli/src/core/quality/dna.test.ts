@@ -11,15 +11,16 @@ import type { DnaPart } from "./dna.js"
 
 const part = (partial: Partial<DnaPart> & Pick<DnaPart, "op" | "measured" | "expected">): DnaPart => ({ metric: "m", pattern: false, tolerance: 0.5, ...partial })
 
-const interactionContract = (t: { after: (fn: () => void) => void }, measure: string): string => {
-    const folder = mkdtempSync(join(tmpdir(), "starci-dna-interaction-"))
+/** A contexts folder with one law of the given name. */
+const lawTree = (t: { after: (fn: () => void) => void }, measure: string, name = "DNA-COMMON-INTERACTION"): string => {
+    const folder = mkdtempSync(join(tmpdir(), "starci-dna-law-"))
     t.after(() => { rmSync(folder, { recursive: true, force: true }) })
-    mkdirSync(join(folder, "grammar"), { recursive: true })
-    mkdirSync(join(folder, "ui", "proof"), { recursive: true })
-    writeFileSync(join(folder, "ui", "proof", "thresholds.yaml"), "schema: x\n")
-    const file = join(folder, "grammar", "contract.yaml")
-    writeFileSync(file, `grammars: [core]\nmustKeep:\n  common:\n    - id: DNA-COMMON-INTERACTION\n      role: button\n      law: A press preserves width.\n      measure: ${measure}\n      owner: fixture\n`)
-    return file
+    mkdirSync(join(folder, "grammar", "law"), { recursive: true })
+    mkdirSync(join(folder, "ui", "judge"), { recursive: true })
+    writeFileSync(join(folder, "ui", "judge", "thresholds.yaml"), "ask: Which number?\ndata: {}\n")
+    writeFileSync(join(folder, "grammar", "about.yaml"), "holds: x\nfamilies: [core]\n")
+    writeFileSync(join(folder, "grammar", "law", `${name}.yaml`), `ask: What does a press keep?\nanswer: Its width.\ndata:\n  role: button\n  measure: ${measure}\n  owner: fixture\n`)
+    return folder
 }
 
 void test("the shipped contract loads: every group, every kind, every value form", (t) => {
@@ -33,7 +34,7 @@ void test("the shipped contract loads: every group, every kind, every value form
         ["seams", "{ kind: seams, select: ul, op: '=', value: 1 }"],
         ["text", "{ kind: text, select: span, op: set }"],
     ] as const) {
-        const file = interactionContract(t, measure)
+        const file = lawTree(t, measure)
         assert.equal(loadDnaContract(file).entries[0]?.variants[0]?.kind, kind)
     }
     const common = contract.entries.find((entry) => entry.id === "DNA-COMMON-ONE-ACCENT-FILL")
@@ -58,7 +59,7 @@ void test("a contract list of token names becomes the metrics of a tokens law", 
 })
 
 void test("the public interaction then is loaded as after without a thenable key", (t) => {
-    const file = interactionContract(t, "{ kind: interaction, select: button, act: [click], then: { metric: [width, height, name], op: '=', value: { before: true } } }")
+    const file = lawTree(t, "{ kind: interaction, select: button, act: [click], then: { metric: [width, height, name], op: '=', value: { before: true } } }")
     const pending = loadDnaContract(file).entries[0]?.variants[0]
     assert.ok(pending)
     assert.ok(pending.after)
@@ -70,19 +71,22 @@ void test("the public interaction then is loaded as after without a thenable key
 void test("an interaction refuses the internal after name in a public contract", (t) => {
     const postcondition = "{ metric: width, op: '=', value: 40 }"
     for (const extra of [`after: ${postcondition}`, `then: ${postcondition}, after: ${postcondition}`]) {
-        const file = interactionContract(t, `{ kind: interaction, select: button, act: [click], ${extra} }`)
+        const file = lawTree(t, `{ kind: interaction, select: button, act: [click], ${extra} }`)
         assert.throws(() => loadDnaContract(file), (error: unknown) => error instanceof Error && /unrecognized.*after/i.test(error.message))
     }
 })
 
-void test("a mustKeep group that names no grammar is refused", () => {
-    const folder = mkdtempSync(join(tmpdir(), "starci-dna-contract-"))
-    mkdirSync(join(folder, "grammar"), { recursive: true })
-    mkdirSync(join(folder, "ui", "proof"), { recursive: true })
-    writeFileSync(join(folder, "ui", "proof", "thresholds.yaml"), "schema: x\n")
-    const file = join(folder, "grammar", "contract.yaml")
-    writeFileSync(file, "grammars: [core]\nmustKeep:\n  shape: {}\n  ghost: []\n")
-    assert.throws(() => loadDnaContract(file), /neither common nor one of the grammars/)
+void test("the name of a law says whom it binds: every grammar, or one that is there", (t) => {
+    const measure = "{ kind: text, select: span, op: set }"
+    assert.deepEqual(loadDnaContract(lawTree(t, measure, "DNA-CORE-TEXT")).entries[0]?.families, ["core"])
+    assert.throws(() => loadDnaContract(lawTree(t, measure, "DNA-GHOST-TEXT")), /DNA-GHOST-TEXT\.yaml: its name starts with neither/)
+})
+
+void test("a broken law, or a folder without the Grammar, is refused with its file", (t) => {
+    assert.throws(() => loadDnaContract(lawTree(t, "[not, a, measure]")), /DNA-COMMON-INTERACTION\.yaml/)
+    const empty = mkdtempSync(join(tmpdir(), "starci-dna-empty-"))
+    t.after(() => { rmSync(empty, { recursive: true, force: true }) })
+    assert.throws(() => loadDnaContract(empty), /about\.yaml does not exist/)
 })
 
 void test("judgePart compares numbers with their unit, text blank-normalised, and set, matches and alternatives", () => {
@@ -113,7 +117,7 @@ void test("judgePart is one self-contained function, because the page runs its s
 
 void test("the phone laws name their widths: static, judged at 320, 360 and 390, and default laws keep widths null", (t) => {
     const contract = loadDnaContract()
-    const file = interactionContract(t, "{ kind: box, select: button, context: { widths: [320, 360, 390] }, metric: height, op: '>=', value: '40px' }")
+    const file = lawTree(t, "{ kind: box, select: button, context: { widths: [320, 360, 390] }, metric: height, op: '>=', value: '40px' }")
     const entry = loadDnaContract(file).entries[0]
     assert.ok(entry !== undefined)
     assert.ok(entry.variants.length > 0 && entry.variants.every((variant) => variant.context.widths?.join(",") === "320,360,390"))

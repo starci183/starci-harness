@@ -1,6 +1,6 @@
 ask: Which corner does a box take?
 code: [RADIUS-1, RADIUS-2, RADIUS-3, RADIUS-4, RADIUS-5, RADIUS-6, RADIUS-7, RADIUS-8, RADIUS-9]
-answer: The one of its role, all derived from the corner the app sets.
+answer: The one of its role, all derived from the corner the app sets. These are the defaults; a family may give a part another role, as its look says.
 rows:
 - {row: radius-1, when: 'an avatar, an icon tile, an icon button, a number tile, a status dot', then: '`--grammar-radius-round`'}
 - {row: radius-2, when: 'an action: a button, a switch, a suggestion', then: '`--grammar-radius-pill`'}
@@ -9,7 +9,7 @@ rows:
   then: '`--grammar-radius-surface`'
 - {row: radius-4, when: 'a row inside a surface, its hover or selected fill, a skeleton line', then: '`--grammar-radius-item`'}
 - {row: radius-5, when: 'a dialog, a drawer, a bottom sheet, the command palette', then: '`--grammar-radius-overlay`'}
-- {row: radius-6, when: 'a chip, a badge, a key, inline code, a checkbox', then: '`--grammar-radius-chip`, the same in every theme'}
+- {row: radius-6, when: 'a chip, a key, inline code, a checkbox', then: '`--grammar-radius-chip`'}
 - {row: radius-7, when: a box nested in another, then: 'the outer corner less the padding between them, never larger'}
 - {row: radius-8, when: a data bar, then: the corner HeroUI gives it; a table has no corner role}
 - {row: radius-9, when: 'an input or a choice, a filter''s trigger among them', then: '`--grammar-radius-field`'}

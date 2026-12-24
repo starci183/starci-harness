@@ -11,11 +11,11 @@ import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { heavyRules } from "../../shared/heavy/host.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { stateBase } from "../../shared/state/ledger.js"
-import { locateChecks, locateContexts } from "../config/policy.js"
+import { locateContexts, locateLaneData } from "../config/policy.js"
+import { truthData } from "../../shared/truth-data.js"
 import { trimEndChars } from "../../shared/trim.js"
 
 const uatSchema = z.object({
-    schema: z.literal("starci/uat"),
     image: z.strictObject({ image: z.string().min(1), pin: z.string().min(1) }),
     timeoutMs: z.number().int().positive(),
     prepareTimeoutMs: z.number().int().positive(),
@@ -25,7 +25,7 @@ const uatSchema = z.object({
 
 const pinsSchema = z.object({ images: z.record(z.string(), z.object({ version: z.string().min(1) })) })
 
-/** contexts/checks/uat.yaml, validated, with its image resolved to `<repository>:<tag>@<digest>` by contexts/stack/pins.yaml. */
+/** contexts/lane/data/uat.yaml, validated, with its image resolved to `<repository>:<tag>@<digest>` by contexts/package/stack/pins.yaml. */
 export type UatConfig = Omit<z.infer<typeof uatSchema>, "image"> & { readonly image: string }
 
 const readData = <T>(file: string, schema: z.ZodType<T>): T => {
@@ -40,10 +40,10 @@ const readData = <T>(file: string, schema: z.ZodType<T>): T => {
     return parsed.data
 }
 
-/** Loads and validates contexts/checks/uat.yaml from `dir`. */
-export const loadUat = (dir: string = locateChecks()): UatConfig => {
-    const config = readData(join(dir, "uat.yaml"), uatSchema)
-    const pins = join(locateContexts(), "stack", "pins.yaml")
+/** Loads and validates contexts/lane/data/uat.yaml from `dir`. */
+export const loadUat = (dir: string = locateLaneData()): UatConfig => {
+    const config = readData(join(dir, "uat.yaml"), truthData(uatSchema))
+    const pins = join(locateContexts(), "package", "stack", "pins.yaml")
     const version = readData(pins, pinsSchema).images[config.image.pin]?.version
     if (version === undefined) throw new Refusal("INFRA_INVALID", `${pins} holds no image pin ${config.image.pin}`)
     return { ...config, image: `${config.image.image}:${version}` }

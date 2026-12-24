@@ -1,6 +1,6 @@
 # One object per card
 
-Law module: `card-content.ts`. Finding codes: `FE_CARD_ONE_CONTENT`, `FE_NO_LABEL_DESCRIPTION`. Knowledge: `contexts/ui/components/card.md#what-stands-in-and-under-a-card`.
+Law module: `card-content.ts`. Finding codes: `FE_CARD_ONE_CONTENT`, `FE_NO_LABEL_DESCRIPTION`. Knowledge: `contexts/ui/use/card/content.yaml`.
 
 A `SurfaceCard` is ONE object: its name, its facts and its commands (`actions`). A second list, table, form or graph is not part of the object: it stands flat in its own `Section` (a ribbon is `Section kind="figures"`); items of the same kind stay in one list. A card inside a card is `no-raised-surface-in-surface` (R340); a card whose only content is a collection is `card-is-object`. A label has no description under it.
 
@@ -30,4 +30,4 @@ Every rule below is an error in `grammarConfig`; none can be switched off or sup
 <Section title="Runs" caption="Everyone on the team">...</Section>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

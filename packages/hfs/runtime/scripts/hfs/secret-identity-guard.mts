@@ -1,4 +1,4 @@
-// secret-identity-guard.mts - the SOPS_AGE_KEY guard (contexts/project/secrets.md PROJECT-STACKS-5): before sops opens a dev
+// secret-identity-guard.mts - the SOPS_AGE_KEY guard (contexts/project/secrets/identity-lookup.yaml): before sops opens a dev
 // member, the public recipient of every SOPS_AGE_KEY the lookup could take (the environment, the app's `.claude/secret.env`, its main checkout's,
 // the harness secret.env) is compared with the member's cleartext `sops.age` recipients. When the one the lookup takes opens nothing, the refusal
 // names the file it was read from, the recipient prefix that file holds and the prefix expected, and any later place that would have matched,

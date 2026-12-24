@@ -181,7 +181,7 @@ plan), the same with `--execute`, then `starci app db migrate --database <name> 
 --database <name>` dumps through that database's `<N>_DB_URL` (the whole database it lives in).
 
 The `psql` and `pg_dump` of every `starci app db` verb run from the host when it has them. A host without them (a Windows machine) runs them from
-the pinned StarCi PostgreSQL image (`DB_BASE_IMAGE`, contexts/stack/pins.yaml `postgresql`) through `docker run --rm` (`db/client-image.mts`): the connection URL is
+the pinned StarCi PostgreSQL image (`DB_BASE_IMAGE`, contexts/package/stack/pins.yaml `postgresql`) through `docker run --rm` (`db/client-image.mts`): the connection URL is
 passed in, the password only in the environment of the docker process (never an argument, a file or a log line), a `-f` file is mounted read-only, and a
 database on the host's own loopback is reached as `host.docker.internal` (or on the host network on Linux). That works for a staging or production
 database the host can reach, where a `docker exec` into its container cannot; `STARCI_DB_CONTAINER` keeps running the tools inside that container.
@@ -285,8 +285,6 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `HFS_IMAGE_UNPINNED` | error | in a product with more than one service, a stack component whose `image` has no tag, `latest`, a branch word or a major or minor-only tag instead of a digest or an exact version (R164) |
 | `HFS_SERVICE_STACK_DECLARATION` | error | an api or worker app of a multi-service product with no `role: service` component of `application-stacks.yaml`, named after it or mapped to it by `deploy.images.<component>.app` (R165) |
 | `HFS_EVENT_CONTRACT` | error | the vendored async contract: a missing or stale `be/contracts/<service>/events.json`, a `consumes.ts` entry the provider's snapshot does not declare at that version, a `compensates` naming no declared event, or a consumer queue no consumes table lists (R166) |
-| `BE_ASYNC_SPEC_MISSING` | error | a consumed event no e2e spec through `useTestWorld` names, or a saga step whose spec does not also name the compensated event (R167) |
-| `BE_INTEGRATION_SPEC_MISSING` | error | an integration (`src/modules/integrations/<provider>/` with `<provider>.config.ts`) without a `src/tests/integration/<provider>/*.integration-spec.ts` that registers its module through `useTestWorld({ modules })`, references its ErrorCode enum and drives an outage through the world (R112) |
 | `HFS_MONO_WORKSPACES` | error | the app root `package.json` without `workspaces` exactly `["fe/apps/*", "fe/packages/*"]`, `packageManager` `npm@<version>` or a `turbo` devDependency (R143) |
 | `HFS_MONO_FE_WORKSPACE` | error | an fe app `package.json` not named `@<project>/<app>`, not private, or without exactly the workspace scripts; an fe package without `build` and `typecheck`; a workspace with a `lint` script (R144) |
 | `HFS_MONO_NEST_PROJECTS` | error | `be/nest-cli.json` not `monorepo: true`, its default project not an api app, or its `projects` not exactly the declared be apps (R145) |

@@ -1,0 +1,6 @@
+ask: How is a shared service taken off a server?
+do:
+  - "`starci vps down <id> --service <name>`, a dry run: read what goes. `local` as the id is this machine."
+  - "The same with `--execute`. The stack goes; the model volume, the network and the key's secrets stay, so `starci vps up` serves again at once."
+held: [cli/src/core/infra/services.ts]
+see: [machine/shared-services/verbs, every-task/public-action]

@@ -9,7 +9,7 @@ builds nothing), which then copies the runtime's `infra/`,
 [package.json](package.json)), with the repository's README as the package's own and this file as `cli/README.md`; `postpack` puts this README back and removes the copies. A published CLI therefore carries its data. The checks a change must pass are in
 [CONTRIBUTING.md](../CONTRIBUTING.md); publishing is CI's, on every push to main (CONTRIB-20). The CLI runs the
 `@starci` packages its lockfile installs, so `check pins` (`core/check/cli-pins.ts`, a CI gate) and `release publish`
-refuse a CLI whose requirement or locked copy of one differs from its pin in `contexts/stack/pins.yaml` (`CLI_PIN_SKEW`). `check publish-shape` (`core/release/publish-shape.ts`, a CI and gate check) refuses a publishable package whose `dependencies`/`peerDependencies` hold a `file:`/`link:`/`workspace:` specifier or a private sibling (`RELEASE_PUBLISH_SHAPE`), and `release publish` refuses a run that leaves out a sibling it requires that npm does not serve yet (`RELEASE_SIBLING_NOT_IN_TRAIN`).
+refuse a CLI whose requirement or locked copy of one differs from its pin in `contexts/package/stack/pins.yaml` (`CLI_PIN_SKEW`). `check publish-shape` (`core/release/publish-shape.ts`, a CI and gate check) refuses a publishable package whose `dependencies`/`peerDependencies` hold a `file:`/`link:`/`workspace:` specifier or a private sibling (`RELEASE_PUBLISH_SHAPE`), and `release publish` refuses a run that leaves out a sibling it requires that npm does not serve yet (`RELEASE_SIBLING_NOT_IN_TRAIN`).
 
 `check esm-dist` (`core/check/esm-dist.ts`, a light gate of `check --release`, which builds every package first) loads each back-end `@starci` package from its built `dist` through a jest run under `@starci/jest-preset` (RELEASE_ESM_DIST): the proof that a package a back end imports is transformable, which a manifest alone cannot give.
 
@@ -90,7 +90,7 @@ What a command may do and call is [contexts/harness/cli.md](../contexts/harness/
   app's directory. Such a verb is `forward: true` with one `rest` flag: `main.ts` hands it every argument after its path
   as typed, `--help` included, once the CLI's own `--json` and `--cwd` are taken out, and @starci/hfs owns its flags, their
   parsing and its help. The CLI still does what is its own before it forwards: the role and the harness (its version,
-  the caller's role, the age identity), `STARCI_PROFILE_BRANCHES` and `STARCI_PROFILE_GATES` from `branchProfiles` of contexts/checks/loosening.yaml,
+  the caller's role, the age identity), `STARCI_PROFILE_BRANCHES` and `STARCI_PROFILE_GATES` from `branchProfiles` of contexts/lane/data/loosening.yaml,
   the green-CI or urgent-record gate of an executed production `app stack deploy`, the install judgement of an executed
   `app release`, and `app secret set --from-host`, which it takes out and resolves. `runHfs` streams hfs's output in human mode (the verb's message is empty) or, under `--json`, passes `--json` to a verb
   that prints a report and carries it in the envelope; the exit code is hfs's, 3 included (a database mutation not
@@ -426,7 +426,7 @@ recreated, and no volume is touched; the registry starts like them, `docker comp
 service and what requires it, dependents first, with the declared command (a service with no `stop`, the bootstrap job among them, is
 left alone); it never runs `compose down` and removes no container or volume, and it refuses to run with no service named
 (`HOST_DOWN_NEEDS_SERVICE`). A service's `start.secrets` (`SONARQUBE_DB_PASSWORD`, `SONARQUBE_ADMIN_PASSWORD`,
-`CLOUDFLARE_TUNNEL_TOKEN`, `EMBEDDINGS_API_KEY`, `HOST_SERVICES_TUNNEL_TOKEN`, all in contexts/checks/security.yaml `secretKeys`) are resolved by the loader below into the environment of the
+`CLOUDFLARE_TUNNEL_TOKEN`, `EMBEDDINGS_API_KEY`, `HOST_SERVICES_TUNNEL_TOKEN`, all in contexts/lane/data/security.yaml `secretKeys`) are resolved by the loader below into the environment of the
 one compose process, never argv, a file, output or evidence; an unset one is `HOST_SECRET_MISSING`, naming the key. These
 services register no schedule: Docker's `restart: unless-stopped` brings the containers back with Docker Desktop. Never `down -v`.
 
@@ -468,7 +468,7 @@ environment's `hostServices` (contexts/machine/host-stack/need-of-an-app.yaml) i
 `core/config/secret-env.ts` is the one reader of a credential: `lookupSecret(key)` returns the key from the
 process environment, else from `.config/secret.env` at the harness root (the folder above contexts/; the private, git-ignored
 `.config/` beside settings.yaml, the one place: a `secret.env` at the root is not read), parsing dotenv lines (`KEY=VALUE`, `export`, quotes, `#` comments) and
-keeping no other key. It reads only the keys [contexts/checks/security.yaml](../contexts/checks/security.yaml) `secretKeys` lists and refuses any
+keeping no other key. It reads only the keys [contexts/lane/data/security.yaml](../contexts/lane/data/security.yaml) `secretKeys` lists and refuses any
 other `SECRET_KEY_UNLISTED` before it opens the file; no message, envelope or evidence carries a value. A host service
 (`telegram-bridge`) reads the file itself, so a key `host up` strips from its environment still arrives. A compose service's `start.secrets` name keys the loader hands to that one start (`startEnv` in `core/services/host.ts`).
 [.config.example/secret.env.example](../.config.example/secret.env.example) names every key the host's `.config/secret.env` holds. A provider key the owner sets once

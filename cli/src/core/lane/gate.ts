@@ -77,7 +77,7 @@ export const landInto = (flag: string | undefined, repo: string): string => {
     return parsed.data
 }
 
-/** The app's own pinned CLI: a lane is judged with the harness its app pins (contexts/authority/lanes.md), never a global one. */
+/** The app's own pinned CLI: a lane is judged with the harness its app pins (contexts/lane/worktree/which-cli.yaml), never a global one. */
 const appCli = (root: string): string => join(root, "node_modules", "starci-harness", "dist", "main.js")
 
 /**
@@ -156,17 +156,17 @@ interface HarnessGated {
 
 /**
  * How far the CLI that runs this gate is behind `base`, the harness dev it gates against: the commits of `base` its checkout lacks that change
- * the harness's own judge (cli/, infra/, contexts/checks/), or undefined when it lacks none or is no checkout of the same repository (an installed CLI).
+ * the harness's own judge (cli/, infra/, contexts/lane/data/), or undefined when it lacks none or is no checkout of the same repository (an installed CLI).
  * A stale CLI judges a lane by rules dev no longer holds, so the gate says so loudly at its start and in its result.
  */
 export const staleCli = async (root: string, cliRoot: string, base: string): Promise<string | undefined> => {
     const head = await gitOut(cliRoot, ["rev-parse", "HEAD"])
     if (!head.ok || head.out === base) return undefined
-    const behind = await gitOut(root, ["rev-list", "--count", `${head.out}..${base}`, "--", "cli", "infra", "contexts/checks"])
+    const behind = await gitOut(root, ["rev-list", "--count", `${head.out}..${base}`, "--", "cli", "infra", "contexts/lane/data"])
     const count = Number(behind.out)
     if (!behind.ok || !Number.isFinite(count) || count === 0) return undefined
     const sha = head.out
-    return `the CLI running this gate (${cliRoot}, at ${sha.slice(0, 10)}) lacks ${String(count)} commit(s) of ${base.slice(0, 10)} that change cli/, infra/ or contexts/checks/: it judges the lane by rules dev no longer holds; build a CLI from dev (git worktree add --detach <lanes>/_cli-<sha> origin/dev, npm ci and npm run build in its cli/) and gate with it`
+    return `the CLI running this gate (${cliRoot}, at ${sha.slice(0, 10)}) lacks ${String(count)} commit(s) of ${base.slice(0, 10)} that change cli/, infra/ or contexts/lane/data/: it judges the lane by rules dev no longer holds; build a CLI from dev (git worktree add --detach <lanes>/_cli-<sha> origin/dev, npm ci and npm run build in its cli/) and gate with it`
 }
 
 /** The verdict of a gate's run: out of memory says nothing of the tree, and neither does a report nobody could read. */
@@ -205,7 +205,7 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
     const { findings, unread } = await reportOf(root, profile.gateLabel, run)
     for (const notice of noticesOf(run.stdout)) say(`NOTICE: ${notice}`)
     const verdict = verdictOf(isOutOfMemory(run.exitCode, run.stderr), unread, findings)
-    // The records the gate wrote into .cache/ ride with the lane's code (contexts/harness/check-cache.md), so the landing carries them to dev: committed after every finished run (a red or
+    // The records the gate wrote into .cache/ ride with the lane's code (contexts/lane/cache/harness.yaml), so the landing carries them to dev: committed after every finished run (a red or
     // a check-only gate too), so the worktree is never left modified for the next gate's merge to trip on, and the last step proves the tree is clean (LANE_GATE_DIRTY_AFTER).
     if (verdict !== "oom" && verdict !== "no-verdict") await commitCacheRecords(root, "harness", say)
     try {
@@ -222,7 +222,7 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
 }
 
 /**
- * `starci lane gate [lane]`: the local gate a lane runs before it lands (contexts/authority/lanes.md). It merges the base ref
+ * `starci lane gate [lane]`: the local gate a lane runs before it lands (contexts/lane/land/land-a-lane.yaml). It merges the base ref
  * (origin/dev), installs when the merge changed a manifest or lockfile, runs codegen (and build:modules after an
  * install), then, under the lane's gate lock, the app's own `app check --env prod --level dev` (the fast level of a landing on dev) or, with --push, `app push origin
  * HEAD:<branch>`, whose pre-push hook runs the fast level once. A new gate of the same lane cancels the lane's running one (core/landing/supersede.ts). --land then lands the
@@ -272,7 +272,7 @@ export const laneGateVerb = defineVerb({
         const head = (await gitOut(root, ["rev-parse", "HEAD"])).out
         const cancelled = cancelLaneGate(lane)
         if (cancelled !== undefined) say(`superseded by ${head.slice(0, 10)}: cancelled the running gate of ${lane} (pid ${String(cancelled)})`)
-        // The branch the lane merges and lands into: --into, else the repository's landInto of the local settings, else dev (contexts/project/branches.md PROJECT-BRANCH-4).
+        // The branch the lane merges and lands into: --into, else the repository's landInto of the local settings, else dev (contexts/lane/branch/integration-branch.yaml).
         const into = landInto(flags.into, await mainCheckout(root))
         if (into !== "dev") say(`land branch: ${into} (${flags.into === undefined ? "landInto of the local settings" : "--into"}); dev moves to it only by starci dev promote`)
         const ref = flags.ref ?? `origin/${into}`

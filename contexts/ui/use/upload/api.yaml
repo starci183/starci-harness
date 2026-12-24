@@ -4,5 +4,5 @@ rows:
 - {when: limits, then: '`accept`, `maxSize`, `maxFiles` (more refuses the whole drop), `multiple`, `folders` (never with `multiple={false}`)'}
 - {when: the destination, then: '`target` for the drag title'}
 - {when: progress, then: '`items` with `status` `waiting | uploading | done | error`; `onRetry(id)` puts retry on a failed row'}
-- {when: words, then: '`labels`, with functions for numbers and names; a refused file says why and accepted ones still arrive'}
+- {when: words, then: '`labels`, with functions for numbers and names, in the app''s own language; a refused file says why and accepted ones still arrive'}
 held: [types]

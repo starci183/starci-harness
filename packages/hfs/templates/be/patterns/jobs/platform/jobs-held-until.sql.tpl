@@ -1,4 +1,4 @@
--- jobs-held-until: forward-only, for an app whose jobs table predates the function (contexts/code/be/jobs.md BE-JOBS-1).
+-- jobs-held-until: forward-only, for an app whose jobs table predates the function (contexts/code/be/jobs/row.yaml).
 -- When a delivery that got no claim may come again. A row means the job is not over: another worker holds it and may have died
 -- with it, or that worker failed between the refused claim and this question. No row means the job is done or parked.
 create function @@schema@@.job_held_until(p_job_key varchar)

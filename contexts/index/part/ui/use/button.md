@@ -8,6 +8,7 @@
 - How does a destination written inside text look? `contexts/ui/use/button/button.choose.link.yaml`
 - Which of the four looks does an action take? `contexts/ui/use/button/button.choose.variant.yaml`
 - How wide is a button? `contexts/ui/use/button/button.choose.width.yaml`
+- What does a button that is only an icon need? `contexts/ui/use/button/icon-alone.yaml`
 - What does a picture need to lead somewhere? `contexts/ui/use/button/image-destination.yaml`
 - What does one button carry? `contexts/ui/use/button/job.yaml`
 - How does a button stand on a band that is not the page's ground? `contexts/ui/use/button/on-a-band.yaml`

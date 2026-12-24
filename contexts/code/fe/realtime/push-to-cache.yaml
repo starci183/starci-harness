@@ -7,7 +7,7 @@ answer: >-
   revalidates every read the channel feeds on (re)open and the reads a push makes stale, and aborts in its cleanup.
 rows:
   - { when: the token, then: "travels as BE-REALTIME-3 says" }
-example: |
+data: |
   return useSWRSubscription<ActivityPush, Error, ActivityKey>(key, ([, workspaceId], { next }) => {
       const controller = new AbortController()
       const staleIn = (names: ReadonlyArray<string>) => (read: unknown) =>

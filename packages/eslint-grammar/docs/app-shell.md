@@ -1,6 +1,6 @@
 # App shell
 
-Owner: contexts/ui/composition.md
+Owner: contexts/ui/structure/shell/bar-controls.yaml
 
 `navbar-control-size` requires the shared 40px height of each bar control through its published API: `Button` and
 `IconButton` at `md` (their default), `Switch` as `kind="toggle"` (a stated `kind` wins and the Grammar ignores `size` beside it;
@@ -16,4 +16,4 @@ client owner. Its trigger is checked; drawer bodies and footers retain their nor
 
 The rule is an error in the gathered FE canon and runs through the ordinary application gate.
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

@@ -5,6 +5,7 @@ rows:
 - when: its sender
   then: '`avatar` on every bubble of both sides, `author`, `isAgent`; `groupPosition` the app computes from sender and time gap'
 - when: the message it answers
-  then: '`ReplyStrip` as the body''s first line with `onPress` to scroll and ring it; no strip when the answer directly follows'
+  then: '`ReplyStrip` as the body''s first line with `onPress` to scroll and ring it, an agent''s colour as `tone={{ soft, ink }}` from the app''s palette; no strip when the answer directly follows'
 - {when: the one message a link jumped to, then: '`isHighlight`'}
+- {when: a thread is loading, then: its own bubbles with `isLoading`}
 held: [R359, one-highlight-per-render]

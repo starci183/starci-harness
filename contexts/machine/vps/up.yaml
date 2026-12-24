@@ -4,8 +4,8 @@ answer: >-
   deployer and awaited healthy. `--service <name>` limits it to one.
 rows:
   - { when: "it runs as its deployer renders it", then: keep }
+  - { when: "a monitoring stack without a component", then: "kept; adding one is the owner's `--service <name>`" }
   - { when: "an owned one with config or image drift", then: "update; never healthy: `docker service rollback` each Swarm service, a host-compose project stays for inspection" }
   - { when: "one running under another name", then: "adopt: recorded and checked, never redeployed or restarted, its config not compared" }
   - { when: "missing", then: "deploy; never healthy: rolled back (`stack rm`, `compose down`, stop), volumes kept; `--no-rollback` keeps it" }
-  - { when: "a monitoring stack without a component", then: "kept; adding one is the owner's `--service <name>`" }
 held: [cli/src/core/infra]

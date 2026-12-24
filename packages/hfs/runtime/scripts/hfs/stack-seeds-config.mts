@@ -1,5 +1,5 @@
 // stack-seeds-config.mts - reads and judges a seed level's manifest (`seeds.yaml`, schema starci/seeds), the declaration of the data an app
-// seeds (contexts/project/data.md PROJECT-STACKS-12). A level is `.starcistacks/seeds/` (shared, every environment, first) or
+// seeds (contexts/project/data/seed-levels.yaml). A level is `.starcistacks/seeds/` (shared, every environment, first) or
 // `.starcistacks/<env>/<stack>/seeds/` (that unit only); each holds the manifest and the folders `sql/`, `data/` and `files/`. One entry is
 // `{ id, kind, path, target, mode, after?, schema?, reason?, probe? }`: a `sql` entry is idempotent DML the harness runs on the database `target`
 // names, a `data` entry is a document (or a folder of them) an app command (`target`, an argv list) loads after it validates against the JSON

@@ -1,4 +1,4 @@
-ask: Does a list stand bare, in one white surface, in a card each, or as a table?
+ask: Does a list stand bare, in one surface, in a card each, or as a table?
 look: [is a row pressed or only read, is the list already inside a surface, does a pane with a surface stand beside it]
 rows:
   - row: compare
@@ -42,7 +42,7 @@ rows:
   - row: act
     when: on the page, rows the reader presses or changes
     use: Section
-    how: "`kind=\"list\"` draws one white surface round the group; the title stays on the ground; an empty or failed list has none"
+    how: "`kind=\"list\"` draws one surface round the group; the title stays on the ground; an empty or failed list has none"
     not: { SurfaceCard: "a card per row breaks one list into many things" }
     story: page-examples-core--settings
     check: lint `starci-grammar/card-is-object`, `starci-grammar/surface-in-surface`

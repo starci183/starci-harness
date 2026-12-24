@@ -1,8 +1,9 @@
-ask: Where does a notice stand, and what is never one?
+ask: Where does a notice stand?
 rows:
 - {when: an `Alert`, then: 'on the canvas at the top of what it concerns, before the collection; two with one cause are one'}
 - {when: a read that failed, then: 'no alert: the failure stands where the content would, and a failed route keeps its chrome and title'}
-- {when: 'running work with a place on the page, or a result that matters later', then: never a toast alone}
+- {when: running work with a place on the page, then: never carried by a toast}
+- {when: a result that matters later, then: never a toast alone}
 - {when: a failed write, then: an error toast through the app's `modules/toast`; a failure of one field is on the field}
 held: [review, FE-TOAST]
 see: [ui/judge/ux/answers-in-time, ui/state/claim-done, ui/state/loading-and-failed, grammar/rule/state/region.failed]

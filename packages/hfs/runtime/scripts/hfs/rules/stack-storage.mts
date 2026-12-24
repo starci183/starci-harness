@@ -1,4 +1,4 @@
-// stack-storage.mts - R440: a project ships its own MinIO, in development and in deployment, on ONE condition (contexts/project/statics.md PROJECT-STATICS-2):
+// stack-storage.mts - R440: a project ships its own MinIO, in development and in deployment, on ONE condition (contexts/media/statics/storage-condition.yaml):
 // it has statics/ (a file other than the .gitkeep starter) or its back end needs object storage (scripts/lib/storage-need.mts: the @starci/object-storage
 // dependency, a `storage` custody member, a sealed storage-* secret). No condition met: no MinIO.
 //   STACK_STORAGE_MISSING       the condition holds and the dev environment declares no `storage` service (or a Swarm production stack defines none);

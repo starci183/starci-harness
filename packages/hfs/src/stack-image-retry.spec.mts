@@ -83,12 +83,6 @@ test('the image job sets npm fetch retries and the supply-chain and release-prov
   assert.deepEqual(releaseProvenanceFindings({ repoRoot: dir, files, repo: { kind: 'app', profile: 'app' }, isRoot: true, env: {} }).map((finding: Doc) => finding.code), ['HFS_RELEASE_TAG_MISMATCH']);
 });
 
-test('contexts/project/cicd.md documents the setting and every transient pattern', () => {
-  const doc = fs.readFileSync(new URL('../../../contexts/project/cicd.md', import.meta.url), 'utf8');
-  assert.match(doc, /ci\.imageMaxParallel/u);
-  for (const pattern of TRANSIENT_FAILURE_PATTERNS) assert.ok(doc.includes(pattern), `cicd.md lists ${pattern}`);
-});
-
 const hasBash = spawnSync('bash', ['-c', 'true'], { windowsHide: true }).status === 0;
 
 interface Outcome { status: number | null; out: string; sleeps: string[]; calls: number }

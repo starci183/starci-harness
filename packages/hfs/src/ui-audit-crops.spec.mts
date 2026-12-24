@@ -1,4 +1,4 @@
-// The full-resolution crops `starci audit run` writes beside a screen's shots (runtime/scripts/hfs/shot-crops.mts; contexts/project/gallery.md PROJECT-GALLERY-8): the first viewport and the
+// The full-resolution crops `starci audit run` writes beside a screen's shots (runtime/scripts/hfs/shot-crops.mts; contexts/media/screen-record/run.yaml): the first viewport and the
 // header region of 1440.png and 390.png, cut at the shot's own pixel density, and the layout checklist in the brief. A screen folder may hold them without being flagged stray.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

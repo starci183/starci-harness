@@ -35,7 +35,7 @@
 #                 host-schedule a job `schedule` registers with this machine's own scheduler (cli/src/core/services/host-schedule.ts)
 #   stack       the Swarm stack or compose project it is found as; `match` the image repositories that find it running under another
 #               name (then it is ADOPTED: recorded and checked, never redeployed or restarted; a drift is reported only).
-#   images      its images: a pin of contexts/stack/pins.yaml (digests only) or a ref pinned by digest; specs hold them equal to the
+#   images      its images: a pin of contexts/package/stack/pins.yaml (digests only) or a ref pinned by digest; specs hold them equal to the
 #               deployer's own files.
 #   limits      the memory and CPU limits it runs under (null: none declared, the owner's PC).
 #   secrets     the secret names it needs (the values stay in the sealed stores and the harness secret loader, named only).
@@ -230,7 +230,7 @@ roles:
             network: starci-monitor
             probe: {kind: replicas}
       bot:
-        summary: the two-way Telegram monitor bot of each app (its own alert bot), commands and alerts with buttons (contexts/project/monitoring.md PROJECT-MONITORING-6)
+        summary: the two-way Telegram monitor bot of each app (its own alert bot), commands and alerts with buttons (contexts/machine/monitoring/bot-runtime.yaml)
         # Off here: `vps up` runs it by itself when an app on the server has an alert bot ready (components.yaml `default: alert-bots`);
         # +monitor.bot makes host doctor judge it on a machine.
         default: false
@@ -305,7 +305,7 @@ roles:
         summary: GitHub Actions runners of the machine's repositories, each a user unit of a dedicated user with its own rootless Docker, capped slice and disk image, never in the host's docker group (contexts/machine/runners/what.yaml)
         default: true
         # repos: the <owner>/<name> the runners register to (none set: nothing is deployed and host doctor says how to set them); count: runners per
-        # repository, the jobs that run at once; labels: the custom labels beside self-hosted, linux and x64 (contexts/project/cicd.md "The runner").
+        # repository, the jobs that run at once; labels: the custom labels beside self-hosted, linux and x64 (contexts/release/runner/choose.yaml).
         settings: {repos: [], count: 6, labels: [starci]}
         on:
           remote:

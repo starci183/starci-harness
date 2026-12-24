@@ -1,5 +1,0 @@
-ask: Where does a runtime capability go that other apps need too?
-answer: Into a package `@starci/<name>` in `packages/<name>` of the harness, with a thin module in the app, `integrations/<name>` or
-  `platform/<name>`; never copied from app to app.
-held: [ review ]
-see: [ update/rule/runtime-capability ]

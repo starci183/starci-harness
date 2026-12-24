@@ -3,10 +3,10 @@ import { repositoryRoot } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { describeLoosening, scanLoosening } from "./loosening-scan.js"
 
-/** `starci check loosening`: the state-based no-bypass gate over the tree as it stands (contexts/checks/loosening.yaml). */
+/** `starci check loosening`: the state-based no-bypass gate over the tree as it stands (contexts/lane/data/loosening.yaml). */
 export const checkLooseningVerb = defineVerb({
     path: ["check", "loosening"],
-    summary: "scan the tree as it stands for banned loosening markers (contexts/checks/loosening.yaml); red with file:line for each",
+    summary: "scan the tree as it stands for banned loosening markers (contexts/lane/data/loosening.yaml); red with file:line for each",
     effect: "read",
     judges: true,
     roles: EVERYONE,

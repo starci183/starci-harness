@@ -1,9 +1,9 @@
 # StarCi service images
 
 An image a StarCi app or chart runs is chosen in this order, the owner's rule
-([contexts/project/production.md](../contexts/project/production.md) "Shared images and charts"):
+([contexts/release/image/upstream-or-own.yaml](../contexts/release/image/upstream-or-own.yaml)):
 
-1. **Upstream as is.** An upstream image that works is pinned by digest in [contexts/stack/pins.yaml](../contexts/stack/pins.yaml) and
+1. **Upstream as is.** An upstream image that works is pinned by digest in [contexts/package/stack/pins.yaml](../contexts/package/stack/pins.yaml) and
    used directly; it has no folder here. Examples: the official `redis`, Keycloak, Rancher.
 2. **Wrap.** When something must be added (an extension, a plugin, a file), the recipe is `FROM <upstream>@sha256:...` plus only what is
    missing. `postgresql` adds pgvector and pgmq to the official postgres image; Postgres itself is never rebuilt.
@@ -38,7 +38,7 @@ and max-mode provenance and pushes `ghcr.io/starci183/<name>:<tag>` and `latest`
 upstream it starts from (image by digest, release tarballs by sha256), the platforms, the build arguments, and `published`: the reference
 with its digest and `built`, the repository, commit, workflow and run that pushed that exact digest. The first references (2026-12) were built
 by one repository per image (`starci183/<name>`, workflow `image.yml`), so their `built` names those; the first rebuild from here records
-this repository, the harness commit and the `images.yml` run instead. `contexts/stack/pins.yaml` pins each reference once, and
+this repository, the harness commit and the `images.yml` run instead. `contexts/package/stack/pins.yaml` pins each reference once, and
 `packages/hfs/src/service-images.spec.mts` holds the pins, this manifest, the folders here, the workflow's image list and the hfs constants
 (`DB_BASE_IMAGE`, `MC_IMAGE`, `REDIS_IMAGE`) equal; `dev-storage.spec.mts` does the same for MinIO's `STORAGE_IMAGE`.
 
@@ -48,7 +48,7 @@ this repository, the harness commit and the `images.yml` run instead. `contexts/
 2. Run the workflow on a branch that carries it, with the next tag, `<upstream version>-starci.<n>` (MinIO and mc:
    `RELEASE.<date>-starci.<n>`): `gh workflow run images.yml --ref <branch> -f image=<name> -f tag=<tag>`. The run prints
    `published ghcr.io/starci183/<name>:<tag>@sha256:...`.
-3. In a harness lane: record the run and the digest in `sources.json` (`published`), raise the pin in `contexts/stack/pins.yaml` and the hfs
+3. In a harness lane: record the run and the digest in `sources.json` (`published`), raise the pin in `contexts/package/stack/pins.yaml` and the hfs
    constant that renders it, and bump the hfs version with an app follow-up line; `starci app check` then shows each app the lines to change.
 
 A tag is never reused: a new recipe or upstream gets a new `-starci.<n>`. `latest` is a moving alias and never the stored reference.
@@ -99,4 +99,4 @@ An app's `db` service runs the pinned `postgresql` and its `storage` service the
 `mc`, and a k3s app's `static-assets` job image is `FROM` it with the app's own statics; a declared Redis runs the pinned upstream `redis`. Any other service an app customises builds from its own image folder
 `.starcistacks/images/<service>/Dockerfile`, whose final stage is `FROM` the pinned image (a StarCi image or the upstream one) and adds
 only the app's own files. The app runs that one image in dev and production and bind-mounts no code, plugins or scripts into it
-([contexts/project/stacks.md](../contexts/project/stacks.md) PROJECT-STACKS-11, lint R374; that the final stage is the pinned image is held by review).
+([contexts/project/stacks/service-images.yaml](../contexts/project/stacks/service-images.yaml), lint R374; that the final stage is the pinned image is held by review).

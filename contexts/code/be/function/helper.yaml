@@ -1,10 +1,9 @@
 code: BE-FUNCTION-7
 ask: Where does a helper function go?
-answer: It has one owner; a second definition is a finding, import the first.
+answer: It has one owner; a second definition is a finding, import the first. It is a plain arrow function, no provider class, when nothing is injected.
 rows:
+  - { when: a pure helper nobody owns, then: "`platform/primitives`" }
   - { when: a pure decision, then: "`<name>.policy.ts` beside the service that uses it" }
   - { when: a pure change of shape, then: "`<name>.mapper.ts` beside that service" }
-  - { when: a pure helper nobody owns, then: "`platform/primitives`" }
-  - { when: nothing is injected into it, then: "a plain arrow function, no provider class" }
 why: Copies drift apart.
 held: [ "duplicate-code: R21", duplicate-symbol, "dead-exports: R25" ]

@@ -1,4 +1,4 @@
-// schedule.mts - the plan of `starci app check` (contexts/project/check-cache.md, "Orchestration"): the steps of the run, what each waits for and its priority, declared once below.
+// schedule.mts - the plan of `starci app check` (contexts/lane/app-check/run.yaml): the steps of the run, what each waits for and its priority, declared once below.
 // `app check` is an orchestrator: it hands this plan to the CLI (steps.mts), which starts every step as soon as the steps it is `after` have ended, whatever they came to, so a
 // red family never stops another and one run reports every finding. Each step is a judge: it reads and decides, and every child it needs (a tsc program, an ESLint chunk, the jest
 // run, a build step, the boot proof) is a CLI command it asks for, all it needs at once. How many children run together, and what a waiting row of another check may take first,

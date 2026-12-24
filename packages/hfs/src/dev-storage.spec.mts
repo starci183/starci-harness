@@ -1,5 +1,5 @@
 // The dev object store of the starters and the compose ports of the base port (R389, PROJECT-STACKS-10): the starter's dev compose runs `db`, `storage` and the one-shot
-// `storage-init` on the StarCi PostgreSQL, MinIO and mc pinned once in contexts/stack/pins.yaml and held equal to the harness images/sources.json (PROJECT-STATICS-2); every host
+// `storage-init` on the StarCi PostgreSQL, MinIO and mc pinned once in contexts/package/stack/pins.yaml and held equal to the harness images/sources.json (PROJECT-STATICS-2); every host
 // port of the rendered starters follows the role table.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import { DB_BASE_IMAGE, MC_IMAGE, STORAGE_IMAGE } from '../db/image.mjs';
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
 const TEMPLATES = path.join(import.meta.dirname, '..', 'templates', 'app');
-const pins = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'stack', 'pins.yaml'), 'utf8')).images;
+const pins = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'pins.yaml'), 'utf8')).images;
 const sources = JSON.parse(fs.readFileSync(path.join(REPOSITORY, 'images', 'sources.json'), 'utf8'));
 const render = (text: string, base: number): string => Object.entries(scaffoldPorts(base)).reduce((out, [name, port]) => out.replaceAll(`{{${name}}}`, port), text)
   .replaceAll('{{project}}', 'demo').replaceAll('{{stackSidesNote}}', 'This project has a back end (be) and a front end (fe).').replaceAll('{{stackSides}}', '{be: true, fe: true, packages: false}')

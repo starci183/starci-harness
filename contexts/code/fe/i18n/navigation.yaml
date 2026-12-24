@@ -7,7 +7,7 @@ answer: >-
 rows:
   - { when: app navigation, then: "through the grammar root's `navigate`: the providers pass the router's `push` once, with a `useHref` that adds the locale prefix, so every grammar `href` keeps the locale" }
   - { when: "the proxy, which cannot load that barrel", then: "the one place a path is spelled again, with a comment saying so" }
-example: |
+data: |
   export const AUTH_ROUTES = { login: "/login", signup: "/signup", reset: "/reset-password" } as const
   export const loginPath = (next?: string): string =>
       next === undefined ? AUTH_ROUTES.login : `${AUTH_ROUTES.login}?next=${encodeURIComponent(next)}`

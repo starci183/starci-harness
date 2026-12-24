@@ -41,4 +41,4 @@ stands for:
 
 **Finding code:** `FE_RAW_MEDIA_ELEMENT`
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

@@ -1,4 +1,5 @@
 ask: Who builds the note editor?
-answer: 'The app, in `center`: the Grammar holds no rich text editor. It is built on any engine from public Grammar parts inside a `Fragment` region, proves its own
+answer: 'The app, in `center`: the Grammar holds no rich text editor. It is built on any engine from public Grammar parts inside a `Fragment` region, paints it with the Grammar tokens, proves its own
   markdown round trip, fills its pane and scrolls inside, in `RichNoteSurface`.'
 held: [review]
+see: [ui/use/markdown/note-editor]

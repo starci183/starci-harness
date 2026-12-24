@@ -1,4 +1,4 @@
-// The journal of the app check cache (contexts/project/check-cache.md, "The journal"): what a family judges is appended while it runs, so a run killed at any moment keeps
+// The journal of the app check cache (contexts/lane/app-check/killed-run.yaml): what a family judges is appended while it runs, so a run killed at any moment keeps
 // it, and the next run reads it back like records when its fingerprint and content key still match. A torn last line is dropped, writers never share a file, a run that
 // ends compacts the journal into the committed files byte for byte as a run without one, and CI neither writes nor reads a journal.
 import test from 'node:test';

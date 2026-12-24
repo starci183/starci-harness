@@ -31,4 +31,4 @@ A `SurfaceCard` (or `<ns>.SurfaceCard`) imported from `@starci/grammar` that ano
 
 **Finding code:** `FE_RAISED_SURFACE_IN_SURFACE`
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

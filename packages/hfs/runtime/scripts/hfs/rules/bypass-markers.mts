@@ -11,7 +11,7 @@
 // The tree is read as it stands, by the library of the runtime's own loosening check (scripts/lib/loosening-state.mts, knowledge/hfs/design-truths.yaml);
 // `starci app check --staged` (the pre-commit hook) reads the staged bypass markers with the same table (scripts/lib/bypass-markers.mts). The ignore and
 // exclude lists of a managed config are the managed-file drift's (HFS_MANAGED_FILE_DRIFT).
-// One marker reaches one rule (contexts/project/lint.md PROJECT-LINT-7): a suppression comment and a skipped or focused test in a TypeScript source
+// One marker reaches one rule (contexts/lane/lint/one-check.yaml): a suppression comment and a skipped or focused test in a TypeScript source
 // file are the canon lint's (R18 no-inline-suppression / no-inline-lint-config, R48 spec-no-skip); a rule switched off in a managed eslint or stylelint
 // config is the managed-file drift's (R17); a strictness option of a side's tsconfig.json is R22's; a lint-suppression file is R104's.
 import fs from 'node:fs';

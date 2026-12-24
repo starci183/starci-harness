@@ -111,8 +111,10 @@ const answeredTwice = (truths: readonly Truth[]): TruthFinding[] => {
 }
 
 const DOMAIN_NAMES = DOMAINS.join("|")
+/** Not the folder contexts/ of the CLI's own code, `core/contexts/` or a relative `./contexts/`. */
+const OWN = "(?<![\\w-]|[^.]/|(?<!\\.)\\./)"
 /** A path that names a truth, a folder of truths or another file of contexts/, in backticks or with `contexts/` before it. */
-const NAMED = new RegExp(`\`((?:${DOMAIN_NAMES})/[\\w./-]*[\\w-](?::[\\w-]+)?)\`|\\bcontexts/([\\w./-]*[\\w-])`, "g")
+const NAMED = new RegExp(`\`((?:${DOMAIN_NAMES})/[\\w./-]*[\\w-](?::[\\w-]+)?)\`|${OWN}contexts/([\\w./-]*[\\w-])`, "g")
 const PRINTED_NAME = /^(?:DNA(?:-[A-Z0-9]+)+|R\d+)$/
 
 /** Says of a name whether a truth, a folder of truths, a constraint, a page of the index or a file of the harness has it. */
@@ -147,12 +149,16 @@ const nameFindings = (tree: TruthTree, isThere: (name: string) => boolean): Trut
         ].map((detail) => finding("truth-see", file, detail))
     })
 
-/** A law names roles of the Grammar. */
-const roleFindings = (tree: TruthTree): TruthFinding[] => {
+/** A law names roles of the Grammar, and the truth that says why it stands. */
+const lawFindings = (tree: TruthTree, isThere: (name: string) => boolean): TruthFinding[] => {
     const roles = new Set([ROOT_ROLE, ...tree.truths.filter((truth) => truth.kind === "role").map((truth) => truth.short)])
     return tree.truths
         .filter((truth) => truth.kind === "law")
-        .flatMap((truth) => [(truth.doc.data as LawData).role].flat().filter((role) => !roles.has(role)).map((role) => finding("truth-see", truth.file, `names the role ${role}, and grammar/role/ has no such file`)))
+        .flatMap(({ file, doc }) => {
+            const { role, owner } = doc.data as LawData
+            const lost = [role].flat().filter((one) => !roles.has(one)).map((one) => `names the role ${one}, and grammar/role/ has no such file`)
+            return [...lost, ...(isThere(owner) ? [] : [`names its owner ${owner}, which is no truth: a red law sends the reader there`])].map((detail) => finding("truth-see", file, detail))
+        })
 }
 
 /** The look files of the first family and of each other: the same names, each with the same question. */
@@ -199,16 +205,16 @@ const READERS: readonly (readonly [folder: string, accept: RegExp])[] = [
     ["packages", /(?<!\.spec|\.test|\.d|CHANGELOG)\.(?:ts|mts|tsx|css|md|ya?ml|json)$/],
 ]
 const READER_FILES = ["AGENTS.md", "CONTRIBUTING.md", "README.md", "cli/README.md"]
-const CITED = /\bcontexts\/[\w./-]*[\w-]/g
+const CITED = new RegExp(`${OWN}contexts/[\\w./-]*[\\w-]`, "g")
 
-/** The names of contexts/ other files of the harness use that lead nowhere. */
+/** The names of contexts/ other files of the harness use that lead nowhere; one cut off before a `<side>` and an import are no names. */
 const readerFindings = (knowledge: string, isThere: (name: string) => boolean): TruthFinding[] => {
     const root = join(knowledge, "..").replaceAll("\\", "/")
     const files = [...READER_FILES.map((file) => `${root}/${file}`).filter((file) => existsSync(file)), ...READERS.flatMap(([folder, accept]) => filesUnder(join(root, folder), accept))]
     return files
-        .filter((file) => !/\/dist\//.test(file))
+        .filter((file) => !file.includes("/dist/"))
         .flatMap((file) => {
-            const lost = [...new Set((readFileSync(file, "utf8").match(CITED) ?? []).filter((name) => !isThere(name)))]
+            const lost = [...new Set((readFileSync(file, "utf8").match(CITED) ?? []).filter((name) => !/(?:-|\.js)$/.test(name) && !isThere(name)))]
             return lost.map((name) => finding("truth-see", `../${posix.relative(root, file)}`, `names ${name}, which is not there`))
         })
 }
@@ -228,7 +234,7 @@ export const judgeTruths = (knowledge: string, tree: TruthTree, { verbs }: Truth
         ...askedTwice(tree.truths),
         ...answeredTwice(tree.truths),
         ...nameFindings(tree, isThere),
-        ...roleFindings(tree),
+        ...lawFindings(tree, isThere),
         ...lookFindings(tree),
         ...strayFindings(knowledge),
         ...readerFindings(knowledge, isThere),

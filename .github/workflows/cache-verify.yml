@@ -1,6 +1,6 @@
 name: cache-verify
 
-# The nightly proof of the harness check cache (contexts/harness/check-cache.md "The nightly verify"), the harness counterpart of an app's
+# The nightly proof of the harness check cache (contexts/lane/cache/verify.yaml), the harness counterpart of an app's
 # managed cache-verify.yml: the FULL gate runs every package and the CLI without the cache (`starci check --release --fresh`), so every verdict is
 # recomputed, and a committed record that claims green under a key whose step now runs red, or that was edited by hand, is HARNESS_CHECK_CACHE_FORGED
 # and turns this run red. `starci check --release` (the train's dev -> main gate) trusts the committed records only while the newest finished run of
@@ -19,7 +19,7 @@ on:
       - "packages/eslint-*/package.json"
       - "packages/stylelint-*/package.json"
       - "packages/hfs/runtime/knowledge/hfs/canon-pins.yaml"
-      - "contexts/stack/pins.yaml"
+      - "contexts/package/stack/pins.yaml"
 
 permissions:
   contents: read
@@ -51,7 +51,7 @@ jobs:
         run: npm run build
       - name: The full gate without the cache
         run: node cli/dist/main.js check --release --fresh --verdict "${{ runner.temp }}/verify-verdict.json"
-      # Red or green: the release check reads which steps did not verify and whether any record was forged (contexts/harness/check-cache.md "The nightly verify").
+      # Red or green: the release check reads which steps did not verify and whether any record was forged (contexts/lane/cache/verify.yaml).
       - name: Publish the verdict
         if: always()
         uses: actions/upload-artifact@v4

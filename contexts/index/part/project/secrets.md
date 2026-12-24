@@ -18,6 +18,7 @@
 - Where is the dev identity looked for? `contexts/project/secrets/identity-lookup.yaml`
 - What happens when the identity found opens no dev member? `contexts/project/secrets/identity-mismatch.yaml`
 - Which components get a secret? `contexts/project/secrets/least-grant.yaml`
+- What of a secret may a log hold? `contexts/project/secrets/logs.yaml`
 - What does a missing secret or identity lead to? `contexts/project/secrets/missing-secret.yaml`
 - How does a deployed environment move to the recipient policy? `contexts/project/secrets/move-to-recipient-policy.yaml`
 - What do the fields of a secretTargets entry say? `contexts/project/secrets/outside-stack-fields.yaml`
@@ -26,7 +27,6 @@
 - Under which variable name does a package's age key go? `contexts/project/secrets/package-key-variable.yaml`
 - Where does a business package keep its provider keys? `contexts/project/secrets/package-keys.yaml`
 - May a decrypted value be written into the checkout? `contexts/project/secrets/plaintext-in-checkout.yaml`
-- May an agent open or print a secret? `contexts/project/secrets/reading-secrets.yaml`
 - Do recipient findings block? `contexts/project/secrets/recipient-enforcement.yaml`
 - To whom is a member sealed? `contexts/project/secrets/recipients.yaml`
 - Whom does a rewritten member seal to? `contexts/project/secrets/rewrite-recipients.yaml`

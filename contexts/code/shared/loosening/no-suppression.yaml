@@ -4,7 +4,7 @@ answer: >-
   No `eslint-disable` or inline ESLint config, `stylelint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`,
   coverage ignore (`istanbul`, `c8`, `v8`), Sonar `no-sonar` or `sonar-disable`, `prettier-ignore`, `.skip`, `.only`, `xit`, `fdescribe`, `|| true`,
   `--no-verify`, TLS verification off (`NODE_TLS_REJECT_UNAUTHORIZED=0`, `rejectUnauthorized: false`), widened allowlist,
-  baseline or exclusion, or empty `catch`. The banned markers are `contexts/checks/loosening.yaml`.
+  baseline or exclusion, or empty `catch`. The banned markers are `contexts/lane/data/loosening.yaml`.
 rows:
   - { when: "a `catch`", then: "handle the error, return a typed outcome or rethrow" }
 why: With no exit in the file, the only fixes left are the code and the rule.

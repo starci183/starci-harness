@@ -1,4 +1,4 @@
-// distribution-checks.mts - the distribution step of `starci app check` (R453, contexts/project/production.md "Infrastructure the project runs"):
+// distribution-checks.mts - the distribution step of `starci app check` (R453, contexts/release/target/distribution.yaml):
 // an app may carry a self-hosted distribution at its root, `charts/<chart>/` (Helm 3), `deploy/k3s/*.sh` (the install script) and `terraform/` (a root module is any folder
 // that tracks .tf files). It runs inside the `checks` step, beside the project checks (cache/project-checks.mts), wherever the hfs gate runs, and only when the app tracks one of them:
 //   chart       `helm lint <chart>` and `helm template <chart> | kubeconform -strict` (the render goes to a temp file, since the governed port has no stdin), once per

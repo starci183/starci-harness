@@ -7,7 +7,7 @@ import { runTool } from "../../shared/exec.js"
 import { git } from "../../shared/git.js"
 
 /**
- * The CI evidence of a deploy (contexts/project/cicd.md, WP3): `starci app stack deploy --ci-run <run>` asks GitHub itself whether the
+ * The CI evidence of a deploy (contexts/release/deploy/gate.yaml, WP3): `starci app stack deploy --ci-run <run>` asks GitHub itself whether the
  * jobs that CI standard requires passed for the exact commit being deployed. The required jobs come from the CI standard of the
  * @starci/hfs this CLI runs with (knowledge/hfs/ci-standard.yaml `jobs`), never from the workflow file of the checkout, so a workflow
  * edited to skip a check gains nothing: the job is missing or skipped in the run, and a missing or skipped job is not a green one.

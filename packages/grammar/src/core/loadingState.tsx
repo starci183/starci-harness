@@ -11,7 +11,7 @@ import { TablerCloudOff, TablerFileUnknown, TablerLock, TablerWifiOff } from "./
 import { Text } from "./leaf/Text/index.js"
 
 /**
- * The four states of a region, and who owns them (contexts/ui/loading.md).
+ * The four states of a region, and who owns them (contexts/ui/state/read-states.yaml).
  *
  * - **loading**: a first read with no data. The component draws its ready structure as geometry. A refresh that already has
  *   data is not loading: the content stays still.

@@ -1,6 +1,6 @@
 // proves: STACKS_K3S_KIND_MISMATCH
 // proves: STACKS_IMAGES_REGISTRY_INVALID
-// A k3s environment (runtime k3s, deploy.kind k3s) and the registry `images.registry` of an app (contexts/project/production.md "Deploy targets"):
+// A k3s environment (runtime k3s, deploy.kind k3s) and the registry `images.registry` of an app (contexts/release/target/k3s-declare.yaml):
 // the deploy block is judged by normalizeDeploy, the verbs render, deploy, verify, status and rollback run against a fake SSH runner, the chart packs
 // to a real ustar archive, and the CI workflows log in to and push to the declared registry (ghcr.io when none).
 import test from 'node:test';

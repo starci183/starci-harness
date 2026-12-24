@@ -4,7 +4,7 @@ import * as G from "../common/index.js"
 import { Matrix, State, noop } from "./fixtures.js"
 
 /*
- * Three generic data views, each in the four states of a region (contexts/ui/loading.md): ready, loading (the same
+ * Three generic data views, each in the four states of a region (contexts/ui/state/read-states.yaml): ready, loading (the same
  * structure as geometry, labels kept real), empty (its own answer) and error (in place, with a retry).
  */
 

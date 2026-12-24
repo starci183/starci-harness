@@ -1,11 +1,11 @@
 ask: How is a `Fragment` region written?
-answer: Wrap the region, not the page, and say in `reason`, in a few words, why nothing fits. The box is the app's own element inside it; a region that must fill
-  its host takes `box="fill"`, never a wrapper for that alone.
+answer: 'Wrap the region, not the page, and name in `reason` whose product it is, always as `external: <product>`. The box is the app''s own element inside it; a region that must fill
+  its host takes `box="fill"`, never a wrapper for that alone.'
 data:
   lang: tsx
   code: |
-    <Fragment reason="sign-in brand art">
-      <div className="signin-art">...</div>
+    <Fragment reason="external: ChatGPT">
+      <div className="chatgpt-window">...</div>
     </Fragment>
-held: [starci-grammar/fragment-has-reason]
+held: [starci-grammar/fragment-has-reason, starci-grammar/fragment-reason-form]
 see: [grammar/rule/fragment/fragment.box]

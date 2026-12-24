@@ -8,7 +8,7 @@ rows:
   - { when: "R04, the shared ignore list", then: "Run `starci app check` and apply what it shows; write nothing of your own inside the managed `.gitignore` block." }
   - { when: "R13, no commit skips the gate", then: "Restore the pre-commit hook path and the CI lint step; never redirect `core.hooksPath`." }
   - { when: "R14, one version per dependency", then: "Align the versions or the root overrides; use npm only." }
-  - { when: "R15, canon packages match their pins", then: "Change the pin in `contexts/stack/pins.yaml` or the dependency, not both silently." }
+  - { when: "R15, canon packages match their pins", then: "Change the pin in `contexts/package/stack/pins.yaml` or the dependency, not both silently." }
   - { when: "R24, the architecture machine reads the repository", then: "Fix `hfs.json` so the machine sees files; zero analysed files is red." }
   - { when: "R104, findings are fixed, not hidden", then: "Delete the suppression file, script or option and fix the finding in code." }
   - { when: "R143, the monorepo shape", then: "Declare the workspaces, an exact `packageManager`, the pinned turbo and one root lockfile." }

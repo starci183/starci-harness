@@ -7,7 +7,7 @@ The harness stores policy, configuration and runtime state in separate directori
 The project ledger is stored under the runtime root: the host store, `.runtime/host-<8 hex>.sqlite`, registers every repository's ledger (table `ledgers`), and
 the data of one project lies in `.runtime/projects/<ledger_id>/`.
 
-- **`infra/`, `contexts/checks/` and `.config.example/`** (git-tracked) hold shared policy, catalogs, and templates (such as
+- **`infra/`, `contexts/lane/data/` and `.config.example/`** (git-tracked) hold shared policy, catalogs, and templates (such as
   `.config.example/vps/server.example.yaml`). No installation-private setting or sealed envelope lives here.
 - **[`.config.example/`](../../.config.example/)** shows examples of the built-in defaults in `cli/src/core/config/defaults.ts` for `heavy.yaml`
   and `lanes.yaml`. The CLI loads each default and then applies the matching
@@ -55,7 +55,7 @@ of its own. `projectOf` in `cli/src/core/state/work.ts` is the one rule, read fr
 `locateWorkRoot` so every checkout resolves to the same project. The app carries no copy of the harness or ledger.
 
 The nearest `hfs.json` (searched up to the repository root) says what the tree is: `kind` (`runtime` or an app), and the
-`policy` profile it is judged under (`contexts/checks/quality.yaml` owns the profiles and the default
+`policy` profile it is judged under (`contexts/lane/data/quality.yaml` owns the profiles and the default
 of each kind). This repository's own [hfs.json](../../hfs.json) declares the runtime.
 
 An app driven by the harness points its agents here from its own `AGENTS.md` or `CLAUDE.md`, with the absolute path of

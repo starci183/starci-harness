@@ -1,5 +1,5 @@
 -- jobs-failed-awaiting-fix: forward-only. A job a retry cannot fix parks as failed_awaiting_fix with its class, the build it ran
--- under and its one alert, and is resumed at a new build, by the sweep or on demand (contexts/code/be/resilience.md BE-RESILIENCE-2).
+-- under and its one alert, and is resumed at a new build, by the sweep or on demand (contexts/code/be/resilience/flow.yaml).
 -- Expand only: widen the status, add nullable columns and a defaulted counter, replace the claim so it takes a parked row again.
 
 alter table public.jobs alter column status type varchar(32);

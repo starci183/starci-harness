@@ -94,7 +94,7 @@ type FiguresSection = NoChildren & {
     readonly items: readonly Figure[]
 } & ((SectionHeadProps & { readonly ariaLabel?: never }) | HeadlessFigures)
 
-/** The status every section takes from its read (contexts/ui/loading.md). */
+/** The status every section takes from its read (contexts/ui/state/read-states.yaml). */
 type SectionStatus = {
     /**
      * The first read has no data yet (knowledge STATE-8). The head keeps its title and draws `meta` and

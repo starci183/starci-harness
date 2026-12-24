@@ -1,5 +1,5 @@
 // The pin raise of a landing's version steps (core/lane/raise-pins.ts): every exact pin of a bumped package raised in the same commit, a dependent whose
-// pin moved stepped once, and, on a temp git repository, a batch bump of hfs and the Grammar that leaves contexts/stack/pins.yaml, hfs's canon-pins.yaml
+// pin moved stepped once, and, on a temp git repository, a batch bump of hfs and the Grammar that leaves contexts/package/stack/pins.yaml, hfs's canon-pins.yaml
 // and gallery's Grammar pin at the new versions, as hfs's canon-pins spec asks. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
@@ -64,7 +64,7 @@ void test("a batch bumping hfs and the Grammar leaves pins.yaml, hfs's canon-pin
         rmSync(root, { recursive: true, force: true })
     })
     const canonPins = "packages/hfs/runtime/knowledge/hfs/canon-pins.yaml"
-    put(root, "contexts/stack/pins.yaml", "schema: starci/stack-pins\npins:\n  '@starci/gallery': {version: 0.1.34, group: starci}\n  '@starci/grammar': {version: 0.64.81, range: '~0.64.81', group: starci}\n  '@starci/hfs': {version: 6.18.10, group: starci}\n")
+    put(root, "contexts/package/stack/pins.yaml", "schema: starci/stack-pins\npins:\n  '@starci/gallery': {version: 0.1.34, group: starci}\n  '@starci/grammar': {version: 0.64.81, range: '~0.64.81', group: starci}\n  '@starci/hfs': {version: 6.18.10, group: starci}\n")
     put(root, canonPins, "schema: starci/canon-pins\npins:\n  '@starci/gallery':\n    version: 0.1.34\n    source: packages/gallery/package.json\n  '@starci/grammar':\n    version: 0.64.81\n    range: '~0.64.81'\n    source: packages/grammar/package.json\n  '@starci/hfs':\n    version: 6.18.10\n    source: packages/hfs/package.json\n")
     put(root, "packages/hfs/package.json", { name: "@starci/hfs", version: "6.18.10" })
     put(root, "packages/hfs/CHANGELOG.md", "# Changelog\n\n## 6.18.10 - 2026-12-17\n\n- old\n")
@@ -85,7 +85,7 @@ void test("a batch bumping hfs and the Grammar leaves pins.yaml, hfs's canon-pin
         const json = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8")) as { version: string; dependencies?: Record<string, string> }
         assert.equal(json("packages/gallery/package.json").dependencies?.["@starci/grammar"], "0.64.82")
         assert.equal(json("cli/package.json").dependencies?.["@starci/hfs"], "6.18.9", "the CLI's npm pin waits for npm")
-        const stack = (parse(readFileSync(join(root, "contexts/stack/pins.yaml"), "utf8")) as { pins: Record<string, { version: string; range?: string }> }).pins
+        const stack = (parse(readFileSync(join(root, "contexts/package/stack/pins.yaml"), "utf8")) as { pins: Record<string, { version: string; range?: string }> }).pins
         const canon = (parse(readFileSync(join(root, canonPins), "utf8")) as { pins: Record<string, { version: string; range?: string; source: string }> }).pins
         // The invariants of hfs's canon-pins spec: each @starci row names its folder's version, a range starts at it, pins.yaml carries the same rows.
         for (const [name, row] of Object.entries(canon)) {

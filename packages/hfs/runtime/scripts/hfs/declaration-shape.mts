@@ -63,11 +63,11 @@ const validServerTransports = (transports: Parsed): boolean => Array.isArray(tra
 const supportsContract = (app: Parsed): boolean => app.kind === 'api'
   || (app.kind === 'server' && Array.isArray(app.transports) && app.transports.some((entry: Parsed) => entry === 'http' || entry === 'graphql'));
 
-/** Shape problems of a next app's reader (contexts/ui/content.md CONTENT-2): `audience` is business or technical. A concept the audit reads; no check reads the copy. */
+/** Shape problems of a next app's reader (contexts/ui/words/audience.yaml): `audience` is business or technical. A concept the audit reads; no check reads the copy. */
 function contentShapeProblems(app: Parsed, at: string, side: Parsed): string[] {
   if (app.audience === undefined) return [];
   if (side !== 'fe' || app.kind !== 'next') return [`${at}.audience is declared by a next app of fe only`];
-  return app.audience === 'business' || app.audience === 'technical' ? [] : [`${at}.audience is business or technical (contexts/ui/content.md)`];
+  return app.audience === 'business' || app.audience === 'technical' ? [] : [`${at}.audience is business or technical (contexts/ui/words/audience.yaml)`];
 }
 
 /** Shape problems of one app's `boot` (R448): the back-end module file the check composes, the export that is its root (or the factory that returns it) and the stub env it runs with. */

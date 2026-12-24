@@ -1,5 +1,5 @@
-// rest-contract.mts - the REST contract of an api app whose hfs.json entry declares `contract: "rest"` (contexts/code/be/transport.md
-// BE-TRANSPORT-4), judged on the committed `contracts/<app>/openapi.json` that `starci app emit` writes (its freshness is R23's):
+// rest-contract.mts - the REST contract of an api app whose hfs.json entry declares `contract: "rest"` (contexts/code/be/transport/openapi.yaml),
+// judged on the committed `contracts/<app>/openapi.json` that `starci app emit` writes (its freshness is R23's):
 //   R396 BE_REST_OPERATION_ID   every operation names an explicit operationId `<area>.<action>` (dotted lower camel), unique in the document;
 //        BE_REST_UNTYPED        every JSON request body and every 2xx JSON answer is a named schema of components.schemas (a $ref, or an
 //                               array of one), and a 2xx answer other than 204 has a JSON body;

@@ -3,7 +3,7 @@
 // Each action takes only its own flags: a flag of another action is a refusal, never ignored.
 // An environment declared `cutover: {state: pending}` refuses every deploy and an executed prepare (STACK_CUTOVER_PENDING, cutover.mts; PROJECT-STACKS-20).
 // `cutover` (no --env) lists the units that declare one, for the plan job of a release run; red when a declaration is expired or not sound.
-// An environment of runtime k3s (deploy.kind k3s) takes render, deploy, verify, status, rollback, rotate-login, run-command, preflight, seed, connect and disconnect, handled by k3s.mts, rotate-login.mts and run-command.mts (contexts/project/production.md "Deploy targets"); every other action refuses it.
+// An environment of runtime k3s (deploy.kind k3s) takes render, deploy, verify, status, rollback, rotate-login, run-command, preflight, seed, connect and disconnect, handled by k3s.mts, rotate-login.mts and run-command.mts (contexts/release/target/k3s-verbs.yaml); every other action refuses it.
 // Moving a stack to new runtime names (PROJECT-STACKS-18): `standby` / `resume` (standby.mts), `volume copy` / `volume verify` (volume.mts), `deploy --adopt` (adopt.mts).
 // A database login's password rotated on the server of a k3s environment, seen by no one: `rotate-login` (rotate-login.mts).
 // A declared one-shot command run in a k3s workload with a server-made password on stdin, returned only age-encrypted: `run-command` (run-command.mts).

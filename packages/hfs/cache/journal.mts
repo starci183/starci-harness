@@ -1,4 +1,4 @@
-// journal.mts - the append-only journal of the app check cache (contexts/project/check-cache.md, "The journal"). A family appends what it has judged
+// journal.mts - the append-only journal of the app check cache (contexts/lane/app-check/killed-run.yaml). A family appends what it has judged
 // while it runs, so a run killed at any moment keeps everything already judged, and the next run reads it back like records. A journal is host state in
 // the untracked tool cache (never committed), one folder per cache folder, one file per run, kind and context, so parallel runs and parallel writers never
 // share a file: nothing is ever written in the middle of another writer's line.

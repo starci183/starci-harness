@@ -1,0 +1,6 @@
+ask: How does a spec that measures time run?
+answer: "Alone: it says `useTestWorld({ apps, exclusive: true })`, a literal the runner reads, and runs after the other files of its kind have ended.
+  Such are a latency budget, a soak and a load run."
+why: What it measures would change with what else the machine does.
+held: [ "review: `@starci/jest-preset` runs it alone" ]
+see: [ code/be/test/slots ]

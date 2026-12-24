@@ -4,7 +4,7 @@
 
 Holds this repository itself: its CLI, where its state lies, the runs a monitor reads, how it publishes. Not here: the steps of a change (update), a lane (lane), a server or this computer (machine).
 
-- Which module owns a capability of the harness? `contexts/harness/capabilities.yaml`
+- Which module owns each capability of the harness, and which text marks a second copy? `contexts/harness/capabilities.yaml`
 
 ## cli: where a file of the CLI lies, what a command may do and which command calls which
 
@@ -18,6 +18,7 @@ Holds this repository itself: its CLI, where its state lies, the runs a monitor 
 - How does a command say no? `contexts/harness/cli/refusal.yaml`
 - How does code of the CLI start a process? `contexts/harness/cli/start-a-process.yaml`
 - Who may change the structure of the CLI? `contexts/harness/cli/structure-change.yaml`
+- May one command do the work and also plan the steps? `contexts/harness/cli/tool-or-orchestrator.yaml`
 - What lies directly in cli/src? `contexts/harness/cli/top-folders.yaml`
 - What does a command protect by itself, and what do the contexts decide? `contexts/harness/cli/what-a-tool-refuses.yaml`
 
@@ -31,9 +32,11 @@ Holds this repository itself: its CLI, where its state lies, the runs a monitor 
 - Why does the release of the harness refuse a version? `contexts/harness/publish/refused.yaml`
 - Which secrets does the release of the harness need? `contexts/harness/publish/tokens.yaml`
 - Which workflow of the harness does what? `contexts/harness/publish/workflows.yaml`
+- May a workstation publish the harness to npm? `contexts/harness/publish/workstation.yaml`
 
 ## repository: what lies in this repository and who owns which fact
 
+- What do I do with a capability `harness/capabilities` lists? `contexts/harness/repository/capability-owner.yaml`
 - What does each folder of the harness hold? `contexts/harness/repository/folders.yaml`
 - Which file owns a fact of the harness? `contexts/harness/repository/owner-of-a-fact.yaml`
 
@@ -44,6 +47,7 @@ Holds this repository itself: its CLI, where its state lies, the runs a monitor 
 - How long does a run stay on record? `contexts/harness/run/kept.yaml`
 - What stands in the log of a run? `contexts/harness/run/log.yaml`
 - What of a run may a public page show? `contexts/harness/run/public-page.yaml`
+- How do I read the runs? `contexts/harness/run/query.yaml`
 - What does the state of a run mean? `contexts/harness/run/state.yaml`
 - Is a row that says `running` still true? `contexts/harness/run/still-running.yaml`
 - Where is a heavy run recorded? `contexts/harness/run/where.yaml`
@@ -51,6 +55,7 @@ Holds this repository itself: its CLI, where its state lies, the runs a monitor 
 ## state: where state and settings lie, and how a project is found
 
 - Which folder is the base of the state? `contexts/harness/state/base.yaml`
+- What does an app write in its AGENTS.md about the harness? `contexts/harness/state/bootstrap-of-an-app.yaml`
 - How does the CLI know whether a tree is an app or the harness? `contexts/harness/state/kind-of-tree.yaml`
 - Where does a piece of state or a setting lie? `contexts/harness/state/place.yaml`
 - Which project does a folder belong to? `contexts/harness/state/project.yaml`

@@ -127,7 +127,7 @@ interface ReleaseAction { spec: FlagSpec; run: (ctx: VerbContext, flags: VerbFla
 
 /** The release check, `starci app check --release`. */
 const CHECK: ReleaseAction = {
-  // The release check always runs every row; `--fresh` ignores the cache (every family recomputed, contexts/project/check-cache.md "The release").
+  // The release check always runs every row; `--fresh` ignores the cache (every family recomputed, contexts/release/train/rows.yaml).
   spec: { boolean: ['--execute', '--json', '--fresh'], value: ['--sha', '--tag-prefix', '--backfill'] },
   run: (ctx, flags, harness) => releaseGate(ctx, loadReleaseConfig(ctx.cwd), {
     execute: flags.execute === true, source: flags.sha, tagPrefix: flags['tag-prefix'], backfill: flags.backfill, openTicket: harness?.openTicket, fresh: flags.fresh === true,

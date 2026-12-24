@@ -92,7 +92,7 @@ export const engineOfRule = (rule: Pick<CatalogRule, "enforcers">): string => {
 }
 
 /**
- * The one-owner gaps of the catalog (contexts/project/lint.md PROJECT-LINT-7): every rule declares the condition it covers and the engine that
+ * The one-owner gaps of the catalog (contexts/lane/lint/one-owner.yaml): every rule declares the condition it covers and the engine that
  * owns it, no two rules cover one condition or carry one failure code, a rule two engines judge says how they split it, and an enforcer serves
  * one rule unless `sharedEnforcers` says why it serves several.
  */
@@ -145,7 +145,7 @@ const gap = (kind: GapKind, subject: string, detail: string): Gap => ({ code: GA
 // A path a law cites: under contexts/, packages/ or infra/ of the harness, with an optional `#anchor`.
 const LAW_PATH = /\b((?:contexts|packages|infra)\/[\w./-]*[\w/])(#[\w-]+)?/g
 
-/** The paths a rule's law cites, as written (`contexts/stack/pins.yaml#peers`). */
+/** The paths a rule's law cites, as written (`contexts/package/stack/pins.yaml#peers`). */
 const lawPaths = (law: string): string[] => [...new Set([...law.matchAll(LAW_PATH)].map((match) => match[0]))]
 
 /** A GitHub-style heading anchor. */

@@ -1,5 +1,5 @@
 /**
- * The look of every reply of the monitor bot (contexts/project/monitoring.md PROJECT-MONITORING-6): Telegram HTML parse mode, aligned tables in
+ * The look of every reply of the monitor bot (contexts/machine/monitoring/bot-runtime.yaml): Telegram HTML parse mode, aligned tables in
  * `<pre>`, unicode bars and sparklines, status emojis, numbers written the Vietnamese way (1.234,5). Pure functions, no I/O: the specs pin them.
  * This folder runs in the monitor-bot container on Node's built-ins alone; it imports nothing outside it.
  */

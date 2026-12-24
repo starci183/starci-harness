@@ -22,4 +22,4 @@ Runs at error. In product source it reports a Grammar `Button` or `IconButton` w
 <IconButton variant="link" glyph="upload" label="Upload" />
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

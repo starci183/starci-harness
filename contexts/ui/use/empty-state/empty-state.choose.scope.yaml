@@ -5,7 +5,7 @@ rows:
   then: '`scope="page"` with an icon; only the 404 and the 500 take an `illustration`, and say so with `systemPage`'
 - row: line
   when: nothing matches a filter or a search; an empty panel, palette or subsection
-  then: '`mark="none"`: a plain line and at most a small action'
+  then: '`mark="none"`: a plain line and at most one action'
 - row: region
   when: 'it is inside a page: an empty section, list or table the reader can fill'
   then: '`scope="region"`, the default, with an `icon`'

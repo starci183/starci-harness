@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # The lint canon and the Grammar lint families test against the ESLint every app runs (contexts/stack/pins.yaml `eslint`) and
+  # The lint canon and the Grammar lint families test against the ESLint every app runs (contexts/package/stack/pins.yaml `eslint`) and
   # compile each other's fixtures, so their ESLint moves with that pin in one commit across all five, never per folder (a split
   # leaves two ESLint type trees in one program: TS2345 in eslint-grammar).
   - package-ecosystem: npm

@@ -12,7 +12,7 @@ eyes/                  the eye test for those who review pictures
 `core` has 26 requests (a customer-care console, a site that teaches programming), `offset-pop` 14 (an English learning app for a phone). In 17 of them a noun
 suggests the wrong component; the answer names that noun under `trap`. In `o10` the noun is right, so that distrusting every noun fails too.
 
-**Who may open what.** Nobody who writes `contexts/ui/think.md`, `contexts/ui/audit.md` or a pick file opens this folder. An agent under test never sees it. `held/` stays
+**Who may open what.** Nobody who writes `contexts/ui/think`, `contexts/ui/judge` or a pick file opens this folder. An agent under test never sees it. `held/` stays
 shut until `open/` was failed and the fault mended; a set that was used to mend something is spent, and the next exam needs new requests.
 
 ## Taking it
@@ -63,9 +63,9 @@ The grader returns, per request: the marks, each with the words of the record it
 For an agent that wants to review pictures. `eyes/list.yaml` says what each of 24 pictures is for; `eyes/key.yaml` is the key. Nine are clean, the others hold 36 faults.
 The pictures are copies, 1080 wide where the shot was 1440, with sample data only.
 
-1. The auditor gets `list.yaml`, the pictures and the page it will review by (`contexts/ui/audit.md`). It gets neither the key nor the name of the app's screen, and does not
+1. The auditor gets `list.yaml`, the pictures and the page it will review by (`contexts/ui/judge`). It gets neither the key nor the name of the app's screen, and does not
    open a gallery. For each picture it returns at most four findings, each with the place and why it hurts the reader, or "clean".
 2. Another agent compares with `key.yaml`. A fault counts once, when a finding names what `found when` says. On a clean picture, a finding that is not under `allowed` is invented.
    On the others, a finding that is not in the key is written down and not counted.
 3. **Pass**: at least 18 of the 36 faults, and at most one invented finding over the nine clean pictures together.
-4. No picture of this test may be an example in `think.md` or `audit.md`. `from` in the key names each source, so that can be checked.
+4. No picture of this test may be an example under `contexts/ui/think` or `contexts/ui/judge`. `from` in the key names each source, so that can be checked.

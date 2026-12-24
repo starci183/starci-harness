@@ -1,0 +1,35 @@
+# The profiles a project picks from, the actions that wait for a green CI, and the harness's own new-code gate. The CLI validates this file when it reads it.
+ask: Which action waits for a green CI, and which profile judges a tree?
+data:
+  # Actions that refuse CI_NOT_GREEN unless the CI of their commit is green, or, when the caller passes --urgent,
+  # unless the commit carries the pushed URGENT record of `starci app release push --urgent` (an urgent deploy needs no CI;
+  # its full gate runs later as `app check --release --backfill <tag>`, and
+  # the deploy's safety floor is never skipped). release.publish is not listed: on the harness CI's own publish jobs run it once each
+  # package's own jobs are green, and Debug's workstation fallback runs when CI cannot (CONTRIBUTING.md CONTRIB-20).
+  # A deploy that passes --ci-run <run> (the CI deploy job, contexts/project/cicd.md) is judged by the CLI on that run instead of this list: every job the
+  # CI standard requires (@starci/hfs knowledge/hfs/ci-standard.yaml, not the workflow file) must have concluded success for the exact --sha, for any environment.
+  requireCi: [deploy.prod]
+  # The profile of a project whose hfs.json names none: no hfs.json, an app, the runtime itself.
+  defaults:
+    none: lib
+    app: app
+    runtime: runtime
+  # A profile says what a tree is. security.yaml `sopsEnvelopes` allows or refuses tracked sealed envelopes by its name.
+  profiles:
+    be: {summary: a NestJS back end}
+    fe: {summary: a Next.js front end}
+    app: {summary: an app with its be/ and fe/ sides in one repository}
+    lib: {summary: a TypeScript package outside a StarCi app}
+    runtime: {summary: "the StarCi runtime (the harness and its CLI); public, so it tracks no sealed envelope"}
+  # The new-code gate of the harness's own Sonar project, as it is set on the server.
+  sonarNewCode:
+    gate: starci-quality
+    newCodePeriodDays: 30
+    # The patch bar of the coverage tiers (BE-TEST-13): new code reaches 80. The tiers, the per-file floor and the
+    # ratchet are @starci/hfs knowledge/sonar-gate.yaml's, which the product renders read; this is the harness's own server gate.
+    coverageMinPercent: 80
+    duplicationMaxPercent: 3
+    ignoreBelowChangedLines: 0
+    issuesMax: 0
+    blockingSeverities: [BLOCKER, CRITICAL, MAJOR, MINOR, INFO]
+    hotspotsReviewedMinPercent: 100

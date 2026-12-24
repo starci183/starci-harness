@@ -111,7 +111,7 @@ export const backMergeSettled = async (given: Parameters<typeof backMerge>[0], t
 }
 
 /**
- * `starci release back-merge`: main -> dev after a release train (contexts/project/branches.md PROJECT-BRANCH-3); publish.yml's back-merge job runs it after
+ * `starci release back-merge`: main -> dev after a release train (contexts/lane/branch/harness-branches.yaml); publish.yml's back-merge job runs it after
  * every publish run of main. Dry until --execute. While it pushes it holds the dev lock of the lanes folder (when one is configured, as on a workstation; CI has
  * none, and a landing whose push it beat merges the new dev and pushes again), and a push refused because dev moved is tried again (`backMergeSettled`).
  */

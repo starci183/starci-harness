@@ -174,13 +174,13 @@ export const CATALOG = {
     "check": {
       "verbs": {
         "loosening": {
-          "summary": "scan the tree as it stands for banned loosening markers (contexts/checks/loosening.yaml); red with file:line for each",
+          "summary": "scan the tree as it stands for banned loosening markers (contexts/lane/data/loosening.yaml); red with file:line for each",
           "flags": [],
           "positional": [],
           "json": "flag"
         },
         "secrets": {
-          "summary": "scan the changed files (every file with --all) for secrets per contexts/checks/security.yaml; red with file:line and rule, never the value",
+          "summary": "scan the changed files (every file with --all) for secrets per contexts/lane/data/security.yaml; red with file:line and rule, never the value",
           "flags": [
             {
               "name": "base",
@@ -203,7 +203,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "pins": {
-          "summary": "judge the CLI's own @starci packages against contexts/stack/pins.yaml: every requirement of cli/package.json and every copy cli/package-lock.json resolves is at its pin; red names each CLI_PIN_SKEW with the package, where, the pin and the version found; pending (exit 0) when every skew pins a version of this repository that npm does not serve yet, which the commit's publication brings",
+          "summary": "judge the CLI's own @starci packages against contexts/package/stack/pins.yaml: every requirement of cli/package.json and every copy cli/package-lock.json resolves is at its pin; red names each CLI_PIN_SKEW with the package, where, the pin and the version found; pending (exit 0) when every skew pins a version of this repository that npm does not serve yet, which the commit's publication brings",
           "flags": [],
           "positional": [],
           "json": "flag"
@@ -683,7 +683,7 @@ export const CATALOG = {
     "uat": {
       "verbs": {
         "run": {
-          "summary": "run a Playwright ESM script in the pinned Playwright image (contexts/checks/uat.yaml), after giving the checkout what a wave gives the checkout it judges, its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, its evidence folder at /evidence; exit 0 is green. The harness keeps a receipt of the run (script digest, image, container, exit, times, every evidence file by digest in its store), the only source a uat-flow check reads observations from, and the pages the walk opened; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED, an environment failure",
+          "summary": "run a Playwright ESM script in the pinned Playwright image (contexts/lane/data/uat.yaml), after giving the checkout what a wave gives the checkout it judges, its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, its evidence folder at /evidence; exit 0 is green. The harness keeps a receipt of the run (script digest, image, container, exit, times, every evidence file by digest in its store), the only source a uat-flow check reads observations from, and the pages the walk opened; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED, an environment failure",
           "flags": [
             {
               "name": "forward",
@@ -698,7 +698,7 @@ export const CATALOG = {
             {
               "name": "timeout",
               "type": "string",
-              "summary": "seconds to the deadline of the run; the container is killed and removed at it (default contexts/checks/uat.yaml timeoutMs)"
+              "summary": "seconds to the deadline of the run; the container is killed and removed at it (default contexts/lane/data/uat.yaml timeoutMs)"
             },
             {
               "name": "image",
@@ -2430,7 +2430,7 @@ export const CATALOG = {
     "hotfix": {
       "verbs": {
         "land": {
-          "summary": "the coordinator's hotfix (contexts/authority/lanes.md \"Hotfix\"): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most contexts/authority/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a dev sync of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through dev sync (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), waits for --health-url to answer 200, and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs starci npm publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
+          "summary": "the coordinator's hotfix (contexts/authority/lanes.md \"Hotfix\"): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most contexts/lane/data/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a dev sync of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through dev sync (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), waits for --health-url to answer 200, and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs starci npm publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
           "flags": [
             {
               "name": "message",
@@ -2441,7 +2441,7 @@ export const CATALOG = {
             {
               "name": "health-url",
               "type": "string",
-              "summary": "after the restart, wait until this url answers 200 (contexts/authority/hotfix.yaml healthWaitSeconds); without it the restart's own health wait stands"
+              "summary": "after the restart, wait until this url answers 200 (contexts/lane/data/hotfix.yaml healthWaitSeconds); without it the restart's own health wait stands"
             },
             {
               "name": "dry-run",

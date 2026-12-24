@@ -96,7 +96,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "page-breadcrumbs": pageBreadcrumbs,
 }
 
-defineFamilyRules(rules, "contexts/ui/components/page-header.md#rules")
+defineFamilyRules(rules, "contexts/ui/use/page-header/job.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

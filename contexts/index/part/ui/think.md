@@ -8,12 +8,13 @@
 - What does a page cut by its reader look like in the record? `contexts/ui/think/example.yaml`
 - What of a thing is shown beside its name? `contexts/ui/think/face.yaml`
 - What do I collect before I decide the parts? `contexts/ui/think/facts.yaml`
-- What folds, and what leaves the page? `contexts/ui/think/folds-or-leaves.yaml`
+- Does this part fold or leave the page? `contexts/ui/think/folds-or-leaves.yaml`
 - Which part of a page leads? `contexts/ui/think/leads.yaml`
 - What do I do when the Grammar has no component or prop for it? `contexts/ui/think/missing-capability.yaml`
-- Do I start a page from nothing? `contexts/ui/think/model-page.yaml`
+- Which page do I start a new page from? `contexts/ui/think/model-page.yaml`
 - Is a page good when every check is green? `contexts/ui/think/not-enough.yaml`
 - How do I cut a request into parts? `contexts/ui/think/noun-or-question.yaml`
+- May I take another component than the row of a choice names? `contexts/ui/think/other-than-the-row.yaml`
 - What does a component promise before a word is read? `contexts/ui/think/promise.yaml`
 - Whom do I think of before I draw a screen? `contexts/ui/think/reader.yaml`
 - Who decides what on a screen? `contexts/ui/think/three-layers.yaml`

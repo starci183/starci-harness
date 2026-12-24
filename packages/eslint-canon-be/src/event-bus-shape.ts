@@ -1,5 +1,5 @@
 /**
- * The event-bus law (catalog R336 `BE_EVENT_BUS_SHAPE`; contexts/code/be/event-bus.md BE-EVENT-BUS-6): delivery on pgmq is at
+ * The event-bus law (catalog R336 `BE_EVENT_BUS_SHAPE`; contexts/code/be/event-bus/loop.yaml): delivery on pgmq is at
  * least once and unordered, so every event carries a business dedupe key and every consumer is a static subscription.
  *
  *   - `event-dedupe-key` refuses an event class (a class of `src/modules/events/**` extending `BaseEvent`) whose `payload` type has no

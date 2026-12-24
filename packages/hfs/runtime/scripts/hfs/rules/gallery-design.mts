@@ -1,4 +1,4 @@
-// gallery-design.mts - R395, the design pass drawn before code (contexts/project/gallery.md PROJECT-GALLERY-6): `.starcistacks/canvas/design.json` records, per gallery screen id
+// gallery-design.mts - R395, the design pass drawn before code (contexts/media/canvas/manifest.yaml): `.starcistacks/canvas/design.json` records, per gallery screen id
 // `<area>/<screen>`, how far its design has come (drafted, approved, built, matched against the frame). No approval gates the build: an agent draws, builds, and the owner fixes later. The findings:
 //   HFS_APP_GALLERY_DESIGN_MANIFEST      the manifest is not JSON or not its shape (an error);
 //   HFS_APP_GALLERY_DESIGN_PAGE_MISSING  a built or matched page has no gallery/pages/<area>/<screen>/explain.md;

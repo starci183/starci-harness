@@ -32,7 +32,7 @@ rows:
     when: the work has not begun
     use: Text
     how: "`tone=\"muted\"`"
-    not: { Badge: "a grey chip still calls for a look, and nothing has happened" }
+    not: { Badge: "a quiet chip still calls for a look, and nothing has happened" }
     story: catalog-text--core-light
   - row: business-status
     when: where a record stands in the trade's own words (stock, an order, a table, a grade), moved by a person or a workflow

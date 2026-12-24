@@ -15,5 +15,5 @@
   lane, before it is run.
 
 This checkout is the runtime root: `starci` is `node cli/dist/main.js` after `npm ci` in `cli/`, and `starci explain` lists its commands. Tracked policy and templates
-live in `infra/`, `contexts/checks/` and `.config.example/`; `.config/` (this installation, sealed envelopes) and `.runtime/` (state) are git-ignored and never lie in a
+live in `infra/`, `contexts/lane/data/` and `.config.example/`; `.config/` (this installation, sealed envelopes) and `.runtime/` (state) are git-ignored and never lie in a
 product repository ([contexts/harness/state.md](contexts/harness/state.md)). When you delegate or change directory, pass this checkout's path and the project root on.

@@ -257,11 +257,11 @@ export function trailingNewline(text: string): string {
 }
 
 /**
- * The digest-pinned StarCi PostgreSQL image (contexts/stack/pins.yaml images postgresql), which already holds pgvector, pgmq and the contrib set.
+ * The digest-pinned StarCi PostgreSQL image (contexts/package/stack/pins.yaml images postgresql), which already holds pgvector, pgmq and the contrib set.
  */
 export { DB_BASE_IMAGE };
 /**
- * The digest-pinned image of an app's declared Redis, in every environment that runs it (R212): the Docker Official redis as is (contexts/stack/pins.yaml
+ * The digest-pinned image of an app's declared Redis, in every environment that runs it (R212): the Docker Official redis as is (contexts/package/stack/pins.yaml
  * images redis); the app's stack runs it with `--appendonly yes`.
  */
 export const REDIS_IMAGE = 'redis:7.4.11@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f';

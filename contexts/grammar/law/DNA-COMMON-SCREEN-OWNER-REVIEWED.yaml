@@ -3,4 +3,4 @@ answer: "A screen's `screen.yaml` is written only after the owner approves the s
 data:
   role: card
   measure: { kind: source, check: "review:project/gallery.md PROJECT-GALLERY-10" }
-  owner: PROJECT-GALLERY-10
+  owner: media/screen-record/lane-brief

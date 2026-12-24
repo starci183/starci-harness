@@ -1,5 +1,5 @@
-// log-push.mts - an app whose environment pushes its back end's logs to Loki carries the transport that does it (contexts/code/be/logging.md
-// BE-LOGGING-1, contexts/project/monitoring.md PROJECT-MONITORING-2):
+// log-push.mts - an app whose environment pushes its back end's logs to Loki carries the transport that does it (contexts/code/be/logging/port.yaml,
+// contexts/machine/monitoring/log-push.yaml):
 //   BE_LOGGER_REQUIRED (R40)  an environment of `.starcistacks/application-stacks.yaml` declares `monitoring.logPush` (its services ship their
 //                             own lines to Loki, and the server's Alloy no longer collects their stdout), but no tracked source of the back end's
 //                             `platform/logging` imports `winston-loki`: the render hands those services LOKI_URL and nothing sends to it, so

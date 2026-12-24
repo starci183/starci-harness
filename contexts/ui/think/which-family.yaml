@@ -1,4 +1,4 @@
 ask: Whose drawing do I follow where a rule names no look?
-answer: 'That of the app''s own family, `grammar/core` or `grammar/offset-pop`: a rule of `ui/` says which thing, when and why, in every family. A component one family
+answer: 'That of the app''s own family, in its folder of `grammar/`: a rule of `ui/` says which thing, when and why, in every family. A component one family
   lacks has its substitute in that family''s part.'
 held: [review]

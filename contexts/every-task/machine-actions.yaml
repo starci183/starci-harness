@@ -1,4 +1,4 @@
 ask: May I install a browser or run Docker by hand?
-answer: "No. Write a short Playwright script and call `starci uat run`: it runs in the image `contexts/checks/uat.yaml` pins and keeps the package inside that image, never in the product."
+answer: "No. Write a short Playwright script and call `starci uat run`: it runs in the image `contexts/lane/data/uat.yaml` pins and keeps the package inside that image, never in the product."
 held: [review]
 see: [lane/check]

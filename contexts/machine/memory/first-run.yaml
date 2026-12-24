@@ -1,7 +1,7 @@
 ask: What happens the first time a command runs that nobody measured?
 answer: "It starts at once, ahead of the queue, while `smoke.minFreeMb` is free. One that ends by itself is a finished run."
 rows:
-  - { when: "it reaches `smoke.maxSeconds`, or free commit falls under `commitFloorMb`", then: "it is stopped and runs again for real, as a new row, booked at its peak times `smoke.margin`" }
   - { when: "a stop would leave it half done: an install, an app's build, a uat run", then: it is measured to its end and never stopped }
   - { when: "you gave `--smoke`", then: "it only measures and never counts as passed" }
+  - { when: "it reaches `smoke.maxSeconds`, or free commit falls under `commitFloorMb`", then: "it is stopped and runs again for real, as a new row, booked at its peak times `smoke.margin`" }
 held: [cli/src/shared/heavy/smoke.ts]

@@ -1,0 +1,2 @@
+holds: "how the back end is written, a NestJS app: its layers, doors, data, failures, background work and specs"
+not: "which file may lie where (hfs), how data is seeded, copied and upgraded (project/data)"

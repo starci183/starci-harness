@@ -1,6 +1,6 @@
 /**
- * The rules that hold the shape and the slot of a front-end unit (contexts/code/fe README "Data status of a region",
- * function.md): the three axes of a unit are named shape, slot and error, and the code uses those words.
+ * The rules that hold the shape and the slot of a front-end unit (contexts/code/fe/status/region.yaml,
+ * contexts/code/fe/function/axes.yaml): the three axes of a unit are named shape, slot and error, and the code uses those words.
  *
  * SHAPE. The pure half switches on `props.shape` (or a destructured `shape`) over its `XShape` union, and the switch is
  * exhaustive: a member nobody draws is a drawing the owner approved and the screen never shows.

@@ -1,4 +1,4 @@
-// test-family.mts - the `--test` family of the app check cache (contexts/project/check-cache.md, "Unit coverage"). Each unit spec has a closure key: the sha256 of
+// test-family.mts - the `--test` family of the app check cache (contexts/lane/cache/what-is-reused.yaml). Each unit spec has a closure key: the sha256 of
 // the spec, every module Jest's own resolver reaches from it (with the project's moduleNameMapper, jest.mock targets and setup files), its snapshot file and its
 // project's configuration, and its record adds what the spec's run loaded (the preset's runtime records it): each installed package by its lockfile digest and
 // each app file outside the closure by its hash (package-closure.mts). A warm run runs only the specs whose key changed and keeps the records of the rest, so a

@@ -1,4 +1,4 @@
-// The rendered half of LAYOUT-7 (contexts/ui/composition.md): what stands open in the first view of a page, measured on the drawn page at 1440 by 900.
+// The rendered half of LAYOUT-7 (contexts/ui/structure/fold/place-of-a-part.yaml): what stands open in the first view of a page, measured on the drawn page at 1440 by 900.
 // `collectFirstView` runs inside the page, so it may use nothing from this module; `judgeFirstView` is pure. What a region means (is it wrong now, does it
 // wait on the reader, does it answer a question) is the reader's judgement and is recorded in screen.yaml, never guessed here.
 

@@ -7,7 +7,7 @@ import { installPackage } from "../deps/packages.js"
 import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
- * The after-push step of a HARNESS hotfix (contexts/authority/lanes.md "Hotfix"): nothing of the harness is a dev server, so what the machine runs is a built copy of
+ * The after-push step of a HARNESS hotfix (contexts/lane/hotfix/after.yaml): nothing of the harness is a dev server, so what the machine runs is a built copy of
  * the CLI, `<lanes>/_cli-<sha9>` (a detached worktree of the pushed commit with `npm ci` and `npm run build` in its cli/), and `<lanes>/_cli-current` is the junction
  * every lane command of the machine runs through. After the push the new copy is built and the junction is repointed to it, so the next command runs the hotfix.
  * It never throws: a build that fails leaves `_cli-current` where it was and says so.

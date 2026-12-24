@@ -53,7 +53,7 @@
 
     /*
      * A logo (Avatar kind="logo"): the plain image, fitted whole in the avatar's box. No plate, no border, no ring and no inset around it:
-     * a brand's logo keeps the shape and ground its owner drew (identity-mark.md "A brand logo is the plain image").
+     * a brand's logo keeps the shape and ground its owner drew (contexts/grammar/rule/recognise/avatar.logo.yaml).
      */
     /* @grammar-owner: Avatar */
 

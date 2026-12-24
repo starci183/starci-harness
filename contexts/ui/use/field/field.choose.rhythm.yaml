@@ -1,4 +1,4 @@
-ask: Which distance stands between the parts of a form, and who sets it?
+ask: Which distance stands between two parts of a form?
 code: [FIELD-1, FIELD-2, FIELD-3, FIELD-4, FIELD-5]
 rows:
 - {row: field-1, when: from a label to its control, then: '`--grammar-inline-gap`, by the control'}

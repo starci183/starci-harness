@@ -1,5 +1,5 @@
 {{header}}
-# Deploys a k3s unit of the app (environment dev|staging|prod and stack, `.starcistacks/<env>/<stack>`): a helm release on the unit's server (contexts/project/production.md "Deploy targets"). This file only
+# Deploys a k3s unit of the app (environment dev|staging|prod and stack, `.starcistacks/<env>/<stack>`): a helm release on the unit's server (contexts/release/target/k3s-who-deploys.yaml). This file only
 # assembles arguments: the logic lives in the verbs connect, preflight, deploy, rollback, rotate-login, run-command and disconnect of "starci app stack". It has two callers:
 #   ci.yml       calls it (workflow_call) on a release tag: first with operation preflight once per k3s unit it deploys (deploy.auto) or its actors deploy by
 #                hand (deploy.dispatch), and the images job waits for every preflight; then once per unit with deploy.auto, after a green verdict and the images
@@ -16,7 +16,7 @@
 #                     green (the seeds of the unit are applied after the upgrade, before those checks); a check that fails after the upgrade runs helm rollback to the revision before it (--rollback-on-fail)
 # operation rollback  helm rollback to "revision", empty means the revision before the current one (services come back, data never does)
 # operation rotate-login  makes a new password for the database login "role" ON THE SERVER, sets it with ALTER ROLE and writes it into the keys "keys" of the
-#                     Secret "secret" of the namespace, then restarts the workloads that read that Secret (contexts/project/production.md "Deploy targets").
+#                     Secret "secret" of the namespace, then restarts the workloads that read that Secret (contexts/release/target/rotate-login.yaml).
 #                     "db_service" is the database StatefulSet. No person and no agent sees the password: it is not an input, not an output, not a log line.
 #                     Needs no release: run it from any release tag v* (it deploys nothing). "rename" rewrites a URL that logs in as another role.
 # operation run-command  runs the command "command" the unit declares under deploy.k3s.commands (its argv fixed in the repository) inside its Deployment, with

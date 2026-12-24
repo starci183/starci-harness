@@ -1,5 +1,5 @@
 ask: How does an `AvatarGroup` stand?
-answer: The first row that applies; a launcher the reader presses may also take `lg`.
+answer: The first row that applies.
 rows:
 - {row: room, when: the group is the identity of a room or conversation, then: '`layout="grid"`, or the group''s own `photo` in its place'}
 - row: inline

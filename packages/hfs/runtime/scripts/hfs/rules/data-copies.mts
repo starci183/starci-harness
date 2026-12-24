@@ -1,4 +1,4 @@
-// data-copies.mts - R400: data lives in seed copies, never in code (contexts/project/data.md PROJECT-STACKS-13). One judgement, two gates:
+// data-copies.mts - R400: data lives in seed copies, never in code (contexts/project/data/seed-copies.yaml). One judgement, two gates:
 //   - the hfs check of `starci app check`, at the root of an app (a code project): dataBoundaryFindings over the tracked tree;
 //   - the commit hook's hygiene guard (`starci app check --staged`, managed/hygiene.mts) over any repository: a COPY REPOSITORY is judged by
 //     dataCopyFindings, any other repository by dataInCodeFindings.

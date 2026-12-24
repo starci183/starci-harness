@@ -1,5 +1,5 @@
 /**
- * The rules that hold `loading.md`.
+ * The rules that hold `contexts/code/fe/status/loading.yaml`.
  *
  * Three shapes of the same mistake: a second tree describing the first. A twin component, a
  * ready-made placeholder handed in as a prop, and a ternary picking between two different

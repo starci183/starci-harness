@@ -7,7 +7,7 @@ answer: >-
   error message.
 rows:
   - { when: input bounds, then: "through the API owner entry from the generated `INPUT_BOUNDS` and `inputBoundsIssues` in `superRefine`, never a copied number" }
-example: |
+data: |
   const schema = useMemo(
       () => z.object({ name: z.string().trim() }).superRefine((value, ctx) => {
           for (const issue of inputBoundsIssues(INPUT_BOUNDS.UpdateProfileInput, value)) {

@@ -7,7 +7,7 @@ rows:
   - { when: "heavy work, and where the lanes lie", then: "`heavy.yaml` and `lanes.yaml`: defaults in `.config.example/`, this machine's in `.config/`" }
   - { when: every path of state, then: "`cli/src/shared/state/ledger.ts`" }
   - { when: what is put on a machine, then: "`infra/`" }
-  - { when: "gate profiles, banned markers, the secret scan, the bounds of a UAT run", then: "`contexts/checks/`" }
+  - { when: "gate profiles, banned markers, the secret scan, the bounds of a UAT run", then: "`contexts/lane/data/`" }
   - { when: what a gate or a marker detects, then: "`cli/src/core/check/`, `cli/src/shared/secrets.ts`" }
   - { when: how a verb is written, then: "`cli/README.md`, \"The verb standard\"" }
   - { when: what a release changed, then: "`CHANGELOG.md`; a package's in its own folder" }

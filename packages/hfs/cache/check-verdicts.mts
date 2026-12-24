@@ -46,7 +46,7 @@ export interface Verdict { readonly red: boolean; readonly message: string }
 /**
  * The verdicts of one step (`project-check`, `nivoos-package`) of the folder, read at the start of a run and written back whole, every other step's record kept. A verdict
  * whose key holds what the checkout fetched (a remote ref) or built rather than what its commit carries is put `local`: it is kept in the machine-local records
- * (CheckSession.localRecords), never in the committed folder, so two checkouts of one commit commit the same bytes (check-cache.md "Machine-local records").
+ * (CheckSession.localRecords), never in the committed folder, so two checkouts of one commit commit the same bytes (contexts/lane/cache/machine-local.yaml).
  */
 export class VerdictBook {
   private readonly records: RecordSet;

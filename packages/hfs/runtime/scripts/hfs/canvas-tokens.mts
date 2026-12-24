@@ -1,4 +1,4 @@
-// canvas-tokens.mts - writes `.starcistacks/canvas/tokens.css` from the app's brand file (R445, contexts/project/brand.md PROJECT-BRAND-4), so the canvas reads the
+// canvas-tokens.mts - writes `.starcistacks/canvas/tokens.css` from the app's brand file (R445, contexts/media/brand/canvas-tokens.yaml), so the canvas reads the
 // tokens the app ships and its generators hold no colour. Run at the app root: `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs [--check]`
 // (`--check` writes nothing and exits 1 when the file is not what the brand file generates). The file is the brand layer byte for byte under a stamp line.
 import fs from 'node:fs';

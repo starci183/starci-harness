@@ -4,7 +4,7 @@
 // proves: BRANCH_DEV_NOT_ON_MAIN
 // proves: BRANCH_MAIN_NOT_CHECKED_OUT
 // proves: BRANCH_MAIN_NOT_CHECKED_OUT
-// The two long-lived branches of an app (contexts/project/branches.md PROJECT-BRANCH-1) held by the managed pre-push hook, run against disposable git repositories:
+// The two long-lived branches of an app (contexts/lane/branch/app-branches.yaml) held by the managed pre-push hook, run against disposable git repositories:
 // main moves only to a commit on dev, dev always contains main, and a push of main is judged as main.
 import test from 'node:test';
 import type { TestContext } from 'node:test';

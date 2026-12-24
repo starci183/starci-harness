@@ -7,7 +7,7 @@
 //      app-relative, whole on every run (no result records), the project graph left to the sides;
 //   2. stylelint judges the fe side's stylesheets (sync STYLE_GLOB) from fe/ with its stylelint.config.mjs.
 // `cachedLinters` is the one entry of `app check`: per side it judges only what the records of `.starcistacks/cache/lint/<side>/` cannot
-// vouch for (cache/lint-family.mts, contexts/project/check-cache.md), and `eslintRepository` is the launcher it and the cacheless run share.
+// vouch for (cache/lint-family.mts, contexts/lane/cache/what.yaml), and `eslintRepository` is the launcher it and the cacheless run share.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';

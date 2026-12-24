@@ -3,7 +3,7 @@ ask: What shape does a shared front-end package have?
 answer: >-
   `fe/packages/<pkg>/` with a `package.json` whose `exports` point at `dist/*.js` and `.d.ts`, a `build` script
   (`tsc -p tsconfig.build.json`), `src/index.ts` and one source file per declared subpath (`code/fe/folder/second-entry` for a UI package).
-example: |
+data: |
   {
     "name": "@<project>/i18n", "private": true, "type": "module",
     "exports": {

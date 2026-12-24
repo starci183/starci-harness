@@ -255,7 +255,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-grammar-internals": noGrammarInternals,
 }
 
-defineFamilyRules(rules, "contexts/code/fe/ui.md#fe-ui-1-compose-the-selected-grammar-the-app-makes-no-visual-choice")
+defineFamilyRules(rules, "contexts/code/fe/ui/compose-grammar.yaml")
 
 /** Every rule is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(

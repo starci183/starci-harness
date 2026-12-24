@@ -1,5 +1,5 @@
 // proves: HFS_STACKS_SHAPE
-// The two axes of .starcistacks (contexts/project/stacks.md PROJECT-STACKS-1): environment dev|staging|prod, stack what runs, unit <env>/<stack>.
+// The two axes of .starcistacks (contexts/project/stacks/home.yaml): environment dev|staging|prod, stack what runs, unit <env>/<stack>.
 // The schema of a unit id and its slug, the strict refusal of the one-level layout (one test per refusal, each saying where the folder belongs), the
 // placeholder and the stack that runs in some environments only, the --env resolution of the unit verbs, and the deploy workflows rendered with
 // environment and stack inputs.

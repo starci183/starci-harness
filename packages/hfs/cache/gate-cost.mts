@@ -1,4 +1,4 @@
-// gate-cost.mts - the cost every gate of `starci app check` declares, and the one place the two levels are derived from (contexts/project/cicd.md "Gate levels").
+// gate-cost.mts - the cost every gate of `starci app check` declares, and the one place the two levels are derived from (contexts/lane/check/levels.yaml).
 // The split is by COST, never by moment: a STATIC gate only reads files and settles in seconds against the committed cache (the hfs rules, the plaintext
 // secret scan, the managed-file sync, the declaration schemas, Prettier, the database rules, the ui-audit list), so it runs at every level, the fast level of a
 // landing on dev and the pre-push hook included; a HEAVY gate builds, boots, lints the whole program or runs a suite (wiring, lint, sonar, build, audit, the

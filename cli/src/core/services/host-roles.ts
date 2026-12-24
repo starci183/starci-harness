@@ -238,7 +238,7 @@ export type Site = "local" | "remote"
 /** The placement of a service on a site, or undefined when it does not run there. */
 export const placementOf = (catalog: HostRoles, id: string, site: Site): Placement | undefined => roleService(catalog, id).on[site]
 
-/** The images of a placement as `repo:tag@digest`, pins resolved by contexts/stack/pins.yaml. */
+/** The images of a placement as `repo:tag@digest`, pins resolved by contexts/package/stack/pins.yaml. */
 export const placementImages = (placement: Placement, infraDir: string = locateInfra()): string[] => {
     const pinned = Object.fromEntries(placement.images.flatMap((image, index) => ("pin" in image ? [[String(index), image]] : [])))
     const resolved = resolveImages(pinned, infraDir)

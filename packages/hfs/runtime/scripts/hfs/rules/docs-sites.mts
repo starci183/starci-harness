@@ -1,5 +1,4 @@
-// docs-sites.mts - R452: the developer documentation sites an app declares (hfs.json `docs.sites`, docs-sites.mts, contexts/project/docs.md
-// PROJECT-DOCS-1..6) agree with its tree, each way:
+// docs-sites.mts - R452: the developer documentation sites an app declares (hfs.json `docs.sites`, docs-sites.mts, contexts/project/docs/sites.yaml and its neighbours) agree with its tree, each way:
 //   HFS_DOCS_SITE_UNDECLARED      a folder docs/<x>/ tracks a package.json, but no docs.sites entry names <x>;
 //   HFS_DOCS_SITE_MISSING         a declared site's folder docs/<site>/ tracks nothing;
 //   HFS_DOCS_SITE_STACK           the site's package.json does not match its stack: a nextra site lacks next, nextra or nextra-theme-docs or declares
@@ -18,7 +17,7 @@ import { found, readJson } from './read.mjs';
 import type { Finding, Repo } from './rule-types.mjs';
 
 const PAGE = /\.mdx?$/u;
-const RULE = 'contexts/project/docs.md';
+const RULE = 'contexts/project/docs/sites.yaml';
 /** The site-relative folders a build of either stack writes, plus the installed packages: none is ever tracked. */
 const BUILD_OUTPUT = [...new Set(['node_modules/', ...Object.values(DOCS_STACK_SHAPES).flatMap((shape) => shape.output)])];
 

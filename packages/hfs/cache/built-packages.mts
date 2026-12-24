@@ -1,4 +1,4 @@
-// built-packages.mts - the workspace packages a type program resolves through a build output (contexts/project/check-cache.md, "Which step reuses what", the `prepare` step).
+// built-packages.mts - the workspace packages a type program resolves through a build output (contexts/lane/cache/what-is-reused.yaml, the `prepare` step).
 // A package that exports what it built (`exports`, `main`, `module` or `types` pointing into a folder git does not track, `dist/`) has no declarations in a fresh tree, so a
 // program that imports it reports hundreds of unresolved imports that are no code defect. The `prepare` step (prepare.mts) therefore builds these packages first, each by the app's own `build`
 // script of the package, dependencies first. A build is skipped while its stamp (the tracked sources of the package, those of the built packages it depends on and the

@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
-import { join, posix, relative } from "node:path"
+import { join, relative } from "node:path"
 import { parse } from "yaml"
 import { pickFaults } from "../../command/contexts/pick-files.js"
 import { grammarFamilies, readTruthTree } from "../../shared/truth-tree.js"
@@ -27,16 +27,14 @@ const walk = (dir: string, accept: (name: string) => boolean, skip: (path: strin
 }
 
 /** The knowledge that states what is true now: every file of contexts/ but the index, which is generated. */
-const livingKnowledge = (knowledge: string): string[] => walk(knowledge, (name) => /\.(?:md|yaml)$/.test(name), (path) => path === join(knowledge, "index"))
+const livingKnowledge = (knowledge: string): string[] => walk(knowledge, (name) => name.endsWith(".yaml"), (path) => path === join(knowledge, "index"))
 
-/** A Markdown page: its path from the knowledge folder and its text. */
+/** A file of contexts/ui: its path from the knowledge folder and its text. */
 interface Page {
     readonly path: string
     readonly body: string
 }
 
-const LINK = /\[([^\]]*)\]\(([^()\s]+)\)/g
-const FENCE = /^ *(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ *\1/gm
 const CODE_SPAN = /`[^`\n]+`/g
 /** A raw paint word; "white space" is mere emptiness. */
 const PAINT = /\b(?:whites?(?![\s-]+space)|gr[ae]ys?|pinks?|violets?)\b/gi
@@ -47,7 +45,7 @@ const FAMILY_FILE = /\bgrammar\/[a-z][a-z-]*\/(?:why|look|page|part|pick)\/[\w./
 const uiPages = (knowledge: string, folder: string): Page[] => {
     const dir = join(knowledge, folder)
     if (!existsSync(dir)) return []
-    return walk(dir, (name) => /\.(?:md|yaml)$/.test(name))
+    return walk(dir, (name) => name.endsWith(".yaml"))
         .map((file) => ({ path: relative(knowledge, file).replaceAll("\\", "/"), body: read(file) }))
         .sort((left, right) => left.path.localeCompare(right.path))
 }
@@ -55,7 +53,6 @@ const uiPages = (knowledge: string, folder: string): Page[] => {
 /** Blanks a stretch of text, its line breaks kept so every later match still knows its line. */
 const blank = (stretch: string): string => stretch.replace(/[^\n]/g, " ")
 const lineAt = (body: string, index: number): number => body.slice(0, index).split("\n").length
-const linked = (page: string, target: string): string => posix.join(posix.dirname(page), target.split("#")[0] ?? "")
 
 /**
  * How a family is named in prose: a compound id in any spelling (`offset-pop`, "Offset Pop"); a one-word id, an everyday word,
@@ -78,7 +75,7 @@ const familyWords = (page: Page, families: readonly string[]): Map<number, { wor
         if (family !== undefined) row.families.add(family)
         found.set(line, row)
     }
-    let names = page.body.replace(FAMILY_FILE, blank).replace(LINK, (whole, _text: string, target: string) => (families.some((id) => linked(page.path, target).startsWith(`grammar/${id}/`)) ? blank(whole) : whole))
+    let names = page.body.replace(FAMILY_FILE, blank)
     for (const id of families) {
         // a sheet's path is one finding, not also the name inside it
         names = names.replace(familySheet(id), (sheet, index: number) => {
@@ -87,14 +84,13 @@ const familyWords = (page: Page, families: readonly string[]): Map<number, { wor
         })
         for (const match of names.matchAll(familyName(id))) add(match.index, match[0], id)
     }
-    // a value or a token in code (`pink`, `--grammar-pink`) is a name, and a link's address is no prose
-    const prose = page.body.replace(FENCE, blank).replace(CODE_SPAN, blank).replace(LINK, (whole, label: string) => `[${label}]${blank(whole.slice(label.length + 2))}`)
-    for (const match of prose.matchAll(PAINT)) add(match.index, match[0])
+    // a value or a token in code (`pink`, `--grammar-pink`) is a name
+    for (const match of page.body.replace(CODE_SPAN, blank).matchAll(PAINT)) add(match.index, match[0])
     return found
 }
 
 /**
- * contexts/ui holds what is true in every grammar: a page there names no family outside a link to that family's own pages, paints
+ * contexts/ui holds what is true in every grammar: a truth there names no family but in the path of a file of its own, paints
  * nothing with a raw colour word and cites no family sheet. One finding per line.
  */
 export const judgeUiFamilies = (knowledge: string): KnowledgeFinding[] => {
@@ -108,7 +104,7 @@ export const judgeUiFamilies = (knowledge: string): KnowledgeFinding[] => {
             const subject = `contexts/${page.path}:${String(line)}`
             const owners = (row.families.size > 0 ? [...row.families] : families).map((id) => `contexts/grammar/${id}/look/`).join(" and ")
             const words = [...row.words].map((word) => `"${word}"`).join(", ")
-            return { kind, subject, detail: `${subject} says ${words}, and contexts/ui holds only what is true in every grammar: how it is drawn belongs in ${owners} (a whole page in page/, why the family is so in why/); keep the law here in neutral words (ground, surface, soft fill, raised) and link there` }
+            return { kind, subject, detail: `${subject} says ${words}, and contexts/ui holds only what is true in every grammar: how it is drawn belongs in ${owners} (a whole page in page/, why the family is so in why/); keep the law here in neutral words (ground, surface, soft fill, raised) and name the path there` }
         }),
     )
 }

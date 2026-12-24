@@ -4,6 +4,7 @@ answer: In the package `@starci/auth`, imported only by its glue `integrations/p
 rows:
   - when: the glue, the session tables and stores, `IdentitySignInService`, `IdentityEmailService` and the `/auth` doors
     then: the starter renders them as managed files (slots `be.identity.sign-in`, `be.feature.auth`); an edit is drift
+  - { when: a person signs every other device out, then: "`IdentitySignInService.endOthers`" }
   - { when: what the app writes, then: the settings it parses and the providers it lists }
 why: A new app signs in without a line of authentication written by hand.
 held: [ "infra-import-owner: R328", "managed-file-drift: R05" ]

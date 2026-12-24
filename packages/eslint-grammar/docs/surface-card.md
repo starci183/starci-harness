@@ -52,4 +52,4 @@ mark; comparing a fact across peers is one `Section kind="list"` or a `Section` 
 </Grid>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

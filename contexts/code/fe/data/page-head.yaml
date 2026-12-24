@@ -9,7 +9,7 @@ rows:
   - { when: who imports it, then: "by its own path, never through the domain's `index.ts`: a route's `opengraph-image` and `twitter-image` and the exported `<x>Metadata` of a page owner" }
   - { when: "a block, component, page body, layout body or hook", then: "never imports it; content comes from the `hooks/swr` wrappers" }
   - { when: pure helpers both sides need, then: a module apart from it without an operation }
-example: |
+data: |
   import "server-only"
   export const readPublicCvHead = async (slug: string): Promise<PublicCvHead | undefined> => {
       try {

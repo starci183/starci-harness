@@ -2414,7 +2414,7 @@ FE_BRAND_NOT_ONE:
   meaning_vi: "Các ứng dụng web của front end không có `modules/brand/brand.css`, hoặc có nhiều hơn một: hai file là hai thương hiệu, trang giới thiệu và ứng dụng sẽ lệch màu."
   causes_vi:
     - "Vi phạm R445: màu của sản phẩm sống trong MỘT file token thương hiệu, mọi stylesheet toàn cục của mọi ứng dụng web import đúng file đó."
-  nextStep_vi: "Giữ một `modules/brand/brand.css`, gộp token của file thừa vào đó, xóa file thừa và để `globals.css` của từng ứng dụng import file duy nhất (R445; contexts/project/brand.md PROJECT-BRAND-4)."
+  nextStep_vi: "Giữ một `modules/brand/brand.css`, gộp token của file thừa vào đó, xóa file thừa và để `globals.css` của từng ứng dụng import file duy nhất (R445; contexts/media/brand/one-colour-file.yaml)."
   kind: check-finding
 
 FE_BRAND_CANVAS_LITERAL:
@@ -2423,7 +2423,7 @@ FE_BRAND_CANVAS_LITERAL:
   meaning_vi: "Một file trong `.starcistacks/canvas/gen/` (không kể bản sao `gen/kit/` của bộ kit `/design`) chứa hex, hàm màu, tên màu trong thuộc tính màu hoặc class màu Tailwind tùy ý hay bảng mặc định."
   causes_vi:
     - "Vi phạm R445: canvas đọc màu từ token sinh ra từ file thương hiệu của ứng dụng, bộ sinh canvas không giữ màu riêng nên canvas luôn hiển thị đúng thương hiệu đang phát hành."
-  nextStep_vi: "Thay giá trị màu bằng `var(--token)` của `.starcistacks/canvas/tokens.css`; thiếu token thì thêm vào brand.css rồi chạy lại `canvas-tokens.mjs` (R445; contexts/project/brand.md PROJECT-BRAND-4)."
+  nextStep_vi: "Thay giá trị màu bằng `var(--token)` của `.starcistacks/canvas/tokens.css`; thiếu token thì thêm vào brand.css rồi chạy lại `canvas-tokens.mjs` (R445; contexts/media/brand/one-colour-file.yaml)."
   kind: check-finding
 
 FE_BRAND_CANVAS_TOKENS_STALE:
@@ -2432,7 +2432,7 @@ FE_BRAND_CANVAS_TOKENS_STALE:
   meaning_vi: "`.starcistacks/canvas/tokens.css` không có, đã bị sửa tay, hoặc cũ hơn brand.css: nội dung khác với bản `canvas-tokens.mjs` sinh ra."
   causes_vi:
     - "Vi phạm R445: canvas đọc token thương hiệu thật của ứng dụng; file token là một dòng dấu (đường dẫn và sha256 của brand.css) rồi đến lớp thương hiệu nguyên văn."
-  nextStep_vi: "Chạy `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` ở gốc ứng dụng rồi commit `tokens.css` (R445; contexts/project/brand.md PROJECT-BRAND-4)."
+  nextStep_vi: "Chạy `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` ở gốc ứng dụng rồi commit `tokens.css` (R445; contexts/media/brand/one-colour-file.yaml)."
   kind: check-finding
 
 FE_FONT_LOAD:
@@ -2442,7 +2442,7 @@ FE_FONT_LOAD:
   causes_vi:
     - "Vi phạm R464: phông được `next/font` tải lúc build và phục vụ từ origin của ứng dụng, chỉ khai ở một module thương hiệu."
     - "Policy có `default-src 'none'` mà không có `font-src`: trình duyệt chặn mọi tệp phông và vẽ trang bằng phông hệ thống, dù mã nguồn đúng."
-  nextStep_vi: "Bỏ URL Google Fonts và dùng `next/font/google` trong `modules/brand/font.ts`; ghi `subsets: [\"latin\", \"vietnamese\"]`; thêm `font-src 'self'` vào policy của trang (R464; contexts/project/brand.md PROJECT-BRAND-5)."
+  nextStep_vi: "Bỏ URL Google Fonts và dùng `next/font/google` trong `modules/brand/font.ts`; ghi `subsets: [\"latin\", \"vietnamese\"]`; thêm `font-src 'self'` vào policy của trang (R464; contexts/media/brand/typeface-module.yaml)."
   kind: check-finding
 
 FE_GLOBALS_NOT_ONE:
@@ -2451,7 +2451,7 @@ FE_GLOBALS_NOT_ONE:
   meaning_vi: "Dưới `src/` của ứng dụng có file `.css` ngoài `app/globals.css` và `modules/brand/brand.css` (ví dụ `site.css` của một route group), hoặc một file TypeScript import stylesheet khác `globals.css`."
   causes_vi:
     - "Vi phạm R446: ứng dụng nạp CSS qua đúng một cửa, `src/app/globals.css` (ngoại lệ duy nhất là stylesheet Fragment `*.fragment.css`), nên trang giới thiệu và ứng dụng dùng chung CSS toàn cục."
-  nextStep_vi: "Đưa token vào brand.css, phần bố cục vào tiện ích của Grammar, xóa stylesheet thừa và import duy nhất `globals.css` ở layout gốc (R446; contexts/code/fe/ui.md FE-CSS-4)."
+  nextStep_vi: "Đưa token vào brand.css, phần bố cục vào tiện ích của Grammar, xóa stylesheet thừa và import duy nhất `globals.css` ở layout gốc (R446; contexts/code/fe/ui/one-stylesheet.yaml)."
   kind: check-finding
 
 FE_GLOBALS_IMPORTS_MISSING:
@@ -2460,7 +2460,7 @@ FE_GLOBALS_IMPORTS_MISSING:
   meaning_vi: "Ứng dụng có cây route nhưng không có `src/app/globals.css`, hoặc globals không `@import` stylesheet `@starci/grammar/...` hay `modules/brand/brand.css`."
   causes_vi:
     - "Vi phạm R446: stylesheet toàn cục duy nhất mang CSS của Grammar và token thương hiệu của ứng dụng."
-  nextStep_vi: "Thêm `@import \"@starci/grammar/<family>.css\"` và `@import \"../modules/brand/brand.css\"` đúng thứ tự của FE-CSS-2 vào `globals.css` (R446; contexts/code/fe/ui.md FE-CSS-2, FE-CSS-4)."
+  nextStep_vi: "Thêm `@import \"@starci/grammar/<family>.css\"` và `@import \"../modules/brand/brand.css\"` đúng thứ tự vào `globals.css` (R446; contexts/code/fe/ui/globals-order.yaml, contexts/code/fe/ui/one-stylesheet.yaml)."
   kind: check-finding
 
 FE_STATE_PAGE_NOT_SHARED:
@@ -2469,7 +2469,7 @@ FE_STATE_PAGE_NOT_SHARED:
   meaning_vi: "Một `not-found.tsx`, `error.tsx`, `global-error.tsx` hay trang offline vẽ thành phần khác với các boundary cùng loại của front end."
   causes_vi:
     - "Vi phạm R447: mỗi trạng thái hệ thống (không tìm thấy, lỗi, offline) có MỘT thành phần trang dùng chung, mọi route group và ứng dụng đều render đúng thành phần đó."
-  nextStep_vi: "Nối boundary tới composite dùng chung (NotFoundNotice, ErrorNotice; GlobalErrorNotice bọc ErrorNotice) thay vì dựng trang riêng (R447; contexts/code/fe/ui.md FE-STATE-PAGES)."
+  nextStep_vi: "Nối boundary tới composite dùng chung (NotFoundNotice, ErrorNotice; GlobalErrorNotice bọc ErrorNotice) thay vì dựng trang riêng (R447; contexts/code/fe/ui/state-pages.yaml)."
   kind: check-finding
 
 FE_STATE_PAGE_GROUP_MISSING:
@@ -2478,7 +2478,7 @@ FE_STATE_PAGE_GROUP_MISSING:
   meaning_vi: "Một route group `(tên)` có trang hoặc layout nhưng không có `error.tsx` hay `not-found.tsx` ngay trong thư mục của nó."
   causes_vi:
     - "Vi phạm R447: mỗi route group có boundary riêng nối tới thành phần dùng chung, để lỗi hay địa chỉ không tồn tại trong group không rơi sang giao diện khác."
-  nextStep_vi: "Thêm `error.tsx` và `not-found.tsx` vào route group, mỗi file chỉ nối tới composite dùng chung (R447; contexts/code/fe/ui.md FE-STATE-PAGES)."
+  nextStep_vi: "Thêm `error.tsx` và `not-found.tsx` vào route group, mỗi file chỉ nối tới composite dùng chung (R447; contexts/code/fe/ui/state-pages.yaml)."
   kind: check-finding
 
 FE_NAVBAR_CLUSTER:
@@ -3107,7 +3107,7 @@ HFS_APP_GALLERY_DESIGN_MANIFEST:
   causes_vi:
     - "Vi phạm R395 (PROJECT-GALLERY-6): sổ thiết kế là nguồn duy nhất cho biết trang nào đã được chủ dự án duyệt, đã code và đã khớp; sổ hỏng thì không kiểm được gì."
     - "Sửa tay sai cú pháp, đặt tên trang khác với thư mục gallery/pages, hoặc đặt approvedAt cho trang chưa được duyệt."
-  nextStep_vi: "Sửa .starcistacks/canvas/design.json theo dạng trong contexts/project/gallery.md PROJECT-GALLERY-6: mỗi trang có status (drafted, approved, built, matches), board (link https), approvedAt ISO từ approved trở đi, shots 1440 và 390 là sha256 từ built trở đi."
+  nextStep_vi: "Sửa .starcistacks/canvas/design.json theo dạng trong contexts/media/canvas/manifest.yaml: mỗi trang có status (drafted, approved, built, matches), board (link https), approvedAt ISO từ approved trở đi, shots 1440 và 390 là sha256 từ built trở đi."
   kind: check-finding
 
 HFS_APP_GALLERY_DESIGN_PAGE_MISSING:
@@ -3405,7 +3405,7 @@ AUDIT_EXCEPTION_INVALID:
   meaning_vi: ".starcistacks/security/audit-exceptions.yaml không phải YAML, không phải danh sách, hoặc một mục sai dạng: advisory phải là một mã GHSA chính xác (không ký tự đại diện), package là tên npm chính xác, via là danh sách dependency trực tiếp không rỗng, reason và approvedBy không rỗng, approvedAt và expires là thời điểm ISO có múi giờ."
   causes_vi:
     - "Vi phạm PROJECT-LINT-5: mục thiếu khoá, thừa khoá, dùng ký tự đại diện hoặc thời điểm không có múi giờ."
-  nextStep_vi: "Sửa mục theo lược đồ trong contexts/project/lint.md (PROJECT-LINT-5) rồi chạy lại `starci app audit`."
+  nextStep_vi: "Sửa mục theo lược đồ trong contexts/lane/lint/audit-exception.yaml rồi chạy lại `starci app audit`."
   kind: check-finding
 
 AUDIT_EXCEPTION_EXPIRED:
@@ -4519,7 +4519,7 @@ HFS_STACKS_SHAPE:
 HFS_BRANCH_PROFILE_INVALID:
   title: "A branch profile lowers what it may not, or names the default branch"
   title_vi: "Một branch profile hạ gate không được hạ, hoặc khai nhánh mặc định"
-  meaning_vi: "Khối `branches` của .starcistacks/application-stacks.yaml chỉ được hạ các gate đánh bóng (lint, sonar, codecov) xuống report hoặc off, trên một nhánh mà contexts/checks/loosening.yaml branchProfiles cho phép; các gate an toàn (hfs, types, wiring, db, secrets, format, test) luôn chặn và nhánh mặc định (main) luôn chạy toàn bộ gate. Một khối bị từ chối không hạ gate nào: lần chạy dùng toàn bộ gate."
+  meaning_vi: "Khối `branches` của .starcistacks/application-stacks.yaml chỉ được hạ các gate đánh bóng (lint, sonar, codecov) xuống report hoặc off, trên một nhánh mà contexts/lane/data/loosening.yaml branchProfiles cho phép; các gate an toàn (hfs, types, wiring, db, secrets, format, test) luôn chặn và nhánh mặc định (main) luôn chạy toàn bộ gate. Một khối bị từ chối không hạ gate nào: lần chạy dùng toàn bộ gate."
   causes_vi:
     - "Vi phạm R378: khai profile cho main, master hoặc ci.github.defaultBranch."
     - "Vi phạm R378: đặt một gate an toàn thành report hoặc off, hoặc một nhánh hay gate mà policy không cho phép."
@@ -4771,7 +4771,7 @@ HFS_STARCIWORK_FORBIDDEN:
   causes_vi:
     - "Ứng dụng chưa được sửa theo cấu trúc mới sau khi nâng @starci/hfs"
     - "Nhánh cũ được gộp vào mang theo tệp trong thư mục cũ, hoặc máy còn sót tệp cục bộ ở đó"
-  nextStep_vi: "Tự sửa mã của ứng dụng: chuyển concepts/, brand/, master-plan.yaml sang .starcistacks/ giữ nguyên tên, prompts/ sang .starcistacks/writing/; bỏ workspace.yaml (hfs.json đã có tên dự án và các phía) và .gitignore; sửa mọi chỗ còn trỏ tới thư mục cũ rồi xoá thư mục. Danh sách từng tệp: contexts/project/work.md, mục The retired Work folder."
+  nextStep_vi: "Tự sửa mã của ứng dụng: chuyển concepts/, brand/, master-plan.yaml sang .starcistacks/ giữ nguyên tên, prompts/ sang .starcistacks/writing/; bỏ workspace.yaml (hfs.json đã có tên dự án và các phía) và .gitignore; sửa mọi chỗ còn trỏ tới thư mục cũ rồi xoá thư mục. Danh sách từng tệp: contexts/project/work/old-folder.yaml."
   kind: check-finding
 
 HFS_TEXT_CORRUPT:
@@ -6046,7 +6046,7 @@ HFS_BRAND_INVALID:
   causes_vi:
     - "Vi phạm R437 (PROJECT-BRAND-2): basePrompt là nơi duy nhất ghi khối mở đầu của mọi prompt ảnh và phiên bản của nó; hỏng thì không kiểm được ảnh nào còn mới."
     - "Sửa tay sai cú pháp, đặt version là chữ hoặc số thập phân, hoặc để text rỗng."
-  nextStep_vi: "Sửa trường mà thông báo nêu, theo bảng trong contexts/project/brand.md (PROJECT-BRAND-2)."
+  nextStep_vi: "Sửa trường mà thông báo nêu, theo bảng trong contexts/media/brand/shot-fields.yaml."
   kind: check-finding
 
 HFS_BRAND_PROMPT_INVALID:

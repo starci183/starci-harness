@@ -1,4 +1,4 @@
-// statics-outside.mts - R439: an app's media lives in statics/, never beside the code (contexts/project/statics.md PROJECT-STATICS-3). A tracked media file
+// statics-outside.mts - R439: an app's media lives in statics/, never beside the code (contexts/media/statics/media-beside-code.yaml). A tracked media file
 // (png jpg jpeg webp avif gif svg mp4 webm) under `fe/**/public/**` or `{fe,be}/**/src/**` is HFS_STATIC_ASSET_OUTSIDE_STATICS: move it to
 // statics/<area>/ and reference it by its staticsKey, so one folder holds every image, the project's own MinIO serves it, and a page never bundles it.
 // `fe/**/public/` may hold only the favicon, the app's own logo and the PWA/manifest icons (PUBLIC_ALLOWED, a fixed name pattern, no hfs.json allowlist);

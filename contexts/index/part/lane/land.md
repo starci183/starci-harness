@@ -14,3 +14,4 @@
 - Which verdicts can the CI of a landing have? `contexts/lane/land/verdict.yaml`
 - What does a harness lane do about the version of a package it changed? `contexts/lane/land/version-of-a-package.yaml`
 - Who waits for the CI of a landing? `contexts/lane/land/watch.yaml`
+- How does a change reach dev, from an open lane to its end? `contexts/lane/land/whole-way.yaml`

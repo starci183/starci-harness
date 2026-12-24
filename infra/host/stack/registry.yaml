@@ -4,7 +4,7 @@
 # `starci host up --stack starci` brings the whole stack up, idempotently.
 #
 # The local npm registry of this host: the Verdaccio that `starci npm publish-local --execute` publishes to and an app installs an
-# urgent package change from (contexts/authority/packages.md "The local registry"). Owned by infra/host/services.yaml (service local-registry);
+# urgent package change from (contexts/package/registry/route.yaml). Owned by infra/host/services.yaml (service local-registry);
 # `starci host up local-registry` runs it, `host down local-registry` stops it, never `down -v`. It is a file of its own so that
 # it starts without the secrets the SonarQube files read.
 #

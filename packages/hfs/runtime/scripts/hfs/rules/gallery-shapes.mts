@@ -1,4 +1,4 @@
-// gallery-shapes.mts - R395, the gallery by shape (contexts/project/gallery.md PROJECT-GALLERY-11): `gallery/shapes/{blocks,pages,layouts,overlays}/<Name>/shape.yaml` lists what a
+// gallery-shapes.mts - R395, the gallery by shape (contexts/media/shape/record.yaml): `gallery/shapes/{blocks,pages,layouts,overlays}/<Name>/shape.yaml` lists what a
 // thing is made of in each of its shapes. Loading is the skeleton of a shape and a failed read is a mark on the page: neither is a shape. The findings:
 //   HFS_APP_GALLERY_SHAPE_INVALID    a record is not YAML or not its shape, two of its shapes have the same parts, or a path or a screen it names does not exist (an error);
 //   HFS_APP_GALLERY_SHAPE_MISSING    a folder of `components/blocks` that no block record names in `source` or `with`; judged once the app keeps `gallery/shapes`, and localOnly:

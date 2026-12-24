@@ -75,7 +75,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "layout-two-axis": layoutTwoAxis,
 }
 
-defineFamilyRules(rules, "contexts/ui/composition.md#layout-5-one-axis-in-a-report-panes-in-a-workspace")
+defineFamilyRules(rules, "contexts/ui/structure/region/page-frame.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

@@ -1,8 +1,8 @@
 # The HFS rule catalog: one entry per rule, its finding code, its law in one sentence, the failure codes it reports and
 # the enforcers that judge it. The law states what must hold; the reason lives in the pattern that cites the rule
-# (contexts/code/<side>/*.md), the value in its owner (hfs/slots.yaml ruleParams or budgets, stack/pins.yaml,
+# (contexts/code/<side>/*.md), the value in its owner (hfs/slots.yaml ruleParams or budgets, package/stack/pins.yaml,
 # the grammar package). An enforcer marked `status: planned` is not built yet: `starci contexts anatomy` lists the rules judged only
-# by planned enforcers. A rule held by review is complete; nothing is owed, and a check is added only under CONTRIB-10.
+# by planned enforcers. A rule held by review is complete; nothing is owed, and a check is added only under update/rule/new-check.
 #
 # One condition, one rule, one engine (contexts/project/lint.md PROJECT-LINT-7). Every rule declares `covers: <engine>/<condition>`:
 # `code` when only the lint engines judge it (eslint-*, stylelint, the Grammar lint), `repo` when only hfs or the machine do, `quality`
@@ -155,7 +155,7 @@ rules:
     covers: repo/hfs-dep-version-skew
   - id: R15
     code: HFS_CANON_PIN_DRIFT
-    law: "Canon packages and frameworks the app's manifests declare (a docs site's own package.json aside, R452) match their pins (stack/pins.yaml): exactly, or, for the Grammar family and the two canons, an exact version inside their same-minor `range` (@starci/hfs stays exact); a pre-release meets a range only when the range names one."
+    law: "Canon packages and frameworks the app's manifests declare (a docs site's own package.json aside, R452) match their pins (package/stack/pins.yaml): exactly, or, for the Grammar family and the two canons, an exact version inside their same-minor `range` (@starci/hfs stays exact); a pre-release meets a range only when the range names one."
     failureCodes:
       - HFS_CANON_PIN_DRIFT
     enforcers:
@@ -1551,7 +1551,7 @@ rules:
     covers: repo/hfs-docker-entry
   - id: R190
     code: HFS_DOCKER_BASE_PIN
-    law: Every FROM of an app Dockerfile is a prior stage, the canon node base image (stack/pins.yaml) or a digest-pinned image.
+    law: Every FROM of an app Dockerfile is a prior stage, the canon node base image (package/stack/pins.yaml) or a digest-pinned image.
     failureCodes:
       - HFS_DOCKER_BASE_PIN
     enforcers:
@@ -1676,7 +1676,7 @@ rules:
     split: "eslint-fe no-server-action reads one source file; the machine server-action-forbidden reads the program's import graph."
   - id: R244
     code: FE_STACK_FORBIDDEN
-    law: A front end depends on no package that contexts/stack/fe.yaml forbids for a concern, writes no SWR middleware or viewer-cache binding of its own (they are @starci/next-data's), and avatar generation stays inside the Grammar.
+    law: A front end depends on no package that contexts/package/stack/fe.yaml forbids for a concern, writes no SWR middleware or viewer-cache binding of its own (they are @starci/next-data's), and avatar generation stays inside the Grammar.
     failureCodes:
       - FE_STACK_FORBIDDEN
     enforcers:
@@ -2068,7 +2068,7 @@ rules:
     covers: code/fe-copy-in-call
   - id: R288
     code: FE_STACK_UNLISTED
-    law: Every direct front-end dependency is listed in contexts/stack/fe.yaml or declared with a reason, and every product Next app declares the catalog's core packages.
+    law: Every direct front-end dependency is listed in contexts/package/stack/fe.yaml or declared with a reason, and every product Next app declares the catalog's core packages.
     failureCodes:
       - FE_STACK_UNLISTED
       - FE_STACK_CORE_MISSING
@@ -2707,7 +2707,7 @@ rules:
     covers: repo/be-flow-failure-swallowed
   - id: R378
     code: HFS_BRANCH_PROFILE_INVALID
-    law: "An app's branch profile (`branches` of .starcistacks/application-stacks.yaml) lowers only the polish gates lint, sonar and codecov, to report or off, on a branch, or a branch pattern (`ui/*`: a literal first segment, never release/, `*` any characters but `/`), contexts/checks/loosening.yaml branchProfiles allows; the safety gates hfs, types, wiring, db, secrets, format and test block on every branch, and the default branch (main, master or ci.github.defaultBranch) is never declared, by its name or by a pattern that matches it, and always runs the full gate, as does a pull request into it; a refused profile lowers nothing."
+    law: "An app's branch profile (`branches` of .starcistacks/application-stacks.yaml) lowers only the polish gates lint, sonar and codecov, to report or off, on a branch, or a branch pattern (`ui/*`: a literal first segment, never release/, `*` any characters but `/`), contexts/lane/data/loosening.yaml branchProfiles allows; the safety gates hfs, types, wiring, db, secrets, format and test block on every branch, and the default branch (main, master or ci.github.defaultBranch) is never declared, by its name or by a pattern that matches it, and always runs the full gate, as does a pull request into it; a refused profile lowers nothing."
     failureCodes:
       - HFS_BRANCH_PROFILE_INVALID
     enforcers:
@@ -3023,7 +3023,7 @@ rules:
     covers: repo/hfs-secret-target-missing
   - id: R430
     code: HFS_GATE_DECLARATION_INVALID
-    law: "An app's `gates` block (.starcistacks/application-stacks.yaml, PROJECT-LINT-4) switches off, for the whole app and every branch, any gate but the three that are the harness's own rules: `hfs`, `secrets` and `db` are never switched off, whatever the declaration says; every other id (lint, format, sonar, codecov, test, coverage, types, build, audit, wiring, checks, deps) may be, each as `{ run: off, reason }` with a mandatory reason and only where contexts/checks/loosening.yaml optionalGates lists it; an id that is no gate, a gate that is never switchable, a missing reason, a `run` other than off and a switched-off gate whose reader stays on (test needs coverage, codecov and sonar; lint needs sonar; coverage needs codecov) are HFS_GATE_DECLARATION_INVALID, and a refused block switches nothing off. One reader (readGateDeclarations, folded by activeProfile) serves `starci app check` in both envs, the managed hooks, the release gate (whose build rows always run) and the rendered CI, and every one reports an off gate as `off (declared: <reason>)`, never as passed."
+    law: "An app's `gates` block (.starcistacks/application-stacks.yaml, PROJECT-LINT-4) switches off, for the whole app and every branch, any gate but the three that are the harness's own rules: `hfs`, `secrets` and `db` are never switched off, whatever the declaration says; every other id (lint, format, sonar, codecov, test, coverage, types, build, audit, wiring, checks, deps) may be, each as `{ run: off, reason }` with a mandatory reason and only where contexts/lane/data/loosening.yaml optionalGates lists it; an id that is no gate, a gate that is never switchable, a missing reason, a `run` other than off and a switched-off gate whose reader stays on (test needs coverage, codecov and sonar; lint needs sonar; coverage needs codecov) are HFS_GATE_DECLARATION_INVALID, and a refused block switches nothing off. One reader (readGateDeclarations, folded by activeProfile) serves `starci app check` in both envs, the managed hooks, the release gate (whose build rows always run) and the rendered CI, and every one reports an off gate as `off (declared: <reason>)`, never as passed."
     failureCodes:
       - HFS_GATE_DECLARATION_INVALID
     enforcers:

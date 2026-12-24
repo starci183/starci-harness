@@ -6,7 +6,7 @@ answer: >-
 rows:
   - { when: a query, then: "`useSWR`" }
   - { when: an on-demand read, then: "`useSWRMutation`" }
-example: |
+data: |
   export const QUERY_KNOWLEDGE_SWR_KEY = "QUERY_KNOWLEDGE_SWR"
   export const useQueryKnowledgeSwr = () => {
       const key = useWorkspaceKey(QUERY_KNOWLEDGE_SWR_KEY, [])

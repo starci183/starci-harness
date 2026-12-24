@@ -1,4 +1,4 @@
-// cache-verify-verdict.mts - what a red cache verify says about the committed check cache, family by family (contexts/project/check-cache.md "The verify of the cache").
+// cache-verify-verdict.mts - what a red cache verify says about the committed check cache, family by family (contexts/lane/cache/verify.yaml).
 // Each shard of the managed cache-verify.yml (one `app check --env prod --fresh --gate <family>` job) writes `--verdict <file>` and uploads it as the artifact
 // `verify-verdict-<n>`, red or green. The release check reads, for the newest red run, the shard jobs (`gh run view --json jobs`) and every verdict, and decides:
 //   partial   every verdict is clean (its sha is the run's, no forged record, no record the fresh run rewrote) and every red shard is explained by a verdict that

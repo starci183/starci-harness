@@ -4,9 +4,9 @@
 #
 # This file is POLICY ONLY. The harness repository is public: no host, IP, port, user name or secret is ever written here or in
 # any tracked file. The inventory (one `<id>.yaml` and one sealed `<id>.enc.yaml` per server) lives in `inventory.dir`, which
-# .gitignore keeps out of git, and the secret scan refuses a tracked server file (contexts/checks/security.yaml `refusedPaths`).
+# .gitignore keeps out of git, and the secret scan refuses a tracked server file (contexts/lane/data/security.yaml `refusedPaths`).
 # A password is never accepted, stored or sent: every login is a key, and a key named like VPS_PASSWORD or ROOT_PASSWORD is
-# refused anywhere (contexts/checks/security.yaml `refusedKeys`).
+# refused anywhere (contexts/lane/data/security.yaml `refusedKeys`).
 schema: starci/vps
 # Where the private inventory lives: `dir` and `cloudflare` resolve under `.config/` (gitignored), while `example` is tracked under `.config.example/`.
 inventory:
@@ -73,7 +73,7 @@ bootstrap:
     banTimeMinutes: 60
   # Security updates install by themselves: unattended-upgrades on debian, dnf-automatic (security only) on rhel.
   autoUpdates: true
-# Docker Engine from download.docker.com at the version contexts/stack/pins.yaml `hosts.<pin>` holds.
+# Docker Engine from download.docker.com at the version contexts/package/stack/pins.yaml `hosts.<pin>` holds.
 docker:
   pin: docker-ce
   repository:
@@ -101,7 +101,7 @@ edge:
   stack: starci-edge
   proxy: {image: traefik, pin: traefik}
   resolver: cf
-# `vps up`: the one shared monitoring stack of a server (contexts/project/monitoring.md): Prometheus, Alertmanager, Grafana,
+# `vps up`: the one shared monitoring stack of a server (contexts/machine/monitoring/owner.yaml): Prometheus, Alertmanager, Grafana,
 # Loki, Alloy, node-exporter, cAdvisor and a read-only docker-socket-proxy, its files in infra/vps/monitor/. An app environment opts in with
 # `environments.<env>/<stack>.monitoring` of its .starcistacks/application-stacks.yaml: its scraped services join `network` with scrape labels.
 # Grafana answers on grafana-<id>.<domain> through the server's door (`vps domain add <id> grafana-<id> --to <stack>_grafana:3000`);
@@ -119,7 +119,7 @@ ci:
   # The attachable overlay network of the stack, which a build agent running on the same swarm joins.
   network: starci-ci
   components: vps/ci/components.yaml
-# `vps up|down|doctor|grant <id> --service <name>`: the opt-in shared services of a server (contexts/project/shared-services.md),
+# `vps up|down|doctor|grant <id> --service <name>`: the opt-in shared services of a server (contexts/machine/shared-services/server-choices.yaml),
 # one stack each, from the catalog `dir`/<name>/components.yaml (the embeddings server first). An app environment opts in with
 # `environments.<env>/<stack>.services` of its .starcistacks/application-stacks.yaml. `up` refuses a service that does not fit the server's measured
 # memory, CPUs and disk beside the other shared stacks that run; `capacity` is what it always leaves to the apps.
@@ -159,7 +159,7 @@ health:
   diskAlertPercent: 85
   memoryAlertPercent: 90
 # The GitHub Actions runners of a machine with the role ci (infra/roles.yaml `ci.gh-runners`, deployed by `starci vps up <name>`;
-# contexts/machine/runners/what.yaml, contexts/project/cicd.md "The runner"). The machine's own settings (`repos`, `count`,
+# contexts/machine/runners/what.yaml, contexts/release/runner/choose.yaml). The machine's own settings (`repos`, `count`,
 # `labels`) live in its settings.yaml entry (`starci vps set <name> --setting ci.gh-runners.repos=<owner>/<name>`). The runners may share a box with an
 # environment's stack because their user is never in the host's `docker` group: jobs talk to a rootless Docker of that user alone, every process of
 # the user runs in one systemd slice capped by `capacity`, and its home is a disk image of its own, so a job can neither reach the host's Docker
@@ -184,7 +184,7 @@ runner:
     version: 2.338.2
     url: https://github.com/actions/runner/releases/download/v2.338.2/actions-runner-linux-x64-2.338.2.tar.gz
     sha256: baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40
-  # What a job finds on PATH (contexts/project/cicd.md "What the app's own runner must have"): each command is installed from the family's
+  # What a job finds on PATH (contexts/release/runner/own-needs.yaml): each command is installed from the family's
   # package only when it is missing; `docker` is the rootless engine of the runner's user (`rootless` below), reached by DOCKER_HOST.
   tools:
     commands:
@@ -208,7 +208,7 @@ runner:
       url: https://nodejs.org/dist/v22.23.5/node-v22.23.5-linux-x64.tar.xz
       sha256: cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8
   # Docker in rootless mode for the runner's user (Docker's dockerd-rootless-setuptool.sh): docker-ce-rootless-extras at the engine pin
-  # (contexts/stack/pins.yaml hosts.docker-ce, from the repository `vps bootstrap` set up) and the family's user-namespace tools. Its data root
+  # (contexts/package/stack/pins.yaml hosts.docker-ce, from the repository `vps bootstrap` set up) and the family's user-namespace tools. Its data root
   # (~/.local/share/docker) lies on the runner's disk image. The box needs cgroup v2 and unprivileged user namespaces; a kernel that restricts
   # them (Ubuntu 24.04's kernel.apparmor_restrict_unprivileged_userns) is a host security setting the deploy names and never changes.
   rootless:

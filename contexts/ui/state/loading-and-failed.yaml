@@ -3,7 +3,7 @@ code: STATE-8
 rows:
 - when: it loads for the first time
   then: 'the same tree with the data missing: the page component drawn in skeleton mode, its known parts real (`ui/state/loading-real-parts`), the shapes from the
-    Grammar; an app draws no skeleton, no fake list and no row shape'
+    Grammar; an app draws no skeleton and no fake list; the one exception is a list whose placeholder rows it knows better (`ui/use/list-table/loading`)'
 - {when: it loads again, then: the content stays}
 - {when: one region failed, then: 'it fails in place: its `EmptyNotice isError` with a safe retry'}
 - {when: the whole route failed, then: 'the chrome and the page''s title stay, with one `EmptyNotice scope="page" isError`'}

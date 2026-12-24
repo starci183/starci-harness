@@ -1,4 +1,4 @@
-// desktop-side.mts - the desktop app a project declares (contexts/project/desktop.md PROJECT-DESKTOP-1): hfs.json `sides.desktop`
+// desktop-side.mts - the desktop app a project declares (contexts/project/desktop/declare.yaml): hfs.json `sides.desktop`
 //   "desktop": { "app": "web", "name": "NIVO", "identifier": "vn.nivo.app", "origin": "https://app.nivo.vn", "schemes": ["nivo"], "updater": { "pubkey": "...", "endpoint": "https://..." } }
 // wraps one front-end app in a Tauri v2 shell that loads the deployed origin (the remote-origin shell): the web app stays the only codebase, the shell
 // is the folder `desktop/` (desktop/src-tauri/, desktop/frontend/) and installs a native window, deep links and the updater around it.

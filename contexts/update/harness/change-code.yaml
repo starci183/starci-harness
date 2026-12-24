@@ -10,7 +10,7 @@ do:
   - "Ask who reads what you change: importers, the hooks and workflows that read an exit code or a json field, and older copies on this host (`update/rule/older-versions`). If an
     app can turn red, read `update/harness/change-rule` as well."
   - "Raise each package you changed in the lane's last commit: `package.json`, its lockfile, a `## <version>` section in its CHANGELOG that ends with `App follow-up:`, and its rows
-    in `contexts/stack/pins.yaml` and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`."
+    in `contexts/package/stack/pins.yaml` and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`."
   - "A file of `infra/` or an image pin describes running machines, and landing it applies nothing. Say in your report what still has to be applied, with `starci host up` on this
     machine or `starci vps up <id>` on a server. A chart follows `charts/README.md`, an image `images/README.md`."
   - A workflow runs for the first time after the push. Watch that run and repair it in the next commit (`harness/publish/red-ci`).

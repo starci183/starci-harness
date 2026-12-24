@@ -1,5 +1,5 @@
 // session.mts - the disk-backed CheckSession of `starci app check`. It decides per family whether a run is full or diff
-// (the rules of contexts/project/check-cache.md "When a run is full"), serves the trusted records of a folder, takes the records a family
+// (the rules of contexts/lane/cache/fresh.yaml), serves the trusted records of a folder, takes the records a family
 // replaces and writes them once on flush: one JSON Lines file per area, byte-stable, only the files whose bytes changed, each by a temp file and a rename.
 // A host run also journals (journal.mts): a family appends what it judges while it runs, `replace` journals the family's whole record set the moment the
 // family finishes, and the next run serves those entries like records when their fingerprint and content key still match, so a killed run loses only

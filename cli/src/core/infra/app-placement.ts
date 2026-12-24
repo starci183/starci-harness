@@ -27,7 +27,7 @@ export const REPO = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/
 /** A runner label: what a job's runs-on names beside self-hosted, linux and x64. */
 const LABEL = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 
-/** The labels config.sh adds by itself; a job asks them beside the custom ones (contexts/project/cicd.md "The runner"). */
+/** The labels config.sh adds by itself; a job asks them beside the custom ones (contexts/release/runner/choose.yaml). */
 export const BUILT_IN_LABELS: readonly string[] = ["self-hosted", "linux", "x64"]
 
 /** A repository admitted for runner registration or an app's placement request. */

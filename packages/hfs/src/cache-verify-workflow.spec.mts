@@ -1,6 +1,6 @@
 // cache-verify-workflow.spec.mts - the managed cache-verify.yml is sharded like ci.yml: one job per family (the lint family once per side), each
 // `app check --env prod --fresh --gate <family>`, and a verdict job. It runs nightly on the default branch and on dispatch on any branch, so a green run for a release
-// candidate's sha can clear the verify lock (contexts/project/check-cache.md "The nightly verify"). The managed file is what `renderTargets` renders.
+// candidate's sha can clear the verify lock (contexts/lane/cache/verify.yaml). The managed file is what `renderTargets` renders.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';

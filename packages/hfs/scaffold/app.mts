@@ -748,7 +748,7 @@ const said = (run: { status: number | null; stderr?: unknown; stdout?: unknown; 
   String(run.error?.message ?? run.stderr ?? run.stdout ?? '').trim().split(/\r?\n/u)[0] || `exit ${run.status ?? 'none'}`;
 
 /**
- * An app keeps `main` and `dev` and is worked on `dev` (contexts/project/branches.md PROJECT-BRANCH-1). The scaffold stages every file
+ * An app keeps `main` and `dev` and is worked on `dev` (contexts/lane/branch/app-branches.yaml). The scaffold stages every file
  * it wrote, records them as the first commit of `main` and checks out `dev` at it, so the first `starci app check` judges the whole app
  * (it reads the index) and the first push sends both branches at one commit. A step git refuses (no user.name or user.email, a signing
  * key it cannot reach) ends the settle there: the files stay staged on unborn `main` and the detail says what git answered.

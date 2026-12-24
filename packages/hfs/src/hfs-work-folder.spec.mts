@@ -38,10 +38,9 @@ test(`HFS_STARCIWORK_FORBIDDEN: the retired folder is one error that says where 
   const about = run(old, true).filter((finding) => String(finding.path).startsWith(LEGACY_WORK_DIR) || String(finding.message).includes(LEGACY_WORK_DIR));
   assert.deepEqual(about.map(({ code, path: file, level }) => ({ code, file, level })), [{ code: LEGACY_WORK_CODE, file: LEGACY_WORK_DIR, level: 'error' }]);
   const said = String(about[0]?.message);
-  for (const part of ['concepts/', 'brand/', 'master-plan.yaml', '.starcistacks/writing/', 'workspace.yaml', 'hfs.json', '.gitignore', 'contexts/project/work.md "The retired Work folder"']) assert.ok(said.includes(part), `${part}: ${said}`);
+  for (const part of ['concepts/', 'brand/', 'master-plan.yaml', '.starcistacks/writing/', 'workspace.yaml', 'hfs.json', '.gitignore', 'contexts/project/work/old-folder.yaml']) assert.ok(said.includes(part), `${part}: ${said}`);
   assert.doesNotMatch(said, /starci app|npm run|--execute/u, 'no command converts an app: its files are edited');
-  const page = fs.readFileSync(new URL('../../../contexts/project/work.md', import.meta.url), 'utf8');
-  assert.match(page, /^\*\*The retired Work folder\.\*\*/mu, 'the section the message points to exists');
+  assert.ok(fs.existsSync(new URL('../../../contexts/project/work/old-folder.yaml', import.meta.url)), 'the truth the message names exists');
 });
 
 test(`HFS_STARCIWORK_FORBIDDEN: a folder only on disk is the same one error, and an app without it has none`, (t) => {

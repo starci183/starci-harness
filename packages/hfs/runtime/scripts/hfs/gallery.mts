@@ -1,4 +1,4 @@
-// gallery.mts - the screenshot gallery every app carries (R395, contexts/project/gallery.md PROJECT-GALLERY-1 and PROJECT-GALLERY-2): the parameters the rule, the sync
+// gallery.mts - the screenshot gallery every app carries (R395, contexts/media/gallery/app.yaml and PROJECT-GALLERY-2): the parameters the rule, the sync
 // templates and the dev stack read from `ruleParams.gallery` of the slot manifest, and the one place the gallery port is derived from the project
 // base port (`environments.<env>/<stack>.local.basePort`, stack-base-port.mts): base + `portOffset`. Pure functions; nothing here touches the disk.
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';

@@ -10,7 +10,7 @@ import type { PackageAt, PackageBump } from "./batch-plan.js"
 /**
  * Raising the pins of a landing's version steps: the one helper every step that bumps a package version while landing runs (`lane batch`'s bump,
  * core/lane/batch.ts bumpOnce), so a bump never leaves an exact pin of the package behind. In the same commit as the bump:
- * - every row of the package in contexts/stack/pins.yaml and in each tracked canon-pins.yaml (hfs bundles one) takes the new version, its `range` `~<new>`;
+ * - every row of the package in contexts/package/stack/pins.yaml and in each tracked canon-pins.yaml (hfs bundles one) takes the new version, its `range` `~<new>`;
  * - every workspace manifest that pins it exactly and installs it from its folder (a local devDependency: gallery pins @starci/grammar) takes the
  *   new version, as does any exact pin a lane raised above the base; a pin a manifest installs from npm (the CLI's @starci/hfs) waits for npm (cli-follow);
  * - a published package whose manifest pin or pin data moved, and that the batch did not bump, steps once itself, and its own pins follow, to a fixpoint.
@@ -36,7 +36,7 @@ const BLOCK_FIELD = /^( {4}(?:version|range):[ \t]*)(['"]?)(~?)([^'"\s#]+)\2(.*)
 const FLOW_FIELD = /((?:version|range):[ \t]*)(['"]?)(~?)([^'"\s,}#]+)\2/gu
 
 /**
- * A pin data text (contexts/stack/pins.yaml in its one-line rows, a canon-pins.yaml in block rows) with the `version` of each bumped package set to its
+ * A pin data text (contexts/package/stack/pins.yaml in its one-line rows, a canon-pins.yaml in block rows) with the `version` of each bumped package set to its
  * new version and its `range` to `~<new>`, whatever the row held; quoting, comments and every other line kept. Pure.
  */
 export const pinDataRaised = (text: string, bumps: readonly PackageBump[]): string => {
@@ -113,7 +113,7 @@ export interface PinWrite {
 }
 
 /** Whether a tracked path is pin data the raise keeps equal to the versions: the stack pins, or any canon-pins.yaml outside node_modules. Pure. */
-export const isPinFile = (path: string): boolean => path === "contexts/stack/pins.yaml" || (path.endsWith("/canon-pins.yaml") && !path.split("/").includes("node_modules"))
+export const isPinFile = (path: string): boolean => path === "contexts/package/stack/pins.yaml" || (path.endsWith("/canon-pins.yaml") && !path.split("/").includes("node_modules"))
 
 /**
  * Raises the pins of `bumps` in the tree at `worktree` (its HEAD is `merged`, the land branch `base`): closes the bumps (`closeBumps`), then returns the

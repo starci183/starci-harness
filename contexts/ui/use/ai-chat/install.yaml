@@ -1,3 +1,4 @@
 ask: What does an app install and import for an assistant chat?
-answer: The library, an optional peer pinned in `contexts/stack/pins.yaml`, and `@starci/grammar/core/ext/chat.css` after the Grammar's own styles.
+answer: The library, an optional peer pinned in `contexts/package/stack/pins.yaml`, and `@starci/grammar/core/ext/chat.css` after the Grammar's own styles. No Vercel AI SDK, no styled package
+  of assistant-ui and no shadcn styles.
 held: [review]

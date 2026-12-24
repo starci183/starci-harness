@@ -1,4 +1,4 @@
-// screen-yaml.mts - the one structured file of a gallery screen (contexts/project/gallery.md PROJECT-GALLERY-8): `gallery/pages/<area>/<screen>/screen.yaml` replaces `explain.md`
+// screen-yaml.mts - the one structured file of a gallery screen (contexts/media/screen-record/fields.yaml): `gallery/pages/<area>/<screen>/screen.yaml` replaces `explain.md`
 // and `audit.json`. It holds the screen's identity (title, route, area, summary, code), the shot hashes, the sections (what each region shows and why), the options weighed
 // (`considered`) and the UI audit (`audit`: builder, auditor, rounds of the ten lenses: seven core, three content). Pure functions: the validator (HFS_APP_GALLERY_SCREEN_INVALID, the document and its
 // audit block alike), the reader that gives the older rules the explanation they already know, the skeleton and brief of `starci app uiaudit run`, the new cycle of
@@ -14,7 +14,7 @@ import { parseYaml, stringifyYaml } from '../../engine/yaml.mjs';
 import { EXPLAIN_FIELDS, hasOptionsSection, parseExplain, SHOT_WIDTHS, UNCLEAR_VALUE, type ExplainRegion, type Explanation } from './gallery-explain.mjs';
 
 export const SCREEN_FILE = 'screen.yaml';
-/** The schema a new screen.yaml is written in: every section names its place on the page (LAYOUT-7, contexts/ui/composition.md). */
+/** The schema a new screen.yaml is written in: every section names its place on the page (LAYOUT-7, contexts/ui/structure/fold/place-of-a-part.yaml). */
 export const SCREEN_SCHEMA = 2;
 /** The schema from before the places: still valid as it stands. */
 export const LEGACY_SCREEN_SCHEMA = 1;
@@ -24,7 +24,7 @@ export type Place = (typeof PLACES)[number];
 /** The most sections a schema 2 document places `open`, unless it states a `workspace` (the budget of LAYOUT-7). */
 export const MAX_OPEN = 4;
 /**
- * The seven core lenses of the UI audit, in order, then the three content lenses (t195, contexts/ui/content.md): a round has all ten. A round written before the content lenses
+ * The seven core lenses of the UI audit, in order, then the three content lenses (t195, contexts/ui/words/business-first.yaml): a round has all ten. A round written before the content lenses
  * existed carries the seven alone and stays valid; a round with any content lens carries all three. `starci audit run` writes all ten.
  */
 export const CORE_LENSES = ['order', 'layout', 'actionable', 'live', 'words', 'states', 'truth'] as const;
@@ -39,9 +39,9 @@ export const LENS_MEANING: Readonly<Record<Lens, string>> = Object.freeze({
   words: 'No mixed English or raw ids; one term per concept.',
   states: 'Empty, loading, error and no-permission states exist at 1440 and 390.',
   truth: 'The data is real, or marked "cần API".',
-  business: 'Which of the 2-3 owner questions in screen.yaml does each region answer (results, what needs me, who), in plain Vietnamese? A summary showing run counts, trigger kinds, provider keys, raw codes or step chains fails (contexts/ui/content.md).',
+  business: 'Which of the 2-3 owner questions in screen.yaml does each region answer (results, what needs me, who), in plain Vietnamese? A summary showing run counts, trigger kinds, provider keys, raw codes or step chains fails (contexts/ui/words/business-first.yaml).',
   'hand-composed': 'Is a known situation (contexts/ui/pick) built from primitives instead of its Grammar component: a summary card from Text and Stack, a hand-drawn status circle, an avatar row with no AvatarGroup?',
-  'tech-leak': 'Per the app audience (contexts/ui/content.md): a business app shows no raw error or refusal code, English engine text, internal id or jargon outside a collapsed "Chi tiết kỹ thuật"; a technical app puts the human sentence first.',
+  'tech-leak': 'Per the app audience (contexts/ui/words/audience.yaml): a business app shows no raw error or refusal code, English engine text, internal id or jargon outside a collapsed "Chi tiết kỹ thuật"; a technical app puts the human sentence first.',
 });
 /** The lenses a round carries: all ten, or the seven core ones for a round from before the content lenses. */
 export const lensesOf = (lenses: Readonly<Record<string, unknown>> | undefined): readonly Lens[] => (lenses !== undefined && CONTENT_LENSES.some((lens) => lens in lenses) ? LENSES : CORE_LENSES);
@@ -260,8 +260,8 @@ export function docProblems(value: unknown, id: string): string[] {
   else considered.forEach((entry, index) => { if (!plain(entry) || !text(entry['option']) || typeof entry['chosen'] !== 'boolean' || typeof entry['why'] !== 'string') problems.push(`considered[${index}] needs option, chosen (true or false) and why`); });
   if (!('audit' in value)) problems.push('audit is missing: null for a screen not audited yet (grandfathered)');
   if ('app' in value && !text(value['app'])) problems.push('app is not a front-end app name (the app that serves the route; omit it when one app does)');
-  // the owner's questions the screen answers (contexts/ui/content.md, t195): two or three plain sentences, read by the business lens
-  if ('questions' in value && !(strings(value['questions']) && (value['questions'] as string[]).length >= 2 && (value['questions'] as string[]).length <= 3 && (value['questions'] as string[]).every((question) => text(question)))) problems.push('questions is the 2 or 3 owner questions the screen answers, each a text (contexts/ui/content.md)');
+  // the owner's questions the screen answers (contexts/ui/words/business-first.yaml, t195): two or three plain sentences, read by the business lens
+  if ('questions' in value && !(strings(value['questions']) && (value['questions'] as string[]).length >= 2 && (value['questions'] as string[]).length <= 3 && (value['questions'] as string[]).every((question) => text(question)))) problems.push('questions is the 2 or 3 owner questions the screen answers, each a text (contexts/ui/words/business-first.yaml)');
   const known = new Set(['schema', 'screen', 'title', 'route', 'app', 'area', 'summary', 'questions', 'code', 'shots', 'sections', 'considered', 'audit', ...(placed ? ['workspace', 'form'] : [])]);
   const unknown = Object.keys(value).filter((key) => !known.has(key));
   if (unknown.length > 0) problems.push(`has the unknown key${unknown.length === 1 ? '' : 's'} ${unknown.join(', ')}`);
@@ -487,7 +487,7 @@ export function auditBrief({ id, folder, value, shotPaths, cropPaths = [], laws 
     '## The layout lens checklist (answer each item in the layout notes, on the crops)',
     ...LAYOUT_CHECKLIST.map((item) => `- ${item}`),
     '',
-    '## The place of each region (the layout lens reads every one, contexts/ui/composition.md LAYOUT-7)',
+    '## The place of each region (the layout lens reads every one, contexts/ui/structure/fold/place-of-a-part.yaml)',
     `Check on the shots that each region stands where its place says and that its why holds: what is wrong now or waiting on the reader is open, a closed row shows its answer, at most ${MAX_OPEN} regions are open unless the page is a workspace. A region on the shot that is not listed here is an open lens.`,
     ...placeLines(value),
     '',

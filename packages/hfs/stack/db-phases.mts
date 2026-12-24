@@ -1,5 +1,5 @@
 // db-phases.mts - the database steps a deploy takes from the urgent safety floor (urgent-floor.mts) into every deploy
-// (docs: contexts/project/cicd.md, Database migrations). One module owns the steps, so the urgent path and the
+// (docs: contexts/release/migration/shape.yaml). One module owns the steps, so the urgent path and the
 // automatic path run the same backup verification, test decrypt, migrate preview and first start, under the same codes:
 //   STACK_DEPLOY_BACKUP_FAILED, STACK_DEPLOY_BACKUP_UNVERIFIED, STACK_DEPLOY_BACKUP_DECRYPT_UNAVAILABLE, STACK_DEPLOY_BACKUP_DECRYPT_FAILED,
 //   STACK_DEPLOY_MIGRATE_PREVIEW_RED, STACK_DEPLOY_MIGRATE_FAILED (urgent: formerly STACK_URGENT_BACKUP_*, _DECRYPT_*, _MIGRATE_*).

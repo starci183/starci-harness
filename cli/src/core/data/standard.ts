@@ -7,7 +7,7 @@ import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { cliPackageName, packageVersion } from "../version.js"
 
 /**
- * `starci data standard init [--adapter]`: makes the folder a seed-standard copy repository (contexts/project/data.md PROJECT-STACKS-13)
+ * `starci data standard init [--adapter]`: makes the folder a seed-standard copy repository (contexts/project/data/seed-copies.yaml)
  * that cannot exist without its guard: `.gitattributes` (`* -text`, as the git driver of @starci/seed writes it), an empty plain
  * `manifest.json` (`starci/data-manifest`, exactly what the driver renders for no entry), the commit hook `.githooks/pre-commit` and the CI
  * workflow `.github/workflows/seed-standard.yml`, each running `starci app check --staged` (R400; R434), with `core.hooksPath` set to
@@ -16,7 +16,7 @@ import { cliPackageName, packageVersion } from "../version.js"
  * A file that exists is kept, never overwritten, and listed; `--force` rewrites the managed files.
  */
 
-/** The @starci/seed an adapter pins: the version whose git entry exports `renderStandard` and `runStandardAdapter` (contexts/stack/pins.yaml). */
+/** The @starci/seed an adapter pins: the version whose git entry exports `renderStandard` and `runStandardAdapter` (contexts/package/stack/pins.yaml). */
 export const SEED_PIN = "0.3.5"
 /** The commit hook and workflow paths R434 checks for, and the guard each runs. */
 export const STANDARD_HOOK = ".githooks/pre-commit"

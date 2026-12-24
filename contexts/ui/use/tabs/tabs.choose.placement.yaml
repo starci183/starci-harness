@@ -10,5 +10,5 @@ rows:
   when: they switch one section of a multi-section page
   then: the `filter` row of that `Section`; a period or mode toggle is its head `action`
 - {row: filter, when: they narrow one list inside a list pane, then: 'under its search field: `Tabs kind="filter"`'}
-held: [review, starci-grammar/page-tabs-in-header (page)]
+held: [review, 'starci-grammar/page-tabs-in-header (page): R324']
 see: [grammar/rule/go/tabs.layers]

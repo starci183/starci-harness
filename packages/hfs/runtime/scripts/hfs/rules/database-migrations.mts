@@ -807,7 +807,7 @@ const BE_SQL_SOURCE = /^be\/src\/.+\.(?:sql|entity)\.[cm]?tsx?$/;
 const RELEASE_TAG_GLOB = 'v*';
 
 /**
- * A contract migration must not ship in the same release as the code change it depends on (cicd.md, Database migrations). The deploy applies
+ * A contract migration must not ship in the same release as the code change it depends on (contexts/release/migration/shape.yaml). The deploy applies
  * a contract migration right after the accept, while the release it replaced is still the rollback target: if that release's code still names
  * the destroyed object, a rollback after the contract would run code against a schema that no longer has it. The check judges exactly that
  * with git: each contract migration that is new since the previous release tag (absent there) is read for the objects it destroys, and the

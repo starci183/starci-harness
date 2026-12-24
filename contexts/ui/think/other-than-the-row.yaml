@@ -1,0 +1,8 @@
+ask: May I take another component than the row of a choice names?
+free:
+  choose: the component
+  within:
+  - no row fits, or the reader needs another promise
+  - '`pick` says so, with the reason'
+held: [review]
+see: [ui/think/choose, ui/think/missing-capability]

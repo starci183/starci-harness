@@ -11,7 +11,7 @@ import type { PlanRow, PublishQuestions } from "../release/publish.js"
 
 /**
  * The version comparison of a harness lane, run by `lane gate` right after its merge and by the re-check of a landing whose branch moved
- * (contexts/authority/lanes.md "A harness lane"). The rule is the release train's own (publish.ts judgeVersions, the version step of judgePlan), asked before the
+ * (contexts/lane/check/harness-gate.yaml). The rule is the release train's own (publish.ts judgeVersions, the version step of judgePlan), asked before the
  * landing instead of after it, when one slip already blocks every release. What it adds is whose slip it is: a package the lane changed refuses, one that dev
  * already held unraised is a reminder, so one lane's slip never stops the others.
  */

@@ -24,7 +24,7 @@ interface PushedRef { localRef: string; localSha: string; remoteRef: string; rem
 export type RangeScan = (range: { cwd: string; from: string; to: string }) => ScanRangeResult;
 
 export const REFUSAL_CODE = 'RIGHTS_PUSH_NOT_RELEASE';
-/** contexts/project/branches.md PROJECT-BRANCH-1: main moves only to a commit on dev, dev always contains main, and a main push is judged on the commit it moves. */
+/** contexts/lane/branch/app-branches.yaml: main moves only to a commit on dev, dev always contains main, and a main push is judged on the commit it moves. */
 export const MAIN_NOT_ON_DEV = 'BRANCH_MAIN_NOT_ON_DEV';
 export const DEV_NOT_ON_MAIN = 'BRANCH_DEV_NOT_ON_MAIN';
 export const MAIN_NOT_CHECKED_OUT = 'BRANCH_MAIN_NOT_CHECKED_OUT';

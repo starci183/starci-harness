@@ -76,7 +76,7 @@ const DETECTORS: readonly Detector[] = [
         view: "code",
         pattern: new RegExp(String.raw`\bsonar\.(?:\w+\.)*${word("exclu", "sions")}\s*[=:]\s*(?!(?:\*\*\/)?(?:${NON_SOURCE_DIRS})\/\*\*(?:\s*,\s*(?:\*\*\/)?(?:${NON_SOURCE_DIRS})\/\*\*)*\s*$)`),
     },
-    // A test certificate is trusted through its client's `ca` (contexts/code/be/test.md BE-TEST-12), never by turning the check off.
+    // A test certificate is trusted through its client's `ca` (contexts/code/be/test/no-own-world.yaml), never by turning the check off.
     { marker: "tls-unverified", label: "TLS verification turned off for the process", kinds: [...CODE, ...SCRIPTS, "env"], view: "strings", pattern: TLS_SWITCH },
     { marker: "tls-unverified", label: "TLS verification turned off for a client", kinds: CODE, view: "strings", pattern: TLS_OPTION },
     { marker: "gate-widening", label: "a gate not waited for or not failing", kinds: [...SCRIPTS, "properties"], view: "code", pattern: /sonar\.qualitygate\.wait\s*=\s*false|\bfail_ci_if_error\s*:\s*false\b/ },

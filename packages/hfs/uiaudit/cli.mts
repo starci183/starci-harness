@@ -1,5 +1,5 @@
 // cli.mts - `starci app uiaudit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]`, `starci app uiaudit cycle <area>/<screen> --reason <why>`
-// (reached as `starci audit run|cycle`; contexts/project/gallery.md PROJECT-GALLERY-8). The harness itself never calls a model: `run` prepares the round (the shot hashes taken now, the next round written as a
+// (reached as `starci audit run|cycle`; contexts/media/screen-record/when-used.yaml). The harness itself never calls a model: `run` prepares the round (the shot hashes taken now, the next round written as a
 // skeleton of ten open lenses in the screen's screen.yaml) and prints the brief an auditor agent, a different agent from the builder, reads and fills. The rounds are evidence
 // for later fixes, never a gate: no check judges what the auditor wrote. `cycle` closes a cycle into `considered` and opens the next, the lawful way back
 // after round 4.
@@ -14,10 +14,10 @@ export const USAGE = 'usage: starci audit run <area>/<screen> [--builder <agent>
 
 /** The laws an auditor holds a screen to: where they live in the repository the harness serves. */
 const LAWS = [
-  'contexts/project/gallery.md PROJECT-GALLERY-7 (canvas first, the critique rounds) and PROJECT-GALLERY-8 (this audit, the seven core lenses and the three content lenses)', 'contexts/ui/content.md (business-first: the audience, the never-render list, the words map)',
-  'contexts/ui/composition.md LAYOUT-7 (the place of each region: open, a setting row, an accordion, a dialog, a drawer, its own page, or not drawn)',
+  'contexts/media/ui-change/applies-to.yaml (canvas first, the critique rounds) and PROJECT-GALLERY-8 (this audit, the seven core lenses and the three content lenses)', 'contexts/ui/words/business-first.yaml (business-first: the audience, the never-render list, the words map)',
+  'contexts/ui/structure/fold/place-of-a-part.yaml (the place of each region: open, a setting row, an accordion, a dialog, a drawer, its own page, or not drawn)',
   'contexts/grammar/law/ (the DNA laws of every grammar, one file each, named by its id) and the Grammar of the app (hfs.json sides.fe.grammar)',
-  'contexts/ui/README.md (which Grammar component, rank, step and state; no component the Grammar lacks: say "cần Grammar")',
+  'contexts/constraints/screen.yaml (which Grammar component, rank, step and state; no component the Grammar lacks: say "cần Grammar")',
   'the owner rules: one look per element, no segmented control for a value pick, BottomNav only in the compact slot, the console illustration rule, Vietnamese words with one term per concept',
 ];
 

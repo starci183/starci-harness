@@ -1,5 +1,5 @@
 {{header}}
-# The verify of the committed check cache (contexts/project/check-cache.md, "The verify of the cache"). The release check (`starci app check --release`) and every CI run reuse the warm cache; this
+# The verify of the committed check cache (contexts/lane/cache/verify.yaml). The release check (`starci app check --release`) and every CI run reuse the warm cache; this
 # workflow proves that trust. It is sharded the way ci.yml is: one job per family, each `starci app check --env prod --fresh --gate <family>` (the lint family once per
 # side), so no job takes the time of a whole fresh run. A job recomputes its family from scratch and fails when the committed records are not the ones it produced
 # (the `git status` step below; `app check` itself reports an unwarmed cache as info only); the verdict job is green only when every shard is. It runs every night on the default branch, and on dispatch on any branch for that
@@ -7,7 +7,7 @@
 # except that each shard also uploads its verdict (`--verdict`, the artifact verify-verdict-<n>, red or green): a run red only because some families' checks failed, with no forged
 # or rewritten record, lets the release check reuse every other family and run those fresh (packages/hfs/release/cache-verify-verdict.mts).
 # An app that builds images also gets the job image-verify beside the shards: it rebuilds one deployed image at random from its source, ignoring every reuse, and compares it with the
-# build the registry holds under that source's in-<key> tag (contexts/project/cicd.md, "Image source keys"). It is not a part of the verdict: a red one says a key misses an input.
+# build the registry holds under that source's in-<key> tag (contexts/release/image/reuse.yaml). It is not a part of the verdict: a red one says a key misses an input.
 name: cache verify
 
 on:

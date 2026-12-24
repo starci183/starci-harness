@@ -1,4 +1,4 @@
-ask: Does this product or service carry its logo, and which component draws it?
+ask: How is a product or service shown with its logo?
 look: [where the name stands, is its real logo known, how many logos stand together]
 rows:
   - row: sentence

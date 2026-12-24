@@ -6,7 +6,7 @@
 
 - Several actions stand together. How are they grouped? `contexts/ui/pick/act/action-group.choose.kind.yaml`
 - One press. What carries it? `contexts/ui/pick/act/button.choose.role.yaml`
-- Does the task need a layer over the page, and which one? `contexts/ui/pick/act/dialog-drawer.choose.role.yaml`
+- Which layer over the page does this task need, if any? `contexts/ui/pick/act/dialog-drawer.choose.role.yaml`
 - A small menu or bar floats over the page. What does it hang on? `contexts/ui/pick/act/menu.choose.anchor.yaml`
 - One thing has several commands. Which stay visible and which go behind "..."? `contexts/ui/pick/act/menu.choose.placement.yaml`
 
@@ -48,7 +48,7 @@
 - How does a lesson ask its question? `contexts/ui/pick/read/lesson.choose.question.yaml`
 - A word in the text needs explaining. Where does the explanation stand? `contexts/ui/pick/read/lesson.choose.terms.yaml`
 - The words arrive as markdown. Which renderer draws them? `contexts/ui/pick/read/markdown.choose.renderer.yaml`
-- What heads this content, and which frame does the page take? `contexts/ui/pick/read/page-header.choose.head.yaml`
+- What heads this content? `contexts/ui/pick/read/page-header.choose.head.yaml`
 - Words that come from somewhere else, or lines set apart. What shows them? `contexts/ui/pick/read/quote.choose.words.yaml`
 - The part only informs. What holds its content? `contexts/ui/pick/read/section.choose.body.yaml`
 - What is this run of words? `contexts/ui/pick/read/text.choose.role.yaml`
@@ -57,16 +57,16 @@
 ## recognise: the reader tells who or what it is: a person, a product, a kind, a picture
 
 - A brand kit shows a logo or a typeface, or an empty place where a logo will sit. Which box? `contexts/ui/pick/recognise/color-swatch.choose.specimen.yaml`
-- Does this product or service carry its logo, and which component draws it? `contexts/ui/pick/recognise/identity-mark.choose.logo.yaml`
+- How is a product or service shown with its logo? `contexts/ui/pick/recognise/identity-mark.choose.logo.yaml`
 - Which mark stands beside a name so the reader tells who or what it is? `contexts/ui/pick/recognise/identity-mark.choose.role.yaml`
 - A mark must also show how the thing is doing. What does it carry? `contexts/ui/pick/recognise/identity-mark.choose.status.yaml`
-- May drawn art stand here, and in which component? `contexts/ui/pick/recognise/illustration.choose.place.yaml`
+- Which component may carry drawn art here? `contexts/ui/pick/recognise/illustration.choose.place.yaml`
 
 ## scan: the reader looks through many things and opens one
 
-- Is this a card, and of which kind? `contexts/ui/pick/scan/card.choose.role.yaml`
+- Which kind of card is this, if it is one? `contexts/ui/pick/scan/card.choose.role.yaml`
 - Many things on one screen. What holds them? `contexts/ui/pick/scan/list-table.choose.role.yaml`
-- Does a list stand bare, in one white surface, in a card each, or as a table? `contexts/ui/pick/scan/list-table.choose.surface.yaml`
+- Does a list stand bare, in one surface, in a card each, or as a table? `contexts/ui/pick/scan/list-table.choose.surface.yaml`
 
 ## state: the reader learns how things stand: progress, a result, waiting, empty, failed
 

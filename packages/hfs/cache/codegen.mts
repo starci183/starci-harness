@@ -1,4 +1,4 @@
-// codegen.mts - the app's code generation that type programs read (contexts/project/check-cache.md, "Which step reuses what", the `prepare` step). The convention is the one
+// codegen.mts - the app's code generation that type programs read (contexts/lane/cache/what-is-reused.yaml, the `prepare` step). The convention is the one
 // every app command already uses (`npm run codegen`, as the dev and build scripts and the CI build steps run it): a root `package.json` script named `codegen`. Its outputs are
 // untracked (a gitignored `__generated__` folder), so a fresh tree has none and tsc would report every import of them. The `prepare` step runs it before any program is read (prepare.mts), skipping
 // it while its stamp (the tracked files it can read: `package.json`, the lockfile, `*.graphql`/`*.gql`, anything under a folder named `graphql`, `contracts`, `scripts`

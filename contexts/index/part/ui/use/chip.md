@@ -6,7 +6,7 @@
 - How does a `StatusDot` draw its state? `contexts/ui/use/chip/chip.choose.dot.yaml`
 - Which tone does a business status take? `contexts/ui/use/chip/chip.choose.tone.yaml`
 - What is a `Badge isDot` for? `contexts/ui/use/chip/dotted.yaml`
-- Which part has the shape of a pill, and what does each say? `contexts/ui/use/chip/job.yaml`
+- Which pill does a fact take? `contexts/ui/use/chip/job.yaml`
 - May an app put a dot before the words of a chip? `contexts/ui/use/chip/no-own-dot.yaml`
 - What does one chip say? `contexts/ui/use/chip/one-thing.yaml`
 - Which chip does the head of a page carry? `contexts/ui/use/chip/page-head.yaml`

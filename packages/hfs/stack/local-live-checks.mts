@@ -1,5 +1,5 @@
 // local-live-checks.mts - the checks of `starci app check --env local` that read the LIVE state of the dev environment and of the machine instead of
-// the tree (contexts/project/stacks.md PROJECT-STACKS-10, PROJECT-STACKS-11), so a green check means the running dev stack is sound, not only that its files are:
+// the tree (contexts/project/dev-stack/live-checks.yaml, PROJECT-STACKS-11), so a green check means the running dev stack is sound, not only that its files are:
 //   base-port-overlap    STACK_BASE_PORT_OVERLAP     the hundred of a dev environment's local.basePort overlaps another project the machine registries enrol
 //                                                    (stack/local-peers.mts, the doctor's `port range` row); a warning, report-only: the tree may be lawful
 //                                                    and either project may move, CI has no machine registry to compare (`--env prod` never asks), and the

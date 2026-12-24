@@ -146,7 +146,7 @@ export const buttonArrow: Rule.RuleModule = defineRule({
  * No typed arrow or check mark in ANY rendered text (`FE_NO_TYPED_ARROW`). In product source, JSX text, a string or template literal
  * rendered as a child (and the branches of a conditional), and a string attribute that is rendered text (`label`, `title`, `aria-label`,
  * `description`, ...) holding an arrow or a check or cross character is an error: direction is the Grammar's arrow or link icon, `Link`'s own
- * arrow or `Button endArrow`; a check or a cross is the Heroicons outline check or x through the Grammar (an `InlineStatus`, an `Icon`). i18n message values are JSON the lint does not read; the content concept (contexts/ui/content.md) holds them.
+ * arrow or `Button endArrow`; a check or a cross is the Heroicons outline check or x through the Grammar (an `InlineStatus`, an `Icon`). i18n message values are JSON the lint does not read; the content concept (contexts/ui/words/typed-marks.yaml) holds them.
  */
 export const noTypedArrow: Rule.RuleModule = defineRule({
   meta: {

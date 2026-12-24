@@ -8,14 +8,14 @@ rows:
   then: '`status`, one chip at most; what is normal takes none'
 - row: summary
   when: short neutral facts identifying the subject
-  then: '`meta`, one line; labelled facts are `DescriptionList`, a person or agent leads with `avatar`'
+  then: '`meta`, one line; labelled facts are `DescriptionList`, a person or agent leads with `avatar`, never a generic glyph'
 - {row: explanation, when: a sentence on what the page is for, then: '`description`, one line'}
 - row: command
   when: a command on the whole page
   then: '`actions`: one `primary`, the rest `border`, the overflow a `border` `IconButton` menu'
 - {row: views, when: the main area switches views, then: 'row 1 of `header.tabs`, never a `Tabs` first in the body'}
 - {row: sub-views, when: a filter inside the view of row 1, then: 'row 2: `{ kind: "filter", ... }`, `collapse` on a phone'}
-- {row: filters, when: filters that are not tabs and no row 2, then: '`header.toolbar`, usually one `PageToolbar` row'}
+- {row: filters, when: filters that are not tabs and no row 2, then: '`header.toolbar`, one `PageToolbar` row; never search, toggle and commands on rows of their own'}
 - {row: level-3, when: a third choice under row 2, then: 'a dropdown in row 2''s `end`, never a third row'}
 held:
 - review

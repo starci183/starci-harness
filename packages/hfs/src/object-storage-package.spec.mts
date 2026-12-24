@@ -30,7 +30,7 @@ test('the manifest gives @starci/object-storage to integrations/object-storage a
 
 test('the package depends on the S3 libraries at exactly the versions the stack pins', () => {
   const manifestOf = readJson(path.join(REPOSITORY, 'packages', 'object-storage', 'package.json'));
-  const stack = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'stack', 'pins.yaml'), 'utf8')).pins;
+  const stack = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'pins.yaml'), 'utf8')).pins;
   for (const name of ['@aws-sdk/client-s3', '@aws-sdk/s3-request-presigner']) assert.equal(manifestOf.dependencies[name], stack[name].version, name);
   assert.equal(stack['@starci/object-storage'].version, manifestOf.version);
 });

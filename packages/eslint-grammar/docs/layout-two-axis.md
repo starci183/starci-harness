@@ -1,6 +1,6 @@
 # Layout, one axis
 
-Law module: `layout-two-axis.ts`. Finding code: `FE_LAYOUT_TWO_AXIS`. Knowledge: `contexts/ui/composition.md#layout-5-one-axis-in-a-report-panes-in-a-workspace`.
+Law module: `layout-two-axis.ts`. Finding code: `FE_LAYOUT_TWO_AXIS`. Knowledge: `contexts/ui/structure/region/page-frame.yaml`.
 
 A report page (`Page` standard) stacks its card surfaces in ONE direction, a vertical column 24 apart. Cards stand side by side only as siblings of the same role and height (figure cells, short equal cards). A page with a persistent selection or navigation column, or a full-height chat or editor, is a workspace page (`Page chrome="panes"`): a grid of panes split by dividers whose side panes are white surfaces at full height, never cards. The page's `chrome` is the layout declaration, so one page has one frame type.
 
@@ -29,4 +29,4 @@ A Grammar `Grid` or `Cluster` is a finding when its rendered children are:
 <Cluster><SurfaceCard kind="tile" name="Mail" mark={mail} /><SurfaceCard kind="tile" name="Chat" mark={chat} /></Cluster>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

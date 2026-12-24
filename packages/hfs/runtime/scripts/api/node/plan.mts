@@ -1,4 +1,4 @@
-// plan.mts - the contract of a plan between @starci/hfs and the CLI that runs it (contexts/project/check-cache.md, "Orchestration"): the steps a verb hands over and what comes
+// plan.mts - the contract of a plan between @starci/hfs and the CLI that runs it (contexts/lane/app-check/run.yaml): the steps a verb hands over and what comes
 // back. The CLI's orchestrator takes these shapes as they are; the adapters of the families are in cache/steps.mts.
 import type { HeavyState } from './run-node.mjs';
 

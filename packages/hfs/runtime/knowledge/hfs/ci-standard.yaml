@@ -23,9 +23,9 @@ jobs: {required: [plan, fast, lint, test, coverage, build, verdict], pipeline: [
 deployJobPrefix: deploy-
 
 # One job per k3s unit a release deploys (deploy.auto, or deploy.dispatch actors) precedes the images on a release tag: its id starts with this prefix, it needs
-# the plan and calls the reusable k3s-deploy.yml with operation preflight, the images job needs it, and the verdict judges it (contexts/project/production.md
-# "Deploy targets": a cluster that cannot take the release fails the run before anything is built). A preflight or deploy job is left out for one reason only: the
-# plan job of this run asked `starci app stack cutover` and found the job's own unit pending its cutover (contexts/project/stacks.md PROJECT-STACKS-20).
+# the plan and calls the reusable k3s-deploy.yml with operation preflight, the images job needs it, and the verdict judges it (contexts/release/target/preflight.yaml:
+# a cluster that cannot take the release fails the run before anything is built). A preflight or deploy job is left out for one reason only: the
+# plan job of this run asked `starci app stack cutover` and found the job's own unit pending its cutover (contexts/project/cutover/cutover-pending.yaml).
 preflightJobPrefix: preflight-
 
 # The per-job settings the managed CI renders when .starcistacks/application-stacks.yaml ci.jobs leaves them out (ci.jobs.<job>.timeoutMinutes,

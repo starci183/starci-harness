@@ -1,6 +1,6 @@
 # A fold states its answer, stops at two levels and hides nothing that is wrong
 
-Law module: `fold-shape.ts`. Finding code: `FE_FOLD_SHAPE`. Knowledge: `contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest` (`contexts/ui/composition.md`, LAYOUT-7 "Show the decision, fold the rest").
+Law module: `fold-shape.ts`. Finding code: `FE_FOLD_SHAPE`. Knowledge: `contexts/ui/structure/fold/place-of-a-part.yaml`.
 
 Every rule below is an error in `grammarConfig`; none can be switched off or suppressed inline. There is no allowlist and no option.
 
@@ -48,4 +48,4 @@ The JSX of the file, and one step through a same-file `const`, component or help
 <Disclosure title="Đổi tên" body={<Form>{error && <Alert tone="negative" title={error} />}<Input label="Tên" /></Form>} />
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

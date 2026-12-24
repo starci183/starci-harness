@@ -1,5 +1,5 @@
-// project-sides.mts - R399: the sides a project declares (hfs.json `sides`, contexts/project/README.md PROJECT-1) agree with its tree and its
-// stack declaration (contexts/project/stacks.md PROJECT-STACKS-2), each way:
+// project-sides.mts - R399: the sides a project declares (hfs.json `sides`, contexts/project/shape/project.yaml) agree with its tree and its
+// stack declaration (contexts/project/stacks/sides.yaml), each way:
 //   HFS_SIDE_FOLDER_MISSING   a declared side (be, fe, packages) tracks no file under its folder;
 //   HFS_SIDE_UNDECLARED       a tracked folder be/, fe/ or packages/ belongs to a side hfs.json does not declare;
 //   STACKS_SIDES_UNDECLARED   .starcistacks/application-stacks.yaml states no `sides` (a warning: the field is how a reader of the stack

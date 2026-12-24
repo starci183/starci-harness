@@ -129,7 +129,7 @@ const longPages = (tree: TruthTree): TruthFinding[] =>
 const headless = (tree: TruthTree): TruthFinding[] => {
     const folders = new Set<string>()
     for (const truth of tree.truths) for (let at = folderOf(truth); at !== "."; at = posix.dirname(at)) folders.add(at)
-    return [...folders].filter((folder) => !tree.abouts.has(folder)).sort().map((folder) => finding("index", `${folder}/about.yaml`, "is not there: every folder says in `holds` what it holds, and the index shows that line"))
+    return [...folders].filter((folder) => !tree.abouts.has(folder)).sort((left, right) => left.localeCompare(right, "en")).map((folder) => finding("index", `${folder}/about.yaml`, "is not there: every folder says in `holds` what it holds, and the index shows that line"))
 }
 
 /** The needs that name no place, and the jobs that name none of the domains. */
