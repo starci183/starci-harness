@@ -21,7 +21,7 @@ See [LAYOUT-8](../../ui/composition.md#layout-8-words-stand-on-the-ground-a-surf
 | When | Then |
 | --- | --- |
 | a card inside a card, a dialog, a drawer or a popover; an `Inset`; a `Quote` | `--surface-secondary`, with no shadow |
-| an `Inset` or a `Quote` inside a card message, which is grey itself | `--surface` |
+| an `Inset`, a `Quote` or a `ReplyStrip` inside a card message, which is grey itself | `--surface` |
 
 **How does the main pane of a `PaneGrid` stand beside its neighbours?** ([core.look.ground.pane](look/ground.pane.yaml))
 The main pane (`main`, `room`, `thread`, `chat`) is the raised surface; so are the primary region of a `ResizableSplitPane` and the editor column of a `VaultFrame`.
@@ -184,12 +184,12 @@ The app's data picks the shape; a dot is drawn only in the bare list.
 
 | When | Then |
 | --- | --- |
-| a sentence each | separate white boxes at the item corner; chosen, a 2px ink edge and an ink check at the top end corner |
+| a sentence each | separate white boxes at the item corner, with a hairline `--border`; chosen, a 2px ink edge and an ink check at the top end corner |
 | a picture each | the same box with the picture at the field corner; chosen, the same edge and check |
 | two figures | the same box, centred, the amount at the `lg` step; chosen, the edge alone |
 | a logo beside a name | the same box, 48 high; chosen, the edge alone |
-| colours | the colour with a hairline on it; chosen, an ink ring round a gap |
-| two or three short words | muted words on a `--fill` pill, as wide as a phone; chosen, a raised white pill, `--segment` |
+| colours | the colour with a hairline on it, the reader's own a dashed ring until chosen; chosen, an ink ring round a gap |
+| two or three short words | muted words on a `--fill` pill, which takes the full width only on a phone; chosen, a raised white pill, `--segment` |
 
 See [select.choose.role](../../ui/pick/choose/select.role.yaml).
 
@@ -430,6 +430,8 @@ See [message-bubble.choose.part](../../ui/pick/talk/message-bubble.part.yaml).
 **What does a card message look like?** ([core.look.chat.card](look/chat.card.yaml))
 One soft `--default` fill, its key rows included; what stands out inside it is white: code, a button, an empty mark.
 
+See [core.look.ground.nested](look/ground.nested.yaml).
+
 **What does a `ChatFrame` stand on, and how do its zones part?** ([core.look.chat.frame](look/chat.frame.yaml))
 The ground of its host, or a raised surface when it stands alone, round on a phone too where the page keeps its inset. No line under the head or over the foot: the thread fades out at both ends.
 
@@ -447,7 +449,7 @@ See [ui/components/message-bubble.md#the-chat-frame](../../ui/components/message
 Pills with no edge, as the message toolbar has none; the reader's own keeps an accent edge.
 
 **How is a message that is answered or quoted drawn?** ([core.look.chat.quote](look/chat.quote.yaml))
-A `ReplyStrip` stands on `--fill` with its tone bar.
+A `ReplyStrip` stands on `--fill` with its tone bar; inside a card message its ground is by [`core.look.ground.nested`](look/ground.nested.yaml).
 
 **How do typing and a message that did not arrive look?** ([core.look.chat.status](look/chat.status.yaml))
 As Common draws `TypingDots` and `MessageStatus`.
