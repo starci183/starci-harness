@@ -36,11 +36,11 @@ const NAME = /^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*|R\d+|DNA(?:-[A-Z0-9]+)+)$/
 /** What is wrong with the way a truth answers. */
 const answerFault = ({ doc, kind }: Truth): string | undefined => {
     if (kind === "choice") return undefined
-    const ways = (["rows", "free", "do", "data"] as const).filter((way) => doc[way] !== undefined)
+    // a text in `data` is the thing itself, to copy: it stands beside the rows or steps that explain it
+    const ways = (["rows", "free", "do", "data"] as const).filter((way) => doc[way] !== undefined && !(way === "data" && typeof doc.data === "string" && (doc.rows ?? doc.do) !== undefined))
     if (ways.length > 1) return `answers by ${ways.map((way) => `\`${way}\``).join(" and ")}: a truth answers one question in one way, so split it`
     if (ways.length === 0 && doc.answer === undefined) return "answers nothing: write `answer`, `rows`, `free`, `do` or `data`"
-    if (doc.answer !== undefined && (ways[0] === "free" || ways[0] === "do")) return `has an \`answer\` beside \`${ways[0]}\`: the closed part is a truth of its own`
-    return doc.never !== undefined && doc.do === undefined ? "says `never` without `do`: what is forbidden for itself is an `answer`" : undefined
+    return doc.answer !== undefined && ways[0] === "free" ? "has an `answer` beside `free`: the closed part is a truth of its own, or a bound in `within`" : undefined
 }
 
 const formFindings = (tree: TruthTree): TruthFinding[] =>

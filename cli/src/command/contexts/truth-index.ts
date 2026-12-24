@@ -64,6 +64,23 @@ const head = (tree: TruthTree, domain: string): string[] => {
     return [`# ${domain}`, MARKER, ...(said === undefined ? [] : [`Holds ${said.holds}.${said.not === undefined ? "" : ` Not here: ${said.not}.`}`])]
 }
 
+/** The lines of a part, one a page; while they are too many, the folder with the most pages names them all in one line of its own. */
+const pageLines = (tree: TruthTree, domain: string, folders: readonly string[], room: number): string[] => {
+    const link = (folder: string, from: string): string => `[${folder.slice(from.length + 1)}](${posix.relative("index/part", `index/part/${folder}.md`)})`
+    const line = (folder: string): string => `- ${link(folder, domain)}${about(tree, folder)}`
+    const groups = new Map<string, readonly string[]>([...new Set(folders.map((folder) => posix.dirname(folder)))].map((parent) => [parent, folders.filter((folder) => posix.dirname(folder) === parent)]))
+    const joined = new Set<string>()
+    const count = (): number => folders.length - [...joined].reduce((sum, parent) => sum + (groups.get(parent)?.length ?? 0) - 1, 0)
+    const byMost = [...groups].filter(([parent]) => parent !== domain).sort(([, left], [, right]) => right.length - left.length)
+    for (const [parent] of byMost) if (count() > room) joined.add(parent)
+    return folders.flatMap((folder) => {
+        const parent = posix.dirname(folder)
+        const group = groups.get(parent) ?? []
+        if (!joined.has(parent)) return [line(folder)]
+        return group[0] === folder ? [`- ${parent.slice(domain.length + 1)}${about(tree, parent)}: ${group.map((one) => link(one, parent)).join(", ")}`] : []
+    })
+}
+
 /** The part of a domain and the pages of its folders. */
 const partPages = (tree: TruthTree, domain: string): IndexPage[] => {
     const truths = tree.truths.filter((truth) => truth.domain === domain)
@@ -71,9 +88,9 @@ const partPages = (tree: TruthTree, domain: string): IndexPage[] => {
     const own = truths.filter((truth) => folderOf(truth) === domain)
     const listed = childrenOf(domain, truths).flatMap((folder) => split(folder, truths.filter((truth) => isUnder(truth.file, folder))))
     const pageOf = (folder: string): string => `index/part/${folder}.md`
-    const line = ({ folder }: Listed): string => `- [${folder.slice(domain.length + 1)}](${posix.relative("index/part", pageOf(folder))})${about(tree, folder)}`
+    const shown = pageLines(tree, domain, listed.map((one) => one.folder), MAX_LINES.part - own.length)
     return [
-        page(partFile(domain), own.length + listed.length, MAX_LINES.part, [...head(tree, domain), ...(own.length === 0 ? [] : [own.map(lineOf).join("\n")]), listed.map(line).join("\n")]),
+        page(partFile(domain), own.length + shown.length, MAX_LINES.part, [...head(tree, domain), ...(own.length === 0 ? [] : [own.map(lineOf).join("\n")]), shown.join("\n")]),
         ...listed.map((one) => page(pageOf(one.folder), one.truths.length, MAX_LINES.folder, [`# ${one.folder}`, MARKER, ...lines(tree, one.folder, one.truths)])),
     ]
 }

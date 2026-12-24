@@ -37,7 +37,7 @@ const freedom = z.strictObject({ choose: words, within: z.union([words, wordList
 /** The steps of a procedure: a list, or a list for each part of it. */
 const steps = z.array(z.union([words, z.strictObject({ part: words, steps: wordList })])).min(1)
 
-/** The form of every truth. The gate holds what a schema cannot say: one question, one way to answer. */
+/** The form of every truth: `answer` may stand before `rows`, `do` or `data`, and `never` closes any of them. The gate holds what a schema cannot say: one question, one way to answer. */
 const truth = z.strictObject({
     ask: words,
     answer: words.optional(),
@@ -47,7 +47,6 @@ const truth = z.strictObject({
     do: steps.optional(),
     never: wordList.optional(),
     data: z.unknown().optional(),
-    example: z.union([words, z.strictObject({ lang: words, code: words })]).optional(),
     why: words.optional(),
     held: wordList.optional(),
     see: wordList.optional(),
@@ -61,7 +60,7 @@ const truth = z.strictObject({
 export type TruthDoc = Omit<z.infer<typeof truth>, "ask"> & { readonly ask?: string | undefined }
 
 /** A choice of a pick/ folder, as far as an index shows it; pick-files.ts holds its form. A family's answers to a shared choice ask nothing. */
-const choice = z.looseObject({ ask: words.optional() })
+const choice = z.looseObject({ ask: words.optional(), see: z.union([wordList, words.transform((one) => [one])]).optional() })
 
 const override = z.strictObject({ kind: z.enum(["slot", "style", "default", "role"]), target: words, reason: words, rule: words.optional(), status: z.literal("proposed").optional() })
 const wrapper = z.strictObject({ file: words, wraps: z.array(words), delegates: z.record(z.string(), wordList).optional(), overrides: z.array(override).min(1).optional() })
@@ -89,6 +88,9 @@ const DATA = {
         regions: z.array(z.strictObject({ region: words, place: words, why: words })).min(1).optional(),
     }),
 } as const
+
+/** The kinds code cannot do without: a page, a token or a vendor truth may also say something in words. */
+const MUST_HAVE_DATA: ReadonlySet<TruthKind> = new Set(["role", "law"])
 
 export type RoleData = z.infer<(typeof DATA)["role"]>
 export type LawData = z.infer<(typeof DATA)["law"]>
@@ -234,7 +236,8 @@ const takeFile = (into: Gathered, domain: Domain, file: string): void => {
     }
     const name = file.replace(/\.yaml$/, "")
     take(into, file, place.kind === "choice" ? (choice as unknown as z.ZodType<TruthDoc>) : truth, (doc, lines) => {
-        const data = hasData(place.kind) ? DATA[place.kind].safeParse(doc.data) : undefined
+        const wanted = hasData(place.kind) && (doc.data !== undefined || MUST_HAVE_DATA.has(place.kind))
+        const data = wanted && hasData(place.kind) ? DATA[place.kind].safeParse(doc.data) : undefined
         if (data?.success === false) into.faults.push({ file, detail: `data: ${issues(data.error)}` })
         else into.truths.push({ domain, ...place, kind: doc.do === undefined ? place.kind : "moment", name, short: posix.basename(name), file, lines, doc })
     })
