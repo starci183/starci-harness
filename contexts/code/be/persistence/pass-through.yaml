@@ -1,0 +1,4 @@
+ask: May a file run SQL that is not the app's own?
+answer: "Only when `sides.be.sqlPassThrough` of `hfs.json`, or the canon's list, names the file with a reason: the seed file, a read of a customer's
+  data source, the setup of an outside session. It passes a plain string to `.query(`, never a template or a `+`; its unit spec is exempt."
+held: [ "no-raw-sql: R334" ]

@@ -1,0 +1,17 @@
+code: BE-PERSISTENCE-19
+ask: What must a row-level policy prove?
+answer: For every role but the trusted application role it compares the row with the caller.
+rows:
+  - when: the caller
+    then: "`auth.uid()`, `auth.jwt()`, the claims of the request, or a transaction setting declared in `db.scopeSettings`, read with `current_setting` or
+      a SQL function that reads it"
+  - when: a declared setting
+    then: only in a policy whose roles are all declared in `db.scopeRoles` (`{ role, reason }`, made NOLOGIN, NOINHERIT and NOBYPASSRLS by a migration and
+      granted only to the application role), and only as `<owning column> = <setting>`, a column of `db.scopeColumns` (`workspace_id` by default)
+  - { when: "a constant, `IS NOT NULL`, `OR true`, a comparison with itself, a setting nobody declared", then: refused }
+  - when: the readonly role
+    then: "`for select to <db>_readonly using (true)` is allowed, written by the migration that makes the table; any other policy of it is judged like the
+      rest"
+why: Forced row-level security keeps a forgotten `WHERE` from reading the rows of somebody else.
+held: [ "db-policy-hardening: R256", "db-rls: R214", "db-app-role: R255" ]
+see: [ code/be/database/row-security ]

@@ -1,0 +1,17 @@
+code: BE-PERSISTENCE-10
+ask: Who opens a transaction, and how is it shared?
+answer: The domain service, with `this.entityManager.transaction(async (manager) => ...)`; inside only `manager` is used. A handler never does, and no
+  service or wrapper for transactions exists.
+data: |
+  return this.entityManager.transaction(async (manager) => {
+      const generation = await manager.save(manager.create(GenerationEntity, { workspaceId, kind, input }))
+      await this.queue.enqueueGenerate({ generationId: generation.id, workspaceId }, manager)
+      return { id: generation.id, status: "queued" }
+  })
+rows:
+  - when: a method may join the caller's transaction
+    then: "it takes the manager last, `manager: EntityManager = this.entityManager`"
+  - { when: "a method must never run alone, such as a queue producer", then: "it takes a required `tx: EntityManager`" }
+  - { when: a row must be locked, then: the pessimistic `lock` option of the read }
+why: One transaction for one scenario makes it possible to check that all of it happens or nothing.
+held: [ "no-outer-manager-in-transaction: R83", "em-injection-slots: R88" ]

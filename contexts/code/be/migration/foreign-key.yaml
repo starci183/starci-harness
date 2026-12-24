@@ -1,0 +1,10 @@
+ask: How is a foreign key named and indexed?
+rows:
+  - { when: it says only which table, then: "`<referenced table in the singular>_id`: `customer_id` to `customers`" }
+  - { when: it plays a role, then: "`<role>_<referenced table in the singular>_id`: `owner_user_id`" }
+  - when: the plural is irregular
+    then: "the app's map `db.singulars` of `hfs.json`: `{ \"people\": \"person\" }`; the regular ones follow a fixed rule on the last word (`categories`
+      category, `boxes` box)"
+  - { when: every foreign key, then: "has an index, a primary key or a unique constraint that starts with its columns" }
+why: Without the index every delete of the parent and every join becomes a scan.
+held: [ "db-key-shape: R431, reads only `db/migrations`; an index a later migration drops still counts" ]

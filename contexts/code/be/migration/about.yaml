@@ -1,0 +1,2 @@
+holds: "a change of the schema: the migration file, who applies it, keys, policies, dropping, one baseline"
+slots: [be.persistence, be.platform.database.entities]

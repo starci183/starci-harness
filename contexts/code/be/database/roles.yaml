@@ -1,0 +1,15 @@
+code: BE-PERSISTENCE-28
+ask: Which roles does a database have?
+answer: Its own four, named `<db>_<role>`; no two databases share one. They tell the job, and ownership sits on a role nobody signs in with, so
+  replacing a login never moves a table.
+rows:
+  - { when: "`<db>_owner`", then: NOLOGIN; owns the schemas and the tables }
+  - when: "`<db>_migrator`"
+    then: LOGIN, member of the owner; runs the migrations at deploy, each after `SET LOCAL ROLE <db>_owner`
+  - { when: "`<db>_app`", then: "LOGIN; data only (`select`, `insert`, `update`, `delete`, sequences), never a change of the schema" }
+  - { when: "`<db>_readonly`", then: "LOGIN; `select` only, for reports, support and a replica" }
+  - { when: "`<db>_cdc`, only when `databases.<name>.cdc` declares its tables", then: LOGIN and REPLICATION; reads exactly those }
+  - { when: the superuser `postgres`, then: bootstrap and backup only; no app and no deploy step connects as it }
+why: A bug or an injection can do only what its role can.
+held: [ "db-app-role: R255", "db-public-schema: R458" ]
+see: [ code/be/database/role-names, code/be/database/cdc, code/be/database/row-security ]

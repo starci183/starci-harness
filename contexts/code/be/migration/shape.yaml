@@ -1,0 +1,12 @@
+ask: Which rules does a migration file follow?
+rows:
+  - { when: its stamp, then: "later than every committed one, and unique" }
+  - when: its text
+    then: "parses as PostgreSQL and holds no transaction control: it is applied in one transaction with its history row"
+  - { when: its names, then: "written with their schema: `create table launch.queue`, `launch.touch()`" }
+  - { when: a secret or the password of a role, then: never }
+  - { when: an extension, then: "one of `ruleParams.db.extensions`: `code/be/database/extensions`" }
+  - { when: "`create role`, or a role of another database", then: never }
+  - { when: it is on the base already, then: it is never edited; a fix is a new migration }
+held: [ "db-migration-shape: R213", "db-config-ext: R259", "db-app-role: R255", "db-public-schema: R458" ]
+see: [ code/be/migration/drop, code/be/database/one-schema ]

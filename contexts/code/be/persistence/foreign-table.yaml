@@ -1,0 +1,10 @@
+code: BE-PERSISTENCE-9
+ask: How does a capability read a table that is not its own?
+answer: Never by a statement, a join or an entity call on it; the owner alone reads and writes it.
+rows:
+  - when: in the same database
+    then: a method of the owner's domain service, which takes the caller's manager when the read must share its transaction
+  - { when: "in another context, or for a shape of its own", then: a projection the reader owns }
+why: A foreign read ties the reader to a schema it does not review, so the owner can no longer change it alone.
+held: [ "sql-owner: R86", "review: a read of another capability's table inside one context" ]
+see: [ code/be/persistence/transaction, code/be/projections/writer ]

@@ -1,0 +1,9 @@
+ask: How is a table or a column dropped or changed in place?
+answer: In a migration named `*_contract_*`, after no code uses it any more; so also a rename, a changed type and a replaced constraint.
+rows:
+  - when: one migration must drop exact objects under another name
+    then: an entry of `db.destructiveRulings` names them, accepted only while the same proof finds nobody using them
+  - { when: something still reads the target, then: the drop waits in `db/pending/<name>/<kebab>.sql` }
+why: Old and new code run side by side while a release rolls out.
+held: [ "db-migration-destructive: R259", "db-migration-shape: R213" ]
+see: [ code/be/mechanism/choose ]

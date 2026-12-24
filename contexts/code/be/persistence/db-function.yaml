@@ -1,0 +1,11 @@
+ask: How is a database function called?
+answer: With `callDbFunction(manager, name, args)` of `platform/database`, never by a statement. It accepts only a listed name, quotes each part and
+  passes the arguments as numbered parameters.
+rows:
+  - when: a function of a migration or an extension
+    then: named with its schema (`public.job_claim`), listed in `sides.be.dbFunctions` with a reason or in the canon's `ruleParams.be.dbFunctions`, and
+      created by an active migration
+  - { when: a function of PostgreSQL the canon lists, then: named bare }
+  - { when: any other name, then: refused with `DATABASE_IDENTIFIER_REJECTED` }
+  - { when: an advisory lock or a notification, then: "`advisoryXactLock(manager, key)`, `notify(manager, channel, payload)`" }
+held: [ "no-raw-sql: R334", "no-interpolated-sql: R68", "db-function-created: R332, a listed function no migration creates" ]

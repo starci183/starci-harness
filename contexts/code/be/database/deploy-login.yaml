@@ -1,0 +1,13 @@
+ask: As which login do migrations run?
+answer: Always as `<db>_migrator`; `starci app db migrate` refuses any other (`DB_MIGRATE_ROLE`). The superuser only prepares.
+rows:
+  - when: on a developer's machine
+    then: "`starci app stack up` prepares and migrates; the app connects as `<db>_app`, with passwords derived for each role"
+  - { when: on Swarm, then: "`stack deploy` prepares as the container's own superuser, then migrates over its loopback" }
+  - when: on Helm, or on a database outside
+    then: a hook job of lower weight than the migrate job runs `starci app db bootstrap --db-url-env <SUPERUSER_URL_ENV> --database <a>,<b> --execute`
+      with the ops `cli` image and `STARCI_DB_ARMED=1`; never SQL written by hand
+  - when: databases lie on several servers
+    then: the job selects those of its server; the verb refuses a selection it cannot prove (`DB_BOOTSTRAP_SELECTION`, `DB_BOOTSTRAP_SERVER`)
+held: [ "review: the harness holds it when the verb runs" ]
+see: [ code/be/database/bootstrap, code/be/database/helm-passwords ]

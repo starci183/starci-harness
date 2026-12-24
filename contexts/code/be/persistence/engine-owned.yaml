@@ -1,0 +1,7 @@
+ask: Which tables need no entity file?
+answer: "Those of an engine that `sides.be.engineOwned` of `hfs.json` declares, `{ capability, tables, partitionsOf, views, manifest }`: that
+  capability owns the base tables, every partition `<partitionsOf>_<entity>` and every view of `views`, all made by generated migrations. Its own
+  `EntitySchema`s and typed views reach them, and `starci app db drift` compares them with the engine's manifest."
+rows:
+  - { when: "another capability maps one with `@Entity`, or names one in SQL", then: refused }
+held: [ "schema-owner: R35", "sql-owner: R86", "db-drift: R333" ]

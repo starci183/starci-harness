@@ -1,0 +1,11 @@
+code: BE-PERSISTENCE-20
+ask: Which key does a table have?
+answer: "`id uuid primary key default gen_random_uuid()`."
+rows:
+  - when: it has a natural key, such as the source and event of a claim
+    then: a unique constraint beside `id`, which `on conflict (<its columns>)` names
+  - { when: it extends a row of another table, then: "it shares that key: its `id` references the row" }
+  - when: a package or a natural key fixes its key
+    then: list it in `db.keyExceptions` of `hfs.json`, `{ table, reason }`; its indexes are still judged
+why: With one shape every reader and every generated query can join without looking the table up.
+held: [ "db-key-shape: R431" ]

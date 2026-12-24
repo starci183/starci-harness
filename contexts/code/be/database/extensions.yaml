@@ -1,0 +1,8 @@
+ask: How does a database get an extension?
+rows:
+  - when: it needs a superuser (`vector`, `pgmq`, `pg_cron`)
+    then: list it in `databases.<name>.extensions` of `hfs.json`; the bootstrap makes it in the schema `extensions` before any migration, and a migration
+      may name it again
+  - { when: "it is a trusted one (`pgcrypto`, `pg_trgm`, `uuid-ossp`, `unaccent`)", then: a migration may make it }
+  - { when: any other, then: "refused: `DB_EXTENSION_ALLOWED`" }
+held: [ "db-config-ext: R259" ]

@@ -1,0 +1,8 @@
+ask: May an app use other names for its roles?
+answer: Yes, declared in `hfs.json` and never guessed. The default is `{db}_{kind}`, dashes as underscores.
+rows:
+  - { when: another pattern, then: "`db.rolePattern`, with `{db}` and `{kind}` once each" }
+  - { when: one role has a name of its own, then: '`databases.<name>.roles`, such as `{ "app": "billing_be" }`' }
+  - when: every name
+    then: lower case, distinct, for one database only, never `postgres`, `public`, `pg_*` or a role of the platform
+held: [ "db-app-role: R255", "review: hfs.json refuses `db.appRole` and names the key that replaced it" ]

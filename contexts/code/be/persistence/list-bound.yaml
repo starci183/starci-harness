@@ -1,0 +1,9 @@
+ask: How is a list from the database bounded?
+answer: Every read of many rows has a limit, a literal or a clamped parameter; the bounds are constants of `platform/database`.
+rows:
+  - { when: "it filters on a unique key, or only aggregates", then: no limit needed }
+  - when: rows are needed for each element of a list
+    then: read them at once by all keys and look them up; never one read in each round of a loop
+why: A read without a bound turns a growing table into an outage.
+held: [ "query-needs-limit: R69", "no-query-in-loop: R77" ]
+see: [ code/be/api-auth/page ]

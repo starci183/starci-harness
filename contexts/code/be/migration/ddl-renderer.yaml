@@ -1,0 +1,5 @@
+ask: May code write a statement that changes the schema?
+answer: "Only a renderer that `sides.be.ddlRenderers` of `hfs.json` declares, `{ path, reason }`, a file of a root package: it returns text, the cli
+  (`cli entities plan --write`) writes it as a new migration, and nothing runs it. The file imports no database client and calls no `.query`,
+  `.execute`, `.raw` or `.unsafe`; only the cli and the root packages import what it declares."
+held: [ "no-runtime-schema: R34" ]

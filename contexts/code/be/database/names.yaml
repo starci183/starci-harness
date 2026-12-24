@@ -1,0 +1,12 @@
+code: BE-PERSISTENCE-27
+ask: How does an app name its databases?
+answer: In `databases` of `hfs.json`, each with its schema and the apps that connect to it. There is no default database, and none is called `primary`.
+data:
+  lang: jsonc
+  code: |
+    "databases": {
+      "core":      { "schema": "public",    "apps": ["api", "mcp"] },
+      "licensing": { "schema": "licensing", "apps": ["license"] }
+    }
+held: [ "databases: R454" ]
+see: [ code/be/database/env-keys, code/be/database/one-schema ]

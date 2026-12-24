@@ -1,0 +1,6 @@
+ask: How does a change-data-capture reader get in?
+answer: "`databases.<name>.cdc: { \"tables\": [...] }` of `hfs.json` makes `<db>_cdc`, which may read exactly the declared tables, never by a default
+  right; a later table is unseen until it is declared. The publication stays the owner's, made by a migration. On a developer's machine compose gets
+  `<NAME>_CDC_USER` and `<NAME>_CDC_PASSWORD`."
+held: [ review ]
+see: [ code/be/database/roles ]
