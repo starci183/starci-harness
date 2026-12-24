@@ -137,7 +137,7 @@ services:
     install:
       kind: none
     requires: [docker]
-  # The host's embedding model, published as https://embed.starci.org for any app (contexts/harness/host.md "Host services").
+  # The host's embedding model, published as https://embed.starci.org for any app (contexts/machine/host-stack/what.yaml).
   # The model runs in the native Ollama of the host, never in a container (its GPU works natively; Docker Desktop's GPU passthrough
   # on Windows/WSL is fragile; the model is already pulled there); the gate and the tunnel are containers of the stack
   # (infra/host/stack/embeddings.yaml). `embeddings-gate` and `embeddings-tunnel` are up when they refuse a call without the token,

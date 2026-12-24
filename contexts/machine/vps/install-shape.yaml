@@ -1,0 +1,18 @@
+ask: What does a server's install file look like?
+data:
+  lang: yaml
+  code: |
+    schema: starci/vps-install
+    resources:
+      cpuThreads: 32
+      memoryGiB: 64
+      reserve: {cpus: 4, memoryGiB: 8, diskGiB: 40}
+    k3ses: true
+    platforms:
+      swarm: {kind: docker, swarm: true}
+      pool: {kind: libvirt}
+      ops: {kind: k3s, on: pool, size: {vcpu: 4, memoryGiB: 8, diskGiB: 80}}
+    addons:
+      metrics: {on: swarm, use: monitor, components: [prometheus, grafana], limits: {cpus: 2, memoryGiB: 4}}
+      manager: {on: ops, use: rancher, limits: {cpus: 2, memoryGiB: 3}}
+held: [cli/src/core/host-config]

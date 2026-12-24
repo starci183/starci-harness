@@ -8,7 +8,5 @@ rows:
   - when: every other refusal
     then: it throws the error of its capability with a code; never `new Error`, an HTTP exception of the framework, or an error of the platform out of a
       domain
-example: |
-  throw new OrdersError({ code: OrdersErrorCode.NotShippable })
 why: One throw for each refusal keeps a service short, and a union is worth its weight only where code reads it.
 held: [ "throw-domain-error: R38", "review: the choice between a throw and an Outcome" ]

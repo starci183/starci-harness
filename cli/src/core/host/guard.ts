@@ -39,7 +39,7 @@ const hookInput = (fallbackCwd: string): { command: string; cwd: string; file: s
 }
 
 /**
- * `starci host guard <command...>`: judges a shell command line before it runs (contexts/harness/host.md "Dependencies through a link"):
+ * `starci host guard <command...>`: judges a shell command line before it runs (contexts/machine/computer/linked-install.yaml):
  * every npm, pnpm or yarn command of it that writes a node_modules, chained, backgrounded or wrapped, is refused when its target's
  * node_modules is a junction or symlink, or a real folder another worktree links to. With `--hook` it reads a host's pre-tool hook input
  * on stdin and answers with the host's deny decision, so every agent host runs the same guard. A hook input
@@ -65,7 +65,7 @@ export const hostGuardVerb = defineVerb({
         if (flags.hook) {
             const said = edit === undefined ? undefined : sayTruths(edit)
             const named = said === undefined ? {} : { hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: said } }
-            const decision = refusals.length === 0 ? named : { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `starci host guard (contexts/harness/host.md): ${reason}` } }
+            const decision = refusals.length === 0 ? named : { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `starci host guard (contexts/machine/host-stack/what.yaml): ${reason}` } }
             return Promise.resolve({ data, message: JSON.stringify(decision) })
         }
         return Promise.resolve({ data, message: refusals.length === 0 ? "allow: no command writes node_modules through a link" : `deny\n${reason}`, ...(refusals.length === 0 ? {} : { exitCode: 1 }) })

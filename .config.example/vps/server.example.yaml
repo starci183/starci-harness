@@ -1,6 +1,6 @@
 # A managed server, by example: tracked at .config.example/vps/server.example.yaml. A real server is `.config/vps/servers/<id>.yaml`, written by
 # `starci vps add <id>`, and its keys are `.config/vps/servers/<id>.enc.yaml` (sops+age, the owner key): both are gitignored under `.config/`,
-# because this repository is public (contexts/harness/managed-vps.md). Every value below is a placeholder from the documentation ranges.
+# because this repository is public (contexts/machine/server.yaml). Every value below is a placeholder from the documentation ranges.
 schema: starci/vps-server
 id: example
 host: 203.0.113.10

@@ -11,4 +11,4 @@ rows:
 why: An event inside one transaction makes a chain that can fail halfway out of one decision, and an external call in a request ties the user's wait
   to a provider.
 held: [ "outbox-write-tx: R152", "no-external-call-in-transaction: R82", "review: direct calls inside one context" ]
-see: [ code/be/queues/producer, BE-REALTIME-2, BE-EVENT-BUS-3, code/be/mechanism/choose ]
+see: [ code/be/queues/producer, code/be/realtime/door, BE-EVENT-BUS-3, code/be/mechanism/choose ]

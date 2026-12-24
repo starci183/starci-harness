@@ -1,0 +1,7 @@
+ask: How is the fleet's access kept apart from a project's?
+rows:
+  - { when: "the managed fleet", then: "`infra/vps/policy.yaml`, the template `.config.example/vps/server.example.yaml` and the gitignored `.config/vps/servers/`: each server's login, pinned host keys and facts; used by the owner through `starci vps`" }
+  - { when: "a project's deploy access", then: "`secrets/vps.enc.yaml` of one deploy user per unit (`deploy-<project>-<env>-<stack>`, docker group, no sudo, no password), used by its `stack deploy`" }
+why: A project can deploy, not administer; one project's key never opens another's user.
+held: [review]
+see: [project/secrets/sealed-form]

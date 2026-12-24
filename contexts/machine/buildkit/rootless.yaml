@@ -1,0 +1,6 @@
+ask: May BuildKit run privileged?
+answer: >-
+  Never: rootless as uid 1000, no socket, host PID, IPC or network. If the kernel cannot run it rootless the step stops with the reason; a privileged
+  fallback is only an owner decision. The render refuses the same (`BUILDKIT_RENDER_UNSAFE`).
+held: [BUILDKIT_RENDER_UNSAFE]
+paths: ['infra/vps/services/buildkit/**']

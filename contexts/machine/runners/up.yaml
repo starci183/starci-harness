@@ -1,0 +1,8 @@
+ask: How are runners put on a machine?
+do:
+  - "`starci vps set <name> --roles +ci` (`-ci.jenkins` keeps the runners alone)."
+  - "`starci vps set <name> --setting ci.gh-runners.repos=<owner>/<name>` (`count`, `labels` have defaults)."
+  - "`starci host doctor --host <name>`; nothing deploys while no repository is set."
+  - "`starci vps up <name> --execute`."
+  - "`starci host doctor --host <name>`: GitHub lists each `<name>-<n>` online with `self-hosted, linux, x64` and the labels."
+held: [review]

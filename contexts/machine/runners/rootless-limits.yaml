@@ -1,0 +1,5 @@
+ask: What can a job not do on a rootless runner?
+answer: >-
+  Bind ports under 1024, register QEMU for another architecture or gain more than its user's namespace from `--privileged`. Images build with buildx
+  for linux/amd64; a bigger build goes to the remote BuildKit (`ci.imageBuilder: remote`), another architecture to a hosted runner.
+held: [review]

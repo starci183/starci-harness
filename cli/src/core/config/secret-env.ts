@@ -6,7 +6,7 @@ import { loadPolicy, locateContexts } from "./policy.js"
 
 /**
  * The host secret file of a harness root: `.config/secret.env`, beside settings.yaml in the root's private, git-ignored `.config/`
- * (contexts/harness/host.md "Host settings"). The one place; no other path is read. `.config.example/secret.env.example` names its keys.
+ * (contexts/machine/settings/files.yaml). The one place; no other path is read. `.config.example/secret.env.example` names its keys.
  */
 export const secretEnvIn = (root: string): string => join(root, ".config", "secret.env")
 

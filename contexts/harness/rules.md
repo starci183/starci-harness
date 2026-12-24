@@ -34,7 +34,7 @@ These hold for every role and every task. A rule with a gate names it; the other
    never released past.
    Not a routine release, and still the owner's: an hfs exception ([contexts/project/lint.md](../project/lint.md)), a
    major change of the manifest ([contexts/hfs/README.md](../hfs/README.md)), `--execute` on a managed VPS that serves
-   customers ([managed-vps.md](managed-vps.md)), restoring data or rolling back over a data loss window
+   customers (`contexts/machine/server.yaml`), restoring data or rolling back over a data loss window
    ([contexts/project/cicd.md](../project/cicd.md)), and `release publish --execute` from a workstation (CI publishes;
    the workstation is only the fallback).
 6. **No examples.** The harness ships no example apps and no `examples/` tree. A behaviour is proved by its

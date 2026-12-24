@@ -1,0 +1,5 @@
+ask: What is ci.gh-runners?
+answer: >-
+  A service of role `ci`, on by default, running GitHub Actions runners as systemd user units (not a Swarm stack, not containers, which would need
+  a Docker socket). Policy `infra/vps/policy.yaml` `runner`; code `cli/src/core/host/runners.ts` and `core/infra/runner.ts`.
+held: [cli/src/core/host/runners.ts]

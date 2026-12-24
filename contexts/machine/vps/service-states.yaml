@@ -1,0 +1,9 @@
+ask: Which states does host doctor give a service?
+rows:
+  - { when: "`running`", then: "its stack or compose project runs" }
+  - { when: "`adopted`", then: "it runs under another name, found by its image; recorded in settings.yaml, image drift reported only" }
+  - { when: "`partial`", then: "a monitoring stack that runs without a component" }
+  - { when: "`missing`", then: "it does not run" }
+  - { when: "`unsupported`", then: "no placement for this kind of machine" }
+  - { when: "`unbuilt`", then: "a host-compose service whose definition is not built" }
+held: [cli/src/core/infra]

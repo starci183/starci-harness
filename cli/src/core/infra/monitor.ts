@@ -22,7 +22,7 @@ import { shellQuote } from "./ssh.js"
  * pipeline each component adds), names every config and secret by its content's hash, and prints the memory budget of what runs.
  * Nothing here reaches a server; a secret's value reaches it only on the step's stdin (ssh.ts), never in the plan.
  *
- * The CI stack of a server (`starci vps up`, infra/vps/ci/components.yaml, contexts/harness/managed-vps.md "The CI stack") is a second stack
+ * The CI stack of a server (`starci vps up`, infra/vps/ci/components.yaml, contexts/machine/ci/stack.yaml) is a second stack
  * built by this same machinery: every function takes the stack it works on (`StackName`, the monitoring stack unless said), and reads that
  * stack's name, network and components file from its block of infra/vps/policy.yaml.
  */

@@ -12,7 +12,7 @@ import type { RunnerObservation } from "../services/host-machine.js"
 
 /**
  * The GitHub Actions runners of a machine, the service `ci.gh-runners` of infra/roles.yaml, deployed by `starci vps up <name>`
- * (contexts/harness/managed-vps.md "GitHub Actions runners"). The runners share a box with any other role because their user is never in the
+ * (contexts/machine/runners/what.yaml). The runners share a box with any other role because their user is never in the
  * host's docker group: each job talks to a rootless Docker of that user alone, every process of the user runs in its systemd slice under the caps
  * of infra/vps/policy.yaml `runner.capacity`, and its home is a loop-mounted disk image of its own. This module holds the pure half: the settings, the
  * read-only probe and its judge, the plan steps, the observation and the readers of GitHub's runner list. A registration or remove token is a

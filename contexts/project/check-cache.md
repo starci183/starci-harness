@@ -686,7 +686,7 @@ The parent budget in MiB is the configured base plus the cache MiB times `perRec
 
 The governor stores peak samples per project and job in the host store. A local check on a lane writes the estimates in MiB to the app declaration under heavyMemoryMiB. A new host seeds its estimates from that mapping.
 The hook invocations with `--profile`, `--staged` and `--ratchet` have separate memory histories. They leave the app declaration untouched. A profile query still enters the queue and skips the source scan and heap sizing.
-The host sets the pool and its floors in `.config/heavy.yaml`. The [host settings](../harness/host.md#host-settings)
+The host sets the pool and its floors in `.config/heavy.yaml`. The `contexts/machine/settings/files.yaml`
 and the [CLI governor](../../cli/README.md#heavy-command-governor) describe the limits and admission rules.
 
 - The `testRun` formula budgets memory for the Jest parent and each worker. The `testWorkers` setting in

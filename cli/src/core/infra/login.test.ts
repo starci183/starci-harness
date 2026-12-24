@@ -1,4 +1,4 @@
-// How a server's login is resolved (vps/fleet.ts loginOf, contexts/harness/managed-vps.md "Machines and roles"), without a server or sops: a
+// How a server's login is resolved (vps/fleet.ts loginOf, contexts/machine/vps/login.yaml), without a server or sops: a
 // settings.yaml machine with a key file logs in with it; an inventory server with its sealed login; a settings.yaml machine with no key file
 // is refused VPS_LOGIN_MISSING naming what is absent and how to give it a login, never by a sealed key its file was never meant to hold.
 import assert from "node:assert/strict"

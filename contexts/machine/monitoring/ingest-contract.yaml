@@ -5,5 +5,5 @@ rows:
   - { when: auth, then: "`Authorization: Bearer <push token>` on every request; nothing else identifies the install" }
   - { when: must send, then: "`up` of its scrapes, node-exporter, kube-state-metrics and ingress metrics" }
   - { when: must not send, then: "`<label>` (a series carrying it is refused, a stream's value replaced), a `__` label, `X-Scope-OrgID` (replaced)" }
-  - { when: timestamps, then: "the client's own: a line at most 24h old, 10m ahead, 30m behind its stream's newest; a sample at most 30m out of order" }
+  - { when: timestamps, then: "the client's own: a line at most 24h old, 10m ahead, 30m behind its stream's newest; a sample at most 30m out of order. A line outside them is refused, so it is lost, and the rest of the push is stored" }
 held: ['cli/src/core/infra/monitor-ingest.ts']

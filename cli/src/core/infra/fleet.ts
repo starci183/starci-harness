@@ -22,7 +22,7 @@ export const userKnownHosts = (): string => {
 export type ServerLogin = Pick<SshTarget, "user" | "privateKey" | "knownHosts">
 
 /**
- * The login of a server, by where it is registered (contexts/harness/managed-vps.md "Machines and roles"):
+ * The login of a server, by where it is registered (contexts/machine/vps/login.yaml):
  * - a machine of settings.yaml with a key file (`sshKey`) logs in as its user with that file, its host key pinned by the user's known_hosts;
  * - an inventory server (.config/vps/servers/<id>.yaml) logs in with the login sealed beside it (VPS_USER, privateKey, knownHosts);
  * - a machine of settings.yaml with no key file logs in with a login its own sealed file holds, and otherwise is refused VPS_LOGIN_MISSING

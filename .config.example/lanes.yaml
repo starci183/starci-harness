@@ -8,7 +8,7 @@
 #   `dirs`, links unlinked first, never deleted through), and how long a worktree must be idle before prune-installs takes it (`idleHours`).
 #   A worktree still in use is never taken, by the land step or by prune-installs: touched within `touchedMinutes` (default 60; the newest of
 #   its git index, HEAD and top-level entries), uncommitted work in it, a branch with commits after the landed sha, a process inside it.
-#   janitor.docker: the Docker sweep of `starci lane prune-installs` (cli/src/core/services/docker-janitor.ts; contexts/harness/host.md "Docker's disk"):
+#   janitor.docker: the Docker sweep of `starci lane prune-installs` (cli/src/core/services/docker-janitor.ts; contexts/machine/computer/docker-disk.yaml):
 #   build cache unused for `buildCacheHours`, dangling (untagged) images, and unused ANONYMOUS volumes (64-hex name, attached to no container),
 #   removed `batch` per docker call so the Docker Desktop API never times out. Never a named volume, a container or a tagged image.
 schema: starci/lanes

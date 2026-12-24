@@ -1,0 +1,11 @@
+ask: In which order do I install or repair a server?
+do:
+  - "`starci vps add <id> --roles <r1,r2>` when it is not registered (`machine/vps/add-machine`)."
+  - "`starci vps scan <id>` (facts, judged by nothing) and `starci vps plan <id>`; `starci host doctor --host <id>` for what runs."
+  - "Pick each primitive by the fact (`machine/vps/facts`); skip one already right."
+  - "`starci vps bootstrap <id>`, then `starci vps up <id>`, then `starci vps domain add <id> <sub> --to <target>`, each dry, then with `--execute` on the owner's yes for that run; stop at the first failure."
+  - "Each URL of the install file's `verify` list answers 200; `starci vps doctor <id>` judges against `infra/vps/policy.yaml`."
+never:
+  - a guess for a fact the table lacks, instead of telling the owner the fact and the proposal
+  - raw ssh (`machine/vps/only-cli`)
+held: [review]

@@ -1,0 +1,5 @@
+ask: How are a server's host keys trusted?
+answer: >-
+  Pinned at `vps add` by ssh-keyscan after the owner confirms one SHA256 fingerprint against the provider's console (or `--fingerprint SHA256:...`);
+  every later session runs `StrictHostKeyChecking=yes`.
+held: [review]

@@ -229,7 +229,7 @@ const fileIds = (policy: VpsPolicy, dir: string): string[] => {
         .map((name) => name.slice(0, -".yaml".length))
 }
 
-/** The servers settings.yaml adds (contexts/harness/host.md "Machines"): every machine but `local` with a host, that no inventory file names. */
+/** The servers settings.yaml adds (contexts/machine/settings/writer.yaml): every machine but `local` with a host, that no inventory file names. */
 const machineIds = (files: readonly string[]): string[] =>
     Object.entries(readMachines().doc.machines)
         .filter(([name, machine]) => name !== LOCAL && machine.host !== undefined && !files.includes(name) && (machine.server === undefined || !files.includes(machine.server)))

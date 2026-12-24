@@ -1,0 +1,7 @@
+ask: What does the role catalog say of a service?
+answer: >-
+  `infra/roles.yaml`, pushed, with no address, user, port or account id, names each service `<role>.<service>`, on by default unless marked off, and
+  per placement (`on.local`, `on.remote`): its kind (`swarm-stack`, `host-compose`, `host-units`, `host-schedule`), deployer, digest-pinned images,
+  limits, health probe, secret names and endpoint. A host-compose service with no built definition reads `unbuilt` (`HOST_SERVICE_UNBUILT`) and nothing
+  is deployed for it.
+held: [infra/roles.yaml]

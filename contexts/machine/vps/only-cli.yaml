@@ -1,0 +1,6 @@
+ask: How do I run something on a managed server?
+answer: >-
+  Only through `starci vps`: a primitive when one exists, else a script file run by `starci vps exec <id> --script <file>` (dry run prints it with its
+  sha256; `--execute` runs it as root over the sealed login, output redacted, one line in `<runtime>/vps-exec.log`).
+why: Never raw ssh or an ad-hoc script; one that repeats becomes a primitive in a lane.
+held: [review]

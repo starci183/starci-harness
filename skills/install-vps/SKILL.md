@@ -9,18 +9,18 @@ disable-model-invocation: true
 
 # Install a VPS
 
-The rules are [managed VPS](../../contexts/harness/managed-vps.md): what the harness installs and what it leaves alone
-([only the stacks it installs](../../contexts/harness/managed-vps.md#only-the-stacks-it-installs)), the
-[one file](../../contexts/harness/managed-vps.md#install-from-one-file) and how a server is reached
-([keys](../../contexts/harness/managed-vps.md#keys-never-passwords)). `starci` is the harness checkout's CLI
+The rules are `contexts/machine/server.yaml`: what the harness installs and what it leaves alone
+(`contexts/machine/vps/other-software.yaml`), the
+`contexts/machine/vps/install-file.yaml` and how a server is reached
+(`contexts/machine/vps/keys-only.yaml`). `starci` is the harness checkout's CLI
 ([state](../../contexts/harness/state.md)); `starci explain <word>` prints a command's flags.
 
 1. **The file.** `.config/vps/<id>.yaml`. When it is missing: `starci config init` for the folder, then
-   `starci vps import <id> --from <config folder>` (both dry until `--execute`; the shape is the example of [one file](../../contexts/harness/managed-vps.md#install-from-one-file)). A server with
+   `starci vps import <id> --from <config folder>` (both dry until `--execute`; the shape is `contexts/machine/vps/install-shape.yaml`). A server with
    no inventory entry (`VPS_SERVER_UNKNOWN`) is added by the owner with `starci vps add`.
 2. **Plan offline:** `starci vps plan <id> --app <checkout>`, one `--app` for each participating app.
 3. **Read the box:** `starci vps scan <id>`, and `starci vps doctor <id>` when you need a verdict.
-4. **Choose** the primitives by [facts to primitives](../../contexts/harness/managed-vps.md#facts-to-primitives). A fact the table
+4. **Choose** the primitives by `contexts/machine/vps/facts.yaml`. A fact the table
    does not cover: tell the owner what the scan says and what you propose. A step no primitive fits is a script for
    `starci vps exec <id> --script <file>`.
 5. **Dry run** every chosen command (without `--execute`) and read each plan.

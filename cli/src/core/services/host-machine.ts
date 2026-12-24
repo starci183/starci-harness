@@ -26,7 +26,7 @@ export interface RunnerObservation {
 }
 
 /**
- * The role-driven host verbs' pure half (`starci vps up`, `starci host doctor --host <name>`, contexts/harness/host.md "Roles"): which services a
+ * The role-driven host verbs' pure half (`starci vps up`, `starci host doctor --host <name>`, contexts/machine/vps/role-catalog.yaml): which services a
  * machine hosts, what a server's Docker says runs, how each service is judged (running, adopted, missing, unsupported, unbuilt), the plan of
  * `up`, the parity of the embedding vectors and the endpoint list the apps' router reads. The half that reads a machine is core/host/machine.ts, what changes one command/vps/.
  */

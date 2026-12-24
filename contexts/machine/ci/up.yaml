@@ -1,0 +1,6 @@
+ask: How is the CI stack brought up?
+do:
+  - "`starci vps set <name> --roles +ci` (`ci.jenkins` comes on)."
+  - "`starci vps up <name> --execute`, or `--service jenkins`; `vps up local` for this computer."
+  - "Once: `starci vps domain add <name> jenkins-<name> --to starci-ci_jenkins:8080 --execute`."
+held: [review]

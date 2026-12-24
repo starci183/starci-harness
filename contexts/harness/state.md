@@ -13,7 +13,7 @@ the data of one project lies in `.runtime/projects/<ledger_id>/`.
   and `lanes.yaml`. The CLI loads each default and then applies the matching
   private file when present. Nested mappings merge by key. A local list replaces the entire default list
   ([runtime-config.ts](../../cli/src/core/config/runtime-config.ts)).
-- **`.config/`** (git-ignored) holds all installation-private configuration and sealed envelopes ([host.md](host.md#host-settings)):
+- **`.config/`** (git-ignored) holds all installation-private configuration and sealed envelopes (`contexts/machine/settings/files.yaml`):
   - `.config/settings.yaml` (`schema: starci/machines`: `host`, `machines`, `devSync`, `ciWatch`),
   - overrides for this installation at the relative paths listed above,
   - `.config/vps/<id>.yaml` (install and placement declaration);

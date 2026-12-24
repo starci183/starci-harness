@@ -134,7 +134,7 @@ a lint package, Jest, TypeScript), the sync-runner could warm the cache once, an
 Until then the warm commit is made by the lane that needs it (`lane gate --push` runs the `app push` round, above) or by `starci app push` on a branch.
 
 Its settings are this machine's alone, in `.config/settings.yaml` (git-ignored; resolved through `STARCI_LOCAL_ROOT/.config`,
-`STARCI_CONFIG_DIR`, or the harness home's `.config/`, [harness/host.md](../harness/host.md#host-settings)), schema `starci/machines`:
+`STARCI_CONFIG_DIR`, or the harness home's `.config/`, `contexts/machine/settings/files.yaml`), schema `starci/machines`:
 
 ```yaml
 schema: starci/machines
@@ -375,7 +375,7 @@ capped in a slice of their own beside the apps. Deploy jobs read the environment
 the environment's manager over ssh as its deploy user.
 
 **The runners live on a managed server**, as the service `ci.gh-runners` of the role `ci`, deployed and kept by the harness
-([harness/managed-vps.md](../harness/managed-vps.md) "GitHub Actions runners": the rootless Docker, the slice caps, the disk image, the pinned
+(`contexts/machine/runners/what.yaml`: the rootless Docker, the slice caps, the disk image, the pinned
 release, the token on stdin, the refusals). Registering them changes the repository's settings and needs repository admin, so it is the owner's
 step, on the harness host where `gh` is signed in:
 
@@ -446,7 +446,7 @@ with the job's `GITHUB_TOKEN` and `packages: write`):
   the manifest says `ci.imageCache: registry` (several large Next.js images can exceed the repository's Actions cache);
 - the builder is the hosted runner's own, unless the manifest says `ci.imageBuilder: remote`: then each image job first tries the
   rootless BuildKit of a managed VPS over ssh with the repository secrets `starci vps build-key add` sets, and builds on the runner
-  when they are absent or it does not answer within 60 s ([harness/managed-vps.md](../harness/managed-vps.md#remote-buildkit));
+  when they are absent or it does not answer within 60 s (`contexts/machine/buildkit/service.yaml`);
   `ci.imageBuilder: buildkit-host` (an app on its own runner, `ci.runner` self-hosted or variable) builds through the BuildKit
   daemon the runner names in its environment variable `BUILDKIT_HOST` (`docker buildx create --driver remote`), with no fallback: a runner
   without it fails the job by name; on the hosted image the runner's own builder stays;

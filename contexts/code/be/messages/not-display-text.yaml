@@ -5,4 +5,4 @@ rows:
     then: "contract text for the developers of its clients: it stands in the language of the contract, beside the code it describes, and is judged with
       the emitted document"
 held: [ "user-copy-through-catalog: R78" ]
-see: [ BE-TRANSPORT-4 ]
+see: [ code/be/transport/openapi ]

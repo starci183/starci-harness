@@ -7,6 +7,7 @@ rows:
     then: "`ParkedJobResumeRequestsService.request(jobId)`; `false` or 0 means it was no longer parked: say so and refresh"
   - when: the one item of an episode
     then: "`FlowAlerts`, bound to the app's notification of the same person, leads to this page"
+  - { when: a job stays stopped, then: "the page waits for the person: it never resumes one by itself" }
 why: The harness would only guess who may resume what.
 held: [ review ]
-see: [ code/be/jobs/resume, code/be/jobs/person-item, BE-AUTH-1 ]
+see: [ code/be/jobs/resume, code/be/jobs/person-item, code/be/api-auth/default-deny ]

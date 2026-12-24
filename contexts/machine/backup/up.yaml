@@ -1,0 +1,7 @@
+ask: How are backup copies set up?
+do:
+  - "`starci vps set local --roles +backup --setting backup.pull.from=<app> --setting backup.pull.to=<folder>`."
+  - "`starci host backup login --app <app> --execute` reads the registry password masked and seals it."
+  - "`starci vps up local` (dry: the plan and what is missing), then `--execute`, which installs the job."
+  - "`starci host backup run --execute` pulls now; `starci host backup` shows the job and each app's last good copy."
+held: [review]

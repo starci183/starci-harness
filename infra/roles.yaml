@@ -1,5 +1,5 @@
 # The host roles: what a machine can host, read by cli/src/core/services/host-roles.ts (`starci vps up` and `host doctor --host <name>`,
-# `starci vps add|set ... --roles`; contexts/harness/host.md "Roles").
+# `starci vps add|set ... --roles`; contexts/machine/vps/role-catalog.yaml).
 #
 # A machine lists one or more roles in its entry of the LOCAL settings.yaml (never this repository, which is shared), and `host up` brings
 # up the union of the services of its roles. The roles are the options of a VPS, each chosen per machine:
@@ -284,7 +284,7 @@ roles:
     summary: the CI stack of a server (infra/vps/ci), a stack of its own beside the monitoring stack
     services:
       jenkins:
-        summary: a Jenkins controller shared by every app of the server, configured as code, behind the server's door (contexts/harness/managed-vps.md "The CI stack")
+        summary: a Jenkins controller shared by every app of the server, configured as code, behind the server's door (contexts/machine/ci/stack.yaml)
         default: true
         on:
           remote:
@@ -302,7 +302,7 @@ roles:
             # The first start downloads the pinned plugins before Jenkins answers (its healthcheck waits 5 minutes before it counts).
             waitSeconds: 900
       gh-runners:
-        summary: GitHub Actions runners of the machine's repositories, each a user unit of a dedicated user with its own rootless Docker, capped slice and disk image, never in the host's docker group (contexts/harness/managed-vps.md "GitHub Actions runners")
+        summary: GitHub Actions runners of the machine's repositories, each a user unit of a dedicated user with its own rootless Docker, capped slice and disk image, never in the host's docker group (contexts/machine/runners/what.yaml)
         default: true
         # repos: the <owner>/<name> the runners register to (none set: nothing is deployed and host doctor says how to set them); count: runners per
         # repository, the jobs that run at once; labels: the custom labels beside self-hosted, linux and x64 (contexts/project/cicd.md "The runner").
@@ -361,7 +361,7 @@ roles:
     summary: copies of the apps' encrypted database dumps, kept off the server they come from (the machine `local` only)
     services:
       pull:
-        summary: a weekly copy of each app's newest age-encrypted database dump from its registry repository, verified by digest; the machine never holds the key that opens one (contexts/harness/managed-vps.md "Backup copies")
+        summary: a weekly copy of each app's newest age-encrypted database dump from its registry repository, verified by digest; the machine never holds the key that opens one (contexts/machine/backup/why.yaml)
         default: true
         # from: the apps, each <name> (its repository is <registry>/<name>/db-backup) or <name>=<registry>/<repository>; to: the folder of the copies
         # (<to>/<app>/<time>.tar.age); keep: the newest copies kept per app; login: the registry account that may only read an app's repository ({app} is its name).

@@ -22,7 +22,7 @@ import { LOCAL } from "../services/machines.js"
 
 /**
  * `starci vps add <name> --host <addr> --user <user> [--port] [--ssh-key <path>] --roles <r1,r2>`: registers a machine in this host's settings.yaml
- * (never pushed, contexts/harness/host.md "Machines"), with no question asked; `--import <file>` (or the inventory file of the same name, when
+ * (never pushed, contexts/machine/settings/writer.yaml), with no question asked; `--import <file>` (or the inventory file of the same name, when
  * it exists and no --host is given) takes its address from a .config/vps/servers/<id>.yaml and keeps its sealed login.
  *
  * `starci vps add <id> --host <ip> --os <os> --provider <name> [...] [--execute]` (no --roles): adds a server to the managed inventory. Its key is never a
@@ -111,7 +111,7 @@ export const vpsAddVerb = defineVerb({
         }
         mkdirSync(dir, { recursive: true })
         store.write(server.sealedFile, { [SERVER_KEYS.user]: user, [SERVER_KEYS.privateKey]: privateKey, [SERVER_KEYS.knownHosts]: knownHosts })
-        writeFileSync(file, `# Written by \`starci vps add\`; gitignored (contexts/harness/managed-vps.md).\n${stringify(document)}`)
+        writeFileSync(file, `# Written by \`starci vps add\`; gitignored (contexts/machine/server.yaml).\n${stringify(document)}`)
         const lines = [`added ${flags.id}: ${file}, its keys sealed in ${server.sealedFile}`]
         if (flags["generate-key"]) {
             lines.push(`add this public key to ${user}'s ~/.ssh/authorized_keys at the provider (console or panel), then \`starci vps doctor ${flags.id}\`:`, `  ${publicKey}`)

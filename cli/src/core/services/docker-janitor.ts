@@ -5,7 +5,7 @@ import type { ToolRun } from "../../shared/exec.js"
 
 /**
  * The Docker sweep of the host janitor (`starci lane prune-installs`): Docker Desktop keeps its store in one WSL data disk (a vhdx) that only grows,
- * and the throwaway containers of checks, specs and probes left thousands of anonymous volumes and days of build cache in it (contexts/harness/host.md
+ * and the throwaway containers of checks, specs and probes left thousands of anonymous volumes and days of build cache in it (contexts/machine/host-stack/what.yaml
  * "Docker's disk"). The sweep removes three things and nothing else: build cache not used for `buildCacheHours` (`docker builder prune --filter
  * until=<h>h -f`), dangling images (untagged; `docker image rm` without force, so an image a container still uses is refused and kept), and unused
  * ANONYMOUS volumes (a 64-hex name and `dangling=true`: attached to no container, running or stopped), removed `batch` at a time so one call never

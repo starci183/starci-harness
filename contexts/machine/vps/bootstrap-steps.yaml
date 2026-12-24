@@ -1,0 +1,6 @@
+ask: What does vps bootstrap set up?
+answer: >-
+  The ops user (key only, sudo), the sshd drop-in (`sshd -t` before reload), firewall, intrusion guard, automatic security updates and Docker at
+  `hosts.docker-ce` of `contexts/stack/pins.yaml`; the login moves to the ops user only after it is proven. A dry run until `--execute`, a rollback
+  printed per step, nothing changed on a second run.
+held: [review]

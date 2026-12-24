@@ -1,0 +1,5 @@
+ask: How does a server's install file get onto this computer?
+answer: >-
+  `starci vps import <id> --from <config-directory>` previews, `--execute` writes the validated declaration once; a missing or invalid declaration is
+  an error.
+held: [review]

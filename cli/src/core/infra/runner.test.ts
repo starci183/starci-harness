@@ -1,4 +1,4 @@
-// The GitHub Actions runners of a machine (the service ci.gh-runners, contexts/harness/managed-vps.md "GitHub Actions runners") without a server:
+// The GitHub Actions runners of a machine (the service ci.gh-runners, contexts/machine/runners/what.yaml) without a server:
 // the service and its settings in the role catalog, the policy's pins, the judge that refuses a box before any change, the caps beside the role
 // app-host, the plan steps (the runner's user never in the host's docker group, rootless Docker, the slice caps, the disk image, a token only as
 // a named step secret) and the readers of the observation and of GitHub's list. Built with the CLI, run by `npm test`.

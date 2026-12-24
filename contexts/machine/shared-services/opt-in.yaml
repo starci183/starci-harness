@@ -2,6 +2,6 @@ code: PROJECT-SHARED-SERVICES-4
 ask: How does an app unit opt in to a shared service?
 answer: >-
   With `environments.<env>/<stack>.services.embeddings` in `application-stacks.yaml`: `member` (the sealed member holding the key, `ai`), `key`
-  (default `EMBEDDINGS_API_KEY`), `consumers` (default: the services of `deploy.images`), and optionally `required`, `network`, `url`, `urlEnv`.
+  (default `EMBEDDINGS_API_KEY`), `consumers` (default: the services of `deploy.images`), and optionally `required` (default `false`), `network`, `url`, `urlEnv`.
   The schema is `$defs.environment.services` of `application-stacks.schema.yaml`; a docker-compose environment declares none.
 held: [HFS_STACKS_SHAPE, STACKS_DEPLOY_CONFIG_INVALID]

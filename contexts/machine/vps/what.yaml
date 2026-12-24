@@ -1,0 +1,6 @@
+ask: What does the harness manage on a server?
+answer: >-
+  The owner's fleet of VPS servers from the harness host: it brings each to one policy (`infra/vps/policy.yaml`), watches its health, opens doors under
+  the owner's domain and hands each project a narrow deploy access, through `starci vps`.
+held: [cli/src/core/infra, cli/src/core/vps]
+paths: ['infra/vps/**']

@@ -1,0 +1,5 @@
+ask: How does a developer build on the remote builder?
+answer: >-
+  `starci app stack build --env <env> --builder-host <ssh destination> [--push] --execute` (or `STARCI_BUILDER_HOST`); `--load` brings images back,
+  `--push` goes from the builder to the registry with the operator's credentials forwarded, nothing stored there.
+held: [review]

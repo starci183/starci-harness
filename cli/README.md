@@ -199,7 +199,7 @@ smoke has a clock, `smoke.maxSeconds`. A run its budget, a kill or a floor ended
 
 The rules are one file, [heavy.yaml](../.config.example/heavy.yaml): the defaults (`shared/heavy/rules.ts`) suit a machine of any size, and `.config/heavy.yaml` overrides
 them by key. A waiting command reads them again at every poll. The disk floor of a machine is `host.diskFloorMb` of settings.yaml
-([contexts/harness/host.md](../contexts/harness/host.md) "Host settings"); `diskFloorMb` here is the default of a host that sets none.
+(`contexts/machine/settings/files.yaml`); `diskFloorMb` here is the default of a host that sets none.
 
 ### Orchestrators
 
@@ -339,7 +339,7 @@ A package build installs only a stale install: one whose npm record (`node_modul
 `DEPS_INSTALL_LINKED` before npm changes it (`core/deps/packages.ts`):
 materialize a private install, or unlink the link itself and install that checkout's lockfile, preserving its shared target; a real
 `node_modules` another worktree of the repository links to is refused `DEPS_INSTALL_SHARED` the same way. Both hazards are the install
-guard's (`core/dependencies/install-guard.ts`, contexts/harness/host.md "Dependencies through a link"), which `host guard <line>` applies to any shell
+guard's (`core/dependencies/install-guard.ts`, contexts/machine/computer/linked-install.yaml), which `host guard <line>` applies to any shell
 command line (every npm, pnpm or yarn command that writes `node_modules`, chained, in the background or wrapped; exit 1 on a deny) and
 `host guard --hook` to a host's pre-tool hook input on stdin, answering its deny decision (`core/host/guard.ts`). For a file edit it names the
 truths of `contexts/` that hold for the file, each with its question (`shared/truth-paths.ts`).
@@ -414,7 +414,7 @@ the host's embedding model. Its files are one folder, [infra/host/stack/](../inf
 registry's `registry.config.yaml`, `embeddings.yaml` with its `embeddings.Caddyfile` and `embeddings-tunnel.yml`), one Compose project, and each
 container of it is a service of infra/host/services.yaml with `stack: starci`: `sonar-postgres`, `sonar`, `sonar-bootstrap`, `sonar-tunnel`, `local-registry`,
 `embeddings-gate` and `embeddings-tunnel` (the last two behind `embeddings`, the host's native Ollama, which no container replaces; what they
-serve, their auth and their limits are [contexts/harness/host.md](../contexts/harness/host.md) "Host services"). `starci host up --stack starci` brings the whole stack up (idempotent: what is up is left alone), `host doctor`
+serve, their auth and their limits are `contexts/machine/host-stack/what.yaml`). `starci host up --stack starci` brings the whole stack up (idempotent: what is up is left alone), `host doctor`
 reports it and `host down --stack starci` stops it. An unknown stack gives `HOST_UNKNOWN_STACK`. The containers depend
 on `docker`. A check is an `argv` or an `http` URL (a status, and with `json` a body value): `sonar` is up when
 `GET 127.0.0.1:9010/api/system/status` says `UP`, `sonar-tunnel` when `https://sonar.starci.org/api/server/version` answers 200,
@@ -431,7 +431,7 @@ one compose process, never argv, a file, output or evidence; an unset one is `HO
 services register no schedule: Docker's `restart: unless-stopped` brings the containers back with Docker Desktop. Never `down -v`.
 
 `starci os exec --script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>] [--execute]` (`roles: ["owner"]`) is the local-host
-counterpart to `starci vps exec` for host operations no CLI primitive covers ([contexts/harness/host.md](../contexts/harness/host.md#host-operations-facts-to-primitives)).
+counterpart to `starci vps exec` for host operations no CLI primitive covers (`contexts/machine/computer/no-command-fits.yaml`).
 A dry run prints the detected runtime, the script's sha256, and the script body without running anything; `--execute` enforces
 `install-guard` (`core/dependencies/install-guard.ts`), passes `--stdin-env` values from stdin into the process environment without printing
 them, streams redacted output, and appends an audit record to `.runtime/os-exec.log`.
@@ -442,7 +442,7 @@ them, streams redacted output, and appends an audit record to `.runtime/os-exec.
 `<folder>/vps/<id>.yaml` and creates the file with `--execute`, refusing an overwrite.
 `starci vps plan <id> --app <checkout> --app <checkout>` checks the shared platform graph and repository requests offline.
 Include outside reservations once via `--reserved cpus,memoryGiB,diskGiB`. The plan never deploys or grants access.
-See [Install from one file](../contexts/harness/managed-vps.md#install-from-one-file) for the contract and scope.
+See `contexts/machine/vps/install-file.yaml` for the contract and scope.
 
 `starci vps up <name>` and `starci host doctor --host <name>` work on a machine of this host's settings.yaml (`.config/settings.yaml`, never pushed,
 written by `starci vps add|set|remove`; `local` always there) and the union of the services its roles turn on
@@ -457,10 +457,10 @@ service, compares the embed vectors of every machine serving `starci.embed` (`HO
 without changing anything. Codes: `HOST_MACHINE_UNKNOWN`,
 `HOST_MACHINE_EXISTS`, `HOST_MACHINE_LOCAL`, `HOST_ROLE_UNKNOWN`, `HOST_ROLES_EMPTY`, `HOST_SERVICE_UNKNOWN`, `HOST_SERVICE_UNBUILT`,
 `HOST_UNREACHABLE`, `HOST_BUSY`, `HOST_EMBED_MISMATCH`, `HOST_JOB_NO_ROAD`, `HOST_IMPORT_INVALID`, `HOST_SSH_KEY_MISSING`, `MACHINES_INVALID`. `starci host backup [status|run|login]` is the
-role `backup` of this machine: weekly copies of the apps' encrypted database dumps (contexts/harness/managed-vps.md "Backup copies"); `vps up local
+role `backup` of this machine: weekly copies of the apps' encrypted database dumps (contexts/machine/backup/why.yaml); `vps up local
 --execute` installs its job and removes it once the role is gone. Codes: `BACKUP_ROLE_OFF`, `BACKUP_SETTINGS_INVALID`, `BACKUP_APP_UNKNOWN`, `BACKUP_NOT_READY`,
 `BACKUP_LOGIN_MISSING`, `BACKUP_LOGIN_EMPTY`, `BACKUP_LOGIN_REFUSED`, `BACKUP_FOLDER`. An app
-environment's `hostServices` (contexts/harness/host.md "What an app needs") is judged before `app check --env prod` and `app stack deploy`:
+environment's `hostServices` (contexts/machine/host-stack/need-of-an-app.yaml) is judged before `app check --env prod` and `app stack deploy`:
 `HOST_SERVICE_MISSING`, `HOST_ROLE_MISSING`, `HOST_MACHINE_UNKNOWN`, `HOST_NEEDS_INVALID`; a host with no settings.yaml does not judge.
 
 ### Host secrets

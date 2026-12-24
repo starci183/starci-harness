@@ -1,0 +1,10 @@
+ask: How is a machine registered and brought up?
+do:
+  - "`starci vps add <name> --roles <r1,r2>` for a machine whose inventory this host holds; a new one with its login options (`vps add --help`). No question is asked."
+  - "`starci vps set <name> --roles ... --setting <role>.<service>.<key>=<value>` changes roles, settings (no `=` drops it) or login; `starci vps remove <name>` forgets it, the server untouched."
+  - "`starci host doctor --host <name>`."
+  - "`starci vps up <name> --execute` (only missing services deploy, each with rollback)."
+  - "`starci host doctor --host <name>` again."
+never:
+  - a password, anywhere
+held: [review]

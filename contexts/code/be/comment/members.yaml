@@ -1,8 +1,6 @@
 code: BE-COMMENT-3
 ask: Which members need a docblock?
-answer: Every public method, every declared field of a class, interface or type, and every enum member. The block says what it holds, when it is
-  absent and what it refuses, never the name again.
-example: |
-  /** The carrier's tracking code, or null before shipment. */
+answer: "Every public method, every declared field of a class, interface or type, and every enum member. The block says what it holds, when it is
+  absent and what it refuses, never the name again: `/** The carrier's tracking code, or null before shipment. */`."
 why: The unit, the owner and the absence of a field are not in its name.
 held: [ "require-public-member-jsdoc: R109", "require-enum-member-jsdoc: R89", "no-restated-name-jsdoc: R89" ]

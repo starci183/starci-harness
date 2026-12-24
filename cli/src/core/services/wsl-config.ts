@@ -3,7 +3,7 @@ import { homedir } from "node:os"
 import { join } from "node:path"
 
 /**
- * WSL's memory reclaim on a Windows host (contexts/harness/host.md "WSL memory"). The WSL VM (vmmem) keeps its Linux page cache as committed
+ * WSL's memory reclaim on a Windows host (contexts/machine/computer/wsl-memory.yaml). The WSL VM (vmmem) keeps its Linux page cache as committed
  * memory and gives it back only when told: on a host that ran docker builds and dev stacks it held 32 GB of commit while its distro used 2 GB,
  * and the host ran out of commit ("paging file is too small") with RAM still free. `[experimental] autoMemoryReclaim=dropcache` in
  * `%UserProfile%/.wslconfig` makes WSL drop that cache once the VM is idle. `starci vps up local` merges it in, keeping every other

@@ -1,0 +1,6 @@
+ask: How is a runner's memory and CPU capped?
+answer: >-
+  The user's slice is capped at `count x repos x memoryPerJob` and `cpusPerJob`, with weights under the apps'; beside app stacks within
+  `maxShareBesideApps` of the box, alone within the box less `keepMemory`. A count whose memory does not fit is refused, naming the one that does; CPU
+  is held in the share, so jobs slow, never fail.
+held: [infra/vps/policy.yaml]

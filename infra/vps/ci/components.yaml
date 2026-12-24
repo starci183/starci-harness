@@ -10,7 +10,7 @@ components:
   jenkins:
     default: true
     purpose: "a Jenkins controller shared by every app of the server, a CI that runs when the hosted one cannot: configured as code (the configuration-as-code plugin reads jenkins/jenkins.yaml at every start), its plugins pinned in jenkins/plugins.txt, behind the server's door with its own login, sign-up and anonymous read off, the admin password a sealed swarm secret; a Jenkinsfile's `npx starci app check` runs on its one executor with the Node its `node` tool installs"
-    why: "the one service of the role ci: a machine runs it only when it lists the role (1536M, the heaviest shared service of a server); it holds no Docker socket, so a build runs inside this container or on an inbound agent (contexts/harness/managed-vps.md \"The CI stack\")"
+    why: "the one service of the role ci: a machine runs it only when it lists the role (1536M, the heaviest shared service of a server); it holds no Docker socket, so a build runs inside this container or on an inbound agent (contexts/machine/ci/stack.yaml)"
     image: {image: jenkins/jenkins, pin: jenkins}
     # The heap is capped at half the limit: the rest is the JVM's own (metaspace, threads, code cache) and the one build the executor runs.
     resources: {memory: 1536M, cpus: "1.00", reserveMemory: 512M, reserveCpus: "0.10"}

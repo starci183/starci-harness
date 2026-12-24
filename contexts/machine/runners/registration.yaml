@@ -1,0 +1,5 @@
+ask: How is a runner registered?
+answer: >-
+  Per repository a token is read here (`gh api ... runners/registration-token`) and handed over ssh stdin to `config.sh`
+  (`ACTIONS_RUNNER_INPUT_TOKEN`), never argv, log or file; units are `starci-<folder>.service`, the user lingering.
+held: [review]

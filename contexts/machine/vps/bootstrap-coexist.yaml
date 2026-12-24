@@ -1,0 +1,8 @@
+ask: What does bootstrap do beside other software?
+rows:
+  - { when: preflight, then: "checks OS and systemd; reports panel, listeners on 80/443, firewall" }
+  - { when: sshd, then: "beside a panel the `coexist.sshdKeep` keys (password, keyboard, root login, auth tries) stay the box's, the SSH port never touched; on a bare box the whole `bootstrap.sshd` drop-in (password off, root by key)" }
+  - { when: firewall, then: "an active CSF, firewalld or ufw is adopted (ports added, nothing replaced or reloaded); beside other software and no firewall, none is imposed; a bare box gets default-deny with ssh, 80, 443" }
+  - { when: intrusion, then: "CSF's lfd wherever CSF is, else fail2ban's sshd jail on a bare box" }
+  - { when: Docker, then: "a bare box gets the pinned engine; an engine there is adopted, reported off the pin, never reinstalled" }
+held: [infra/vps/policy.yaml]

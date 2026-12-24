@@ -41,7 +41,7 @@ const machineSchema = z.strictObject({
 })
 
 /**
- * The settings of this host as a machine (contexts/harness/host.md "Host settings"): the one place every CLI copy on the machine (the harness checkout,
+ * The settings of this host as a machine (contexts/machine/settings/files.yaml): the one place every CLI copy on the machine (the harness checkout,
  * its lane worktrees, a CLI installed in an app's node_modules) reads them from, fresh at each use (core/config/host-settings.ts).
  */
 const hostSettingsSchema = z.strictObject({
@@ -346,7 +346,7 @@ const storeSettings = (file: string, content: string, create: boolean): void => 
     }
 }
 
-const SETTINGS_HEADER = "# The machines and dev settings of this harness host (contexts/harness/host.md \"Machines\").\n# Never pushed: it holds addresses, users, ports, key paths and devSync/ciWatch settings. No secret is ever written here.\n"
+const SETTINGS_HEADER = "# The machines and dev settings of this harness host (contexts/machine/settings/writer.yaml).\n# Never pushed: it holds addresses, users, ports, key paths and devSync/ciWatch settings. No secret is ever written here.\n"
 
 /**
  * The one writer of settings.yaml: sets the value at `path` (or deletes it when `value` is undefined) by a round trip of the file's own YAML document,

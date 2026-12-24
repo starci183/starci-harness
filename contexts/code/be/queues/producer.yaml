@@ -3,7 +3,7 @@ ask: How is work enqueued?
 answer: Through a typed producer with one `enqueue<Job>(payload, tx)` for each job, a single `QueueOutbox.write` with the manager of the caller's
   transaction. Only a domain service calls it, inside its transaction, or a job in the transaction that finishes it. The app declares the pattern
   `queue`, and Redis in `sides.be.backing`.
-example: |
+data: |
   /** Enqueues the run of a queued generation in the caller's transaction: the job exists exactly when its row does. */
   enqueueGenerate(payload: GeneratePayload, tx: EntityManager): Promise<void> {
       return this.outbox.write(tx, GENERATE_JOB.queue, payload, {

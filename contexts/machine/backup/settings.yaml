@@ -1,0 +1,8 @@
+ask: What do the backup settings say?
+rows:
+  - { when: "`from`", then: "the apps: `<app>` is `<registry>/<app>/db-backup`, `<app>=<registry>/<repository>` names another" }
+  - { when: "`to`", then: "the folder, copies at `<to>/<app>/<time>.tar.age`, the time the dump's UTC tag" }
+  - { when: "`keep`", then: "the newest copies kept per app" }
+  - { when: "`registry`, `login`", then: "the registry of a plain name and a read-only account (`{app}-backup-read` by default), never the VM's push account" }
+why: Set in `machines.local.settings` of settings.yaml, defaults in `infra/roles.yaml`.
+held: [infra/roles.yaml]

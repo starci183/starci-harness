@@ -1,8 +1,8 @@
 code: BE-DOMAIN-1
 ask: What does a domain capability own?
-answer: Its rules, its tables and its transaction. Its service is the only writer of its tables and works through the injected `EntityManager` with
-  the constants of `persistence/*.sql.ts`, never through a repository or a store class.
-example: |
+answer: Its rules, its tables and its transaction. Its service is the only writer of its tables and works through its entities on the injected
+  `EntityManager`, never through SQL text, a repository or a store class.
+data: |
   @Injectable()
   /** The orders of a workspace: the only writer of the orders table. */
   export class OrdersService {
@@ -12,11 +12,25 @@ example: |
       ) {}
 
       /** Cancels a draft and answers it; null when the order is no longer a draft, so a repeat changes nothing. */
-      async cancel(workspaceId: string, orderId: string): Promise<OptionalOrder> {
-          const rows = returnedRows(await this.entityManager.query(CANCEL_ORDER, [workspaceId, orderId]), isOrderRow)
-          return rows[0] ?? null
+      async cancel(workspaceId: string, orderId: string): Promise<OptionalOrderKey> {
+          const draft = { id: orderId, workspaceId, status: OrderStatus.Draft }
+          const result = await this.entityManager
+              .createQueryBuilder(OrderEntity, "order")
+              .update()
+              .set({ status: OrderStatus.Cancelled, cancelledAt: this.clock.now() })
+              .where(draft)
+              .returning("id")
+              .execute()
+          return returnedRows(result.raw, isOrderKey)[0] ?? null
       }
   }
 why: One writer for each table keeps every invariant in one reviewed place, and the capability changes without asking anyone.
-held: [ "context-owner: R174", "sql-owner: R86", "no-repository-class: R83", "must-inject-entity-manager: R83" ]
-see: [ code/be/folder/capability, BE-PERSISTENCE-8 ]
+held:
+  [
+    "context-owner: R174",
+    "sql-owner: R86",
+    "no-repository-class: R83",
+    "must-inject-entity-manager: R83",
+    "em-injection-slots: R88, who may receive the manager"
+  ]
+see: [ code/be/folder/capability, code/be/persistence/read-write ]

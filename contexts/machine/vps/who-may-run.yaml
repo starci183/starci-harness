@@ -1,0 +1,5 @@
+ask: Who may run the vps verbs?
+answer: >-
+  The acting verbs take `roles: owner`. `starci vps doctor` is read-only but opens the sealed logins with the owner key, so it works only where
+  `SOPS_AGE_KEY` is.
+held: [review]

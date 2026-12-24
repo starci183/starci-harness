@@ -1,0 +1,6 @@
+ask: What does CSF need on a box with Docker?
+answer: >-
+  `DOCKER="0"` and never a `csf -r` while Docker runs, which flushes Docker's chains: CSF gets `TCP_IN` for its next restart and one live iptables
+  rule per added port, and a `csfpost.sh` restarting Docker is written only where the box has none. A running CSF without `DOCKER="0"` stops the
+  step: the owner fixes it in a maintenance window.
+held: [review]

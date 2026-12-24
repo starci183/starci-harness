@@ -6,7 +6,7 @@ import { Refusal } from "../../shared/errors.js"
 import { locateInfra } from "../config/infra.js"
 
 /**
- * The addon catalog (contexts/harness/managed-vps.md "The addon catalog"): a library of ready-made, pinned addon definitions in
+ * The addon catalog (contexts/machine/vps/addon-catalog.yaml): a library of ready-made, pinned addon definitions in
  * infra/catalog/<category>.yaml, one file per category, that `vps plan` judges a server file against.
  */
 

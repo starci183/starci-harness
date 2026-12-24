@@ -1,0 +1,6 @@
+ask: What is the CI stack of a server?
+answer: >-
+  One Jenkins controller for every app of the server, for when the hosted CI cannot run: stack and network `starci-ci`, files under `/opt/starci/ci`,
+  components in `infra/vps/ci/components.yaml`, built like monitoring (rollout, rollback, pins, hash-named configs, health wait, drift).
+held: [cli/src/core/infra/monitor.ts]
+paths: ['infra/vps/ci/**']

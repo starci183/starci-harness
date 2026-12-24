@@ -5,7 +5,7 @@ import { shellQuote } from "./ssh.js"
  * The config drift of a deployed service, read-only: the files a deployer writes on a server before it redeploys (the monitoring, CI,
  * shared-service, UI and edge steps of `vps up`, a host-compose adapter) compared with what it would write now. Each deployer already redeploys "only when a file
  * changed" (its `cmp -s` of the rendered file against the one on the server); this asks the same question without writing: one sha256 per file.
- * `vps up` and `host doctor --host` use it (contexts/harness/host.md "Roles").
+ * `vps up` and `host doctor --host` use it (contexts/machine/vps/role-catalog.yaml).
  */
 
 /** One file a deployer writes on a server: its absolute path, a short label for a report (its path under the deployer's folder), its content. */

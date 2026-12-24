@@ -1,6 +1,6 @@
 ask: What does a job step do?
 answer: "Two things: it records itself with `claims.advance`, then calls one method of a domain service, which checks the payload and does the work."
-example: |
+data: |
   @Injectable()
   /** Runs the queued generation once and writes its answer, or its failure, on the row. */
   export class GenerateStep implements JobStep {

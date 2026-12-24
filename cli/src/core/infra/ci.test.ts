@@ -1,4 +1,4 @@
-// The CI stack of a server (the role ci, contexts/harness/managed-vps.md "The CI stack") rendered without a server: a stack of its own beside the
+// The CI stack of a server (the role ci, contexts/machine/ci/stack.yaml) rendered without a server: a stack of its own beside the
 // monitoring stack (its own name, network, folder, secret names and verb), built by the monitoring stack's machinery; its one component is
 // the shared Jenkins, on its own volume with no Docker socket, configured as code, its plugins pinned, its admin password a sealed swarm
 // secret like Grafana's, behind its own door. The monitoring stack holds no Jenkins. Built with the CLI, run by `npm test`.

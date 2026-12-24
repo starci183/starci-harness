@@ -1,0 +1,5 @@
+ask: Why is BuildKit host compose and not a Swarm stack?
+answer: >-
+  Rootless buildkitd needs `seccomp=unconfined` and `apparmor=unconfined`, which a Swarm service cannot take; it runs
+  `--oci-worker-no-process-sandbox` with `/proc` masked (`systempaths=unconfined` refused).
+held: [review]

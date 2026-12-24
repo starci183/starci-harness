@@ -35,7 +35,7 @@ import type { RunnerSettings } from "../infra/app-placement.js"
 
 /**
  * The deployer of `ci.gh-runners` that `vps up <name>` hands the service to, its rollback and its doctor call (the pure half is
- * core/infra/runner.ts; contexts/harness/managed-vps.md "GitHub Actions runners"). GitHub is read and written through this host's `gh`: the
+ * core/infra/runner.ts; contexts/machine/runners/what.yaml). GitHub is read and written through this host's `gh`: the
  * runner list, a registration or remove token per repository (captured, handed to the step on stdin, never printed, logged or stored), and the
  * deletion of a runner whose folder was retired.
  */

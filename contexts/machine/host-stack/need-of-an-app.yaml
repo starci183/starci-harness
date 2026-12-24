@@ -1,12 +1,6 @@
 ask: How does an app say which host service it needs?
 answer: "`hostServices` of its unit in `.starcistacks/application-stacks.yaml`: `machine`, by default the server it deploys to, and `needs`, each service with the machines that may serve it, first one first;
   an empty list is the landing machine alone."
-example: |-
-  environments:
-    prod/app:
-      hostServices:
-        needs:
-          starci.embed: [local, sv-hk-1]
 rows:
   - { when: "`HOST_SERVICE_MISSING`", then: "no machine of the list hosts it: `starci vps set` and `starci vps up` on one that shall" }
   - { when: "`HOST_ROLE_MISSING`", then: "the server it lands on lacks `app-host`" }

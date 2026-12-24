@@ -1,6 +1,6 @@
 # The managed-VPS policy, read by cli/src/core/infra/policy.ts (`starci vps add|up|doctor|bootstrap|grant|revoke|domain|cloudflare`).
 # The owner's fleet of servers is managed centrally from the harness host; a project's own deploy access to one of them stays
-# in that project (PROJECT-STACKS-5 `vps` member), handed out by `starci vps grant` (contexts/harness/managed-vps.md).
+# in that project (PROJECT-STACKS-5 `vps` member), handed out by `starci vps grant` (contexts/machine/server.yaml).
 #
 # This file is POLICY ONLY. The harness repository is public: no host, IP, port, user name or secret is ever written here or in
 # any tracked file. The inventory (one `<id>.yaml` and one sealed `<id>.enc.yaml` per server) lives in `inventory.dir`, which
@@ -111,7 +111,7 @@ monitor:
   network: starci-monitor
   # Every component of the stack, each its own toggle with its image pin, limits, rollout and retention.
   components: vps/monitor/components.yaml
-# `vps up`: the CI stack of a server that hosts the role `ci` (contexts/harness/managed-vps.md "The CI stack"): a shared Jenkins, its files in
+# `vps up`: the CI stack of a server that hosts the role `ci` (contexts/machine/ci/stack.yaml): a shared Jenkins, its files in
 # infra/vps/ci/. A stack of its own beside the monitoring stack, built by the same machinery. Jenkins answers on jenkins-<id>.<domain> through the
 # server's door (`vps domain add <id> jenkins-<id> --to <stack>_jenkins:8080`); its admin password is made once and sealed in the server's <id>.enc.yaml.
 ci:
@@ -159,7 +159,7 @@ health:
   diskAlertPercent: 85
   memoryAlertPercent: 90
 # The GitHub Actions runners of a machine with the role ci (infra/roles.yaml `ci.gh-runners`, deployed by `starci vps up <name>`;
-# contexts/harness/managed-vps.md "GitHub Actions runners", contexts/project/cicd.md "The runner"). The machine's own settings (`repos`, `count`,
+# contexts/machine/runners/what.yaml, contexts/project/cicd.md "The runner"). The machine's own settings (`repos`, `count`,
 # `labels`) live in its settings.yaml entry (`starci vps set <name> --setting ci.gh-runners.repos=<owner>/<name>`). The runners may share a box with an
 # environment's stack because their user is never in the host's `docker` group: jobs talk to a rootless Docker of that user alone, every process of
 # the user runs in one systemd slice capped by `capacity`, and its home is a disk image of its own, so a job can neither reach the host's Docker

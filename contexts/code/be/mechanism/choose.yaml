@@ -3,20 +3,29 @@ ask: Which consistency or failure mechanism does a scenario take?
 answer: The smallest one that holds an invariant of the scenario; no invariant, no mechanism. Every question that applies is a row of its own; the
   file named in it owns the code and the proof, and the file of the next question says when to take more.
 rows:
+  - when: a behaviour needs a home
+    then: "the capability that owns the rule and its tables, reached through one use case: `code/be/domain/capability`, `code/be/api/handler`"
+  - when: reads and writes have different shapes
+    then: "commands and queries on the bus over one database: `code/be/api/application`"
   - { when: concurrent writes can break an invariant, then: "a constraint or a conditional statement: `code/be/function/race`" }
   - { when: a caller can repeat a change, then: "a stable identity of the operation: `code/be/idempotency/client-command`" }
   - { when: a commit must lead to a job, then: "the outbox row in the same transaction: `code/be/queues/producer`" }
   - when: a delivery can arrive twice
     then: "the inbox claim in the receiver's transaction, never less: `code/be/idempotency/claim`"
+  - when: work crosses transactions
+    then: "one local transaction, as long as the steps can share one: `code/be/domain/now-or-later`"
   - { when: a worker that stalled or was replaced can still write, then: "the fenced job row: `code/be/jobs/guarded-write`" }
   - { when: a remote call can fail for a moment, then: "a deadline on the call: `BE-INFRA-2`" }
   - when: one failing dependency can exhaust the app
-    then: "bounded lists, rate tiers and queue concurrency: `BE-PERSISTENCE-9`, `BE-AUTH-4`"
+    then: "bounded lists, rate tiers and queue concurrency: `code/be/persistence/foreign-table`, `code/be/api-auth/input`"
   - when: somebody may act on a resource
-    then: "default deny and the check of the domain service, never less: `BE-AUTH-1`, `BE-AUTH-2`"
+    then: "default deny and the check of the domain service, never less: `code/be/api-auth/default-deny`, `code/be/api-auth/resource`"
   - { when: a request outlives its connection, then: "a durable status the client reads again: `code/be/jobs/row`" }
+  - when: a client holds state or a cache
+    then: "one owner for each kind of state, and reads keyed by identity: `code/fe/data/state-owner`, `code/fe/data/cache-key`"
+  - { when: events and read models change apart, then: "event classes with a version that only add: `BE-EVENT-BUS-2`" }
   - when: old and new code run side by side
-    then: "contracts that only add, migrations that expand before they contract: `BE-PERSISTENCE-2`, `BE-PERSISTENCE-15`"
+    then: "contracts that only add, migrations that expand before they contract: `code/be/migration/apply`, `BE-PERSISTENCE-15`"
 why: A mechanism taken for its name costs state and failure modes and guarantees nothing; a missing one is a race no serial test shows.
 held: [ "review: the pattern and the shape of each are held by the rules of its own file" ]
 see: [ code/be/mechanism/more, code/be/mechanism/record ]

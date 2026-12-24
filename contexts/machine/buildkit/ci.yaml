@@ -1,0 +1,5 @@
+ask: How does an app's CI use the remote builder?
+answer: >-
+  It opts in with `ci.imageBuilder: remote` (default `runner`); an image job makes the builder `starci-remote` over ssh and bootstraps it within 60 s,
+  else prints `remote builder unreachable, building on the runner` and builds there; another architecture stays on the runner.
+held: [review]

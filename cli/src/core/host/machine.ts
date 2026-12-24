@@ -49,7 +49,7 @@ import { backupBlockers, backupSummary } from "./backup.js"
 import { doctorRunners, settingsOf } from "./runners.js"
 
 /**
- * The half of `starci vps up`, `vps restart` and `host doctor --host <name>` that reads a machine (contexts/harness/host.md "Roles"): it observes a
+ * The half of `starci vps up`, `vps restart` and `host doctor --host <name>` that reads a machine (contexts/machine/vps/role-catalog.yaml): it observes a
  * server's Docker over its login (read-only), judges each service of the machine's roles, compares what each owned running service's deployer would write
  * with the server's files (config drift, read-only) and calls one service's doctor. What changes a machine is command/vps/.
  */

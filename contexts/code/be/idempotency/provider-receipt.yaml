@@ -3,4 +3,4 @@ answer: "As an entity row in the transaction of the claim: `claimRow(source, eve
   (`@InjectEntityInbox()`). `row(deliveryId)` builds the row; only the winning claim inserts it and answers its id. The method awaits it first and
   returns on `undefined`."
 held: [ "inbox-dedupe-required: R80" ]
-see: [ BE-WEBHOOK-3 ]
+see: [ code/be/webhooks/intake ]

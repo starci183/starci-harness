@@ -2,7 +2,7 @@
 # configuration-as-code plugin at every start (CASC_JENKINS_CONFIG): what is written here wins over a change made in the UI.
 jenkins:
   systemMessage: "Jenkins of {{server}}, shared by every app of the server. Configured as code by starci vps up; a setting changed here is overwritten at the next start."
-  # One build at a time, inside this container and within its memory limit; a heavier build runs on an inbound agent (contexts/harness/managed-vps.md "The CI stack").
+  # One build at a time, inside this container and within its memory limit; a heavier build runs on an inbound agent (contexts/machine/ci/stack.yaml).
   numExecutors: 1
   mode: NORMAL
   # No TCP agent port: an inbound agent connects over WebSocket through the door.

@@ -51,10 +51,10 @@ A second copy is a defect even while both agree.
 | fact | owner |
 |---|---|
 | a verb: path, flags, effect, roles, json schema | its one `defineVerb({...})` file, listed in `cli/src/registry.ts`; `starci explain` prints it |
-| every other non-secret setting of one installation | `.config/settings.yaml`, validated in `cli/src/core/services/machines.ts` and documented in `.config.example/settings.example.yaml`. A new setting extends the block or the file that owns its subject; it brings no file and no environment variable of its own. Credentials and server inventories follow [Host settings](contexts/harness/host.md#host-settings). |
+| every other non-secret setting of one installation | `.config/settings.yaml`, validated in `cli/src/core/services/machines.ts` and documented in `.config.example/settings.example.yaml`. A new setting extends the block or the file that owns its subject; it brings no file and no environment variable of its own. Credentials and server inventories follow `contexts/machine/settings/files.yaml`. |
 | the bounds of a UAT run and the image it runs in | `contexts/checks/uat.yaml`, `contexts/stack/pins.yaml` |
 | heavy work, and where the lanes lie with what is cleaned up after them | `heavy.yaml` and `lanes.yaml`: tracked defaults in [.config.example/](.config.example/) and private overrides at the same paths under `.config/` ([state](contexts/harness/state.md)) |
-| what is put on a machine (roles, services, catalog, server stacks) | `infra/`, mapped in [host.md](contexts/harness/host.md) |
+| what is put on a machine (roles, services, catalog, server stacks) | `infra/`, mapped in `contexts/machine/host-stack/what.yaml` |
 | gate tiers, profiles, banned markers, the secret scan's configuration, the bounds of a UAT run | the files of [contexts/checks/](contexts/checks/README.md), mapped by its README |
 | what each gate and marker detects | `cli/src/core/check/` and `cli/src/shared/secrets.ts` |
 | every state path | `cli/src/shared/state/ledger.ts` |

@@ -1,0 +1,5 @@
+ask: Which builds fit on the Jenkins controller?
+answer: >-
+  Only small ones: of its memory limit (heap capped) roughly 400 MB is left to a build, too little for a large app's typecheck or build, which runs on
+  an inbound agent the owner adds as a node (`agent.jar ... -webSocket`, no open port). Figures: `components.yaml`.
+held: [infra/vps/ci/components.yaml]

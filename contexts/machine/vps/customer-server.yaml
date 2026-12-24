@@ -1,0 +1,4 @@
+ask: May a live server with customers be changed?
+answer: Dry runs are free; `--execute` on it needs the owner's yes for that run.
+held: [review]
+see: [every-task/machine-actions]

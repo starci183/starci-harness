@@ -1,0 +1,5 @@
+ask: Can a Jenkins job build a container image?
+answer: >-
+  No: Jenkins mounts neither the Docker socket nor a proxy, since a job reaching the API owns every stack and swarm secret. A pipeline runs as a
+  process inside the controller, on its one executor.
+held: [review]

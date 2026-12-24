@@ -1,0 +1,2 @@
+holds: "names under the owner's domain for a server: tunnel or edge, the Cloudflare token"
+not: the ingress of an app (project/ingress)

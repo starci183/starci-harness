@@ -1,0 +1,5 @@
+ask: How is a value a server generated for an app sealed without leaving it?
+answer: >-
+  `starci vps seal <id> --member <file> --key <KEY> --armor <file>`, the second half of a `deploy.k3s.commands` run-command encrypted to the server's
+  key: the server opens it and `sops set` writes it as `KEY` of the member; only the new ciphertext comes back and lands through a lane.
+held: [review]

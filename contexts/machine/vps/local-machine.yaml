@@ -1,0 +1,6 @@
+ask: Which roles does this computer have?
+answer: >-
+  The machine `local` is always there, with roles `starci` (sonar, registry, embed with its tunnel) and `dev`, until the owner changes it. A machine
+  is an entry of `.config/settings.yaml`, never of the repository; each has at least one role.
+held: [cli/src/core/services/machines.ts]
+see: [machine/settings/writer]

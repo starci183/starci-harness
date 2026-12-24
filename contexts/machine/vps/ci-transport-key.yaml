@@ -1,0 +1,5 @@
+ask: How is the SSH key of a CI transport member rotated?
+do:
+  - "`starci vps deploy-key rotate <id> --member <file>` makes an ed25519 pair on the server, adds it beside the current key, proves the login and rewrites the `vps-ci` member, printing both fingerprints."
+  - "After a green deploy with the new member, `starci vps deploy-key retire <id> --member <file> --fingerprint <old>` removes the old line (a dated copy kept; the member's own key refused)."
+held: [review]

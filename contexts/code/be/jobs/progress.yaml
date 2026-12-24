@@ -16,4 +16,4 @@ held:
     "realtime-topic-scope: R186",
     "review: that a failed publish never fails the job and frames carry keys only, which the platform's specs prove"
   ]
-see: [ BE-REALTIME-8 ]
+see: [ code/be/realtime/job-progress ]

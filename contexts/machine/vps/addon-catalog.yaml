@@ -1,0 +1,6 @@
+ask: Which tools can a server's install file name?
+answer: >-
+  An addon picks `use: <id>` from `infra/catalog/<category>.yaml` (schema `starci/host-catalog`); each entry declares platforms, install, pinned images,
+  chart or manifest, limits, UI and sign-in, health, backup paths, monitor wiring and idle meaning. A UI that is not public needs `sso`; a catalog
+  file that does not parse is `HOST_CATALOG_INVALID`.
+held: [cli/src/core/host-config/catalog.ts]

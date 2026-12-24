@@ -1,0 +1,6 @@
+ask: What does vps plan prove?
+answer: >-
+  Offline, before installing: addon targets, catalog requirements and guest ownership (a management VM counted once). `starci vps plan <id> --app
+  <checkout>...` (other load via `--reserved cpus,memoryGiB,diskGiB`); overcommit exits 1. It measures no free space, allocates nothing, and grants,
+  limits or VMs are untouched. A missing checkout is never a removal request.
+held: [review]

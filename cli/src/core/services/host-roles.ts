@@ -8,7 +8,7 @@ import { resolveImages } from "../infra/policy.js"
 import { scheduleSchema } from "./host.js"
 
 /**
- * The host roles of infra/roles.yaml: what a machine can host (contexts/harness/host.md "Roles"). A machine lists one or more roles in
+ * The host roles of infra/roles.yaml: what a machine can host (contexts/machine/vps/role-catalog.yaml). A machine lists one or more roles in
  * the local settings.yaml (core/services/machines.ts) and may toggle single services; `vps up` and `host doctor --host <name>` work on the union of the
  * services its roles turn on. This module only reads the generic catalog and computes that union; it reaches no machine.
  */

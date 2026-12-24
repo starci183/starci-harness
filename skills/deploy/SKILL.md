@@ -29,4 +29,4 @@ disable-model-invocation: true
 4. For approved follow-up operations use the app's own workflow and runbook. Review infrastructure plans before
    apply and enforce the approved limits on the exact plan applied. For a credential change follow
    [PROJECT-STACKS-5](../../contexts/project/secrets.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated) with
-   the [managed VPS](../../contexts/harness/managed-vps.md) primitives and the declared member. Record run links, live revision, HTTP results and unresolved steps.
+   the `contexts/machine/server.yaml` primitives and the declared member. Record run links, live revision, HTTP results and unresolved steps.

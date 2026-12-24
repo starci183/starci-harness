@@ -1,0 +1,6 @@
+ask: How is one host-compose service of a server restarted?
+answer: >-
+  `starci vps restart <id> --service <name>`, never the machine's other services: refused when not turned on there, adopted, not running or not a
+  compose project of its own. Dry, it prints differing files and memory limits; `--execute` takes the host lock and runs the deployer if drifted,
+  else restarts the containers.
+held: [review]

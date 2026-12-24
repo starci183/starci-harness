@@ -1,0 +1,4 @@
+ask: How is the backup job removed?
+do:
+  - "`starci vps set local --roles -backup`, then `starci vps up local --execute` removes the job; the copies stay."
+held: [review]

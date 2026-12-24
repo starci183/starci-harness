@@ -16,7 +16,7 @@ import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 
 /**
- * `starci host backup status|run|login` and what `vps up local` needs of the service `backup.pull` (contexts/harness/managed-vps.md
+ * `starci host backup status|run|login` and what `vps up local` needs of the service `backup.pull` (contexts/machine/server.yaml
  * "Backup copies"). The registry password of each app is sealed to the owner key in this machine's sealed file and opened in memory only.
  */
 
