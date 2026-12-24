@@ -52,7 +52,7 @@ slots:
       a spec, test, snapshot, test folder or test-runner config in the Grammar package, with no exception. The owner, 2026-11-26:
       "xóa tests grammars và ghi rules chặt vì useless". A Grammar change is proven by its code, its stories, its contract row and
       its family context, read in review
-    rule: contexts/ui/proof.md GRAMMAR-NO-TESTS; packages/grammar/README.md "No tests, no shots"
+    rule: contexts/ui/proof.md GRAMMAR-NO-TESTS
   - id: never.grammar-shots
     path:
       - "packages/grammar/docs/**/*.{png,jpg,jpeg,webp}"
@@ -63,7 +63,7 @@ slots:
       a screenshot of the Grammar, a folder of them or a script that takes them, with no exception. The owner, 2026-11-26:
       "Grammar chụp hình làm gì code ra story dc r? Đọc code là dc mà? Bỏ vụ chụp hình đi, xoá luôn". The proof of a Grammar
       change is its code and its stories, read in review
-    rule: contexts/ui/proof.md GRAMMAR-NO-TESTS; packages/grammar/README.md "No tests, no shots"
+    rule: contexts/ui/proof.md GRAMMAR-NO-TESTS
   - id: never.cli-js
     path: "cli/src/**/*.{js,mjs,cjs,jsx}"
     presence: forbidden
