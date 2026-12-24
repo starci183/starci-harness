@@ -65,7 +65,7 @@ slot or rule is the authority, not this page.
 - A reactor is `features/reactors/<reactor>/transport/message/<event>.consumer.ts`, its message module
   and an `application/` of plain CQRS, the consumer dispatching one command and the reactor's own domain service doing the
   work; only the transport is `@starci/bus`. Owners: R153;
-  [code/be/reactors.md](../code/be/reactors.md) BE-REACTORS-1.
+  [code/be/event-bus.md](../code/be/event-bus.md) BE-REACTORS-1.
 - Saga and projection: the pattern topics ([saga.md](../code/be/saga.md), [projections.md](../code/be/projections.md))
   describe each one, and `app add saga|projection` generates them ([README.md](../../README.md): verb groups;
   `starci explain` lists what is built).

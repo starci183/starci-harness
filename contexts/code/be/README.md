@@ -35,17 +35,15 @@ kind (api, webhooks, realtime, jobs, cli, client-cli) → domain, persistence �
 | [function](function.md) | Store-held invariants, helper ownership and budgets, function forms, scan smells | BE-FUNCTION-6, 7, 9, 10 |
 | [imports](imports.md) | One flat index per owner, jest aliases | BE-IMPORTS-1, 7 |
 | [comment](comment.md) | Docblock placement, member docs, no second language | BE-COMMENT-1, 3, 7 |
-| [injection](injection.md) | Injectors, tokens, fixed names, no locator | BE-INJECTION-1 … 4 |
+| [injection](injection.md) | Injectors, tokens, fixed names, no locator, the injected clock and ids | BE-INJECTION-1 … 4, BE-TEMPORAL-1 |
 | [infra](infra.md) | One owner per raw library, HTTP timeout, integrations, cache keys | BE-INFRA-1 … 4 |
 | [config](config.md) | Env reader, per-capability parsers, no default secrets, sealed custody | BE-CONFIG-1 … 4 |
 | [ai](ai.md) | Gateway and key custody, code chain or agent runtime, the LangChain integration, chains, scoped retrieval, the MCP boundary | BE-AI-1 … 6 |
 | [logging](logging.md) | Logger port, enum identities, correlation when declared | BE-LOGGING-1, 2, 4 |
 | [messages](messages.md) | Message bundles, locale resolution | BE-MESSAGES-1, 2 |
-| [temporal](temporal.md) | The injected clock and ids | BE-TEMPORAL-1 |
 | [resilience](resilience.md) | Retry on the job's ladder, the dead letter and the platform timer | BE-RESILIENCE-1, 2 |
 | [test](test.md) | Placement, testing module, kit doubles, cases, assertions, world, coverage, builders | BE-TEST-1, 2, 4, 5, 7, 9, 12, 13, 16 |
-| [event-bus](event-bus.md) | Event classes, publish in the transaction, consumers, proof | BE-EVENT-BUS-2 … 5 |
-| [reactors](reactors.md) | Consumers of another context, replayable local copies | BE-REACTORS-1, 3 |
+| [event-bus](event-bus.md) | Event classes, publish in the transaction, consumers, reactors and their local copies, proof | BE-EVENT-BUS-2 … 5, BE-REACTORS-1, 3 |
 | [saga](saga.md) | Steps with optional declared undos, fenced run state, contracts, failure specs | BE-SAGA-1 … 7 |
 | [projections](projections.md) | Read models with one writer, recompute and get, replay | BE-PROJECTIONS-1 … 4 |
 | [services](services.md) | Service placement, pinned images, vendored contracts, additive events | BE-SERVICES-1 … 4, BE-PERSISTENCE-15 |

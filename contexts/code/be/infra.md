@@ -6,7 +6,7 @@ slots: [be.platform.event-bus, be.platform.queue, be.platform.jobs, be.platform,
 Which capability may touch a raw library: exactly one owner per library, reached by everyone else through its port.
 The owner table is `ruleParams.be.infraOwners` (an entry
 `slot:<slot id>` makes every file of that slot an owner, as the websocket door of a feature owns the socket decorators); the clock is
-temporal.md, retries resilience.md, logging logging.md.
+injection.md, retries resilience.md, logging logging.md.
 
 ## BE-INFRA-1 One owner per raw library
 
