@@ -98,7 +98,7 @@ note says what the rule protects and what to do when it fires. A rule that guard
 | R225 | the hook model | Keep pre-commit L0 only (no typecheck or test run) and let pre-push call the bundled push policy. |
 | R03 | the tree holds only declared things | Track the file under a slot, or add it to `.gitignore` through the managed block. |
 | R04 | the shared ignore list | Run `starci app sync --execute`; never edit the managed `.gitignore` block by hand. |
-| R10 | `.starcistacks` shape | Fix the stack declaration to the app standard (`.starcistacks/<env>/<stack>/`, `environments.<env>/<stack>`; the one-level layout moves with `starci app stacks migrate`); dependencies in Docker, the app on Swarm. |
+| R10 | `.starcistacks` shape | Fix the stack declaration to the app standard (`.starcistacks/<env>/<stack>/`, `environments.<env>/<stack>`; the one-level layout is moved by hand); dependencies in Docker, the app on Swarm. |
 | R12 | the world layers run on a local machine only | Move the integration, e2e or contract run out of the hook, the coverage run or the workflow; run it only on request, locally (`npm run test:e2e`); the release gate has no world row either. |
 | R13 | no commit skips the gate | Restore the pre-commit hook path and the CI lint step; never redirect `core.hooksPath`. |
 | R14 | one version per dependency | Align the versions or the root overrides; use npm only. |

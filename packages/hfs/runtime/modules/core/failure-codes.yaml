@@ -4779,9 +4779,9 @@ HFS_STARCIWORK_FORBIDDEN:
   title_vi: "Kho còn thư mục .starciwork đã bỏ"
   meaning_vi: "Kho còn thư mục .starciwork. Mọi thứ của nó giờ nằm trong .starcistacks/: concepts/, master-plan.yaml và brand/ giữ nguyên tên, prompts/ đổi thành writing/. Không công cụ nào còn đọc thư mục cũ, nên cả thư mục chỉ là một lỗi duy nhất."
   causes_vi:
-    - "Ứng dụng chưa chạy lệnh chuyển sau khi nâng @starci/hfs"
+    - "Ứng dụng chưa được sửa theo cấu trúc mới sau khi nâng @starci/hfs"
     - "Nhánh cũ được gộp vào mang theo tệp trong thư mục cũ, hoặc máy còn sót tệp cục bộ ở đó"
-  nextStep_vi: "Chạy `starci app stacks migrate` (chạy thử, liệt kê từng tệp sẽ dời), xem lại rồi chạy lần lượt `starci app stacks migrate --execute`, `starci app sync --execute`, `npm run format` và kiểm tra lại."
+  nextStep_vi: "Tự sửa mã của ứng dụng: chuyển concepts/, brand/, master-plan.yaml sang .starcistacks/ giữ nguyên tên, prompts/ sang .starcistacks/writing/; bỏ workspace.yaml (hfs.json đã có tên dự án và các phía) và .gitignore; sửa mọi chỗ còn trỏ tới thư mục cũ rồi xoá thư mục. Danh sách từng tệp: contexts/project/work.md, mục The retired Work folder."
   kind: check-finding
 
 HFS_TEXT_CORRUPT:

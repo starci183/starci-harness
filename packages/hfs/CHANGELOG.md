@@ -5,8 +5,8 @@ Versioned history starts at beta; earlier history is in git.
 ## Unreleased
 
 - Changed: the Work of an app lives in `.starcistacks/`. `concepts/`, `brand/` and `master-plan.yaml` keep their names, and `prompts/` is `writing/`, which only an app that writes content has. `concepts` and `writing` are reserved names: no environment can take them.
-- Breaking: `.starciwork` is retired. A repository that still has it gets one `HFS_STARCIWORK_FORBIDDEN`, whatever the folder holds. Run `starci app stacks migrate` to see every move, again with `--execute`, then `starci app sync --execute`, then the formatter.
-- `starci app stacks migrate` moves the folder with `git mv` and rewrites the references to it. It refuses the whole run when a target exists with other content, a file has no place in the new tree, or `workspace.yaml` says something `hfs.json` does not. Landed migrations and references to another repository stay as they are. A second run finds nothing.
+- Breaking: `.starciwork` is retired. A repository that still has it gets one `HFS_STARCIWORK_FORBIDDEN`, whatever the folder holds. The message says where each part goes, and the app is edited by hand.
+- Breaking: `starci app stacks migrate` is gone. No command converts an app; its files are edited.
 - `workspace.yaml` is gone: `hfs.json` names the project and its sides.
 - Added: a base of `illustration.yaml` or `media.yaml` may be an art direction, field by field, in place of one `text`. Only `version` and `medium` are a must, and a base with a `text` gives the prompt it gave before. R437 judges a prompt file against the block the fields render to.
 - `starci app brand draw` keeps the brand's margin: `margin: 10` on a base (or on one shot) is measured in the picture after Codex drew it, because a model does not hold one it is told. It writes a `.webp` under 2 MiB beside the original, with the app's own `sharp`.

@@ -1,8 +1,7 @@
 // legacy-work.mts - the retired Work folder of an app, and the only source file of @starci/hfs that spells its name. An app keeps its concepts,
 // Master Plan, brand records and writing rules under .starcistacks/ (contexts/project/work.md); a repository that still has the old folder is refused
-// once, with the command that moves it. Nothing reads the old folder: the check below names it, and `starci app stacks migrate` (stack/work-migrate.mts)
-// moves it. This file imports nothing of the kernel, so the published bundle and the architecture machine both carry it.
-import { MIGRATE_VERB } from './stack-units.mjs';
+// once, saying which file goes where. Nothing reads the old folder: the check below names it, and the app is edited by hand (contexts/harness/rules.md rule 15).
+// This file imports nothing of the kernel, so the published bundle and the architecture machine both carry it.
 
 /** The retired folder at the app root. */
 export const LEGACY_WORK_DIR = '.starciwork';
@@ -19,7 +18,8 @@ export function legacyWorkFolderOf(file: string): string | null {
 /** True when a path is the retired folder or lies in it. */
 export const isLegacyWorkPath = (file: string): boolean => legacyWorkFolderOf(file) !== null;
 
-/** What the one finding says: the folder, where its content lives now and the three commands, in order, that bring the app there. */
+/** What the one finding says: what is edited by hand, and the section that lists it file by file. */
 export const legacyWorkMessage = (at: string = LEGACY_WORK_DIR): string =>
-  `${at}/ is retired: its concepts/, master-plan.yaml and brand/ live in .starcistacks/ under the same names and its prompts/ is .starcistacks/writing/; `
-  + `run, in this order, \`${MIGRATE_VERB} --execute\` (without --execute it lists every move), \`starci app sync --execute\`, \`npm run format\``;
+  `${at}/ is retired: move its concepts/, brand/ and master-plan.yaml to .starcistacks/ under the same names and its prompts/ to .starcistacks/writing/, `
+  + 'delete its workspace.yaml (hfs.json names the project and its sides) and its .gitignore, correct every path that names the old folder, then delete the folder; '
+  + 'file by file: contexts/project/work.md "The retired Work folder"';

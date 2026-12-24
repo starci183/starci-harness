@@ -1566,7 +1566,7 @@ slots:
     forbids:
       - <env>/<stack>/runtime/files/**
       - "**/*.enc outside <env>/<stack>/secrets/"
-      - "<env>/{infra,runtime,secrets,seeds,README.md,environment.json} and any other <name>/ (the one-level layout: starci app stacks migrate)"
+      - "<env>/{infra,runtime,secrets,seeds,README.md,environment.json} and any other <name>/ (the one-level layout)"
       - DESIGN.md
       - deployment.json
       - k8s/ at root

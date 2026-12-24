@@ -4,7 +4,7 @@ Earlier history is in git.
 
 ## Unreleased
 
-- Changed: the CLI reads a project's concepts, Master Plan and brand from `.starcistacks/`. An app that still has `.starciwork` moves it with `starci app stacks migrate`.
+- Changed: the CLI reads a project's concepts, Master Plan and brand from `.starcistacks/`. An app that still has `.starciwork` is edited by hand: `contexts/project/work.md` lists it file by file.
 
 - Changed: `starci app look` writes its shots to `reports/look/`, which git ignores.
 

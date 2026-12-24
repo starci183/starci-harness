@@ -36,8 +36,7 @@ declares under `stacks:`:
 ```
 
 - `.starcistacks/<env>/` holds stack folders only: `infra`, `runtime`, `secrets`, `seeds` or a file directly under an
-  environment is the one-level layout and is refused (`STACKS_LEGACY_LAYOUT`, `HFS_STACKS_SHAPE`), naming
-  `starci app stacks migrate`. Nothing reads the old layout, and no shim keeps it working.
+  environment is the one-level layout and is refused (`STACKS_LEGACY_LAYOUT`, `HFS_STACKS_SHAPE`). Nothing reads the old layout, and no shim keeps it working.
 - A stack may exist in some environments only: a stack `self-hosted` (the edition a customer installs, run in dev to test it) has `dev/self-hosted` and nothing in
   staging or prod, while `control` runs in all three.
 - A stack folder holding only `.gitkeep` is a planned placeholder: it needs no declaration and is never a finding; it becomes a
@@ -46,24 +45,15 @@ declares under `stacks:`:
   shared `seeds` level (PROJECT-STACKS-12). None of them is an environment or a stack.
 - The GitHub Environment of a unit is `<env>-<stack>` (`prod-control`); names that cannot hold a slash (a CI job, a
   Docker stack suffix, a variable suffix, a copy-repository label) use that slug. Renaming a GitHub Environment drops
-  its secrets: they are set again by name, which is why the migration lists them.
+  its secrets: they are set again by name.
 
 Owner's words: "tên không make sense / tách thành dev/{stackA,stackB} staging/{stackA,stackB,...} prod/{stackA,stackB,..} /
 stackA, stackB có thể là control, saas,... hiểu ý k"; "ý là dev có thêm mvp nữa hiểu k? để test mvp hiểu ý k? là stack đó á /
 dev có mvp, control"; "allow bản mới nhất là array thôi nhé".
 
-**Moving an app from the one-level layout.** `starci app stacks migrate` is a dry run until `--execute`. `--map
-<old>=<env>/<stack>` (repeatable) names where each old environment goes (`--map production=prod/control`),
-`--placeholder <stack>` makes `.gitkeep` placeholders for stacks not built yet. `--execute` moves the folders with
-`git mv`, rewrites `application-stacks.yaml` (`stacks:` and unit keys), the `.sops.yaml` path rules and every reference
-to the old paths, keeps sealed files byte-identical and never decrypts them, and lists, by name only, the GitHub
-Environment secrets each renamed environment must get again.
-
-**Moving the Work into `.starcistacks/`.** The same command moves the retired Work folder of an app that still has one ([work.md](work.md) "The tree"):
-`concepts/`, `brand/` and `master-plan.yaml` keep their names and `prompts/` becomes `writing/`. The dry run lists every move, removal and rewritten file.
-The whole run is refused, with nothing changed, when a target exists with other content, a file has no place in the new tree, or `workspace.yaml` says
-something `hfs.json` does not. A landed migration that names the old folder in a comment stays as it is. A second run finds nothing to move.
-`starci app sync --execute` comes next: it renders the `.gitignore` block that admits the moved files.
+**An app still on the one-level layout** is edited by hand ([harness/rules.md](../harness/rules.md) rule 15): each folder `<old>/` moves to `<env>/<stack>/` with
+its sealed files byte for byte (nothing is decrypted), `application-stacks.yaml` gets its `stacks:` and the unit keys, and the `.sops.yaml` path rules and
+every reference to the old path follow. Each GitHub Environment takes its new name `<env>-<stack>` and is given its secrets again, by name.
 
 Why: one root keeps one manifest, one custody and one runbook per unit; two roots drift, and nobody can say
 which one deployed. Two axes keep a safety level from being confused with a product: `prod` is the same promise for

@@ -11,7 +11,6 @@ import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { RESERVED_STACK_FOLDERS } from '../runtime/scripts/hfs/rules/stacks.mjs';
 import { withoutGitLocalEnv } from '../runtime/scripts/lib/git.mjs';
 import { LEGACY_WORK_CODE, LEGACY_WORK_DIR } from '../runtime/scripts/lib/legacy-work.mjs';
-import { MIGRATE_VERB } from '../runtime/scripts/lib/stack-units.mjs';
 
 const declaration = {
   hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } },
@@ -31,7 +30,7 @@ function appOf(t: { after: (fn: () => void) => void }) {
   return { repoRoot, put, run };
 }
 
-test(`HFS_STARCIWORK_FORBIDDEN: the retired folder is one error with the command that moves it, however many files it holds`, (t) => {
+test(`HFS_STARCIWORK_FORBIDDEN: the retired folder is one error that says where each part goes, however many files it holds`, (t) => {
   const { put, run } = appOf(t);
   const old = ['.gitignore', 'workspace.yaml', 'master-plan.yaml', 'brand/index.yaml', 'concepts/README.md', 'concepts/orders.md', 'prompts/shared/voice.md', 'features/orders/index.yaml']
     .map((file) => `${LEGACY_WORK_DIR}/${file}`);
@@ -39,8 +38,10 @@ test(`HFS_STARCIWORK_FORBIDDEN: the retired folder is one error with the command
   const about = run(old, true).filter((finding) => String(finding.path).startsWith(LEGACY_WORK_DIR) || String(finding.message).includes(LEGACY_WORK_DIR));
   assert.deepEqual(about.map(({ code, path: file, level }) => ({ code, file, level })), [{ code: LEGACY_WORK_CODE, file: LEGACY_WORK_DIR, level: 'error' }]);
   const said = String(about[0]?.message);
-  const steps = [`${MIGRATE_VERB} --execute`, 'starci app sync --execute', 'npm run format'].map((step) => said.indexOf(`\`${step}\``));
-  assert.ok(steps.every((at, index) => at > (steps[index - 1] ?? 0)), `the three commands stand in order: ${said}`);
+  for (const part of ['concepts/', 'brand/', 'master-plan.yaml', '.starcistacks/writing/', 'workspace.yaml', 'hfs.json', '.gitignore', 'contexts/project/work.md "The retired Work folder"']) assert.ok(said.includes(part), `${part}: ${said}`);
+  assert.doesNotMatch(said, /starci app|npm run|--execute/u, 'no command converts an app: its files are edited');
+  const page = fs.readFileSync(new URL('../../../contexts/project/work.md', import.meta.url), 'utf8');
+  assert.match(page, /^\*\*The retired Work folder\.\*\*/mu, 'the section the message points to exists');
 });
 
 test(`HFS_STARCIWORK_FORBIDDEN: a folder only on disk is the same one error, and an app without it has none`, (t) => {

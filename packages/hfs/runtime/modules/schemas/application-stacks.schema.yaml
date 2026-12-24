@@ -217,7 +217,7 @@ properties:
     description: >-
       The deployable units, keyed <env>/<stack>: <env> is the safety level, exactly dev, staging or prod; <stack> is a key of stacks. The key is
       the unit's folder below .starcistacks/ (its infra, runtime, secrets, seeds, README.md and environment.json). A key of one level (the layout
-      before stacks) is refused with STACKS_LEGACY_LAYOUT: starci app stacks migrate moves it.
+      before stacks) is refused with STACKS_LEGACY_LAYOUT.
     type: object
     minProperties: 1
     propertyNames: {pattern: '^(?:dev|staging|prod)/(?!(?:infra|runtime|secrets|seeds)$)[a-z][a-z0-9-]*$'}

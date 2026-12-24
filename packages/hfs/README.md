@@ -109,8 +109,8 @@ The product's Work lives in `.starcistacks/`, beside the stacks: the Master Plan
 `concepts/` (slot `app.starcistacks.concepts`: `README.md`, `<topic>.md`, and the records `index.yaml` and `<name>/index.yaml` of an app that still keeps
 them) and, in an app that writes content, `writing/**/*.md` (slot `app.starcistacks.writing`). The three folder names are reserved, so no environment takes
 one. `hfs.json` names the project and its sides. There is no per-feature Work document (`features/`) and no feature catalog (a root `index.yaml`).
-An app that still has the retired Work folder beside `.starcistacks/` gets one error, whose next step is `starci app stacks migrate`: a dry run that lists
-every move, `--execute` to apply it with `git mv` (`prompts/` becomes `writing/`), and a refusal of the whole run when one file cannot move.
+An app that still has the retired Work folder beside `.starcistacks/` gets one error that says where each part goes; the app is edited by hand, and no
+command converts it.
 
 The verbs are deliberately narrow:
 
@@ -243,7 +243,7 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `HFS_SLOT_AMBIGUOUS` | error | two slots own the path equally (a manifest gap) |
 | `HFS_TRACKED_MUST_BE_IGNORED` | error | a tracked path in an `ignored` slot (build output, generated) |
 | `HFS_FORBIDDEN_PRESENT` | error | a tracked path in a forbidden / `external` slot |
-| `HFS_STARCIWORK_FORBIDDEN` | error | the retired Work folder is still in the repository, tracked or on disk: one finding, whose next step is `starci app stacks migrate` (R212, `path-findings`) |
+| `HFS_STARCIWORK_FORBIDDEN` | error | the retired Work folder is still in the repository, tracked or on disk: one finding, which says where each part goes (R212, `path-findings`) |
 | `HFS_SLOT_REQUIRED_MISSING` | error | a file or directory a required slot, app or instance must contain |
 | `HFS_MIN_INSTANCES` | error | fewer instances of a slot than `minInstances` |
 | `HFS_CANON_PIN_DRIFT` | error | a dependency not at the exact version of `knowledge/hfs/canon-pins.yaml`, or `starci-harness` not at the version of the CLI that runs the check (`runtime/scripts/hfs/canon-pins.mts`) |
@@ -255,8 +255,8 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `HFS_GHOST_TREE` | error | an empty directory beside a sibling whose name is within two edits of its own (`business` / `bussiness`) |
 | `HFS_UNTRACKED_ROOT_ENTRY` | error | an entry git neither tracks nor ignores (`git ls-files -o --exclude-standard`), outside an `ignored` slot |
 | `HFS_PLAINTEXT_SECRET` | error | a tracked plaintext secret: an env, key or credentials file, a value the push scan refuses (never printed), or an `.enc` that is no sops envelope (R06) |
-| `HFS_STACKS_SHAPE` | error | a `.starcistacks` path outside the standard shape `<env>/<stack>/...` (a sealed file outside `<env>/<stack>/secrets/`, `runtime/files/`, root `DESIGN.md` or `k8s/`; a folder directly under an environment that is no stack; the one-level layout: `STACKS_LEGACY_LAYOUT`, which names `starci app stacks migrate`), a local Sonar not owned by the host, a service still rooted at `.stacks` (R10) |
-| `STACKS_LEGACY_LAYOUT` | error | the one-level layout: a folder directly under `.starcistacks/<env>/` that holds `infra`, `runtime`, `secrets`, `seeds`, `README.md` or `environment.json`, or an `environments` key that is no unit id `<env>/<stack>`; nothing reads it, and the message names `starci app stacks migrate` (PROJECT-STACKS-1) |
+| `HFS_STACKS_SHAPE` | error | a `.starcistacks` path outside the standard shape `<env>/<stack>/...` (a sealed file outside `<env>/<stack>/secrets/`, `runtime/files/`, root `DESIGN.md` or `k8s/`; a folder directly under an environment that is no stack; the one-level layout: `STACKS_LEGACY_LAYOUT`), a local Sonar not owned by the host, a service still rooted at `.stacks` (R10) |
+| `STACKS_LEGACY_LAYOUT` | error | the one-level layout: a folder directly under `.starcistacks/<env>/` that holds `infra`, `runtime`, `secrets`, `seeds`, `README.md` or `environment.json`, or an `environments` key that is no unit id `<env>/<stack>`; nothing reads it, and the message says where the folder belongs (PROJECT-STACKS-1) |
 | `HFS_CI_MISSING_CANON` | error | `ci.yml` without a `run:` step of `starci app check --gate lint` (`npm run lint`, or `npx --no-install starci app check --gate lint`, the app's pinned copy) (R13) |
 | `HFS_DEP_VERSION_SKEW` | error | a dependency at two specs across the root and workspace `package.json` files, a dependency declared at another version than the root `overrides` pin, or a nested copy of a declared dependency in `package-lock.json` (R14) |
 | `HFS_CONTRACT_SNAPSHOT_DRIFT` | error | a back-end api app serving GraphQL without `be/contracts/<app>/schema.graphql` (R23); the front end reads that snapshot in place, so there is no copy to drift |
@@ -379,8 +379,6 @@ A project adds its own laws in its `ext/` folder at the app root (the harness's 
 Exit codes: 0 clean, 1 an error finding, 2 a tool could not run or a refusal (not a Git work tree, bad flag). `starci app check` writes only `.starcistacks/cache/` (and `--out`'s file; `--fix` lets ESLint and stylelint fix in place).
 
 ## Secrets
-
-`starci app stacks migrate` moves an app from the one-level layout to `.starcistacks/<env>/<stack>/` (environment dev, staging or prod; PROJECT-STACKS-1). It is a dry run until `--execute`: `--map <old>=<env>/<stack>` (repeatable) says where each old environment goes, `--placeholder <stack>` makes `.gitkeep` placeholders for stacks not built yet. `--execute` moves with `git mv`, rewrites `application-stacks.yaml` (`stacks:` and the unit keys), the `.sops.yaml` path rules and every reference to the old paths, keeps sealed files byte-identical and never decrypts them, and lists, by name only, the GitHub Environment secrets each renamed environment must get again (a GitHub Environment is `<env>-<stack>`, and renaming one drops its secrets).
 
 `starci app secret` keeps an app's sealed members (the standard is the harness's PROJECT-STACKS-5): one per provider,
 `.starcistacks/<env>/<stack>/secrets/<provider>.enc.yaml`, sops YAML whose values keep every byte (`runtime/scripts/lib/sealed-member.mts` names it). `set --env <env>/<stack> <provider> <KEY> [KEY ...]`

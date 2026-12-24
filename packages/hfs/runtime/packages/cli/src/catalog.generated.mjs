@@ -459,18 +459,6 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
-        "stacks": {
-          "summary": "migrate .starcistacks to <env>/<stack> units and move the retired Work folder into it (migrate [--map old=<env>/<stack>] [--execute]): every move listed first, git mv, nothing overwritten, rewritten declaration, .sops.yaml and references, sealed files byte-identical; dry until --execute",
-          "flags": [],
-          "positional": [
-            {
-              "name": "args",
-              "required": false,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        },
         "coverage": {
           "summary": "merge the sharded unit coverage into one lcov report, or prove that report against the coverage tiers and the per-file floor",
           "flags": [],

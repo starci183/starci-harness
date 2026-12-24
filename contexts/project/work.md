@@ -41,8 +41,22 @@ what one task must do is its contract ([README.md](README.md) PROJECT-2), and wh
 history. `.starcistacks/` admits no `features/` and no root `index.yaml`; an app that keeps
 one is refused `HFS_STACKS_SHAPE` (R10).
 
-An app that still keeps its Work in the retired folder beside `.starcistacks/` is refused once, `HFS_STARCIWORK_FORBIDDEN` (R212). `starci app stacks migrate`
-lists every move and `--execute` applies it: the same names, `prompts/` as `writing/`, references rewritten, nothing overwritten; then `starci app sync --execute` and `npm run format`.
+**The retired Work folder.** An app that still keeps its Work in `.starciwork/` is refused once, `HFS_STARCIWORK_FORBIDDEN` (R212), and is edited by hand
+([harness/rules.md](../harness/rules.md) rule 15):
+
+| in `.starciwork/` | what is done |
+|---|---|
+| `concepts/**` | moves to `.starcistacks/concepts/**`, names kept; a link to `../prompts/` becomes `../writing/` |
+| `brand/**` | moves to `.starcistacks/brand/**`, names kept; where a file is there already with other content, the two are merged by reading both |
+| `master-plan.yaml` | moves to `.starcistacks/master-plan.yaml` |
+| `prompts/**` | moves to `.starcistacks/writing/**` |
+| `workspace.yaml` | is deleted: `hfs.json` holds the project (`project`) and its sides (`sides`); what else it says goes into the README or a concept first |
+| `.gitignore` | is deleted: the root `.gitignore` admits `.starcistacks/master-plan.yaml`, `concepts/**/*.md`, `concepts/**/index.yaml` and `writing/**/*.md` |
+| `evidence/look/**` | is output and is deleted; new shots land in `reports/look/` |
+| anything else | has no place in the tree: what is still true becomes a concept, the rest is deleted |
+
+Then every path that names the old folder is corrected: the README ("Repository layout", "Work"), code, scripts, comments, `.dockerignore` and
+`.prettierignore` (their line for it goes). A landed migration under `db/migrations/` that names it in a comment is immutable and stays. Last, `.starciwork/` is deleted.
 
 ## PROJECT-WORK-4 An integration is designed from the provider's current documentation
 
