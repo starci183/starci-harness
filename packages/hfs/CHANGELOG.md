@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.78 - 2026-12-24
+
+- New finding of R248, `ENV_PLAIN_UNREAD`: a plain key that a chart of `deploy.k3s` or its value files pass to a container of the app is named by the code of that service. Before, only sealed keys were judged, so a chart could pass `MESSAGE_NATS_URL` to code that reads `NATS_URL`. Not judged: a container whose image is no app of the repository, an app with an import that does not resolve, and the keys Node.js, npm, Next.js, the operating system, libpq, the AWS SDK, OpenTelemetry or the harness CLI read themselves.
+- The bundled canon pins name `@starci/bus` 0.1.4 (a NATS outage is logged and readiness sees it).
+
 ## 6.18.77 - 2026-12-23
 
 - Fixed: a k3s deploy applies the seeds of its environment. Only the Swarm deploy ran the seed step, so an app that loads a pinned seed-standard came up on k3s without its content and nothing said so. `deploy.k3s.seed: {cronJob, database, memory?}` names what the step runs in; it runs after `helm upgrade` and before the checks, and alone as `starci app stack seed`. The content is read where the verb runs and streamed in; the server gets no repository credential.

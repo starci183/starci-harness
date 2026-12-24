@@ -20,6 +20,10 @@ object storage among them), each integration's keys live in its own grouped opti
 (`<integration>.options.ts`, `parse<Integration>Config` in `<integration>.config.ts`), and the env file only names one
 member per integration; it never inlines their keys.
 
+A plain key that a chart or an environment's value file passes to a service carries the name the service's code reads. A key no code of
+that service reads configures nothing while it looks set (`MESSAGE_NATS_URL` in the values, `NATS_URL` in the code); a `KEYS.md` row
+names it but does not read it.
+
 Why: one reader makes every dependency on the environment visible and fails boot on the first bad key, by name.
 
 ```ts
@@ -38,7 +42,7 @@ export const readApiEnv = (env: EnvSource): ApiOptions => ({
 })
 ```
 
-Enforced by: `no-direct-env-read`, `config-parsed-in-main` (R43), `app-env-required` (R289).
+Enforced by: `no-direct-env-read`, `config-parsed-in-main` (R43), `app-env-required` (R289), R248 ENV_PLAIN_UNREAD.
 
 ## BE-CONFIG-2 A capability parses its own config; classes read it through the injector
 

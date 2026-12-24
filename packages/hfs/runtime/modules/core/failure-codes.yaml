@@ -1908,6 +1908,17 @@ ENV_EXAMPLE_DRIFT:
   nextStep_vi: "Sửa file example cho khớp các khoá `<app>.env.ts`/`*.config.ts` đọc, hoặc thêm reader nếu khoá thật sự cần."
   kind: check-finding
 
+ENV_PLAIN_UNREAD:
+  title: "A plain key of a chart is read by nobody"
+  title_vi: "Khoá env thường trong chart không ai đọc"
+  meaning_vi: "Chart hoặc file values của một môi trường truyền cho container của app một khoá mà mã nguồn của chính app đó không nhắc tới: khoá trông như đã cấu hình nhưng không có tác dụng gì."
+  causes_vi:
+    - "Vi phạm luật R248: khoá truyền vào và khoá code đọc phải cùng tên. Ví dụ chart đặt `MESSAGE_NATS_URL` trong khi code đọc `NATS_URL`."
+    - "Code đổi tên hoặc bỏ khoá mà chart và values vẫn giữ tên cũ, hoặc khoá được đặt nhầm cho một service khác."
+    - "Một dòng trong `KEYS.md` chỉ là tài liệu, không phải nơi đọc khoá."
+  nextStep_vi: "Đổi tên khoá trong chart/values thành tên code đọc, hoặc xoá khoá (và dòng tương ứng trong `KEYS.md`)."
+  kind: check-finding
+
 ENV_PUBLIC_SEALED:
   title: "A NEXT_PUBLIC_* key is in sealed custody"
   title_vi: "Khoá NEXT_PUBLIC_* nằm trong khu vực niêm phong"
