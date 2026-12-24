@@ -3,7 +3,7 @@ data:
   order: 880
   profiles: [be, fe]
   # One image per app: every declared app has its own Dockerfile (apps/<app>/Dockerfile), built from the APP ROOT (the folder with
-  # the one package.json). It is app-owned (starci app scaffold writes it once from templates/<side>/image) and judged by the docker rules.
+  # the one package.json). It is app-owned (scaffolding writes it once from templates/<side>/image) and judged by the docker rules.
   # A Dockerfile anywhere else is owned by no slot, and so is one of a client cli (exceptAppKinds): it ships as an npm package.
   path: "apps/<app>/Dockerfile"
   exceptAppKinds: [client-cli]

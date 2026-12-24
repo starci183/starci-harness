@@ -3,7 +3,7 @@ data:
   order: 450
   profiles: [app]
   # The app's operational scripts only (`*.mts`, `*.ps1`, `*.sh`), or nothing: an empty folder is `scripts/.gitkeep`, which
-  # `starci app scaffold` writes. A spec or a test (BE_SPEC_PLACEMENT, FE_NO_TESTS), a check or lint source (`check-*`, `eslint-local-rules*`,
+  # scaffolding writes. A spec or a test (BE_SPEC_PLACEMENT, FE_NO_TESTS), a check or lint source (`check-*`, `eslint-local-rules*`,
   # a local eslint plugin: HFS_REPO_LOCAL_CHECK) and anything that re-implements a canon check is not an operational script and has no place here.
   presence: optional
   tracked: tracked

@@ -13,7 +13,7 @@ rows:
   - { when: "R251, deploy workflows are safe", then: "Declare protected environments, permissions and concurrency; pin actions by commit SHA." }
   - { when: "R252, scripts do not leak secrets", then: "Remove plaintext secret loads and xtrace from scripts and workflows." }
   - { when: "R267, a release can be restored", then: "Declare the images lock, release pointers, health assertions and a backup with a restore proof." }
-  - { when: "R269, supply chain is watched", then: "Add Dependabot schedules, the production audit (`starci app audit`; its owner-approved, time-boxed exceptions are PROJECT-LINT-5) in CI, and an SBOM and provenance on release images." }
+  - { when: "R269, supply chain is watched", then: "Add Dependabot schedules, the production dependency audit (its owner-approved, time-boxed exceptions are PROJECT-LINT-5) in CI, and an SBOM and provenance on release images." }
   - { when: "R271, release tags", then: "Tag `v<package version>`, push images under `sha-<sha>` and retag the digest for the release name." }
   - { when: "R275, one ingress", then: "Declare one ingress component with a digest-pinned image and its hosts per Swarm environment." }
   - { when: "R276, one database, declared backing only", then: "Use the stack's `db` service; declare Redis or Qdrant in `sides.be.backing` before running one, durably, on a declared volume." }
@@ -26,7 +26,7 @@ rows:
   - { when: "R298, CI declarations match use", then: "Declare each referenced secret or variable in its CI class, and drop declarations nothing consumes." }
   - { when: "R299, workflow expressions", then: "Use only contexts that exist at that workflow key." }
   - { when: "R300, public build values", then: "Give each required `NEXT_PUBLIC_*` value a Dockerfile ARG default or a build arg in every environment." }
-  - { when: "R301, one CI standard", then: "Keep each workflow equal to its managed template: apply the difference `starci app check` shows, and change the standard in the template." }
-  - { when: "R383, a whole `app check` runs the CI steps no other family runs, the database migration checks included", then: "Reproduce the failed step with the CI command the message names, fix it, and run `starci app check` again; never skip the step." }
+  - { when: "R301, one CI standard", then: "Keep each workflow equal to its managed template: apply the difference the check shows, and change the standard in the template." }
+  - { when: "R383, a whole app check runs the CI steps no other family runs, the database migration checks included", then: "Reproduce the failed step with the CI command the message names, fix it, and run the whole check again; never skip the step." }
   - { when: "R386, a whole `app check` scans with the app's own Sonar server and reads the quality gate the server holds for the project", then: "Fix what the scanner or the gate names (a raw U+2028, U+2029 or U+0085 becomes its escape); a skipped scan (`CI_PARITY_SONAR_SKIPPED`) needs the sealed token, the server or the permission it names, never a bypass." }
 held: ["`contexts/hfs/rule`: the enforcers of each"]

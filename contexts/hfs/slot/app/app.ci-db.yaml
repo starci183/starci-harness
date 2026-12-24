@@ -8,5 +8,5 @@ data:
   tracked: external
   tier: none
   tests: none
-  goesTo: "the stack deploy: starci app stack deploy takes a verified backup, applies the expand migrations before the services update and the contract migrations after the accept"
+  goesTo: "the stack deploy, which takes a verified backup, applies the expand migrations before the services update and the contract migrations after the accept"
   rules: [HFS_MANAGED_FILE_DRIFT]

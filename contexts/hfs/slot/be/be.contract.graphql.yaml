@@ -10,5 +10,5 @@ data:
   tier: none
   tests: none
   coverage: none
-  why: emitted by `npm run contract:emit` (`starci app emit`, never written by hand); CI fails when the emitted file differs (a contract, not a build artefact)
+  why: emitted by `npm run contract:emit` (generated, never written by hand); CI fails when the emitted file differs (a contract, not a build artefact)
   rules: [HFS_CONTRACT_SNAPSHOT_DRIFT]

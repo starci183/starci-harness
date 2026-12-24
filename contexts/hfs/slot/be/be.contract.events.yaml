@@ -8,5 +8,5 @@ data:
   tier: none
   tests: none
   coverage: none
-  why: the async contract of a service (`starci/event-contract`), emitted by `npm run contract:emit` (`starci app emit`, never written by hand) from the typed event classes of `src/modules/events/<service>/`; the consumers of its events rely on it (R166 HFS_EVENT_CONTRACT)
+  why: the async contract of a service (`starci/event-contract`), emitted by `npm run contract:emit` (generated, never written by hand) from the typed event classes of `src/modules/events/<service>/`; the consumers of its events rely on it (R166 HFS_EVENT_CONTRACT)
   rules: [HFS_EVENT_CONTRACT]

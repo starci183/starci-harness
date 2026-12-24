@@ -1,5 +1,5 @@
 ask: What does BE_ENTITY_SCHEMA_DRIFT require?
-answer: Every TypeORM entity column of an app's entity list matches the schema its `db/migrations` build; `starci app db drift` applies `db/bootstrap.sql` and every migration to an empty database and compares each column; an app that declares sides.be.engineOwned also has the partitions, views, CHECKs and indexes of the engine-owned objects compared with the engine's entity manifest, both ways.
+answer: Every TypeORM entity column of an app's entity list matches the schema its `db/migrations` build; the drift check applies `db/bootstrap.sql` and every migration to an empty database and compares each column; an app that declares sides.be.engineOwned also has the partitions, views, CHECKs and indexes of the engine-owned objects compared with the engine's entity manifest, both ways.
 data:
 
   code: "BE_ENTITY_SCHEMA_DRIFT"

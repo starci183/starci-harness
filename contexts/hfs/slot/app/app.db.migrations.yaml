@@ -3,7 +3,7 @@ data:
   order: 660
   profiles: [app]
   # The schema authority of an app: forward-only SQL migrations of one declared database (hfs.json `databases`, R454), named <timestamp14>_<kebab-name>.sql, one file per change,
-  # immutable once on origin/main, applied in order by `starci app db migrate` and recorded in the history table.
+  # immutable once on origin/main, applied in order by the migration run and recorded in the history table.
   path: "db/migrations/<database>/<stamp>_<name>.sql"
   declaredBy: databases
   presence: required

@@ -3,7 +3,7 @@ data:
   order: 40
   profiles: [app]
   # The turbo task graph of the app (build, dev, lint, typecheck over the fe workspaces; build depends on ^build and caches
-  # .next and dist): rendered by @starci/hfs from templates/app/task-graph/turbo.json, judged for drift by starci app check. turbo needs
+  # .next and dist): rendered by @starci/hfs from templates/app/task-graph/turbo.json, judged for drift by the app check. turbo needs
   # it beside the root package.json and lockfile.
   path: turbo.json
   presence: required

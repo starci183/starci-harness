@@ -2,7 +2,7 @@ ask: What does slot be.tool-config hold?
 data:
   order: 790
   profiles: [be]
-  # Managed files (`starci app check` compares them with the template): the whole tool configuration of a back end. Each is
+  # Managed files (the app check compares them with the template): the whole tool configuration of a back end. Each is
   # a reference to a canon package, never a configuration: tsconfig.json extends @starci/tsconfig/be.json and adds the
   # three path aliases and excludes the world, integration, e2e and contract trees (fixtures stay in the root program: unit
   # specs import them); tsconfig.build.json puts an overlay preset after it and adds only the path-relative options a

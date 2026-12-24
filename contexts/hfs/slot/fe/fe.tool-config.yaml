@@ -2,7 +2,7 @@ ask: What does slot fe.tool-config hold?
 data:
   order: 820
   profiles: [fe]
-  # Managed files (`starci app check` compares them with the template): the tool configuration of a front end. Each is a
+  # Managed files (the app check compares them with the template): the tool configuration of a front end. Each is a
   # reference to a canon package, never a configuration: tsconfig.json extends @starci/tsconfig/next.json and only
   # names the preset and nothing else (each app's own tsconfig.json, in fe.app.next, carries its aliases and include; there is
   # no test tsconfig: a front end has no tests, FE_NO_TESTS); eslint.config.mjs is the one-line starciFeConfig call;

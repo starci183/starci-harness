@@ -1,5 +1,5 @@
 ask: What does RIGHTS_PUSH_NOT_RELEASE require?
-answer: "The app hook templates keep the gate model: pre-commit is L0 only (no typecheck or test run); pre-push invokes the bundled scripts/guards/release-push-gate.mjs policy for fast-forward main on dev, a clean outgoing secret scan, annotated v* tags and a dev that contains main (R388), then the harness's `starci app check --push-refs`, whose deps gate comes first (every committed @starci pin installable from npm, no local package copy ahead of npm). The hook itself runs no build, test, typecheck or lint."
+answer: "The app hook templates keep the gate model: pre-commit is L0 only (no typecheck or test run); pre-push invokes the bundled scripts/guards/release-push-gate.mjs policy for fast-forward main on dev, a clean outgoing secret scan, annotated v* tags and a dev that contains main (R388), then the harness's check of the pushed refs, whose deps gate comes first (every committed @starci pin installable from npm, no local package copy ahead of npm). The hook itself runs no build, test, typecheck or lint."
 data:
   code: "RIGHTS_PUSH_NOT_RELEASE"
   failureCodes: ["RIGHTS_PUSH_NOT_RELEASE"]

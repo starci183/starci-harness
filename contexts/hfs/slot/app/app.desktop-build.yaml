@@ -2,7 +2,7 @@ ask: What does slot app.desktop-build hold?
 data:
   order: 540
   profiles: [app]
-  # What cargo and the Tauri CLI write under desktop/src-tauri (target/, gen/): built locally by `starci app desktop build`, never tracked.
+  # What cargo and the Tauri CLI write under desktop/src-tauri (target/, gen/): built locally by the desktop build, never tracked.
   path: "desktop/src-tauri/{target/,gen/}"
   presence: optional
   tracked: ignored

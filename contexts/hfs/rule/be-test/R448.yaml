@@ -1,5 +1,5 @@
 ask: What does BE_BOOT_ENTRY_FAILED require?
-answer: A back-end app that declares a boot entry (hfs.json `sides.be.apps[].boot`) has that entry composed by the gate, with NestFactory.createApplicationContext, no listener, no lifecycle hook, no network and only the declared stub env, in `app check` and in the fast job of the app's CI (`starci app check --gate wiring`), so a provider wiring error that only a command's boot reaches never passes the other gates to take the stack down.
+answer: A back-end app that declares a boot entry (hfs.json `sides.be.apps[].boot`) has that entry composed by the gate, with NestFactory.createApplicationContext, no listener, no lifecycle hook, no network and only the declared stub env, in the app check and in the fast job of the app's CI (its wiring gate), so a provider wiring error that only a command's boot reaches never passes the other gates to take the stack down.
 data:
 
   code: "BE_BOOT_ENTRY_FAILED"

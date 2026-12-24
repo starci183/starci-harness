@@ -2,7 +2,7 @@ ask: What does slot app.gallery-shoot hold?
 data:
   order: 380
   profiles: [app]
-  # Declarative gallery shooter configuration, fixtures (JSON and binary media), and per-screen state definitions consumed by `@starci/gallery/shooter` and `starci gallery shoot`.
+  # Declarative gallery shooter configuration, fixtures (JSON and binary media), and per-screen state definitions consumed by `@starci/gallery/shooter`.
   path: "gallery/{shoot.json,fixtures/**,screens/**/*.state.json}"
   presence: optional
   tracked: tracked

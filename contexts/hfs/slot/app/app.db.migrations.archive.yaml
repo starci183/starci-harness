@@ -3,7 +3,7 @@ data:
   order: 670
   profiles: [app]
   # The migrations of one declared database retired at a baseline cutover: the live schema is dumped into ONE baseline migration, marked applied
-  # without a re-run, and the older files move here. `starci app db migrate` never applies this folder and no migration rule judges it.
+  # without a re-run, and the older files move here. the migration run never applies this folder and no migration rule judges it.
   path: "db/migrations/<database>/archive/"
   declaredBy: databases
   presence: optional
