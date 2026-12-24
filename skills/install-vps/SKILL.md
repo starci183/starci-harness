@@ -17,8 +17,7 @@ The rules are [managed VPS](../../contexts/harness/managed-vps.md): what the har
 
 1. **The file.** `.config/vps/<id>.yaml`. When it is missing: `starci config init` for the folder, then
    `starci vps import <id> --from <config folder>` (both dry until `--execute`; `starci vps schema` prints the shape). A server with
-   no inventory entry (`VPS_SERVER_UNKNOWN`) is added by the owner with `starci vps add`. Change what the box should run in the
-   file, never on the box.
+   no inventory entry (`VPS_SERVER_UNKNOWN`) is added by the owner with `starci vps add`.
 2. **Plan offline:** `starci vps plan <id> --app <checkout>`, one `--app` for each participating app.
 3. **Read the box:** `starci vps scan <id>`, and `starci vps doctor <id>` when you need a verdict.
 4. **Choose** the primitives by [facts to primitives](../../contexts/harness/managed-vps.md#facts-to-primitives). A fact the table

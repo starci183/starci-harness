@@ -106,7 +106,7 @@ addons and undeclared repositories add no requests. Include other workloads once
 An overcommit exits 1. Disk is the requested capacity. A plan neither measures free space nor allocates resources. Verify free space,
 actual reservations, identities, limits and management authority independently. Never treat a missing checkout as a removal request.
 
-Use the individual primitives below to operate the host. The plan describes placement; it does not configure the machine roles,
+What the box should run is changed in the file, never on the box. Use the individual primitives below to operate the host. The plan describes placement; it does not configure the machine roles,
 change provider limits, issue grants or install a VM. Do not use machine-wide runner settings to flatten repositories with different
 labels or counts. Validate each application deployment against its declared cluster and existing environment controls.
 
