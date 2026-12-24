@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { SHAPE_MANIFEST, compileFolderPrefix, compilePattern, exceptionCovers } from "./shape-manifest.js"
-import type { CompiledPattern, ShapeException, ShapeManifest, ShapeSlot } from "./shape-manifest.js"
+import { SHAPE_MANIFEST, compileFolderPrefix, compilePattern, exceptedPaths, exceptionCovering } from "./shape-manifest.js"
+import type { CompiledPattern, ShapeManifest, ShapeSlot } from "./shape-manifest.js"
 
 /** The finding codes of the shape gate; each is red. */
 export const SHAPE_CODES = ["SHAPE_UNPLACED", "SHAPE_FORBIDDEN", "SHAPE_TARGET", "SHAPE_MISSING", "SHAPE_EXCEPTION_STALE", "SHAPE_EXCEPTION_EXPIRED"] as const
@@ -68,7 +68,7 @@ const declaresKey = (root: string, file: string, key: string): boolean => {
 
 const finding = (code: ShapeCode, path: string, slot: string | null, detail: string): ShapeFinding => ({ key: `${code} ${path}`, code, path, slot, detail })
 
-const exceptionKey = (slot: string, exception: ShapeException): string => `${slot}\u0000${exception.path}`
+const exceptionKey = (slot: string, path: string): string => `${slot}\u0000${path}`
 
 /** The bookkeeping of one scan: findings, exceptions applied and which exception covered anything. */
 interface Tally {
@@ -79,12 +79,13 @@ interface Tally {
 
 // A violation of a target slot is excepted when one of its dated exceptions covers the path; otherwise it is red.
 const judgeTarget = (tally: Tally, slot: ShapeSlot, path: string, code: ShapeCode, detail: string): boolean => {
-    const exception = (slot.exceptions ?? []).find((entry) => exceptionCovers(entry, path))
-    if (exception === undefined) {
+    const exception = (slot.exceptions ?? []).find((entry) => exceptionCovering(entry, path) !== undefined)
+    const covered = exception === undefined ? undefined : exceptionCovering(exception, path)
+    if (exception === undefined || covered === undefined) {
         tally.findings.push(finding(code, path, slot.id, detail))
         return false
     }
-    tally.used.add(exceptionKey(slot.id, exception))
+    tally.used.add(exceptionKey(slot.id, covered))
     tally.excepted.push({ path, slot: slot.id, exception: exception.path, until: exception.until, owner: exception.owner })
     return true
 }
@@ -145,8 +146,9 @@ const judgeRequired = (tally: Tally, compiled: Compiled, files: readonly string[
 const judgeExceptions = (tally: Tally, compiled: readonly Compiled[], today: string): void => {
     for (const { slot } of compiled) {
         for (const exception of slot.exceptions ?? []) {
-            if (!tally.used.has(exceptionKey(slot.id, exception))) {
-                tally.findings.push(finding("SHAPE_EXCEPTION_STALE", exception.path, slot.id, `the exception covers nothing any more; remove it from ${SHAPE_MANIFEST}`))
+            for (const path of exceptedPaths(exception)) {
+                if (tally.used.has(exceptionKey(slot.id, path))) continue
+                tally.findings.push(finding("SHAPE_EXCEPTION_STALE", path, slot.id, `the exception covers nothing any more; remove it from ${SHAPE_MANIFEST}`))
             }
             if (exception.until < today) {
                 tally.findings.push(finding("SHAPE_EXCEPTION_EXPIRED", exception.path, slot.id, `the exception ran out on ${exception.until} (owner ${exception.owner}); finish the move or get a new ruling`))

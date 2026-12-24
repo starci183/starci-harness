@@ -36,6 +36,7 @@ export const hostGuardVerb = defineVerb({
     path: ["host", "guard"],
     summary: "judge a shell command line before it runs: an npm, pnpm or yarn command that writes node_modules (ci, install, i, uninstall, update, prune, dedupe, rebuild, link and their aliases), chained, in the background or wrapped (&&, ;, |, &, start /b, cmd /c, sh -c), is refused when its target node_modules is a junction or symlink or another worktree's node_modules links to it; --hook reads a pre-tool hook's JSON on stdin and prints the deny decision",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/host-guard",
     flags: {

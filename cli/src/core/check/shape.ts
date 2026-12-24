@@ -9,6 +9,7 @@ export const checkShapeVerb = defineVerb({
     path: ["check", "shape"],
     summary: "place every file of the harness tree in its slot of contexts/hfs/harness.yaml; red for an unplaced or forbidden file, a missing required slot, or a stale or expired exception",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/check-shape",
     flags: {},

@@ -7,7 +7,7 @@
 # path holds it. A target slot is red outside its dated exceptions; an exception that covers nothing, or is past its
 # date, is red too, so the list only shrinks.
 schema: starci/harness-slots
-version: 1.1.0
+version: 1.2.0
 kind: runtime
 presenceValues:
   - required
@@ -69,6 +69,351 @@ slots:
     presence: forbidden
     holds: JavaScript source in the CLI; the CLI is TypeScript built to cli/dist
     rule: CONTRIB-11; cli/README.md
+  - id: never.cli-elsewhere
+    path: "cli/src/**"
+    except:
+      - "cli/src/{main,registry}.ts"
+      - "cli/src/{command,shared,core}/"
+    presence: forbidden
+    holds: anything of the CLI outside its four places; cli/src holds command/, shared/, main.ts and registry.ts, so a command goes to command/<group>/ and what several groups use to shared/
+    rule: contexts/harness/cli.md HARNESS-CLI-1
+  - id: never.cli-group
+    path: "cli/src/command/**"
+    except:
+      - "cli/src/command/{app,check,contexts,docker,host,lane,npm,os,release,test,vps}/*.{ts,json}"
+      - "cli/src/command/{doctor,explain,version}.ts"
+    presence: forbidden
+    holds: a file of command/ outside the command groups; put the command in the group its first word names, directly in that folder, and what several groups use in shared/. A new group is a change of the structure, the owner's
+    rule: contexts/harness/cli.md HARNESS-CLI-2, HARNESS-CLI-9
+  - id: never.cli-core
+    path: "cli/src/core/"
+    presence: forbidden
+    enforce: target
+    # Every file core/ held on 2026-12-24, by name: a new file here is red, and a name leaves the list with its file.
+    exceptions:
+      - path: cli/src/core/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            doctor.ts, explain.ts, version.ts
+          ]
+      - path: cli/src/core/app/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            add.ts, alerts.test.ts, alerts.ts, artifact.ts, audit.ts, check.ts, ci.ts, coverage.ts, data.ts, db-job.test.ts, db.ts, desktop.ts,
+            emit.ts, fast-check.test.ts, fast-check.ts, hfs-command-runner.test.ts, hfs-modules.d.ts, hfs.ts, info.ts, input-bounds.ts,
+            master-plan.ts, push.test.ts, push.ts, release-auto.test.ts, release-auto.ts, release.ts, scaffold.ts, secret.ts, shape.ts, skew.test.ts,
+            skew.ts, slot.ts, stack.ts, stacks.ts, sync.ts, ui-audit.ts, world.ts
+          ]
+      - path: cli/src/core/check/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            base-findings.ts, canon.ts, ci-evidence.test.ts, ci-evidence.ts, ci.test.ts, ci.ts, cli-pins.ts, code-text.ts, config-extends.ts,
+            esm-dist.test.ts, esm-dist.ts, exceptions.ts, heavy-sites.ts, lint.ts, loosening-scan.ts, loosening.ts, markers.ts, pins.ts,
+            publish-shape.ts, run.ts, scope.ts, secrets-scan.ts, secrets.ts, shape-grammar-tests.test.ts, shape-manifest.ts, shape-scan.ts, shape.ts,
+            sonar-properties.ts, sonar-scope.ts, tree-files.ts, tsconfigs.test.ts, typecheck-incremental.test.ts, workspace-deps.ts
+          ]
+      - path: cli/src/core/config/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            defaults.ts, get.ts, host-settings.ts, init.ts, list.ts, ops.ts, policy-gate.test.ts, policy.ts, runtime-config.ts, secret-env.test.ts,
+            secret-env.ts, set.ts, settings.test.ts, settings.ts
+          ]
+      - path: cli/src/core/connect/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            bridge.ts, telegram.ts
+          ]
+      - path: cli/src/core/contexts/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            anatomy-cwd.test.ts, anatomy-gate.test.ts, anatomy-gate.ts, anatomy-render.ts, anatomy.ts, anchors-parse.ts, anchors-verb.ts, anchors.ts,
+            capability-owners.test.ts, capability-owners.ts, index-render.ts, knowledge-gates.test.ts, knowledge-gates.ts, search-build.ts,
+            search-corpus.ts, search-embed.ts, search-eval.json, search-index.ts, search-rank.ts, search.ts, sectioned-docs.ts, sections-render.ts
+          ]
+      - path: cli/src/core/data/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            standard.test.ts, standard.ts
+          ]
+      - path: cli/src/core/dependencies/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            install-cache.ts, install-guard.test.ts, install-guard.ts, install-janitor.test.ts, install-janitor.ts, pinned-hfs.ts, place-chunk.ts,
+            place-worker.ts, prepare-tree.ts, shared-install.test.ts, shared-install.ts
+          ]
+      - path: cli/src/core/deps/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            app-publishes.test.ts, app-publishes.ts, dev-local.test.ts, dev-local.ts, local-refs.test.ts, local-refs.ts, local-registry.test.ts,
+            local-registry.ts, lock-integrity.ts, lockfile.ts, npm-copy.ts, pack-stamped.test.ts, pack-stamped.ts, packages.test.ts, packages.ts,
+            peer-line.test.ts, peer-line.ts, pin-data.test.ts, publish-pins.test.ts, publish-pins.ts, push-gate.ts, same-version.test.ts,
+            tarball.test.ts, tarball.ts, workspace-pins.ts
+          ]
+      - path: cli/src/core/dev/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            declared.test.ts, declared.ts, promote.test.ts, promote.ts, safe-install.ts, smoke.test.ts, smoke.ts, stack-stop.ts, stage.test.ts,
+            stage.ts, sync-lock.ts, sync-runner.test.ts, sync-runner.ts, sync.test.ts, sync.ts
+          ]
+      - path: cli/src/core/dna/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            browser.ts, check.ts, measure.test.ts, measure.ts, serve.ts
+          ]
+      - path: cli/src/core/gallery/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            look.test.ts, look.ts, shoot.test.ts, shoot.ts
+          ]
+      - path: cli/src/core/host-config/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            catalog-test.ts, catalog.test.ts, catalog.ts, edge.ts, host-config.test.ts, host.ts, mirror.test.ts, model.ts, probe.ts,
+            registry-backups.test.ts, schema.ts, sso.test.ts, sso.ts
+          ]
+      - path: cli/src/core/host-config/fixtures/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            box-1.yaml
+          ]
+      - path: cli/src/core/host-config/providers/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            catalog.ts, docker.ts, index.ts, k3s.ts, libvirt.ts, monitor.ts
+          ]
+      - path: cli/src/core/host/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            backup.ts, catalog.ts, config.ts, doctor.ts, down.ts, guard.ts, install.ts, load.ts, machine.ts, runners.ts, status.ts, uninstall.ts,
+            up.ts
+          ]
+      - path: cli/src/core/hotfix/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            cli-copy.ts, hotfix.test.ts, hotfix.ts, land.ts, pass.ts, rules.ts, scope.ts
+          ]
+      - path: cli/src/core/infra/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            alerts.ts, app-placement.ts, buildkit.test.ts, buildkit.ts, ci.test.ts, cloudflare.ts, drift.ts, fleet.ts, install.test.ts, install.ts,
+            local.ts, login.test.ts, monitor-ingest.test.ts, monitor-ingest.ts, monitor.test.ts, monitor.ts, placement-files.ts,
+            placement-plan.test.ts, placement-plan.ts, plan.ts, policy.ts, probe.ts, runner.test.ts, runner.ts, sealed.ts, services.ts, spec.test.ts,
+            spec.ts, ssh.ts, vps.test.ts
+          ]
+      - path: cli/src/core/infra/monitor-bot/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            alerting.ts, bot.ts, clients.ts, commands.ts, config.ts, handlers.ts, json.ts, main.ts, monitor-bot.test.ts, owners.ts, queries.ts,
+            render.ts, schedule.ts, telegram.ts
+          ]
+      - path: cli/src/core/integration/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            dev-ci-watch.test.ts, dev-ci-watch.ts, release-notices.test.ts, release-notices.ts, telegram-bridge.ts, telegram.ts
+          ]
+      - path: cli/src/core/landing/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            changelog-union.test.ts, land-cleanup.test.ts, land-cleanup.ts, land-profile.test.ts, land-profile.ts, land.ts, lane-fast-forward.test.ts,
+            lane-fast-forward.ts, lane-generated.test.ts, lane-generated.ts, lane-install.ts, lane-state.ts, supersede.test.ts, supersede.ts
+          ]
+      - path: cli/src/core/lane/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            batch-plan.test.ts, batch-plan.ts, batch.test.ts, batch.ts, ci-watch.ts, gate-merge.test.ts, gate.ts, hooks.ts, into.ts,
+            land-direct.test.ts, land-direct.ts, prune-installs.ts, raise-pins.test.ts, raise-pins.ts, remove.ts, status.ts, version-gate.test.ts,
+            version-gate.ts
+          ]
+      - path: cli/src/core/ops/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            reap.ts
+          ]
+      - path: cli/src/core/os/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            exec.ts
+          ]
+      - path: cli/src/core/pkg/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            branch.ts, edit.ts, handoff.ts, test.ts
+          ]
+      - path: cli/src/core/quality/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            a08-enforcement.test.ts, dna.test.ts, dna.ts, master-plan.ts, rule-book.ts
+          ]
+      - path: cli/src/core/release/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            affected-follow.test.ts, affected.test.ts, affected.ts, back-merge-step.ts, back-merge.test.ts, back-merge.ts, check-cache.test.ts,
+            check-cache.ts, check-rename.test.ts, cut-from.test.ts, cut.ts, gate-selection.test.ts, gate.test.ts, gate.ts, grammar-proof.ts,
+            harness-checkout.ts, package-choice.ts, peer-range.test.ts, peer-range.ts, pin-range.ts, pin-served.test.ts, pin-served.ts,
+            promote.test.ts, promote.ts, publish-judge.test.ts, publish-judge.ts, publish-shape.test.ts, publish-shape.ts, publish-tarballs.test.ts,
+            publish-workflow.test.ts, publish.ts, push-gate.test.ts, push-gate.ts, push.ts
+          ]
+      - path: cli/src/core/resources/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            disk-warning.test.ts, disk-warning.ts, memory-plan.test.ts, memory-plan.ts, retention.ts, slot-store.ts, slots.test.ts, slots.ts,
+            store.test.ts
+          ]
+      - path: cli/src/core/services/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            backup-pull.test.ts, backup-pull.ts, docker-janitor.test.ts, docker-janitor.ts, fleet-ops.test.ts, host-compose.ts, host-drift.test.ts,
+            host-holders.ts, host-machine.ts, host-needs.ts, host-restart.test.ts, host-restart.ts, host-roles.test.ts, host-roles.ts,
+            host-schedule.ts, host.test.ts, host.ts, machines.ts, os-exec.test.ts, os-exec.ts, wsl-config.test.ts, wsl-config.ts
+          ]
+      - path: cli/src/core/slot/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            holder.ts, kill.ts, list.ts, prune.ts, release.ts, run.test.ts, run.ts, take.ts
+          ]
+      - path: cli/src/core/state/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            isolated-host-fixture.ts, machine-store.test.ts, registry.ts, runs.test.ts, runs.ts, work.ts
+          ]
+      - path: cli/src/core/test/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            live.ts, world.test.ts, world.ts
+          ]
+      - path: cli/src/core/testing/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            check-reuse.ts, clean-verify.ts, coverage-scope.ts, custody.ts, run-checks.ts, uat-preamble.ts, uat.ts
+          ]
+      - path: cli/src/core/uat/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            run.ts
+          ]
+      - path: cli/src/core/vps/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            access.ts, act.ts, build-key.ts, ci.ts, domain.ts, exec.test.ts, exec.ts, install.ts, machines.ts, monitor.ts, placement.ts, read.ts,
+            seal.test.ts, seal.ts, service.ts, shared.ts
+          ]
+      - path: cli/src/core/worktree/
+        until: "2027-01-31"
+        owner: the move of cli/src/core
+        why: moves to its place after nivoos v0.0.47, in one lane
+        files:
+          [
+            gc.ts, lock-liveness.test.ts, reap.ts, remove-lock.ts, temp-reap.test.ts, temp-reap.ts, worktree-busy.ts, worktree-gc.test.ts,
+            worktree-gc.ts, worktree-preserve.ts, worktree-remove.test.ts, worktree-remove.ts, worktree-turn.test.ts, worktree-turn.ts,
+            worktree.test.ts, worktree.ts
+          ]
+    holds: a file of the CLI in core/, which is being emptied; a command goes to command/<group>/ and what several groups use to shared/
+    rule: contexts/harness/cli.md HARNESS-CLI-1
   - id: never.build-output
     path:
       - "cli/dist/"
@@ -330,6 +675,7 @@ slots:
     requires:
       - policy/README.md
       - policy/canon.yaml
+      - policy/cli.yaml
       - policy/loosening.yaml
       - policy/quality.yaml
       - policy/security.yaml
@@ -359,31 +705,23 @@ slots:
     rule: CONTRIB-12
   - id: cli.verbs
     path:
+      - "cli/src/command/*.ts"
       - "cli/src/command/<group>/*.ts"
-      - "cli/src/core/*.ts"
-      - "cli/src/core/<group>/*.ts"
-      - "cli/src/core/infra/monitor-bot/*.ts"
-      - "cli/src/core/host-config/providers/*.ts"
-    presence: required
-    holds: each verb as one defineVerb file at command/<group>/<verb>.ts (npm, docker) or core/<group>/<verb>.ts (core/<verb>.ts for a group of one), beside its group's helpers
-    rule: CONTRIB-12 one verb, one file
+    presence: optional
+    holds: each verb as one defineVerb file at command/<group>/<verb>.ts (command/<verb>.ts for a command of one word with no group), beside its group's helpers and specs
+    rule: contexts/harness/cli.md HARNESS-CLI-2; CONTRIB-12 one verb, one file
   - id: cli.verb-data
-    path: "cli/src/core/<group>/*.json"
+    path: "cli/src/command/<group>/*.json"
     presence: optional
     holds: data a verb group reads and owns (the search evaluation set)
-    rule: CONTRIB-9
-  - id: cli.core-fixtures
-    path: "cli/src/core/host-config/fixtures/*.yaml"
-    presence: optional
-    holds: test data a harness module's specs read and never compile (the sample host file the host-config specs parse)
     rule: CONTRIB-9
   - id: cli.shared
     path:
       - "cli/src/shared/*.ts"
-      - "cli/src/shared/<group>/*.ts"
+      - "cli/src/shared/<module>/*.ts"
     presence: required
-    holds: the plumbing every module uses (verb standard, errors, git, exec, output, role, tree), and in a folder each the host store (state), the one door for heavy work (heavy) and the orchestrator of commands (orchestrate)
-    rule: CONTRIB-13 no shell
+    holds: what several command groups use (verb standard, errors, git, exec, output, role, tree), one file or one folder per module (heavy, state, orchestrate)
+    rule: contexts/harness/cli.md HARNESS-CLI-1, HARNESS-CLI-3; CONTRIB-13 no shell
 
   # --- packages: TypeScript in src/, built to dist/
   - id: packages.map

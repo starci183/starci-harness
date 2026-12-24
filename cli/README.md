@@ -23,6 +23,8 @@ refuses the writes (`sync --execute`, `check --fix`) with exit 2 unless `STARCI_
 
 ## Source layout
 
+Where a file belongs is [contexts/harness/cli.md](../contexts/harness/cli.md); `core/` is the old place, being emptied.
+
 ```text
 src/
   main.ts                 builds the commander program for the tree of the working directory; prints the envelope
@@ -38,6 +40,8 @@ src/
 ```
 
 ## The verb standard
+
+What a command may do and call is [contexts/harness/cli.md](../contexts/harness/cli.md); this section is how it is written.
 
 - **One definition.** A verb is one `defineVerb({...})` in its own file, listed in `registry.ts`: path, summary,
   effect (`read`, `local-write`, `host`, `remote`, `publish`), roles, json schema, typed flags and the

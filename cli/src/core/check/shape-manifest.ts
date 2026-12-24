@@ -18,12 +18,14 @@ const patterns = z.union([pattern.transform((text) => [text]), z.array(pattern).
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "a date is YYYY-MM-DD")
 
 // An exception names one literal file or one folder (ending in /): a glob would widen the target past what was reviewed.
+// With `files` it covers only those files of the folder: a new file beside them is not covered, and a name that is gone is stale.
 const exceptionSchema = z.strictObject({
     path: z.string().min(1).refine((path) => !/[*?[\]{}<>!]/.test(path) && !path.startsWith("/") && !path.split("/").includes(".."), "an exception names one literal file or folder"),
+    files: z.array(z.string().regex(/^[^/*?[\]{}<>!]+$/, "files names literal files of the folder")).min(1).optional(),
     until: isoDate,
     owner: z.string().trim().min(1),
     why: z.string().trim().min(10, "an exception carries its reason"),
-})
+}).refine((entry) => entry.files === undefined || (entry.path.endsWith("/") && new Set(entry.files).size === entry.files.length), "files lists each file of a folder (a path ending in /) once")
 
 /** One dated exception of a target slot: what it covers, until when, who removes it and why it exists. */
 export type ShapeException = z.infer<typeof exceptionSchema>
@@ -186,5 +188,8 @@ export const compileFolderPrefix = (source: string): CompiledPattern => {
     return { source, regex: new RegExp(`^${body}/`), names }
 }
 
-/** Whether `file` lies under one exception's path: the file itself, or a file of the folder it names. */
-export const exceptionCovers = (exception: ShapeException, file: string): boolean => (exception.path.endsWith("/") ? file.startsWith(exception.path) : file === exception.path)
+/** The paths an exception stands for, each judged stale on its own: its `files` one by one, else its path. */
+export const exceptedPaths = (exception: ShapeException): readonly string[] => exception.files?.map((file) => `${exception.path}${file}`) ?? [exception.path]
+
+/** The path of the exception that covers `file` (one of exceptedPaths: the file itself, or the folder it lies in), or undefined. */
+export const exceptionCovering = (exception: ShapeException, file: string): string | undefined => exceptedPaths(exception).find((path) => (path.endsWith("/") ? file.startsWith(path) : file === path))

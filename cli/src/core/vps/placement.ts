@@ -66,6 +66,7 @@ export const vpsPlanVerb = defineVerb({
     path: ["vps", "plan"],
     summary: "offline: validate .config/vps/<id>.yaml and the supplied app checkouts, show addon placement, runners, private k3s VMs and capacity. Exit 1 over budget. No provisioning, credentials or network",
     effect: "read",
+    judges: true,
     roles: READERS,
     schema: "starci/vps-plan",
     flags: {

@@ -39,6 +39,7 @@ usage. Read every refusal code; never retry blindly.
 
 Follow [lane procedures](../../contexts/authority/lanes.md) to open an isolated lane and land it on dev.
 Use `starci app check` during development. Run integration and e2e only on request.
+A change of the CLI itself (a new command, a move) follows [the structure of the CLI](../../contexts/harness/cli.md).
 Check [authority](../../contexts/authority/README.md) before committing or publishing.
 
 ## Approvals

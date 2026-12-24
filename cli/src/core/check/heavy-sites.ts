@@ -131,6 +131,7 @@ export const checkHeavySitesVerb = defineVerb({
     path: ["check", "heavy-sites"],
     summary: "audit the CLI's source: every spawn of a heavy command (an npm install or build, a command check, tsc, eslint, a test runner, a container) goes through the one door for heavy work, run(); red names each site that goes around it",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/check-heavy-sites",
     flags: {},

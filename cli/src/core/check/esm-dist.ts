@@ -126,6 +126,7 @@ export const checkEsmDistVerb = defineVerb({
     path: ["check", "esm-dist"],
     summary: "load every back-end @starci package from its built dist through jest and the jest-preset (an ESM-only package the preset does not compile, or an exports map whose require entry is ESM, is red); needs every package and @starci/jest-preset built",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/check-esm-dist",
     flags: {},
