@@ -1,5 +1,6 @@
 ask: How is a choice named in a record or a review?
-answer: 'By its name and its row: `tabs.choose.level:region`, `ui/use/button/button.choose.variant:border`. The first row that is true is the one that applies. Where
+answer: 'By the file name of its truth, without its folders, and its row: `tabs.choose.level:region`, `button.choose.variant:border`; the name stands
+  once in `ui/`. A truth that cites one writes the folders too. The first row that is true is the one that applies. Where
   none fits, choose by what the reader needs, say why in the record and propose the row. A name and a row never change their meaning.'
 held: [review]
 see: [ui/think/choose]

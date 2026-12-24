@@ -1,7 +1,7 @@
 ask: What does the brief of a UI lane state before any code?
 answer: >-
   The 2 or 3 owner questions the screen answers (the `questions` of its record, `ui/words/business-first`) and a map of every element to
-  the Grammar component that draws it, found by `ui/think/choose` then the family's `pick.md`. An element with no component goes to the
+  the Grammar component that draws it, found by `ui/think/choose` and the choices of the app's family, `grammar/<family>/pick`. An element with no component goes to the
   Grammar first as its own lane; the app never composes it from primitives. In a gallery of shapes the `shape.yaml` is that map.
 held: [review]
 code: PROJECT-GALLERY-10

@@ -1,7 +1,7 @@
 ask: What does each stage of a visible change leave behind?
 answer: "The stages stand in this order, and one starts only when the one before it has left its mark."
 rows:
-  - { when: "drawn", then: "a canvas page with every state the change touches, at 1440 and 390, `drafted`; the code starts at once" }
+  - { when: "drawn", then: "a canvas page with the states `media/canvas/states` asks for, at 1440 and 390, `drafted`; the code starts at once" }
   - { when: "recorded, in a gallery of shapes", then: "the record of each part, before its code (`media/shape/when-written`)" }
   - { when: "coded", then: "each drawn state, with the components its frame draws, and `built` in `design.json` in the same commit" }
   - { when: "landed", then: "a look on dev with real data (`media/ui-change/look-on-dev`), and the owner's OK on it" }
