@@ -15,16 +15,19 @@ rows:
   - { when: "the hook of the end asks for `kept`", then: "open the file of the row again, and write for each act of its result where it stands: the file and line, the command with its outcome, the question
       with its answer; or `not done` and why. Good: `order.type.ts:41 the new field, the old one gone; OrderPage/query.ts:12 reads it; what an open tab loses: in the report`. Bad: `done`. An act of a later step gets its
       entry when that step is done; a row that asks nothing gets `-`, once the diff bears it out" }
+  - { when: "the table is full", then: "the plan ends with the list of the files it will change, new ones too: a line for each file or folder, with the flow whose `paths` hold it (`every-task/flow-of-file`). A flow
+      there that you did not choose is missing: open it and settle its `guideline` before the plan is finished. Good: `hfs.json -> stack, added now: the entry of db.destructiveRulings`. Bad:
+      `hfs.json -> be, the migration needs it`" }
   - { when: "the line belongs to a stage another agent does later, as the review", then: "settled when that stage starts, by whoever does it; your plan names the stage" }
   - { when: "only the result of one flow shows that another is needed", then: "the lines of that other flow are added when it does, and settled before it begins" }
   - { when: "the stage has the hook `small`", then: "no table: open the truth of what you change, and name its file and what it says in the report, at the end with its `kept`" }
   - { when: "the task is a big one", then: "split it first, one table for each piece: `every-task/improve` or `every-task/build-new`" }
 never:
   - "a truth read by its head, as with `head -c 600`, or from an output that was cut: what it forbids, and what it asks last, stands at its end. Read it again, whole"
-  - a line of a chosen flow that stands in no row
+  - a line of a chosen flow that stands in no row, or a file of the change that stands in no line of the list
   - "a folder as the place, its `about.yaml`, which only names what the folder holds and has no `ask`, or a file you did not open: a row is no proof of a reading, what the file says is"
   - "a last report with an empty `kept`: the work is not finished"
   - "`not touched` because you know it already or because a component takes care of it"
 why: What nobody wrote down looks like freedom to whoever did not look. The answer to a question becomes a truth, so nobody asks twice.
 held: [review]
-see: [every-task/rule-conflict, update/harness/write-truth, update/harness/mend-miss]
+see: [every-task/flow-of-file, every-task/rule-conflict, update/harness/write-truth, update/harness/mend-miss]

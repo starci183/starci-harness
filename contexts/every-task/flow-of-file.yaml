@@ -1,0 +1,15 @@
+ask: Which flow does a file of my plan belong to?
+answer: "The one whose `paths` hold it. Look through the `paths` of all flows, not only of those you chose; a folder stands for its files when one flow holds them all."
+rows:
+  - { when: "`hfs.json`, `.starcistacks/application-stacks.yaml`, a `KEYS.md`", then: "`stack`, also for a ruling on a migration, a pattern or the key of a provider" }
+  - { when: "a `package.json` or a lockfile, wherever it lies", then: "`package`" }
+  - { when: "`.starcistacks/canvas/`, its `design.json` too", then: "`design`" }
+  - { when: "`.starcistacks/concepts/`", then: "`docs`" }
+  - when: "the `paths` of several flows hold it"
+    then: "one that names the file itself goes before one that names only its folder or its ending; of two alike, the one that writes out more of the way"
+  - when: "a step of a flow you chose writes that very file and names no other flow for it"
+    then: "that flow: `design.json` set `built` by `fe-ui` or `matches` by `review`, the records and pictures of `gallery/` by `review`, `deps` of `hfs.json` by `package`"
+  - { when: "the `paths` of no flow hold it", then: "the flow whose `when` fits what you do to it, or `flex`" }
+why: A flow is chosen by what the task sounds like; the file shows what it really touches, and the rules of that file stand in its own flow.
+held: [review]
+see: [every-task/needs, every-task/stage]
