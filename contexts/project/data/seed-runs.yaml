@@ -1,0 +1,8 @@
+ask: When does the seed step run?
+rows:
+  - { when: "`stack up` (dev)", then: "after the migrations" }
+  - { when: "a deploy, urgent or not", then: "after convergence, app commands and probes in a task of the jobs service; the dry run names each entry, no probe runs" }
+  - { when: "k3s", then: "between `helm upgrade` and the checks, or `stack seed --env <env>/<stack> [--execute]` (`stack/k3s-seed.mts`)" }
+  - { when: "by hand", then: "the scaffold's `cli seed run` applies the `sql/` folders only" }
+why: On every run a `sql` entry runs in one transaction with its receipt.
+held: [packages/hfs/src/stack-k3s-seed.spec.mts]

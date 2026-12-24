@@ -1,0 +1,7 @@
+ask: "How many checks judge one condition?"
+answer: >-
+  One rule in one engine, so a finding is reported once: what one source file shows is the lint's, what needs the tree, a declaration or the import
+  graph is `@starci/hfs`'s, and Sonar keeps only its own gate. Two rules with one id split it by condition, stated in `split`.
+why: A second check nobody knows of outlives the removal of the first.
+held: ["the gate of `contexts/`: one owner for each condition, one code for each rule"]
+see: [lane/lint/one-owner]

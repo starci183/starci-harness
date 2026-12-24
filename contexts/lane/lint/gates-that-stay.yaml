@@ -1,0 +1,4 @@
+ask: "Which gates can never be switched off?"
+answer: >-
+  `hfs`, `secrets` and `db`: the harness's own rules. Which others may be is `optionalGates` of `lane/data/loosening`. For a release to production
+  the `build` rows always run, and so does `deps` on `main` and on a tag, since an image cannot be made without them.

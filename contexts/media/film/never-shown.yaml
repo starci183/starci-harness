@@ -1,0 +1,8 @@
+ask: What does a film never show?
+answer: Whatever is not true, not ours or not public.
+never:
+  - "a number the app does not store; a placeholder says that it is one"
+  - "an invented channel identity (a chat id) for a seeded person: a workflow would write to it. Customers by channel are filmed from real test chats"
+  - "a real product made to look broken. An app the customer uses may be rebuilt for a \"before\" scene only when the owner chose it, without its logo files"
+  - "a secret, a token, a real customer's name or face; blur them in phone footage"
+held: [review]

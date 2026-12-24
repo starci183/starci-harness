@@ -1,0 +1,3 @@
+ask: "May a commit add lint findings where lint only reports?"
+answer: "No. A file it touches has no more errors than at the base, and a new file has none. The findings a file already had stay reported."
+held: ["R379: LINT_RATCHET_RAISED"]

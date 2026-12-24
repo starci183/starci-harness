@@ -1,4 +1,4 @@
-// The result cache of the structure pass (`--gate hfs`) and of the secrets family: contexts/project/check-cache.md "Which step reuses what". Every test runs the real pass
+// The result cache of the structure pass (`--gate hfs`) and of the secrets family: contexts/lane/cache/what-is-reused.yaml. Every test runs the real pass
 // (the content rules, the managed files, the unused-symbol analysis) over a small two-sided app in a temp git repository, with the architecture machine and the contract emit
 // as doubles that count their runs. The app has a git-ignored generated input the fe program includes, the case that never reused its whole-program steps.
 import test from 'node:test';
@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { git } from '../cache/git.mjs';
 import { HFS_FOLDER } from '../cache/hfs-family.mjs';
-import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
+import { trackedFiles, type MachineFn } from '../runtime/scripts/hfs/check.mjs';
 import { FAKE_KEY, FILES, PORTABLE, appRepo, changed, hashes, runPass, write } from './check-cache-structure-support.mjs';
 
 const WHOLE_PROGRAM = (side: string): string[] => [`${side} machine`, `${side} unused-symbol`];
@@ -16,13 +16,19 @@ const sorted = (list: readonly string[]): string[] => [...list].sort();
 /** The records a run rewrote other than the always-run rules' own findings (step `hfs`). */
 const steps = (keys: readonly string[]): string[] => keys.filter((key) => !key.endsWith(' hfs'));
 
-test('a cached architecture verdict for files delegated to lint cannot hide an HFS-only violation', async (t) => {
+test('one architecture record serves a run whose lint judged a file and one without lint, and hides no violation from the second', async (t) => {
   const root = appRepo(t);
   const nativeLint = new Map([['be', new Set(['src/notes.ts'])]]);
-  await runPass(root, { nativeLint });
-  assert.deepEqual((await runPass(root, { nativeLint })).calls, []);
-  assert.deepEqual((await runPass(root)).calls, ['be']);
-  assert.deepEqual((await runPass(root, { nativeLint })).calls, ['be']);
+  const violations = [{ ruleId: 'BE_JWT_ALG_PINNED', path: 'src/notes.ts', message: 'unpinned' }, { ruleId: 'BE_JWT_ALG_PINNED', path: 'src/other.ts', message: 'unpinned' }, { ruleId: 'BE_ERROR_HOME', path: 'src/notes.ts', message: 'twice' }];
+  const calls: string[] = [];
+  const machine: MachineFn = ({ repositoryRoot }) => { const side = path.basename(repositoryRoot); calls.push(side); return { ok: side !== 'be', files: 1, kinds: [], violations: side === 'be' ? violations : [], errors: [] }; };
+  const machineOf = async (lint?: typeof nativeLint): Promise<string[]> => (await runPass(root, { machine, ...(lint === undefined ? {} : { nativeLint: lint }) })).pass.result.findings
+    .filter((finding) => finding.code.startsWith('BE_JWT') || finding.code === 'BE_ERROR_HOME').map((finding) => `${finding.code} ${String(finding.path)}`).sort();
+  const whole = ['BE_ERROR_HOME be/src/notes.ts', 'BE_JWT_ALG_PINNED be/src/notes.ts', 'BE_JWT_ALG_PINNED be/src/other.ts'];
+  assert.deepEqual(await machineOf(nativeLint), whole.filter((line) => line !== 'BE_JWT_ALG_PINNED be/src/notes.ts'), 'only the delegated rule on the covered file is left to lint');
+  assert.deepEqual(await machineOf(), whole, 'the run without lint judges it, from the same record');
+  assert.deepEqual(await machineOf(nativeLint), whole.filter((line) => line !== 'BE_JWT_ALG_PINNED be/src/notes.ts'));
+  assert.deepEqual(calls, ['be', 'fe'], 'the machine ran once a side');
 });
 
 test('S2 a tracked file edited during the run gets no per-file record, the files nobody touched keep theirs', async (t) => {

@@ -1,0 +1,8 @@
+ask: How many actions does an empty state offer?
+rows:
+- {row: one, when: one next step ends it, then: the primary action alone}
+- row: two
+  when: a page has a second honest way out, as a 500 has "Back to the home page" and "Try again"
+  then: the primary and one `secondary`
+- {row: none, when: it is only information, then: none}
+held: [DNA-COMMON-EMPTY-ACTIONS]

@@ -1,14 +1,14 @@
-// gallery-shapes.mts - R395, the gallery by shape (contexts/project/gallery.md PROJECT-GALLERY-11): `gallery/shapes/{blocks,pages,layouts,overlays}/<Name>/shape.yaml` lists what a
+// gallery-shapes.mts - R395, the gallery by shape (contexts/media/shape/record.yaml): `gallery/shapes/{blocks,pages,layouts,overlays}/<Name>/shape.yaml` lists what a
 // thing is made of in each of its shapes. Loading is the skeleton of a shape and a failed read is a mark on the page: neither is a shape. The findings:
 //   HFS_APP_GALLERY_SHAPE_INVALID    a record is not YAML or not its shape, two of its shapes have the same parts, or a path or a screen it names does not exist (an error);
 //   HFS_APP_GALLERY_SHAPE_MISSING    a folder of `components/blocks` that no block record names in `source` or `with`; judged once the app keeps `gallery/shapes`, and localOnly:
-//                                    a warning in `--env local`, an error in `--env prod`, as the coverage of PROJECT-GALLERY-4.
+//                                    a warning in `--env local`, an error in `--env prod`, as the coverage of contexts/media/gallery/route-coverage.yaml.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import type { GalleryParams } from '../gallery.mjs';
-import { DATA_DIR, recordOf, recordProblems, SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, type RecordWorld, type ShapeKind } from '../shape-yaml.mjs';
+import { DATA_DIR, isPictured, recordOf, recordProblems, SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, type RecordWorld, type ShapeKind } from '../shape-yaml.mjs';
 import { found, readText } from './read.mjs';
 
 export { SHAPE_FILE, SHAPE_KINDS, type ShapeKind };
@@ -63,13 +63,13 @@ function shapeProblems(value: unknown, index: number, recordScreen: unknown, kno
   return problems;
 }
 
-/** The problems of the record `source` of one thing of `kind`; empty when it is well formed. */
-export function shapeRecordProblems(source: string, kind: ShapeKind, world: ShapeWorld): string[] {
+/** The problems of the record `source` of one thing of `kind`; empty when it is well formed. `hasPictures`: whether a picture stands beside it. */
+export function shapeRecordProblems(source: string, kind: ShapeKind, world: ShapeWorld, hasPictures = true): string[] {
   let doc: unknown;
   try { doc = parseYaml(source); } catch (error) { return [`is not YAML: ${error instanceof Error ? error.message : String(error)}`]; }
   if (!plain(doc)) return ['is not a map'];
   const record = doc as Record<string, unknown>;
-  if (record['schema'] === SHAPE_SCHEMA) return recordProblems(record, kind, world);
+  if (record['schema'] === SHAPE_SCHEMA) return recordProblems(record, kind, world, hasPictures);
   const problems: string[] = [];
   const extra = Object.keys(record).filter((key) => !RECORD_KEYS.has(key));
   if (extra.length > 0) problems.push(`has unknown keys ${extra.join(', ')}`);
@@ -133,14 +133,14 @@ export function shapeFindings(repoRoot: string, params: GalleryParams) {
   for (const top of tops) {
     const kind = SHAPE_KINDS.find((one) => `${one}s` === top);
     if (kind === undefined) {
-      findings.push(found('HFS_APP_GALLERY_SHAPE_INVALID', `${base}/${top}`, `${base}/${top} is none of ${SHAPE_KINDS.map((one) => `${one}s`).join(', ')}: a shape belongs to a block, a page, a layout or an overlay (PROJECT-GALLERY-11)`));
+      findings.push(found('HFS_APP_GALLERY_SHAPE_INVALID', `${base}/${top}`, `${base}/${top} is none of ${SHAPE_KINDS.map((one) => `${one}s`).join(', ')}: a shape belongs to a block, a page, a layout or an overlay (contexts/media/shape/shelves.yaml)`));
       continue;
     }
     for (const name of folders(path.join(root, top))) {
       const file = `${base}/${top}/${name}/${SHAPE_FILE}`;
       const source = readText(repoRoot, file);
-      const problems = source === null ? ['is missing: a thing is its record beside its pictures'] : shapeRecordProblems(source, kind, world);
-      if (problems.length > 0) findings.push(found('HFS_APP_GALLERY_SHAPE_INVALID', file, `${file} ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? `; and ${problems.length - 6} more` : ''} (PROJECT-GALLERY-11)`));
+      const problems = source === null ? ['is missing: a thing is its record beside its pictures'] : shapeRecordProblems(source, kind, world, isPictured(path.join(root, top, name)));
+      if (problems.length > 0) findings.push(found('HFS_APP_GALLERY_SHAPE_INVALID', file, `${file} ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? `; and ${problems.length - 6} more` : ''} (contexts/media/shape/gate.yaml)`));
       if (kind !== 'block' || source === null) continue;
       try {
         const doc = parseYaml(source) as { source?: unknown; with?: unknown } | null;
@@ -155,7 +155,7 @@ export function shapeFindings(repoRoot: string, params: GalleryParams) {
     byApp.set(parent, [...(byApp.get(parent) ?? []), folder.slice(parent.length + 1)]);
   }
   for (const [parent, names] of byApp) {
-    findings.push(found('HFS_APP_GALLERY_SHAPE_MISSING', parent, `${parent}/ has ${names.length} block${names.length === 1 ? '' : 's'} in no record of ${base}/blocks/: ${named(names)}. Write its shape.yaml, or name it under \`with\` of the block it is a part of; a warning in --env local, an error in --env prod (PROJECT-GALLERY-11)`, { local: true }));
+    findings.push(found('HFS_APP_GALLERY_SHAPE_MISSING', parent, `${parent}/ has ${names.length} block${names.length === 1 ? '' : 's'} in no record of ${base}/blocks/: ${named(names)}. Write its shape.yaml, or name it under \`with\` of the block it is a part of; a warning in --env local, an error in --env prod (contexts/media/shape/gate.yaml)`, { local: true }));
   }
   return findings;
 }

@@ -1,0 +1,10 @@
+ask: What does a consumer do with an event?
+answer: It dispatches one command with `delivery.eventId` and `delivery.correlationId`. It is `transport/message/<event>.consumer.ts`, a class that
+  implements `EventConsumer<E>` with `readonly event = <Event>Event`. The service behind it claims the event in its own transaction and changes only
+  tables of its own context.
+rows:
+  - when: two events of one thing arrive
+    then: "in any order, and either may come twice: read the current state and act on that, never on the order"
+why: Delivery repeats and fails; a thin door keeps the decision in the domain.
+held: [ "event-consumer-shape: R153", "inbox-dedupe-required: R80" ]
+see: [ code/be/event-bus/dedupe-key, code/be/event-bus/failure ]

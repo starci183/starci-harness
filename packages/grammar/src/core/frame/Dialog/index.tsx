@@ -3,9 +3,11 @@
 import { LoadingScope } from "../../regionScope.js"
 import { Modal as HeroModal } from "@heroui/react"
 import { useId, type CSSProperties, type ReactNode } from "react"
+import { commitOnEnter } from "../../enterCommit.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { overlayOpenProps, resolveTriggerlessOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
+import { Stand } from "../../standingContext.js"
 
 export type DialogSize = "sm" | "md" | "lg" | "full"
 
@@ -67,7 +69,7 @@ const clampProgress = (value: number): number => {
  * outside press dismiss it (each can be turned off), page scroll is locked, everything outside is
  * hidden from assistive tech, and focus returns to the trigger on close. The portal lands inside the
  * nearest `.grammar-common-root` (see `useOverlayContainer`), so the family scope still applies.
- * Contract: surface FOCUS-3 (modal trap/return) LAYOUT-4 (portalled) BOUNDARY-6 (shadow); container MOTION-2.
+ * Enter in the dialog's only typed field presses the footer's one primary button, unless it is locked or busy; a `Form` in the body submits itself.
  */
 export const Dialog = ({
     title,
@@ -98,13 +100,12 @@ export const Dialog = ({
                     data-size={size}
                     data-grammar-overlay-surface="dialog"
                     data-grammar-nesting="surface"
-                    data-contract="BOUNDARY-6"
                     role="group"
                     aria-labelledby={titleId}
                     {...(description === undefined ? {} : { "aria-describedby": descriptionId })}
                     className="starci-core-dialog"
                 >
-                    <LoadingScope isLoading={false}><SurfaceNesting host="overlay">
+                    <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
                         <header className="starci-core-overlay-header">
                             <div className="starci-core-overlay-heading-group">
                                 <h2 id={titleId} className="starci-core-overlay-title">{title}</h2>
@@ -118,7 +119,7 @@ export const Dialog = ({
                         {footer === undefined ? null : (
                             <footer className="starci-core-overlay-footer">{typeof footer === "function" ? footer(noop) : footer}</footer>
                         )}
-                    </SurfaceNesting></LoadingScope>
+                    </Stand></SurfaceNesting></LoadingScope>
                 </section>
             </div>
         )
@@ -146,20 +147,19 @@ export const Dialog = ({
             className="starci-core-overlay-backdrop"
             {...resolveTriggerlessOpenProps(trigger, openState)}
         >
-            <HeroModal.Container placement="center" size={size} scroll="inside" data-size={size} data-contract="MOTION-2" className="starci-core-dialog-container">
+            <HeroModal.Container placement="center" size={size} scroll="inside" data-size={size} className="starci-core-dialog-container">
                 <HeroModal.Dialog
                     data-tier="frame"
                     data-component="Dialog"
                     data-size={size}
                     data-grammar-overlay-surface="dialog"
                     data-grammar-nesting="surface"
-                    data-contract="FOCUS-3 LAYOUT-4 BOUNDARY-6"
                     {...(description === undefined ? {} : { "aria-describedby": descriptionId })}
                     className="starci-core-dialog"
                 >
                     {({ close }) => (
                         <>
-                        <LoadingScope isLoading={false}><SurfaceNesting host="overlay">
+                        <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
                             <HeroModal.Header className="starci-core-overlay-header">
                                 <div className="starci-core-overlay-heading-group">
                                     <HeroModal.Heading className="starci-core-overlay-title">{title}</HeroModal.Heading>
@@ -170,14 +170,14 @@ export const Dialog = ({
                                 {closeLabel === undefined ? null : <IconButton variant="border" label={closeLabel} onPress={close} />}
                             </HeroModal.Header>
                             {children === undefined ? null : (
-                                <HeroModal.Body className="starci-core-overlay-body" {...(isLoading ? { "aria-busy": true, "data-grammar-loading-region": "true" } : {})}><LoadingScope isLoading={isLoading}>{children}</LoadingScope></HeroModal.Body>
+                                <HeroModal.Body className="starci-core-overlay-body" onKeyDown={commitOnEnter} {...(isLoading ? { "aria-busy": true, "data-grammar-loading-region": "true" } : {})}><LoadingScope isLoading={isLoading}>{children}</LoadingScope></HeroModal.Body>
                             )}
                             {footer === undefined ? null : (
                                 <HeroModal.Footer className="starci-core-overlay-footer">
                                     {typeof footer === "function" ? footer(close) : footer}
                                 </HeroModal.Footer>
                             )}
-                        </SurfaceNesting></LoadingScope>
+                        </Stand></SurfaceNesting></LoadingScope>
                         </>
                     )}
                 </HeroModal.Dialog>

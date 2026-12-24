@@ -1,0 +1,74 @@
+ask: What heads this content?
+look: [a whole route or a part inside one, what fills its body, whether a layout above already draws the page]
+rows:
+  - row: hero
+    when: "a band of a site page that says what is offered: a large heading, a line of copy, one or two buttons, maybe a picture"
+    use: Hero
+    how: "`primaryAction`, `secondaryAction`; `media` splits it in two, without it the copy is centred; `headingLevel={2}` for a closing band"
+    not: { MediaRow: "copy beside a picture, with no page heading to say what this is" }
+    story: composites-hero--split-with-media
+    check: "type: no `align`; DNA-COMMON-ONE-ACCENT-FILL (on stories only)"
+  - row: card
+    when: the heading is the name of one object that stands on its own card
+    use: SurfaceCard
+    how: "its `label` is the heading"
+    not: { Section: "it names a part of the page, not a thing" }
+    story: surfaces--needs-approval
+    see: card.choose.role
+    check: lint card-is-object
+  - row: region
+    when: a titled part inside a page, under the page's own heading
+    use: Section
+    how: "`title` at the `headingLevel` of the outline; `id` for an anchor; `sectionRole=\"callout\"` or `\"brand\"` makes it a band"
+    not: { SurfaceCard: "boxes round every part: nothing leads any more", Text: "a strong line is skipped by whoever moves by headings" }
+    story: surfaces--section
+    check: lint no-text-heading
+  - row: auth
+    when: "a whole route under the `(auth)` route group: sign-in, sign-up, password, auth callback"
+    use: EntryFrame
+    how: the `(auth)` layout draws the frame; the route draws only its form or its outcome
+    not: { Page: "a console's trail and gutter round someone who is not in yet" }
+    story: frames-entryframe--ready
+    see: entry-frame.choose.role
+    check: lint route-page-is-one-page
+  - row: segment
+    when: a route whose sibling routes are the tabs of one subject (setup, settings, logs of one instance)
+    use: none
+    how: "the route draws its body only; the segment's `layout` draws the one `Page`, with link tabs in `header.tabs`"
+    not: { Page: "a second heading and gutter inside the first" }
+    story: compositions-renderers--page-band-link-tabs
+    check: lint route-page-is-one-page
+  - row: panes
+    when: a whole app page of columns side by side at full height, each scrolling alone (list and detail, a chat)
+    use: Page
+    how: "`chrome=\"panes\"` holding one `PaneGrid`, with no card or gap round it"
+    not: { Grid: "the list scrolls away while the detail is read" }
+    story: compositions-renderers--page-panes
+    see: pane-grid.choose.frame
+    check: "type: one `PaneGrid` as the child; lint pane-grid-page"
+  - row: app-surface
+    when: a whole app page that is one editor or one canvas filling the window below the bar
+    use: Page
+    how: "`chrome=\"bleed\"`; `header` is the trail alone, or the band when it has a heading or tabs"
+    not: { Fragment: "the way back and the page's name are lost" }
+    story: compositions-renderers--page-bleed-trail
+  - row: document
+    when: "a whole page of the public site that scrolls through full-width parts: a landing, pricing, a legal text"
+    use: Page
+    how: "`chrome=\"document\"`: each part brings its own measure; `header` is none, the trail or the band"
+    not: { DocsFrame: "right for an article that needs its rails" }
+    story: compositions-page-document--no-header
+    check: "`packages/grammar/scripts/check-page-document.mts` (the Grammar's own)"
+  - row: no-band
+    when: a whole app page with no title, trail, status or tabs to show
+    use: Page
+    how: "without `header`"
+    story: compositions-renderers--page-without-header
+    check: lint route-page-is-one-page
+  - row: page
+    when: "any other whole app page: an overview, a list, a detail, settings"
+    use: Page
+    how: "`header` as data, always with `breadcrumbs` (`\"root\"` on the console's root); `measure=\"reading\"` for rows, facts, prose or fields"
+    not: { Hero: "it sells; someone at work wants the name and the state" }
+    story: compositions-renderers--page
+    check: "lint route-page-is-one-page, page-breadcrumbs; DNA-COMMON-PAGE-HEADER-ONE-H1 (on stories only)"

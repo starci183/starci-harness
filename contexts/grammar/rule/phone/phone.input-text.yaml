@@ -1,0 +1,3 @@
+ask: Why is the text in a field larger on a phone?
+answer: A phone zooms the page when a field with smaller text takes the focus. The larger text never makes the field taller.
+held: [starci-grammar/one-control-size]

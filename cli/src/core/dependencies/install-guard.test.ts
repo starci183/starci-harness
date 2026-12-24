@@ -1,4 +1,4 @@
-// The install guard (contexts/harness/host.md "Dependencies through a link") on real folders: junctions or symlinks, and real git worktrees.
+// The install guard (contexts/machine/computer/linked-install.yaml) on real folders: junctions or symlinks, and real git worktrees.
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"

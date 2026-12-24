@@ -76,7 +76,7 @@ const inputs = (over: Partial<QualityInputs> = {}): QualityInputs => ({
   ...over,
 });
 
-test('the project target `auto` is the ratchet (owner 2026-11-25): read as such, recorded, and predicted against the base commit; `auto` on the patch is refused', () => {
+test('the project target `auto` is the ratchet: read as such, recorded, and predicted against the base commit; `auto` on the patch is refused', () => {
   // The managed codecov.yml of a fresh scaffold (templates/app/quality-config/codecov.yml): project `target: auto`, threshold 0; the patch a number.
   const ratchet = ['coverage:', '  status:', '    project:', '      default:', '        target: auto', '        threshold: 0%', '    patch:', '      default:', '        target: 80%', ''].join('\n');
   assert.deepEqual(readCodecovTargets(ratchet), { project: RATCHET, patch: 80 });

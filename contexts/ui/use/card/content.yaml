@@ -1,0 +1,10 @@
+ask: What may stand inside a card?
+answer: 'A `Section`, rows, an `Inset`, a notice or a `Quote`, never another card. The object''s commands stand in its one `actions` band, and it has no other band:
+  a filter, tabs or a pager belong to a collection''s `Section`.'
+held:
+- DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE
+- starci-grammar/no-raised-surface-in-surface (R340)
+- render graph (R356)
+- surface-card-kind (R355)
+- rows-in-card
+see: [grammar/rule/scan/card.actions-band, grammar/rule/scan/card.no-nesting, ui/structure/collection/owner-by-kind]

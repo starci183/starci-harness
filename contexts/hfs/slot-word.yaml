@@ -1,0 +1,6 @@
+ask: What does the word slot mean?
+rows:
+  - { when: "in `hfs/` and `code/`, with nothing before it", then: "an entry of `contexts/hfs/slot`: a place a path may live" }
+  - { when: "anatomy slot, `data-slot`", then: "a named part of a component" }
+  - { when: "`Slot<T>`, `SlotView`", then: "the front end's status recipe in code; prose calls the value a resource" }
+held: [review]

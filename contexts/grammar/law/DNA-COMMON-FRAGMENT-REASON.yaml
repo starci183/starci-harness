@@ -1,0 +1,6 @@
+ask: "What must an app write on every Fragment?"
+answer: "A Fragment names its reason, a literal that says why no Grammar component fits."
+data:
+  role: fragment
+  measure: { kind: source, check: "lint:starci-grammar/fragment-has-reason" }
+  owner: grammar/rule/fragment/fragment.use

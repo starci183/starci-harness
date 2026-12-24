@@ -30,7 +30,7 @@ export function isLocalEnvironment(repoRoot: string, env: string): boolean {
 export const isAdvisoryRow = (name: string): boolean => name === 'gallery' || name.startsWith('gallery-');
 
 /**
- * The screenshot gallery as a native process of the environment (R395, PROJECT-GALLERY-1): an app that declares `local.basePort` and carries
+ * The screenshot gallery as a native process of the environment (R395, contexts/media/gallery/port.yaml): an app that declares `local.basePort` and carries
  * `gallery/package.json` gets the gallery dev server on base + `ruleParams.gallery.portOffset` next to its web and api processes, with its one-time
  * install, a readiness row and an origin, so `stack up` starts it, `stack down` ends it and `stack status` lists it. A process the app declares
  * itself under the name `gallery` (or a port or setup of that name) is kept untouched.
@@ -59,7 +59,7 @@ export function loadLocalConfig({ repoRoot, env }: { repoRoot: string; env: stri
   const environment = declaration?.environments?.[env];
   if (!environment) throw refusal('STACKS_DEPLOY_ENV_UNKNOWN', `${STACKS_FILE} declares no environment ${env}`);
   if (environment.runtime !== 'docker-compose') throw refusal('STACK_LOCAL_NOT_DEV', `environment ${env} runs ${environment.runtime}; up, down, doctor and logs run a docker-compose dev environment`);
-  if (environment.local === undefined) throw refusal('STACK_LOCAL_UNDECLARED', `environment ${env} has no local block in ${STACKS_FILE}: declare the ports, services, processes and probes the dev environment runs (PROJECT-STACKS-6)`);
+  if (environment.local === undefined) throw refusal('STACK_LOCAL_UNDECLARED', `environment ${env} has no local block in ${STACKS_FILE}: declare the ports, services, processes and probes the dev environment runs (contexts/project/dev-stack/dev-verbs.yaml)`);
   const appProject = String(JSON.parse(fs.readFileSync(path.join(repoRoot, 'hfs.json'), 'utf8')).project);
   const { config, problems } = normalizeLocal(environment.local, { project: appProject, env });
   if (!config) {
@@ -69,6 +69,6 @@ export function loadLocalConfig({ repoRoot, env }: { repoRoot: string; env: stri
   const envDir = path.join(repoRoot, STACKS_DIR, env);
   const composeFiles = ((environment.composeFiles as string[] | undefined) ?? []).map((file) => path.join(envDir, file));
   const served = withGallery(config, repoRoot);
-  if (served.tunnel?.routes.some((route) => route.name === GALLERY_ROUTE) && !Object.hasOwn(served.ports, GALLERY_ROUTE)) throw refusal('STACK_LOCAL_TUNNEL_GALLERY', `environments.${env}.local.tunnel routes ${GALLERY_ROUTE}, but the app serves no gallery (no gallery/package.json at the app root, or a taken ${GALLERY_ROUTE} port name): run \`starci app sync --execute\` to render it, or drop the route`);
+  if (served.tunnel?.routes.some((route) => route.name === GALLERY_ROUTE) && !Object.hasOwn(served.ports, GALLERY_ROUTE)) throw refusal('STACK_LOCAL_TUNNEL_GALLERY', `environments.${env}.local.tunnel routes ${GALLERY_ROUTE}, but the app serves no gallery (no gallery/package.json at the app root, or a taken ${GALLERY_ROUTE} port name): write the gallery files \`starci app check\` shows, or drop the route`);
   return { ...served, env, appProject, repoRoot, envDir, composeFiles, secretsDir: path.join(envDir, 'secrets') };
 }

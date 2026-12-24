@@ -1,0 +1,12 @@
+ask: What does slot app.scripts.delivery hold?
+data:
+  order: 460
+  profiles: [app]
+  # Product-owned environment, secret and build tooling, kept apart from the managed codegen script.
+  # app.scripts owns these files; its generic *.mts pattern must not compete with build-*.mts.
+  path: "scripts/{env-sync.mts,with-secrets.mts,set-secrets.ps1,build-*.mts}"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_PLAINTEXT_SECRET, HFS_SCRIPT_ONE_OFF, BE_SPEC_PLACEMENT, HFS_REPO_LOCAL_CHECK]

@@ -1,0 +1,13 @@
+ask: What does slot app.starcistacks.security hold?
+data:
+  order: 760
+  profiles: [app]
+  # The time-boxed exceptions of the production dependency audit (`lane/lint/audit-exception`): a list of owner-approved exceptions, each an exact
+  # advisory of an exact package reached only through named direct dependencies, at most 14 days long. Read by the audit; never rendered by sync.
+  path: ".starcistacks/security/"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  allows: ["audit-exceptions.yaml"]
+  rules: [AUDIT_EXCEPTION_INVALID]

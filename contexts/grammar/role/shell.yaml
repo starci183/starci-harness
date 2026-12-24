@@ -1,0 +1,11 @@
+ask: "What belongs to Shell in every family?"
+data:
+  title: Shell
+  renderers: [ WorkspaceShell, TopBar, Sidebar, BottomNav, Page, Grid, SiteHeader, DocsFrame, Footer ]
+  variants:
+    viewport: { chosenBy: "app, from its kind: a workspace or a public site" }
+    sidebar as rail or drawer: { chosenBy: "Grammar, from the width of the window" }
+    badgeTone: { chosenBy: "app, from the fact: work that waits for the reader is danger or warning" }
+  states: [ sidebar open, sidebar folded, drawer open, current place, '"more" sheet open' ]
+  grammarMayChange: [ the paint of bar and sidebar ]
+see: [ui/structure/shell]

@@ -1,0 +1,15 @@
+ask: How does a published operation or field change without breaking the program that calls it?
+answer: By who ships the caller. What goes out together with the server changes at once, without a second form; a program we cannot change keeps working.
+rows:
+  - when: a program of others, or an installed one, calls it
+    then: "the old form keeps working, for as long as that program sends it: a new name stands beside the old one, a new input is optional, a field with another type or
+      meaning is a new field, and a route that moves answers at its old address too. A field refused or a route gone is a fault here, not legacy"
+  - when: only our own page calls it, or a program released together with the server
+    then: "both change in one release, and the old form goes in it: no field kept beside the new one, no `deprecationReason`. A tab opened before the release fails until it
+      is reloaded, and the release note says so"
+  - when: the contract is REST and pinned
+    then: "it only adds, or raises the major: `code/be/transport/openapi`"
+why: "Programs of others are a client of MCP (OAuth), a provider that holds a webhook or callback address, a customer's script or API key, an installed Relay older than the
+  server, and an address already given to a person. Nobody can release them with us."
+held: [ "rest-contract-breaking: R177", "review: a GraphQL schema has no pin to compare with" ]
+see: [ code/be/migration/rename-column, code/be/services/evolve, code/fe/transport/wire-types ]

@@ -1,0 +1,7 @@
+ask: "How does the harness repository cache its own checks?"
+answer: >-
+  By package and step (`build`, `declarations`, `types`, `lint`, `test`), one record each, keyed by the source of the package and of every package
+  it can read, what it reads outside `packages/`, the majors of Node and npm, and the version of the steps. A change reruns the package and those
+  that depend on it. The install and the light gates keep no record, and a red step writes none.
+held: ["`cli/src/core/release/check-cache.ts`"]
+paths: [.cache/check/**]

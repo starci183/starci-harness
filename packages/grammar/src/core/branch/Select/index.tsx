@@ -11,6 +11,7 @@ import {
     Spinner as HeroSpinner,
     type Key,
 } from "@heroui/react"
+import { selectionTick } from "../../selectionTick.js"
 import { useState, type ReactNode } from "react"
 import {
     FieldDescription,
@@ -22,6 +23,7 @@ import {
     type FieldControlProps,
     type FieldSizeProps,
 } from "../../leaf/Field/index.js"
+import { BrandMark, type LogoSource } from "../../leaf/BrandMark/index.js"
 import { Icon, type IconSource } from "../../leaf/Icon/index.js"
 import { inlineGlyph } from "../../leaf/Icon/inline.js"
 import type { NoChildren } from "../../tier.js"
@@ -36,14 +38,23 @@ export type ListOption = {
     readonly isDisabled?: boolean
 }
 
+/** One choice of a `Select`: a `ListOption` that may carry a logo. */
+export type SelectOption = ListOption & {
+    /**
+     * The logo of what the option names, by a core logo's name (`claude`) or another logo's constant (`redisLogo`): the plain mark before the label, in the list and in the trigger once chosen.
+     * Decorative: the label says the name.
+     */
+    readonly logo?: LogoSource
+}
+
 export type SelectProps = NoChildren & FieldControlProps & FieldSizeProps & {
-    readonly options: ReadonlyArray<ListOption>
+    readonly options: ReadonlyArray<SelectOption>
     /** The words in the trigger while nothing is chosen, in the app's language. Omitted: the trigger shows no words (never the vendor's English "Select an item"). */
     readonly placeholder?: string
     /**
      * `pill`: the trigger is a 40px pill on the field tone (a picker in a page head: "Position: Technician"); `field` (default): the form field;
      * `compact`: the pill with no prefix room, for a picker in a toolbar, a pane head or a `Section` filter row. Every appearance is the one control
-     * size, 40 (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE): `compact` is a look, never a smaller height.
+     * size, 40 (0.64.49, contexts/grammar/token/size.yaml): `compact` is a look, never a smaller height.
      */
     readonly appearance?: "field" | "pill" | "compact"
     /** Muted words before the value inside the trigger ("Position:"); the control stays named by `label`. */
@@ -59,9 +70,8 @@ export type SelectProps = NoChildren & FieldControlProps & FieldSizeProps & {
     /** Options are still arriving. The trigger stays named and focusable, announces pending, and does not open. */
     readonly isPending?: boolean
     /**
-     * Initial unresolved content (knowledge STATE-8), with skeleton parity: the ready anatomy at the same props (label,
-     * description, control box, options) inside an inert, `aria-busy` scope, its control box painted as a Skeleton and its
-     * value or mark not drawn, so the loading field keeps the ready box. Nothing is invalid or pending while it loads.
+     * Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control box and the description are inert Skeleton shapes,
+     * with no words, value or mark, and the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
     readonly isLoading?: boolean
 }
@@ -72,7 +82,7 @@ const toValue = (key: Key | null): string | null => (key === null ? null : Strin
  * Renders the options as HeroUI list-box items: a `Label`, a `Description` under it when the option has one (both in one column,
  * the only Grammar element, which lays out and paints nothing), then the vendor item indicator.
  */
-export const ListOptions = ({ options }: { readonly options: ReadonlyArray<ListOption> }) => {
+export const ListOptions = ({ options }: { readonly options: ReadonlyArray<SelectOption> }) => {
     const presentation = useCollectionItemPresentation()
     return (
     <>
@@ -86,13 +96,14 @@ export const ListOptions = ({ options }: { readonly options: ReadonlyArray<ListO
                 className="starci-core-list-option"
                 data-grammar-option="true"
             >
+                {option.logo === undefined ? null : <span className="starci-core-option-logo" aria-hidden="true"><BrandMark name={option.logo} /></span>}
                 {option.description == null ? <HeroLabel>{option.label}</HeroLabel> : (
                     <div data-grammar-option-copy="true">
                         <HeroLabel>{option.label}</HeroLabel>
                         <HeroDescription data-grammar-item-description="true" data-grammar-description-lines={option.descriptionLines ?? presentation.descriptionLines}>{option.description}</HeroDescription>
                     </div>
                 )}
-                <HeroListBox.ItemIndicator />
+                <HeroListBox.ItemIndicator>{selectionTick}</HeroListBox.ItemIndicator>
             </HeroListBox.Item>
         ))}
     </>
@@ -107,8 +118,8 @@ export const ListOptions = ({ options }: { readonly options: ReadonlyArray<ListO
  */
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
- * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const SelectInner = ({ isLoading = false, ...props }: SelectProps) => isLoading
     ? <FieldSkeletonScope component="Select" field={props} control={{ kind: "field", words: loadingWords(props) }} />
@@ -152,7 +163,6 @@ const SelectControl = ({
         <HeroSelect
             data-tier="branch"
             data-component="Select"
-            data-contract="A11Y-1 STATE-1 STATE-6"
             className="starci-core-select"
             data-grammar-select-appearance={appearance}
             {...(inSectionFilter ? { "data-grammar-in-section-filter": "true" } : {})}
@@ -184,7 +194,7 @@ const SelectControl = ({
             </HeroSelect.Trigger>
             <FieldDescription>{field.description}</FieldDescription>
             <FieldErrorText>{field.errorMessage}</FieldErrorText>
-            <HeroSelect.Popover className="starci-core-list-popover" data-grammar-popover="Select" data-contract="LAYOUT-4" {...portalProps}><LoadingScope isLoading={false}>
+            <HeroSelect.Popover className="starci-core-list-popover" data-grammar-popover="Select" {...portalProps}><LoadingScope isLoading={false}>
                 <HeroListBox className="starci-core-list">
                     <ListOptions options={options} />
                 </HeroListBox>
@@ -194,7 +204,7 @@ const SelectControl = ({
 }
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
- * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 export const Select = withRegionLoading(SelectInner)

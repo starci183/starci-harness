@@ -1,0 +1,3 @@
+ask: How many fields may stand open on a page?
+answer: At most two on a page that is not there to be filled in (a quick note, one inline value). A page to fill in records `form` and its reason.
+held: ['gallery shooter: judgeFirstView']

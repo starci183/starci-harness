@@ -1,25 +1,22 @@
 /**
- * The config of the monitor bot (`/app/config.json`, a swarm config `vps monitor up` writes and the server fills): the stack's addresses and
- * one entry per app bot. A bot's token is a swarm secret read by file; its admins (and, for a legacy member, its owner chat) are filled on
- * the server from the app's sealed alert member (ALERTS_TELEGRAM_ADMIN_IDS, ALERTS_TELEGRAM_CHAT_ID). An entry names its owner by the plain
- * Telegram username of `monitoring.alerts.telegram.owner` instead: the bot learns that user's chat when he writes to it (owners.ts). Read and
- * checked by hand: the container has Node's built-ins only.
+ * The config of the monitor bot (`/app/config.json`, a swarm config `vps up` writes and the server fills): the stack's addresses and
+ * one entry per app bot. A bot's token is a swarm secret read by file; its admins are filled on the server from the app's sealed alert member
+ * (ALERTS_TELEGRAM_ADMIN_IDS). An entry names its owner by the plain Telegram username of `monitoring.alerts.telegram.owner`: the bot learns
+ * that user's chat when they write to it (owners.ts). Read and checked by hand: the container has Node's built-ins only.
  */
 import { asArray, at } from "./json.js"
 import { STACK_NAME } from "./queries.js"
 
-/** One app bot: the environment it belongs to, its stack, its token file, its owner chat and its admins. */
+/** One app bot: the environment it belongs to, its stack, its token file, its owner and its admins. */
 export interface BotEntry {
     readonly slot: number
     readonly project: string
     readonly env: string
     readonly stack: string
     readonly tokenFile: string
-    /** The one chat the bot answers and posts to when the member seals it (ALERTS_TELEGRAM_CHAT_ID, legacy); null: learned from `owner`. */
-    readonly chat: number | null
-    /** The owner's Telegram username, lower case without its `@` (`monitoring.alerts.telegram.owner`); null: `chat` alone. */
-    readonly owner: string | null
-    /** The Telegram user ids that may run a write command; empty: the owner chat's own user, when it is a private chat. */
+    /** The owner's Telegram username, lower case without its `@` (`monitoring.alerts.telegram.owner`). */
+    readonly owner: string
+    /** The Telegram user ids that may run a write command; empty: the owner. */
     readonly admins: readonly number[]
 }
 
@@ -88,20 +85,14 @@ export const parseConfig = (text: string): BotConfig => {
     const entries = asArray(at(raw, "bots")).map((bot, index): BotEntry => {
         const stack = str(bot, "stack")
         if (!STACK_NAME.test(stack)) fail(`bots[${String(index)}].stack`, "is no swarm stack name")
-        const chat = at(bot, "chat")
         const admins = at(bot, "admins")
-        const ownerRaw = at(bot, "owner")
-        const owner = ownerRaw === null || ownerRaw === undefined ? null : (normalizeUsername(ownerRaw) ?? fail(`bots[${String(index)}].owner`, "is no Telegram username"))
-        const chatId = chat === null ? null : typeof chat === "number" && Number.isSafeInteger(chat) ? chat : fail(`bots[${String(index)}].chat`, "is no Telegram chat id (the server did not fill it)")
-        if (chatId === null && owner === null) fail(`bots[${String(index)}]`, "names neither a chat nor an owner username")
         return {
             slot: int(bot, "slot", 0, 99),
             project: str(bot, "project"),
             env: str(bot, "env"),
             stack,
             tokenFile: str(bot, "tokenFile"),
-            chat: chatId,
-            owner,
+            owner: normalizeUsername(at(bot, "owner")) ?? fail(`bots[${String(index)}].owner`, "is no Telegram username"),
             admins: parseAdmins(typeof admins === "string" ? admins : ""),
         }
     })
@@ -128,13 +119,13 @@ export const parseConfig = (text: string): BotConfig => {
 export type Access = "none" | "read" | "write"
 
 /**
- * The access of a message or a button press: only the owner chat is answered at all (`entry.chat`, the sealed one or the one learned from the
- * owner username; null, not known yet: nobody); a write needs the sender among the admins, or, with no admin listed, the sender being the
- * owner chat itself (a private chat, whose id is its user's id).
+ * The access of a message or a button press: only the owner chat is answered at all (`owner`, the one learned from the owner username; null,
+ * not known yet: nobody); a write needs the sender among the admins, or, with no admin listed, the owner (a private chat, whose id is its
+ * user's id).
  */
-export const accessOf = (entry: Pick<BotEntry, "chat" | "admins">, chat: number, from: number | undefined): Access => {
-    if (entry.chat === null || chat !== entry.chat) return "none"
+export const accessOf = (owner: number | null, admins: readonly number[], chat: number, from: number | undefined): Access => {
+    if (owner === null || chat !== owner) return "none"
     if (from === undefined) return "read"
-    const admin = entry.admins.length > 0 ? entry.admins.includes(from) : from === entry.chat
+    const admin = admins.length > 0 ? admins.includes(from) : from === owner
     return admin ? "write" : "read"
 }

@@ -1,0 +1,3 @@
+ask: What stands under a pane that is shorter than the window?
+answer: 'Nothing: a full-bleed pane reaches the bar below it or the end of the window, at any height of its head. Longer content grows it, and the page scrolls once.'
+held: [review]

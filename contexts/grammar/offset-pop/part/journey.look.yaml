@@ -1,0 +1,5 @@
+ask: What do the two kinds of a `Journey` look like?
+rows:
+  - { when: "`road`", then: "a winding path, inked pink where it is walked and dashed where it is not" }
+  - { when: "`strip`", then: "one tile for each stop, and no action" }
+see: [journey.choose.role]

@@ -2,17 +2,17 @@ import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { captureNpm } from "../../shared/exec.js"
 import { captureGit, repositoryRoot, resolveSha } from "../../shared/git.js"
-import { NPMJS_FLAGS } from "../deps/local-refs.js"
+import { NPMJS_FLAGS } from "../../shared/local-refs.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
-import { listPackages } from "../../shared/workspace.js"
+import { coveredBy, listPackages } from "../../shared/workspace.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
 import { ciReuse } from "./check-cache.js"
 
 /** The CI nodes of this repository: each package under packages/ and the CLI. */
 const NODE = /^(?:packages\/[^/]+|cli)$/
 
-/** Trees the CLI reads at run time, so a change there is the harness job's (the CLI node's). */
-const HARNESS_TREES = ["contexts/", "ops/", "policy/", "hfs.json"]
+/** Files of the repository root the CLI's specs read and its tarball does not carry (what it carries stands in `starci.builtFrom` of its manifest), so a change there is the harness job's (the CLI node's). */
+const HARNESS_FILES = ["hfs.json", "AGENTS.md"]
 
 /** Trees whose change makes every node affected: the workflows that run CI. */
 const FULL_TREES = [".github/"]
@@ -133,10 +133,10 @@ export const buildOrder = (start: string, edges: ReadonlyMap<string, ReadonlySet
 }
 
 /**
- * One CI node as the harness check cache keys it (contexts/harness/check-cache.md "The key"): `needs` are the sibling nodes whose files can reach its
+ * One CI node as the harness check cache keys it (contexts/lane/cache/harness.yaml): `needs` are the sibling nodes whose files can reach its
  * steps' result (every sibling it requires, installs by `file:`, reads by relative path or names by repository path, in any strength, cycles allowed:
  * the key takes the closure), `reads` the repository's top-level entries outside packages/ its own files name by a relative path that climbs to the root
- * (`../../../ops/vps/recipients.yaml` from a package's spec), whose whole tracked tree joins its key.
+ * (`../../../packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml` from a package's spec), whose whole tracked tree joins its key.
  */
 export interface GraphNode {
     readonly dir: string
@@ -145,7 +145,7 @@ export interface GraphNode {
 }
 
 /** The top-level entries the CLI reads at run time, beyond what its text names: every tree its verbs and tests open from the repository root. */
-export const CLI_READS = ["contexts", "ops", "policy", "skills", "hfs.json", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md", ".github"]
+export const CLI_READS = ["contexts", "flows", "hooks", "infra", "skills", "hfs.json", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CHANGELOG.md", ".github"]
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
@@ -245,12 +245,12 @@ const addNeeders = (hit: Set<string>, needs: ReadonlyMap<string, ReturnType<type
     }
 }
 
-/** Adds the node owning a changed file, the CLI for a file of the trees it reads, and each node whose text names the file. */
+/** Adds each node a changed file belongs to (its folder, or what it is built from), the CLI for a file its specs read, and each node whose text names the file. */
 const addFileHits = (hit: Set<string>, nodes: readonly Node[], file: string): void => {
-    const owner = nodes.find((node) => file.startsWith(`${node.pkg.relativeDir}/`))
-    if (owner !== undefined) hit.add(owner.pkg.relativeDir)
-    if (HARNESS_TREES.some((tree) => file === tree || file.startsWith(tree))) hit.add("cli")
-    if (owner !== undefined) for (const node of nodes) if (node !== owner && node.all.some((text) => text.includes(file))) hit.add(node.pkg.relativeDir)
+    const owners = nodes.filter((node) => coveredBy([node.pkg.relativeDir, ...node.pkg.builtFrom], file))
+    for (const owner of owners) hit.add(owner.pkg.relativeDir)
+    if (HARNESS_FILES.includes(file)) hit.add("cli")
+    if (owners.some((owner) => coveredBy([owner.pkg.relativeDir], file))) for (const node of nodes) if (!owners.includes(node) && node.all.some((text) => text.includes(file))) hit.add(node.pkg.relativeDir)
 }
 
 /** The folders of every node a diff affects: the nodes owning a changed file, then each node that needs an affected one. */
@@ -264,7 +264,7 @@ const hitSet = (nodes: readonly Node[], needs: ReadonlyMap<string, ReturnType<ty
 }
 
 /**
- * The CI nodes a diff affects. A file under a node is that node's; a file under the trees the CLI reads is the CLI's; a node's file
+ * The CI nodes a diff affects. A file under a node, or one its build ships from outside its folder (`starci.builtFrom`), is that node's; a file under the trees the CLI reads is the CLI's; a node's file
  * whose repository path another node's text names (a canon pin `packages/<name>/package.json`) is that other node's too; a change under .github/, or
  * no base to diff against, affects every node. Every node that needs (`needsOf`) an affected node, transitively, is affected.
  */

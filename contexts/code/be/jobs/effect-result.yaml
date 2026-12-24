@@ -1,0 +1,7 @@
+ask: Where does the result of an effect stay?
+rows:
+  - { when: it is small, then: on the intent row }
+  - when: it is large
+    then: in the domain write that stores it, which settles the key in its own transaction with `settleIn(tx)`
+  - { when: it is a secret, then: "sealed by the piece, never as plain text" }
+held: [ "job-effect-piece: R159", "review: the size and the secret" ]

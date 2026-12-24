@@ -1,0 +1,8 @@
+ask: Which fact does the footer of a message report?
+rows:
+- row: receipt
+  when: a real send, delivery or read acknowledgement is known
+  then: '`MessageStatus kind="receipt"`, with `readers` only when seen'
+- {row: transport, when: the transport reports its current send outcome, then: '`MessageStatus kind="transport"`'}
+held: [types]
+see: [grammar/rule/talk/message.status]

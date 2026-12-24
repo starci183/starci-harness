@@ -1,0 +1,3 @@
+ask: Is there a group of attached buttons?
+answer: No. A choice among a few is a component by its meaning, and commands are separate `Button`s or a `DropdownMenu`.
+see: [ tabs.choose.role, select.choose.role, action-group.choose.kind ]

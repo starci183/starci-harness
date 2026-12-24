@@ -40,6 +40,8 @@ export interface MessageSubscription {
 export interface MessageTransportAdapter {
     connect?(): Promise<void>
     close?(): Promise<void>
+    /** Resolves while the transport can send and deliver, else rejects with why. */
+    probe?(): Promise<void>
     publishBatch(envelopes: readonly DomainEventEnvelope[]): Promise<void>
     subscribe(
         topic: string,

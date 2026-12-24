@@ -1,0 +1,231 @@
+# The managed-VPS policy, read by cli/src/core/infra/policy.ts (`starci vps add|up|doctor|bootstrap|grant|revoke|domain|cloudflare`).
+# The owner's fleet of servers is managed centrally from the harness host; a project's own deploy access to one of them stays
+# in that project (contexts/project/secrets/deploy-transport.yaml `vps` member), handed out by `starci vps grant` (contexts/machine/server.yaml).
+#
+# This file is POLICY ONLY. The harness repository is public: no host, IP, port, user name or secret is ever written here or in
+# any tracked file. The inventory (one `<id>.yaml` and one sealed `<id>.enc.yaml` per server) lives in `inventory.dir`, which
+# .gitignore keeps out of git, and the secret scan refuses a tracked server file (contexts/lane/data/security.yaml `refusedPaths`).
+# A password is never accepted, stored or sent: every login is a key, and a key named like VPS_PASSWORD or ROOT_PASSWORD is
+# refused anywhere (contexts/lane/data/security.yaml `refusedKeys`).
+schema: starci/vps
+# Where the private inventory lives: `dir` and `cloudflare` resolve under `.config/` (gitignored), while `example` is tracked under `.config.example/`.
+inventory:
+  dir: vps/servers
+  example: vps/server.example.yaml
+  # The owner's Cloudflare API token for the domain below, sealed to the owner key (sops+age); resolves under `.config/`.
+  cloudflare: vps/cloudflare.enc.yaml
+# How the CLI reaches a server: its own ssh, the sealed key in a private temp file, the sealed known_hosts pinned, batch mode.
+ssh:
+  connectTimeoutSeconds: 20
+  commandTimeoutSeconds: 600
+  # `vps add` records the server's host keys with ssh-keyscan of these types and asks the owner to confirm each fingerprint.
+  keyTypes: [ed25519, ecdsa, rsa]
+# The OS a server file names (`os`, its /etc/os-release ID) and the family whose commands serve it.
+osFamilies:
+  ubuntu: debian
+  debian: debian
+  almalinux: rhel
+  rocky: rhel
+  centos: rhel
+  rhel: rhel
+# The harness cares only about the stacks it installs: whatever else runs on a box (a hosting
+# control panel, a web server on 80/443, its own firewall, a Docker engine) is left alone and never a reason to refuse it. `host up`
+# deploys beside it, every `vps bootstrap` step reads what else is there first and adapts, and `vps doctor` reports it as a fact.
+bootstrap:
+  # What else may run on a box: a control panel found by its folder, a listener on these ports that is not Docker's. Beside a panel,
+  # sshd leaves the sshdKeep keys to the box (the panel's users keep their password and SFTP logins); an active CSF, firewalld or ufw
+  # is adopted (the ports added, never replaced, CSF never restarted under Docker); with 80/443 held, the edge answers on a secondary
+  # address (a server file's ingress.edgeAddress).
+  coexist:
+    panels:
+      directadmin: /usr/local/directadmin
+      cpanel: /usr/local/cpanel
+      plesk: /usr/local/psa
+    ports: [80, 443]
+    sshdKeep: [PasswordAuthentication, KbdInteractiveAuthentication, PermitRootLogin, MaxAuthTries]
+  # The non-root user every later verb logs in as (sudo without a password, key only); root keeps key login for recovery.
+  opsUser: starci-ops
+  # Written to /etc/ssh/sshd_config.d/00-starci.conf (first match wins in sshd), validated with `sshd -t` before the reload.
+  sshd:
+    PasswordAuthentication: "no"
+    KbdInteractiveAuthentication: "no"
+    PermitRootLogin: prohibit-password
+    PubkeyAuthentication: "yes"
+    PermitEmptyPasswords: "no"
+    MaxAuthTries: "3"
+    X11Forwarding: "no"
+  # The firewall of a server: the family's default unless its server file names csf.
+  # Only these ports are open; `ssh` is the server's sshPort. Swarm's 2377/7946/4789 stay closed while a server is a one-node swarm.
+  # CSF beside Docker: csf.conf DOCKER="0" (csf fails on `iptables -N DOCKER` once Docker made the chain first, and stays dead),
+  # TESTING="0" (testing mode keeps lfd off), and /etc/csf/csfpost.sh restarts Docker after every csf restart so its chains come back;
+  # a change restarts in the order: stop docker, clear csf.error, restart csf and lfd, start docker. That managed path is for a box with
+  # nothing else on it; a firewall a box already runs is adopted instead (coexist above): CSF gets the ports in TCP_IN plus one live
+  # iptables rule each, never a `csf -r`, which would flush Docker's chains.
+  firewall:
+    byFamily:
+      debian: ufw
+      rhel: firewalld
+    openPorts: ["80/tcp", "443/tcp", ssh]
+  # Brute-force guard: fail2ban's sshd jail with ufw or firewalld; CSF brings its own lfd, so csf installs no fail2ban.
+  intrusion:
+    maxRetry: 5
+    findTimeMinutes: 10
+    banTimeMinutes: 60
+  # Security updates install by themselves: unattended-upgrades on debian, dnf-automatic (security only) on rhel.
+  autoUpdates: true
+# Docker Engine from download.docker.com at the version contexts/package/stack/pins.yaml `hosts.<pin>` holds.
+docker:
+  pin: docker-ce
+  repository:
+    debian: https://download.docker.com/linux
+    rhel: https://download.docker.com/linux
+# `vps up`: a one-manager swarm advertised on the server's own address; more nodes are a design of their own (contexts/project/stacks/single-vps.yaml).
+swarm:
+  advertise: host
+  autolock: false
+  # The attachable overlay network every managed stack (the UI, the tunnel connector, the edge proxy, the apps) attaches to.
+  network: edge
+# `vps up`: Portainer CE and its agent as one Swarm stack, published on no port; the server's Cloudflare tunnel (with an Access
+# application in front) is its only door, whatever the server's ingress mode.
+ui:
+  stack: starci-ui
+  server: {image: portainer/portainer-ce, pin: portainer-ce}
+  agent: {image: portainer/agent, pin: portainer-agent}
+  # The UI answers on <subdomain>.<domain>: one flat label per server, since Cloudflare's universal certificate covers one level only.
+  subdomain: "ui-{id}"
+  port: 9000
+# `vps up`: Traefik as the swarm stack below, publishing 80 and 443 in host mode on every address of the box (a clean box owns
+# them), routing to the swarm services of the network above that carry its labels. Certificates come by ACME DNS-01 through
+# Cloudflare: the owner's token is the swarm secret the proxy reads as CF_DNS_API_TOKEN_FILE; acme.json lives in a named volume.
+edge:
+  stack: starci-edge
+  proxy: {image: traefik, pin: traefik}
+  resolver: cf
+# `vps up`: the one shared monitoring stack of a server (contexts/machine/monitoring/owner.yaml): Prometheus, Alertmanager, Grafana,
+# Loki, Alloy, node-exporter, cAdvisor and a read-only docker-socket-proxy, its files in infra/vps/monitor/. An app environment opts in with
+# `environments.<env>/<stack>.monitoring` of its .starcistacks/application-stacks.yaml: its scraped services join `network` with scrape labels.
+# Grafana answers on grafana-<id>.<domain> through the server's door (`vps domain add <id> grafana-<id> --to <stack>_grafana:3000`);
+# its admin password is made once and sealed in the server's <id>.enc.yaml; alerts go to each app's own Telegram bot (monitoring.alerts), never the harness bot.
+monitor:
+  stack: starci-monitor
+  network: starci-monitor
+  # Every component of the stack, each its own toggle with its image pin, limits, rollout and retention.
+  components: vps/monitor/components.yaml
+# `vps up`: the CI stack of a server that hosts the role `ci` (contexts/machine/ci/stack.yaml): a shared Jenkins, its files in
+# infra/vps/ci/. A stack of its own beside the monitoring stack, built by the same machinery. Jenkins answers on jenkins-<id>.<domain> through the
+# server's door (`vps domain add <id> jenkins-<id> --to <stack>_jenkins:8080`); its admin password is made once and sealed in the server's <id>.enc.yaml.
+ci:
+  stack: starci-ci
+  # The attachable overlay network of the stack, which a build agent running on the same swarm joins.
+  network: starci-ci
+  components: vps/ci/components.yaml
+# `vps up|down|doctor|grant <id> --service <name>`: the opt-in shared services of a server (contexts/machine/shared-services/server-choices.yaml),
+# one stack each, from the catalog `dir`/<name>/components.yaml (the embeddings server first). An app environment opts in with
+# `environments.<env>/<stack>.services` of its .starcistacks/application-stacks.yaml. `up` refuses a service that does not fit the server's measured
+# memory, CPUs and disk beside the other shared stacks that run; `capacity` is what it always leaves to the apps.
+services:
+  dir: vps/services
+  capacity: {keepMemory: 4G, keepCpus: 2, keepDisk: 20G}
+# Each app name's door under the owner's domain. `mode` is chosen per server (its file's `ingress.mode`), else `defaultMode`:
+# tunnel (a proxied CNAME to the server's Cloudflare tunnel) or edge (a DNS-only A record to the server's edge address, its file's
+# `ingress.edgeAddress` else its host; Traefik with a DNS-01 certificate, renewed by Traefik itself). The UI (`--to ui`) and SSH (`--to ssh`) always go through the tunnel.
+ingress:
+  domain: starci.org
+  defaultMode: tunnel
+  tunnel:
+    # One named, remotely managed tunnel per server; its run token is sealed in the server's <id>.enc.yaml (`tunnelToken`).
+    name: "starci-vps-{id}"
+    connector: {image: cloudflare/cloudflared, pin: cloudflared}
+    # Optional SSH through the tunnel (`vps domain add <id> ssh --to ssh`): the owner reaches it with `cloudflared access ssh`.
+    sshSubdomain: "ssh-{id}"
+  # The scopes of the one API token the owner creates in the Cloudflare dashboard (My Profile > API Tokens > Create Custom
+  # Token), limited to the zone above and the owner's account; `vps cloudflare set-token` seals it.
+  tokenScopes:
+    tunnel: ["Zone / DNS / Edit (zone starci.org)", "Account / Cloudflare Tunnel / Edit (the owner's account)"]
+    edge: ["Zone / DNS / Edit (zone starci.org)", "Zone / Zone / Read (zone starci.org, for Traefik's DNS-01)"]
+  api: https://api.cloudflare.com/client/v4
+# `vps grant`: one deploy user and key per project and environment, in the docker group, no sudo, no password.
+grant:
+  userPrefix: deploy-
+  keyType: ed25519
+  groups: [docker]
+  # The sealed member of the app that receives VPS_HOST, VPS_USER, privateKey and knownHosts (contexts/project/secrets/deploy-transport.yaml, SEALED_SSH_KEYS).
+  member: vps
+# Server health. Failed SSH logins: `vps doctor` warns from failedLoginsAlert on, counted over failedLoginsHours. Disk and memory: the thresholds of the
+# monitoring stack's alerts and of its bot.
+health:
+  failedLoginsHours: 24
+  failedLoginsAlert: 20
+  diskAlertPercent: 85
+  memoryAlertPercent: 90
+# The GitHub Actions runners of a machine with the role ci (infra/roles.yaml `ci.gh-runners`, deployed by `starci vps up <name>`;
+# contexts/machine/runners/what.yaml, contexts/release/runner/choose.yaml). The machine's own settings (`repos`, `count`,
+# `labels`) live in its settings.yaml entry (`starci host config set settings.machines.<name>.settings.ci.gh-runners.repos <owner>/<name>`). The runners may share a box with an
+# environment's stack because their user is never in the host's `docker` group: jobs talk to a rootless Docker of that user alone, every process of
+# the user runs in one systemd slice capped by `capacity`, and its home is a disk image of its own, so a job can neither reach the host's Docker
+# and its stacks and secrets, nor starve the apps of memory, CPU or disk.
+runner:
+  # A dedicated account: password locked, no sudo, no docker group, no authorized_keys; lingering, so its user manager runs its services at boot.
+  user: starci-runner
+  # Outside /home: a hosting panel (DirectAdmin) keeps /home at 0711, and the runner's config.sh needs to read every folder above its own
+  # ("Access to the path '/home' is denied"); the harness lives beside whatever else the box runs.
+  home: /var/lib/starci-runner/home
+  # Its home is this ext4 image, loop-mounted (nodev, nosuid): the user's disk quota. Sized `count x repos x diskPerJob + keepDisk`, grown, never shrunk.
+  image: /var/lib/starci-runner/home.img
+  # Each runner lives in a folder of its own, {repo} being <owner>-<name> lower-cased, {n} 1..count, registered on GitHub as {id}-{n} (config.sh adds
+  # self-hosted, Linux and X64 beside the machine's labels) and run as the user unit starci-<folder>.service of the runner's user.
+  folder: "actions-runner-{repo}-{n}"
+  name: "{id}-{n}"
+  maxCount: 16
+  work: _work
+  # The runner release, checked by the sha256 GitHub publishes for actions-runner-linux-x64-<version>.tar.gz before it is unpacked. A
+  # registered runner updates itself; the pin is the version a new folder starts from.
+  release:
+    version: 2.338.2
+    url: https://github.com/actions/runner/releases/download/v2.338.2/actions-runner-linux-x64-2.338.2.tar.gz
+    sha256: baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40
+  # What a job finds on PATH (contexts/release/runner/own-needs.yaml): each command is installed from the family's
+  # package only when it is missing; `docker` is the rootless engine of the runner's user (`rootless` below), reached by DOCKER_HOST.
+  tools:
+    commands:
+      bash: {debian: bash, rhel: bash}
+      git: {debian: git, rhel: git}
+      curl: {debian: curl, rhel: curl}
+      tar: {debian: tar, rhel: tar}
+      sha256sum: {debian: coreutils, rhel: coreutils}
+      jq: {debian: jq, rhel: jq}
+      ssh: {debian: openssh-client, rhel: openssh-clients}
+      xz: {debian: xz-utils, rhel: xz}
+      mkfs.ext4: {debian: e2fsprogs, rhel: e2fsprogs}
+    # The GitHub CLI and Node (the LTS line jobs set up with actions/setup-node; this copy is the fallback on PATH), each a release tarball
+    # checked by its published sha256, unpacked under /usr/local/lib and linked into /usr/local/bin.
+    gh:
+      version: 2.104.0
+      url: https://github.com/cli/cli/releases/download/v2.104.0/gh_2.104.0_linux_amd64.tar.gz
+      sha256: 98cb101ad87dbbd3f6b2f2bfcbd43197ccd07643140121d8a9cfaa91eadbc24e
+    node:
+      version: 22.23.5
+      url: https://nodejs.org/dist/v22.23.5/node-v22.23.5-linux-x64.tar.xz
+      sha256: cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8
+  # Docker in rootless mode for the runner's user (Docker's dockerd-rootless-setuptool.sh): docker-ce-rootless-extras at the engine pin
+  # (contexts/package/stack/pins.yaml hosts.docker-ce, from the repository `vps bootstrap` set up) and the family's user-namespace tools. Its data root
+  # (~/.local/share/docker) lies on the runner's disk image. The box needs cgroup v2 and unprivileged user namespaces; a kernel that restricts
+  # them (Ubuntu 24.04's kernel.apparmor_restrict_unprivileged_userns) is a host security setting the deploy names and never changes.
+  rootless:
+    extras: docker-ce-rootless-extras
+    packages:
+      debian: [uidmap, dbus-user-session, slirp4netns, fuse-overlayfs]
+      rhel: [shadow-utils, slirp4netns, fuse-overlayfs]
+    # The subordinate uid and gid range the user gets when it has none (newuidmap maps the containers' users into it).
+    subids: 65536
+  # The cap of the runner user's slice (user-<uid>.slice: the runners, the rootless Docker and every job container), per runner that runs at
+  # once: MemoryMax is count x memoryPerJob, MemoryHigh 90% of it, CPUQuota count x cpusPerJob, CPUWeight and IOWeight below the default so the
+  # apps' processes win a contention. The lint heap of the CI standard (6 GiB, heap.minMiB of @starci/hfs knowledge/hfs/ci-standard.yaml) is a
+  # ceiling one step may reach, not what each job holds; jobs that peak together past the cap are killed inside the slice, never an app.
+  # On a machine that also has the role app-host the caps stay within `maxShareBesideApps` of the box's memory and CPUs; on one without it,
+  # within the box less `keepMemory`. The deploy refuses a count over that and names the count that fits.
+  capacity: {memoryPerJob: 4G, cpusPerJob: 1.5, diskPerJob: 15G, keepDisk: 40G, keepMemory: 4G, maxShareBesideApps: 0.5, weight: 50}
+  # A weekly user timer prunes the runner's own rootless Docker (never the host's): build cache and images older than the filters.
+  prune:
+    onCalendar: "Sun 04:00"
+    commands: ["docker builder prune -af --filter until=72h", "docker image prune -af --filter until=168h"]

@@ -1,0 +1,11 @@
+ask: "Which ground and corner does a card of a Board have, also while it is lifted?"
+answer: "A Board card, live or lifted, draws its own face on the surface ground at the surface corner."
+data:
+  role: data-views
+  measure:
+    kind: style
+    select: '.starci-core-list-row[data-grammar-board-card]:not([data-grammar-row-origin="true"])'
+    checks:
+      - { metric: background-color, op: "=", value: { token: --surface } }
+      - { metric: border-radius, op: "=", value: { token: --grammar-radius-surface } }
+  owner: grammar/rule/host/host.owner

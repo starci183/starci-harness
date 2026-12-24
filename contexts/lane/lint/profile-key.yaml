@@ -1,0 +1,5 @@
+ask: "What may a key of `branches` be?"
+answer: >-
+  A branch name, or a pattern with a literal first segment such as `ui/*`, for the branches that merge into `dev`. Never the default branch, by name
+  or by a pattern that matches it, and never `release/`. A branch takes its own entry, else every pattern that matches, the stricter mode of each
+  gate.

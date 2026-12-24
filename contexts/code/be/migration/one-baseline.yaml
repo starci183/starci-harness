@@ -1,0 +1,9 @@
+ask: How is a long chain of migrations made one?
+rows:
+  - when: no environment holds data to keep, and the owner rules that the history goes too
+    then: "a reset: `project/data/reset-baseline`. Once the new file is on the base, its declaration in `hfs.json` is spent"
+  - when: only production starts empty, and the history stays
+    then: "a squash (`project/data/squash-empty-production`): the chain goes to the archive, which keeps one active baseline and is never edited"
+  - { when: a database holds data to keep, then: "it is not: the chain stays, and new migrations follow it" }
+held: [ "db-baseline-shape: R257", "db-migration-shape: R213", "db-key-shape: R431" ]
+see: [ project/data/reset-baseline, project/data/squash-empty-production ]

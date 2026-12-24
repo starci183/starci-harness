@@ -1,5 +1,5 @@
-// contexts/ui/content.md CONTENT-2: a next app of fe declares its reader, `audience: business | technical`. A concept the audit's
-// tech-leak lens judges against; no check reads the copy, no word list, no words map (owner 2026-11-22: "k muốn render kĩ thuật là nói
+// contexts/ui/words/audience.yaml: a next app of fe declares its reader, `audience: business | technical`. A concept the audit's
+// tech-leak lens judges against; no check reads the copy, no word list, no words map ("k muốn render kĩ thuật là nói
 // concepts để fe sửa thôi").
 import test from 'node:test';
 import assert from 'node:assert/strict';

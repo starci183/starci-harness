@@ -6,7 +6,7 @@ const meta: Meta = { title: "Leaves/Button variant" }
 export default meta
 type Story = StoryObj
 
-/** The three looks (owner 2026-11-22: "chỉ có danger, border, và primary thôi"): one primary, every other action border, a destruction danger. */
+/** The three looks: one primary, every other action border, a destruction danger. */
 const actions = (
     <>
         <G.Button variant="primary">Save</G.Button>
@@ -82,7 +82,7 @@ export const DestinationAndStates: Story = {
 
 
 /**
- * The ghost icon button is `variant="link"` (owner 2026-12-02, "icon as link"): no plate, no ring and no hover ground in any state, the glyph dimmed on
+ * The ghost icon button is `variant="link"`: no plate, no ring and no hover ground in any state, the glyph dimmed on
  * hover and the accent when `isActive`. A row's "..." is this button (a `ListRow` or `Section kind="list"` row `menu` draws it with the row's reveal), never a bordered circle.
  */
 export const GhostIconButton: Story = {

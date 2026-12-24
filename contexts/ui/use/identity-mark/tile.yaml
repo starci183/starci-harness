@@ -1,0 +1,5 @@
+ask: What may an `IconTile` say inside a row?
+answer: 'The parts below its head are `item`: the head is what is pressed, the parts are read. A list of read-only lines is drawn as lines, never as the pressable
+  rows of a list section.'
+held: [review]
+see: [grammar/rule/size/tile.size]

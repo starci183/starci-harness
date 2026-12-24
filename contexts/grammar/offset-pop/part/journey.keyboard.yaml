@@ -1,0 +1,4 @@
+ask: How is a `Journey` used from the keyboard?
+answer: >-
+  With `onStepSelect` every finished stop is a button: Tab reaches each, the arrows, Home and End move between them, Enter or Space opens it. The
+  current stop carries `aria-current="step"`.

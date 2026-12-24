@@ -1,0 +1,24 @@
+ask: Which part of a published document is this?
+look: [a number in front, a caption under it, a date beside it]
+rows:
+  - row: clause
+    when: a numbered legal clause, policy rule or numbered passage of a story
+    use: Clause
+    how: "`number`, `body`, maybe `heading`; `kind=\"entry\"` for a passage numbered in the margin; an `id` lets others link to it"
+    not: { StepSequence: "it promises steps to follow; a clause is only cited and read" }
+    story: editorial-editorial-primitives--legal-clauses
+    check: "type: `number` and `body` required; lint no-raw-structural-element"
+  - row: figure
+    when: a diagram, table, product window or other drawn part with a caption under it
+    use: FigureFrame
+    how: "`caption`, maybe `label` (\"Hình 2\") and `source`"
+    not: { Image: "right for a picture file, which has its own `caption` and `zoom`; it holds nothing else" }
+    story: editorial-editorial-primitives--captioned-figure
+    check: "type: `caption` required; lint no-raw-structural-element"
+  - row: changelog
+    when: one dated release with its title and what changed
+    use: ChangelogEntry
+    how: "`date` as read, `dateTime` for the machine; maybe `version`, `category`, `summary`, `items`"
+    not: { Timeline: "events of one record: the version and the list of changes have no place" }
+    story: editorial-editorial-primitives--product-changelog
+    check: "type: `date`, `dateTime` and `title` required"

@@ -1,4 +1,4 @@
-// stack-runtime-public-env.spec.mts - one image per sha (owner, 2026-11-21: "1 ảnh chỉnh theo môi trường chứ?"): an image that declares
+// stack-runtime-public-env.spec.mts - one image per sha: an image that declares
 // `runtimePublicEnv: true` is built without its NEXT_PUBLIC_* values (images.yml, stack build-args) and the deploy passes them to the service at
 // runtime; without the declaration everything renders as before.
 import { test } from 'node:test';
@@ -12,8 +12,8 @@ import { buildArgs } from '../stack/build-args.mjs';
 import type { DeployConfig } from '../stack/config.mjs';
 import type { Spawn, StackContext } from '../stack/context.mjs';
 import { renderRelease } from '../stack/render.mjs';
-import { renderTargets } from '../sync/index.mjs';
-import { declaredStack } from '../sync/stack-images.mjs';
+import { renderTargets } from '../managed/index.mjs';
+import { declaredStack } from '../managed/stack-images.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 import { stackConfigModels } from './helpers/stack-compose.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';

@@ -1,29 +1,28 @@
-// master-plan.mts - R449: the Master Plan of a project, `.starciwork/master-plan.yaml` (schema `starci/master-plan`,
-// contexts/project/master-plan-record.md PROJECT-MASTER-PLAN-1). It holds the nine layers in their fixed order (business, tech, patterns, ui, data,
+// master-plan.mts - R449: the Master Plan of a project, `.starcistacks/master-plan.yaml` (schema `starci/master-plan`,
+// contexts/project/plan/what-it-holds.yaml). It holds the nine layers in their fixed order (business, tech, patterns, ui, data,
 // testing, security, observability, domains); each layer its `decisions[]`, its `reason`, its `rules[]` (each `{ id, kind: always|never,
 // text, enforcedBy? }`) and an optional `roadmap[]`. The check reads the shape and the rule ids, never whether a decision is right:
 //   HFS_MASTER_PLAN_MISSING  a warning in every env: the app root tracks no master-plan.yaml yet (`starci app scaffold` writes the skeleton);
 //   HFS_MASTER_PLAN_INVALID  an error: the file is not YAML, breaks the shape, repeats a rule id, or names in `enforcedBy` an hfs rule id
-//                            (`R<n>`) the rule catalog does not hold. A check preset name or `review` is not resolved here: the presets
-//                            are the harness's (ops/checks.yaml), and `starci app master-plan` reports each rule's enforcement against them.
+//                            (`R<n>`) the rule catalog does not hold; `review` names no machine.
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
+import { isLegacyWorkPath } from '../../lib/legacy-work.mjs';
 import { loadRuleCatalog } from '../rule-catalog.mjs';
+import { ignoredMessage } from './ignored.mjs';
 import { found, readText } from './read.mjs';
 import type { Finding, Parsed } from './rule-types.mjs';
 
 export const HFS_MASTER_PLAN_MISSING = 'HFS_MASTER_PLAN_MISSING';
 export const HFS_MASTER_PLAN_INVALID = 'HFS_MASTER_PLAN_INVALID';
-/** The Master Plan of an app root, app-relative (slot app.starciwork). */
-export const MASTER_PLAN_FILE = '.starciwork/master-plan.yaml';
+/** The Master Plan of an app root, app-relative (slot app.starcistacks). */
+export const MASTER_PLAN_FILE = '.starcistacks/master-plan.yaml';
 export const MASTER_PLAN_SCHEMA = 'starci/master-plan';
 /** The nine layers, in the order the file holds them: a later layer never contradicts an earlier one. */
 export const MASTER_PLAN_LAYERS = Object.freeze(['business', 'tech', 'patterns', 'ui', 'data', 'testing', 'security', 'observability', 'domains'] as const);
-const RULE = '(PROJECT-MASTER-PLAN-1)';
+const RULE = '(contexts/project/plan/what-it-holds.yaml)';
 const RULE_ID = /^[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*$/u;
 const HFS_RULE_ID = /^R\d+$/u;
-/** A check preset name of ops/checks.yaml: lowercase kebab-case. */
-const PRESET = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 const TOP_KEYS = new Set(['schema', 'project', 'layers']);
 const LAYER_KEYS = new Set(['id', 'title', 'decisions', 'reason', 'rules', 'roadmap']);
 const RULE_KEYS = new Set(['id', 'kind', 'text', 'enforcedBy']);
@@ -50,7 +49,7 @@ function ruleProblems(rule: unknown, at: string, ids: Set<string>): string[] {
     const names = enforcersOf(enforcedBy);
     const shaped = typeof enforcedBy === 'string' || (Array.isArray(enforcedBy) && enforcedBy.length > 0 && names.length === enforcedBy.length);
     if (!shaped) problems.push(`${at}.enforcedBy is not a name or a non-empty list of names`);
-    for (const name of names) if (name !== 'review' && !HFS_RULE_ID.test(name) && !PRESET.test(name)) problems.push(`${at}.enforcedBy names ${JSON.stringify(name)}, which is neither an hfs rule id (R<n>), a check preset name nor \`review\``);
+    for (const name of names) if (name !== 'review' && !HFS_RULE_ID.test(name)) problems.push(`${at}.enforcedBy names ${JSON.stringify(name)}, which is neither an hfs rule id (R<n>) nor \`review\``);
   }
   return problems;
 }
@@ -102,7 +101,8 @@ function catalogIds(): ReadonlySet<string> | null {
 export function masterPlanFindings({ repoRoot, repo, isRoot, files }: { repoRoot: string; repo: Parsed; isRoot: boolean; files: readonly string[] }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   if (!files.includes(MASTER_PLAN_FILE)) {
-    return [found(HFS_MASTER_PLAN_MISSING, MASTER_PLAN_FILE, `${MASTER_PLAN_FILE} is not tracked: write the project's Master Plan, the nine layers ${MASTER_PLAN_LAYERS.join(', ')}, each with its decisions, reason and always/never rules (\`starci app scaffold\` writes the skeleton; a briefed task reads the layers of its op) ${RULE}`, { level: 'warning' })];
+    if (files.some(isLegacyWorkPath)) return []; // the retired Work folder is one finding (R212); the plan is judged once it moved
+    return [found(HFS_MASTER_PLAN_MISSING, MASTER_PLAN_FILE, ignoredMessage(repoRoot, MASTER_PLAN_FILE) ?? `${MASTER_PLAN_FILE} is not tracked: write the project's Master Plan, the nine layers ${MASTER_PLAN_LAYERS.join(', ')}, each with its decisions, reason and always/never rules (\`starci app scaffold\` writes the skeleton; a briefed task reads the layers of its op) ${RULE}`, { level: 'warning' })];
   }
   const source = readText(repoRoot, MASTER_PLAN_FILE);
   if (source === null) return [found(HFS_MASTER_PLAN_INVALID, MASTER_PLAN_FILE, `${MASTER_PLAN_FILE} cannot be read as text ${RULE}`)];

@@ -4,7 +4,7 @@
 // does not track, generated code included. One edit anywhere in the side changes the key, so a scoped step re-runs the whole side. A build artifact the
 // tsconfig's globs reach (git ignores it and it is no generated code: a framework's environment declaration, its build folder's types, a dist) is no input:
 // a clean checkout has none, and the programs the key stands for do not read it (runtime/scripts/hfs/program-artifacts.mts).
-// Generated output (a gitignored `__generated__` folder, codegen.mts) is keyed by what generates it, never by its bytes: the gate's own `types` step runs
+// Generated output (a gitignored `__generated__` folder, codegen.mts) is keyed by what generates it, never by its bytes: the gate's own `prepare` step runs
 // `npm run codegen` mid-run and rewrites those files, so a key that hashed them drifted between the start of the run and its record (HFS_CHECK_CACHE_UNWARMED
 // on a GraphQL app). The output is a function of the tracked codegen inputs (the schema, its `.schema-sha256`, the codegen config, the lockfile), so an app
 // that declares `codegen` keys its side on `codegenInputKey` instead, and a run that regenerates the same inputs keeps the key it started with. An app that
@@ -19,6 +19,7 @@ import { buildArtifacts } from '../runtime/scripts/hfs/program-artifacts.mjs';
 import { codegenInputKey, codegenScript, isGeneratedOutput } from './codegen.mjs';
 import { builtPackagesOf } from './built-packages.mjs';
 import type { ContentIndex } from './types.mjs';
+import { slash } from '../runtime/scripts/lib/path-key.mjs';
 
 export interface SideKey {
   readonly key: string;
@@ -34,7 +35,7 @@ export function untrackedProgramInputs(root: string, side: string, tracked: Read
   const tsconfig = path.join(root, side, tsconfigName);
   if (ts === null || !fs.existsSync(tsconfig)) return [];
   try {
-    const read = ts.readConfigFile(tsconfig, ts.sys.readFile);
+    const read = ts.readConfigFile(slash(tsconfig), ts.sys.readFile);
     if (read.error !== undefined) return [];
     const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, path.join(root, side));
     const found: string[] = [];

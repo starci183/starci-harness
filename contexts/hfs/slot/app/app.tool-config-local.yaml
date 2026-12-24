@@ -1,0 +1,11 @@
+ask: What does slot app.tool-config-local hold?
+data:
+  order: 110
+  profiles: [app]
+  path: "{tsconfig.json,.eslintrc,.eslintrc.*,.eslintignore,eslint.config.js,eslint.config.cjs,eslint.config.ts,eslint.config.mts,eslint.config.cts,.stylelintrc,.stylelintrc.*,.stylelintignore,stylelint.config.*,.prettierrc.*,prettier.config.*,jest.config.*,lint-staged.config.*,.lintstagedrc*}"
+  presence: forbidden
+  tracked: external
+  tier: none
+  tests: none
+  goesTo: "nowhere at the app root: each side holds exactly its managed tool configuration (be.tool-config, fe.tool-config) and the root only the formatter (app.format-config) and the eslint config of its root packages (app.packages-lint)"
+  rules: [HFS_TOOL_CONFIG_LOCAL]

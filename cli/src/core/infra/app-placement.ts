@@ -5,7 +5,53 @@ import { isUnitId, levelOf } from "../../shared/stack-units.js"
 import { stacksFileOf } from "../services/host-needs.js"
 import { MACHINE_NAME } from "../services/machines.js"
 import { loadVpsPolicy } from "./policy.js"
-import { isRunnerRepo, runnerSettings } from "./runner.js"
+import type { SettingValue } from "../services/host-roles.js"
+import type { VpsPolicy } from "./policy.js"
+
+/** The service id. */
+export const RUNNER_SERVICE = "ci.gh-runners"
+
+/** ops/vps.yaml `runner`. */
+export type RunnerPolicy = VpsPolicy["runner"]
+
+/** A machine's runner settings: the repositories, the runners per repository and the custom labels. */
+export interface RunnerSettings {
+    readonly repos: readonly string[]
+    readonly count: number
+    readonly labels: readonly string[]
+}
+
+/** A GitHub repository `<owner>/<name>`. */
+export const REPO = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/
+
+/** A runner label: what a job's runs-on names beside self-hosted, linux and x64. */
+const LABEL = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
+
+/** The labels config.sh adds by itself; a job asks them beside the custom ones (contexts/release/runner/choose.yaml). */
+export const BUILT_IN_LABELS: readonly string[] = ["self-hosted", "linux", "x64"]
+
+/** A repository admitted for runner registration or an app's placement request. */
+export const isRunnerRepo = (repo: string): boolean => REPO.test(repo) && repo.split("/")[1]?.startsWith(".") !== true
+
+/** Reads and checks the service settings (serviceSettings of host-roles.ts) as runner settings. */
+export const runnerSettings = (policy: RunnerPolicy, raw: Readonly<Record<string, SettingValue>>): RunnerSettings => {
+    const repos = raw.repos
+    const count = raw.count
+    const labels = raw.labels
+    if (!Array.isArray(repos) || !Array.isArray(labels) || typeof count !== "number") throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE} takes repos (a list), count (a number) and labels (a list)`)
+    for (const repo of repos) if (!isRunnerRepo(repo)) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.repos: ${repo} is no GitHub repository <owner>/<name>`)
+    if (new Set(repos.map((repo) => repoSlug(repo))).size !== repos.length) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.repos names one repository twice`)
+    if (!Number.isInteger(count) || count < 0 || count > policy.maxCount) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.count takes a whole number from 0 to ${String(policy.maxCount)} (ops/vps.yaml runner.maxCount); ${String(count)} is not`)
+    if (labels.length === 0) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.labels takes at least one label`)
+    for (const label of labels) {
+        if (!LABEL.test(label)) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.labels: ${label} is no runner label (letters, digits, dot, dash, underscore)`)
+        if (BUILT_IN_LABELS.includes(label.toLowerCase())) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.labels: ${label} is a label config.sh adds by itself (${BUILT_IN_LABELS.join(", ")}); labels names the custom ones`)
+    }
+    return { repos: [...repos], count, labels: [...labels] }
+}
+
+/** A repository as a folder and unit fragment: `<owner>-<name>`, lower-cased, every other character a dash. */
+export const repoSlug = (repo: string): string => repo.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-").replaceAll(/^-|-$/g, "")
 
 // Only the placement fields cross into a VPS plan. The rest of the declaration belongs to HFS.
 const machine = z.string().regex(MACHINE_NAME)

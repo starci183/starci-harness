@@ -1,0 +1,19 @@
+ask: How is input checked and bounded?
+answer: The global validation pipe of `platform/http-security` checks every DTO and refuses an unknown field; its refusal is an error of that
+  capability. Every property carries its bound.
+rows:
+  - { when: a string, then: "`@IsString` and `@MaxLength`, or a bounded format such as `@IsUUID`" }
+  - { when: an enum, then: "`@IsEnum` or `@IsIn`" }
+  - { when: an array, then: "`@ArrayMaxSize`" }
+  - { when: a nested object with fixed keys, then: "`@ValidateNested()` with `@Type` naming a class whose properties carry validators" }
+  - when: "a free-form object (`Record<…>`, `object`, a JSON object)"
+    then: "`@IsObject()` and `@MaxJsonBytes(n)` of `platform/graphql`, never `@ValidateNested()`: the pipe knows no key of it and would refuse every filled one"
+  - { when: a number, then: "`@Min` and `@Max`" }
+  - when: a JSON scalar (`@Field(() => GraphqlJsonValue)`)
+    then: "`@MaxJsonBytes(n)` of `platform/graphql`: it is one scalar on the wire, and the emitter refuses a collection bound"
+  - when: "the caller is not delivered with this server: a public protocol such as OAuth, or an installed program that may be newer"
+    then: "`@IgnoreUnknownFields()` of `platform/http-security` on the class: an unknown field is dropped, the named ones keep their bounds"
+  - when: a limit is chosen
+    then: "the most the domain or the sender can hand over, as a constant named for what it holds; the domain's own refusal then names a narrower limit"
+why: Input without a bound is the cheapest way to bring a service down.
+held: [ "input-bounded: R42" ]

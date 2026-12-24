@@ -8,6 +8,7 @@ import { layoutLayered } from "./layered.js"
 import { foldFlow, type FlowCollapse } from "./collapse.js"
 import type { CanvasLayout } from "./shared/canvas.js"
 import { Badge, IconTile, InlineStatus, Text, type IconSource } from "../../index.js"
+import { HeroClock } from "../../leaf/Icon/heroicons.js"
 import { EdgeSlotContext } from "../../edgeSlotContext.js"
 import { focusStep } from "./shared/status.js"
 import { useLayoutDirection } from "./shared/phone.js"
@@ -18,9 +19,11 @@ import type { FlowLayout, LinkEnds, SizedNode } from "./layout.js"
 import type { LayoutSettings } from "./layout.js"
 import { STEP_CHIP_RISE } from "./steps/straighten.js"
 import { StepEdge } from "./shared/StepEdge.js"
-import { STEP_CARD_GLYPHS, StepCard } from "./StepCard.js"
+import { StepCard } from "./StepCard.js"
+import { STEP_CARD_GLYPHS } from "./stepCardLook.js"
 import { badgeTone, findConcurrentRunning, markState, nodeClassName, statusTone } from "./shared/status.js"
 import type { FlowChip, FlowKindTones, FlowLegendItem, FlowNode, FlowStatus, FlowStatusLabels, GraphCanvasProps, GraphEdge, GraphLinkComponent } from "./types.js"
+import { FLOW_READABLE_ZOOM } from "./readableZoom.js"
 
 export interface FlowGraphProps extends GraphCanvasProps {
     readonly nodes: readonly FlowNode[]
@@ -53,12 +56,6 @@ export interface FlowGraphProps extends GraphCanvasProps {
     readonly collapse?: FlowCollapse
 }
 
-/**
- * The least zoom a flow opens and fits at: a card of the spine layout stays at least 210px wide and its words readable; a longer or wider flow is panned,
- * never shrunk past it. The first view fits the frame's width, and a tall flow runs on below its focus.
- */
-export const FLOW_READABLE_ZOOM = 0.75
-
 /** The room the card body leaves for its ports, from the layout's own sizes plus the 8px gap: the column down the end side (LR) or the row along the bottom (TB). */
 const PORTS_GAP = 8
 const PORTS_RESERVE = { "--starci-graph-ports-inline": `${String(PORT_COLUMN + PORTS_GAP)}px`, "--starci-graph-ports-block": `${String(PORT_ROW_TB + PORTS_GAP)}px` } as CSSProperties
@@ -70,15 +67,6 @@ const CHIPS_SHOWN = 3
  * A node's mark, the core's status mark (B): the node's icon on its state's plate (`IconTile state source`). An icon given as an element of an icon
  * component (`<TruckIcon />`) is drawn by its component; any other node (a picture, an intrinsic element) keeps its look as artwork on a neutral plate.
  */
-/** The clock a wait step shows when the app gives it no icon of its own (the wait shape, a pill with a clock). */
-const ClockGlyph: IconSource = (props) =>
-    h(
-        "svg",
-        { ...props, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" },
-        h("circle", { cx: 12, cy: 12, r: 9 }),
-        h("path", { d: "M12 7v5l3 2" }),
-    )
-
 /** The outline of a hexagon shape (a switch, or a call with a dashed stroke): flat top and bottom, its points at the middles of its sides. */
 const HEX_POINT = 22
 const hexagon = (width: number, height: number): ReactElement => {
@@ -105,7 +93,7 @@ const statusChip = (status: FlowStatus, word: string): ReactElement =>
     )
 
 /**
- * The node's ONE badge slot, centred on its top border (owner 2026-12-18, rule 7; a diamond's top vertex): the run status, or, on a node with a `tag` and no
+ * The node's ONE badge slot, centred on its top border (rule 7; a diamond's top vertex): the run status, or, on a node with a `tag` and no
  * status of its own (a setup or editor view), the tag. No badge of a node sits in a corner.
  */
 const topSlot = (data: FlowRfNode["data"]): ReactElement =>
@@ -200,7 +188,7 @@ const makeNodeTypes = (Link: ElementType | undefined): NodeTypes => {
     const head = (data: FlowRfNode["data"]): ReactElement => {
         const { node } = data
         // A wait with no icon of its own shows the clock; a switch shows its count ("3 ways", the app's words) as a badge, not a figure.
-        const icon = node.icon ?? (data.shape === "pill" ? ClockGlyph : undefined)
+        const icon = node.icon ?? (data.shape === "pill" ? HeroClock : undefined)
         const badgeCount = data.shape === "hexagon"
         const sub = (data.status === "wait" ? node.wait?.detail : undefined) ?? (data.status === "error" ? node.errorReason : undefined) ?? node.description
         return h(
@@ -221,7 +209,7 @@ const makeNodeTypes = (Link: ElementType | undefined): NodeTypes => {
     }
 
     /**
-     * An end (owner 2026-12-02): a state machine's final state, a filled dark dot inside a ring (`FLOW_END`), entered at the ring, its reason (the node's
+     * An end: a state machine's final state, a filled dark dot inside a ring (`FLOW_END`), entered at the ring, its reason (the node's
      * label: "Xong", "Bị từ chối") as small words under it top-down or after it across. No chip, no card, no pill: an end does not run.
      */
     const endView = (data: FlowRfNode["data"], sourcePosition: Position | undefined, targetPosition: Position | undefined): ReactElement => {
@@ -365,7 +353,7 @@ const isProduction = (): boolean => typeof process !== "undefined" && process.en
 export const FlowGraph = (props: FlowGraphProps): ReactElement => {
     const { statusLabels, skippedLabel, kindTones, legend, linkComponent, onNodePress, onNodeOpen, collapse } = props
     const layout = props.layout ?? "spine"
-    // On a phone the flow is laid out top-down, so it fits the width (the routing law, rule 4); the spine always runs top-down.
+    // On a phone the flow is laid out top-down, so it fits the width (contexts/grammar/rule/ext/graph.phone); the spine always runs top-down.
     const phoneDirection = useLayoutDirection(props.direction ?? "LR", "TB")
     const direction = layout === "spine" ? "TB" : phoneDirection
     // A long flow folds its untaken side roads behind pills; the roads a person opened stay open.

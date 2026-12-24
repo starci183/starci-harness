@@ -1,0 +1,11 @@
+ask: "How many steps of a narrated StepSequence are current at once?"
+answer: "A narrated StepSequence marks exactly one step current."
+data:
+  role: step-sequence
+  measure:
+    kind: count
+    scope: '[data-component="StepSequence"]:has([data-grammar-step-current])'
+    select: 'li[aria-current="step"]'
+    op: "="
+    value: 1
+  owner: grammar/rule/state/step-sequence.current

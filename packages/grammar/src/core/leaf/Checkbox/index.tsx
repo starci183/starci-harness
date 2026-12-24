@@ -3,6 +3,7 @@
 import { withRegionLoading } from "../../regionScope.js"
 import { SkeletonPlaceholder } from "../Skeleton/index.js"
 import { Checkbox as HeroCheckbox } from "@heroui/react"
+import { selectionTick } from "../../selectionTick.js"
 import type { ReactNode } from "react"
 import {
     FieldDescription,
@@ -22,7 +23,7 @@ export type CheckboxProps = NoChildren & Omit<FieldControlProps, "isLabelHidden"
     readonly onSelectedChange?: (isSelected: boolean) => void
     /** Mixed state for a parent of partially selected children. */
     readonly isIndeterminate?: boolean
-    /** Initial unresolved content (knowledge STATE-8): the same anatomy, inert, its control painted as a Skeleton. */
+    /** Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes. */
     readonly isLoading?: boolean
 }
 
@@ -39,7 +40,7 @@ export const CheckboxItem = ({ label, description, errorMessage, isStandalone, i
     <>
         <HeroCheckbox.Content className="starci-core-choice-content" data-grammar-choice-target="true">
             <HeroCheckbox.Control className="starci-core-choice-control" data-grammar-choice-control="checkbox">
-                <HeroCheckbox.Indicator />
+                <HeroCheckbox.Indicator>{selectionTick}</HeroCheckbox.Indicator>
             </HeroCheckbox.Control>
             <FieldLabel>{isDataLoading ? <SkeletonPlaceholder>{label}</SkeletonPlaceholder> : label}</FieldLabel>
         </HeroCheckbox.Content>
@@ -55,8 +56,8 @@ export const CheckboxItem = ({ label, description, errorMessage, isStandalone, i
  */
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
- * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const CheckboxInner = ({ isLoading = false, ...props }: CheckboxProps) => isLoading
     ? <FieldSkeletonScope component="Checkbox" field={props} control={{ kind: "check" }} />
@@ -78,7 +79,6 @@ const CheckboxControl = ({
         <HeroCheckbox
             data-tier="leaf"
             data-component="Checkbox"
-            data-contract="A11Y-1 STATE-1"
             className="starci-core-choice starci-core-checkbox"
             {...vendorFieldProps(field)}
             isReadOnly={field.isReadOnly === true}
@@ -93,7 +93,7 @@ const CheckboxControl = ({
 }
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
- * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 export const Checkbox = withRegionLoading(CheckboxInner)

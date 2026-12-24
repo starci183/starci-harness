@@ -1,0 +1,12 @@
+ask: What does slot app.packages-lint hold?
+data:
+  order: 120
+  profiles: [app]
+  # The one eslint config at the app root: the managed templates render it when the app has root workspace packages (app.packages), and it lints their
+  # source by subpath (the back-end canon, the front-end canon and the Grammar family each over their own subpaths). No other tool config lives here.
+  path: eslint.config.mjs
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_MANAGED_FILE_DRIFT]

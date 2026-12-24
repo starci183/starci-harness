@@ -1,0 +1,7 @@
+ask: "Is the database copied before a migration?"
+rows:
+  - when: a Swarm unit, when a migration waits
+    then: "yes: encrypted, with its receipt, and decrypted once on the manager as a proof, or the deploy is refused; the copy stays on the manager, taking it off the host is the owner's"
+  - { when: a k3s unit, then: "no: take the copy yourself before a risky migration" }
+held: [the `STACK_DEPLOY_BACKUP_*` codes]
+see: [project/data/backup-job, release/migration/installer-database]

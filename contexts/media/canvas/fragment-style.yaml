@@ -1,0 +1,11 @@
+ask: What may a fragment of the canvas bring besides its sections?
+answer: >-
+  One `<style>`, whose every selector starts with the ids of its own sections (`section[id^="customers-"]`) or with a class of its lane. Its colours
+  are the `var(--…)` tokens.
+never:
+  - "a `<script>`"
+  - an image from outside
+  - a new hex colour
+held: [skills/design/kit/build.mjs, review]
+see: [media/brand/colour-literals]
+paths: ["<app>/.starcistacks/canvas/pages/*.html"]

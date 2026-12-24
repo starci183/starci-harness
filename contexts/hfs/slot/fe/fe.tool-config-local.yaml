@@ -1,0 +1,11 @@
+ask: What does slot fe.tool-config-local hold?
+data:
+  order: 830
+  profiles: [fe]
+  path: "{.eslintrc,.eslintrc.*,.eslintignore,eslint.config.js,eslint.config.cjs,eslint.config.ts,eslint.config.mts,eslint.config.cts,.stylelintrc,.stylelintrc.*,.stylelintignore,stylelint.config.js,stylelint.config.cjs,stylelint.config.ts,stylelint.config.json,prettier.config.*,.prettierrc.*,lint-staged.config.*,.lintstagedrc*,turbo.json}"
+  presence: forbidden
+  tracked: external
+  tier: none
+  tests: none
+  goesTo: "nowhere: a front end has exactly the managed tool configuration (fe.tool-config); the task graph is the app root's turbo.json (app.task-graph); a change to a rule or a flag is proposed in the .claude runtime"
+  rules: [HFS_TOOL_CONFIG_LOCAL]

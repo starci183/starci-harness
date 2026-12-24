@@ -1,0 +1,37 @@
+ask: What is this thing on the screen, by its shape?
+look: [entered, earned or only read, has a lesson just ended]
+rows:
+  - row: enter
+    when: the reader goes into it (a lesson, a round, a booking), and no road on the screen leads there
+    use: Ticket
+    how: "at most one unused on a screen; it fills the column's width. On a `Journey` the current stop is the way in, its `action` the button"
+    not: { SurfaceCard: "flat: it does not ask to be pressed" }
+    story: offset-pop-ticket--ready
+    check: "type: `action` required"
+  - row: finish
+    when: a lesson has just ended
+    use: FinishScreen
+    how: a job screen with no navigation, its buttons at the bottom
+    not: { Dialog: "the best moment of the lesson, over a dimmed question" }
+    story: page-examples-offset-pop--finish
+    check: "type: `ticket` and `primaryAction` required"
+  - row: earned
+    when: the progress of one chapter of at most six steps
+    use: StickerAlbum
+    how: a dashed hole stands where one is missing
+    not: { Badge: "it states; nothing in it was earned" }
+    story: offset-pop-stickeralbum--some
+    check: "it throws above six `items`"
+  - row: long
+    when: the progress of a longer chapter or a whole course
+    use: Progress
+    how: "while its lessons are counted at a glance, `steps`: one bead for each; a long course is one tube, `value`"
+    not: { StickerAlbum: "it has six places" }
+    story: offset-pop-journey--progress-bars
+    see: state.choose.progress
+  - row: read
+    when: an object that is only read
+    use: SurfaceCard
+    how: flat; often plain words on the ground are enough
+    not: { Ticket: "its wall says press me, and nothing happens" }
+    story: page-examples-offset-pop--detail

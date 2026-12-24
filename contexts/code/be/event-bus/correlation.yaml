@@ -1,0 +1,4 @@
+ask: Which correlation id does an event carry?
+answer: The one given to `publish`, which refuses an empty one (`BUS_INVALID_CORRELATION_ID`). The consumer goes on with that of the envelope.
+held: [ "review: `@starci/bus` does it" ]
+see: [ code/be/logging/correlation ]

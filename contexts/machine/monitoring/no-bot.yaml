@@ -1,0 +1,5 @@
+ask: What happens with no alert bot ready?
+answer: >-
+  The stack still comes up, every alert behind `held`, and the run prints one line naming each app or environment that lacks a bot and why
+  (the check of the machine warns `monitor.alert-bots`). A later bring-up with a bot rewires the receiver.
+held: ['cli/src/core/infra/alerts.ts']

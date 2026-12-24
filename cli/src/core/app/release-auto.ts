@@ -7,12 +7,12 @@ import { gitOutcome, mainCheckout, repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
 import { appCli } from "../landing/land-profile.js"
 import { holderLine, landPaths, lanesDir, releaseLockFile, writeJsonWhole } from "../landing/lane-state.js"
-import { takeLiveLock } from "../resources/slots.js"
-import { isHarnessCheckout } from "../release/harness-checkout.js"
+import { takeLiveLock } from "../resources/lanes.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { inAppWorktree } from "../dev/promote.js"
 
 /**
- * An app's release with no human step (contexts/project/branches.md PROJECT-BRANCH-1 item 6, owner 2026-12-20: "ý là auto hết, push cũng auto"). The dev CI
+ * An app's release with no human step (contexts/release/train/app-release.yaml). The dev CI
  * watcher (`lane ci-watch`, core/integration/dev-ci-watch.ts) runs it on this machine when the CI of the dev commit a landing pushed is green. The release is the one an
  * app session ran by hand, every gate kept: a clean worktree at dev's green tip, `starci app check --release --execute` there (the cache warm round, every row of
  * the release, the L4 record and the annotated tag) and `starci app release push --execute` (main and the tag in one atomic push through the app's own pre-push
@@ -152,7 +152,7 @@ export const appAutoReleaseVerb = defineVerb({
     roles: ["owner", "release", "coordinator", "lead", "debug"],
     schema: "starci/app-auto-release",
     flags: {
-        dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else slots.root)" },
+        dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else lanes.root)" },
         sha: { kind: "string", summary: "the dev commit whose CI is green; a dev that moved past it releases nothing (the CI of its newer tip does)" },
         execute: { kind: "boolean", summary: "release for real (default: say what would be released)" },
     },

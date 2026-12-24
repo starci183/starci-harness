@@ -1,0 +1,5 @@
+ask: Which address do edge names point at?
+answer: >-
+  The server file's `ingress.edgeAddress`, else its host. A box whose Traefik binds one of several addresses names that one, or names land on another
+  web server. The harness writes it, only where Traefik answers; each name is then added again, which points it anew. The check of the server is red when Traefik does not bind it or a routed name points elsewhere.
+held: [review]

@@ -1,0 +1,8 @@
+ask: Is a screen a place or a job?
+answer: Decide it before arranging anything.
+rows:
+  - { when: "the reader does one thing and leaves: a question, its result, a finish, one field of a form", then: a job }
+  - when: "the reader comes back to it to see where they are: the path, review, me"
+    then: "a place, with one way on: the current stop of a `Journey`, or one `Ticket` where no road stands"
+held: [review]
+see: [grammar/offset-pop/why/phone.places]

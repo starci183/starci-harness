@@ -1,5 +1,5 @@
-// cli.mts - `starci app desktop <init|doctor|build|dev|keygen>`: the desktop app of a project (hfs.json `sides.desktop`, runtime/scripts/hfs/desktop-side.mts, contexts/project/desktop.md).
-//   init     declares the desktop app (hfs.json sides.desktop and the CI secret names its release workflow reads), then renders its files with `starci app sync --execute`.
+// cli.mts - `starci app desktop <init|doctor|build|dev|keygen>`: the desktop app of a project (hfs.json `sides.desktop`, runtime/scripts/hfs/desktop-side.mts, contexts/project/desktop/declare.yaml).
+//   init     declares the desktop app (hfs.json sides.desktop and the CI secret names its release workflow reads), then writes the desktop files that do not exist yet.
 //   doctor   says whether this machine can build the installers: the Rust toolchain and the Tauri CLI. A machine without Rust is not an error anywhere else: the checks never run cargo.
 //   build    builds the installers on this machine (`cargo tauri build`), for this machine's operating system; the release builds every system in CI.
 //   dev      opens the shell on the dev origin (`cargo tauri dev`).
@@ -12,7 +12,7 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { DESKTOP_CI_SECRETS, DESKTOP_DIR, DESKTOP_SIDE, DESKTOP_TARGETS, TAURI_CLI_VERSION, TAURI_CONFIG_FILE, TAURI_DIR, desktopOf, desktopSideProblems, feAppNames, type DesktopDeclaration } from '../runtime/scripts/hfs/desktop-side.mjs';
 import { SideRefusal } from '../runtime/scripts/hfs/side-gate.mjs';
 import { YamlBlockEdit } from '../scaffold/yaml-block-edit.mjs';
-import { formatFiles, loadPrettier, type Prettier } from '../sync/format.mjs';
+import { formatFiles, loadPrettier, type Prettier } from '../managed/format.mjs';
 
 /** A refusal of a desktop verb: its code and the words that say what to do. */
 export class DesktopRefusal extends Error {
@@ -31,11 +31,13 @@ export interface DesktopIo {
 }
 /** What a spawned tool answers. */
 export interface Spawned { readonly status: number | null; readonly stdout: string }
-/** The seams of the verb: how a tool runs (`probe` captures its output, `stream` hands it the terminal), and the sync that renders the files after init. */
+/** What init created, and the managed files that exist and now differ from their template: the agent's to edit. */
+export interface CreatedFiles { readonly created: readonly string[]; readonly differing: readonly string[] }
+/** The seams of the verb: how a tool runs (`probe` captures its output, `stream` hands it the terminal), and what writes the missing files after init. */
 export interface DesktopSeam {
   probe?: (command: string, args: readonly string[]) => Spawned;
   stream?: (command: string, args: readonly string[], options: { cwd: string; env: NodeJS.ProcessEnv }) => number;
-  sync?: (io: DesktopIo) => Promise<number> | number;
+  createFiles?: (io: DesktopIo) => Promise<CreatedFiles>;
 }
 
 /** The actions of the verb. */
@@ -98,7 +100,7 @@ function readDeclaration(root: string): { text: string; json: Record<string, any
 /** The declared desktop app, or the refusal of a verb whose side the project does not declare. */
 function requireDesktop(root: string, what: string): DesktopDeclaration {
   const declaration = desktopOf(readDeclaration(root).json.sides);
-  if (declaration === undefined) throw new SideRefusal(`${what} works on the desktop side, which hfs.json does not declare; \`starci app desktop init --name ... --identifier ... --origin https://...\` declares it (PROJECT-DESKTOP-1)`);
+  if (declaration === undefined) throw new SideRefusal(`${what} works on the desktop side, which hfs.json does not declare; \`starci app desktop init --name ... --identifier ... --origin https://...\` declares it (contexts/project/desktop/declare.yaml)`);
   return declaration;
 }
 
@@ -175,7 +177,7 @@ async function initMain(argv: readonly string[], io: DesktopIo, seam: DesktopSea
   const root = io.cwd;
   const parsed = parse('init', argv);
   const { text, json } = readDeclaration(root);
-  if (Object.hasOwn(json.sides, DESKTOP_SIDE)) throw new DesktopRefusal('DESKTOP_ALREADY_DECLARED', `${HFS_FILE} already declares sides.desktop: edit it there, then run \`npx starci app sync --execute\``);
+  if (Object.hasOwn(json.sides, DESKTOP_SIDE)) throw new DesktopRefusal('DESKTOP_ALREADY_DECLARED', `${HFS_FILE} already declares sides.desktop: edit it there, then apply what \`npx starci app check\` shows`);
   const { block, problems } = initBlock(parsed, feAppNames(json.sides));
   if (problems.length > 0) throw new DesktopRefusal('DESKTOP_DECLARATION_INVALID', problems.join('\n'));
   const edited = withDesktopSide(text, block);
@@ -191,21 +193,27 @@ async function initMain(argv: readonly string[], io: DesktopIo, seam: DesktopSea
   const formatter = formatterOf(root, io.prettier);
   if (formatter !== undefined) await formatFiles({ repoRoot: root, files: touched, prettier: formatter });
   io.stdout(`updated ${HFS_FILE}: sides.desktop\n`);
-  const synced = await (seam.sync ?? defaultSync)(io);
-  if (synced !== 0) return synced;
+  const files = await (seam.createFiles ?? createMissingFiles)(io);
+  for (const file of files.created) io.stdout(`created ${file}\n`);
+  if (files.differing.length > 0) io.stdout(`to edit by hand, with the lines \`npx starci app check\` shows: ${files.differing.join(', ')}\n`);
   io.stdout([
     'starci app desktop init: declared. What is left is yours:',
     `  owner step: make the icons: \`cargo tauri icon <1024px-source.png>\` in ${TAURI_DIR} (writes ${TAURI_DIR}/icons/), then commit them`,
     '  owner step: for updates, `starci app desktop keygen --out <file outside the repo>`, put the public key in sides.desktop.updater.pubkey and set TAURI_SIGNING_PRIVATE_KEY with `starci app ci secret set TAURI_SIGNING_PRIVATE_KEY --execute`',
     '  owner step: to sign the macOS app, set APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID, APPLE_PASSWORD and APPLE_TEAM_ID the same way (an unset one builds an unsigned app)',
-    `  then: tag v<version of package.json> and the desktop-release workflow builds every system (contexts/project/desktop.md)\n`,
+    `  then: tag v<version of package.json> and the desktop-release workflow builds every system (contexts/project/desktop/declare.yaml)\n`,
   ].join('\n'));
   return 0;
 }
 
-async function defaultSync(io: DesktopIo): Promise<number> {
-  const { main } = await import('../sync/cli.mjs');
-  return (main as (argv: string[], io: unknown) => Promise<number> | number)(['sync', '--execute'], io);
+/** Writes the managed files the declaration adds and the app does not have yet; one that exists is never written, only named. */
+async function createMissingFiles(io: DesktopIo): Promise<CreatedFiles> {
+  const { checkTargets, renderRepo } = await import('../managed/index.mjs');
+  const { writeTargets } = await import('../scaffold/write-targets.mjs');
+  const { targets } = await renderRepo(io.cwd);
+  const absent = targets.filter((target) => !fs.existsSync(path.join(io.cwd, target.path)));
+  const created = writeTargets(io.cwd, absent);
+  return { created, differing: checkTargets(io.cwd, targets).filter((result) => result.status !== 'ok').map((result) => result.path) };
 }
 
 /** One tool's probe: its first output line, or null when it is absent or fails. */
@@ -290,7 +298,7 @@ function buildMain(argv: readonly string[], io: DesktopIo, seam: DesktopSeam): n
   const declaration = requireDesktop(root, 'starci app desktop build');
   const host = HOST[io.platform ?? process.platform] ?? 'linux';
   const { triple } = resolveTarget(parsed.values['--target'], host, declaration.targets);
-  if (!fs.existsSync(path.join(root, TAURI_CONFIG_FILE))) throw new DesktopRefusal('DESKTOP_NOT_RENDERED', `${TAURI_CONFIG_FILE} does not exist: run \`npx starci app sync --execute\` to render the desktop files`);
+  if (!fs.existsSync(path.join(root, TAURI_CONFIG_FILE))) throw new DesktopRefusal('DESKTOP_NOT_RENDERED', `${TAURI_CONFIG_FILE} does not exist: write the desktop files \`npx starci app check\` shows`);
   const tools = probeToolchain(seam);
   if (tools.rustc === null || tools.cargo === null || tools.tauri === null) throw toolchainRefusal(tools, host);
   const env = io.env ?? process.env;
@@ -326,7 +334,7 @@ function keygenMain(argv: readonly string[], io: DesktopIo, seam: DesktopSeam): 
   if (code === 0) {
     io.stdout([
       `starci app desktop keygen: wrote ${target} (private) and ${target}.pub (public).`,
-      '  1. put the CONTENT of the .pub file in hfs.json sides.desktop.updater.pubkey, then `npx starci app sync --execute`',
+      '  1. put the CONTENT of the .pub file in hfs.json sides.desktop.updater.pubkey, then apply the lines `npx starci app check` shows',
       `  2. set the CI secret from the private file: \`starci app ci secret set TAURI_SIGNING_PRIVATE_KEY --execute\` (the value on stdin), and TAURI_SIGNING_PRIVATE_KEY_PASSWORD if you gave it a password`,
       '  3. keep a copy of the private key in the owner\'s password manager: an app signed with a lost key can never be updated, its users reinstall\n',
     ].join('\n'));

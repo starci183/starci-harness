@@ -1,0 +1,13 @@
+ask: How does a browser get a file the back end made?
+answer: The domain authorizes the read, and the member gets an address or the bytes; no answer of GraphQL carries a file.
+rows:
+  - { when: it holds personal data of a list, then: "first `code/be/transport/export`" }
+  - when: making it takes longer than a request may
+    then: "a job makes and stores it (`code/be/jobs/declaration`); the page shows its progress, then takes the address of the next row"
+  - when: "the file is kept (an invoice, an upload, an export)"
+    then: "`put` once, then a query answers the short-lived address of `presignGet`; `downloadName` makes the browser save it under that name"
+  - when: it is made for this one request and kept nowhere
+    then: a REST route answers a `StreamableFile` with its type and file name
+why: The storage serves bytes better than the process, and a signed address ends by itself.
+held: [ "rest-door-needs-a-reason: R278" ]
+see: [ code/be/transport/upload, code/be/transport/rest-reason, code/be/infra/library-owner ]

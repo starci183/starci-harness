@@ -1,0 +1,12 @@
+ask: "What does a point's own icon stand on in a CheckList?"
+answer: "A point's own icon stands on the same toned disc as the check: soft ground, soft foreground."
+data:
+  role: checklist
+  measure:
+    kind: style
+    select: '[data-component="CheckList"] [data-grammar-checklist-icon="true"] .starci-core-checklist-mark[data-grammar-tone="accent"]'
+    checks:
+      - { metric: background-color, op: "=", value: { token: --accent-soft } }
+      - { metric: color, op: "=", value: { token: --accent-soft-foreground } }
+      - { metric: width, op: "=", value: { token: --grammar-tile-item-size } }
+  owner: grammar/rule/read/checklist.mark

@@ -1,0 +1,9 @@
+ask: Which type roles belong to the public site alone?
+rows:
+  - { when: "the heading of a hero or of a closing band", then: "`display.hero`" }
+  - { when: "the heading of a section of the site", then: "`display.section`" }
+  - { when: "a big number or a price", then: "`display.figure`, tabular figures" }
+  - { when: "the line under a heading", then: "`lead`" }
+  - { when: "the title of a card or a tile of the site", then: "`title.card`" }
+why: They step up with the width inside the tokens, so an app writes the role and never a breakpoint. In the console they would outrank the work.
+held: ["check:type", starci-grammar/site-type-role]

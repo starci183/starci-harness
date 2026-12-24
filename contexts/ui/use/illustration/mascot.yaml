@@ -1,0 +1,5 @@
+ask: Where may the product's generated character stand?
+answer: >-
+  In an `EntryFrame` `artwork`, a page-level `EmptyNotice` or a bounded layout track (first-run wizard, split sign-in, 404 or 500), naming its provenance in
+  a non-empty `assetSlot`. Which states of a page may have art: `illustration.choose.place`.
+held: [R338, R339, starci-grammar/illustration-asset-slot-required]

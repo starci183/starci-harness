@@ -1,0 +1,10 @@
+ask: What does the drift of a schema cover?
+answer: The columns of every entity, inherited ones too, against the schema the migrations build in an empty database.
+rows:
+  - { when: a table of `pg_catalog` or `information_schema`, then: not compared }
+  - { when: "a type written with its schema, `extensions.halfvec`", then: compared by its bare name }
+  - { when: a partitioned table outside a declared engine, then: only its parent is compared }
+  - when: "what no entity maps: functions, triggers, grants, policies, queues, scheduled jobs, reference rows"
+    then: "not compared: an app that relies on one holds it with a spec that applies the chain to a scratch database"
+held: [ "db-drift: R333" ]
+see: [ code/be/persistence/engine-owned ]

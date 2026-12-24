@@ -8,6 +8,8 @@ import {
     type DateValue,
     type RangeValue,
 } from "@heroui/react"
+import { HeroCalendarDays } from "../../leaf/Icon/heroicons.js"
+import { Icon } from "../../leaf/Icon/index.js"
 import {
     FieldDescription,
     FieldErrorText,
@@ -23,7 +25,7 @@ import type { NoChildren } from "../../tier.js"
 export type DateRangeValue = RangeValue<DateValue>
 
 export type DateRangePickerProps = NoChildren & Omit<FieldControlProps, "name"> & {
-    /** Unresolved (knowledge STATE-8): the ready anatomy as geometry, inert and `aria-busy`, label and description kept; a loading region is inherited. */
+    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     readonly value?: DateRangeValue | null
     readonly defaultValue?: DateRangeValue | null
@@ -70,7 +72,6 @@ const DateRangePickerControl = ({
         <HeroDateRangePicker
             data-tier="branch"
             data-component="DateRangePicker"
-            data-contract="A11Y-1 FEEDBACK-1"
             className="starci-core-field starci-core-date-picker"
             {...vendorFieldProps(field)}
             isReadOnly={field.isReadOnly === true}
@@ -92,13 +93,13 @@ const DateRangePickerControl = ({
                 <DateSegments slot="end" />
                 <HeroDateField.Suffix className="starci-core-date-suffix">
                     <HeroDateRangePicker.Trigger className="starci-core-date-trigger">
-                        <HeroDateRangePicker.TriggerIndicator />
+                        <HeroDateRangePicker.TriggerIndicator><Icon source={HeroCalendarDays} usage="control" /></HeroDateRangePicker.TriggerIndicator>
                     </HeroDateRangePicker.Trigger>
                 </HeroDateField.Suffix>
             </HeroDateField.Group>
             <FieldDescription>{field.description}</FieldDescription>
             <FieldErrorText>{field.errorMessage}</FieldErrorText>
-            <HeroDateRangePicker.Popover className="starci-core-date-popover" data-grammar-popover="DateRangePicker" data-contract="LAYOUT-4 FOCUS-3" {...portalProps}>
+            <HeroDateRangePicker.Popover className="starci-core-date-popover" data-grammar-popover="DateRangePicker" {...portalProps}>
                 <PickerRangeCalendar />
             </HeroDateRangePicker.Popover>
         </HeroDateRangePicker>

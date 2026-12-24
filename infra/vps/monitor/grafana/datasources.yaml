@@ -1,0 +1,11 @@
+# Written by `starci vps up`: the Prometheus datasource; each component adds its own (components.yaml datasources) when it runs.
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://{{stack}}_prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData: {timeInterval: 30s}

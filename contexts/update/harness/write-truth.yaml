@@ -1,0 +1,20 @@
+ask: How do I write or change something under `contexts/`?
+answer: One question has one yaml file, and everybody else names it by its path.
+paths: ["contexts/**"]
+do:
+  - Look for the question first, in the page of its folder in `contexts/index/part/` and by a text search. If a file answers it, change that file; never write a second one.
+  - Write the question as a reader would ask it, with one question mark. An answer that holds a second question is a second file.
+  - "Answer in one or two sentences, or in rows of which the first true one holds. In English, for any app: no product, no customer. Say why only when it helps to decide, and in `held` who enforces it (`update/rule/claim`)."
+  - "The first true row wins, so a special row stands above the general one. Before you save, read each row and ask which row above would already catch it."
+  - Name a neighbour by its path without `contexts/` and `.yaml`, in backticks or in `see`. What the code owns (a prop, a type, a default, a value) is named, never copied.
+  - Give `paths` when somebody can break it by editing a file without having asked the question; the edit hook then names it.
+  - "What may be chosen is no truth: `every-task/zone` says what opens a choice. How such a thing is made stands in `creative/`, without a permission in it."
+  - "When a job cannot be done without it, name it in the `guideline` of the flow of that job (`update/harness/write-flow`)."
+never:
+  - "a command of the harness, outside `harness/cli`: a step with a command belongs to a flow or a hook, the meaning of a refusal to the line the command prints"
+  - a generated page edited by hand
+  - history, a date, a quote of the owner or an app's business in a truth (`update/rule/present-tense`, `update/rule/app-business`)
+held:
+  - "ANATOMY_TRUTH_FORM, ANATOMY_TRUTH_TWICE, ANATOMY_INDEX, ANATOMY_COMMAND_IN_TRUTH: the form, a question asked twice, a page that differs from its files, a command"
+  - "ANCHOR_DANGLING: an id or a link that names nothing"
+  - "review: the wording, and that the answer is true"

@@ -8,8 +8,8 @@ import { captureTool } from "../../shared/exec.js"
 import type { GraphNode } from "./affected.js"
 
 /**
- * The committed check cache of the harness repository itself (contexts/harness/check-cache.md), the harness counterpart of an app's
- * `.starcistacks/cache/` (contexts/project/check-cache.md). It keeps, per CI node (a package folder or `cli`) and per step the harness gate and CI's
+ * The committed check cache of the harness repository itself (contexts/lane/cache/harness.yaml), the harness counterpart of an app's
+ * `.starcistacks/cache/` (contexts/lane/cache/what.yaml). It keeps, per CI node (a package folder or `cli`) and per step the harness gate and CI's
  * package jobs run on it, the green verdict of the last real run under a content key, in `.cache/check/<step>/<node slug>.jsonl`. A gate or a CI plan reuses
  * a green record whose key the tree computes now; anything else runs and writes a new record. The record format, the canonical JSON Lines writer and the
  * hash combiner are `@starci/hfs`'s own (`cache/jsonl.mjs`, `cache/hash.mjs`), loaded from the installed package, so the two caches share one format.
@@ -34,7 +34,6 @@ export const CACHED_STEPS = {
     build: "build",
     typecheck: "types",
     declarations: "declarations",
-    bundles: "bundles",
     lint: "lint",
     test: "test",
 } as const
@@ -505,11 +504,10 @@ export const readRunVerdict = async (root: string, run: VerifyRun): Promise<stri
     }
 }
 
-/** The cached steps CI's `package (...)` job runs on a package, by its npm scripts: its build and the declarations check, its `npm test`, its `bundles:check`. Pure. */
+/** The cached steps CI's `package (...)` job runs on a package, by its npm scripts: its build and the declarations check, its `npm test`. Pure. */
 export const ciPackageSteps = (scripts: Readonly<Record<string, string>>): CacheStep[] => [
     ...(scripts.build === undefined ? [] : (["build", "declarations"] as const)),
     ...(scripts.test === undefined ? [] : (["test"] as const)),
-    ...(scripts["bundles:check"] === undefined ? [] : (["bundles"] as const)),
 ]
 
 /** What CI may reuse: per package of the plan, whether every step its job runs has a green record at the trusted base; and the forged records of the commit. */
@@ -519,7 +517,7 @@ export interface CiReuse {
 }
 
 /**
- * The reuse of CI's plan job (contexts/harness/check-cache.md "GitHub CI"). Only the records of the trusted `base` are trusted (the commit's own records
+ * The reuse of CI's plan job (contexts/lane/cache/trust.yaml). Only the records of the trusted `base` are trusted (the commit's own records
  * are a claim CI has not judged): a package whose every job step has a green record there under the key this commit computes is reused, its job runs no
  * step. The commit's own records are read only to be checked: an edited or malformed one is FORGED, an error that fails the plan.
  */

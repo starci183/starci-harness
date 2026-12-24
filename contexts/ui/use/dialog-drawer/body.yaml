@@ -1,0 +1,5 @@
+ask: How is the body of an overlay built?
+answer: 'Of flat sections, with an object card the only card in it: rows are a `Section kind="list"`, a table the flat `DataTable`, fields one column. Batch options
+  live in one closed disclosure under the main task.'
+held: [starci-grammar/surface-in-surface]
+see: [ui/structure/surface/list-look, 'ui/pick/scan/list-table.choose.role:table', ui/structure/region/count]

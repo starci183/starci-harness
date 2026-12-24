@@ -1,0 +1,16 @@
+ask: How does a capability register its providers?
+answer: "Its module overrides `static register` and adds them; the root of the app registers it once, as `X.register({ isGlobal: true, ...options.x })`."
+data: |
+  export const { ConfigurableModuleClass, OPTIONS_TYPE } = defineCapabilityModule<OrdersOptions>()
+
+  @Module({})
+  /** The orders of a workspace: the only writer of the orders table. */
+  export class OrdersModule extends ConfigurableModuleClass {
+      /** Registers the capability once in the app root. */
+      static register(options: typeof OPTIONS_TYPE): DynamicModule {
+          const base = super.register(options)
+          return { ...base, providers: [...(base.providers ?? []), OrdersService], exports: [OrdersService] }
+      }
+  }
+why: A module two consumers import is two instances, two pools and two clients.
+held: [ "capability-module-shape: R45", is-global-only-in-app, register-once ]

@@ -1,12 +1,13 @@
 import { existsSync, lstatSync, readlinkSync, renameSync, rmdirSync, symlinkSync, unlinkSync } from "node:fs"
 import { join, resolve } from "node:path"
-import { captureNpm, captureTool } from "../../shared/exec.js"
+import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import { installPackage } from "../deps/packages.js"
 import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
- * The after-push step of a HARNESS hotfix (contexts/authority/lanes.md "Hotfix"): nothing of the harness is a dev server, so what the machine runs is a built copy of
+ * The after-push step of a HARNESS hotfix (contexts/lane/hotfix/after.yaml): nothing of the harness is a dev server, so what the machine runs is a built copy of
  * the CLI, `<lanes>/_cli-<sha9>` (a detached worktree of the pushed commit with `npm ci` and `npm run build` in its cli/), and `<lanes>/_cli-current` is the junction
  * every lane command of the machine runs through. After the push the new copy is built and the junction is repointed to it, so the next command runs the hotfix.
  * It never throws: a build that fails leaves `_cli-current` where it was and says so.
@@ -18,8 +19,8 @@ export interface CliCopy {
     readonly path?: string
 }
 
-/** The trees the built CLI reads or embeds: its sources, its ops, its policy, the contexts its search index is built from and the skills it ships. */
-const CLI_INPUTS = /^(?:cli|ops|policy|contexts|skills)\//u
+/** The trees the built CLI reads or embeds: its sources, its infra, the contexts (its checks among them), the flows, the hooks and the skills it ships. */
+const CLI_INPUTS = /^(?:cli|infra|contexts|flows|hooks|skills)\//u
 
 /** Whether a hotfix of `files` changes what the built CLI is. Pure. */
 export const cliCopyNeeded = (files: readonly string[]): boolean => files.some((file) => CLI_INPUTS.test(file.replaceAll("\\", "/")))
@@ -80,7 +81,9 @@ export const linkTarget = (path: string): string | undefined => {
 /** The seams of the rebuild, real by default; the specs hand in their own. */
 export interface CliCopyPorts {
     readonly git: (cwd: string, args: readonly string[]) => Promise<ToolRun>
-    readonly npm: (args: readonly string[], cwd: string, label: string, kind: "install" | "build") => Promise<ToolRun>
+    /** Installs the CLI of a copy on the packages of its own checkout; rejects with why it could not. */
+    readonly install: (folder: string) => Promise<void>
+    readonly build: (folder: string, label: string) => Promise<ToolRun>
     readonly built: (copy: string) => boolean
     readonly exists: (path: string) => boolean
     readonly repoint: (current: string, target: string) => void
@@ -88,7 +91,8 @@ export interface CliCopyPorts {
 
 export const realCliCopyPorts: CliCopyPorts = {
     git: (cwd, args) => (args[0] === "worktree" ? worktreeGit(cwd, args.slice(1)) : captureTool("git", [...args], cwd)),
-    npm: (args, cwd, label, kind) => withHeavySlot(kind, label, cwd, {}, (held) => captureNpm(args, cwd, held.options)),
+    install: (folder) => installPackage({ name: "starci-harness", folder }),
+    build: async (cwd, label) => asToolRun(await runHeavy({ kind: "build", label, cwd, argv: ["npm", "run", "build"] })),
     built: (copy) => existsSync(join(copy, "cli", "dist", "main.js")),
     exists: existsSync,
     repoint,
@@ -97,12 +101,12 @@ export const realCliCopyPorts: CliCopyPorts = {
 const tail = (run: ToolRun): string => `${run.stdout}\n${run.stderr}`.trim().split("\n").slice(-4).join(" ").slice(0, 400)
 
 /**
- * Builds the CLI copy of `sha` (a worktree of `root` under the lanes folder `dir`: `git worktree add --detach`, then `npm ci` and `npm run build` in its cli/) unless
+ * Builds the CLI copy of `sha` (a worktree of `root` under the lanes folder `dir`: `git worktree add --detach`, then in its cli/ the install on that commit's own packages and `npm run build`) unless
  * a built one is there, and repoints `_cli-current` to it. `files` are the hotfix's files: a hotfix that touches none of what the CLI is built from skips it.
  */
 export const rebuildCliCopy = async (given: { readonly root: string; readonly dir: string; readonly sha: string; readonly files: readonly string[]; readonly say: (line: string) => void }, ports: CliCopyPorts = realCliCopyPorts): Promise<CliCopy> => {
     const { root, dir, sha, say } = given
-    if (!cliCopyNeeded(given.files)) return { state: "skipped", note: "the hotfix changes nothing the CLI is built from (cli/, ops/, policy/, contexts/, skills/)" }
+    if (!cliCopyNeeded(given.files)) return { state: "skipped", note: "the hotfix changes nothing the CLI is built from (cli/, infra/, contexts/, flows/, hooks/, skills/)" }
     const copy = join(dir, cliCopyName(sha))
     try {
         if (!ports.built(copy)) {
@@ -111,10 +115,9 @@ export const rebuildCliCopy = async (given: { readonly root: string; readonly di
                 const added = await ports.git(root, ["worktree", "add", "--detach", copy, sha])
                 if (added.exitCode !== 0) return { state: "failed", note: `git worktree add ${copy}: ${tail(added)}; _cli-current is unchanged` }
             }
-            say(`CLI copy: npm ci and npm run build in ${join(copy, "cli")}`)
-            const install = await ports.npm(["ci", "--no-audit", "--no-fund"], join(copy, "cli"), `hotfix ${cliCopyName(sha)}: npm ci`, "install")
-            if (install.exitCode !== 0) return { state: "failed", note: `npm ci exited ${String(install.exitCode)} in ${join(copy, "cli")}: ${tail(install)}; _cli-current is unchanged` }
-            const build = await ports.npm(["run", "build"], join(copy, "cli"), `hotfix ${cliCopyName(sha)}: build`, "build")
+            say(`CLI copy: install and npm run build in ${join(copy, "cli")}`)
+            await ports.install(join(copy, "cli"))
+            const build = await ports.build(join(copy, "cli"), `hotfix ${cliCopyName(sha)}: build`)
             if (build.exitCode !== 0) return { state: "failed", note: `npm run build exited ${String(build.exitCode)} in ${join(copy, "cli")}: ${tail(build)}; _cli-current is unchanged` }
         }
         ports.repoint(cliCurrent(dir), copy)

@@ -1,0 +1,9 @@
+ask: "Which layers of the Master Plan does a task read?"
+rows:
+  - { when: code, then: "patterns, data, ui, domains" }
+  - { when: design, then: ui }
+  - { when: proof, then: testing }
+  - { when: delivery, then: "tech, security, observability" }
+  - { when: documentation, then: "business, domains" }
+  - { when: review, then: all nine }
+held: [review]

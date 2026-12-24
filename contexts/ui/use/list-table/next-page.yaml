@@ -1,0 +1,7 @@
+ask: How does the reader reach the rows after the first page?
+rows:
+- {when: 'the rows are the cards of a Board column', then: '`ui/use/list-table/board-more`'}
+- {when: the total is known, then: '`Pagination` with its `summary` ("1-4 of 8 results"); a `DataTable` takes it in `footer`'}
+- {when: 'the list is read by a cursor, so nobody knows how many are left', then: 'a `border` `Button` under the rows, with `isPending` while the next ones come; it goes when none is left'}
+held: [review]
+see: [code/fe/data/load-more, code/fe/data/board, ui/structure/action/pending-reach]

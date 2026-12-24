@@ -1,5 +1,5 @@
-// statics-outside.mts - R439: an app's media lives in statics/, never beside the code (contexts/project/statics.md PROJECT-STATICS-3). A tracked media file
-// (png jpg jpeg webp avif gif svg mp4 webm) under `fe/**/public/**` or `{fe,be}/**/src/**` is HFS_STATIC_ASSET_OUTSIDE_STATICS: move it to
+// statics-outside.mts - R439: an app's media lives in statics/, never beside the code (contexts/media/statics/media-beside-code.yaml). A tracked media file
+// (png jpg jpeg webp avif gif svg mp4 webm, or vtt captions) under `fe/**/public/**` or `{fe,be}/**/src/**` is HFS_STATIC_ASSET_OUTSIDE_STATICS: move it to
 // statics/<area>/ and reference it by its staticsKey, so one folder holds every image, the project's own MinIO serves it, and a page never bundles it.
 // `fe/**/public/` may hold only the favicon, the app's own logo and the PWA/manifest icons (PUBLIC_ALLOWED, a fixed name pattern, no hfs.json allowlist);
 // every other image or video goes to statics/ behind the CDN.
@@ -10,7 +10,7 @@ import path from 'node:path';
 import { found } from './read.mjs';
 import type { Finding, Repo } from './rule-types.mjs';
 
-const MEDIA = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.mp4', '.webm']);
+const MEDIA = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.mp4', '.webm', '.vtt']);
 const FE_PUBLIC = /^fe\/(?:[^/]+\/)*public\//u;
 const IN_SRC = /^(?:fe|be)\/(?:[^/]+\/)*src\//u;
 const BE_ASSETS = /^be\/(?:[^/]+\/)*src\/assets\//u;
@@ -32,5 +32,5 @@ export function isStaticAssetOutside(file: string): boolean {
 export function staticsOutsideFindings({ repo, isRoot, all = [] }: { repo: Repo; isRoot: boolean; all?: string[] }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   return all.map((file) => file.replaceAll(String.fromCharCode(92), '/')).filter(isStaticAssetOutside)
-    .map((file) => found('HFS_STATIC_ASSET_OUTSIDE_STATICS', file, `${file} is a media file beside the code: move it to statics/<area>/ and reference it by its staticsKey, the path under statics/ (PROJECT-STATICS-3)`));
+    .map((file) => found('HFS_STATIC_ASSET_OUTSIDE_STATICS', file, `${file} is a media file beside the code: move it to statics/<area>/ and reference it by its staticsKey, the path under statics/ (contexts/media/statics/media-beside-code.yaml)`));
 }

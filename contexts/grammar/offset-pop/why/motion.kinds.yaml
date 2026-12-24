@@ -1,0 +1,8 @@
+ask: Which movements may a part make?
+answer: >-
+  Four: `squash`, `hop`, `stamp`, `wobble`, in `src/offset-pop/motion.css`. Nothing waits for a motion to end; only running work and an unmeasured
+  progress loop.
+rows:
+  - { when: the answer to a press, then: comes within 140 ms }
+  - { when: the next button, then: stands still within 500 ms }
+  - { when: a finish, then: lasts at most 1.8 s }

@@ -3,11 +3,11 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { DEFAULT_DISK_WARN_MB, diskWarningLines } from "./disk-warning.js"
+import { diskWarningLines } from "./disk-warning.js"
 import type { DiskWarningDeps } from "./disk-warning.js"
-import type { SlotRules } from "./slots.js"
+import type { LaneRules } from "./lanes.js"
 
-const rules: SlotRules = { schema: "starci/slots", root: null, kinds: { gate: { count: 2, file: "_gate-slot-{n}.lock", warnMinutes: 120, pollSeconds: 1 } }, janitor: { idleHours: 6, touchedMinutes: 60, dirs: ["node_modules"] } } as unknown as SlotRules
+const rules: LaneRules = { schema: "starci/lanes", root: null, kinds: { gate: { count: 2, warnMinutes: 120, pollSeconds: 1 } }, janitor: { idleHours: 6, touchedMinutes: 60, dirs: ["node_modules"] } } as unknown as LaneRules
 
 /** A lanes folder with three landed lane folders (a, b, c), one of them (b) with a process working inside, and a lane (d) that has not landed. */
 const world = (t: { after: (fn: () => void) => void }, over: Partial<DiskWarningDeps> = {}): { dir: string; deps: DiskWarningDeps; paths: Record<string, string> } => {
@@ -22,7 +22,7 @@ const world = (t: { after: (fn: () => void) => void }, over: Partial<DiskWarning
     }
     const deps: DiskWarningDeps = {
         freeMb: () => 30_000,
-        heavy: () => ({ diskFloorMb: 15_360 }),
+        heavy: () => ({ diskFloorMb: 15_360, diskWarnMb: 51_200 }),
         settings: () => ({ source: "none" }),
         trees: () => Object.entries(paths).map(([lane, path]) => ({ path, lane, branch: `lane/${lane}` })),
         landed: () => ["a", "b", "c", "mine"].map((lane) => ({ lane, laneSha: "" })),
@@ -36,7 +36,7 @@ const world = (t: { after: (fn: () => void) => void }, over: Partial<DiskWarning
 void test("under the early threshold the gate warns and lists the landed worktrees that can go, not the one in use, not unlanded, not its own", async (t) => {
     const w = world(t)
     const lines = await diskWarningLines(w.dir, "mine", w.deps)
-    assert.match(lines[0] ?? "", /^WARNING: 29\.3 GB free on the drive of .+ under the early warning of 50 GB \(diskWarnMb of \.config\/resources\.yaml\); under 15 GB nothing heavy starts/)
+    assert.match(lines[0] ?? "", /^WARNING: 29\.3 GB free on the drive of .+ under the early warning of 50 GB \(diskWarnMb of \.config\/heavy\.yaml\); under 15 GB nothing heavy starts/)
     assert.match(lines[1] ?? "", /^ {2}2 landed lane worktree\(s\) can be removed .*this gate removes none/)
     const listed = lines.filter((line) => line.startsWith("    "))
     assert.deepEqual(listed, [`    a: ${join(w.dir, "h-a")}`, `    c: ${join(w.dir, "h-c")}`])
@@ -44,7 +44,7 @@ void test("under the early threshold the gate warns and lists the landed worktre
 })
 
 void test("with room, or an unreadable drive, there is no warning and nothing is read of the lanes", async (t) => {
-    const w = world(t, { freeMb: () => DEFAULT_DISK_WARN_MB })
+    const w = world(t, { freeMb: () => 51_200 })
     assert.deepEqual(await diskWarningLines(w.dir, "mine", w.deps), [])
     const blind = world(t, { freeMb: () => null })
     assert.deepEqual(await diskWarningLines(blind.dir, "mine", blind.deps), [])

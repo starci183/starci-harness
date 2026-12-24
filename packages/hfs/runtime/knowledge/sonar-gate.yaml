@@ -22,10 +22,10 @@ gate:
 newCode:
   # Coverage of the measured logic files only (the `ruleParams.be.logicRoles` roles of the `coverage: required` slots). The be unit run writes coverage/lcov.info (@starci/jest-preset coverageReporters lcov) and the
   # managed sonar-project.properties imports it (sonar.javascript.lcov.reportPaths=be/coverage/lcov.info) with
-  # sonar.coverage.exclusions = the complement of the measured files (SonarQube has no coverage inclusions), rendered by starci app sync from the one derivation scripts/hfs/coverage-scope.mts (be/jest.config.js and codecov.yml
+  # sonar.coverage.exclusions = the complement of the measured files (SonarQube has no coverage inclusions), rendered by @starci/hfs from the one derivation scripts/hfs/coverage-scope.mts (be/jest.config.js and codecov.yml
   # are rendered from it too; a hand edit of any of them is R204 HFS_COVERAGE_SCOPE_DRIFT). The feature tier, declaration files, tests and
   # fe/ are never coverage targets, so coverage on these conditions is the coverage of the modules' logic alone.
-  # This is THE patch bar (owner 2026-11-25): new or changed measured code reaches 80, here and in codecov.yml's patch status.
+  # This is THE patch bar: new or changed measured code reaches 80, here and in codecov.yml's patch status.
   coverage:
     metric: new_coverage
     minPercent: 80
@@ -50,7 +50,7 @@ newCode:
 #   starci-hfs   the repository findings of the gates a run selects (managed files, tree, pins, CI, contracts; the rule id is the finding code)
 #   eslint       ESLint's json over the repository (the BE and FE canon plugins alike, per-file and project-graph rules)
 #   stylelint    stylelint's json over the style glob (front ends)
-# Only errors are imported: a linter warning (a style rule of the canon at `warn`, PROJECT-LINT-6, owner 2026-11-25) and a report-only check finding stay in the
+# Only errors are imported: a linter warning (a style rule of the canon at `warn`, contexts/lane/lint/rule-level.yaml) and a report-only check finding stay in the
 # app check's report and never reach the gate, so `max: 0` below counts errors and nothing else.
 # The engines share ONE placement rule (a finding on a file Sonar does not index is filed on the first source file); Sonar's own
 # ESLint import (sonar.eslint.reportPaths) is not used because it drops such issues.
@@ -68,7 +68,7 @@ overall:
   hotspots:
     metric: security_hotspots_reviewed
     minReviewedPercent: 100
-  # The measured files' coverage (see newCode.coverage), owner 2026-11-25 (BE-TEST-13, R273). `minPercent` is THE per-file floor: every
+  # The measured files' coverage (see newCode.coverage; contexts/code/be/test/coverage.yaml, R273). `minPercent` is THE per-file floor: every
   # measured file reaches it on lines, branches, functions and statements (the jest per-file threshold, R273, the slice and dashboard
   # verdicts of sonar-local). `tiers` are the bars of a group of modules, each the coverage of the group as a whole (R273 over the lcov,
   # a Codecov component per tier): which module is in which tier is the app's declaration (hfs.json sides.be.coverageTiers), and a module
@@ -106,7 +106,7 @@ overall:
   cognitiveComplexity:
     rule: typescript:S3776
     via: overall.issues
-# The Sonar enforcers of the rule catalog (knowledge/hfs/rules.yaml): the failure code each condition above is the gate of.
+# The Sonar enforcers of the rule catalog (contexts/hfs/rule): the failure code each condition above is the gate of.
 enforces:
   - {rule: R20, code: HFS_SIZE_GROWTH, enforcer: cognitive-complexity, condition: cognitiveComplexity}
   - {rule: R21, code: HFS_DUPLICATE_CODE, enforcer: duplicated-lines-density, condition: duplication}
@@ -116,7 +116,7 @@ enforcedOps: [backend.implement, interface.implement, code.refactor, code.fix]
 reasoning: |
   Chosen against the four projects the local server holds (whole-project duplicated lines
   1.6 / 2.1 / 1.7 / 0.0 percent), so new code that meets them is at or below what main already carries.
-  coverage tiers (owner 2026-11-25, replacing 100 per file, which no app could reach: NIVO's domain had one spec per five
+  coverage tiers (replacing 100 per file, which no app could reach: NIVO's domain had one spec per five
   source files): the new code reaches 80 (the patch bar), every measured file 50 (the floor the unit project's per-file threshold
   enforces on the `ruleParams.be.logicRoles` files of the `coverage: required` slots), each tier of modules its own bar as a whole
   (A 85/80 lines/branches for money, authz and the engine core; B 75/65 for the product domain; C 60 for the rest) and the project

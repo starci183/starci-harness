@@ -1,0 +1,5 @@
+ask: What are the schema form and agent cards for?
+answer: A person and an agent fill one structured result together, shaped by a schema (the JSON Schema a zod schema emits), so no screen draws that form by hand;
+  and they read what the agent knows.
+held: [DNA-COMMON-ONE-ACCENT-FILL]
+see: [ui/pick/choose/schema-form.choose.surface, ui/pick/act/action-group.choose.kind, ui/state/loading-and-failed]

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { spawnSync } from 'node:child_process';
 import { scaffoldApp, settleScaffoldBranches } from '../scaffold/app.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
@@ -160,7 +160,7 @@ test('an existing empty unborn main repository is scaffolded without a second gi
   assert.ok(fs.existsSync(path.join(root, 'hfs.json')));
 });
 
-test('the scaffold settles git on PROJECT-BRANCH-1: the app is the first commit of main and dev is checked out at it', (t) => {
+test('the scaffold settles git on contexts/lane/branch/first-push.yaml: the app is the first commit of main and dev is checked out at it', (t) => {
   const { root } = scaffoldApp({ name: 'demo', harness: HARNESS, into: tempRoot(t), presets: bundledPresets(), lock: lockedOk, initGit: init });
   const identity = { ...process.env, GIT_AUTHOR_NAME: 'scaffold spec', GIT_AUTHOR_EMAIL: 'spec@example.invalid', GIT_COMMITTER_NAME: 'scaffold spec', GIT_COMMITTER_EMAIL: 'spec@example.invalid' };
   const settled = settleScaffoldBranches(root, 'demo', { add, switchBranch, commit: (args, options) => commit(args, { ...options, env: identity }) });

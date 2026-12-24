@@ -1,5 +1,5 @@
 /**
- * The rules that hold HFS schema authority and the persistence boundary (catalog R34, R37, R74).
+ * The rules that hold HFS schema authority and the persistence boundary (catalog R34, R37).
  *
  * The schema changes by migration and by nothing else, and the SQL that touches it lives in one place:
  *
@@ -11,7 +11,7 @@
  *     builder (`createSchemaBuilder()`, `.build()` of typeorm's `SchemaBuilder`); a `synchronize` key in the options of typeorm's
  *     `@Entity` (a per-entity switch is a second authority); a lifecycle hook (`onModuleInit`, `onApplicationBootstrap`) that
  *     writes rows through an `EntityManager` or `DataSource` (seeding is a cli command); a DDL statement in any string
- *     outside the migrations of `persistence/`; and an entity or migration glob. Only the cli (its migrate and seed commands) runs migrations and seeds.
+ *     of the back end (the schema changes by the SQL files of `db/migrations/<connection>/`); and an entity or migration glob. Only the cli (its migrate and seed commands) runs migrations and seeds.
  *     One declared exception: a root-package file hfs.json `sides.be.ddlRenderers` lists (the renderer a cli command uses to write NEW
  *     migration files) may hold DDL text, but only to build and return it: in that file a database client import (typeorm, pg, ...) and a
  *     `.query/.execute/.raw/.unsafe` call are refused, and a file outside the cli and the root packages that imports a symbol the
@@ -21,7 +21,7 @@
  *     a transport signature, the `execute` of a handler, or a `*.contracts.ts`, `*.command.ts` or `*.query.ts` file; and
  *     entity files that import `@nestjs/graphql` or `class-validator` (an entity never reaches a contract).
  *
- * Where a file lives is asked of the slot view (`be.persistence` and its `migrations/` folder, the transport slots),
+ * Where a file lives is asked of the slot view (the cli, the test world, the transport slots),
  * never of a path pattern.
  */
 import path from "node:path"
@@ -29,7 +29,7 @@ import ts from "typescript"
 import { isTransportSlot } from "./lib/transport-slots.ts"
 import { keyName, walk } from "./lib/ast.ts"
 import { hfsOf, inTestWorld } from "./lib/hfs.ts"
-import { baseName, isMigrationFile, packageOfFile } from "./lib/ports.ts"
+import { baseName, packageOfFile } from "./lib/ports.ts"
 import { resolveVariable } from "./lib/transactions.ts"
 import { inCli } from "./lib/persistence.ts"
 import { isPackageType, isTsNode, typed } from "./lib/types.ts"
@@ -183,7 +183,7 @@ export const noRuntimeSchema: RuleModule = {
             schemaBuilder: "`{{name}}` builds or logs the schema from the entity metadata at runtime. The schema changes by migration only.",
             entitySynchronize: "`synchronize` is set in the options of `@Entity`. A per-entity switch is a second schema authority next to the connection's literal `false`; delete the key.",
             bootSeed: "`{{hook}}` writes rows (`{{call}}`), so every process that composes this provider seeds at boot. Seeding is a cli command, run once per connection.",
-            ddl: "A schema-changing statement (`CREATE|ALTER|DROP ...`) outside `persistence/migrations/`. Schema-changing SQL belongs in a migration.",
+            ddl: "A schema-changing statement (`CREATE|ALTER|DROP ...`) in back-end source. The schema changes by SQL files alone: write it as `db/migrations/<connection>/<stamp>_<name>.sql`.",
             rendererClient: "A declared DDL renderer imports `{{source}}`, a database client. A renderer only builds DDL text and returns it; the cli writes it as a new migration file and the migrate command runs it.",
             rendererExecutes: "A declared DDL renderer calls `.{{name}}(...)`, which runs SQL text. A renderer only builds and returns DDL; it is never executed at run time.",
             rendererImported: "`{{name}}` is declared in a DDL renderer (hfs.json sides.be.ddlRenderers) and this file is neither the cli nor a root package. DDL text is rendered by the cli entities command and written as a new migration file, never reached from run-time code.",
@@ -194,7 +194,6 @@ export const noRuntimeSchema: RuleModule = {
         const filename = context.filename
         if (isDeclarationFile(filename)) return {}
         const hfs = hfsOf(context)
-        const migration = isMigrationFile(hfs, filename)
         const migrationHost = isMigrationHost(hfs, filename)
         const patterns = (hfs.ruleParams.ddlRenderers ?? []).map((entry) => entry.path)
         const renderer = patterns.length > 0 && matchesRenderer(hfs.relative(filename), patterns)
@@ -278,10 +277,10 @@ export const noRuntimeSchema: RuleModule = {
                 }
             },
             Literal(node) {
-                if (!migration && !renderer && typeof node.value === "string" && DDL.test(node.value)) context.report({ node, messageId: "ddl" })
+                if (!renderer && typeof node.value === "string" && DDL.test(node.value)) context.report({ node, messageId: "ddl" })
             },
             TemplateElement(node) {
-                if (!migration && !renderer && DDL.test(node.value.cooked ?? "")) context.report({ node, messageId: "ddl" })
+                if (!renderer && DDL.test(node.value.cooked ?? "")) context.report({ node, messageId: "ddl" })
             },
         }
     },
@@ -432,53 +431,14 @@ export const noEntityInContract: RuleModule = {
     },
 }
 
-// -- R74 -------------------------------------------------------------------------------------------
-
-const methodNamed = (klass: TSESTree.ClassDeclaration, name: string) =>
-    klass.body.body.find((member): member is TSESTree.MethodDefinition => member.type === "MethodDefinition" && !member.computed && keyName(member.key) === name)
-
-/** Whether a `down` body does nothing but refuse. */
-const onlyThrows = (body: TSESTree.BlockStatement) => body.body.length > 0 && body.body.every((statement) => statement.type === "ThrowStatement")
-
-/** A migration can be undone. */
-export const migrationDownReversible: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "A migration declares a `down()` that reverses its `up()`." },
-        schema: [],
-        messages: {
-            missing: "This migration has an `up()` and no `down()`. A release that must roll back has no way to. Write `down()` as the exact inverse of `up()`.",
-            empty: "`down()` is empty, so a rollback leaves the schema changed while the migration table says it was undone. Write the inverse of `up()`.",
-            throws: "`down()` only throws. A rollback then fails halfway through a deploy. Write the inverse of `up()`; when `up()` drops data, `down()` recreates the structure and the data loss is stated in the migration's comment.",
-        },
-    },
-    create(context) {
-        const filename = context.filename
-        if (isDeclarationFile(filename) || !isMigrationFile(hfsOf(context), filename)) return {}
-        const check = (node: TSESTree.ClassDeclaration) => {
-            if (!node.body) return
-            const up = methodNamed(node, "up")
-            if (!up) return
-            const down = methodNamed(node, "down")
-            const downBody = down?.value.body
-            if (!down) context.report({ node: node.id ?? node, messageId: "missing" })
-            else if (downBody?.body.length === 0) context.report({ node: down.key, messageId: "empty" })
-            else if (downBody && onlyThrows(downBody)) context.report({ node: down.key, messageId: "throws" })
-        }
-        return { ClassDeclaration: check }
-    },
-}
-
 /** The rules this law contributes to the plugin. */
 export const rules = {
     "no-runtime-schema": noRuntimeSchema,
     "no-entity-in-contract": noEntityInContract,
-    "migration-down-reversible": migrationDownReversible,
 } satisfies Rules
 
-/** All three start at error: HFS keeps no baseline and the schema migration lanes clear the debt first. */
+/** Both start at error: HFS keeps no baseline and the schema migration lanes clear the debt first. */
 export const recommended: Recommended = {
     "starci-be/no-runtime-schema": "error",
     "starci-be/no-entity-in-contract": "error",
-    "starci-be/migration-down-reversible": "error",
 }

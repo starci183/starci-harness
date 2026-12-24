@@ -9,9 +9,10 @@ import { tooltipContentClassName } from "../../tooltipClassName.js"
 import { BrandMark, type BrandMarkName } from "../BrandMark/index.js"
 import { Icon } from "../Icon/index.js"
 import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
+import { useStanding } from "../../standingContext.js"
 
 /**
- * THE FOUR LOOKS (owner, 2026-11-22: "chỉ có danger, border, và primary thôi, k có tertiary nữa"; `link` approved 2026-12-02: "icon as link").
+ * THE FOUR LOOKS (there is no tertiary).
  * A Button is exactly one of:
  *
  *   - `primary`: solid, the ONE main action of a card or region (the CTA; at most one per region, law `DNA-COMMON-ONE-PRIMARY-PER-REGION`, and lint `single-commit-per-render` counts it);
@@ -19,10 +20,10 @@ import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
  *   - `danger`: a destructive action (delete, disconnect, stop for good);
  *   - `link`: paints nothing in any state (no background, border, shadow or hover tint): its content is clear at rest and dims to 0.6 on hover and press,
  *     the cursor is a pointer, keyboard focus keeps the focus ring, selected (`isActive`) is the accent ink, disabled is 0.3. ONLY for a button in a TIGHT
- *     spot (owner 2026-12-03): a per-row or per-cell action repeated down a list or table, an action in a narrow frame head (explorer head, side panel tab
+ *     spot: a per-row or per-cell action repeated down a list or table, an action in a narrow frame head (explorer head, side panel tab
  *     strip, pane head), an action inside another control (attach, mic in an input or the composer), one of several same-kind icon actions side by side.
  *     Page header actions, dialog and form footers, an empty state's call to action and a single row action a person must take now are `border` or
- *     `primary` (lint `starci-grammar/link-placement` warns). Same 40 box as every control (DNA-COMMON-ONE-CONTROL-SIZE).
+ *     `primary` (lint `starci-grammar/link-placement` warns). Same 40 box as every control (contexts/grammar/token/size.yaml).
  *
  * Grammar maps them onto the vendor (HeroUI v3 `buttonVariants`) internally: primary is `primary`, border is `outline`, danger is `danger`, link is `ghost`
  * repainted by Grammar. There is no quiet, tertiary, secondary, solid-ink or soft-danger look, and one primary per view still holds. Text NAVIGATION is a
@@ -30,11 +31,10 @@ import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
  */
 export type ButtonVariant = "primary" | "border" | "danger" | "link"
 /**
- * ONE control size (0.64.49, owner 2026-12-02: "button cũng thế, k có button nhỏ hơn"; law DNA-COMMON-ONE-CONTROL-SIZE): `md` is the one
+ * ONE control size (0.64.49; contexts/grammar/token/size.yaml): `md` is the one
  * height, 40, wherever the button stands (a page head, a toolbar, a card, a row, a drawer, a phone); `lg` (48) is the landing hero step.
- * `sm` is DEPRECATED and kept only so no app breaks: it renders exactly as `md`. Drop it from the call site.
  */
-export type ButtonSize = "sm" | "md" | "lg"
+export type ButtonSize = "md" | "lg"
 export type ButtonType = "button" | "submit" | "reset"
 export type ButtonWidth = "content" | "fill" | "fill-narrow" | "wrap"
 /** The colour a `primary` is filled with when it is not the accent (0.55.0): the action of a toned notice (an Alert's action wears its banner's tone). */
@@ -48,7 +48,7 @@ export type ButtonLook =
     | {
         readonly variant: "primary"
         /**
-         * The colour of the solid fill (0.55.0, owner: "button phải là màu tương ứng, ko phải border"): `--<tone>` inked `--<tone>-foreground` (HeroUI ships
+         * The colour of the solid fill (0.55.0): `--<tone>` inked `--<tone>-foreground` (HeroUI ships
          * no success, warning or info variant, so Grammar paints its primary). Default: the accent. Not with `ground`.
          */
         readonly tone?: ButtonTone
@@ -62,7 +62,7 @@ export type ButtonLook =
 type ButtonBase = {
     /** The visible action label. It remains present while the action is pending. */
     readonly children: string
-    /** `md` (default) is the one control size, 40; `lg` the landing hero step. `sm` is deprecated and renders as `md` (DNA-COMMON-ONE-CONTROL-SIZE). */
+    /** `md` (default) is the one control size, 40; `lg` the landing hero step. (contexts/grammar/token/size.yaml). */
     readonly size?: ButtonSize
     /** Explanatory content after the label (a count, a shortcut). Never an arrow: an arrow is `endArrow` (lint `button-arrow`). */
     readonly endContent?: ReactNode
@@ -106,12 +106,11 @@ type ButtonBase = {
 }
 
 /**
- * THE BUTTON-ICON RULE (owner, 2026-11-09). Only the PRIMARY button (`variant="primary"`, the CTA) carries a leading icon: it may show what
+ * THE BUTTON-ICON RULE. Only the PRIMARY button (`variant="primary"`, the CTA) carries a leading icon: it may show what
  * it does at its start (`startGlyph`, or the app's own `startContent`). Every other Button (`border`, `danger`, a suggestion pill, a row
  * action) is text only, and the types refuse a start icon on it. A Button that LEADS somewhere ends with
  * Grammar's arrow (`endArrow`); the arrow is not an icon under this rule, so any look may use it, but a Button never carries the
  * arrow and a start icon together. `IconButton` (icon only, named by its label) is unaffected.
- * The types still refuse a start icon at the deprecated `size="sm"` (owner, 2026-11-09), which renders as `md` (0.64.49).
  * Both glyphs take the same inline gap (8) and the control's glyph padding on their side.
  */
 type ButtonText = {
@@ -119,7 +118,7 @@ type ButtonText = {
     readonly startGlyph?: never
     /**
      * The LOGO of an identity provider before the label (`google`, `github`; the `SocialSignIn` block draws it). A brand mark is a logo, not an icon, so the
-     * icon rule above does not bar it from a `border` button; a `sm` button carries none. It takes the glyph slot (the pending spinner replaces it).
+     * icon rule above does not bar it from a `border` button. It takes the glyph slot (the pending spinner replaces it).
      */
     readonly startBrand?: BrandMarkName
     /**
@@ -132,8 +131,6 @@ type ButtonText = {
 
 type ButtonPrimaryDoes = {
     readonly variant: "primary"
-    /** A leading icon is for the primary at `md` or `lg`: a `sm` Button never carries one, not even the primary. */
-    readonly size?: "md" | "lg"
     /** Decorative or explanatory content before the label: what the action does. Product icon identity stays with the app. Primary only. */
     readonly startContent?: ReactNode
     /** A glyph of Grammar's own closed vocabulary at the start (`plus`, `upload`, `send`, `pencil`, ...); `startContent` wins when both are given. Primary only. */
@@ -187,8 +184,6 @@ type CommandButton = {
  */
 export type ButtonProps = ButtonBase & ButtonLook & ButtonIcons & (DestinationButton | CommandButton)
 
-/** The step each size draws at: the deprecated `sm` is the one control size, `md` (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE). */
-const SIZES = { sm: "md", md: "md", lg: "lg" } as const
 const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base({
     className: "select-none text-transparent",
 })
@@ -272,6 +267,10 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
     } = props
     const variant: ButtonVariant = props.variant ?? "border"
     const hostGround = useGroundContext()
+    const { isOnFill, isFillRefused, slot } = useStanding()
+    const fillAttr = isOnFill === true && isFillRefused !== true ? { "data-grammar-on-fill": "true" } : {}
+    const slotAttr = slot === "dropzone-actions" ? { "data-grammar-slot": slot } : {}
+    const alertAttr = hostGround?.kind === "alert" && hostGround.tone !== undefined ? { "data-grammar-alert-tone": hostGround.tone } : {}
     const hostAttrs =
         hostGround === null
             ? {}
@@ -314,8 +313,11 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
                 data-grammar-variant={variant}
                 {...(props.ground === undefined ? {} : { "data-grammar-button-ground": props.ground })}
                 {...hostAttrs}
+                {...fillAttr}
+                {...alertAttr}
+                {...slotAttr}
                 {...toneAttr}
-                data-size={SIZES[size]}
+                data-size={size}
                 {...glyphSides}
                 data-element={unavailable ? "span" : "a"}
                 data-loading={isLoading ? "true" : "false"}
@@ -325,8 +327,7 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
                 aria-busy={isPending || undefined}
                 aria-hidden={isLoading || undefined}
                 data-width={width}
-                data-contract={width === "fill" ? "MEASURE-2" : undefined}
-                className={buttonVariants({ variant: BUTTON_VENDOR_VARIANT[variant], size: SIZES[size], fullWidth: width === "fill", className: isLoading ? `starci-core-button ${SKELETON_CLASS_NAME}` : "starci-core-button" })}
+                className={buttonVariants({ variant: BUTTON_VENDOR_VARIANT[variant], size: size, fullWidth: width === "fill", className: isLoading ? `starci-core-button ${SKELETON_CLASS_NAME}` : "starci-core-button" })}
                 {...(unavailable ? {} : { href })}
                 {...(target === undefined ? {} : { target })}
                 {...(rel === undefined ? target === "_blank" ? { rel: "noopener noreferrer" } : {} : { rel })}
@@ -346,8 +347,11 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
             data-grammar-variant={variant}
             {...(props.ground === undefined ? {} : { "data-grammar-button-ground": props.ground })}
             {...hostAttrs}
+                {...fillAttr}
+                {...alertAttr}
+                {...slotAttr}
             {...toneAttr}
-            data-size={SIZES[size]}
+            data-size={size}
             {...glyphSides}
             data-element="button"
             data-loading={isLoading ? "true" : "false"}
@@ -355,12 +359,11 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
             type={type}
             {...(form === undefined ? {} : { form })}
             variant={BUTTON_VENDOR_VARIANT[variant]}
-            size={SIZES[size]}
+            size={size}
             isDisabled={unavailable}
             {...(reasonId === undefined ? {} : { "aria-describedby": reasonId })}
             isPending={isPending}
             data-width={width}
-            data-contract={width === "fill" ? "MEASURE-2" : undefined}
             fullWidth={width === "fill"}
             {...(props["aria-pressed"] === undefined ? {} : { "aria-pressed": props["aria-pressed"] })}
             className={isLoading ? `starci-core-button ${SKELETON_CLASS_NAME}` : "starci-core-button"}

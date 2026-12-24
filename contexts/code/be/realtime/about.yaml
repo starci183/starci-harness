@@ -1,0 +1,2 @@
+holds: "pushing a change to clients: the channel, topics, resume, the hub, job progress, proof"
+slots: [be.feature.realtime, be.feature.realtime.sse, be.feature.realtime.websocket, be.feature.realtime.graphql, be.feature.realtime.dto]

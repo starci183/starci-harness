@@ -12,7 +12,7 @@ import { secretMain } from "../runtime/scripts/hfs/secret.mjs";
 import { envelopeOf } from "../runtime/scripts/hfs/secret-document.mjs";
 import { resolveSops } from "../runtime/scripts/api/sops/lib.mjs";
 import { resolveRealTool } from "../runtime/scripts/api/process/resolve-real-tool.mjs";
-import { SERVER_AGE_IDENTITY, ageKeygenScript, ensureIdentityScript } from "../stack/server-key.mjs";
+import { SERVER_AGE_IDENTITY, ageKeygenScript, ensureIdentityScript, publicKeyScript } from "../stack/server-key.mjs";
 
 const sops = resolveSops(process.env);
 const keygen = resolveRealTool("age-keygen", { env: process.env });
@@ -57,4 +57,16 @@ test("server-key wraps a real member to the server recipient with sops updatekey
   const opened = spawnSync(sops as string, ["decrypt", "--input-type", "yaml", "--output-type", "json", file], { env: isolated, encoding: "utf8" });
   assert.equal(opened.status, 0, "the server key opens the member");
   assert.equal(JSON.parse(opened.stdout).API_KEY, VALUE);
+
+  // A rotation with the real sops: the owner identity is proved to open every member first, then the members move to the next key.
+  const next = testKey(keys, "next");
+  const rotating = Object.assign((_command: string, { input }: { input?: string } = {}) => {
+    if (input === ageKeygenScript()) return { status: 0, stdout: "/usr/local/bin/age-keygen\n", stderr: "" };
+    if (input === publicKeyScript(SERVER_AGE_IDENTITY)) return { status: 0, stdout: `${server.recipient}\n`, stderr: "" };
+    return { status: 0, stdout: `${next.recipient}\n`, stderr: "identity created\n" };
+  }, { cleanup: () => {}, notes: [] });
+  err.length = 0;
+  const rotated = await secretMain(["server-key", "--env", "prod/app", "--rotate", "--execute"], { ...quiet, stderr: (text: string) => err.push(text), serverKeyIo: { deps: { ssh: rotating } } });
+  assert.equal(rotated, 0, err.join(""));
+  assert.deepEqual(envelopeOf(fs.readFileSync(file, "utf8")).recipients.sort(), [owner.recipient, next.recipient].sort());
 });

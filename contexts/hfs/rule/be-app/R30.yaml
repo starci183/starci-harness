@@ -1,0 +1,17 @@
+ask: What does BE_PUBLIC_SURFACE require?
+answer: Every owner exposes one `index.ts` of named re-exports within its slot's export budget; cross-owner imports go through it, except the entity registry, reached by deep path only from the files its slot's `importedBy` names; same-owner imports stay relative, and no alias re-export exists.
+data:
+  code: "BE_PUBLIC_SURFACE"
+  failureCodes: ["BE_PUBLIC_SURFACE", "ARCH_OWNER_EXPORT_BYPASS", "ARCH_OWNER_EXPORT_STAR", "HFS_ALIAS_REEXPORT", "ARCH_PACKAGE_EXPORT_BYPASS"]
+  enforcers:
+    - {kind: eslint-be, id: import-owner-entry}
+    - {kind: eslint-be, id: no-folder-reexport}
+    - {kind: eslint-be, id: owner-export-bypass}
+    - {kind: eslint-fe, id: owner-export-bypass}
+    - {kind: eslint-be, id: alias-reexport}
+    - {kind: eslint-fe, id: alias-reexport}
+    - {kind: eslint-be, id: no-relative-capability-escape}
+    - {kind: eslint-be, id: no-self-module-alias}
+    - {kind: eslint-be, id: package-export-bypass}
+    - {kind: eslint-fe, id: package-export-bypass}
+  covers: code/be-public-surface

@@ -1,0 +1,6 @@
+ask: What shows where the focus is?
+rows:
+  - { when: "a key, a choice, a field that is typed into", then: "a pink ring, 3px" }
+  - { when: "a flat box: a date or time field, `CopyField`, `ColorPicker`", then: "the hard shadow alone, with no ring" }
+  - { when: a card pressed as a whole, then: "a pink ring, 2px, round the card and clear of its line" }
+  - { when: a current place of `BottomNav`, then: the ring goes round its raised tile }

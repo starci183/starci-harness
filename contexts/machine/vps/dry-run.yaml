@@ -1,0 +1,5 @@
+ask: What does a vps verb change without --execute?
+answer: >-
+  Nothing: every acting verb prints its plan; every step is idempotent and prints `changed` or `unchanged`. No verb prints a secret: a step names the
+  secrets it reads and their values go to the server on the script's stdin only.
+held: [cli/src/core/infra/ssh.ts]

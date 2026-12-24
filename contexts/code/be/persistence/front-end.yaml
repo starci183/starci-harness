@@ -1,0 +1,6 @@
+ask: May the browser reach the database?
+answer: "No: there is no data API, and the front end holds no credential of the database. Product data is reached through the back end only, which
+  connects with the least privileged role."
+why: The back end stays the one place that authorizes.
+held: [ "db-rls: R214", "db-app-role: R255" ]
+see: [ code/be/database/roles ]

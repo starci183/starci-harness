@@ -1,0 +1,13 @@
+ask: What does slot be.tests.integration hold?
+data:
+  order: 1610
+  profiles: [be]
+  path: "src/tests/integration/<capability>/*.integration-spec.ts"
+  presence: optional
+  tracked: tracked
+  tier: e2e
+  tests: e2e
+  coverage: none
+  why: >-
+    optional: one capability module through useTestWorld({ modules }) against the local db service (`npm run db:start`), run by test:integration; no container, no toxiproxy and no outage through the world
+  rules: [BE_TEST_TOPOLOGY]

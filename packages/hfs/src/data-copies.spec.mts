@@ -1,4 +1,4 @@
-/** Data lives in git only in a seed copy repository (PROJECT-STACKS-13, R400): the hfs check of a code project and the commit hook's guard of a copy repository. */
+/** Data lives in git only in a seed copy repository (contexts/project/data/code-and-copies.yaml, R400): the hfs check of a code project and the commit hook's guard of a copy repository. */
 // proves: HFS_DATA_IN_CODE
 // proves: HFS_DATA_COPY_INVALID
 import test from 'node:test';
@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { GIT_CAP_BYTES, GIT_SHARD_BYTES, copyRepositoryDeclared, dataBoundaryFindings, dataCopyFindings, dataDependencyFindings, dataInCodeFindings, formatPurpose } from '../runtime/scripts/hfs/rules/data-copies.mjs';
-import { judge } from '../sync/hygiene.mjs';
+import { judge } from '../managed/hygiene.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
 // reason: the fixtures are JSON documents of the copy format the assertions build and judge.
@@ -25,7 +25,7 @@ const codes = (findings: readonly { code: string }[]): string[] => findings.map(
 /** The reader of a copy repository from a map of file name to text; a size is the text's length unless `sizes` says. */
 const reader = (files: Record<string, string>, sizes: Record<string, number> = {}) => ({ files: Object.keys(files), read: (file: string): string | null => files[file] ?? null, sizeOf: (file: string): number | null => sizes[file] ?? files[file]?.length ?? null });
 
-test('the limits are the law of PROJECT-STACKS-13: 4 MiB a file, 500 MiB a snapshot', () => {
+test('the limits are the law of contexts/project/data/copy-size.yaml: 4 MiB a file, 500 MiB a snapshot', () => {
   assert.equal(GIT_SHARD_BYTES, 4 * 1024 * 1024);
   assert.equal(GIT_CAP_BYTES, 500 * 1024 * 1024);
 });

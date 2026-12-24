@@ -1,0 +1,4 @@
+ask: How does a failed read give a way back?
+answer: With `secondary={{ label, href }}` on the notice (`ErrorData.back` on a component's `error`), "Về danh sách" after the retry. `SlotView` passes it as `back`,
+  and draws a failed or refused main read at page size with `scope="page"`.
+held: [template fe/units/slot/SlotView.tsx.tpl]

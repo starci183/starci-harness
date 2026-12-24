@@ -1,0 +1,10 @@
+ask: What does slot app.ci-authorize-deploy-key hold?
+data:
+  order: 280
+  profiles: [app]
+  path: ".github/workflows/authorize-deploy-key.yml"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_PLAINTEXT_SECRET]

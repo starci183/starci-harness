@@ -1,0 +1,13 @@
+ask: What may my role edit, commit, land, push and publish?
+rows:
+  - { when: Owner, then: "everything; publishing goes through a push that CI publishes" }
+  - { when: "app session, a chat session at work in a product repository; it is the coordinator of the agents it starts", then: "the product, in a lane of its own. It lands that lane on `dev` itself as soon as the gate is green (`hooks/worktree.yaml`); no yes is
+      needed for that. It moves the product's main through the full gate, changes a `@starci` package only in a harness lane, and publishes nothing" }
+  - { when: "an agent a session started", then: "what its brief names, inside the bounds of the role that started it. It lands on `dev` when the brief says so; else it leaves the lane committed and says so in its
+      report" }
+  - { when: "Debug", then: "settings of this installation, and code through lanes of its own, which it lands on `dev`; pushes main only when CI cannot run the train; publishes from a
+      workstation only with the owner's yes" }
+  - { when: "CI of the harness (`HARNESS_BOT_TOKEN`)", then: "commits the release record and the cli-follow commit only; moves main to dev's green tip by fast-forward, brings main back into dev,
+      never by force; publishes every version main's green `ci` tested" }
+held: ["the CLI: each verb records its `roles` and `effect`", review]
+see: [every-task/public-action, lane/branch, release/train]

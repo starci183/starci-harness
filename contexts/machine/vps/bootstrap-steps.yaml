@@ -1,0 +1,6 @@
+ask: What is set up on a new server?
+answer: >-
+  The ops user (key only, sudo), the sshd drop-in (`sshd -t` before reload), firewall, intrusion guard, automatic security updates and Docker at
+  `hosts.docker-ce` of `contexts/package/stack/pins.yaml`; the login moves to the ops user only after it is proven. The way back is
+  printed per step, and a second run changes nothing.
+held: [review]

@@ -1,0 +1,5 @@
+ask: What happens when a data set has several destinations?
+answer: >-
+  One export goes to each (`writeEverywhere`: complete, partial or failed), copies are compared by manifest (`compareCopies`) and a restore takes the
+  newest healthy one (`chooseCopy`).
+held: ['@starci/seed']

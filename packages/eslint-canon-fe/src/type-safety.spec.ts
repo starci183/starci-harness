@@ -24,7 +24,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("TYPE-SAFETY-1: a cast through unknown erases what the compiler knew", () => {
+test("contexts/code/shared/typing/no-escape.yaml: a cast through unknown erases what the compiler knew", () => {
   assert.doesNotThrow(() => tester.run("no-double-cast", noDoubleCast, {
     valid: [
       // a single cast is not this rule's business: `no-type-assertion` judges it
@@ -50,7 +50,7 @@ test("TYPE-SAFETY-1: a cast through unknown erases what the compiler knew", () =
   }))
 })
 
-test("TYPE-SAFETY-2: an assertion is a claim the compiler cannot check", () => {
+test("contexts/code/shared/typing/no-escape.yaml: an assertion is a claim the compiler cannot check", () => {
   assert.doesNotThrow(() => tester.run("no-type-assertion", noTypeAssertion, {
     valid: [
       { filename: SOURCE, code: "const tones = ['a', 'b'] as const" },
@@ -77,7 +77,7 @@ test("TYPE-SAFETY-2: an assertion is a claim the compiler cannot check", () => {
   }))
 })
 
-test("TYPE-SAFETY-3: a non-null assertion proves nothing", () => {
+test("contexts/code/shared/typing/no-escape.yaml: a non-null assertion proves nothing", () => {
   assert.doesNotThrow(() => tester.run("no-non-null-assertion", noNonNullAssertion, {
     valid: [
       { filename: SOURCE, code: "const first = rows[0] ?? fallback" },
@@ -91,7 +91,7 @@ test("TYPE-SAFETY-3: a non-null assertion proves nothing", () => {
   }))
 })
 
-test("TYPE-SAFETY-4: any turns checking off", () => {
+test("contexts/code/shared/typing/no-escape.yaml: any turns checking off", () => {
   assert.doesNotThrow(() => tester.run("no-explicit-any", noExplicitAny, {
     valid: [
       { filename: SOURCE, code: "const x: unknown = 1" },
@@ -105,7 +105,7 @@ test("TYPE-SAFETY-4: any turns checking off", () => {
   }))
 })
 
-test("TYPE-SAFETY-5: every inline object type takes a named type across all FE files including specs", () => {
+test("every inline object type takes a named type across all FE files including specs", () => {
   const SPEC = at("apps/web/src/modules/api/client.spec.ts")
   const AMBIENT = at("apps/web/src/types/env.d.ts")
   assert.doesNotThrow(() => tester.run("no-inline-object-type", noInlineObjectType, {

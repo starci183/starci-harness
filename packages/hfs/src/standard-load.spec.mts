@@ -1,4 +1,4 @@
-/** The bring-up loads each pinned seed-standard once per pin through the app's seed doors (PROJECT-STACKS-13 "One path in", R435): a fake copy repository rendered by the git driver, the real pin reader, the real door over a fake app command speaking starci/data-entries. */
+/** The bring-up loads each pinned seed-standard once per pin through the app's seed doors (contexts/project/data/standard-loader.yaml, R435): a fake copy repository rendered by the git driver, the real pin reader, the real door over a fake app command speaking starci/data-entries. */
 // proves: STACK_SEED_STANDARD_UNREADABLE
 // proves: STACK_SEED_STANDARD_UNREADABLE
 // proves: STACK_SEED_STANDARD_SCHEMA

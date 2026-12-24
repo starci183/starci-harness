@@ -1,0 +1,9 @@
+ask: What must be settled before the next piece of a film is made?
+rows:
+  - { when: "before any scene", then: "the script, one line a clip, and the demo data in the stack" }
+  - { when: before the camera is put on a clip, then: "the owner has accepted that clip; one that failed is shot again" }
+  - { when: before the voice, then: "every clip has its camera: the voice comes last, a clip at a time, and then the cut" }
+  - { when: "the script, the characters, the copy", then: "they lie in the product's `.starcistacks` or where the film lies (`media/film/home`), never here" }
+never:
+  - "a fix of the UI made while filming outside a lane; it lands between scenes, and the dev sync of the filmed app stays locked so that nothing restarts in a scene"
+held: [review]

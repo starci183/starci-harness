@@ -1,0 +1,7 @@
+ask: "Where do the two halves of the deploy key of CI lie?"
+answer: >-
+  The private half and the pinned host keys lie in the sealed member `vps-ci` of the unit, with `VPS_GATE: "1"`. The public half stands on the server
+  in a line that forces the gate the harness prints. The owner lays both down.
+rows:
+  - { when: a release of the harness changed an operation of the gate, then: the newly printed gate is installed again }
+held: [STACK_CONNECT_MISSING]

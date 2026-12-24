@@ -1,0 +1,3 @@
+ask: What marks the featured surface among its peers?
+answer: A 1px accent edge with a ring of thinned accent round it (`--grammar-ring-width`).
+see: [card.choose.role]

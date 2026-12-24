@@ -1,0 +1,9 @@
+ask: "What belongs to Sticker album in every family?"
+data:
+  title: Sticker album
+  renderers: [ StickerAlbum ]
+  variants:
+    shape, tone: { chosenBy: "app: the sticker's identity in its chapter" }
+  states: [ none earned, some, all, loading ]
+  grammarMayChange: [ offset-pop only ]
+see: [grammar/offset-pop/part]

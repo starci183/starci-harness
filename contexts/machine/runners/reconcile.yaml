@@ -1,0 +1,5 @@
+ask: What does a second runner deploy do?
+answer: >-
+  Tops up to the count, restarts dead units, re-registers ones GitHub lost, retires folders the settings no longer ask (`count=0` retires all) and
+  deletes offline extras. A deploy that never turns healthy stops the units; registrations, folders and user stay.
+held: [review]

@@ -2,8 +2,8 @@
 // Dynamic roots need public fixture options: src/tests/fixtures/builders/<app>.builder.ts may export
 // buildWiringProof(AppModule) => { options, overrides: [{ token, value }], request? }. The runner always chooses
 // the real root; a fixture cannot substitute an empty module. No environment parser or main.ts runs.
-// The proof worker has its own budget, counted from its spawn: STARCI_BOOT_PROOF_TIMEOUT_MS, which the starci CLI sets from ops/liveness.yaml
-// (heavy.bootProofTimeoutSeconds). A worker that runs out of it reached no verdict: it is retried once, and a second timeout is reported as
+// The proof worker has its own budget, counted from its spawn: STARCI_BOOT_PROOF_TIMEOUT_MS, which the starci CLI sets from .config/heavy.yaml
+// (bootProofTimeoutSeconds). A worker that runs out of it reached no verdict: it is retried once, and a second timeout is reported as
 // BOOT_PROOF_TIMEOUT (a warning: the host was too loaded to judge), never as the proof failing (BE_APP_BOOT_PROOF_MISSING).
 // The worker reports what the boot loaded (its CommonJS module cache: the root folder of each installed package, every other file, absolute), which the check
 // cache keys the proof on (cache/wiring-family.mts); a worker that reports no list leaves the run's `loaded` null.
@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { runNode, runHeavyNode, type HeavyNodeRun, type HeavyNodeResult } from '../api/node/run-node.mjs';
+import { childrenInTurn, runNode, runHeavyNode, type HeavyNodeRun, type HeavyNodeResult } from '../api/node/run-node.mjs';
 import { fileURLToPath } from 'node:url';
 import { invocationDir } from '../lib/roots.mjs';
 import { isMain } from '../lib/is-main.mjs';
@@ -82,7 +82,7 @@ const ringFinding = (moduleFile: string, app: string, prefix: string, ring: Prov
   const steps = ring.steps.map((step, at) => `${step.token} [${step.module}${step.file ? `, ${prefix}${step.file}` : ''}] injects ${ring.steps[(at + 1) % ring.steps.length]!.token} by ${step.via}`);
   const first = ring.steps[0]?.file;
   return { code: DI_RING_CODE, level: 'error', path: first ? `${prefix}${first}` : moduleFile, reason: RING_REASON,
-    message: `${moduleFile}: the ${app} app holds a provider ring ${ringChain(ring)} (${steps.join('; ')}); Nest refuses a ring of two and waits forever on a longer one, so the app hangs at boot. Put the port on its own provider, one whose implementation does not inject the port's consumer (BE-INJECTION-5)` };
+    message: `${moduleFile}: the ${app} app holds a provider ring ${ringChain(ring)} (${steps.join('; ')}); Nest refuses a ring of two and waits forever on a longer one, so the app hangs at boot. Put the port on its own provider, one whose implementation does not inject the port's consumer (contexts/code/be/injection/ring.yaml)` };
 };
 
 const timedOut = (file: string, budget: number): WiringFinding => ({ code: BOOT_PROOF_TIMEOUT, level: 'warning', path: file, reason: 'proof worker timed out',
@@ -331,12 +331,15 @@ export function appWiring(input: AppWiringInput): WiringResult {
 /** The cache's asynchronous execution seam admits each boot attempt, with the same validation, timeout retry and result judgement. */
 export async function appWiringAsync(input: Omit<AppWiringInput, 'run'> & { execute?: HeavyNodeRun | undefined }): Promise<WiringResult> {
   const program = wiringProgram(input);
+  const children = childrenInTurn();
   let step = program.next();
   while (!step.done) {
     const { args, options } = step.value;
-    const result = await runHeavyNode(input.execute, { kind: 'test', label: 'app check wiring boot proof', workers: 1, args, cwd: options.cwd, env: options.env, timeoutMs: options.timeout, maxBuffer: options.maxBuffer });
-    step = program.next(result);
+    const result = await children.of(() => runHeavyNode(input.execute, { kind: 'test', label: 'app check wiring boot proof', workers: 1, args, cwd: options.cwd, env: options.env, timeoutMs: options.timeout, maxBuffer: options.maxBuffer }));
+    // A worker that was only measured proved nothing: the program goes on to the next app, and the refusal below drops what it answers for this one.
+    step = program.next(result ?? { status: null, stdout: '' });
   }
+  children.end();
   return step.value;
 }
 

@@ -1,0 +1,19 @@
+ask: What is the shape of a Nest module?
+answer: Three files, and it is listed only as `X.register({ ... })`; one module in a file.
+rows:
+  - when: "`<x>.module-definition.ts`"
+    then: "one call of `@starci/nest-kit`: `defineConfigurableModule<XOptions>()`, or `defineCapabilityModule<XOptions>()` for the main module of a
+      capability, which adds `isGlobal`"
+  - { when: "`<x>.options.ts`", then: its options type }
+  - when: "`<x>.module.ts`"
+    then: a class that extends `ConfigurableModuleClass`; the one of a feature or a transport carries only `@Module` metadata
+why: The helper states the type of every name it returns, so two modules are no clones of each other.
+held:
+  [
+    "module-definition-required: R295",
+    "capability-module-shape: R45",
+    typed-module-definition,
+    static-module-register,
+    one-module-per-file,
+    module-registration
+  ]

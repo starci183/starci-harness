@@ -1,0 +1,13 @@
+ask: Which kinds of enforcer does a rule name?
+data:
+  enforcerKinds:
+    eslint-be: a rule of the plugin @starci/eslint-canon-be (id without the plugin prefix)
+    eslint-fe: a universal rule of @starci/eslint-canon-fe (id without the plugin prefix)
+    grammar-lint: the Grammar package's own lint (packages/grammar/scripts/lint), run over the Grammar source
+    eslint-grammar: a selected Grammar family rule sharing the common component API, resolved through the family canon binding (id without the plugin prefix; `code/fe/ownership/placement`)
+    stylelint: a rule of the @starci/stylelint-canon package
+    machine: a check of the architecture machine (scripts/hfs/architecture), which reads the import graph
+    hfs: a check of the hfs CLI that reads the repository tree, configuration, contracts or catalogs
+    work-validate: "a check of scripts/work/validate/work-validate.mjs over a Work tree; runs only inside the runtime, so no package spec holds it (RUNTIME_ONLY_ENFORCERS in scripts/hfs/rule-catalog.mjs)"
+    sonar: a condition of the Sonar quality gate
+    runtime: "a rule module of the runtime check (scripts/hfs/runtime-check.mjs, scripts/hfs/runtime-rules/*) or an emitter whose findings it judges, over the runtime repository; runs only inside the runtime, so no package spec holds it and no example app is judged by it (RUNTIME_ONLY_ENFORCERS in scripts/hfs/rule-catalog.mjs; the package clean-test and the scaffold e2e are the runtime's tests)"

@@ -1,0 +1,6 @@
+ask: Which libraries does the Grammar never wrap?
+rows:
+  - { when: a rich text editor or a PDF viewer, then: "the app's own component, built from public Grammar parts" }
+  - { when: an animation library, then: "none anywhere: the Grammar moves by CSS on its motion tokens" }
+held: [ DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY ]
+see: [ grammar/rule/ext/ext.when, grammar/token/motion ]

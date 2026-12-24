@@ -1,0 +1,18 @@
+ask: What does the brief of a drawn page say?
+data:
+  lang: markdown
+  code: |
+    # <Trang>  (gallery: <area>/<screen>, route <route>)
+    Mục tiêu: <the business job, in the owner's words>
+    Thao tác: <each back end operation by its name in the code, what it reads or writes; a missing one as cần API: <operation>>
+    Dữ liệu: <the fields, and 5 to 8 rows of real Vietnamese sample data>
+    Trạng thái: <the states of the record; the screen states drawn; those left out and why>
+    Quyền: <who may see and do what; the approvals a step needs>
+    Grammar: <the elements, kinds and slots to draw with; a missing one as cần Grammar: <what>>
+    Hành động chính: <one>
+    Lọc: <search, filters, sort>
+    Việc đổi: <the jobs added, merged, moved or dropped against the app of today>
+    Xung đột: <source A says, source B says, which one is followed and why>
+held: [review]
+see: [media/canvas/states, media/canvas/compose, ui/words/sample-data]
+paths: ["<app>/.starcistacks/canvas/briefs/*.md"]

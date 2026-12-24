@@ -1,0 +1,2 @@
+ask: What does a `Popover` look like?
+answer: White, with `--overlay-shadow` and no edge; on a phone it is Common's sheet, with its edge and its scrim.

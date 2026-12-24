@@ -1,0 +1,8 @@
+ask: What does each kind of `Button` look like?
+answer: "A key: a face in the ink outline over its wall, and the wall's height is its rank."
+rows:
+  - { when: "`primary`", then: a solid pink face on the highest wall }
+  - { when: "`border`", then: a white face }
+  - { when: "`danger`", then: "a white face over a striped wall, so it reads without colour" }
+  - { when: "`link`", then: "flat words, no outline" }
+see: [button.choose.variant, grammar/offset-pop/why/material]

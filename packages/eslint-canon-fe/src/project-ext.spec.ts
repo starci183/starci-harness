@@ -1,5 +1,5 @@
 /**
- * The lint rules of a project's extension (ext/manifest.json and ext/lint/, contexts/project/lint.md PROJECT-LINT-3) on the front end: `starciFeConfig` loads
+ * The lint rules of a project's extension (ext/manifest.json and ext/lint/, contexts/lane/lint/own-rules.yaml) on the front end: `starciFeConfig` loads
  * the rules whose appliesTo names paths of the fe side, at the rule's severity, so a project adds a lint law without a local rule in its tool config.
  */
 import assert from "node:assert/strict"

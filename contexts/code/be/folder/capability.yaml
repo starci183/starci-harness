@@ -1,0 +1,11 @@
+ask: What stands in the folder of a capability?
+answer: One `index.ts` at its root and only the parts it owns; no empty folder.
+rows:
+  - { when: it registers providers, then: its module files }
+  - { when: it is configured, then: "`<c>.config.ts` and `<c>.options.ts`" }
+  - { when: it is injected, then: "`<c>.decorators.ts`, and `<c>.port.ts` for a port" }
+  - { when: its work, then: "services, policies, mappers, clients" }
+  - { when: "its errors, texts and data", then: "the folders `errors/`, `messages/`, `persistence/`" }
+why: A capability that holds only what it owns can be moved, replaced or deleted as one.
+held: [ "no-folder-reexport: R30", "import-owner-entry: R30", "slot-undeclared: R01" ]
+see: [ code/be/imports/index ]

@@ -1,0 +1,4 @@
+ask: "What if this machine cannot run a part of the parity with CI?"
+answer: >-
+  The run warns and never calls it green: without Docker or a database the migration checks (`CI_PARITY_DB_SKIPPED`), without a token or a server
+  the Sonar scan (`CI_PARITY_SONAR_SKIPPED`). CI judges them.

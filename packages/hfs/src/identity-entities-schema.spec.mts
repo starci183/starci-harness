@@ -1,5 +1,5 @@
 // The managed sign-in entities (slot be.identity.sign-in) read the schema of the database that holds them from hfs.json `databases`
-// (BE-PERSISTENCE-27): `identity`, else `core`. The proof is the SQL TypeORM writes for the rendered entities, over a connection that names
+// (contexts/code/be/database/names.yaml): `identity`, else `core`. The proof is the SQL TypeORM writes for the rendered entities, over a connection that names
 // another schema and no search_path, so only the table name the entity states can make it pass.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import ts from 'typescript';
 import { DataSource } from 'typeorm';
-import { renderTargets } from '../sync/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
 import { PRESETS, appOf, type AppDeclaration } from './helpers/hfs-cli-fixture.mjs';
 
 const require = createRequire(import.meta.url);

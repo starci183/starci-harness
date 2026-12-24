@@ -3,11 +3,11 @@
 //   starci app add overlay invite-member --kind modal          features/overlays/InviteMemberOverlay: a Dialog
 //   starci app add overlay edit-details --kind drawer --form   a Drawer from the trailing edge holding a one-column form
 //
-// The two shells an overlay owner may draw are Grammar's `Dialog` (a modal) and `Drawer` (contexts/ui/components
-// dialog-drawer.md). The connected half (`"use client"`, an overlay entry of FE-BOUNDARY-2) owns whether it is open and resolves
-// every label; the pure half takes `{ props, on }` of atoms (FE-FUNCTION-2). The decision group puts the way out first and the
-// commit last (action-group.md `decision`, CTA-5), always in the shell's footer. With `--form`, the body holds a Form with an `id`
-// whose fields stand in the `Form` itself, one column 24 apart (FIELD-1..4; a form `Grid` inside a `Form` repeats its section step, which gap-proximity refuses), and the footer's commit is `type="submit"` with
+// The two shells an overlay owner may draw are Grammar's `Dialog` (a modal) and `Drawer` (contexts/ui/use/dialog-drawer).
+// The connected half (`"use client"`, an overlay entry of contexts/code/fe/boundaries/client-files.yaml) owns whether it is open and resolves
+// every label; the pure half takes `{ props, on }` of atoms (contexts/code/fe/function/split-unit.yaml). The decision group puts the way out first and the
+// commit last (contexts/ui/structure/action/group-order.yaml), always in the shell's footer. With `--form`, the body holds a Form with an `id`
+// whose fields stand in the `Form` itself, one column 24 apart (contexts/ui/use/field/field.choose.rhythm.yaml; a form `Grid` inside a `Form` repeats its section step, which gap-proximity refuses), and the footer's commit is `type="submit"` with
 // `form="<id>"`, so it submits that form from outside it. The bodies are templates/fe/units/overlay/; the stories draw it closed and open. A page or layout owner mounts it.
 import fs from 'node:fs';
 import path from 'node:path';

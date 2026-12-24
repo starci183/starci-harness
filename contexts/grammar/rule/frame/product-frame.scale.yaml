@@ -1,0 +1,4 @@
+ask: How does a real screen stand in a small slot?
+answer: "`ProductFrame` holds it at the size it was drawn for and scales the whole block to its host, never above 1:1, in a box that keeps the ratio
+  from the first byte. Surfaces inside start their nesting anew, so a real screen renders as itself."
+held: [ DNA-COMMON-PRODUCT-FRAME-CLIP, DNA-COMMON-PRODUCT-FRAME-RADIUS ]

@@ -1,0 +1,9 @@
+ask: Who draws the label of a control?
+rows:
+- {row: prop, when: it is a form field or a choice, then: 'the control, from its `label`'}
+- row: group
+  when: it is a group (`RadioGroup`, `CheckboxGroup`, `Fieldset`)
+  then: the group, from its `label` (the legend of a `Fieldset`) and `description`
+- {row: none, when: it stands in a bar or a row whose own text names it, then: nobody; its accessible name comes through `aria-label`}
+why: A `Text` placed before a control as its label is spaced by whoever placed it, and the rhythm breaks.
+held: ['starci-grammar/field-label (prop, group)']

@@ -10,12 +10,13 @@ import path from 'node:path';
 import { loadSlotManifest } from '../runtime/scripts/hfs/slots.mjs';
 import { canonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { coreFeStackPackages, scaffoldApp } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
-import { renderRepo, writeTargets } from '../sync/index.mjs';
-import { managedFindings } from '../sync/managed.mjs';
+import { renderRepo } from '../managed/index.mjs';
+import { writeTargets } from '../scaffold/write-targets.mjs';
+import { managedFindings } from '../managed/managed.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
@@ -43,7 +44,7 @@ test('the starter depends on @starci/auth at its pin and on none of the identity
     assert.equal(manifest.dependencies?.[library], undefined, library);
     assert.equal(manifest.devDependencies?.[library], undefined, library);
   }
-  const web = JSON.parse(fs.readFileSync(path.join(root, 'fe', 'apps', 'web', 'package.json'), 'utf8').replace(/^﻿/, ''));
+  const web = JSON.parse(fs.readFileSync(path.join(root, 'fe', 'apps', 'web', 'package.json'), 'utf8').replace(/^\uFEFF/, ''));
   assert.equal(web.dependencies['@starci/auth'], pin.version);
 });
 
@@ -83,9 +84,9 @@ test('the starter\'s passport integration is the glue the slot lists and its fro
   }
   const auth = path.join(root, 'fe', 'apps', 'web', 'src', 'modules', 'auth');
   assert.deepEqual(fs.readdirSync(auth).sort(), ['client.ts', 'contracts.ts', 'email-doors.ts', 'index.ts']);
-  assert.ok(fs.readFileSync(path.join(auth, 'client.ts'), 'utf8').startsWith('// Managed by starci app sync (slot fe.modules.auth.client)'));
+  assert.ok(fs.readFileSync(path.join(auth, 'client.ts'), 'utf8').startsWith('// Managed by @starci/hfs (slot fe.modules.auth.client)'));
   assert.match(fs.readFileSync(path.join(auth, 'client.ts'), 'utf8'), /from "@starci\/auth\/client"/u);
-  assert.ok(fs.readFileSync(path.join(auth, 'email-doors.ts'), 'utf8').startsWith('// Managed by starci app sync (slot fe.modules.auth.client)'));
+  assert.ok(fs.readFileSync(path.join(auth, 'email-doors.ts'), 'utf8').startsWith('// Managed by @starci/hfs (slot fe.modules.auth.client)'));
 });
 
 test('the identity libraries are owned by no app file, and each entry of @starci/auth by its own glue', () => {

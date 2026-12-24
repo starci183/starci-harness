@@ -46,7 +46,7 @@ export const stdinSecrets = (names: string, text: string): Record<string, string
  * script file as root (`sudo -n` when the sealed login is the ops user) over the server's sealed login, streams its stdout and stderr
  * (redacted), and appends one line to `<runtime>/vps-exec.log`. `--stdin-env A,B` reads one value per line from the local stdin and hands each
  * to the script as an exported variable on ssh's stdin (stdinSecrets), so a pipe from `sops -d` reaches the server and nowhere else; the log keeps the names. Without --execute it prints the script and its sha256 and runs nothing. A
- * script that repeats becomes a primitive in a lane (skills/install-vps).
+ * script that repeats becomes a primitive in a lane (flows/server.yaml).
  */
 export const vpsExecVerb = defineVerb({
     path: ["vps", "exec"],
@@ -58,7 +58,7 @@ export const vpsExecVerb = defineVerb({
         id: SERVER_ID,
         script: { kind: "string", summary: "the local script file (bash, run under set -euo pipefail)", required: true },
         "stdin-env": { kind: "string", summary: "comma-separated variable names the script reads from its environment: the local stdin holds one value per line, in order; each reaches the server as an export on ssh's stdin, never argv, a file or the output" },
-        timeout: { kind: "string", summary: `seconds before ssh is killed (default ops/vps.yaml ssh.commandTimeoutSeconds, at most ${String(MAX_TIMEOUT_SECONDS)})` },
+        timeout: { kind: "string", summary: `seconds before ssh is killed (default infra/vps/policy.yaml ssh.commandTimeoutSeconds, at most ${String(MAX_TIMEOUT_SECONDS)})` },
         execute: EXECUTE,
     },
     run: async (context, flags): Promise<VerbResult<VpsData>> => {

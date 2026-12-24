@@ -1,0 +1,5 @@
+ask: May a runner use the host's Docker?
+answer: >-
+  Never: the user `starci-runner` is taken out of `docker`, `sudo`, `wheel`, `admin` every run, and each job talks to that user's own rootless Docker.
+  So runners may share a box with `app-host`, `monitor`, `edge`.
+held: [review]

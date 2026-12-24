@@ -6,7 +6,7 @@ export interface {{Name}}Content {
     readonly breadcrumbLabel: string
     readonly homeLabel: string
     readonly homeHref: string
-{{emptyMember}}{{tabsMember}}    /** True for the route's loading view: the same page, its header resting in its own boxes (STATE-8). */
+{{emptyMember}}{{tabsMember}}    /** True for the route's loading view: the same page, its header resting in its own boxes (contexts/ui/state/loading-and-failed.yaml). */
     readonly isLoading: boolean
 }
 

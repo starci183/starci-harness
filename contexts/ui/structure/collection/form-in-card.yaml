@@ -1,0 +1,4 @@
+ask: Which form may stand in a card?
+answer: 'One with `measure="formCompact"`, and on the public site the request a visitor sends (a contact, a sign-up, a quote: a `Form` with a `Button type="submit"`),
+  which is the object itself.'
+held: [starci-grammar/card-is-object]

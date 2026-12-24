@@ -1,0 +1,11 @@
+ask: Does a change of the address become a step of its own for Back?
+answer: "It does when the reader went somewhere, and does not when the same view only looks different. The first is `router.push`, the second `router.replace`."
+rows:
+  - when: "the reader opens a record, also one of a list that stays beside its detail"
+    then: "push: Back leads to the record before it, or to the list. On a phone the detail covers the list, and Back is how one leaves it"
+  - { when: "the page opens a record by itself, as the first of the list", then: "replace: the reader never chose it, and Back would lead to a view that opens it again" }
+  - { when: "a filter, an order, the words of a search or a tab of the page", then: "replace: one Back leaves the page, not one filter after the other" }
+  - { when: "the page sends the reader on: after signing in, from an address without a content of its own", then: "replace: Back would only send them on again" }
+why: Whoever presses Back wants the place they came from. A choice without a step throws them out of the page, a step for each filter holds them in it.
+held: [review]
+see: [code/fe/i18n/navigation, code/fe/architecture/route-owner]

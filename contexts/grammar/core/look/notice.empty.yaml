@@ -1,0 +1,3 @@
+ask: What does an `EmptyNotice` look like?
+answer: "No box: a neutral grey icon tile, the title, a muted line and the action, on the ground it stands on. `mark=\"none\"` is the line alone."
+see: [empty-state.choose.cause]

@@ -1,0 +1,12 @@
+ask: Which words does a user read for a failure?
+answer: Words of a catalog, the front end's or the back end's; never the raw text of an error.
+rows:
+  - { when: "the domain's `.shared.ts` maps the error code", then: the sentence of that code }
+  - when: "the toast of a write shows any other code the back end answered with"
+    then: "the `message` of that answer: the back end wrote it from its own catalog, in the language of the request (`code/be/error/message`)"
+  - when: "a region or a page shows a failed read"
+    then: "the sentence of its reason (`code/fe/status/reason`)"
+  - when: "no back end answered (network, timeout, an unknown body)"
+    then: "the general sentence of the app; the text of the exception goes to the report, never to the screen"
+why: The text of an exception is in no language of the reader and leaks internals; a message chosen by a code is written for them.
+held: ["review: no lint reads where a rendered sentence came from"]

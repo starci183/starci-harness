@@ -1,5 +1,5 @@
 /**
- * The rules that hold `loading.md`.
+ * The rules that hold `contexts/code/fe/status/loading.yaml`.
  *
  * Three shapes of the same mistake: a second tree describing the first. A twin component, a
  * ready-made placeholder handed in as a prop, and a ternary picking between two different
@@ -37,7 +37,7 @@ const jsxElementName = (opening: TSESTree.JSXOpeningElement | null | undefined):
   return null
 }
 
-// -- LOADING-1 -------------------------------------------------------------------------------------
+// -- contexts/ui/state/loading.choose.shape.yaml -------------------------------------------------------------------------------------
 
 /** No component exists whose job is to mirror another component's shape. */
 export const noRestingTwinComponent = defineRule({
@@ -63,7 +63,7 @@ export const noRestingTwinComponent = defineRule({
   },
 })
 
-// -- LOADING-1, handed in from outside --------------------------------------------------------------
+// -- contexts/ui/state/loading.choose.shape.yaml, handed in from outside --------------------------------------------------------------
 
 /** A ready-made placeholder is the same second tree, passed as a prop. */
 export const noPlaceholderProp = defineRule({
@@ -105,7 +105,7 @@ export const noPlaceholderProp = defineRule({
   },
 })
 
-// -- LOADING-2 -------------------------------------------------------------------------------------
+// -- contexts/ui/state/loading.choose.shape.yaml -------------------------------------------------------------------------------------
 
 /** A caller never picks between a resting shape and a real one. */
 export const noRestingBranchAtCallSite = defineRule({
@@ -134,7 +134,7 @@ export const noRestingBranchAtCallSite = defineRule({
         if (!WAITING_FLAG.test(test)) return
         const left = armName(node.consequent)
         const right = armName(node.alternate)
-        // Both arms must be real elements AND differ. `null` on one side is LOADING-5 - a control
+        // Both arms must be real elements AND differ. `null` on one side is contexts/ui/state/absent.yaml - a control
         // that has nowhere to go yet - and that is correct rather than a second tree.
         if (!left || !right || left === right) return
         context.report({ node, messageId: "branch", data: { flag: test.trim().slice(0, 40) } })

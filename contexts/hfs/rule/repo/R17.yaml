@@ -1,0 +1,8 @@
+ask: What does HFS_RULE_OFF_WITHOUT_REPLACEMENT require?
+answer: The ESLint configuration (and a front end's stylelint configuration) is the rendered one-liner, so no rule is off, warned or redefined in a repository.
+data:
+  code: "HFS_RULE_OFF_WITHOUT_REPLACEMENT"
+  failureCodes: ["HFS_RULE_OFF_WITHOUT_REPLACEMENT"]
+  enforcers:
+    - {kind: hfs, id: rule-off-without-replacement, at: packages/hfs/managed/managed.mjs}
+  covers: repo/hfs-rule-off-without-replacement

@@ -1,0 +1,2 @@
+ask: How does a pinned action bar show an amount to pay?
+answer: "As data, `total` with its label and amount: the word small, the amount large, so an app picks no type for it."

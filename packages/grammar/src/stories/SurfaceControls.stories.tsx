@@ -30,7 +30,7 @@ const groundOf = (element: Element): string => {
 const layersOf = (box: Element): readonly Element[] => box.matches(".combo-box__input-group, .number-field__group") ? [box, ...box.children] : [box]
 const parts = (layer: Element, ground: string): boolean => (!isClear(paint(layer)) && paint(layer) !== ground) || parseFloat(getComputedStyle(layer).borderTopWidth) > 0
 
-/** Every field box parts from its ground by its fill or its line: a white field on a white card is refused (0.64.123, owner 2026-12-23). */
+/** Every field box parts from its ground by its fill or its line: a white field on a white card is refused (0.64.123). */
 const fieldsPart = (root: ParentNode, where: string, least: number): void => {
     const boxes = [...root.querySelectorAll(BOX)].filter((box) => box.getBoundingClientRect().height > 0 && box.parentElement?.closest(BOX) === null)
     if (boxes.length < least) throw new Error(`${where}: ${String(boxes.length)} field boxes, expected ${String(least)} or more`)

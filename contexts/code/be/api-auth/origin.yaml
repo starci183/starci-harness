@@ -1,0 +1,12 @@
+ask: How is a request from another site stopped?
+answer: "`OriginGuard` judges `POST`, `PUT`, `PATCH` and `DELETE`; `GET`, `HEAD` and `OPTIONS` are not judged."
+rows:
+  - when: the door proves its caller itself, by `SignedWebhook` or `@Credential`
+    then: "it owes no origin: those decorators set the marker `ServerToServer`, and no door sets it on its own"
+  - { when: "`Origin` is one of the exact allowed origins", then: admitted }
+  - { when: there is no `Origin`, then: the origin of `Referer` stands in }
+  - when: both are absent, or the one that counts is `null`, foreign or unreadable
+    then: refused with `HTTP_SECURITY_ORIGIN_REJECTED` (403); an allowed `Referer` never rescues a foreign `Origin`
+why: The session cookie rides on every request of a browser, so a request without an origin cannot be told from a forged one.
+held: [ webhook-scope, "webhook-verify-first: R183", "review: a door that applies `ServerToServer` directly, which no lint refuses" ]
+see: [ code/be/api-auth/edge ]

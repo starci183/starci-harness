@@ -1,0 +1,11 @@
+ask: What does the sign-in page hold?
+answer: "It is the door: nothing competes with it."
+data:
+  title: Sign in
+  job: get in
+  pictures:
+    - { file: sign-in.webp }
+  code: [packages/grammar/src/stories/pages/core/sign-in.tsx]
+  regions:
+    - { region: "Google, or email and password", place: "`open`", why: "one card in the middle; the filled button is the form's, Google stays quiet" }
+    - { region: "forgotten password, trial", place: links, why: "needed by few, so words, not buttons" }

@@ -1,0 +1,4 @@
+ask: "What follows an urgent deploy?"
+answer: >-
+  The full gate on the same commit, in the CI of its tag or as a release check made up for on that tag. Green makes it a normal release; red is
+  mended like any red CI and changes nothing on production. Its record is never written by hand.

@@ -1,0 +1,14 @@
+ask: Where does a tab bar stand?
+answer: 'Decided by what the tabs switch; the first row that applies. There is no level 3: a third choice is a toolbar dropdown.'
+rows:
+- {row: pane, when: the page is split panes, then: 'each pane takes the tuple: `Pane head={{ tabs: [views] | [views, filter] }}`'}
+- {row: page, when: they switch the whole page, then: row 1 of `Page header.tabs`}
+- row: toolbar
+  when: they filter inside the view of row 1
+  then: row 2 of the tuple; with no views, a strip narrowing one list stands in its `Section`, and one narrowing the page is a `PageToolbar` in `header.toolbar`
+- row: section
+  when: they switch one section of a multi-section page
+  then: the `filter` row of that `Section`; a period or mode toggle is its head `action`
+- {row: filter, when: they narrow one list inside a list pane, then: 'under its search field: `Tabs kind="filter"`'}
+held: [review, 'starci-grammar/page-tabs-in-header (page): R324']
+see: [grammar/rule/go/tabs.layers]

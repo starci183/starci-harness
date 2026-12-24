@@ -1,0 +1,4 @@
+ask: Who draws the controls of a CompositionPlayer?
+answer: The app, over its `ref`. The player draws none and answers no click or key; it is a region named by its `label`, as wide as its container at
+  the composition's ratio.
+held: [ DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH, DNA-COMMON-COMPOSITION-PLAYER-RATIO ]

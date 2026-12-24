@@ -1,0 +1,15 @@
+ask: "How does an app switch a gate off?"
+answer: >-
+  In the `gates` block of `.starcistacks/application-stacks.yaml`, `<gate>: { run: off, reason: "..." }`, for every branch, `main` included. It is a
+  decision of the app's owner, for a product that is not settled yet; deleting the entry turns the gate on again. An app that declares nothing runs
+  every gate.
+rows:
+  - when: a change lands while a gate is off
+    then: "off stops only the judging: what a change owes, the specs among it, is written all the same"
+  - when: a gate is turned on again
+    then: >-
+      the change that deletes its entry runs that gate and mends all it finds, with the flow of those files: a red spec or
+      an uncovered module by `flows/be`. The managed workflow changes too; the check prints its text
+held: ["R430: HFS_GATE_DECLARATION_INVALID, after which the full gate runs"]
+paths: [<app>/.starcistacks/application-stacks.yaml]
+see: [release/ci/world-suites, lane/lint/gates-that-stay, lane/lint/gate-readers, lane/lint/branch-profile]

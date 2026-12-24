@@ -1,0 +1,11 @@
+ask: "How many actions may an empty state hold?"
+answer: "An empty state holds at most two actions."
+data:
+  role: empty-state
+  measure:
+    kind: count
+    scope: '[data-component="EmptyNotice"]'
+    select: ':is([data-component="Button"],[data-component="TextAction"])'
+    op: "<="
+    value: 2
+  owner: grammar/rule/state/empty.parts

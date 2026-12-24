@@ -1,0 +1,4 @@
+ask: How does a compose file publish a host port?
+answer: "`127.0.0.1:${STACK_PORT_<NAME>}:<container port>` from `local.ports`, never a literal, which the base cannot move."
+held: [STACKS_LOCAL_CONFIG_INVALID]
+paths: ['.starcistacks/**/compose*.yaml']

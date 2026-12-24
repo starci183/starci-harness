@@ -1,0 +1,4 @@
+ask: Does a screen mean the same when nothing moves?
+answer: 'Yes: a pending control keeps its label and its busy state, a state has a carrier that stays, and what leaves takes its focus stop with it. It fails on a
+  spinner as the only sign of work.'
+held: ['UAT: normal and reduced captures']

@@ -76,7 +76,7 @@ const isPositional = (call: TSESTree.CallExpression, callback: Callback): boolea
   return item !== undefined && item.type === "Identifier" && item.name.startsWith("_")
 }
 
-// -- LISTS-1 ---------------------------------------------------------------------------------------
+// -- contexts/hfs/rule/fe/R65.yaml -----------------------------------------------------------------
 
 /** Every element a `.map` callback returns carries a `key`. */
 export const listItemHasKey = defineRule({
@@ -108,7 +108,7 @@ export const listItemHasKey = defineRule({
   },
 })
 
-// -- LISTS-2 ---------------------------------------------------------------------------------------
+// -- contexts/hfs/rule/fe/R65.yaml -----------------------------------------------------------------
 
 /** The key is never the position, and never made up on every render. */
 export const noIndexKey = defineRule({
@@ -150,8 +150,6 @@ export const noIndexKey = defineRule({
     }
   },
 })
-
-// -- LISTS-3 ---------------------------------------------------------------------------------------
 
 /** True for `<Component>` and `<a.B>`, false for a DOM tag: only a component can be memoised. */
 const isComponentTag = (opening: TSESTree.JSXOpeningElement): boolean => {

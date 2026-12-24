@@ -1,0 +1,5 @@
+ask: What may a stack or compose file bind-mount?
+answer: >-
+  A named volume, a secret or config grant, a bind under the data root (`${data}` or `STACK_DATA_DIR`), the Docker socket read-only and a read-only
+  plain data file (json, yaml, toml, conf, ini, properties, txt, pem, crt, csv). Never code, plugins or scripts.
+held: ['R374: STACKS_CODE_BIND_MOUNT']

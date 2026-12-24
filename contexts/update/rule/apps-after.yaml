@@ -1,0 +1,5 @@
+ask: When does an app follow a change of the harness?
+answer: After it, by hand, in a lane of its own. No harness lane edits an app and no command does it for one (`update/rule/converter`).
+why: An app pins exact versions, so nothing breaks in it until it takes the new one.
+held: [review]
+see: [update/app/take-version]

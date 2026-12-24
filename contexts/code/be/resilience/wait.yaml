@@ -1,0 +1,3 @@
+ask: How does code wait inside a process?
+answer: Through the `Timer` port of `platform/retry` (`@InjectTimer()`), never with `setTimeout` or `node:timers/promises`.
+held: [ "no-hand-rolled-retry: R81", "infra-import-owner: R90" ]

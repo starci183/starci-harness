@@ -1,5 +1,4 @@
-// The canonical spellings of the app verbs, proven through `main`: scaffold --cwd, add service|spec|image, check --staged, sync (dry by
-// default, --execute writes), slot, world, lint --json --out,
+// The canonical spellings of the app verbs, proven through `main`: scaffold --cwd, add service|spec|image, check --staged, slot, world, lint --json --out,
 // the managed hook and scripts that call them, and that an old spelling is an unknown verb or flag (exit 2, nothing written).
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -9,7 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { main } from './main.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets, renderRepo } from '../managed/index.mjs';
+import { nativeCommand, orchestrateWith, outcomeStep } from './fixtures/orchestrate.mts';
 
 const HARNESS = { version: '1.1.0-alpha.3' };
 const lockedOk = (root: string) => { fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n'); return { ok: true as const }; };
@@ -90,7 +90,6 @@ test('add image, add service and add spec run the generators and refuse what a n
 test('check --staged is the pre-commit guard alone', async (t) => {
   const root = temp(t, 'hfs-canonical-staged-');
   git(root, 'init', '-q', '-b', 'main');
-  fs.writeFileSync(path.join(root, 'hfs.json'), '{}\n');
   const clean = await run(['check', '--staged'], { cwd: root });
   assert.deepEqual([clean.code, clean.err], [0, '']);
   assert.match(clean.out, /^starci app check --staged: 0 staged file\(s\) checked, 0 finding\(s\), 0 ledger finding\(s\)\n$/);
@@ -104,27 +103,74 @@ test('check --staged is the pre-commit guard alone', async (t) => {
     assert.equal(refused.code, 2, flag.join(' '));
     assert.match(refused.err, /^starci app: starci app check --staged is the pre-commit guard alone and takes no /, flag.join(' '));
   }
+  git(root, 'rm', '-q', '-f', '--cached', '.env');
+  fs.writeFileSync(path.join(root, 'hfs.json'), '{}\n');
+  const unreadable = await run(['check', '--staged'], { cwd: root });
+  assert.equal(unreadable.code, 2, 'a declaration nobody can read renders no template: the guard stops, it does not pass');
+  assert.match(unreadable.err, /^HFS_MANAGED_HFS_INVALID: /);
 });
 
-test('sync is a dry run that exits 1 on drift, and --execute writes', async (t) => {
+test('the pre-commit guard refuses a managed file that differs from its template and prints the lines to edit, and writes nothing', async (t) => {
   const root = await scaffolded(t);
   const properties = path.join(root, 'sonar-project.properties');
-  const clean = await run(['sync'], { cwd: root });
+  const clean = await run(['check', '--staged'], { cwd: root });
   assert.equal(clean.code, 0, clean.out + clean.err);
-  assert.match(clean.out, /starci app sync: (\d+) of \1 in sync\n$/);
+  assert.match(clean.out, /managed files: all equal to their templates\n$/);
   const original = fs.readFileSync(properties, 'utf8');
-  const drifted = original.replace(/^sonar\.cpd\.exclusions=.*$/m, 'sonar.cpd.exclusions=hand/**');
+  const wanted = /^sonar\.cpd\.exclusions=.*$/m.exec(original)?.[0] as string;
+  const drifted = original.replace(wanted, 'sonar.cpd.exclusions=hand/**');
   fs.writeFileSync(properties, drifted);
-  const dry = await run(['sync'], { cwd: root });
-  assert.equal(dry.code, 1);
-  assert.match(dry.out, /HFS_SYNC_DRIFT sonar-project\.properties/);
-  assert.match(dry.out, /run "npx --no-install starci app sync --execute"/);
-  assert.equal(fs.readFileSync(properties, 'utf8'), drifted, 'the dry run writes nothing');
-  const executed = await run(['sync', '--execute'], { cwd: root });
-  assert.equal(executed.code, 0, executed.out);
-  assert.match(executed.out, /wrote sonar-project\.properties\n/);
-  assert.equal(fs.readFileSync(properties, 'utf8'), original, 'the sonar block is the render again');
-  assert.equal((await run(['sync'], { cwd: root })).code, 0);
+  const found = await run(['check', '--staged'], { cwd: root });
+  assert.equal(found.code, 1);
+  assert.match(found.out, /^HFS_SONAR_CONFIG sonar-project\.properties differs from its template; apply the diff \(harness contexts\/update\/app\/take-version\.yaml\)$/m);
+  assert.ok(found.out.includes(`\n      -sonar.cpd.exclusions=hand/**\n      +${wanted}\n`), found.out);
+  assert.equal(fs.readFileSync(properties, 'utf8'), drifted, 'the check writes nothing');
+});
+
+/** The scaffolded app is not installed: its codegen is answered, every other child runs. */
+const withoutCodegen = orchestrateWith((step) => (step.command === 'npm run' ? Promise.resolve(outcomeStep(step.id, { status: 0, signal: null, stdout: '', stderr: '' })) : nativeCommand(step)));
+
+/** What a check printed under the finding of a managed file, with its indent taken off: the diff, or the whole text of a missing one. */
+const shownFor = (out: string, file: string): string | undefined => {
+  const lines = out.split('\n');
+  const missing = lines.findIndex((line) => line.endsWith(` ${file} is missing; create it with the text below`));
+  const start = missing < 0 ? lines.indexOf(`      --- a/${file}`) : missing + 1;
+  if (start < 0) return undefined;
+  const end = lines.findIndex((line, index) => index > start && !line.startsWith('      '));
+  return `${lines.slice(start, end).map((line) => line.slice(6)).join('\n')}\n`;
+};
+
+test('from the printed text alone every managed file of an app is made right: the diffs apply as they stand, and a missing file is its text', async (t) => {
+  const root = await scaffolded(t);
+  const { targets } = await renderRepo(root, { presets: bundledPresets() });
+  const whole = targets.filter((target) => target.mode === 'file' && target.content.split('\n').length > 8);
+  const removed = new Set(whole.filter((_, index) => index % 5 === 0).map((target) => target.path));
+  assert.ok(whole.length > 40 && removed.size > 8, 'more files than a group of findings lists');
+  const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
+  const right = new Map(whole.map((target) => [target.path, read(target.path)]));
+  for (const { path: file } of whole) {
+    if (removed.has(file)) { fs.rmSync(path.join(root, file)); continue; }
+    const lines = (right.get(file) as string).split('\n');
+    lines.splice(-2, 0, 'one line too many');
+    lines.splice(Math.floor(lines.length / 2), 1);
+    lines[0] = `${lines[0]} by hand`;
+    fs.writeFileSync(path.join(root, file), lines.join('\n'));
+  }
+  const staged = await run(['check', '--staged'], { cwd: root });
+  assert.equal(staged.code, 1, staged.err);
+  const full = await run(['check', '--gate', 'hfs', '--env', 'local'], { cwd: root, presets: bundledPresets(), orchestrate: withoutCodegen });
+  assert.equal(full.code, 1, full.err);
+  for (const { path: file } of whole) {
+    const shown = shownFor(staged.out, file);
+    assert.ok(shown !== undefined, `${file} is not shown`);
+    assert.equal(shownFor(full.out, file), shown, `the full check shows ${file} whole`);
+    if (removed.has(file)) { fs.writeFileSync(path.join(root, file), shown); continue; }
+    fs.writeFileSync(path.join(root, 'by-hand.patch'), shown);
+    git(root, '-c', 'core.autocrlf=false', 'apply', 'by-hand.patch');
+  }
+  for (const [file, text] of right) assert.equal(read(file), text, file);
+  const clean = await run(['check', '--staged'], { cwd: root });
+  assert.equal(clean.code, 0, clean.out);
 });
 
 test('slot names the slot that owns a path', async (t) => {
@@ -146,7 +192,7 @@ test('world dispatches up, down and status to the installed test-world cli, on a
   }
   assert.deepEqual(calls.map((call) => call.argv), [['up', '--k3d'], ['down', '--k3d'], ['status', '--k3d']]);
   assert.ok(calls.every((call) => call.cwd === path.join(base, 'app')));
-  assert.match((await run(['world', 'logs'], { cwd: base, stackMain })).err, /starci app: starci app world takes up, down, status/);
+  assert.match((await run(['world', 'logs'], { cwd: base, stackMain })).err, /starci app: starci test world takes up, down, status/);
   assert.equal(calls.length, 3);
   const none = await run(['world', 'status'], { cwd: temp(t, 'hfs-canonical-world-none-') });
   assert.equal(none.code, 2);
@@ -160,19 +206,18 @@ test('an old spelling is an unknown verb or flag: exit 2, nothing written or mis
   fs.writeFileSync(properties, drifted);
   const before = files(root);
   for (const argv of [['explain', 'hfs.json'], ['hygiene'], ['new', 'image'], ['sonar'], ['sonar', '--write'], ['stack', 'up'],
-    ['sync', '--write'], ['sync', '--check'], ['lint', '--format', 'json'], ['lint', '--sonar', 'r.json'], ['upgrade'],
+    ['sync'], ['sync', '--execute'], ['lint', '--format', 'json'], ['lint', '--sonar', 'r.json'], ['upgrade'],
     ['codemod'], ['scaffold', 'again', '--into', 'x']]) {
     const result = await run(argv, { cwd: root, stackMain: async () => { throw new Error('the test world must not run'); } });
     assert.equal(result.code, 2, `${argv.join(' ')}: ${result.out}${result.err}`);
   }
   assert.deepEqual(files(root), before, 'no file was created');
-  assert.equal(fs.readFileSync(properties, 'utf8'), drifted, 'sync --write was not read as an execute');
+  assert.equal(fs.readFileSync(properties, 'utf8'), drifted, 'no removed verb writes');
 });
 
 test('the managed pre-commit hook and the scripts call the current spellings', () => {
   const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-commit', import.meta.url), 'utf8');
   assert.match(hook, /^npx --no-install starci app check --staged \|\| exit \$\?$/m);
-  assert.match(hook, /^npx --no-install starci app sync \|\| exit \$\?$/m);
   const scripts = fs.readFileSync(new URL('../templates/app/package-scripts/package.json', import.meta.url), 'utf8');
   assert.match(scripts, /"contract:emit": "{{appBinary}} emit"/);
   assert.doesNotMatch(scripts, /test:stack|test:world/);

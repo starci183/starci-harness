@@ -1,5 +1,5 @@
 /**
- * HFS check 4, dead code (knowledge/hfs/rules.yaml R25, both profiles, errors in every gate):
+ * HFS check 4, dead code (contexts/hfs/rule R25, both profiles, errors in every gate):
  *   HFS_UNUSED_EXPORT  an export of an owner's public entry that no production file outside the owner imports is dead.
  *   HFS_UNUSED_FILE    a production source file that no root reaches is dead. Roots: the files an app slot requires
  *                      (main.ts, app.module.ts), every route file (slot tier `route`), the public entry of every package,
@@ -31,7 +31,7 @@
  * Inject*() token or a param type the entry exports, and the world wires the same capabilities the apps do. An integration
  * spec (slot be.tests.integration, `src/tests/integration/<capability>/*.integration-spec.ts`) counts as a consumer of exactly one
  * owner: the integration (slot be.integrations, `src/modules/integrations/<provider>/`) whose provider folder is its capability
- * folder, because R112 makes that spec register the integration module and reference its ErrorCode enum. Specs of any other kind,
+ * folder, because that spec registers the integration module and references its ErrorCode enum. Specs of any other kind,
  * an integration spec importing another owner, and e2e specs still do not count. A consumer inside the owner is
  * skipped like any inside consumer.
  */
@@ -249,7 +249,7 @@ function deadFiles(graph: HfsGraph, config: ArchitectureConfig, context: CheckCo
 /** The unit spec of a webhook, gateway, subscription or SSE controller door: a door has no service of its own, so its spec is the only unit spec of its kind. */
 const DOOR_SPEC = /^src\/features\/(?:webhooks|realtime)\/.+\.(?:webhook|gateway|subscription|controller)\.spec\.ts$/u;
 const BUILDER_CONSUMER = /^src\/tests\/fixtures\/builders\/.+\.builder\.ts$/u;
-/** The test world slots (knowledge/hfs/slots.yaml): their files wire the real capabilities of the e2e run. */
+/** The test world slots (contexts/hfs/slot): their files wire the real capabilities of the e2e run. */
 const WORLD_SLOTS = new Set(['be.tests.world', 'be.tests.world.kit']);
 
 /** Whether `rel` is a test file that counts as a consumer of any owner: a unit role spec, a fixture builder, a world file. */
@@ -262,7 +262,7 @@ function testConsumer(graph: HfsGraph, rel: string): boolean {
   const classified = graph.resolver.classifyPath(rel);
   return classified.slot !== undefined && WORLD_SLOTS.has(classified.slot) && classified.status !== 'forbidden' && /\.tsx?$/u.test(rel);
 }
-/** The slot of integration specs and the slot of the integrations they pair with by folder (knowledge/hfs/slots.yaml). */
+/** The slot of integration specs and the slot of the integrations they pair with by folder (contexts/hfs/slot). */
 const INTEGRATION_SPEC_SLOT = 'be.tests.integration';
 const INTEGRATION_SLOT = 'be.integrations';
 
@@ -388,6 +388,12 @@ const addSiblingEntryUses = (context: DeadAnalysis, publicEntry: string, declare
   }
 };
 
+/**
+ * Names a shipped capability exports for a rule to send code to, before any code does: `input-bounded` (R42) asks a free-form object for `MaxJsonBytes`
+ * of platform/graphql, so an app that has no such field yet still carries it (templates/be/platform/graphql).
+ */
+const STANDARD_EXPORTS: ReadonlyArray<{ root: string; name: string }> = [{ root: 'modules/platform/graphql', name: 'MaxJsonBytes' }];
+
 /** The unused-export violations and the export count of one public entry of an owner (`declared`: its slot's extra entries). */
 const publicEntryExports = (context: DeadAnalysis, key: string, owner: OwnerRoot, publicEntry: string, declared: Set<string>) => {
   const entryFile = context.graph.files.get(publicEntry);
@@ -397,7 +403,7 @@ const publicEntryExports = (context: DeadAnalysis, key: string, owner: OwnerRoot
   addReexportedUses(context, key, publicEntry, used);
   if (declared.has(publicEntry)) addSiblingEntryUses(context, publicEntry, declared, used);
   const violations = [...names]
-    .filter(([name]) => !(used.all || used.names.has(name)))
+    .filter(([name]) => !(used.all || used.names.has(name) || STANDARD_EXPORTS.some((standard) => standard.name === name && owner.root.endsWith(standard.root))))
     .map(([name, line]) => unusedExportViolation(publicEntry, name, line, owner));
   return { violations, exports: names.size };
 };

@@ -3,11 +3,11 @@ import type { DatabaseScope } from "../runtime/scripts/hfs/databases.mjs";
 import { nextMigrationStamp } from "./migration-stamp.mjs";
 import fs from "node:fs";
 import path from "node:path";
-import { render, TEMPLATES_DIR } from "../sync/index.mjs";
+import { render, TEMPLATES_DIR } from "../managed/index.mjs";
 import { ScaffoldError, pascalOf } from "./service.mjs";
 import { filesBelow } from "./package-exports.mjs";
 import { jsonText } from "./app.mjs";
-import { byCodeUnit } from "../report/order.mjs";
+import { byCodeUnit } from "../lint/order.mjs";
 import { withSqlIdentifierError } from "./add-database.mjs";
 
 /** The values the inbox templates fill; the processing owner is named by `service` and `serviceModule`. */
@@ -175,7 +175,7 @@ const eventFiles = (root: string, provider: string, values: Readonly<Record<stri
   return { planned, patches };
 };
 
-/** The entity file (BE-PERSISTENCE-3), where the provider inbox's `<provider>InboxEntities` is spread once into the `<NAME>_ENTITIES` of its database. */
+/** The entity file (contexts/code/be/persistence/registry.yaml), where the provider inbox's `<provider>InboxEntities` is spread once into the `<NAME>_ENTITIES` of its database. */
 const ENTITIES_FILE = ["be", "src", "modules", "platform", "database", "entities.ts"];
 
 /** entities.ts with the receipt entity list imported from the provider inbox barrel and spread into the entity list of `database`. */

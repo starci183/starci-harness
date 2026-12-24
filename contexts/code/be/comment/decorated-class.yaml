@@ -1,0 +1,6 @@
+ask: Where does the docblock of a decorated class stand?
+rows:
+  - { when: a class, then: between its decorators and `export class` }
+  - { when: a method, then: above its decorators }
+why: An editor attaches a block to the declaration it precedes, so it shows wherever the class is used.
+held: [ "require-export-jsdoc: R89" ]

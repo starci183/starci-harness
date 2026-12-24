@@ -1,0 +1,7 @@
+ask: May I install a browser or run Docker by hand?
+answer: "No browser and no image by hand. A look in a browser is a short Playwright script the harness runs in the image `lane/data/uat` pins; the package stays inside that image, never in the
+  product. An image and a compose stack go through the harness, which books their memory."
+rows:
+  - { when: "a container that lives for one command", then: "`docker run --rm`, as `machine/computer/throwaway-container` says" }
+held: [review]
+see: [lane/check/browser-walk, every-task/commands]

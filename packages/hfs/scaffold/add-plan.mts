@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createSlotResolver, loadSlotManifest, readRepoDeclaration, ruleParams } from '../runtime/scripts/hfs/slots.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { TEMPLATES_DIR } from '../sync/index.mjs';
+import { TEMPLATES_DIR } from '../managed/index.mjs';
 import { ScaffoldError, pascalOf } from './service.mjs';
 import { refuseOutsideSlots, refuseUntemplatedAdapter } from './scaffold-gate.mjs';
 import { selectWebhookEntries } from './add-webhook-inbox.mjs';
@@ -283,7 +283,7 @@ export function planKind(context: AddContext): { values: Record<string, string>,
   const values = Object.assign({}, ...specs.map(([each, eachSpec]) => variablesOf({ spec: eachSpec, noun: each, name, options })), variablesOf({ spec, noun, name, options }));
   const timestamp = now();
   const stampOf = (value: number) => new Date(value).toISOString().replace(/\D/g, '').slice(0, 14);
-  const withStamp = { ...values, epochMs13: String(timestamp).padStart(13, '0').slice(0, 13), stamp: stampOf(timestamp), nextStamp: stampOf(timestamp + 1000) };
+  const withStamp = { ...values, stamp: stampOf(timestamp), nextStamp: stampOf(timestamp + 1000) };
   const forms = formsOf(withStamp);
   const beRoot = path.join(context.repoRoot, 'be');
   const planned: PlannedFile[] = [];

@@ -1,0 +1,5 @@
+ask: "May I edit or delete a check record?"
+answer: >-
+  Never. A record is a function of what was read, and a changed one turns the run red. A conflict in the folder resolves itself: records merge as a
+  union of lines, the reader takes the line whose hash fits, and the next run writes one.
+held: [HFS_CHECK_CACHE_FORGED, HARNESS_CHECK_CACHE_FORGED]

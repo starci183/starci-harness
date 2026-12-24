@@ -1,0 +1,4 @@
+ask: Which files of a drawn picture are committed?
+answer: >-
+  The `.webp` (at most twice the largest of the shot's `sizes`, under 2 MiB) with its prompt file. The large PNG beside it is for your eyes and is
+  not committed. Both steps use the app's own `sharp`; an app without it is told before anything is drawn.

@@ -1,0 +1,10 @@
+ask: "May blocks side by side at one level have headings of different sizes?"
+answer: "Blocks of one level draw their heading, and each role of their lines, in one size and weight."
+data:
+  role: root
+  measure:
+    kind: uniform
+    select: ':is(:is(h2, h3, h4).starci-core-section-title, [data-component="Heading"][data-scale="standard"]:is([data-level="2"], [data-level="3"]))'
+    metric: [ font-size, font-weight ]
+    op: "="
+  owner: grammar/rule/type/type.level

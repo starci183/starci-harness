@@ -1,0 +1,2 @@
+ask: "What if a sync says the lockfile installs a package nowhere?"
+answer: "The lockfile is mended in a lane; no reinstall helps, since every `npm ci` of it gives the same tree."

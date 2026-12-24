@@ -1,0 +1,8 @@
+ask: What does DB_RLS_REQUIRED require?
+answer: Every table in an exposed schema enables row level security in its creating migration, and policies are named, never tautological for writes, and never grant `service_role`.
+data:
+  code: "DB_RLS_REQUIRED"
+  failureCodes: ["DB_RLS_REQUIRED", "DB_DYNAMIC_DDL", "DB_POLICY_SHAPE"]
+  enforcers:
+    - {kind: hfs, id: db-rls, at: scripts/hfs/rules/database.mjs}
+  covers: repo/db-rls-required

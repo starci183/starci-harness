@@ -1,0 +1,3 @@
+ask: How does a Calendar show a day that cannot be picked?
+answer: The day stays, disabled, and says why (`unavailableReason`) on hover and to a screen reader. A taken time is a disabled option of the `Select`
+  of times, with its `disabledReason`.

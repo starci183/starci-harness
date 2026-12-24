@@ -1,0 +1,12 @@
+ask: When do logs go to Loki, and can that hurt the service?
+answer: When `LOKI_URL` is set; on a server the stack sets the `LOKI_*` keys of each `monitoring.logPush` service and stops collecting its stdout, so
+  each line arrives once. A local run leaves it unset.
+rows:
+  - when: a batch cannot be sent
+    then: it is dropped, never queued again; the service goes on, and stderr says `platform.logging.loki.unreachable` at most once a minute
+  - { when: lines pile up, then: at most 10 000 are held; newer ones are dropped and counted }
+  - { when: the labels of a stream, then: "`stack`, `app`, `env`, `service`, `level` and `event`; ids stay in the line" }
+  - { when: Loki stands behind a door, then: "`LOKI_BASIC_AUTH`, sealed, or `LOKI_BASIC_AUTH_FILE`, and `LOKI_TENANT`" }
+why: A push that could block or crash the service would make logging the outage.
+held: [ "log-push: R40, an environment with `monitoring.logPush` whose back end has no `winston-loki`" ]
+see: [ machine/monitoring/opt-in, machine/monitoring/log-push ]

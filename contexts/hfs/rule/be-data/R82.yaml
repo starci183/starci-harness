@@ -1,0 +1,8 @@
+ask: What does BE_TRANSACTION_EXTERNAL_CALL require?
+answer: No transaction spans an external call; it commits first or writes an outbox message inside the transaction.
+data:
+  code: "BE_TRANSACTION_EXTERNAL_CALL"
+  failureCodes: ["BE_TRANSACTION_EXTERNAL_CALL"]
+  enforcers:
+    - {kind: eslint-be, id: no-external-call-in-transaction}
+  covers: code/be-transaction-external-call

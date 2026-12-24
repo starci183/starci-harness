@@ -1,0 +1,7 @@
+ask: How is a quality service's connection written?
+answer: >-
+  In `application-stacks.yaml`, under `services`: provider, mode, project keys, public URLs. A private URL is `host.fromCredential` (a sealed URL key); username and
+  password each a credential reference with `key` and `custody: {repository, path}`, the path the actual sealed member; no plaintext twin. A private
+  endpoint's CI copy has its own `ci.secrets` link selected by `ci.hostVar`, read from secrets; a public one reads variables. A missing
+  endpoint fails before the scanner starts.
+held: [review]

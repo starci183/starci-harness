@@ -1,0 +1,6 @@
+ask: Which type roles does long prose take?
+answer: >-
+  `reading.title` and `reading.body`, for a lesson or an article that somebody reads through; `Markdown kind="article"` draws both. Never the
+  console's own copy. An article whose parts have titles is one piece of reading: its text keeps the reading size in every part, and the heading of a
+  part is one step above it.
+held: [DNA-COMMON-TYPE-LEAD-PAGE-ONLY, DNA-COMMON-MARKDOWN-ARTICLE-READING-SCALE]

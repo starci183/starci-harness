@@ -1,0 +1,10 @@
+ask: What does harness slot cli.entry hold?
+data:
+  order: 510
+  path: "cli/src/{main.ts,registry.ts}"
+  presence: required
+  requires:
+    - cli/src/main.ts
+    - cli/src/registry.ts
+  holds: the entry point and the registry, the only place verb types are erased
+  rule: harness/cli/group

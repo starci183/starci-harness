@@ -6,16 +6,13 @@ import { skillRoot } from '../runtime/engine/runtime-root.mjs';
 import { readWhy, type CheckFinding, type RepositoryResult } from '../runtime/scripts/hfs/check.mjs';
 import { summarize, withWhy } from '../runtime/scripts/hfs/check-results.mjs';
 import { withLandedMigrationsKnown } from '../runtime/scripts/hfs/rules/database-landed.mjs';
-import type { MachineFn } from '../runtime/scripts/hfs/check.mjs';
-import type { Presets } from '../sync/index.mjs';
-import type { Prettier } from '../sync/format.mjs';
-import { buildPackages, builtPackagesOf } from './built-packages.mjs';
-import { runCodegen } from './codegen.mjs';
+import type { Presets } from '../managed/index.mjs';
+import type { Prettier } from '../managed/format.mjs';
 import { runDbFamily } from './db-family.mjs';
 import { runFormatFamily } from './format-family.mjs';
-import { runStructurePass, type PassResult } from './hfs-family.mjs';
-import type { ParityRun } from './parity-family.mjs';
-import { toolCacheDir } from './run-log.mjs';
+import { analyseStructure, type PassInput, type PassResult, type StructureAnalyses } from './hfs-family.mjs';
+import { unmadeOf, type Prepared } from './prepare.mjs';
+import { judgeStructureApart } from './structure-judge.mjs';
 import { runWiringFamily } from './wiring-family.mjs';
 import { FAMILIES, type CheckSession, type FamilyId, type FamilyReport } from './types.mjs';
 
@@ -35,13 +32,10 @@ export interface AppRunInput {
   readonly only?: readonly string[] | undefined;
   /** The ref the baseline database rules compare with, when the caller names one. */
   readonly base?: string | undefined;
-  /** The governed command port of the step: with it the structure step generates the app's wire types first (see `runStructureStep`). */
-  readonly parity?: ParityRun | undefined;
-  readonly env?: NodeJS.ProcessEnv | undefined;
+  /** What the `prepare` step generated and built. */
+  readonly prepared?: Prepared | undefined;
   /** False at the fast level: the structure step runs without the heavy hfs parts (gate-cost.mts HEAVY_HFS_PARTS). Default true. */
   readonly heavy?: boolean | undefined;
-  /** A seam for specs: the architecture machine of the structure pass. */
-  readonly machine?: MachineFn | undefined;
   readonly nativeLint?: ReadonlyMap<string, ReadonlySet<string>> | undefined;
 }
 
@@ -64,34 +58,26 @@ const emptyResult = (repoRoot: string, tracked: number): RepositoryResult => ({
   machine: { status: 'skipped', reason: 'the structure family was not selected' },
 });
 
+const passInput = (input: AppRunInput): PassInput => ({
+  repoRoot: input.repoRoot, harness: input.harness, presets: input.presets, tracked: input.tracked, hfs: input.selected.has('hfs'), secrets: input.selected.has('secrets'),
+  execute: input.execute, heavy: input.heavy, unmade: unmadeOf(input.prepared),
+});
+
 /**
- * The structure step (`hfs`, and `secrets`, which the same pass finds). The hfs rules judge generated output that is gitignored (FE_WIRE_GENERATED, R52: the GraphQL
- * wire types and their `.schema-sha256` stamp), yet the graph runs this step before `types`, which generates it: on a fresh worktree the first check was red for a
- * tree whose code was right. So the app's declared `codegen` runs first whenever its stamp is stale or an output is absent (`runCodegen` skips it otherwise, and the
- * `types` step then finds its stamp fresh and skips it too). The rule still judges the real disk afterwards; a generation that fails is left to the `types` step, which
- * reports it as TYPES_CODEGEN_FAILED, and the rule reports the absence it leaves.
- *
- * The workspace packages a side reads through a build output are built next, the same builds the `types` step runs (built-packages.mts, skipped while their stamp
- * holds): the architecture machine resolves the types of what it judges, and against a missing or stale `dist` it proves fewer contracts, so a run before the
- * builds (a warm round on a fresh tree) and a run after them wrote two records under one key. Built first, the record is a function of the tracked tree. A build
- * that fails (or a failed codegen) is left to the `types` step to report, and the whole-program steps of this run write no record (`unbuilt`).
+ * The analyses of the structure step, in children of their own. They run after `prepare`: the architecture machine resolves the types of what it judges, and against a missing or
+ * stale `dist` or `__generated__` it proves fewer contracts, so its record would not be a function of the tracked tree. When `prepare` could not make
+ * one, no analysis is computed (`unmade`).
  */
-export async function runStructureStep(input: AppRunInput, parts: AppPassParts): Promise<void> {
-  const { selected } = input;
-  let unbuilt = false;
-  if (input.parity !== undefined && selected.has('hfs')) {
-    const env = input.env ?? process.env;
-    const generated = await runCodegen({ session: input.session, repoRoot: input.repoRoot, toolCacheDir: toolCacheDir(input.repoRoot, env), env, run: input.parity });
-    const built = builtPackagesOf(input.repoRoot, input.tracked);
-    if (generated.state === 'failed') unbuilt = true;
-    else if (built.length > 0) unbuilt = (await buildPackages({ session: input.session, repoRoot: input.repoRoot, built, toolCacheDir: toolCacheDir(input.repoRoot, env), env, run: input.parity })).failed.length > 0;
-  }
-  parts.pass = await runStructurePass(input.session, { repoRoot: input.repoRoot, harness: input.harness, presets: input.presets, tracked: input.tracked, hfs: selected.has('hfs'), secrets: selected.has('secrets'), execute: input.execute, machine: input.machine, nativeLint: input.nativeLint, unbuilt, heavy: input.heavy !== false });
+export const runAnalysesStep = (input: AppRunInput): Promise<StructureAnalyses> => analyseStructure(input.session, passInput(input));
+
+/** The structure step (`hfs`, and `secrets`, which the same pass finds): the rules over the tree with the answers of the analyses, in a child of their own. They judge generated output on the real disk (FE_WIRE_GENERATED, R52), so they too read what `prepare` made. */
+export async function runStructureStep(input: AppRunInput, analyses: StructureAnalyses, parts: AppPassParts): Promise<void> {
+  parts.pass = await judgeStructureApart(input.session, { ...passInput(input), nativeLint: input.nativeLint }, analyses);
 }
 
 /** The format step. */
 export async function runFormatStep(input: AppRunInput, parts: AppPassParts): Promise<void> {
-  parts.format = (await runFormatFamily(input.session, { files: input.only ?? input.tracked, prettier: input.prettier })).findings;
+  parts.format = (await runFormatFamily(input.session, { files: input.only ?? input.tracked, prettier: input.prettier, execute: input.execute })).findings;
 }
 
 /** The db step. */

@@ -3,7 +3,7 @@ import test from "node:test"
 import { defineI18n } from "./config.ts"
 import { createI18nNavigation } from "./navigation.ts"
 
-test("FE-I18N-4: the navigation of the app's routing offers the locale-aware link, redirect, pathname and router", () => {
+test("contexts/code/fe/i18n/navigation.yaml: the navigation of the app's routing offers the locale-aware link, redirect, pathname and router", () => {
     const navigation = createI18nNavigation(defineI18n({ locales: ["vi", "en"], defaultLocale: "vi", timeZone: "UTC" }))
     assert.equal(typeof navigation.Link, "object")
     assert.equal(typeof navigation.redirect, "function")

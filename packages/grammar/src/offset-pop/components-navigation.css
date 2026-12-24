@@ -51,6 +51,7 @@
     /* The current step is a pink fill, so its number is ink. */
 }
 @layer starci-grammar-lock-offset-pop {
+    /* @grammar-owner: Link */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Link"] {
         color: var(--foreground) !important;
         font-weight: var(--grammar-weight-bold) !important;
@@ -126,10 +127,12 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-label {
         color: var(--foreground) !important;
     }
+    /* @grammar-owner: TopBar */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TopBar"] {
         border-block-end: var(--offset-pop-outline-width) solid var(--foreground) !important;
         background: var(--background) !important;
     }
+    /* @grammar-owner: PageHeader */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PageHeader"]:not([data-grammar-page-header-chrome="document"]) {
         border-block-end-color: var(--foreground) !important;
     }
@@ -151,6 +154,7 @@
         background: var(--accent) !important;
         color: var(--accent-foreground) !important;
     }
+    /* @grammar-owner: Footer */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Footer"] {
         border-block-start: var(--offset-pop-outline-width) solid var(--foreground) !important;
     }
@@ -158,6 +162,7 @@
         font-weight: var(--grammar-weight-black) !important;
         letter-spacing: var(--grammar-tracking-snug) !important;
     }
+    /* @grammar-owner: Avatar */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"]:not([data-grammar-skeleton="true"]) {
         border: var(--offset-pop-outline-width) solid var(--foreground) !important;
     }
@@ -215,7 +220,7 @@
 }
 
 /*
- * BottomNav, the family's own bar (owner 2026-12-22): a white band closed by a thick ink line, ink glyphs over heavy names, and the current place a pink sticker standing
+ * BottomNav, the family's own bar: a white band closed by a thick ink line, ink glyphs over heavy names, and the current place a pink sticker standing
  * half out above the line. The shell's slot reaches `--offset-pop-bar-rise` above the line and is clear there, so what measures the bar counts the sticker, and the
  * content keeps the same step at its end: the sticker never covers the last action.
  */
@@ -233,6 +238,7 @@
     @media (max-width: 47.999rem) {
         .grammar-common-root[data-grammar-family="offset-pop"]:has(.starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav) { --starci-core-bottom-bar-room: calc(var(--offset-pop-bar-size) + var(--offset-pop-bar-rise) + env(safe-area-inset-bottom, 0px)) !important; }
 
+        /* @grammar-owner: WorkspaceShell */
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-workspace-shell-compact-navigation:has(> .starci-core-bottom-nav) {
             box-sizing: border-box !important;
             min-block-size: var(--starci-core-bottom-bar-room) !important;
@@ -287,7 +293,7 @@
 
     /*
      * The sticker. It takes the room of a plain glyph (its extra height is given back in margins) and is lifted by `translate`, so nothing in the bar moves. Only a place
-     * that BECOMES current springs up (a transition, TOON-3): a page that opens on it shows it standing.
+     * that BECOMES current springs up (a transition, contexts/grammar/offset-pop/why/motion.own): a page that opens on it shows it standing.
      */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-glyph {
         box-sizing: border-box !important;
@@ -303,7 +309,7 @@
         translate: 0 calc(-1 * var(--offset-pop-bar-lift)) !important;
         transition: translate var(--offset-pop-beat) var(--offset-pop-ease-pop), rotate var(--offset-pop-beat) var(--offset-pop-ease-pop), box-shadow var(--offset-pop-fast) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-glyph > .starci-core-icon { width: 1.875rem !important; height: 1.875rem !important; color: inherit !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-glyph > .starci-core-icon { width: 1.875rem !important; height: 1.875rem !important; }
 
     /* A press pushes the sticker onto its shadow, a plain glyph down by the same step. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-pressed="true"] .starci-core-bottom-nav-glyph { translate: 0 var(--offset-pop-shadow-x) !important; }
@@ -320,7 +326,7 @@
         outline-offset: var(--grammar-identity-gap) !important;
     }
 
-    /* The count stands straight on the sticker's corner (TOON-6) and inside its place. */
+    /* The count stands straight on the sticker's corner (contexts/grammar/offset-pop/why/turn) and inside its place. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-badge {
         inset-block-start: calc(-1 * var(--grammar-inline-gap)) !important;
         inset-inline: calc(100% - 1.25rem) auto !important;

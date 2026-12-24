@@ -1,0 +1,8 @@
+ask: How is .starcistacks laid out?
+answer: >-
+  `application-stacks.yaml` at its root, then `<env>/<stack>/{infra,runtime,secrets,seeds,README.md,environment.json}`; the exact tree is the slot
+  `app.starcistacks`. An environment folder holds stack folders only: `infra`, `runtime`, `secrets`, `seeds` or a file directly under it is the old
+  one-level layout, refused (`STACKS_LEGACY_LAYOUT`) and read by nothing.
+why: Two axes keep a safety level from being confused with a product, and one root keeps one manifest, one custody and one runbook per unit.
+held: [R10]
+paths: ['.starcistacks/**']

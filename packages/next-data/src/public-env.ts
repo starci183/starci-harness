@@ -1,6 +1,6 @@
 /**
- * The runtime public config of a Next.js front end: ONE image per sha, configured per environment when it starts (owner, 2026-11-21: "1 ảnh chỉnh
- * theo môi trường chứ?"). Next inlines every `process.env.NEXT_PUBLIC_*` read at build time, so a public URL read that way is frozen into the image.
+ * The runtime public config of a Next.js front end: ONE image per sha, configured per environment when it starts.
+ * Next inlines every `process.env.NEXT_PUBLIC_*` read at build time, so a public URL read that way is frozen into the image.
  * Here the server renders an explicit allowlist of public keys from its runtime environment into `window.__ENV` (an inline script), and the client
  * reads them through one `publicEnv(key)`. Only keys named `NEXT_PUBLIC_*` may be allowlisted: a secret never has that name, and the allowlist is the
  * only way a value reaches the page.

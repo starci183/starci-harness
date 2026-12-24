@@ -90,7 +90,7 @@ export type TextareaProps = NoChildren & FieldControlProps & {
      */
     readonly rows?: number
     /**
-     * Initial unresolved content (knowledge STATE-8), with skeleton parity: the ready anatomy at the same props (label,
+     * Initial unresolved content (contexts/ui/state/loading-and-failed.yaml), with skeleton parity: the ready anatomy at the same props (label,
      * description, control box, options) inside an inert, `aria-busy` scope, its control box painted as a Skeleton and its
      * value or mark not drawn, so the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
@@ -158,7 +158,7 @@ export const filterMentionOptions = (options: ReadonlyArray<TextareaMentionOptio
  */
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const TextareaInner = ({ isLoading = false, ...props }: TextareaProps) => isLoading
@@ -273,7 +273,6 @@ const TextareaControl = ({
         <HeroTextField
             data-tier="branch"
             data-component="Textarea"
-            data-contract="A11Y-1 FEEDBACK-1 STATE-1"
             {...(inComposer ? { "data-grammar-in-composer": "" } : {})}
             className="starci-core-field starci-core-textarea"
             fullWidth
@@ -405,7 +404,7 @@ const TextareaControl = ({
 }
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 export const Textarea = withRegionLoading(TextareaInner)

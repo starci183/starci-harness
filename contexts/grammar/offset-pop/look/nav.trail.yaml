@@ -1,0 +1,2 @@
+ask: How is the current page marked in breadcrumbs and in `Pagination`?
+answer: The current breadcrumb is an outlined blush pill; the current page of `Pagination` is a solid pink key with the hard shadow.

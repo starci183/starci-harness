@@ -1,0 +1,23 @@
+ask: What does harness slot never.package-js hold?
+data:
+  order: 140
+  path:
+    - "packages/<name>/**/*.{js,mjs,cjs,jsx}"
+    - "packages/<name>/*.{d.ts,d.cts}"
+  except:
+    # spec fixtures: test data a spec reads or imports (an imported module has a hand-written .d.mts beside it)
+    - "packages/*/src/fixtures/**"
+    # app code a package renders into a product repository
+    - "packages/*/templates/**"
+    # the vendored yaml bundle
+    - "packages/*/runtime/engine/yaml.mjs"
+    # the reader of the hfs truths, which the CLI loads from a checkout before any package is built
+    - "packages/hfs/runtime/engine/hfs-source.mjs"
+    # generated modules
+    - "packages/**/*.generated.*"
+    # the runtime files the two app canons own (the slot packages.lint-runtime lists each file)
+    - "packages/{eslint-canon-be,eslint-canon-fe}/runtime/scripts/{api/git/recorded-lines,hfs/project-graph,hfs/project-rule,lib/jsdoc,lib/line-count,lib/sonar-syntax-rules,lib/sonar-way}.mjs"
+    - "packages/eslint-canon-fe/runtime/scripts/lib/next-contract.mjs"
+  presence: forbidden
+  holds: hand-written JavaScript or hand-written declarations in a package; a package is TypeScript in src/ built to dist/
+  rule: every package is TypeScript source built to JavaScript

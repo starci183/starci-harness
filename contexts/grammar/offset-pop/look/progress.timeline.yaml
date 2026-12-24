@@ -1,0 +1,10 @@
+ask: How does an entry of a `Timeline` show its state?
+answer: By a stamp of its own shape, the stamps joined by footprints; there is no pawn. An entry that needs the reader stands in a speech bubble.
+rows:
+  - { when: done, then: a tick }
+  - { when: error, then: a burst with a cross }
+  - { when: running, then: an hourglass in a turning ring }
+  - { when: waiting, then: a pause sign }
+  - { when: skipped, then: "a skip sign, its edge dashed" }
+  - { when: not run, then: a dashed ring }
+see: [list-table.choose.role]

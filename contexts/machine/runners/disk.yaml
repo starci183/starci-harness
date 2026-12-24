@@ -1,0 +1,5 @@
+ask: Where do runner jobs write?
+answer: >-
+  In their own ext4 image (`/var/lib/starci-runner/home.img`), sized `count x repos x diskPerJob + keepDisk`, grown, never shrunk, so a full disk
+  stops a job, not an app. A weekly timer prunes that rootless Docker only (`runner.prune`).
+held: [review]

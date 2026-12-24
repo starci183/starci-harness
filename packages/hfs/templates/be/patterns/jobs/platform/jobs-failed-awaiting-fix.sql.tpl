@@ -1,5 +1,5 @@
 -- jobs-failed-awaiting-fix: forward-only. A job a retry cannot fix parks as failed_awaiting_fix with its class, the build it ran
--- under and its one alert, and is resumed at a new build, by the sweep or on demand (contexts/code/be/resilience.md BE-RESILIENCE-2).
+-- under and its one alert, and is resumed at a new build, by the sweep or on demand (contexts/code/be/jobs/hand-back.yaml).
 -- Expand only: widen the status, add nullable columns and a defaulted counter, replace the claim so it takes a parked row again.
 
 alter table public.jobs alter column status type varchar(32);
@@ -24,7 +24,7 @@ as $$
     returning j.id, j.kind, j.fencing_token, j.current_step, j.payload
 $$;
 
--- Park, resume and list (BE-RESILIENCE-2). A failure a retry cannot fix parks the job as failed_awaiting_fix under the build that
+-- Park, resume and list (contexts/code/be/jobs/hand-back.yaml). A failure a retry cannot fix parks the job as failed_awaiting_fix under the build that
 -- ran it; job_park answers whether its one alert is still due. job_resume marks the parked jobs it selects (one by id, those of an
 -- earlier build, or every one for the sweep, which keeps the alert raised) and answers each with its next resume number, so the
 -- caller hands it back under `<job_key>:r<n>`; the claim takes a failed_awaiting_fix row again like a failed one.

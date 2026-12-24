@@ -1,0 +1,4 @@
+ask: Who picks the shape of a RadioGroup?
+answer: "The Grammar, from what its options say: a colour, a preview, a price, a sentence, a logo, or a few short labels. An app may ask for plain
+  text or rows, nothing else."
+see: [ grammar/rule/choose/option.logo ]

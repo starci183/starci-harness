@@ -1,0 +1,11 @@
+ask: "Where in the DOM must an open overlay stand?"
+answer: "Every open overlay renders inside the grammar root."
+data:
+  role: [ dialog, menu, select, vault ]
+  measure:
+    kind: count
+    select: 'document
+      :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[role="tooltip"]):not(.grammar-common-root[data-grammar-family] *)'
+    op: "="
+    value: 0
+  owner: grammar/rule/root/root.overlay

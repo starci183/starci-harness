@@ -1,0 +1,5 @@
+ask: What proves a projection?
+answer: "Tests titled `projection/<scenario>: ...` for each scenario of `ruleParams.be.patternScenarios`: the same recompute twice leaves one
+  identical row, and dropping the table and replaying the events gives the same rows."
+why: A repeat that changes nothing and a full replay are what make a read model safe to run.
+held: [ "proof-lane: R155" ]

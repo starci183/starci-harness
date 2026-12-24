@@ -1,0 +1,3 @@
+ask: Which size does text take in a table cell or a list row?
+answer: That of body copy, or the small one for a small name. A figure or a heading there is a heading drawn in a list.
+held: [starci-grammar/table-cell-type, 'check:type']

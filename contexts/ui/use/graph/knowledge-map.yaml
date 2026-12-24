@@ -1,0 +1,19 @@
+ask: What does a `KnowledgeMap` draw?
+answer: 'What an app knows: clusters with names, an item sized by its weight, a line to the item it came from (`sourceId`) and one for each pair of `links`. A learning
+  roadmap is the same map: the clusters are the parts of a course, the items its lessons, a `directed` link a `requires` edge read "`from` before `to`".'
+data:
+  lang: tsx
+  code: |
+    <KnowledgeMap
+        label="Topics"
+        clusters={[{ id: "api", name: "API reference" }, { id: "guides", name: "Guides" }]}
+        items={[
+            { id: "auth", name: "Authentication", kind: "document", clusterId: "api", weight: 70 },
+            { id: "keys", name: "Keys go in a header", kind: "fact", clusterId: "api", weight: 38, sourceId: "auth" },
+        ]}
+        zoomLabels={{ zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit to view" }}
+        kindLabels={{ document: "Page", fact: "Detail" }}
+        weightLabel={(n) => `${n} visits`}
+        onOpen={open}
+    />
+held: [types]

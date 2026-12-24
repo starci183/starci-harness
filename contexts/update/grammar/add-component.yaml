@@ -1,0 +1,16 @@
+ask: What do I do when I add a component to the Grammar?
+answer: A component enters the Grammar only when nothing there can do its job.
+paths: [packages/grammar/src/common/registry.tsx]
+do:
+  - Answer `grammar/rule/change/component.need` in the change's description. No answers, no component.
+  - Take the first step of `grammar/rule/change/component.choose.step` that holds.
+  - Draw it for the owner before it is built; a new component is a matter of taste (`grammar/rule/change/finding.choose.authority`).
+  - State its job in one sentence with no "and". A mode that changes what the thing is makes it two components, or one frame with a typed `kind`.
+  - Name it as a UI role in English (`CheckList`, `PaneGrid`), as `grammar/rule/contract/contract.names` says. The vendor's name stays when it has one.
+  - Choose its tier (`grammar/rule/change/tier.choose.component`) and ship all of `grammar/rule/change/component.parts` in one change.
+never:
+  - one to close an item, or a second one beside what it overlaps
+held:
+  - "R26: a wrong tier stamp or import"
+  - "check:loading: a component with no loading form"
+  - review

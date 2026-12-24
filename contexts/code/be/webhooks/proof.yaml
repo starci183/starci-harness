@@ -1,0 +1,8 @@
+ask: What proves a webhook?
+answer: "Integration specs titled `webhooks/<scenario>: ...`, one for each scenario of `ruleParams.be.patternScenarios`, against a fake that signs as
+  the provider documents: a bad signature is refused, a replay is refused, an accepted delivery publishes once."
+rows:
+  - { when: the spec of the door, then: "verify first, then the intake, with a double of the intake" }
+  - { when: one method verifies and records, then: its service spec proves the refusal }
+why: The door has no logic; the risk is the raw body, the headers, the real scheme and the transaction behind it.
+held: [ "proof-lane: R155" ]

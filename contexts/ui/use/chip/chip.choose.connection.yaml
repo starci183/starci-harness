@@ -1,0 +1,9 @@
+ask: How does a live feed show its own state?
+answer: By what the feed itself knows, never a server fact the page makes up.
+rows:
+- {row: receiving, when: events arrive, then: '`Badge isDot isLive tone="success"`'}
+- row: retrying
+  when: the link broke and a retry runs
+  then: '`Badge isDot isLive tone="warning"`, with figures that are no longer true hidden (a time remaining)'
+- {row: down, when: no retry runs, then: '`Badge isDot tone="danger"`, not live, with the action that restores it beside it'}
+held: [review]

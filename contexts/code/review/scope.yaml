@@ -1,0 +1,5 @@
+ask: What does a review judge in app code?
+answer: >-
+  Only what no rule decides. The machine-decidable part of each concern (tier direction, composition, public surface, data boundary, configuration)
+  is a rule of `hfs/rule` and its topic; a review never re-judges it or waives a missing check. A finding cites the obligation it fails.
+held: ["review"]

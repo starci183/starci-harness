@@ -1,0 +1,6 @@
+ask: Which folder does a command lie in?
+answer: "`command/<group>/`, the first word of its name: `starci npm ci` in `command/npm/`. Files lie directly in it, no folder below. A command of one word without a group is `command/<word>.ts`."
+held:
+  - "starci check shape: the slot `never.cli-group` lists the groups"
+  - "cli/src/command/check/registry.test.ts: each command against the file that defines it"
+see: [harness/cli/structure-change]

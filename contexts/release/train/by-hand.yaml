@@ -1,0 +1,6 @@
+ask: "How is an app released when the watcher cannot do it?"
+answer: >-
+  By hand, from a worktree of the released commit, never from the dev checkout, so that `dev` goes on. Every row of the release runs on a clean
+  `HEAD` before the record and the tag are written; `main` and the tag are pushed through the push hook, never by force.
+held: [RELEASE_TREE_DIRTY, review]
+see: [release/train/cut]

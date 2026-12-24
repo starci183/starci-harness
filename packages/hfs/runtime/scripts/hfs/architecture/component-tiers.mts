@@ -8,7 +8,7 @@ import type { ArchitectureViolation, CheckInput } from './hfs-graph.mjs';
  *
  *   FE_GRAMMAR_TIER_DIRECTION  a grammar component imports a tier above it (the ladder leaf, branch, composite, frame: a tier imports
  *                           nothing above itself), type-only imports included, through a shared untiered module as well;
- *                           `tiers.grammar` of knowledge/hfs/slots.yaml is the matrix
+ *                           `tiers.grammar` of contexts/hfs/slot is the matrix
  *   FE_GRAMMAR_TIER_STAMP      a `data-tier` stamp names a tier other than the folder the file sits in (`atom`, `primitive` and
  *                           `composition` are not tiers)
  *   FE_TIER_DIRECTION       (layers) a component imports a layer at or above its own: blocks, frames, composites, branches, leaves

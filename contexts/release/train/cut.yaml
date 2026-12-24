@@ -1,0 +1,6 @@
+ask: "From which commit is a release cut?"
+answer: >-
+  From the tip of `dev`. The cut first runs the check until the cache is warm, commits those records and pushes them to `dev`, so the released
+  commit is on `dev` and its rows write nothing.
+why: A record written after the tag would belong to no release.
+held: ["RELEASE_CACHE_WARM: other work, a red check, or `dev` moved", RELEASE_TREE_DIRTY]

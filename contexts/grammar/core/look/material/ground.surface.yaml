@@ -1,0 +1,5 @@
+ask: How is a group that gets a surface drawn?
+answer: >-
+  White and raised, `--surface` with `--surface-shadow`: a card, a list with a command, an `Accordion`, the main pane, a chat frame standing alone. So
+  white says that something can be done here.
+see: [ui/structure/surface/bare-or-surface]

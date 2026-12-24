@@ -1,0 +1,15 @@
+ask: Where does each part of a page go?
+answer: Ask in this order; the first yes is its place, written with its reason as `place` and `why` in `shape.yaml`.
+rows:
+- when: it is wrong now, or waits on the reader
+  then: 'open, at the top, with its action and all it costs: `open`, `urgent: true`. A count in a closed row does not stand in for it'
+- {when: it is read or used on most visits, then: 'open, in the page: `open`'}
+- when: it is a value read often and changed rarely (a setting, an owner, a limit)
+  then: 'one settings row with its value in words; "Đổi" opens its editor: `setting`'
+- {when: 'it is another job, or a thing with a life of its own', then: 'its own tab or page behind a link: `page`'}
+- when: it supports this same thing (history, source, configuration, technical detail)
+  then: 'a closed `Accordion` item below the task whose `summary` is the answer: `accordion`'
+- {when: 'it is the page''s title, status, commands or menu', then: 'the header; a rare command goes in the menu: `frame`'}
+- {when: it is none of these, then: 'not drawn, its actions moved: `omitted`'}
+why: A reader who must decide pays for every region that does not help.
+held: ['HFS_APP_GALLERY_SCREEN_INVALID: a region without a place, an urgent one that is not open', review]

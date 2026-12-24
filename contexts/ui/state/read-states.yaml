@@ -1,0 +1,11 @@
+ask: Which state is a region in while its data is read?
+answer: Exactly one. Ask in this order.
+rows:
+- when: 'it is the first load: `isLoading` and no data yet'
+  then: 'a skeleton: the region''s own frame with its title, the count hidden, what is unknown as inert shapes'
+- when: 'the read failed: `isError`'
+  then: 'the `error` slot in place: a message, one line and a retry of exactly that read, announced as an alert'
+- {when: 'the read finished without items: `isEmpty`', then: the `empty` slot with its one action}
+- {when: there is data, then: 'the data, which stays still through every refresh'}
+held: [review]
+see: [ui/pick/state/loading.choose.situation, ui/pick/state/empty-state.choose.cause]

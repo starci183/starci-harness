@@ -1,0 +1,12 @@
+ask: In which steps is a pinned standard loaded?
+do:
+  - "Before the seed levels, per pin in declaration order (`stack/standard-load.mts`): a receipt `<set>@<commit>` for the pin skips it; none for the set applies it; another commit is reported and left unless `force: true`."
+  - "Read: `pinRepository` and the git driver verify the commit (manifest, plain sealing, file index, cap, digests); `STACK_SEED_STANDARD_UNREADABLE` or `STACK_SEED_STANDARD_SCHEMA` (also a store the set does not list)."
+  - "Doors: each store is reached by its `adapter.command`, served with `serveStore` (`STACK_SEED_STORE_COMMAND` when none)."
+  - "`restoreFrom` imports every store dry in `mirror` mode (a refused key refuses the pin; `removed` counts what the standard no longer names), then in `merge` mode; `STACK_SEED_DOOR_REFUSED`."
+  - "Write the receipt (export digest, outcome) only after every store applied; a refusal writes none, so the next bring-up retries."
+  - "A dry run plans each pin from the receipts and opens no door."
+never:
+  - "Remove a row."
+  - "For a set with `completeness: ext:<check>`: read anything (it is the project's)."
+held: [R435]

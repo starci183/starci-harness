@@ -471,12 +471,11 @@ BE_CONNECTION_DUPLICATE:
   kind: check-finding
 
 BE_CONTEXT_COUPLING:
-  title: "Contexts are coupled by a relation, a foreign key or an import"
-  title_vi: "Các ngữ cảnh bị ghép với nhau bằng quan hệ, khóa ngoại hoặc import"
-  meaning_vi: "Các ngữ cảnh giới hạn chỉ liên lạc bằng sự kiện. Bộ kiểm tra thấy một quan hệ entity (OneToOne, OneToMany, ManyToOne, ManyToMany) trỏ sang entity của ngữ cảnh khác, một khóa ngoại (REFERENCES) trong migration trỏ sang bảng của ngữ cảnh khác, hoặc tệp của năng lực domain/projection import tệp của năng lực thuộc ngữ cảnh khác (entity, service hoặc SQL)."
+  title: "Contexts are coupled by a relation or an import"
+  title_vi: "Các ngữ cảnh bị ghép với nhau bằng quan hệ hoặc import"
+  meaning_vi: "Các ngữ cảnh giới hạn chỉ liên lạc bằng sự kiện. Bộ kiểm tra thấy một quan hệ entity (OneToOne, OneToMany, ManyToOne, ManyToMany) trỏ sang entity của ngữ cảnh khác, hoặc tệp của năng lực domain/projection import tệp của năng lực thuộc ngữ cảnh khác (entity, service hoặc SQL)."
   causes_vi:
     - "@ManyToOne(() => UserEntity) từ entity của order sang entity của identity"
-    - "Migration tạo FOREIGN KEY ... REFERENCES users trên bảng của ngữ cảnh khác"
     - "Service của order import service của identity để lấy dữ liệu người dùng"
   nextStep_vi: "Giữ id của ngữ cảnh kia như một cột thường, không quan hệ và không khóa ngoại; dữ liệu cần dùng thì giữ bản sao cục bộ do reactor cập nhật từ sự kiện của ngữ cảnh đó, hoặc đọc một projection trong modules/projections/<tên>. Sửa theo thông báo của bộ kiểm tra và mục của luật trong BE-CONVENTION; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
@@ -588,7 +587,7 @@ BE_DI_RING:
     - "Một token cổng được gắn bằng { provide: TOKEN, useExisting: X } vào một provider X mà X (trực tiếp hoặc gián tiếp) lại tiêm nơi tiêu thụ token đó"
     - "Hai hoặc nhiều service tiêm lẫn nhau theo vòng, kể cả khi một cạnh là @Optional() nhưng vẫn được cung cấp"
     - "Một factory trong danh sách inject của nó cần provider đang cần chính factory đó"
-  nextStep_vi: "Đặt cổng lên provider riêng của nó: gắn token vào một provider mà phần triển khai không tiêm nơi tiêu thụ token (BE-INJECTION-5), rồi chạy lại starci app check --gate wiring. Không dùng forwardRef (R85)."
+  nextStep_vi: "Đặt cổng lên provider riêng của nó: gắn token vào một provider mà phần triển khai không tiêm nơi tiêu thụ token (contexts/code/be/injection/ring.yaml), rồi chạy lại starci app check --gate wiring. Không dùng forwardRef (R85)."
   kind: check-finding
 
 BE_ENTITY_IN_CONTRACT:
@@ -617,7 +616,7 @@ BE_ENTRYPOINT_ONLY_IN_APPS:
 BE_ERROR_CAUSE_DROPPED:
   title: "A catch replaces the failure without carrying it"
   title_vi: "Catch thay lỗi mà không giữ lỗi gốc"
-  meaning_vi: "Một `throw` thoát ra khỏi `catch` (hoặc handler `.catch`) ở `<file>` ném một lỗi mới mà không ném lại giá trị đã bắt và không mang nó theo; lỗi gốc cùng stack của nó mất hẳn. Lỗi thay thế phải nhận đúng giá trị đã bắt làm `cause` (luật R108, BE-ERROR-4)."
+  meaning_vi: "Một `throw` thoát ra khỏi `catch` (hoặc handler `.catch`) ở `<file>` ném một lỗi mới mà không ném lại giá trị đã bắt và không mang nó theo; lỗi gốc cùng stack của nó mất hẳn. Lỗi thay thế phải nhận đúng giá trị đã bắt làm `cause` (luật R108, contexts/code/be/error/catch.yaml)."
   causes_vi:
     - "catch (error) { throw new PlanError({ code: PlanErrorCode.Failed }) } thiếu `cause: error`"
     - "Chỉ đọc `error.message` rồi dựng lỗi mới từ chuỗi đó"
@@ -719,7 +718,7 @@ BE_FEATURE_THIN:
     - "Step hoặc saga service gọi hai service liên tiếp (điều phối nằm sai chỗ, phải thuộc platform/*)"
     - "Mapper tính toán hoặc rẽ nhánh (giá trị mặc định bằng ||, so sánh, nối chuỗi) thay vì chỉ đổi tên và sao chép trường"
     - "Lệnh cli chứa vòng lặp, try/catch hoặc phép gán thay vì gọi một service của platform"
-  nextStep_vi: "Chuyển phần logic vào service/policy/mapper thuộc modules/** (domain hoặc platform tùy loại), viết unit spec đạt 100% từng tệp ở đó, rồi để tệp feature chỉ gọi đúng một phương thức. Điều phối nhiều bước chuyển vào platform/* (saga, jobs, event-bus, queue). Sửa theo thông báo của bộ kiểm tra và knowledge/patterns/be/*.yaml; không thêm ngoại lệ, không tắt luật."
+  nextStep_vi: "Chuyển phần logic vào service/policy/mapper thuộc modules/** (domain hoặc platform tùy loại), viết unit spec đạt 100% từng tệp ở đó, rồi để tệp feature chỉ gọi đúng một phương thức. Điều phối nhiều bước chuyển vào platform/* (saga, jobs, event-bus, queue). Sửa theo thông báo của bộ kiểm tra và contexts/code/be/; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
 
 BE_HAND_ROLLED_RETRY:
@@ -778,7 +777,7 @@ BE_INFRA_OWNER:
 BE_INPUT_BOUNDED:
   title: "Bounded input, depth limits, rate limits"
   title_vi: "Input không giới hạn"
-  meaning_vi: "Một thuộc tính của lớp input ở `<file>` không có class-validator đúng với kiểu của nó (string thiếu @MaxLength, enum thiếu @IsEnum, mảng thiếu @ArrayMaxSize, object lồng thiếu @ValidateNested cùng @Type), hoặc phân trang bằng skip, offset, OFFSET hay số trang thay vì cursor."
+  meaning_vi: "Một thuộc tính của lớp input ở `<file>` không có class-validator đúng với kiểu của nó (string thiếu @MaxLength, enum thiếu @IsEnum, mảng thiếu @ArrayMaxSize, object lồng thiếu @ValidateNested cùng @Type trỏ tới class có validator, object tự do thiếu @IsObject cùng @MaxJsonBytes hoặc lại mang @ValidateNested), hoặc phân trang bằng skip, offset, OFFSET hay số trang thay vì cursor."
   causes_vi:
     - "Thuộc tính của lớp input không có decorator class-validator nào, hoặc thiếu ràng buộc mà kiểu của nó đòi hỏi"
     - "skip hoặc offset trong tùy chọn find*, OFFSET trong câu SQL, hoặc trường page, pageNumber, offset trong DTO"
@@ -870,8 +869,8 @@ BE_KIND_DECLARATION:
   meaning_vi: "`sides.be.kinds` của hfs.json không khớp với các loại feature đang có: thiếu một loại đang dùng, khai báo một loại không có feature nào, thiếu pattern mà loại đó cần, hoặc thiếu platform capability của pattern đó."
   causes_vi:
     - "Vi phạm luật R179: mỗi loại chỉ được sinh ra khi dùng đến (không có boilerplate rỗng), và loại nào đang dùng thì hạ tầng platform của nó phải có (jobs cần platform/jobs và platform/queue, reactors cần platform/event-bus)."
-    - "Feature được tạo tay thay vì bằng `starci app add`, hoặc loại cuối cùng đã bị xoá mà khai báo vẫn còn."
-  nextStep_vi: "Dùng `starci app add <loại> <tên>` để tạo thành viên đầu tiên cùng platform capability và khai báo, hoặc xoá khai báo của loại không còn dùng khỏi `sides.be.kinds`."
+    - "Thành viên đầu tiên của loại được thêm mà không khai báo loại, hoặc thành viên cuối cùng đã bị xoá mà khai báo vẫn còn."
+  nextStep_vi: "Khai báo loại vào `sides.be.kinds` và pattern của nó vào `sides.be.patterns` trong cùng thay đổi tạo thành viên đầu tiên, hoặc xoá khai báo của loại không còn dùng khỏi `sides.be.kinds`."
   kind: check-finding
 
 BE_KIND_EMPTY:
@@ -911,7 +910,7 @@ BE_SSE_DOOR_PLACEMENT:
   causes_vi:
     - "Vi phạm luật R457: cửa SSE là phương thức `@Sse` duy nhất của `<kênh>.controller.ts` trong kênh realtime, để chỗ cô lập topic theo principal chỉ có một nơi."
     - "Luồng sự kiện được viết trong controller api hoặc trong một module khác."
-  nextStep_vi: "Chuyển luồng vào một kênh realtime (`starci app add realtime <kênh>`)."
+  nextStep_vi: "Chuyển luồng vào một kênh realtime; tệp của kênh viết bằng tay, theo `contexts/code/be/realtime/channel.yaml`."
   kind: check-finding
 
 BE_KIND_ISOLATION:
@@ -964,23 +963,12 @@ BE_LOG_SECRET:
 BE_MEMBER_DOC_MISSING:
   title: "A public member has no doc block"
   title_vi: "Thành viên công khai không có JSDoc"
-  meaning_vi: "Một thành viên công khai (phương thức, accessor, field hoặc signature) của class, interface hoặc type object được export ở `<file>` không có khối JSDoc ngay phía trên; người gọi chạm tới thành viên chứ không đọc doc của kiểu (luật R109, BE-COMMENT-3)."
+  meaning_vi: "Một thành viên công khai (phương thức, accessor, field hoặc signature) của class, interface hoặc type object được export ở `<file>` không có khối JSDoc ngay phía trên; người gọi chạm tới thành viên chứ không đọc doc của kiểu (luật R109, contexts/code/be/comment/members.yaml)."
   causes_vi:
     - "Phương thức public của service hoặc handler không có /** ... */"
     - "Field của interface Request/Result được export không có doc"
     - "Comment dòng `//` thay cho khối JSDoc"
   nextStep_vi: "Thêm một khối JSDoc tiếng Anh ngay trên thành viên, nói nó dùng để làm gì hoặc gọi nó gây ra điều gì; private, protected, constructor và property gán hằng không cần. Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
-BE_MIGRATION_REVERSIBLE:
-  title: "Migration that cannot be undone"
-  title_vi: "Migration không có down đảo ngược được"
-  meaning_vi: "Một migration có up() nhưng thiếu down(), down() rỗng hoặc chỉ ném lỗi, nên bản phát hành cần quay lui không có đường đi và bảng migration ghi đã hoàn tác trong khi lược đồ vẫn đổi."
-  causes_vi:
-    - "Không có phương thức down"
-    - "down() rỗng"
-    - "down() chỉ throw"
-  nextStep_vi: "Viết down() là phép đảo ngược đúng của up(); khi up() xoá dữ liệu thì down() dựng lại cấu trúc và ghi rõ phần dữ liệu mất trong chú thích migration. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
 BE_MODULE_DEFINITION_MISSING:
@@ -1052,7 +1040,7 @@ BE_OPERATION_CONTRACT:
     - "Mã từ chối khai báo là `string` thay vì hợp các literal như `\"DENIED\" | \"INVALID\"`"
     - "Route nhận `@Body() body: unknown` hoặc chỉ dùng một nửa `OperationRequest` / `OperationReply`"
     - "Body của route chỉ gõ bằng `OperationRequest<Table>` mà không có `@Body(new OperationValidationPolicy(OPERATIONS))` của cùng bảng, nên không ai kiểm giá trị lúc chạy"
-  nextStep_vi: "Khai báo schema zod có tên và có chặn trên cho đầu vào và đầu ra của từng thao tác trong tệp `*.schema.ts`, liệt kê mã từ chối bằng hợp literal, và cho route nhận `@Body(new OperationValidationPolicy(OPERATIONS)) request: OperationRequest<typeof OPERATIONS>` và trả `Promise<OperationReply<typeof OPERATIONS>>`; chạy `starci app emit` để sinh `contracts/<app>/openapi.json`. Sửa theo thông báo của bộ kiểm tra và mục BE-OPERATIONS-1; không thêm ngoại lệ, không tắt luật."
+  nextStep_vi: "Khai báo schema zod có tên và có chặn trên cho đầu vào và đầu ra của từng thao tác trong tệp `*.schema.ts`, liệt kê mã từ chối bằng hợp literal, và cho route nhận `@Body(new OperationValidationPolicy(OPERATIONS)) request: OperationRequest<typeof OPERATIONS>` và trả `Promise<OperationReply<typeof OPERATIONS>>`; chạy `starci app emit` để sinh `contracts/<app>/openapi.json`. Sửa theo thông báo của bộ kiểm tra và mục contexts/code/be/api/operations.yaml; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
 
 BE_OUTBOX_WRITE_TX:
@@ -1196,7 +1184,7 @@ BE_REALTIME_SHAPE:
     - "Cửa không có handler @SubscribeMessage hoặc @Subscription nào"
     - "Resolver của subscription chứa thêm @Query hoặc @Mutation"
     - "Gateway và subscription bị trộn trong một tệp"
-  nextStep_vi: "Tách thành đúng một cửa cho mỗi tệp và đặt tên theo vai trò (.gateway.ts cho socket, .subscription.ts cho GraphQL subscription); chuyển query, mutation hoặc route REST sang một feature api. Sửa theo thông báo của bộ kiểm tra và knowledge/patterns/be/realtime.yaml; không thêm ngoại lệ, không tắt luật."
+  nextStep_vi: "Tách thành đúng một cửa cho mỗi tệp và đặt tên theo vai trò (.gateway.ts cho socket, .subscription.ts cho GraphQL subscription); chuyển query, mutation hoặc route REST sang một feature api. Sửa theo thông báo của bộ kiểm tra và contexts/code/be/realtime/; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
 
 BE_REALTIME_TOPIC_SCOPE:
@@ -1207,7 +1195,7 @@ BE_REALTIME_TOPIC_SCOPE:
     - "Chủ đề là một chuỗi cố định dùng chung cho mọi client"
     - "Chủ đề chỉ ghép từ tham số do client gửi"
     - "Handler không nhận @CurrentPrincipal() hoặc dùng decorator trùng tên của owner khác"
-  nextStep_vi: "Thêm tham số `@CurrentPrincipal() principal` vào handler và dựng chủ đề từ principal.id (cộng với mã đã kiểm tra quyền sở hữu nếu cần). Sửa theo thông báo của bộ kiểm tra và knowledge/patterns/be/realtime.yaml; không thêm ngoại lệ, không tắt luật."
+  nextStep_vi: "Thêm tham số `@CurrentPrincipal() principal` vào handler và dựng chủ đề từ principal.id (cộng với mã đã kiểm tra quyền sở hữu nếu cần). Sửa theo thông báo của bộ kiểm tra và contexts/code/be/realtime/; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
 
 BE_REALTIME_WRITES:
@@ -1218,7 +1206,7 @@ BE_REALTIME_WRITES:
     - "Gateway tiêm EntityManager hoặc CommandBus để cập nhật dữ liệu khi nhận tin của client"
     - "Subscription tiêm service miền để đọc, nhưng service đó có phương thức ghi"
     - "Cửa tiêm một lớp giả danh RealtimeHub do owner khác khai báo"
-  nextStep_vi: "Bỏ mọi thứ khác ngoài RealtimeHub (hoặc một service đọc luồng ở cửa SSE) khỏi cửa; việc ghi thuộc về một feature api, và nguồn dữ liệu đẩy đi do một reactor (transport/message) gọi RealtimeHub.publish sau khi sự kiện đến. Sửa theo thông báo của bộ kiểm tra và knowledge/patterns/be/realtime.yaml; không thêm ngoại lệ, không tắt luật."
+  nextStep_vi: "Bỏ mọi thứ khác ngoài RealtimeHub (hoặc một service đọc luồng ở cửa SSE) khỏi cửa; việc ghi thuộc về một feature api, và nguồn dữ liệu đẩy đi do một reactor (transport/message) gọi RealtimeHub.publish sau khi sự kiện đến. Sửa theo thông báo của bộ kiểm tra và contexts/code/be/realtime/; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
 
 BE_REST_DOOR_EVIDENCE:
@@ -1254,17 +1242,17 @@ BE_RETURN_TYPE:
 BE_SCHEMA_AUTHORITY:
   title: "Schema defined at runtime"
   title_vi: "Schema được định nghĩa lúc chạy"
-  meaning_vi: "Một tệp để tiến trình đang chạy quyết định schema: một đối tượng tùy chọn của DataSource hoặc TypeORM không ghi literal synchronize: false, synchronize khác false, gọi dataSource.synchronize() hoặc dropDatabase(), có khóa migrationsRun (cấm dưới mọi dạng), gọi runMigrations() ngoài cli (lệnh migrate của apps/cli) và test world, dropSchema khác false, dựng schema bằng createSchemaBuilder()/build(), khóa synchronize trong tùy chọn của @Entity, hook onModuleInit/onApplicationBootstrap ghi dữ liệu qua EntityManager hoặc DataSource (seed chỉ chạy bằng một lệnh cli), chuỗi DDL (CREATE/ALTER/DROP TABLE, INDEX, TYPE, SCHEMA, EXTENSION, TRIGGER, FUNCTION, ADD/DROP CONSTRAINT...) ngoài persistence/migrations/, hoặc tìm entity và migration bằng glob. Schema chỉ đổi bằng migration do lệnh cli migrate chạy."
+  meaning_vi: "Một tệp để tiến trình đang chạy quyết định schema: một đối tượng tùy chọn của DataSource hoặc TypeORM không ghi literal synchronize: false, synchronize khác false, gọi dataSource.synchronize() hoặc dropDatabase(), có khóa migrationsRun (cấm dưới mọi dạng), gọi runMigrations() ngoài cli (lệnh migrate của apps/cli) và test world, dropSchema khác false, dựng schema bằng createSchemaBuilder()/build(), khóa synchronize trong tùy chọn của @Entity, hook onModuleInit/onApplicationBootstrap ghi dữ liệu qua EntityManager hoặc DataSource (seed chỉ chạy bằng một lệnh cli), chuỗi DDL (CREATE/ALTER/DROP TABLE, INDEX, TYPE, SCHEMA, EXTENSION, TRIGGER, FUNCTION, ADD/DROP CONSTRAINT...) trong mã của back end, hoặc tìm entity và migration bằng glob. Schema chỉ đổi bằng migration do lệnh cli migrate chạy."
   causes_vi:
     - "new DataSource({ type: 'postgres' }) không ghi synchronize: false"
     - "synchronize: true, hoặc đọc từ biến môi trường"
-    - "Chuỗi DDL trong .query ngoài migration"
+    - "Chuỗi DDL trong mã của back end"
     - "dropSchema: true, hoặc dataSource.createSchemaBuilder().build() lúc chạy"
     - "@Entity({ synchronize: false }): công tắc riêng cho từng entity"
     - "onModuleInit ghi dữ liệu bằng entityManager.save/insert/query INSERT: seed lúc khởi động ở mọi tiến trình"
     - "dataSource.runMigrations() gọi ngoài cli (lệnh migrate của apps/cli)"
     - "entities hoặc migrations khai bằng đường dẫn có ký tự *"
-  nextStep_vi: "Viết một migration trong persistence/migrations/ của capability sở hữu bảng và liệt kê entity, migration tường minh; sửa theo thông báo của bộ kiểm tra."
+  nextStep_vi: "Viết thay đổi schema thành tệp SQL db/migrations/<connection>/<stamp>_<name>.sql và liệt kê entity tường minh; sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
 BE_SCHEMA_BOUNDED:
@@ -1278,9 +1266,9 @@ BE_SCHEMA_BOUNDED:
   kind: check-finding
 
 BE_SCHEMA_OWNER:
-  title: "Entities and migrations live in the owning capability's `persistence/`"
-  title_vi: "Entity hoặc migration sai chủ"
-  meaning_vi: "Entity/migration `<file>` không nằm dưới `persistence/` của capability sở hữu (hoặc sai tên)."
+  title: "Entities live in the owning capability's `persistence/`, migrations in `db/migrations/`"
+  title_vi: "Entity sai chủ, hoặc migration nằm trong back end"
+  meaning_vi: "Entity `<file>` không nằm dưới `persistence/entities/` của capability sở hữu, hoặc `<file>` là migration viết bằng TypeScript: schema chỉ đổi bằng tệp SQL trong `db/migrations/<connection>/`."
   causes_vi:
     - "Vi phạm luật R35: Entity nằm trong `<capability>/persistence/entities/` của capability sở hữu bảng, `entities/index.ts` khai báo mảng `<c>Entities` và `platform/database/entities.ts` đặt tên nó trong danh sách `<NAME>_ENTITIES` của cơ sở dữ liệu của nó (`CORE_ENTITIES` cho cơ sở dữ liệu `core`); capability thuộc đúng một cơ sở dữ liệu khai trong `hfs.json` databases ở mọi app (trừ năng lực nền tảng theo kết nối của perConnection: event-bus, inbox, jobs, http-security; danh sách này chỉ harness giữ, hfs.json không mở rộng được), và mọi `InjectEntityManagerOf(\"<tên>\")` trong capability phải là cơ sở dữ liệu ấy; `index.ts` của owner export `<c>Entities`, app compose."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
@@ -1457,7 +1445,7 @@ BE_TEST_TOPOLOGY:
   meaning_vi: "Cấu hình test lệch chuẩn: `<detail>`."
   causes_vi:
     - "Vi phạm luật R47: một `jest.config.js` (preset `@starci/jest-preset`) với bốn project `unit`, `integration`, `e2e`, `contract`; thư mục và hậu tố spec luôn khớp nhau; `diagnostics: false` + `isolatedModules: true`; `test:integration`, `test:e2e`, `test:contract` là script npm của app (`npm run test:integration`); `src/tests/world/` là nơi duy nhất dựng hạ tầng test và chỉ chứa `global-setup.ts`, `global-teardown.ts`, `use-test-world.ts`, `fakes/` và file gốc có hậu tố vai trò (kể cả `test-world.config.ts`)."
-    - "Vi phạm luật R47 (BE-TEST-12) về hạ tầng test tự chế: một tệp dưới `src/tests/` ngoài `src/tests/world/` (thường là `fixtures/`) import `@nestjs/testing`, `AppModule`/`app.module`, `NestFactory`, testcontainers hoặc docker client, gọi `createTestingModule` hoặc `.listen(`, hoặc một tệp dưới `src/tests/` hay một integration/e2e/contract spec gọi `overrideProvider`, `overrideGuard`, `overrideModule`. Hạ tầng test chỉ nằm trong `src/tests/world/` (`@starci/test-world`); `src/tests/fixtures/` chỉ giữ dữ liệu và builder, spec dựng world bằng `useTestWorld(...)` và giả chỉ ở mép mạng (`world.fake.<provider>`)."
+    - "Vi phạm luật R47 (contexts/code/be/test/no-own-world.yaml) về hạ tầng test tự chế: một tệp dưới `src/tests/` ngoài `src/tests/world/` (thường là `fixtures/`) import `@nestjs/testing`, `AppModule`/`app.module`, `NestFactory`, testcontainers hoặc docker client, gọi `createTestingModule` hoặc `.listen(`, hoặc một tệp dưới `src/tests/` hay một integration/e2e/contract spec gọi `overrideProvider`, `overrideGuard`, `overrideModule`. Hạ tầng test chỉ nằm trong `src/tests/world/` (`@starci/test-world`); `src/tests/fixtures/` chỉ giữ dữ liệu và builder, spec dựng world bằng `useTestWorld(...)` và giả chỉ ở mép mạng (`world.fake.<provider>`)."
     - "Vi phạm luật R47 về stack thật: mọi dịch vụ khai trong `.starcistacks/<env>/<stack>` (Postgres, Redis, Keycloak, mail host, k3s...) chạy THẬT trong world qua toxiproxy, world đọc dịch vụ và phiên bản image từ stack lúc chạy; `fakes/<provider>/` chỉ giả SaaS bên ngoài mà đội không vận hành. Ngoại lệ duy nhất: dịch vụ stateless cần phần cứng đặc biệt hoặc model bên ngoài (GPU inference, embedding tự host) được giả khi mục `stacks` của dịch vụ đó trong `test-world.config.ts` khai `{ fakedBy, reason }` với `reason` không rỗng; dịch vụ có trạng thái (database, cache, identity, storage, mail, queue, cdc, search hoặc có volume bền) không bao giờ được giả, và mục `fakedBy` trỏ tới dịch vụ hoặc fake (mục `fakes` hay thư mục `fakes/`) không tồn tại bị coi là cũ. `test-world.config.ts` khai world theo đúng một dạng export có tên `export const { useTestWorld, useSandbox } = defineTestWorld({...})` (`stack`, `stacks` theo từng dịch vụ, `fakes`); export default không được đọc và bị báo lỗi. World khai `stacks.debezium` (đọc thay đổi từ WAL qua Debezium Server vào Redis stream) phải khai thêm `stacks.postgresql.logicalReplication: true` và `stacks.redis`, và stack phải có dịch vụ `debezium` (image `quay.io/debezium/server`, loại `cdc`, có trạng thái, không bao giờ được giả)."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
   kind: check-finding
@@ -1608,7 +1596,7 @@ BE_WEBHOOK_SHAPE:
     - "The handler branches, loops, parses, maps or publishes instead of proving first and recording one durable receipt"
     - "The POST returns an inline object, computed value, input-derived constant or another feature's PROVIDER_ACK"
     - "The door declares two POST routes, more than one GET, or a GET that echoes anything except its declared domain verifier result"
-  nextStep_vi: "Đưa mọi quyết định và mọi lần ghi vào một phương thức nhận của service trong modules/domain: verify first, then call one domain recordProviderDelivery-style method that claims the shared Inbox and records the receipt with its outbox event in one transaction. Let a reactor or job consume the durable receipt and dispatch the command. POST may return the unchanged result of its declared combined verifier, nothing or the own-feature exported literal PROVIDER_ACK; one optional GET echoes only its first declared domain verifier result. Keep the signed-webhook public reason and strict rate tier; follow knowledge/patterns/be/webhooks.yaml."
+  nextStep_vi: "Đưa mọi quyết định và mọi lần ghi vào một phương thức nhận của service trong modules/domain: verify first, then call one domain recordProviderDelivery-style method that claims the shared Inbox and records the receipt with its outbox event in one transaction. Let a reactor or job consume the durable receipt and dispatch the command. POST may return the unchanged result of its declared combined verifier, nothing or the own-feature exported literal PROVIDER_ACK; one optional GET echoes only its first declared domain verifier result. Keep the signed-webhook public reason and strict rate tier; follow contexts/code/be/webhooks/."
   kind: check-finding
 
 BE_WEBHOOK_UNVERIFIED:
@@ -1620,16 +1608,16 @@ BE_WEBHOOK_UNVERIFIED:
     - "Proof is conditional, unawaited when async, or a call nested around other work"
     - "The verifier is a local lookalike or lacks a resolved domain service or declared verification method symbol"
     - "The GET returns the unverified challenge field or transforms its verifier result"
-  nextStep_vi: "Đặt `this.<signature>.verify({ rawBody, signature, timestamp })` làm câu lệnh đầu tiên của handler, không điều kiện, dùng WebhookSignatureService của platform/http-security và thân yêu cầu thô (không phải bản đã serialize lại). POST must start with WebhookSignatureService.verify or the declared domain verifier, awaited when async; a combined proof and intake must refuse invalid proof before recording. GET must start with its declared domain challenge verifier and echo exactly that call result. Returning PROVIDER_ACK after POST intake never removes this first-statement requirement; follow knowledge/patterns/be/webhooks.yaml."
+  nextStep_vi: "Đặt `this.<signature>.verify({ rawBody, signature, timestamp })` làm câu lệnh đầu tiên của handler, không điều kiện, dùng WebhookSignatureService của platform/http-security và thân yêu cầu thô (không phải bản đã serialize lại). POST must start with WebhookSignatureService.verify or the declared domain verifier, awaited when async; a combined proof and intake must refuse invalid proof before recording. GET must start with its declared domain challenge verifier and echo exactly that call result. Returning PROVIDER_ACK after POST intake never removes this first-statement requirement; follow contexts/code/be/webhooks/."
   kind: check-finding
 
 BOOT_PROOF_TIMEOUT:
   title: "The boot proof's worker ran out of its budget twice and reached no verdict"
   title_vi: "Bằng chứng khởi động hết thời gian hai lần, chưa có kết luận"
-  meaning_vi: "Tiến trình chứng minh ghép nối Nest chạy quá ngân sách thời gian riêng của nó (STARCI_BOOT_PROOF_TIMEOUT_MS, lấy từ heavy.bootProofTimeoutSeconds của ops/liveness.yaml) cả lần đầu lẫn lần thử lại. Đây không phải lỗi ghép nối: máy đang quá tải nên chưa phán được."
+  meaning_vi: "Tiến trình chứng minh ghép nối Nest chạy quá ngân sách thời gian riêng của nó (STARCI_BOOT_PROOF_TIMEOUT_MS, lấy từ bootProofTimeoutSeconds của .config/heavy.yaml) cả lần đầu lẫn lần thử lại. Đây không phải lỗi ghép nối: máy đang quá tải nên chưa phán được."
   causes_vi:
     - "Máy chủ đang chạy nhiều lệnh nặng cùng lúc nên trình biên dịch TypeScript của bằng chứng chạy quá chậm"
-  nextStep_vi: "Chạy lại starci app check --gate wiring khi máy rảnh hơn; nếu vẫn hết thời gian khi máy rảnh, nâng heavy.bootProofTimeoutSeconds trong ops/liveness.yaml."
+  nextStep_vi: "Chạy lại starci app check --gate wiring khi máy rảnh hơn; nếu vẫn hết thời gian khi máy rảnh, nâng bootProofTimeoutSeconds trong .config/heavy.yaml."
   kind: check-finding
 
 CI_DECLARATION_DRIFT:
@@ -1657,28 +1645,8 @@ CI_STANDARD:
   causes_vi:
     - "Vi phạm R301: job shape, lịch sử đầy đủ và STARCI_BASE_REF, heap cho bước nặng, lint Sonar theo từng phía, probe nhà cung cấp tùy chọn, timeout hoặc ghim action theo sha."
     - "Mục [no-world-layers]: một bước run của workflow chạy kiểm thử integration, e2e hoặc contract (jest --selectProjects e2e, test:e2e, test:integration, tệp *.e2e-spec, script npm tên e2e). Các lớp này chỉ chạy khi có người yêu cầu, trên máy cục bộ, không bao giờ nằm trong CI."
-  nextStep_vi: "App: chạy starci app sync --execute để render lại CI chuẩn (không sửa tay); runtime: sửa workflow theo mục được nêu. Với [no-world-layers]: xóa bước chạy integration/e2e khỏi workflow; muốn chạy thì gọi tay npm run test:e2e trên máy cục bộ."
+  nextStep_vi: "App: chạy `starci app check` và sửa tay theo nội dung nó in ra cho tới khi CI đúng chuẩn; runtime: sửa workflow theo mục được nêu. Với [no-world-layers]: xóa bước chạy integration/e2e khỏi workflow; muốn chạy thì gọi tay npm run test:e2e trên máy cục bộ."
   kind: check-finding
-
-CI_UPLOAD_NOT_SILENT:
-  title: "Coverage upload can skip or fail silently"
-  title_vi: "Bước tải coverage có thể bị bỏ qua hoặc lỗi mà không báo"
-  meaning_vi: "Một bước codecov/codecov-action trong workflow CI (gốc, ví dụ hoặc template của packages/hfs) không xác thực bằng OIDC (use_oidc: true cùng permissions id-token: write), không đặt fail_ci_if_error: true, có continue-on-error: true, hoặc bị chặn bởi điều kiện đọc một secret hay CODECOV_TOKEN. Khi đó thiếu secret hay tải lỗi chỉ làm bước bị bỏ qua và job vẫn xanh, coverage thôi được báo mà không ai hay."
-  causes_vi:
-    - "Dùng token trong repository secret và đặt điều kiện if theo secret đó"
-    - "Để continue-on-error hoặc quên fail_ci_if_error cho bước tải"
-  nextStep_vi: "Đặt use_oidc: true và fail_ci_if_error: true cho bước, cấp permissions id-token: write cho job, bỏ continue-on-error và điều kiện theo secret, rồi render lại workflow bằng starci app sync --execute."
-  kind: check-finding
-
-CLI_ONLY_ENTRY:
-  title: "A tracked file runs a runtime script directly"
-  title_vi: "Một file được theo dõi chạy trực tiếp script của runtime"
-  meaning_vi: "Một prompt, tài liệu, skill, file knowledge, cấu hình, CI, hook hoặc đăng ký tác vụ chạy node scripts/..., chạy trực tiếp ui/harness-verbs.mjs hoặc npm run bọc script runtime thay vì starci <group> <verb>."
-  causes_vi:
-    - "Vi phạm luật R201: mọi hành động phải đi qua starci <group> <verb>."
-  nextStep_vi: "Đổi lời gọi thành lệnh starci mà bộ kiểm tra gợi ý; nếu script chưa có verb thì thêm file catalog hoặc khai báo nội bộ trong modules/cli/commands/_internal.yaml."
-  kind: check-finding
-
 
 DB_FUNCTION_MISSING:
   title: "The back end calls a database function no migration creates"
@@ -1725,7 +1693,7 @@ DB_APP_ROLE:
     - "Vi phạm R255: app role vượt qua RLS hoặc được cấp quyền rộng hơn công việc của back end."
     - "Role không khai báo rõ noinherit và nobypassrls, hoặc nhận grant all trên schema hay bảng."
     - "Role nhận grant trên schema auth: tài khoản chỉ được truy cập qua các hàm SECURITY DEFINER be_auth_* (account doors) của baseline."
-  nextStep_vi: "Khai báo app role với noinherit, nobypassrls và các thuộc tính không đặc quyền; bỏ superuser, bypassrls và grant all, rồi cấp từng quyền cần thiết. Với grant trên schema auth: đi qua các account door do `starci app sync --execute` sinh ra, không cấp grant trên schema auth."
+  nextStep_vi: "Khai báo app role với noinherit, nobypassrls và các thuộc tính không đặc quyền; bỏ superuser, bypassrls và grant all, rồi cấp từng quyền cần thiết. Với grant trên schema auth: đi qua các account door theo template, không cấp grant trên schema auth."
   kind: check-finding
 
 DB_ARCHIVE_MUTATED:
@@ -1799,7 +1767,7 @@ DB_MIGRATION_DESTRUCTIVE:
   meaning_vi: "DDL xóa hoặc thu hẹp schema nằm ngoài migration *_contract_*, hoặc đối tượng bị thay đổi vẫn được SQL hay entity của back end tham chiếu."
   causes_vi:
     - "Vi phạm R259: thực hiện bước phá hủy trước khi ứng dụng ngừng dùng đối tượng cũ."
-  nextStep_vi: "Tách thay đổi thành expand và contract, bỏ tham chiếu cũ trong ứng dụng, rồi tạo migration <stamp>_contract_<name>.sql."
+  nextStep_vi: "Tách thay đổi thành expand và contract, bỏ tham chiếu cũ trong ứng dụng, rồi tạo migration <stamp>_contract_<name>.sql bằng `starci app db new --contract <name>`."
   kind: check-finding
 
 DB_DESTRUCTIVE_RULING_UNPROVEN:
@@ -1918,6 +1886,17 @@ ENV_EXAMPLE_DRIFT:
   nextStep_vi: "Sửa file example cho khớp các khoá `<app>.env.ts`/`*.config.ts` đọc, hoặc thêm reader nếu khoá thật sự cần."
   kind: check-finding
 
+ENV_PLAIN_UNREAD:
+  title: "A plain key of a chart is read by nobody"
+  title_vi: "Khoá env thường trong chart không ai đọc"
+  meaning_vi: "Chart hoặc file values của một môi trường truyền cho container của app một khoá mà mã nguồn của chính app đó không nhắc tới: khoá trông như đã cấu hình nhưng không có tác dụng gì."
+  causes_vi:
+    - "Vi phạm luật R248: khoá truyền vào và khoá code đọc phải cùng tên. Ví dụ chart đặt `MESSAGE_NATS_URL` trong khi code đọc `NATS_URL`."
+    - "Code đổi tên hoặc bỏ khoá mà chart và values vẫn giữ tên cũ, hoặc khoá được đặt nhầm cho một service khác."
+    - "Một dòng trong `KEYS.md` chỉ là tài liệu, không phải nơi đọc khoá."
+  nextStep_vi: "Đổi tên khoá trong chart/values thành tên code đọc, hoặc xoá khoá (và dòng tương ứng trong `KEYS.md`)."
+  kind: check-finding
+
 ENV_PUBLIC_SEALED:
   title: "A NEXT_PUBLIC_* key is in sealed custody"
   title_vi: "Khoá NEXT_PUBLIC_* nằm trong khu vực niêm phong"
@@ -1975,7 +1954,7 @@ FE_APP_SHELL_BOTTOM_TABS:
   meaning_vi: "Khung ứng dụng tại <file> đặt điều hướng trong thanh tab dưới thay vì Sidebar drawer."
   causes_vi:
     - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Dùng hàng mở drawer bên dưới navbar và Sidebar presentation=\"drawer\" (R316; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Dùng hàng mở drawer bên dưới navbar và Sidebar presentation=\"drawer\" (R316; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_APP_SHELL_FRAME:
@@ -1984,7 +1963,7 @@ FE_APP_SHELL_FRAME:
   meaning_vi: "Khung ứng dụng tại <file> không giao bố cục và cuộn cho WorkspaceShell."
   causes_vi:
     - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Ghép khung ứng dụng bằng WorkspaceShell viewport=\"fixed\" (R313; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Ghép khung ứng dụng bằng WorkspaceShell viewport=\"fixed\" (R313; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_BLOCK_PRODUCT_HOOK_DEFINITION:
@@ -2054,7 +2033,7 @@ FE_COMPONENT_API:
     - "Component nhận className từ ngoài"
     - "Khối kết nối không có bản trình bày thuần"
     - "Trạng thái dữ liệu tự chế thay vì qua SlotView"
-  nextStep_vi: "Sửa chữ ký component theo luật drawing và tách phần trình bày; sửa theo thông báo của bộ kiểm tra (R92; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Sửa chữ ký component theo luật drawing và tách phần trình bày; sửa theo thông báo của bộ kiểm tra (R92; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_COMPONENT_DEEP_HOOK_IMPORT:
@@ -2299,7 +2278,7 @@ FE_I18N_LOCALE_MISSING:
   title_vi: "Locale khai báo thiếu catalog, hoặc catalog của locale không khai báo"
   meaning_vi: "`defineI18n` của app khai báo một locale mà `modules/i18n/messages/<locale>.json` chưa được track, hoặc có một catalog cho locale mà `defineI18n` không khai báo. FE_I18N_CATALOG chỉ so key giữa các catalog đang có, nên một locale không có catalog nào lọt qua và next-intl phục vụ locale đó không có câu chữ."
   causes_vi:
-    - "Vi phạm R60 (FE-I18N-3): thêm locale vào `defineI18n` mà chưa viết catalog, hoặc xóa locale nhưng để lại catalog."
+    - "Vi phạm R60 (contexts/code/fe/i18n/catalog-keys.yaml): thêm locale vào `defineI18n` mà chưa viết catalog, hoặc xóa locale nhưng để lại catalog."
     - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
   nextStep_vi: "Viết catalog cho locale khai báo với đủ key như các locale khác, hoặc bỏ locale khỏi `defineI18n`; xóa catalog của locale không khai báo."
   kind: check-finding
@@ -2357,7 +2336,7 @@ FE_ICON_INLINE_SVG:
   causes_vi:
     - "Leaf Icon tự vẽ path hoặc SVG thay vì dùng Heroicons"
     - "Component vẽ SVG trực tiếp mà không phải leaf nhãn hiệu được khai báo"
-  nextStep_vi: "Thay glyph bằng Heroicons qua leaf Icon; nếu là nhãn hiệu, đặt nó trong leaf nhãn hiệu và khai báo đúng chủ của leaf (R286; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Thay glyph bằng Heroicons qua leaf Icon; nếu là nhãn hiệu, đặt nó trong leaf nhãn hiệu và khai báo đúng chủ của leaf (R286; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_LIST_KEY:
@@ -2385,7 +2364,7 @@ FE_NATIVE_FORM_CONTROL:
   meaning_vi: "`<tag>` thô ở `<file>`. Dùng renderer của grammar."
   causes_vi:
     - "Vi phạm luật R62: Không `<select>/<input>/<textarea>/<button>`, `<img>` thô và không thẻ cấu trúc thô (`<section>`, `<p>`, `<ul>`, `<h1>`...) ở tầng sản phẩm; dùng renderer grammar."
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra và mục của luật trong tiêu chuẩn HFS; nợ cũ cần quyết định thiết kế nên không thêm ngoại lệ, chỉ tách hoặc chuyển về đúng chủ (R62; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra và mục của luật trong tiêu chuẩn HFS; nợ cũ cần quyết định thiết kế nên không thêm ngoại lệ, chỉ tách hoặc chuyển về đúng chủ (R62; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_NATIVE_IMAGE:
@@ -2403,16 +2382,16 @@ FE_BRAND_NOT_ONE:
   meaning_vi: "Các ứng dụng web của front end không có `modules/brand/brand.css`, hoặc có nhiều hơn một: hai file là hai thương hiệu, trang giới thiệu và ứng dụng sẽ lệch màu."
   causes_vi:
     - "Vi phạm R445: màu của sản phẩm sống trong MỘT file token thương hiệu, mọi stylesheet toàn cục của mọi ứng dụng web import đúng file đó."
-  nextStep_vi: "Giữ một `modules/brand/brand.css`, gộp token của file thừa vào đó, xóa file thừa và để `globals.css` của từng ứng dụng import file duy nhất (R445; contexts/project/brand.md PROJECT-BRAND-4)."
+  nextStep_vi: "Giữ một `modules/brand/brand.css`, gộp token của file thừa vào đó, xóa file thừa và để `globals.css` của từng ứng dụng import file duy nhất (R445; contexts/media/brand/one-colour-file.yaml)."
   kind: check-finding
 
 FE_BRAND_CANVAS_LITERAL:
   title: "A canvas generator writes a colour literal"
   title_vi: "Bộ sinh canvas ghi trực tiếp một giá trị màu"
-  meaning_vi: "Một file trong `.starcistacks/canvas/gen/` (không kể bản sao `gen/kit/` của claude-design) chứa hex, hàm màu, tên màu trong thuộc tính màu hoặc class màu Tailwind tùy ý hay bảng mặc định."
+  meaning_vi: "Một file trong `.starcistacks/canvas/gen/` (không kể bản sao `gen/kit/` của bộ kit `/design`) chứa hex, hàm màu, tên màu trong thuộc tính màu hoặc class màu Tailwind tùy ý hay bảng mặc định."
   causes_vi:
     - "Vi phạm R445: canvas đọc màu từ token sinh ra từ file thương hiệu của ứng dụng, bộ sinh canvas không giữ màu riêng nên canvas luôn hiển thị đúng thương hiệu đang phát hành."
-  nextStep_vi: "Thay giá trị màu bằng `var(--token)` của `.starcistacks/canvas/tokens.css`; thiếu token thì thêm vào brand.css rồi chạy lại `canvas-tokens.mjs` (R445; contexts/project/brand.md PROJECT-BRAND-4)."
+  nextStep_vi: "Thay giá trị màu bằng `var(--token)` của `.starcistacks/canvas/tokens.css`; thiếu token thì thêm vào brand.css rồi chạy lại `canvas-tokens.mjs` (R445; contexts/media/brand/one-colour-file.yaml)."
   kind: check-finding
 
 FE_BRAND_CANVAS_TOKENS_STALE:
@@ -2421,7 +2400,7 @@ FE_BRAND_CANVAS_TOKENS_STALE:
   meaning_vi: "`.starcistacks/canvas/tokens.css` không có, đã bị sửa tay, hoặc cũ hơn brand.css: nội dung khác với bản `canvas-tokens.mjs` sinh ra."
   causes_vi:
     - "Vi phạm R445: canvas đọc token thương hiệu thật của ứng dụng; file token là một dòng dấu (đường dẫn và sha256 của brand.css) rồi đến lớp thương hiệu nguyên văn."
-  nextStep_vi: "Chạy `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` ở gốc ứng dụng rồi commit `tokens.css` (R445; contexts/project/brand.md PROJECT-BRAND-4)."
+  nextStep_vi: "Chạy `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` ở gốc ứng dụng rồi commit `tokens.css` (R445; contexts/media/brand/one-colour-file.yaml)."
   kind: check-finding
 
 FE_FONT_LOAD:
@@ -2431,7 +2410,7 @@ FE_FONT_LOAD:
   causes_vi:
     - "Vi phạm R464: phông được `next/font` tải lúc build và phục vụ từ origin của ứng dụng, chỉ khai ở một module thương hiệu."
     - "Policy có `default-src 'none'` mà không có `font-src`: trình duyệt chặn mọi tệp phông và vẽ trang bằng phông hệ thống, dù mã nguồn đúng."
-  nextStep_vi: "Bỏ URL Google Fonts và dùng `next/font/google` trong `modules/brand/font.ts`; ghi `subsets: [\"latin\", \"vietnamese\"]`; thêm `font-src 'self'` vào policy của trang (R464; contexts/project/brand.md PROJECT-BRAND-5)."
+  nextStep_vi: "Bỏ URL Google Fonts và dùng `next/font/google` trong `modules/brand/font.ts`; ghi `subsets: [\"latin\", \"vietnamese\"]`; thêm `font-src 'self'` vào policy của trang (R464; contexts/media/brand/typeface-module.yaml)."
   kind: check-finding
 
 FE_GLOBALS_NOT_ONE:
@@ -2440,7 +2419,7 @@ FE_GLOBALS_NOT_ONE:
   meaning_vi: "Dưới `src/` của ứng dụng có file `.css` ngoài `app/globals.css` và `modules/brand/brand.css` (ví dụ `site.css` của một route group), hoặc một file TypeScript import stylesheet khác `globals.css`."
   causes_vi:
     - "Vi phạm R446: ứng dụng nạp CSS qua đúng một cửa, `src/app/globals.css` (ngoại lệ duy nhất là stylesheet Fragment `*.fragment.css`), nên trang giới thiệu và ứng dụng dùng chung CSS toàn cục."
-  nextStep_vi: "Đưa token vào brand.css, phần bố cục vào tiện ích của Grammar, xóa stylesheet thừa và import duy nhất `globals.css` ở layout gốc (R446; contexts/code/fe/ui.md FE-CSS-4)."
+  nextStep_vi: "Đưa token vào brand.css, phần bố cục vào tiện ích của Grammar, xóa stylesheet thừa và import duy nhất `globals.css` ở layout gốc (R446; contexts/code/fe/ui/one-stylesheet.yaml)."
   kind: check-finding
 
 FE_GLOBALS_IMPORTS_MISSING:
@@ -2449,7 +2428,7 @@ FE_GLOBALS_IMPORTS_MISSING:
   meaning_vi: "Ứng dụng có cây route nhưng không có `src/app/globals.css`, hoặc globals không `@import` stylesheet `@starci/grammar/...` hay `modules/brand/brand.css`."
   causes_vi:
     - "Vi phạm R446: stylesheet toàn cục duy nhất mang CSS của Grammar và token thương hiệu của ứng dụng."
-  nextStep_vi: "Thêm `@import \"@starci/grammar/<family>.css\"` và `@import \"../modules/brand/brand.css\"` đúng thứ tự của FE-CSS-2 vào `globals.css` (R446; contexts/code/fe/ui.md FE-CSS-2, FE-CSS-4)."
+  nextStep_vi: "Thêm `@import \"@starci/grammar/<family>.css\"` và `@import \"../modules/brand/brand.css\"` đúng thứ tự vào `globals.css` (R446; contexts/code/fe/ui/globals-order.yaml, contexts/code/fe/ui/one-stylesheet.yaml)."
   kind: check-finding
 
 FE_STATE_PAGE_NOT_SHARED:
@@ -2458,7 +2437,7 @@ FE_STATE_PAGE_NOT_SHARED:
   meaning_vi: "Một `not-found.tsx`, `error.tsx`, `global-error.tsx` hay trang offline vẽ thành phần khác với các boundary cùng loại của front end."
   causes_vi:
     - "Vi phạm R447: mỗi trạng thái hệ thống (không tìm thấy, lỗi, offline) có MỘT thành phần trang dùng chung, mọi route group và ứng dụng đều render đúng thành phần đó."
-  nextStep_vi: "Nối boundary tới composite dùng chung (NotFoundNotice, ErrorNotice; GlobalErrorNotice bọc ErrorNotice) thay vì dựng trang riêng (R447; contexts/code/fe/ui.md FE-STATE-PAGES)."
+  nextStep_vi: "Nối boundary tới composite dùng chung (NotFoundNotice, ErrorNotice; GlobalErrorNotice bọc ErrorNotice) thay vì dựng trang riêng (R447; contexts/code/fe/ui/state-pages.yaml)."
   kind: check-finding
 
 FE_STATE_PAGE_GROUP_MISSING:
@@ -2467,7 +2446,7 @@ FE_STATE_PAGE_GROUP_MISSING:
   meaning_vi: "Một route group `(tên)` có trang hoặc layout nhưng không có `error.tsx` hay `not-found.tsx` ngay trong thư mục của nó."
   causes_vi:
     - "Vi phạm R447: mỗi route group có boundary riêng nối tới thành phần dùng chung, để lỗi hay địa chỉ không tồn tại trong group không rơi sang giao diện khác."
-  nextStep_vi: "Thêm `error.tsx` và `not-found.tsx` vào route group, mỗi file chỉ nối tới composite dùng chung (R447; contexts/code/fe/ui.md FE-STATE-PAGES)."
+  nextStep_vi: "Thêm `error.tsx` và `not-found.tsx` vào route group, mỗi file chỉ nối tới composite dùng chung (R447; contexts/code/fe/ui/state-pages.yaml)."
   kind: check-finding
 
 FE_NAVBAR_CLUSTER:
@@ -2476,7 +2455,7 @@ FE_NAVBAR_CLUSTER:
   meaning_vi: "Cụm navbar tại <file> không giữ thứ tự ngôn ngữ, giao diện, thông báo và tài khoản."
   causes_vi:
     - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Ghép IconButton ngôn ngữ, Switch giao diện, IconButton chuông và AvatarButton theo đúng thứ tự (R315; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Ghép IconButton ngôn ngữ, Switch giao diện, IconButton chuông và AvatarButton theo đúng thứ tự (R315; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_NAVBAR_CONTROL_SIZE:
@@ -2485,7 +2464,7 @@ FE_NAVBAR_CONTROL_SIZE:
   meaning_vi: "Điều khiển trong navbar tại <file> không khai báo cùng cỡ control của Grammar."
   causes_vi:
     - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Đặt size=\"control\" trên từng điều khiển trong thanh (R314; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Đặt size=\"control\" trên từng điều khiển trong thanh (R314; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_NAVBAR_CREATE:
@@ -2494,7 +2473,7 @@ FE_NAVBAR_CREATE:
   meaning_vi: "Navbar tại <file> chứa thao tác tạo mới thuộc nội dung trang."
   causes_vi:
     - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Đưa thao tác tạo mới về trang sở hữu nó (R317; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Đưa thao tác tạo mới về trang sở hữu nó (R317; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_NESTED_VARIANT:
@@ -2534,7 +2513,7 @@ FE_NO_COMMIT_IN_COLLECTION_ITEM:
   meaning_vi: "Một phần tử collection hoặc callback map tại <file> hiển thị nút commit."
   causes_vi:
     - "Mỗi hàng giành vai trò hành động chính của toàn màn hình."
-  nextStep_vi: "Dùng alternative cho hành động tiếp theo của hàng và giữ commit ở quyết định của màn hình (CTA-6)."
+  nextStep_vi: "Dùng alternative cho hành động tiếp theo của hàng và giữ commit ở quyết định của màn hình (contexts/ui/structure/action/primary-in-item.yaml)."
   kind: check-finding
 
 FE_NO_TESTS:
@@ -2610,7 +2589,7 @@ FE_PAGE_TABS_OUTSIDE_HEADER:
 FE_PROPS_MUTABLE:
   title: "Component props can be written"
   title_vi: "Props của component có thể bị ghi"
-  meaning_vi: "Kiểu props của một hàm render được export ở `<file>` có field hoặc index signature thiếu `readonly`, hoặc giữ một collection có thể thay đổi (`T[]`, `[A, B]`, `Array<T>`), trực tiếp hay trong object lồng nhau (luật R110, FE-TYPING-2)."
+  meaning_vi: "Kiểu props của một hàm render được export ở `<file>` có field hoặc index signature thiếu `readonly`, hoặc giữ một collection có thể thay đổi (`T[]`, `[A, B]`, `Array<T>`), trực tiếp hay trong object lồng nhau (luật R110, contexts/code/fe/typing/readonly-props.yaml)."
   causes_vi:
     - "interface XProps { title: string } thiếu `readonly`"
     - "readonly items: Item[] thay vì `readonly Item[]`"
@@ -2768,7 +2747,7 @@ FE_SINGLE_COMMIT_PER_RENDER:
   meaning_vi: "Một đường render của component tại <file> có nhiều nút commit cùng lúc."
   causes_vi:
     - "Nhiều lệnh cùng nhận thứ hạng hành động tiếp theo."
-  nextStep_vi: "Giữ một lệnh tiếp theo là commit và phân loại các lệnh còn lại theo hệ quả (CTA-6)."
+  nextStep_vi: "Giữ một lệnh tiếp theo là commit và phân loại các lệnh còn lại theo hệ quả (contexts/ui/structure/action/primary-count.yaml)."
   kind: check-finding
 
 FE_SIZE_AND_STATE_BUDGET:
@@ -2826,7 +2805,7 @@ FE_STACK_FORBIDDEN:
   meaning_vi: "`<path>` khai báo hoặc import `<package>` thuộc `forbids` của concern `<concern>` trong knowledge/hfs/fe-stack.yaml; danh sách có thể cấm cả họ package theo scope."
   causes_vi:
     - "Vi phạm R244: app dùng thư viện thay thế hoặc tự import phụ thuộc do Grammar sở hữu, như @dicebear/*."
-  nextStep_vi: "Gỡ dependency và import bị cấm, dùng thư viện chuẩn của concern. Với @dicebear/*, truyền id định danh qua prop seed trên Grammar Avatar, AvatarButton hoặc từng thành viên AvatarGroup; Grammar giữ các dependency DiceBear và vẽ avatar."
+  nextStep_vi: "Gỡ dependency và import bị cấm, dùng thư viện chuẩn của concern. Với @dicebear/*, truyền id định danh qua prop seed trên Grammar Avatar, AvatarButton hoặc từng thành viên AvatarGroup; Grammar tự vẽ avatar."
   kind: check-finding
 
 FE_STACK_UNLISTED:
@@ -2867,9 +2846,9 @@ FE_STYLE_TOKEN_ONLY:
     - "Có tệp *.module.css hoặc selector class trong CSS của app"
     - "globals.css chứa thứ ngoài @import, @source và khối token, hoặc import sai thứ tự"
     - "@media dùng breakpoint ngoài thang của grammar"
-    - "brand.css thiếu cặp mềm của một tông trạng thái ở sáng hoặc tối, chữ mềm dưới 3:1 trên nền nhạt hoặc nền trang, --foreground dưới 4.5:1, hoặc giá trị màu không phân giải được"
-    - "Component tô chữ hoặc icon bằng text-success, text-danger, fill-warning, stroke-info (tông đặc) thay vì text-<tông>-soft-foreground"
-  nextStep_vi: "Bỏ CSS riêng, dùng component và token của grammar; giá trị màu thương hiệu chỉ khai ở modules/brand/brand.css cho cả sáng và tối, đủ cặp mềm cho mọi tông trạng thái; chữ và icon trạng thái dùng text-<tông>-soft-foreground (R61; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+    - "brand.css thiếu cặp mềm của một tông trạng thái ở sáng hoặc tối, chữ mềm dưới 3:1 trên nền nhạt, --foreground dưới 4.5:1, hoặc giá trị màu không phân giải được"
+    - "Component tô chữ hoặc icon sai token của nền: text-<tông> trên nền <tông>-soft, hoặc text-<tông>-soft-foreground trên nền khác"
+  nextStep_vi: "Bỏ CSS riêng, dùng component và token của grammar; giá trị màu thương hiệu chỉ khai ở modules/brand/brand.css cho cả sáng và tối, đủ cặp mềm cho mọi tông trạng thái; chữ và icon trên nền <tông>-soft dùng text-<tông>-soft-foreground, trên nền khác dùng text-<tông> (R61; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_SUBSCRIPTION_NO_SNAPSHOT:
@@ -2969,7 +2948,7 @@ FE_VENDOR_BOUNDARY:
     - "Dùng bộ glyph thứ hai ngoài họ heroicons (Phosphor, Lucide, Iconify...)"
     - "Dùng kích thước biểu tượng ngoài thang"
     - "Primitive thư viện ngoài dùng trực tiếp ở nhiều nơi"
-  nextStep_vi: "Dùng lá icon và chủ sở hữu primitive có sẵn; sửa theo thông báo của bộ kiểm tra (R93; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Dùng lá icon và chủ sở hữu primitive có sẵn; sửa theo thông báo của bộ kiểm tra (R93; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_WIRE_GENERATED:
@@ -2991,22 +2970,12 @@ FE_WORLD_OWNER_RENDER_BOUNDARY:
   nextStep_vi: "Tách phần hiển thị sang thành phần thuần và giao cho nó."
   kind: check-finding
 
-GENERATED_UNTRACKED:
-  title: "Tracked path under a generated root"
-  title_vi: "Đường dẫn được git theo dõi dưới một gốc sinh tự động"
-  meaning_vi: "Một tệp được git theo dõi nằm dưới một gốc sinh tự động của ruleParams.runtime.generated (knowledge/hfs/runtime-slots.yaml). Một gốc như vậy chỉ chứa thứ generatedBy của nó ghi ra (scripts/hfs/sync-runtime.mjs cho các bản sao runtime/ của gói) và đã được gitignore, nên index không bao giờ được giữ một bản sao cũ."
-  causes_vi:
-    - "Commit các tệp runtime/ của gói như mã nguồn thay vì để sync-runtime.mjs tái tạo"
-    - "git add -f qua một mục .gitignore"
-  nextStep_vi: "Chạy git rm -r --cached trên gốc sinh tự động đó và giữ mục .gitignore của nó; chỉ generatedBy ghi vào đó."
-  kind: check-finding
-
 HFS_AGENT_DATA_TRACKED:
-  title: "`.starciwork` holds product records only"
+  title: "The Work in `.starcistacks/` holds product records only"
   title_vi: "Dữ liệu của agent bị track"
   meaning_vi: "`<path>` là dữ liệu của agent, không phải record sản phẩm. Nó thuộc blob store (trích bằng `{name, sha256}`)."
   causes_vi:
-    - "Vi phạm luật R07: `.starciwork` chỉ chứa record sản phẩm; evidence, log, report, capture, run, sqlite, `_derived/` không được track."
+    - "Vi phạm luật R07: Work trong `.starcistacks/` chỉ chứa record sản phẩm; evidence, log, report, capture, run, sqlite, `_derived/` không được track."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
   kind: check-finding
 
@@ -3045,9 +3014,9 @@ HFS_APP_GALLERY_MISSING:
   title_vi: "Ứng dụng thiếu thư viện ảnh chụp màn hình"
   meaning_vi: "Kho ứng dụng không có thư mục gallery/ (hoặc thiếu một tệp được sync quản lý của nó): ứng dụng Vite nhỏ hiển thị gallery/pages/<khu>/<màn hình>/ (ảnh và explain.md của từng màn hình)."
   causes_vi:
-    - "Vi phạm R395: mọi kho nguồn ứng dụng đều phải có gallery để lưu ảnh trước và sau mỗi vòng sửa giao diện (PROJECT-GALLERY-1)."
-    - "Ứng dụng có trước quy tắc này và chưa chạy starci app sync, hoặc chưa khai báo local.basePort nên sync không biết cổng của gallery."
-  nextStep_vi: "Khai báo environments.dev/<stack>.local.basePort nếu chưa có (R389), rồi chạy starci app sync --execute để tạo gallery/ và commit nó."
+    - "Vi phạm R395: mọi kho nguồn ứng dụng đều phải có gallery để lưu ảnh trước và sau mỗi vòng sửa giao diện (contexts/media/gallery/app.yaml)."
+    - "Ứng dụng có trước quy tắc này và chưa chạy `starci app check` và sửa tay theo nội dung nó in ra, hoặc chưa khai báo local.basePort nên chưa biết cổng của gallery."
+  nextStep_vi: "Khai báo environments.dev/<stack>.local.basePort nếu chưa có (R389), rồi chạy `starci app check` và sửa tay theo nội dung nó in ra để tạo gallery/ và commit nó."
   kind: check-finding
 
 HFS_APP_GALLERY_EXPLAIN_MISSING:
@@ -3055,7 +3024,7 @@ HFS_APP_GALLERY_EXPLAIN_MISSING:
   title_vi: "Trang trong gallery có ảnh nhưng thiếu explain.md"
   meaning_vi: "Thư mục gallery/pages/<khu>/<trang>/ có ảnh PNG nhưng không có explain.md: không ai biết vì sao mỗi vùng của trang được vẽ như vậy, theo luật nào, bằng thành phần Grammar nào."
   causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-2): mỗi trang trong gallery phải đi kèm explain.md giải thích từng vùng nhìn thấy."
+    - "Vi phạm R395 (contexts/media/gallery/explain-regions.yaml): mỗi trang trong gallery phải đi kèm explain.md giải thích từng vùng nhìn thấy."
     - "Người sửa giao diện chụp ảnh nhưng chưa viết hoặc chưa cập nhật lời giải thích."
   nextStep_vi: "Viết gallery/pages/<khu>/<trang>/explain.md: front matter (title, route, area) và mỗi vùng một mục `## <tên vùng>` với ba dòng `Vì sao:`, `Luật:`, `Grammar:`; vùng không giải thích được là lỗi giao diện, sửa trang trước."
   kind: check-finding
@@ -3065,7 +3034,7 @@ HFS_APP_GALLERY_FRONT_MATTER:
   title_vi: "explain.md của gallery thiếu title, route hoặc area"
   meaning_vi: "Front matter của explain.md thiếu title, route hoặc area, hoặc area khác với thư mục khu chứa trang. Đây là cảnh báo: gallery vẫn hiển thị trang bằng tên thư mục."
   causes_vi:
-    - "Quy ước PROJECT-GALLERY-2: front matter cho gallery biết tên, đường dẫn route và khu của trang."
+    - "Quy ước contexts/media/gallery/explain-regions.yaml: front matter cho gallery biết tên, đường dẫn route và khu của trang."
   nextStep_vi: "Thêm title, route và area (đúng tên thư mục khu) vào front matter của explain.md."
   kind: check-finding
 
@@ -3074,7 +3043,7 @@ HFS_APP_GALLERY_SCREEN_FILE:
   title_vi: "Thư mục màn hình trong gallery có tệp không được phép"
   meaning_vi: "Một thư mục gallery/pages/<khu>/<màn hình>/ có tệp hoặc thư mục ngoài 1440.png, 390.png, explain.md và links.json (kể cả thư mục before/), hoặc có tệp nằm ngoài thư mục màn hình, ví dụ 1440-open.png hay sales-1440.png."
   causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-2): mỗi thư mục là một màn hình (một agent, một trạng thái); bản trạng thái hoặc bản của agent khác là thư mục riêng, không phải tên tệp khác."
+    - "Vi phạm R395 (contexts/media/gallery/screen-folder.yaml): mỗi thư mục là một màn hình (một agent, một trạng thái); bản trạng thái hoặc bản của agent khác là thư mục riêng, không phải tên tệp khác."
     - "Ảnh còn theo bố cục cũ gallery/shots hoặc đặt tên theo <trang>__<rộng>__<before|after>."
   nextStep_vi: "Chuyển mỗi biến thể sang thư mục màn hình riêng (ví dụ pages/<khu>/<màn hình>-open/1440.png) và đổi tên ảnh thành đúng 1440.png hoặc 390.png (ảnh 1920.png cũng là sai: thư viện chỉ có hai độ rộng, xóa nó)."
   kind: check-finding
@@ -3084,7 +3053,7 @@ HFS_APP_GALLERY_LINKS:
   title_vi: "links.json hoặc flows.json của gallery trỏ tới màn hình không tồn tại"
   meaning_vi: "links.json của một màn hình (hoặc gallery/flows.json) không phải JSON đúng dạng, hoặc có `to` (hay mã màn hình trong luồng) không là một thư mục gallery/pages/<khu>/<màn hình>/."
   causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-2): mỗi liên kết và mỗi bước của luồng phải trỏ tới một màn hình có thật."
+    - "Vi phạm R395 (contexts/media/gallery/links-and-flows.yaml): mỗi liên kết và mỗi bước của luồng phải trỏ tới một màn hình có thật."
     - "Màn hình đích bị đổi tên hoặc xóa mà links.json hay flows.json chưa cập nhật."
   nextStep_vi: "Sửa `to` thành <khu>/<màn hình> của một thư mục có thật, hoặc tạo màn hình đích, hoặc bỏ liên kết."
   kind: check-finding
@@ -3094,9 +3063,9 @@ HFS_APP_GALLERY_DESIGN_MANIFEST:
   title_vi: ".starcistacks/canvas/design.json không đọc được hoặc sai dạng"
   meaning_vi: ".starcistacks/canvas/design.json (sổ theo dõi bản vẽ thiết kế trước khi code) không phải JSON, hoặc không đúng dạng { \"areas\": [...], \"pages\": { \"<khu>/<màn hình>\": { status, approvedAt, board, shots } } }: mã màn hình sai, khu không có trong areas, status lạ, thiếu approvedAt khi đã duyệt, thiếu link board, hoặc sha ảnh không phải sha256."
   causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-6): sổ thiết kế là nguồn duy nhất cho biết trang nào đã được chủ dự án duyệt, đã code và đã khớp; sổ hỏng thì không kiểm được gì."
+    - "Vi phạm R395 (contexts/media/canvas/manifest.yaml): sổ thiết kế là nguồn duy nhất cho biết trang nào đã được chủ dự án duyệt, đã code và đã khớp; sổ hỏng thì không kiểm được gì."
     - "Sửa tay sai cú pháp, đặt tên trang khác với thư mục gallery/pages, hoặc đặt approvedAt cho trang chưa được duyệt."
-  nextStep_vi: "Sửa .starcistacks/canvas/design.json theo dạng trong contexts/project/gallery.md PROJECT-GALLERY-6: mỗi trang có status (drafted, approved, built, matches), board (link https), approvedAt ISO từ approved trở đi, shots 1440 và 390 là sha256 từ built trở đi."
+  nextStep_vi: "Sửa .starcistacks/canvas/design.json theo dạng trong contexts/media/canvas/manifest.yaml: mỗi trang có status (drafted, approved, built, matches), board (link https), approvedAt ISO từ approved trở đi, shots 1440 và 390 là sha256 từ built trở đi."
   kind: check-finding
 
 HFS_APP_GALLERY_DESIGN_PAGE_MISSING:
@@ -3104,7 +3073,7 @@ HFS_APP_GALLERY_DESIGN_PAGE_MISSING:
   title_vi: "Trang thiết kế đã built nhưng gallery chưa có màn hình đó"
   meaning_vi: ".starcistacks/canvas/design.json ghi một trang ở trạng thái built hoặc matches mà gallery/pages/<khu>/<màn hình>/explain.md không tồn tại."
   causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-6): trang đã code phải có màn hình trong gallery với explain.md là đúng ghi chú đã được duyệt."
+    - "Vi phạm R395 (contexts/media/canvas/severity.yaml): trang đã code phải có màn hình trong gallery với explain.md là đúng ghi chú đã được duyệt."
     - "Mã trang trong sổ khác tên thư mục, hoặc lane code đặt built mà chưa chép explain.md vào gallery."
     - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
   nextStep_vi: "Chép explain.md đã duyệt vào gallery/pages/<khu>/<màn hình>/ (và chụp ảnh), hoặc sửa mã trang trong .starcistacks/canvas/design.json cho đúng thư mục."
@@ -3117,7 +3086,7 @@ HFS_APP_GALLERY_DESIGN_SHOT_MISSING:
   title_vi: "Trang thiết kế đã built mà thiếu ảnh 1440 hoặc 390"
   meaning_vi: "Một trang built hoặc matches trong .starcistacks/canvas/design.json không ghi sha256 của ảnh 1440 hoặc 390, hoặc thư mục màn hình trong cây làm việc có ảnh nhưng thiếu 1440.png hoặc 390.png."
   causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-6): ảnh 1440 và 390 của trang đã code là bằng chứng để so với khung đã duyệt; ảnh không được commit nên sha trong sổ là bằng chứng mà CI đọc được."
+    - "Vi phạm R395 (contexts/media/canvas/order-proof.yaml): ảnh 1440 và 390 của trang đã code là bằng chứng để so với khung đã duyệt; ảnh không được commit nên sha trong sổ là bằng chứng mà CI đọc được."
     - "Lane code đặt built mà chưa chụp hoặc chưa ghi sha."
     - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
   nextStep_vi: "Chụp gallery/pages/<khu>/<màn hình>/1440.png và 390.png từ bản đã code, rồi ghi sha256 của chúng vào `shots` của trang trong .starcistacks/canvas/design.json."
@@ -3130,7 +3099,7 @@ HFS_APP_GALLERY_DESIGN_SHOT_STALE:
   title_vi: "Ảnh của trang thiết kế cũ hơn lần duyệt hoặc không phải ảnh đã ghi"
   meaning_vi: "Một trang drafted hoặc approved trong .starcistacks/canvas/design.json vẫn ghi `shots` (ảnh chụp trước lần duyệt), hoặc ảnh 1440.png hay 390.png trong cây làm việc có sha256 khác sha đã ghi cho trang built hoặc matches."
   causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-6): ảnh không được commit và thời gian sửa tệp vô nghĩa trên CI, nên thứ tự được giữ trong sổ: duyệt (hoặc vẽ lại) xoá `shots`, lane code ghi lại sha sau khi chụp."
+    - "Vi phạm R395 (contexts/media/canvas/order-proof.yaml): ảnh không được commit và thời gian sửa tệp vô nghĩa trên CI, nên thứ tự được giữ trong sổ: duyệt (hoặc vẽ lại) xoá `shots`, lane code ghi lại sha sau khi chụp."
     - "Màn hình được chụp lại sau khi sổ ghi sha (giao diện đã đổi) mà chưa so lại với khung đã duyệt."
     - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
   nextStep_vi: "Trang mới duyệt hoặc vẽ lại: xoá `shots`. Ảnh đã chụp lại: so ảnh mới với khung đã duyệt trên board, rồi ghi sha mới (built, hoặc matches sau khi người duyệt xác nhận)."
@@ -3142,7 +3111,7 @@ HFS_APP_GALLERY_ROUTE_MISSING:
   title_vi: "Route của front end chưa có màn hình trong gallery"
   meaning_vi: "Một page.tsx của fe/apps/<app>/src/app (một route người dùng thấy) không có thư mục gallery/pages/<khu>/<màn hình>/ nào mà explain.md có `route` trùng với nó, và route cũng không được loại trừ trong gallery/routes.json. Segment động ([id]) tính là một màn hình."
   causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-4): mỗi route của ứng dụng phải có ít nhất một màn hình trong gallery, kể cả khi chưa có ảnh (độ phủ tính bằng explain.md, ảnh là bằng chứng cục bộ)."
+    - "Vi phạm R395 (contexts/media/gallery/route-coverage.yaml): mỗi route của ứng dụng phải có ít nhất một màn hình trong gallery, kể cả khi chưa có ảnh (độ phủ tính bằng explain.md, ảnh là bằng chứng cục bộ)."
     - "Ứng dụng có gallery (Vite) nhưng chưa ai viết gallery/pages cho các route, hoặc route mới được thêm mà màn hình chưa được thêm vào gallery."
     - "`--env local` chỉ liệt kê (đang làm dở), `--env prod` (hook push, CI, phát hành) chặn."
   nextStep_vi: "Tạo gallery/pages/<khu>/<màn hình>/explain.md với front matter `route` đúng route đó và mỗi vùng ba dòng Vì sao, Luật, Grammar; route chỉ dành cho nhà phát triển thì khai báo trong gallery/routes.json cùng lý do."
@@ -3155,7 +3124,7 @@ HFS_APP_GALLERY_ROUTE_AMBIGUOUS:
   title_vi: "Route của màn hình do hai app cùng phục vụ mà màn hình không nêu app"
   meaning_vi: "Hai app front end (fe/apps/<a> và fe/apps/<b>) đều có page.tsx cho cùng một route (ví dụ `/`), và screen.yaml của màn hình (hoặc một section của board) trỏ vào route đó mà không có trường `app`; harness không đoán app nào."
   causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-4): route được khoá theo app (`<app>:<route>`); màn hình của một route do nhiều app phục vụ phải nêu app."
+    - "Vi phạm R395 (contexts/media/gallery/route-app.yaml): route được khoá theo app (`<app>:<route>`); màn hình của một route do nhiều app phục vụ phải nêu app."
     - "Landing và app chính cùng phục vụ `/`: thiếu `app` làm mã của app này bị tính là đổi màn hình của app kia."
     - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
   nextStep_vi: "Thêm `app: <tên app>` vào screen.yaml của màn hình (hoặc vào section của board) cho đúng app mà màn hình vẽ."
@@ -3167,7 +3136,7 @@ HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING:
   title_vi: "Màn hình đã khớp (matches) nhưng explain.md thiếu mục Phương án đã cân nhắc"
   meaning_vi: "Trang của màn hình trong .starcistacks/canvas/design.json ở trạng thái matches nhưng gallery/pages/<khu>/<màn>/explain.md không có mục `## Phương án đã cân nhắc` (mỗi phương án, vì sao chọn hoặc loại). Với trang có matchedAt từ 2026-11-18 trở đi đây là lỗi; trang matches cũ hơn (matchedAt trước mốc đó hoặc không có) chỉ được liệt kê ở mức info là chưa phải bản cuối."
   causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-7 mục 3, PROJECT-GALLERY-6 mục 5): bản cuối cần một tác tử khác với người dựng phản biện hai vòng (desktop so với sản phẩm cùng loại; 390 và các trạng thái), sửa sau mỗi vòng rồi đồng bộ canvas, và ghi lại các phương án đã cân nhắc."
+    - "Vi phạm R395 (contexts/media/ui-change/review.yaml, contexts/media/canvas/severity.yaml): bản cuối cần một tác tử khác với người dựng phản biện hai vòng (desktop so với sản phẩm cùng loại; 390 và các trạng thái), sửa sau mỗi vòng rồi đồng bộ canvas, và ghi lại các phương án đã cân nhắc."
     - "Trang matches cũ chưa có mục này: chủ dự án sửa dần, không chặn."
   nextStep_vi: "Chạy phản biện cuối bằng một tác tử khác, viết mục `## Phương án đã cân nhắc` vào explain.md và ghi chú trang canvas, rồi đặt lại matchedAt."
   kind: check-finding
@@ -3177,7 +3146,7 @@ HFS_APP_GALLERY_DESIGN_PENDING:
   title_vi: "Màn hình đánh dấu pending (đã duyệt nhưng chưa dựng được) được liệt kê kèm lý do, và nhắc bỏ dấu khi đã có ảnh thật"
   meaning_vi: "Trang của màn hình trong .starcistacks/canvas/design.json có `pending: { reason }`: đã duyệt nhưng chưa dựng được vì chờ dữ liệu hoặc API, nằm trên một trạng thái query của route mà code đã đổi. UI Audit bỏ qua nó. Mức info, không bao giờ chặn: mỗi lần chạy liệt kê mọi màn hình pending với lý do, và nhắc bỏ `pending` khi màn hình đã có ảnh thật trong cây làm việc."
   causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-6 mục 9): pending không phải đường tắt im lặng; nó phải có lý do khác rỗng, và chỉ dùng cho màn hình chưa dựng được."
+    - "Vi phạm R395 (contexts/media/canvas/pending.yaml): pending không phải đường tắt im lặng; nó phải có lý do khác rỗng, và chỉ dùng cho màn hình chưa dựng được."
     - "Màn hình đã được dựng và chụp nhưng design.json vẫn còn pending: cổng đổi giao diện đang bỏ qua một màn hình thật."
   nextStep_vi: "Khi màn hình đã dựng, bỏ `pending` khỏi mục của nó trong design.json (cùng commit ghi built); nếu chưa dựng được, giữ lý do và nói rõ nó chờ gì."
   kind: check-finding
@@ -3187,9 +3156,9 @@ HFS_APP_GALLERY_SHAPE_INVALID:
   title_vi: "Tệp shape.yaml trong gallery/shapes sai dạng, có hai shape trùng nhau, hoặc trỏ tới thứ không tồn tại"
   meaning_vi: "Mỗi block, trang, layout, overlay có một tệp gallery/shapes/<blocks|pages|layouts|overlays>/<Tên>/shape.yaml: schema 2, kind đúng thư mục, title, area, source (thư mục hoặc tệp code), at, parts (mỗi phần khai một lần; trang ghi thêm place và why), shapes (mỗi mục có title và has là các phần tạo nên nó), review. Hai shape có cùng phần là một shape. Dữ liệu mẫu nằm ở gallery/data, nêu tên ở data. Đang tải và đọc lỗi không phải shape."
   causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-11): shape là thứ một khối được tạo nên từ đó; đang tải chỉ là bộ xương của một shape có sẵn (`loading: true`), lỗi đọc là dấu báo trên trang."
+    - "Vi phạm R395 (contexts/media/shape/what-is.yaml): shape là thứ một khối được tạo nên từ đó; đang tải chỉ là bộ xương của một shape có sẵn (`loading: true`), lỗi đọc là dấu báo trên trang."
     - "source, with hoặc screen trỏ tới thư mục hay màn hình đã đổi tên hoặc đã xóa."
-  nextStep_vi: "Sửa shape.yaml theo PROJECT-GALLERY-11: gộp các shape cùng parts vào một và ghi trường hợp vào covers, bỏ mục loading/error, sửa đường dẫn."
+  nextStep_vi: "Sửa shape.yaml theo contexts/media/shape/record.yaml: gộp các shape cùng parts vào một và ghi trường hợp vào covers, bỏ mục loading/error, sửa đường dẫn."
   kind: check-finding
 
 HFS_APP_GALLERY_SHAPE_MISSING:
@@ -3197,52 +3166,21 @@ HFS_APP_GALLERY_SHAPE_MISSING:
   title_vi: "Block chưa có trong tệp shape.yaml nào"
   meaning_vi: "App đã có gallery/shapes nhưng một thư mục của fe/apps/<app>/src/components/blocks không được tệp gallery/shapes/blocks/<Tên>/shape.yaml nào nêu ở source hoặc with."
   causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-11): mỗi block được xem riêng theo từng shape; block mới phải khai shape của nó."
+    - "Vi phạm R395 (contexts/media/shape/gate.yaml): mỗi block được xem riêng theo từng shape; block mới phải khai shape của nó."
     - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
-  nextStep_vi: "Viết shape.yaml cho block, hoặc nêu thư mục của nó ở with của block chứa nó, rồi chụp bằng gallery-shooter --shapes."
-  kind: check-finding
-  localOnly: true
-
-HFS_APP_GALLERY_BOARD_INVALID:
-  title: "The design board record has its shape and every section its module"
-  title_vi: "Sổ của board thiết kế (gallery/board/board.yaml) sai dạng hoặc một mục thiếu tệp vẽ"
-  meaning_vi: "gallery/board/board.yaml không phải YAML hoặc không đúng dạng: schema 1, revision (số nguyên từ 1), approvedAt (ISO đủ múi giờ hoặc null), tokens (các tệp CSS token của app), sections (mỗi mục một màn: id <khu>/<màn>, title, route, planned, states bắt đầu bằng default, needsApi); hoặc một mục không có tệp gallery/board/<khu>/<màn>.tsx."
-  causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-9): board là bản vẽ duy nhất của app, mỗi mục một màn hình, vẽ bằng component Grammar trong tệp riêng."
-  nextStep_vi: "Sửa board.yaml theo dạng trong PROJECT-GALLERY-9 và tạo tệp .tsx cho mục còn thiếu."
-  kind: check-finding
-
-HFS_APP_GALLERY_BOARD_ROUTE_MISSING:
-  title: "Every coded route of the front end has a section on the design board"
-  title_vi: "Route đã code chưa có mục trên board thiết kế"
-  meaning_vi: "App có gallery/board/board.yaml nhưng một page.tsx của fe/apps/<app>/src/app không có mục nào trên board có route trùng, và route cũng không được loại trừ trong gallery/routes.json."
-  causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-9): board vẽ mọi màn hình của app, nên mỗi route đã code phải có một mục."
-    - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
-  nextStep_vi: "Thêm mục cho route đó (route, states, needsApi) và tệp .tsx vẽ nó, hoặc loại trừ route trong gallery/routes.json kèm lý do."
-  kind: check-finding
-  localOnly: true
-
-HFS_APP_GALLERY_BOARD_SECTION_UNMAPPED:
-  title: "Every board section maps to a coded route or is marked planned"
-  title_vi: "Mục trên board không ứng với route nào và không đánh dấu planned"
-  meaning_vi: "Một mục của gallery/board/board.yaml có route mà front end chưa có và mục không đánh dấu planned: true; hoặc mục đánh dấu planned trong khi route đã được code."
-  causes_vi:
-    - "Vi phạm R395 (PROJECT-GALLERY-9): mỗi mục trên board phải trở thành một route; màn chưa code thì ghi planned, code xong thì bỏ dấu."
-    - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
-  nextStep_vi: "Sửa route của mục cho đúng, thêm planned: true cho màn chưa code, hoặc bỏ planned khi route đã có."
+  nextStep_vi: "Viết shape.yaml cho block, hoặc nêu thư mục của nó ở with của block chứa nó, rồi chụp bằng `starci test shoot`."
   kind: check-finding
   localOnly: true
 
 HFS_APP_GALLERY_SCREEN_INVALID:
-  title: "A screen.yaml is not the schema of PROJECT-GALLERY-8"
+  title: "A screen.yaml is not the schema of contexts/media/screen-record/fields.yaml"
   title_vi: "screen.yaml của màn hình sai khuôn (thiếu khóa bắt buộc, sai id, ảnh, section hoặc considered)"
   meaning_vi: "screen.yaml của màn hình sai khuôn (thiếu khóa bắt buộc, sai id, ảnh, section hoặc considered)."
   causes_vi:
-    - "Vi phạm PROJECT-GALLERY-8: screen.yaml thay explain.md và audit.json, phải đủ schema, screen, title, route, area, summary, code, shots, sections, considered, audit."
-    - "Bản schema 2 sai chỗ đứng của vùng (LAYOUT-7): thiếu place, setting hoặc accordion thiếu answer, page thiếu to, vùng urgent mà không open, vùng omitted còn actions, quá 4 vùng open khi không có workspace, hoặc section có khóa lạ."
+    - "Vi phạm contexts/media/screen-record/fields.yaml: screen.yaml thay explain.md và audit.json, phải đủ schema, screen, title, route, area, summary, code, shots, sections, considered, audit."
+    - "Bản schema 2 sai chỗ đứng của vùng (contexts/media/screen-record/places.yaml): thiếu place, setting hoặc accordion thiếu answer, page thiếu to, vùng urgent mà không open, vùng omitted còn actions, quá 4 vùng open khi không có workspace, hoặc section có khóa lạ."
     - "Khối audit sai khuôn: mỗi vòng đủ mười lens (bảy lens lõi order, layout, actionable, live, words, states, truth và ba lens nội dung business, hand-composed, tech-leak; vòng ghi trước khi có lens nội dung chỉ cần bảy lens lõi), verdict pass, fixed hoặc open, fixed/open có notes, n liên tiếp, at là ISO có múi giờ, baseline (nếu có) là { at, rounds }."
-  nextStep_vi: "Mở tệp, sửa theo danh sách lỗi của finding; `starci audit run <màn>` ghi lại khung chuẩn, `starci audit cycle <màn> --reason <lý do>` mở chu kỳ mới."
+  nextStep_vi: "Mở tệp, sửa theo danh sách lỗi của finding; `starci test ui-audit <màn>` ghi lại khung chuẩn, `starci test ui-audit-close <màn> --reason <lý do>` mở chu kỳ mới."
   kind: check-finding
 
 HFS_APP_GALLERY_REGION_LOST:
@@ -3250,7 +3188,7 @@ HFS_APP_GALLERY_REGION_LOST:
   title_vi: "screen.yaml bỏ mất một vùng của trang mà không nói vùng đó đi đâu"
   meaning_vi: "screen.yaml (schema 2) đã đổi so với nhánh gốc và không còn nhắc tới một vùng mà bản gốc có: không section nào mang id đó, cũng không section nào ghi id đó trong was."
   causes_vi:
-    - "Vi phạm PROJECT-GALLERY-8 và LAYOUT-7: gấp hay dời một vùng không phải là xóa nó; mỗi vùng cũ phải còn id, hoặc được section mới nhận trong was. Vùng đã omitted ở bản gốc thì được bỏ hẳn."
+    - "Vi phạm contexts/media/screen-record/region-lost.yaml và contexts/ui/structure/fold/placing-order.yaml: gấp hay dời một vùng không phải là xóa nó; mỗi vùng cũ phải còn id, hoặc được section mới nhận trong was. Vùng đã omitted ở bản gốc thì được bỏ hẳn."
   nextStep_vi: "Giữ id với place mới, ghi id cũ vào was của section thay nó, hoặc giữ section với place: omitted và why; thao tác của vùng cũ ghi vào section đang giữ nó."
   kind: check-finding
 
@@ -3259,8 +3197,8 @@ UI_AUDIT_MISSING:
   title_vi: "màn hình có mã đổi nhưng chưa có audit"
   meaning_vi: "màn hình có mã đổi nhưng chưa có audit."
   causes_vi:
-    - "Vi phạm PROJECT-GALLERY-8: màn hình đổi mã (hoặc đang sửa audit) so với nhánh gốc mà screen.yaml có audit: null hoặc chưa có."
-  nextStep_vi: "Chạy `starci audit run <màn>`, giao brief cho một auditor khác người dựng, sửa theo vòng, chụp lại."
+    - "Vi phạm contexts/media/screen-record/todo-list.yaml: màn hình đổi mã (hoặc đang sửa audit) so với nhánh gốc mà screen.yaml có audit: null hoặc chưa có."
+  nextStep_vi: "Chạy `starci test ui-audit <màn>`, giao brief cho một auditor khác người dựng, sửa theo vòng, chụp lại."
   kind: check-finding
   localOnly: true
   tracker: true
@@ -3270,8 +3208,8 @@ UI_AUDIT_STALE:
   title_vi: "audit không còn khớp màn hình (ảnh khác sha, hoặc mã đổi mà screen.yaml không đổi)"
   meaning_vi: "audit không còn khớp màn hình (ảnh khác sha, hoặc mã đổi mà screen.yaml không đổi) trong khi chu kỳ audit đầu tiên chưa pass. Màn đã pass một lần (baseline) thì không còn bị xét."
   causes_vi:
-    - "Vi phạm PROJECT-GALLERY-8: sha256 ảnh trong screen.yaml khác ảnh hiện có, chưa ghi sha, hoặc mã màn hình đổi sau lần audit."
-  nextStep_vi: "Chụp lại 1440 và 390, chạy `starci audit run <màn>` để ghi sha mới và mở vòng kế tiếp."
+    - "Vi phạm contexts/media/screen-record/todo-list.yaml: sha256 ảnh trong screen.yaml khác ảnh hiện có, chưa ghi sha, hoặc mã màn hình đổi sau lần audit."
+  nextStep_vi: "Chụp lại 1440 và 390, chạy `starci test ui-audit <màn>` để ghi sha mới và mở vòng kế tiếp."
   kind: check-finding
   localOnly: true
   tracker: true
@@ -3281,7 +3219,7 @@ UI_AUDIT_SELF_REVIEW:
   title_vi: "auditor trùng với người dựng"
   meaning_vi: "auditor trùng với người dựng."
   causes_vi:
-    - "Vi phạm PROJECT-GALLERY-8: người dựng không tự audit; auditor phải là agent khác."
+    - "Vi phạm contexts/media/screen-record/run.yaml: người dựng không tự audit; auditor phải là agent khác."
   nextStep_vi: "Giao vòng audit cho một agent khác và ghi audit.auditor.agent."
   kind: check-finding
   localOnly: true
@@ -3292,8 +3230,8 @@ UI_AUDIT_ROUNDS_FEW:
   title_vi: "audit chưa đủ 2 vòng"
   meaning_vi: "audit chưa đủ 2 vòng."
   causes_vi:
-    - "Vi phạm PROJECT-GALLERY-8: ít nhất 2 vòng: vòng 1 tìm lỗi, sửa, vòng 2 kiểm lại."
-  nextStep_vi: "Chạy `starci audit run <màn>` để mở vòng kế tiếp."
+    - "Vi phạm contexts/media/screen-record/rounds.yaml: ít nhất 2 vòng: vòng 1 tìm lỗi, sửa, vòng 2 kiểm lại."
+  nextStep_vi: "Chạy `starci test ui-audit <màn>` để mở vòng kế tiếp."
   kind: check-finding
   localOnly: true
   tracker: true
@@ -3303,8 +3241,8 @@ UI_AUDIT_OPEN:
   title_vi: "vòng audit cuối còn lens open"
   meaning_vi: "vòng audit cuối còn lens open."
   causes_vi:
-    - "Vi phạm PROJECT-GALLERY-8: chu kỳ audit đầu tiên phải pass: vòng cuối không còn lens nào open. Sau khi pass một lần (baseline), các vòng và chu kỳ sau là bằng chứng, không bị xét."
-  nextStep_vi: "Sửa màn hình, chụp lại, chạy `starci audit run <màn>` cho vòng kế tiếp."
+    - "Vi phạm contexts/media/screen-record/rounds.yaml: chu kỳ audit đầu tiên phải pass: vòng cuối không còn lens nào open. Sau khi pass một lần (baseline), các vòng và chu kỳ sau là bằng chứng, không bị xét."
+  nextStep_vi: "Sửa màn hình, chụp lại, chạy `starci test ui-audit <màn>` cho vòng kế tiếp."
   kind: check-finding
   localOnly: true
   tracker: true
@@ -3314,7 +3252,7 @@ UI_AUDIT_NEEDS_OWNER:
   title_vi: "còn lens open sau vòng 4, cần chủ sản phẩm quyết"
   meaning_vi: "còn lens open sau vòng 4, cần chủ sản phẩm quyết."
   causes_vi:
-    - "Vi phạm PROJECT-GALLERY-8: sau 4 vòng vẫn open thì không tự qua; cổng giữ đỏ."
+    - "Vi phạm contexts/media/screen-record/rounds.yaml: sau 4 vòng vẫn open thì không tự qua; cổng giữ đỏ."
   nextStep_vi: "Ghi audit.escalate với lý do và báo chủ sản phẩm; chỉ lời của chủ sản phẩm mới đóng được."
   kind: check-finding
   localOnly: true
@@ -3325,7 +3263,7 @@ UI_AUDIT_CONSIDERED_EMPTY:
   title_vi: "màn hình chưa ghi phương án đã cân nhắc"
   meaning_vi: "màn hình chưa ghi phương án đã cân nhắc."
   causes_vi:
-    - "Vi phạm PROJECT-GALLERY-8: considered phải liệt kê từng phương án đã cân nhắc, được chọn hay bị loại và vì sao."
+    - "Vi phạm contexts/media/screen-record/todo-list.yaml: considered phải liệt kê từng phương án đã cân nhắc, được chọn hay bị loại và vì sao."
   nextStep_vi: "Điền considered trong screen.yaml."
   kind: check-finding
   localOnly: true
@@ -3336,7 +3274,7 @@ UI_PLACE_MISSING:
   title_vi: "màn hình có mã đổi mà screen.yaml còn schema 1, chưa ghi chỗ đứng của từng vùng"
   meaning_vi: "màn hình có mã đổi mà screen.yaml còn schema 1, chưa ghi chỗ đứng của từng vùng."
   causes_vi:
-    - "PROJECT-GALLERY-8 và LAYOUT-7: trước khi viết mã, liệt kê mọi vùng của trang và cho mỗi vùng một chỗ kèm lý do; schema 1 chưa có place."
+    - "contexts/media/screen-record/places.yaml và contexts/ui/structure/fold/placing-order.yaml: trước khi viết mã, liệt kê mọi vùng của trang và cho mỗi vùng một chỗ kèm lý do; schema 1 chưa có place."
   nextStep_vi: "Đặt schema: 2 và ghi place cho từng section (frame, open, setting, accordion, dialog, drawer, page, omitted), why nói vì sao ở chỗ đó."
   kind: check-finding
   localOnly: true
@@ -3347,8 +3285,8 @@ UI_REVIEW_DUE:
   title_vi: "khối đã đổi mã mà chưa có vòng duyệt nào khớp ảnh hiện tại"
   meaning_vi: "block, trang, layout hoặc overlay có mã hoặc shape.yaml đổi so với nhánh gốc, còn review của nó chưa có, đang chờ người duyệt, còn lỗi open, hoặc duyệt ảnh cũ."
   causes_vi:
-    - "PROJECT-GALLERY-12: sau khi viết mã và chụp, một agent không phải người làm mở từng ảnh, so với parts và mã, rồi ghi lỗi vào review của shape.yaml."
-  nextStep_vi: "Chụp lại, chạy `starci shape review <kind>s/<Tên>`, để agent khác điền findings; người làm sửa (fixed) hoặc giữ kèm lý do (kept). Chỉ nhắc, không chặn."
+    - "contexts/media/shape/review.yaml: sau khi viết mã và chụp, một agent không phải người làm mở từng ảnh, so với parts và mã, rồi ghi lỗi vào review của shape.yaml."
+  nextStep_vi: "Chụp lại, chạy `starci test ui-review <kind>s/<Tên>`, để agent khác điền findings; người làm sửa (fixed) hoặc giữ kèm lý do (kept). Chỉ nhắc, không chặn."
   kind: check-finding
   localOnly: true
   tracker: true
@@ -3369,7 +3307,7 @@ HFS_APP_WORKFLOW_TRIGGER:
   meaning_vi: "Workflow ứng dụng khai báo trigger ngoài R251; ci.yml được chạy trên main, nhánh release candidate và pull_request tới main (quyền chỉ đọc, không gắn environment), images.yml và stack-deploy.yml là workflow dùng lại (workflow_call), các workflow khác giữ phạm vi trigger của R251."
   causes_vi:
     - "Khai báo trigger không thuộc R251"
-  nextStep_vi: "Sửa trigger theo R251 và chạy starci app sync --execute."
+  nextStep_vi: "Sửa trigger theo R251 và chạy `starci app check` và sửa tay theo nội dung nó in ra."
   kind: check-finding
 
 HFS_ARCH_CONFIG_UNREAD:
@@ -3416,7 +3354,7 @@ AUDIT_HIGH:
   causes_vi:
     - "Vi phạm R269: lỗ hổng trong dependency production chưa được nâng cấp."
     - "Ngoại lệ có nhưng một đường phụ thuộc đến package xuất phát ngoài `via`, hoặc lockfile không truy ra đường."
-  nextStep_vi: "Nâng cấp dependency (`npm audit` nêu bản sửa). Chưa có bản sửa thì chỉ chủ sở hữu mới duyệt ngoại lệ có thời hạn trong .starcistacks/security/audit-exceptions.yaml (PROJECT-LINT-5); agent không tự thêm."
+  nextStep_vi: "Nâng cấp dependency (`npm audit` nêu bản sửa). Chưa có bản sửa thì chỉ chủ sở hữu mới duyệt ngoại lệ có thời hạn trong .starcistacks/security/audit-exceptions.yaml (contexts/lane/lint/audit-exception.yaml); agent không tự thêm."
   kind: check-finding
 
 AUDIT_EXCEPTION_INVALID:
@@ -3424,8 +3362,8 @@ AUDIT_EXCEPTION_INVALID:
   title_vi: "Tệp ngoại lệ audit không hợp lệ"
   meaning_vi: ".starcistacks/security/audit-exceptions.yaml không phải YAML, không phải danh sách, hoặc một mục sai dạng: advisory phải là một mã GHSA chính xác (không ký tự đại diện), package là tên npm chính xác, via là danh sách dependency trực tiếp không rỗng, reason và approvedBy không rỗng, approvedAt và expires là thời điểm ISO có múi giờ."
   causes_vi:
-    - "Vi phạm PROJECT-LINT-5: mục thiếu khoá, thừa khoá, dùng ký tự đại diện hoặc thời điểm không có múi giờ."
-  nextStep_vi: "Sửa mục theo lược đồ trong contexts/project/lint.md (PROJECT-LINT-5) rồi chạy lại `starci app audit`."
+    - "Vi phạm contexts/lane/lint/audit-exception-fields.yaml: mục thiếu khoá, thừa khoá, dùng ký tự đại diện hoặc thời điểm không có múi giờ."
+  nextStep_vi: "Sửa mục theo lược đồ trong contexts/lane/lint/audit-exception.yaml rồi chạy lại `starci app audit`."
   kind: check-finding
 
 AUDIT_EXCEPTION_EXPIRED:
@@ -3442,7 +3380,7 @@ AUDIT_EXCEPTION_TOO_LONG:
   title_vi: "Một ngoại lệ audit dài hơn 14 ngày"
   meaning_vi: "Một mục có expires cách approvedAt quá 14 ngày."
   causes_vi:
-    - "Vi phạm PROJECT-LINT-5: ngoại lệ không được dài hơn 14 ngày."
+    - "Vi phạm contexts/lane/lint/audit-exception.yaml: ngoại lệ không được dài hơn 14 ngày."
   nextStep_vi: "Rút expires về tối đa 14 ngày sau approvedAt, hoặc nâng cấp dependency và xoá mục."
   kind: check-finding
 
@@ -3469,7 +3407,7 @@ AUDIT_EXCEPTION_ACTIVE:
   title_vi: "Một ngoại lệ audit đang có hiệu lực (chỉ báo cáo)"
   meaning_vi: "Mỗi lần pre-push và CI chạy, `starci app audit` in từng ngoại lệ còn hiệu lực và đang miễn trừ một phát hiện: advisory, package, via, reason, approvedBy, expires, số ngày còn lại. Không làm lần chạy đỏ."
   causes_vi:
-    - "Ngoại lệ có thời hạn do chủ sở hữu duyệt (PROJECT-LINT-5)."
+    - "Ngoại lệ có thời hạn do chủ sở hữu duyệt (contexts/lane/lint/audit-exception.yaml)."
   nextStep_vi: "Không cần làm gì ngay; nâng cấp dependency và xoá mục trước khi hết hạn."
   kind: check-finding
 
@@ -3538,7 +3476,7 @@ HFS_CANON_PIN_DRIFT:
     - "Phiên bản viết dạng khoảng (^, ~) thay vì phiên bản chính xác"
     - "Một workspace giữ phiên bản cũ của cùng phụ thuộc"
     - "Một gói @starci khai báo dạng file: hoặc khoảng phiên bản thay vì phiên bản chính xác trên registry"
-    - "Một bản dựng của registry cục bộ (đúng phiên bản đã commit của gói) cài bằng `starci deps install-local`, lockfile ghi `resolved` về máy này: chỉ `--env prod` chặn, `--env local` chỉ liệt kê"
+    - "Một bản dựng của registry cục bộ (đúng phiên bản đã commit của gói) cài bằng `starci npm install-local`, lockfile ghi `resolved` về máy này: chỉ `--env prod` chặn, `--env local` chỉ liệt kê"
   nextStep_vi: "Đặt phụ thuộc về đúng phiên bản chính xác ghi trong knowledge/hfs/canon-pins.yaml rồi cài lại từ npm registry. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
   localOnly: true
@@ -3573,7 +3511,7 @@ HFS_CONTRACT_SNAPSHOT_DRIFT:
 HFS_COVERAGE_BELOW:
   title: "Measured back-end logic is below its coverage bar"
   title_vi: "Logic back-end trong phạm vi đo chưa đạt mức bao phủ của nó"
-  meaning_vi: "Báo cáo lcov được cung cấp không chứng minh mức bao phủ đã chốt (owner 2026-11-25): mỗi tệp logic trong phạm vi đo đạt ngưỡng tối thiểu mỗi tệp về dòng, hàm và nhánh, và mỗi tầng (A, B, C, khai báo ở hfs.json sides.be.coverageTiers) đạt ngưỡng dòng và nhánh của tầng đó; các con số nằm ở knowledge/sonar-gate.yaml. Phạm vi cùng các tệp ngoài phạm vi được liệt kê riêng. Độ bao phủ câu lệnh do trình chạy unit test kiểm tra."
+  meaning_vi: "Báo cáo lcov được cung cấp không chứng minh mức bao phủ đã chốt: mỗi tệp logic trong phạm vi đo đạt ngưỡng tối thiểu mỗi tệp về dòng, hàm và nhánh, và mỗi tầng (A, B, C, khai báo ở hfs.json sides.be.coverageTiers) đạt ngưỡng dòng và nhánh của tầng đó; các con số nằm ở knowledge/sonar-gate.yaml. Phạm vi cùng các tệp ngoài phạm vi được liệt kê riêng. Độ bao phủ câu lệnh do trình chạy unit test kiểm tra."
   causes_vi:
     - "Một tệp logic thuộc phạm vi đo dưới ngưỡng tối thiểu mỗi tệp, hoặc một tầng dưới ngưỡng của tầng"
     - "Báo cáo thiếu tệp nguồn, thiếu số liệu, sai định dạng hoặc không đọc được"
@@ -3583,12 +3521,12 @@ HFS_COVERAGE_BELOW:
 HFS_COVERAGE_SCOPE_DRIFT:
   title: "A file states a coverage scope the slot manifest does not derive"
   title_vi: "Tệp nêu phạm vi độ phủ khác với phạm vi suy ra từ slot manifest"
-  meaning_vi: "Phạm vi độ phủ (những tệp nào bị đo 100% từng tệp) chỉ có một nguồn: trường `coverage: required|none` của từng slot be trong knowledge/hfs/slots.yaml cùng ruleParams.be.logicRoles, qua scripts/hfs/coverage-scope.mjs. Ba nơi dùng phạm vi đó đều do starci app sync sinh: be/jest.config.js (ngưỡng từng tệp), dòng sonar.coverage.exclusions của sonar-project.properties và codecov.yml (đường dẫn cùng các component theo từng service app và platform). `<detail>` nêu tệp đã lệch khỏi bản sinh; không ai được sửa tay phạm vi này."
+  meaning_vi: "Phạm vi độ phủ (những tệp nào bị đo 100% từng tệp) chỉ có một nguồn: trường `coverage: required|none` của từng slot be trong contexts/hfs/slot cùng ruleParams.be.logicRoles, qua scripts/hfs/coverage-scope.mjs. Ba nơi dùng phạm vi đó đều theo template: be/jest.config.js (ngưỡng từng tệp), dòng sonar.coverage.exclusions của sonar-project.properties và codecov.yml (đường dẫn cùng các component theo từng service app và platform). `<detail>` nêu tệp đã lệch khỏi bản sinh; không ai được sửa tay phạm vi này."
   causes_vi:
     - "Sửa tay be/jest.config.js, codecov.yml hoặc dòng sonar.coverage.exclusions để đo ít tệp hơn hoặc thêm ngoại lệ"
-    - "Đổi trường coverage của slot hoặc ruleParams.be.logicRoles nhưng chưa chạy lại starci app sync"
+    - "Đổi trường coverage của slot hoặc ruleParams.be.logicRoles nhưng chưa sửa các tệp theo `starci app check`"
     - "Thêm service app hoặc capability mới nên các component của codecov.yml đã cũ"
-  nextStep_vi: "Chạy `npx starci app sync --execute` để sinh lại ba tệp từ slot manifest; muốn đổi phạm vi thì đổi trường `coverage` của slot (và ruleParams.be.logicRoles) trong .claude runtime, không sửa tệp sinh. Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
+  nextStep_vi: "Chạy `starci app check` và sửa tay theo nội dung nó in ra để ba tệp khớp lại từ slot manifest; muốn đổi phạm vi thì đổi trường `coverage` của slot (và ruleParams.be.logicRoles) trong .claude runtime, không sửa tệp sinh. Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
   kind: check-finding
 
 HFS_DB_DEPLOY_UNGUARDED:
@@ -3754,13 +3692,13 @@ HFS_DOC_RULE_UNKNOWN:
   meaning_vi: "Mã R được dẫn không có trong catalog luật HFS hiện hành của runtime."
   causes_vi:
     - "Dẫn sai mã luật hoặc dùng mã chưa được đăng ký theo luật R270."
-  nextStep_vi: "Dùng đúng mã luật hiện có trong knowledge/hfs/rules.yaml và cập nhật đoạn tài liệu liên quan."
+  nextStep_vi: "Dùng đúng mã luật hiện có trong contexts/hfs/rule và cập nhật đoạn tài liệu liên quan."
   kind: check-finding
 
 HFS_DUPLICATE_CODE:
   title: "Duplicated code block"
   title_vi: "Mã trùng lặp"
-  meaning_vi: "Một đoạn mã (bỏ qua khác biệt về tên biến và giá trị chữ hoặc số) xuất hiện hai lần trong mã sản phẩm: ở hai chủ sở hữu, ở hai tệp của một chủ sở hữu, hoặc hai lần trong một tệp. Ngưỡng số dòng và số token là một định nghĩa duy nhất trong ruleParams.<profile>.duplicateBlock của knowledge/hfs/slots.yaml; lời nhắn của bộ kiểm tra ghi rõ ngưỡng và hai vị trí."
+  meaning_vi: "Một đoạn mã (bỏ qua khác biệt về tên biến và giá trị chữ hoặc số) xuất hiện hai lần trong mã sản phẩm: ở hai chủ sở hữu, ở hai tệp của một chủ sở hữu, hoặc hai lần trong một tệp. Ngưỡng số dòng và số token là một định nghĩa duy nhất trong ruleParams.<profile>.duplicateBlock của contexts/hfs/slot; lời nhắn của bộ kiểm tra ghi rõ ngưỡng và hai vị trí."
   causes_vi:
     - "Mã mới cần một hàm hỗ trợ đã có ở nơi khác nhưng chép lại thay vì dùng chung"
     - "Hai nơi cùng tự viết một logic giống nhau vì chưa ai đưa nó vào chỗ dùng chung"
@@ -3950,8 +3888,8 @@ HFS_CHECK_CACHE_UNPORTABLE:
   title_vi: "Máy này không ghi được cache kiểm tra mà CI tin được"
   meaning_vi: "Fingerprint của lần chạy không di động: một gói `@starci/*` hoặc CLI được link hay chép từ thư mục cục bộ (không có integrity ghi lại), nên cache không được ghi và lần push không mang bản ghi ấm."
   causes_vi:
-    - "Đang dùng một gói harness cài từ registry cục bộ (`starci deps install-local`) mà bản dựng chưa mang `starciSource` (dấu nguồn), hoặc một bản link của gói"
-  nextStep_vi: "Chạy `starci deps install-local --restore`, rồi `starci app check --env prod`, commit `.starcistacks/cache/` và push."
+    - "Đang dùng một gói harness cài từ registry cục bộ (`starci npm install-local`) mà bản dựng chưa mang `starciSource` (dấu nguồn), hoặc một bản link của gói"
+  nextStep_vi: "Chạy `starci npm install-local --restore`, rồi `starci app check --env prod`, commit `.starcistacks/cache/` và push."
   kind: check-finding
   localOnly: true
 
@@ -4015,7 +3953,7 @@ HFS_GHOST_TREE:
 HFS_GITIGNORE_BLOCK_DRIFT:
   title: "The managed `.gitignore` block equals its render"
   title_vi: "Khối .gitignore lệch bản render"
-  meaning_vi: "Khối .gitignore chuẩn đã bị sửa tay hoặc thiếu dòng `<rule>`. Chạy `starci app sync --execute`."
+  meaning_vi: "Khối .gitignore chuẩn đã bị sửa tay hoặc thiếu dòng `<rule>`. Chạy `starci app check` và sửa tay theo nội dung nó in ra."
   causes_vi:
     - "Vi phạm luật R04: Khối `.gitignore` do `.claude` quản lý phải trùng bản render (never-tracked list, deny `.env*`, cache)."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
@@ -4100,7 +4038,7 @@ HFS_SECRET_CUSTODY:
 HFS_MANAGED_FILE_DRIFT:
   title: "A managed file equals its template render"
   title_vi: "Tệp do .claude quản lý bị lệch"
-  meaning_vi: "`<file>` do `.claude` quản lý nhưng nội dung lệch bản render từ template. Chạy `starci app sync --execute`, không sửa tay."
+  meaning_vi: "`<file>` do `.claude` quản lý nhưng nội dung lệch bản render từ template. Chạy `starci app check` và sửa tay theo nội dung nó in ra."
   causes_vi:
     - "Vi phạm luật R05: Tệp trong slot có `managedBy` của slots.yaml (tsconfig, jest.config.js, .prettierrc, .prettierignore, husky, workflows, sonar, khối `scripts` của package.json) phải bằng bản render từ template; danh sách tệp nằm trong slots.yaml, không nằm trong mã."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
@@ -4109,12 +4047,12 @@ HFS_MANAGED_FILE_DRIFT:
 HFS_MANIFEST_INVALID:
   title: "HFS slot manifest invalid"
   title_vi: "Bảng kê ô HFS sai định dạng"
-  meaning_vi: "Tệp knowledge/hfs/slots.yaml của bộ chạy không đọc được hoặc vi phạm lược đồ của nó, nên mọi kiểm tra HFS bị từ chối chứ không chạy trên một bảng kê hỏng."
+  meaning_vi: "Tệp contexts/hfs/slot của bộ chạy không đọc được hoặc vi phạm lược đồ của nó, nên mọi kiểm tra HFS bị từ chối chứ không chạy trên một bảng kê hỏng."
   causes_vi:
     - "Một ô thiếu trường bắt buộc, dùng giá trị ngoài danh sách cho phép hoặc trùng mã với ô khác"
     - "Ma trận hướng import nhắc tới một tầng không tồn tại"
     - "Hai ô cùng khai một mẫu đường dẫn, hoặc một ô đã ngừng dùng mà không chỉ ra ô kế nhiệm"
-  nextStep_vi: "Đây là lỗi của bộ chạy, không phải của sản phẩm; người bảo trì HFS sửa knowledge/hfs/slots.yaml qua một nhánh đã được duyệt, sản phẩm không tự sửa."
+  nextStep_vi: "Đây là lỗi của bộ chạy, không phải của sản phẩm; người bảo trì HFS sửa contexts/hfs/slot qua một nhánh đã được duyệt, sản phẩm không tự sửa."
   kind: check-finding
 
 HFS_MANIFEST_MAJOR_MISMATCH:
@@ -4143,7 +4081,7 @@ HFS_MCP_TOOLS_SNAPSHOT_MISSING:
   title_vi: "Back end phục vụ server MCP nhưng chưa commit danh mục tool"
   meaning_vi: "Mã nguồn back end import `@modelcontextprotocol/sdk/server` (tức là phục vụ một server MCP) nhưng không có tệp `contracts/<app>/<server>@<major>.tools.json` nào được track, nên luật hình dạng R302 không có gì để xét và các tool của agent runtime không được review."
   causes_vi:
-    - "Vi phạm R302 (BE-AI-6): server MCP được thêm mà chưa commit kết quả `tools/list` của nó."
+    - "Vi phạm R302 (contexts/code/be/ai/runtime.yaml): server MCP được thêm mà chưa commit kết quả `tools/list` của nó."
     - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
   nextStep_vi: "Lấy kết quả `tools/list` của server, ghi `{ contract, server: { name, version }, tools }` vào `contracts/<app>/<server>@<major>.tools.json` của app phục vụ server đó và khai báo slot `be.contract.mcp-tools` trong `sides.be.optionalSlots`."
   kind: check-finding
@@ -4190,10 +4128,10 @@ HFS_MONO_NEST_PROJECTS:
 HFS_MONO_WORKSPACES:
   title: "The app root is not the monorepo root"
   title_vi: "Gốc app không phải gốc monorepo"
-  meaning_vi: "`package.json` ở gốc app phải khai báo `workspaces` đúng `[\"fe/apps/*\", \"fe/packages/*\"]`, `packageManager` là `npm@<phiên bản cụ thể>` và `turbo` trong devDependencies; gốc app giữ `turbo.json` do starci app sync sinh ra."
+  meaning_vi: "`package.json` ở gốc app phải khai báo `workspaces` đúng `[\"fe/apps/*\", \"fe/packages/*\"]`, `packageManager` là `npm@<phiên bản cụ thể>` và `turbo` trong devDependencies; gốc app giữ `turbo.json` theo template."
   causes_vi:
     - "Vi phạm luật R143: mọi sản phẩm luôn là monorepo, kể cả khi chỉ có một service, nên hình dạng hfs đồng nhất; thiếu workspaces hoặc turbo thì các app fe không được build qua turbo."
-  nextStep_vi: "Đặt `workspaces`, `packageManager` và devDependency `turbo` (đúng bản ghim) trong `package.json` ở gốc, rồi chạy `npx starci app sync --execute` để sinh `turbo.json`."
+  nextStep_vi: "Đặt `workspaces`, `packageManager` và devDependency `turbo` (đúng bản ghim) trong `package.json` ở gốc, rồi chạy `starci app check` và sửa tay theo nội dung nó in ra để có `turbo.json`."
   kind: check-finding
 
 HFS_MONO_WORKSPACE_DEP:
@@ -4228,7 +4166,7 @@ HFS_PLAINTEXT_SECRET:
 HFS_README_INVALID:
   title: "README breaks its standard shape"
   title_vi: "README không đúng khuôn chuẩn"
-  meaning_vi: "README.md của kho không đúng khuôn chuẩn. Thông báo của lỗi nêu đúng điểm sai: tiêu đề khác tên kho, thiếu dòng mô tả ngắn, thiếu hoặc sai thứ tự một mục chuẩn (Overview, Stack, Repository layout, Development, Work), mục Development chưa nêu đủ lệnh npm (các script do starci app sync quản lý; test chạy bằng npm test), mục Work chưa trỏ tới cây .starciwork của backend, có địa chỉ cục bộ hoặc mạng riêng, hoặc có huy hiệu không phải dịch vụ ngoài HTTPS đang chạy."
+  meaning_vi: "README.md của kho không đúng khuôn chuẩn. Thông báo của lỗi nêu đúng điểm sai: tiêu đề khác tên kho, thiếu dòng mô tả ngắn, thiếu hoặc sai thứ tự một mục chuẩn (Overview, Stack, Repository layout, Development, Work), mục Development chưa nêu đủ lệnh npm (các script do template quản lý; test chạy bằng npm test), mục Work chưa trỏ tới cây .starcistacks ở gốc app, có địa chỉ cục bộ hoặc mạng riêng, hoặc có huy hiệu không phải dịch vụ ngoài HTTPS đang chạy."
   causes_vi:
     - "Tiêu đề, dòng mô tả hoặc thứ tự mục lệch khuôn"
     - "Thiếu lệnh hoặc chỉ dẫn trong Development và Work"
@@ -4248,9 +4186,9 @@ HFS_RELEASE_TAG_MISMATCH:
 HFS_REPO_LOCAL_CHECK:
   title: "A repository keeps no check or lint rule of its own"
   title_vi: "Kho tự giữ bộ kiểm tra riêng"
-  meaning_vi: "Kho có nguồn kiểm tra hoặc luật lint cục bộ ở `<f>` nằm ngoài thư mục ext/ của dự án (PROJECT-LINT-3): tệp chạy được trong `scripts/` hay `tools/` có chữ check, checks hoặc checker trong tên (`check-x`, `x-check`, `x_check`, `x.check`), tệp trong `ext/rules/project/` mà ext/manifest.json `checks` không khai báo, tệp `eslint-local-rules*`, plugin eslint cục bộ, hoặc script npm chạy một tệp như vậy."
+  meaning_vi: "Kho có nguồn kiểm tra hoặc luật lint cục bộ ở `<f>` nằm ngoài thư mục ext/ của dự án (contexts/lane/lint/own-rules.yaml): tệp chạy được trong `scripts/` hay `tools/` có chữ check, checks hoặc checker trong tên (`check-x`, `x-check`, `x_check`, `x.check`), tệp trong `ext/rules/project/` mà ext/manifest.json `checks` không khai báo, tệp `eslint-local-rules*`, plugin eslint cục bộ, hoặc script npm chạy một tệp như vậy."
   causes_vi:
-    - "Vi phạm luật R103: bộ kiểm tra chung sống trong runtime `.claude` (starci app check, các canon eslint); luật riêng của dự án chỉ nằm trong thư mục ext/ của nó: luật trong ext/rules/hfs và ext/rules/eslint, project check trong ext/rules/project, tất cả khai báo trong ext/manifest.json (PROJECT-LINT-3)."
+    - "Vi phạm luật R103: bộ kiểm tra chung sống trong runtime `.claude` (starci app check, các canon eslint); luật riêng của dự án chỉ nằm trong thư mục ext/ của nó: luật trong ext/rules/hfs và ext/rules/eslint, project check trong ext/rules/project, tất cả khai báo trong ext/manifest.json (contexts/lane/lint/own-rules.yaml)."
   nextStep_vi: "Nếu là luật riêng của dự án: chuyển tệp vào `ext/rules/project/<id>.mts` (sửa đường dẫn nó tự suy từ thư mục của nó), khai báo {\"id\", \"run\", \"why\"} trong ext/manifest.json `checks` và trỏ script npm vào tệp mới; nếu runtime `.claude` đã kiểm tra điều đó thì xóa tệp và script trỏ tới nó."
   kind: check-finding
 
@@ -4328,7 +4266,7 @@ HFS_ROOT_SRC_FORBIDDEN_FE:
 HFS_RULE_OFF_WITHOUT_REPLACEMENT:
   title: "The ESLint configuration (and a front end's stylelint configuration) is the rendered one-liner, so no rule is off, warned or redefined in a repository"
   title_vi: "Cấu hình ESLint hoặc stylelint lệch bản render"
-  meaning_vi: "`eslint.config.mjs` (hoặc `stylelint.config.mjs` của front end) khác bản render (một dòng gọi `starciBeConfig`, `starciFeConfig` hoặc `starciStylelintConfig`). Factory không nhận tham số ghi đè, nên một luật chỉ có thể bị tắt, hạ mức hoặc định nghĩa lại trong repo khi tệp này khác bản render. Chạy `starci app sync --execute`, không sửa tay."
+  meaning_vi: "`eslint.config.mjs` (hoặc `stylelint.config.mjs` của front end) khác bản render (một dòng gọi `starciBeConfig`, `starciFeConfig` hoặc `starciStylelintConfig`). Factory không nhận tham số ghi đè, nên một luật chỉ có thể bị tắt, hạ mức hoặc định nghĩa lại trong repo khi tệp này khác bản render. Chạy `starci app check` và sửa tay theo nội dung nó in ra."
   causes_vi:
     - "Vi phạm luật R17: `eslint.config.mjs` phải đúng bằng bản render; luật thay thế nằm trong plugin của `.claude`, không bao giờ tắt trong repo."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
@@ -4416,7 +4354,7 @@ HFS_SEEDS_SHAPE:
   causes_vi:
     - "Vi phạm R375: dữ liệu seed chỉ nằm trong hai cấp seed của `.starcistacks/`, mỗi cấp là một manifest (`seeds.yaml`, nơi khai báo thứ tự, loại, đích và chế độ once/upsert của mọi seed) và các thư mục sql/, data/, files/."
     - "Một secret được đặt cạnh seed thay vì niêm phong bằng sops trong `.starcistacks/<env>/<stack>/secrets/`."
-    - "Vi phạm BE-PERSISTENCE-1: dữ liệu seed không bao giờ là migration, và migration là nơi duy nhất thay đổi schema."
+    - "Vi phạm contexts/code/be/migration/change.yaml: dữ liệu seed không bao giờ là migration, và migration là nơi duy nhất thay đổi schema."
     - "App sở hữu ý nghĩa và schema của dữ liệu, harness kiểm tra tài liệu trước khi lệnh của app nạp nó; dữ liệu thử chỉ nằm trong cấp seed của môi trường dev; giá trị bí mật của seed nằm trong custody sops của môi trường, được bước seed mở trong bộ nhớ."
   nextStep_vi: "Khuôn: chuyển tệp vào thư mục loại của cấp seed; niêm phong secret bằng `starci app secret set --env <env>` và xoá bản rõ. Manifest: thêm hoặc sửa mục `{ id, kind, path, target, mode, after? }` trong `seeds.yaml` của cấp đó cho tệp được nêu. DDL: chuyển câu lệnh schema thành một migration (`db/migrations/<ts14>_<kebab>.sql`), để seed chỉ ghi dòng dữ liệu một cách idempotent (`on conflict do nothing` hoặc upsert). Schema dữ liệu: sửa tài liệu cho khớp schema, hoặc sửa đường dẫn `schema` của mục trỏ tới schema app khai báo. Dữ liệu thử: chuyển vào `.starcistacks/dev/seeds/`, hoặc khai báo tài khoản thử duy nhất của production là một mục `kind: test-account` có `reason`; chỉ để dữ liệu ban đầu thật (gói, danh mục) ở cấp dùng chung. Tham chiếu secret: niêm phong giá trị bằng `starci app secret set --env <env>` vào member seeds-<name> của môi trường đó và tham chiếu đúng tên."
   kind: check-finding
@@ -4479,7 +4417,7 @@ HFS_SLOT_REQUIRED_MISSING:
   causes_vi:
     - "Vi phạm luật R02: slot bắt buộc thiếu tệp `requires` (vd feature thiếu `index.ts`, app thiếu `main.ts`, FE thiếu `global-error.tsx`)."
     - "Ứng dụng thiếu main.ts hoặc app.module.ts"
-    - "Kho thiếu tệp gốc bắt buộc như README.md, hfs.json, .starciwork, .starcistacks"
+    - "Kho thiếu tệp gốc bắt buộc như README.md, hfs.json, .starcistacks"
   nextStep_vi: "Tạo tệp hoặc thư mục theo mẫu của ô rồi commit; tệp chưa git add vẫn tính là thiếu. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
@@ -4488,7 +4426,7 @@ HFS_SLOT_UNDECLARED:
   title_vi: "Đường dẫn không thuộc ô nào"
   meaning_vi: "Một tệp hoặc thư mục trong kho không thuộc ô nào trong bảng kê; mọi đường dẫn được theo dõi phải khớp đúng một ô. Bộ kiểm tra báo kèm ô gần nhất để biết tệp lẽ ra thuộc đâu."
   causes_vi:
-    - "Vi phạm luật R01: mọi path được track phải khớp đúng một slot trong `knowledge/hfs/slots.yaml` (thay allowlist gốc)."
+    - "Vi phạm luật R01: mọi path được track phải khớp đúng một slot trong `contexts/hfs/slot` (thay allowlist gốc)."
     - "Tệp đặt sai chỗ, ví dụ một tệp không phải *.e2e-spec.ts nằm trong thư mục kiểm thử e2e"
     - "Thư mục do kho tự đặt ở gốc hoặc trong src mà HFS không có ô cho nó"
     - "Tên tệp hoặc thư mục viết sai so với mẫu của ô gần nhất"
@@ -4500,8 +4438,8 @@ HFS_SONAR_CONFIG:
   title_vi: "Cấu hình Sonar lệch"
   meaning_vi: "Cấu hình Sonar lệch: `<detail>`. Sonar phải đọc đúng cấu hình sinh ra và nhập báo cáo độ phủ lcov của be, chỉ tính phần logic của be/src/modules (phạm vi suy ra từ slot manifest)."
   causes_vi:
-    - "Vi phạm luật R11: `sonar-project.properties` do template sinh: không `sonar.host.url`, `sources`/`tests` không chồng, `sonar.exclusions` = đúng danh sách loại trừ của jest, nhập lcov của be (`sonar.javascript.lcov.reportPaths=be/coverage/lcov.info`) với `sonar.coverage.exclusions` loại mọi tệp không phải service (SonarQube không có coverage inclusions; starci app sync sinh phần bù từ COVERAGE_SOURCES và bộ hậu tố của slot manifest, gồm cả fe/**) và không khóa độ phủ nào khác, không nhắc kiểu spec đã bỏ, và nhận báo cáo ESLint cùng tệp nhập lỗi HFS (`sonar.eslint.reportPaths`, `sonar.externalIssuesReportPaths`) để mọi lỗi canon hiện trong Sonar."
-    - "Vi phạm luật R11: `sonar-project.properties` do template sinh: không `sonar.host.url`, `sources`/`tests` không chồng, `sonar.exclusions` = đúng danh sách loại trừ của jest, nhập lcov của be (`sonar.javascript.lcov.reportPaths=be/coverage/lcov.info`) với `sonar.coverage.exclusions` loại mọi tệp không bị đo (SonarQube không có coverage inclusions; starci app sync sinh phần bù từ trường coverage của slot và ruleParams.be.logicRoles qua scripts/hfs/coverage-scope.mjs, gồm cả fe/**; lệch dòng này là HFS_COVERAGE_SCOPE_DRIFT) và không khóa độ phủ nào khác, không nhắc kiểu spec đã bỏ, và nhận báo cáo ESLint cùng tệp nhập lỗi HFS (`sonar.eslint.reportPaths`, `sonar.externalIssuesReportPaths`) để mọi lỗi canon hiện trong Sonar."
+    - "Vi phạm luật R11: `sonar-project.properties` do template sinh: không `sonar.host.url`, `sources`/`tests` không chồng, `sonar.exclusions` = đúng danh sách loại trừ của jest, nhập lcov của be (`sonar.javascript.lcov.reportPaths=be/coverage/lcov.info`) với `sonar.coverage.exclusions` loại mọi tệp không phải service (SonarQube không có coverage inclusions; template sinh phần bù từ COVERAGE_SOURCES và bộ hậu tố của slot manifest, gồm cả fe/**) và không khóa độ phủ nào khác, không nhắc kiểu spec đã bỏ, và nhận báo cáo ESLint cùng tệp nhập lỗi HFS (`sonar.eslint.reportPaths`, `sonar.externalIssuesReportPaths`) để mọi lỗi canon hiện trong Sonar."
+    - "Vi phạm luật R11: `sonar-project.properties` do template sinh: không `sonar.host.url`, `sources`/`tests` không chồng, `sonar.exclusions` = đúng danh sách loại trừ của jest, nhập lcov của be (`sonar.javascript.lcov.reportPaths=be/coverage/lcov.info`) với `sonar.coverage.exclusions` loại mọi tệp không bị đo (SonarQube không có coverage inclusions; template sinh phần bù từ trường coverage của slot và ruleParams.be.logicRoles qua scripts/hfs/coverage-scope.mjs, gồm cả fe/**; lệch dòng này là HFS_COVERAGE_SCOPE_DRIFT) và không khóa độ phủ nào khác, không nhắc kiểu spec đã bỏ, và nhận báo cáo ESLint cùng tệp nhập lỗi HFS (`sonar.eslint.reportPaths`, `sonar.externalIssuesReportPaths`) để mọi lỗi canon hiện trong Sonar."
     - "Khối `services.sonar.qualityGate` của khai báo stack phải gọi đúng cổng chất lượng duy nhất của `knowledge/sonar-gate.yaml`; repo không tự ghi ngưỡng."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
   kind: check-finding
@@ -4519,7 +4457,7 @@ HFS_SRC_LAYOUT_INVALID:
 HFS_STACKS_IN_SIDE:
   title: "Stack declarations under a side (be/ or fe/) instead of the app root"
   title_vi: "Khai báo stack nằm trong một phía (be/ hoặc fe/) thay vì ở gốc app"
-  meaning_vi: "Một phía của app (be/ hoặc fe/) đang chứa thư mục .starcistacks, trong khi .starcistacks chỉ được đặt ở gốc app, cạnh be/, fe/ và .starciwork."
+  meaning_vi: "Một phía của app (be/ hoặc fe/) đang chứa thư mục .starcistacks, trong khi .starcistacks chỉ được đặt ở gốc app, cạnh be/ và fe/."
   causes_vi:
     - "Còn giữ bố cục cũ be/.starcistacks từ trước khi chuyển về gốc app"
     - "Worker tạo stack trong một phía thay vì ở gốc app"
@@ -4539,7 +4477,7 @@ HFS_STACKS_SHAPE:
 HFS_BRANCH_PROFILE_INVALID:
   title: "A branch profile lowers what it may not, or names the default branch"
   title_vi: "Một branch profile hạ gate không được hạ, hoặc khai nhánh mặc định"
-  meaning_vi: "Khối `branches` của .starcistacks/application-stacks.yaml chỉ được hạ các gate đánh bóng (lint, sonar, codecov) xuống report hoặc off, trên một nhánh mà policy/loosening.yaml branchProfiles cho phép; các gate an toàn (hfs, types, wiring, db, secrets, format, test) luôn chặn và nhánh mặc định (main) luôn chạy toàn bộ gate. Một khối bị từ chối không hạ gate nào: lần chạy dùng toàn bộ gate."
+  meaning_vi: "Khối `branches` của .starcistacks/application-stacks.yaml chỉ được hạ các gate đánh bóng (lint, sonar, codecov) xuống report hoặc off, trên một nhánh mà contexts/lane/data/loosening.yaml branchProfiles cho phép; các gate an toàn (hfs, types, wiring, db, secrets, format, test) luôn chặn và nhánh mặc định (main) luôn chạy toàn bộ gate. Một khối bị từ chối không hạ gate nào: lần chạy dùng toàn bộ gate."
   causes_vi:
     - "Vi phạm R378: khai profile cho main, master hoặc ci.github.defaultBranch."
     - "Vi phạm R378: đặt một gate an toàn thành report hoặc off, hoặc một nhánh hay gate mà policy không cho phép."
@@ -4586,38 +4524,38 @@ BE_FAILURE_CLASS_BY_TEXT:
 HFS_CONCEPT_CONVENTIONS_MISSING:
   title: "Every app keeps a conventions concept its catalog links"
   title_vi: "App thiếu concept conventions"
-  meaning_vi: "`.starciwork/concepts/conventions.md` chưa được track, hoặc bảng `.starciwork/concepts/README.md` không có dòng trỏ tới nó; concept này giữ quy ước đặt tên, khóa, khóa ngoại, lớp lỗi và cách chứng minh của app, và được đọc trước khi sửa code."
+  meaning_vi: "`.starcistacks/concepts/conventions.md` chưa được track, hoặc bảng `.starcistacks/concepts/README.md` không có dòng trỏ tới nó; concept này giữ quy ước đặt tên, khóa, khóa ngoại, lớp lỗi và cách chứng minh của app, và được đọc trước khi sửa code."
   causes_vi:
     - "Vi phạm R433: app được tạo trước khi scaffold render concept conventions, hoặc concept bị xóa khỏi catalog."
-  nextStep_vi: "Viết `.starciwork/concepts/conventions.md` theo các heading của PROJECT-WORK-7 và thêm dòng `| [conventions](conventions.md) | <thư mục> | <một dòng> |` vào README của concepts."
+  nextStep_vi: "Viết `.starcistacks/concepts/conventions.md` theo các heading của contexts/project/concept/headings.yaml và thêm dòng `| [conventions](conventions.md) | <thư mục> | <một dòng> |` vào README của concepts."
   kind: check-finding
 
 HFS_MASTER_PLAN_INVALID:
   title: "The Master Plan is nine layers of decisions, a reason and always/never rules"
   title_vi: "Master Plan sai cấu trúc"
-  meaning_vi: "`.starciwork/master-plan.yaml` không phải YAML, sai schema `starci/master-plan`, không đủ chín tầng theo đúng thứ tự (business, tech, patterns, ui, data, testing, security, observability, domains), có luật thiếu id, kind (always hoặc never) hay text, lặp id luật, hoặc `enforcedBy` trỏ tới một luật hfs không có trong catalog."
+  meaning_vi: "`.starcistacks/master-plan.yaml` không phải YAML, sai schema `starci/master-plan`, không đủ chín tầng theo đúng thứ tự (business, tech, patterns, ui, data, testing, security, observability, domains), có luật thiếu id, kind (always hoặc never) hay text, lặp id luật, hoặc `enforcedBy` trỏ tới một luật hfs không có trong catalog."
   causes_vi:
     - "Vi phạm R449: sửa Master Plan bằng tay mà sai khóa, đổi thứ tự tầng, hoặc gán `enforcedBy` cho một mã luật không tồn tại."
-  nextStep_vi: "Sửa tệp theo PROJECT-MASTER-PLAN-1: giữ chín tầng theo thứ tự, mỗi tầng có decisions, reason và rules; mỗi luật `{ id, kind: always|never, text, enforcedBy? }`. Chạy `starci app master-plan` để xem luật nào đã có cổng giữ."
+  nextStep_vi: "Sửa tệp theo contexts/project/plan/what-it-holds.yaml: giữ chín tầng theo thứ tự, mỗi tầng có decisions, reason và rules; mỗi luật `{ id, kind: always|never, text, enforcedBy? }`."
   kind: check-finding
 
 HFS_MASTER_PLAN_MISSING:
   title: "The app keeps no Master Plan yet"
   title_vi: "App chưa có Master Plan"
-  meaning_vi: "App root chưa track `.starciwork/master-plan.yaml`, nên brief của task không mang được các tầng quyết định và luật của dự án. Đây là cảnh báo, không phải lỗi."
+  meaning_vi: "App root chưa track `.starcistacks/master-plan.yaml`, nên brief của task không mang được các tầng quyết định và luật của dự án. Đây là cảnh báo, không phải lỗi."
   causes_vi:
     - "App được tạo trước khi scaffold render Master Plan (R449)."
-  nextStep_vi: "Viết `.starciwork/master-plan.yaml` theo PROJECT-MASTER-PLAN-1 (chép khung từ template skeleton của @starci/hfs) rồi điền quyết định, lý do và luật của từng tầng."
+  nextStep_vi: "Viết `.starcistacks/master-plan.yaml` theo contexts/project/plan/what-it-holds.yaml (chép khung từ template skeleton của @starci/hfs) rồi điền quyết định, lý do và luật của từng tầng."
   kind: check-finding
 
 HFS_SOPS_RECIPIENTS:
   title: "Each environment's .sops.yaml rule names exactly its recipient set"
   title_vi: "Rule .sops.yaml của một môi trường không đúng bộ recipient"
-  meaning_vi: "Rule mà sops dùng cho member của một môi trường không nêu đúng bộ recipient của policy (R451, PROJECT-STACKS-5): dev chỉ có recipient của harness (`age173qf…`); staging và production có đúng khóa của VPS mà môi trường deploy tới cùng khóa backup của server đó, và không bao giờ có khóa harness. Một recipient không phải khóa nào được khai trong ops/vps/recipients.yaml là identity riêng của app, không được phép."
+  meaning_vi: "Rule mà sops dùng cho member của một môi trường không nêu đúng bộ recipient của policy (R451, contexts/project/secrets/recipients.yaml): dev chỉ có recipient của harness (`age173qf…`); staging và production có đúng khóa của VPS mà môi trường deploy tới cùng khóa backup của server đó, và không bao giờ có khóa harness. Một recipient không phải khóa nào được khai trong packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml là identity riêng của app, không được phép."
   causes_vi:
     - "`starci app secret init` đã sinh một identity riêng cho app."
     - "Rule staging hoặc production còn khóa harness hoặc khóa owner cũ."
-    - "Mức độ là dữ liệu: khi `enforce` của ops/vps/recipients.yaml (hoặc của server) còn false, mọi phát hiện R451 chỉ là cảnh báo ở mọi env; khi true thì là lỗi, `--env local` chỉ liệt kê, `--env prod` chặn."
+    - "Mức độ là dữ liệu: khi `enforce` của packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml (hoặc của server) còn false, mọi phát hiện R451 chỉ là cảnh báo ở mọi env; khi true thì là lỗi, `--env local` chỉ liệt kê, `--env prod` chặn."
   nextStep_vi: "Dev: `starci app secret recipients --env dev --add <harness> --remove <khóa riêng> --execute`, rồi seal lại từng member. Staging/production: ghi rule `age: <khóa server>,<khóa backup>` và reseal member TRÊN server bằng khóa server (sops updatekeys, không ghi plaintext ra đĩa); máy dev chỉ giữ nửa public."
   kind: check-finding
   localOnly: true
@@ -4635,12 +4573,12 @@ HFS_SOPS_IDENTITY_MISMATCH:
 HFS_SOPS_RECIPIENT_UNDECLARED:
   title: "An environment's recipient set resolves to declared public keys"
   title_vi: "Bộ recipient của một môi trường chưa xác định được"
-  meaning_vi: "Môi trường cần khóa server và khóa backup (R451), nhưng nó chưa ghi `deploy.remote.serverRecipient`, server đó chưa được khai trong ops/vps/recipients.yaml, hoặc khóa backup của server chưa được tạo."
+  meaning_vi: "Môi trường cần khóa server và khóa backup (R451), nhưng nó chưa ghi `deploy.remote.serverRecipient`, server đó chưa được khai trong packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml, hoặc khóa backup của server chưa được tạo."
   causes_vi:
     - "Môi trường production chưa chạy `starci app secret server-key --env <env> --execute`."
     - "Khóa backup của VPS chưa được tạo (lane backup-key và break-glass GitHub)."
     - "Cảnh báo khi `enforce` còn false; khi true, `--env local` chỉ liệt kê, `--env prod` chặn."
-  nextStep_vi: "Tạo khóa server bằng `starci app secret server-key --env <env> --execute`, khai server và khóa backup (chỉ nửa public) trong ops/vps/recipients.yaml của harness, rồi bump @starci/hfs."
+  nextStep_vi: "Tạo khóa server bằng `starci app secret server-key --env <env> --execute`, khai server và khóa backup (chỉ nửa public) trong packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml của harness, rồi bump @starci/hfs."
   kind: check-finding
   localOnly: true
 
@@ -4662,16 +4600,16 @@ HFS_SOPS_MEMBER_RECIPIENTS:
   causes_vi:
     - "Member được seal trước khi rule đổi, hoặc bằng một identity riêng của app."
     - "Cảnh báo khi `enforce` còn false; khi true, `--env local` chỉ liệt kê, `--env prod` chặn."
-  nextStep_vi: "Dev: `starci app secret migrate --env dev <member> --execute` với một identity mở được member. Staging/production: reseal trên server bằng khóa server (sops updatekeys); nếu giá trị đã từng được seal cho một khóa phía dev thì xoay vòng giá trị, không chỉ reseal."
+  nextStep_vi: "Dev: `starci app secret split --env dev <member> --group <KEY>=<member> ... --execute` (audit in sẵn lệnh đầy đủ) với một identity mở được member. Staging/production: reseal trên server bằng khóa server (sops updatekeys); nếu giá trị đã từng được seal cho một khóa phía dev thì xoay vòng giá trị, không chỉ reseal."
   kind: check-finding
   localOnly: true
 
 HFS_CONCEPT_UNCATALOGUED:
   title: "The concept catalog has one row per concept"
   title_vi: "Concept không có dòng trong catalog, hoặc dòng catalog trỏ tới concept không tồn tại"
-  meaning_vi: "Một tệp `.starciwork/concepts/<topic>.md` được track mà không dòng nào của bảng `.starciwork/concepts/README.md` trỏ tới, hoặc một dòng của bảng trỏ tới concept không được track. Người đọc tìm concept qua catalog, nên concept không có dòng sẽ không bao giờ được đọc trước code."
+  meaning_vi: "Một tệp `.starcistacks/concepts/<topic>.md` được track mà không dòng nào của bảng `.starcistacks/concepts/README.md` trỏ tới, hoặc một dòng của bảng trỏ tới concept không được track. Người đọc tìm concept qua catalog, nên concept không có dòng sẽ không bao giờ được đọc trước code."
   causes_vi:
-    - "Vi phạm R433 (PROJECT-WORK-7): thêm concept mà quên thêm dòng catalog, hoặc xóa/đổi tên concept mà để lại dòng cũ."
+    - "Vi phạm R433 (contexts/project/concept/catalog.yaml): thêm concept mà quên thêm dòng catalog, hoặc xóa/đổi tên concept mà để lại dòng cũ."
     - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
   nextStep_vi: "Thêm dòng `| [<topic>](<topic>.md) | <thư mục chứa chủ đề> | <một dòng> |` cho concept, hoặc viết lại concept / xóa dòng trỏ tới concept đã mất."
   kind: check-finding
@@ -4718,12 +4656,12 @@ COVERAGE_NEW_CODE_BELOW:
 BRANCH_MAIN_NOT_ON_DEV:
   title: "main moves only to a commit on dev"
   title_vi: "main chỉ được dời tới một commit nằm trên dev"
-  meaning_vi: "Hook pre-push của app đã chặn lần đẩy main: không có nhánh dev, hoặc commit đẩy không nằm trên dev ở máy và trên remote. main là nhánh phát hành: chỉ đi tới một commit đã có trên dev, bằng fast-forward qua starci release push."
+  meaning_vi: "Hook pre-push của app đã chặn lần đẩy main: không có nhánh dev, hoặc commit đẩy không nằm trên dev ở máy và trên remote. main là nhánh phát hành: chỉ đi tới một commit đã có trên dev, bằng fast-forward qua starci app release push."
   causes_vi:
     - "Vi phạm R388: commit trực tiếp trên main."
     - "dev chưa được đẩy, hoặc dev trên remote chưa chứa commit sắp phát hành."
     - "App chưa có nhánh dev."
-  nextStep_vi: "Đưa công việc vào dev và đẩy dev trước, rồi fast-forward main tới dev (git merge --ff-only dev) và chạy starci release push. App chưa có dev thì tạo từ main và đẩy lên."
+  nextStep_vi: "Đưa công việc vào dev và đẩy dev trước, rồi fast-forward main tới dev (git merge --ff-only dev) và chạy starci app release push. App chưa có dev thì tạo từ main và đẩy lên."
   kind: verb-refusal
 
 BRANCH_DEV_NOT_ON_MAIN:
@@ -4742,7 +4680,7 @@ BRANCH_MAIN_NOT_CHECKED_OUT:
   meaning_vi: "Hook pre-push của app đã chặn lần đẩy main vì commit đẩy không phải HEAD đang checkout: starci app check của hook chạy trên cây đang checkout với cổng đầy đủ của main, nên chỉ commit đó mới được đẩy."
   causes_vi:
     - "Vi phạm R388: đẩy một commit khác HEAD tới main (ví dụ git push origin <sha>:main)."
-  nextStep_vi: "Checkout commit cần phát hành (main sau khi fast-forward tới dev) rồi chạy starci release push."
+  nextStep_vi: "Checkout commit cần phát hành (main sau khi fast-forward tới dev) rồi chạy starci app release push."
   kind: verb-refusal
 
 LANE_PUSH_NOT_FAST_FORWARD:
@@ -4781,17 +4719,17 @@ STACK_DEAD_LETTER_REPEAT:
   causes_vi:
     - "Job định kỳ (tick) ghi một dòng vi phạm ràng buộc, ví dụ khóa dedupe sai định dạng, nên lần chạy nào cũng chết."
     - "Migration chưa áp dụng làm một câu lệnh của job luôn lỗi (xem STACK_PENDING_MIGRATIONS)."
-  nextStep_vi: "Đọc thông điệp lỗi trong finding, sửa nguyên nhân (mã hoặc migration), rồi resume hoặc requeue job (BE-RESILIENCE-2). Kiểm tra lại bằng starci app check sau khi log không còn dòng dead-letter mới."
+  nextStep_vi: "Đọc thông điệp lỗi trong finding, sửa nguyên nhân (mã hoặc migration), rồi resume hoặc requeue job (contexts/code/be/jobs/hand-back.yaml). Kiểm tra lại bằng starci app check sau khi log không còn dòng dead-letter mới."
   kind: check-finding
 
 HFS_STARCIWORK_FORBIDDEN:
-  title: ".starciwork holds only workspace.yaml, brand/ and the concept records"
-  title_vi: ".starciwork chứa nội dung ngoài phạm vi cho phép"
-  meaning_vi: "Trong ứng dụng, .starciwork chỉ được giữ workspace.yaml, .gitignore, brand/** (bản ghi bản vẽ, tham chiếu và tài sản thương hiệu) và các bản ghi concept (concepts/index.yaml, concepts/<name>/index.yaml). Cây này không bắt buộc khi ứng dụng chưa có bản ghi thương hiệu."
+  title: "The retired folder .starcistacks is still in the repository"
+  title_vi: "Kho còn thư mục .starcistacks đã bỏ"
+  meaning_vi: "Kho còn thư mục .starcistacks. Mọi thứ của nó giờ nằm trong .starcistacks/: concepts/, master-plan.yaml và brand/ giữ nguyên tên, prompts/ đổi thành writing/. Không công cụ nào còn đọc thư mục cũ, nên cả thư mục chỉ là một lỗi duy nhất."
   causes_vi:
-    - "Ứng dụng còn index.yaml, shell/, features/, _resources/, uat hoặc br trong .starciwork"
-    - "Có tệp khác nằm ngoài workspace.yaml, brand/, các bản ghi concept và .gitignore trong .starciwork"
-  nextStep_vi: "Giữ nguyên workspace.yaml, brand/**, các bản ghi concept và .gitignore; xoá features/ và index.yaml (tài liệu theo từng feature đã bỏ, ngữ cảnh chung nằm trong concepts/), chuyển nội dung khác ra khỏi .starciwork, rồi chạy lại kiểm tra."
+    - "Ứng dụng chưa được sửa theo cấu trúc mới sau khi nâng @starci/hfs"
+    - "Nhánh cũ được gộp vào mang theo tệp trong thư mục cũ, hoặc máy còn sót tệp cục bộ ở đó"
+  nextStep_vi: "Tự sửa mã của ứng dụng: chuyển concepts/, brand/, master-plan.yaml sang .starcistacks/ giữ nguyên tên, prompts/ sang .starcistacks/writing/; bỏ workspace.yaml (hfs.json đã có tên dự án và các phía) và .gitignore; sửa mọi chỗ còn trỏ tới thư mục cũ rồi xoá thư mục. Danh sách từng tệp: contexts/project/work/old-folder.yaml."
   kind: check-finding
 
 HFS_TEXT_CORRUPT:
@@ -4894,21 +4832,11 @@ HFS_WORKFLOW_PIN:
 HFS_WORK_IN_FE:
   title: "Work tree inside the front end (fe/)"
   title_vi: "Hồ sơ Work nằm trong repo giao diện"
-  meaning_vi: "Repo giao diện chứa thư mục .starciwork, trong khi hồ sơ Work chỉ được lưu ở repo backend."
+  meaning_vi: "Phía fe/ chứa thư mục Work, trong khi hồ sơ Work chỉ nằm trong .starcistacks ở gốc app."
   causes_vi:
     - "Tạo hồ sơ Work nhầm repo"
     - "Sao chép nguyên cây Work sang repo giao diện"
-  nextStep_vi: "Bộ kiểm kiến trúc từ chối; chuyển hồ sơ sang repo backend rồi chạy lại."
-  kind: check-finding
-
-RELEASE_NOTES:
-  title: "Release tag without finished release notes"
-  title_vi: "Tag phát hành chưa có ghi chú phát hành hoàn chỉnh"
-  meaning_vi: "HEAD mang tag phát hành v<phiên bản> nhưng CHANGELOG.md không có mục ## [<phiên bản>], hoặc mục đó còn TODO, PENDING, TBD hay dấu in preparation. Thông điệp của tag và GitHub Release chính là mục này nên không được cắt tag khi nó chưa xong."
-  causes_vi:
-    - "Tạo tag trước khi viết xong mục CHANGELOG"
-    - "Còn sót dấu PENDING hoặc TBD của lane chưa land"
-  nextStep_vi: "Hoàn tất mục CHANGELOG của phiên bản (xóa mọi dấu TODO, PENDING, TBD), commit rồi mới tạo lại tag chú thích trên commit phát hành; không dời hay xóa tag đã đẩy."
+  nextStep_vi: "Bộ kiểm kiến trúc từ chối; chuyển hồ sơ về .starcistacks ở gốc app rồi chạy lại."
   kind: check-finding
 
 RIGHTS_PUSH_NOT_RELEASE:
@@ -4920,31 +4848,8 @@ RIGHTS_PUSH_NOT_RELEASE:
     - "Đẩy main không phải fast-forward của main trên remote (force push, rewind hoặc nhánh rẽ)"
     - "Vùng đẩy chứa ứng viên bí mật (tên tệp, dòng và mẫu, không bao giờ giá trị)"
     - "Đẩy thẻ v* không phải thẻ annotated"
-  nextStep_vi: "Gỡ hoặc mã hóa ứng viên bí mật, fetch main rồi đẩy lại bằng starci release push; thẻ thì tạo bằng starci release cut (thêm --dry-run để xem trước)."
+  nextStep_vi: "Gỡ hoặc mã hóa ứng viên bí mật, fetch main rồi đẩy lại bằng starci app release push; thẻ thì tạo bằng git tag -a trên commit đã lên main."
   kind: verb-refusal
-
-RT_LOOSENING_STATE:
-  title: "The tree holds a loosened gate"
-  title_vi: "Cây mã đang giữ một cổng kiểm bị nới lỏng"
-  meaning_vi: "Cây mã hiện tại có một cách bỏ qua kiểm tra (chú thích tắt luật, bỏ qua kiểu hoặc độ phủ, test bị bỏ qua hoặc chỉ chạy một phần, lỗi bị nuốt trong script hay workflow), một mục ignore hoặc exclude mà canon không sinh ra và bảng design-truths không cho phép, một ngưỡng bị hạ, một công tắc nới lỏng, một luật bị tắt, hoặc một tệp ngoại lệ không có trong bảng. Kiểm tra đọc trạng thái cây, không đọc lịch sử; không có phê duyệt nào cho nới lỏng đi qua, kể cả của chủ."
-  causes_vi:
-    - "Một lane thêm chú thích tắt luật, bỏ qua test hoặc nuốt lỗi để workflow chạy qua"
-    - "Một mục ignore, exclude hoặc ngưỡng độ phủ bị sửa tay thay vì sinh từ canon"
-    - "Một tệp allowlist, approval hoặc baseline được thêm mà bảng design-truths không liệt kê"
-  nextStep_vi: "Sửa nguyên nhân để kiểm tra được thỏa rồi xoá phần nới lỏng; một ngoại lệ có thật chỉ vào được knowledge/hfs/design-truths.yaml bằng quyết định của chủ."
-  owner: owner
-  kind: check-finding
-
-RT_SECRET_TRACKED:
-  title: "A secret is tracked in the public runtime repository"
-  title_vi: "Một bí mật được theo dõi trong repository runtime công khai"
-  meaning_vi: "Một tệp *.enc hoặc secret.env/.env được git theo dõi trong repository runtime, vốn là public và không giữ vật liệu bí mật nào, kể cả bản mã hóa. Mọi bí mật của máy chủ nằm trong .claude/secret.env chưa theo dõi, chỉ đọc qua engine/secrets.mjs; các tên được liệt kê trong secret.env.example."
-  causes_vi:
-    - "Một bí mật mới được niêm phong và commit thay vì thêm tên vào secret.env"
-    - "Tệp bí mật bị gitignore sót nên bị git add"
-  nextStep_vi: "git rm tệp, thêm tên biến vào secret.env.example và danh mục env, owner đặt giá trị vào secret.env; bản mã hóa đã nằm trong lịch sử git chỉ mất khi xoay (rotate) bí mật."
-  owner: owner
-  kind: check-finding
 
 SCAN_SMELL:
   title: "Code carries a smell SonarCloud measures"
@@ -4963,22 +4868,22 @@ SEALED_CUSTODY_LOCATION:
   title_vi: "Đường dẫn bí mật đã mã hoá không nằm dưới .starcistacks"
   meaning_vi: "Trường custody.sealed của bản ghi danh tính hoặc tài nguyên không trỏ tới .starcistacks/<môi-trường>/secrets/<slug>.enc ở gốc app, nơi duy nhất được phép giữ bí mật đã mã hoá; dạng nằm dưới một phía (be/.starcistacks/...) cũng bị từ chối."
   causes_vi:
-    - "Đường dẫn trỏ vào .starciwork, ví dụ .starciwork/_resources/identities/<id>/secrets.enc.yaml"
+    - "Đường dẫn trỏ vào hồ sơ Work, ví dụ _resources/identities/<id>/secrets.enc.yaml"
     - "Đường dẫn dùng thư mục con hoặc đuôi khác thay vì <slug>.enc"
     - "Ghi 'none' hoặc để trống thay vì nêu đường dẫn sẽ được mã hoá"
   nextStep_vi: "Đây là lỗi bị từ chối; sửa custody.sealed thành .starcistacks/<môi-trường>/secrets/<slug>.enc và chuyển tệp mã hoá (nếu có) tới đó bằng git mv, không đọc nội dung."
   kind: check-finding
 
-# --- HFS rule catalog (knowledge/hfs/rules.yaml): one code per rule, from R01 up ---
+# --- HFS rule catalog (contexts/hfs/rule): one code per rule, from R01 up ---
 
 STACKS_LOCAL_CONFIG_INVALID:
   title: "The dev environment declaration of an app (local block, runnable dev environment, base port layout) is not coherent"
   title_vi: "Khai báo môi trường dev của ứng dụng (khối local, môi trường dev chạy được, bố cục cổng theo cổng gốc) không nhất quán"
-  meaning_vi: "Môi trường docker-compose của ứng dụng không khai báo đúng: environments.<env>/<stack>.local thiếu hoặc có trường lạ, cổng trùng, dịch vụ không có trong tệp compose, vai trò cơ sở dữ liệu dùng chung, hoặc thăm dò không nằm trên loopback; ứng dụng không có environment nào chạy docker-compose với khối local nên starci app stack up --env dev không có gì để chạy; hoặc khi đã khai báo basePort, cổng của một tiến trình native hay của một dịch vụ compose có vai trò (db = basePort + 90, mail + 91, mailui + 92, storage + 93, storage-console + 94) lệch khỏi bảng vai trò của PROJECT-STACKS-10, hay một tệp compose publish cổng host bằng số cố định thay vì \"127.0.0.1:${STACK_PORT_<NAME>}:<cổng container>\". Thông báo của finding nêu đường dẫn khóa, điều được mong đợi và điều tìm thấy."
+  meaning_vi: "Môi trường docker-compose của ứng dụng không khai báo đúng: environments.<env>/<stack>.local thiếu hoặc có trường lạ, cổng trùng, dịch vụ không có trong tệp compose, vai trò cơ sở dữ liệu dùng chung, hoặc thăm dò không nằm trên loopback; ứng dụng không có environment nào chạy docker-compose với khối local nên starci app stack up --env dev không có gì để chạy; hoặc khi đã khai báo basePort, cổng của một tiến trình native hay của một dịch vụ compose có vai trò (db = basePort + 90, mail + 91, mailui + 92, storage + 93, storage-console + 94) lệch khỏi bảng vai trò của contexts/project/dev-stack/port-table.yaml, hay một tệp compose publish cổng host bằng số cố định thay vì \"127.0.0.1:${STACK_PORT_<NAME>}:<cổng container>\". Thông báo của finding nêu đường dẫn khóa, điều được mong đợi và điều tìm thấy."
   causes_vi:
     - "Vi phạm R372: khối local được kiểm bằng đúng normalizeLocal mà các động từ starci app stack up, down, doctor dùng; môi trường dev vẫn là Swarm hoặc chưa được khai báo."
     - "Vi phạm R389: cổng được đặt tay hoặc viết thẳng vào tệp compose thay vì suy ra từ cổng gốc, nên hai ứng dụng trên một máy có thể trùng cổng; ứng dụng được tạo trước khi bảng vai trò có phần compose; tên tiến trình không thuộc đúng vai trò nên bị xếp vào nhóm còn lại."
-  nextStep_vi: "Sửa đúng trường nêu trong thông báo: đường dẫn environments.<env>/<stack>.local, khai báo environments.dev/<stack> với runtime docker-compose, composeFiles và khối local, đặt lại cổng trong environments.<env>/<stack>.local.ports theo bảng vai trò của basePort và đổi dòng ports của dịch vụ compose thành \"127.0.0.1:${STACK_PORT_<NAME>}:<cổng container>\" (hoặc chạy starci app sync --execute để dời db, mail, mailui về cổng suy ra), rồi chạy lại starci app check."
+  nextStep_vi: "Sửa đúng trường nêu trong thông báo: đường dẫn environments.<env>/<stack>.local, khai báo environments.dev/<stack> với runtime docker-compose, composeFiles và khối local, đặt lại cổng trong environments.<env>/<stack>.local.ports theo bảng vai trò của basePort và đổi dòng ports của dịch vụ compose thành \"127.0.0.1:${STACK_PORT_<NAME>}:<cổng container>\" (hoặc chạy `starci app check` và sửa tay theo nội dung nó in ra để dời db, mail, mailui về cổng suy ra), rồi chạy lại starci app check."
   kind: check-finding
 
 HFS_SCAFFOLD_BASE_PORT_TAKEN:
@@ -4996,7 +4901,7 @@ STACK_LOCAL_BASE_PORT_TAKEN:
   meaning_vi: "starci app stack up --env <env> (chạy thử lẫn --execute) không khởi động gì khi dải local.basePort..basePort+99 trùng dải trăm cổng (hoặc các cổng đã khai báo) của một dự án đã đăng ký trên máy: hai stack sẽ giành cùng cổng, lần up thứ hai hỏng giữa chừng hoặc probe trả lời bằng tiến trình của dự án kia. Thông báo nêu dự án trùng, mọi dự án đã so sánh và cổng gốc trống kế tiếp."
   causes_vi:
     - "Vi phạm R389: hai dự án trên cùng máy khai cùng một trăm cổng."
-  nextStep_vi: "Đổi environments.<env>/<stack>.local.basePort sang cổng gốc trống mà thông báo đề xuất (và các cổng suy ra từ nó, starci app sync --execute dời cổng compose), rồi chạy lại stack up."
+  nextStep_vi: "Đổi environments.<env>/<stack>.local.basePort sang cổng gốc trống mà thông báo đề xuất (và các cổng suy ra từ nó), rồi chạy lại stack up."
   kind: verb-refusal
 
 STACK_BASE_PORT_OVERLAP:
@@ -5014,7 +4919,7 @@ STACKS_BASE_PORT_UNDECLARED:
   meaning_vi: "environments.<env>/<stack>.local có tiến trình native dùng cổng nhưng không có basePort, nên cổng dev của ứng dụng không suy ra từ một cổng gốc và có thể trùng ứng dụng khác trên cùng máy. Đây là cảnh báo, không phải lỗi."
   causes_vi:
     - "Ứng dụng có trước quy ước cổng gốc (R389) và vẫn liệt kê cổng bằng tay."
-  nextStep_vi: "Khai báo environments.<env>/<stack>.local.basePort (một số nguyên, dự án sở hữu basePort đến basePort + 99) và xếp các cổng tiến trình theo bảng vai trò trong PROJECT-STACKS-10; starci app stack doctor --env <env> báo khi dải cổng trùng ứng dụng khác trên máy."
+  nextStep_vi: "Khai báo environments.<env>/<stack>.local.basePort (một số nguyên, dự án sở hữu basePort đến basePort + 99) và xếp các cổng tiến trình theo bảng vai trò trong contexts/project/dev-stack/port-table.yaml; starci app stack doctor --env <env> báo khi dải cổng trùng ứng dụng khác trên máy."
   kind: check-finding
 
 STACKS_DEPLOY_CONFIG_INVALID:
@@ -5032,7 +4937,7 @@ STACKS_IMAGE_JOB_INVALID:
   title_vi: "Danh sách images.jobs trong application-stacks.yaml không nhất quán"
   meaning_vi: "images.jobs (image chỉ chạy như job, ví dụ Job của Helm chart) không phải danh sách tên, có tên sai mẫu hoặc trùng, trùng db hoặc storage, trùng tên một app của side đã khai báo, hoặc thiếu .starcistacks/images/<tên>/Dockerfile."
   causes_vi:
-    - "Vi phạm R294: images.jobs được kiểm bằng đúng normalizeImageJobs mà starci app sync dùng để dựng images.yml."
+    - "Vi phạm R294: images.jobs được kiểm bằng đúng normalizeImageJobs mà template dùng để dựng images.yml."
     - "Tên job không có thư mục image tương ứng nên images.yml không có Dockerfile để dựng."
   nextStep_vi: "Tạo .starcistacks/images/<tên>/Dockerfile (mọi FROM ghim digest) hoặc bỏ tên khỏi images.jobs; db và storage do harness quản lý, không khai ở đây."
 
@@ -5041,7 +4946,7 @@ STACKS_IMAGE_CHART_INVALID:
   title_vi: "Danh sách images.charts trong application-stacks.yaml không nhất quán"
   meaning_vi: "images.charts (các Helm chart mà lần chạy của tag phát hành đóng gói và đẩy lên registry) không phải danh sách {path, repository}, có trường lạ, trùng path, path không có Chart.yaml, hoặc repository không phải oci:// trên đúng host và namespace của images.registry."
   causes_vi:
-    - "Vi phạm R294: images.charts được kiểm bằng đúng normalizeImageCharts mà starci app sync dùng để dựng job chart trong images.yml."
+    - "Vi phạm R294: images.charts được kiểm bằng đúng normalizeImageCharts mà template dùng để dựng job chart trong images.yml."
     - "Repository trỏ sang registry khác: images.yml chỉ đăng nhập registry của images.registry nên helm push sẽ bị từ chối."
   nextStep_vi: "Sửa mục thành {path: charts/<tên>, repository: oci://<host>/<namespace>/<đường dẫn>} với charts/<tên>/Chart.yaml có thật, hoặc bỏ mục khỏi images.charts."
 
@@ -5050,7 +4955,7 @@ STACKS_IMAGES_REGISTRY_INVALID:
   title_vi: "Khối images.registry trong application-stacks.yaml không nhất quán"
   meaning_vi: "images.registry (registry chứa image của ứng dụng) có trường lạ, host hoặc namespace sai mẫu, thiếu namespace khi host không phải ghcr.io, có namespace với ghcr.io, hoặc pushSecret, pullSecret nêu tên sai mẫu."
   causes_vi:
-    - "Vi phạm R294: images.registry được kiểm bằng đúng normalizeImagesRegistry mà các động từ starci app stack và starci app sync dùng."
+    - "Vi phạm R294: images.registry được kiểm bằng đúng normalizeImagesRegistry mà các động từ starci app stack và các template dùng."
     - "Registry khác ghcr.io được khai báo mà chưa nêu namespace nên không dựng được tên image <host>/<namespace>/<app>."
   nextStep_vi: "Sửa trường nêu trong thông báo (images.registry.<trường>); ghcr.io không cần namespace, registry khác bắt buộc có; chỉ ghi tên secret, không ghi giá trị."
   kind: check-finding
@@ -5126,7 +5031,7 @@ STACKS_SEALED_MEMBER_PENDING:
   meaning_vi: "Một nguồn của deploy.secrets.grants khai báo rõ required: false, hoặc một opt-in environments.<env>/<stack>.services không đặt required: true, trỏ tới member mà môi trường chưa có tệp .starcistacks/<env>/<stack>/secrets/<member>.enc.yaml. Bản render bỏ nguồn đó: service chạy không có khoá cho tới khi khoá được niêm phong. Đây là cảnh báo, không chặn; nguồn không khai báo required vẫn bị từ chối bằng STACKS_DEPLOY_CONFIG_INVALID."
   causes_vi:
     - "Khai báo member và quyền cấp được đưa vào trước khi chủ dự án niêm phong khoá (ví dụ khoá của dịch vụ dùng chung embeddings)"
-  nextStep_vi: "Niêm phong khoá: starci vps service grant <id> --service <tên> --app . --env <env> --execute (khoá của dịch vụ dùng chung) hoặc starci app secret set --env <env> <member> <KEY>; bản render sau sẽ cấp khoá cho service."
+  nextStep_vi: "Niêm phong khoá: starci vps grant <id> --service <tên> --app . --env <env> --execute (khoá của dịch vụ dùng chung) hoặc starci app secret set --env <env> <member> <KEY>; bản render sau sẽ cấp khoá cho service."
   kind: check-finding
 
 STACKS_SECRET_ENV_LITERAL:
@@ -5185,7 +5090,7 @@ STACK_ADOPT_UNDECLARED:
   meaning_vi: "Lệnh triển khai được gọi với --adopt nhưng khối deploy của môi trường không khai báo renamedFrom, nên không biết dữ liệu được nhận từ stack nào."
   causes_vi:
     - "Thiếu khối deploy.renamedFrom (stack cũ, releasesBase, bảng volume mới sang cũ) trong application-stacks.yaml."
-  nextStep_vi: "Khai báo environments.<env>/<stack>.deploy.renamedFrom theo PROJECT-STACKS-18 rồi chạy lại; nếu đây không phải lần đổi tên stack thì bỏ --adopt."
+  nextStep_vi: "Khai báo environments.<env>/<stack>.deploy.renamedFrom theo contexts/project/data/rename-declaration.yaml rồi chạy lại; nếu đây không phải lần đổi tên stack thì bỏ --adopt."
   owner: owner
   kind: verb-refusal
 
@@ -5474,7 +5379,7 @@ BE_ENTITY_EXTENDS_BASE:
   title_vi: "Entity lặp lại các cột mọi bảng đều có thay vì kế thừa lớp nền"
   meaning_vi: "File `<path>` khai một lớp @Entity tự map cột created_at hoặc updated_at do cơ sở dữ liệu đặt (CreateDateColumn, UpdateDateColumn, hoặc Column với insert false, update false hay default) và có thể cả khóa uuid được sinh ra bên cạnh cả hai."
   causes_vi:
-    - "Vi phạm R342 (BE-PERSISTENCE-3, phán quyết entity-base): các cột mọi bảng cùng có được kế thừa, không lặp lại trong từng entity."
+    - "Vi phạm R342 (contexts/code/be/persistence/base-entity.yaml, phán quyết entity-base): các cột mọi bảng cùng có được kế thừa, không lặp lại trong từng entity."
     - "Entity được viết tay hoặc sao chép từ entity cũ trước khi có AbstractEntity và UuidAbstractEntity trong platform/database."
   nextStep_vi: "Xóa các thuộc tính đó và khai `extends UuidAbstractEntity` (có khóa uuid id) hoặc `extends AbstractEntity` (không có), import từ `@modules/platform/database`. Bảng có timestamp do ứng dụng đặt hoặc thiếu một trong hai cột thì không kế thừa gì và map cột đó bằng `@Column` thường."
   kind: check-finding
@@ -5677,7 +5582,7 @@ HFS_SIDE_FOLDER_MISSING:
   title_vi: "Phía đã khai báo không có tệp nào trong thư mục của nó"
   meaning_vi: "hfs.json khai báo một phía (be, fe hoặc packages) dưới sides, nhưng không có tệp nào được git theo dõi trong thư mục be/, fe/ hoặc packages/ tương ứng."
   causes_vi:
-    - "Vi phạm R399: phía khai báo và cây thư mục phải khớp nhau (PROJECT-1)."
+    - "Vi phạm R399: phía khai báo và cây thư mục phải khớp nhau (contexts/project/shape/missing-side.yaml)."
     - "Thư mục của phía chưa được commit, hoặc phía đã bị xoá mà hfs.json vẫn khai báo."
   nextStep_vi: "Commit cây của phía đó, hoặc xoá khoá sides.<phía> khỏi hfs.json nếu dự án không có phía này."
   kind: check-finding
@@ -5686,7 +5591,7 @@ HFS_SIDE_UNDECLARED:
   title_vi: "Thư mục của một phía được theo dõi nhưng hfs.json không khai báo phía đó"
   meaning_vi: "Kho có tệp được git theo dõi trong be/, fe/ hoặc packages/, nhưng hfs.json không khai báo phía đó dưới sides; các kiểm tra của phía chỉ chạy khi nó được khai báo."
   causes_vi:
-    - "Vi phạm R399: mọi phía của dự án được khai báo tường minh trong hfs.json (PROJECT-1)."
+    - "Vi phạm R399: mọi phía của dự án được khai báo tường minh trong hfs.json (contexts/project/shape/project.yaml)."
     - "Ứng dụng có thư mục packages/ từ trước khi phía packages được khai báo: thêm \"packages\": {} vào sides."
   nextStep_vi: "Khai báo phía trong hfs.json (\"packages\": {} cho packages/, hoặc be/fe với apps của nó), hoặc xoá thư mục nếu dự án không có phía này."
   kind: check-finding
@@ -5695,7 +5600,7 @@ HFS_NIVOOS_PACKAGE_MISSING:
   title_vi: "Gói nivoos đã khai báo thiếu tệp"
   meaning_vi: "hfs.json khai báo một gói nivoos dưới sides.nivoos.packages, nhưng package.json, tsconfig.json hoặc tệp entry của gói (mặc định src/<tên>.package.ts) không được git theo dõi trong packages/<tên>/."
   causes_vi:
-    - "Vi phạm R436: gói nivoos được khai báo phải có thư mục packages/<tên>/ đầy đủ (PROJECT-BUSINESS-1)."
+    - "Vi phạm R436: gói nivoos được khai báo phải có thư mục packages/<tên>/ đầy đủ (contexts/project/business-repo/disagreement.yaml)."
     - "Gói chưa được commit, đã đổi tên, hoặc entry nằm ở đường dẫn khác với khai báo."
   nextStep_vi: "Commit gói vào packages/<tên>/, khai báo `entry` đúng đường dẫn trong hfs.json, hoặc xoá gói khỏi sides.nivoos.packages."
   kind: check-finding
@@ -5704,14 +5609,14 @@ HFS_NIVOOS_UNDECLARED:
   title_vi: "Gói phụ thuộc SDK nivoos nhưng chưa được khai báo"
   meaning_vi: "Một gói gốc packages/<tên>/ phụ thuộc vào SDK nivoos hoặc CLI nivoos, nên là gói nghiệp vụ, nhưng hfs.json không liệt kê nó trong sides.nivoos.packages; lint chuẩn của back end sẽ xét mã SDK (export mặc định, nội dung tiếng Việt) và từ chối."
   causes_vi:
-    - "Vi phạm R436: gói viết bằng SDK nivoos phải được khai báo để dùng hồ sơ lint SDK và bước kiểm tra nivoos package check (PROJECT-BUSINESS-1)."
+    - "Vi phạm R436: gói viết bằng SDK nivoos phải được khai báo để dùng hồ sơ lint SDK và bước kiểm tra nivoos package check (contexts/project/business-repo/disagreement.yaml)."
     - "Gói được chuyển vào từ kho khác mà hfs.json chưa được cập nhật."
   nextStep_vi: "Thêm { \"name\": \"<tên>\" } vào sides.nivoos.packages của hfs.json, hoặc bỏ phụ thuộc vào SDK nếu đó không phải gói nghiệp vụ."
   kind: check-finding
 HFS_NIVOOS_SPEC_MISSING:
   title: "A cell or flow of a business package has no spec"
   title_vi: "Cell hoặc flow của gói nghiệp vụ chưa có spec"
-  meaning_vi: "Mỗi cell (<tên>.cell.ts) và flow (<tên>.workflow.ts) trong src/ của gói nivoos đã khai báo phải có spec cạnh nó (<tên>.cell.spec.ts, <tên>.flow.spec.ts hoặc <tên>.workflow.spec.ts); gói được đo ở mức bao phủ nghiệp vụ (owner 2026-11-25, BE-TEST-13)."
+  meaning_vi: "Mỗi cell (<tên>.cell.ts) và flow (<tên>.workflow.ts) trong src/ của gói nivoos đã khai báo phải có spec cạnh nó (<tên>.cell.spec.ts, <tên>.flow.spec.ts hoặc <tên>.workflow.spec.ts); gói được đo ở mức bao phủ nghiệp vụ (contexts/code/be/test/coverage.yaml)."
   causes_vi:
     - "Vi phạm R436: cell hoặc flow mới được thêm mà chưa viết spec."
     - "Spec đặt sai thư mục hoặc sai tên nên không nằm cạnh tệp."
@@ -5760,7 +5665,7 @@ HFS_DOCS_SITE_UNDECLARED:
   title_vi: "Thư mục trang tài liệu chưa được khai báo"
   meaning_vi: "Thư mục docs/<tên>/ ở gốc ứng dụng có package.json, tức là một trang tài liệu cho lập trình viên, nhưng hfs.json không liệt kê nó trong docs.sites."
   causes_vi:
-    - "Vi phạm R452: mọi trang tài liệu ở docs/<tên>/ được khai báo trong docs.sites của hfs.json (PROJECT-DOCS-1)."
+    - "Vi phạm R452: mọi trang tài liệu ở docs/<tên>/ được khai báo trong docs.sites của hfs.json (contexts/project/docs/declare.yaml)."
     - "Trang mới được tạo hoặc đổi tên thư mục mà hfs.json chưa cập nhật."
   nextStep_vi: "Thêm { \"name\": \"<tên>\", \"stack\": \"nextra\" | \"docusaurus\", \"locales\": [\"vi\", \"en\"], \"defaultLocale\": \"vi\" } vào docs.sites, hoặc chuyển thư mục đi."
   kind: check-finding
@@ -5769,7 +5674,7 @@ HFS_DOCS_SITE_MISSING:
   title_vi: "Trang tài liệu đã khai báo không có thư mục"
   meaning_vi: "hfs.json khai báo một trang trong docs.sites nhưng docs/<tên>/ không có tệp nào được git theo dõi."
   causes_vi:
-    - "Vi phạm R452: trang đã khai báo phải có thư mục docs/<tên>/ (PROJECT-DOCS-1)."
+    - "Vi phạm R452: trang đã khai báo phải có thư mục docs/<tên>/ (contexts/project/docs/declare.yaml)."
     - "Trang chưa được commit, hoặc tên trong khai báo khác tên thư mục."
   nextStep_vi: "Commit trang vào docs/<tên>/, hoặc xoá mục đó khỏi docs.sites."
   kind: check-finding
@@ -5778,7 +5683,7 @@ HFS_DOCS_SITE_STACK:
   title_vi: "package.json của trang tài liệu không khớp stack"
   meaning_vi: "Trang nextra phải khai báo next, nextra và nextra-theme-docs, không có @docusaurus/core; trang docusaurus phải khai báo @docusaurus/core, không có nextra; mọi trang có script dev và build."
   causes_vi:
-    - "Vi phạm R452: mỗi trang dùng đúng một stack đã khai báo trong docs.sites (PROJECT-DOCS-2, PROJECT-DOCS-4)."
+    - "Vi phạm R452: mỗi trang dùng đúng một stack đã khai báo trong docs.sites (contexts/project/docs/stack-files.yaml, contexts/project/docs/own-project.yaml)."
     - "Đổi stack mà chưa đổi khai báo, hoặc package.json thiếu script dev/build."
   nextStep_vi: "Sửa dependencies và scripts của package.json trang, hoặc đổi docs.sites[].stack cho đúng."
   kind: check-finding
@@ -5787,7 +5692,7 @@ HFS_DOCS_SITE_FILE_MISSING:
   title_vi: "Trang tài liệu thiếu tệp stack cần"
   meaning_vi: "Trang nextra cần package.json, package-lock.json, next.config.mjs, app/layout.(jsx|tsx) và content/<ngôn ngữ>/; trang docusaurus cần package.json, package-lock.json, docusaurus.config.(js|ts), docs/ cho ngôn ngữ mặc định và i18n/<ngôn ngữ>/docusaurus-plugin-content-docs/current/ cho ngôn ngữ còn lại."
   causes_vi:
-    - "Vi phạm R452: trang có đủ tệp của stack và thư mục trang cho mọi ngôn ngữ đã khai báo (PROJECT-DOCS-2, PROJECT-DOCS-3)."
+    - "Vi phạm R452: trang có đủ tệp của stack và thư mục trang cho mọi ngôn ngữ đã khai báo (contexts/project/docs/stack-files.yaml, contexts/project/docs/languages.yaml)."
     - "Tệp chưa được commit, hoặc nằm sai đường dẫn."
   nextStep_vi: "Thêm tệp hoặc thư mục được nêu rồi chạy lại starci app check."
   kind: check-finding
@@ -5796,7 +5701,7 @@ HFS_DOCS_SITE_LOCALE_PARITY:
   title_vi: "Trang tài liệu thiếu bản ở ngôn ngữ kia"
   meaning_vi: "Mỗi trang (.md, .mdx) của ngôn ngữ mặc định vi phải có bản cùng đường dẫn tương đối ở en, và en không có trang nào mà vi không có."
   causes_vi:
-    - "Vi phạm R452: mọi trang có ở cả hai ngôn ngữ (PROJECT-DOCS-3)."
+    - "Vi phạm R452: mọi trang có ở cả hai ngôn ngữ (contexts/project/docs/languages.yaml)."
     - "Trang mới chỉ viết một ngôn ngữ, hoặc đổi tên ở một bên."
   nextStep_vi: "Viết bản còn thiếu ở đúng đường dẫn được nêu, hoặc xoá trang thừa."
   kind: check-finding
@@ -5805,16 +5710,16 @@ HFS_DOCS_SITE_FORBIDDEN:
   title_vi: "Trang tài liệu chứa ngữ cảnh harness hoặc kết quả build"
   meaning_vi: "Trang không có CLAUDE.md, AGENTS.md hay .claude/ riêng (ngữ cảnh harness của kho là ngữ cảnh duy nhất) và không commit kết quả build (node_modules/, .next/, out/, build/, .docusaurus/)."
   causes_vi:
-    - "Vi phạm R452: trang tài liệu không mang ngữ cảnh agent riêng và không theo dõi kết quả build (PROJECT-DOCS-6)."
+    - "Vi phạm R452: trang tài liệu không mang ngữ cảnh agent riêng và không theo dõi kết quả build (contexts/project/docs/no-context.yaml)."
     - "Công cụ khởi tạo trang tạo sẵn tệp agent, hoặc thư mục build lỡ bị commit."
-  nextStep_vi: "Xoá tệp ngữ cảnh; với kết quả build, chạy git rm -r --cached rồi để dòng .gitignore do starci app sync quản lý bỏ qua nó."
+  nextStep_vi: "Xoá tệp ngữ cảnh; với kết quả build, chạy git rm -r --cached rồi để dòng .gitignore do template quản lý bỏ qua nó."
   kind: check-finding
 HFS_NIVOOS_PACKAGE_CHECK:
   title: "The nivoos package check failed"
   title_vi: "Bước kiểm tra gói nivoos không đạt"
   meaning_vi: "`nivoos package check <entry> --out <out>` chạy trong packages/<tên>/ không thành công: gói không qua type-check hoặc không dựng được, seed hoặc mẫu secrets đã commit khác bản dựng mới, hoặc CLI nivoos chưa được cài cho gói."
   causes_vi:
-    - "Vi phạm R436: mỗi gói nivoos đã khai báo phải qua nivoos package check trong starci app check (PROJECT-BUSINESS-1)."
+    - "Vi phạm R436: mỗi gói nivoos đã khai báo phải qua nivoos package check trong starci app check (contexts/project/business-repo/app-check.yaml)."
     - "Mã gói đổi mà seed chưa được dựng lại và commit, hoặc devDependency `nivoos` thiếu."
   nextStep_vi: "Chạy `npm run build` trong packages/<tên>/ rồi commit seed; nếu CLI chưa cài, thêm `nivoos` vào devDependencies của gói và chạy npm install."
   kind: check-finding
@@ -5823,7 +5728,7 @@ STACKS_SIDES_UNDECLARED:
   title_vi: "Khai báo stack chưa nêu các phía của dự án"
   meaning_vi: "Tệp .starcistacks/application-stacks.yaml không có trường sides (be, fe, packages: true hoặc false), nên người đọc stack không biết dự án có những phía nào."
   causes_vi:
-    - "Khai báo stack có trước trường sides (R399, PROJECT-STACKS-2); starci app scaffold luôn viết trường này."
+    - "Khai báo stack có trước trường sides (R399, contexts/project/stacks/sides.yaml); starci app scaffold luôn viết trường này."
   nextStep_vi: "Thêm dòng sides: {be: ..., fe: ..., packages: ...} khớp với sides của hfs.json vào đầu application-stacks.yaml."
   kind: check-finding
 STACKS_SIDES_DRIFT:
@@ -5839,7 +5744,7 @@ STACKS_COMPONENT_SIDE:
   title_vi: "Một thành phần stack chạy app của phía mà dự án không có"
   meaning_vi: "Khai báo stack có image deploy của app mà không phía nào khai báo, cấu hình build front-end (buildArgs) khi không có fe, hoặc tiến trình local chạy từ thư mục của phía chưa khai báo."
   causes_vi:
-    - "Vi phạm R399: không có thành phần web/front-end khi thiếu fe, không có thành phần api khi thiếu be (PROJECT-1)."
+    - "Vi phạm R399: không có thành phần web/front-end khi thiếu fe, không có thành phần api khi thiếu be (contexts/project/shape/missing-side.yaml)."
   nextStep_vi: "Xoá thành phần, image hoặc tiến trình đó khỏi application-stacks.yaml, hoặc khai báo phía chứa app trong hfs.json."
   kind: check-finding
 HFS_DATA_IN_CODE:
@@ -5847,8 +5752,8 @@ HFS_DATA_IN_CODE:
   title_vi: "Dự án mã nguồn chứa dữ liệu của bản sao hoặc phụ thuộc vào kho bản sao"
   meaning_vi: "Kho mã nguồn theo dõi một manifest bản sao (schema starci/data-manifest), một tệp trong cây data/, blobs/, index/ cạnh manifest đó, hoặc một phong bì sops chế độ binary (*.sops.json có thành viên data); hoặc package.json (dependencies, workspaces), .gitmodules hay tsconfig/jsconfig nêu tên kho kết thúc bằng -seed-standard hoặc -seed-backup-<env>. Dữ liệu chỉ nằm trong kho bản sao <tên>-seed-standard hoặc <tên>-seed-backup-<env>, và mã nguồn không được phụ thuộc vào nội dung bản sao."
   causes_vi:
-    - "Vi phạm R400: một bản xuất dữ liệu được commit vào kho mã nguồn (PROJECT-STACKS-13)."
-    - "Vi phạm R400: kho bản sao được thêm làm package, submodule, workspace hoặc đường dẫn import (PROJECT-STACKS-13)."
+    - "Vi phạm R400: một bản xuất dữ liệu được commit vào kho mã nguồn (contexts/project/data/code-and-copies.yaml)."
+    - "Vi phạm R400: kho bản sao được thêm làm package, submodule, workspace hoặc đường dẫn import (contexts/project/data/code-and-copies.yaml)."
   nextStep_vi: "Chuyển tệp sang kho bản sao qua driver dữ liệu, rồi xoá nó khỏi dự án mã nguồn; fixture của test dùng dữ liệu tổng hợp. Với phụ thuộc: xoá tham chiếu đó; dữ liệu vào ứng dụng qua bước seed của bring-up hoặc một lệnh sync tường minh."
   kind: check-finding
 
@@ -5857,10 +5762,10 @@ HFS_DATA_COPY_INVALID:
   title_vi: "Kho bản sao dữ liệu vi phạm luật niêm phong, manifest hoặc kích thước"
   meaning_vi: "Trong kho bản sao (không có hfs.json, manifest.json gốc có schema starci/data-manifest), thông báo của lỗi nêu đúng điểm sai. Niêm phong: mọi tệp trong data/, blobs/, index/ của seed-backup phải là phong bì sops chế độ binary (*.sops.json, age) gửi tới recipients của môi trường; seed-standard là bản rõ, không chứa phong bì sops, tệp *.sops.json hoặc *.enc.yaml, manifest không khai sealing. Manifest: manifest.json phải liệt kê đúng các tệp trong data/, blobs/, index/ (tên có đuôi .sops.json khi sealing là sops-age) và purpose phải khớp tên format (<tên>-seed-standard hoặc <tên>-seed-backup-<env>). Kích thước: không tệp dữ liệu hoặc tệp raw/ nào của bản sao git vượt 4 MiB, và tổng các tệp dữ liệu cùng raw/ tối đa 500 MiB; vượt mức này bộ dữ liệu đã lớn hơn git."
   causes_vi:
-    - "Vi phạm R400: một tệp rõ được stage vào kho seed-backup, hoặc một bí mật hay tệp niêm phong được đưa vào kho seed-standard (PROJECT-STACKS-13)."
-    - "Vi phạm R400: một tệp được thêm hoặc xoá mà manifest không đổi theo, hoặc manifest được sửa tay (PROJECT-STACKS-13)."
-    - "Vi phạm R400: một shard hoặc chunk quá lớn, hoặc snapshot vượt trần (PROJECT-STACKS-13, PROJECT-STACKS-14)."
-  nextStep_vi: "Niêm phong: bỏ stage tệp và để driver dữ liệu ghi bản sao (niêm phong cùng lúc), rồi commit lại; với seed-standard thì xoá tệp niêm phong khỏi kho, bí mật của dự án nằm trong kho lưu giữ của stack (PROJECT-STACKS-5). Manifest: chạy lại driver dữ liệu để ghi manifest và tệp cùng lúc, không sửa tay. Kích thước: ghi lại qua driver dữ liệu với shard nhỏ hơn; nếu cả bộ vượt 500 MiB thì khai báo driver s3 cho bộ dữ liệu đó trong application-stacks.yaml."
+    - "Vi phạm R400: một tệp rõ được stage vào kho seed-backup, hoặc một bí mật hay tệp niêm phong được đưa vào kho seed-standard (contexts/project/data/copy-format.yaml)."
+    - "Vi phạm R400: một tệp được thêm hoặc xoá mà manifest không đổi theo, hoặc manifest được sửa tay (contexts/project/data/copy-format.yaml)."
+    - "Vi phạm R400: một shard hoặc chunk quá lớn, hoặc snapshot vượt trần (contexts/project/data/copy-size.yaml)."
+  nextStep_vi: "Niêm phong: bỏ stage tệp và để driver dữ liệu ghi bản sao (niêm phong cùng lúc), rồi commit lại; với seed-standard thì xoá tệp niêm phong khỏi kho, bí mật của dự án nằm trong kho lưu giữ của stack (contexts/project/secrets/sealed-form.yaml). Manifest: chạy lại driver dữ liệu để ghi manifest và tệp cùng lúc, không sửa tay. Kích thước: ghi lại qua driver dữ liệu với shard nhỏ hơn; nếu cả bộ vượt 500 MiB thì khai báo driver s3 cho bộ dữ liệu đó trong application-stacks.yaml."
   kind: check-finding
 
 HFS_DATA_ADAPTER_DRIFT:
@@ -5868,11 +5773,11 @@ HFS_DATA_ADAPTER_DRIFT:
   title_vi: "Adapter của seed-standard thiếu lớp bảo vệ hoặc đầu ra không khớp với những gì adapter ghi từ raw/"
   meaning_vi: "Trong kho seed-standard có adapter/ (R434), thông báo của lỗi nêu đúng điểm sai. Đầu ra: manifest.json, data/, blobs/ và index/ đã commit phải trùng từng byte với đầu ra của node adapter/main.ts chạy trên raw/ (theo index); adapter không chạy được, hai lần chạy cho kết quả khác nhau (adapter không tất định), một tệp đầu ra lệch, thiếu hoặc thừa so với commit, hoặc adapter/ có thay đổi chưa stage đều bị từ chối. Lớp bảo vệ: kho phải theo dõi adapter/main.ts, adapter/package.json, hook .githooks/pre-commit và workflow .github/workflows/seed-standard.yml; hook và workflow đều chạy starci app check --staged để kiểm lại adapter trước mỗi commit và trên CI."
   causes_vi:
-    - "Vi phạm R434: data/ bị sửa tay trong kho có adapter, hoặc raw/ được commit mà không chạy lại adapter (PROJECT-STACKS-13)."
+    - "Vi phạm R434: data/ bị sửa tay trong kho có adapter, hoặc raw/ được commit mà không chạy lại adapter (contexts/project/data/adapter-guard.yaml)."
     - "Adapter dùng đồng hồ, id ngẫu nhiên hoặc thứ tự hệ thống tệp nên mỗi lần chạy ra kết quả khác."
     - "Chưa cài phụ thuộc của adapter (npm ci --prefix adapter)."
-    - "Vi phạm R434: kho được dựng tay, thiếu phần mà starci data standard init --adapter viết (PROJECT-STACKS-13)."
-  nextStep_vi: "Đầu ra: sửa raw/ (hoặc adapter/), chạy lại node adapter/main.ts từ gốc kho rồi stage cả đầu ra; không sửa tay data/. Adapter phải tất định: không đồng hồ, không id ngẫu nhiên. Lớp bảo vệ: chạy starci data standard init --adapter trong kho để viết các tệp còn thiếu, rồi commit chúng."
+    - "Vi phạm R434: kho được dựng tay, thiếu phần mà starci app data-standard init --adapter viết (contexts/project/data/adapter-init.yaml)."
+  nextStep_vi: "Đầu ra: sửa raw/ (hoặc adapter/), chạy lại node adapter/main.ts từ gốc kho rồi stage cả đầu ra; không sửa tay data/. Adapter phải tất định: không đồng hồ, không id ngẫu nhiên. Lớp bảo vệ: chạy starci app data-standard init --adapter trong kho để viết các tệp còn thiếu, rồi commit chúng."
   kind: check-finding
 
 STACK_SEED_ADAPTER_DRIFT:
@@ -5959,22 +5864,22 @@ STACK_K3S_SEED_POD:
 DATA_STORE_INVALID:
   title: "The data stores of the stack declaration are incomplete or invalid"
   title_vi: "Khai báo kho dữ liệu của stack thiếu hoặc không hợp lệ"
-  meaning_vi: "Khối data của application-stacks.yaml (R426, PROJECT-STACKS-14) vi phạm; thông báo của lỗi nêu đúng điểm sai. Mọi thành phần có trạng thái (hoặc backing đã khai) là component của một store hoặc của một mục derived; store hoặc derived không được nêu thành phần không có. Store cần id duy nhất, kind là database hoặc storage, level là logical hoặc physical. adapter.module của store là tệp mã nguồn được theo dõi chứa lớp implements StoreAdapter; store của một bộ seed-backup, hay store mà một seed-standard nạp, còn khai adapter.command (lệnh của ứng dụng phục vụ store qua starci/data-entries). Mục derived nêu from là một store đã khai và rebuild không rỗng."
+  meaning_vi: "Khối data của application-stacks.yaml (R426, contexts/project/data/data-block.yaml) vi phạm; thông báo của lỗi nêu đúng điểm sai. Mọi thành phần có trạng thái (hoặc backing đã khai) là component của một store hoặc của một mục derived; store hoặc derived không được nêu thành phần không có. Store cần id duy nhất, kind là database hoặc storage, level là logical hoặc physical. adapter.module của store là tệp mã nguồn được theo dõi chứa lớp implements StoreAdapter; store của một bộ seed-backup, hay store mà một seed-standard nạp, còn khai adapter.command (lệnh của ứng dụng phục vụ store qua starci/data-entries). Mục derived nêu from là một store đã khai và rebuild không rỗng."
   causes_vi:
-    - "Vi phạm R426: thiếu khai báo data.stores hoặc data.derived (PROJECT-STACKS-14)."
-    - "Vi phạm R426: id, kind hoặc level của store sai, hoặc đường dẫn adapter thiếu, không được theo dõi, hoặc không có lớp implements StoreAdapter (PROJECT-STACKS-14)."
-    - "Vi phạm R426: mục derived thiếu nguồn hoặc cách dựng lại (PROJECT-STACKS-14)."
+    - "Vi phạm R426: thiếu khai báo data.stores hoặc data.derived (contexts/project/data/data-block.yaml)."
+    - "Vi phạm R426: id, kind hoặc level của store sai, hoặc đường dẫn adapter thiếu, không được theo dõi, hoặc không có lớp implements StoreAdapter (contexts/project/data/data-block.yaml)."
+    - "Vi phạm R426: mục derived thiếu nguồn hoặc cách dựng lại (contexts/project/data/derived-stores.yaml)."
   nextStep_vi: "Khai store kèm adapter, hoặc khai thành phần là derived từ một store và cách dựng lại; sửa id, kind, level của store (kind mới là thay đổi của harness); trỏ adapter.module tới tệp chứa lớp implements StoreAdapter; sửa from thành store đã khai và ghi cách dựng lại thành phần."
   kind: check-finding
 
 DATA_SET_INVALID:
   title: "A data set of the stack declaration is invalid"
   title_vi: "Bộ dữ liệu trong khai báo stack không hợp lệ"
-  meaning_vi: "Một mục data.sets của application-stacks.yaml (R427, PROJECT-STACKS-14) vi phạm; thông báo của lỗi nêu đúng điểm sai. Mỗi mục có id duy nhất, purpose seed-standard hoặc seed-backup, stores nêu store đã khai, environments nêu môi trường stack đã khai. Mỗi to[].driver là git hoặc s3; đích git nêu repository. Mỗi seed-standard có commit là 40 ký tự hex. force và commit chỉ thuộc seed-standard, everyMinutes và maxAgeMinutes chỉ thuộc seed-backup. Không mục seeds.yaml nào (mọi cấp) và không tài liệu nào chúng nêu được nhắc tới kho -seed-backup: backup chỉ được đồng bộ tường minh vào cùng môi trường. completeness là ext:<id> của một check trong ext/manifest.json."
+  meaning_vi: "Một mục data.sets của application-stacks.yaml (R427, contexts/project/data/data-block.yaml) vi phạm; thông báo của lỗi nêu đúng điểm sai. Mỗi mục có id duy nhất, purpose seed-standard hoặc seed-backup, stores nêu store đã khai, environments nêu môi trường stack đã khai. Mỗi to[].driver là git hoặc s3; đích git nêu repository. Mỗi seed-standard có commit là 40 ký tự hex. force và commit chỉ thuộc seed-standard, everyMinutes và maxAgeMinutes chỉ thuộc seed-backup. Không mục seeds.yaml nào (mọi cấp) và không tài liệu nào chúng nêu được nhắc tới kho -seed-backup: backup chỉ được đồng bộ tường minh vào cùng môi trường. completeness là ext:<id> của một check trong ext/manifest.json."
   causes_vi:
-    - "Vi phạm R427: id, purpose, stores, environments hoặc driver của bộ dữ liệu sai (PROJECT-STACKS-14)."
-    - "Vi phạm R427: seed-standard chưa ghim commit, hoặc force, commit, everyMinutes, maxAgeMinutes đặt sai loại bộ dữ liệu (PROJECT-STACKS-13)."
-    - "Vi phạm R427: seed của bring-up nạp kho seed-backup, hoặc completeness không nêu check mở rộng đã khai (PROJECT-STACKS-13)."
+    - "Vi phạm R427: id, purpose, stores, environments hoặc driver của bộ dữ liệu sai (contexts/project/data/data-block.yaml)."
+    - "Vi phạm R427: seed-standard chưa ghim commit, hoặc force, commit, everyMinutes, maxAgeMinutes đặt sai loại bộ dữ liệu (contexts/project/data/data-block.yaml)."
+    - "Vi phạm R427: seed của bring-up nạp kho seed-backup, hoặc completeness không nêu check mở rộng đã khai (contexts/project/data/seed-copies.yaml)."
   nextStep_vi: "Sửa id, purpose, stores, environments hoặc driver của bộ dữ liệu (driver mới là thay đổi của harness); ghi commit đã duyệt của kho seed-standard; chuyển hoặc xoá trường đặt sai loại; xoá tham chiếu kho seed-backup khỏi seeds và dùng sync tường minh để khôi phục; khai check trong ext/manifest.json hoặc sửa completeness."
   kind: check-finding
 
@@ -5983,7 +5888,7 @@ DATA_COPY_NAME:
   title_vi: "Tên kho bản sao sai quy ước"
   meaning_vi: "Kho seed-standard kết thúc -seed-standard; kho seed-backup chứa {env} và kết thúc -seed-backup-<env> cho từng unit; <env> là tên ngắn (short) của unit nếu có, không thì slug `<env>-<stack>`."
   causes_vi:
-    - "Vi phạm R427 (PROJECT-STACKS-13)."
+    - "Vi phạm R427 (contexts/project/data/copy-repository-name.yaml)."
   nextStep_vi: "Đổi tên kho theo quy ước."
   kind: check-finding
 STORAGE_PUBLIC_ROUTE_CONSOLE:
@@ -5991,7 +5896,7 @@ STORAGE_PUBLIC_ROUTE_CONSOLE:
   title_vi: "Một route của tunnel trỏ vào console quản trị của kho đối tượng"
   meaning_vi: "Một mục local.tunnel.routes trỏ tới cổng console của kho đối tượng: chỉ cổng S3 được công khai, console quản trị ở lại loopback."
   causes_vi:
-    - "Vi phạm R428 (PROJECT-STACKS-15)."
+    - "Vi phạm R428 (contexts/project/ingress/object-store-route.yaml)."
   nextStep_vi: "Xoá route đó, hoặc trỏ nó tới cổng S3 của kho."
   kind: check-finding
 STACK_LOCAL_TUNNEL_CERT:
@@ -5999,7 +5904,7 @@ STACK_LOCAL_TUNNEL_CERT:
   title_vi: "stack up bị từ chối: máy chưa có chứng chỉ tài khoản Cloudflare"
   meaning_vi: "Môi trường khai báo local.tunnel nhưng không có cert.pem trong thư mục cloudflared (CLOUDFLARED_HOME hoặc ~/.cloudflared): không thể tạo bản ghi DNS của các route."
   causes_vi:
-    - "Môi trường khai báo local.tunnel (PROJECT-STACKS-15)."
+    - "Môi trường khai báo local.tunnel (contexts/project/ingress/tunnel-route.yaml)."
   nextStep_vi: "Chạy cloudflared tunnel login một lần trên máy này, rồi chạy lại stack up --execute."
   kind: verb-refusal
 STACK_LOCAL_TUNNEL_CONFIG:
@@ -6007,7 +5912,7 @@ STACK_LOCAL_TUNNEL_CONFIG:
   title_vi: "stack up bị từ chối: tệp ingress của tunnel thiếu hoặc không dùng được"
   meaning_vi: "Không có <tunnel>.yml trong thư mục cloudflared, nó không phải YAML hợp lệ, không ghi id tunnel (tunnel: <id>), hoặc không có rule bắt-tất-cả (- service: http_status:404) để chèn route trước nó."
   causes_vi:
-    - "Môi trường khai báo local.tunnel (PROJECT-STACKS-15)."
+    - "Môi trường khai báo local.tunnel (contexts/project/ingress/tunnel-route.yaml)."
   nextStep_vi: "Tạo tunnel một lần bằng cloudflared tunnel create <tên> và viết tệp ingress có rule bắt-tất-cả ở cuối, rồi chạy lại."
   kind: verb-refusal
 STACK_LOCAL_TUNNEL_CONFLICT:
@@ -6015,7 +5920,7 @@ STACK_LOCAL_TUNNEL_CONFLICT:
   title_vi: "stack up bị từ chối: host đã khai báo đang trỏ chỗ khác trong tệp ingress của tunnel"
   meaning_vi: "Tệp ingress của tunnel trỏ host đã khai báo tới một service khác với local.tunnel.routes: stack up không sửa đè một rule có sẵn."
   causes_vi:
-    - "Môi trường khai báo local.tunnel (PROJECT-STACKS-15)."
+    - "Môi trường khai báo local.tunnel (contexts/project/ingress/tunnel-route.yaml)."
   nextStep_vi: "Sửa rule trong tệp ingress hoặc sửa khai báo cho khớp (khai báo là nguồn đúng), rồi chạy lại."
   kind: verb-refusal
 STACK_LOCAL_TUNNEL_DNS:
@@ -6023,7 +5928,7 @@ STACK_LOCAL_TUNNEL_DNS:
   title_vi: "stack up bị từ chối: cloudflared không trỏ được host vào tunnel"
   meaning_vi: "cloudflared --config <tunnel>.yml tunnel route dns --overwrite-dns <id> thất bại cho một host của local.tunnel.routes (không có binary, id tunnel sai, cert.pem không thuộc vùng DNS của host), hoặc cloudflared báo đã trỏ host vào một tunnel khác với id mà tệp ingress ghi."
   causes_vi:
-    - "Môi trường khai báo local.tunnel (PROJECT-STACKS-15)."
+    - "Môi trường khai báo local.tunnel (contexts/project/ingress/tunnel-route.yaml)."
   nextStep_vi: "Đọc dòng lỗi của cloudflared trong thông báo, sửa tên tunnel, host hoặc cert.pem rồi chạy lại."
   kind: verb-refusal
 STACK_LOCAL_TUNNEL_GALLERY:
@@ -6031,15 +5936,15 @@ STACK_LOCAL_TUNNEL_GALLERY:
   title_vi: "stack up bị từ chối: route gallery đã khai báo không có gallery để trỏ tới"
   meaning_vi: "local.tunnel.routes có route tên gallery nhưng app không phục vụ gallery (không có gallery/package.json ở gốc app, hoặc tên cổng gallery đã bị chiếm), nên không có cổng loopback để rule ingress trỏ tới."
   causes_vi:
-    - "Môi trường khai báo local.tunnel với route gallery (PROJECT-GALLERY-1 mục 4)."
-  nextStep_vi: "Chạy starci app sync --execute để render gallery (cần local.basePort), hoặc bỏ route gallery khỏi khai báo, rồi chạy lại."
+    - "Môi trường khai báo local.tunnel với route gallery (contexts/media/gallery/public-host.yaml)."
+  nextStep_vi: "Chạy `starci app check` và sửa tay theo nội dung nó in ra để có gallery (cần local.basePort), hoặc bỏ route gallery khỏi khai báo, rồi chạy lại."
   kind: verb-refusal
 HFS_SECRET_TARGET_MISSING:
   title: "A secret target lacks a file of its checkout"
   title_vi: "Đích bí mật thiếu tệp trong checkout"
   meaning_vi: "Một secretTargets của ext/manifest.json có checkout trên máy nhưng thiếu tệp .enc.yaml của một môi trường đã khai hoặc thiếu .sops.yaml của nó."
   causes_vi:
-    - "Vi phạm R429 (PROJECT-STACKS-5)."
+    - "Vi phạm R429 (contexts/project/secrets/outside-stack.yaml)."
   nextStep_vi: "Tạo tệp bằng starci app secret set --env <env> --ext <target> <KEY>, hoặc thêm .sops.yaml vào checkout."
   kind: check-finding
 HFS_SECRET_TARGET_UNSEALED:
@@ -6047,7 +5952,7 @@ HFS_SECRET_TARGET_UNSEALED:
   title_vi: "Tệp của đích bí mật chưa được niêm phong"
   meaning_vi: "Tệp .enc.yaml của một secretTargets không có khối sops: giá trị nằm ở dạng thường."
   causes_vi:
-    - "Vi phạm R429 (PROJECT-STACKS-5)."
+    - "Vi phạm R429 (contexts/project/secrets/outside-stack.yaml)."
   nextStep_vi: "Niêm phong bằng starci app secret set --env <env> --ext <target> <KEY> và xoá bản thường khỏi lịch sử."
   kind: check-finding
 HFS_SECRET_TARGET_PLAIN:
@@ -6055,47 +5960,47 @@ HFS_SECRET_TARGET_PLAIN:
   title_vi: "Tệp đã niêm phong của đích bí mật còn một giá trị thường"
   meaning_vi: "Tệp có khối sops nhưng một giá trị không phải ENC[...]: nó nằm ở dạng thường trong tệp."
   causes_vi:
-    - "Vi phạm R429 (PROJECT-STACKS-5)."
+    - "Vi phạm R429 (contexts/project/secrets/outside-stack.yaml)."
   nextStep_vi: "Đặt lại khoá đó bằng starci app secret set --env <env> --ext <target> <KEY>."
   kind: check-finding
 
 HFS_BRAND_INVALID:
   title: "The brand sheet has a valid basePrompt"
   title_vi: "Tờ thương hiệu có basePrompt hợp lệ"
-  meaning_vi: ".starcistacks/brand/illustration.yaml không phải YAML, hoặc basePrompt không đúng dạng { version: số nguyên từ 1, text: khối chữ không rỗng }; hoặc .starcistacks/brand/media.yaml không đúng dạng bases: { <tên kebab-case khác illustration>: { version: số nguyên từ 1, text: khối chữ không rỗng } }."
+  meaning_vi: ".starcistacks/brand/illustration.yaml không phải YAML, hoặc basePrompt không đúng một trong hai dạng: { version: số nguyên từ 1, text: khối chữ không rỗng }, hay định hướng mỹ thuật theo trường { version, medium, line, colour, texture, light, shape, characters, references, negative } mà chỉ version và medium là bắt buộc; hoặc .starcistacks/brand/media.yaml không đúng dạng bases: { <tên kebab-case khác illustration>: một base theo một trong hai dạng ấy }."
   causes_vi:
-    - "Vi phạm R437 (PROJECT-BRAND-2): basePrompt là nơi duy nhất ghi khối mở đầu của mọi prompt ảnh và phiên bản của nó; hỏng thì không kiểm được ảnh nào còn mới."
+    - "Vi phạm R437 (contexts/media/brand/base-fields.yaml): basePrompt là nơi duy nhất ghi khối mở đầu của mọi prompt ảnh và phiên bản của nó; hỏng thì không kiểm được ảnh nào còn mới."
     - "Sửa tay sai cú pháp, đặt version là chữ hoặc số thập phân, hoặc để text rỗng."
-  nextStep_vi: "Sửa illustration.yaml theo dạng basePrompt: { version: 1, text: ... } trong contexts/project/brand.md (PROJECT-BRAND-2)."
+  nextStep_vi: "Sửa trường mà thông báo nêu, theo bảng trong contexts/media/brand/shot-fields.yaml."
   kind: check-finding
 
 HFS_BRAND_PROMPT_INVALID:
   title: "A prompt file is not made from the brand sheet's current base prompt"
   title_vi: "Tệp prompt ảnh không được tạo từ base prompt hiện hành của tờ thương hiệu"
-  meaning_vi: "Một tệp statics/**/*.prompt.yaml (R437, PROJECT-BRAND-1, PROJECT-BRAND-2) không khớp tờ thương hiệu; thông báo của lỗi nêu đúng điểm sai. Thiếu tờ: có tệp prompt nhưng app không có .starcistacks/brand/illustration.yaml đọc được (hay media.yaml). Cũ: tệp không ghi basePrompt.version, hoặc ghi một phiên bản khác phiên bản hiện hành của base nó nêu. Thiếu phần: tệp không phải YAML, thiếu subject, hoặc prompt không bắt đầu bằng basePrompt.text hiện hành. Base lạ: basePrompt.name (mặc định illustration) không có trong .starcistacks/brand/illustration.yaml (base illustration) lẫn .starcistacks/brand/media.yaml (bases)."
+  meaning_vi: "Một tệp statics/**/*.prompt.yaml (R437, contexts/media/brand/sheet.yaml, contexts/media/brand/findings.yaml) không khớp tờ thương hiệu; thông báo của lỗi nêu đúng điểm sai. Thiếu tờ: có tệp prompt nhưng app không có .starcistacks/brand/illustration.yaml đọc được (hay media.yaml). Cũ: tệp không ghi basePrompt.version, hoặc ghi một phiên bản khác phiên bản hiện hành của base nó nêu. Thiếu phần: tệp không phải YAML, thiếu subject, hoặc prompt không bắt đầu bằng basePrompt.text hiện hành. Base lạ: basePrompt.name (mặc định illustration) không có trong .starcistacks/brand/illustration.yaml (base illustration) lẫn .starcistacks/brand/media.yaml (bases)."
   causes_vi:
-    - "Vi phạm R437 (PROJECT-BRAND-1, PROJECT-BRAND-2): ảnh AI phải được prompt từ basePrompt của thư mục brand, nếu không mỗi ảnh một phong cách; app có từ trước khi có thư mục brand, hoặc thư mục bị xoá."
+    - "Vi phạm R437 (contexts/media/brand/sheet.yaml, contexts/media/brand/findings.yaml): ảnh AI phải được prompt từ basePrompt của thư mục brand, nếu không mỗi ảnh một phong cách; app có từ trước khi có thư mục brand, hoặc thư mục bị xoá."
     - "basePrompt đã đổi (version tăng) sau khi ảnh được tạo, nên ảnh mang phong cách cũ; hoặc tệp prompt viết tay, quên ghi basePrompt.version."
-    - "Prompt phải là basePrompt.text rồi đến subject, không viết từ trí nhớ; gõ sai tên base, hoặc base chưa được thêm vào media.yaml."
+    - "Prompt phải là khối của base rồi đến cảnh (shot), do `starci app draw` ghép, không viết từ trí nhớ; gõ sai tên base, hoặc base chưa được thêm vào media.yaml."
     - "Cảnh báo khi `enforce` còn false; khi true, `--env local` chỉ liệt kê, `--env prod` chặn."
-  nextStep_vi: "Thiếu tờ: tạo .starcistacks/brand/ từ bản khởi tạo của starci app scaffold (templates/app/skeleton*/.starcistacks/brand/), điền thương hiệu rồi tạo lại prompt của các ảnh. Cũ: dựng lại prompt = basePrompt.text + subject, tạo lại ảnh, ghi basePrompt.version hiện hành và để người duyệt (approvedBy) duyệt lại. Thiếu phần: ghi subject (một vật, tối đa một chi tiết nhấn) và đặt prompt = basePrompt.text + subject. Base lạ: sửa basePrompt.name thành một base có trong tờ thương hiệu, hoặc thêm base đó vào .starcistacks/brand/media.yaml (bases: { <tên>: { version: 1, text: ... } }). `--env local` chỉ liệt kê, `--env prod` chặn."
+  nextStep_vi: "Thiếu tờ: tạo .starcistacks/brand/ từ bản khởi tạo của starci app scaffold (templates/app/skeleton*/.starcistacks/brand/), điền thương hiệu rồi vẽ lại các ảnh. Cũ hoặc thiếu phần: viết .starcistacks/brand/shots/<tên>.yaml cho ảnh đó rồi chạy `starci app draw <tên> --execute`; lệnh ghi đủ version, subject và prompt, và một người xem ảnh rồi ghi tên vào approvedBy. Base lạ: sửa basePrompt.name thành một base có trong tờ thương hiệu, hoặc thêm base đó vào .starcistacks/brand/media.yaml (bases: { <tên>: { version: 1, text: ... } }). `--env local` chỉ liệt kê, `--env prod` chặn."
   kind: check-finding
   localOnly: true
 
 HFS_STATICS_FILE_KIND:
-  title: "A file under statics/ is not media or a prompt sidecar"
-  title_vi: "Tệp trong statics/ không phải media hay tệp prompt đi kèm"
-  meaning_vi: "statics/ chỉ chứa media (png, jpg, jpeg, webp, avif, gif, svg, mp4, webm) và <tên>.prompt.yaml đi kèm ảnh AI."
+  title: "A file under statics/ is not media, a prompt sidecar or the captions of a film"
+  title_vi: "Tệp trong statics/ không phải media, tệp prompt đi kèm hay phụ đề của phim"
+  meaning_vi: "statics/ chỉ chứa media (png, jpg, jpeg, webp, avif, gif, svg, mp4, webm), <tên>.prompt.yaml đi kèm ảnh AI và phụ đề <phim>.<ngôn ngữ>.vtt nằm cạnh phim."
   causes_vi:
-    - "Vi phạm R438 (PROJECT-STATICS-1)."
-  nextStep_vi: "Chuyển tệp ra khỏi statics/ (tài liệu vào docs/, dữ liệu vào seeds) hoặc đổi sang định dạng media được phép."
+    - "Vi phạm R438 (contexts/media/statics/home.yaml)."
+  nextStep_vi: "Chuyển tệp ra khỏi statics/ (tài liệu vào docs/, dữ liệu vào seeds) hoặc đổi sang định dạng media được phép; phụ đề đặt tên <phim>.<ngôn ngữ>.vtt cạnh <phim>.webm hoặc <phim>.mp4."
   kind: check-finding
 HFS_STATICS_KEY:
   title: "A path under statics/ is not a lowercase kebab-case key"
   title_vi: "Đường dẫn trong statics/ không phải khoá kebab-case chữ thường"
   meaning_vi: "Đường dẫn dưới statics/ là khoá (staticsKey) và là URL: mỗi đoạn, kể cả tên tệp, là chữ thường a-z, 0-9 và dấu gạch ngang đơn; phần mở rộng chữ thường; tệp nằm trong thư mục khu vực."
   causes_vi:
-    - "Vi phạm R438 (PROJECT-STATICS-1)."
+    - "Vi phạm R438 (contexts/media/statics/key.yaml)."
   nextStep_vi: "Đổi tên thành kebab-case (vd. illustrations/empty/customers-v2.png) và cập nhật mọi staticsKey tham chiếu; đổi khoá khi ảnh đổi để tránh cache cũ."
   kind: check-finding
 HFS_STATICS_FILE_SIZE:
@@ -6103,7 +6008,7 @@ HFS_STATICS_FILE_SIZE:
   title_vi: "Một static vượt 2 MiB (cảnh báo) hoặc 10 MiB (lỗi)"
   meaning_vi: "Mọi client tải tệp này nên nó phải nhỏ: trên 2 MiB là cảnh báo, trên 10 MiB là lỗi."
   causes_vi:
-    - "Vi phạm R438 (PROJECT-STATICS-1)."
+    - "Vi phạm R438 (contexts/media/statics/size.yaml)."
   nextStep_vi: "Nén hoặc đổi kích thước ảnh; video dài không thuộc repo."
   kind: check-finding
 HFS_STATIC_ASSET_OUTSIDE_STATICS:
@@ -6111,7 +6016,7 @@ HFS_STATIC_ASSET_OUTSIDE_STATICS:
   title_vi: "Tệp media nằm cạnh mã thay vì trong statics/"
   meaning_vi: "Ảnh, video của app nằm trong statics/<khu vực>/ và được tham chiếu bằng staticsKey; không để trong fe/**/public/** hay src/**."
   causes_vi:
-    - "Vi phạm R439 (PROJECT-STATICS-3)."
+    - "Vi phạm R439 (contexts/media/statics/media-beside-code.yaml)."
   nextStep_vi: "Chuyển tệp vào statics/<khu vực>/ rồi tham chiếu bằng staticsKey."
   kind: check-finding
 STACK_STORAGE_MISSING:
@@ -6119,8 +6024,8 @@ STACK_STORAGE_MISSING:
   title_vi: "Dự án cần object store riêng nhưng chưa khai báo"
   meaning_vi: "Dự án có statics/ (ngoài .gitkeep) hoặc back end dùng storage thì phải chạy dịch vụ MinIO riêng dùng image StarCi MinIO ghim digest."
   causes_vi:
-    - "Vi phạm R440 (PROJECT-STATICS-2)."
-  nextStep_vi: "Thêm service storage vào compose (hoặc chạy starci app sync --execute ở dev)."
+    - "Vi phạm R440 (contexts/media/statics/storage-condition.yaml)."
+  nextStep_vi: "Thêm service storage vào compose (hoặc chạy `starci app check` và sửa tay theo nội dung nó in ra ở dev)."
   kind: check-finding
   cutoverTolerant: true
 STACK_STORAGE_IMAGE_SHAPE:
@@ -6128,8 +6033,8 @@ STACK_STORAGE_IMAGE_SHAPE:
   title_vi: "Service storage hoặc storage-init sai cấu hình MinIO ghim digest"
   meaning_vi: "Service storage phải chạy trực tiếp image StarCi MinIO ghim digest, không có khối build; khi statics/ có media, dev compose phải có thêm storage-init chạy một lần bằng image StarCi mc ghim digest sau khi storage healthy, gắn statics/ chỉ đọc tại /statics và khai báo STATICS_BUCKET, STATICS_PREFIX, STATICS_PUBLIC hợp lệ."
   causes_vi:
-    - "Vi phạm R440 (PROJECT-STATICS-2)."
-  nextStep_vi: "Dùng trực tiếp image StarCi MinIO và mc ghim digest cùng cấu hình storage-init chuẩn (hoặc chạy starci app sync --execute)."
+    - "Vi phạm R440 (contexts/media/statics/storage-service.yaml)."
+  nextStep_vi: "Dùng trực tiếp image StarCi MinIO và mc ghim digest cùng cấu hình storage-init chuẩn (hoặc chạy `starci app check` và sửa tay theo nội dung nó in ra)."
   kind: check-finding
 
 STACK_DB_UPGRADE_UNDECLARED:
@@ -6463,8 +6368,8 @@ STACKS_SEALED_MEMBER_MISSING:
   meaning_vi: "application-stacks.yaml nêu một member niêm phong (một mục `secrets:` với `where: secrets/<member>`, hoặc một `member` của `deploy.secrets`) mà `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml` chưa có, hoặc member có rồi nhưng chưa giữ khoá được khai báo. Ứng dụng sẽ không boot được ở môi trường đó cho tới khi chủ dự án niêm phong."
   causes_vi:
     - "Vi phạm R06/R277: khoá được khai báo cho một môi trường nhưng chưa ai chạy `starci app secret set` ở đó."
-    - "Code của bản mới đã vào nhánh trong khi môi trường vẫn chạy bản cũ chờ cutover: khi môi trường được khai báo `cutover: {state: pending}` (PROJECT-STACKS-20), finding này chỉ được báo, không chặn, cho riêng môi trường đó."
-  nextStep_vi: "Chủ dự án niêm phong khoá: `starci app secret set --env <env> <member> <KEY>`; nếu môi trường đang chờ cutover thì khai báo `cutover` theo PROJECT-STACKS-20 và niêm phong trong runbook cutover."
+    - "Code của bản mới đã vào nhánh trong khi môi trường vẫn chạy bản cũ chờ cutover: khi môi trường được khai báo `cutover: {state: pending}` (contexts/project/cutover/cutover-tolerated.yaml), finding này chỉ được báo, không chặn, cho riêng môi trường đó."
+  nextStep_vi: "Chủ dự án niêm phong khoá: `starci app secret set --env <env> <member> <KEY>`; nếu môi trường đang chờ cutover thì khai báo `cutover` theo contexts/project/cutover/cutover-pending.yaml và niêm phong trong runbook cutover."
   owner: owner
   kind: check-finding
   cutoverTolerant: true
@@ -6475,7 +6380,7 @@ HFS_CUTOVER_DECLARATION_INVALID:
   meaning_vi: "`environments.<env>/<stack>.cutover` của .starcistacks/application-stacks.yaml phải là `{ state: pending, reason: \"<lý do>\", until: <YYYY-MM-DD>, keep: [<member cũ giữ để rollback>] }`: state chỉ có pending, reason và until bắt buộc, until là một ngày thật, keep là danh sách tên member (`<member>` hoặc `<member>/<KEY>`) không trùng. Một khai báo bị từ chối không báo nhẹ finding nào, nhưng mọi lệnh deploy môi trường đó vẫn bị từ chối."
   causes_vi:
     - "Vi phạm R450: thiếu reason hoặc until, until không đúng dạng ngày, state khác pending, một field lạ, hoặc keep sai dạng."
-  nextStep_vi: "Sửa khối cutover theo PROJECT-STACKS-20 rồi chạy lại starci app check; khi môi trường đã cutover xong thì xoá hẳn khối đó."
+  nextStep_vi: "Sửa khối cutover theo contexts/project/cutover/cutover-pending.yaml rồi chạy lại starci app check; khi môi trường đã cutover xong thì xoá hẳn khối đó."
   kind: check-finding
 
 HFS_CUTOVER_EXPIRED:

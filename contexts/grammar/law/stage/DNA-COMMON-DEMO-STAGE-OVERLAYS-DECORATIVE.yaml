@@ -1,0 +1,11 @@
+ask: "Does a screen reader hear the spotlight, the pointer or the beam of a demo?"
+answer: "The spotlight, the pointer and the beam of a DemoStage are hidden from assistive technology."
+data:
+  role: motion
+  measure:
+    kind: attr
+    select: ':is([data-component="DemoStageSpotlight"],[data-component="DemoStagePointer"],[data-component="DemoStageBeam"])'
+    metric: aria-hidden
+    op: "="
+    value: "true"
+  owner: grammar/rule/motion/demo.overlays

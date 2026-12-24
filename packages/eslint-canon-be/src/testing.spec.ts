@@ -46,7 +46,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("TESTING-6: a spec whose every assertion is a call restates the source", () => {
+test("contexts/code/be/test/assert.yaml: a spec whose every assertion is a call restates the source", () => {
   assert.doesNotThrow(() => { tester.run("no-call-only-spec", noCallOnlySpec, {
     valid: [
       // asserts a result
@@ -87,7 +87,7 @@ test("R47: only a service is unit-tested, its spec sits beside it, and there are
       { filename: at("src/modules/domain/order/covered.service.ts"), code: "export class CoveredService {}" },
       // the real spec beside its real service
       { filename: at("src/modules/domain/order/covered.service.spec.ts"), code: "export {}" },
-      // a spec over its line budget splits by facet: <name>.<role>.<facet>.spec.ts beside the main spec and the subject (BE-TEST-1)
+      // a spec over its line budget splits by facet: <name>.<role>.<facet>.spec.ts beside the main spec and the subject (contexts/code/be/test/unit-owed.yaml)
       { filename: at("src/modules/domain/order/covered.service.refunds.spec.ts"), code: "export {}" },
       // a cli command of the cli feature root is a unit-tested role (ruleParams.be.unitRoles): its spec sits beside it, and the spec beside its command
       { filename: at("src/features/cli/migrate/subs/run.cli.ts"), code: "export class RunCli {}" },
@@ -175,7 +175,7 @@ test("R47: a webhook or realtime door carries its own spec beside it, and only i
   }) })
 })
 
-test("TESTING-2: an e2e that never reads state back only proves the server replied", () => {
+test("contexts/code/be/test/fake.yaml: an e2e that never reads state back only proves the server replied", () => {
   const READER = "import { EntityManager, DataSource, QueryRunner } from 'typeorm'\n"
   const WORLD = "import { useTestWorld } from '../../world/test-world.contracts'\n"
   assert.doesNotThrow(() => { typed.run("e2e-asserts-persisted-state", e2eAssertsPersistedState, {
@@ -206,7 +206,7 @@ test("TESTING-2: an e2e that never reads state back only proves the server repli
   }) })
 })
 
-test("TESTING-9: an e2e reaches a model only through the world's network fake; only a contract spec reaches a provider", () => {
+test("contexts/code/be/test/place.yaml: an e2e reaches a model only through the world's network fake; only a contract spec reaches a provider", () => {
   assert.doesNotThrow(() => { tester.run("no-model-call-in-e2e", noModelCallInE2e, {
     valid: [
       { filename: E2E, code: "import { useTestWorld } from '../../world/use-test-world'" },

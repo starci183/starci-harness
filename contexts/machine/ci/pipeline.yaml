@@ -1,0 +1,5 @@
+ask: How does an app's pipeline reach Jenkins?
+answer: >-
+  A `Jenkinsfile` in the app, found by a multibranch or organization job the owner adds in the UI with a GitHub credential stored in Jenkins; state
+  lives in the volume `jenkins-home`, kept by `stack rm`.
+held: [review]

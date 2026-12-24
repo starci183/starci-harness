@@ -1,6 +1,6 @@
 // proves: HFS_PLAINTEXT_SECRET
 // proves: HFS_PLAINTEXT_SECRET
-// The secrets family's records are committed (contexts/project/check-cache.md, "The secrets records"): they hold codes, paths, positions and digests,
+// The secrets family's records are committed (contexts/lane/cache/secrets-in-records.yaml): they hold codes, paths, positions and digests,
 // never secret material, and the commit guard judges the cache files by that contract, not by the `secrets/` folder in their path.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ import { safeSecretRecords } from '../cache/secret-records.mjs';
 import { parseRecords } from '../cache/jsonl.mjs';
 import { secretFileFindings } from '../runtime/scripts/hfs/rules/secrets.mjs';
 import { messageDigest, SECRETS_CACHE_FILE, secretRecordFaults } from '../runtime/scripts/lib/secret-records.mjs';
-import { hygieneFindings, judge } from '../sync/hygiene.mjs';
+import { hygieneFindings, judge } from '../managed/hygiene.mjs';
 import { appRepo, FAKE_KEY, FILES, runPass, write } from './check-cache-structure-support.mjs';
 
 const CACHE_SECRETS = '.starcistacks/cache/check/secrets';

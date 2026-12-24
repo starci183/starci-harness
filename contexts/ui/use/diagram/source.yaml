@@ -1,0 +1,13 @@
+ask: How is a structure written in Mermaid?
+rows:
+- {when: an if, then: 'a `{…?}` decision with one labelled edge for each answer, the main one first, the branches rejoining with plain arrows'}
+- {when: a switch, then: 'a decision with three or more labelled edges, the default ("Khác") last'}
+- {when: parallel work, then: '`F@{ shape: fork, label: "Song song" }` splits and `J@{ shape: join }` merges, the label short or absent'}
+- when: a loop
+  then: a decision its body leads back to, the way into the body written first (`L{Còn nữa?}`, `L -->|Có| Body`, `Body --> L`, `L -->|Không| Out`)
+- when: a for each
+  then: a subgraph with `class E foreach`, titled in the author's words ("Với mỗi đơn ×3"), with plain links to and from its id
+- {when: a shape, then: 'the source''s: `[(db)]` a cylinder, `((x))` a circle, `([x])` a stadium; `-.->` is a service reaching its own store (data), a plain arrow a call'}
+- {when: 'another kind (gantt, pie, journey)', then: Mermaid's own drawing in the Grammar's theme}
+held: [review]
+see: [grammar/rule/ext/diagram.decision]

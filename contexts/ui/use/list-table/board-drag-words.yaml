@@ -1,0 +1,3 @@
+ask: Which drag words of a board are not the app's?
+answer: react-aria's own ("Started dragging"), which come only in the locales it ships; every word of the Board itself is the app's.
+held: [review]

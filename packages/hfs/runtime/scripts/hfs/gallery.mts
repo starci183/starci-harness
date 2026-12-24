@@ -1,4 +1,4 @@
-// gallery.mts - the screenshot gallery every app carries (R395, contexts/project/gallery.md PROJECT-GALLERY-1 and PROJECT-GALLERY-2): the parameters the rule, the sync
+// gallery.mts - the screenshot gallery every app carries (R395, contexts/media/gallery/app.yaml and contexts/media/gallery/explain-regions.yaml): the parameters the rule, the sync
 // templates and the dev stack read from `ruleParams.gallery` of the slot manifest, and the one place the gallery port is derived from the project
 // base port (`environments.<env>/<stack>.local.basePort`, stack-base-port.mts): base + `portOffset`. Pure functions; nothing here touches the disk.
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
@@ -81,29 +81,29 @@ export const GALLERY_LABELS: Readonly<Record<string, GalleryLabels>> = Object.fr
   en: {
     title: '{project} gallery',
     readme: [
-      'One folder per screen: its shots at each width and the explanation of every region (PROJECT-GALLERY-1, PROJECT-GALLERY-2). The gallery app is a thin config over @starci/gallery: vite.config.js is the whole of it.',
+      'One folder per screen: its shots at each width and the explanation of every region (contexts/media/gallery/app.yaml, contexts/media/gallery/explain-regions.yaml). The gallery app is a thin config over @starci/gallery: vite.config.js is the whole of it.',
       '',
-      '- `shapes/<kind>s/<Name>/` is one block, page, layout or overlay: its shape.yaml holds the parts, the shapes and the review (PROJECT-GALLERY-11, PROJECT-GALLERY-12), beside its pictures; the samples are in the folder data. The lines below about screens hold only while the gallery still has some (`starci shape migrate`).',
+      '- `shapes/<kind>s/<Name>/` is one block, page, layout or overlay: its shape.yaml holds the parts, the shapes and the review (contexts/media/shape/record.yaml, contexts/media/shape/review-record.yaml), beside its pictures; the samples are in the folder data. The lines below about screens hold only while the gallery still has some.',
       '- `pages/<area>/<screen>/` is one screen (one agent, one state). It holds only the shots `<width>.png` (1440 and 390), the explanation file explain.md and the optional links.json, nothing else. A state or an agent variant is its own folder (`<screen>-empty`, `<screen>-loading`, `<screen>-error`); before and after comparisons belong in fix reports.',
-      '- explain.md has a front matter (`title`, `route`, `area`) and one `## <region name>` per region, each with the lines `Vì sao:`, `Luật:` (a memory file name or a contexts anchor) and `Grammar:`. A region that cannot be explained with a law and a Grammar reference is a bug: fix it before reporting; CHƯA RÕ or SAI is a warning locally and an error in `starci app check --env prod`.',
+      '- explain.md has a front matter (`title`, `route`, `area`) and one `## <region name>` per region, each with the lines `Vì sao:`, `Luật:` (the path of a truth in contexts/ or the name of a decision file) and `Grammar:`. A region that cannot be explained with a law and a Grammar reference is a bug: fix it before reporting; CHƯA RÕ or SAI is a warning locally and an error in `starci app check --env prod`.',
       '- links.json lists hotspots of the screen, `{ "to": "<area>/<screen>", "x", "y", "w", "h" }` (fractions of the shot); flows.json names ordered screen ids, `{ "<flow name>": ["<area>/<screen>"] }`. The Flow map view draws them.',
-      '- The design canvas (the canvas folder of .starcistacks, PROJECT-GALLERY-6) gives each screen its approved frame beside the real shot and its status dot (design.json): matches green, built but differs amber, stale red, not built grey.',
+      '- The design canvas (the canvas folder of .starcistacks, contexts/media/canvas/gallery-view.yaml) gives each screen its approved frame beside the real shot and its status dot (design.json): matches green, built but differs amber, stale red, not built grey.',
       '- `npm install && npm run dev` serves it on http://localhost:{port} (the app base port + 50); `starci app stack up --env dev` starts it with the app. New files appear on reload. The gallery shows only the screens that have an explain.md or a design entry; `starci app check` fails on the others.',
-      '- The PNGs are git-ignored; explain.md, links.json, flows.json and vite.config.js are source, the config managed by `starci app sync`.',
+      '- The PNGs are git-ignored; explain.md, links.json, flows.json and vite.config.js are source, the config managed by its template.',
     ],
   },
   vi: {
     title: 'Thư viện ảnh {project}',
     readme: [
-      'Mỗi màn hình một thư mục: ảnh ở từng độ rộng và lời giải thích của mọi vùng (PROJECT-GALLERY-1, PROJECT-GALLERY-2). Ứng dụng thư viện là một cấu hình mỏng trên @starci/gallery: vite.config.js là toàn bộ.',
+      'Mỗi màn hình một thư mục: ảnh ở từng độ rộng và lời giải thích của mọi vùng (contexts/media/gallery/app.yaml, contexts/media/gallery/explain-regions.yaml). Ứng dụng thư viện là một cấu hình mỏng trên @starci/gallery: vite.config.js là toàn bộ.',
       '',
-      '- `shapes/<kind>s/<Name>/` là một khối, trang, khung hoặc lớp phủ: shape.yaml ghi các phần, các shape và phần duyệt (PROJECT-GALLERY-11, PROJECT-GALLERY-12), bên cạnh là ảnh; dữ liệu mẫu nằm ở thư mục data. Các dòng dưới về màn hình chỉ còn dùng khi thư viện còn màn hình (`starci shape migrate`).',
+      '- `shapes/<kind>s/<Name>/` là một khối, trang, khung hoặc lớp phủ: shape.yaml ghi các phần, các shape và phần duyệt (contexts/media/shape/record.yaml, contexts/media/shape/review-record.yaml), bên cạnh là ảnh; dữ liệu mẫu nằm ở thư mục data. Các dòng dưới về màn hình chỉ còn dùng khi thư viện còn màn hình.',
       '- `pages/<area>/<screen>/` là một màn hình (một agent, một trạng thái). Thư mục chỉ chứa các ảnh `<width>.png` (1440 và 390), tệp giải thích explain.md và links.json tùy chọn, không gì khác. Bản trạng thái hoặc bản của agent khác là thư mục riêng (`<screen>-empty`, `<screen>-loading`, `<screen>-error`); so sánh trước/sau nằm trong báo cáo sửa.',
-      '- explain.md có front matter (`title`, `route`, `area`) và mỗi vùng một mục `## <tên vùng>` với các dòng `Vì sao:`, `Luật:` (tên tệp memory hoặc anchor contexts) và `Grammar:`. Vùng không giải thích được bằng một luật và một tham chiếu Grammar là lỗi: sửa trước khi báo cáo; CHƯA RÕ hoặc SAI là cảnh báo khi chạy local và là lỗi ở `starci app check --env prod`.',
+      '- explain.md có front matter (`title`, `route`, `area`) và mỗi vùng một mục `## <tên vùng>` với các dòng `Vì sao:`, `Luật:` (đường dẫn của một luật trong contexts/ hoặc tên tệp quyết định) và `Grammar:`. Vùng không giải thích được bằng một luật và một tham chiếu Grammar là lỗi: sửa trước khi báo cáo; CHƯA RÕ hoặc SAI là cảnh báo khi chạy local và là lỗi ở `starci app check --env prod`.',
       '- links.json liệt kê các vùng bấm của màn hình, `{ "to": "<area>/<screen>", "x", "y", "w", "h" }` (tỉ lệ của ảnh); flows.json đặt tên các luồng gồm mã màn hình có thứ tự, `{ "<tên luồng>": ["<area>/<screen>"] }`. Chế độ Bản đồ luồng vẽ chúng.',
-      '- Canvas thiết kế (thư mục canvas của .starcistacks, PROJECT-GALLERY-6) cho mỗi màn khung đã duyệt cạnh ảnh thật và chấm trạng thái (design.json): khớp xanh lá, đã code còn lệch vàng, ảnh cũ đỏ, chưa code xám.',
+      '- Canvas thiết kế (thư mục canvas của .starcistacks, contexts/media/canvas/gallery-view.yaml) cho mỗi màn khung đã duyệt cạnh ảnh thật và chấm trạng thái (design.json): khớp xanh lá, đã code còn lệch vàng, ảnh cũ đỏ, chưa code xám.',
       '- `npm install && npm run dev` chạy thư viện tại http://localhost:{port} (cổng gốc của app + 50); `starci app stack up --env dev` khởi động cùng app. Tệp mới hiện sau khi tải lại. Thư viện chỉ hiện màn hình có explain.md hoặc có mục trong design; `starci app check` fail ở các màn hình còn lại.',
-      '- Các tệp PNG bị git bỏ qua; explain.md, links.json, flows.json và vite.config.js là mã nguồn, cấu hình do `starci app sync` quản lý.',
+      '- Các tệp PNG bị git bỏ qua; explain.md, links.json, flows.json và vite.config.js là mã nguồn, cấu hình do template quản lý.',
     ],
   },
 });
@@ -132,7 +132,7 @@ const DEFAULT_LOCALE_OPTION = /\bdefaultLocale\s*:\s*["']([A-Za-z]{2,3}(?:[-_][A
 
 /**
  * The default locale an app declares in its i18n routing source (`export const DEFAULT_LOCALE = "vi"`, or a literal `defaultLocale:` of `defineI18n`),
- * or null when the text declares none. The routing file is the app's one declaration of its languages (FE-I18N-1); hfs.json holds none.
+ * or null when the text declares none. The routing file is the app's one declaration of its languages (contexts/code/fe/i18n/stack-owner.yaml); hfs.json holds none.
  */
 export function declaredDefaultLocale(routingText: string | null | undefined): string | null {
   if (routingText === null || routingText === undefined) return null;

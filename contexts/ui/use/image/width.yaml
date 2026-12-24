@@ -1,0 +1,3 @@
+ask: Who bounds the width of a picture?
+answer: The app, with its layout (a column, a grid track); the picture takes its host's width.
+held: [review]

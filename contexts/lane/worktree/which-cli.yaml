@@ -1,0 +1,9 @@
+ask: "With which CLI is a lane judged?"
+rows:
+  - when: the lane of an app
+    then: >-
+      the one its worktree pins, `node_modules/.bin/starci` after the install; `HFS_CLI_HFS_SKEW` refuses another one: reinstall and use the
+      app's own
+  - when: a lane of the harness
+    then: "the build the coordinator names, a `_cli-<sha>` worktree; the gate warns when that build lacks commits of `dev` that change what judges"
+why: A global CLI or the one of another checkout reports pin drift that is not there.

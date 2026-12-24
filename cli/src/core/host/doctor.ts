@@ -15,6 +15,7 @@ export const hostDoctorVerb = defineVerb({
     path: ["host", "doctor"],
     summary: "read a machine's role services with one real call per service, report config and image drift as read-only findings, and check embedding vector parity across machines",
     effect: "read",
+    judges: true,
     roles: ["owner"],
     schema: "starci/host-doctor",
     flags: {

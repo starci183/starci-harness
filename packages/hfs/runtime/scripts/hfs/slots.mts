@@ -2,8 +2,8 @@
 //   which slot owns path P           slotOf(P) / classifyPath(P)   (an unknown path reports its nearest slot)
 //   is import A -> B allowed         importAllowed(A, B)           (tier matrix, cross-owner entry, cross-app, layers)
 //   which files are required         requiredFiles(P) / requiredPaths()
-//   is this path tracked             isTracked(P) / trackingOf(P); the rule catalog (knowledge/hfs/rules.yaml, modules/schemas/hfs-rules.schema.yaml) loads through loadRuleCatalog / rules().
-// Every check and lint rule of HFS reads knowledge/hfs/slots.yaml through this module; none keeps its own path
+//   is this path tracked             isTracked(P) / trackingOf(P); the rule catalog (contexts/hfs/rule, modules/schemas/hfs-rules.schema.yaml) loads through loadRuleCatalog / rules().
+// Every check and lint rule of HFS reads contexts/hfs/slot through this module; none keeps its own path
 // list. The manifest shape is modules/schemas/hfs-slots.schema.yaml and hfs.json is modules/schemas/hfs-repo.schema.yaml;
 // the installed runtime carries no npm dependency, so this file re-states those shapes instead of loading ajv.
 //
@@ -13,7 +13,7 @@
 // every check and lint rule runs unchanged with a side folder as its repository root. Nothing crosses sides except the
 // paths the declaration lists in `sides.<side>.reads` (a subset of the manifest's `sides.<side>.reads`).
 //
-// One loader, two manifest kinds. `kind: app` (the default; knowledge/hfs/slots.yaml) is the product standard above.
+// One loader, two manifest kinds. `kind: app` (the default; contexts/hfs/slot) is the product standard above.
 // `kind: runtime` (knowledge/hfs/runtime-slots.yaml, schema starci/runtime-slots) is the standard of the StarCi
 // runtime repository itself: one profile `runtime`, no sides and no app kinds, slot ids runtime.<name>, the tracked value
 // `generated` (a copy written only by the slot's `generatedBy`). A runtime repository declares itself with
@@ -114,7 +114,7 @@ export interface RepoView {
   grammar?: string;
   extraPackages?: readonly { name: string; reason: string }[];
   sides?: Record<Side, RepoView>;
-  /** The sides hfs.json declares (app view only, PROJECT-1); a side outside it resolves to an empty view under `sides` and is never checked. */
+  /** The sides hfs.json declares (app view only, contexts/project/shape/project.yaml); a side outside it resolves to an empty view under `sides` and is never checked. */
   declaredSides?: readonly ProjectSide[];
   /** The nivoos packages hfs.json declares (app view only, `sides.nivoos`, R436): packages/<name>/ of each is a slot app.nivoos-package, not an app.packages one. */
   nivoosPackages?: readonly NivoosPackage[];
@@ -206,7 +206,8 @@ export { HfsSlotsError } from './slot-errors.mjs';
 export { loadRuleCatalog };
 export { rules } from './rule-catalog.mjs';
 export { APP_SCOPE };
-const HFS_MANIFEST_FILE = 'knowledge/hfs/slots.yaml';
+/** The bundle the build of @starci/hfs writes from contexts/hfs (scripts/bundle-catalog.mts). */
+const HFS_MANIFEST_FILE = 'knowledge/hfs/slots.json';
 /** The manifest of kind runtime: the standard tree of the StarCi runtime repository (judged by scripts/hfs/runtime-check.mjs). */
 export const RUNTIME_MANIFEST_FILE = 'knowledge/hfs/runtime-slots.yaml';
 export const HFS_DECLARATION_FILE = 'hfs.json';
@@ -237,7 +238,7 @@ export function appRelativeMessages(side: string, sideRoot: string): (message: s
 
 /**
  * The parsed and validated manifest. `text` (or `file`, or `root`) selects the source; the default is the runtime's own
- * knowledge/hfs/slots.yaml. A manifest that fails its shape or a semantic rule is refused whole (HFS_MANIFEST_INVALID).
+ * knowledge/hfs/slots.json. A manifest that fails its shape or a semantic rule is refused whole (HFS_MANIFEST_INVALID).
  */
 export function loadSlotManifest({ root = skillRoot, file = path.join(root, HFS_MANIFEST_FILE), text }: { root?: string | undefined; file?: string | undefined; text?: string | undefined } = {}): SlotManifest {
   let doc: Parsed;

@@ -1,0 +1,7 @@
+ask: When may text be cut short?
+rows:
+- when: to one line
+  then: only when the whole value is reachable elsewhere and the accessible name stays whole; never a value the reader acts on (a price, a status, an error, a deadline)
+- {when: to several lines, then: only with something that shows the rest}
+held: [review]
+see: [grammar/rule/scan/list.description]

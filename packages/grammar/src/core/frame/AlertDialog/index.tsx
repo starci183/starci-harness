@@ -2,11 +2,17 @@
 
 import { textLength } from "../../textMeasure.js"
 import { AlertDialog as HeroAlertDialog } from "@heroui/react"
+import type { GlyphName } from "../../leaf/Icon/glyphs.js"
+import { inlineGlyph } from "../../leaf/Icon/inline.js"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import type { PresentationState } from "../../../common/state.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { overlayOpenProps, resolveTriggerlessOpenProps, useOverlayContainer, vendorStatusFor, type OverlayOpenState } from "../../overlayScope.js"
 import { Button } from "../../leaf/Button/index.js"
+import { Stand } from "../../standingContext.js"
+
+/** The glyph of the question's tone, as an `Alert` of that tone draws it. */
+const TONE_GLYPH: Readonly<Record<PresentationState, GlyphName>> = { informative: "info", affirmative: "success", cautionary: "warning", negative: "danger", pending: "info", neutral: "info", unavailable: "info" }
 
 export type AlertDialogProps = OverlayOpenState & {
     /** The question being confirmed; the dialog's accessible name. */
@@ -63,8 +69,6 @@ const isPromiseLike = (value: unknown): value is PromiseLike<unknown> => (
  * Dismiss rules differ from `Dialog` on purpose: an outside press never dismisses (the decision must
  * be explicit), Escape cancels, and the cancel action is first in focus order so initial focus lands
  * on the safe choice. Focus trap/return, scroll lock and the scoped portal are the `Dialog` rules.
- * Contract: confirm CTA-4 ACTION-2 FEEDBACK-3 (explicit destructive authority, pending on the initiator,
- * closes only on settlement); surface and container as `Dialog`.
  */
 export const AlertDialog = ({
     title,
@@ -103,14 +107,13 @@ export const AlertDialog = ({
             className="starci-core-overlay-backdrop"
             {...resolveTriggerlessOpenProps(trigger, { ...openState, onOpenChange })}
         >
-            <HeroAlertDialog.Container placement="center" size="sm" data-size="sm" data-contract="MOTION-2" className="starci-core-dialog-container">
+            <HeroAlertDialog.Container placement="center" size="sm" data-size="sm" className="starci-core-dialog-container">
                 <HeroAlertDialog.Dialog
                     data-tier="frame"
                     data-component="AlertDialog"
                     data-grammar-tone={tone}
                     data-grammar-overlay-surface="dialog"
                     data-grammar-nesting="surface"
-                    data-contract="FOCUS-3 LAYOUT-4 BOUNDARY-6"
                     {...(description === undefined ? {} : { "aria-describedby": descriptionId })}
                     className="starci-core-dialog starci-core-alert-dialog"
                 >
@@ -136,9 +139,9 @@ export const AlertDialog = ({
                         }
                         return (
                             <>
-                            <SurfaceNesting host="overlay">
+                            <SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
                                 <HeroAlertDialog.Header className="starci-core-overlay-header">
-                                    <HeroAlertDialog.Icon status={vendorStatusFor(tone)} className="starci-core-alert-dialog-icon" />
+                                    <HeroAlertDialog.Icon status={vendorStatusFor(tone)} className="starci-core-alert-dialog-icon">{inlineGlyph(TONE_GLYPH[tone], {}, "row")}</HeroAlertDialog.Icon>
                                     <div className="starci-core-overlay-heading-group">
                                         <HeroAlertDialog.Heading className="starci-core-overlay-title">{title}</HeroAlertDialog.Heading>
                                         {description === undefined ? null : (
@@ -153,13 +156,13 @@ export const AlertDialog = ({
                                     <SafeAction>
                                         <Button variant="border" isDisabled={pending} onPress={close}>{cancelLabel}</Button>
                                     </SafeAction>
-                                    <span data-grammar-overlay-action="confirm" data-grammar-tone={tone} data-contract="CTA-4 ACTION-2 FEEDBACK-3">
+                                    <span data-grammar-overlay-action="confirm" data-grammar-tone={tone}>
                                         {tone === "negative"
                                             ? <Button variant="danger" isPending={pending} isDisabled={isConfirmDisabled} onPress={confirm}>{confirmLabel}</Button>
                                             : <Button variant="primary" isPending={pending} isDisabled={isConfirmDisabled} onPress={confirm}>{confirmLabel}</Button>}
                                     </span>
                                 </HeroAlertDialog.Footer>
-                            </SurfaceNesting>
+                            </Stand></SurfaceNesting>
                             </>
                         )
                     }}

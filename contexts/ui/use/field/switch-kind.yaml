@@ -1,0 +1,6 @@
+ask: Which kind of `Switch` stands where?
+rows:
+- when: it stands alone, level with the buttons beside it, as the theme switch of a top bar
+  then: '`toggle`, the default, which may have a glyph'
+- {when: 'it is a setting in a row, a cell or a toolbar', then: '`compact`, without a glyph'}
+held: ['starci-grammar/navbar-control-size: no compact in a bar', review]

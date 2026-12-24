@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { setPriority } from "node:os"
 import { dirname, join } from "node:path"
 import { Refusal } from "./errors.js"
+import { interruption } from "./interrupt.js"
 
 const MAX_BUFFER = 64 * 1024 * 1024
 
@@ -32,29 +33,12 @@ export interface RunOptions {
     /** Opt-in complete capture: overflow, a signal or unclosed output pipes refuses instead of returning partial text. */
     readonly captureBytes?: number
     readonly timeoutMs?: number
-    /** Scope of indexed inputs when a command runs from a monorepo root. */
-    readonly workloadDir?: string
-    /** The program the command runs, for the weight of one that is no node tool (core/resources/heavy.ts `heavy.tools`). */
-    readonly program?: string | undefined
-    /** The command serves until it is stopped: once up, the governor books what it takes (core/resources/server-booking.ts). */
-    readonly server?: boolean
-    /**
-     * False when a stop part way leaves work outside the command's own process tree that running it again does not undo (a test world's containers and
-     * migrations, a publish, the sources `--fix` rewrites): the governor never probes it (core/resources/heavy.ts `governed`).
-     */
-    readonly restartable?: boolean
-    /** Cache reuse known at the point this child was selected. */
-    readonly cacheMode?: "cache" | "no-cache" | "unknown"
-    /** How many source files the command judges: the heavy-command budget of a kind that scales with its work (core/resources/heavy.ts `heavyTimeoutMinutes`) grows with it. */
-    readonly files?: number
-    /** The most workers a test run may take (what the caller can use); the heavy governor's room may give fewer (core/resources/heavy.ts `testRunSizing`). */
-    readonly workers?: number
-    /** Peak RSS in MiB after a governed process returns. */
-    readonly onPeakMb?: (mb: number) => void
+    /** It leads its own process group (POSIX), for a caller that may end its whole tree by `killPidTree`. */
+    readonly group?: boolean
     readonly env?: Readonly<Record<string, string>>
     /** The whole environment instead of this process's: a host service must not inherit the agent session that started it. */
     readonly baseEnv?: NodeJS.ProcessEnv
-    /** The OS priority the child runs at once started (os.constants.priority; core/resources/heavy.ts lowers its heavy commands). */
+    /** The OS priority the child runs at once started (os.constants.priority; shared/heavy lowers its commands). */
     readonly priority?: number
     /** Told the child's pid once it started (the heavy-command semaphore records it). */
     readonly onSpawn?: (pid: number) => void
@@ -170,8 +154,8 @@ const assertCaptureBytes = (captureBytes: number | undefined): void => {
 const timeoutNote = (timedOut: boolean, timeoutMs: number | undefined, separator: string): string =>
     timedOut ? `${separator}timed out after ${String(Math.round((timeoutMs ?? 0) / 1000))}s; the process tree was killed` : ""
 
-/** Whether a run leads its own process group (POSIX), so a timeout or an overflow can end the whole tree. */
-const detaches = (options: RunOptions): boolean => (options.timeoutMs !== undefined || options.captureBytes !== undefined) && process.platform !== "win32"
+/** Whether a run leads its own process group (POSIX), so a timeout, an overflow or an interruption can end the whole tree. */
+const detaches = (options: RunOptions): boolean => (options.group === true || options.timeoutMs !== undefined || options.captureBytes !== undefined || interruption() !== undefined) && process.platform !== "win32"
 
 /** The error code a process that never started failed with, or a generic name for it. */
 const startFailureOf = (error: unknown): string => {
@@ -221,11 +205,19 @@ const execute = (tool: string, args: readonly string[], cwd: string, options: Ru
         const cancelHelper = (): void => {
             if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL")
         }
+        // An interruption ends the tree of every child alive then. One started later is the work's own cleaning up; a heavy one is refused (shared/heavy/pool.ts).
+        const interrupted = interruption()
+        const onInterrupt = (): void => {
+            killTree(child)
+            setTimeout(() => { finish(null) }, PIPE_GRACE_MS).unref()
+        }
+        interrupted?.addEventListener("abort", onInterrupt, { once: true })
         let done = false
         const finish = (code: number | null, signal: NodeJS.Signals | null = null): void => {
             if (done) return
             done = true
             options.helperSignal?.removeEventListener("abort", cancelHelper)
+            interrupted?.removeEventListener("abort", onInterrupt)
             if (timer !== undefined) clearTimeout(timer)
             const errors = stderr.text()
             const separator = errors === "" ? "" : "\n"
@@ -283,6 +275,13 @@ export class ToolNotStarted extends Refusal {
     }
 }
 
+/** The refusal of a complete capture that did not complete: why, and what was read until then, which is never the command's whole answer. */
+export class ToolIncomplete extends Refusal {
+    public constructor(public readonly why: "overflow" | "signal" | "pipes" | "error", public readonly partial: ToolRun) {
+        super("CLI_TOOL_INCOMPLETE", `child capture did not complete (${why})`)
+    }
+}
+
 /** Runs a host tool without a shell (no quoting surprises) and refuses with a named code when it is missing, fails or times out. */
 export const runTool = async (tool: string, args: readonly string[], cwd: string, options: RunOptions = {}): Promise<ToolOutput> => {
     const run = await execute(tool, args, cwd, options)
@@ -302,7 +301,7 @@ export const captureTool = async (tool: string, args: readonly string[], cwd: st
     const run = await execute(tool, args, cwd, options)
     if (run.notStarted !== undefined) throw new ToolNotStarted(tool, run.notStarted)
     if (options.captureBytes !== undefined && run.incomplete !== undefined) {
-        const refusal = new Refusal("CLI_TOOL_INCOMPLETE", `child capture did not complete (${run.incomplete})`)
+        const refusal = new ToolIncomplete(run.incomplete, { exitCode: run.exitCode, stdout: run.stdout, stderr: run.stderr, timedOut: run.timedOut })
         // Unix reports a fatal V8 abort as a signal. Preserve its diagnostic for the linter without accepting partial output.
         if (run.incomplete === "signal" && run.signal === "SIGABRT") {
             const diagnostic = /^FATAL ERROR: [^\r\n]{1,256}$/mu.exec(run.stderr)?.[0]

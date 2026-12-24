@@ -1,0 +1,6 @@
+ask: What runs the local registry?
+answer: >-
+  The service `local-registry` of the host stack `starci` (`infra/host/services.yaml`; compose and config in `infra/host/stack/`; storage in the volume
+  `starci-local-registry-storage`, which outlives the container). A registry that answers is left as it is; one that does not is started by the publish itself.
+held: [review]
+see: [machine/host-stack]

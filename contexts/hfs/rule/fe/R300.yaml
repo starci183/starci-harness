@@ -1,0 +1,8 @@
+ask: What does FE_PUBLIC_BUILD_ARG_MISSING require?
+answer: Every front-end image receives each required `NEXT_PUBLIC_*` value through a Dockerfile ARG default or the deploy build args of every environment.
+data:
+  code: "FE_PUBLIC_BUILD_ARG_MISSING"
+  failureCodes: ["FE_PUBLIC_BUILD_ARG_MISSING"]
+  enforcers:
+    - {kind: hfs, id: fe-build-args, at: scripts/hfs/rules/fe-build-args.mjs}
+  covers: repo/fe-public-build-arg-missing

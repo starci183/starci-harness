@@ -15,7 +15,7 @@ export interface MailAuth {
     readonly pass: SecretInput
 }
 
-/** The settings of mail, parsed by the app (BE-CONFIG-2); the package reads no environment. */
+/** The settings of mail, parsed by the app (contexts/code/be/config/capability.yaml); the package reads no environment. */
 export interface MailOptions {
     /** The mail server. */
     readonly host: string

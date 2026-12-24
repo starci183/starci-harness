@@ -1,0 +1,8 @@
+ask: Under which names does a family stand in the package?
+data:
+  entry: "@starci/grammar/<family>"
+  stylesheet: "@starci/grammar/<family>/styles.css"   # imports the sheet of Common first
+  dna: src/<family>/dna.ts
+  cssLayer: starci-grammar-<family>                   # after starci-grammar-common
+  scope: ".grammar-common-root[data-grammar-family=\"<family>\"]"
+held: [types]

@@ -1,0 +1,11 @@
+ask: "What belongs to Alert in every family?"
+data:
+  title: Alert
+  renderers: [ Alert, Toaster, toastQueue ]
+  variants:
+    tone: { chosenBy: "app, from a settled fact; `accent` is the brand's band and never stands for a meaning" }
+    kind: { chosenBy: "app: a notice reports, a callout is a standing note of the page" }
+    urgency: { chosenBy: "Grammar, from the tone" }
+  states: [ persistent, timed, paused under the pointer or focus, loading ]
+  grammarMayChange: [ the paint of a tone, the space round a toast ]
+see: [ui/use/toast-alert]

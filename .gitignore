@@ -8,14 +8,13 @@ dist/
 # .config.example/ is tracked: it shows what goes where in .config/, every value a placeholder.
 /.config/
 # Secrets stay on the machine: .config/secret.env (and any env file) is never tracked; .config.example/secret.env.example names
-# its keys (policy/security.yaml says who may read them).
+# its keys (contexts/lane/data/security.yaml says who may read them).
 *.env
 .env
 .env.*
 !*.env.example
 .claude/worktrees/
-cli/ops/
-cli/policy/
+cli/infra/
 cli/contexts/
 cli/packages/
 cli/skills/

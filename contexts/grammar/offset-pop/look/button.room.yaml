@@ -1,0 +1,2 @@
+ask: How much room do the words of a `Button` have?
+answer: It is at least 44 tall; the words wrap and are never cut.

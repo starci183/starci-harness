@@ -1,5 +1,5 @@
-// `starci dev promote`: dev takes the integration branch the lanes land into, under the dev lock: a fast-forward when dev is behind it, one merge commit
-// when dev holds commits it lacks, a conflict that pushes nothing, a dry run that only lists the lanes, and the dev sync marked once. Built with the CLI,
+// `starci lane promote`: dev takes the integration branch the lanes land into, under the dev lock: a fast-forward when dev is behind it, one merge commit
+// when dev holds commits it lacks, a conflict that pushes nothing, a dry run that only lists the lanes, and the lane pull marked once. Built with the CLI,
 // run by `npm test`.
 import assert from "node:assert/strict"
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
@@ -88,7 +88,7 @@ void test("a dry run lists the lanes that would arrive on dev and pushes nothing
     assert.equal(gitIn(origin, "rev-parse", "dev"), dev)
 })
 
-void test("dev behind the integration branch is fast-forwarded to it, the dev sync marked once and the lock released", async (t) => {
+void test("dev behind the integration branch is fast-forwarded to it, the lane pull marked once and the lock released", async (t) => {
     const { app, origin, dir } = scratch(t)
     const log: string[] = []
     const done = await promote({ root: app, from: "dev2", execute: true, dir, say: () => undefined }, fakeDeps(log))
@@ -122,8 +122,38 @@ void test("dev holding a commit the branch lacks gets ONE merge commit of both; 
     gitIn(other, "push", "-q", "origin", "dev")
     const before = gitIn(otherOrigin, "rev-parse", "dev")
     const log: string[] = []
-    await assert.rejects(promote({ root: other, from: "dev2", execute: true, dir: otherDir, say: () => undefined }, fakeDeps(log)), (error: { code?: string; message?: string }) => error.code === "DEV_PROMOTE_CONFLICT" && (error.message ?? "").includes("alpha.txt"))
+    await assert.rejects(promote({ root: other, from: "dev2", execute: true, dir: otherDir, say: () => undefined }, fakeDeps(log)), (error: { code?: string; message?: string }) => error.code === "LANE_PROMOTE_CONFLICT" && (error.message ?? "").includes("alpha.txt"))
     assert.deepEqual(log, [])
     assert.equal(gitIn(otherOrigin, "rev-parse", "dev"), before)
     assert.equal(existsSync(landPaths(otherDir).devLock), false)
+})
+
+/** A lockfile whose one harness package comes from `host`. */
+const lockFrom = (host: string): string => {
+    const resolved = `${host}/@starci/hfs/-/hfs-6.2.2.tgz`
+    return `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved } } }, null, 2)}\n`
+}
+
+void test("an integration tip that installs from the local registry reaches dev under a commit that says [skip ci]: one more commit over a fast-forward, or the merge commit itself", async (t) => {
+    for (const ahead of [false, true]) {
+        const { app, origin, dir } = scratch(t)
+        if (ahead) {
+            writeFileSync(join(app, "hotfix.txt"), "hotfix\n")
+            gitIn(app, "add", ".")
+            gitIn(app, "commit", "-q", "-m", "hotfix on dev")
+            gitIn(app, "push", "-q", "origin", "dev")
+        }
+        gitIn(app, "switch", "-q", "dev2")
+        writeFileSync(join(app, "package-lock.json"), lockFrom("http://127.0.0.1:4873"))
+        gitIn(app, "add", ".")
+        gitIn(app, "commit", "-q", "-m", "local pins pushed by hand")
+        gitIn(app, "push", "-q", "origin", "dev2")
+        gitIn(app, "switch", "-q", "dev")
+        const [dev, tip] = [gitIn(origin, "rev-parse", "dev"), gitIn(origin, "rev-parse", "dev2")]
+        const done = await promote({ root: app, from: "dev2", execute: true, dir, say: () => undefined }, fakeDeps([]))
+        assert.equal(done.kind, ahead ? "merge" : "fast-forward")
+        assert.match(gitIn(origin, "log", "-1", "--format=%B", "dev"), /^promote dev2 .*\n\n\[skip ci\] package-lock\.json: /u)
+        assert.deepEqual([gitIn(origin, "rev-parse", "dev^1"), gitIn(origin, "rev-parse", "dev^2")], [dev, tip])
+        if (!ahead) assert.equal(gitIn(origin, "rev-parse", "dev^{tree}"), gitIn(origin, "rev-parse", "dev2^{tree}"))
+    }
 })

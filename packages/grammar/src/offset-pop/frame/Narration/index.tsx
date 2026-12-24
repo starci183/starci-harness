@@ -15,7 +15,6 @@ const NarrationInner = ({ children, isLoading = false }: NarrationProps) => (
         className="starci-offset-pop-narration"
         data-component="Narration"
         data-tier="frame"
-        data-contract="STATE-8"
         {...(isLoading ? { "data-grammar-skeleton": "true", "aria-hidden": true } : {})}
     >
         {isLoading ? <Skeleton shape="text" lines={4} /> : children}
@@ -25,6 +24,5 @@ const NarrationInner = ({ children, isLoading = false }: NarrationProps) => (
 /**
  * FRAME - `Narration` (Offset Pop): what is too long or too structured for a bubble, standing on the ground at the full column width, unrotated and unboxed.
  * It follows the `SpeechBubble` that holds its first sentence (`splitSpeech`). An assistant's steps are not narration: they are a `Journey`.
- * Contract: STATE-8 by `isLoading`.
  */
 export const Narration = withRegionLoading(NarrationInner)

@@ -1,0 +1,10 @@
+ask: Does a new component enter the Grammar?
+answer: Only when every row is answered and none sends you elsewhere.
+rows:
+  - { when: "a component already does this job (search `src/core/<tier>`, `contexts/ui/pick/` and the Choose tables)", then: use it }
+  - { when: "a `kind`, a slot or a field covers it", then: "`update/grammar/add-prop`" }
+  - { when: "you cannot name three unrelated products that would use it (chat, billing, a game)", then: it stays in the app }
+  - { when: only one screen needs the role, then: not yet; two products are a reason }
+  - { when: it replaces something, then: "that goes in the same change, `update/grammar/remove-or-rename`" }
+held: [review]
+see: [update/rule/addition]

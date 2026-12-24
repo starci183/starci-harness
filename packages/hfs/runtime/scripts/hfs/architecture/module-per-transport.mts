@@ -20,7 +20,7 @@ import { trimTrailingSlashes } from '../trailing-slashes.mjs';
  *     `ConfigurableModuleBuilder`/`ConfigurableModuleClass` use or a `defineConfigurableModule`/`defineCapabilityModule` call of `@starci/nest-kit`) in a feature file that is neither the application module, the
  *     transport module of its own folder nor that module's definition are refused;
  *   - apps import only transport modules, of the kinds their app kind allows: the `composedBy` list of each transport slot
- *     in knowledge/hfs/slots.yaml (api: graphql, http, websocket; worker: schedule, message). An app root (app.module.ts
+ *     in contexts/hfs/slot (api: graphql, http, websocket; worker: schedule, message). An app root (app.module.ts
  *     or a composition group of its compose/ folder) that lists a feature's application module, or the transport module
  *     of another kind, is refused;
  *   - a composed root (an owner slot with `composedBy`, be.cli) holds one static module per folder, named after the folder

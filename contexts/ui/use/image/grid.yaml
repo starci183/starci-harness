@@ -1,0 +1,4 @@
+ask: What draws the files of a collection?
+answer: '`MediaGrid`, as previews (`layout="grid"`) or rows (`layout="list"`): the name is the button that opens the app''s detail (`onOpen`), `meta` one line of
+  facts, `source` the link back to the record, `selectedId` the open one. The detail is the app''s `Drawer`, never a card in the grid.'
+held: [review]

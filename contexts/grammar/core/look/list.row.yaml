@@ -1,0 +1,5 @@
+ask: Which ground does a row take under the pointer, current or chosen?
+rows:
+  - { when: a chosen `ListBox` option, then: "`--default`" }
+  - { when: a chosen table row, then: "`--accent-soft`, no bar" }
+  - { when: "under the pointer, or current", then: a neutral fill at the item corner; the lines that touch it go }

@@ -1,17 +1,17 @@
 {{header}}
 # Push gate: fast-forward main on dev with a clean secret scan, annotated v* tags, a dev that contains main, and bounded ref input
-# (contexts/project/branches.md PROJECT-BRANCH-1). The bundled gate owns the policy; backups and lane refs use the same policy as the runtime. Then the harness refuses a
-# committed @starci pin npm cannot install, or a local package copy ahead of npm (starci deps check). Last, every push carries the warm check
+# (contexts/lane/branch/app-branches.yaml). The bundled gate owns the policy; backups and lane refs use the same policy as the runtime. Then the harness refuses a
+# committed @starci pin npm cannot install, or a local package copy ahead of npm (the deps gate of `app check --push-refs`). Every push carries the warm check
 # cache a real run on its tree writes, so CI re-checks only the diff: `app check --env prod`: the verdict a push needs, where every finding blocks, the cache is portable and warm and the pins are the ones npm serves (a developer's own
 # runs default to `--env local`). A push of main or of a release tag is judged as main (STARCI_JUDGED_BRANCH), whatever branch is checked out: it runs the full gate. Any other push runs under the branch profile of the
 # pushed branch (.starcistacks/application-stacks.yaml branches): a gate it reports runs and records but never counts, the lint of a line the branch changed since main
 # and the predicted coverage of the changed lines still block, and where lint reports the lint ratchet still refuses a pushed commit that adds a lint finding to a file it touches.
-# Gates the app declares off for every branch (`gates` of the declaration, PROJECT-LINT-4) are skipped by `app check`, each printed `off (declared: <reason>)`; `deps check` follows its own
-# gate (`deps`), except on a push of main or a release tag, which always runs it: a pin npm cannot serve breaks the release build. It is handed the pushed refs: a push
+# Gates the app declares off for every branch (`gates` of the declaration, contexts/lane/lint/gate-off.yaml) are skipped by `app check`, each printed `off (declared: <reason>)`; the deps gate
+# is one of them, except on a push of main or a release tag, which always runs it: a pin npm cannot serve breaks the release build. It is handed the pushed refs: a push
 # whose every ref is dev or a lane branch, of an app declaring hfs.json deps.devAllowsLocalRegistry, may carry local-registry pins (dev only).
-# The two-level gate (owner: "rules là k check nhánh khi dev, khi nào push mới check tổng 1 lần sửa 1 lần vẫn hơn"): a push whose every ref is dev, a lane branch or the integration branch the lanes land into lands on a dev line and
-# runs the FAST level once, `app check --env prod --level dev --push-refs <refs>` (the deps check, types, the lane's own tests, db, the design approval; it names what it skips,
-# and a tree the lane gate already judged green is not judged again); main, a release tag and any other branch run the FULL level (`--level full`), every gate once.
+# The two-level gate, which `app check --env prod --push-refs <refs>` picks itself: a push whose every ref is dev, a lane branch or the integration branch the lanes land into (landInto of the machine's settings)
+# lands on a dev line and runs the FAST level once (the deps gate, types, the lane's own tests, db, the design approval; it names what it skips,
+# and a tree the lane gate already judged green is not judged again); main, a release tag and any other branch run the FULL level, the deps gate first, then every gate once.
 set -e
 refs=$(cat)
 # Git hands the hook only the refs it is about to send: a push it rejects itself (non-fast-forward, a stale ref) reaches the hook with NO refs. There is nothing to judge then, and no level to guess:
@@ -23,25 +23,5 @@ printf '%s\n' "$refs" | STARCI_PUSH_REMOTE="$1" node --input-type=module -e "imp
 case "$refs" in
   *" refs/heads/main "*|*" refs/tags/v"*) STARCI_JUDGED_BRANCH=main; export STARCI_JUDGED_BRANCH ;;
 esac
-level=full
-if [ "${STARCI_JUDGED_BRANCH:-}" != main ]; then
-  # The integration branch the lanes land into instead of dev (landInto of the machine's settings, `starci lane into`) lands on a dev line too; a CLI without the verb leaves dev alone.
-  into=dev
-  if found=$(node node_modules/starci-harness/dist/main.js lane into 2>/dev/null); then into=$found; fi
-  level=$(printf '%s\n' "$refs" | { seen=none; while read -r _local _sha remote _old; do
-    [ -n "$_old" ] || continue
-    case "$remote" in refs/heads/dev|refs/heads/lane/*|"refs/heads/$into") [ "$seen" = full ] || seen=dev ;; *) seen=full ;; esac
-  done; if [ "$seen" = dev ]; then echo dev; else echo full; fi; })
-fi
-if [ "$level" = dev ]; then
-  node node_modules/starci-harness/dist/main.js app check --env prod --level dev --push-refs "$refs"
-  exit $?
-fi
-deps=$(node node_modules/starci-harness/dist/main.js app check --profile --gate deps)
-if [ "$deps" = off ] && [ "${STARCI_JUDGED_BRANCH:-}" != main ]; then
-  echo "deps: off by declaration (gates of .starcistacks/application-stacks.yaml), not run"
-else
-  node node_modules/starci-harness/dist/main.js deps check --push-refs "$refs"
-fi
-# STARCI_PUSH_GATE=1: only this run makes an unwarmed cache (records the run wrote that the commit lacks) an error; every other run reports it (cache/freshness.mts). `starci app push` commits the records first.
-STARCI_PUSH_GATE=1 node node_modules/starci-harness/dist/main.js app check --env prod --level full
+# One check: it reads the level from the refs. STARCI_PUSH_GATE=1: only this run, at the full level, makes an unwarmed cache (records the run wrote that the commit lacks) an error; every other run reports it (cache/freshness.mts). `starci app push` commits the records first.
+STARCI_PUSH_GATE=1 node node_modules/starci-harness/dist/main.js app check --env prod --push-refs "$refs"

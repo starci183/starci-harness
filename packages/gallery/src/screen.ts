@@ -1,4 +1,4 @@
-// The screen.yaml of a gallery screen (PROJECT-GALLERY-8; the schema is packages/hfs/runtime/scripts/hfs/screen-yaml.mts, which the gate runs): identity, sections, the options
+// The screen.yaml of a gallery screen (contexts/media/screen-record/fields.yaml; the schema is packages/hfs/runtime/scripts/hfs/screen-yaml.mts, which the gate runs): identity, sections, the options
 // considered and the UI audit. This is the tolerant reader the app draws from, in plain TypeScript (the browser cannot import the validator): it keeps what is well formed
 // and never throws, `starci app check` is the one that judges the file.
 import { UNCLEAR_VALUE } from "./explain.ts"
@@ -8,7 +8,7 @@ import type { Explain, Region } from "./explain.ts"
 export const LENSES = ["order", "layout", "actionable", "live", "words", "states", "truth"] as const
 export type Lens = (typeof LENSES)[number]
 export type Verdict = "pass" | "fixed" | "open"
-/** Where a region of the page stands (schema 2, LAYOUT-7). */
+/** Where a region of the page stands (schema 2, contexts/media/screen-record/places.yaml). */
 export const PLACES = ["frame", "open", "setting", "accordion", "dialog", "drawer", "page", "omitted"] as const
 export type Place = (typeof PLACES)[number]
 export const MIN_ROUNDS = 2

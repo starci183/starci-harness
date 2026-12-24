@@ -3,6 +3,7 @@ import { userEvent, within } from "storybook/test"
 import * as G from "../common/index.js"
 import type { ItemMenu, TileData, TilePoster } from "../core/surfaceCardData.js"
 import { Matrix, State, noop, placeholderImage } from "./fixtures.js"
+import { HeroCalendar, HeroFunnel } from './heroicons.js';
 
 const meta: Meta = { title: "Surfaces/Media tiles" }
 export default meta
@@ -106,3 +107,64 @@ export const ProviderStatusTiles: Story = {
         </G.Grid>
     ),
 }
+
+const TILES = ["Margherita", "Pepperoni", "Funghi", "Quattro", "Diavola", "Capricciosa"]
+
+/** Small product tiles: the track floor is 9rem, so two stand side by side at 390 and as many as the width holds (capped by `columns`) on a wide page. */
+export const TileGridTwoColumns: Story = {
+  render: () => (
+    <Matrix maxWidth={1200}>
+      <State label="size=tile, columns=4" direction="column">
+        <div data-story-grid="tile">
+          <G.Grid kind="cards" size="tile" columns={4} gap="inline">
+            {TILES.map((name) => <G.SurfaceCard key={name} kind="tile" name={name} facts="120.000 d" action={{ label: "Add", press: () => undefined }} />)}
+          </G.Grid>
+        </div>
+      </State>
+      <State label="the default floor (16rem): one column on a phone" direction="column">
+        <div data-story-grid="card">
+          <G.Grid kind="cards" columns={4} gap="inline">
+            {TILES.slice(0, 4).map((name) => <G.SurfaceCard key={name} kind="tile" name={name} facts="120.000 d" action={{ label: "Add", press: () => undefined }} />)}
+          </G.Grid>
+        </div>
+      </State>
+    </Matrix>
+  ),
+}
+
+const TONES: ReadonlyArray<{ readonly tone: G.SurfaceCardTone | undefined; readonly name: string; readonly status: string }> = [
+  { tone: undefined, name: "Table 1", status: "Free" },
+  { tone: "success", name: "Table 2", status: "Seated" },
+  { tone: "warning", name: "Table 3", status: "Bill asked" },
+  { tone: "danger", name: "Table 4", status: "Late order" },
+  { tone: "accent", name: "Table 5", status: "Reserved" },
+]
+
+/** A floor plan: tiles with no mark, each tinted by status tone; the badge still says the status in words. */
+export const TileGroundAndBare: Story = {
+  render: () => (
+    <Matrix maxWidth={1000}>
+      <State label="status tone on bare tiles (no mark, no poster)" direction="column">
+        <div data-story-grid="floor">
+          <G.Grid kind="cards" size="tile" columns={5} gap="inline">
+            {TONES.map((table) => (
+              <G.SurfaceCard key={table.name} kind="tile" name={table.name} badge={{ label: table.status, tone: table.tone ?? "neutral" }} facts="4 seats" {...(table.tone === undefined ? {} : { tone: table.tone })} />
+            ))}
+          </G.Grid>
+        </div>
+      </State>
+      <State label="a marked tile shorter than its row keeps its rows at the top" direction="column">
+        <div data-story-grid="rows">
+          <G.Grid kind="cards" size="tile" columns={2} gap="inline">
+            <G.SurfaceCard kind="tile" name="Short" mark={{ icon: HeroFunnel }} byline="One line" tone="success" badge={{ label: "Open", tone: "success" }} />
+            <G.SurfaceCard kind="tile" name="Taller neighbour" mark={{ icon: HeroCalendar }} byline="Version 2" description="A description that runs over several lines so that this tile sets the height of the row for its short neighbour on the left." facts={["Updated today", "3 members"]} />
+          </G.Grid>
+        </div>
+      </State>
+    </Matrix>
+  ),
+}
+
+TileGridTwoColumns.parameters = { ...{ layout: "padded" }, ...TileGridTwoColumns.parameters };
+
+TileGroundAndBare.parameters = { ...{ layout: "padded" }, ...TileGroundAndBare.parameters };

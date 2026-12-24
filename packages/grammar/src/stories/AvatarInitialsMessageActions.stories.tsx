@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
 import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
+import { HeroEnvelope } from './heroicons.js';
 
 /*
  * Avatar initials, the AI Chip after a name (AgentName), the group of round marks and people, and the message hover rail (Grammar 0.55.0). The copy here is a story's own; in an app it
@@ -79,11 +80,10 @@ export const ZaloGroup: Story = {
   ),
 };
 
-const MailGlyph = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6" /></svg>;
 const ChatGlyph = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z" /></svg>;
 const channels: ReadonlyArray<G.AvatarGroupItem> = [
   { id: 'zalo', name: 'Zalo', mark: { logo: <ChatGlyph />, color: '#0068ff', ink: '#ffffff' } },
-  { id: 'mail', name: 'Email', mark: { logo: <MailGlyph /> } },
+  { id: 'mail', name: 'Email', mark: { logo: <HeroEnvelope aria-hidden="true" /> } },
   { id: 'facebook', name: 'Facebook', mark: { logo: <ChatGlyph />, color: '#1877f2', ink: '#ffffff' }, tone: 'danger' },
   { id: 'an', name: 'Nguyễn Văn An' },
   { id: 'hoa', name: 'Đỗ Thị Hoa' },
@@ -106,7 +106,7 @@ export const RoundMarks: Story = {
         <G.AvatarGroup label="Kênh" layout="grid" items={channels} overflowLabel={overflowLabel} />
       </State>
       <State label="One mark on its own: the app's logo (a placeholder here; Grammar ships no brand logos) on a token plate and on a brand colour; no logo is the generic channel glyph, never initials">
-        <G.Avatar name="Email" mark={{ logo: <MailGlyph /> }} />
+        <G.Avatar name="Email" mark={{ logo: <HeroEnvelope aria-hidden="true" /> }} />
         <G.Avatar name="Zalo" mark={{ logo: <ChatGlyph />, color: '#0068ff', ink: '#ffffff' }} tone="danger" />
         <G.Avatar name="Kênh khác" mark={{}} />
       </State>

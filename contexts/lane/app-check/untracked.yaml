@@ -1,0 +1,2 @@
+ask: "Does the check read a file I have not added?"
+answer: "No. It judges what git tracks, the tree a commit carries. It counts the files it left out; `git add` includes them."

@@ -1,0 +1,3 @@
+ask: What must an app add to make its screens work on a phone?
+answer: Nothing. The components change by themselves, so an app writes no breakpoint and passes no prop for the width of a phone.
+held: [review]

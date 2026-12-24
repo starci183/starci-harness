@@ -1,0 +1,6 @@
+ask: How do I run something on a managed server?
+answer: >-
+  Only through the harness: a primitive when one exists, else a script file, printed with its sha256 before it runs as root over the sealed login, its
+  output redacted and one line kept in `<runtime>/vps-exec.log`.
+why: Never raw ssh or an ad-hoc script; one that repeats becomes a primitive in a lane.
+held: [review]

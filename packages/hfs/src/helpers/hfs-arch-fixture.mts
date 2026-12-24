@@ -1,13 +1,13 @@
 // Hermetic apps for the HFS architecture machine specs: a temp git repo with the app-root hfs.json, and in one side folder a
 // tsconfig and the files a spec lists, judged by checkArchitecture (the side folder as its root) with the injected TypeScript compiler. The declaration is hfs.json (modules/schemas/hfs-repo.schema.yaml), the direction matrix and slots are
-// knowledge/hfs/slots.yaml.
+// contexts/hfs/slot.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import type { TestContext } from 'node:test';
-import { checkArchitecture } from '../../runtime/scripts/hfs/architecture.mjs';
+import { checkArchitecture } from '../../runtime/scripts/hfs/architecture/index.mjs';
 import type { ArchitectureCheckOptions, ArchitectureCheckResult } from '../../runtime/scripts/hfs/architecture/index.mjs';
 
 const require = createRequire(import.meta.url);

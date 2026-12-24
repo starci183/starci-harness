@@ -1,0 +1,6 @@
+ask: What does the gallery flag about explanations?
+answer: >-
+  A screen without a region, and a region lacking `Vì sao` or `Grammar` or marked `CHƯA RÕ` or `SAI`; the area list counts them and a switch shows
+  only those. Screens without `explain.md` are hidden and counted (the gate fails them). The author of a UI round writes the file and the
+  coordinator reads the flags before reporting.
+held: [review]

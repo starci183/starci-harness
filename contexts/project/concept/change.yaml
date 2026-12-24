@@ -1,0 +1,12 @@
+ask: "Which concepts does a change edit, and how?"
+answer: >-
+  Every one that is no longer true or whole once the change stands, in the change that makes it so. It then says what holds now; nothing is appended
+  beside the old sentence. The plan names each page with the sentence that changes.
+rows:
+  - { when: "it names a price, a limit, a step, a term or a word that is now another", then: "that sentence is rewritten" }
+  - { when: "a setting or a record it describes can now be edited or seen in another place too", then: "it names both places, by the page a reader knows, also when it named none before" }
+  - { when: "it carries a `TODO` the change settles", then: "the `TODO` goes, and what now holds stands there" }
+  - { when: "none of these, for any concept", then: "no edit; the plan names the concepts you read and why none changes" }
+held: [review]
+paths: [<app>/.starcistacks/concepts/**]
+see: [project/concept/left-out]

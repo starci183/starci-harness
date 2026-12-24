@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process"
 import { CHECK_CACHE_DIR, captureGitSync } from "../../shared/git.js"
 import { Refusal } from "../../shared/errors.js"
-import { defineVerb, WRITERS } from "../../shared/verb.js"
+import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import type { FlagSpec, VerbContext, VerbResult } from "../../shared/verb.js"
 import { appRootOf } from "../resources/memory-plan.js"
 import { levelOfTarget, pushTargetOfArgs } from "./fast-check.js"
@@ -211,9 +211,9 @@ const devTip = (ports: PushPorts): string => {
 }
 
 /**
- * The release's warm step, run by an executed `app check --release` before its rows (contexts/project/check-cache.md "The release"): the cut judges the warm
+ * The release's warm step, run by an executed `app check --release` before its rows (contexts/release/train/rows.yaml): the cut judges the warm
  * committed cache its commit carries, and the cache records a run writes are committed with the code it judged and land on dev, since main moves only to a
- * commit on dev (contexts/project/branches.md PROJECT-BRANCH-1). When HEAD is dev's tip, the warm round of `app push` runs (check, commit the records it wrote,
+ * commit on dev (contexts/lane/branch/app-branches.yaml). When HEAD is dev's tip, the warm round of `app push` runs (check, commit the records it wrote,
  * again until nothing changes); a cache commit it made is pushed to dev under the dev lock, so the release is cut from that one commit, which is on dev, and its
  * rows write nothing. A warm cache commits and pushes nothing. HEAD off dev's tip is not warmed (a cache commit on it could not land on dev): the check judges the
  * cache as committed. Refuses RELEASE_CACHE_WARM, with nothing pushed, when the tree holds work outside the cache, the check is red, or dev moved while it ran.
@@ -276,7 +276,7 @@ export const appPushVerb = defineVerb({
     path: ["app", "push"],
     summary: "push once: a landing on dev (every pushed ref dev, a lane branch or the integration branch the repository's lanes land into) runs no check of its own, and its pre-push hook runs the fast level once (app check --level dev); any other push (main, a release tag, another branch) first runs app check --env prod --level full, commits the cache records a real run writes as their own commit, then git push (its pre-push hook finds nothing to refuse); refuses a tree with uncommitted work or a red check",
     effect: "remote",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/app-push",
     flags: FLAGS,
     run: (context: VerbContext, flags): Promise<VerbResult<PushOutcome>> => {

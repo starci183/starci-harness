@@ -9,7 +9,6 @@ type ForbiddenProp =
   | 'className'
   | 'data-component'
   | 'data-tier'
-  | 'data-contract'
   | 'data-grammar-overflow'
   | 'data-grammar-pane-grid'
   | 'data-grammar-nav-layout'

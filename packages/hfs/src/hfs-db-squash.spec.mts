@@ -18,7 +18,7 @@ import { dbBaselineMain } from '../runtime/scripts/hfs/db-baseline-verb.mjs';
 import { BOOTSTRAP_SQUASH_BEGIN, BOOTSTRAP_SQUASH_END } from '../runtime/scripts/hfs/rules/database-constants.mjs';
 import { baselineMarkers } from '../runtime/scripts/hfs/rules/database-baseline.mjs';
 import { DEFAULT_DROPPED_EXTENSIONS, queueDropped } from '../runtime/scripts/hfs/db-squash.mjs';
-import type { RenderedTarget } from '../sync/index.mjs';
+import type { RenderedTarget } from '../managed/index.mjs';
 
 const IMAGE = 'postgres:17-alpine';
 const DOCKER = spawnSync('docker', ['version', '--format', '{{.Server.Version}}'], { encoding: 'utf8' }).status === 0;
@@ -58,7 +58,7 @@ create table if not exists starci_migrations."core" (version text primary key, s
 insert into starci_migrations."core" (version, name) values ('${STAMP}', 'init');
 `;
 
-const docker = (args: string[], input?: string | undefined) => spawnSync('docker', args, { input, encoding: 'utf8', maxBuffer: 1 << 28 });
+const docker = (args: string[], input?: string  ) => spawnSync('docker', args, { input, encoding: 'utf8', maxBuffer: 1 << 28 });
 const psql = (container: string, database: string, sql: string) => {
   const result = docker(['exec', '-i', container, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', database, '-At', '-f', '-'], sql);
   assert.equal(result.status, 0, result.stderr);
@@ -204,7 +204,8 @@ test('squash previews, proves, writes four outputs that replay green, and refuse
 });
 
 test('sync judges db/bootstrap.sql except the squash section, keeps that section on write, and flags a hand edit outside it', async (t) => {
-  const { checkTargets, hashOf, writtenContent } = await import('../sync/index.mjs');
+  const { checkTargets, hashOf } = await import('../managed/index.mjs');
+  const { writtenContent } = await import('../scaffold/write-targets.mjs');
   const root = app(t, CHAIN);
   // reason: the sync checks read path, mode, content and hash of a target; the render scope is not needed for this section judgement.
   const target = { path: 'db/bootstrap.sql', mode: 'section', content: BOOTSTRAP, hash: hashOf(BOOTSTRAP) } as RenderedTarget;

@@ -1,12 +1,13 @@
 "use client"
 
 import { FieldSkeletonScope } from "../../leaf/Field/index.js"
+import { HeroStar } from "../../leaf/Icon/heroicons.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { useId, useState, type ReactNode } from "react"
 import type { NoChildren } from "../../tier.js"
 
 export type RatingProps = NoChildren & {
-    /** Unresolved (knowledge STATE-8): the ready anatomy as geometry, inert and `aria-busy`, label and description kept; a loading region is inherited. */
+    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     /** Names what is being rated. */
     readonly label: string
@@ -25,12 +26,6 @@ export type RatingProps = NoChildren & {
     readonly name?: string
 }
 
-const StarGlyph = () => (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" className="starci-core-rating-glyph" data-contract="A11Y-2">
-        <path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z" />
-    </svg>
-)
-
 const fillFor = (position: number, value: number): "full" | "half" | "empty" => {
     if (value >= position) return "full"
     if (value >= position - 0.5) return "half"
@@ -40,7 +35,6 @@ const fillFor = (position: number, value: number): "full" | "half" | "empty" => 
 /**
  * A 1..max rating. Interactive ratings are a native radio set, so arrow keys, form submission and
  * the radiogroup semantics come from the platform; read-only ratings are one labelled image.
- * Contract: read-only A11Y-3; radiogroup A11Y-3 FOCUS-2 STATE-1; option FOCUS-1; glyph A11Y-2.
  */
 const RatingControl = ({
     label,
@@ -59,7 +53,7 @@ const RatingControl = ({
     const generatedName = useId()
     const current = value ?? uncontrolled
     const positions = Array.from({ length: max }, (_, index) => index + 1)
-    const glyph = icon ?? <StarGlyph />
+    const glyph = icon ?? <HeroStar aria-hidden="true" className="starci-core-rating-glyph" />
 
     if (isReadOnly) {
         return (
@@ -68,7 +62,6 @@ const RatingControl = ({
                 className="starci-core-rating"
                 data-component="Rating"
                 data-tier="branch"
-                data-contract="A11Y-3"
                 data-grammar-rating-mode="read-only"
                 role="img"
             >
@@ -91,7 +84,6 @@ const RatingControl = ({
             className="starci-core-rating"
             data-component="Rating"
             data-tier="branch"
-            data-contract="A11Y-3 FOCUS-2 STATE-1"
             data-grammar-rating-mode="interactive"
             data-grammar-disabled={isDisabled ? "true" : "false"}
             onPointerLeave={() => setPreview(null)}
@@ -101,7 +93,6 @@ const RatingControl = ({
                 <label
                     key={position}
                     className="starci-core-rating-item"
-                    data-contract="FOCUS-1"
                     data-grammar-rating-fill={fillFor(position, shown)}
                     data-grammar-selected={Math.round(current) === position ? "true" : "false"}
                     onPointerEnter={() => { if (!isDisabled) setPreview(position) }}
@@ -126,7 +117,6 @@ const RatingControl = ({
 /**
  * A 1..max rating. Interactive ratings are a native radio set, so arrow keys, form submission and
  * the radiogroup semantics come from the platform; read-only ratings are one labelled image.
- * Contract: read-only A11Y-3; radiogroup A11Y-3 FOCUS-2 STATE-1; option FOCUS-1; glyph A11Y-2.
  */
 const RatingRegion = ({ isLoading = false, ...props }: RatingProps) => isLoading
     ? <FieldSkeletonScope component="Rating" field={props} control={{ kind: "marks", count: props.max ?? 5 }} />

@@ -1,0 +1,4 @@
+ask: "Who warms the check cache after a pin moved?"
+answer: >-
+  The lane that moves the pin; its landing brings the records. The sync does not: its local packages would write records that hold nowhere else.
+see: [lane/cache/who-commits, lane/cache/local-build]

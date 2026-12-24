@@ -1,0 +1,9 @@
+ask: "What belongs to Diagram in every family?"
+data:
+  title: Diagram
+  renderers: [ MermaidDiagram ]
+  variants:
+    height: { chosenBy: "app, from the drawing" }
+  states: [ loading, ready, error ]
+  grammarMayChange: [ "the paint of the frame, through tokens" ]
+see: [ui/use/diagram]

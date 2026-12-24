@@ -1,0 +1,3 @@
+ask: Who uploads the files of a files seed entry?
+answer: The app; the harness validates the entry only, having no object-storage client.
+held: [review]

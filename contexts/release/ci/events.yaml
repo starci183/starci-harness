@@ -1,0 +1,13 @@
+ask: "What does the CI of an app run for which event?"
+rows:
+  - { when: a pull request into `main`, then: "the full gate and the images, built and not pushed; no secret, no deploy" }
+  - { when: a push of `dev` or a branch with a profile, then: the checks under that profile }
+  - { when: a push of `main` that carries a tag, then: "nothing: the run of the tag does it" }
+  - { when: a push of `main` without a tag, then: "the full gate, and it refuses a commit that is not on `dev`" }
+  - when: "`release/candidate-<version>`, for an app with `release.requireCi: true`"
+    then: the release checks and the images; the run of the tag reuses both
+  - { when: a tag `v<version>`, then: "the release checks, the images, then every unit with `deploy.auto`" }
+  - { when: "the night, or a dispatch of `cache-verify.yml`", then: the proof of the check cache }
+  - { when: a dispatch of `stack-deploy.yml` or `k3s-deploy.yml`, then: "deploy, redeploy or roll back one unit, for a tag whose CI is green, or an urgent tag" }
+held: [R251, R301]
+see: [lane/lint/run-profile, lane/cache/verify]

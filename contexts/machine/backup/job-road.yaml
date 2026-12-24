@@ -1,0 +1,5 @@
+ask: Which node and CLI does the backup job run?
+answer: >-
+  This Node and the harness checkout's `cli/dist/main.js` by full path, never a shim; installation is refused when either is missing, the CLI is a
+  lane's (`HOST_JOB_NO_ROAD`) or a setting, drive or password is missing (`BACKUP_NOT_READY`).
+held: [HOST_JOB_NO_ROAD, BACKUP_NOT_READY]

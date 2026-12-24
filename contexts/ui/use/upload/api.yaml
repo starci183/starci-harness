@@ -1,0 +1,9 @@
+ask: What does the app give a `Dropzone`?
+answer: These props of `Dropzone` from `@starci/grammar/core/ext/dropzone`; `FileDropzone` of Common is another component and has no `folders` and no `items`.
+rows:
+- {when: the accepted files, then: '`onFiles(files)`, each `{ file, path }` relative to what was dropped'}
+- {when: limits, then: '`accept`, `maxSize`, `maxFiles` (more refuses the whole drop), `multiple`, `folders` (never with `multiple={false}`). How many files and how large is what the product allows: ask the owner where no concept says it'}
+- {when: the destination, then: '`target` for the drag title'}
+- {when: progress, then: '`items` with `status` `waiting | uploading | done | error`; `onRetry(id)` puts retry on a failed row'}
+- {when: words, then: '`labels`, with functions for numbers and names, in the app''s own language; a refused file says why and accepted ones still arrive'}
+held: [types]

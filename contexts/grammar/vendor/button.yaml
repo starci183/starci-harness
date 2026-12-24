@@ -1,0 +1,73 @@
+ask: What does the Grammar keep and change of HeroUI's Button?
+data:
+  component: Button
+  ships: >-
+    One root with no parts. The variants run from the accent fill down to nothing until hover, with a solid and a soft pair for danger; a press scales the button a little.
+  keep:
+    - 'the names of the variants and their emphasis'
+    - 'the square of an icon-only button'
+    - 'the Spinner inside for a pending press'
+    - 'the pressed and focus states'
+  mayChange:
+    - 'fill, border, shadow'
+    - 'font weight'
+    - 'the transform of a press'
+  wrappers:
+    - { file: offset-pop/composite/PickRow/index.tsx, wraps: [ Button ] }
+    - { file: core/branch/BackToTop/index.tsx, wraps: [ Button ] }
+    - { file: core/branch/GeoMap/index.tsx, wraps: [ Button ] }
+    - { file: core/composite/MessageActions/index.tsx, wraps: [ Button, Popover ], delegates: { Popover: [ Trigger ] } }
+    - { file: core/frame/ScheduleGrid/index.tsx, wraps: [ Button ] }
+    - { file: core/composite/TopBar/index.tsx, wraps: [ Button ] }
+    - file: core/leaf/Button/index.tsx
+      wraps: [ Button, Link, Spinner, Tooltip ]
+      overrides:
+        - { kind: slot, target: ".button--outline", reason: "border-variant button aligns to Grammar hairline border token" }
+        - kind: slot
+          target: ".button--icon-only"
+          reason: "icon-only button holds a square control target at --starci-core-control-min-size"
+        - kind: style
+          target: "Button.Root:block-size"
+          rule: starci-grammar/one-control-size
+          reason: "every control has one height (grammar/token/size)"
+        - kind: style
+          target: "Button.Root:radius"
+          reason: "a Button is a pill, --grammar-radius-pill, whatever the brand's --radius"
+        - kind: style
+          target: "Button.Root:background"
+          reason: "Button ground/tone/link variants, BackToTop, ScheduleGrid bars and MessageActions active trigger paint from Grammar tokens"
+        - kind: style
+          target: "Button.Root:border"
+          reason: "Button ground/tone/link/loading variants, AddChip, BackToTop and ScheduleGrid items draw Grammar border tokens"
+        - kind: style
+          target: "Button.Root:color"
+          reason: "Button ground/tone/link variants, BackToTop and ScheduleGrid bars read Grammar foreground tokens"
+        - { kind: style, target: "Button.Root:font", reason: "the label of a button takes its type role (grammar/rule/type/type.weight)" }
+        - kind: style
+          target: "Button.Root:cursor"
+          reason: "ScheduleGrid draggable/pressable items and disabled link-buttons set semantic cursor"
+        - kind: style
+          target: "Button.Root:transform"
+          reason: "horizontal scroll-frame tab button and ScheduleGrid milestone diamond apply Grammar transform"
+        - kind: style
+          target: "Button.Root:transition"
+          reason: "horizontal scroll-frame tab button uses Grammar motion tokens"
+        - kind: style
+          target: "Link.Root:block-size"
+          rule: R320
+          reason: "a link drawn as a button is held at the control height at every breakpoint"
+        - kind: style
+          target: "Link.Root:radius"
+          reason: "a link drawn as a button has the button's pill"
+        - { kind: style, target: "Link.Root:font", reason: "a link drawn as a button takes the button's type" }
+        - kind: style
+          target: "Link.Root:cursor"
+          reason: "figure destination link and disabled link-button set semantic cursor"
+        - kind: style
+          target: "Link.Root:transition"
+          reason: "horizontal scroll-frame tab link-button uses Grammar motion tokens"
+        - kind: style
+          target: "Button.Root:padding"
+          reason: "inline padding follows the size step (sm 8, md 12, lg 24), one step less on a glyph side"
+    - { file: core/leaf/IconButton/index.tsx, wraps: [ Button, Link, Spinner ] }
+    - { file: core/PlainPressable.tsx, wraps: [ Button ] }

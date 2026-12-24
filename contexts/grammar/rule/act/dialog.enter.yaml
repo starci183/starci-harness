@@ -1,0 +1,9 @@
+ask: When does Enter press the primary button of a Dialog?
+answer: In its only typed field, while the button is free.
+rows:
+  - when: the reader types in a `Textarea`
+    then: "never: Enter is a new line"
+  - when: the body is a `Form`
+    then: the form submits itself
+  - when: the button is locked or busy, or a second typed field or a `Textarea` stands in the body
+    then: Enter presses nothing

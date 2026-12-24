@@ -40,6 +40,7 @@ export const testLiveVerb = defineVerb({
     path: ["test", "live"],
     summary: "run a live-provider suite (useSandbox specs) the way the harness verifies it: the declared keys come from the app's custody into that one run's environment, never shown; its output is scrubbed; red when the suite fails",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/test-live",
     flags: {

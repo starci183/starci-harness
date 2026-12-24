@@ -1,0 +1,10 @@
+ask: What does FE_SURFACE_NESTING require?
+answer: Across files, a card is not drawn inside a card (a white Pane surface or overlay hosts cards), a DataTable not inside a card, a PaneGrid stands only in Page chrome="panes" or a Pane, a Section or Heading never holds just one card, and a labelled card is not repeated in the peer-card layout Grid kind="cards".
+see:
+  - grammar/rule/scan/card.no-nesting
+data:
+  code: "FE_SURFACE_NESTING"
+  failureCodes: ["FE_SURFACE_NESTING"]
+  enforcers:
+    - {kind: machine, id: surface-nesting, at: scripts/hfs/architecture/surface-nesting.mjs}
+  covers: repo/fe-surface-nesting

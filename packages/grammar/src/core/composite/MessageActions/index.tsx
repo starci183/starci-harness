@@ -8,7 +8,7 @@ import { Icon } from "../../leaf/Icon/index.js"
 import { overlayOpenProps, useOverlayContainer } from "../../overlayScope.js"
 import type { NoChildren } from "../../tier.js"
 import { MESSAGE_REACTION_PICKER_EMOJI, messageActionsEdge, messageActionsMenuPlacement, messageActionsPickerPlacement, type MessageActionsSide } from "./logic.js"
-import { TablerArrowBackUp, TablerDotsVertical, TablerMoodSmile, TablerPlus } from "../../leaf/Icon/tabler.js"
+import { HeroArrowUturnLeft, HeroEllipsisVertical, HeroFaceSmile, HeroPlus } from "../../leaf/Icon/heroicons.js"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 
 export { MESSAGE_REACTION_PICKER_EMOJI, messageActionsEdge, messageActionsMenuPlacement, messageActionsPickerPlacement, type MessageActionsSide } from "./logic.js"
@@ -53,17 +53,16 @@ export type MessageActionsProps = NoChildren & {
 /** What `MessageBubble messageActions` takes: everything but the side, which the bubble knows. */
 export type MessageActionsConfig = Omit<MessageActionsProps, "side" | "isVisible">
 
-/** The one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49): the vendor `md` box, held at 40 by the sheet. */
+/** The one control size (40, contexts/grammar/token/size.yaml, 0.64.49): the vendor `md` box, held at 40 by the sheet. */
 const ACTION = { variant: "ghost", size: "md", isIconOnly: true } as const
 
 /**
- * The hover rail of a chat message (owner, 2026-11-21, after Messenger): react, reply and more, each HeroUI's own ghost icon-only Button at the one control size (40)
+ * The hover rail of a chat message (after Messenger): react, reply and more, each HeroUI's own ghost icon-only Button at the one control size (40)
  * with a 16px icon, used as shipped. It is bare: no border and no fill until the ghost hover fill; the open trigger keeps that fill. The rail stands on
  * the side of the bubble away from the avatar, about 10px off it and centred on it, and is shown on hover, on a long press (touch) or on keyboard
  * focus inside the message, with a 120ms opacity fade that does not move under reduced motion. React opens a floating popover pill above its
  * button (popover shadow, no border, fully rounded) with six emoji and a "+"; an outside press or Esc closes it. More opens the app's menu.
  * Place it in `MessageBubble messageActions`, or in any row marked `data-grammar-message-actions-host`. It draws nothing while its region loads.
- * Contract: A11Y-2 (every button named by the app's label); picker FOCUS-3 MOTION-2.
  */
 const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onMenuAction, reaction, isVisible = false, emoji = MESSAGE_REACTION_PICKER_EMOJI }: MessageActionsProps) => {
     const { isPicking } = useOutgoingBubble()
@@ -76,7 +75,6 @@ const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onM
         <div
             className="starci-core-message-actions"
             data-component="MessageActions"
-            data-contract="A11Y-2 FOCUS-3 MOTION-2"
             data-tier="composite"
             data-grammar-message-actions-edge={messageActionsEdge(side)}
             data-grammar-message-actions-side={side}
@@ -86,7 +84,7 @@ const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onM
         >
             {anchor}
             <HeroPopover {...overlayOpenProps({ isOpen: pickerOpen, onOpenChange: setPickerOpen })}>
-                <HeroButton {...ACTION} aria-label={labels.react} data-grammar-message-action="react"><Icon source={TablerMoodSmile} usage="control" /></HeroButton>
+                <HeroButton {...ACTION} aria-label={labels.react} data-grammar-message-action="react"><Icon source={HeroFaceSmile} usage="control" /></HeroButton>
                 {container === null ? null : (
                     <HeroPopover.Content
                         UNSTABLE_portalContainer={container}
@@ -95,7 +93,6 @@ const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onM
                         className="starci-core-message-reactions"
                         data-grammar-overlay-surface="popover"
                         data-grammar-message-reactions="true"
-                        data-contract="FOCUS-3 MOTION-2"
                     >
                         <HeroPopover.Dialog aria-label={labels.picker} className="starci-core-message-reactions-dialog">
                             {emoji.map((item) => (
@@ -116,14 +113,14 @@ const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onM
                                     data-grammar-message-emoji-more="true"
                                     onClick={() => { setPickerOpen(false); onMore() }}
                                     type="button"
-                                ><Icon source={TablerPlus} usage="control" /></button>
+                                ><Icon source={HeroPlus} usage="control" /></button>
                             )}
                         </HeroPopover.Dialog>
                     </HeroPopover.Content>
                 )}
             </HeroPopover>
             {onReply === undefined ? null : (
-                <HeroButton {...ACTION} aria-label={labels.reply} data-grammar-message-action="reply" onPress={onReply}><Icon source={TablerArrowBackUp} usage="control" /></HeroButton>
+                <HeroButton {...ACTION} aria-label={labels.reply} data-grammar-message-action="reply" onPress={onReply}><Icon source={HeroArrowUturnLeft} usage="control" /></HeroButton>
             )}
             {!hasMenu ? null : (
                 <DropdownMenu
@@ -132,7 +129,7 @@ const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onM
                     onOpenChange={setMenuOpen}
                     placement={messageActionsMenuPlacement(side)}
                     {...(onMenuAction === undefined ? {} : { onAction: onMenuAction })}
-                    trigger={<HeroButton {...ACTION} aria-label={labels.more} data-grammar-message-action="more"><Icon source={TablerDotsVertical} usage="control" /></HeroButton>}
+                    trigger={<HeroButton {...ACTION} aria-label={labels.more} data-grammar-message-action="more"><Icon source={HeroEllipsisVertical} usage="control" /></HeroButton>}
                 />
             )}
         </div>

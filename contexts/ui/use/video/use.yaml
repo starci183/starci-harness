@@ -1,0 +1,5 @@
+ask: What does the app give a video?
+answer: A source, track and poster by `src` or `staticsKey`, a `title` as its name, a width from its layout and the notices in `labels`. A picture drawn by code is
+  a `CompositionPlayer`, controlled through its `ref`.
+held: [types]
+see: [grammar/rule/read/composition-player.controls, ui/use/image/image.choose.source]

@@ -1,0 +1,10 @@
+ask: What does screen.yaml hold?
+answer: >-
+  `gallery/pages/<area>/<screen>/screen.yaml`, keys English, values Vietnamese prose, in this order: `schema: 2` (1, from before the places, stays
+  valid), `screen`, `title`, `route`, `app?`, `area`, `summary`, `workspace?`, `form?`, `code` (source paths in the front end app), `shots`
+  (`{ file, sha256 }` per width, a state shot such as `empty-1440` a further key), `sections`, `considered` and `audit` (`null` before an audit).
+rows:
+  - { when: "a section (top to bottom as read)", then: "`id` (kebab), `title`, `why` required; `shows`, `actions`, `states`, `needsApi`, place keys, optional `law` and `grammar`" }
+  - { when: "`summary`", then: "one to three sentences" }
+held: [HFS_APP_GALLERY_SCREEN_INVALID]
+paths: ["<app>/gallery/pages/**/screen.yaml"]

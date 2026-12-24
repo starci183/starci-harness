@@ -1,7 +1,7 @@
 // Both app editions render the same light push policy.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderTargets } from '../sync/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 import { git, push, ref, repository, ZERO } from './helpers/pre-push-fixture.mjs';
 

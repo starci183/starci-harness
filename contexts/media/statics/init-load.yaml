@@ -1,0 +1,7 @@
+ask: How does storage-init load the statics into the bucket?
+answer: >-
+  It runs the pinned StarCi `mc` (`contexts/package/stack/pins.yaml`, hfs `MC_IMAGE`) as uid 10001, read-only root, all capabilities dropped,
+  `restart: "no"`, after `storage` is healthy. It mounts `statics/` read-only at `/statics`, copies the media and captions (no prompt, hidden or `.gitkeep`
+  file) to its memory `/tmp` and hashes that copy. It creates a missing bucket and runs `mc mirror --overwrite` into `<bucket>/<prefix>` only when
+  the digest differs from `<bucket>/.starci/statics.sha256`.
+held: [R440]

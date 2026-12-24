@@ -1,0 +1,5 @@
+ask: Which variables configure storage-init?
+answer: >-
+  `STATICS_BUCKET` (the environment's bucket), `STATICS_PREFIX` (kebab-case, `statics`), `STATICS_PUBLIC` (`download` by default, or `none`), and
+  the root credentials from the `storage` member's files (`MINIO_ROOT_USER_FILE`, `MINIO_ROOT_PASSWORD_FILE`) through `STACK_GRANT_STORAGE`.
+held: [R440]

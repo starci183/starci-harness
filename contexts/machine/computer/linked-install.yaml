@@ -1,0 +1,8 @@
+ask: May I install into a node_modules that is a link?
+answer: "No. The install empties the folder every other checkout linked to it uses. Remove only the link, with a plain unlink and never a recursive delete, then install this checkout's own lockfile."
+rows:
+  - { when: "`node_modules` is a junction or a symlink", then: "`DEPS_INSTALL_LINKED`" }
+  - { when: "it is a real folder another worktree links to", then: "`DEPS_INSTALL_SHARED`" }
+held:
+  - "cli/src/core/dependencies/install-guard.ts: npm, pnpm and yarn, every command that writes, also chained, in the background, wrapped in a shell, after a `cd` or with `--prefix`"
+  - "cli/src/core/host/guard.ts: the hook of an agent host before a shell command; it judges a line by hand too"

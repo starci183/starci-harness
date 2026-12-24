@@ -1,0 +1,6 @@
+ask: May a server serve another embedding model?
+answer: >-
+  Only by explicit choice in its server file, among the pinned variants of `components.yaml`; none of the others is the default. The run is refused
+  `VPS_SERVICE_REINDEX` without `--acknowledge-reindex`, and with it still prints `FINDING (reindex acknowledged)`: every app re-embeds its whole
+  index first.
+held: [VPS_SERVICE_REINDEX]

@@ -388,7 +388,7 @@ function recurringObservations({ doc, repoRoot, files, file, issues, links, tool
   const sql = file.startsWith('db/migrations/') && file.endsWith('.sql') && !isArchivedMigration(file);
   const sourceFile = SOURCE.test(file) && !TEST.test(file);
   if ((!sql && !sourceFile) || !publicReference(repoRoot, files, file, links)) return [];
-  // The result cache keeps this per file: the bytes of the file, the manifest and the parsers decide it (contexts/project/check-cache.md).
+  // The result cache keeps this per file: the bytes of the file, the manifest and the parsers decide it (contexts/lane/cache/what.yaml).
   const one = memoUnit<FileObservations>(repoRoot, 'recurring-observations', file, `${tools}
 ${JSON.stringify(doc)}`, { observations: [], issues: [] }, () => observationsOf({ doc, repoRoot, file, sql }));
   issues.push(...one.issues);

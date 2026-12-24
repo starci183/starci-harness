@@ -20,7 +20,7 @@ export interface SpecRole {
     readonly slots?: readonly string[]
     readonly exempt?: readonly string[]
     readonly optional?: boolean
-    /** The spec is a size split, `<name>.<role>.<facet>.spec.ts`, of the main spec `<name>.<role>.spec.ts` (BE-TEST-1). */
+    /** The spec is a size split, `<name>.<role>.<facet>.spec.ts`, of the main spec `<name>.<role>.spec.ts` (contexts/code/be/test/unit-owed.yaml). */
     readonly split?: boolean
 }
 
@@ -63,7 +63,7 @@ export const isServiceSpecFile = (hfs: HfsView, filename: string): boolean => /\
  */
 export const unitRoles = (hfs: HfsView): readonly HfsUnitRole[] => hfs.ruleParams.unitRoles ?? []
 
-/** Whether the slot that owns a file is measured at its coverage tier (BE-TEST-13) (`coverage: required`): the home of the optional specs of the logic roles. */
+/** Whether the slot that owns a file is measured at its coverage tier (contexts/code/be/test/coverage.yaml) (`coverage: required`): the home of the optional specs of the logic roles. */
 const inCoverageSlot = (hfs: HfsView, filename: string): boolean => {
     const slot = hfs.slotOf(filename)
     return slot !== null && hfs.slot(slot)?.coverage === "required"

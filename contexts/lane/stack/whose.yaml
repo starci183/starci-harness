@@ -1,0 +1,5 @@
+ask: "Whose are the shared stack and the main checkout of an app?"
+answer: >-
+  The coordinator's and the dev sync's: the dev database, the running api and the checkout they run from. A landing reaches them through the sync,
+  never through a lane.
+see: [release/dev-sync/what-it-does]

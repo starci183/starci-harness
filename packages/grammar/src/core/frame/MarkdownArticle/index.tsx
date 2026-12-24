@@ -91,7 +91,6 @@ export const MarkdownTableFrame = (props: MarkdownTableFrameProps) => (
         className={markdownTableFrameClassName}
         data-component="MarkdownTableFrame"
         data-tier="frame"
-        data-contract="OVERFLOW-4"
         {...scrollFrameProps(props.label)}
     >
         {props.children}

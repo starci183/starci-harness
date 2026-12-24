@@ -1,0 +1,7 @@
+ask: What does harness slot root.contributing hold?
+data:
+  order: 170
+  path: CONTRIBUTING.md
+  presence: required
+  holds: the way in for a person on GitHub; the laws are contexts/update/
+  rule: update/rule/one-home

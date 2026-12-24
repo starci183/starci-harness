@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
-import { locateOps } from "../config/ops.js"
+import { locateInfra } from "../config/infra.js"
 import type { DesiredFile } from "./drift.js"
 import { resolveImages } from "./policy.js"
 import type { PlanStep, VpsPlan } from "./plan.js"
@@ -12,9 +12,9 @@ import type { Keep, Measured } from "./services.js"
 import { shellQuote } from "./ssh.js"
 
 /**
- * The remote BuildKit of a managed VPS (contexts/harness/managed-vps.md "Remote BuildKit"): one rootless
+ * The remote BuildKit of a managed VPS (contexts/machine/buildkit/service.yaml): one rootless
  * buildkitd per server as a host-level docker compose project, its only door a Unix socket that the ssh user `starci-build` reaches through
- * a forced-command gate admitting exactly `buildctl dial-stdio`. The service is the self-contained folder ops/vps/services/buildkit
+ * a forced-command gate admitting exactly `buildctl dial-stdio`. The service is the self-contained folder infra/vps/services/buildkit
  * (service.yaml, compose.yaml, buildkitd.toml); the host roles catalog deploys it as the `buildkit` service of the `starci` role (kind
  * host-compose) with buildkitUpPlan, rolls it back with buildkitDownPlan and checks it with buildkitDoctorScript + readBuildkitDoctor.
  * ROOTLESS ONLY: the render refuses privileged, the Docker socket, host namespaces, added capabilities or devices and a root user.
@@ -51,40 +51,40 @@ export interface BuildkitService extends z.infer<typeof serviceSchema> {
     readonly tomlTemplate: string
 }
 
-/** The catalog id the host roles reference: role `starci`, service `buildkit`, kind `host-compose`, folder ops/vps/services/buildkit. */
+/** The catalog id the host roles reference: role `starci`, service `buildkit`, kind `host-compose`, folder infra/vps/services/buildkit. */
 export const BUILDKIT_SERVICE = "buildkit"
 
-/** The folder of the service in an ops tree. */
-export const buildkitFolder = (opsDir: string): string => join(opsDir, "vps", "services", BUILDKIT_SERVICE)
+/** The folder of the service in an infra tree. */
+export const buildkitFolder = (infraDir: string): string => join(infraDir, "vps", "services", BUILDKIT_SERVICE)
 
 const readText = (file: string): string => {
-    if (!existsSync(file)) throw new Refusal("OPS_INVALID", `${file} is missing: the buildkit service is the folder's service.yaml, compose.yaml and buildkitd.toml`)
+    if (!existsSync(file)) throw new Refusal("INFRA_INVALID", `${file} is missing: the buildkit service is the folder's service.yaml, compose.yaml and buildkitd.toml`)
     return readFileSync(file, "utf8")
 }
 
-/** Loads and validates ops/vps/services/buildkit; the socket must lie in its folder and the buildctl release must be the image's. */
-export const loadBuildkit = (opsDir: string = locateOps()): BuildkitService => {
-    const folder = buildkitFolder(opsDir)
+/** Loads and validates infra/vps/services/buildkit; the socket must lie in its folder and the buildctl release must be the image's. */
+export const loadBuildkit = (infraDir: string = locateInfra()): BuildkitService => {
+    const folder = buildkitFolder(infraDir)
     const file = join(folder, "service.yaml")
     let raw: unknown
     try {
         raw = parse(readText(file))
     } catch (error: unknown) {
         if (error instanceof Refusal) throw error
-        throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
+        throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
     const parsed = serviceSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     const service = parsed.data
-    if (!service.socket.path.startsWith(`${service.socket.dir}/`) || service.socket.path.slice(service.socket.dir.length + 1).includes("/")) throw new Refusal("OPS_INVALID", `${file}: socket.path must be a file directly in socket.dir`)
+    if (!service.socket.path.startsWith(`${service.socket.dir}/`) || service.socket.path.slice(service.socket.dir.length + 1).includes("/")) throw new Refusal("INFRA_INVALID", `${file}: socket.path must be a file directly in socket.dir`)
     return { ...service, folder, composeTemplate: readText(join(folder, "compose.yaml")), tomlTemplate: readText(join(folder, "buildkitd.toml")) }
 }
 
-/** The image by digest from contexts/stack/pins.yaml; its tag must be the buildctl release, rootless. */
-export const buildkitImage = (service: BuildkitService, opsDir: string = locateOps()): string => {
-    const image = resolveImages({ buildkit: service.image }, opsDir).buildkit
+/** The image by digest from contexts/package/stack/pins.yaml; its tag must be the buildctl release, rootless. */
+export const buildkitImage = (service: BuildkitService, infraDir: string = locateInfra()): string => {
+    const image = resolveImages({ buildkit: service.image }, infraDir).buildkit
     const tag = image.slice(service.image.image.length + 1, image.indexOf("@"))
-    if (tag !== `${service.buildctl.version}-rootless`) throw new Refusal("OPS_INVALID", `the buildkit image ${image} is not ${service.buildctl.version}-rootless, the release buildctl is pinned at: raise both together`)
+    if (tag !== `${service.buildctl.version}-rootless`) throw new Refusal("INFRA_INVALID", `the buildkit image ${image} is not ${service.buildctl.version}-rootless, the release buildctl is pinned at: raise both together`)
     return image
 }
 
@@ -114,7 +114,7 @@ const tokensOf = (service: BuildkitService, image: string): Readonly<Record<stri
 const fill = (template: string, tokens: Readonly<Record<string, string>>, name: string): string =>
     template.replace(/\{\{([a-zA-Z.]+)\}\}/g, (_all, key: string) => {
         const value = tokens[key]
-        if (value === undefined) throw new Refusal("OPS_INVALID", `${name} names {{${key}}}, which the buildkit service does not fill`)
+        if (value === undefined) throw new Refusal("INFRA_INVALID", `${name} names {{${key}}}, which the buildkit service does not fill`)
         return value
     })
 
@@ -239,7 +239,7 @@ const PREFLIGHT_SUFFIX = `
 if [ -n "$B" ]; then echo "BuildKit cannot run rootless on this kernel: $B. Changing that is a host security setting, an owner decision; nothing was changed and there is no privileged fallback" >&2; exit 9; fi
 echo unchanged`
 
-/** The files the `files` step writes before `docker compose up -d`, for the read-only config drift of `host up --host` (drift.ts). */
+/** The files the `files` step writes before `docker compose up -d`, for the read-only config drift of `vps up` (drift.ts). */
 export const buildkitDesiredFiles = (service: BuildkitService, render: BuildkitRender): DesiredFile[] => [
     { path: `${service.dir}/compose.yaml`, label: `${service.project}/compose.yaml`, content: render.compose },
     { path: `${service.dir}/buildkitd.toml`, label: `${service.project}/buildkitd.toml`, content: render.toml },
@@ -258,7 +258,7 @@ export const buildkitUpPlan = (service: BuildkitService, render: BuildkitRender,
     const composeFile = `${service.dir}/compose.yaml`
     const compose = `docker compose -p ${shellQuote(service.project)} -f ${shellQuote(composeFile)}`
     const tmpfilesText = [
-        `# The socket folder of the remote BuildKit (ops/vps/services/buildkit), made at every boot before Docker starts; written by starci-harness.`,
+        `# The socket folder of the remote BuildKit, made at every boot before Docker starts; written by starci-harness.`,
         `d ${socket.dir} 0750 ${String(daemon.uid)} ${socket.group} -`,
         `a+ ${socket.dir} - - - - default:group:${socket.group}:rw,default:mask::rwx`,
     ].join("\n")
@@ -448,7 +448,7 @@ const storageMegabytes = (size: string): number => {
     return Math.ceil(Number(match[1]) * factor)
 }
 
-/** Judges whether the builder's limits fit the box beside the app reserve (ops/vps.yaml services.capacity); refuses BUILDKIT_CAPACITY naming every number. */
+/** Judges whether the builder's limits fit the box beside the app reserve (infra/vps/policy.yaml services.capacity); refuses BUILDKIT_CAPACITY naming every number. */
 export const judgeBuildkitCapacity = (service: BuildkitService, measured: Measured, keep: Keep): string[] => {
     const memoryMb = megabytes(service.limits.memory)
     const cpus = Number(service.limits.cpus)
@@ -495,7 +495,7 @@ echo changed`,
         notes: [
             `a new ed25519 key is made on this machine; its private half goes only to the Actions secret ${BUILDER_SECRETS.key} of ${repo} (gh secret set, on stdin, never printed), with ${BUILDER_SECRETS.host} and ${BUILDER_SECRETS.knownHosts}`,
             `the key opens nothing but \`${GATE_REQUEST}\`; \`vps grant\` never touches ${file}`,
-            `the repository opts in with ci.imageBuilder: remote in .starcistacks/application-stacks.yaml, then \`starci app sync\``,
+            `the repository opts in with ci.imageBuilder: remote in .starcistacks/application-stacks.yaml, then \`starci app check\` shows the lines its workflows need`,
         ],
     }
 }

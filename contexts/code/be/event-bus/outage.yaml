@@ -1,0 +1,10 @@
+ask: What happens to events while NATS is away?
+answer: "Nothing is lost: the bus reconnects without a limit and logs the loss and the return; committed events wait in the outbox, and a consumer
+  goes on from its own cursor. What it had not acknowledged comes again, and the inbox skips it."
+rows:
+  - { when: a process relays or consumes, then: it adds `OutboxRelayService` (`probe()`) to the probes of its readiness }
+  - { when: a process only writes the outbox, then: "it does not: the outage does not stop it" }
+  - when: the transport is lost for good (`BUS_TRANSPORT_CLOSED`)
+    then: the process ends and is started again; an app with its own `onClosed` stops being ready instead
+held: [ "review: `@starci/bus` does it" ]
+see: [ code/be/api-auth/health ]

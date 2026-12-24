@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderReadmeBadges, badgeTokenNotices } from '../sync/readme-badges.mjs';
+import { renderReadmeBadges, badgeTokenNotices } from '../managed/readme-badges.mjs';
 import { badgeVisibilityNotices, verifyCi } from '../ci/verify.mjs';
 import type { Gh } from '../ci/github.mjs';
 import { secretHits, secretHitsInFile } from '../runtime/scripts/lib/secret-patterns.mjs';
 import { secretFileFindings } from '../runtime/scripts/hfs/rules/secrets.mjs';
 
-const begin = '<!-- >>> starci app sync (managed block; do not edit) >>> -->';
-const end = '<!-- <<< starci app sync <<< -->';
+const begin = '<!-- >>> starci managed block >>> -->';
+const end = '<!-- <<< starci managed block <<< -->';
 const manifestFile = '.starcistacks/application-stacks.yaml';
 const value = ['badge', 'Public', '123456789'].join('');
 const provider = ['gh', 'p_', 'a'.repeat(36)].join('');

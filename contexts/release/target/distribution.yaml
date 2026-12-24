@@ -1,0 +1,8 @@
+ask: "How can a customer run the app on servers of their own?"
+answer: >-
+  Three folders at the root, outside `.starcistacks`: `charts/<chart>/` (one chart an app), `deploy/k3s/` (the one install script) and `terraform/`.
+  The chart takes its names of variables and images from the declaration and invents none, and the vendor holds none of the customer's data.
+  A chart that needs values to render keeps them in `charts/<chart>/ci/*.yaml`.
+held: [R453]
+paths: [<app>/charts/**, <app>/deploy/k3s/**, <app>/terraform/**]
+see: [release/target/distribution-tools]

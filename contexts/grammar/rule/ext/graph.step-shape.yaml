@@ -1,0 +1,12 @@
+ask: Which outline does a step of a workflow take?
+answer: Its kind decides, on the spine layout and on a step canvas; every outline keeps its ports at the middles of its sides.
+rows:
+  - { when: "a plain step (an action, an AI step, an approval, code)", then: a rounded card }
+  - { when: an if, then: "a diamond, yes out of the bottom vertex and no out of the right one" }
+  - { when: a switch, then: "a flat hexagon with its count as a badge, one way out into a hollow split bar, the default case rightmost" }
+  - { when: steps that run at once, then: "a square-cornered rectangle, with solid fork and join bars" }
+  - { when: a wait, then: "a pill with a clock, its timeout out of the right side" }
+  - { when: a step that runs another workflow, then: a hexagon with a dashed outline }
+  - { when: a loop, then: grammar/rule/ext/graph.loop }
+  - { when: an end, then: grammar/rule/ext/graph.end }
+see: [ grammar/rule/ext/graph.loop, grammar/rule/ext/graph.end ]

@@ -1,0 +1,5 @@
+ask: What does an app with web and api on different hosts set?
+answer: >-
+  `AUTH_COOKIE_DOMAIN` (the bare common parent, such as `example.com`) on the api, in its stack environment, KEYS.md or a sealed key: the web server
+  forwards the browser's Cookie to the api and the passport's refresh cookie is host-only without it. No check judges it.
+held: [review]

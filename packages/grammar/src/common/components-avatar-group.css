@@ -1,6 +1,6 @@
 @layer starci-grammar-common {
     /*
-     * THE CLUSTER (0.60.0, owner 2026-11-26, "nhóm k cần hình tròn"): a group identity is NOT one big circle cut into tiles. It is a square the size of one Avatar
+     * THE CLUSTER (0.60.0): a group identity is NOT one big circle cut into tiles. It is a square the size of one Avatar
      * (40 or 24) that holds small ROUND member avatars set close in a 2 by 2, the way Zalo draws a group: two on the diagonal, three as two over one, four or more as
      * three and a count cell. Nothing clips the square, so no outer circle exists; every member is its own circle, a surface seam keeps neighbours apart where
      * they touch. A lone member (or a group photo) is the whole square.
@@ -52,8 +52,8 @@
     }
 
     /*
-     * A logo (Avatar kind="logo", owner 2026-12-02): the plain image, fitted whole in the avatar's box. No plate, no border, no ring and no inset around it:
-     * a brand's logo keeps the shape and ground its owner drew (identity-mark.md "A brand logo is the plain image").
+     * A logo (Avatar kind="logo"): the plain image, fitted whole in the avatar's box. No plate, no border, no ring and no inset around it:
+     * a brand's logo keeps the shape and ground its owner drew (contexts/grammar/rule/recognise/avatar.logo.yaml).
      */
     /* @grammar-owner: Avatar */
 
@@ -107,7 +107,7 @@
     }
 
     /*
-     * The group is the trigger of its member list (owner 2026-11-22): the group alone (no names beside it), focusable, its focus ring round the group's own box.
+     * The group is the trigger of its member list: the group alone (no names beside it), focusable, its focus ring round the group's own box.
      * It adds no hit area: the box is the group's.
      */
     /* @grammar-owner: AvatarGroup */
@@ -150,6 +150,7 @@
         font-size: inherit !important;
         box-shadow: 0 0 0 var(--grammar-hairline) var(--background) !important;
     }
+    /* @grammar-owner: Avatar */
     .starci-core-avatar[data-grammar-avatar-kind="logo"] {
         background: transparent !important;
         box-shadow: none !important;
@@ -164,6 +165,7 @@
         border-radius: 0 !important;
         background: transparent !important;
     }
+    /* @grammar-owner: AvatarGroup */
     .starci-core-avatar-group-trigger {
         border-radius: var(--grammar-radius-pill) !important;
         outline: none !important;

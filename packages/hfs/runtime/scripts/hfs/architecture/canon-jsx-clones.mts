@@ -149,7 +149,7 @@ function nestedDataObjects(ts: TypeScriptApi, expression: Node | undefined, bind
   }
 }
 
-/** The one app status-owner binding of FE-ERROR-1, shared by clone and body-flow proofs. */
+/** The one app status-owner binding of contexts/code/fe/status/region.yaml, shared by clone and body-flow proofs. */
 export function canonicalStatusOwnerBinding(module: string | null, name: string | null): boolean {
   return name === 'SlotView' && module !== null && /(?:^|\/)components\/composites\/SlotView(?:\/index)?(?:\.[cm]?tsx?)?$/.test(module);
 }

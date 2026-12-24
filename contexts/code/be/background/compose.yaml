@@ -1,0 +1,10 @@
+ask: How does an app compose the queue modules?
+rows:
+  - { when: an `api` that resumes no jobs, then: "`QueueModule.register({ isGlobal: true, outboxOnly: true, schema })`" }
+  - when: an `api` or `cli` that resumes jobs
+    then: "the same and `JobsModule.register({ requestsOnly: true, connection, schema })`"
+  - when: "`worker`"
+    then: "`QueueModule` with `outboxOnly: false`, `JobsModule` with `requestsOnly: false`, its `QueueSchedulerDefinition`s and every queue, reactor and
+      saga module in `compose/jobs.ts`, in the change that adds them"
+held: [ "feature-not-composed: R31" ]
+see: [ code/be/queues/broker, code/be/jobs/resume ]

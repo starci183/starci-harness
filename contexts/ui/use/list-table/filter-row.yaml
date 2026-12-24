@@ -1,0 +1,5 @@
+ask: How is the filter row of a section filled?
+answer: In order `Tabs kind="filter"`, `SearchField`, then `compact` `Select`s; the row lays them out itself, so the app wraps them in no `Cluster` or `Grid` and
+  sets no width. Whether the search runs in the browser or in the database says `code/fe/data/search`. It is where filter tabs stand in a page or pane body.
+held: [starci-grammar/tabs-in-well, story Surfaces/Section filter row (0.43.1)]
+see: [grammar/rule/read/section.filter, code/fe/data/search]

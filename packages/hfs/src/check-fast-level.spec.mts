@@ -2,6 +2,7 @@
 // without their heavy parts, the secret scan, format, db, the ui-audit list) and, of the heavy ones, types with its builds and codegen and the lane's own tests;
 // it names what it skips and that it runs at the main cut; `--level full` (the default) is every gate. The managed pre-push hook routes a push of dev or a lane
 // branch to the fast level and everything else (main, a release tag, another branch) to the full one.
+import { nativeOrchestrate } from './fixtures/orchestrate.mts';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,7 +25,7 @@ async function probe(t: TestContext, argv: string[]) {
   const calls: FamilyId[][] = [];
   let err = '';
   const code = await main(['check', ...argv], {
-    cwd: root, env: { STARCI_CACHE_HOME: path.join(root, 'tool-cache') }, stdout: () => {}, stderr: (text) => { err += text; },
+    orchestrate: nativeOrchestrate, cwd: root, env: { STARCI_CACHE_HOME: path.join(root, 'tool-cache') }, stdout: () => {}, stderr: (text) => { err += text; },
     checkApp: ({ selected }: { selected: Set<FamilyId> }) => { calls.push([...selected]); throw new Error(PROBE); },
   });
   return { code, err, calls };
@@ -96,10 +97,9 @@ test("the lane's own tests: the specs its diff touches and the specs whose closu
   assert.match(none.lines[0] ?? '', /none of 3 unit spec/u);
 });
 
-test('the pre-push hook runs the fast level once for a push of dev or a lane branch, and the full level for main, a release tag or another branch', (t) => {
+test('the pre-push hook hands the pushed refs to one check, which runs the fast level for a push of dev or a lane branch, and the full level for main, a release tag or another branch', (t) => {
   const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-push', import.meta.url), 'utf8').split('\n').slice(1).join('\n');
-  assert.match(hook, /^  node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level dev --push-refs "\$refs"$/mu);
-  assert.match(hook, /^STARCI_PUSH_GATE=1 node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level full$/mu);
+  assert.match(hook, /^STARCI_PUSH_GATE=1 node node_modules\/starci-harness\/dist\/main\.js app check --env prod --push-refs "\$refs"$/mu);
   const repo = repository(t, hook);
   for (const lines of [[ref('refs/heads/dev', repo.head, ZERO)], [ref('refs/heads/lane/x', repo.head, ZERO)], [ref('refs/heads/lane/x', repo.head, ZERO), ref('refs/heads/dev', repo.head, ZERO)]]) {
     const run = push(repo, lines);
@@ -131,7 +131,7 @@ test('the pre-push hook runs no check and exits 0 when git hands it no refs (a p
   assert.match(real.stdout, /app check level dev/u, 'a push that carries a ref is still judged');
 });
 
-test('the release gate (app release, release cut and release push judge through it or the main hook) runs the full level', () => {
+test('the release gate (app release, app release push judge through it or the main hook) runs the full level', () => {
   const at = APP_CHECK_COMMAND.indexOf('--level');
   assert.equal(checkLevelOf(at === -1 ? undefined : APP_CHECK_COMMAND[at + 1]), 'full');
   assert.deepEqual(APP_CHECK_COMMAND.slice(0, 6), ['npx', 'starci', 'app', 'check', '--env', 'prod']);
@@ -201,7 +201,7 @@ test('diff-scoped lane lint selects changed TS/TSX, changed CSS, and Grammar imp
   assert.match(lane.lines[0] ?? '', /lane lint: eslint 3 file\(s\), stylelint 1 file\(s\) \(includes 2 Grammar importer\(s\)\), 0 finding\(s\)/u);
 });
 
-test('the lane lint names ESLint only files its config lints, one workspace child after another, and is red on a scope it cannot read', async (t) => {
+test('the lane lint names ESLint only files its config lints, hands one child per workspace over at once, and is red on a scope it cannot read', async (t) => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-lane-shard-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }, { name: 'admin', kind: 'next' }] } } }));
@@ -228,7 +228,7 @@ test('the lane lint names ESLint only files its config lints, one workspace chil
     },
   });
   assert.deepEqual(lists, [['apps/admin/src/b.tsx'], ['apps/web/src/a.tsx', 'apps/web/src/c.tsx']], 'one child per workspace, the file the config never selects left out');
-  assert.equal(most, 1, 'the workspace children run one after another');
+  assert.equal(most, 2, 'the pool, not the lint, decides how many run together');
   assert.equal(lane.eslint.engine.sides['fe']?.files, 3);
   assert.deepEqual(lane.eslint.errors, ['eslint source scope is unavailable in be/: no installed canon']);
   assert.match(lane.lines[0] ?? '', /lane lint: eslint 3 file\(s\) in 2 workspace children/u);
@@ -236,7 +236,7 @@ test('the lane lint names ESLint only files its config lints, one workspace chil
 
 test('pre-commit enforces --max-warnings=0 on every side and codegen-graphql drops the blanket eslint-disable header', () => {
   const preCommit = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-commit', import.meta.url), 'utf8');
-  const eslintLines = preCommit.split(/\r?\n/).filter((line) => line.includes('npx eslint '));
+  const eslintLines = preCommit.split(/\r?\n/).filter((line) => line.includes('starci npm exec -- eslint '));
   assert.equal(eslintLines.length, 3, 'be, fe, and packages eslint lines');
   for (const line of eslintLines) assert.match(line, /--max-warnings=0/, line);
   const codegen = fs.readFileSync(new URL('../templates/app/codegen-graphql.mts.partial', import.meta.url), 'utf8');

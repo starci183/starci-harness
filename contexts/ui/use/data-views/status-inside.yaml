@@ -1,0 +1,6 @@
+ask: How does a status stand inside a view?
+rows:
+- {when: 'in a legend entry, on the edge of a graph, in a cell, as a card''s state', then: as an inline status}
+- {when: it is the state of the work in a list or a table, then: as the one chip of its row}
+held: [review]
+see: [ui/pick/recognise/identity-mark.choose.status, ui/pick/state/chip.choose.repeat]

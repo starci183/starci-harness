@@ -1,0 +1,5 @@
+ask: What availability does a single VPS give?
+answer: >-
+  None on failure: a one-manager swarm orchestrates but has no failover, so a lost manager means recovery or a new cluster, and a replicated task
+  never makes a single-host volume highly available. More nodes are their own design (quorum, roles, data placement) in the runbook.
+held: [review]

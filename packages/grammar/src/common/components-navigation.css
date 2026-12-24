@@ -22,7 +22,7 @@
     /* @grammar-owner: Link */
 
     /*
-     * A Link is HeroUI v3's own link, exactly (owner 2026-11-23): `--link` (the theme sets it to the foreground, never the accent), weight 500, no
+     * A Link is HeroUI v3's own link, exactly: `--link` (the theme sets it to the foreground, never the accent), weight 500, no
      * underline at rest; on hover a 1.5px underline 4px below the text in the muted colour, on press the full muted colour (the vendor's `.link`).
      * Grammar draws none of it: it only lets the text wrap and paints `--link` where the vendor's utility class may be missing. A Link only ever goes
      * to another page; a command is a Button. A current link keeps its own look (below).
@@ -48,6 +48,7 @@
 
     /* The head variant (0.36.0): the label then an arrow that slides 3px toward the end on hover and focus; the underline on hover is the vendor's. */
     .starci-core-link[data-grammar-link-variant="head"] { display: inline-flex; align-items: center; gap: 0.25rem; }
+    .starci-core-link-external { display: inline-flex; margin-inline-start: 0.25rem; vertical-align: middle; }
     .starci-core-link-arrow { display: inline-flex; flex: none; transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing); }
     .starci-core-link[data-grammar-link-variant="head"]:is(:hover, [data-hovered="true"], :focus-visible) .starci-core-link-arrow { transform: translateX(var(--grammar-link-arrow-travel)); }
     [dir="rtl"] .starci-core-link-arrow { scale: -1 1; }
@@ -140,7 +141,7 @@
         max-width: none;
     }
 
-    /* A crumb whose label is not known yet (knowledge STATE-8): a short Skeleton text line of the label's size. */
+    /* A crumb whose label is not known yet (contexts/ui/state/loading-and-failed.yaml): a short Skeleton text line of the label's size. */
     .starci-core-breadcrumb-skeleton { display: inline-block; inline-size: 6rem; }
     .starci-core-breadcrumb-skeleton > .starci-core-skeleton-group { gap: 0; }
     .starci-core-breadcrumb-skeleton .starci-core-skeleton { --starci-core-skeleton-line: 0.875rem; }
@@ -334,8 +335,8 @@
     }
 
     /*
-     * The marker (the status-mark rule, case 1 "how far along is it?"; owner 2026-12-02, a number is always 20): the round 20 item tile, grey but for
-     * the current step (owner 2026-12-22, green marks on a brand line read as three signals): complete is the check on a grey plate and its line grey; the
+     * The marker (the status-mark rule, case 1 "how far along is it?", a number is always 20): the round 20 item tile, grey but for
+     * the current step (green marks on a brand line read as three signals): complete is the check on a grey plate and its line grey; the
      * current step, the reader's own, its number on the filled ink circle; error the bare x on danger soft; paused the empty outline circle; upcoming its number inside the outline circle, no plate. The step's label names the step.
      */
     .starci-core-step-marker {
@@ -406,7 +407,7 @@
     }
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-control { min-block-size: 0; }
 
-    /* Loading stepper (knowledge STATE-8): a static Skeleton circle for the mark, labels stay real. */
+    /* Loading stepper (contexts/ui/state/loading-real-parts.yaml): a static Skeleton circle for the mark, labels stay real. */
     .starci-core-step-skeleton-label { display: block; inline-size: 5rem; }
     .starci-core-step-skeleton-label > .starci-core-skeleton-group { gap: 0; }
     .starci-core-step-skeleton-label .starci-core-skeleton { --starci-core-skeleton-line: 0.875rem; }
@@ -794,6 +795,12 @@
         list-style: none;
     }
 
+    /* A finger needs the whole target (contexts/ui/judge/accessibility/targets.yaml): on a phone each link is a touch-high line across its column, with no gap between two of them. */
+    @media (max-width: 40rem) {
+        .starci-core-footer-links { gap: 0; }
+        .starci-core-footer-links > li > .starci-core-link { min-block-size: var(--grammar-touch-size); inline-size: 100%; }
+    }
+
     /*
      * Footer columns, brand placement and link tone (0.64.80). `columns` sets the directory's columns at the full width: 2 on a phone, 3 from 48rem (when it has more),
      * the count from 64rem. `brandPlacement="last"` stands the brand block under the directory across the whole width, after a hairline, with the source order unchanged.
@@ -841,6 +848,12 @@
         block-size: 100%;
         object-fit: cover;
     }
+
+    /* The foreground plate is drawn in the light foreground; on a dark page it turns over with the token: a light plate, dark letters. */
+    /* @grammar-owner: Avatar */
+    :is(.dark, [data-theme="dark"]) .starci-core-avatar-initials[data-grammar-avatar-plate="foreground"] {
+        filter: invert(1);
+    }
     /* @grammar-owner: Avatar */
 
     .starci-core-avatar-letters {
@@ -865,7 +878,7 @@
 
     .starci-core-avatar [data-grammar-avatar-mark="accent"] {
         --_avatar-mark-plate: var(--accent-soft);
-        --_avatar-mark-ink: var(--accent-soft-foreground);
+        --_avatar-mark-ink: var(--accent);
     }
 
     .starci-core-avatar [data-grammar-avatar-mark="strong"] {
@@ -874,7 +887,7 @@
     }
 
     /*
-     * A mark that carries the app's own brand LOGO (`mark.logo`, owner 2026-12-02) is the plain logo: no plate behind it and no ring, the logo filling the
+     * A mark that carries the app's own brand LOGO (`mark.logo`) is the plain logo: no plate behind it and no ring, the logo filling the
      * avatar's box. Only the generic channel glyph (no logo passed) keeps the plate. A broken account's danger ring is a status, not a plate, and stays.
      */
 
@@ -917,11 +930,11 @@
         gap: var(--grammar-identity-gap);
     }
 
-    /* A loading avatar (knowledge STATE-8): the Skeleton circle at the avatar's size. */
+    /* A loading avatar (contexts/ui/state/nothing-jumps.yaml): the Skeleton circle at the avatar's size. */
     .starci-core-avatar-skeleton { display: inline-flex; }
 
     /*
-     * Round at every size (0.60.0, owner 2026-11-26, "logo nhóm sao không tròn"): a circle avatar is a square box (its size on both axes, an aspect ratio of 1, never
+     * Round at every size (0.60.0): a circle avatar is a square box (its size on both axes, an aspect ratio of 1, never
      * squeezed by a flex row or stretched by a grid slot) clipped by a 50% radius, so the image, the initials and the plate are all inside one true circle at `md`, at
      * `sm` and wherever a size variable lands. `square` keeps its own rule below.
      */
@@ -1028,7 +1041,7 @@
     }
 
     /*
-     * `size="control"`: the bare pressable's press target is the one control size (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE), at least 40 on both axes
+     * `size="control"`: the bare pressable's press target is the one control size (0.64.49, contexts/grammar/token/size.yaml), at least 40 on both axes
      * with its content centred: an interactive Avatar (a 24 mark too), a RowExpander caret, an account lockup in a bar. It still draws no box.
      */
     [data-component="PlainPressable"][data-grammar-control-size="control"] {
@@ -1052,7 +1065,7 @@
     }
 
     /*
-     * --- RowExpander: the caret at the END of an expandable table row (owner 2026-12-02) ---
+     * --- RowExpander: the caret at the END of an expandable table row ---
      * One chevron, down when closed and turned up when open, 1em of the row's words in their colour (muted), with the short motion; the press target is the
      * PlainPressable round it.
      */
@@ -1398,11 +1411,11 @@
      * swapping it for the neutral hover fill.
      */
     .starci-core-data-table-row, .starci-core-data-table-list-row { --_row-ground: transparent; --_row-ground-ink: var(--foreground); }
-    .starci-core-data-table-row[data-ground-tone="accent"], .starci-core-data-table-list-row[data-ground-tone="accent"] { --_row-ground: var(--accent-soft); --_row-ground-ink: var(--accent-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="success"], .starci-core-data-table-list-row[data-ground-tone="success"] { --_row-ground: var(--success-soft); --_row-ground-ink: var(--success-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="info"], .starci-core-data-table-list-row[data-ground-tone="info"] { --_row-ground: var(--info-soft); --_row-ground-ink: var(--info-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="warning"], .starci-core-data-table-list-row[data-ground-tone="warning"] { --_row-ground: var(--warning-soft); --_row-ground-ink: var(--warning-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="danger"], .starci-core-data-table-list-row[data-ground-tone="danger"] { --_row-ground: var(--danger-soft); --_row-ground-ink: var(--danger-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="accent"], .starci-core-data-table-list-row[data-ground-tone="accent"] { --_row-ground: var(--accent-soft); --_row-ground-ink: var(--accent-soft-foreground); --starci-core-soft-ink: var(--accent-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="success"], .starci-core-data-table-list-row[data-ground-tone="success"] { --_row-ground: var(--success-soft); --_row-ground-ink: var(--success-soft-foreground); --starci-core-soft-ink: var(--success-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="info"], .starci-core-data-table-list-row[data-ground-tone="info"] { --_row-ground: var(--info-soft); --_row-ground-ink: var(--info-soft-foreground); --starci-core-soft-ink: var(--info-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="warning"], .starci-core-data-table-list-row[data-ground-tone="warning"] { --_row-ground: var(--warning-soft); --_row-ground-ink: var(--warning-soft-foreground); --starci-core-soft-ink: var(--warning-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="danger"], .starci-core-data-table-list-row[data-ground-tone="danger"] { --_row-ground: var(--danger-soft); --_row-ground-ink: var(--danger-soft-foreground); --starci-core-soft-ink: var(--danger-soft-foreground); }
 
     /*
      * A selected row is the accent soft pair: the `--accent-soft` fill and `--accent-soft-foreground` words in every cell, no bar on any edge. A pressable row under the pointer
@@ -1523,11 +1536,6 @@
     /* A chip is never cut: a truncating column that holds one is at least as wide as it. */
     .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-truncate="true"]:has(.starci-core-data-table-truncate > :is([data-component="Badge"], [data-component="Chip"], .starci-core-chip)) { max-inline-size: none; }
     .starci-core-data-table .starci-core-data-table-truncate:has(> :is([data-component="Badge"], [data-component="Chip"], .starci-core-chip)) { min-inline-size: max-content; overflow: visible; }
-
-    /* Multiline prose columns wrap naturally inside their column and align to the top. */
-    .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-multiline="true"] {
-        vertical-align: top;
-    }
 
     .starci-core-data-table-truncate {
         display: block;
@@ -1814,11 +1822,11 @@
         touch-action: manipulation;
     }
 
-    .starci-core-data-table-card[data-ground-tone="accent"] { --starci-core-row-ground: var(--accent-soft); --starci-core-row-ground-ink: var(--accent-soft-foreground); }
-    .starci-core-data-table-card[data-ground-tone="success"] { --starci-core-row-ground: var(--success-soft); --starci-core-row-ground-ink: var(--success-soft-foreground); }
-    .starci-core-data-table-card[data-ground-tone="info"] { --starci-core-row-ground: var(--info-soft); --starci-core-row-ground-ink: var(--info-soft-foreground); }
-    .starci-core-data-table-card[data-ground-tone="warning"] { --starci-core-row-ground: var(--warning-soft); --starci-core-row-ground-ink: var(--warning-soft-foreground); }
-    .starci-core-data-table-card[data-ground-tone="danger"] { --starci-core-row-ground: var(--danger-soft); --starci-core-row-ground-ink: var(--danger-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="accent"] { --starci-core-row-ground: var(--accent-soft); --starci-core-row-ground-ink: var(--accent-soft-foreground); --starci-core-soft-ink: var(--accent-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="success"] { --starci-core-row-ground: var(--success-soft); --starci-core-row-ground-ink: var(--success-soft-foreground); --starci-core-soft-ink: var(--success-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="info"] { --starci-core-row-ground: var(--info-soft); --starci-core-row-ground-ink: var(--info-soft-foreground); --starci-core-soft-ink: var(--info-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="warning"] { --starci-core-row-ground: var(--warning-soft); --starci-core-row-ground-ink: var(--warning-soft-foreground); --starci-core-soft-ink: var(--warning-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="danger"] { --starci-core-row-ground: var(--danger-soft); --starci-core-row-ground-ink: var(--danger-soft-foreground); --starci-core-soft-ink: var(--danger-soft-foreground); }
 
     .starci-core-data-table-cards[data-grammar-selecting="true"] .starci-core-data-table-list-select {
         position: relative;
@@ -1990,6 +1998,16 @@
         display: block;
     }
 
+    /* A term with a mark is one cell: the mark and its word, so the value keeps its own column beside them. */
+    .starci-core-description-term[data-grammar-description-led="true"] {
+        display: inline-flex;
+        min-width: 0;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-pair:has(> [data-grammar-description-led="true"]) { align-items: center; }
+
     /* Header meta strip (HeaderMetaContext from PageHeader/PaneHeader): one wrapping line of inline facts, each with an optional 16 glyph or 24 avatar lead, muted term with " ·", and foreground value at the host meta line's size. */
     .starci-core-description-list[data-grammar-in-header-meta="true"] {
         display: flex;
@@ -2020,14 +2038,14 @@
     /* @grammar-owner: DescriptionList */
 
     /*
-     * THE FLAT FIGURES (owner 2026-12-11, "A đi"; 0.64.71, replacing the figure tiles of 0.64.68-0.64.70): the one look of a strip of key figures
+     * THE FLAT FIGURES (0.64.71): the one look of a strip of key figures
      * (`Section kind="figures"`, `data-grammar-description-layout="stat-strip"`), wherever it stands (the page, a pane, a drawer). Each figure is a
      * small `--muted` label over a large `--foreground` value in tabular numerals, an optional soft delta chip right after the value; there is NO
      * tile, no ground, no border, no shadow and no line, on a figure or on the strip: the figures are parted by whitespace only (the column gap,
      * twice the card inset, 32; the row gap the card inset, 16). The strip is its own container and answers its own width: one row from 40rem,
      * 2 x 2 from 18rem (a phone), one column below. Three figures take one row from 30rem, and on a phone when their words fit, else one column. Five figures take one row
-     * from 52rem, 3 + 2 from 30rem, 2 + 2 + 1 below. The strip is a grid whose figures share their rows (a subgrid, below), so the values of one row stand on one line even when a label wraps. The label is the label.group role (FONT-2, muted, beside an optional neutral IconTile), the
-     * value FONT-5 (tabular) with its unit muted on the same baseline, the meta FONT-2 muted. Loading keeps the same figures (STATE-8).
+     * from 52rem, 3 + 2 from 30rem, 2 + 2 + 1 below. The strip is a grid whose figures share their rows (a subgrid, below), so the values of one row stand on one line even when a label wraps. The label is the label.group role (contexts/grammar/rule/type/type.role.yaml, muted, beside an optional neutral IconTile), the
+     * value contexts/ui/structure/type/rank.yaml (tabular) with its unit muted on the same baseline, the meta contexts/ui/structure/type/rank.yaml muted. Loading keeps the same figures (contexts/ui/state/loading-and-failed.yaml).
      */
     .starci-core-description-list[data-grammar-description-layout="stat-strip"] {
         --_figure-pad-inline: 1.125rem;
@@ -2054,7 +2072,7 @@
      * so the figures of one row share their rows: a label that wraps to two lines grows its row, and every value of that row still starts on
      * the same line, the labels staying at the top. A row with no figure holding a meta or a trend has no height there.
      *
-     * THE INNER HAIRLINES (0.64.72, owner 2026-12-11, "kiểu có divider mỏng giữa các ribbon"): a 1px `--border` line between two figures of a row
+     * THE INNER HAIRLINES (0.64.72): a 1px `--border` line between two figures of a row
      * and between two rows, like a plus sign on a 2 x 2; never on the strip's outer edge. A figure draws its own start and top edge (an inset
      * shadow, set by the layout of the width: only the figures that have a figure before them in the row, or a row above them), and keeps
      * 18 of padding either side of a vertical line and 12 above and below a horizontal one. The figures at the strip's ends carry no padding on the
@@ -2261,7 +2279,7 @@
     }
 
     /*
-     * A figure that is a link draws no chevron or arrow (0.60.0, owner 2026-11-26): the whole cell is the one press target and shows it with the pointer cursor
+     * A figure that is a link draws no chevron or arrow (0.60.0): the whole cell is the one press target and shows it with the pointer cursor
      * and the row hover fill (--surface-secondary) under a pointer.
      */
     .starci-core-description-pair[data-grammar-figure-destination="true"]:has(> dd > .starci-core-figure-link) { cursor: pointer; }
@@ -2314,7 +2332,7 @@
         flex: 0 0 auto;
     }
 
-    /* A list option is a pressable row: at least the one control size (40) on every pointer and width (DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49). */
+    /* A list option is a pressable row: at least the one control size (40) on every pointer and width (contexts/grammar/token/size.yaml, 0.64.49). */
     .starci-core-list-box-item {
         --_list-leading-size: 2.5rem;
         min-block-size: var(--starci-core-control-min-size);
@@ -2339,7 +2357,7 @@
         margin-inline-start: auto;
     }
 
-    /* Loading list (knowledge STATE-8): the stack of skeleton options, in the same column the real options use. */
+    /* Loading list (contexts/ui/state/loading-and-failed.yaml): the stack of skeleton options, in the same column the real options use. */
     .starci-core-list-box-skeleton {
         display: flex;
         min-width: 0;
@@ -2347,7 +2365,7 @@
         gap: 0.25rem;
     }
 
-    /* Loading options (knowledge STATE-8): a label line and a description line, at the loaded option's height. */
+    /* Loading options (contexts/ui/state/nothing-jumps.yaml): a label line and a description line, at the loaded option's height. */
     .starci-core-list-box-skeleton-option {
         display: flex;
         align-items: center;
@@ -2398,7 +2416,7 @@
         gap: var(--grammar-inline-gap);
     }
 
-    /* The label of a disclosure is regular (text that carries an icon is regular, owner 2026-11-23). */
+    /* The label of a disclosure is regular (text that carries an icon is regular). */
 
     .starci-core-disclosure-title,
     .starci-core-generic-accordion-title {
@@ -2418,7 +2436,7 @@
     .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-title:not(:has(+ .starci-core-disclosure-summary)) { flex: 1 1 auto; }
 
     /*
-     * ONE CARET, ONE SIDE (owner 2026-11-28, reconfirmed 2026-12-02): every disclosure-like head ends in HeroUI's caret, AFTER the words and the summary: pointing down
+     * ONE CARET, ONE SIDE: every disclosure-like head ends in HeroUI's caret, AFTER the words and the summary: pointing down
      * closed, turned up (-180) when open, one glyph rotated and never swapped. The vendor indicator carries `margin-inline-start: auto`, which pushes the caret to the
      * end of a row-wide head (and sits it right after the words of a quiet, auto-width one); the vendor sheet's layer is not ours to order, hence `!important`.
      */
@@ -2435,7 +2453,7 @@
     :is(.starci-core-disclosure[data-grammar-disclosure-state="open"] .starci-core-disclosure-indicator) { transform: rotate(-180deg); }
 
     /*
-     * The accordion is HeroUI's (owner 2026-11-28: "đọc kĩ accordion của heroui"): the title fills the head, the caret stands at its END
+     * The accordion is HeroUI's: the title fills the head, the caret stands at its END
      * pointing down, and turns up (-180) when the section opens; the sections are split by the hairline between them, no frame around them.
      */
     .starci-core-generic-accordion-leading { flex: none; order: 0; display: inline-flex; align-items: center; }
@@ -2443,7 +2461,7 @@
     .starci-core-generic-accordion-title:has(+ .starci-core-generic-accordion-summary) { flex: 0 1 auto; }
     .starci-core-generic-accordion-summary { order: 2; }
     /*
-     * THE ACCORDION HEAD IS 40 (0.64.65, h-grammar-mobile-2; DNA-COMMON-ONE-CONTROL-SIZE). The vendor trigger is `py-4` (16 above, 16 below) round
+     * THE ACCORDION HEAD IS 40 (0.64.65, h-grammar-mobile-2; contexts/grammar/token/size.yaml). The vendor trigger is `py-4` (16 above, 16 below) round
      * a 20 line, so a one-line head stood 52 while every other control is 40. The padding is the half of what the control size leaves round one
      * 20 line (8 + 24 room for a 20 line or a 24 glyph = 40), so a one-line head is exactly 40 and a head that wraps grows by its lines only, with
      * the same 8 above and below. A head that leads with a 40 row tile grows to the tile plus that breathing room, as a row does.
@@ -2508,14 +2526,14 @@
     .starci-core-generic-accordion-item:has(.starci-core-generic-accordion-title .starci-core-icon-tile[data-size="row"]) .starci-core-generic-accordion-body {
         padding-inline-start: calc(var(--grammar-tile-row-size) + var(--grammar-row-gap));
     }
-    /* A head that leads with a number (owner 2026-11-28: every number is 20): the open body stands in the title's column, one item tile and one row gap in. */
+    /* A head that leads with a number (every number is 20): the open body stands in the title's column, one item tile and one row gap in. */
     .starci-core-generic-accordion-item:has(.starci-core-generic-accordion-title .starci-core-icon-tile[data-size="item"]) .starci-core-generic-accordion-body {
         padding-inline-start: calc(var(--grammar-tile-item-size) + var(--grammar-row-gap));
     }
 
     /*
-     * kind="quiet": a small muted line (owner 2026-11-23: the secondary text colour, never the link or the accent), its caret the size of its words; its
-     * hit row is the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49), so a quiet trigger stands as tall as every other trigger row.
+     * kind="quiet": a small muted line (the secondary text colour, never the link or the accent), its caret the size of its words; its
+     * hit row is the one control size (40, contexts/grammar/token/size.yaml, 0.64.49), so a quiet trigger stands as tall as every other trigger row.
      */
     .starci-core-disclosure[data-grammar-disclosure-kind="quiet"] .starci-core-disclosure-trigger {
         display: inline-flex;
@@ -2533,9 +2551,15 @@
 
     /* ---------- Image ---------- */
     /* @grammar-owner: Image */
-    /* A given `width` caps the frame: the picture is never drawn wider than the size its caller states (a cut-in card face excepted). */
+    /* A given `width` caps the frame: the picture is never drawn wider than the size its caller states (a cut-in card face excepted), nor than its `measure` when both are given. */
     :is(.starci-core-image, .starci-core-image-figure)[style*="--_starci-image-width"]:not([data-grammar-in-framed-ground], .starci-core-link[data-grammar-link-media-size] > *) {
         inline-size: min(100%, var(--_starci-image-width));
+    }
+    :is(.starci-core-image, .starci-core-image-figure)[style*="--_starci-image-width"][data-grammar-image-measure="compact"]:not([data-grammar-in-framed-ground], .starci-core-link[data-grammar-link-media-size] > *) {
+        inline-size: min(100%, var(--_starci-image-width), var(--starci-core-form-compact-measure));
+    }
+    :is(.starci-core-image, .starci-core-image-figure)[style*="--_starci-image-width"][data-grammar-image-measure="reading"]:not([data-grammar-in-framed-ground], .starci-core-link[data-grammar-link-media-size] > *) {
+        inline-size: min(100%, var(--_starci-image-width), var(--starci-core-reading-measure));
     }
 
     .starci-core-image {
@@ -2629,7 +2653,7 @@
 
     /* ---------- Timeline ---------- */
     /*
-     * THE STEP PROGRESS (0.64.64, owner 2026-12-10, the approved step design): one round 20 tile per step in a 20 column, the title (label.item,
+     * THE STEP PROGRESS (0.64.64, the approved step design): one round 20 tile per step in a 20 column, the title (label.item,
      * 14 / 20 / 500) on the tile's centre line and one muted meta line under it (caption). A 2px connector runs from under one tile to the next:
      * the success tone under a done step, a quiet grey seen at 3:1 under any other. It holds at a 360 phone: the copy column shrinks and wraps, nothing
      * reaches past the list.
@@ -2704,7 +2728,7 @@
         inset-inline-start: calc(0.5rem + var(--_timeline-tile) / 2 - 1px);
     }
 
-    /* Loading timeline (knowledge STATE-8): a static 20 circle and a connector tint, the title and meta lines as Skeleton text. */
+    /* Loading timeline (contexts/ui/state/loading-and-failed.yaml): a static 20 circle and a connector tint, the title and meta lines as Skeleton text. */
     .starci-core-timeline-skeleton-marker > .starci-core-skeleton { inline-size: var(--_timeline-tile); block-size: var(--_timeline-tile); }
     .starci-core-timeline-item[data-grammar-skeleton="true"] .starci-core-timeline-title > .starci-core-skeleton-group { inline-size: 50%; }
     .starci-core-timeline-item[data-grammar-skeleton="true"] .starci-core-timeline-time > .starci-core-skeleton-group { inline-size: 25%; }
@@ -2851,7 +2875,7 @@
 
     /* ---------------------------------------------------------------- expandable */
     /*
-     * Expandable (owner, 2026-11-21): the trigger is HeroUI's `link` on a native button. This only resets the button's own box (no border, background,
+     * Expandable: the trigger is HeroUI's `link` on a native button. This only resets the button's own box (no border, background,
      * padding or font of its own), so the vendor link paints it; nothing animates.
      */
     .starci-core-expandable {
@@ -2884,6 +2908,7 @@
         border: 0 !important;
         white-space: nowrap !important;
     }
+    /* @grammar-owner: Link */
     .starci-core-link { font-size: inherit !important; line-height: inherit !important;
     }
     .starci-core-link {
@@ -2947,6 +2972,7 @@
         color: var(--foreground) !important;
         font-weight: var(--grammar-weight-semibold) !important;
     }
+    /* @grammar-owner: Pagination */
     .starci-core-pagination[data-grammar-in-table-footer="true"] .starci-core-pagination-summary {
         color: var(--muted) !important;
         font-size: var(--grammar-text-xs) !important;
@@ -2992,6 +3018,7 @@
         border-radius: var(--grammar-radius-pill) !important;
         background: var(--default) !important;
     }
+    /* @grammar-owner: Skeleton */
     .starci-core-step-bar > .starci-core-skeleton { border-radius: inherit !important;
     }
     .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-bar { background: color-mix(in oklab, var(--foreground) 38%, var(--background)) !important;
@@ -3057,6 +3084,7 @@
             white-space: nowrap !important;
         }
     }
+    /* @grammar-owner: TopBar */
     .starci-core-top-bar {
         border-block-end: 1px solid var(--separator) !important;
         background: var(--surface) !important;
@@ -3069,9 +3097,11 @@
         text-overflow: ellipsis !important;
         white-space: nowrap !important;
     }
+    /* @grammar-owner: Badge */
     [data-component="Badge"][data-grammar-badge-host="top-bar-brand"] {
         white-space: nowrap !important;
     }
+    /* @grammar-owner: TopBar */
     .starci-core-top-bar-fit-item {
         white-space: nowrap !important;
     }
@@ -3083,6 +3113,7 @@
         background: var(--accent) !important;
         box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface) !important;
     }
+    /* @grammar-owner: Footer */
     .starci-core-footer {
         border-block-start: 1px solid var(--separator) !important;
         color: var(--foreground) !important;
@@ -3100,6 +3131,7 @@
         color: var(--muted) !important;
         font-size: var(--grammar-text-sm) !important;
     }
+    /* @grammar-owner: Avatar */
     .starci-core-avatar-letters {
         font-size: var(--_avatar-letters-size) !important;
         font-weight: var(--grammar-weight-semibold) !important;
@@ -3110,8 +3142,10 @@
         background: var(--_avatar-mark-plate) !important;
         color: var(--_avatar-mark-ink) !important;
     }
+    /* No plate, so a logo its owner draws in black (GitHub, OpenAI, X) takes the page's ink, never the ink meant for a plate. */
     .starci-core-avatar [data-grammar-avatar-mark]:has(> [data-grammar-avatar-logo="app"]) {
         background: transparent !important;
+        color: var(--foreground) !important;
     }
     .starci-core-avatar[data-grammar-avatar-tone="danger"] {
         outline: var(--grammar-ring-width) solid var(--danger) !important;
@@ -3129,6 +3163,7 @@
         color: var(--_avatar-channel-ink) !important;
         box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface) !important;
     }
+    /* @grammar-owner: PlainPressable */
     [data-component="PlainPressable"] {
         border: 0 !important;
         border-radius: var(--grammar-radius-item) !important;
@@ -3157,6 +3192,7 @@
     .starci-core-row-expander {
         color: var(--muted) !important;
     }
+    /* @grammar-owner: Spotlight */
     [data-component="Spotlight"] {
         border-radius: var(--grammar-radius-surface) !important;
     }
@@ -3170,6 +3206,7 @@
         outline: var(--grammar-ring-width) solid var(--accent) !important;
         outline-offset: var(--grammar-ring-width) !important;
     }
+    /* @grammar-owner: Avatar */
     .starci-core-avatar-status {
         border-radius: var(--grammar-radius-round) !important;
         background: var(--surface) !important;
@@ -3453,6 +3490,10 @@
         border-radius: var(--grammar-radius-round) !important;
         color: transparent !important;
     }
+    /* A tick fills its slot; inside the small box of a checkbox or a row's mark it is drawn heavier, so it stays as clear as the box. */
+    .starci-core-tick { flex: none; inline-size: var(--grammar-icon-control) !important; block-size: var(--grammar-icon-control) !important; }
+    [data-slot="checkbox-indicator"] > .starci-core-tick { inline-size: var(--grammar-icon-item) !important; block-size: var(--grammar-icon-item) !important; }
+    :is([data-slot="checkbox-indicator"], .starci-core-data-table-list-mark) path { stroke-width: 2.5 !important; }
     .starci-core-data-table-list-row[data-grammar-selected="true"] .starci-core-data-table-list-mark { border-color: var(--accent) !important; background: var(--accent) !important; color: var(--accent-foreground) !important;
     }
     .starci-core-data-table-list-select:has(input:focus-visible) .starci-core-data-table-list-mark { outline: 2px solid var(--focus) !important; outline-offset: 2px !important;
@@ -3546,6 +3587,7 @@
     .starci-core-drag-item[data-grammar-dashed="true"] {
         border-style: dashed !important;
     }
+    /* @grammar-owner: DescriptionList */
     .starci-core-description-list[data-grammar-description-divided="true"] .starci-core-description-pair + .starci-core-description-pair {
         border-block-start: var(--grammar-seam-width) solid var(--separator) !important;
     }
@@ -3634,19 +3676,26 @@
     }
     .starci-core-description-trend { font-size: var(--grammar-text-2xs) !important;
     }
-    .starci-core-description-meta[data-grammar-trend-tone="success"] { color: var(--success-soft-foreground) !important;
+    .starci-core-description-meta[data-grammar-trend-tone="success"] { color: var(--success) !important;
     }
-    .starci-core-description-meta[data-grammar-trend-tone="info"] { color: var(--info-soft-foreground) !important;
+    .starci-core-description-meta[data-grammar-trend-tone="info"] { color: var(--info) !important;
     }
-    .starci-core-description-meta[data-grammar-trend-tone="danger"] { color: var(--danger-soft-foreground) !important;
+    .starci-core-description-meta[data-grammar-trend-tone="danger"] { color: var(--danger) !important;
     }
     .starci-core-description-trend-line { line-height: 0 !important;
     }
+    /* @grammar-owner: ListBox */
     .starci-core-list-box-item:is([aria-selected="true"], [data-selected="true"]),
     .starci-core-list-box-item:is([aria-selected="true"], [data-selected="true"]):is(:hover, [data-hovered="true"]) {
         background: var(--accent-soft) !important;
         color: var(--accent-soft-foreground) !important;
     }
+    /* A locked choice fades, its reason does not; a choice that is locked ON is the value in force, so its words keep their ink and only its tick fades. */
+    .starci-core-list-box-item[data-disabled="true"]:is([data-selected="true"], :has([data-grammar-item-description])),
+    .starci-core-list-box-item[data-disabled="true"] [data-grammar-item-description],
+    .starci-core-list-box-item[data-disabled="true"][data-selected="true"] [data-grammar-item-label] { opacity: 1 !important; }
+    .starci-core-list-box-item[data-disabled="true"]:not([data-selected="true"]):has([data-grammar-item-description]) :is([data-grammar-item-label], [data-grammar-list-leading], [data-grammar-list-meta], [data-grammar-list-trailing]),
+    .starci-core-list-box-item[data-disabled="true"][data-selected="true"] > [data-slot="list-box-item-indicator"] { opacity: var(--disabled-opacity) !important; }
     .starci-core-list-box-item:not(:focus-visible):not([data-focus-visible="true"]) {
         outline: none !important;
         box-shadow: none !important;
@@ -3707,6 +3756,7 @@
         font-weight: var(--grammar-weight-regular) !important;
         line-height: var(--grammar-leading-sm) !important;
     }
+    /* @grammar-owner: Image */
     .starci-core-image {
         border-radius: var(--grammar-radius-surface) !important;
         background: var(--surface-secondary, transparent) !important;
@@ -3755,6 +3805,7 @@
     .starci-core-rating-item[data-grammar-rating-fill="half"] .starci-core-rating-glyph {
         fill: currentColor !important;
     }
+    /* @grammar-owner: Timeline */
     .starci-core-timeline-item:not(:last-child)::before {
         border-radius: var(--grammar-radius-pill) !important;
         background: var(--_quiet-mark, color-mix(in oklab, var(--muted) 70%, var(--border))) !important;
@@ -3793,6 +3844,7 @@
         color: var(--muted) !important;
         font-size: var(--grammar-type-caption-size) !important;
     }
+    /* @grammar-owner: Calendar */
     .starci-core-calendar-day[data-unavailable="true"] {
         text-decoration-line: line-through !important;
     }
@@ -3807,6 +3859,7 @@
         border-radius: var(--grammar-radius-item) !important;
     }
     @media (forced-colors: active) {
+        /* @grammar-owner: Link, Pagination, ListBox */
         .starci-core-link[data-grammar-current="true"],
         .starci-core-pagination-page[data-grammar-current="true"],
         .starci-core-step[data-grammar-current="true"] .starci-core-step-marker,

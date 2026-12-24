@@ -1,5 +1,5 @@
 // The harness release train with no human step (core/release/promote.ts, .github/workflows/promote.yml): dev's green tip gets the release check, its
-// records as the release record and release push's judgements before main is pushed; a red check pushes nothing; a dev that moved waits for its newer run;
+// records as the release record and the push gate's judgements before main is pushed; a red check pushes nothing; a dev that moved waits for its newer run;
 // a main dev lacks is brought back first; a dev holding only check records releases nothing. Dry until --execute.
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
@@ -54,19 +54,19 @@ const fakeDeps = (shape: Shape): { readonly deps: PromoteDeps; readonly log: str
             return Promise.resolve({ remote, main: MAIN, dev: DEV, kind: "merge", missing: [], pushed: RECORD, dryRun: false })
         },
         push: () => {
-            log.push("release push")
+            log.push("push main")
             return Promise.resolve({ message: `pushed 4 commit(s) to origin/main (${RECORD.slice(0, 9)})` })
         },
     }
     return { deps, log }
 }
 
-void test("a green dev tip ahead of main is checked, its records committed as the release record, then main is pushed by release push's judgements", async () => {
+void test("a green dev tip ahead of main is checked, its records committed as the release record, then main is pushed by the push gate's judgements", async () => {
     const { deps, log } = fakeDeps({})
     const done = await promote({ root: "/r", sha: DEV, execute: true }, deps)
     assert.equal(done.state, "promoted")
     assert.equal(done.pushed, RECORD)
-    assert.deepEqual(log, ["check --release", "add --all -- .cache", `commit ${releaseRecordMessage(DEV)}`, "release push"])
+    assert.deepEqual(log, ["check --release", "add --all -- .cache", `commit ${releaseRecordMessage(DEV)}`, "push main"])
 })
 
 void test("a red release check commits and pushes nothing, and names the failure to fix", async () => {
@@ -79,7 +79,7 @@ void test("a release check that wrote no record pushes the dev tip itself", asyn
     const { deps, log } = fakeDeps({ records: false })
     const done = await promote({ root: "/r", sha: DEV, execute: true }, deps)
     assert.equal(done.pushed, DEV)
-    assert.deepEqual(log, ["check --release", "add --all -- .cache", "release push"])
+    assert.deepEqual(log, ["check --release", "add --all -- .cache", "push main"])
 })
 
 void test("a dev that moved past the green commit releases nothing: the run of its newer tip does", async () => {

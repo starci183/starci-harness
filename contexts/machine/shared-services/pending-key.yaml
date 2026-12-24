@@ -1,0 +1,6 @@
+ask: May an opt-in land before its key is sealed?
+rows:
+  - { when: "the opt-in or grant source is `required: false` and the member has no envelope", then: "it renders without the key; `STACKS_SEALED_MEMBER_PENDING`, a warning" }
+  - { when: "a plain grant source omits `required`, or it is `required: true`", then: "`STACKS_DEPLOY_CONFIG_INVALID`" }
+  - { when: "a required source in an environment pending its cutover (`project/cutover/cutover-pending`)", then: "`STACKS_SEALED_MEMBER_MISSING`, report only, for that environment alone" }
+held: [STACKS_SEALED_MEMBER_PENDING]

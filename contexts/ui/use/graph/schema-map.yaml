@@ -1,0 +1,3 @@
+ask: What draws the object types of an app and their relations?
+answer: '`SchemaMap`: `entities` with their fields, `relations` whose `source` holds the field that points at the `target`, and `moreLabel(n)` for a long entity.'
+held: [types]

@@ -1,0 +1,5 @@
+ask: How is one picture uploaded?
+answer: '`FileDropzone image={{ src, alt, progress, onRetry, labels }}` from `@starci/grammar/common`: the app uploads, gives its object URL as `src` while it runs,
+  `progress`, and `errorMessage` with `image.onRetry` on failure; "Remove" goes in the same `Cluster`. Without `image` it is only for a file sent with its form''s
+  submit.'
+held: [types]

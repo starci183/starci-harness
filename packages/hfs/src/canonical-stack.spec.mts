@@ -1,4 +1,4 @@
-// The stack and release surface: `--sha` names the commit of `stack render|deploy` and `release gate`, the dry run of `stack prepare` is the
+// The stack and release surface: `--sha` names the commit of `stack render|deploy` and `check --release`, the dry run of `stack prepare` is the
 // read-only check of the manager (`--execute` is the effect), every stack effect names its environment with `--env`, and the release gate adds
 // the Sonar step by itself when the app declares services.sonar.
 import test from 'node:test';
@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ACTIONS, FLAGS, READ_ONLY, stackMain } from '../stack/cli.mjs';
-import { RELEASE_FLAGS, releaseMain } from '../release/index.mjs';
+import { RELEASE_CHECK_FLAGS, releaseCheckMain } from '../release/index.mjs';
 import { doctorHost, prepareHost } from '../stack/prepare.mjs';
 import type { DeployConfig } from '../stack/config.mjs';
 import type { StackContext } from '../stack/context.mjs';
@@ -119,14 +119,14 @@ test('prepare --execute creates the missing volume', async () => {
   assert.ok(!('services' in result.data!));
 });
 
-test('release gate takes --sha; --source and --sonar are unknown flags', async (t) => {
-  const gate = RELEASE_FLAGS.gate!;
+test('check --release takes --sha; --source and --sonar are unknown flags', async (t) => {
+  const gate = RELEASE_CHECK_FLAGS;
   assert.ok(gate.value.includes('--sha'));
   assert.ok(!gate.value.includes('--source'));
   assert.ok(!gate.boolean.includes('--sonar'));
   for (const [flag, value] of [['--sha', 'HEAD'], ['--source', 'HEAD'], ['--sonar', undefined]] as [string, string | undefined][]) {
     let err = '';
-    const code = await releaseMain(['gate', flag, ...(value ? [value] : [])], { cwd: app(t), stdout: () => {}, stderr: (text) => { err += text; } });
+    const code = await releaseCheckMain([flag, ...(value ? [value] : [])], { cwd: app(t), stdout: () => {}, stderr: (text) => { err += text; } });
     assert.equal(code, 2, flag);
     if (flag === '--sha') assert.doesNotMatch(err, /unknown flag/);
     else assert.match(err, new RegExp(`unknown flag ${flag}`));

@@ -1,0 +1,4 @@
+ask: What if a region has a second candidate for the primary?
+answer: It falls to `border`, in a view as in a region; peers of equal consequence get no primary at all. A destination in text is a `Link`, never a button.
+held: [review]
+see: [ui/structure/action/primary-count, ui/structure/accent/budget, ui/structure/action/link-or-button]

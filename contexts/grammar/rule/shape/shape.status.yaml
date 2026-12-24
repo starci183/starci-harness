@@ -1,0 +1,6 @@
+ask: What stands in a region whose data is not there?
+answer: >-
+  The one status view of the product, in the region's place and inside the unchanged surface, for loading, forbidden, failed and empty. A signed-out reader never reaches a region;
+  the session gate sends them away first.
+held: [review]
+see: [ui/state/read-states, empty-state.choose.cause]

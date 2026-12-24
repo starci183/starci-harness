@@ -1,0 +1,4 @@
+ask: "May the owner's workstation run CI jobs?"
+answer: >-
+  Only while no server does: a runner in a WSL2 Linux with Docker, registered by hand in a folder of its own, its release checked against the
+  published sha256. It is away whenever that Linux sleeps.

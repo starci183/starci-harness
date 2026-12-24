@@ -213,7 +213,7 @@ export const secretPatternHits = (file: string | null | undefined, text: string)
 /** A SCREAMING_SNAKE name (two segments at least): a public code in source, a key name in the stack declaration. */
 const KEY_NAME_VALUE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/;
 /** The stack declaration names secrets (GitHub secret names, sealed keys) and never holds one: its values sit in sealed members and GitHub. */
-const STACK_DECLARATION_FILE = /(?:^|[\/])\.starcistacks[\/]application-stacks\.yaml$/;
+const STACK_DECLARATION_FILE = /(?:^|[/])\.starcistacks[/]application-stacks\.yaml$/;
 
 /**
  * The source judgement also admits public SCREAMING_SNAKE codes, and the stack declaration the key names it assigns (`pushSecret: {password: REGISTRY_TOKEN}`);
@@ -224,8 +224,9 @@ export const secretHits = (file: string | null | undefined, text: string): strin
   .filter(({ rule, value }) => !(rule.name === 'assigned-secret' && STACK_DECLARATION_FILE.test(file ?? '') && KEY_NAME_VALUE.test(value)))
   .map(({ rule }) => rule.name);
 
-const BADGE_BEGIN = '<!-- >>> starci app sync (managed block; do not edit) >>> -->';
-const BADGE_END = '<!-- <<< starci app sync <<< -->';
+/** The markers of the managed badge block of README.md. */
+export const README_BLOCK_BEGIN = '<!-- >>> starci managed block >>> -->';
+export const README_BLOCK_END = '<!-- <<< starci managed block <<< -->';
 
 /** Provider-shaped credentials remain refused even where the keyword heuristic admits public badge tokens. */
 function blankBadgeValue(value: string): string {
@@ -272,10 +273,10 @@ function badgeHosts(manifestText: string | undefined): Set<string> {
 
 /** Only token query values in managed Markdown badge images on declared hosts are blanked; links and other parameters remain scanned. */
 function readmeBadgeText(text: string, manifestText: string | undefined): string {
-  const begin = text.indexOf(BADGE_BEGIN), end = text.indexOf(BADGE_END, begin + BADGE_BEGIN.length);
+  const begin = text.indexOf(README_BLOCK_BEGIN), end = text.indexOf(README_BLOCK_END, begin + README_BLOCK_BEGIN.length);
   if (begin < 0 || end < 0) return text;
   const hosts = badgeHosts(manifestText);
-  const start = begin + BADGE_BEGIN.length;
+  const start = begin + README_BLOCK_BEGIN.length;
   const block = text.slice(start, end).replace(/!\[[^\]\n]*\]\((https?:\/\/[^\s)]+)\)/g, (image: string, address: string) => {
     let url: URL;
     try { url = new URL(address); } catch { return image; }

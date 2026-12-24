@@ -1,0 +1,5 @@
+ask: Which tokens are public?
+answer: >-
+  The closed list `GRAMMAR_THEME_CONTRACT` in `src/common/themeContract.ts`, with the kind, the meaning and the default of each. A family gives other defaults for the same names,
+  never another name.
+held: ["check:brand-contract"]

@@ -1,7 +1,7 @@
 import { Refusal } from "../../shared/errors.js"
 
 /**
- * The Cloudflare side of `starci vps domain` and `vps cloudflare`: the owner's API token (sealed, ops/vps.yaml `inventory.cloudflare`)
+ * The Cloudflare side of `starci vps domain` and `vps cloudflare`: the owner's API token (sealed, infra/vps/policy.yaml `inventory.cloudflare`)
  * talks to the v4 API for the zone of `ingress.domain` and the owner's account. Planning is pure (`ingressWith`, `dnsAction`); the
  * http seam is injectable so the specs never reach the network. The token is a bearer header of the request alone: never in a
  * URL, a line or an error (a refusal carries the API's own error codes and messages).

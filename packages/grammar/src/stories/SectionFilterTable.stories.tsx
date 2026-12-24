@@ -296,3 +296,88 @@ export const LedgerStates: Story = {
     </Matrix>
   ),
 };
+
+/* ---------- a section with a filter row over a flat table ---------- */
+
+type Invoice = G.DataTableRow & { readonly code: string; readonly customer: string; readonly status: 'Paid' | 'Pending' | 'Overdue'; readonly amount: string };
+
+const INVOICES: readonly Invoice[] = [
+  { id: 'i1', code: 'HD-2041', customer: 'Nguyen Thi Lan', status: 'Paid', amount: '1,250,000' },
+  { id: 'i2', code: 'HD-2042', customer: 'Tran Van Minh', status: 'Pending', amount: '3,400,000' },
+  { id: 'i3', code: 'HD-2043', customer: 'Le Hoang Anh', status: 'Paid', amount: '780,000' },
+  { id: 'i4', code: 'HD-2044', customer: 'Pham Quoc Bao', status: 'Overdue', amount: '5,900,000' },
+  { id: 'i5', code: 'HD-2045', customer: 'Vo Thanh Tam', status: 'Paid', amount: '420,000' },
+  { id: 'i6', code: 'HD-2046', customer: 'Dang Thu Ha', status: 'Pending', amount: '2,150,000' },
+  { id: 'i7', code: 'HD-2047', customer: 'Bui Gia Han', status: 'Paid', amount: '960,000' },
+  { id: 'i8', code: 'HD-2048', customer: 'Do Ngoc Mai', status: 'Overdue', amount: '1,800,000' },
+];
+
+const INVOICE_TONE = { Paid: 'success', Pending: 'warning', Overdue: 'danger' } as const;
+
+const invoiceColumns: readonly G.DataTableColumn<Invoice>[] = [
+  { id: 'code', label: 'Invoice', isRowHeader: true, width: 'fit' },
+  { id: 'customer', label: 'Customer', truncate: true },
+  { id: 'status', label: 'Status', width: 'fit' },
+  { id: 'amount', label: 'Amount (VND)', isNumeric: true, align: 'end', width: 'fit' },
+];
+
+const invoiceCell = (row: Invoice, columnId: string) => {
+  if (columnId === 'status') return <G.Badge tone={INVOICE_TONE[row.status]} isDot>{row.status}</G.Badge>;
+  return columnId === 'code' ? row.code : columnId === 'customer' ? row.customer : row.amount;
+};
+
+const MONTHS: readonly G.ListOption[] = [
+  { id: 'nov', label: 'November 2026' },
+  { id: 'oct', label: 'October 2026' },
+  { id: 'sep', label: 'September 2026' },
+];
+
+const InvoiceSection = () => {
+  const [tab, setTab] = useState('all');
+  const [month, setMonth] = useState<string | null>('nov');
+  const shown = INVOICES.filter((row) => tab === 'all' || row.status.toLowerCase() === tab);
+  const countOf = (status: Invoice['status']) => INVOICES.filter((row) => row.status === status).length;
+  return (
+    <G.Section
+      title="Invoices"
+      count={42}
+      fact="VND"
+      action={<G.Button variant="border" onPress={noop}>Export</G.Button>}
+      caption="Amounts include 10% VAT. Updated at 10:00."
+      filter={(
+        <>
+          <G.Tabs
+            label="Invoice status"
+            kind="filter"
+            selectedKey={tab}
+            onSelect={setTab}
+            items={[
+              { id: 'all', label: 'All', count: INVOICES.length },
+              { id: 'paid', label: 'Paid', count: countOf('Paid') },
+              { id: 'pending', label: 'Pending', count: countOf('Pending') },
+              { id: 'overdue', label: 'Overdue', count: countOf('Overdue'), isAttention: true },
+            ]}
+          />
+          <G.SearchField label="Search invoices" isLabelHidden placeholder="Search invoices" clearLabel="Clear search" />
+          <G.Select label="Month" isLabelHidden prefix="Month:" appearance="compact" options={MONTHS} value={month} onValueChange={setMonth} />
+        </>
+      )}
+    >
+      <G.DataTable<Invoice>
+        label="Invoices"
+        columns={invoiceColumns}
+        rows={shown}
+        renderCell={invoiceCell}
+        emptyContent={<G.EmptyNotice message="No invoice matches." />}
+        footer={<G.Pagination label="Invoice pages" page={1} pageCount={6} onPageChange={noop} previousLabel="Previous" nextLabel="Next" pageLabel={(page) => `Page ${page}`} summary="1-8 of 42" />}
+      />
+    </G.Section>
+  );
+};
+
+/** A section head with its count, fact and one action, a filter row (tabs with counts, a search, a select with a prefix), a flat table and its pager under the last row. */
+export const SectionFilterTable: Story = {
+  render: () => <InvoiceSection />,
+};
+
+SectionFilterTable.parameters = { ...{ layout: 'padded' }, ...SectionFilterTable.parameters };

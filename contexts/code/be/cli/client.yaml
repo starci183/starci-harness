@@ -1,0 +1,7 @@
+ask: What is a command line that a user installs?
+answer: >-
+  An app of kind `client-cli` in `hfs.json`, `{ "name", "kind": "client-cli", "package", "bin" }`, with `client-cli` in `sides.be.kinds`. It is a
+  client of a server app: its commands call it through an integration client and compose platform capabilities only. It boots as `code/be/cli/boot` says.
+why: What reaches a user's machine must hold nothing of the server, and the ops commands cannot ride along in its package.
+see: [code/be/infra/integration, code/be/infra/http]
+held: [R397, R45]

@@ -1,0 +1,11 @@
+ask: How does a door accept an API key?
+answer: "With `@Credential({ kind: \"api-key\" })`. `ApiKeyVerifier` of `@starci/auth` reads `Authorization: Bearer <prefix><keyId>.<secret>`, looks
+  the id up through the app's `ApiKeyStore`, compares the hash of the secret in constant time and refuses a revoked or expired key."
+rows:
+  - { when: a key is made, then: "`issueApiKey` or `registerApiKey`; only the hash is stored" }
+  - when: what the key may do
+    then: the app's `CredentialAuthenticator` judges the workspace, the holder and the scopes of the record
+  - when: it is refused
+    then: the codes `PASSPORT_API_KEY_REJECTED` (401), `_MALFORMED` (400) or `_RECORD_INVALID` (500); the reason never leaves the server
+held: [ "review: specs hold the strategy" ]
+see: [ code/be/transport/rest-caller ]

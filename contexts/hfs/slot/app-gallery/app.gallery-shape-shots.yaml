@@ -1,0 +1,10 @@
+ask: What does slot app.gallery-shape-shots hold?
+data:
+  order: 420
+  profiles: [app]
+  path: "gallery/shapes/**/*.png"
+  presence: optional
+  tracked: ignored
+  tier: none
+  tests: none
+  rules: []

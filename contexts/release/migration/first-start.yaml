@@ -1,0 +1,4 @@
+ask: "What does the first deploy of a unit do with its empty database?"
+answer: >-
+  It starts the database alone, proves it empty, runs every migration, gives the app's role its sealed password, and only then starts the services.
+held: ["STACK_FIRST_START_NOT_EMPTY: it holds something and no release was accepted", "STACK_DEPLOY_DB_FOREIGN_CHAIN: its history is not this app's"]

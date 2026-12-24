@@ -1,0 +1,14 @@
+ask: Which component carries which kind of content?
+rows:
+- {when: it names a page or a section, then: '`Heading`, at the level the outline needs'}
+- {when: 'it explains, or states a neutral fact', then: '`Text role="body"`, no state'}
+- when: it names a literal (an identifier, a path, a hash, a command)
+  then: '`Text role="code"` on its own line, `Code` inside a sentence, `CodeBlock` for a block'
+- {when: it tails a live log, then: '`Terminal`'}
+- {when: it reports an outcome that authority settled, then: '`Badge`, `StatusDot` or another owner of a state'}
+- when: it reports a verified measurement from 0 to 100
+  then: '`Progress` or `Meter` with its label and value; in a dense row the `Meter` is `size="sm"`'
+- {when: it is the principal figure of an overview cell, then: '`Text role="figure"`'}
+- when: it feels important but has none of these jobs
+  then: name its job in the spec first; a text takes a type role (`grammar/rule/type/type.role`), never a type utility
+held: ['starci-grammar/no-raw-type-size: a raw type size', review]

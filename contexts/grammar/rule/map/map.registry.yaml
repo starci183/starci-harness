@@ -1,0 +1,6 @@
+ask: What may a family publish beside the components of Common?
+answer: >-
+  Components of its own under names Common does not use, each with a role and lint coverage. It replaces `GrammarRoot` alone, and it keeps each lint rule of
+  the UI or departs from it by `grammar/rule/contract/contract.departure`.
+held: [review]
+see: [grammar/rule/map/map.scope]

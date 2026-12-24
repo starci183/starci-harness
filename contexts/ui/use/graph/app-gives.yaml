@@ -1,0 +1,4 @@
+ask: What does the graph ext leave to the app?
+answer: 'Icons, routes and every word: the states, the labels of the controls, the legend. It has no default language. Its libraries (`@xyflow/react`, `elkjs`, `d3-force`)
+  are optional peers the app installs and never imports.'
+held: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]

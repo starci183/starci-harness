@@ -1,0 +1,10 @@
+ask: What does slot be.root-e2e hold?
+data:
+  order: 960
+  profiles: [be]
+  path: "e2e/"
+  presence: forbidden
+  tracked: external
+  tier: none
+  tests: none
+  goesTo: "src/tests/e2e/ for specs; operational probes move to scripts/ or are deleted"

@@ -1,0 +1,6 @@
+ask: What does stack standby do?
+answer: >-
+  With `--renamed-from` it acts on `renamedFrom.stack`, its releases base, lock and journal. It stops the writers (services without a named volume), then the stores, then sets `traefik.enable=false` on labelled services, recording modes,
+  replicas, roles and router labels first (a global service is held by an impossible constraint); refused when nothing runs
+  (`STACK_STANDBY_ALREADY`). `stack resume` reads the newest record: stores until healthy, writers, routes (`STACK_RESUME_NO_STANDBY`).
+held: ['packages/hfs/stack/standby.mts']

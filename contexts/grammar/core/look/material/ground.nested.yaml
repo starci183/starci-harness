@@ -1,0 +1,4 @@
+ask: What ground does a box inside a surface take?
+rows:
+  - { when: "an `Inset`, a `Quote` or a `ReplyStrip` inside a card message, which is grey itself", then: "`--surface`" }
+  - { when: "a card in a dialog, a drawer or a popover; an `Inset` or a `Quote` anywhere else", then: "`--surface-secondary`, with no shadow" }

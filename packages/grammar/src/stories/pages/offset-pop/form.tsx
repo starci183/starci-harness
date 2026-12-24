@@ -1,23 +1,28 @@
 import { useState } from 'react';
-import { Button, Form, Input, Page, Stack, Text } from '../../../common/index.js';
+import { Button, Form, Heading, Input, Journey, RadioGroup, Stack } from '../../../offset-pop/index.js';
+import { Job } from './job.js';
 
-const steps = [
-  { id: 'name', title: 'Bạn tên gì?', hint: 'Tên này hiện trên bảng xếp hạng.' },
-  { id: 'goal', title: 'Mỗi ngày học bao nhiêu phút?', hint: 'Đổi lại lúc nào cũng được.' },
-];
+const steps = [{ id: 'goal', label: 'Làm quen' }, { id: 'name', label: 'Làm quen' }];
+
 export const FormPage = () => {
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const step = steps[index] ?? { id: 'name', title: '', hint: '' };
+  const [stepId, setStepId] = useState('goal');
+  const [goal, setGoal] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const isGoal = stepId === 'goal';
   return (
-    <Page measure="narrow" header={{ title: step.title }}>
-      <Form label={step.title} onSubmit={() => { setIndex((now) => Math.min(now + 1, steps.length - 1)); }}>
+    <Job
+      label="Làm quen"
+      progress={<Journey kind="strip" label="Các câu làm quen" steps={steps} currentStepId={stepId} labels={{ position: 'Câu {current} trên {total}', current: 'đang hỏi', complete: 'xong', upcoming: 'chưa tới' }} />}
+      foot={<Button type="submit" form="hello" variant="primary" size="lg" width="fill" isDisabled={isGoal ? goal === null : name === ''}>Tiếp tục</Button>}
+    >
+      <Heading level={1} scale="display">{isGoal ? 'Mỗi ngày học bao lâu?' : 'Mình gọi bạn là gì?'}</Heading>
+      <Form id="hello" label="Làm quen" onSubmit={() => { setStepId('name'); }}>
         <Stack gap="row">
-          <Input key={step.id} id={step.id} name={step.id} label={step.title} isLabelHidden description={step.hint} value={answers[step.id] ?? ''} onValueChange={(value) => { setAnswers({ ...answers, [step.id]: value }); }} isRequired />
-          <Button type="submit" variant="primary" size="lg" width="fill-narrow">Tiếp tục</Button>
-          <Text tone="muted">{`Bước ${String(index + 1)} trên ${String(steps.length)}`}</Text>
+          {isGoal
+            ? <RadioGroup label="Mỗi ngày học bao lâu?" isLabelHidden value={goal} onValueChange={setGoal} options={[{ value: '5', label: '5 phút' }, { value: '10', label: '10 phút' }, { value: '20', label: '20 phút' }]} />
+            : <Input id="name" name="name" label="Tên của bạn" value={name} onValueChange={setName} autoComplete="given-name" isRequired />}
         </Stack>
       </Form>
-    </Page>
+    </Job>
   );
 };

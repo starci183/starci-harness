@@ -1,0 +1,8 @@
+ask: "Which words of the system may a business app show its reader?"
+answer: >-
+  A business app speaks of the business (what happened, to whom, what to do next), never of the system: no raw code, engine text, internal id or
+  jargon outside a folded technical detail.
+data:
+  role: card
+  measure: { kind: source, check: "review:media/screen-record/lenses" }
+  owner: ui/words/business-first

@@ -1,0 +1,5 @@
+ask: How does a `DataTable` look?
+answer: >-
+  A `--surface-secondary` tray holding the muted header and a white body at the item corner, on every ground; empty or failed, it keeps the white
+  body.
+see: [list-table.choose.role]

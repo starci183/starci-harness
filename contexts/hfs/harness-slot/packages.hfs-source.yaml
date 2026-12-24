@@ -1,0 +1,10 @@
+ask: What does harness slot packages.hfs-source hold?
+data:
+  order: 590
+  path:
+    - "packages/hfs/{audit,cache,ci,coverage,data,db,desktop,emit,lint,managed,release,scaffold,scripts,stack,uiaudit}/**/*.{mts,cts}"
+    - packages/hfs/src/main.mts
+    - packages/hfs/vendor-types.d.mts
+  presence: optional
+  holds: the TypeScript source of @starci/hfs, one folder per app verb area beside runtime/, compiled in place to .mjs (.cjs from a .cts, a --require preload) at the paths it ships and is imported by (the emitted JavaScript and declarations are ignored); vendor-types.d.mts types the one dependency that ships none
+  rule: every package is TypeScript; hfs keeps its published paths, so its source is not under src/

@@ -1,0 +1,17 @@
+id: h12
+grammar: core
+size: part
+reader: An annoyed learner who wants to go back to the lesson.
+leads: Saying what is wrong; the picture helps.
+parts:
+  - { id: words, must: "What went wrong, in their own words", use: [Textarea] }
+  - { id: picture, must: "Add a picture by drop, press or paste, see it and take it out", use: [FileDropzone, FileButton, Textarea] }
+  - { id: send, must: "Send", use: [Button, Form] }
+wrong:
+  - Asking which lesson, browser or page, which the site already knows (extra part)
+  - The picture made required (fails picture)
+  - Input for a text of several sentences (fails words)
+  - A list of kinds of bug to choose from first (extra part)
+decide:
+  - Is it said which files are taken?
+  - Can it be sent with words only?

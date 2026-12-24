@@ -1,0 +1,3 @@
+ask: How does the scene in a ScrollStage know its step?
+answer: "The stage reports it: `onStepChange` gives the step and `onReducedMotionChange` tells the scene to draw every step's content at once. A
+  `LayerStack` in it takes its `spread` and `activeId` from that step."

@@ -1,0 +1,5 @@
+ask: How do the db rules judge a baseline reset?
+answer: >-
+  A finding on a source equal to its base file is that file's known item (R431, R259); a `*_contract_*` source keeps its contract proofs, the
+  previous release's included; a branch source and any line outside a source are judged in full.
+held: ['packages/hfs/runtime/scripts/hfs/rules/database-reset.mts']

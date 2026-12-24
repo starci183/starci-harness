@@ -1,0 +1,6 @@
+ask: "How does a style know what a PaneSection stands in?"
+answer: "A PaneSection stamps the state of its host on itself."
+data:
+  role: pane-grid
+  measure: { kind: attr, select: '[data-component="PaneSection"][data-grammar-pane-host]', metric: data-component, op: "=", value: PaneSection }
+  owner: grammar/rule/host/host.owner

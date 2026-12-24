@@ -1,0 +1,4 @@
+ask: Does any check refuse code whose screen has no approved drawing?
+answer: >-
+  No: nothing in the app check couples a screen's code change to a canvas page, and the UI audit is a local helper. The concept rules and the
+  final review are what a UI change answers to.

@@ -1,7 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { ScaffoldError } from "./service.mjs"
-import { byCodeUnit } from "../report/order.mjs"
+import { byCodeUnit } from "../lint/order.mjs"
 
 /** One barrel export a generator registers: the names exported from `source` in `file`, placed before `beforeSource` when present. */
 interface Registration {
@@ -20,7 +20,7 @@ const QUEUE_CORRELATION: readonly Registration[] = [
 ]
 
 const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.freeze({
-  // The entity base a generated table entity extends (BE-PERSISTENCE-3),; AbstractEntity stays file-local until an
+  // The entity base a generated table entity extends (contexts/code/be/persistence/base-entity.yaml); AbstractEntity stays file-local until an
   // app's own composite-key entity imports it.
   "entity-base": [
     {

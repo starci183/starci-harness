@@ -1,0 +1,3 @@
+ask: Which tone does a measurement take beside the commit?
+answer: '`tone="foreground"` on `Meter` or `Progress` (a quota beside an upload), so it spends no accent.'
+held: [ui/structure/accent/budget]

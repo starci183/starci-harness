@@ -1,0 +1,18 @@
+ask: How does an integration or e2e spec get its world?
+answer: Only from `useTestWorld` of `src/tests/world/use-test-world`, with `src/tests/world/test-world.config.ts` as the declaration. Anywhere else
+  under `src/tests/`, a boot helper, `Test.createTestingModule`, an import of AppModule, `NestFactory`, a container, a docker client or `.listen(` is
+  a world of its own and refused.
+rows:
+  - { when: integration, then: "`useTestWorld({ modules })`: real infrastructure, no door of ours" }
+  - when: e2e
+    then: "`useTestWorld({ apps })`: the real apps, driven only through their outer doors, a package seeded through the deploy door"
+why: A module put together by hand can pass while the app cannot start.
+held:
+  [
+    "test-topology: R47, BE_TEST_TOPOLOGY and BE_SPEC_WORLD_MISSING",
+    "tests-infra-only-in-world: R47",
+    "test-world-shape: R47",
+    "e2e-uses-production-transport: R48",
+    "no-wiring-in-flow-spec: R48"
+  ]
+see: [ code/shared/test/integration-or-e2e, code/be/test/fake ]

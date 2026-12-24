@@ -48,7 +48,7 @@ export const Alert: Story = {
 };
 
 /**
- * Alert actions in the banner's tone (0.55.1, owner 2026-11-23): several EQUAL actions (`actions`) are tinted buttons and none is primary; one action and a second
+ * Alert actions in the banner's tone (0.55.1): several EQUAL actions (`actions`) are tinted buttons and none is primary; one action and a second
  * decision take the same tint; a destructive action stays `danger`. Switch the theme to see the dark pair: the tint is a film of the banner's ink, so it holds there too.
  */
 export const AlertActionsInTone: Story = {

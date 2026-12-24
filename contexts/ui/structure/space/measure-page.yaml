@@ -1,0 +1,14 @@
+ask: How is the spacing of a running page measured?
+do:
+  - "Before the mend and again after it, in `packages/grammar` of a harness checkout whose packages are installed: `node scripts/audit-gap.mts <url>... --viewport 390x844`, then
+    without `--viewport` for 1440x900."
+  - "A page behind a sign-in takes `--storage-state <file>`, the session file of the gallery (`gallery/.session/`). Look at the page with that session first: one that has
+    run out measures the sign-in page and says nothing."
+  - "Many pages: `--urls-file <file>`. A page that never falls silent: `--wait <ms>`. The report as a file: `--json <file>`. Playwright's own browser is not on this computer:
+    `--browser <path>` of an installed Chrome."
+  - "Read each violation, the inner gap and the outer one it reaches, with both selectors. Exit 1 says there is one, or that the browser did not start; 2 that a page did not
+    load."
+  - "Mend the outermost box that is wrong and measure again: the violations are gone and no new one stands there."
+why: An eye sees that something is off, not which of two gaps it is.
+held: [packages/grammar/scripts/audit-gap.mts]
+see: [ui/structure/space/nested-gap, ui/structure/space/space.choose.gap]

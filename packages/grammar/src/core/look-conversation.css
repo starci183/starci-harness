@@ -2,7 +2,7 @@
 @layer starci-grammar-lock-core {
     /* @grammar-owner: MessageBubble */
     /*
-     * THE CONVERSATION OF CORE (owner 2026-12-22, HeroUI's chat): the reader's own message is the one bubble, a soft neutral fill at the end side, one corner on every side and no
+     * THE CONVERSATION OF CORE (HeroUI's chat): the reader's own message is the one bubble, a soft neutral fill at the end side, one corner on every side and no
      * avatar; everyone else's message is plain words beside their avatar, no fill, no edge, as wide as the thread. Colour is left for what needs the reader.
      */
         .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-skeleton="true"][data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body {
@@ -24,7 +24,11 @@
         line-height: var(--grammar-leading-relaxed) !important;
     }
 
-    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body :is(code, kbd, [data-component="Badge"][data-tone="neutral"]) { background: var(--surface) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body :is(code, kbd, [data-grammar-none][data-grammar-none]) { background: var(--surface) !important; }
+    /* @grammar-owner: Badge */
+
+    .grammar-common-root[data-grammar-family="core"] [data-component="Badge"][data-tone="neutral"][data-grammar-bubble-body="outgoing"][data-grammar-bubble-body="outgoing"][data-grammar-bubble-body="outgoing"] { background: var(--surface) !important; }
+    /* @grammar-owner: MessageBubble */
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] > .starci-core-message-bubble-avatar { display: none !important; }
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="incoming"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-body {
@@ -47,36 +51,60 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame-thread-content > .starci-core-message-bubble:is([data-grammar-bubble-group="single"], [data-grammar-bubble-group="first"]):not(:first-child) { margin-block-start: var(--grammar-section-gap) !important; }
 
     /* A card in the conversation is one soft fill; the hairlines inside are mixed from the ink so they show on it. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-content="card"] :is(.starci-core-message-bubble-body, .starci-core-card-keyboard) {
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-body {
         --separator: color-mix(in oklab, var(--foreground) 10%, transparent);
         --muted: color-mix(in oklab, var(--foreground) 65%, var(--surface));
 
         background-color: var(--default) !important;
     }
+    /* @grammar-owner: CardKeyboard */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-in-bubble][data-grammar-bubble-card="true"] {
+        --separator: color-mix(in oklab, var(--foreground) 10%, transparent);
+        --muted: color-mix(in oklab, var(--foreground) 65%, var(--surface));
+
+        background-color: var(--default) !important;
+    }
+    /* @grammar-owner: MessageBubble */
 
     /* Parts that stood out on a white face by a grey fill are white on the grey one. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble:is([data-grammar-bubble-side="incoming"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body :is(code, kbd, .starci-core-inset, .starci-core-quote:not([data-grammar-on-accent]), .starci-core-reply-strip:not([data-grammar-on-accent])) {
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble:is([data-grammar-bubble-side="incoming"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body :is(code, kbd, [data-grammar-none][data-grammar-none]) {
+        background: var(--surface) !important;
+    }
+    /* @grammar-owner: Inset */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-inset:is([data-grammar-bubble-body="incoming"], [data-grammar-bubble-card="true"])[data-grammar-bubble-body][data-grammar-bubble-body][data-grammar-bubble-body] {
+        background: var(--surface) !important;
+    }
+    /* @grammar-owner: Quote */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-quote:not([data-grammar-on-accent]):is([data-grammar-bubble-body="incoming"], [data-grammar-bubble-card="true"])[data-grammar-bubble-body][data-grammar-bubble-body] {
+        background: var(--surface) !important;
+    }
+    /* @grammar-owner: ReplyStrip */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-reply-strip:not([data-grammar-on-accent]):is([data-grammar-bubble-body="incoming"], [data-grammar-bubble-card="true"])[data-grammar-bubble-body][data-grammar-bubble-body] {
         background: var(--surface) !important;
     }
 
-    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble:is([data-grammar-bubble-side="incoming"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body button.starci-core-reply-strip:not([data-grammar-on-accent]):hover {
+    .grammar-common-root[data-grammar-family="core"] button.starci-core-reply-strip:not([data-grammar-on-accent]):is([data-grammar-bubble-body="incoming"], [data-grammar-bubble-card="true"])[data-grammar-bubble-body][data-grammar-bubble-body]:hover {
         background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important;
     }
 
     /* A loading line must still read on the soft fill. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-skeleton="true"][data-grammar-bubble-side="incoming"] .starci-core-skeleton {
+    /* @grammar-owner: Skeleton */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-skeleton[data-grammar-bubble-bone="incoming"][data-grammar-bubble-bone="incoming"][data-grammar-bubble-bone="incoming"] {
         background-color: color-mix(in oklab, var(--foreground) 8%, transparent) !important;
     }
+    /* @grammar-owner: MessageBubble */
 
     @media (forced-colors: none) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble:is([data-grammar-bubble-side="incoming"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body {
             border: 0 !important;
         }
+        /* @grammar-owner: CardKeyboard */
 
-        .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble .starci-core-card-keyboard[data-grammar-keyboard-placement="attached"] {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-card-keyboard[data-grammar-keyboard-placement="attached"][data-grammar-in-bubble] {
             border: 0 !important;
             border-block-start: var(--grammar-hairline) solid var(--separator) !important;
         }
+        /* @grammar-owner: MessageBubble */
 
         /* The reader's own reaction keeps its accent edge. */
         .grammar-common-root[data-grammar-family="core"] .starci-core-reaction-pill:not([data-grammar-reaction-mine="true"]) { border: 0 !important; }
@@ -123,8 +151,10 @@
     /* A pressable row of a pane list (a conversation) hovers as a list item. */
     /* In every list host (card, pane, page) a filled row (hover, current) has the item corner, like a rail item, and no divider touches it: neither its own line nor the next row's. The other dividers stay straight. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]):not([data-grammar-diff], [data-grammar-board-card]) { --_row-rule: transparent; border-radius: var(--grammar-radius-item) !important; border-top-color: transparent !important; }
+    /* A hovered or current row is filled about as dark as the empty track: it publishes a darker track for the bars standing on it. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]) { --_ground-bar-track: color-mix(in oklab, var(--foreground) 14%, var(--surface-secondary)); }
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]) + .starci-core-list-row:not([data-grammar-diff], [data-grammar-board-card]) { --_row-rule: transparent; border-top-color: transparent !important; }
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane, .starci-core-vault-pane) .starci-core-list-row[data-grammar-row-pressable="true"]:not(.starci-core-surface *, [data-grammar-diff]):hover { --_row-fill: var(--default); background: var(--default) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-row[data-grammar-in-pane][data-grammar-row-pressable="true"]:not(.starci-core-surface *, [data-grammar-diff]):hover { --_row-fill: var(--default); background: var(--default) !important; }
 
     /* @grammar-owner: ChatFrame */
     /* No line under the head or over the composer: the messages fade out at both edges of the thread (HeroUI's chat), the scrollbar kept clear of the fade. */
@@ -151,11 +181,12 @@
     }
 
     /* On a phone it is square only where it runs edge to edge; in a standard page, which keeps its inset, it is a card like the others. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-page[data-grammar-page-chrome="standard"] .starci-core-chat-frame:not(.starci-core-pane *, [data-grammar-overlay-surface] *, .starci-core-surface *, .starci-core-split-pane *, .starci-core-vault-frame *) {
+    .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame[data-grammar-in-standard-page][data-grammar-in-standard-page]:not(.starci-core-pane *, [data-grammar-overlay-surface] *, .starci-core-surface *, .starci-core-split-pane *, .starci-core-vault-frame *) {
         border-radius: var(--grammar-radius-surface) !important;
         box-shadow: var(--surface-shadow) !important;
     }
 
+    /* @grammar-owner: Drawer */
     .grammar-common-root[data-grammar-family="core"] .starci-core-drawer[data-grammar-drawer-chat] { background: var(--surface) !important; }
 
     /* @grammar-owner: PaneGrid, Pane, PaneSection */
@@ -169,19 +200,23 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"]) {
         --_look-ground: var(--surface);
     }
+    /* @grammar-owner: PaneSection */
 
-    .grammar-common-root[data-grammar-family="core"] .starci-core-pane :is(.starci-core-pane-section[data-grammar-pane-head], .starci-core-pane-section[data-grammar-pane-host^="pane-head-slot"], .starci-core-pane-section[data-grammar-in-panes-page="true"]:is(header, :has(> .starci-core-pane-header)):first-child, .starci-core-pane-footer) {
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane-section[data-grammar-pane-head], .starci-core-pane-section[data-grammar-pane-host^="pane-head-slot"], .starci-core-pane-section[data-grammar-in-panes-page="true"]:is(header, :has(> .starci-core-pane-header)):first-child, .starci-core-pane-footer)[data-grammar-in-pane] {
         background: var(--_look-ground) !important;
     }
 
-    .grammar-common-root[data-grammar-family="core"] .starci-core-pane .starci-core-pane-stack[data-grammar-head-spacer="true"] {
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane-stack[data-grammar-head-spacer="true"][data-grammar-in-pane] {
         background: linear-gradient(var(--_look-ground) 0 0) top / 100% var(--_pane-head-size) no-repeat !important;
     }
+    /* @grammar-owner: PaneGrid, Pane, PaneSection */
 
     /* A change of ground is the edge. The trail over panes draws no line, as the page header draws none; the phone's white bottom bar draws one only under a white pane. */
     @media (forced-colors: none) {
+        /* @grammar-owner: Page */
         .grammar-common-root[data-grammar-family="core"] .starci-core-page[data-grammar-page-chrome="panes"] > .starci-core-page-trail { border-block-end: 0 !important; }
 
+        /* @grammar-owner: WorkspaceShell */
         .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell:not(:has(.starci-core-page[data-grammar-page-chrome="panes"] .starci-core-pane[data-grammar-pane-foot="true"]:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not([data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"], .starci-core-pane:not([data-grammar-pane-foot]) *))) > .starci-core-workspace-shell-compact-navigation { border-block-start: 0 !important; }
     }
 

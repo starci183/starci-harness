@@ -11,9 +11,10 @@ import { isRuleId } from "../../shared/rule-paths.js"
  *   the heading opens with;
  * - a yaml entry's `id:` value, when it names a rule or a decision (isAnchorId); an id that names a record (`card`,
  *   `button-group`) is a record key;
- * - else the fallback: the file and the GitHub slug of the heading (`contexts/ui/components/tabs.md#choose`), or the file and
- *   the yaml key, with the record key of an entry (`ops/checks.yaml#presets.dna`,
- *   `contexts/grammars/contract.yaml#roles.button-group`).
+ * - else the fallback: the file and the GitHub slug of the heading (`CONTRIBUTING.md#commits`), or the file and
+ *   the yaml key, with the record key of an entry (`contexts/lane/data/quality.yaml#profiles.app`,
+ *   `contexts/package/stack/fe.yaml#concerns.data`);
+ * - a truth of contexts/ (shared/truth-tree.ts): its path, `grammar/role/card`, and the other names it answers to.
  */
 
 // The suffix starts at its `{#`; the blanks before it are trimmed with the heading text.
@@ -39,7 +40,7 @@ const WORD_ID = /^[a-z]+(?:-[a-z]+)*$/
 
 /**
  * True when a yaml entry's `id` may stand alone as an anchor: a rule id with a digit or a capital (`R12`,
- * `DNA-CORE-LABEL-OUTSIDE`), or a dotted id (`app.readme`), either with `/`-joined parts (`STATE-8/loading-keeps-anatomy`). A
+ * `DNA-CORE-LABEL-OUTSIDE`), or a dotted id (`app.readme`), either with `/`-joined parts (`R12/loading-keeps-anatomy`). A
  * lower-case word (`card`, `button-group`, `impl-fe`) names a record, which two files may both key, and is a record key.
  */
 export const isAnchorId = (id: string): boolean => {
@@ -74,29 +75,6 @@ export const headingId = (text: string): string | undefined => {
     return ruled.find((token) => /\d/.test(token)) ?? (opening !== undefined && text.startsWith(opening) && UPPER_ID.test(opening) ? opening : undefined)
 }
 
-const CHOICE_LINE = /^Choice `([^`]+)`:/
-const TABLE_ROW = /^\|\s*([a-z0-9][a-z0-9-]*)\s*\|/
-
-/**
- * The Choice ids a section's body declares, as contexts/ui/components pages write them: ``Choice `tabs.choose.level`: ...``
- * names the decision, and each row of the table under it names an answer, `tabs.choose.level:page`.
- */
-export const choiceIds = (body: string): string[] => {
-    const ids: string[] = []
-    let current: string | undefined
-    for (const line of body.split("\n")) {
-        const choice = CHOICE_LINE.exec(line)?.[1]
-        if (choice !== undefined) {
-            current = isDottedId(choice) ? choice : undefined
-            if (current !== undefined) ids.push(current)
-            continue
-        }
-        const row = current === undefined ? undefined : TABLE_ROW.exec(line)?.[1]
-        if (current !== undefined && row !== undefined && row !== "row") ids.push(`${current}:${row}`)
-    }
-    return ids
-}
-
 /** The anchors one heading carries: the primary (explicit, else its id, else the fallback) and the other forms it also resolves by. */
 export const headingAnchors = (path: string, parsed: ParsedHeading, fallbackSlug: string): { readonly anchor: string; readonly aliases: readonly string[] } => {
     const fallback = `${path}#${fallbackSlug}`
@@ -125,19 +103,28 @@ const normalise = (from: string, link: string): string => {
     return parts.join("/")
 }
 
-/** The link fragments of a Markdown file (outside code fences), each resolved against the file's folder. */
-export const linkFragments = (path: string, lines: readonly string[]): LinkFragment[] => {
+const FILE_LINK = /\]\(([^()\s#]+\.(?:md|ya?ml))(?:#[^()\s]*)?\)/g
+
+/** The lines of a Markdown file outside its code fences, each with its number. */
+const proseLines = (lines: readonly string[]): { readonly text: string; readonly line: number }[] => {
     let fenced = false
-    const links: LinkFragment[] = []
-    for (const [index, line] of lines.entries()) {
-        if (/^\s{0,3}(```|~~~)/.test(line)) fenced = !fenced
-        if (fenced) continue
-        for (const match of line.matchAll(LINK)) {
+    return lines.flatMap((text, index) => {
+        if (/^\s{0,3}(```|~~~)/.test(text)) fenced = !fenced
+        return fenced ? [] : [{ text, line: index + 1 }]
+    })
+}
+
+/** The Markdown and yaml files a Markdown file links to (outside code fences), each resolved against the file's folder. */
+export const fileLinks = (path: string, lines: readonly string[]): { readonly target: string; readonly line: number }[] =>
+    proseLines(lines).flatMap(({ text, line }) => [...text.matchAll(FILE_LINK)].flatMap((match) => (/^[a-z]+:/i.test(match[1] ?? "") ? [] : [{ target: normalise(path, match[1] ?? ""), line }])))
+
+/** The link fragments of a Markdown file (outside code fences), each resolved against the file's folder. */
+export const linkFragments = (path: string, lines: readonly string[]): LinkFragment[] =>
+    proseLines(lines).flatMap(({ text, line }) =>
+        [...text.matchAll(LINK)].flatMap((match) => {
             const file = match[1] ?? ""
             const fragment = match[2]
-            if (fragment === undefined || /^[a-z]+:/i.test(file)) continue
-            links.push({ target: file === "" ? path : normalise(path, file), fragment, line: index + 1 })
-        }
-    }
-    return links
-}
+            if (fragment === undefined || /^[a-z]+:/i.test(file)) return []
+            return [{ target: file === "" ? path : normalise(path, file), fragment, line }]
+        }),
+    )

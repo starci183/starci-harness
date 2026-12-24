@@ -1,0 +1,11 @@
+ask: What may cross from one database context to another?
+answer: Only events and plain ids. An app with several connections gives each one owning app and an isolation, `database` or `schema`.
+rows:
+  - { when: "a foreign key, a relation, a join or an import", then: never }
+  - { when: the id of a row of the other, then: a plain column }
+  - { when: its facts, then: "`@starci/bus` events into a local copy or a projection" }
+  - { when: one transaction, then: touches one connection; work across contexts is a saga }
+  - { when: "outbox, inbox and job tables", then: stand on every connection that uses them }
+why: A relation across contexts makes two contexts one database, and neither can migrate or move alone.
+held: [ "context-owner: R174", "context-coupling: R175", "context-transaction: R176", "context-platform-tables: R178" ]
+see: [ code/be/event-bus/publish, code/be/projections/writer, code/be/saga/undo, code/be/database/one-schema ]

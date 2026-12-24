@@ -1,0 +1,6 @@
+ask: Which corner token may an app tune?
+data:
+  setBy: app
+  tokens: [ radius ]
+why: Every corner role is a multiple of it, so one value turns them all. An app has no other hook for geometry.
+see: [ grammar/token/corner, grammar/rule/theme/theme.owner ]

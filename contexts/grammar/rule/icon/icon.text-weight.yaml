@@ -1,0 +1,3 @@
+ask: Which weight has a text that carries an icon?
+answer: Regular, a status word included. A control (a button, a tab, a chip) keeps its own weight.
+held: [review]

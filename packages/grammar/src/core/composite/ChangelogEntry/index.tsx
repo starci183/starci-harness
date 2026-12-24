@@ -39,7 +39,6 @@ export type ChangelogEntryProps = NoChildren & {
 
 /**
  * COMPOSITE - `ChangelogEntry`: one dated release or product changelog entry with its category, heading, summary and change list.
- * Contract: HIERARCHY-3 (structured release article), STATE-8 (loading skeleton parity).
  */
 const ChangelogEntryInner = ({
     id,
@@ -61,7 +60,6 @@ const ChangelogEntryInner = ({
                 className="starci-core-changelog-entry"
                 data-component="ChangelogEntry"
                 data-tier="composite"
-                data-contract="HIERARCHY-3 STATE-8"
                 data-grammar-skeleton="true"
             >
                 <Skeleton shape="text" lines={3} />
@@ -75,7 +73,6 @@ const ChangelogEntryInner = ({
             className="starci-core-changelog-entry"
             data-component="ChangelogEntry"
             data-tier="composite"
-            data-contract="HIERARCHY-3 STATE-8"
         >
             <div className="starci-core-changelog-entry-meta">
                 <time dateTime={dateTime} className="starci-core-changelog-entry-date">
@@ -111,6 +108,5 @@ const ChangelogEntryInner = ({
 
 /**
  * COMPOSITE - `ChangelogEntry`: one dated release or product changelog entry with its category, heading, summary and change list.
- * Contract: HIERARCHY-3 (structured release article), STATE-8 (loading skeleton parity).
  */
 export const ChangelogEntry = withRegionLoading(ChangelogEntryInner)

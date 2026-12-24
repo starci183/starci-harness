@@ -1,0 +1,5 @@
+ask: What does the restart of one service of a server touch?
+answer: >-
+  That service alone, never the machine's others: a compose project of its own that is turned on there, runs and is not adopted. When its files or
+  memory limits differ it is deployed again, else its containers restart. The host's lock is held meanwhile.
+held: [HOST_RESTART_NOT_ENABLED, HOST_RESTART_ADOPTED, HOST_RESTART_UNSUPPORTED, HOST_RESTART_NOT_RUNNING]

@@ -1,0 +1,9 @@
+ask: What may verify a webhook?
+answer: One of these, awaited when it is async.
+rows:
+  - { when: the scheme is a plain signature, then: "`WebhookSignatureService.verify(...)` of `platform/http-security`" }
+  - { when: the domain verifies, then: a service whose class name ends in `Verifier` }
+  - when: a method of another service verifies
+    then: "the HTTP module names it: `export const webhookVerifiers = [Service.prototype.method] as const`"
+  - { when: several accounts of one provider family, then: they may share one door when the verified account selects the reply }
+held: [ "webhook-verify-first: R183" ]

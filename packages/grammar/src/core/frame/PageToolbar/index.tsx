@@ -30,7 +30,7 @@ export type PageToolbarClear = {
 }
 
 /**
- * The phone collapse (owner 2026-12-02): where the toolbar is narrower than 30rem (a 390 phone), its `end` controls, chips and clear action fold behind
+ * The phone collapse: where the toolbar is narrower than 30rem (a 390 phone), its `end` controls, chips and clear action fold behind
  * ONE border `Button` (the app's word, "Lọc") carrying the count of active filters as a chip; it opens them in a bottom sheet (`Drawer placement="bottom"`,
  * titled by the same word). The tabs stay on the row.
  */
@@ -91,7 +91,7 @@ export type PageToolbarProps = NoChildren & {
     readonly clear?: PageToolbarClear
     /** The phone collapse: without it the toolbar wraps on a phone; with it the dropdowns, chips and clear fold behind one button and its bottom sheet. */
     readonly collapse?: PageToolbarCollapse
-    /** The filter values are unresolved (STATE-8): the tab labels stay real, the counts, dropdowns and chips keep their boxes under a shimmer. */
+    /** The filter values are unresolved (contexts/ui/state/loading-real-parts.yaml): the tab labels stay real, the counts, dropdowns and chips keep their boxes under a shimmer. */
     readonly isLoading?: boolean
 }
 
@@ -118,7 +118,7 @@ const ChipRow = ({ chips, clear, isLoading }: { readonly chips: PageToolbarChips
 }
 
 /**
- * THE TOOLBAR TIER (owner 2026-12-02): the row under the level-1 tab line that narrows the one view shown. It holds, in this order, an optional lead
+ * THE TOOLBAR TIER: the row under the level-1 tab line that narrows the one view shown. It holds, in this order, an optional lead
  * (a label, or the breadcrumb of the open folder) and its short divider, the compact level-2 filter tabs, the search that grows into the room left, the
  * dropdowns and toggles pushed to the row's end, then the view's border commands; the active filters follow as removable chips
  * with the "Xoá lọc" action on a row of their own. A third level of choice is never a third tab row: it is a dropdown here.
@@ -144,12 +144,11 @@ export const PageToolbar = ({ label, lead, tabs, search, filters, actions, chips
             className="starci-core-page-toolbar"
             data-component="PageToolbar"
             data-tier="frame"
-            data-contract="GAP-2"
             data-grammar-toolbar-collapse={collapse === undefined ? "none" : "narrow"}
             {...(isLone ? { "data-grammar-toolbar-lone": "true" } : {})}
             {...(isLoading ? { "aria-busy": true, "data-loading": "true" } : {})}
         >
-            <div className="starci-core-page-toolbar-row" data-contract="GAP-2">
+            <div className="starci-core-page-toolbar-row">
                 {lead === undefined ? null : (
                     <>
                         <span className="starci-core-page-toolbar-lead">{lead}</span>
@@ -169,8 +168,8 @@ export const PageToolbar = ({ label, lead, tabs, search, filters, actions, chips
                     </div>
                 )}
                 {filtersPart === null && !folds && actions === undefined ? null : (
-                    <div className="starci-core-page-toolbar-end" data-contract="GAP-2">
-                        {filtersPart === null ? null : <div className="starci-core-page-toolbar-filters" data-contract="GAP-2">{filtersPart}</div>}
+                    <div className="starci-core-page-toolbar-end">
+                        {filtersPart === null ? null : <div className="starci-core-page-toolbar-filters">{filtersPart}</div>}
                         {!folds || collapse === undefined ? null : (
                             <span className="starci-core-page-toolbar-collapse">
                                 <Drawer
@@ -182,19 +181,19 @@ export const PageToolbar = ({ label, lead, tabs, search, filters, actions, chips
                                     onOpenChange={setSheetOpen}
                                     trigger={<Button variant="border" isLoading={isLoading} {...(countChip === undefined ? {} : { endContent: countChip })}>{collapse.label}</Button>}
                                 >
-                                    <div className="starci-core-page-toolbar-sheet" data-contract="GAP-3">
-                                        {filters === undefined ? null : <div className="starci-core-page-toolbar-sheet-filters" data-contract="GAP-2">{filters}</div>}
+                                    <div className="starci-core-page-toolbar-sheet">
+                                        {filters === undefined ? null : <div className="starci-core-page-toolbar-sheet-filters">{filters}</div>}
                                         <ChipRow chips={chips} clear={clear} isLoading={false} />
                                     </div>
                                 </Drawer>
                             </span>
                         )}
-                        {actions === undefined ? null : <div className="starci-core-page-toolbar-actions" data-contract="GAP-2">{actions}</div>}
+                        {actions === undefined ? null : <div className="starci-core-page-toolbar-actions">{actions}</div>}
                     </div>
                 )}
             </div>
             {hasChips ? (
-                <div className="starci-core-page-toolbar-chips" data-contract="GAP-2">
+                <div className="starci-core-page-toolbar-chips">
                     <ChipRow chips={chips} clear={clear} isLoading={isLoading} />
                 </div>
             ) : null}

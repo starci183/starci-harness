@@ -1,0 +1,10 @@
+ask: Which way does a model call go?
+answer: "Through the `@starci/ai-router` gateway, always. The app hosts it in its own process: `integrations/ai-gateway` registers `AiRouterModule`
+  (the pool of providers) and `AiRouterGatewayModule` with `listen: true`. It serves the OpenAI-compatible API on the port of the app plus one."
+rows:
+  - { when: a workspace chats with its own provider key, then: "the one exception: `code/be/ai/own-key`" }
+  - when: the app that hosts the gateway needs a second replica
+    then: "first move the gateway into a service of its own: its breakers and key store live in the process"
+why: One door has one place for keys, quotas, failover and usage.
+held: [ "infra-import-owner: R90", "provider-key-custody: R326" ]
+see: [ code/be/ai/upstream-key, code/be/ai/virtual-key, code/be/ai/client ]

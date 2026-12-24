@@ -1,0 +1,2 @@
+holds: "a product with several services: where one lies, its image, the contract between them, proof"
+slots: [be.app, be.app.api, be.app.worker, be.transport.message, be.feature.saga, be.contract]

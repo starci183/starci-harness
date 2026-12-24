@@ -1,0 +1,13 @@
+ask: What must every operation of a REST contract state?
+rows:
+  - { when: its name, then: "an explicit `operationId`, unique: `<area>.<action>`" }
+  - when: its bodies
+    then: "every JSON request and every 2xx answer is a named DTO: `@ApiProperty` fields, `@ApiOkResponse({ type })`"
+  - { when: its failure, then: "`@ApiDefaultResponse` with the one error schema, which requires `code` and `message`" }
+  - { when: it lists, then: "a page `{ items, nextCursor }`, read with `cursor` and `limit`; never a bare array" }
+  - when: its security
+    then: "the head declares the scheme, the operation states it; a public one (`security: []`) carries `x-public-reason`"
+  - { when: its documentation, then: "`summary` and `description` may stand on it; it is text for developers, no copy" }
+why: A stable name, named types and one shape of error and page let a client use it without reading the code.
+held: [ "rest-contract: R396" ]
+see: [ code/be/messages/not-display-text, code/be/transport/rest-caller ]

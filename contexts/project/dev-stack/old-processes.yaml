@@ -1,0 +1,6 @@
+ask: What happens to an earlier dev process of the same command?
+answer: >-
+  `up` and `restart` end every tree of the same command from the same checkout by its root process (run from `<checkout>/node_modules/` or the
+  process's folder with its literal arguments, climbed through shims), recorded or not. Another checkout's tree and a process of another folder (the
+  gallery) are not it.
+held: [review]

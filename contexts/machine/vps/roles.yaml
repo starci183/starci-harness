@@ -1,0 +1,11 @@
+ask: Which roles can a machine take?
+rows:
+  - { when: "`app-host`", then: "the app stacks on its engine (`swarm` built, `k3s` declared); brought up by each app's own deploy" }
+  - { when: "`starci`", then: "the harness services `embed`, `buildkit`, `sonar`, `registry`" }
+  - { when: "`monitor`", then: "the monitoring stack and the Swarm UI (`starci-monitor`, `starci-ui`)" }
+  - { when: "`ci`", then: "the shared Jenkins (`starci-ci`) and GitHub Actions runners" }
+  - { when: "`edge`", then: "Traefik on 80 and 443 (`starci-edge`)" }
+  - { when: "`dev`", then: "the owner's workstation tools, machine `local` only" }
+  - { when: "`backup`", then: "copies of the apps' encrypted database dumps, machine `local` only" }
+why: Every stack is its own, so a machine takes monitoring without CI or CI without monitoring. At least one role per machine.
+held: [infra/roles.yaml]

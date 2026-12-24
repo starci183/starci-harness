@@ -1,0 +1,18 @@
+id: o11
+grammar: core
+size: page
+reader: A newcomer who cannot yet judge a course by its name.
+leads: One place to start, with the reason.
+parts:
+  - { id: start, must: "One recommended first course, why, and the way in", use: [SurfaceCard, Hero, Section] }
+  - { id: courses, must: "The other courses, each one opens", use: [Section, Grid, SurfaceCard, BentoGrid] }
+  - { id: facts, must: "On each: for whom or what level, and how long", use: [Section, SurfaceCard, Text, DescriptionList] }
+  - { id: narrow, must: "Narrow or group twelve courses by goal or level, in sight", use: [Tabs, RadioGroup, PageToolbar, Section] }
+wrong:
+  - Twelve equal cards and nothing that says where to begin (fails start)
+  - Marquee or a carousel that hides courses (fails courses)
+  - A quiz the newcomer must finish before seeing any course (extra part)
+  - '"Beginner" as a chip, in the subtitle and as a group heading (fails facts)'
+decide:
+  - Is there exactly one recommended course, and does the record give the reason shown?
+  - Can a newcomer tell two courses apart by the facts named?

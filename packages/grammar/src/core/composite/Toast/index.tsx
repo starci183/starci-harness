@@ -8,6 +8,7 @@ import { Button } from "../../leaf/Button/index.js"
 import { HeroCheckCircle, HeroExclamationTriangle, HeroInformationCircle, HeroXCircle, type HeroGlyph } from "../../leaf/Icon/heroicons.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import type { NoChildren } from "../../tier.js"
+import { toastTimeoutFor } from "./timeout.js"
 
 export type ToastAction = {
     readonly label: string
@@ -64,17 +65,7 @@ export type ToastQueue = {
     readonly getRegion: () => string | undefined
 }
 
-/** How long a toast that carries no decision stays. */
-export const DEFAULT_TOAST_TIMEOUT = 5000
-
-/** Resolve the effective auto-dismiss delay; `0` means the toast persists. */
-export const toastTimeoutFor = (toast: ToastOptions): number => {
-    if (toast.timeout !== undefined) return Math.max(0, toast.timeout)
-    if (toast.action !== undefined || toast.tone === "negative" || toast.tone === "pending") return 0
-    return DEFAULT_TOAST_TIMEOUT
-}
-
-/** Create an isolated toast queue (one per app shell, or per test). */
+/** Create an isolated toast queue (one per app shell, or per test). Client code only: the toaster in the browser subscribes to it. */
 export const createToastQueue = (): ToastQueue => {
     let toasts: readonly ToastRecord[] = []
     let regions: readonly ToastRegion[] = []
@@ -126,7 +117,7 @@ export const createToastQueue = (): ToastQueue => {
     }
 }
 
-/** The shared app-wide queue a `Toaster` reads when no `queue` prop is given. */
+/** The shared app-wide queue a `Toaster` reads when no `queue` prop is given. Client code only: a server would hold a queue nobody sees. */
 export const toastQueue: ToastQueue = createToastQueue()
 
 /** The two grounds a toast stands on: a result (error, success, warning) on its tone's soft pair, an info toast on the white surface. */
@@ -151,7 +142,7 @@ const TOAST_GLYPH: Readonly<Record<Exclude<PresentationState, "pending">, HeroGl
 const ToastGlyph = ({ tone }: { readonly tone: Exclude<PresentationState, "pending"> }) => {
     const Glyph = TOAST_GLYPH[tone]
     return (
-        <span className="starci-core-toast-indicator" aria-hidden="true" data-contract="A11Y-2">
+        <span className="starci-core-toast-indicator" aria-hidden="true">
             <Glyph aria-hidden="true" width={24} height={24} className="starci-core-toast-glyph" data-grammar-toast-glyph={tone} />
         </span>
     )
@@ -173,7 +164,6 @@ export type ToastProps = NoChildren & {
  * white surface with the muted mark. Anatomy: the bare 24px status glyph, a one-line title, at most one description line, at most one
  * bordered action, the close button. Escape dismisses a focused toast. The timer counts only while not paused, and restarts when the toast is
  * updated. Tone is echoed on `data-grammar-tone`, the ground on `data-grammar-toast-ground`.
- * Contract: A11Y-4 (decisions never time out) FOCUS-5 (Escape = close button) BOUNDARY-6 MOTION-2.
  */
 const detailOf = (toast: Pick<ToastOptions, "description" | "meta">): string =>
     [toast.description, toast.meta].filter((part): part is string => part !== undefined && part !== "").join(" · ")
@@ -216,12 +206,11 @@ export const Toast = ({ toast, dismissLabel, onDismiss, isPaused = false }: Toas
             data-grammar-toast-ground={groundOf(tone)}
             data-grammar-overlay-surface="toast"
             data-persistent={timeout <= 0 ? "true" : "false"}
-            data-contract="A11Y-4 FOCUS-5 BOUNDARY-6 MOTION-2"
             className="starci-core-toast"
             onKeyDown={onKeyDown}
         >
             {tone === "pending" ? (
-                <span className="starci-core-toast-indicator" aria-hidden="true" data-contract="A11Y-2">
+                <span className="starci-core-toast-indicator" aria-hidden="true">
                     <HeroSpinner role="presentation" aria-hidden="true" size="md" color="current" />
                 </span>
             ) : <ToastGlyph tone={tone} />}
@@ -331,7 +320,6 @@ export const ToastRegionView = ({
             data-component="Toaster"
             data-placement={placement}
             data-paused={isPaused ? "true" : "false"}
-            data-contract="LAYOUT-4"
             aria-label={label}
             className="starci-core-toaster"
             onPointerEnter={() => setIsHovered(true)}
@@ -341,8 +329,8 @@ export const ToastRegionView = ({
                 if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHasFocus(false)
             }}
         >
-            <span role="status" aria-live="polite" aria-atomic="true" className="starci-core-visually-hidden" data-grammar-toaster-live="polite" data-contract="FEEDBACK-3">{polite}</span>
-            <HeroAlert role="alert" aria-live="assertive" aria-atomic="true" className="starci-core-visually-hidden" data-grammar-toaster-live="assertive" data-contract="FEEDBACK-3">{assertive}</HeroAlert>
+            <span role="status" aria-live="polite" aria-atomic="true" className="starci-core-visually-hidden" data-grammar-toaster-live="polite">{polite}</span>
+            <HeroAlert role="alert" aria-live="assertive" aria-atomic="true" className="starci-core-visually-hidden" data-grammar-toaster-live="assertive">{assertive}</HeroAlert>
             <ol className="starci-core-toaster-list">
                 {visible.map((toast) => (
                     <li key={toast.id} className="starci-core-toaster-item">
@@ -366,6 +354,5 @@ export const ToastRegionView = ({
  * bottom placement); the rest collapse into one `moreLabel` row. Bottom end on a desktop, the full-width bottom band on a phone.
  * Announcements go through two persistent, visually hidden live regions (polite `role="status"`, assertive `role="alert"`); the visible toasts
  * are a labelled region of ordinary, keyboard-reachable content.
- * Contract: region LAYOUT-4 (fixed); each live region FEEDBACK-3 (one announcement owner per urgency).
  */
 export const Toaster = (props: ToasterProps) => <ToastRegionView {...props} rank={1} />

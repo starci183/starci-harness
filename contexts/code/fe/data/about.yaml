@@ -1,0 +1,2 @@
+holds: SWR reads, commands, state stores, browser storage
+slots: [fe.hooks, fe.hooks.swr, fe.hooks.zustand, fe.redux, fe.hooks.effects, fe.components.providers, fe.modules]

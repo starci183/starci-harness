@@ -1,0 +1,11 @@
+ask: What does FE_COPY_IN_CALL require?
+answer: Validation and toast copy comes from the catalog, browser alerts are forbidden, and icons come only from the Grammar icon owner or declared brand-mark owners.
+data:
+
+  code: "FE_COPY_IN_CALL"
+  failureCodes: ["FE_COPY_IN_CALL", "FE_NO_ALERT", "FE_ICON_INLINE_SVG"]
+  enforcers:
+    - {kind: eslint-fe, id: no-copy-in-call}
+    - {kind: eslint-fe, id: no-alert}
+    - {kind: eslint-grammar, id: no-inline-svg-outside-brand-mark-leaf}
+  covers: code/fe-copy-in-call

@@ -1,0 +1,16 @@
+ask: What does slot fe.hooks.zustand hold?
+data:
+  order: 1760
+  profiles: [fe]
+  # Feature-local client state (fe-stack state-local, FE-STATE-ZUSTAND): one store per folder.
+  path: "apps/<app>/src/hooks/zustand/<store>/"
+  presence: optional
+  tracked: tracked
+  tier: hooks
+  owner: true
+  requires: [index.ts, store.ts]
+  allows: [index.ts, store.ts, "use*.ts"]
+  roles: {entry: index.ts, store: store.ts}
+  tests: none
+  budget: {file: 200, barrel: 400}
+  rules: [FE_HOOKS_ARE_HOOKS]

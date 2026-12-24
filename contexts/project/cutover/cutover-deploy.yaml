@@ -1,0 +1,5 @@
+ask: May anything be deployed to a unit that awaits its cutover?
+answer: >-
+  No, sound, expired or not: `stack deploy` in every form (`--ci-run`, `--urgent`, `--adopt` too) and `stack prepare --execute` refuse it with
+  `STACK_CUTOVER_PENDING` before reading the server. `stack rollback` and read-only verbs stay open.
+held: [STACK_CUTOVER_PENDING]

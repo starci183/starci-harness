@@ -1,0 +1,9 @@
+ask: "What does a Fragment with a filling box do to the layout of its host?"
+answer: "A Fragment with `box=\"fill\"` is a plain block, border-box, that fills its host."
+data:
+  role: fragment
+  measure:
+    kind: style
+    select: '[data-component="Fragment"][data-grammar-fragment-box="fill"]'
+    checks: [ { metric: display, op: "=", value: block }, { metric: box-sizing, op: "=", value: border-box } ]
+  owner: grammar/rule/fragment/fragment.box

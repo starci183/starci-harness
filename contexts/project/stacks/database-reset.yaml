@@ -1,0 +1,5 @@
+ask: When may a database be reset?
+answer: >-
+  Only with a receipt of a full backup of the same target younger than the manifest's maximum age and an explicit keep-or-drop choice for identity and
+  stored files; it is a dry run until armed.
+held: [review]

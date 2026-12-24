@@ -1,0 +1,12 @@
+ask: "What belongs to Dialog in every family?"
+data:
+  title: Dialog
+  renderers: [ Dialog, AlertDialog, Drawer, Popover, Tooltip ]
+  variants:
+    dialogSize: { chosenBy: "app, from the width of the content" }
+    presentation: { chosenBy: "app: the overlay, or a picture of it in a demo, a reel or a design board" }
+    drawerPlacement: { chosenBy: app }
+    alertTone: { chosenBy: "app, from the consequence" }
+  states: [ open, closed, confirm pending ]
+  grammarMayChange: [ the paint and edge of the surface, the paint of the backdrop, the direction of the shadow ]
+see: [ui/use/dialog-drawer]

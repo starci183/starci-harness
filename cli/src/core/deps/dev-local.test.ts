@@ -6,6 +6,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
+import { skipCiOf, skipsCi, withSkipCi } from "../../shared/skip-ci.js"
 import { landsOnDev, namesLocalRegistry, prePushTarget } from "./dev-local.js"
 import type { PushTarget } from "./dev-local.js"
 import { judgePush } from "./push-gate.js"
@@ -97,5 +98,18 @@ void test("a declared app refuses on main, a release branch, a tag, a mixed push
         }
     } finally {
         done()
+    }
+})
+
+void test("a landing's [skip ci] opens nothing: the same commit passes to dev and is refused on main, on a tag and by a release verb", async (t) => {
+    const { root, done } = app(true)
+    t.after(done)
+    const line = await skipCiOf(root, "HEAD^{tree}", () => undefined)
+    const marked = captureGitSync(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-q", "--amend", "-m", withSkipCi("land lane x onto dev", line)], root)
+    assert.equal(marked.exitCode, 0, marked.stderr)
+    assert.equal(await skipsCi(root, "HEAD"), true)
+    assert.ok((await judgePush(root, "HEAD", seams(prePushTarget(refs("refs/heads/dev"))))).accepted?.includes("DEPS_LOCAL_REGISTRY_COMMITTED"))
+    for (const target of [prePushTarget(refs("refs/heads/main")), prePushTarget(refs("refs/tags/v1.2.3")), undefined]) {
+        await assert.rejects(judgePush(root, "HEAD", seams(target)), (error: { code?: string }) => error.code === "DEPS_LOCAL_REGISTRY_COMMITTED", JSON.stringify(target))
     }
 })

@@ -1,0 +1,6 @@
+ask: "By what means may Core change a HeroUI component?"
+answer: "Core changes HeroUI by tokens alone; every other departure is declared in the component's vendor file."
+data:
+  role: root
+  measure: { kind: source, check: "parity:strict" }
+  owner: grammar/rule/heroui/heroui.parity-mode

@@ -1,0 +1,9 @@
+ask: "What belongs to Ticket in every family?"
+data:
+  title: Ticket
+  renderers: [ Ticket, FinishScreen ]
+  variants:
+    isUsed: { chosenBy: "app, from the fact that it was entered" }
+  states: [ ready, used, loading ]
+  grammarMayChange: [ offset-pop only ]
+see: [grammar/offset-pop/part]

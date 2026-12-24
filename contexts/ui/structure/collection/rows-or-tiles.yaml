@@ -1,0 +1,5 @@
+ask: Are peers rows or tiles?
+rows:
+- {when: the reader compares a fact across them, then: 'rows: a `Section kind="list"` or a table'}
+- {when: the reader recognises one and opens it, then: 'tiles: `kind="tile"`, several in a `Grid kind="cards"`'}
+held: [review]

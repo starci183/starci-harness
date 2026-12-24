@@ -1,0 +1,12 @@
+ask: What does the run method of a command do?
+do:
+  - Map its options (its own `@Option`) and make one delegating call into the modules.
+  - "Delegate to a runner of `platform/database` or a domain service (ops), or an integration client (client cli)."
+  - Spec it through the testing module with a `mock<T>()` of the delegate, asserting the call and the result.
+  - Make a writing command safe to re-run, or refuse a second run.
+never:
+  - a branch, loop, `try` or computation
+  - an import of an api feature
+why: An operator action runs against production data, often once, on a path nothing else exercises.
+held: [R149, R203, R102]
+see: [code/be/cli/command-class]

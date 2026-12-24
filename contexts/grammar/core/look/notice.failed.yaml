@@ -1,0 +1,6 @@
+ask: What does a read that failed look like?
+answer: The notice of an empty state; "Try again" is a `border` button.
+rows:
+  - { when: "something broke: offline, server", then: the icon tile is on the danger soft ground }
+  - { when: "nothing broke: forbidden, missing", then: the tile is neutral }
+see: [ui/use/empty-state/failed-look]

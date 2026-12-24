@@ -1,0 +1,10 @@
+ask: "What belongs to Link in every family?"
+data:
+  title: Link
+  renderers: [ Link ]
+  variants:
+    children or media: { chosenBy: "app, from what the destination is shown by" }
+    kind: { chosenBy: "app, from the destination: internal or external" }
+  states: [ rest, hover, focus-visible, disabled, "picture loading, loaded or failed" ]
+  grammarMayChange: [ the colour and the underline ]
+see: [ui/use/button]

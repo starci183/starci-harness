@@ -10,24 +10,24 @@ import { forServer, resolveImages } from "./policy.js"
 import type { ManagedServer, VpsPolicy } from "./policy.js"
 import { fqdnOf, routerOf, SWARM_DNS_SEARCH } from "./plan.js"
 import type { StepSecret, VpsPlan } from "./plan.js"
-import { adminsPlaceholder, alertBotLines, alertRouting, ALERTMANAGER_CONFIG_ENV, BOT_CONFIG_ENV, BOT_WEBHOOK_PORT, chatPlaceholder, tokenEnvOf, tokenFile } from "./alerts.js"
-import type { AlertBot, FilledFile } from "./alerts.js"
+import { adminsPlaceholder, alertBotLines, alertRouting, BOT_CONFIG_ENV, BOT_CONFIG_FILE, BOT_WEBHOOK_PORT, tokenEnvOf, tokenFile } from "./alerts.js"
+import type { AlertBot } from "./alerts.js"
 import { lokiWithIngest, renderIngest } from "./monitor-ingest.js"
 import { shellQuote } from "./ssh.js"
 
 /**
- * The shared monitoring stack of a managed VPS (`starci vps monitor up`, contexts/project/monitoring.md). Every component is one entry of
- * ops/vps/monitor/components.yaml and one toggle: its default, turned on or off by the server's file. The plan assembles the stack file
+ * The shared monitoring stack of a managed VPS (`starci vps up`, contexts/machine/monitoring/owner.yaml). Every component is one entry of
+ * infra/vps/monitor/components.yaml and one toggle: its default, turned on or off by the server's file. The plan assembles the stack file
  * and the config files of exactly the components that run (Prometheus jobs, alert groups, Grafana datasources and dashboards, the Alloy
  * pipeline each component adds), names every config and secret by its content's hash, and prints the memory budget of what runs.
  * Nothing here reaches a server; a secret's value reaches it only on the step's stdin (ssh.ts), never in the plan.
  *
- * The CI stack of a server (`starci vps ci up`, ops/vps/ci/components.yaml, contexts/harness/managed-vps.md "The CI stack") is a second stack
+ * The CI stack of a server (`starci vps up`, infra/vps/ci/components.yaml, contexts/machine/ci/stack.yaml) is a second stack
  * built by this same machinery: every function takes the stack it works on (`StackName`, the monitoring stack unless said), and reads that
- * stack's name, network and components file from its block of ops/vps.yaml.
+ * stack's name, network and components file from its block of infra/vps/policy.yaml.
  */
 
-/** A component stack of a server: the monitoring stack, or the CI stack (each its own block of ops/vps.yaml, components file, folder and verb). */
+/** A component stack of a server: the monitoring stack, or the CI stack (each its own block of infra/vps/policy.yaml, components file, folder and verb). */
 export type StackName = "monitor" | "ci"
 
 const NAME = /^[a-z][a-z0-9-]*$/
@@ -93,29 +93,34 @@ const componentOf = (components: Readonly<Record<string, MonitorComponent>>, nam
     return component
 }
 
-/** The folder of a stack's files: ops/vps/monitor (or ops/vps/ci) beside its components file. */
-export const monitorDir = (policy: VpsPolicy, opsDir: string, kind: StackName = "monitor"): string => join(opsDir, posix.dirname(policy[kind].components))
+/** The folder of a stack's files: infra/vps/monitor (or infra/vps/ci) beside its components file. */
+export const monitorDir = (policy: VpsPolicy, infraDir: string, kind: StackName = "monitor"): string => join(infraDir, posix.dirname(policy[kind].components))
 
-/** Loads and validates the components file of a stack: ops/vps/monitor/components.yaml, or ops/vps/ci/components.yaml. */
-export const loadMonitorComponents = (policy: VpsPolicy, opsDir: string, kind: StackName = "monitor"): Record<string, MonitorComponent> => {
-    const file = join(opsDir, policy[kind].components)
+/** Why the components of a stack cannot run together: a network of the other stack, a requirement or an appended command that names no component; undefined when they can. */
+const componentsFault = (components: Readonly<Record<string, MonitorComponent>>, kind: StackName): string | undefined => {
+    // Each stack owns one attachable network, made by its own up; a component never joins the other stack's.
+    const foreign: StackName = kind === "monitor" ? "ci" : "monitor"
+    return Object.entries(components).flatMap(([name, component]) => [
+        ...(component.networks.includes(foreign) ? [`${name} joins the network ${foreign}, which is the ${foreign} stack's own`] : []),
+        ...(component.requires ?? []).filter((needed) => components[needed] === undefined).map((needed) => `${name} requires ${needed}, which is no component`),
+        ...Object.keys(component.appendCommand ?? {}).filter((other) => !Array.isArray(components[other]?.service?.command)).map((other) => `${name} appends to the command of ${other}, which is no component with a service command`),
+    ])[0]
+}
+
+/** Loads and validates the components file of a stack: infra/vps/monitor/components.yaml, or infra/vps/ci/components.yaml. */
+export const loadMonitorComponents = (policy: VpsPolicy, infraDir: string, kind: StackName = "monitor"): Record<string, MonitorComponent> => {
+    const file = join(infraDir, policy[kind].components)
     let raw: unknown
     try {
         raw = parse(readFileSync(file, "utf8"))
     } catch (error: unknown) {
-        throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
+        throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
     const parsed = fileSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
-    if (parsed.data.schema !== `starci/vps-${kind}`) throw new Refusal("OPS_INVALID", `${file} declares ${parsed.data.schema}; the ${kind} stack's components are starci/vps-${kind}`)
-    // Each stack owns one attachable network, made by its own up; a component never joins the other stack's.
-    const foreign: StackName = kind === "monitor" ? "ci" : "monitor"
-    for (const [name, component] of Object.entries(parsed.data.components)) if (component.networks.includes(foreign)) throw new Refusal("OPS_INVALID", `${file}: ${name} joins the network ${foreign}, which is the ${foreign} stack's own`)
-    for (const [name, component] of Object.entries(parsed.data.components))
-        for (const needed of component.requires ?? []) if (parsed.data.components[needed] === undefined) throw new Refusal("OPS_INVALID", `${file}: ${name} requires ${needed}, which is no component`)
-    for (const [name, component] of Object.entries(parsed.data.components))
-        for (const other of Object.keys(component.appendCommand ?? {}))
-            if (!Array.isArray(parsed.data.components[other]?.service?.command)) throw new Refusal("OPS_INVALID", `${file}: ${name} appends to the command of ${other}, which is no component with a service command`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (parsed.data.schema !== `starci/vps-${kind}`) throw new Refusal("INFRA_INVALID", `${file} declares ${parsed.data.schema}; the ${kind} stack's components are starci/vps-${kind}`)
+    const fault = componentsFault(parsed.data.components, kind)
+    if (fault !== undefined) throw new Refusal("INFRA_INVALID", `${file}: ${fault}`)
     return parsed.data.components
 }
 
@@ -174,8 +179,6 @@ export interface MonitorRender {
     readonly doors: readonly { readonly component: string; readonly url: string; readonly target: string }[]
     /** The bots whose members the server opens before the deploy (their order is their slot). */
     readonly alertBots: readonly AlertBot[]
-    /** The files the server fills from their `.tmpl` with the bots' chat ids (alertmanager.yml, or the monitor bot's config). */
-    readonly filled: readonly FilledFile[]
 }
 
 /** The daily report of the monitor bot: 08:00 Asia/Ho_Chi_Minh (UTC+7, no daylight saving), the owner's zone. */
@@ -187,7 +190,7 @@ export const botCodeDir = (): string => fileURLToPath(new URL("./monitor-bot/", 
 /** The monitor bot's code files: every compiled module of its folder but the specs, their source-map comment dropped. */
 export const botCodeFiles = (dir: string = botCodeDir()): Record<string, string> => {
     const names = readdirSync(dir).filter((name) => name.endsWith(".js") && !name.endsWith(".test.js")).sort((left, right) => left.localeCompare(right))
-    if (!names.includes("main.js")) throw new Refusal("OPS_INVALID", `the monitor bot's code is not built in ${dir} (npm run build in cli)`)
+    if (!names.includes("main.js")) throw new Refusal("INFRA_INVALID", `the monitor bot's code is not built in ${dir} (npm run build in cli)`)
     return Object.fromEntries(names.map((name) => [`monitor-bot/${name}`, readFileSync(join(dir, name), "utf8").replace(/\n\/\/# sourceMappingURL=.*\s*$/, "\n")]))
 }
 
@@ -202,7 +205,7 @@ export const botConfig = (policy: VpsPolicy, server: string, bots: readonly Aler
     const config = {
         server,
         telegram: "https://api.telegram.org",
-        // The full swarm names: a short one falls through to the host's search domain (contexts/project/monitoring.md, dns_search).
+        // The full swarm names: a short one falls through to the host's search domain (contexts/machine/monitoring/service-names.yaml, dns_search).
         prometheus: `http://${policy.monitor.stack}_prometheus:9090`,
         loki: options.loki ? `http://${policy.monitor.stack}_loki:3100` : null,
         alertmanager: `http://${policy.monitor.stack}_alertmanager:9093`,
@@ -215,10 +218,9 @@ export const botConfig = (policy: VpsPolicy, server: string, bots: readonly Aler
         reportHour: BOT_REPORT.hour,
         reportOffsetMinutes: BOT_REPORT.offsetMinutes,
         state: BOT_STATE_FILE,
-        bots: bots.map((bot, slot) => ({ slot, project: bot.project, env: bot.env, stack: bot.stack, tokenFile: `/run/secrets/${tokenFile(slot)}`, chat: chatPlaceholder(slot), owner: bot.owner, admins: adminsPlaceholder(slot) })),
+        bots: bots.map((bot, slot) => ({ slot, project: bot.project, env: bot.env, stack: bot.stack, tokenFile: `/run/secrets/${tokenFile(slot)}`, owner: bot.owner, admins: adminsPlaceholder(slot) })),
     }
-    // The chat id is a JSON number (or null) once filled: its placeholder is written unquoted.
-    return `${JSON.stringify(config, null, 2).replaceAll(/"(__STARCI_ALERTS_CHAT_\d+__)"/g, "$1")}\n`
+    return `${JSON.stringify(config, null, 2)}\n`
 }
 
 /** The env name a stack's file reads a secret's swarm name from. */
@@ -229,7 +231,7 @@ const TOKEN = /\{\{([A-Za-z0-9_.-]+)\}\}/g
 const fill = (text: string, tokens: Readonly<Record<string, string>>, where: string): string =>
     text.replaceAll(TOKEN, (_whole, key: string) => {
         const value = tokens[key]
-        if (value === undefined) throw new Refusal("OPS_INVALID", `${where} names {{${key}}}, which the monitoring plan does not fill`)
+        if (value === undefined) throw new Refusal("INFRA_INVALID", `${where} names {{${key}}}, which the monitoring plan does not fill`)
         return value
     })
 
@@ -256,7 +258,7 @@ const readText = (dir: string, rel: string): string => {
     try {
         return readFileSync(join(dir, rel), "utf8")
     } catch {
-        throw new Refusal("OPS_INVALID", `the monitoring file ${rel} is not in ${dir}`)
+        throw new Refusal("INFRA_INVALID", `the monitoring file ${rel} is not in ${dir}`)
     }
 }
 
@@ -335,7 +337,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         }
     }
     const files: Record<string, string> = {}
-    const header = `# Written by \`starci vps ${kind} up\` (ops/vps/${kind}); a later edit is overwritten.\n`
+    const header = `# Written by \`starci vps up\`; a later edit is overwritten.\n`
     // The ingest of customer installs (monitor-ingest.ts): its gateway's and pipelines' files, its instance dashboards and alert rules.
     const ingest = kind === "monitor" ? renderIngest(dir, self.stack, on) : { files: {}, dashboards: [], alerts: [], apps: [] }
     Object.assign(files, ingest.files)
@@ -350,27 +352,16 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         const groups = [...(fillDeep(alerts.groups, base, "alerts.yml") as unknown[]), ...selected.flatMap((name) => fillDeep(components[name]?.alerts ?? [], tokensOf(name), `components.yaml ${name}.alerts`) as unknown[]), ...ingest.alerts]
         files["alerts.yml"] = header + stringify({ groups }, { lineWidth: 0 })
     }
-    // With the monitor bot on, Alertmanager's receivers are webhooks to it and the bot holds the tokens and chat ids; else the receivers are
-    // Alertmanager's own telegram_configs. Either way the chat ids are filled on the server from the opened members (alertBotLines).
-    const viaBot = on("monitor-bot")
-    // Alertmanager's own telegram receivers need the sealed chat; a bot that has only its owner username is routed by the monitor bot alone
-    // (the run holds it by name otherwise: alerts.ts routableAlerts).
-    if (!viaBot && facts.alertBots.some((bot) => !bot.chat)) throw new Refusal("OPS_INVALID", "an alert bot with an owner username and no sealed chat needs the monitor bot (routableAlerts holds it)")
+    // Alertmanager's receivers are webhooks to the monitor bot, which holds the tokens and learns the chats; the admin ids of its config are
+    // filled on the server from the opened members (alertBotLines). Without it the run holds every bot by name (alerts.ts routableAlerts).
     const bots = facts.alertBots.length > 0
-    const filled: FilledFile[] = []
-    if (on("alertmanager")) {
-        const routing = alertRouting(facts.alertBots, viaBot, `${self.stack}_monitor-bot`)
-        const onServer = bots && !viaBot
-        files[onServer ? "alertmanager.yml.tmpl" : "alertmanager.yml"] = fill(readText(dir, "alertmanager.yml"), routing, "alertmanager.yml")
-        if (onServer) filled.push({ rel: "alertmanager.yml", env: ALERTMANAGER_CONFIG_ENV })
-    }
-    if (viaBot) {
+    if (bots && !on("monitor-bot")) throw new Refusal("INFRA_INVALID", "an alert bot needs the monitor bot (routableAlerts holds it)")
+    if (on("alertmanager")) files["alertmanager.yml"] = fill(readText(dir, "alertmanager.yml"), alertRouting(facts.alertBots, `${self.stack}_monitor-bot`), "alertmanager.yml")
+    if (on("monitor-bot")) {
         Object.assign(files, botCodeFiles())
         files["monitor-bot/package.json"] = `${JSON.stringify({ name: "starci-monitor-bot", private: true, type: "module" })}\n`
-        files[bots ? "monitor-bot/config.json.tmpl" : "monitor-bot/config.json"] = botConfig(policy, serverName, facts.alertBots, { loki: on("loki"), grafana: on("grafana") ? (doorTokens["door.grafana.url"] ?? null) : null })
-        if (bots) filled.push({ rel: "monitor-bot/config.json", env: BOT_CONFIG_ENV })
+        files[bots ? `${BOT_CONFIG_FILE}.tmpl` : BOT_CONFIG_FILE] = botConfig(policy, serverName, facts.alertBots, { loki: on("loki"), grafana: on("grafana") ? (doorTokens["door.grafana.url"] ?? null) : null })
     }
-    const tokenHolder = viaBot ? "monitor-bot" : "alertmanager"
     if (on("grafana")) {
         const datasources = parse(readText(dir, "grafana/datasources.yaml")) as { apiVersion: number; datasources: unknown[] }
         const own = fillDeep(datasources.datasources, tokensOf("grafana"), "grafana/datasources.yaml") as unknown[]
@@ -398,8 +389,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         const code = name === "monitor-bot" ? botFiles.map((rel): [string, string] => [rel.replace(/\.tmpl$/, ""), `/app/${posix.basename(rel.replace(/\.tmpl$/, ""))}`]) : []
         return [...own, ...boards, ...code].map(([rel, mount]) => {
             const key = configKey(rel)
-            const onServer = filled.find((file) => file.rel === rel)
-            configs[key] = { file: `./${rel}`, name: onServer !== undefined ? `\${${onServer.env}}` : swarmConfigName(`${self.stack.replaceAll("-", "_")}_${key}`, hash(files[rel] ?? "")) }
+            configs[key] = { file: `./${rel}`, name: bots && rel === BOT_CONFIG_FILE ? `\${${BOT_CONFIG_ENV}}` : swarmConfigName(`${self.stack.replaceAll("-", "_")}_${key}`, hash(files[rel] ?? "")) }
             return { source: key, target: mount, mode: 0o444 }
         })
     }
@@ -414,9 +404,9 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         const appended = selected.flatMap((other) => components[other]?.appendCommand?.[name] ?? [])
         if (appended.length > 0) service.command = [...(service.command as string[]), ...appended]
         const text = JSON.stringify(service)
-        if (/\$(?!\$)/.test(text.replaceAll("$$", ""))) throw new Refusal("OPS_INVALID", `components.yaml ${name}.service holds a single $; write $$ for a $ the container sees`)
+        if (/\$(?!\$)/.test(text.replaceAll("$$", ""))) throw new Refusal("INFRA_INVALID", `components.yaml ${name}.service holds a single $; write $$ for a $ the container sees`)
         const mounted = Object.entries(component.secrets ?? {}) as [MonitorSecret, string][]
-        const botMounts = name === tokenHolder ? facts.alertBots.map((_bot, slot) => tokenFile(slot)) : []
+        const botMounts = name === "monitor-bot" ? facts.alertBots.map((_bot, slot) => tokenFile(slot)) : []
         for (const [secret] of mounted) secrets.add(secret)
         const ownNetworks = component.networks.filter((network) => !(local && network === "edge"))
         for (const network of ownNetworks) networks.add(network)
@@ -468,24 +458,24 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         networks: Object.fromEntries([...networks].sort((left, right) => left.localeCompare(right)).map((network) => [network, networkSpec[network]])),
         ...(volumes.size > 0 ? { volumes: Object.fromEntries([...volumes].sort((left, right) => left.localeCompare(right)).map((volume) => [volume, {}])) } : {}),
         ...(Object.keys(configs).length > 0 ? { configs } : {}),
-        ...(secrets.size + (on(tokenHolder) ? facts.alertBots.length : 0) > 0
+        ...(secrets.size + facts.alertBots.length > 0
             ? {
                   secrets: {
                       ...Object.fromEntries([...secrets].map((secret) => [fileOf(secret), { external: true, name: `\${${secretEnvOf(secret, kind)}}` }])),
-                      ...(on(tokenHolder) ? Object.fromEntries(facts.alertBots.map((_bot, slot) => [tokenFile(slot), { external: true, name: `\${${tokenEnvOf(slot)}}` }])) : {}),
+                      ...Object.fromEntries(facts.alertBots.map((_bot, slot) => [tokenFile(slot), { external: true, name: `\${${tokenEnvOf(slot)}}` }])),
                   },
               }
             : {}),
     }
-    files["stack.yml"] = `# Written by \`starci vps ${kind} up\` from ops/vps/${kind}/components.yaml: the components this server runs, nothing else.\n` + stringify(stack, { lineWidth: 0 })
-    return { files, secrets: [...secrets], doors, alertBots: on(tokenHolder) ? facts.alertBots : [], filled }
+    files["stack.yml"] = `# Written by \`starci vps up\`: the components this server runs, nothing else.\n` + stringify(stack, { lineWidth: 0 })
+    return { files, secrets: [...secrets], doors, alertBots: facts.alertBots }
 }
 
-/** The files `vps monitor up` (or `vps ci up`) writes under `base` before it redeploys (its `cmp -s` of each), for the read-only config drift of `host up --host`. */
+/** The files a run of the stack writes under `base` before it redeploys (its `cmp -s` of each), for the read-only config drift of `vps up`. */
 export const monitorDesiredFiles = (render: MonitorRender, base: string, kind: StackName = "monitor"): DesiredFile[] => Object.entries(render.files).map(([rel, content]) => ({ path: `${base}/${rel}`, label: `${kind}/${rel}`, content }))
 
 /**
- * `vps monitor up <id>` (or `--local`): the monitoring network, the secrets named by the hash of their values, the files and the stack,
+ * The run of a stack on a server or on this machine's swarm: the monitoring network, the secrets named by the hash of their values, the files and the stack,
  * deployed again only when a file or a secret changed. `base` is where the files go (/opt/starci/monitor on a server).
  */
 export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: MonitorRender, budget: ReturnType<typeof monitorBudget>, base: string, kind: StackName = "monitor"): VpsPlan => {
@@ -508,7 +498,7 @@ export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: 
     })
     const name = target.kind === "local" ? "local" : target.server.id
     return {
-        verb: `${kind} up`,
+        verb: `${kind} stack`,
         server: name,
         steps: [
             {
@@ -516,7 +506,7 @@ export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: 
                 summary: kind === "ci" ? `the attachable overlay network ${self.network} of the CI stack, which a build agent on the same swarm joins` : `the attachable overlay network ${self.network} the opted-in app services join to be scraped`,
                 root: true,
                 secrets: [],
-                script: `[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run ${target.kind === "local" ? "docker swarm init" : "starci vps swarm init"} first" >&2; exit 7; }\ndocker network inspect ${network} >/dev/null 2>&1 && { echo unchanged; exit 0; }\ndocker network create --driver overlay --attachable ${network} >/dev/null\necho changed`,
+                script: `[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run ${target.kind === "local" ? "docker swarm init" : "starci vps up"} first" >&2; exit 7; }\ndocker network inspect ${network} >/dev/null 2>&1 && { echo unchanged; exit 0; }\ndocker network create --driver overlay --attachable ${network} >/dev/null\necho changed`,
             },
             {
                 id: `${kind}-stack`,
@@ -529,7 +519,7 @@ export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: 
                     `mkdir -p ${shellQuote(base)}; chmod 700 ${shellQuote(base)} 2>/dev/null || true`,
                     ...secretLines,
                     ...writes,
-                    ...alertBotLines(render.alertBots, base, marker, render.filled),
+                    ...alertBotLines(render.alertBots, base, marker),
                     `docker stack ls --format '{{.Name}}' | grep -qx ${stack} || C=changed`,
                     // --prune removes a component turned off. Configs and secrets of an older hash stay, so a rollback finds them.
                     `if [ "$C" = changed ]; then docker stack deploy --quiet --prune -c ${shellQuote(`${base}/stack.yml`)} ${stack} >/dev/null; fi`,
@@ -540,11 +530,11 @@ export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: 
         notes: [
             ...render.doors.map((door) => (target.kind === "local" ? `${door.component} answers on ${door.url}` : `${door.component} answers on ${door.url} once \`starci vps domain add ${target.server.id} ${door.url.replace(/^https:\/\//, "").split(".")[0] ?? ""} --to ${door.target} --execute\` opened its door; put a Cloudflare Access application in front of it as for the UI`)),
             `memory budget: ${budget.rows.map((row) => `${row.component} ${String(row.memoryMb)}M`).join(", ")}; total limits ${String(budget.memoryMb)} MB (reservations ${String(budget.reserveMb)} MB)`,
-            ...(kind === "ci" ? [] : ["an app environment opts in with `environments.<env>/<stack>.monitoring` of its .starcistacks/application-stacks.yaml (contexts/project/monitoring.md)"]),
+            ...(kind === "ci" ? [] : ["an app environment opts in with `environments.<env>/<stack>.monitoring` of its .starcistacks/application-stacks.yaml (contexts/machine/monitoring/opt-in.yaml)"]),
         ],
     }
 }
 
-/** The images of the selected components (of either stack), pinned by contexts/stack/pins.yaml. */
-export const monitorImages = (components: Readonly<Record<string, MonitorComponent>>, selected: readonly string[], opsDir: string): Record<string, string> =>
-    resolveImages(Object.fromEntries(selected.map((name) => [name, componentOf(components, name).image])), opsDir)
+/** The images of the selected components (of either stack), pinned by contexts/package/stack/pins.yaml. */
+export const monitorImages = (components: Readonly<Record<string, MonitorComponent>>, selected: readonly string[], infraDir: string): Record<string, string> =>
+    resolveImages(Object.fromEntries(selected.map((name) => [name, componentOf(components, name).image])), infraDir)

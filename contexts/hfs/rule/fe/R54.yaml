@@ -1,0 +1,10 @@
+ask: What does FE_ROUTE_FILES_THIN require?
+answer: Route files mount one owner and follow the Next file conventions.
+data:
+  code: "FE_ROUTE_FILES_THIN"
+  failureCodes: ["FE_ROUTE_FILES_THIN", "FE_NEXT_CONVENTIONS", "FE_PAGE_METADATA_MISSING", "FE_ROUTE_ONE_PAGE", "FE_ROUTE_DRAWING_DECISION", "FE_ROUTE_CLIENT_BOUNDARY", "FE_ROUTE_CLIENT_HOOK", "FE_ROUTE_DEFAULT_EXPORT"]
+  enforcers:
+    - {kind: eslint-fe, id: page-exports-metadata}
+    - {kind: eslint-fe, id: route-files-thin}
+    - {kind: eslint-fe, id: route-adapter}
+  covers: code/fe-route-files-thin

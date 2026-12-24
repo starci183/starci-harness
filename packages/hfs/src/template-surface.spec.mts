@@ -12,7 +12,7 @@ import ts from 'typescript';
 import tsParser from '@typescript-eslint/parser';
 import { Linter } from 'eslint';
 import { declarationSurface } from '../runtime/scripts/lib/declaration-surface.mjs';
-import { TEMPLATES_DIR } from '../sync/index.mjs';
+import { TEMPLATES_DIR } from '../managed/index.mjs';
 import { rules as surfaceRules } from '../../eslint-canon-fe/src/explicit-surface.ts';
 import { rules as directiveRules } from '../../eslint-canon-fe/src/directive-first.ts';
 

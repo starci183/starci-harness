@@ -1,0 +1,10 @@
+ask: How do features of different trigger kinds work together?
+answer: "Never by an import: a kind imports only `modules/*`. Work crosses through something durable."
+rows:
+  - { when: work must run later, then: a domain service enqueues a job in its transaction }
+  - { when: clients must see a change, then: a domain service publishes to the realtime hub }
+  - { when: the pattern `event-bus` is declared, then: an event through `@starci/bus` }
+why: An import would run the callee in the process and the transaction of the caller; what is handed over durably can be tried again and seen, and the
+  kinds scale apart.
+held: [ "kind-isolation: R156", "feature-imports-feature: R28" ]
+see: [ code/be/domain/now-or-later, code/be/background/app-kind ]

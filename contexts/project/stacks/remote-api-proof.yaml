@@ -1,0 +1,5 @@
+ask: How is a remote API dependency verified?
+answer: >-
+  From the real caller against the intended API version. An open port or running pod proves nothing, a local forward is only a development
+  connection, a local copy is never started to satisfy an inventory, and an unreachable target is reported, never mocked and called verified.
+held: [review]

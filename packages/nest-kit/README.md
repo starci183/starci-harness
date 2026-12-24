@@ -25,7 +25,7 @@ export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN, OPTIONS_TYPE, ASYN
 
 ## Breaking a constructor cycle: `LazyRef`
 
-Two services that need each other cannot both take the other in their constructors. The one legal break (BE-INJECTION-4, R85) is a lazy handle: never `ModuleRef`, a static holder, a module `let` or a forwarder, which `no-module-ref` and `no-shared-mutable-state` refuse.
+Two services that need each other cannot both take the other in their constructors. The one legal break (`contexts/code/be/injection/forbidden.yaml`, R85) is a lazy handle: never `ModuleRef`, a static holder, a module `let` or a forwarder, which `no-module-ref` and `no-shared-mutable-state` refuse.
 
 ```ts
 // room-messages.service.ts: the side that closes the cycle
@@ -61,7 +61,7 @@ The first `get()` resolves the token through the app's own `ModuleRef` with `{ s
 
 ## The class of a flow failure
 
-`classifyFailure(cause, DomainError)` names what a failure means for a flow (BE-RESILIENCE-2): `transient` (a dropped or refused connection, a timeout, a lock or serialisation conflict) is retried with backoff; `input` (a `DomainError` of `@starci/common`, the base of every app and package error), `config` (a domain code naming a configuration or connection) and `code` (anything else) park the flow, since a retry cannot help until the cause is fixed. An error that carries a `failureClass` names its own. The job runner of `platform/jobs`, and the pgmq consumer both call it, so the rule has one home and no app capability exports a copy.
+`classifyFailure(cause, DomainError)` names what a failure means for a flow (`contexts/code/be/resilience/failure-class.yaml`): `transient` (a dropped or refused connection, a timeout, a lock or serialisation conflict) is retried with backoff; `input` (a `DomainError` of `@starci/common`, the base of every app and package error), `config` (a domain code naming a configuration or connection) and `code` (anything else) park the flow, since a retry cannot help until the cause is fixed. An error that carries a `failureClass` names its own. The job runner of `platform/jobs`, and the pgmq consumer both call it, so the rule has one home and no app capability exports a copy.
 
 ```ts
 import { classifyFailure } from "@starci/nest-kit"

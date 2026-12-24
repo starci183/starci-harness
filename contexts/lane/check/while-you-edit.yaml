@@ -1,0 +1,8 @@
+ask: "What do I check while I edit?"
+answer: >-
+  At most what covers exactly the files I touched: their types, their lint, and the specs that reach them (`code/shared/test/own-tests`); with nothing to
+  compile, lint or test, nothing. In the harness the scans for secrets and for loosening belong here too: they only read text. No whole suite, no whole
+  coverage, no build, no whole lint and no whole typecheck.
+why: "The gate of the lane and the CI judge the same tree again. A check run twice blocks memory for every other lane and proves nothing new."
+held: [review]
+see: [lane/check/levels, lane/worktree/suites]

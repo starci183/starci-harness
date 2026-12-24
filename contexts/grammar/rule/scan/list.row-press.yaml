@@ -1,0 +1,9 @@
+ask: How many targets does a list row have?
+rows:
+  - when: the row is loading
+    then: "it holds no target: it shows the same rows at rest, without the title link"
+  - when: the row opens something (`href`, `onPress`, `onAction`, `chevron`, a table's `onRowAction`)
+    then: the row itself is one target and its title is plain text; its command and menu are targets beside it, never inside
+  - when: only the title leads somewhere
+    then: the title is a `Link`, and the row is no target
+held: [ starci-grammar/row-title-link ]

@@ -1,0 +1,4 @@
+ask: Why does a surface have a shadow and no border?
+answer: >-
+  Its shadow already draws a ring, so a border would be a second edge beside it. The bar, the sidebar, the page header and the page share one ground,
+  so there is nothing for a hairline to part.

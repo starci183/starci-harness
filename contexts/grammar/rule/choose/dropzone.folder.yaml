@@ -1,0 +1,2 @@
+ask: What becomes of a folder that is dropped?
+answer: Its files, each with its relative path. Every upload that runs is a row with its own progress.

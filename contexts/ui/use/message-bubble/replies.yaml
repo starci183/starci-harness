@@ -1,0 +1,5 @@
+ask: How are suggested replies given in an explaining card?
+answer: 'In its `body` as one `Section kind="list" layout="suggestions" ariaLabel empty={null}`, a row per reply `{ id, title: text, onPress: send(text) }`; and nothing else: never a card, a filled box or pills. Offers
+  above the composer are button suggestions.'
+held: [review]
+see: [ui/pick/act/button.choose.role]

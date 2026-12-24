@@ -1,0 +1,3 @@
+ask: Which typeface does the family stand in?
+answer: "`--font-sans`: drawn for Inter, which the app loads; without it, the system face."
+see: [media/brand/typeface-module]

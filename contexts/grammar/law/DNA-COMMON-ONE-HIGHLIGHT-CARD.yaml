@@ -1,0 +1,6 @@
+ask: "How many cards of a page may be highlighted?"
+answer: "A page holds at most one highlighted card."
+data:
+  role: card
+  measure: { kind: count, select: 'document [data-grammar-surface-highlight]', op: "<=", value: 1 }
+  owner: grammar/role/card

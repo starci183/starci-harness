@@ -1,0 +1,8 @@
+ask: Which files does a domain capability have?
+rows:
+  - { when: its work, then: "one or more `<name>.service.ts`, each with its spec" }
+  - { when: what its services take and answer, then: plain types in `<capability>.contracts.ts` }
+  - { when: a pure decision or a pure change of shape, then: "`<name>.policy.ts`, `<name>.mapper.ts`" }
+  - { when: "its errors, texts and tables", then: "`errors/`, `messages/`, `persistence/`" }
+  - { when: its entry, then: "`index.ts` and its module files" }
+held: [ "slot-undeclared: R01", "import-owner-entry: R30" ]

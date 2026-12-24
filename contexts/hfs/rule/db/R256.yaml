@@ -1,0 +1,9 @@
+ask: What does DB_POLICY_TAUTOLOGY require?
+answer: "Exposed database objects keep their access boundaries: no tautological policies, principal-scoped policies for every role but the application role (the principal is auth.uid, auth.jwt, the request JWT claims or a transaction setting the app declares in hfs.json db.scopeSettings, read only by policies whose roles are all declared in db.scopeRoles, compared with the owning column of db.scopeColumns; a scope role is granted only to the application role), invoker-secured views and revoked execute on exposed definers."
+data:
+  code: "DB_POLICY_TAUTOLOGY"
+  failureCodes: ["DB_POLICY_TAUTOLOGY", "DB_VIEW_UNSAFE", "DB_DEFINER_REVOKE", "DB_STORAGE_PREFIX"]
+  enforcers:
+    - {kind: hfs, id: db-policy-hardening, at: scripts/hfs/rules/database-access.mjs}
+    - {kind: hfs, id: db-definer-revoke, at: scripts/hfs/rules/database-plpgsql.mjs}
+  covers: repo/db-policy-tautology

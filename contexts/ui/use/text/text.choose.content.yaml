@@ -1,0 +1,3 @@
+ask: What may stand inside a `Text`?
+answer: Words, `Badge`, `Icon`, a link or a strong span. A block (a `Stack`, card, table, row, `div` or `ul`) is a layout and is closed before the next opens.
+held: [R357, starci-grammar/text-inline-only]

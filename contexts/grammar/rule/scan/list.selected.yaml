@@ -1,0 +1,6 @@
+ask: How does a row or a navigation place show that it is selected?
+answer: >-
+  A navigation place, a chosen option and a chosen table row show it by a fill over the whole item, rounded like the item, with no bar on any one
+  edge; the colour is the family's, and so is whether a current `ListRow` takes a fill at all. Under the pointer an item has at most one quiet fill,
+  its words unchanged, never a scale or a transform, and the selected one keeps its own. A row's status `edgeTone` is no selected mark.
+see: [ grammar/core/look/nav.current, grammar/offset-pop/look/nav.current, grammar/core/look/list.row, grammar/offset-pop/look/list.row ]

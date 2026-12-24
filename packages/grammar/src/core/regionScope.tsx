@@ -8,7 +8,7 @@ import { SkeletonPlaceholder } from "./leaf/Skeleton/index.js"
 const LoadingScopeContext = createContext<boolean | null>(null)
 
 /*
- * The page's content zone is loading (owner, 2026-11-21: "không có plain text như label -> ske nốt"; the zone below the page header's last divider is skeleton
+ * The page's content zone is loading (the zone below the page header's last divider is skeleton
  * edge to edge, section headings included). Inside it, the copy that a loading region keeps real (a Text, a Heading, a section title) is a skeleton too.
  */
 const ContentZoneContext = createContext(false)

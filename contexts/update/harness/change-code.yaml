@@ -1,0 +1,25 @@
+ask: What do I do when I change code of the harness, a package, infra, a chart, an image or a workflow?
+answer: The smallest change in the place that owns the behaviour, with its spec and its version.
+paths: ["cli/**", "packages/**", "infra/**", "charts/**", "images/**", ".github/**"]
+do:
+  - Change the function that owns the behaviour, not the caller that shows the symptom (`update/rule/one-change`). Code of the CLI goes where `harness/cli` says; what a second,
+    unrelated app could use is a package (`update/rule/runtime-capability`).
+  - "Write the spec that fails without the change, beside the code (`update/rule/proof`). The Grammar has none. A spec leaves no temporary folder: the package's `test` script
+    loads `.github/scripts/spec-temp.mts` with `--import`, which gives the run one folder and removes it, green or red."
+  - "Ask who reads what you change: importers, the hooks and workflows that read an exit code or a json field, and older copies on this host (`update/rule/older-versions`). If an
+    app can turn red, read `update/harness/change-rule` as well."
+  - "Raise only the packages you changed: `package.json`, its lockfile, a `## <version>` section in its CHANGELOG that ends with `App follow-up:`, and its rows
+    in `contexts/package/stack/pins.yaml` and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`."
+  - "A file of `infra/` or an image pin describes running machines, and landing it applies nothing. Say in your report what still has to be applied on this machine or on a
+    server. A chart follows `charts/README.md`, an image `images/README.md`."
+  - A workflow runs for the first time after the push. Watch that run and repair it in the next commit (`harness/publish/red-ci`).
+never:
+  - a cleanup nobody asked for in the same change
+  - a disabled rule, a skipped test or a wider allowlist (`every-task/loosening`)
+  - a CHANGELOG section of another lane moved, reordered or renumbered to settle a merge; keep both
+held:
+  - "RELEASE_VERSION_NOT_BUMPED: a package that kept its version; the gate of the lane also runs the specs of the changed packages"
+  - "the CI of dev: the specs of the CLI"
+  - "CLI_PIN_SKEW: the pins of the CLI"
+  - "SHAPE_UNPLACED, SHAPE_FORBIDDEN: where a file lies"
+  - review

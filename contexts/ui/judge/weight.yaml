@@ -1,0 +1,10 @@
+ask: How heavy is a finding?
+rows:
+- when: '`high`'
+  then: at one of the two widths the reader cannot find or do the job, is told something untrue, cannot see a fact or a choice they need, or the screen looks broken
+    at first sight
+- when: '`medium`'
+  then: 'the job gets done, but the eye works for it: what matters is quiet, something is told twice or drawn in two ways, a line is badly cut, a product stands without
+    its mark'
+- {when: '`low`', then: it is seen only after a minute}
+held: [review]

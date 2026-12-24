@@ -1,0 +1,7 @@
+ask: Which side of a box carries an inset?
+rows:
+  - { when: "a child already owns that edge: a flush band, a list, a picture", then: "none" }
+  - { when: "the side is an outer edge, or faces a divider", then: "the inset of the box (`grammar/rule/space/space.inset`), the same on each such side" }
+  - { when: "it is an indent", then: "the inline start alone, so the measure of the text stays" }
+why: A `Pane` publishes its inset and a `PaneSection` applies it, so a band in a pane carries no padding of its own.
+held: [starci-grammar/no-pane-section-padding]

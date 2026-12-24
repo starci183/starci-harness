@@ -1,0 +1,2 @@
+ask: What does a `TagGroup` hold?
+answer: Values the user entered, to remove, reorder or append to. It has no selection; peer values that filter a collection are `Tabs kind="filter"`.

@@ -24,3 +24,17 @@ export const CoreLight: Story = { globals: { grammarFamily: 'core', grammarTheme
 export const CoreDark: Story = { globals: { grammarFamily: 'core', grammarTheme: 'dark' }, render: () => <Scene /> };
 export const OffsetPopLight: Story = { globals: { grammarFamily: 'offset-pop', grammarTheme: 'light' }, render: () => <Scene /> };
 export const OffsetPopDark: Story = { globals: { grammarFamily: 'offset-pop', grammarTheme: 'dark' }, render: () => <Scene /> };
+
+/** (3) A state in words takes the state's ink in any role, a caption included: no dot, no badge. */
+export const TextStatusTones: Story = {
+  render: () => (
+    <G.Stack gap="row">
+      <G.Text tone="success">Đang bật</G.Text>
+      <G.Text tone="warning">Chờ bạn duyệt</G.Text>
+      <G.Text tone="danger">Lỗi ở bước Gửi email</G.Text>
+      <G.Text role="caption" tone="success">Đang bật</G.Text>
+    </G.Stack>
+  ),
+};
+
+TextStatusTones.parameters = { ...{ layout: 'padded' }, ...TextStatusTones.parameters };

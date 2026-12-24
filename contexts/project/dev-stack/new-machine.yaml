@@ -1,0 +1,6 @@
+ask: How is a new machine readied for a dev stack?
+answer: >-
+  The check of the dev unit prints one read-only row per prerequisite (Node of `.nvmrc`, npm, git, Docker Linux containers with Compose v2,
+  WSL2, sops and age, disk and memory of `local.resources`, free ports), each missing row with the owner's step. The harness installs no host tool;
+  a machine that fails is refused. Then the bring-up needs only the identity the owner puts in the harness `.config/secret.env`.
+held: [review]

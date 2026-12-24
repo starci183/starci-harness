@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.3.5 - 2026-12-24
+
+- README only: it names the truths of `contexts/project/data/`, which state the data standard.
+
 ## 0.3.4 - 2026-12-17
 
 - Require `@starci/common@1.0.4`.

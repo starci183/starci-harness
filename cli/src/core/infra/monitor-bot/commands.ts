@@ -1,5 +1,5 @@
 /**
- * The commands of the monitor bot and their parsing (PROJECT-MONITORING-6). A command is `/name` (or `/name@thisbot` in a group) and its
+ * The commands of the monitor bot and their parsing (contexts/machine/monitoring/bot-commands.yaml). A command is `/name` (or `/name@thisbot` in a group) and its
  * arguments; each argument is checked here against a closed shape, so nothing a chat types reaches a PromQL, LogQL or API call unchecked.
  */
 

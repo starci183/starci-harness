@@ -1,0 +1,5 @@
+ask: What does a floating layer become on a phone?
+rows:
+  - { when: "it is a side `Drawer`", then: "a sheet over the full screen" }
+  - { when: "it is a `Popover`", then: "a sheet at the bottom" }
+held: [review]

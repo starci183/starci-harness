@@ -1,0 +1,13 @@
+ask: What does harness slot never.plans hold?
+data:
+  order: 30
+  path:
+    - "**/{PLAN,Plan,plan,MASTER,ROADMAP,TODO}*.md"
+    - "**/*{-plan,.plan,_plan}.md"
+    - "**/plans/"
+  except:
+    # a page of the generated index, named after its folder of contexts/ (project/plan)
+    - "contexts/index/part/**"
+  presence: forbidden
+  holds: a plan, roadmap or master file; a decided plan is stated as rules, each fact in its owner
+  rule: update/rule/one-home; update/rule/present-tense

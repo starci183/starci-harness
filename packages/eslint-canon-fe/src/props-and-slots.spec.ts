@@ -116,7 +116,7 @@ test("styling ownership rules keep internal CSS doors closed", () => {
   }))
 })
 
-test("props are readonly all the way down: fields, index signatures, nested objects and collections (R110, FE-TYPING-2)", () => {
+test("props are readonly all the way down: fields, index signatures, nested objects and collections (R110, contexts/code/fe/typing/readonly-props.yaml)", () => {
   assert.doesNotThrow(() => tester.run("props-fields-readonly", propsFieldsReadonly, {
     valid: [
       { filename: COMPONENT, code: "interface SurfaceCardProps { readonly title: string; readonly tags: readonly string[]; readonly pair: readonly [string, number]; readonly rows: ReadonlyArray<{ readonly id: string }>; readonly onSelect: () => void; readonly [key: string]: unknown }\nexport const SurfaceCard = (props: SurfaceCardProps) => <div>{props.title}</div>" },

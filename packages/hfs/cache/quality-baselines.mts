@@ -1,4 +1,4 @@
-// quality-baselines.mts - the `--sonar` family of the app check cache (contexts/project/check-cache.md, "Sonar and Codecov"). `sonar-baseline/` and `codecov-baseline/` hold
+// quality-baselines.mts - the `--sonar` family of the app check cache (contexts/lane/app-check/sonar.yaml). `sonar-baseline/` and `codecov-baseline/` hold
 // REFERENCE data only: the base commit of the new code, the quality gate's conditions as read from their owner with that owner's digest, the analysis scope's digest, and the
 // patch and project targets of codecov.yml with its digest. They never hold a server's result. From them and the merged coverage a run predicts what the servers will say,
 // and every prediction is labelled as one: Sonar's new-code coverage and duplication on the lines changed since the base commit, Codecov's patch coverage and project
@@ -28,7 +28,7 @@ export interface SonarGate {
   readonly duplicationMaxPercent: number;
 }
 /**
- * The targets of codecov.yml, in percent. The project target may be `auto`, the canon's ratchet (owner 2026-11-25, `knowledge/sonar-gate.yaml`
+ * The targets of codecov.yml, in percent. The project target may be `auto`, the canon's ratchet (`knowledge/sonar-gate.yaml`
  * `overall.coverage`, `project: ratchet`): the project never drops below its base commit. The patch target is always a number.
  */
 export interface CodecovTargets {

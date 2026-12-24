@@ -1,0 +1,3 @@
+ask: What does the size of a list box or a menu row change?
+answer: The mark that leads the row, a glyph or an avatar. The row grows with it, so mark and row stay aligned.
+held: [types]

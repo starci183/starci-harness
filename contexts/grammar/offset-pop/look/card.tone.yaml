@@ -1,0 +1,7 @@
+ask: How does a card say that it needs the reader?
+answer: With a `tone` or `isHighlight` on `body` or `spotlight`, its outline stays ink and nothing moves; the tape of an `Alert` runs along its top edge, so it reads without colour.
+rows:
+  - { when: "broken, `danger`; `isHighlight` with any `tone` but `warning`", then: torn }
+  - { when: "waiting for the reader, `warning`", then: striped }
+  - { when: "a remark, another `tone`", then: "plain, in its tone" }
+see: [grammar/offset-pop/why/motion.own, grammar/rule/scan/card.tile-tone]

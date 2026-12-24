@@ -1,6 +1,6 @@
 // fe-unit-shape-slot.spec.mts - `starci app add block|composite|branch|leaf|page|overlay|layout` writes every front-end unit
-// already in the canon's shape (contexts/code/fe function.md FE-FUNCTION-2..7, README FE-ERROR-1, boundaries.md FE-BOUNDARY-1,
-// contexts/ui composition.md STATE-8, page-header.md, dialog-drawer.md). A block with three shapes and one slot, a composite, a
+// already in the canon's shape (contexts/code/fe/function, contexts/code/fe/status/region.yaml, contexts/code/fe/boundaries/boundary-files.yaml,
+// contexts/ui/state/loading-and-failed.yaml). A block with three shapes and one slot, a composite, a
 // branch, a leaf, a page composing the block, a modal, a drawer holding a form and a segment layout are added to a scaffolded
 // app and linted with the starci-fe canon and the core Grammar's rules, as the app's own fe/eslint.config.mjs would; the same units
 // are type-checked under the @starci/tsconfig next preset in a small app whose library types are stubs written here (the app's own
@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ESLint } from 'eslint';
 import ts from 'typescript';
 import { loadHfs, starciFeConfig } from '../../eslint-canon-fe/src/index.ts';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { addKind } from '../scaffold/add.mjs';
 import type { AddOptions } from '../scaffold/add.mjs';
 import { scaffoldApp, starterDeclaration } from '../scaffold/app.mjs';
@@ -22,7 +22,7 @@ import { init } from '../runtime/scripts/api/git/init.mjs';
 import { gitAdd, installTypeScript } from './helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
-import grammarCore, { recommended as grammarRecommended } from '../../eslint-grammar-core/dist/index.js';
+import grammarCore, { recommended as grammarRecommended } from '../../eslint-grammar/dist/index.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGES = path.join(HERE, '..', '..');

@@ -1,0 +1,5 @@
+ask: Which tile does a workflow wear?
+answer: 'One wherever it stands (page head `size="head"`, list rows `leading: { icon, activity }`, a line of text `size="item"`): `IconTile source activity`, its
+  own icon (or `image`) toned by its run. Only a workflow''s mark; a step or a `Timeline` takes the status tile.'
+held: [story Status marks]
+see: [ui/pick/recognise/identity-mark.choose.status]

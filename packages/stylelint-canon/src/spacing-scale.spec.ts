@@ -45,7 +45,7 @@ test("does not judge widths, positions, font-relative or proportional lengths", 
   assert.deepEqual(await rule("width: 1rem; inset-block-start: 1rem; padding: 0.125em 0.375em; margin-inline: 5%;"), [])
 })
 
-// The Grammar keeps no spec suite (contexts/authority/packages.md), so its stylesheets are judged here, read from the
+// The Grammar keeps no spec suite (contexts/ui/judge/grammar-no-tests.yaml), so its stylesheets are judged here, read from the
 // sibling package by relative path (packages/README.md).
 const here = path.dirname(fileURLToPath(import.meta.url))
 const grammarSrc = path.resolve(here, "..", "..", "grammar", "src")

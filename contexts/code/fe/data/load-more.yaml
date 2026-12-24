@@ -1,0 +1,11 @@
+ask: How does a list load more?
+answer: >-
+  Through one `hooks/swr` wrapper over `useSWRInfinite`. The first page asks without a cursor, each next one is keyed by the
+  `endCursor` of the page before it, and the list ends where `hasNextPage` is false. The wrapper hands on the rows of all pages
+  as one list, whether there is more, whether more is on its way, and the call that asks for it.
+rows:
+  - { when: the filter or the tenant changes, then: "it is another key, and the list starts at its first page again" }
+  - { when: the next page fails, then: "the rows that are there stay" }
+why: A list that raises its `limit` reads every row again at each step and stops at the ceiling of the server.
+held: ["swr-only-in-family: R285", "review: a list that raises its `limit`, in a change that touches it"]
+see: [code/be/api-auth/page, code/fe/data/board, code/fe/data/cache-key, ui/use/list-table/next-page]

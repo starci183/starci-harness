@@ -1,0 +1,6 @@
+ask: What does the guard of a standard check?
+answer: >-
+  Commit hook and CI run the adapter twice over `raw/` as indexed and compare by git blob id with the committed output; a failing or differing run, a
+  hand edit of `data/`, `raw/` without its output, an unstaged `adapter/` change or a missing entry, package, hook or workflow is
+  `HFS_DATA_ADAPTER_DRIFT`. It runs without the caller's `GIT_*`.
+held: ['R434: HFS_DATA_ADAPTER_DRIFT']

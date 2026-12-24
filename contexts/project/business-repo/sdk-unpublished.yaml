@@ -1,0 +1,5 @@
+ask: How does CI install a package while the nivoos SDK is unpublished?
+answer: >-
+  It does not: the package links the SDK and CLI with `file:` dependencies on a sibling checkout, which `npm ci` at the root cannot resolve.
+  The business installs the package on its own and keeps CI's install out of it; no rule judges that.
+held: [review]

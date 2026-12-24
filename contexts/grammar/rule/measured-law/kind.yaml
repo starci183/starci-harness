@@ -1,0 +1,14 @@
+ask: What does each kind of measure read?
+data:
+  box: "border-box geometry of each match in CSS px: width, height, top, bottom, left, right; inner-left and inner-right are the padding box (inside the border)"
+  style: "computed style of each match (and of `pseudo` when given); metric is a CSS property or a derived metric"
+  attr: "an attribute value of each match"
+  relation: "a metric of each match against `ref`: { within: ancestor selector (closest), select: a selector inside it, self (the ancestor) or previous (the previous sibling matching select), metric, offset }; the compared value is ref + offset"
+  uniform: "every match inside one `scope` has the same metric value"
+  count: "the number of matches inside each `scope` (the family root when absent), after the `where` filter; no metric"
+  seams: "the visible horizontal rules between consecutive `rows` inside each match; metric count (compared with rows - 1) or inset-inline (each rule's distance from the match's padding box, both sides)"
+  a11y: "accessibility-tree property of each match: role, name, description, focusable, controls (the id it controls resolves to `value`)"
+  text: "rendered text of each match; metric text, first-letter (uppercase or lowercase) or lines (rendered line count)"
+  tokens: "custom properties resolved on the family root; metric is a list of names or { contract: tokens.<group> }, the names in token/<group>.yaml; an order op (> <) compares each name with the next"
+  interaction: "`act` steps on each match (press <key>, focus, hover, press, open (the fixture opens the overlay the match belongs to), state <name> (the fixture sets that state), resize <inline-size>), then `then`, a measure on the same match (kind defaults to style) or on `then.select`"
+  source: "a check the DNA gate does not measure itself: lint:<rule id> or parity:<mode>, which another gate runs, or review:<truth>, which a person judges by that truth"

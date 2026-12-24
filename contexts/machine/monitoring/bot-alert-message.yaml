@@ -1,0 +1,5 @@
+ask: What does an alert message show?
+answer: >-
+  Severity, a topic emoji, the summary with its value, the `threshold` annotation and how long it has fired; a CPU or memory alert names the app's own
+  top service. Buttons: the related command, the chart and, for an app alert, a 1-hour silence. A resolved alert follows with how long it lasted.
+held: ['cli/src/core/infra/monitor-bot']

@@ -1,0 +1,9 @@
+ask: What proves a saga?
+rows:
+  - when: each compensation
+    then: a spec that boots the real apps through `useTestWorld`, names its event, injects a failure at the moment it runs (an outage or a delay,
+      `failNext` of a fake, an interrupted database), and reads the undone state back
+  - { when: the whole saga, then: one integration spec from the api call to the final state }
+why: A spec of the good path proves nothing about an undo.
+held: [ "proof-lane: R155", "review: the failure that is injected" ]
+see: [ code/be/test/place ]

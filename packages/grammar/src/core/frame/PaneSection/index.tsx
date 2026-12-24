@@ -5,12 +5,13 @@ import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
 import { PaneGrowContext, PaneHostContext, usePageChrome, usePaneContext, usePaneHeadRow, usePaneHost } from "../../paneContext.js"
 import { ErrorView, type ErrorData } from "../../loadingState.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
+import { useStanding } from "../../standingContext.js"
 
 export type PaneSectionProps = {
     readonly children: ReactNode
     /** Takes the remaining block size of the pane (min-height 0). */
     readonly grow?: boolean
-    /** Its own vertical scroll owner (OVERFLOW-4/5) with the inset inside the scroller. Implies grow. */
+    /** Its own vertical scroll owner (contexts/ui/structure/region/scroll-owner.yaml) with the inset inside the scroller. Implies grow. */
     readonly scroll?: {
         readonly label: string
         /** @deprecated Since 0.64.18 (full white) the band paints no ground in either value; kept so no app breaks. Drop it. */
@@ -34,7 +35,7 @@ export type PaneSectionProps = {
     /** `start`: a hairline on the block-start edge, for a pinned decision bar or footer that the content above must not run into. */
     readonly rule?: "start"
     /**
-     * The first read of this band has no data yet (knowledge STATE-8). The band is `aria-busy` and tells every Grammar component
+     * The first read of this band has no data yet (contexts/ui/state/loading-reach.yaml). The band is `aria-busy` and tells every Grammar component
      * inside it (`Section`, `SurfaceCard`, `ListBox`, `Timeline`, `DataTable`, `MessageBubble`) to draw its loading structure, so
      * one flag covers the band. A refresh that has data is not loading.
      */
@@ -54,6 +55,7 @@ export const PaneSection = ({ children: content, grow = false, scroll, align = "
     const paneHost = usePaneHost()
     const headRow = usePaneHeadRow()
     const pageChrome = usePageChrome()
+    const { isInPane } = useStanding()
     const isLoading = useIsLoading(ownLoading)
     const childHost = paneHost === "pane-head-slot-filter" ? "pane-head-slot-filter" : "pane-section"
     const body = !isLoading && error !== undefined ? <ErrorView error={error} /> : <LoadingScope isLoading={isLoading}>{content}</LoadingScope>
@@ -67,6 +69,7 @@ export const PaneSection = ({ children: content, grow = false, scroll, align = "
     const selfHost = paneHost === "pane-head-slot" || paneHost === "pane-head-slot-tabs" || paneHost === "pane-head-slot-filter" || paneHost === "pane-footer" ? paneHost : undefined
     const shared = {
         "data-component": "PaneSection",
+        ...(isInPane === true ? { "data-grammar-in-pane": "true" } : {}),
         ...(pageChrome?.chrome === "panes" ? { "data-grammar-in-panes-page": "true" } : {}),
         "data-tier": "frame",
         "data-grammar-pane-head": headRow === "row" || headRow === "lone" ? headRow : undefined,
@@ -79,9 +82,8 @@ export const PaneSection = ({ children: content, grow = false, scroll, align = "
         "aria-busy": isLoading ? true : undefined,
         "data-grammar-loading-region": isLoading ? "true" : undefined,
     }
-    const contract = gap === "row" ? "PADDING-4 GAP-3" : gap === "section" ? "PADDING-4 GAP-4" : "PADDING-4 GAP-2"
     if (scroll === undefined) {
-        return createElement(as, { ...shared, className: "starci-core-pane-section", "data-contract": contract }, children)
+        return createElement(as, { ...shared, className: "starci-core-pane-section" }, children)
     }
     return (
         <VerticalScrollRegionPart
@@ -92,7 +94,7 @@ export const PaneSection = ({ children: content, grow = false, scroll, align = "
             {...(scroll.align === undefined || scroll.align === "start" ? {} : { "data-grammar-pane-section-scroll-align": scroll.align })}
             isScrollable
         >
-            {createElement(as, { className: "starci-core-pane-section-content", "data-contract": contract }, children)}
+            {createElement(as, { className: "starci-core-pane-section-content" }, children)}
         </VerticalScrollRegionPart>
     )
 }

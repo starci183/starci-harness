@@ -1,0 +1,16 @@
+ask: What does slot fe.hooks.reuseables hold?
+data:
+  order: 1790
+  profiles: [fe]
+  # Reusable generic hooks (fe-stack utils): no domain, no data.
+  path: "apps/<app>/src/hooks/reuseables/"
+  presence: optional
+  tracked: tracked
+  tier: hooks
+  owner: true
+  requires: [index.ts]
+  allows: [index.ts, "use*.ts"]
+  roles: {entry: index.ts}
+  tests: none
+  budget: {file: 200, barrel: 400}
+  rules: [FE_HOOKS_ARE_HOOKS]

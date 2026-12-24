@@ -1,0 +1,3 @@
+ask: What separates the panes of a grid?
+answer: No gap, never two lines, and no line on an outer edge. Whether one line parts two neighbours is the family's.
+see: [ grammar/core/look/material/ground.region-line, grammar/offset-pop/look/material/ground.region-line ]

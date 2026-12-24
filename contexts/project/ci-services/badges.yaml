@@ -1,0 +1,5 @@
+ask: Which status badges does an app's README carry?
+answer: >-
+  One managed block rendered and drift-checked by @starci/hfs: CI, coverage, analysis and dependency bot, live public services only, never a local or
+  private host. A private repository's badges need a read-only badge token, public configuration, never a CI secret; its liveness is checked by hand.
+held: [review]

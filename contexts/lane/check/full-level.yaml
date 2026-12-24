@@ -1,0 +1,5 @@
+ask: "What does only the full level judge?"
+answer: >-
+  The whole suite of unit specs with coverage, lint, the boot proof, Sonar, the build, the audit, the project's own checks, and the heavy parts of
+  the hfs rules. It runs once, before `main` moves; a red one is mended in a lane, never at the release.
+see: [release/train/app-release]

@@ -1,0 +1,3 @@
+ask: Where does HeroUI write a state?
+answer: >-
+  In data attributes on the root of the component. Hover applies only where the device can hover, and focus is drawn for the keyboard only.

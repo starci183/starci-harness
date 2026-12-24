@@ -1,0 +1,14 @@
+ask: Does work run in the call or later?
+rows:
+  - { when: "a clock starts the work, no call", then: "it is scheduled work: `code/be/queues/schedule`" }
+  - when: the work is slow, external or may be tried again (a provider, a model, a notification)
+    then: the service enqueues it in its transaction, and a job runs it
+  - when: another domain service of the same database is needed
+    then: "call it in the same transaction and return the result: no event, queue or bus"
+  - { when: "a person at another client waits for the change (`code/fe/data/refresh`)", then: push it through the realtime hub }
+  - when: another context must react or its facts are needed
+    then: with the pattern `event-bus`, facts arrive as events; its tables are never read
+why: An event inside one transaction makes a chain that can fail halfway out of one decision, and an external call in a request ties the user's wait
+  to a provider.
+held: [ "outbox-write-tx: R152", "no-external-call-in-transaction: R82", "review: direct calls inside one context" ]
+see: [ code/be/queues/producer, code/be/realtime/door, code/be/event-bus/publish, code/be/mechanism/choose ]

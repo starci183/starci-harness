@@ -1,0 +1,8 @@
+ask: Which blocks beyond plain markdown may a long document hold?
+rows:
+- {when: code fences, then: '```` ```ts file= highlight= start= ````, ```` ```diff title= lang= ````, ```` ```terminal ````'}
+- {when: a diagram, then: '```` ```mermaid caption= ````, the caption required'}
+- {when: a comparison, then: '`:::compare` with two fences flagged `expected` and `received`'}
+- {when: a note or warning, then: '`:::muted|info|warn|danger|tip` with `[title]` or `{title}`'}
+- {when: older containers, then: '`::::::accordion` of `:::::panel{title}`, and `::::tab` of `:::code` or `:::preview`'}
+held: [types]

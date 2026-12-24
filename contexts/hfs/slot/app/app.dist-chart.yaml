@@ -1,0 +1,12 @@
+ask: What does slot app.dist-chart hold?
+data:
+  order: 240
+  profiles: [app]
+  # The Helm chart of a self-hosted distribution (`release/target/distribution`, R453): one chart per
+  # app at charts/<chart>/ (Chart.yaml, values.yaml, templates/), Helm 3, published as an OCI artifact. The app's own Swarm and compose environments stay in .starcistacks.
+  path: "charts/<chart>/"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_PLAINTEXT_SECRET, HFS_DIST_TOOL_MISSING, HFS_DIST_CHECK_FAILED, HFS_DIST_DEPS_FAILED, HFS_DIST_DRIFT]

@@ -1,0 +1,2 @@
+holds: "the owner's managed servers: registering one, its roles, its policy, installing what it runs, and who may act on it"
+not: what an app deploys there (release), the monitoring and shared services of a server (their own folders)

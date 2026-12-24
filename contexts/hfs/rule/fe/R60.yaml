@@ -1,0 +1,9 @@
+ask: What does FE_I18N_CATALOG require?
+answer: A catalog for every declared locale and none for another, same keys in every catalog, `pick` for clients.
+data:
+  code: "FE_I18N_CATALOG"
+  failureCodes: ["FE_I18N_CATALOG", "FE_I18N_LOCALE_MISSING"]
+  enforcers:
+    - {kind: hfs, id: i18n-catalog, at: scripts/hfs/rules/frontend-tree.mjs}
+    - {kind: hfs, id: i18n-locale-catalog, at: scripts/hfs/rules/i18n-locales.mjs}
+  covers: repo/fe-i18n-catalog

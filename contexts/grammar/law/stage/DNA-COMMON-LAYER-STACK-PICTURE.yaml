@@ -1,0 +1,11 @@
+ask: "How does a screen reader hear a LayerStack?"
+answer: "A LayerStack is one picture, named by its label."
+data:
+  role: motion
+  measure:
+    kind: attr
+    op: "="
+    cases:
+      - { select: '[data-component="LayerStack"]', metric: role, value: img }
+      - { select: '[data-component="LayerStack"] .starci-core-layer-stack-layer', metric: aria-hidden, value: "true" }
+  owner: grammar/role/motion

@@ -1,0 +1,8 @@
+ask: What does HFS_DIST_CHECK_FAILED require?
+answer: "An app MAY carry a self-hosted distribution at its repository root, beside .starcistacks, which stays the app's own Swarm production and compose dev environments and admits no k8s or terraform tree: `charts/<chart>/` (one Helm 3 chart per app, an OCI artifact; slot `app.dist-chart`), `deploy/k3s/` (the one install script; slot `app.deploy`) and `terraform/` (slot `app.dist-terraform`; its plugins, state and variable files `app.dist-terraform-state`, never tracked); k3s is the reference runtime. Where the app tracks any of them, the app check runs, in its `checks` step, helm lint and helm template piped to kubeconform per chart (a chart that declares dependencies first fills them with helm dependency build from its tracked Chart.lock, in a temporary copy, a failed fetch being HFS_DIST_DEPS_FAILED: offline a warning on a dev machine and an error in CI, a broken lock always an error), terraform fmt -check and validate (init -backend=false) per root module and shellcheck over the install scripts; a missing tool is a warning naming its install command on a dev machine and an error in CI; the env var names and images a rendered chart uses are declared by .starcistacks/application-stacks.yaml and the production KEYS.md."
+data:
+  code: "HFS_DIST_CHECK_FAILED"
+  failureCodes: ["HFS_DIST_CHECK_FAILED", "HFS_DIST_TOOL_MISSING", "HFS_DIST_DEPS_FAILED", "HFS_DIST_DRIFT"]
+  enforcers:
+    - {kind: hfs, id: distribution-checks, at: cache/distribution-checks.mjs}
+  covers: repo/hfs-dist-check-failed

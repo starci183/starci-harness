@@ -1,0 +1,2 @@
+ask: How does a card that is pressed as a whole answer?
+answer: "`--surface-secondary` under the pointer and `--default` when pressed, a step darker on both in an overlay."

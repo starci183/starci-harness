@@ -1,0 +1,21 @@
+ask: What do I do when I add or change a prop, a kind, a slot, a default or a context?
+answer: A prop carries a fact the caller knows at run time; the component turns it into a look.
+paths: ["packages/grammar/src/core/**/index.tsx", "packages/grammar/src/core/*Context.tsx"]
+do:
+  - Ask who knows the value, `grammar/rule/change/prop.choose.source`.
+  - "Say it in this order: a typed field, a named slot, `children` only on a frame (`grammar/rule/change/prop.fact`)."
+  - Make an illegal state not compile, with a discriminated union, and a field required when the look depends on it, as `empty` on a list.
+  - Keep the default right. A prop almost everyone sets is a wrong default.
+  - Stay in the budget, `grammar/rule/change/prop.budget`.
+  - Name the fact (`isDisabled`, `tone`), never the look (`rounded`, `big`). No two names mean the same.
+  - Put a context beside the parent that provides it, exported from the same tier.
+  - In doubt, write both forms as a caller would, and take the one with no look in it; `grammar/rule/change/prop.look` has pairs.
+never:
+  - "`variant` (Button and IconButton excepted, with `primary`, `border`, `danger`, `link`), `className`, `style`, a colour, a radius or a size in pixels"
+  - a function prop that returns nodes on anything a server component may use; pass the nodes
+  - an alias, a `deprecated` value, or an old name still accepted (`update/grammar/remove-or-rename`)
+held:
+  - types
+  - "starci-grammar/tier-props: `className` and `children`"
+  - "R361: in an app, a function handed over from a server file"
+  - "review: the budget, the names, and who knows the value of every new prop"

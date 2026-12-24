@@ -1,4 +1,4 @@
-// An environment declared `cutover: {state: pending}` (PROJECT-STACKS-20, R450) takes no deploy in any form and no executed prepare
+// An environment declared `cutover: {state: pending}` (contexts/project/cutover/cutover-deploy.yaml, R450) takes no deploy in any form and no executed prepare
 // (STACK_CUTOVER_PENDING, refused before any action module loads), and a declaration past its `until` is itself the blocking HFS_CUTOVER_EXPIRED
 // and tolerates nothing; a sound pending one reports only the catalog's cutover-tolerant findings of its own environment.
 // proves: STACK_CUTOVER_PENDING HFS_CUTOVER_EXPIRED HFS_CUTOVER_DECLARATION_INVALID

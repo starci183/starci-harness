@@ -1,7 +1,7 @@
 "use client"
 
 import { createElement as h, useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactElement } from "react"
-import { InlineStatus, Skeleton as Bone, Text, type MarkState } from "../../../index.js"
+import { InlineStatus, Skeleton as Bone, Text } from "../../../index.js"
 import { InlineStatusGlyph } from "../../../statusMark.js"
 import { AnchoredTooltip } from "../../../branch/Tooltip/index.js"
 import { READABLE_ZOOM } from "../diagram/open.js"
@@ -9,25 +9,15 @@ import { useLayoutDirection } from "../shared/phone.js"
 import { arrowPath } from "../shared/StepEdge.js"
 import { openView as openAt } from "../shared/view.js"
 import { ZoomButtons } from "../shared/zoom.js"
-import { GROUP_TONES, groupToneAt, type GroupTone } from "../../../groupTones.js"
+import { groupToneAt, type GroupTone } from "../../../groupTones.js"
 import type { GraphTone } from "../types.js"
 import { headKey, isPlaced, layoutKnowledge, layoutPlaced, lineHeads, linePairs, MAP_PADDING, type KnowledgeLayout } from "./layout.js"
 import type { KnowledgeCluster, KnowledgeItem, KnowledgeMapProps, KnowledgeState } from "./types.js"
-
-/** The tones the clusters take in turn when the app names none: the group tones, never a state's. A cluster past them is muted. */
-export const CLUSTER_TONES: readonly GroupTone[] = GROUP_TONES
-
-/** The core mark state of an item's state (the core's status map draws its glyph) and its tone: ready done, pending running (the info soft tone, owner 2026-11-30), stale not run, error error. */
-export const STATE_GLYPH: Readonly<Record<KnowledgeState, { readonly state: MarkState; readonly tone: GraphTone }>> = {
-    ready: { state: "done", tone: "success" },
-    pending: { state: "running", tone: "info" },
-    stale: { state: "notRun", tone: "muted" },
-    error: { state: "error", tone: "danger" },
-}
+import { STATE_GLYPH } from "./looks.js"
 
 /**
  * How far a line stops short of a bubble's rim where a directed link's arrowhead stands: the graphs' open V is drawn with its point on the rim (the
- * stylesheet steps it back by half its stroke), and the line runs on into the V, as an edge of the flow graphs does (the routing law, rule 5).
+ * stylesheet steps it back by half its stroke), and the line runs on into the V, as an edge of the flow graphs does (contexts/grammar/rule/ext/graph.line-end).
  */
 const HEAD_INSET = 0.75
 

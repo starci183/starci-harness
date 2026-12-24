@@ -19,7 +19,8 @@ import {
     type ReactElement,
     type ReactNode,
 } from "react"
-import { roomInPort } from "../../scrollPort.js"
+import { roomInPort, scrollPortOf } from "../../scrollPort.js"
+import { HeroXMark } from "../../leaf/Icon/heroicons.js"
 import { PaneSection } from "../PaneSection/index.js"
 import { PaneHeader } from "../../composite/PaneHeader/index.js"
 import { PageToolbar, toolbarOfRow, type TabRows } from "../PageToolbar/index.js"
@@ -40,6 +41,7 @@ import {
     type PaneResponsive,
     type PaneTrack,
 } from "./layout.js"
+import { Stand } from "../../standingContext.js"
 
 export type { PaneInset } from "../../paneContext.js"
 export type { PaneBreakpoint, PaneByBreakpoint, PaneResponsive, PaneTrack } from "./layout.js"
@@ -57,13 +59,12 @@ type PaneAreaProps = {
     readonly area: string
 }
 
-/** A pane that holds one chat: its one child is a `ChatFrame`, which draws the header, the thread and the footer, so the pane takes no `footer`, `head`, `surface` or `inset`. */
+/** A pane that holds one chat: its one child is a `ChatFrame`, which draws the header, the thread and the footer, so the pane takes no `footer`, `head` or `inset`. */
 type PaneChatProps = {
-    /** `chat`: the pane IS one chat, full-bleed on the one white ground (law DNA-COMMON-CHAT-FRAME). */
+    /** `chat`: the pane IS one chat, full-bleed on the one white ground (contexts/grammar/rule/talk/chat-frame.zones.yaml). */
     readonly content: "chat"
     /** The one `ChatFrame`. */
     readonly children: ReactNode
-    readonly surface?: never
     readonly inset?: never
     readonly footer?: never
     readonly head?: never
@@ -71,19 +72,14 @@ type PaneChatProps = {
 
 type PaneBandsProps = {
     /**
-     * @deprecated Since 0.64.18 (full white) it paints nothing: every pane stands on the one white ground, told apart by its dividers. It is still
-     * accepted so no app breaks; drop it. Its one remaining effect is the legacy `content` default (`full` when set); write `content="full"` instead.
-     */
-    readonly surface?: boolean
-    /**
      * `content` (default): the pane publishes the Grammar pane inset to its PaneSections. `flush`: zero inset, for a
      * nested PaneGrid or a full-bleed canvas.
      */
     readonly inset?: PaneInset
     /**
-     * What the pane holds (MEASURE-8). `cards`: a well of cards; its content is capped at `--grammar-content-max` (80rem) and centred INSIDE the pane,
+     * What the pane holds (contexts/ui/structure/width/start-edge.yaml). `cards`: a well of cards; its content is capped at `--grammar-content-max` (80rem) and centred INSIDE the pane,
      * while the pane itself spans its grid track. `full`: a graph canvas, an editor or a side pane (a rail, an aside), full-bleed, never capped.
-     * Default: `cards` (`full` when the deprecated `surface` is set, as before 0.64.18).
+     * Default: `cards`.
      */
     readonly content?: "cards" | "full"
     /** PaneSection elements, or one PaneGrid. */
@@ -112,7 +108,7 @@ export type PaneHeadSlot = {
     /** The pane's commands at the end of the title row: icon buttons and at most one `Button`. */
     readonly actions?: ReactNode
     /**
-     * The pane's own tab rows (owner 2026-12-02, split panes), the page header's tuple: row 1 under the title, 8 below it, flush on the head's bottom
+     * The pane's own tab rows (split panes), the page header's tuple: row 1 under the title, 8 below it, flush on the head's bottom
      * line, which spans the pane's edges and meets the divider (the tab text keeps the pane's content edge); row 2, the compact filter row that narrows
      * this pane only, on the pane's toolbar tier 8 under that line. A filter that narrows every pane (a 7 / 30 day period) is the page header's row 2.
      * The head stays fixed while the pane body scrolls on its own.
@@ -210,7 +206,7 @@ const usePaneRegistry = (area: string, inset: PaneInset, checks: boolean): PaneC
  * a divider) to its PaneSections, so dividers and scrollbars stay full-bleed. A pane takes no app class.
  */
 export const Pane = (props: PaneProps) => {
-    const { area, surface = false, inset = "content", label, scroll = false, content: contentKind, children, footer, head } = props
+    const { area, inset = "content", label, scroll = false, content: contentKind, children, footer, head } = props
     const isChat = contentKind === "chat"
     const models = useContext(PaneModelsContext)
     const pane = usePaneRegistry(area, inset, !isChat)
@@ -250,13 +246,12 @@ export const Pane = (props: PaneProps) => {
             </PaneSection>
         </PaneHostContext.Provider>
     )
-    const stack = <div className="starci-core-pane-stack" data-grammar-pane-stack="true">{headBand}{children}</div>
+    const stack = <div className="starci-core-pane-stack" data-grammar-pane-stack="true" data-grammar-in-pane="true">{headBand}{children}</div>
     const body = scroll
         ? (
             <VerticalScrollRegionPart
                 aria-label={label}
                 className="starci-core-pane-scroll"
-                data-contract="OVERFLOW-4 OVERFLOW-5"
                 isScrollable
             >
                 {stack}
@@ -266,14 +261,14 @@ export const Pane = (props: PaneProps) => {
     const footed = footer === undefined ? body : (
         <>
             {scroll ? body : <div className="starci-core-pane-body" data-grammar-pane-body="true">{body}</div>}
-            <div className="starci-core-pane-footer" data-grammar-pane-footer-slot="true">
-                <div className="starci-core-pane-stack">
+            <div className="starci-core-pane-footer" data-grammar-pane-footer-slot="true" data-grammar-in-pane="true">
+                <div className="starci-core-pane-stack" data-grammar-in-pane="true">
                     <PaneHostContext.Provider value="pane-footer">{footer}</PaneHostContext.Provider>
                 </div>
             </div>
         </>
     )
-    const content = <PaneContext.Provider value={pane}>{footed}</PaneContext.Provider>
+    const content = <PaneContext.Provider value={pane}><Stand isInPane>{footed}</Stand></PaneContext.Provider>
     const shared = {
         className: "starci-core-pane",
         "data-component": "Pane",
@@ -285,9 +280,8 @@ export const Pane = (props: PaneProps) => {
         "data-grammar-pane-head-filter": head?.tabs?.[1] === undefined ? undefined : "true",
         "data-grammar-pane-footer": footer === undefined ? undefined : "true",
         "data-grammar-pane-inset": inset,
-        "data-grammar-pane-content": contentKind ?? (surface ? "full" : "cards"),
+        "data-grammar-pane-content": contentKind ?? "cards",
         "data-grammar-pane-content-explicit": contentKind === undefined ? undefined : "true",
-        "data-contract": [hasEdge ? "BOUNDARY-1" : undefined, inset === "content" ? "PADDING-4 PADDING-3" : "PADDING-0"].filter((part) => part !== undefined).join(" "),
         style,
     }
     return label === undefined || scroll
@@ -393,7 +387,7 @@ const useHeadRowMode = () => {
         const decide = () => {
             const leaves = Array.from(tracks.querySelectorAll(".starci-core-pane")).filter((pane) => pane.querySelector(".starci-core-pane-grid") === null)
             const heads = leaves.filter(paneHasHead).length
-            // A head that ends in its own tab strip (owner 2026-12-02: split panes, each with its own head and tabs) is a sub-head taller than the row: no
+            // A head that ends in its own tab strip (split panes, each with its own head and tabs) is a sub-head taller than the row: no
             // shared row line can cross it, so every head of the grid then stands alone on its own line.
             const tabbed = leaves.some((pane) => paneHasHead(pane) && pane.querySelector(".starci-core-pane-stack > .starci-core-pane-section:first-child > .starci-core-tabs-frame") !== null)
             const mode: PaneHeadRowMode = heads === 0 ? "none" : heads === leaves.length && !tabbed ? "row" : "lone"
@@ -467,8 +461,18 @@ const useHeadRowMode = () => {
 const STACKED_UNDER_PX = 768
 /** The grid's own width from which the `wide` arrangement holds (70rem of 16px); under it a multi-row arrangement grows with its content. */
 const WIDE_FROM_PX = 1120
-/** The areas that hold the content a list opens; every other pane is a side pane. */
-const CONTENT_AREAS: ReadonlySet<string> = new Set(["main", "room", "thread", "chat"])
+/** The areas whose pane is a surface of its own; every other pane stands on the page ground. */
+const SURFACE_AREAS: ReadonlySet<string> = new Set(["main", "room", "thread", "chat"])
+
+const areaOf = (pane: Element) => pane.getAttribute("data-grammar-pane-area") ?? ""
+
+/** The pane is a surface itself: a declared well of cards and a pane that only holds a grid of its own are not. */
+const isSurface = (pane: Element) => SURFACE_AREAS.has(areaOf(pane))
+    && !(pane.getAttribute("data-grammar-pane-content") === "cards" && pane.hasAttribute("data-grammar-pane-content-explicit"))
+    && pane.querySelector(".starci-core-pane-grid") === null
+
+/** The pane shows a surface: it is one, or a pane of the grid it holds is one. */
+const showsSurface = (pane: Element) => isSurface(pane) || [...pane.querySelectorAll(".starci-core-pane")].some(isSurface)
 
 /**
  * PANE-GRID-STACKED (0.37.14): CSS container queries pick the arrangement, but they cannot restyle the grid's own box, so the grid writes `data-grammar-pane-stacked="grow"`
@@ -482,7 +486,7 @@ const useStackedMode = () => {
         const decide = () => {
             // A grid with a chat frame, a scrolling band or a pane footer keeps its bounded height: only those scroll inside their pane. A `Pane scroll` is no such band: stacked, it grows too and the page scrolls once.
             const hasBounded = grid.querySelector('.starci-core-pane[data-grammar-pane-footer="true"], .starci-core-pane-section[data-grammar-pane-section-scroll="true"], .starci-core-chat-frame') !== null
-            // Between the stacking step and the wide step (768 to 1120, owner 2026-12-02) an arrangement that stacks panes in more than one row shared the
+            // Between the stacking step and the wide step (768 to 1120) an arrangement that stacks panes in more than one row shared the
             // bounded height in equal shares (two panes at half height, a third row clipped): stacked panes take their natural height there too.
             const width = grid.getBoundingClientRect().width
             const tracks = grid.querySelector<HTMLElement>(":scope > .starci-core-pane-grid-tracks")
@@ -497,13 +501,15 @@ const useStackedMode = () => {
             // Stacked, the last row takes the height the page has left (never the first ones), and its panes say they stand at the grid's foot, so the bar under them knows their ground (`host`: the pane holds a grid of its own, whose foot panes say it).
             tracks.style.setProperty("--_pane-stacked-rows", `${"auto ".repeat(Math.max(0, rowCount - 1))}minmax(auto, 1fr)`)
             const footAreas = (areaRows.at(-1) ?? "").slice(1, -1).split(" ")
-            // In one column a pane has nothing beside it: a side pane is then the page itself, and its lists stand as a page's do (LAYOUT-8). The content pane keeps its own ground.
-            const isOneColumn = areaRows.length > 0 && areaRows.every((row) => new Set(row.slice(1, -1).split(" ")).size === 1)
+            // A pane without a surface stands on the page ground, so its lists stand as a page's do (contexts/ui/structure/surface/bare-or-surface.yaml), at every width; only beside a pane that has a surface are they bare.
+            const shownRows = areaRows.map((row) => new Set(row.slice(1, -1).split(" ")))
+            const surfaceAreas = new Set([...tracks.children].filter(showsSurface).map(areaOf))
             for (const pane of tracks.children) {
-                const area = pane.getAttribute("data-grammar-pane-area") ?? ""
-                const isSide = !CONTENT_AREAS.has(area) || (pane.getAttribute("data-grammar-pane-content") === "cards" && pane.hasAttribute("data-grammar-pane-content-explicit"))
-                if (isOneColumn && isSide && areaRows.some((row) => row === `"${area}"`)) pane.setAttribute("data-grammar-pane-alone", "true")
-                else pane.removeAttribute("data-grammar-pane-alone")
+                const area = areaOf(pane)
+                const ownRows = shownRows.filter((row) => row.has(area))
+                const isBesideSurface = ownRows.some((row) => [...row].some((other) => other !== area && surfaceAreas.has(other)))
+                if (ownRows.length > 0 && !isSurface(pane) && !isBesideSurface) pane.setAttribute("data-grammar-pane-ground", "page")
+                else pane.removeAttribute("data-grammar-pane-ground")
                 if (footAreas.includes(area)) pane.setAttribute("data-grammar-pane-foot", pane.querySelector(".starci-core-pane-grid") === null ? "true" : "host")
                 else pane.removeAttribute("data-grammar-pane-foot")
             }
@@ -523,7 +529,7 @@ const useStackedMode = () => {
 const CHAT_MIN_PX = 384
 
 /**
- * A chat in a scrolling page (DNA-COMMON-CHAT-FRAME-SCROLL). A `report` page gives no height, so a grid holding a chat grew with the thread and the composer
+ * A chat in a scrolling page (contexts/grammar/rule/talk/chat-frame.zones.yaml). A `report` page gives no height, so a grid holding a chat grew with the thread and the composer
  * went below the screen. The outermost such grid is bounded to the room between its own top (the page unscrolled) and the foot of the scroll port, never under
  * `CHAT_MIN_PX` nor over the port: the thread then scrolls and the head and composer stay whole. A workspace page already gives a height and is left alone.
  */
@@ -547,6 +553,8 @@ const useChatRoom = (ref: { readonly current: HTMLElement | null }) => {
         window.addEventListener("resize", bound)
         const resizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(bound)
         resizes?.observe(page)
+        // The port too: a phone's bottom bar that is hidden or shown changes the port and not the page.
+        resizes?.observe(scrollPortOf(grid))
         return () => { resizes?.disconnect(); mutations.disconnect(); window.removeEventListener("resize", bound) }
     }, [ref])
 }
@@ -628,7 +636,7 @@ export const PaneGrid = (props: PaneGridProps) => {
             data-grammar-pane-grid="true"
         >
             {drawers.length === 0 ? null : (
-                <div className="starci-core-pane-grid-triggers" data-grammar-triggers={drawers.some(hasBar) ? "bar" : "none"} data-contract="BOUNDARY-1 PADDING-4 PADDING-2" style={style}>
+                <div className="starci-core-pane-grid-triggers" data-grammar-triggers={drawers.some(hasBar) ? "bar" : "none"} style={style}>
                     {drawers.map((pane) => (
                         <PaneDrawer
                             key={pane.props.area}
@@ -642,7 +650,7 @@ export const PaneGrid = (props: PaneGridProps) => {
             <PaneModelsContext.Provider value={models}>
                 <PaneOpenerContext.Provider value={opener}>
                     <PaneHeadRowContext.Provider value={headRowMode}>
-                        <div ref={tracksRef} className="starci-core-pane-grid-tracks" data-contract="GAP-0" {...(pageChrome?.layout === "workspace" ? { "data-grammar-in-workspace-page": "true" } : {})} style={style}>
+                        <div ref={tracksRef} className="starci-core-pane-grid-tracks" {...(pageChrome?.layout === "workspace" ? { "data-grammar-in-workspace-page": "true" } : {})} style={style}>
                             {panes}
                         </div>
                     </PaneHeadRowContext.Provider>
@@ -679,7 +687,7 @@ const PaneDrawer = ({ pane, placement, models }: {
     return (
         <Drawer {...(props.isOpen === undefined ? {} : { isOpen: props.isOpen })} {...(props.onOpenChange === undefined ? {} : { onOpenChange: props.onOpenChange })}>
             {props.trigger === "none" || props.trigger === "head" ? null : (
-                <Drawer.Trigger className="starci-core-pane-trigger" style={triggerStyle} data-contract="PADDING-3 SURFACE-2 FONT-2 TONE-1">
+                <Drawer.Trigger className="starci-core-pane-trigger" style={triggerStyle}>
                     {props.openLabel}
                 </Drawer.Trigger>
             )}
@@ -694,13 +702,13 @@ const PaneDrawer = ({ pane, placement, models }: {
                             <Drawer.CloseTrigger
                                 aria-label={props.closeLabel}
                                 className="starci-core-pane-drawer-close"
-                                data-contract="SURFACE-2 TONE-1"
-                            />
-                            <Drawer.Body className="starci-core-pane-drawer-body" data-contract="OVERFLOW-2 PADDING-0">
+                            >
+                                <HeroXMark aria-hidden="true" data-slot="close-button-icon" />
+                            </Drawer.CloseTrigger>
+                            <Drawer.Body className="starci-core-pane-drawer-body">
                                 <VerticalScrollRegionPart
                                     aria-label={props.collapseLabel}
                                     className="starci-core-pane-drawer-scroll"
-                                    data-contract="OVERFLOW-4 OVERFLOW-5"
                                     data-grammar-pane-area={props.area}
                                     data-grammar-pane-inset="content"
                                     isScrollable

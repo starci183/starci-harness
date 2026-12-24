@@ -1,0 +1,5 @@
+ask: How does SQL text of the test world return changed rows?
+answer: "`WITH changed AS (UPDATE ... RETURNING ...) SELECT ... FROM changed`; a `DELETE` in the same way. An `INSERT ... RETURNING` answers its rows
+  as written."
+why: "`EntityManager.query` answers a bare one as `[rows, count]`, and who reads that as rows processes nothing, unseen."
+held: [ "sql-returning: R181" ]

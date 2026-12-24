@@ -1,0 +1,10 @@
+ask: What does the ingest answer a push?
+rows:
+  - { when: "204 or 200", then: stored }
+  - { when: "403 after a verify 200", then: "that 200 named no valid instance id (`[A-Za-z0-9_-]{1,64}`)" }
+  - { when: "401 or 403", then: "the verify URL's refusal" }
+  - { when: "413", then: "too large" }
+  - { when: "429", then: "over the rate, retry later" }
+  - { when: "503 with `Retry-After: 30`", then: "the verify URL is unreachable or answers otherwise and the token has no cached answer: retry later" }
+  - { when: "404", then: "another path or host" }
+held: ['cli/src/core/infra/monitor-ingest.ts']

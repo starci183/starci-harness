@@ -1,0 +1,5 @@
+ask: What may a grammar change?
+answer: Paint, never layout. The slots, the kinds, the reading order, spacing and control heights are Common's and the same everywhere; a role's
+  `grammarMayChange` lists the rest.
+why: A grammar that re-spaced or resized would change the layout of every app on it.
+see: [ grammar/token/spacing, grammar/token/control-height, grammar/rule/base/base.common ]

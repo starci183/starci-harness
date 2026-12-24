@@ -1,13 +1,12 @@
 import { tail } from "../deps/packages.js"
-import { captureNpm } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 
 /**
  * The scripts that prepare an installed app tree before anything checks or runs it, in order: its `codegen`, then `build:modules`, the
  * app's declared build of its workspace packages (a package whose `main` is `./dist/index.js` resolves only once it is built). Each is the
  * app's own root npm script, and one the app does not declare is skipped (`--if-present`). The lane gate (after an install)
- * and `dev sync` both prepare a tree through `prepareTree`.
+ * and `lane pull` both prepare a tree through `prepareTree`.
  */
 export const PREPARE_SCRIPTS: readonly string[] = ["codegen", "build:modules"]
 
@@ -18,12 +17,12 @@ export interface PrepareFailure {
     readonly output: string
 }
 
-/** One npm script run at a root; the real one runs under a heavy build slot. */
+/** One npm script run at a root; the real one is booked in the pool as a build. */
 export type ScriptRunner = (root: string, script: string, label: string) => Promise<ToolRun>
 
-/** `npm run <script> --silent --if-present` at `root` under a heavy build slot (core/resources/heavy.ts). */
-export const runPrepareScript: ScriptRunner = (root, script, label) =>
-    withHeavySlot("build", `${label}: npm run ${script}`, root, { restartable: false }, (held) => captureNpm(["run", script, "--silent", "--if-present"], root, held.options))
+/** `npm run <script> --silent --if-present` at `root` through the one door for heavy work (shared/heavy). */
+export const runPrepareScript: ScriptRunner = async (root, script, label) =>
+    asToolRun(await runHeavy({ kind: "build", label: `${label}: npm run ${script}`, cwd: root, argv: ["npm", "run", script, "--silent", "--if-present"], restartable: false }))
 
 /**
  * Runs `scripts` in order at `root` and stops at the first that fails. Returns the scripts that ran green, the failure (undefined when all

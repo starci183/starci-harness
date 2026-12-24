@@ -1,0 +1,7 @@
+ask: How is a view or a definer function kept safe?
+rows:
+  - { when: a view others can see, then: "`security_invoker`" }
+  - when: a `SECURITY DEFINER` function
+    then: pins `search_path`, and EXECUTE is revoked from public and the roles of the browser
+why: Either can show rows while the table below looks protected.
+held: [ "db-privileged-objects: R215", "db-definer-revoke: R256" ]

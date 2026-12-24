@@ -1,0 +1,5 @@
+ask: "How are changed lines judged where lint and Sonar only report?"
+answer: >-
+  As `main` judges them: an error on a changed line blocks, and the changed lines hold the minimum coverage of the Sonar gate. A profile lowers old
+  debt only.
+held: ["R387: LINT_NEW_CODE_FINDING, COVERAGE_NEW_CODE_BELOW"]

@@ -2,6 +2,7 @@
 
 import { withRegionLoading } from "../../regionScope.js"
 import { Button as HeroButton, Spinner as HeroSpinner, Tag as HeroTag, TagGroup as HeroTagGroup, buttonVariants } from "@heroui/react"
+import { HeroXMark } from "../../leaf/Icon/heroicons.js"
 import { useEffect, useId, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react"
 import { FieldSkeletonScope } from "../../leaf/Field/index.js"
 import { Icon } from "../../leaf/Icon/index.js"
@@ -93,7 +94,7 @@ export type TagGroupProps = NoChildren & TagGroupRemoval & TagGroupReorder & Tag
     readonly emptyContent?: ReactNode
     readonly size?: "sm" | "md" | "lg"
     /**
-     * Unresolved tags (knowledge STATE-8): the same tags at the same size, inert, each painted as a Skeleton with its
+     * Unresolved tags (contexts/ui/state/nothing-jumps.yaml): the same tags at the same size, inert, each painted as a Skeleton with its
      * label laid out unseen, so the group keeps its ready box (skeleton parity); the root is `aria-busy`.
      */
     readonly isLoading?: boolean
@@ -124,7 +125,6 @@ const tagIdOf = (target: EventTarget | null, root: HTMLElement): string | undefi
  * Reordering (`onReorder`) is Grammar's own layer: the vendor TagGroup has no drag-and-drop collection hooks, so the group
  * wires native drag events for pointer users and Alt+arrow keys for keyboard users on top of the vendor tags, and announces
  * each move through a live region.
- * Contract: root STATE-1, list FOCUS-2, chip FOCUS-1, remove A11Y-2, empty STATE-3.
  */
 const TagGroupInner = (props: TagGroupProps) => props.isLoading === true
     ? <FieldSkeletonScope component="TagGroup" field={props} control={{ kind: "pills", count: props.items.length }} />
@@ -240,7 +240,6 @@ const TagGroupControl = ({
         {...(reorderable ? { "data-grammar-tag-reorderable": "true" } : {})}
         className="starci-core-tag-group"
         data-component="TagGroup"
-        data-contract="STATE-1"
         data-tier="composite"
         data-grammar-tag-removable={onRemove === undefined ? "false" : "true"}
         selectionMode="none"
@@ -249,15 +248,13 @@ const TagGroupControl = ({
     >
         <HeroTagGroup.List
             className="starci-core-tag-list"
-            data-contract="FOCUS-2"
-            {...(emptyContent === undefined ? {} : { renderEmptyState: () => <span className="starci-core-tag-empty" data-contract="STATE-3" data-grammar-tag-empty="true">{emptyContent}</span> })}
+            {...(emptyContent === undefined ? {} : { renderEmptyState: () => <span className="starci-core-tag-empty" data-grammar-tag-empty="true">{emptyContent}</span> })}
         >
             {items.map((item) => (
                 <HeroTag
                     key={item.id}
                     id={item.id}
                     className="starci-core-tag"
-                    data-contract="FOCUS-1"
                     data-grammar-tag="true"
                     data-grammar-tag-id={item.id}
                     {...(reorderable ? { "data-grammar-tag-dragging": draggingId === item.id ? "true" : "false", "data-grammar-tag-drop-target": dropTargetId === item.id && draggingId !== item.id ? "true" : "false" } : {})}
@@ -268,11 +265,11 @@ const TagGroupControl = ({
                 >
                     {({ isSelected, allowsRemoving }) => <>
                         <span className="starci-core-tag-label" data-grammar-tag-label="true" data-grammar-selected={isSelected ? "true" : "false"}>
-                            {item.leading === undefined ? null : <span aria-hidden="true" className="starci-core-tag-leading" data-contract="A11Y-2">{item.leading}</span>}
+                            {item.leading === undefined ? null : <span aria-hidden="true" className="starci-core-tag-leading">{item.leading}</span>}
                             {item.label}
                             {item.isOff === true && item.offLabel !== undefined ? <span className="starci-core-visually-hidden" data-grammar-tag-off-label="true">{`, ${item.offLabel}`}</span> : null}
                         </span>
-                        {allowsRemoving ? <HeroTag.RemoveButton aria-label={removeLabel?.(item.label) ?? item.label} className="starci-core-tag-remove" data-contract="A11Y-2" data-grammar-tag-remove="true" /> : null}
+                        {allowsRemoving ? <HeroTag.RemoveButton aria-label={removeLabel?.(item.label) ?? item.label} className="starci-core-tag-remove" data-grammar-tag-remove="true"><HeroXMark aria-hidden="true" data-slot="close-button-icon" /></HeroTag.RemoveButton> : null}
                     </>}
                 </HeroTag>
             ))}
@@ -282,7 +279,6 @@ const TagGroupControl = ({
     const addControl = onAdd === undefined || addLabel === undefined ? null : (
         <HeroButton
             data-grammar-tag-add="true"
-            data-contract="A11Y-2"
             data-size="md"
             data-action-pending={isAddPending ? "true" : "false"}
             aria-busy={isAddPending || undefined}
@@ -332,6 +328,5 @@ const TagGroupControl = ({
  * Reordering (`onReorder`) is Grammar's own layer: the vendor TagGroup has no drag-and-drop collection hooks, so the group
  * wires native drag events for pointer users and Alt+arrow keys for keyboard users on top of the vendor tags, and announces
  * each move through a live region.
- * Contract: root STATE-1, list FOCUS-2, chip FOCUS-1, remove A11Y-2, empty STATE-3.
  */
 export const TagGroup = withRegionLoading(TagGroupInner)

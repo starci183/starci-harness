@@ -1,0 +1,8 @@
+ask: What does HFS_DOCKER_BASE_PIN require?
+answer: Every FROM of an app Dockerfile is a prior stage, the canon node base image (package/stack/pins.yaml) or a digest-pinned image.
+data:
+  code: "HFS_DOCKER_BASE_PIN"
+  failureCodes: ["HFS_DOCKER_BASE_PIN"]
+  enforcers:
+    - {kind: hfs, id: docker, at: scripts/hfs/rules/docker.mjs}
+  covers: repo/hfs-docker-base-pin

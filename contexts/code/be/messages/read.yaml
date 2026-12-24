@@ -1,0 +1,3 @@
+ask: How does a class read a message?
+answer: "With `@InjectMessageCatalog() private readonly messages: MessageCatalog` and `this.messages.get(key, params, locale)`; never by importing a bundle."
+held: [ "user-copy-through-catalog: R78" ]

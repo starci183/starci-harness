@@ -1,0 +1,9 @@
+ask: How do I choose the checks of a round I run by hand?
+answer: By reach, and it is written down before the first command.
+do:
+  - "Write with the run: the range of the diff, the changed files, and what imports them or depends on them without importing (generated types, schemas, catalogs, migrations, templates)."
+  - "Write the exact commands with their file lists, and every check left out with who runs it instead."
+  - "Take the cheapest command that covers the reach, and run independent ones side by side. Everything is run only when the reach is everything."
+  - "Something is red: mend it, then run again only that and what depends on it (`lane/check/red-row`)."
+held: [review]
+see: [lane/check/round-when]

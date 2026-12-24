@@ -1,4 +1,4 @@
-// k3s.mts - the `starci app stack` verbs of a k3s environment (runtime k3s, deploy.kind k3s; contexts/project/edition.md "Deploy targets"):
+// k3s.mts - the `starci app stack` verbs of a k3s environment (runtime k3s, deploy.kind k3s; contexts/release/target/k3s-verbs.yaml):
 //   render    the helm values of a release (values.generated.json) and the Secrets, by name; no server is reached
 //   deploy    ships the chart and the values over the sealed SSH remote and runs `helm upgrade --install --atomic` there; dry run unless --execute.
 //             --tag v<version> deploys the images of a release tag (image.tag); --rollback-on-fail rolls the release back when a check fails after the upgrade

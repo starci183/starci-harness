@@ -1,0 +1,10 @@
+ask: What does slot app.dist-terraform-state hold?
+data:
+  order: 260
+  profiles: [app]
+  # What terraform writes beside its modules: provider plugins, state and variable files (they hold secrets). Never tracked.
+  path: "terraform/**/{.terraform/,*.tfstate,*.tfstate.backup,*.tfvars,*.tfvars.json}"
+  presence: optional
+  tracked: ignored
+  tier: none
+  tests: none

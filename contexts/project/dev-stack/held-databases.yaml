@@ -1,0 +1,6 @@
+ask: Which databases does a unit's database component hold?
+answer: >-
+  Those of `local.database.holds` (absent: every hfs.json one). The bring-up sets up roles, shared objects and extensions for them only and
+  migrates only those, and so does a migration that names no database. Another unit's database is refused (`STACK_LOCAL_DB_ROLES`). `password` and `adminPassword` are `{member, key}`. A process takes one with
+  `database: {name, urlEnv}` and gets that app-role URL (`<urlEnv>_FILE`, or the variable with `urlAs: env`) instead of the unit's `database.urlEnv`.
+held: ['R372: STACK_LOCAL_DB_ROLES']

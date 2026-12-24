@@ -3,7 +3,7 @@ import type { NoChildren } from "../../../core/tier.js"
 
 /** `road` is the whole flow with its words and the one action; `strip` is the flow in a card or above a form. */
 export type JourneyKind = "road" | "strip"
-/** `plain` is a view about money: the pawn only stands (TOON-7). */
+/** `plain` is a view about money: the pawn only stands (contexts/grammar/offset-pop/why/character). */
 export type JourneyTone = "plain"
 
 /** The words Journey says, all the app's: one per state, the closed stop, and the position line (`{current}`, `{total}`). */

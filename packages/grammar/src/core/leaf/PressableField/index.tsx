@@ -14,7 +14,7 @@ import type { NoChildren } from "../../tier.js"
 export type PressableFieldProps = NoChildren & {
     /** In a `Grid kind="form"` (`FormGrid`): `full` makes the field stand alone on its own row across every column. The control itself ignores it. */
     readonly span?: "full"
-    /** Unresolved (knowledge STATE-8): the ready anatomy as geometry, inert and `aria-busy`, label and description kept; a loading region is inherited. */
+    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     /** Accessible name of the control; the placeholder is decoration, not a name. */
     readonly label: string
@@ -44,15 +44,14 @@ const PressableFieldControl = ({ label, placeholder, source, shortcut, isDisable
             data-tier="leaf"
             data-component="PressableField"
             data-disabled={isDisabled ? "true" : "false"}
-            data-contract="MEASURE-2 PADDING-3 GAP-2 SURFACE-4 TONE-1"
             className={pressableFieldClassName}
             onClick={() => onPress?.()}
         >
-            <span className={pressableFieldContentClassName} data-contract="GAP-2">
+            <span className={pressableFieldContentClassName}>
                 {source === undefined ? null : <Icon source={source} usage="control" />}
-                <span className={pressableFieldPlaceholderClassName} data-contract="FLOW-4 FONT-2 TONE-2">{placeholder}</span>
+                <span className={pressableFieldPlaceholderClassName}>{placeholder}</span>
             </span>
-            {shortcut === undefined ? null : <kbd className={pressableFieldShortcutClassName} data-contract="FONT-1 PADDING-1 TONE-2">{shortcut}</kbd>}
+            {shortcut === undefined ? null : <kbd className={pressableFieldShortcutClassName}>{shortcut}</kbd>}
         </button>
     )
 }

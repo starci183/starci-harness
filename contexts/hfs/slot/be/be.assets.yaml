@@ -1,0 +1,15 @@
+ask: What does slot be.assets hold?
+data:
+
+  order: 1280
+  profiles: [be]
+  # Small binary assets bundled with the build (fonts a renderer embeds, a watermark): one folder per kind (HFS assets
+  # policy). Large or user media (music, video, uploads) live in object storage and are fetched at runtime;
+  # templates and copy are TS constants in the owning capability (*.templates.ts). There is no be/resources/.
+  path: "src/assets/<kind>/"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  coverage: none
+  rules: [HFS_ASSET_OVERSIZE, HFS_ASSET_KIND]

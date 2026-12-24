@@ -1,13 +1,14 @@
-// built-packages.mts - the workspace packages a type program resolves through a build output (contexts/project/check-cache.md, "Which step reuses what", the `types` step).
+// built-packages.mts - the workspace packages a type program resolves through a build output (contexts/lane/cache/what-is-reused.yaml, the `prepare` step).
 // A package that exports what it built (`exports`, `main`, `module` or `types` pointing into a folder git does not track, `dist/`) has no declarations in a fresh tree, so a
-// program that imports it reports hundreds of unresolved imports that are no code defect. The types step therefore builds these packages first, each by the app's own `build`
+// program that imports it reports hundreds of unresolved imports that are no code defect. The `prepare` step (prepare.mts) therefore builds these packages first, each by the app's own `build`
 // script of the package, dependencies first. A build is skipped while its stamp (the tracked sources of the package, those of the built packages it depends on and the
 // lockfile) is unchanged and every output is present; the stamp is host state in the untracked tool cache and is never committed. A program's cache key reads the folders of
 // the built packages it depends on, so a source change in one re-keys exactly the programs that read it (programsWithBuiltReads).
 import fs from 'node:fs';
 import path from 'node:path';
+import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import { combineHashes } from './hash.mjs';
-import { shellArgv, type ParityRun } from './parity-family.mjs';
+import type { CommandRun } from './steps.mjs';
 import type { CheckSession } from './types.mjs';
 import type { TypesProgram } from './types-family.mjs';
 
@@ -133,7 +134,7 @@ export function programsDependingOn(programs: readonly TypesProgram[], built: re
   return programs.filter((program) => reachedBy(root, path.posix.dirname(program.tsconfig), built).some((pkg) => names.has(pkg.name))).map((program) => program.name);
 }
 
-/** What the builds of one types step came to. */
+/** What the builds of one prepare step came to. */
 export interface PackageBuildResult {
   readonly built: readonly string[];
   readonly skipped: readonly string[];
@@ -152,17 +153,18 @@ function stampKey(session: CheckSession, pkg: BuiltPackage, built: readonly Buil
 }
 
 /**
- * Builds every built package in dependency order, each by `npm run build --workspace <folder>` from the app root through the governor's command port. A package whose
+ * Builds every built package in dependency order, each by `npm run build` in its own folder, as a step of the check's plan. A package whose
  * stamp is unchanged and whose outputs are all present is skipped; one whose dependency failed is not run (its failure would be the dependency's). A failed build stores no
  * stamp. Every package builds in turn: the step runs alone and a build is one `tsc`.
  */
-export async function buildPackages(options: { readonly session: CheckSession; readonly repoRoot: string; readonly built: readonly BuiltPackage[]; readonly toolCacheDir: string; readonly env: NodeJS.ProcessEnv; readonly run: ParityRun }): Promise<PackageBuildResult> {
+export async function buildPackages(options: { readonly session: CheckSession; readonly repoRoot: string; readonly built: readonly BuiltPackage[]; readonly toolCacheDir: string; readonly env: NodeJS.ProcessEnv; readonly run: CommandRun }): Promise<PackageBuildResult> {
   const { session, repoRoot, built, toolCacheDir, env, run } = options;
   const keys = new Map<string, string>();
   const done: string[] = [];
   const skipped: string[] = [];
   const failed: { pkg: BuiltPackage; message: string }[] = [];
   const failedNames = new Set<string>();
+  const children = childrenInTurn();
   for (const pkg of built) {
     const key = stampKey(session, pkg, built, keys);
     keys.set(pkg.name, key);
@@ -173,7 +175,8 @@ export async function buildPackages(options: { readonly session: CheckSession; r
     try { held = (JSON.parse(fs.readFileSync(stamp, 'utf8')) as Json)['key']; } catch { held = undefined; }
     if (held === key && pkg.outputs.every((output) => fs.existsSync(path.join(repoRoot, output)))) { skipped.push(pkg.name); continue; }
     if (!pkg.buildable) { failedNames.add(pkg.name); failed.push({ pkg, message: `${pkg.dir}/package.json exports a build output (${pkg.outputs.join(', ')}) but has no \`build\` script, so nothing can produce it` }); continue; }
-    const result = await run({ kind: 'build', label: `app check types build ${pkg.name}`, cwd: repoRoot, argv: shellArgv(`npm run build --workspace ${pkg.dir}`, process.platform, env), env });
+    const result = await children.of(() => run({ kind: 'build', label: `app check types build ${pkg.name}`, cwd: path.join(repoRoot, pkg.dir), argv: ['npm', 'run', 'build'], env }));
+    if (result === undefined) { failedNames.add(pkg.name); continue; }
     const missing = pkg.outputs.filter((output) => !fs.existsSync(path.join(repoRoot, output)));
     if (result.status !== 0 || result.error !== undefined || missing.length > 0) {
       failedNames.add(pkg.name);
@@ -185,5 +188,6 @@ export async function buildPackages(options: { readonly session: CheckSession; r
     fs.writeFileSync(stamp, `${JSON.stringify({ key })}\n`);
     done.push(pkg.name);
   }
+  children.end();
   return { built: done, skipped, failed };
 }

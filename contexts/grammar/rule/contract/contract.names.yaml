@@ -1,0 +1,4 @@
+ask: What does a Grammar name say?
+answer: Its job in a layout or a UI (`PaneGrid`, `SurfaceCard`, `PrimaryRailLayout`), never a product feature (chat, customer, order, invoice).
+why: Any product can then reach for it.
+held: [ review ]

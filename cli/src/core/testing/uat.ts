@@ -7,41 +7,51 @@ import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool, headline } from "../../shared/exec.js"
-import { loadHeavyRules, withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import { heavyRules } from "../../shared/heavy/host.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { stateBase } from "../state/ledger.js"
-import { locateOps } from "../config/ops.js"
+import { stateBase } from "../../shared/state/ledger.js"
+import { locateContexts, locateLaneData } from "../config/policy.js"
+import { truthData } from "../../shared/truth-data.js"
 import { trimEndChars } from "../../shared/trim.js"
 
 const uatSchema = z.object({
-    schema: z.literal("starci/uat"),
-    image: z.string().min(1),
+    image: z.strictObject({ image: z.string().min(1), pin: z.string().min(1) }),
     timeoutMs: z.number().int().positive(),
     prepareTimeoutMs: z.number().int().positive(),
     shmSize: z.string().regex(/^\d+[bkmg]?$/i),
     tailLines: z.number().int().positive(),
 })
 
-/** ops/uat.yaml, validated: the pinned Playwright image and the bounds of one run. */
-export type UatConfig = z.infer<typeof uatSchema>
+const pinsSchema = z.object({ images: z.record(z.string(), z.object({ version: z.string().min(1) })) })
 
-/** Loads and validates ops/uat.yaml from the ops folder (STARCI_OPS_DIR honoured). */
-export const loadUat = (dir: string = locateOps()): UatConfig => {
-    const file = join(dir, "uat.yaml")
+/** contexts/lane/data/uat.yaml, validated, with its image resolved to `<repository>:<tag>@<digest>` by contexts/package/stack/pins.yaml. */
+export type UatConfig = Omit<z.infer<typeof uatSchema>, "image"> & { readonly image: string }
+
+const readData = <T>(file: string, schema: z.ZodType<T>): T => {
     let raw: unknown
     try {
         raw = parse(readFileSync(file, "utf8"))
     } catch (error: unknown) {
-        throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
+        throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
-    const parsed = uatSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    const parsed = schema.safeParse(raw)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     return parsed.data
+}
+
+/** Loads and validates contexts/lane/data/uat.yaml from `dir`. */
+export const loadUat = (dir: string = locateLaneData()): UatConfig => {
+    const config = readData(join(dir, "uat.yaml"), truthData(uatSchema))
+    const pins = join(locateContexts(), "package", "stack", "pins.yaml")
+    const version = readData(pins, pinsSchema).images[config.image.pin]?.version
+    if (version === undefined) throw new Refusal("INFRA_INVALID", `${pins} holds no image pin ${config.image.pin}`)
+    return { ...config, image: `${config.image.image}:${version}` }
 }
 
 /** The Playwright version an official image's tag pins (`...:v1.64.1-noble` is 1.64.1); the npm package installed beside its browsers takes it. */
 export const playwrightVersionOf = (image: string): string => {
-    const version = /:v(\d+\.\d+\.\d+)(?:-[a-z0-9.]+)?$/i.exec(image)?.[1]
+    const version = /:v(\d+\.\d+\.\d+)(?:-[a-z0-9.]+)?(?:@sha256:[0-9a-f]{64})?$/i.exec(image)?.[1]
     if (version === undefined) throw new Refusal("UAT_IMAGE_UNVERSIONED", `${image} does not name a Playwright version in its tag (expected <repo>:v<x.y.z>-<distro>)`)
     return version
 }
@@ -99,7 +109,7 @@ export const prepareImage = async (config: UatConfig, image: string, cwd: string
         writeFileSync(join(context, "Dockerfile"), dockerfile)
         copyFileSync(preambleFile(), join(context, "preamble.mjs"))
         const labels = ["--label", "starci.uat=1", "--label", `starci.uat.base=${image}`, "--label", `starci.uat.playwright=${version}`]
-        const build = await withHeavySlot("uat", "docker build (uat image)", cwd, { timeoutMs: config.prepareTimeoutMs }, (held) => captureTool(dockerBin(), ["build", "--tag", runImage, ...labels, context], cwd, held.options))
+        const build = asToolRun(await runHeavy({ kind: "uat", label: "docker build (uat image)", cwd, argv: [dockerBin(), "build", "--tag", runImage, ...labels, context], timeoutMs: config.prepareTimeoutMs }))
         if (build.exitCode !== 0) {
             const failure = headline(build.stderr) || "exit " + String(build.exitCode)
             const why = build.timedOut ? "timed out after " + String(config.prepareTimeoutMs) + " ms" : failure
@@ -169,9 +179,12 @@ export interface UatRunSpec {
     readonly args: readonly string[]
 }
 
-const containerMemory = (result: ToolRun): ToolRun & { containerPeakMb: number | null } => {
-    const mb = Number(/^starci-uat-peak (\d+)\r?$/mu.exec(result.stderr)?.[1])
-    return { ...result, containerPeakMb: Number.isSafeInteger(mb) && mb > 0 ? mb : null, stderr: result.stderr.replace(/^starci-uat-peak \d+\r?\n?/mu, "") }
+/** The line in which the container's preamble tells the peak of its own cgroup. */
+const PEAK_LINE = /^starci-uat-peak (\d+)\r?(?:\n|$)/mu
+
+const containerPeak = (stderr: string): number | null => {
+    const mb = Number(PEAK_LINE.exec(stderr)?.[1])
+    return Number.isSafeInteger(mb) && mb > 0 ? mb : null
 }
 
 /** The prefix of the variables the harness itself sets in the container; a script's --env may not name one. */
@@ -203,9 +216,9 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
         "starci.uat=1",
         "--shm-size",
         spec.shmSize,
-        // The container's memory cap is the uat kind's of the heavy-command rules (.config/formula/heavy.yaml caps).
+        // The container's memory cap is the uat kind's of the heavy-command rules (.config/heavy.yaml caps).
         "--memory",
-        `${String(loadHeavyRules().caps.uat.capMb)}m`,
+        `${String(heavyRules().caps.uat.capMb)}m`,
         ...host,
         ...user,
         "--mount",
@@ -224,8 +237,14 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
     ]
     const started = Date.now()
     let run: ToolRun
+    let told = ""
     try {
-        run = await withHeavySlot("uat", "playwright (uat run)", cwd, { timeoutMs: spec.timeoutMs }, (held) => captureTool(dockerBin(), args, cwd, held.options).then(containerMemory))
+        const ran = await runHeavy({
+            kind: "uat", label: "playwright (test uat)", cwd, argv: [dockerBin(), ...args], timeoutMs: spec.timeoutMs,
+            onOutput: (chunk, stream) => { if (stream === "stderr") told += chunk.toString() },
+            containerPeakMb: () => Promise.resolve(containerPeak(told)),
+        })
+        run = { ...asToolRun(ran), stderr: ran.stderr.replace(PEAK_LINE, "") }
     } finally {
         // Killing the client leaves the container running; a finished --rm container is already gone and this answers "no such container".
         await captureTool(dockerBin(), ["rm", "--force", "--volumes", container], cwd, { timeoutMs: 60_000 })
@@ -236,7 +255,7 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
     return { exitCode: run.exitCode, timedOut: run.timedOut, stdout: run.stdout, stderr: run.stderr, durationMs, removed }
 }
 
-/** The copy of its receipt `starci uat run` leaves in the run folder, so a settle that digests the folder cites the receipt. */
+/** The copy of its receipt `starci test uat` leaves in the run folder, so a settle that digests the folder cites the receipt. */
 export const RECEIPT_FILE = "starci-receipt.json"
 
 /** The sha256 of a file's bytes, hex. */
@@ -270,7 +289,7 @@ const receiptFileSchema = z.strictObject({
     written: z.boolean(),
 })
 
-/** The harness's own record of one `starci uat run`: what ran, in which image, when, how it ended, and every file of its folder by digest. */
+/** The harness's own record of one `starci test uat`: what ran, in which image, when, how it ended, and every file of its folder by digest. */
 export const uatReceiptSchema = z.strictObject({
     schema: z.literal("starci/uat-receipt"),
     folder: z.string().min(1),

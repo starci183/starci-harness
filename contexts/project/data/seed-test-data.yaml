@@ -1,0 +1,7 @@
+ask: May a prod seed level hold test data?
+answer: >-
+  No: identities are synthetic, and a level a prod unit applies (the shared one and every non-compose unit's) holds no test data (no example.test
+  identity, no `uat-` or `test-` prefix). The one exception is the test-account entry of a unit's own level (`project/data/seed-kinds`); the shared level
+  declares none.
+held: ['R259: HFS_SEED_PII']
+see: [project/data/seed-kinds]

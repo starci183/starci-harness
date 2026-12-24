@@ -1,0 +1,8 @@
+ask: "What comes back when a release is taken back?"
+answer: "The services come back, data never does. It is first read without being done."
+rows:
+  - { when: a Swarm unit, then: "the previous accepted release of its own record, or the one you name" }
+  - { when: a k3s unit, then: "`helm rollback` to the revision before the current one, or to the revision you name; nothing checks whether a contract migration ran since, so look first" }
+  - { when: "that k3s unit declares `deploy.dispatch`", then: "it is the operation `rollback` of its workflow, started by one of the `actors` and never by a command from a machine (`release/target/k3s-who-deploys`)" }
+held: ["STACK_ROLLBACK_CONTRACT, Swarm only: a contract migration ran since; only the owner may acknowledge the loss of data, from their machine"]
+see: [project/stacks/rollback, release/migration/way-back]

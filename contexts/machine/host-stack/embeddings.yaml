@@ -1,0 +1,11 @@
+ask: Where does the embedding model of this computer run?
+answer: "In the native Ollama of the computer, never in a container, since only that reaches the GPU for sure. The harness never changes that install or its models. A Caddy gate and a tunnel stand in front
+  of it."
+rows:
+  - { when: from the internet, then: "the public name of `infra/host/services.yaml` under `/v1`, through the tunnel" }
+  - { when: from a process of this computer, then: "`http://127.0.0.1:11435`" }
+  - { when: the DNS record, then: "once: `cloudflared --config infra/host/stack/embeddings-tunnel.yml tunnel route dns --overwrite-dns starci-host-services <public name>`; without `--config` it lands on another
+      tunnel" }
+  - { when: the first call after a pause, then: "it waits tens of seconds while the model loads; the GPU is shared with the desktop" }
+held: [cli/src/core/host/machine.ts]
+see: [machine/shared-services/embeddings-model]

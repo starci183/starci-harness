@@ -1,0 +1,5 @@
+ask: "How much memory does an app check take?"
+answer: >-
+  What the plan of the run says for itself; each compiler, linter and test run it starts books its own. Which of them run at once is decided by
+  memory alone, and the settings are in `.config/heavy.yaml`.
+see: [machine, lane/lock/what-is-locked]

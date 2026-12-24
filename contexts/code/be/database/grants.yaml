@@ -1,0 +1,13 @@
+ask: How may one database call a function of another?
+answer: Through a line of `db/grants/<name>.sql`, never a migration. One role a line, in one of three forms; the superuser applies them last.
+rows:
+  - { when: "a door, a `SECURITY DEFINER` function", then: "`grant execute on function <schema>.<function> to <app role>;`" }
+  - { when: the schema it lies in, then: "`grant usage on schema <schema> to <role>;`" }
+  - when: a table of a schema no database owns, such as the ledger of an older tool
+    then: "`grant select on table <schema>.<table> to <migrator role>;`"
+  - { when: it must end, then: "`revoke ... from <role>;`; deleting the line takes nothing away" }
+  - when: the role or the object is not there yet
+    then: the line waits (`grant waits`) for the bootstrap after the migrations (`code/be/database/deploy-login`). When the owner has its newest migration, a missing
+      object fails (`DB_GRANT_SHAPE`)
+held: [ "db-app-role: R255" ]
+see: [ code/be/api-auth/account-tables ]

@@ -1,0 +1,8 @@
+ask: Which size does an icon tile take?
+rows:
+  - { when: "it is a number, also at the head of a row that is pressed", then: "`item`; inside a `StepSequence` the host sets the size" }
+  - { when: "it is the mark of one line that is only read, as in a checklist", then: "`item`" }
+  - { when: "it is a glyph that leads a row", then: "`row`, the height of a control" }
+  - { when: "it stands beside a page title or in an empty state", then: "`head`" }
+held: [types]
+see: [grammar/rule/icon/icon.size]

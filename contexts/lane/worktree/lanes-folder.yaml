@@ -1,0 +1,5 @@
+ask: "Where do the landing status, the dev lock and the run records of the lanes lie?"
+answer: >-
+  In the lanes folder: the one a command is given, else `STARCI_LANES_DIR`, else `root` of `.config/lanes.yaml`, else `lanes` in the harness state.
+  The coordinator sets it once per host. One folder serves every repository of the machine.
+see: [harness/state, lane/lock/read]

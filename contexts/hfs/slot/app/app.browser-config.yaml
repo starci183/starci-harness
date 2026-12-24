@@ -1,0 +1,16 @@
+ask: What does slot app.browser-config hold?
+data:
+  order: 300
+  profiles: [app]
+  # The program that type-checks the browser journey: Playwright only transpiles the config and the journeys, so without it nothing
+  # type-checks them and the op gate finds no tsconfig.json owning a changed journey (GATE_TSC_CONFIG_MISSING). It is managed (rendered
+  # by @starci/hfs from templates/app/browser-config, extending @starci/tsconfig/e2e.json), never authored, and enabled with
+  # app.browser by `browser: true` in hfs.json.
+  path: browser/tsconfig.json
+  presence: opt-in
+  goesTo: "no browser journey to type-check"
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: browser-config
+  rules: [HFS_MANAGED_FILE_DRIFT]

@@ -1,5 +1,5 @@
 /**
- * The owner chats the monitor bot learns (PROJECT-MONITORING-5). An app environment names its owner by Telegram username
+ * The owner chats the monitor bot learns (contexts/machine/monitoring/bot-owner-chat.yaml). An app environment names its owner by Telegram username
  * (`monitoring.alerts.telegram.owner`), and the Bot API cannot message a user by username: a bot reaches a user only after he wrote to it.
  * So the bot learns the chat when that user (matched case-insensitively) sends it /start, or any message, in a private chat, and keeps it here:
  * one JSON file on the container's volume, so a restart or a redeploy keeps it. Once learned, a chat is pinned: a later private chat under the

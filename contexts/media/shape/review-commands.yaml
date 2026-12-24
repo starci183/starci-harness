@@ -1,0 +1,7 @@
+ask: What does the brief of a shape review give the reviewer?
+answer: >-
+  The page to follow, the pictures (390 first), up to eight other records at the same address, the findings of the last round and the path of the
+  record. It names no part and no reason, so that the first look is the reviewer's own. The pictures are recorded and the round is opened with it.
+  The coordinator hands each brief to an agent that did not build the screen; the harness calls no model.
+held: ["packages/hfs/uiaudit/shape-cli.mts"]
+see: [media/shape/review, ui/judge/order]

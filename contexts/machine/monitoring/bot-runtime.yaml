@@ -1,0 +1,6 @@
+ask: What is the monitor bot?
+answer: >-
+  One Node process for every app bot of a server: the CLI's `cli/src/core/infra/monitor-bot`, shipped as swarm configs under `/app` on the pinned
+  image `monitor-bot-node`, Node built-ins only, read-only as uid 1000, stopping first on update since two pollers of one token conflict.
+held: ['cli/src/core/infra/monitor-bot']
+paths: ['cli/src/core/infra/monitor-bot/**']

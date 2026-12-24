@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
 import type { GapRole } from "../../../common/spacing.js"
-import { GAP_CONTRACT } from "../Stack/index.js"
 
 /** The relations a cluster's items can have: a cluster never holds regions. */
 export type ClusterGap = Exclude<GapRole, "region">
@@ -39,7 +38,6 @@ export const Cluster = ({ children, gap, wrap = true, align = "center", justify 
         data-grammar-wrap={wrap ? "true" : "false"}
         data-grammar-align={align}
         data-grammar-justify={justify}
-        data-contract={GAP_CONTRACT[gap]}
     >
         {children}
     </div>

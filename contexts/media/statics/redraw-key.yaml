@@ -1,0 +1,6 @@
+ask: What key does a redrawn image get?
+answer: >-
+  A new one (`customers-v2.png`), and the code that shows it changes with it. Keys are not content-hashed, no `Cache-Control` is set and there is
+  no hash mechanism.
+held: [review]
+paths: ['statics/**']

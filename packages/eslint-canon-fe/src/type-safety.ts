@@ -20,7 +20,7 @@ import { isProductSource } from "./lib/scope.ts"
 /** True when a type node is the `unknown` keyword. */
 const isUnknown = (node: Node | null | undefined): boolean => Boolean(node) && node?.type === "TSUnknownKeyword"
 
-// -- TYPE-SAFETY-1 ---------------------------------------------------------------------------------
+// -- contexts/code/shared/typing/no-escape.yaml ----------------------------------------------------
 
 /** A cast through `unknown` erases what the compiler knew, at the seam where it mattered. */
 export const noDoubleCast = defineRule({
@@ -47,7 +47,7 @@ export const noDoubleCast = defineRule({
   },
 })
 
-// -- TYPE-SAFETY-2 ---------------------------------------------------------------------------------
+// -- contexts/code/shared/typing/no-escape.yaml ----------------------------------------------------
 
 /** True for `as const`, the one assertion that narrows without claiming anything. */
 const isConstAssertion = (type: TSESTree.TypeNode): boolean => type.type === "TSTypeReference" && type.typeName.type === "Identifier" && type.typeName.name === "const"
@@ -89,7 +89,7 @@ export const noTypeAssertion = defineRule({
   },
 })
 
-// -- TYPE-SAFETY-3 ---------------------------------------------------------------------------------
+// -- contexts/code/shared/typing/no-escape.yaml ----------------------------------------------------
 
 /** `x!` says a value is present without proving it. */
 export const noNonNullAssertion = defineRule({
@@ -108,7 +108,7 @@ export const noNonNullAssertion = defineRule({
   },
 })
 
-// -- TYPE-SAFETY-4 ---------------------------------------------------------------------------------
+// -- contexts/code/shared/typing/no-escape.yaml ----------------------------------------------------
 
 /** `any` switches checking off for everything it touches. */
 export const noExplicitAny = defineRule({
@@ -126,8 +126,6 @@ export const noExplicitAny = defineRule({
     return { TSAnyKeyword: (node) => context.report({ node, messageId: "any" }) }
   },
 })
-
-// -- TYPE-SAFETY-5 ---------------------------------------------------------------------------------
 
 /** A type literal with no members means "no properties" -- a different smell with a different fix. */
 const isEmptyTypeLiteral = (typeLiteral: TSESTree.TSTypeLiteral): boolean => !typeLiteral.members || typeLiteral.members.length === 0

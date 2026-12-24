@@ -1,0 +1,5 @@
+ask: Which publish mode keeps the client's real IP?
+answer: >-
+  Host mode. Swarm's ingress routing mesh rewrites the source IP, so a per-IP rate limit becomes one site-wide bucket. Host mode publishes on every
+  node the ingress runs on, so such an ingress is global mode or pinned by a placement constraint, and no other service publishes in host mode.
+held: [STACKS_PORT_PUBLISHED]

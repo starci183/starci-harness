@@ -1,0 +1,4 @@
+ask: What does a `Sparkline` leave to the words beside it?
+answer: 'The direction and any status colour, which stands on those words only (`Figure.trend`): it takes no axes, no `tone` and no `emptyLabel`. A series of zeros
+  draws nothing, so the figure is words ("Same as yesterday").'
+held: [types]

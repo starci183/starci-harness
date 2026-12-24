@@ -1,0 +1,5 @@
+ask: "What checks a hotfix?"
+answer: >-
+  Its size, and nothing else before the push; the CI judges it afterwards, and a red one is fixed forward. This is the only path that skips the gate
+  before a push: the pass covers that one commit to `dev`, while the landing of the hotfix lives.
+held: ["`cli/src/core/hotfix/pass.ts`"]

@@ -1,0 +1,4 @@
+ask: May an install or deploy script touch the database itself?
+answer: "No: it only delegates to the harness; never `psql`, `pg_dump` or `pg_dumpall` in the script."
+held: ['R250: HFS_DEPLOY_NO_LOGIC']
+see: [release/migration/installer-database]

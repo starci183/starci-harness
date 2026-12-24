@@ -1,0 +1,19 @@
+ask: How does the front end use browser storage?
+answer: >-
+  Through the typed `LocalStorage` of `modules/storage` (an enum of keys, values serialized by `modules/superjson`,
+  every access guarded for the server and a full quota), the only file that touches `localStorage` or `sessionStorage`.
+  It holds what may be read by anybody who sits down at this browser: a choice of the reader, a place in a page, a draft without the rows below.
+rows:
+  - when: "a password, a token, a key or a code"
+    then: "never: not in `localStorage`, `sessionStorage` or IndexedDB, nor in an address, a log or a cookie that script can read. The session is an `httpOnly` cookie
+      and an access token in memory (`code/fe/transport/auth-client`); what a person typed stays in the memory of the form, is emptied once it was sent, and is typed
+      again after a reload"
+  - when: "a link that was made to be opened with its secret in it (`code/be/api-auth/private-link`, `code/be/api-auth/account-mail`)"
+    then: "the one exception for an address: the page reads the secret once, takes it off the address bar at once and keeps it in memory; it goes into no storage and no other
+      link"
+  - when: "a draft that holds somebody else's personal data (a message to a customer, a name, a phone number)"
+    then: "never there either: the back end keeps it as the member's draft, or it ends with the page. The other fields of the form may be kept"
+  - { when: a cookie, then: "read only by the module that owns it (the locale cookie by the locale link and the proxy, the session by `modules/auth`)" }
+why: Keys, types, serialization and the server guard live in one place. Any script on the page reads this storage, and it outlives the person who used the computer.
+held: ["web-storage-only-in-modules: R55, outside `modules/`", "review: inside `modules/`, and what is stored"]
+see: [code/fe/transport/auth-client, code/fe/boundaries/cookie, code/be/api-auth/private-link]

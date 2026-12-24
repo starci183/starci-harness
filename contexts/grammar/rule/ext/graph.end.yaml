@@ -1,0 +1,3 @@
+ask: What marks an end of a flow?
+answer: A filled dot in a ring in the foreground, with its reason as one muted line. It has no status chip, no border and no ground, and is never a pill
+  with words in it.

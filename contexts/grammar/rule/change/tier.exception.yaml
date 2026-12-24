@@ -1,0 +1,5 @@
+ask: Which exceptions to the tiers stand?
+answer: >-
+  Three and no other: `Text` holds inline `Code`, `Link` and `Kbd` (R357); `Tooltip` behind a leaf, through the vendor part, for `disabledReason`; `DataTable` `render` per column, in a
+  client branch (R361). Another needs the owner's yes.
+held: [review]

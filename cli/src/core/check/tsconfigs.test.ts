@@ -6,7 +6,6 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { tsconfigsOf } from "../../shared/workspace.js"
-import { resolveTsconfig } from "./scope.js"
 
 const scratch = (files: readonly string[], then: (root: string) => void): void => {
     const root = mkdtempSync(join(tmpdir(), "starci-tsconfigs-"))
@@ -30,10 +29,6 @@ void test("a folder with only tsconfig.*.json files is judged by every one of th
     )
 })
 
-void test("a folder with no tsconfig holds none, and the lookup walks up to the root then stops", () => {
-    scratch(["pkg/src/a.ts", "up/tsconfig.build.json", "up/deep/a.ts"], (root) => {
-        assert.deepEqual(tsconfigsOf(join(root, "pkg")), [])
-        assert.equal(resolveTsconfig(root, join(root, "pkg", "src")), undefined)
-        assert.equal(resolveTsconfig(root, join(root, "up", "deep")), join(root, "up"))
-    })
+void test("a folder with no tsconfig holds none", () => {
+    scratch(["pkg/src/a.ts"], (root) => { assert.deepEqual(tsconfigsOf(join(root, "pkg")), []) })
 })

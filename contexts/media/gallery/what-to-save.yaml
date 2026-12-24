@@ -1,0 +1,6 @@
+ask: Which screens does a UI round save to the gallery?
+answer: >-
+  Every screen it changes: its shots at 1440 and 390, the whole screen, and its explanation. A round that touches no screen saves none. The gallery
+  holds the current state only: a before and after belongs in the fix report.
+held: [review]
+paths: ["<app>/gallery/**"]

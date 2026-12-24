@@ -1,0 +1,5 @@
+ask: Whose roles are a dev database's?
+answer: >-
+  This environment's alone: it is a container of its own compose project; migrations run as its owner role, the app role gets this environment's
+  password, and `db migrate`'s client tools run inside the container (`STARCI_DB_CONTAINER`), so the host needs no PostgreSQL client.
+held: [review]

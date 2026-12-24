@@ -1,0 +1,5 @@
+ask: What guards the Jenkins door?
+answer: >-
+  Its own login and a Cloudflare Access application, which also stops a GitHub webhook and an inbound agent: a job then polls, or Access gets a bypass
+  for `/github-webhook/` and a service token for the agent.
+held: [review]

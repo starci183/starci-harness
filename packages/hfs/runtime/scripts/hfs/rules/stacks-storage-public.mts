@@ -1,4 +1,4 @@
-// stacks-storage-public.mts - R428: an object store a dev environment runs publishes its S3 API port only, never its admin console (contexts/project/stacks.md PROJECT-STACKS-15),
+// stacks-storage-public.mts - R428: an object store a dev environment runs publishes its S3 API port only, never its admin console (contexts/project/ingress/object-store-route.yaml),
 // over `environments.<env>/<stack>.local` of .starcistacks/application-stacks.yaml:
 //   STORAGE_PUBLIC_ROUTE_CONSOLE   a dev environment runs an object store (a service of `kind: object-store`, or the `component` of a `data.stores[]` of kind storage) and a
 //                                  `tunnel.routes[]` entry reaches the store's declared admin `console` port (the S3 API port is the only one published).
@@ -36,7 +36,7 @@ export function storagePublicFindings(doc: Parsed): Finding[] {
     for (const store of stores) {
       if (store.console === undefined) continue;
       for (const entry of routes.filter((candidate) => candidate.port === store.console)) {
-        findings.push(found('STORAGE_PUBLIC_ROUTE_CONSOLE', STACK_FILE, `environments.${env}.local.tunnel.routes.${entry.name}: the route ${entry.name} reaches the admin console of ${store.name}: publish the S3 API port only (PROJECT-STACKS-15)`, { environment: env, service: store.name }));
+        findings.push(found('STORAGE_PUBLIC_ROUTE_CONSOLE', STACK_FILE, `environments.${env}.local.tunnel.routes.${entry.name}: the route ${entry.name} reaches the admin console of ${store.name}: publish the S3 API port only (contexts/project/ingress/object-store-route.yaml)`, { environment: env, service: store.name }));
       }
     }
   }

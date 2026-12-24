@@ -1,0 +1,8 @@
+ask: What does BE_CONTEXT_COUPLING require?
+answer: "Contexts couple only through events: no entity relation, foreign key or import crosses a context (the foreign key is judged in the SQL, `DB_CROSS_SCHEMA_REFERENCE`, R459)."
+data:
+  code: "BE_CONTEXT_COUPLING"
+  failureCodes: ["BE_CONTEXT_COUPLING"]
+  enforcers:
+    - {kind: eslint-be, id: context-coupling}
+  covers: code/be-context-coupling

@@ -1,0 +1,11 @@
+ask: How does one job lead to the next?
+answer: A long flow is a chain of jobs. A job starts only from an outbox row written in the transaction of the change that calls for it, and enqueues
+  its next, one that its `next` lists, in the transaction that finishes it. A step that waits for a person or a timer wakes through an outbox row too.
+why: A job exists exactly when the change was committed, and a chain never loses its next step.
+held:
+  [
+    "outbox-write-tx: R152",
+    "job-next-declared: R403",
+    "review: a call that enqueues a job `next` does not list is refused by the platform only when it runs"
+  ]
+see: [ code/be/queues/producer ]

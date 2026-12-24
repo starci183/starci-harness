@@ -2,9 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 
-/** The six reactions of the picker, in order. */
-export const REACTION_EMOJI = ["❤️", "👍", "😆", "😮", "😢", "😡"] as const
-
 /**
  * One emoji on a message: `count` is everyone's total, `mine` is what the viewer sent (`true` is one, a number is how many
  * times; as in many chat apps, the same person may tap many times and the count grows). Pure presentation: the app persists.

@@ -1,0 +1,7 @@
+ask: Which findings does a pending cutover only report?
+answer: >-
+  For that unit alone (by its folder, or the `environments.<env>/<stack>.` a message names), the codes `modules/core/failure-codes.yaml` marks
+  `cutoverTolerant`: `STACKS_SEALED_MEMBER_MISSING`, `STACKS_BACKING_UNDECLARED_STORE`, `STACK_STORAGE_MISSING`, `STACKS_IMAGE_ENV_DIVERGES`; a
+  `kept` code (`ENV_SEALED_UNREAD`) only for what `keep` names. Everything else blocks. The list is printed `CUTOVER PENDING (<env>), REPORT ONLY`
+  with reason, until and what is kept.
+held: ['scripts/hfs/check-cutover.mts']

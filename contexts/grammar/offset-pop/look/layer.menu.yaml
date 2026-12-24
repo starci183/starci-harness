@@ -1,0 +1,3 @@
+ask: What does a menu or the list of a picker look like?
+answer: The outline and the hard shadow; an item under the pointer is blush, and a 2px line parts two groups.
+see: [menu.choose.placement]

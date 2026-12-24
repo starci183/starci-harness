@@ -1,0 +1,7 @@
+ask: What does a k3s environment declare for seeding?
+answer: >-
+  In `application-stacks.yaml`, `deploy.k3s.seed: {cronJob, database, memory?}`: receipts are read and written by psql in the pod of StatefulSet `database`, app commands run in
+  one pod from CronJob `cronJob`'s template, deleted at the end. What is loaded is read where the verb runs and streamed on stdin, so the server
+  holds no repository credential. A pinned standard is read back through its doors before its receipt (`STACK_SEED_NOT_APPLIED`); a failed seed
+  fails the deploy's check.
+held: ['STACK_K3S_SEED_UNDECLARED: a pinned standard without it is refused; seed entries alone are reported as not applied']

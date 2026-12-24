@@ -1,0 +1,4 @@
+ask: "Which command empties a database for a new start?"
+answer: "None: that is the app's own operation, after the owner has confirmed that nothing in it is to be kept."
+held: [review]
+see: [project/stacks/database-reset]

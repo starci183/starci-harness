@@ -1,0 +1,4 @@
+ask: Why is a raw `img`, `picture` or `video` refused in an app?
+answer: "The Grammar's element holds the ratio, the loading, the failure and the key of the file: `Image`, `Illustration` and `Video` take a
+  `staticsKey` that the nearest `StaticsProvider` resolves, so no page names a host."
+held: [ starci-grammar/no-raw-media ]

@@ -1,0 +1,5 @@
+ask: What counts as proof that a screen is right?
+answer: 'What was observed on the rendered page: the accessibility tree, the element with focus, the measured box, the composed colour, the frame where motion stopped,
+  the claim it makes. Never what the source intended. Every pass names something that was looked at. The evidence is kept in the lane''s evidence bundle, never in the product''s Work.'
+held: [review]
+see: [ui/judge/who-holds, media/ui-change/look-on-dev]

@@ -1,0 +1,2 @@
+holds: how a failure is kept, thrown, worded and sent to an error tracker
+slots: [fe.route, fe.feature, fe.modules.api, fe.transport, fe.package.api]

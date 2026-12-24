@@ -1,0 +1,21 @@
+ask: What is at the foot of a message card?
+answer: The first row that applies. A card that is only a question with answers is a `ChoiceCard` and has no keyboard.
+rows:
+- row: answered
+  when: someone already answered
+  then: '`keyboard={{ kind: "settled", line }}`; keys that only open a page may stay as `rows`'
+- row: value
+  when: it asks for words, a number or a date
+  then: '`keyboard={{ kind: "input", field, send }}`, the field `isLabelHidden` with a placeholder saying what is asked'
+- row: pick
+  when: it asks to pick one of several options, each with its own fact
+  then: '`keyboard={{ kind: "list", label, keys }}`, the fact in `meta`'
+- row: answers
+  when: it offers answers or links
+  then: '`keyboard={{ kind: "rows", label, rows }}`; a key''s `kind` states its weight, `opens` one that leads to a page'
+- row: quick-replies
+  when: replies that answer from under the card
+  then: '`replyKeyboard={{ kind: "rows", label, rows }}`, which may stand with a `keyboard`'
+- {row: informs, when: nothing to answer, then: no `keyboard`}
+held: [review]
+see: [grammar/rule/talk/card-keyboard.place]

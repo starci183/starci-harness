@@ -53,18 +53,17 @@ const declaredMatch = (text: string): unknown => {
 }
 
 /**
- * Splits secret hits by the declared exceptions of policy/security.yaml (exceptions.ts). A hit in the security.yaml that
+ * Splits secret hits by the declared exceptions of contexts/lane/data/security.yaml (exceptions.ts). A hit in the security.yaml that
  * declares the exceptions, on a line that declares one of their `match` texts, is that declaration and no finding: the
  * text is held to a covered finding elsewhere, or it is stale.
  */
 export const exceptSecrets = (root: string, hits: readonly SecretHit[], policy: Policy): Pick<SecretReport, "findings" | "excepted" | "stale"> => {
-    const declaring = new Set(
-        [policy.dir, policy.overlay].flatMap((dir) => (dir === undefined ? [] : [relative(root, join(dir, "security.yaml")).split(sep).join("/")])).filter((file) => !file.startsWith("..")),
-    )
+    // Outside `root` this is a path no hit carries (`../…`), so only the runtime's own tree declares.
+    const declaring = relative(root, join(policy.dir, "security.yaml")).split(sep).join("/")
     const matches = new Set(policy.security.exceptions.flatMap((exception) => exception.match))
     const declared = (hit: SecretHit): boolean => {
         const value = declaredMatch(hit.text)
-        return declaring.has(hit.file) && typeof value === "string" && matches.has(value)
+        return hit.file === declaring && typeof value === "string" && matches.has(value)
     }
     const { open, excepted, stale } = applyExceptions(
         hits.filter((hit) => !declared(hit)),
@@ -120,6 +119,6 @@ export const describeSecrets = (report: SecretReport): string[] => [
     `secrets: ${report.verdict}; ${String(report.files)} file(s), ${String(report.unread)} judged by name only, ${String(report.findings.length)} finding(s), ${String(report.excepted.length)} excepted`,
     ...report.findings.map((finding) => `${finding.file}${lineSuffix(finding.line)} ${finding.pattern}`),
     ...report.excepted.map((finding) => `excepted ${coverageLabel(finding)}: ${finding.file}${lineSuffix(finding.line)} ${finding.pattern}`),
-    ...report.stale.map((entry) => `EXCEPTION_STALE: ${entry.path} ${entry.rule} (${entry.kind}) match[${String(entry.index)}] covers no finding; remove it from policy/security.yaml`),
+    ...report.stale.map((entry) => `EXCEPTION_STALE: ${entry.path} ${entry.rule} (${entry.kind}) match[${String(entry.index)}] covers no finding; remove it from contexts/lane/data/security.yaml`),
     ...report.unjudged.map((file) => `unjudged: ${file} is larger than scan.maxFileBytes with its embedded font, image and media payloads set aside; the scan cannot read it`),
 ]

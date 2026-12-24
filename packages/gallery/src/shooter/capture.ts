@@ -27,7 +27,7 @@ export interface GalleryShotResult {
 export interface GalleryShootReport {
     readonly results: readonly GalleryShotResult[]
     readonly problems: readonly string[]
-    /** How many screens with recorded places break LAYOUT-7 as drawn; their shots are taken all the same. */
+    /** How many screens with recorded places break contexts/ui/structure/fold/ as drawn; their shots are taken all the same. */
     readonly breached: number
     readonly screenCount: number
 }
@@ -160,7 +160,7 @@ interface ShootOneOptions {
 interface OneShot {
     readonly digest: string
     readonly notes: readonly string[]
-    /** What the first view breaks of LAYOUT-7, on a screen that records its places. */
+    /** What the first view breaks of contexts/ui/structure/fold/, on a screen that records its places. */
     readonly breaches: readonly string[]
 }
 
@@ -248,7 +248,7 @@ const shootOne = async (opts: ShootOneOptions): Promise<OneShot> => {
 
         const breaches: string[] = []
         if (opts.width === 1440 && opts.state === "loaded" && (opts.cut === undefined || opts.cut.kind === "page")) {
-            const found = judgeFirstView(await page.evaluate(collectFirstView), opts.screen).map((problem) => problem.startsWith("CHIP") ? problem : `LAYOUT-7: ${problem}`)
+            const found = judgeFirstView(await page.evaluate(collectFirstView), opts.screen).map((problem) => problem.startsWith("CHIP") ? problem : `contexts/ui/structure/fold/: ${problem}`)
             ;(opts.screen.placed === true ? breaches : notes).push(...found)
         }
 

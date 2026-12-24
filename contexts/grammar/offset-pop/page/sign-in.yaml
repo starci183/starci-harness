@@ -1,0 +1,14 @@
+ask: What does the sign-in screen hold?
+answer: >-
+  The first stop of the road, so the reader sees what it leads to. No pink button: a provider's key is white and carries its logo, and the pawn leads
+  the eye to it. A password is asked on a screen of its own, one field at a time as on `grammar/offset-pop/page/form`.
+data:
+  title: Sign in
+  job: come in
+  screen: job
+  pictures:
+    - { 390: sign-in.390.webp, 1440: sign-in.1440.webp }
+  code: [packages/grammar/src/stories/pages/offset-pop/sign-in.tsx]
+  regions:
+    - { region: the promise, place: "`open`", why: "what the reader will be able to do, not the name of the app" }
+    - { region: "the road, its first stop open", place: "`open`", why: "the one thing to do now, and the two stops behind it" }

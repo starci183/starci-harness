@@ -1,0 +1,4 @@
+ask: How far does a pending state reach?
+answer: 'Only to the control that started the work: never the whole page, never a peer, never as `isDisabled`. Inside an empty or failed region it goes through the
+  owner of the region (`EmptyNotice.isActionPending`). A component without a pending prop is a gap of the Grammar, not the app''s to fill.'
+held: [review]

@@ -1,0 +1,2 @@
+holds: how a change of this repository reaches main and npm, all by CI
+not: "landing it on dev (lane), using it before npm serves it (package/registry), releasing an app (release)"

@@ -1,0 +1,24 @@
+ask: What does a capability declare for the errors it throws?
+answer: One file, `errors/<capability>.error.ts`, with exactly three things. The index exports the table, and the app composes it into
+  `ErrorsModule.register({ kinds })`.
+data: |
+  /** Codes of the orders capability. */
+  export enum OrdersErrorCode {
+      /** The order cannot be shipped, or somebody shipped it already. */
+      NotShippable = "ORDERS_NOT_SHIPPABLE",
+  }
+
+  /** How each orders code travels. */
+  export const ORDERS_ERROR_KINDS: Record<OrdersErrorCode, ErrorKind> = {
+      [OrdersErrorCode.NotShippable]: "conflict",
+  }
+
+  /** The one error class of the orders capability. */
+  export class OrdersError extends DomainError<OrdersErrorCode> {}
+rows:
+  - { when: its codes, then: one enum `<Capability>ErrorCode` }
+  - { when: how each code travels, then: "one table `<CAPABILITY>_ERROR_KINDS: Record<Code, ErrorKind>`, complete" }
+  - { when: the error, then: one empty class `<Capability>Error extends DomainError<<Capability>ErrorCode>` }
+  - { when: anything else, then: "nothing: no class for one case, no `exceptions/` folder, no status on an error" }
+why: With a `Record` table the compiler proves that every code has a kind, and the policy stays with the capability that decides it.
+held: [ "error-home: R38", "error-family-shape: R38", "error-code-unique: R38" ]

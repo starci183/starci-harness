@@ -1,0 +1,9 @@
+ask: "What belongs to Brand theme and tones in every family?"
+data:
+  title: Brand theme and tones
+  renderers: [ BrandTheme ]
+  variants:
+    scope: { chosenBy: "app: the document of a branded console, or a subtree beside a picker" }
+  states: [ the app's theme, branded ]
+  grammarMayChange: [ "nothing: the derivation of a brand is Common's" ]
+see: [ui/use/color-swatch/brand-accent]

@@ -1,0 +1,9 @@
+ask: How does the intake call its own receipt method?
+answer: Like the claim of the inbox.
+rows:
+  - when: where
+    then: the first `await` in the receipt transaction, with the manager of that transaction as its first argument
+  - when: its other arguments
+    then: "at least one comes from the delivery, directly or through a `const`; a literal is no key. None holds a call: bind what it needs before"
+  - { when: the next statement, then: returns on the declared answer for a repeat }
+held: [ webhook-inbox-key ]

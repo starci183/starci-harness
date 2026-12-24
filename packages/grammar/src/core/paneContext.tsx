@@ -44,6 +44,7 @@ export type PaneHostKind =
     | "section"
     | "section-filter"
     | "primary-rail"
+    | "docs-aside"
     | "side-panel"
     | "drawer"
     | "table-footer"

@@ -1,0 +1,13 @@
+ask: What does slot fe.package.i18n hold?
+data:
+  order: 2000
+  profiles: [fe]
+  path: "packages/<family>-i18n/"
+  presence: opt-in
+  tracked: tracked
+  tier: package
+  owner: true
+  requires: [package.json, src/index.ts, tsconfig.json]
+  tests: none
+  why: the product's languages (defineI18n of @starci/next-i18n) written once and composed into the createAppI18n factory every app calls; the next-intl stack itself is the package's
+  rules: [FE_I18N_PLACEMENT, FE_PACKAGE_SHAPE, HFS_UNUSED_EXPORT]

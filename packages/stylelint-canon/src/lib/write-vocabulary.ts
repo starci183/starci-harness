@@ -1,29 +1,18 @@
 /**
- * Regenerates `vocabulary.generated.ts` from the grammar CSS snapshot in `fixtures/grammar/src` and HeroUI's theme in
- * `fixtures/heroui/variables.css`: `npm run vocabulary`. `npm run vocabulary -- <grammar package>/src` first refreshes
- * both snapshots from a grammar checkout (the files GRAMMAR_CSS lists, and the `variables.css` of the `@heroui/styles`
- * it installs), so the generated lists and the spec read the same bytes.
+ * Regenerates `vocabulary.generated.ts` from the sibling grammar package's `src` and HeroUI's theme in `fixtures/heroui/variables.css`:
+ * `npm run vocabulary`. The HeroUI snapshot is refreshed first when the grammar package has `@heroui/styles` installed.
  */
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { extractVocabulary, GRAMMAR_CSS, GRAMMAR_THEME_HOOKS, HEROUI_VARIABLES } from "./extract-vocabulary.ts"
+import { extractVocabulary, HEROUI_VARIABLES } from "./extract-vocabulary.ts"
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const grammarSrc = path.resolve(here, "../../fixtures/grammar/src")
+const grammarPackage = path.resolve(here, "../../../grammar")
 const heroVariables = path.resolve(here, "../..", HEROUI_VARIABLES)
-const source = process.argv[2]
-if (source) {
-  for (const file of GRAMMAR_CSS) {
-    fs.mkdirSync(path.dirname(path.join(grammarSrc, file)), { recursive: true })
-    fs.copyFileSync(path.resolve(source, file), path.join(grammarSrc, file))
-  }
-  fs.mkdirSync(path.dirname(path.join(grammarSrc, GRAMMAR_THEME_HOOKS)), { recursive: true })
-  fs.copyFileSync(path.resolve(source, GRAMMAR_THEME_HOOKS), path.join(grammarSrc, GRAMMAR_THEME_HOOKS))
-  fs.mkdirSync(path.dirname(heroVariables), { recursive: true })
-  fs.copyFileSync(path.resolve(source, "../node_modules/@heroui/styles/dist/themes/default/variables.css"), heroVariables)
-}
-const { declared, vendor, breakpoints, statusTones, themeHooks } = extractVocabulary(grammarSrc, heroVariables)
+const installed = path.join(grammarPackage, "node_modules/@heroui/styles/dist/themes/default/variables.css")
+if (fs.existsSync(installed)) fs.copyFileSync(installed, heroVariables)
+const { declared, vendor, breakpoints, statusTones } = extractVocabulary(path.join(grammarPackage, "src"), heroVariables)
 const list = (names: readonly string[]): string => names.map((name) => `  ${JSON.stringify(name)},`).join("\n")
 fs.writeFileSync(
   path.join(here, "vocabulary.generated.ts"),
@@ -31,7 +20,6 @@ fs.writeFileSync(
     `/** Un-prefixed custom properties: HeroUI's theme, the component-local ones the grammar declares and the soft pair of every status tone. */\nexport const DECLARED: readonly string[] = [\n${list(declared)}\n]\n\n` +
     `/** Un-prefixed custom properties the grammar reads but a vendor layer declares. */\nexport const VENDOR: readonly string[] = [\n${list(vendor)}\n]\n\n` +
     `/** Width breakpoints of the grammar's media queries, ascending. */\nexport const BREAKPOINTS: readonly string[] = [\n${list(breakpoints)}\n]\n\n` +
-    `/** The status tones: each has a solid pair and a soft pair, in light and in dark. */\nexport const STATUS_TONES: readonly string[] = [\n${list(statusTones)}\n]\n\n` +
-    `/** The grammar's theme hooks (common/theme-hooks.json): family custom properties an app's brand.css may set. */\nexport const THEME_HOOKS: readonly string[] = [\n${list(themeHooks)}\n]\n`,
+    `/** The status tones: each has a solid pair and a soft pair, in light and in dark. */\nexport const STATUS_TONES: readonly string[] = [\n${list(statusTones)}\n]\n\n`,
 )
-console.log(`vocabulary.generated.ts: ${declared.length} declared, ${vendor.length} vendor, ${breakpoints.length} breakpoints, ${statusTones.length} status tones, ${themeHooks.length} theme hooks`)
+console.log(`vocabulary.generated.ts: ${declared.length} declared, ${vendor.length} vendor, ${breakpoints.length} breakpoints, ${statusTones.length} status tones`)

@@ -1,0 +1,18 @@
+ask: Which small forms does the scan refuse?
+rows:
+  - { when: "`charCodeAt`", then: "`codePointAt`" }
+  - { when: a string of backslashes only, then: "`String.raw`" }
+  - { when: a nested conditional expression, then: named steps or an early return }
+  - { when: "`void` on anything but a call", then: drop it }
+  - { when: an unused import, then: delete it }
+  - { when: an import only passed on, then: "`export ... from`" }
+why: The scan measures these at every commit; the lint says it earlier, on the line.
+held:
+  [
+    "prefer-code-point: R235",
+    "prefer-string-raw: R235",
+    "no-nested-conditional: R235",
+    "no-void-operator: R235",
+    "no-unused-import: R235",
+    "prefer-export-from: R235"
+  ]

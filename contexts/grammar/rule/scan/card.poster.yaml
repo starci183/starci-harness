@@ -1,0 +1,3 @@
+ask: How does a poster stand in a tile?
+answer: In one frame that the picture, its absence in words and its loading share, so the tile never changes size. With `poster.bleed` it is a cover
+  flush to the card's top and side edges, clipped by the card and not by a radius of its own, while the words below keep the card's inset.

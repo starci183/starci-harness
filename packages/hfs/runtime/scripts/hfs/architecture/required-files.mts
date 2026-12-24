@@ -30,7 +30,7 @@ type Judged = (slotId: string) => boolean;
 type Report = (ruleId: string, target: string, slotId: string, root: string, extra: Record<string, unknown>, message: string) => void;
 
 /**
- * HFS check 5: the files and directories the slot manifest requires (knowledge/hfs/slots.yaml `requires`,
+ * HFS check 5: the files and directories the slot manifest requires (contexts/hfs/slot `requires`,
  * `requiredInstances`, `minInstances`, required app kinds) must exist in the repository tree. Everything is read through the
  * resolver of scripts/hfs/slots.mts; nothing here names a path.
  *
@@ -39,7 +39,7 @@ type Report = (ruleId: string, target: string, slotId: string, root: string, ext
  *                                platform instances, a required platform instance such as config or logging, packages, fe modules,
  *                                i18n, api ...), and a minimum (no api app, no feature, no next app) which is reported once at hfs.json
  *
- * Slots of tier none (README, root config, .starciwork, .starcistacks) belong to the slot check; fe.app.next is the one
+ * Slots of tier none (README, root config, .starcistacks) belong to the slot check; fe.app.next is the one
  * tier-none slot judged here. The tree is the tracked one (`git ls-files` from the repository root, minus files deleted
  * on disk), else the filesystem without node_modules, .git, dist and .next.
  */

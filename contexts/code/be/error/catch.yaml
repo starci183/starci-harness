@@ -1,0 +1,15 @@
+ask: When may code catch a failure?
+answer: Only where it handles it, and never to ignore it.
+rows:
+  - { when: it throws another error, then: that error takes the caught value as `cause` }
+  - { when: it answers with a value, then: the value carries the cause }
+  - when: it goes on without the failed part, such as a usage stamp or a notification
+    then: it records the failure through the `Logger`
+  - { when: none of these, then: "no `catch`: the failure travels on" }
+why: A swallowed error turns a real failure into a state nobody can explain.
+held:
+  [
+    "catch-must-account: R40",
+    "replacement-throw-carries-cause: R108",
+    "review: a catch that only logs what it could have let travel, which the lint cannot tell from a side effect that must not fail its caller"
+  ]

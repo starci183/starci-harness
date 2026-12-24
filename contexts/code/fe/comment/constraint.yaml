@@ -1,0 +1,10 @@
+ask: Which front-end fields and decisions carry a comment?
+answer: Only those whose name hides a constraint or whose decision a later reader cannot rediscover. No comment holds copy, which lives in the catalogs.
+rows:
+  - when: a props field, an `on` action or a hook parameter hides a constraint
+    then: "a `/** */` line, such as `/** The public identifier the route carries, not a UUID. */`"
+  - { when: a hook's or a key's docblock, then: it states the decision it encodes and the alternative it rejects }
+  - { when: every other field, then: no comment }
+why: A comment on every field trains readers to skip comments.
+held: ["review: no lint judges what a comment is for"]
+see: [code/shared/comment/export-docblock, code/shared/comment/line-comment, code/shared/comment/english-source, code/shared/loosening/no-suppression]

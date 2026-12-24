@@ -1,0 +1,6 @@
+ask: How is a page that decides on one offer composed?
+answer: >-
+  The explanation in the main column as bands (the measure, the art, rows of title and line), and the decision card in a `FeaturedSurface` in the rail of a
+  `Grid kind="main-rail"`, with its `actions` band.
+held: [review]
+see: [grammar/rule/idiom/idiom.summary-band, grammar/rule/idiom/idiom.art-band]

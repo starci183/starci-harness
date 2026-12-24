@@ -2,9 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   STEP_CARD,
-  STEP_FLASH_MS,
-  STEP_JUMP,
-  STEP_SHAPE,
   StepCanvas,
   StepCard,
   StepJump,
@@ -12,11 +9,6 @@ import {
   StepShape,
   StepWire,
   layoutLayered,
-  placeJumps,
-  splitJumps,
-  stepCardFrame,
-  stepShapePorts,
-  stepShapeSize,
   type FlowLayout,
   type LayoutPort,
   type LinkEnds,
@@ -25,18 +17,21 @@ import {
   type StepCanvasWire,
   type StepCardModeLabels,
   type StepPortEnds,
-} from '../core/ext/graph/index.js';
+} from '../core/ext/graph/index.js'
+import { STEP_FLASH_MS, stepCardFrame } from "../core/ext/graph/stepCardLook.js"
+import { STEP_JUMP, placeJumps, splitJumps } from "../core/ext/graph/steps/jumps.js"
+import { STEP_SHAPE, stepShapePorts, stepShapeSize } from "../core/ext/graph/steps/stepShapeSize.js"
 import '../core/ext/graph/styles.css';
 
 /**
- * THE STEP GRAPH'S JUMPS AND ITS EDIT VIEW (owner 2026-12-02, final), on the Grammar's `StepCanvas` (the smallest xyflow host), as NIVO draws its top-down step graph: the
+ * THE STEP GRAPH'S JUMPS AND ITS EDIT VIEW (final), on the Grammar's `StepCanvas` (the smallest xyflow host), as NIVO draws its top-down step graph: the
  * parts are the nodes, every road a `StepWire` on the route `layoutLayered(..., { direction: "TB", density: "steps" })` gave it, every port a `StepPort`.
  * - Every road is the one solid 2px line; its words ("quá hạn", "Có", "Không", "rồi", "chưa") sit ON it, small bordered pills centred on the line.
  * - A road back to an earlier step is no long wire up the graph: `splitJumps` takes it out of the layout and gives its source an aside, `placeJumps`
  *   puts a small jump node there, reached by a short connector out of the source's right side. Pressing it pans nowhere here: it selects the target and
  *   flashes it (`STEP_FLASH_MS`), and the jumps into the selected step are tinted. Nothing is drawn on the target.
  * - `editable` adds the "+" on each line (pressing prints `onInsert`) and shows the port dots a person drags a new road between (`onConnect`).
- * Every word is the story's (the app's). Proof is by reading (GRAMMAR-NO-TESTS).
+ * Every word is the story's (the app's). Proof is by reading (contexts/ui/judge/grammar-no-tests.yaml).
  */
 const meta: Meta = { title: 'Graph/Step graph jumps and edit (0.64)', parameters: { layout: 'fullscreen' } };
 export default meta;

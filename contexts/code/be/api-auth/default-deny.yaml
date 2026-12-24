@@ -1,0 +1,11 @@
+ask: Who may call an operation?
+answer: "Nobody, unless the global guards let them in. The api root binds four `APP_GUARD`s in this order: `RateLimitGuard` and `OriginGuard` of
+  `platform/http-security`, `CredentialGuard` and `AuthGuard` of `domain/identity`."
+rows:
+  - { when: a user with a verified session, then: "`AuthGuard` lets the principal in" }
+  - { when: a machine with a credential, then: "the handler is marked `@Credential({ kind })`" }
+  - when: anybody
+    then: "the handler is marked `@Public({ reason: PublicReason.X })`, a reason of the closed enum in `domain/identity`"
+  - { when: a `worker` or `cli` app, then: has no route }
+why: A forgotten decorator then refuses, and every open door carries a reason a reviewer can read.
+held: [ "default-deny-app-guard: R41", "public-needs-reason: R41", "no-auth-use-guards: R41, no `@UseGuards`", "no-guard-injects-guard: R41" ]

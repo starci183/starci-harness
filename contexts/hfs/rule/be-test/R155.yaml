@@ -1,0 +1,8 @@
+ask: What does BE_PATTERN_SPEC_MISSING require?
+answer: Every pattern a back end declares has an integration test titled `<pattern>/<scenario>` for each scenario of `ruleParams.be.patternScenarios`; a declared pattern with no scenario to name still needs an integration spec to exist.
+data:
+  code: "BE_PATTERN_SPEC_MISSING"
+  failureCodes: ["BE_PATTERN_SPEC_MISSING", "BE_PROOF_LANE_MISSING"]
+  enforcers:
+    - {kind: hfs, id: proof-lane, at: scripts/hfs/rules/proof-lane.mjs}
+  covers: repo/be-pattern-spec-missing

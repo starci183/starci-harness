@@ -5,108 +5,24 @@ import path from 'node:path';
 import { skillRoot } from '../../engine/runtime-root.mjs';
 import { parseYamlCached } from '../lib/yaml-cached.mjs';
 import { jsonClone } from '../lib/json-clone.mjs';
-import { byCodeUnit } from '../lib/list.mjs';
 import { isPlainObject } from '../../engine/plain-object.mjs';
 import { SEMVER } from './manifest-shape.mjs';
 import { fail } from './slot-errors.mjs';
 
-const HFS_RULES_FILE = 'knowledge/hfs/rules.yaml';
-const RULE_GATES = Object.freeze(['pre-commit', 'pre-push', 'settle', 'land', 'ci', 'sonar', 'runtime']);
-const ENFORCER_FAMILIES = Object.freeze(['eslint-be', 'eslint-fe', 'eslint-grammar-core', 'stylelint', 'machine', 'hfs', 'work-validate', 'sonar', 'runtime']);
-const RULE_KINDS = Object.freeze(['codemod', 'lint', 'check', 'design']);
+/** The bundle the build of @starci/hfs writes from contexts/hfs (scripts/bundle-catalog.mts). */
+const HFS_RULES_FILE = 'knowledge/hfs/rules.json';
+const ENFORCER_FAMILIES = Object.freeze(['eslint-be', 'eslint-fe', 'grammar-lint', 'eslint-grammar', 'stylelint', 'machine', 'hfs', 'work-validate', 'sonar', 'runtime']);
 const FINDING_CODE = /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/;
 const ENFORCER_ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
-const FILE_ENFORCERS = new Set(['machine', 'hfs', 'work-validate', 'sonar', 'runtime']);
+const FILE_ENFORCERS = new Set(['grammar-lint', 'machine', 'hfs', 'work-validate', 'sonar', 'runtime']);
 /**
  * The enforcer kinds that run only inside the StarCi runtime repository (`starci runtime check`, `starci work`): no published package carries
  * them, so no package spec can hold them (the runtime has no specs of its own; the package clean-test and the
  * scaffold e2e are its tests), and no example app is a product they judge. A rule is runtime-judged when every enforcer it has is of these kinds.
  */
-export const RUNTIME_ONLY_ENFORCERS = Object.freeze(['work-validate', 'runtime']);
-const RULE_KEYS = new Set(['id', 'code', 'law', 'scope', 'kinds', 'gates', 'failureCodes', 'enforcers', 'docs', 'exemplifiedBy', 'proves', 'witness', 'templateNa']);
+export const RUNTIME_ONLY_ENFORCERS = Object.freeze(['grammar-lint', 'work-validate', 'runtime']);
+const RULE_KEYS = new Set(['id', 'code', 'law', 'failureCodes', 'enforcers', 'covers', 'split']);
 const ENFORCER_KEYS = new Set(['kind', 'id', 'status', 'at']);
-const EVIDENCE_KEYS = new Set(['path']);
-const PROOF_KEYS = new Set([...EVIDENCE_KEYS, 'codes', 'fixtures']);
-const WITNESS_KEYS = new Set(['base', 'mutate', 'expect']);
-const MUTATION_KEYS = new Set(['op', 'path', 'content']);
-
-function textProblem(value: Parsed, label: Parsed, bad: string[]) {
-  if (typeof value !== 'string' || !value.trim()) bad.push(`${label} must be non-empty text`);
-}
-
-
-function relativePathProblem(value: Parsed, label: string, bad: string[], anchor = false): void {
-  const parts = typeof value === 'string' ? value.split('#') : [];
-  const file = parts[0] as string;
-  const valid = typeof value === 'string' && value.trim() === value && value.length > 0
-    && !value.includes('\0') && !/[\r\n\\]/.test(value) && !/^(?:\/|[a-z][a-z0-9+.-]*:)/i.test(value) && !file.includes(':')
-    && !file.split('/').some((part) => ['', '.', '..'].includes(part))
-    && (parts.length === 1 || (anchor && parts.length === 2 && /^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(parts[1] as string)));
-  if (!valid) bad.push(`${label} must be a repository-relative path${anchor ? ' with an optional #anchor' : ''}`);
-}
-
-function unknownKeys(item: Parsed, allowed: Parsed, label: Parsed, bad: string[]) {
-  for (const key of Object.keys(item)) if (!allowed.has(key)) bad.push(`${label} has unknown key ${key}`);
-}
-
-function nonEmptyList(value: Parsed, label: Parsed, bad: string[]): boolean {
-  if (!Array.isArray(value) || !value.length) { bad.push(`${label} must be a non-empty list`); return false; }
-  const normalized = value.map((value: Parsed) => JSON.stringify(value, (_key, item) => isPlainObject(item) ? Object.fromEntries(Object.keys(item).sort(byCodeUnit).map((key: Parsed) => [key, item[key]])) : item));
-  if (new Set(normalized).size !== value.length) bad.push(`${label} repeats a value`);
-  return true;
-}
-
-function optionalText(item: Parsed, key: Parsed, label: Parsed, bad: string[]) {
-  if (item[key] !== undefined) textProblem(item[key], `${label}.${key}`, bad);
-}
-
-function codeListProblems(codes: Parsed, label: Parsed, bad: string[]): void {
-  if (!nonEmptyList(codes, label, bad)) return;
-  for (const code of codes) if (typeof code !== 'string' || !FINDING_CODE.test(code)) bad.push(`${label} must contain UPPER_SNAKE finding codes`);
-}
-
-function evidenceMapProblems(item: Parsed, key: Parsed, label: Parsed, bad: string[]): void {
-  unknownKeys(item, key === 'docs' ? EVIDENCE_KEYS : PROOF_KEYS, label, bad);
-  relativePathProblem(item.path, `${label}.path`, bad, key === 'docs');
-  if (item.codes !== undefined) codeListProblems(item.codes, `${label}.codes`, bad);
-  if (item.fixtures !== undefined && nonEmptyList(item.fixtures, `${label}.fixtures`, bad)) item.fixtures.forEach((value: Parsed) => textProblem(value, `${label}.fixtures`, bad));
-}
-
-function evidenceProblems(rule: Parsed, key: Parsed, label: Parsed, bad: string[]): void {
-  if (rule[key] === undefined || !nonEmptyList(rule[key], `${label}.${key}`, bad)) return;
-  rule[key].forEach((item: Parsed, index: number) => {
-    const at = `${label}.${key}[${index}]`;
-    if (typeof item === 'string') { relativePathProblem(item, at, bad, key === 'docs'); return; }
-    if (!isPlainObject(item)) { bad.push(`${at} must be a path or a map`); return; }
-    evidenceMapProblems(item, key, at, bad);
-  });
-}
-
-function mutationProblems(item: Parsed, label: Parsed, bad: string[]): void {
-  if (!isPlainObject(item)) { bad.push(`${label} must be a map`); return; }
-  unknownKeys(item, MUTATION_KEYS, label, bad);
-  if (!['add', 'edit', 'delete'].includes(item.op)) bad.push(`${label}.op must be add, edit or delete`);
-  relativePathProblem(item.path, `${label}.path`, bad);
-  if (['add', 'edit'].includes(item.op) && typeof item.content !== 'string') bad.push(`${label}.content must be text for add or edit`);
-  if (item.op === 'delete' && item.content !== undefined) bad.push(`${label}.content is absent for delete`);
-}
-
-function witnessEntryProblems(item: Parsed, label: Parsed, bad: string[]): void {
-  if (!isPlainObject(item)) { bad.push(`${label} must be a map`); return; }
-  if (Object.hasOwn(item, 'path')) { evidenceMapProblems(item, 'proves', label, bad); return; }
-  unknownKeys(item, WITNESS_KEYS, label, bad);
-  relativePathProblem(item.base, `${label}.base`, bad);
-  codeListProblems(item.expect, `${label}.expect`, bad);
-  if (nonEmptyList(item.mutate, `${label}.mutate`, bad)) item.mutate.forEach((mutation: Parsed, index: number) => mutationProblems(mutation, `${label}.mutate[${index}]`, bad));
-}
-
-function witnessProblems(rule: Parsed, label: Parsed, bad: string[]): void {
-  const value = rule.witness;
-  if (value === undefined) return;
-  const at = `${label}.witness`;
-  if (!nonEmptyList(value, at, bad)) return;
-  value.forEach((item: Parsed, index: number) => witnessEntryProblems(item, `${at}[${index}]`, bad));
-}
 
 function vocabularyProblems(catalog: Parsed, key: Parsed, names: Parsed, bad: string[]): void {
   if (!isPlainObject(catalog[key])) { bad.push(`${key} must be a map`); return; }
@@ -118,21 +34,11 @@ function vocabularyProblems(catalog: Parsed, key: Parsed, names: Parsed, bad: st
 
 function checkCatalogHeader(catalog: Parsed, bad: string[]) {
   for (const key of Object.keys(catalog)) {
-    if (!['schema', 'version', 'gates', 'enforcerKinds', 'rules'].includes(key)) bad.push(`unknown top-level key ${key}`);
+    if (!['schema', 'version', 'enforcerKinds', 'sharedEnforcers', 'rules'].includes(key)) bad.push(`unknown top-level key ${key}`);
   }
   if (catalog.schema !== 'starci/hfs-rules') bad.push('schema must be starci/hfs-rules');
   if (!SEMVER.test(String(catalog.version))) bad.push('version must be MAJOR.MINOR.PATCH');
-  vocabularyProblems(catalog, 'gates', RULE_GATES, bad);
   vocabularyProblems(catalog, 'enforcerKinds', ENFORCER_FAMILIES, bad);
-}
-
-function enumListProblems(rule: Parsed, label: Parsed, key: Parsed, allowed: Parsed, bad: string[]): Parsed[] {
-  if (!Array.isArray(rule[key]) || !rule[key].length) { bad.push(`${label}.${key} must be a non-empty list`); return []; }
-  for (const value of rule[key]) {
-    if (!allowed.includes(value)) bad.push(`${label}.${key} has ${JSON.stringify(value)}, not one of ${allowed.join(', ')}`);
-  }
-  if (new Set(rule[key]).size !== rule[key].length) bad.push(`${label}.${key} repeats a value`);
-  return rule[key];
 }
 
 function checkRuleIdentity(rule: Parsed, index: Parsed, catalog: Parsed, at: Parsed, label: Parsed, bad: string[]) {
@@ -144,14 +50,6 @@ function checkRuleIdentity(rule: Parsed, index: Parsed, catalog: Parsed, at: Par
 function checkRuleText(rule: Parsed, label: Parsed, bad: string[]) {
   if (typeof rule.law !== 'string' || !rule.law.trim()) bad.push(`${label}.law is missing`);
   if (typeof rule.law === 'string' && rule.law.includes('\n')) bad.push(`${label}.law must be one line`);
-  if (rule.scope !== undefined && rule.scope !== 'runtime') bad.push(`${label}.scope is absent or runtime`);
-}
-
-function checkRuleGates(rule: Parsed, label: Parsed, gates: Parsed, bad: string[]) {
-  if (!gates.length) return;
-  const releaseGate = gates.includes('land') || gates.includes('ci');
-  const runtimeGate = rule.scope === 'runtime' && gates.includes('runtime');
-  if (!releaseGate && !runtimeGate) bad.push(`${label} must run at land or ci or, for runtime scope, the runtime gate`);
 }
 
 function checkRuleFailureCodes(rule: Parsed, label: Parsed, codeOwner: Parsed, bad: string[]) {
@@ -194,7 +92,7 @@ function checkEnforcer(enforcer: Parsed, index: Parsed, ruleLabel: Parsed, seen:
 }
 
 function checkRuleEnforcers(rule: Parsed, label: Parsed, bad: string[]) {
-  // A rule may name no enforcer: it is held by review (CONTRIB-10).
+  // A rule may name no enforcer: it is held by review (contexts/update/rule/new-check.yaml).
   if (!Array.isArray(rule.enforcers)) { bad.push(`${label}.enforcers must be a list`); return; }
   const seen = new Set();
   rule.enforcers.forEach((enforcer: Parsed, index: number) => checkEnforcer(enforcer, index, label, seen, bad));
@@ -210,21 +108,11 @@ function checkRule(rule: Parsed, index: Parsed, catalog: Parsed, codeOwner: Pars
   }
   checkRuleIdentity(rule, index, catalog, at, label, bad);
   checkRuleText(rule, label, bad);
-  optionalText(rule, 'templateNa', label, bad);
-  for (const key of ['docs', 'exemplifiedBy', 'proves']) evidenceProblems(rule, key, label, bad);
-  witnessProblems(rule, label, bad);
-  enumListProblems(rule, label, 'kinds', RULE_KINDS, bad);
-  const gates = enumListProblems(rule, label, 'gates', RULE_GATES, bad);
-  checkRuleGates(rule, label, gates, bad);
   checkRuleFailureCodes(rule, label, codeOwner, bad);
   checkRuleEnforcers(rule, label, bad);
-  if (Array.isArray(rule.gates)) {
-    const hasSonar = rule.enforcers.some((enforcer: Parsed) => isPlainObject(enforcer) && enforcer.kind === 'sonar');
-    if (rule.gates.includes('sonar') !== hasSonar) bad.push(`${label}: the sonar gate and a sonar enforcer go together`);
-  }
 }
 
-/** Shape and semantic problems of a parsed knowledge/hfs/rules.yaml, in the words of modules/schemas/hfs-rules.schema.yaml. */
+/** Shape and semantic problems of a parsed contexts/hfs/rule, in the words of modules/schemas/hfs-rules.schema.yaml. */
 function ruleCatalogProblems(catalog: Parsed): string[] {
   const bad: string[] = [];
   if (!isPlainObject(catalog)) return ['the rule catalog is not a map'];
@@ -246,22 +134,17 @@ export interface CatalogEnforcer {
   planned: boolean;
 }
 
-/** One rule of knowledge/hfs/rules.yaml, as loadRuleCatalog returns it (frozen). */
+/** One rule of contexts/hfs/rule, as loadRuleCatalog returns it (frozen). */
 export interface CatalogRule {
   id: string;
   code: string;
   law: string;
-  scope?: string;
-  kinds: string[];
-  gates: string[];
   failureCodes: string[];
   enforcers: CatalogEnforcer[];
-  // reason: evidence entries (docs, proofs, witnesses) are parsed YAML read by other tools; validated by this file
-  docs?: Parsed;
-  exemplifiedBy?: Parsed;
-  proves?: Parsed;
-  witness?: Parsed;
-  templateNa?: string;
+  /** The one condition the rule owns, `<engine>/<condition>` (the anatomy gate of `starci contexts`). */
+  covers?: string;
+  /** What each engine reads, for a rule two engines judge. */
+  split?: string;
 }
 
 /** Which catalog loadRuleCatalog reads: `text`, else `file`, else the runtime's own under `root`; `manifest` pins the major. */
@@ -278,12 +161,10 @@ export interface RuleCatalog {
   major: number;
   minor: number;
   patch: number;
-  gates: Record<string, string>;
   enforcerKinds: Record<string, string>;
   rules: readonly CatalogRule[];
   rule: (id: string) => CatalogRule | null;
   byCode: (code: string) => CatalogRule | null;
-  forGate: (gate: string) => CatalogRule[];
   lintCode: (ruleId?: string | null) => string | undefined;
   forEnforcer: (kind: string, id: string) => CatalogRule[];
   planned: () => Array<{ rule: string; kind: string; id: string }>;
@@ -292,9 +173,9 @@ export interface RuleCatalog {
 
 /**
  * The parsed and validated HFS rule catalog. `text` (or `file`, or `root`) selects the source; the default is the runtime's
- * own knowledge/hfs/rules.yaml. A catalog that breaks its shape or a semantic rule is refused whole (HFS_RULES_INVALID), and
+ * own contexts/hfs/rule. A catalog that breaks its shape or a semantic rule is refused whole (HFS_RULES_INVALID), and
  * so is one whose major differs from the slot manifest passed as `manifest` (HFS_MANIFEST_MAJOR_MISMATCH).
- * Answers: rule(id), byCode(code), forGate(gate), forEnforcer(kind, id), planned() and unbuilt().
+ * Answers: rule(id), byCode(code), forEnforcer(kind, id), planned() and unbuilt().
  */
 export function loadRuleCatalog({ root = skillRoot, file = path.join(root, HFS_RULES_FILE), text, manifest }: RuleCatalogOptions = {}): RuleCatalog {
   let doc: Parsed;
@@ -308,19 +189,16 @@ export function loadRuleCatalog({ root = skillRoot, file = path.join(root, HFS_R
   const byCode = new Map<string, CatalogRule>(list.flatMap((rule) => rule.failureCodes.map((code): [string, CatalogRule] => [code, rule])));
   return Object.freeze({
     version: doc.version, major, minor, patch,
-    gates: deepFreeze(jsonClone(doc.gates)),
     enforcerKinds: deepFreeze(jsonClone(doc.enforcerKinds)),
     rules: list,
     /** The rule with this id (R01..), or null. */
     rule: (id: string) => byId.get(id) ?? null,
     /** The rule that owns this failure code (its own or a sub-check code), or null. */
     byCode: (code: string) => byCode.get(code) ?? null,
-    /** The rules that run at a gate. */
-    forGate: (gate: string) => list.filter((rule: Parsed) => rule.gates.includes(gate)),
     /** The catalogued why code of a lint finding's rule id (`starci-be/<id>`, `starci-fe/<id>`), or undefined. */
     lintCode: (ruleId?: string | null) => {
       const [plugin, id] = String(ruleId ?? '').split('/');
-      const kind = (plugin === 'starci-be' && 'eslint-be') || (plugin === 'starci-fe' && 'eslint-fe') || (plugin === 'starci-grammar' && 'eslint-grammar-core') || null;
+      const kind = (plugin === 'starci-be' && 'eslint-be') || (plugin === 'starci-fe' && 'eslint-fe') || (plugin === 'starci-grammar' && 'eslint-grammar') || null;
       return kind ? list.find((rule: Parsed) => rule.enforcers.some((enforcer: Parsed) => enforcer.kind === kind && enforcer.id === id))?.code : undefined;
     },
     /** The rules one enforcer judges, e.g. forEnforcer('eslint-be', 'error-home'). */

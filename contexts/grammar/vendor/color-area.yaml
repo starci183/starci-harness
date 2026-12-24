@@ -1,0 +1,6 @@
+ask: What of HeroUI's ColorArea does every grammar keep?
+data:
+  component: ColorArea
+  keep:
+    - 'steps of the keyboard on two channels'
+    - 'localized names of the channels'

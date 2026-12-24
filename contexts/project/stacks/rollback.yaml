@@ -1,0 +1,5 @@
+ask: What does a rollback restore?
+answer: >-
+  A service specification, never data: a schema change or removed secret is not undone by it. A data restore is its own decision with its loss window.
+  Convergence is observed (desired against running, no failing or restarting task, then the journey) and the release pointer moves only after it.
+held: [review]

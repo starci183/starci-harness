@@ -1,0 +1,7 @@
+rows:
+  - row: finished
+    use: FinishScreen
+    how: "for what was entered by a `Ticket` (a lesson, a round); a payment or a form sent has no ticket: a `Section` with the facts and one next `Button`"
+    not: { Toast: "the end of the work passes in a corner", Dialog: "the moment is drawn over a dimmed question" }
+    story: page-examples-offset-pop--finish
+    check: "type: `ticket` and `primaryAction` required"

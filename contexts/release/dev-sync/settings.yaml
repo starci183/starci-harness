@@ -1,0 +1,7 @@
+ask: "Where is said which checkout is synced, and how?"
+answer: >-
+  Under `devSync` of `.config/settings.yaml` on this machine, never in the app: one entry a repository in `repos`, with `checkout` and, where they
+  differ, `afterLand`, `landInto`, `env`, `debounceSeconds` and `processes`. A repository without an entry syncs nothing once any entry is there.
+held: [schema `starci/machines`]
+paths: [.config/settings.yaml]
+see: [lane/branch/integration-branch]

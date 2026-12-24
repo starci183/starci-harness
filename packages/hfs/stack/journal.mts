@@ -61,7 +61,7 @@ export interface AttemptDocument {
   contract: string[];
   /** `docker service inspect` snapshots by moment: `converge`, `rollback`, `accept`. */
   observed: Record<string, ObservedService[]>;
-  /** An adopted first release (`deploy --adopt`, PROJECT-STACKS-18): the old stack, its last release and the volume map. Absent on any other attempt. */
+  /** An adopted first release (`deploy --adopt`, contexts/project/data/adopt.yaml): the old stack, its last release and the volume map. Absent on any other attempt. */
   adopted?: Record<string, unknown> | undefined;
   /** A standby: the services as they ran before it, which `stack resume` restores. Absent on any other attempt. */
   standby?: StandbyRecord | undefined;

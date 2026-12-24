@@ -6,7 +6,7 @@ The data standard of a StarCi project: what an app or a harness job needs to kee
 
 In the owner's standard everything this package does is one of the two kinds of seed: `seed-standard` (loaded once by the bring-up) and `seed-backup` (written by the scheduled job, brought back by a sync); sync is only one verb of the backup kind.
 
-The law is [contexts/project/stacks.md](../../contexts/project/stacks.md), PROJECT-STACKS-13 (what a copy holds, the two purposes, sealing, the size limits) and PROJECT-STACKS-14 (every store has an adapter, every copy goes through a driver).
+The law is [contexts/project/data/seed-copies.yaml](../../contexts/project/data/seed-copies.yaml) and its neighbours (what a copy holds, the two purposes, sealing, the size limits) and [store-adapters](../../contexts/project/data/store-adapters.yaml) (every store has an adapter, every copy goes through a driver).
 
 ## Entries
 
@@ -25,7 +25,7 @@ Store answers start with `starci/data-entries ` including the trailing space. Un
 
 ## The adapter of a standard
 
-A standard whose content is awkward as JSON records keeps what people author in `raw/` and an `adapter/` (PROJECT-STACKS-13, R434). `adapter/convert.ts` exports `convert(rawDir)`, answering `{format, project, entries}` (each entry `{store, entry}` from `recordEntry` or `blobEntry`); `adapter/main.ts` is `process.exitCode = await runStandardAdapter(convert, process.argv.slice(2))`. `renderStandard` writes the entries through `createGitDriver` into a scratch working copy and replaces `manifest.json`, `data/`, `blobs/` and `index/` of the output folder, nothing else. Its output is deterministic: sets and keys sorted, canonical JSON, `takenAt` fixed at `STANDARD_TAKEN_AT` and `source.environment` at `STANDARD_ENVIRONMENT`; the adapter brings no clock or random id. The copy repository's hook and CI re-run it and refuse a committed output that differs (`HFS_DATA_ADAPTER_DRIFT`); `starci data standard init --adapter` scaffolds it.
+A standard whose content is awkward as JSON records keeps what people author in `raw/` and an `adapter/` (`contexts/project/data/raw-adapter.yaml`, R434). `adapter/convert.ts` exports `convert(rawDir)`, answering `{format, project, entries}` (each entry `{store, entry}` from `recordEntry` or `blobEntry`); `adapter/main.ts` is `process.exitCode = await runStandardAdapter(convert, process.argv.slice(2))`. `renderStandard` writes the entries through `createGitDriver` into a scratch working copy and replaces `manifest.json`, `data/`, `blobs/` and `index/` of the output folder, nothing else. Its output is deterministic: sets and keys sorted, canonical JSON, `takenAt` fixed at `STANDARD_TAKEN_AT` and `source.environment` at `STANDARD_ENVIRONMENT`; the adapter brings no clock or random id. The copy repository's hook and CI re-run it and refuse a committed output that differs (`HFS_DATA_ADAPTER_DRIFT`); `starci app data-standard init --adapter` scaffolds it.
 
 ## Sealing by purpose
 

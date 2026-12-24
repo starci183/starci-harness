@@ -1,0 +1,3 @@
+ask: Do the pointer and the keyboard reach the same things?
+answer: Yes, with one effect each time. No needed action shows only on hover, and targets do not collide.
+held: ['UAT: active element trace']

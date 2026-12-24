@@ -1,0 +1,8 @@
+ask: What does BE_TEST_BUILDER_HOME require?
+answer: Test data builders live only in `be/src/tests/fixtures/builders/<area>.builder.ts`, and no other test module creates persisted rows.
+data:
+  code: "BE_TEST_BUILDER_HOME"
+  failureCodes: ["BE_TEST_BUILDER_HOME"]
+  enforcers:
+    - {kind: eslint-be, id: persisting-builder-in-builders-slot}
+  covers: code/be-test-builder-home

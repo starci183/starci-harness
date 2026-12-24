@@ -1,0 +1,7 @@
+ask: "What belongs to Agent surfaces in every family?"
+data:
+  title: Agent surfaces
+  renderers: [ ConflictCard ]
+  states: [ ready, loading ]
+  grammarMayChange: [ card gaps through the spacing tokens ]
+see: [ui/use/schema-form]

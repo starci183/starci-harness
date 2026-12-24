@@ -1,0 +1,6 @@
+ask: Which shapes do the fields have?
+rows:
+  - { when: an `Input` with a command at its end, then: "carved, one box: the line goes round both, the command draws none" }
+  - { when: "`NumberField`", then: two round keys beside a carved window that is typed into }
+  - { when: "`Input`, `Textarea`, `SearchField`, `OtpInput`", then: "carved: a hard blush shade inside the top edge" }
+  - { when: "a date or time field, `CopyField`, `ColorPicker`", then: a flat outlined box }

@@ -1,0 +1,11 @@
+ask: What does the state of a run mean?
+answer: "`queued`, then `running`, then one final state. None goes back and a final row never changes: triggers of the table refuse it."
+rows:
+  - { when: "`queued`", then: the row exists and no process does }
+  - { when: "`running`", then: the command was started }
+  - { when: "`passed`", then: "exit 0 and nothing more; no verdict of a check" }
+  - { when: "`failed`", then: "another exit, more output than allowed, or it could not start (`started_at` is null)" }
+  - { when: "`measured`", then: "a smoke that only measured; the real run of an automatic one follows as a new row" }
+  - { when: "`stopped`", then: "ended from outside: its deadline (`timeout`), a kill, the memory floor, or refused in the queue" }
+  - { when: "`lost`", then: "its processes are proven gone and no end was written: unknown, never failed" }
+held: [cli/src/shared/heavy/ledger.ts]

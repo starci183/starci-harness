@@ -1,17 +1,13 @@
-"use client"
-
 import {
     COMMON_GRAMMAR_COMPONENTS,
-    COMMON_UI_RULE_IDS,
     defineGrammarFamily,
-    defineGrammarRuleConformance,
     type GrammarComponentRenderer,
     type GrammarRootProps,
 } from "../common/index.js"
 import { createElement } from "react"
 
 // The Core family inherits every Common renderer and type; the names Core defines itself (its root, tokens,
-// DNA, conformance) win over the same names below. A consumer may import renderers from this entry or from
+// DNA) win over the same names below. A consumer may import renderers from this entry or from
 // @starci/grammar/common; both name the same Common components.
 export * from "../common/index.js"
 
@@ -42,12 +38,6 @@ export const coreGrammar = defineGrammarFamily({
 })
 
 export const CoreGrammarRoot = coreGrammar.components.GrammarRoot
-
-export const coreRuleConformance = defineGrammarRuleConformance({
-    familyId: "core",
-    inheritedCommonRules: COMMON_UI_RULE_IDS,
-    familyEvidence: {},
-})
 
 // Re-exports of the family-base API; Common is its authority.
 export { defineGrammarFamily }

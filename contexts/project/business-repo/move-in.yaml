@@ -1,0 +1,6 @@
+ask: How is a package written elsewhere moved into a business repository?
+do:
+  - "Copy it to `packages/<name>/` with its history."
+  - "Declare it as `project/business-repo/declare` and set its `seed` script to the raw build."
+  - "Rebuild the seed once and fix the findings the lint profile leaves."
+held: [R436]

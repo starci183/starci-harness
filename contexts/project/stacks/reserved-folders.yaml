@@ -1,0 +1,4 @@
+ask: Which folders of .starcistacks are not environments?
+answer: >-
+  `cache`, `brand`, `concepts`, `writing` (the Work), `canvas`, `security`, `images`, `hosts` and the shared `seeds` level.
+held: [R10]

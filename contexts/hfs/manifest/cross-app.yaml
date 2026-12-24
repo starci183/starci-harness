@@ -1,0 +1,3 @@
+ask: May one app import another?
+data:
+  crossApp: apps never import each other; shared code is a packages/<pkg> slot.

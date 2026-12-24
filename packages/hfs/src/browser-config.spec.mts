@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { renderTargets } from '../sync/index.mjs';
-import type { AppSourceFacts, Presets } from '../sync/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
+import type { AppSourceFacts, Presets } from '../managed/index.mjs';
 import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 
 const templateText = fs.readFileSync(new URL('../templates/app/browser-config/browser/tsconfig.json', import.meta.url), 'utf8');

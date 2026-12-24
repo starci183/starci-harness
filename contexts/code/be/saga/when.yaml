@@ -1,0 +1,7 @@
+ask: Is a long flow a saga?
+rows:
+  - { when: it only moves forward, then: "no: a chain of jobs" }
+  - when: a person must be able to undo a step of it
+    then: yes; `sides.be.patterns` of `hfs.json` declares `saga`, its events travel on the event bus and its state table is a migration
+held: [ "slot-undeclared: R01" ]
+see: [ code/be/jobs/chain, code/be/saga/undo ]

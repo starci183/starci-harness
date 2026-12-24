@@ -1,0 +1,13 @@
+ask: What may I delete when a drive is nearly full?
+answer: "What the harness names as free, after a dry run has shown it:"
+rows:
+  - { when: "a worktree has landed or stands idle", then: "its installed packages" }
+  - { when: "Docker no longer uses it", then: "what the sweep of the harness takes (`machine/computer/docker-sweep`)" }
+  - { when: "a lane of your own has landed", then: "the whole worktree" }
+  - { when: "it is an old temporary file of the system", then: "yes, by the same reaper" }
+  - { when: "the Docker disk is larger than what Docker says it holds", then: "nothing gives that back but `machine/computer/docker-disk`" }
+never:
+  - a delete by hand of a folder you do not know the owner of
+  - a Docker volume with a name
+held: ["`diskFloorMb`: no heavy command starts under it; `diskWarnMb`: a gate warns and lists the lanes that can go"]
+see: [machine/settings/fields]

@@ -1,0 +1,7 @@
+ask: What proves the event bus of an app?
+answer: "Integration specs titled `event-bus/<scenario>: ...` for each scenario of `ruleParams.be.patternScenarios`, on the real database, and NATS
+  when it is declared: the message exists exactly when the change commits, a rollback sends nothing, a failing consumer is tried again and then
+  buried, a redelivery changes nothing twice."
+why: No lint can see how something is delivered.
+held: [ "proof-lane: R155" ]
+see: [ code/be/test/place ]

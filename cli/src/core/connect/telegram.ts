@@ -30,28 +30,28 @@ const discoverChat = async (bot: ReturnType<typeof telegramBot>, flags: { readon
     return { data: { chat: { id: picked, name } }, message: `telegram: owner chat ${name} (${picked}) stored; new release failures will be reported here` }
 }
 
-/** What `connect telegram status` reports: the token, the owner chat, the bridge and the notice counts. */
+/** What `host telegram status` reports: the token, the owner chat, the bridge and the notice counts. */
 const telegramStatus = (config: ReturnType<typeof loadTelegram>): VerbResult<unknown> => {
     const { channel, counts } = withChannelStore((db) => ({ channel: readChannel(db), counts: channelCounts(db) }))
     const source = tokenSource(config)
     const bridge = bridgeLiveness(channel, config)
     const data = { variable: config.tokenVariable, configured: source !== null, source, chat: channel.chatId === null ? null : { id: channel.chatId, name: channel.chatName, connectedAt: channel.connectedAt }, bridge, ...counts }
     const token = source === null ? `${config.tokenVariable} not set (${secretHome(config.tokenVariable)})` : `${config.tokenVariable} set (${source})`
-    const chat = channel.chatId === null ? "no owner chat (connect telegram discover-chat)" : `owner chat ${channel.chatName ?? channel.chatId} since ${channel.connectedAt ?? "-"}`
+    const chat = channel.chatId === null ? "no owner chat (host telegram discover-chat)" : `owner chat ${channel.chatName ?? channel.chatId} since ${channel.connectedAt ?? "-"}`
     return { data, message: `telegram: ${token}; ${chat}; bridge ${bridge}; notices ${JSON.stringify(counts.notices)}` }
 }
 
 /**
- * `starci connect telegram <discover-chat|status|notify|bridge>`: the owner's Telegram channel, its one home. `discover-chat`
+ * `starci host telegram <discover-chat|status|notify|bridge>`: the owner's Telegram channel, its one home. `discover-chat`
  * reads the bot's updates once and stores the chat that wrote to it (the owner sends the bot a message first; `--chat` picks one
  * of several) in the host store, never in a repository; facts older than that moment are never sent. `status` reports the
  * channel without calling Telegram; `notify` sends every fact due once (the bridge does it every cycle); `bridge <run|status>`
- * runs the bridge as the host service or reports its liveness (core/connect/bridge.ts). The bot token (ops/telegram.yaml
+ * runs the bridge as the host service or reports its liveness (core/connect/bridge.ts). The bot token (.config.example/telegram.yaml
  * tokenVariable) is read by the secret loader, from the environment or the harness .config/secret.env, and refused TELEGRAM_NOT_CONFIGURED when
  * neither sets it.
  */
-export const connectTelegramVerb = defineVerb({
-    path: ["connect", "telegram"],
+export const hostTelegramVerb = defineVerb({
+    path: ["host", "telegram"],
     summary: "Telegram release alerts: discover-chat connects a private chat, status reports the connection, notify sends pending alerts and bridge runs the service",
     effect: "remote",
     roles: ["owner", "debug"],
@@ -64,14 +64,14 @@ export const connectTelegramVerb = defineVerb({
     },
     run: async (context, flags): Promise<VerbResult<unknown>> => {
         const action = ACTIONS.find((known) => known === flags.action)
-        if (action === undefined) throw new Refusal("CLI_USAGE", `connect telegram takes ${ACTIONS.join(", ")}, not ${flags.action}`, EXIT_USAGE)
+        if (action === undefined) throw new Refusal("CLI_USAGE", `host telegram takes ${ACTIONS.join(", ")}, not ${flags.action}`, EXIT_USAGE)
         if (action === "bridge") return telegramBridge(context, flags.mode, flags.once)
-        if (flags.mode !== undefined || flags.once) throw new Refusal("CLI_USAGE", `connect telegram ${action} takes no ${flags.mode ?? "--once"}; they are bridge's`, EXIT_USAGE)
+        if (flags.mode !== undefined || flags.once) throw new Refusal("CLI_USAGE", `host telegram ${action} takes no ${flags.mode ?? "--once"}; they are bridge's`, EXIT_USAGE)
         const config = loadTelegram()
         if (action === "status") {
             return telegramStatus(config)
         }
-        if (callerRole() === "debug") throw new Refusal("ROLE_REFUSED", `connect telegram ${action} is the owner's; Debug reads connect telegram status`)
+        if (callerRole() === "debug") throw new Refusal("ROLE_REFUSED", `host telegram ${action} is the owner's; Debug reads host telegram status`)
         const bot = telegramBot(config)
         if (action === "notify") {
             const sweep = await sweepNotices(bot, connectedChannel())

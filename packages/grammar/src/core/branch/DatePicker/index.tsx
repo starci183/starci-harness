@@ -9,6 +9,9 @@ import {
     RangeCalendar as HeroRangeCalendar,
     type DateValue,
 } from "@heroui/react"
+import { HeroCalendarDays } from "../../leaf/Icon/heroicons.js"
+import { Icon } from "../../leaf/Icon/index.js"
+import { inlineGlyph } from "../../leaf/Icon/inline.js"
 import {
     FieldDescription,
     FieldErrorText,
@@ -21,7 +24,7 @@ import { DateSegments, type DateGranularity } from "../../leaf/DateField/index.j
 import type { NoChildren } from "../../tier.js"
 
 export type DatePickerProps = NoChildren & FieldControlProps & {
-    /** Unresolved (knowledge STATE-8): the ready anatomy as geometry, inert and `aria-busy`, label and description kept; a loading region is inherited. */
+    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     readonly value?: DateValue | null
     readonly defaultValue?: DateValue | null
@@ -37,9 +40,9 @@ export type DatePickerProps = NoChildren & FieldControlProps & {
 export const PickerCalendar = () => (
     <HeroCalendar className="starci-core-calendar" data-grammar-calendar="single">
         <HeroCalendar.Header className="starci-core-calendar-header">
-            <HeroCalendar.NavButton slot="previous" className="starci-core-calendar-nav" />
+            <HeroCalendar.NavButton slot="previous" className="starci-core-calendar-nav">{inlineGlyph("chevron-start")}</HeroCalendar.NavButton>
             <HeroCalendar.Heading className="starci-core-calendar-heading" />
-            <HeroCalendar.NavButton slot="next" className="starci-core-calendar-nav" />
+            <HeroCalendar.NavButton slot="next" className="starci-core-calendar-nav">{inlineGlyph("chevron-end")}</HeroCalendar.NavButton>
         </HeroCalendar.Header>
         <HeroCalendar.Grid className="starci-core-calendar-grid">
             <HeroCalendar.GridHeader>{(day) => <HeroCalendar.HeaderCell>{day}</HeroCalendar.HeaderCell>}</HeroCalendar.GridHeader>
@@ -52,9 +55,9 @@ export const PickerCalendar = () => (
 export const PickerRangeCalendar = () => (
     <HeroRangeCalendar className="starci-core-calendar" data-grammar-calendar="range">
         <HeroRangeCalendar.Header className="starci-core-calendar-header">
-            <HeroRangeCalendar.NavButton slot="previous" className="starci-core-calendar-nav" />
+            <HeroRangeCalendar.NavButton slot="previous" className="starci-core-calendar-nav">{inlineGlyph("chevron-start")}</HeroRangeCalendar.NavButton>
             <HeroRangeCalendar.Heading className="starci-core-calendar-heading" />
-            <HeroRangeCalendar.NavButton slot="next" className="starci-core-calendar-nav" />
+            <HeroRangeCalendar.NavButton slot="next" className="starci-core-calendar-nav">{inlineGlyph("chevron-end")}</HeroRangeCalendar.NavButton>
         </HeroRangeCalendar.Header>
         <HeroRangeCalendar.Grid className="starci-core-calendar-grid">
             <HeroRangeCalendar.GridHeader>{(day) => <HeroRangeCalendar.HeaderCell>{day}</HeroRangeCalendar.HeaderCell>}</HeroRangeCalendar.GridHeader>
@@ -95,7 +98,6 @@ const DatePickerControl = ({
         <HeroDatePicker
             data-tier="branch"
             data-component="DatePicker"
-            data-contract="A11Y-1 FEEDBACK-1"
             className="starci-core-field starci-core-date-picker"
             {...vendorFieldProps(field)}
             isReadOnly={field.isReadOnly === true}
@@ -112,13 +114,13 @@ const DatePickerControl = ({
                 <DateSegments />
                 <HeroDateField.Suffix className="starci-core-date-suffix">
                     <HeroDatePicker.Trigger className="starci-core-date-trigger">
-                        <HeroDatePicker.TriggerIndicator />
+                        <HeroDatePicker.TriggerIndicator><Icon source={HeroCalendarDays} usage="control" /></HeroDatePicker.TriggerIndicator>
                     </HeroDatePicker.Trigger>
                 </HeroDateField.Suffix>
             </HeroDateField.Group>
             <FieldDescription>{field.description}</FieldDescription>
             <FieldErrorText>{field.errorMessage}</FieldErrorText>
-            <HeroDatePicker.Popover className="starci-core-date-popover" data-grammar-popover="DatePicker" data-contract="LAYOUT-4 FOCUS-3" {...portalProps}>
+            <HeroDatePicker.Popover className="starci-core-date-popover" data-grammar-popover="DatePicker" {...portalProps}>
                 <PickerCalendar />
             </HeroDatePicker.Popover>
         </HeroDatePicker>

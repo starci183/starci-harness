@@ -1,0 +1,8 @@
+ask: What does HFS_SERVICE_PLACEMENT require?
+answer: A back-end service lives only at `be/apps/<service>/`, sharing the `be/src` libraries and the one package.json; any other service root is refused, and a workspace package's manifest (`fe/apps/<app>`, `fe/packages/<pkg>`, a root `packages/<name>`) is none. The package.json of a client cli (`be/apps/<name>/package.json` of an app declared with kind `client-cli`, R397) is none either.
+data:
+  code: "HFS_SERVICE_PLACEMENT"
+  failureCodes: ["HFS_SERVICE_PLACEMENT"]
+  enforcers:
+    - {kind: hfs, id: services-placement, at: scripts/hfs/rules/services.mjs}
+  covers: repo/hfs-service-placement

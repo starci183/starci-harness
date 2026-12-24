@@ -1,0 +1,6 @@
+ask: How does one web image run in staging and in prod?
+answer: >-
+  A front end is built once per commit and the same digest is promoted. An image entry of `application-stacks.yaml`, `deploy.images.<name>: {app, runtimePublicEnv: true, buildArgs: {values, sealed: {member, keys}}}` leaves its `NEXT_PUBLIC_*`
+  build args out of the build and gives them to the service at runtime. Without it they are build args of the release environment.
+why: Next.js inlines `process.env.NEXT_PUBLIC_*` at build time, which would tie an image to one environment.
+held: [review]

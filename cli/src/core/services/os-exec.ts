@@ -5,7 +5,7 @@ import { Refusal, UsageError } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import { redactSecrets } from "../../shared/secrets.js"
 import { installRefusals } from "../dependencies/install-guard.js"
-import { sharedStateBase } from "../state/ledger.js"
+import { sharedStateBase } from "../../shared/state/ledger.js"
 
 /** Default and maximum timeout in seconds, and maximum script size in bytes. */
 export const DEFAULT_TIMEOUT_SECONDS = 600
@@ -55,10 +55,10 @@ export interface ExecutedOsExec {
     readonly log: string
 }
 
-/** The audit log every executed `os exec` appends one JSON line to. */
+/** The audit log every executed `host exec` appends one JSON line to. */
 export const osExecLogFile = (): string => join(sharedStateBase(), "os-exec.log")
 
-/** Resolves the runtime and direct argv strictly by lowercase file extension (CONTRIB-13: no shell string). */
+/** Resolves the runtime and direct argv strictly by lowercase file extension (contexts/update/rule/code-style.yaml: no shell string). */
 export const resolveRuntime = (file: string, platform: NodeJS.Platform = process.platform): ResolvedRuntime => {
     const extension = extname(file).toLowerCase()
     if (extension === ".ps1") {
@@ -82,7 +82,7 @@ export const resolveRuntime = (file: string, platform: NodeJS.Platform = process
             argv: [file],
         }
     }
-    throw new Refusal("OS_EXEC_RUNTIME_UNSUPPORTED", `unsupported script extension ${JSON.stringify(extension || "(none)")} for ${file}; expected .ps1, .sh, .mjs or .mts`)
+    throw new Refusal("HOST_EXEC_RUNTIME_UNSUPPORTED", `unsupported script extension ${JSON.stringify(extension || "(none)")} for ${file}; expected .ps1, .sh, .mjs or .mts`)
 }
 
 /** Validates `--timeout` and returns whole seconds (default 600, at most 3600). */
@@ -114,12 +114,12 @@ export const parseStdinEnv = (names: string, text: string): Record<string, strin
     const keys = parseStdinEnvNames(names)
     const lines = text.replace(/\r?\n$/, "").split(/\r?\n/)
     if (lines.length !== keys.length) {
-        throw new Refusal("OS_EXEC_STDIN_LINES", `--stdin-env ${keys.join(",")} reads ${String(keys.length)} line(s) from stdin, got ${String(lines.length)}`)
+        throw new Refusal("HOST_EXEC_STDIN_LINES", `--stdin-env ${keys.join(",")} reads ${String(keys.length)} line(s) from stdin, got ${String(lines.length)}`)
     }
     const values: Record<string, string> = {}
     keys.forEach((key, index) => {
         const value = lines[index] ?? ""
-        if (value === "") throw new Refusal("OS_EXEC_STDIN_EMPTY", `--stdin-env: line ${String(index + 1)} (${key}) is empty`)
+        if (value === "") throw new Refusal("HOST_EXEC_STDIN_EMPTY", `--stdin-env: line ${String(index + 1)} (${key}) is empty`)
         values[key] = value
     })
     return values
@@ -146,7 +146,7 @@ export const checkScriptGuard = (lines: readonly string[], targetCwd: string): v
         const refusals = installRefusals(line, targetCwd)
         const first = refusals[0]
         if (first !== undefined) {
-            throw new Refusal("OS_EXEC_GUARD_DENIED", `line ${String(index + 1)} refused by install guard: ${first.message}`)
+            throw new Refusal("HOST_EXEC_GUARD_DENIED", `line ${String(index + 1)} refused by install guard: ${first.message}`)
         }
     }
 }
@@ -159,16 +159,16 @@ export const prepareOsExec = (options: {
     readonly platform?: NodeJS.Platform | undefined
 }): PreparedOsExec => {
     const file = resolve(options.script)
-    if (!existsSync(file)) throw new Refusal("OS_EXEC_SCRIPT_MISSING", `no script file ${file}`)
+    if (!existsSync(file)) throw new Refusal("HOST_EXEC_SCRIPT_MISSING", `no script file ${file}`)
     const fileStat = statSync(file)
-    if (!fileStat.isFile()) throw new Refusal("OS_EXEC_SCRIPT_INVALID", `${file} is not a regular file`)
+    if (!fileStat.isFile()) throw new Refusal("HOST_EXEC_SCRIPT_INVALID", `${file} is not a regular file`)
     const bytes = readFileSync(file)
     if (bytes.length === 0 || bytes.length > MAX_SCRIPT_BYTES) {
-        throw new Refusal("OS_EXEC_SCRIPT_INVALID", `${file} is ${String(bytes.length)} bytes; a script is 1 to ${String(MAX_SCRIPT_BYTES)}`)
+        throw new Refusal("HOST_EXEC_SCRIPT_INVALID", `${file} is ${String(bytes.length)} bytes; a script is 1 to ${String(MAX_SCRIPT_BYTES)}`)
     }
     const targetCwd = resolve(options.cwd)
     if (!existsSync(targetCwd) || !statSync(targetCwd).isDirectory()) {
-        throw new Refusal("OS_EXEC_CWD_MISSING", `working folder does not exist or is not a directory: ${targetCwd}`)
+        throw new Refusal("HOST_EXEC_CWD_MISSING", `working folder does not exist or is not a directory: ${targetCwd}`)
     }
     const platform = options.platform ?? process.platform
     const resolved = resolveRuntime(file, platform)

@@ -1,0 +1,13 @@
+ask: Which cases does the spec of a method cover?
+answer: Every branch, every boundary (empty, zero, the maximum, a clamp), every refusal code, and for each dependency the row that fits.
+rows:
+  - { when: the manager, then: "found, missing, the parameters of the scope, nothing written after a refusal" }
+  - { when: a transaction, then: "the commit, and a rollback without an effect" }
+  - { when: the clock and ids, then: "before, at and after a deadline; the exact ids" }
+  - { when: a producer or an outbox, then: "enqueued once, inside the transaction, nothing on a refusal" }
+  - { when: the inbox, then: the first claim and a repeated one }
+  - { when: another service, then: each answer and each refusal; nothing read after a refused membership }
+  - { when: the client of a provider, then: "success, rejected, unavailable, malformed" }
+why: A fixed list turns "a good test" into a check whose branches add up to the coverage.
+held: [ "coverage-below: R273", "review: the list" ]
+see: [ code/be/test/assert, code/be/test/coverage ]

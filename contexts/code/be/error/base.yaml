@@ -1,0 +1,11 @@
+ask: Where does the base class of every error come from?
+answer: From `@starci/common`, which owns `DomainError` and the closed set `ErrorKind`. The lint knows a coded error by where its class is declared,
+  never by its name.
+rows:
+  - when: code of the back end
+    then: imports both from `platform/errors`, which passes them on and owns the status table, the REST filter and the GraphQL formatter
+  - when: a workspace package at the root of the app
+    then: imports `DomainError` from `@starci/common`, since it cannot reach `platform/errors`
+  - { when: a `@starci` package, then: its own errors derive from the same class }
+held: [ "throw-domain-error: R38" ]
+see: [ project/package/outcome-and-errors ]

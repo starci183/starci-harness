@@ -44,7 +44,7 @@ export const baselineResetOf = (db: Parsed): BaselineReset | null => (baselineRe
 /** The reset ids named by `-- starci:baseline-reset <id>` lines of a file's header comments. */
 export function resetMarkers(text: string): string[] {
   const header: string[] = [];
-  for (const line of String(text ?? '').replace(/^﻿/, '').split(/\r?\n/)) {
+  for (const line of String(text ?? '').replace(/^\uFEFF/, '').split(/\r?\n/)) {
     if (line.trim() && !/^\s*--/.test(line)) break;
     header.push(line);
   }

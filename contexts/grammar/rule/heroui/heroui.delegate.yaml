@@ -1,0 +1,5 @@
+ask: What if a wrapper leaves out a part that HeroUI's component has?
+answer: >-
+  Its vendor file names the part under `delegates` when the caller or a sibling draws it. A part that is neither drawn nor delegated is a dropped one, and that is a finding.
+held: ["packages/hfs/runtime/scripts/lib/grammar-vendor-parity.mts"]
+see: [grammar/rule/heroui/heroui.finding]

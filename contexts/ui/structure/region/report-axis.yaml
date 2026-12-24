@@ -1,0 +1,4 @@
+ask: How do the sections of a report page stand?
+answer: In one column at the section gap. Side by side stand only sibling cards of the same role and height. A card beside a column of others, or cards of different
+  kinds in one row, are two axes and are refused.
+held: [starci-grammar/layout-two-axis]

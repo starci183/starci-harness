@@ -1,0 +1,33 @@
+ask: What do I do when I add a command or a flag to the CLI?
+answer: A command does one thing, and a flag carries only what differs from call to call.
+paths: ["cli/src/command/**", cli/src/registry.ts]
+do:
+  - part: a command
+    steps:
+      - "Ask whether it is needed: `update/rule/addition`, then `harness/cli/reading`."
+      - "Take the group its first word names: `command/<group>/<command>.ts` with its one `defineVerb`, listed in `registry.ts` (`harness/cli/group`). Nothing goes directly into `cli/src/`."
+      - "Decide what it is: a tool, or an orchestrator of existing commands (`harness/cli/tool-or-orchestrator`). A check says `judges: true`."
+      - "Start a heavy child through `shared/heavy` and name its kind (`harness/cli/heavy-child`). Put what protects the machine or the data inside the command (`harness/cli/tool-limits`)."
+      - "Write each refusal so that the line alone says what to do next (`harness/cli/refusal`)."
+      - "Write `<command>.test.ts` beside it: what it does, and what it refuses."
+      - "Name it in the flow or hook that calls it, at its place in the order, then in `cli/README.md` for how it works. A command nobody calls is never used."
+  - part: a flag
+    steps:
+      - "Ask what it carries: a path, a name, a number of this call. What stays the same on a machine is a setting (`update/harness/change-shared-state`)."
+      - Take the spelling the flag dictionary of `cli/README.md` "The verb standard" has for that meaning. A new meaning gets its row there.
+      - Write a spec for its value, for a wrong value and for its absence.
+      - Correct every flow, hook, document and workflow that shows how the command is called.
+never:
+  - a flag that makes the command do another thing; that is another command
+  - a second name, a short form, or a flag kept for an old caller; the caller is corrected
+  - a flag that weakens a check
+  - "a command that only reads, or one that rewrites an app's files (`harness/cli/app-code`)"
+  - a command named in a truth of `contexts/`, outside `harness/cli`
+held:
+  - "SHAPE_UNPLACED: a file in the wrong folder"
+  - "cli/src/command/check/registry.test.ts: a second name, a command that only reads"
+  - "ANATOMY_COMMAND_UNNAMED, ANATOMY_COMMAND_UNKNOWN, ANATOMY_COMMAND_IN_TRUTH: who calls it, and how"
+  - "cli/src/core/check/heavy-sites.ts: a heavy child outside the governor"
+  - "defineVerb: by its type, a flag without a kind or a summary"
+  - review
+see: [harness/cli/structure-change]

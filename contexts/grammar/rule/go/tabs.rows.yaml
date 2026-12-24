@@ -1,0 +1,12 @@
+ask: Which line does a row of tabs stand on?
+answer: One, as wide as the region, never with a short second one near it. A family that draws tabs as a track draws no line.
+rows:
+  - when: row 1 of a page
+    then: on the band's own line, edge to edge
+  - when: row 2 of a page
+    then: "no line of its own: compact filter tabs on the toolbar tier, above the band's closing line"
+  - when: a strip that ends a `PaneSection`
+    then: the band's bottom edge through the pane's inset, with no padding under it; the pane beside it loses its block-start border
+  - when: a strip inside a page tab's panel
+    then: a separator of its own
+held: [ starci-grammar/tabs-depth, starci-grammar/tabs-in-well ]

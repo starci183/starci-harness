@@ -1,0 +1,4 @@
+ask: Where does the package store the renderers of Common?
+answer: "In `src/core/<tier>/`. The folder is the tier and `data-tier` stamps it; `core` there is storage, not the Core grammar."
+held: [FE_GRAMMAR_TIER_DIRECTION, FE_GRAMMAR_TIER_STAMP]
+see: [grammar/rule/change/tier.choose.component]

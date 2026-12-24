@@ -1,0 +1,15 @@
+ask: What does the client of a provider answer?
+answer: Typed results; every failure becomes its own error with the cause. It never logs a token.
+data: |
+  /** Calls one method with the bot token and returns its result; a refusal or a network failure is a TelegramError. */
+  async call(token: string, method: string, body: TelegramParams = {}): Promise<unknown> {
+      const answer = await this.http
+          .request({ method: "POST", url: `${this.options.apiBase}/bot${token}/${method}`, body, timeoutMs: this.options.timeoutMs })
+          .catch((cause: unknown) => {
+              throw new TelegramError({ code: TelegramErrorCode.Unavailable, cause })
+          })
+      if (!isRecord(answer.body) || answer.body.ok !== true) throw new TelegramError({ code: TelegramErrorCode.Rejected })
+      return answer.body.result
+  }
+held: [ "replacement-throw-carries-cause: R108", "no-secret-in-log: R71" ]
+see: [ code/be/error/catch ]

@@ -1,0 +1,4 @@
+ask: When does a scored lens say `ship`?
+answer: 'When none of its gate set (`verdict.gates`) fails and the mean reaches `verdict.shipMean`; anything else is `fix-first`. Each criterion of taste and UX scores
+  1 to 5 on a measurement of its own: 3 is met without conviction, and a score without a measurement is void.'
+held: [contexts/ui/judge/thresholds.yaml]

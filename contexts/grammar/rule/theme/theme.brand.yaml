@@ -1,0 +1,5 @@
+ask: What does BrandTheme derive from an accent?
+answer: >-
+  Every accent token, in light and dark: the fill and its words, the hover, the soft pair, the focus ring and the dot, each derived to read on its ground. It takes one stored hex
+  and no look of a surface or a component.
+held: [types, starci-grammar/brand-theme-props]

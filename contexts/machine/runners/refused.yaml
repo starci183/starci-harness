@@ -1,0 +1,5 @@
+ask: When is a runner deploy refused?
+answer: >-
+  Before any change, on a box that is not x86_64, lacks systemd or cgroup v2, has user namespaces off or restricted by AppArmor (a host security
+  setting the owner decides), has no Docker engine, runs a control panel or has no room for the caps or disk image.
+held: [review]

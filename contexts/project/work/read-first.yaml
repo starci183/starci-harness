@@ -1,0 +1,7 @@
+ask: "What does every task in an app read before any code?"
+answer: >-
+  `.starcistacks/application-stacks.yaml` whole (the gates it declares off with their reasons, components, environments, ports, tunnel, secrets,
+  backing services), the `.starcistacks/<env>/<stack>/README.md` of each unit it touches, `.starcistacks/concepts/README.md`, the `conventions`
+  concept, and the concept of every folder it touches. A task that contradicts a concept goes by `project/concept/contradiction`.
+held: [review]
+see: [every-task, project/concept/what-it-holds]

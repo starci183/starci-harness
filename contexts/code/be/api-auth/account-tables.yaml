@@ -1,0 +1,6 @@
+ask: How does the app reach its account tables?
+answer: "Its tables come with a managed migration of the package. The account is reached through the doors in the database, never by a grant: the
+  `SECURITY DEFINER` functions `public.be_auth_*` of the baseline migration, called through the managed `persistence/account-doors.port.ts`. The
+  application role has no grant on schema `auth`. The entities of sessions, attempts and email tokens lie in the schema `databases` of `hfs.json`
+  declares for `identity`, else for `core`."
+held: [ "db-app-role: R255" ]

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { TEMPLATES_DIR } from '../sync/index.mjs';
+import { TEMPLATES_DIR } from '../managed/index.mjs';
 import { ScaffoldError } from './service.mjs';
 
 /** A module file's import line and the registration entry it adds to the `imports` array. */

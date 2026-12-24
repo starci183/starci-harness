@@ -17,7 +17,7 @@ const lensLabel = (labels: Labels, lens: Lens): string =>
 const placeLabel = (labels: Labels, place: Place): string =>
     ({ frame: labels.placeFrame, open: labels.placeOpen, setting: labels.placeSetting, accordion: labels.placeAccordion, dialog: labels.placeDialog, drawer: labels.placeDrawer, page: labels.placePage, omitted: labels.placeOmitted })[place]
 
-/** The words beside a section's title: its place (LAYOUT-7), then what needs a look. */
+/** The words beside a section's title: its place (contexts/ui/structure/fold/part-place.yaml), then what needs a look. */
 function sectionSummary(section: ScreenSection, labels: Labels): string {
     const needs = whyProblem(section) !== null ? fill(labels.problems, { n: 1 }) : section.needsApi.length > 0 ? labels.needsApi : ""
     return [section.place === null ? "" : placeLabel(labels, section.place), section.urgent ? labels.urgent : "", needs].filter((words) => words !== "").join(" · ")

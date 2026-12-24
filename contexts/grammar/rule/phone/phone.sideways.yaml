@@ -1,0 +1,6 @@
+ask: May a page scroll sideways?
+answer: >-
+  Never. Every layout component is at most as wide as its parent and has no minimum width of its own, and a long unbroken word breaks inside its box. Only a strip or a table may
+  scroll sideways, inside its own box.
+held: [review]
+see: [grammar/rule/go/tabs.overflow, grammar/rule/scan/table.narrow]

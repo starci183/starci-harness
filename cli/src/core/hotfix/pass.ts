@@ -5,8 +5,8 @@ import { captureGitSync } from "../../shared/git.js"
 import { prePushTarget } from "../deps/dev-local.js"
 
 /**
- * The one sanctioned way past the pre-push gate (contexts/authority/lanes.md "Hotfix"): while
- * `starci hotfix land` pushes its one commit it writes a PASS beside the repository's git objects, and the fast-level check the pre-push hook runs
+ * The one sanctioned way past the pre-push gate (contexts/lane/hotfix/gate.yaml): while
+ * `starci lane hotfix` pushes its one commit it writes a PASS beside the repository's git objects, and the fast-level check the pre-push hook runs
  * (`app check --level dev`, core/app/fast-check.ts) reads it. A pass lets exactly one push through: the push of that commit to dev alone, while the process that
  * wrote it is alive and for at most `PASS_MINUTES`. There is no flag, environment variable or setting that opens the gate for anything else.
  */
@@ -59,5 +59,5 @@ export const passFor = (root: string, pushRefs: string | undefined, now: () => n
     const lines = pushRefs.split(/\r?\n/).map((line) => line.trim().split(/\s+/)).filter((parts) => parts.length === 4)
     const refs = prePushTarget(pushRefs).refs
     if (lines.length !== 1 || refs.length !== 1 || refs[0] !== DEV_REF || lines[0]?.[1] !== pass.sha) return undefined
-    return `hotfix: ${pass.sha.slice(0, 10)} is the one commit of the running starci hotfix land (pid ${String(pass.pid)}): the pre-push gate is skipped for this push; the CI watch judges it after the fact`
+    return `hotfix: ${pass.sha.slice(0, 10)} is the one commit of the running starci lane hotfix (pid ${String(pass.pid)}): the pre-push gate is skipped for this push; the CI watch judges it after the fact`
 }

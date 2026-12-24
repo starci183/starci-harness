@@ -1,0 +1,9 @@
+ask: How is a call to the embeddings gate authorised?
+answer: "`Authorization: Bearer <EMBEDDINGS_API_KEY>`. The key and the run token of the tunnel, `HOST_SERVICES_TUNNEL_TOKEN`, are secrets of this computer; the gate takes the key off before Ollama."
+rows:
+  - { when: "a route other than `POST /v1/embeddings`, `POST /api/embed`, `GET /v1/models`", then: "404, with or without the key" }
+  - { when: the key is missing, then: "401" }
+  - { when: a body over 1 MB, then: "413" }
+  - { when: more than 4 requests at once, then: "they wait in the gate. There is no limit a minute a key: a leaked key is held only by this until it is changed" }
+  - { when: the gate answers without the key, then: "it counts as down" }
+held: [infra/host/stack/embeddings.Caddyfile, infra/host/services.yaml]

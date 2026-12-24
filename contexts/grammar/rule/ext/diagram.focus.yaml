@@ -1,0 +1,3 @@
+ask: What does pointing at a step of a diagram do?
+answer: It lights the step, its neighbours and the lines between them, and dims the rest; keyboard focus does the same, and pressing it opens the step's
+  description line.

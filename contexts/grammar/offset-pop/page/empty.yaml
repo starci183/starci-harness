@@ -1,0 +1,11 @@
+ask: What does a screen with nothing on it yet hold?
+data:
+  title: Empty
+  job: nothing yet
+  screen: place
+  pictures:
+    - { 390: empty.390.webp, 1440: empty.1440.webp }
+  code: [packages/grammar/src/stories/pages/offset-pop/empty.tsx]
+  regions:
+    - { region: nothing yet, place: "`open`", why: "the whole screen is this one notice, with the one pink button that starts" }
+see: [empty-state.choose.cause]

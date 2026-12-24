@@ -1,0 +1,3 @@
+ask: What is the `footer` of a palette?
+answer: The hint of its keys, in the app's words; a touch screen does not draw it.
+held: [types]

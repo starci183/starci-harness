@@ -39,7 +39,7 @@ const slotField = (context: AnyContext, id: string, field: string): unknown => {
 }
 
 /**
- * The budget the slot of the linted file states (`budget` in knowledge/hfs/slots.yaml), or an empty one when no slot owns the file
+ * The budget the slot of the linted file states (`budget` in contexts/hfs/slot), or an empty one when no slot owns the file
  * or the slot states none. The numbers live in the manifest only: a rule that kept its own copy would drift from it.
  */
 const budgetOf = (context: AnyContext): Readonly<Record<string, unknown>> => {
@@ -93,7 +93,7 @@ const functionName = (node: FunctionNode): string | null => {
 /** A component or hook, by the naming convention React itself relies on. */
 const isUnitName = (name: string | null): boolean => name !== null && name !== "" && (/^[A-Z]/.test(name) || /^use[A-Z0-9]/.test(name))
 
-// -- BUDGET-1 --------------------------------------------------------------------------------------
+// -- contexts/code/fe/folder/unit-files.yaml -------------------------------------------------------
 
 /** A file is within the line budget its slot states for its role, pure re-export barrel (`barrel`) or every file (`file`). */
 export const componentLineBudget = defineRule({
@@ -120,7 +120,7 @@ export const componentLineBudget = defineRule({
   },
 })
 
-// -- BUDGET-2 --------------------------------------------------------------------------------------
+// -- contexts/hfs/rule/fe/R65.yaml -----------------------------------------------------------------
 
 /** A connected unit holds at most the slot's `useState` budget of state hooks and reads at most its `dataHooks` budget of data hooks. */
 export const unitHookBudget = defineRule({
@@ -173,7 +173,7 @@ export const unitHookBudget = defineRule({
   },
 })
 
-// -- BUDGET-3 --------------------------------------------------------------------------------------
+// -- contexts/code/fe/data/read-hook.yaml ----------------------------------------------------------
 
 /** `setInterval`, or `window.setInterval`. */
 const isIntervalCall = (node: TSESTree.CallExpression): boolean => {

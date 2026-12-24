@@ -1,0 +1,3 @@
+ask: What does a read that failed look like?
+answer: The icon of its reason in ink, with no ring and no danger plate; it wobbles once. "Try again" is a white key.
+see: [ui/use/empty-state/failed-look]

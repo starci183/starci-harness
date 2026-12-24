@@ -1,0 +1,13 @@
+ask: What does HFS_SCHEDULE_UNDECLARED require?
+answer: >-
+  Recurring work of a deployed server component is declared. A queue scheduler written out literally where the queue pattern takes one (typed
+  `QueueSchedulerDefinition`, given to `addScheduler`, or in `schedulers`; `queue`, `job`, a literal `id`, and one of a literal positive `everyMs` or a
+  literal five-field `cron`) declares itself. Every other recurring source (any other scheduler or timer call, one that cannot be read, a pg_cron
+  schedule), a `replicated-job` and a component with a `schedule` matches a top-level `jobs` entry, and every entry names its `schedule` and an app CLI
+  command, which a `replicated-job` runs. An app of kind `client-cli` runs on the member's own machine and is not judged.
+data:
+  code: "HFS_SCHEDULE_UNDECLARED"
+  failureCodes: ["HFS_SCHEDULE_UNDECLARED"]
+  enforcers:
+    - {kind: hfs, id: stacks-release, at: scripts/hfs/rules/stacks-release.mjs}
+  covers: repo/hfs-schedule-undeclared

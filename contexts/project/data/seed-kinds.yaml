@@ -1,0 +1,7 @@
+ask: Which kinds of seed entry are there?
+rows:
+  - { when: "`sql`", then: "idempotent DML (`insert ... on conflict`, an upsert) on the database `target`; never schema or grants, which are a migration's (`code/be/migration/change`)" }
+  - { when: "`data`", then: "JSON or YAML documents the app command `target` (argv) loads, validated against the app's `schema`; the app owns meaning, the harness order, receipt and validation" }
+  - { when: "`test-account`", then: "the one data entry of a unit level declaring a test account (owner login, test workspace, the product's test credentials, never a customer's) with its `reason`; the shared level has none" }
+  - { when: "`files`", then: "assets for the bucket `target`, keyed by path" }
+held: ['R375: HFS_SEEDS_SHAPE']

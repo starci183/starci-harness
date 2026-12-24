@@ -1,0 +1,11 @@
+ask: Which packages go out together with another?
+rows:
+  - { when: "`@starci/hfs` gets a new minor", then: "`eslint-canon-be`, `eslint-canon-fe` and `eslint-grammar` raise their peer range in the same commit and go out with it, the Grammar family as a patch" }
+  - { when: "`@starci/hfs` gets a patch", then: "it alone; the canons read its runtime when they run" }
+  - { when: the Grammar gets a patch, then: "the Grammar packages alone" }
+  - { when: the Grammar gets a minor, then: "the range in `@starci/hfs` rises and the whole family goes out" }
+  - { when: "a pin of a package the CLI requires is raised", then: "the CLI's requirement and lockfile in the same commit when npm serves the version, else CI does it (`harness/publish/cli-follow`)" }
+never:
+  - "a peer range wider than one minor: a canon is tested against one runtime"
+held: [packages/hfs/src/canon-pins.spec.mts, CLI_PIN_SKEW]
+see: [update/grammar/release, package/registry/peer-line]

@@ -1,4 +1,4 @@
-// The full-resolution crops `starci audit run` writes beside a screen's shots (runtime/scripts/hfs/shot-crops.mts; contexts/project/gallery.md PROJECT-GALLERY-8): the first viewport and the
+// The full-resolution crops `starci test ui-audit` writes beside a screen's shots (runtime/scripts/hfs/shot-crops.mts; contexts/media/screen-record/run.yaml): the first viewport and the
 // header region of 1440.png and 390.png, cut at the shot's own pixel density, and the layout checklist in the brief. A screen folder may hold them without being flagged stray.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -78,7 +78,7 @@ test('crops: a shot that is not an 8-bit PNG gives a note and no crop, and the b
   assert.match(brief, /control height.*40px/);
   assert.match(brief, /no wrapped label/);
   assert.match(brief, /overflow goes to the menu/);
-  // owner, 2026-11-21: buttons stay md 40 / sm 32 with no invisible hit area, so the lens never asks for a 44px tap target
+  // buttons stay md 40 / sm 32 with no invisible hit area, so the lens never asks for a 44px tap target
   assert.doesNotMatch(brief, /44px|tap target/u);
 });
 

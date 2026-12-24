@@ -57,7 +57,7 @@ export const AppShellDemo = ({ initialCollapsed, initialDrawerOpen = false, init
     navigationDrawer: { title: 'Navigation', openLabel: 'Open navigation', closeLabel: 'Close navigation', source: EllipsisGlyph, isOpen: drawerOpen, onOpenChange: setDrawerOpen, content: drawerContent },
   };
 
-  return <div data-contract="FE-APP-SHELL-1 FE-APP-SHELL-2 FE-APP-SHELL-3 FE-APP-SHELL-4 FE-APP-SHELL-5 FE-APP-SHELL-6"><G.GrammarRoot {...scope}>
+  return <div><G.GrammarRoot {...scope}>
     <G.WorkspaceShell
       viewport="fixed"
       header={<div className="app-shell-story-navbar">

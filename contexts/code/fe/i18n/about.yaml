@@ -1,0 +1,2 @@
+holds: locales, catalogs, navigation and formatting
+slots: [fe.modules.i18n, fe.modules.routes, fe.package.i18n]

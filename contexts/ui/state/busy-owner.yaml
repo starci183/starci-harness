@@ -1,0 +1,5 @@
+ask: Who carries `aria-busy`?
+rows:
+- {when: a component inside a region, then: 'the region, alone'}
+- {when: 'a component that loads on its own, outside any region', then: itself}
+held: [packages/grammar/src/common/region-loading.ts]

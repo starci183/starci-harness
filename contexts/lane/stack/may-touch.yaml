@@ -1,0 +1,12 @@
+ask: "What may a lane do to the shared stack?"
+rows:
+  - when: "it was given the stack for a task; a request to restart it gives it for that"
+    then: >-
+      each command of it that uses the stack runs under the lock `stack`, taken for that one command
+      (`lane/lock/taken-by`); the task leaves the main checkout fast-forwarded to the remote branch, never at a commit
+      that is not pushed
+  - { when: a hotfix, then: "the coordinator alone edits the checkout, under the dev lock" }
+  - { when: "look at it, and shoot it", then: "yes" }
+  - { when: "see a back-end change before it lands", then: "run a second api against it, only under the lock `stack` and as `lane/stack/api-before-landing` says; without the lock never" }
+  - { when: "without being given it, start or restart it, install or edit the main checkout, apply a migration to the shared database", then: never }
+see: [lane/lock/taken-by, lane/hotfix/what]

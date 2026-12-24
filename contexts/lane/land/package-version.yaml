@@ -1,0 +1,14 @@
+ask: "What does a harness lane do about the version of a package it changed?"
+answer: "It raises it in the same lane, or the gate refuses before any check."
+rows:
+  - when: "two lanes raise a package to the same number, or the branch has passed the lane's"
+    then: "the lane that lands second takes the next free number after it merged the branch; the refusal names it. In the CHANGELOG both sections stay, its own under the new number"
+  - when: "only a truth, a flow, a hook or a skill changed"
+    then: "it is content too: the CLI ships them and needs a new version. A rule or a slot is content of `@starci/hfs` as well, so both do (`package/edit/change-package`)"
+  - { when: "another package requires the one that got a new patch", then: "nothing: it goes out alone, a package is raised for its own content (`harness/publish/family`)" }
+  - when: npm or the branch already holds that number with other content
+    then: "`RELEASE_VERSION_NOT_BUMPED`, with the package, the number to raise to and the files"
+  - { when: a package another lane left unraised, then: "a `REMINDER`, no refusal; it still blocks the next release, so raise it in a lane" }
+  - { when: npm does not answer, then: "`DEPS_REGISTRY_UNREACHABLE` when the lane changed a public package: an unknown is never a yes" }
+why: Found here it costs seconds; found by the release train it blocks every release. A README counts as content; specs and the changelog do not.
+held: ["`cli/src/core/lane/version-gate.ts`"]

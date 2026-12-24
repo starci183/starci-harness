@@ -1,0 +1,7 @@
+ask: What may the owner's Cloudflare token do, and where is it kept?
+answer: >-
+  The owner creates a custom token with exactly `ingress.tokenScopes` of `infra/vps/policy.yaml`: Zone DNS Edit and Zone Read on the zone, Account
+  Cloudflare Tunnel Edit. It is typed at a masked prompt, verified and sealed into `.config/vps/cloudflare.enc.yaml`.
+never:
+  - into secret.env or printed
+held: [cli/src/core/infra/cloudflare.ts]

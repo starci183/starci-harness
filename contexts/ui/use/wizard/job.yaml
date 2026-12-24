@@ -1,0 +1,8 @@
+ask: What is a wizard for?
+answer: Guiding through a questionnaire one prompt at a time to a settled outcome.
+held: [stories composites-wizard--assessment-flow, composites-wizard--jumpable-deployment-steps]
+see:
+- ui/pick/go/wizard.choose.role
+- grammar/rule/go/wizard.progress
+- ui/structure/action/primary-count
+- ui/state/loading-and-failed

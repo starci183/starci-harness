@@ -1,0 +1,14 @@
+ask: What does each place of a part look like on a Core page?
+rows:
+  - { when: "`open`, urgent", then: "an `Alert` on top: what broke, what it costs, and one way out" }
+  - when: "`open`, waiting for a decision"
+    then: "the first section: one row for each decision, its button at the end; one decision with facts to weigh is a `SurfaceCard` with its buttons in `actions`"
+  - { when: "`open`, many records to compare", then: a `DataTable` with search and filters above it; on a phone each value keeps its column's name }
+  - { when: "`open`, only read", then: "`Text`, a `DescriptionList`, rows without an action" }
+  - when: "`setting`"
+    then: >-
+      a row in one surface: name, value, one command at the end; a long value wraps. Two to four short names stand as a pill at the row's end, or under its words where
+      these would get too little room
+  - { when: "`accordion`", then: "closed rows in one surface at the end of the page, each with its answer on the row" }
+  - { when: "`dialog`, `drawer`", then: the editor of one value; the peek at one record of a list }
+see: [ui/structure/fold/part-place]

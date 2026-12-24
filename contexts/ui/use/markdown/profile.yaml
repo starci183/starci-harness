@@ -1,0 +1,4 @@
+ask: Which `profile` checks and draws a text?
+answer: '`prose` (default), `stem`, `option` or `report`: an allow-list, and what it does not allow is not drawn. Fences, callouts and containers it may hold are
+  the types'' and `validate`''s to say; any `error` means refuse.'
+held: [review]

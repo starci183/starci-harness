@@ -1,0 +1,4 @@
+ask: What does an app do when it cannot start?
+answer: It logs the failure with the key that failed. A worker then calls `process.exit(1)`.
+why: A worker serves no port, so its health check sees only the process, and an open connection keeps a failed one alive.
+held: [ "docker: R189" ]

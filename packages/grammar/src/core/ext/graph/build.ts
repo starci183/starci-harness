@@ -63,7 +63,7 @@ export interface StepEdgeData extends Record<string, unknown> {
     dimmed: boolean
     /** The route ELK gave the edge, while the nodes stand where ELK put them. */
     route?: Route | undefined
-    /** The route begins on another edge's line (the routing law, rule 6): a junction dot there. */
+    /** The route begins on another edge's line (contexts/grammar/rule/ext/graph.shared-line): a junction dot there. */
     joinStart?: boolean
     /** The route ends on another edge's line, which carries the one arrowhead: a junction dot there and no arrowhead. */
     joinEnd?: boolean
@@ -74,12 +74,12 @@ export interface StepEdgeData extends Record<string, unknown> {
     /** What a flow edge means (its look). */
     kind?: GraphEdgeKind
     /**
-     * The arrowhead's look (a Mermaid architecture edge's kind, owner 2026-11-28): `open` the open V every graph draws (the default), `filled` a solid
+     * The arrowhead's look (a Mermaid architecture edge's kind): `open` the open V every graph draws (the default), `filled` a solid
      * triangle (an HTTP call), `small` a smaller open V (a service reaching its own store).
      */
     head?: "open" | "filled" | "small"
     /**
-     * A step graph's edge (every node a card, `density: "steps"`; owner 2026-12-02, decision 3): its words are a small bordered pill CENTRED on its line
+     * A step graph's edge (every node a card, `density: "steps"`, decision 3): its words are a small bordered pill CENTRED on its line
      * (at the route point nearest the label box ELK reserved), never beside it.
      */
     onLine?: boolean

@@ -1,0 +1,11 @@
+ask: Where does the entity of a table stand, and what does it say?
+answer: In `persistence/entities/<table>.entity.ts` of the capability that owns the table; every table a migration creates has one. No `*.repository.ts`.
+rows:
+  - { when: the class, then: '`@Entity({ schema, name: "<plural_snake>" })`' }
+  - when: a column
+    then: "`@Column` with an explicit `name` and `type`; a time is `timestamptz`, an enum `varchar` with a `CHECK`"
+  - { when: "`created_at`, `updated_at` and the generated uuid `id`", then: "`code/be/persistence/base-entity`" }
+  - { when: "a relation that is eager, lazy or cascades, or a decorator of GraphQL or of a validator", then: none }
+why: One owner for a table gives every change of its schema one reviewer.
+held: [ "schema-owner: R35", "require-entity-table-name: R83", "no-eager-relation: R83", "no-entity-in-contract: R37" ]
+see: [ code/be/domain/capability, code/be/persistence/registry, code/be/migration/change ]

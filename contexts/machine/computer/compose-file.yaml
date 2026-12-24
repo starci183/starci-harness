@@ -1,0 +1,3 @@
+ask: What becomes of the volumes when a compose file is started or stopped?
+answer: "The harness starts it and books its memory. A start never renews a volume; a stop keeps volumes and images."
+held: [cli/src/core/check/heavy-sites.ts]

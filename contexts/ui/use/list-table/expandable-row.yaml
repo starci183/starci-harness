@@ -1,0 +1,8 @@
+ask: How does a table row show its detail?
+answer: 'The app holds which rows are open and gives the detail to `renderDetail` (null while closed); the table keeps no state. The caret is `RowExpander` in the
+  last cell, an `isLabelHidden`, `align: "end"` column, its `label` saying what it opens.'
+rows:
+- {when: a total in a detail waits for its lines, then: no "0" while they load}
+- {when: never, then: 'a detail inside a cell: it takes one column''s width and leaves the others floating'}
+held: [story Surfaces/Table expandable rows]
+see: [grammar/rule/icon/icon.caret]

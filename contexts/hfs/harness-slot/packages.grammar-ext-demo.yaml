@@ -1,0 +1,8 @@
+ask: What does harness slot packages.grammar-ext-demo hold?
+data:
+  order: 610
+  path:
+    - "packages/grammar/ext-demo/graph/{index.html,*.tsx,*.css,vite.config.ts}"
+  presence: optional
+  holds: the demo page of the core's graph ext (every story of FlowGraph, SchemaMap, ErdMap and KnowledgeMap, drawn from src/core/ext/graph; `npm run ext:demo`), looked at by hand at 1440 and 390; never in build, push or publish, and not in the published files
+  rule: contexts/grammar/rule/ext/ext.when.yaml

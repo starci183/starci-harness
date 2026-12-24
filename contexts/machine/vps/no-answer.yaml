@@ -1,0 +1,17 @@
+ask: What does it mean when a server does not let me in?
+answer: >-
+  Its own words say it, read beside one look from outside: do its public names still answer? An error page of Cloudflare is no answer of the server.
+  Getting back in is the owner's, in the provider's console: a start, a restart, a rescue, a lifted ban, a key put back.
+rows:
+  - { when: "the name of the host does not resolve", then: "the `host` of its entry or the DNS is wrong; the server itself may be well" }
+  - { when: "ssh times out, and no public name answers", then: "the machine or its network is down; the console shows whether it runs" }
+  - { when: "ssh times out, while a public name answers", then: "it runs, and a firewall or the intrusion guard shuts this address out; a ban ends after `banTimeMinutes` of the policy" }
+  - { when: "the connection is refused", then: "the machine answers, but no ssh listens on that port: a wrong `port` in its entry, or sshd is down" }
+  - { when: "permission denied", then: "the login of its entry is not the one the server knows (`machine/vps/login`)" }
+  - { when: "the host key has changed", then: "stop: it was installed anew, or something stands between; the owner compares the fingerprint (`machine/vps/host-key`)" }
+never:
+  - try again and again; failed logins make the guard shut this address out
+  - turn the check of the host key off, or ask for a password
+held: ["VPS_DOCTOR_FAILED, HOST_UNREACHABLE: both carry the words of ssh", review]
+see: [machine/vps/login, machine/vps/host-key, machine/vps/keys-only, machine/doors/path]
+paths: ['infra/vps/policy.yaml']

@@ -2,7 +2,7 @@
 // proves: STACK_BUILD_BUILDER_HOST
 // proves: STACK_BUILD_REMOTE_UNREACHABLE
 // proves: STACK_BUILD_REMOTE_UNREACHABLE
-// The remote BuildKit of a managed VPS on the client side (contexts/harness/managed-vps.md "Remote BuildKit"): images.yml renders exactly as before unless the app
+// The remote BuildKit of a managed VPS on the client side (contexts/machine/buildkit/service.yaml): images.yml renders exactly as before unless the app
 // declares ci.imageBuilder remote; with it, the job tries the builder over ssh with the repository's key and falls back to the runner's builder,
 // ci.yml passes the three builder secrets, a multi-architecture build stays on the runner; `starci app stack build --builder-host` creates and
 // bootstraps the buildx builder `starci-remote` and builds through it, and refuses an unreachable one.
@@ -12,9 +12,9 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { renderTargets } from '../sync/index.mjs';
-import type { DeclaredStack } from '../sync/stack-images.mjs';
-import { declaredStack } from '../sync/stack-images.mjs';
+import { renderTargets } from '../managed/index.mjs';
+import type { DeclaredStack } from '../managed/stack-images.mjs';
+import { declaredStack } from '../managed/stack-images.mjs';
 import { BUILDER_SECRETS, REMOTE_BUILDER, RUNNER_FALLBACK } from '../stack/remote-builder.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
 import { workflowContextsFindings } from '../runtime/scripts/hfs/rules/workflow-contexts.mjs';
@@ -230,10 +230,11 @@ test('the rendered remote-builder steps never write or delete a shared ~/.ssh fi
 test('two jobs on one HOME: the setup and cleanup of one leave the credentials and the builder of the other intact (shell-level simulation)', (t) => {
   const has = (tool: string): boolean => { const probe = spawnSync('bash', ['-c', `command -v ${tool}`], { encoding: 'utf8', windowsHide: true }); return !probe.error && probe.status === 0; };
   if (!has('bash') || !has('ssh-agent') || !has('ssh-add') || !has('ssh-keygen')) return t.skip('bash with ssh-agent is not installed here');
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-two-jobs-'));
+  // Short names: ssh-agent puts its socket under HOME, and a Unix socket's path holds about 100 characters.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'two-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const posix = (file: string): string => file.replace(/\\/gu, '/');
-  const home = path.join(root, 'home');
+  const home = path.join(root, 'h');
   const stub = path.join(root, 'stub');
   const state = path.join(root, 'builders');
   for (const dir of [home, stub, state]) fs.mkdirSync(dir, { recursive: true });

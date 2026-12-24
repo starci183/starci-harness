@@ -52,7 +52,7 @@ export interface CopyRef {
     readonly takenAt: string
 }
 
-/** The public age recipients a write seals to: the target environment's rule of `.sops.yaml` (PROJECT-STACKS-5). */
+/** The public age recipients a write seals to: the target environment's rule of `.sops.yaml` (contexts/project/secrets/recipients.yaml). */
 export interface WriteContext {
     /** Public age recipients, never an identity. */
     readonly recipients: readonly string[]
@@ -62,7 +62,7 @@ export interface WriteContext {
 
 /**
  * The identity a read or a full verify opens copies with, as a handle the harness resolved through its one lookup
- * (PROJECT-STACKS-5). The key itself never travels through a port: the driver passes the handle to the sealing tool.
+ * (contexts/project/secrets/identity-lookup.yaml). The key itself never travels through a port: the driver passes the handle to the sealing tool.
  */
 export interface OpenContext {
     /** An opaque handle; a driver that opens nothing ignores it. */

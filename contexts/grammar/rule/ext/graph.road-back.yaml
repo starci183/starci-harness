@@ -1,0 +1,6 @@
+ask: How is a road back to an earlier step drawn?
+answer: So that no line climbs through the graph.
+rows:
+  - { when: "a step canvas", then: "a small jump node beside its source; pressing it moves to the target, selects it and flashes it, and the target itself carries no mark" }
+  - { when: "any other graph", then: a dashed line in a lane round the outside }
+see: [ grammar/rule/ext/graph.loop ]

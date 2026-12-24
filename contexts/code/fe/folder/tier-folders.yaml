@@ -1,0 +1,10 @@
+ask: Where does a front-end source file sit?
+answer: >-
+  Under `fe/apps/<app>/src/`: `app/` (route files, `[locale]/providers.tsx`, `globals.css`, the optional shared
+  `site.fragment.css`), `features/{pages,layouts,overlays}/<Name>/`,
+  `components/{blocks,frames,composites,branches,leaves}/<Name>/`, `hooks/`, `redux/` and `modules/<capability>/`.
+rows:
+  - { when: "a framework-pinned file (`code/fe/folder/framework-pinned`)", then: "it may sit beside them; the request interceptor is `proxy.ts`, never `middleware.ts`" }
+  - { when: "a file such as `config.ts` or `i18n/request.ts` sits in the source root", then: "move it into its module and point `next.config.ts` at the new path" }
+why: One fixed shape per app leaves no undeclared home for a helper, so nothing is written twice.
+held: ["slot-undeclared: R01", "frontend-source-layout: R91", "route-tree-holds-routes-only: R91", "R54", "`fe-slot-allows`: R94"]

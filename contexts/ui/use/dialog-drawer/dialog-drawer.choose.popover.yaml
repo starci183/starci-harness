@@ -1,0 +1,8 @@
+ask: Which size does a `Popover` take?
+answer: One of three, and never a width of the app's own.
+rows:
+- {row: note, when: 'a short note, a small menu of actions', then: '`sm`'}
+- {row: rows, when: 'a list of rows, such as notifications', then: '`md`, the default'}
+- {row: wide, when: 'wide rows, or a small form', then: '`lg`'}
+- {when: it needs more, then: 'none: it is a `Drawer` or a `Dialog`'}
+held: ['stories Overlays/Popover width (0.45.1), Overlays/Popover sheet and the palette on a phone (0.48.0)']

@@ -1,0 +1,9 @@
+ask: What does a client receive when a request fails?
+answer: The api root binds `ErrorsFilter` as `APP_FILTER`, and GraphQL answers through the formatter of `platform/graphql`; both describe the error
+  through `ErrorsService`.
+rows:
+  - { when: a `DomainError` over REST, then: "`{ code, kind, message, params }` with the status of its kind" }
+  - { when: a `DomainError` over GraphQL, then: "HTTP 200 with `code`, `kind` and `params` in `extensions`" }
+  - { when: anything else, then: "`ERRORS_INTERNAL` and a general message; the detail stands only in the log" }
+why: With one mapping for each protocol the masking cannot differ by operation, so no client ever sees an internal message, an SQL error or a stack.
+held: [ "error-masked: R39" ]

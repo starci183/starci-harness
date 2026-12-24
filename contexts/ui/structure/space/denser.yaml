@@ -1,0 +1,3 @@
+ask: How do I make a screen denser?
+answer: By grouping, ordering and stepping the space down, from region to section, from section to row. Never by a control below its step or a target below its floor.
+held: ['density.* of the thresholds: console, catalog, form, reader, landing']

@@ -1,10 +1,10 @@
 // grammar-vendor-parity.mjs - GRAMMAR_VENDOR_PARITY: a Grammar component that wraps HeroUI keeps HeroUI's anatomy and defaults.
 //
 // Grammar is a wrapper of HeroUI. The vendor reference (knowledge/vendor/heroui/<dir>.yaml, measured from the installed @heroui packages by
-// scripts/work/ui/vendor-heroui.mjs) states what HeroUI draws; the wrapper manifest (knowledge/vendor/heroui/wrappers.yaml) states what each
+// scripts/work/ui/vendor-heroui.mjs) states what HeroUI draws; the wrapper rows (`data.wrappers` of contexts/grammar/vendor/<component>.yaml) state what each
 // Grammar file wraps, which parts it hands to its caller (`delegates`) and which vendor slots it restyles on purpose (`overrides`, empty by
-// default, pinned by digest). This library is pure: the caller hands the parsed
-// reference, the parsed manifest, the Grammar sources and stylesheets.
+// default). This library is pure: the caller hands the parsed
+// reference, the parsed rows, the Grammar sources and stylesheets.
 //
 // Two layers. The UNIVERSAL layer binds every Grammar built on HeroUI: use the HeroUI component for each role (no hand-rolled menu, list
 // box, dialog or switch: `role`), keep its anatomy and parts (`anatomy`, `undeclared`). The PER-GRAMMAR layer is what a Grammar declares in the
@@ -16,7 +16,7 @@
 // A finding is red when
 //   anatomy    a wrapper renders a part the vendor does not have, omits a part the vendor requires or a slot its row claims,
 //              or omits the vendor's embedded divider (`Separator`) while it renders a `Section`;
-//   undeclared a Grammar file wraps a HeroUI component its manifest row does not declare (or the row names a file that is gone);
+//   undeclared a Grammar file wraps a HeroUI component its wrapper row does not declare (or a row names a file that is gone);
 //   slot       Grammar CSS targets a vendor class or `data-slot` no override declares;
 //   style      Grammar CSS restyles a paint family (padding, radius, colour, size, ...) of any wrapped vendor part
 //              through a class or `data-grammar-*` stamp that wrapper puts on that part, and no override declares it (accessibility
@@ -38,7 +38,6 @@ interface Stamp { name: string; part: string; dir: string; file: string; family:
 export { heroTags, importAliases } from './grammar-vendor-parity-jsx.mjs';
 
 export const CODE = 'GRAMMAR_VENDOR_PARITY';
-export const WRAPPERS_SCHEMA = 'starci/vendor-wrappers';
 
 /** Which measured roles name component contracts: ARIA widgets/windows or an exact public structural role API. */
 export function classifyRoleContracts({ carriers, publicApis, ariaRoles }: {
@@ -59,7 +58,7 @@ export function classifyRoleContracts({ carriers, publicApis, ariaRoles }: {
 /** The sha256 of a pinned file's text, line endings normalised. */
 export const manifestDigest = (text?: unknown): string => createHash('sha256').update(String(text ?? '').replaceAll('\r\n', '\n')).digest('hex');
 
-// reason: the vendor references, the wrapper manifest and the Grammar DNA declarations are YAML parsed from disk; this judge validates their shapes as it reads them.
+// reason: the vendor references, the wrapper rows and the Grammar DNA declarations are YAML parsed from disk; this judge validates their shapes as it reads them.
 type Doc = any;
 /** One GRAMMAR_VENDOR_PARITY finding. */
 export interface ParityFinding { code: string; rule: string; file: string; line: number; message: string }
@@ -206,10 +205,10 @@ function defaultFindings({ file, name, reference, mine, allowed }: { file: strin
 function wrapperFindings({ file, text, row, references, byName, allowed, strict }: { file: string; text: string; row: Doc; references: Record<string, Doc>; byName: ReadonlyMap<string, string>; allowed: Allowed; strict: boolean }): ParityFinding[] {
   const aliases = importAliases(text);
   const components = [...new Set([...aliases.values()].filter((name) => byName.has(name)))].sort(byCodeUnit);
-  if (!row) return components.length ? [finding('undeclared', file, 1, `wraps ${components.join(', ')} but the wrapper manifest has no row for it`)] : [];
+  if (!row) return components.length ? [finding('undeclared', file, 1, `wraps ${components.join(', ')} but contexts/grammar/vendor has no row for it`)] : [];
   const found: ParityFinding[] = [];
   const declared = [...(row.wraps ?? [])].sort(byCodeUnit);
-  if (components.join(',') !== declared.join(',')) found.push(finding('undeclared', file, 1, `wraps ${components.join(', ') || 'nothing'} but its manifest row declares ${declared.join(', ') || 'nothing'}`));
+  if (components.join(',') !== declared.join(',')) found.push(finding('undeclared', file, 1, `wraps ${components.join(', ') || 'nothing'} but its wrapper row declares ${declared.join(', ') || 'nothing'}`));
   const tags = heroTags(text, [...aliases.keys()]);
   for (const name of components) {
     const reference = references[byName.get(name) as string];
@@ -438,14 +437,12 @@ function cssFindings({ styles, references, stamps, allowed, grammarFor }: { styl
 /**
  * Every GRAMMAR_VENDOR_PARITY finding.
  *   references  { <dir>: parsed vendor reference }
- *   manifest    the parsed wrapper manifest ({schema, wrappers: [{file, wraps, delegates, overrides}]})
- *   grammars    source DNA declarations ({id, paths, vendor, arrangement}), loaded separately from the manifest
+ *   wrappers    the parsed rows of contexts/grammar/vendor/*.yaml ([{file, wraps, delegates, overrides}])
+ *   grammars    source DNA declarations ({id, paths, vendor, arrangement}), loaded separately from the rows
  *   sources     [{file, text}] Grammar .ts/.tsx (stories excluded), file relative to packages/grammar/src
  *   styles      [{file, text}] every Grammar .css; a sheet is judged only when its Grammar declares `parity: strict`
  */
-export function parityFindings({ references: vendorReferences, manifest, sources, styles, grammars = [] }: { references: Record<string, Doc>; manifest: Doc; sources: readonly SourceText[]; styles: readonly SourceText[]; grammars?: readonly Doc[] }): ParityFinding[] {
-  if (manifest?.schema !== WRAPPERS_SCHEMA) return [finding('manifest', 'contexts/vendor/wrappers.yaml', 0, `schema must be ${WRAPPERS_SCHEMA}`)];
-  const wrappers: Doc[] = Array.isArray(manifest.wrappers) ? manifest.wrappers : [];
+export function parityFindings({ references: vendorReferences, wrappers, sources, styles, grammars = [] }: { references: Record<string, Doc>; wrappers: readonly Doc[]; sources: readonly SourceText[]; styles: readonly SourceText[]; grammars?: readonly Doc[] }): ParityFinding[] {
   const roleReference = vendorReferences.roles;
   if (roleReference?.schema !== 'starci/vendor-heroui-roles' || !roleReference.roles || typeof roleReference.roles !== 'object' || Array.isArray(roleReference.roles) || Object.keys(roleReference.roles).length === 0 || Object.values<Doc>(roleReference.roles).some((entry) => !entry || typeof entry.componentRole !== 'boolean' || !Array.isArray(entry.contracts))) return [finding('reference', 'vendor/heroui/roles.yaml', 0, 'the generated vendor role index is missing or malformed: regenerate the vendor reference')];
   const references = Object.fromEntries(Object.entries(vendorReferences).filter(([, reference]) => reference.component));
@@ -458,7 +455,7 @@ export function parityFindings({ references: vendorReferences, manifest, sources
   const strictOf = (file: string): boolean => grammarFor(file)?.vendor?.parity === 'strict';
   return [
     ...grammarFindings(grammars, [...sources, ...styles].map((source) => source.file)),
-    ...wrappers.filter((row) => !known.has(row.file)).map((row) => finding('undeclared', row.file, 0, 'the manifest names a file that does not exist')),
+    ...wrappers.filter((row) => !known.has(row.file)).map((row) => finding('undeclared', row.file, 0, 'a wrapper row names a file that does not exist')),
     ...problems,
     ...sources.flatMap(({ file, text }) => [
       ...wrapperFindings({ file, text, row: rows.get(file), references, byName, allowed, strict: strictOf(file) }),

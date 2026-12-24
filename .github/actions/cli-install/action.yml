@@ -2,7 +2,7 @@ name: Install the CLI on this commit's packages
 description: >-
   Installs cli/ from its lockfile, which names only sibling versions npm serves, then packs each sibling the CLI requires from
   its folder here and installs it over the registry copy, so every job runs the CLI on the packages of this commit, published
-  or not (CONTRIBUTING.md CONTRIB-20). Scripts stay off until the caller builds the CLI.
+  or not (contexts/harness/publish/workflows.yaml). Scripts stay off until the caller builds the CLI.
 runs:
   using: composite
   steps:
@@ -13,28 +13,8 @@ runs:
         (cd cli && npm ci --ignore-scripts --no-audit --no-fund)
         packs="$RUNNER_TEMP/cli-siblings"
         mkdir -p "$packs"
-        # Each line is "<pack|build> packages/<dir>", siblings first. Packed: the siblings the CLI requires and, transitively, the
-        # siblings they require at run time (a sibling version npm does not serve yet is installed from its tarball, never fetched).
-        # Built before them: every sibling one of those installs as a `file:../<name>` copy (npm copies its built dist).
-        steps=$(node -e '
-          const fs = require("fs")
-          const byName = new Map()
-          for (const dir of fs.readdirSync("packages")) {
-            const file = `packages/${dir}/package.json`
-            if (fs.existsSync(file)) byName.set(JSON.parse(fs.readFileSync(file, "utf8")).name, { dir: `packages/${dir}`, manifest: JSON.parse(fs.readFileSync(file, "utf8")) })
-          }
-          const cli = JSON.parse(fs.readFileSync("cli/package.json", "utf8"))
-          const runtime = (m) => Object.keys({ ...m.dependencies, ...m.peerDependencies }).filter((name) => byName.has(name))
-          const copies = (m) => Object.entries(m.devDependencies ?? {}).filter(([name, spec]) => byName.has(name) && String(spec).startsWith("file:")).map(([name]) => name)
-          const packed = new Set()
-          const pack = (name) => { if (packed.has(name)) return; packed.add(name); runtime(byName.get(name).manifest).forEach(pack) }
-          runtime(cli).forEach(pack)
-          const order = []
-          const seen = new Set()
-          const visit = (name) => { if (seen.has(name)) return; seen.add(name); const m = byName.get(name).manifest; [...runtime(m), ...copies(m)].forEach(visit); order.push(name) }
-          packed.forEach(visit)
-          for (const name of order) console.log(`${packed.has(name) ? "pack" : "build"} ${byName.get(name).dir}`)
-        ')
+        # Each line is "<pack|build> packages/<dir>", siblings first; the CLI installs itself in the same order (cli/src/core/deps/packages.ts).
+        steps=$(node .github/scripts/cli-siblings.mts)
         while read -r step dir; do
           [ -n "$dir" ] || continue
           (

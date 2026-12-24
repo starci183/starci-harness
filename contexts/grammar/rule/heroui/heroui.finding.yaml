@@ -1,0 +1,8 @@
+ask: What does the parity judge report?
+rows:
+  - { when: "a role HeroUI ships is made by hand", then: "`role`" }
+  - { when: "a part is dropped or added", then: "`anatomy`" }
+  - { when: "an import of HeroUI stands in no vendor file", then: "`undeclared`" }
+  - { when: "a strict grammar paints or sizes a part, or passes another default, without an override", then: "`slot`, `style` or `default`" }
+  - { when: "an override matches no departure any more", then: "`stale`" }
+held: ["packages/hfs/runtime/scripts/lib/grammar-vendor-parity.mts"]

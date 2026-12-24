@@ -19,7 +19,7 @@ import { ErrorView, type ErrorData } from "../../loadingState.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
 import { CardActionsScope } from "../../zoneContext.js"
 import { SurfaceCardTile } from "./SurfaceCardTile.js"
-import { TablerDots } from "../../leaf/Icon/tabler.js"
+import { HeroEllipsisHorizontal } from "../../leaf/Icon/heroicons.js"
 import {
     getSurfaceCardClassName,
     surfaceActionsClassName,
@@ -34,6 +34,7 @@ import {
 export type {
     AvatarData, BadgeData, CardHead, Figure, ImageData, ItemAction, ItemLeading, ItemMenu, ListRowData, TileData, TileMark, TilePoster, WholeCardAction,
 } from "../../surfaceCardData.js"
+import { Stand, useStanding } from "../../standingContext.js"
 
 /** A group inside a labelled section: named by a Sublabel 8px above the card, never by a second Label; `sublabel` and `label` are never given together. */
 type Sublabelled = { readonly sublabel: string; readonly label?: undefined; readonly ariaLabel?: string }
@@ -54,7 +55,7 @@ type Shell = {
     /** A note under the card: a small muted line, full width. */
     readonly note?: ReactNode
     /**
-     * The first read has no data yet (knowledge STATE-8): the card keeps its ready geometry, drawn from the content it was
+     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml): the card keeps its ready geometry, drawn from the content it was
      * given, with the label kept. A refresh that has data is not loading. A card inside a loading region follows the region.
      */
     readonly isLoading?: boolean
@@ -68,20 +69,20 @@ type Shell = {
      * Status tone of the card: on `body`/`spotlight` it draws the 1px edge in the tone's standard border token (`--<tone>-border`,
      * 0.55.0: "card chờ duyệt có viền vàng" is `tone="warning"`) while the fill stays the surface; on `tile` a non-neutral status
      * tone (`accent`, `success`, `info`, `warning`, `danger`) paints the tile's soft ground pair (`--<tone>-soft` / `--<tone>-soft-foreground`).
-     * On Core a `danger` card also glows: three beats when it arrives, then a faint rest (owner 2026-12-22); it says something is broken or blocked, never that it is important.
+     * On Core a `danger` card also glows: three beats when it arrives, then a faint rest; it says something is broken or blocked, never that it is important.
      * Always state the status in words too (a badge, a status, a needs-you line).
      */
     readonly tone?: SurfaceCardTone
     /**
-     * The ONE card on a page that waits on the reader right now (owner 2026-12-02): its edge stays the neutral `--border` all round, and the only colour is
+     * The ONE card on a page that waits on the reader right now: its edge stays the neutral `--border` all round, and the only colour is
      * one short solid streak in the strong colour of `tone` (`danger`, the default, or `warning`: `--danger`, `--warning`) travelling round the edge, one lap per
      * `--grammar-loop-highlight` (2.6 s). No tint, no glow, no tone border on the rest of the edge. Under reduced motion the streak stands still at the
      * top-left corner on a 2px neutral edge. At most one highlighted card per page (`DNA-COMMON-ONE-HIGHLIGHT-CARD`); say why in words too.
      */
     readonly isHighlight?: boolean
     /**
-     * Grammar-owned width contract. `content` (default): the card fills its host. `narrow`: capped at 30rem, left-aligned (an order
-     * card in a chat bubble). `formCompact`: the centred form measure of the one form that has no page around it (sign-in).
+     * Grammar-owned width contract. `content` (default): the card fills its host. `narrow`: capped at 30rem, left-aligned. A card
+     * inside a message is `MessageBubble content="card"`, never a SurfaceCard. `formCompact`: the centred form measure of the one form that has no page around it (sign-in).
      */
     readonly measure?: SurfaceCardMeasure
 }
@@ -159,13 +160,11 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
     const headingLevel = props.headingLevel ?? DEFAULT_SURFACE_HEADING_LEVEL
     const measure: SurfaceCardMeasure = props.measure ?? "content"
     const featured = useIsFeaturedSurface()
+    const { isOnHost, isInOverlay } = useStanding()
     const isFeatured = !isTile && featured
     const wholeAction = isTile ? props.wholeAction : body?.wholeAction
     const actions = body?.actions
     const hasNamedHeading = labelled !== undefined
-
-    const rootContract = wholeAction === undefined ? undefined : "SURFACE-4"
-    const contentContract = ["SURFACE-2", "OVERFLOW-2", "BOUNDARY-6"].join(" ")
 
     const action = wholeAction?.kind === "link" ? (
         <a
@@ -194,6 +193,8 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
         : rawFace
 
     const inBentoFeatured = useBentoContext()?.isFeatured === true
+    // A second card on a white host, with no ground of its own, is a grey fill for what stands in it.
+    const isFill = isOnHost === true && props.isHighlight !== true && tileGround === undefined && !isFeatured
     const surface = (
         <Card.Content
             aria-label={labelled === undefined && !isTile ? accessibleName : undefined}
@@ -201,13 +202,13 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             aria-busy={isLoading || undefined}
             data-grammar-loading-region={isLoading ? "true" : undefined}
             className={surfaceClassName}
-            data-contract={contentContract}
             data-grammar-frame="bounded"
             data-grammar-surface-kind={kind}
             data-grammar-surface-height={height}
             data-grammar-state={state}
             data-grammar-treatment={stateTreatment.tone}
             data-grammar-surface-featured={isFeatured ? "true" : undefined}
+            data-grammar-in-overlay={isInOverlay === true ? "true" : undefined}
             data-grammar-in-bento-featured={inBentoFeatured ? "true" : undefined}
             {...(props.isHighlight === true || tileGround !== undefined ? {} : toneEdgeProps(props.tone))}
             data-grammar-surface-highlight={props.isHighlight === true ? highlightToneOf(props.tone) : undefined}
@@ -215,6 +216,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             data-grammar-surface-split={spotlightMedia === undefined ? undefined : "true"}
             data-grammar-surface-bleed={props.kind === "tile" && props.poster?.bleed === true ? "true" : undefined}
         >
+            <Stand isOnHost isRaised {...(isFill ? { isOnFill: true } : {})}>
             {spotlightMedia === undefined || failure !== undefined ? null : (
                 <div className="starci-core-surface-media" data-grammar-surface-media="true">
                     <LoadingScope isLoading={isLoading}>{spotlightMedia}</LoadingScope>
@@ -222,14 +224,13 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             )}
             <VerticalScrollRegionPart
                 className={surfaceContentClassName}
-                data-contract="PADDING-4"
                 data-grammar-surface-content="true"
                 isScrollable={false}
             >
                 {failure === undefined ? face : <ErrorView error={failure} />}
             </VerticalScrollRegionPart>
             {actions === undefined || failure !== undefined ? null : (
-                <div className={surfaceActionsClassName} data-grammar-surface-actions="true" data-contract="GAP-2">
+                <div className={surfaceActionsClassName} data-grammar-surface-actions="true">
                     <LoadingScope isLoading={isLoading}><CardActionsScope>{actions}</CardActionsScope></LoadingScope>
                 </div>
             )}
@@ -237,23 +238,23 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             {body?.menu === undefined ? null : (
                 <span className="starci-core-body-menu" data-grammar-body-menu="true">
                     {isLoading || disabled ? (
-                        <IconButton label={body.menu.label} source={TablerDots} variant="border" isLoading={isLoading} isDisabled={disabled} />
+                        <IconButton label={body.menu.label} source={HeroEllipsisHorizontal} variant="border" isLoading={isLoading} isDisabled={disabled} />
                     ) : (
                         <DropdownMenu
                             placement="bottom end"
                             entries={body.menu.entries}
-                            trigger={<IconButton label={body.menu.label} source={TablerDots} variant="border" />}
+                            trigger={<IconButton label={body.menu.label} source={HeroEllipsisHorizontal} variant="border" />}
                         />
                     )}
                 </span>
             )}
+            </Stand>
         </Card.Content>
     )
 
     const content = (
         <Card.Root
             className={getSurfaceCardClassName(measure) ?? ""}
-            data-contract={rootContract}
             data-grammar-frame="bounded"
             data-grammar-surface-kind={kind}
             data-grammar-surface-height={height}
@@ -270,9 +271,9 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
         >
             {sublabel === undefined ? null : <Sublabel>{sublabel}</Sublabel>}
             {body === undefined || labelled === undefined ? null : (
-                <Card.Header className={surfaceLabelClassName} data-contract="GAP-2" data-grammar-surface-label="true" data-grammar-label-end={body.labelEnd === undefined ? "false" : "true"}>
+                <Card.Header className={surfaceLabelClassName} data-grammar-surface-label="true" data-grammar-label-end={body.labelEnd === undefined ? "false" : "true"}>
                     <AgentName isAgent={body.isAgent === true} {...(body.agentLabel === undefined ? {} : { agentLabel: body.agentLabel })} name={<Label as={`h${headingLevel}`} id={headingId}>{labelled}</Label>} />
-                    {body.fact === undefined ? null : <span className={surfaceFactClassName} data-contract="TONE-2 FONT-2">{body.fact}</span>}
+                    {body.fact === undefined ? null : <span className={surfaceFactClassName}>{body.fact}</span>}
                     {body.labelEnd === undefined ? null : <span className="starci-core-surface-label-end">{body.labelEnd}</span>}
                 </Card.Header>
             )}

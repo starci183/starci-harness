@@ -1,0 +1,2 @@
+holds: "this repository itself: its CLI, where its state lies, the runs a monitor reads, how it publishes"
+not: what a change to it asks for (update), a lane (lane), a server or this computer (machine)

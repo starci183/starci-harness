@@ -1,0 +1,11 @@
+ask: What does a page with nothing on it yet hold?
+answer: "The start of the list: the subject's own icon on the ground, no card and no illustration."
+data:
+  title: Empty
+  job: nothing yet
+  pictures:
+    - { file: empty.webp }
+  code: [packages/grammar/src/stories/pages/core/empty.tsx]
+  regions:
+    - { region: nothing yet, place: "`open`", why: one filled way to start; the second way serves who already has a list }
+see: [empty-state.choose.cause]

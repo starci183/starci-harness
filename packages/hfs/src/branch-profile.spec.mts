@@ -5,6 +5,7 @@
 // Branch profiles (.starcistacks/application-stacks.yaml `branches`): a profile branch reports or turns off only the polish gates (lint, sonar, codecov), the
 // default branch is never declared or lowered, the safety gates block everywhere, the profile is chosen from the branch the run judges (a pull request into
 // main runs the full gate), and where lint reports the lint ratchet refuses a commit that adds lint findings to a file it touches.
+import { nativeOrchestrate } from './fixtures/orchestrate.mts';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,11 +20,11 @@ import { completedNode, incompleteReason } from '../runtime/scripts/api/node/run
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { activeProfile, familyModes, profileNotices } from '../runtime/scripts/hfs/branch-profile.mjs';
 import { matchesBranch, profileFor, profilePolicy, readBranchProfiles } from '../runtime/scripts/lib/stack-declaration.mjs';
-import { ciWorkflowCommands } from '../sync/ci-commands.mjs';
+import { ciWorkflowCommands } from '../managed/ci-commands.mjs';
 import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
 import { deployWorkflowFindings } from '../runtime/scripts/hfs/rules/deploy-workflow.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
-import { renderTargets } from '../sync/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 import { runLinter, type LinterRunner } from '../lint/run.mjs';
@@ -56,9 +57,9 @@ test('a dev profile lowers lint and sonar; the default branch and every safety g
       assert.match(unsafe.problems[0]?.message ?? '', new RegExp(`${gate} is a safety gate: it blocks on every branch and is never lowered`, 'u'));
     }
   }
-  assert.match(readBranchProfiles(doc({ branches: { staging: { gates: { lint: 'report' } } } }), POLICY).problems[0]?.message ?? '', /staging may not carry a branch profile: policy\/loosening\.yaml branchProfiles allows dev/u);
+  assert.match(readBranchProfiles(doc({ branches: { staging: { gates: { lint: 'report' } } } }), POLICY).problems[0]?.message ?? '', /staging may not carry a branch profile: contexts\/lane\/data\/loosening\.yaml branchProfiles allows dev/u);
   const narrow = readBranchProfiles(doc({ branches: { dev: { gates: { sonar: 'report' } } } }), profilePolicy({ STARCI_PROFILE_GATES: 'lint' }));
-  assert.match(narrow.problems[0]?.message ?? '', /sonar may not be lowered: policy\/loosening\.yaml branchProfiles allows lint/u);
+  assert.match(narrow.problems[0]?.message ?? '', /sonar may not be lowered: contexts\/lane\/data\/loosening\.yaml branchProfiles allows lint/u);
   assert.deepEqual(profilePolicy({ STARCI_PROFILE_GATES: 'lint,types' }).gates, new Set(['lint']), 'the policy never widens past the polish gates');
   const shapes = readBranchProfiles(doc({ branches: { dev: { gates: { lint: 'quiet', nope: 'report' } }, 'feat/**': { gates: {} } } }), POLICY).problems.map((problem) => problem.message);
   assert.ok(shapes.some((message) => /quiet is not a gate mode/u.test(message)));
@@ -109,10 +110,10 @@ function scratchApp(t: TestContext, branch: string, branches = DEV): App {
   write('fe/src/view.ts', 'export const v = 1;\n');
   canon(root, 'be');
   canon(root, 'fe');
-  const family = path.join(root, 'node_modules', '@starci', 'eslint-grammar-core');
+  const family = path.join(root, 'node_modules', '@starci', 'eslint-grammar');
   fs.mkdirSync(family, { recursive: true });
-  fs.writeFileSync(path.join(family, 'package.json'), JSON.stringify({ name: '@starci/eslint-grammar-core', type: 'module', exports: './index.mjs' }));
-  fs.writeFileSync(path.join(family, 'index.mjs'), 'export const coreGrammarConfig = () => [];\n');
+  fs.writeFileSync(path.join(family, 'package.json'), JSON.stringify({ name: '@starci/eslint-grammar', type: 'module', exports: './index.mjs' }));
+  fs.writeFileSync(path.join(family, 'index.mjs'), 'export const grammarConfig = () => [];\n');
   const git = (...args: string[]): string => execFileSync('git', ['-c', 'user.name=spec', '-c', 'user.email=spec@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: root, encoding: 'utf8' });
   git('init', '-q', '-b', branch);
   git('add', '-A');
@@ -135,7 +136,7 @@ const cleanCheck = (root: string, findings: Record<string, unknown>[] = []) => (
 
 async function check(app: App, argv: string[], { env = {}, findings = [], run = counting() }: { env?: NodeJS.ProcessEnv; findings?: Record<string, unknown>[]; run?: LinterRunner } = {}) {
   let stdout = '';
-  const exit = await main(['check', ...argv], { cwd: app.root, env: { PATH: process.env.PATH, ...env }, checkApp: ({ repoRoot }: { repoRoot: string }) => cleanCheck(repoRoot, findings), runLinter: run, stdout: (text: string) => { stdout += text; }, stderr: () => undefined });
+  const exit = await main(['check', ...argv], { orchestrate: nativeOrchestrate, cwd: app.root, env: { PATH: process.env.PATH, ...env }, checkApp: ({ repoRoot }: { repoRoot: string }) => cleanCheck(repoRoot, findings), runLinter: run, stdout: (text: string) => { stdout += text; }, stderr: () => undefined });
   return { exit, stdout, report: argv.includes('--json') ? JSON.parse(stdout) as Doc : null };
 }
 
@@ -156,7 +157,7 @@ test('a branch pattern covers the feature branches of dev; it never matches the 
   assert.match(message('tr*', POLICY, { ci: { github: { repository: 'o/r', defaultBranch: 'trunk' } } }), /tr\* matches the default branch trunk/u);
   assert.match(message('*/x', profilePolicy({ STARCI_PROFILE_BRANCHES: '*/x' })), /\*\/x is not a branch pattern: a literal first segment/u, 'a pattern starts with a literal segment');
   assert.match(message('release/*', profilePolicy({ STARCI_PROFILE_BRANCHES: 'release/*' })), /would cover the release candidates/u);
-  assert.match(message('feature/*'), /feature\/\* may not carry a branch profile: policy\/loosening\.yaml branchProfiles allows dev, ui\/\*/u);
+  assert.match(message('feature/*'), /feature\/\* may not carry a branch profile: contexts\/lane\/data\/loosening\.yaml branchProfiles allows dev, ui\/\*/u);
   assert.deepEqual(readBranchProfiles(doc({ branches: { 'ui/3': { gates: { lint: 'report' } } } }), POLICY).problems, [], 'a name a policy pattern covers may carry its own profile');
   // Two patterns that both match a branch lower a gate only as far as the stricter of them.
   const two = readBranchProfiles(doc({ branches: { 'ui/*': { gates: { lint: 'off', sonar: 'report' } }, 'ui/*-x': { gates: { lint: 'report' } } } }), profilePolicy({ STARCI_PROFILE_BRANCHES: 'ui/*,ui/*-x' }));

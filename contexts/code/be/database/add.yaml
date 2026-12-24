@@ -1,0 +1,8 @@
+ask: What does an app declare for one more database?
+rows:
+  - { when: "in `databases` of `hfs.json`", then: "its name, its schema and the apps that use it" }
+  - { when: "in the union `DatabaseName` of `platform/database`", then: its name }
+  - { when: "in every environment and its `KEYS.md`", then: "the `<NAME>_DB_*` keys, for each app that lists it" }
+  - { when: at the root of the app, then: "the connection, with the entities of that database" }
+held: [ "databases: R454", "connection-map: R84" ]
+see: [ code/be/persistence/connect, code/be/database/env-keys, code/be/database/migrations ]

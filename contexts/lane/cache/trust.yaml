@@ -1,0 +1,13 @@
+ask: "Which committed records does a run believe?"
+rows:
+  - { when: a release, then: "the committed ones, as far as the last nightly verify allows" }
+  - { when: on a desk, then: those of the working tree }
+  - when: in the CI of an app
+    then: >-
+      only those at the trusted base: the merge-base with the default branch, or the first parent for a push of it; never the ones the change
+      itself brings, which are compared
+  - when: in the CI of the harness
+    then: "on `dev` and a pull request, those at the base the run is measured from; the full level runs every package"
+why: A hand edit can then cost time and never pass a file.
+held: [R343]
+see: [lane/cache/verify, lane/cache/red-verify]

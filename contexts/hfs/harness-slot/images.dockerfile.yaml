@@ -1,0 +1,7 @@
+ask: What does harness slot images.dockerfile hold?
+data:
+  order: 320
+  path: "images/<image>/{Dockerfile,README.md}"
+  presence: optional
+  holds: the recipe of a StarCi service image, a byte-for-byte copy of its repository's Dockerfile.starci at the recorded commit, and the one line saying its kind (wrap or source) and why
+  rule: images/README.md

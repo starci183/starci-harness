@@ -1,0 +1,14 @@
+ask: Where do I read what a running app did?
+rows:
+  - { when: the dev stack of this computer, then: "the log of one process or service at a time, and its state; an agent runs no Docker by hand (`every-task/machine-actions`)" }
+  - { when: "an app on a server, its state", then: "the status of the unit and the records of its deploys (`release/deploy/records`)" }
+  - { when: "an app on a server, its logs and measurements", then: "Grafana, where the stack declares `monitoring` (`machine/monitoring/opt-in`), and GlitchTip for errors when it is on. The owner holds the login: ask for
+      the lines of one service at one time" }
+  - { when: data, then: "through the app first: its screen or operation, with an account you may use. The database of the dev stack may be read directly; that of a server only the role owner opens
+      (`machine/vps/who-may-run`)" }
+  - { when: "one request, through several services", then: "by its correlation id, where the app has one (`code/be/logging/correlation`)" }
+never:
+  - a row written or a process restarted to see what happens
+  - "a secret, or data of a real person, copied into a report, a spec or a commit: name the row by its id"
+held: [review]
+see: [every-task/secret, lane/land/status, lane/stack/may-touch]

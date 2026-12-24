@@ -1,0 +1,9 @@
+ask: How does an author run a command of the app?
+answer: >-
+  By its script name: `typecheck`, `lint`, `format`, `format:check`, `test`, `typecheck:tests`, `test:integration`,
+  `build:be`, `build:fe`, `codegen`, `db:*`. The root scripts, CI workflow, git hooks, tool configs and editor files are
+  managed by `starci-harness` and changed only to what the app check shows.
+rows:
+  - { when: the app lacks a command, then: "report it, never add it by hand" }
+why: One rendered script set makes every app answer the same commands, and a hand edit is undone by the next sync.
+held: ["`HFS_MANAGED_FILE_DRIFT` (slots `app.package-manifest`, `app.ci`, hooks, configs): R05"]

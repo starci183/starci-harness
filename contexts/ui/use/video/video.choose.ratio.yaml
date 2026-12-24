@@ -1,0 +1,3 @@
+ask: Which ratio does a video box take?
+answer: 'The file''s own, never a crop: `16:9` (default) landscape, `9:16` phone, `1:1` square.'
+held: [review]

@@ -1,0 +1,7 @@
+ask: Which dependencies may a front end declare?
+answer: >-
+  A package of `package/stack/fe.yaml`, or one declared in `hfs.json` `sides.fe.extraPackages` with a reason, at the one exact
+  version of `package/stack/pins.yaml` across the root and workspace manifests.
+why: Two versions of one library in one bundle give one component two behaviours, and an undeclared dependency is a second library for one concern.
+held: ["fe-stack-import: R244", "`fe-stack-allowlist`: R288", "review: the pins"]
+see: [package/stack/version-raise]

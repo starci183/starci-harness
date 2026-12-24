@@ -1,0 +1,5 @@
+ask: Which tone names the kind of a thing in the vault?
+rows:
+  - { when: a note in running text, then: accent }
+  - { when: "a record, in text or in the graph", then: success }
+  - { when: a note in the graph, then: "muted, and the one that is open accent" }

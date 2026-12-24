@@ -1,4 +1,4 @@
-// R273: an explicitly supplied lcov report proves the coverage bar of the canon (owner 2026-11-25, BE-TEST-13): every measured logic file reaches
+// R273: an explicitly supplied lcov report proves the coverage bar of the canon (contexts/code/be/test/coverage.yaml): every measured logic file reaches
 // the per-file floor on lines, functions and branches, and each coverage tier (the modules hfs.json sides.be.coverageTiers puts in it, the default
 // tier the rest) reaches its own lines and branches bar as a whole. The numbers are knowledge/sonar-gate.yaml's (coverageBar), never restated here.
 // The denominator is the existing slot-derived coverage scope, never the source records present in the report.
@@ -107,7 +107,7 @@ function inventory({ files, all, repo, manifest, repoRoot }: { files: string[]; 
   const scope = coverageScope(effective, repo.providers ?? repo.sides?.be?.providers ?? []);
   const measures = measuredBy(scope);
   const tracked = [...new Set((all ?? files ?? []).map(slash))];
-  // At the app root the root packages are measured too, by the same unit run as the back end (packagesCoverage, BE-TEST-13).
+  // At the app root the root packages are measured too, by the same unit run as the back end (packagesCoverage, contexts/code/be/test/coverage.yaml).
   const packages = packagesCoverage(prefix ? rootPackageFoldersOf(tracked) : [], declaredPackageScopes((file) => (repoRoot !== undefined && tracked.includes(file) ? readText(repoRoot, file) : null)));
   const measuresPackage = packageMeasuredBy(packages);
   const inPackage = (file: string): boolean => packages.folders.some((folder) => file.startsWith(`${folder}/src/`));
@@ -267,7 +267,7 @@ export function coverageBelowReport({ repoRoot, files, all, repo, manifest, cove
   const reportPath = typeof coverageFrom === 'string' && coverageFrom ? slash(coverageFrom) : '<lcov>';
   const empty: Record<string, Parsed> = { ok: true, enabled, reportPath, metrics: METRICS, floor: bar.file, measured: [], unmeasured: [], unmeasuredScopes: [], results: [], tiers: [], findings: [] };
   if (!enabled || !repo || !['app', 'be'].some((value) => value === repo.profile)) return empty;
-  // The per-file floor, the tiers and the business bar are test and coverage obligations: an app that declares either gate off (PROJECT-LINT-4) is not judged,
+  // The per-file floor, the tiers and the business bar are test and coverage obligations: an app that declares either gate off (contexts/lane/lint/gate-off.yaml) is not judged,
   // and the report says so (`off`), never a pass. A be-side run reads the declaration of its app root.
   const off = coverageObligationsOff(repoRoot === undefined ? undefined : repo.profile === 'be' ? path.dirname(path.resolve(repoRoot)) : repoRoot);
   if (off !== null) return { ...empty, off };
@@ -287,7 +287,7 @@ export function coverageBelowReport({ repoRoot, files, all, repo, manifest, cove
     for (const problem of [...parsed.problems, ...problems]) reportFailure(problem);
     report.results = boundary.measured.map((file) => measuredResult(file, mapped.get(file), bar.file));
     for (const result of report.results.filter((entry: Parsed) => !entry.ok)) report.findings.push(found(HFS_COVERAGE_BELOW, result.path, `${result.path}: ${result.problems.join('; ')}; every measured logic file reaches ${bar.file}% lines, functions and branches`, { coverage: result.metrics }));
-    // The tiers (owner 2026-11-25): which module is in which tier is the app's declaration (hfs.json sides.be.coverageTiers), the default tier the rest.
+    // The tiers: which module is in which tier is the app's declaration (hfs.json sides.be.coverageTiers), the default tier the rest.
     // A business package (hfs.json sides.nivoos) is held to the business bar.
     const business = new Set<string>(((repo.nivoosPackages ?? []) as readonly { name: string }[]).map((entry) => `packages/${entry.name}`));
     report.tiers = tierResults(report.results, (repo.coverageTiers ?? repo.sides?.be?.coverageTiers) as TierDeclaration | undefined, bar, business);

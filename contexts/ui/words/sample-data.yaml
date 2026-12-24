@@ -1,0 +1,4 @@
+ask: Which data stands in a drawn screen?
+answer: 'That of a working day: natural copy in the app''s default locale and records that look real, with names, amounts and their currency, dates as the locale
+  writes them. No placeholder text and no external image: a picture is inline SVG, a person an avatar of initials.'
+held: [DNA-COMMON-SCREEN-OWNER-REVIEWED, review]

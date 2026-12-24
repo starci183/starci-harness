@@ -1,0 +1,5 @@
+ask: How does an app add a tone of its own?
+answer: >-
+  Its theme gives the four tokens `x`, `x-foreground`, `x-soft` and `x-soft-foreground`, and one `GrammarToneRegistry` declaration names it. A missing token or a pair its words
+  cannot be read on throws in development.
+held: [DNA-COMMON-TONE-CUSTOM-COMPLETE, types]

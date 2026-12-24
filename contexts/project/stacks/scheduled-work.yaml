@@ -1,0 +1,8 @@
+ask: How does recurring work run in a deployed app?
+answer: "Which of the two a timed piece of work is, `code/be/queues/schedule` says; here is what runs each in a deployed app. A seed is no timed work: the bring-up and the deploy run it (`project/data/seed-runs`)."
+rows:
+  - { when: "a recurring queue trigger", then: "a BullMQ `QueueSchedulerDefinition` in the worker app (`code/be/background/app-kind`, `code/be/queues/schedule`)" }
+  - { when: "a command of the ops `cli` run on a timer (`queues prune`; a backup of data, see `project/data/backup-job`)", then: "a cluster-scheduled container job (k8s Job or CronJob, or a Swarm `replicated-job` started by a `role: scheduler` component) invoking the ops `cli` image (`code/be/cli/ops-app`)" }
+why: The command owns completion, retry and overlap; a healthy scheduler container is no proof the job finished. Never a host crontab, systemd timer or deploy-script loop.
+held: [R250, R268]
+see: [code/be/queues/schedule, project/stacks/one-off-commands, project/data/seed-runs]

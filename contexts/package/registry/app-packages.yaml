@@ -1,0 +1,9 @@
+ask: Which packages of an app go onto the local registry?
+answer: >-
+  Those whose folders, relative to the app root, stand in `publishes` of `hfs.json`, under the rules of the harness packages (`package/registry/version`), each built in the order of
+  its dependencies.
+rows:
+  - { when: a consumer repository, then: "takes them like any package of the registry, and goes back to npm pins before a commit to main" }
+  - { when: "a package that is not declared, is private, or is no package", then: refused }
+held: ["PUBLISH_LOCAL_UNDECLARED", "PUBLISH_LOCAL_DECLARATION_BAD"]
+paths: ["<app>/hfs.json"]

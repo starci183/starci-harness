@@ -1,4 +1,4 @@
-// R395 coverage and change coupling (rules/gallery.mts routeFindings, rules/gallery-coupling.mts, gallery-routes.mts; contexts/project/gallery.md PROJECT-GALLERY-4):
+// R395 coverage and change coupling (rules/gallery.mts routeFindings, rules/gallery-coupling.mts, gallery-routes.mts; contexts/media/gallery/route-coverage.yaml):
 // every `page.tsx` route of the front end has a gallery screen whose explain.md `route` matches it (or a reasoned exclusion in gallery/routes.json), judged from the explain.md
 // files alone. The finding is `local`: report-only in `--env local`, errors in `--env prod`.
 import { test } from 'node:test';
@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp, starterDeclaration } from '../scaffold/app.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
@@ -74,7 +74,7 @@ test('the rule is wired: ROUTE_MISSING ships with the check, the code is localOn
   const slots = new Map(loadSlotManifest().slots.map((slot) => [slot.id, slot]));
   assert.equal(slots.get('app.gallery-routes')?.path, 'gallery/routes.json');
   assert.equal(slots.get('app.gallery-routes')?.tracked, 'tracked');
-  // gallery/look.json is the app's declaration of how its running stack is looked at (starci app look): a tracked file of its own, never an undeclared one.
+  // gallery/look.json is the app's declaration of how its running stack is looked at (starci test look): a tracked file of its own, never an undeclared one.
   assert.equal(slots.get('app.gallery-look')?.path, 'gallery/look.json');
   assert.equal(slots.get('app.gallery-look')?.tracked, 'tracked');
   assert.equal(slots.get('app.gallery-look')?.presence, 'optional');

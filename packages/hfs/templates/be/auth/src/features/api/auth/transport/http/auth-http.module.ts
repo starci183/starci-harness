@@ -1,4 +1,4 @@
-// Managed by starci app sync (slot be.feature.auth); do not edit: run "npx starci app sync --execute".
+// Managed by @starci/hfs (slot be.feature.auth): starci app check compares this file with its template.
 import { Module } from "@nestjs/common"
 import { AuthApiModule } from "../../auth.module"
 import { AuthController } from "./auth.controller"

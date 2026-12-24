@@ -1,5 +1,3 @@
-"use client"
-
 import {
     COMMON_GRAMMAR_COMPONENTS,
     defineGrammarFamily,
@@ -9,11 +7,11 @@ import {
 import { createElement } from "react"
 
 // Offset Pop inherits every Common renderer and type, exactly like Core; the names Offset Pop defines
-// itself (its root, tokens, DNA, conformance) win over the same names below. A consumer may import
+// itself (its root, tokens, DNA) win over the same names below. A consumer may import
 // renderers from this entry or from @starci/grammar/common; both name the same Common components.
 export * from "../common/index.js"
 
-// What this family does not have (contexts/grammars/offset-pop/README.md): a local name wins over the same name above.
+// What this family does not have (contexts/grammar/offset-pop/why): a local name wins over the same name above.
 export { CardKeyboard, ComboBox, MessageBubble, Select, Slider, Stepper, type NotInOffsetPop } from "./absent.js"
 
 // What only this family has.
@@ -32,7 +30,6 @@ export {
     type OffsetPopSpacingValue,
 } from "./dna.js"
 
-export { OFFSET_POP_FAMILY_EVIDENCE, offsetPopRuleConformance } from "./conformance.js"
 
 /** Installs the Offset Pop scope without changing Common root props or behavior. */
 const OffsetPopGrammarRootRenderer: GrammarComponentRenderer<GrammarRootProps> = (props) => {

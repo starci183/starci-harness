@@ -1,14 +1,14 @@
 /**
- * The rules that hold `comments.md`.
+ * The rules that hold `contexts/code/be/comment/` and `contexts/code/shared/comment/`.
  *
  * Six rules, and each is careful about a different false positive:
  *
  *   - `require-export-jsdoc` skips plain data constants. `export const MAX_ATTEMPTS = 3` is already
  *     fully described by its own name, and demanding a sentence there produces sentences that
- *     restate the name - which COMMENT-3 forbids. Only declarations with a surface get the check.
+ *     restate the name - which contexts/code/shared/comment/export-docblock.yaml forbids. Only declarations with a surface get the check.
  *   - `require-public-member-jsdoc` (R109) judges only what a caller reaches: a private, protected or `#` member, the
  *     constructor and an index signature are not surface, overload signatures of one name share one doc, and a property
- *     set to a literal or a named constant is a data constant (COMMENT-1's reason). Product source only: the test tiers
+ *     set to a literal or a named constant is a data constant, for the same reason. Product source only: the test tiers
  *     (`e2e`, `fixtures` of the slot manifest) document their spec-read shapes at the type.
  *   - `require-enum-member-jsdoc` checks an adjacent non-empty description, never whether it states a
  *     consequence. That half is read by a person, and the rule says so rather than pretending.
@@ -18,11 +18,11 @@
  *     and fixtures get no exemption. The same law reads the text a string or template DECODES to: a letter written as a `\u`, `\u{...}`
  *     or `\x` escape is refused like the letter itself (the line scan cannot see it), by Unicode category, while an escape that
  *     decodes to a control, whitespace, zero-width or punctuation character, and a regex literal, pass.
- *   - `no-restated-name-jsdoc` (law 7) holds the decidable slice of law 3 - a doc block whose only
+ *   - `no-restated-name-jsdoc` holds the decidable slice of contexts/code/shared/comment/export-docblock.yaml - a doc block whose only
  *     content is the declared name re-spelled in words teaches nothing beyond the import line, so it
- *     is COMMENT-3's violation wearing COMMENT-1's shape. It fires only on an exact match between the
+ *     is a doc in shape only. It fires only on an exact match between the
  *     doc's content words and the name's own words, so a doc that adds any real information is left
- *     alone - the rest of law 3 (whether a sentence explains something outside the line) is not
+ *     alone - the rest of that truth (whether a sentence explains something outside the line) is not
  *     decidable and stays a human read.
  */
 
@@ -165,7 +165,7 @@ const nameOf = (declaration: DocumentedDeclaration): string => {
 /** The node a finding on a declaration points at: its name, else the declaration itself. */
 const reportedNode = (declaration: DocumentedDeclaration): Node => ("id" in declaration && declaration.id) || declaration
 
-// -- COMMENT-1 -------------------------------------------------------------------------------------
+// -- contexts/code/shared/comment/export-docblock.yaml ---------------------------------------------
 
 /** Every export with a surface opens with a doc block. */
 export const requireExportJsdoc: RuleModule = {
@@ -199,7 +199,7 @@ export const requireExportJsdoc: RuleModule = {
   },
 }
 
-// -- COMMENT-3 (R109) -----------------------------------------------------------------------------
+// -- contexts/code/be/comment/members.yaml (R109) --------------------------------------------------
 
 /** Class members a caller reaches: everything but the constructor, static blocks and index signatures. */
 const CLASS_MEMBER_KINDS = new Set([
@@ -216,7 +216,7 @@ const SIGNATURE_MEMBER_KINDS = new Set(["TSPropertySignature", "TSMethodSignatur
 
 /**
  * A property set to a literal or a named constant (`name = "CreatePlans1758"`, `readonly queue = PLAN_QUEUE`) is already
- * described by its own name and value, the same reason COMMENT-1 leaves a data constant alone.
+ * described by its own name and value, the same reason `require-export-jsdoc` leaves a data constant alone.
  */
 const isDataProperty = (member: Member): boolean => {
   if (member.type !== "PropertyDefinition" || !member.value) return false
@@ -258,7 +258,7 @@ const memberKey = (member: Member): string | null => {
   return name === null ? null : `${"static" in member && member.static ? "static " : ""}${name}`
 }
 
-/** Every public member of an exported class, interface or object type opens with a doc block (BE-COMMENT-3). */
+/** Every public member of an exported class, interface or object type opens with a doc block (contexts/code/be/comment/members.yaml). */
 export const requirePublicMemberJsdoc: RuleModule = {
   meta: {
     type: "suggestion",
@@ -302,7 +302,7 @@ export const requirePublicMemberJsdoc: RuleModule = {
   },
 }
 
-// -- COMMENT-2 -------------------------------------------------------------------------------------
+// -- contexts/code/be/comment/members.yaml ---------------------------------------------------------
 
 /** Every member of an exported enum carries its own doc. */
 export const requireEnumMemberJsdoc: RuleModule = {
@@ -330,7 +330,7 @@ export const requireEnumMemberJsdoc: RuleModule = {
   },
 }
 
-// -- COMMENT-4 -------------------------------------------------------------------------------------
+// -- contexts/code/be/comment/other-language.yaml --------------------------------------------------
 
 /** Source prose is English; there is no exemption marker. */
 export const noNonAsciiSource: RuleModule = {
@@ -424,18 +424,18 @@ const isPureRestatement = (comment: Comment, declaredName: unknown): boolean => 
   return true
 }
 
-/** A doc block that only re-spells the declared name is COMMENT-3's violation wearing COMMENT-1's shape. */
+/** A doc block that only re-spells the declared name is a doc in shape only (contexts/code/shared/comment/export-docblock.yaml). */
 export const noRestatedNameJsdoc: RuleModule = {
   meta: {
     type: "suggestion",
     docs: {
       description:
-        "COMMENT-3, law 7: a doc block that restates the declared name is a COMMENT-3 violation wearing a COMMENT-1 shape, even while the lint gate that checks a doc EXISTS stays green.",
+        "A doc block that restates the declared name is a doc in shape only (contexts/code/shared/comment/export-docblock.yaml), even while the lint gate that checks a doc EXISTS stays green.",
     },
     schema: [],
     messages: {
       restated:
-        "This doc block only re-spells `{{name}}` in words. A name plus a signature already says what it TAKES; the doc has to say what it is FOR, or what choosing it causes, or it is a COMMENT-3 violation wearing a COMMENT-1 shape. Delete the restatement and write the reason instead.",
+        "This doc block only re-spells `{{name}}` in words. A name plus a signature already says what it TAKES; the doc has to say what it is FOR, or what choosing it causes, or it is a doc in shape only (contexts/code/shared/comment/export-docblock.yaml). Delete the restatement and write the reason instead.",
     },
   },
   create(context) {
@@ -486,7 +486,7 @@ export const rules = {
  * one reason is easier to obey, and impossible to satisfy by switching alphabets.
  */
 export const recommended: Recommended = {
-  // The JSDoc rules are style (lib/config.ts STYLE, owner 2026-11-25): reported and counted, never failing a land. no-non-ascii-source stays an error:
+  // The JSDoc rules are style (lib/config.ts STYLE): reported and counted, never failing a land. no-non-ascii-source stays an error:
   // a non-ASCII character in code is a homoglyph or a user string that skipped the catalog, never a matter of form.
   "starci-be/require-export-jsdoc": "warn",
   "starci-be/require-enum-member-jsdoc": "warn",

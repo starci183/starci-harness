@@ -1,0 +1,4 @@
+ask: May the core import an ext?
+answer: No. An ext imports the core's components and tokens, the core entry imports no ext, so an ext's library is an optional peer that only an app
+  using it installs.
+held: [ starci-grammar/ext-boundary, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY ]

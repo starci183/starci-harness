@@ -1,0 +1,12 @@
+ask: What proves a Grammar edit?
+answer: >-
+  A Grammar edit changes content (a component, its CSS, props, a story for a newly rendered state, its truths in `grammar/`), and its proof is the
+  package's `typecheck`, static checks (`check:*`), literal lint and `build` (`npm test` runs exactly those) plus its stories and contract read in review.
+rows:
+  - { when: "a component or stylesheet", then: "holds no hardcoded colour, radius, type size, shadow, motion, opacity or off-scale spacing; it reads a token or a ramp of `src/common/ramps.css` (`eslint.config.ts`, `stylelint.config.ts`)" }
+  - { when: "the DNA measurement", then: "not run locally; on demand (`lane/`)" }
+  - { when: a defect, then: "fixed in the component; the rule changes only if the rule was wrong" }
+  - { when: the bump, then: "only `@starci/grammar`, re-pinned alone" }
+why: Its look is proven by stories and contract read by the reviewer and the owner, never by a picture.
+held: ["`npm test` of the package", "review"]
+paths: ["packages/grammar/**"]

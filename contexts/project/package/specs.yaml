@@ -1,0 +1,5 @@
+ask: "How are the specs of a root package run?"
+answer: >-
+  By the back end's unit run: the managed `be/jest.config.js` names every root package, so a package has no jest config of its own. Its logic is
+  measured at the bar of its coverage tier, all below `src/` but its barrels, its type modules and the slots the project opts out with a reason.
+see: [code/be/test/coverage, lane/lint/own-rules]

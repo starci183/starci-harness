@@ -1,0 +1,5 @@
+ask: What does a new front-end concern add?
+answer: >-
+  One row of `package/stack/fe.yaml` (library, home slots, pattern, forbidden alternatives); a topic of `code/fe` exists only when
+  using the library still leaves a decision.
+held: ["fe-stack-import: R244", "`fe-stack-allowlist`: R288"]

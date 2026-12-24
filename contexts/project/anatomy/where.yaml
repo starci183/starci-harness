@@ -1,0 +1,4 @@
+ask: Where is the tree of an app written down?
+answer: >-
+  In `contexts/hfs/slot/`, one file a slot: path, presence, tier and the finding codes that judge it. `contexts/index/part/hfs.md` lists them;
+  what a code demands is in `contexts/hfs/rule/`.

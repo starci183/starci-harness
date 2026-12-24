@@ -1,0 +1,6 @@
+ask: How are changed dev processes swapped?
+answer: >-
+  By name, and the sync of `dev` does it for those a change reaches. Builds run first while the old copies serve; a failed one ends nothing. A web behind its edge starts beside the old copy, which
+  ends once the edge serves the new one, else the restart fails and the old serves on; another process (only one this environment started) is ended just before its start. Health is
+  probed on loopback and the tunnel; compose, volumes, custody and tunnel stay up.
+held: [STACK_LOCAL_NOT_UP]

@@ -1,0 +1,3 @@
+ask: Does art get an `alt`?
+answer: It is decorative by default (`alt` empty, `aria-hidden`); give a non-empty `alt` only when the art carries a fact the words do not.
+held: [review]

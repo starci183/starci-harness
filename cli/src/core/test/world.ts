@@ -126,7 +126,7 @@ export const reportOf = (lines: readonly WorldLine[]): string => {
  * is the app's own `npm run test:<kind>` (the typecheck of the tests first, then jest on that one project), under a heavy-command slot, so it is
  * the run `npm run test:<kind>` makes, with the switches the verb sets in its environment: a spec file whose inputs are unchanged since its last
  * green run is not run and is reported `cached`; a new, changed or previously red one runs (the inputs and the records are
- * `@starci/jest-preset`'s, contexts/code/be/test.md BE-TEST-17). `--full` ignores the cache and refreshes it; `--spec <path>` runs the named
+ * `@starci/jest-preset`'s, contexts/code/be/test/slots.yaml). `--full` ignores the cache and refreshes it; `--spec <path>` runs the named
  * spec files whatever the cache says; `--workers <n>` overrides the workers the app declares. On request only (R12):
  * no CI workflow, hook or gate row runs these. Red (exit 1) when a spec fails or the typecheck of the tests does.
  */

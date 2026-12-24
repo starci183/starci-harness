@@ -1,0 +1,9 @@
+ask: "What belongs to Editor menus (`CaretMenu` and `SelectionToolbar`) in every family?"
+data:
+  title: Editor menus (`CaretMenu` and `SelectionToolbar`)
+  renderers: [ CaretMenu, SelectionToolbar ]
+  variants:
+    anchor: { chosenBy: "app: it floats at the caret or the selection, or stands in a portal the editor manages" }
+  states: [ closed, open, the toolbar's prompt, loading, empty ]
+  grammarMayChange: [ "the overlay's surface, edge, corner and elevation, through tokens" ]
+see: [ui/use/menu]

@@ -1,5 +1,5 @@
 /*
- * The BORDER step of every tone: the 1px edge of a card that waits on the reader ("card chờ duyệt có viền vàng"), on a `SurfaceCard tone`
+ * The BORDER step of every tone: the 1px edge of a card that waits on the reader, on a `SurfaceCard tone`
  * (one rule, `.starci-core-tone-edge`). HeroUI ships one neutral `--border`; Grammar adds `--<tone>-border`
  * for every tone with one derivation, the tone itself; neutral is the theme border. An app's own value wins.
  */

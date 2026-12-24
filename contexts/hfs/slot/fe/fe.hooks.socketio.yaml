@@ -1,0 +1,18 @@
+ask: What does slot fe.hooks.socketio hold?
+data:
+  order: 1770
+  renders: false
+  profiles: [fe]
+  # Realtime (fe-stack realtime, `code/fe/realtime/push-to-cache`): one socket.io-client singleton per namespace in sockets.ts and one side-effect
+  # component that wires the listeners to redux and SWR.
+  path: "apps/<app>/src/hooks/socketio/"
+  presence: optional
+  tracked: tracked
+  tier: hooks
+  owner: true
+  requires: [index.ts, sockets.ts, SocketIoSideEffects.tsx]
+  allows: [index.ts, sockets.ts, SocketIoSideEffects.tsx, connectionStore.ts, "enums/*.ts", "types/*.ts", "use*.ts"]
+  roles: {entry: index.ts, effects: SocketIoSideEffects.tsx}
+  tests: none
+  budget: {file: 200, barrel: 400}
+  rules: [FE_HOOKS_ARE_HOOKS]

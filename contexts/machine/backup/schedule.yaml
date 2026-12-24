@@ -1,0 +1,5 @@
+ask: When does the backup job run?
+answer: >-
+  Hourly, pulling an app with no good copy since Sunday began (a missed Sunday is caught up; a failed pull retries after six hours). Windows Task
+  Scheduler while the owner is logged in, or a systemd user timer on Linux (`loginctl enable-linger` without a login).
+held: [review]

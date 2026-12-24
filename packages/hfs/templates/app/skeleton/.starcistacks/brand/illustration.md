@@ -1,27 +1,20 @@
 # {{project}} illustration
 
-The concept of the app's AI images (contexts/project/brand.md PROJECT-BRAND-2). The base prompt every image starts with is
-`illustration.yaml` (`basePrompt`, versioned); it is not copied here. Edit both to the app's brand; a change of the base text raises its version.
+How the pictures of {{project}} look and why (contexts/media/brand/base-or-shot.yaml). What the drawing tool reads is [illustration.yaml](illustration.yaml); this page
+says what a field cannot, and copies none of them.
 
-## Look
+## Why it looks like this
 
-- 3D clay or soft-plastic, a white or transparent background, a soft light from the top left.
-- One object plus at most one accent element.
-- Only the brand colours (the tokens of `brand.md`) plus neutral grey and cream.
-- No text, no medical crosses, no faces.
-- Square, 1024 x 1024 px.
+TODO(brand): two or three sentences. Who meets these pictures, what they should feel, and which other product this must never be mistaken for.
 
-## Where an illustration stands
+## The characters
 
-Page-level states only: the first visit, a whole-page empty state, the paywall, the 404 page and the 500 page. Never on a working screen,
-never inside a list or a form. Rendered at 160 px at 1440 and 120 px at 390.
+TODO(brand): who they are, when one appears and when none does. Delete this part when the product has none.
 
 ## References
 
-One to three approved images in `references/` show the concept; a `subject` names the reference it follows. A reference is approved by the owner and tracked.
-TODO(brand): add the reference images once the first one is approved.
+One to three pictures the owner approved, in `references/`. TODO(brand): add the first one once it is approved, and say what is right about it.
 
-## Prompt files
+## Which picture stands where
 
-An image is generated into `statics/illustrations/<area>/<name>.<ext>` with a sibling `<name>.prompt.yaml`: `basePrompt: { version }`, `subject`, `prompt`
-(the base text, then the subject), `model`, `seed`, `ratio`, `aiGenerated: true` and `approvedBy`. The harness check refuses a prompt file made from an old version.
+Each picture is a file of `shots/`, and its `place` says where it stands. Where a page may carry one is the Grammar's choice `illustration.choose.place`.

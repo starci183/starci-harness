@@ -1,0 +1,12 @@
+ask: "Is a rule held by lint or by a test?"
+rows:
+  - { when: "a code pattern, on either side (folder, import, shared primitive)", then: lint or a check }
+  - when: the logic of the front end
+    then: "lint or a project check that runs it on tracked inputs; the front end has no test suite (R97), and what one sees is looked at"
+  - when: "the behaviour of the back end (who may call, what a query returns, a seed, a migration of published data)"
+    then: "a spec: unit, integration, contract or e2e"
+why: >-
+  A guard found in the source does not prove that it runs, and a client that shows the right message for a 403 does not prove that the server
+  refuses.
+held: [review]
+see: [code/shared/test/tested-side, code/be/test/place]

@@ -1,0 +1,10 @@
+ask: How large is an icon?
+rows:
+  - { when: "it is a caret, a \"go\" arrow or the mark of a status in a line of text", then: "1em of that text (`text`)" }
+  - { when: "it stands beside the words of a row, a label, a menu entry, a chip or a labelled button", then: "the `control` size; an `Icon usage=\"control\"` written before the words of a `Text` is laid out as one pair with them" }
+  - { when: "it is alone in an icon button", then: "what `IconButton` draws; the \"...\" of a row is smaller" }
+  - { when: "it is in the round tile that leads a row", then: "the `row` size" }
+  - { when: "it is in the round tile beside a page title or in an empty state", then: "the `head` size" }
+  - { when: "it would stand on a heading or beside meta text", then: "no icon; a heading takes the tile beside it" }
+why: Each size is one the glyph is drawn for, so none is scaled. The numbers are "THE ICON TABLE" of `src/common/ramps.css`.
+held: [starci-grammar/no-icon-size-class]

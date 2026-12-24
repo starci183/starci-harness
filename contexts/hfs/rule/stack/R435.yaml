@@ -1,0 +1,8 @@
+ask: What does STACK_SEED_STANDARD_UNREADABLE require?
+answer: "A seed-standard reaches an app by one path, the bring-up's seed step over the commit `data.sets` pins; no app, whatever its source, scripts, workflows or environment, clones, pulls or fetches a `-seed-standard` repository, declares a content-sync command for one or names one in an environment variable (review holds this convention, no check guesses at the ways around it). That path is the loader of the seed step: after the R434 gate it reads each pin at its commit through `pinRepository` and the git driver (an unreadable pin is STACK_SEED_STANDARD_UNREADABLE, a copy that is no healthy plain standard or fills a store its set does not list is STACK_SEED_STANDARD_SCHEMA), applies it through each store's `adapter.command` over starci/data-entries (a store with none is STACK_SEED_STORE_COMMAND), a dry run through every door first and then an upsert by natural key (a door that fails or refuses a key is STACK_SEED_DOOR_REFUSED), and writes one receipt per standard and commit only once every store applied; a receipt skips the pin, a changed pin is reported DATA_STANDARD_CHANGED and applies only with the set's `force: true`, once per commit; a set with a project `completeness` is left to the project."
+data:
+  code: "STACK_SEED_STANDARD_UNREADABLE"
+  failureCodes: ["STACK_SEED_STANDARD_UNREADABLE", "STACK_SEED_STANDARD_SCHEMA", "STACK_SEED_STORE_COMMAND", "STACK_SEED_DOOR_REFUSED"]
+  enforcers:
+    - {kind: hfs, id: standard-load, at: stack/standard-load.mjs}
+  covers: repo/stack-seed-standard-unreadable

@@ -84,7 +84,7 @@ const normalized = (...parts: readonly string[]): string | undefined => {
 /**
  * The repo paths each service of the `env` compose consumes (`environments.<env>/<stack>.composeFiles` of the declaration, each under `.starcistacks/<env>/<stack>/`):
  *   - a relative bind mount in `volumes` (such as `statics/` on `storage-init` or a compose service's config file);
- *   - a `build` block (`PROJECT-STACKS-11`, a customised service image under `.starcistacks/images/<name>/`).
+ *   - a `build` block (contexts/project/stacks/service-images.yaml, a customised service image under `.starcistacks/images/<name>/`).
  * `read` gives a tracked file of the app by its relative path (`undefined` for a folder or absent file). A change to one of these paths reaches the running
  * stack through `app stack up`, and `only` is true when the path lies outside `be/` and `fe/` so no native process restarts for it.
  */

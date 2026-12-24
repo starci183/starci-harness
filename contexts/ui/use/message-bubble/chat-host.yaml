@@ -1,0 +1,7 @@
+ask: How is a `ChatFrame` mounted on each host?
+rows:
+- {when: in a grid, then: '`Pane content="chat"` holding the one frame, no `footer`, `head`, `surface` or `inset`'}
+- {when: in a drawer, then: '`Drawer bodyInset="none"`, no drawer `footer`'}
+- {when: in a page section, then: a box whose height the page gives}
+held: [stories Navigation & Data/Chat frame, Chat parts, Card keyboard]
+see: [grammar/rule/talk/chat-frame.zones]

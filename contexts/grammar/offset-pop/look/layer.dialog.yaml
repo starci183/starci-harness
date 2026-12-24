@@ -1,0 +1,5 @@
+ask: What does a `Dialog` look like?
+answer: >-
+  A white panel turned by one degree over an ink one turned the other way, the words straight; an `AlertDialog` is the same. `size="full"` is not
+  turned.
+see: [dialog-drawer.choose.role, grammar/offset-pop/why/turn]

@@ -1,0 +1,6 @@
+ask: "Which concept does every app have?"
+answer: >-
+  `conventions.md`: the app's own naming, keys and foreign key names, error classes and how it proves behaviour, the part of the generic rules it
+  narrows, in its own words. The scaffold writes it.
+held: [HFS_CONCEPT_CONVENTIONS_MISSING (R433)]
+see: [code/be/migration/primary-key, code/be/resilience/flow]

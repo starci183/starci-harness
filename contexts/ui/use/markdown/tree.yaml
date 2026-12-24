@@ -1,0 +1,12 @@
+ask: How is a document with directives drawn?
+answer: Parse or prepare a `MarkdownTree` and pass it as `tree` to `@starci/grammar/core/ext/markdown/react`, after `core.css` and `core/ext/markdown.css`. Raw HTML
+  is never drawn and every word comes from `labels`.
+data:
+  lang: tsx
+  code: |
+    import { parse } from "@starci/grammar/core/ext/markdown"
+    import { Markdown } from "@starci/grammar/core/ext/markdown/react"
+
+    const tree = parse(text)
+    return <Markdown tree={tree} labels={{ copy: t("copy"), copied: t("copied") }} />
+held: [review]

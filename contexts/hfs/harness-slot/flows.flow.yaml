@@ -1,0 +1,9 @@
+ask: What does harness slot flows.flow hold?
+data:
+
+  # --- the ways of work: flows/ and hooks/
+  order: 390
+  path: "flows/*.yaml"
+  presence: required
+  holds: "one kind of work a file: when it is taken, what has to be known and where the answer lies, the steps with their commands"
+  rule: harness/cli/reading

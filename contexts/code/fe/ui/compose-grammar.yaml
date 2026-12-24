@@ -1,0 +1,12 @@
+ask: What may an app render?
+answer: >-
+  Only the grammar its `hfs.json` names (`sides.fe.grammar`), driven by published props (a button by `variant`: primary,
+  border or danger; the default control size). No second kit, no CSS-in-JS, no raw form control, heading or image and no
+  local copy of the grammar shell.
+rows:
+  - { when: the grammar lacks a capability or has a defect, then: "it is fixed in the grammar and released before the app uses it; until then the screen records the gap" }
+why: Two apps from one grammar must come out the same; a visual choice left to an app is a fork.
+held: ["grammar-entry: R93", "vendor-primitive-has-named-owner: R93", "no-grammar-shim: R321", "no-native-form-control: R62",
+  "no-raw-structural-element (grammar)", "no-raw-media: R442", "single-commit-per-render: R319", "no-commit-in-collection-item: R319",
+  "control-height: R320", "navbar-control-size: R313-R317", "R318"]
+see: [grammar/token/button-variant]

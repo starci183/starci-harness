@@ -1,0 +1,8 @@
+ask: Where do the commands of a cli app live?
+rows:
+  - { when: "the ops cli", then: "`src/features/cli/`: `index.ts` exporting `CliModule`, and `cli.module.ts`" }
+  - { when: "a client cli", then: "`src/features/client-cli/<app>/`: `index.ts` exporting `<App>Module`, and `<app>.module.ts`" }
+  - { when: "a group", then: "`<group>/<group>.cli.ts` (`@Command` with `subCommands`, its `run` shows help) and `<group>/<group>.module.ts` with definition and options, imported as `<Group>Module.register({})`" }
+  - { when: "a sub-command", then: "`<group>/subs/<name>.cli.ts`, a `@SubCommand` extending `CommandRunner`, one per file, its `.cli.spec.ts` beside it" }
+why: The command line `<bin> <group> <command>` maps to one file path, and a root per app keeps one audience's commands out of the other's build.
+held: [R149, R295, R45]

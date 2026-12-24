@@ -71,7 +71,7 @@ const add = async (scope: ReturnType<typeof scopeOf>, service: BuildkitService, 
         const calls = ghSecretSetCalls(repo, { [BUILDER_SECRETS.key]: key.privateKey, [BUILDER_SECRETS.host]: builderHostValue(scope.server), [BUILDER_SECRETS.knownHosts]: knownHosts })
         const gh = await runGh(calls, "actions-secret")
         const failed = gh.some((outcome) => outcome.outcome === "failed")
-        return planResult(plan, [...outcomes, ...gh], failed ? [`  the server holds the new key but ${repo} lacks its secrets: run build-key add again (it replaces the key)`] : [`  next: declare ci.imageBuilder: remote in ${repo}'s .starcistacks/application-stacks.yaml and run \`starci app sync\``])
+        return planResult(plan, [...outcomes, ...gh], failed ? [`  the server holds the new key but ${repo} lacks its secrets: run build-key add again (it replaces the key)`] : [`  next: declare ci.imageBuilder: remote in ${repo}'s .starcistacks/application-stacks.yaml ; \`starci app check\` then shows the lines its workflows need`])
     })
 }
 
@@ -114,7 +114,7 @@ export const vpsBuildKeyVerb = defineVerb({
     run: async (context, flags): Promise<VerbResult<VpsData>> => {
         const action = requireAction(flags.action, ["add", "list", "remove"], "build-key")
         const scope = scopeOf(flags.id)
-        const service = loadBuildkit(scope.opsDir)
+        const service = loadBuildkit(scope.infraDir)
         if (action === "list") return list(scope, service)
         if (flags.repo === undefined) throw new Refusal("BUILDKIT_REPO_INVALID", `build-key ${action} needs --repo <owner>/<name>`)
         buildKeyComment(flags.repo)

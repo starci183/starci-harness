@@ -1,0 +1,5 @@
+ask: In which order does a component start?
+answer: >-
+  Materialize custody, parse and validate configuration (`code/be/config/env`, `code/be/config/capability`), migrate under authority with a receipt (`code/be/migration/apply`), start
+  listeners and workers, open readiness (`code/be/api-auth/health`), verify a named journey. Readiness never stands in for the receipt or the journey.
+held: [review]

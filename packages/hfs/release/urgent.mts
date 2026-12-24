@@ -17,7 +17,7 @@ import { URGENT_RULING, URGENT_SCHEMA, greenRow, parseUrgentTrailers, recordRow,
 
 /**
  * The fast local checks of an urgent release, by gate name, in the order they run: what can break production, the types and the build.
- * App check, lint and the tests wait for the back-fill (`release gate --backfill`).
+ * App check, lint and the tests wait for the back-fill (`check --release --backfill`).
  */
 export const URGENT_CHECKS = Object.freeze(['typecheck', 'build', 'build-be', 'build-fe']);
 const REASON_MAX = 500;
@@ -35,7 +35,7 @@ function reasonOf(value: unknown): string {
 interface UrgentCheck { name: string; gate: Gate | null; note: string | null }
 
 function urgentGates(config: ReleaseConfig, off: ReadonlyMap<string, string>): UrgentCheck[] {
-  // A check whose gate the app declares off (PROJECT-LINT-4: `types`) is not run; the build checks always are.
+  // A check whose gate the app declares off (contexts/lane/lint/gates-that-stay.yaml: `types`) is not run; the build checks always are.
   const declared = URGENT_CHECKS.filter((name) => !off.has(name)).map((name) => config.gates.find((gate) => gate.name === name)).filter((gate): gate is Gate => Boolean(gate));
   if (declared.length === 0) throw refusal('RELEASE_URGENT_NO_CHECKS', `the release gates declare none of ${URGENT_CHECKS.join(', ')}: an urgent release still runs its fast local checks`);
   return declared.map((gate) => ({ name: gate.name, gate, note: null }));

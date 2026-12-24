@@ -1,0 +1,10 @@
+ask: "What does `isRailSticky` do beside the main column?"
+answer: "A rail with `isRailSticky` sticks beside the main column."
+data:
+  role: sticky-aside-and-anchor-nav
+  measure:
+    kind: style
+    context: { widths: [ 1920 ] }
+    select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"] > .starci-core-rail-region'
+    checks: [ { metric: position, op: "=", value: sticky } ]
+  owner: grammar/rule/frame/rail.sticky

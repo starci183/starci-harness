@@ -1,0 +1,4 @@
+ask: What does a pressable avatar become?
+answer: "`onPress` puts it in a round target of the control size, named once, whatever the avatar's own size. `PlainPressable` gives an app's own
+  content the same target."
+see: [ grammar/token/size ]

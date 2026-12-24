@@ -7,14 +7,15 @@ import { Badge } from "../Badge/index.js"
 import { Icon, type IconSource } from "../Icon/index.js"
 import { OverlayCountContext } from "../../overlayCountContext.js"
 import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
+import { HeroXMark } from "../Icon/heroicons.js"
 import { BUTTON_VENDOR_VARIANT, type ButtonVariant } from "../Button/index.js"
-import { DismissGlyph } from "./dismissGlyph.js"
 import type { NoChildren } from "../../tier.js"
+import { useStanding } from "../../standingContext.js"
 
 /**
- * The plate an icon-only action wears is one of the Button's four looks (owner, 2026-11-22; `link` 2026-12-02 "icon as link"), from `variant`:
+ * The plate an icon-only action wears is one of the Button's four looks (`link` 2026-12-02 "icon as link"), from `variant`:
  * `border` (the default) the outline plate, for an icon action that stands as a control (a close, a glyph action beside a card title, a toolbar);
- * `link` is the GHOST icon button (0.64.51, owner "icon as link"; the vendor ghost, repainted): it paints nothing in any state (clear at rest, no ring, no hover ground, dimmed on hover, accent when `isActive`), only in a tight spot (a row's "...", an explorer head's upload, attach in a composer). There is no `ghost` value: the owner's rule "a row's more is a ghost icon button, never a bordered circle" is `variant="link"`, which `RowMore` and a `ListRow` or `Section kind="list"` row `menu` already use;
+ * `link` is the GHOST icon button (0.64.51; the vendor ghost, repainted): it paints nothing in any state (clear at rest, no ring, no hover ground, dimmed on hover, accent when `isActive`), only in a tight spot (a row's "...", an explorer head's upload, attach in a composer). There is no `ghost` value: the owner's rule "a row's more is a ghost icon button, never a bordered circle" is `variant="link"`, which `RowMore` and a `ListRow` or `Section kind="list"` row `menu` already use;
  * `primary` the solid accent plate (one per view); `danger` the destructive one. With neither `source` nor `glyph` it draws the close glyph.
  */
 type IconButtonGlyph =
@@ -35,10 +36,10 @@ export type IconButtonProps = NoChildren & {
     /** The look: `border` (default), `link`, `primary` or `danger`, as on `Button`. */
     readonly variant?: ButtonVariant
     /**
-     * `md` (default) is the one control size, 40, wherever the button stands (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE); `lg` (48) is the landing
-     * hero step. `sm` is DEPRECATED, kept so no app breaks: it renders exactly as `md`. Drop it from the call site.
+     * `md` (default) is the one control size, 40, wherever the button stands (0.64.49, contexts/grammar/token/size.yaml); `lg` (48) is the landing
+     * hero step.
      */
-    readonly size?: "sm" | "md" | "lg"
+    readonly size?: "md" | "lg"
     /** Lifts the button with the overlay elevation, for an action floating over content (it owns no position). */
     readonly isFloating?: boolean
     readonly isActive?: boolean
@@ -88,7 +89,7 @@ export const iconButtonBadgeText = (badge: number | string | undefined, max = 99
  */
 const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base()
 
-/** Circular glyph-only action with a mandatory accessible name (A11Y-2). */
+/** Circular glyph-only action with a mandatory accessible name (contexts/ui/judge/accessibility/icon-name.yaml). */
 const IconButtonInner = (props: IconButtonProps) => (props.isLoading === true ? <HiddenSkeleton><IconButtonFace {...props} /></HiddenSkeleton> : <IconButtonFace {...props} />)
 
 const IconButtonFace = ({
@@ -96,7 +97,7 @@ const IconButtonFace = ({
     glyph: givenGlyph,
     label,
     variant: look = "border",
-    size: givenSize = "md",
+    size = "md",
     isFloating = false,
     isActive = false,
     isDisabled = false,
@@ -114,10 +115,13 @@ const IconButtonFace = ({
     const partClass = part === "row-more" ? "starci-core-row-more" : part === "field-action" ? "starci-core-field-action" : undefined
     const hostGround = useGroundContext()
     const hostGroundAttr = hostGround?.kind === "band" ? { "data-grammar-host-ground": "band" } : {}
+    const { isOnFill, isFillRefused } = useStanding()
+    const standingAttrs = {
+        ...(isOnFill === true && isFillRefused !== true ? { "data-grammar-on-fill": "true" } : {}),
+        ...(hostGround?.kind === "alert" ? { "data-grammar-in-alert": "true" } : {}),
+    }
     const variant = BUTTON_VENDOR_VARIANT[look]
-    // The deprecated `sm` is the one control size (0.64.49): no icon button draws under 40.
-    const size = givenSize === "sm" ? "md" : givenSize
-    const source = givenSource ?? (givenGlyph === undefined ? DismissGlyph : glyphSource(givenGlyph))
+    const source = givenSource ?? (givenGlyph === undefined ? HeroXMark : glyphSource(givenGlyph))
     const badgeText = isLoading ? null : iconButtonBadgeText(badge, badgeMax)
     const unavailable = isDisabled || isPending || isLoading
     const glyph = isLoading ? null : isPending ? <HeroSpinner size="sm" color="current" aria-hidden="true" /> : <Icon source={source} usage="control" />
@@ -126,10 +130,10 @@ const IconButtonFace = ({
             <HeroLink
                 data-tier="leaf"
                 data-component="IconButton"
-                data-contract="A11Y-2"
                 data-active={isActive ? "true" : "false"}
                 data-variant={look}
                 {...hostGroundAttr}
+                {...standingAttrs}
                 data-size={size}
                 data-floating={isFloating ? "true" : "false"}
                 data-loading={isLoading ? "true" : "false"}
@@ -144,7 +148,7 @@ const IconButtonFace = ({
                 {...(unavailable ? {} : { href })}
             >
                 {glyph}
-                {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden className="starci-core-icon-button-badge" data-contract="TONE-2"><Badge kind="count" tone="accent">{badgeText}</Badge></span></OverlayCountContext.Provider>}
+                {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden className="starci-core-icon-button-badge"><Badge kind="count" tone="accent">{badgeText}</Badge></span></OverlayCountContext.Provider>}
             </HeroLink>
         )
     }
@@ -152,10 +156,10 @@ const IconButtonFace = ({
     <HeroButton
         data-tier="leaf"
         data-component="IconButton"
-        data-contract="A11Y-2"
         data-active={isActive ? "true" : "false"}
         data-variant={look}
         {...hostGroundAttr}
+                {...standingAttrs}
         data-size={size}
         data-floating={isFloating ? "true" : "false"}
         data-loading={isLoading ? "true" : "false"}
@@ -175,10 +179,10 @@ const IconButtonFace = ({
         {...(unavailable || onPress === undefined ? {} : { onPress })}
     >
         {glyph}
-        {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden className="starci-core-icon-button-badge" data-contract="TONE-2"><Badge kind="count" tone="accent">{badgeText}</Badge></span></OverlayCountContext.Provider>}
+        {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden className="starci-core-icon-button-badge"><Badge kind="count" tone="accent">{badgeText}</Badge></span></OverlayCountContext.Provider>}
     </HeroButton>
     )
 }
 
-/** Circular glyph-only action with a mandatory accessible name (A11Y-2). */
+/** Circular glyph-only action with a mandatory accessible name (contexts/ui/judge/accessibility/icon-name.yaml). */
 export const IconButton = withRegionInert(IconButtonInner)

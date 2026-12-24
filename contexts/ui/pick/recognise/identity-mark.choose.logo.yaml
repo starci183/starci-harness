@@ -1,0 +1,72 @@
+ask: How is a product or service shown with its logo?
+look: [where the name stands, is its real logo known, how many logos stand together]
+rows:
+  - row: sentence
+    when: the name stands inside a running sentence
+    use: none
+    how: the name as plain words, however well known the product is
+    not: { Avatar: "a mark in the middle of a sentence breaks the line" }
+  - row: unknown
+    when: no real logo of it is known, neither in the Grammar nor as the owner's own file
+    use: none
+    how: "the name alone; never a drawn, traced or generated logo. Only the account of a channel keeps a mark without it: `ui/use/identity-mark/channel-marks`"
+    not: { Avatar: "with no `src` it falls to initials, which read as a person" }
+  - row: option
+    when: the product is an answer the reader picks (a tool, a provider, a channel), not a view they switch to
+    use: RadioGroup
+    how: "`logo` by name for `google`, `github`, `claude`, `openai`, `messenger`, `zalo`; any other by its constant: `logo: redisLogo`. `Select` options take it too"
+    not: { Avatar: "`logo` is data the option draws; a node in the label loses its size and its place" }
+    see: select.choose.role
+    story: forms-option-logos--registry
+    check: "type: `LogoSource`, a closed set; `ComboBox` and `CheckboxGroup` options take no `logo`"
+  - row: sign-in
+    when: a button that signs in with an identity provider
+    use: SocialSignIn
+    how: "ids `google` and `github` bring their logo; any other id draws its label alone"
+    not: { Button: "built by hand it loses the pending state" }
+    story: controls-social-sign-in-0-64-30--block
+  - row: node
+    when: a node or a group of a diagram that is a named technology
+    use: MermaidDiagram
+    how: "`R@{ icon: \"redis\" }` in the source; something with no logo is `database` or `service`"
+    not: { Avatar: "a node draws its own logo" }
+    story: content-lesson-diagrams-0-55-1--tech-logos
+  - row: channel
+    when: a person's avatar must also say which channel they write from
+    use: Avatar
+    how: "`channel=\"zalo\"` puts the logo on the avatar's corner; `channelLabel` names it"
+    not: { AvatarGroup: "person and channel would read as two members" }
+    story: navigation-data-chat-avatars--customer-channel-badge
+  - row: share
+    when: the reader sends a link to one of several services
+    use: ShareTargets
+    how: "the app passes each target's `logo` itself; a command (\"Khác\") or an unknown service takes a `source` glyph"
+    not: { AvatarGroup: "its members are read, not pressed" }
+    story: controls-share-targets-0-64-125--links-and-a-command
+    check: "type: each target has `logo` or `source`"
+  - row: strip
+    when: a marketing strip of partner or customer logos with no start and no end
+    use: Marquee
+    how: "give it its `label`; enough logos to fill the width once"
+    not: { AvatarGroup: "it hides the rest behind +N, and here all of them are the point" }
+    see: motion.choose.piece
+    story: marketing-motion--marquee-logos
+  - row: several
+    when: several logos stand together as one mark, with no name printed beside each
+    use: AvatarGroup
+    how: "`kind: \"logo\"` items with their `src`; the ones that do not fit become +N (`max`)"
+    not: { Avatar: "avatars placed one by one have no count and no list of names" }
+    story: navigation-data--channel-logos
+  - row: tile
+    when: the product is one tile of a card grid (a tool, an integration, an app)
+    use: SurfaceCard
+    how: "`kind=\"tile\"` with `mark: { logo: { src, alt: \"\" } }`, its name beside it"
+    not: { IconTile: "a glyph on a plate hides whose product it is" }
+    story: surfaces-media-tiles--provider-status-tiles
+    check: "type: a tile's `mark` is one of `logo`, `icon`, `avatar`"
+  - row: one
+    when: the product or channel is the name of one row, one table cell, one card head or one page title
+    use: Avatar
+    how: "`kind=\"logo\"` with its `src`, before the name: a row's `leading: { avatar }`, a page header's `mark`, in a table cell beside the name"
+    not: { BrandMark: "an option or a sign-in button draws it, it is never placed by hand", IconTile: "a logo takes no plate" }
+    story: frames-cards-lists-and-marks-0-64-33--plain-logos

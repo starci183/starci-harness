@@ -1,0 +1,8 @@
+ask: What does a documentation site hold for its stack?
+rows:
+  - { when: "`nextra` (Nextra 4 on Next.js)", then: "declares `next`, `nextra`, `nextra-theme-docs`, never `@docusaurus/core`; tracks `package.json`, `package-lock.json`, `next.config.mjs`, `app/layout.*` (or `app/[lang]/layout.*`); pages in `content/vi/` and `content/en/`; `.next/`, `out/`, `public/_pagefind/` untracked" }
+  - { when: "`docusaurus` (Docusaurus 3)", then: "declares `@docusaurus/core`, never `nextra` or `nextra-theme-docs`; tracks `package.json`, `package-lock.json`, `docusaurus.config.*`; pages in `docs/` and `i18n/en/docusaurus-plugin-content-docs/current/`; `build/`, `.docusaurus/` untracked" }
+  - { when: "a package of the wrong stack, or one of its own missing", then: "`HFS_DOCS_SITE_STACK`" }
+  - { when: "a required file is missing, or a page folder holds nothing for a locale", then: "`HFS_DOCS_SITE_FILE_MISSING`" }
+held: [R452]
+paths: ["<app>/docs/**"]

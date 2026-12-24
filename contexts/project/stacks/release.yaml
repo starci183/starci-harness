@@ -1,0 +1,6 @@
+ask: What is a vps release made of?
+answer: >-
+  An immutable record under a release tag equal to the package version: the rendered stack, source digest, image digests per architecture, non-secret
+  config digest, versioned secret names, migration and backup plans and the previous accepted release. Images are built and proved before the deploy,
+  which never builds.
+held: [R267, R271]

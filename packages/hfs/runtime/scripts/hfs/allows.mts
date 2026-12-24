@@ -25,7 +25,7 @@ export interface AllowsResult {
 }
 
 /**
- * What a slot's `requires`, `allows` and `forbids` entries (knowledge/hfs/slots.yaml) say about a file, read through the
+ * What a slot's `requires`, `allows` and `forbids` entries (contexts/hfs/slot) say about a file, read through the
  * resolver of scripts/hfs/slots.mts. The machine checks that judge "this folder holds only what its slot allows"
  * (feature-shape, fe-slot-allows) and the front-end lint rules (through `hfs.allows(file)` of scripts/hfs/view.mts) read it here so no check keeps a path list.
  *

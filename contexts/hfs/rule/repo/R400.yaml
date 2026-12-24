@@ -1,0 +1,8 @@
+ask: What does HFS_DATA_IN_CODE require?
+answer: "Data lives in git only in a seed copy repository, `<name>-seed-standard` (plain, pinned by commit, read once by the bring-up) or `<name>-seed-backup-<label>` (one unit, always sealed, read only by an explicit sync): a copy repository has no hfs.json and a root manifest.json of schema `starci/data-manifest` whose purpose agrees with its format name; a code project tracks no copy document (a data manifest, the data/ blobs/ index/ tree next to one, a sops binary-mode envelope: HFS_DATA_IN_CODE) and never depends on a copy repository (package dependency, workspace, submodule, tsconfig path); the commit hook refuses in a copy repository an unsealed backup file, a sealed file in a standard, a manifest that disagrees with the tracked data files or its format name, a data file over 4 MiB and a snapshot over 500 MiB, which needs the s3 driver."
+data:
+  code: "HFS_DATA_IN_CODE"
+  failureCodes: ["HFS_DATA_IN_CODE", "HFS_DATA_COPY_INVALID"]
+  enforcers:
+    - {kind: hfs, id: data-copies, at: runtime/scripts/hfs/rules/data-copies.mjs}
+  covers: repo/hfs-data-in-code

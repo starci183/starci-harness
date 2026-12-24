@@ -8,7 +8,7 @@ import { join } from "node:path"
 import test from "node:test"
 import type { WorkspacePackage } from "../../shared/workspace.js"
 import { compareVersions, copyPins, movedPins, pinnedManifest } from "./publish-pins.js"
-import { pinRows } from "./publish-local.js"
+import { pinRows } from "../../command/npm/publish-local.js"
 
 const CLI = { name: "starci-harness", version: "1.1.0-alpha.194", dependencies: { "@starci/hfs": "6.17.7", "@starci/seed": "0.3.0", zod: "4.6.7" } }
 const CANON = { name: "@starci/eslint-canon-fe", version: "9.22.0", peerDependencies: { "@starci/hfs": "~6.17.0" }, devDependencies: { "@starci/hfs": "file:../hfs" } }
@@ -47,10 +47,10 @@ void test("the copy moves exact pins only for a release, ranges too for a dev bu
 const pkgAt = (root: string, dir: string, manifest: { readonly name: string; readonly version: string }): WorkspacePackage => {
     mkdirSync(join(root, dir), { recursive: true })
     writeFileSync(join(root, dir, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`)
-    return { dir: join(root, dir), relativeDir: dir, name: manifest.name, version: manifest.version, private: false, scripts: {}, requires: {}, peers: {}, fileDependencies: [], dependsOn: [], entries: [], hasTsconfig: false, hasEslintConfig: false, workspaceRoot: false }
+    return { dir: join(root, dir), relativeDir: dir, name: manifest.name, version: manifest.version, private: false, scripts: {}, requires: {}, peers: {}, fileDependencies: [], builtFrom: [], dependsOn: [], entries: [], hasTsconfig: false, hasEslintConfig: false, workspaceRoot: false }
 }
 
-void test("deps publish-local plans the train-194 batch with the CLI pinning the hfs it publishes, and the CLI alone pinning the hfs the registry already serves", async () => {
+void test("starci npm publish-local plans the train-194 batch with the CLI pinning the hfs it publishes, and the CLI alone pinning the hfs the registry already serves", async () => {
     const root = mkdtempSync(join(tmpdir(), "starci-publish-pins-"))
     try {
         const cli = pkgAt(root, "cli", CLI)

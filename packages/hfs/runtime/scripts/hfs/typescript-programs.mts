@@ -3,6 +3,7 @@ import path from 'node:path';
 import type * as TypeScript from 'typescript';
 import { byCodeUnit } from '../lib/list.mjs';
 import { withoutBuildArtifacts } from './program-artifacts.mjs';
+import { slash } from '../lib/path-key.mjs';
 
 // One TypeScript program per (compiler, root names, compiler options, project references) inside a program run, and
 // one value per (kind, compiler, input) for what callers derive from those programs (the architecture context).
@@ -89,7 +90,7 @@ export type ProjectRead =
 
 /** Read and expand a tsconfig with the caller's TypeScript compiler and optional tracked file reader. */
 export function readTypeScriptProject(ts: TsApi, configFile: string, readFile: (file: string) => string | undefined = ts.sys.readFile): ProjectRead {
-  const read = ts.readConfigFile(configFile, readFile);
+  const read = ts.readConfigFile(slash(configFile), readFile);
   if (read.error) return { read: read as typeof read & { error: TypeScript.Diagnostic }, parsed: null };
   const host = readFile === ts.sys.readFile ? ts.sys : { ...ts.sys, readFile };
   const parsed = ts.parseJsonConfigFileContent(read.config, host, path.dirname(configFile), undefined, configFile);

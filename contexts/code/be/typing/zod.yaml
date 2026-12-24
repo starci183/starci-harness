@@ -1,0 +1,14 @@
+ask: When and where is zod used?
+answer: When the shape is deep, such as the output of a model, the arguments of a tool or an envelope; a flat payload may have a guard. The reader
+  calls `safeParse` and turns a failure into the error of its owner.
+rows:
+  - when: in an app
+    then: only in `<name>.schema.ts` of a domain, platform or integration owner, a file with nothing but zod values and their types; never in a feature, a
+      door or `dto/`
+  - { when: in a root package `packages/<name>/`, then: in any file }
+  - when: a string, an array, a record, a map
+    then: bounded; a record by a refinement on its number of entries, or by closed keys `z.record(z.enum([...]), value)`, the only form a nivoos package
+      may use
+  - { when: "`z.any()`, `z.unknown()`, `z.json()`", then: never }
+why: One schema is reader and type at once, and a collection without a bound can bring the service down.
+held: [ "schema-place: R304", "schema-file-values-only: R304", "schema-bounded: R305" ]

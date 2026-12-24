@@ -44,7 +44,7 @@ export type ColorPickerProps = NoChildren & FieldControlProps & {
     readonly openLabel?: string
     /** The accessible name of the preset list. Defaults to the open label. */
     readonly presetsLabel?: string
-    /** Unresolved (knowledge STATE-8): the ready anatomy as geometry, inert and `aria-busy`, label and description kept. */
+    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes. */
     readonly isLoading?: boolean
 }
 
@@ -61,8 +61,8 @@ const toHex = (color: Color): string => parseBrandHex(color.toString("hex")) ?? 
  */
 
 /**
- * A colour typed as hex or picked (0.64.56, owner 2026-12-03: "màu chính dùng input color của heroui nữa nhé thích màu gì thì màu").
- * ONE 40 field (DNA-COMMON-ONE-CONTROL-SIZE): the current colour as a swatch button at its start and the hex as editable text. The swatch
+ * A colour typed as hex or picked (0.64.56).
+ * ONE 40 field (contexts/grammar/token/size.yaml): the current colour as a swatch button at its start and the hex as editable text. The swatch
  * opens a popover with HeroUI's colour area (saturation and brightness), its hue slider and the app's presets. Built on HeroUI v3's
  * `ColorPicker`, `ColorField`, `ColorArea`, `ColorSlider`, `ColorSwatch` and `ColorSwatchPicker`: the vendor owns parsing, keyboard
  * stepping on the area and the slider, the localized channel names and the dialog's focus trap and return.
@@ -98,7 +98,6 @@ const ColorPickerControl = ({
             <HeroColorField
                 data-tier="branch"
                 data-component="ColorPicker"
-                data-contract="A11Y-1 FEEDBACK-1 STATE-1"
                 className="starci-core-field starci-core-color-field"
                 fullWidth
                 {...vendorFieldProps(field)}
@@ -121,7 +120,7 @@ const ColorPickerControl = ({
                 <FieldDescription>{field.description}</FieldDescription>
                 <FieldErrorText>{field.errorMessage}</FieldErrorText>
             </HeroColorField>
-            <HeroColorPicker.Popover className="starci-core-color-popover" data-grammar-popover="ColorPicker" data-contract="LAYOUT-4 FOCUS-3" {...portalProps}>
+            <HeroColorPicker.Popover className="starci-core-color-popover" data-grammar-popover="ColorPicker" {...portalProps}>
                 <HeroColorArea className="starci-core-color-area" colorSpace="hsb" xChannel="saturation" yChannel="brightness">
                     <HeroColorArea.Thumb />
                 </HeroColorArea>
@@ -148,8 +147,8 @@ const ColorPickerControl = ({
 }
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope` (inert,
- * `aria-busy`, the control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const ColorPickerRegion = ({ isLoading = false, ...props }: ColorPickerProps) => isLoading
     ? <FieldSkeletonScope component="ColorPicker" field={props} control={{ kind: "field" }} />

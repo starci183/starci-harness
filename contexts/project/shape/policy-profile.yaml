@@ -1,0 +1,6 @@
+ask: "Which policy profile does a repository run under when it names none?"
+answer: >-
+  The default of its kind, so a repository that is one side alone declares `"policy": "be"` or `"policy": "fe"`. The key is `policy`; another
+  spelling is not read, and no check refuses it. The profile decides whether the tree may track sealed envelopes.
+held: [review]
+see: [lane/lint]

@@ -1,0 +1,7 @@
+ask: What does harness slot charts.config hold?
+data:
+  order: 340
+  path: "charts/{charts.json,ct.yaml}"
+  presence: optional
+  holds: the record of every published chart version by digest, and the chart-testing settings charts.yml lints with
+  rule: charts/README.md

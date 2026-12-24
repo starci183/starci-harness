@@ -1,0 +1,10 @@
+ask: What if some rows of a group can be opened or changed and others not?
+rows:
+  - when: the order of the rows carries meaning (lessons, steps, a time line)
+    then: "one group in that order, on one ground for all its rows, and the groups beside it in the same list on the same ground, also one in which nothing opens yet. A row that
+      does not open yet says so in words (its `meta` or a `Badge`, \"Sắp có\") and has no `href` and no `onPress`, so it shows no pointer"
+  - when: any other group
+    then: "two groups: what is only read stands above, on the ground; what can be changed stands below, in one surface"
+why: A lesson moved out of its place, or onto another ground, no longer says what comes after what.
+held: [review]
+see: [ui/structure/surface/bare-or-surface]

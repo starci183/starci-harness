@@ -40,6 +40,11 @@
         align-items: flex-start;
     }
 
+    /* A stage that is only its name stands level with its number. */
+    .starci-core-step-sequence[data-grammar-orientation="vertical"] .starci-core-step-sequence-item:not(:has(.starci-core-step-sequence-title ~ *)) {
+        align-items: center;
+    }
+
     .starci-core-step-sequence-head {
         display: flex;
         align-items: center;
@@ -87,15 +92,16 @@
     }
 
     .starci-core-step-sequence-fact {
-        display: flex;
+        display: grid;
         min-width: 0;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: var(--grammar-identity-gap) var(--grammar-inline-gap);
+        /* The cards of one sequence read one way: a long value wraps in its own column, it never drops under the label in one card alone. */
+        grid-template-columns: fit-content(40%) minmax(0, 1fr);
+        gap: var(--grammar-inline-gap);
     }
 
     .starci-core-step-sequence-fact-value {
         margin: 0;
+        text-align: end;
     }
 
     .starci-core-step-sequence-cycle {
@@ -164,7 +170,7 @@
         border-radius: var(--grammar-radius-surface) !important;
         background: var(--surface) !important;
     }
-    /* Numbered steps down the page are only read, so they stand on the ground (LAYOUT-8) with a hairline between them; a lit step keeps its box. */
+    /* Numbered steps down the page are only read, so they stand on the ground (contexts/ui/structure/surface/bare-or-surface.yaml) with a hairline between them; a lit step keeps its box. */
     .starci-core-step-sequence[data-grammar-step-relation="ordered"][data-grammar-orientation="vertical"] .starci-core-step-sequence-item:not([data-grammar-step-focal], [data-grammar-step-current]) {
         padding: var(--grammar-row-gap) 0 !important;
         border-width: 0 !important;

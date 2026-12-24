@@ -1,0 +1,8 @@
+ask: What looks like a fault and is meant?
+answer: A notice alone in the middle of its place, a failed read that looks like an empty one, no art inside a working page, a closed picker for more names than the
+  eye takes in, a product named in a running sentence without its logo, and empty ground under a short page.
+see:
+- ui/pick/state/empty-state.choose.cause
+- ui/pick/recognise/illustration.choose.place
+- ui/pick/choose/select.choose.role
+- ui/pick/recognise/identity-mark.choose.logo

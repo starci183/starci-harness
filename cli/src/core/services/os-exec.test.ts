@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, 
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { osExecVerb } from "../os/exec.js"
+import { hostExecVerb } from "../os/exec.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import type { VerbContext } from "../../shared/verb.js"
 import {
@@ -25,6 +25,7 @@ const stubContext = (cwd: string, progressLines: string[] = []): VerbContext => 
     progress: (line) => {
         progressLines.push(line)
     },
+    call: () => () => Promise.reject(new Error("this spec calls no command")),
 })
 
 void test("resolveRuntime selects direct command and argv strictly by lowercase extension", () => {
@@ -55,11 +56,11 @@ void test("resolveRuntime selects direct command and argv strictly by lowercase 
     })
     assert.throws(
         () => resolveRuntime("/tmp/a.bat"),
-        (error: unknown) => error instanceof Refusal && error.code === "OS_EXEC_RUNTIME_UNSUPPORTED",
+        (error: unknown) => error instanceof Refusal && error.code === "HOST_EXEC_RUNTIME_UNSUPPORTED",
     )
     assert.throws(
         () => resolveRuntime("/tmp/noext"),
-        (error: unknown) => error instanceof Refusal && error.code === "OS_EXEC_RUNTIME_UNSUPPORTED",
+        (error: unknown) => error instanceof Refusal && error.code === "HOST_EXEC_RUNTIME_UNSUPPORTED",
     )
 })
 
@@ -77,11 +78,11 @@ void test("parseTimeoutSeconds and parseStdinEnv validate inputs strictly", () =
     assert.throws(() => parseStdinEnv("DUP,DUP", "a\nb\n"), UsageError)
     assert.throws(
         () => parseStdinEnv("A,B", "only-one\n"),
-        (error: unknown) => error instanceof Refusal && error.code === "OS_EXEC_STDIN_LINES",
+        (error: unknown) => error instanceof Refusal && error.code === "HOST_EXEC_STDIN_LINES",
     )
     assert.throws(
         () => parseStdinEnv("A,B", "first\n\n"),
-        (error: unknown) => error instanceof Refusal && error.code === "OS_EXEC_STDIN_EMPTY",
+        (error: unknown) => error instanceof Refusal && error.code === "HOST_EXEC_STDIN_EMPTY",
     )
 })
 
@@ -99,25 +100,25 @@ void test("prepareOsExec validates script existence, size, cwd, and install guar
     try {
         assert.throws(
             () => prepareOsExec({ script: join(root, "missing.mjs"), cwd: root }),
-            (error: unknown) => error instanceof Refusal && error.code === "OS_EXEC_SCRIPT_MISSING",
+            (error: unknown) => error instanceof Refusal && error.code === "HOST_EXEC_SCRIPT_MISSING",
         )
         const emptyFile = join(root, "empty.mjs")
         writeFileSync(emptyFile, "")
         assert.throws(
             () => prepareOsExec({ script: emptyFile, cwd: root }),
-            (error: unknown) => error instanceof Refusal && error.code === "OS_EXEC_SCRIPT_INVALID",
+            (error: unknown) => error instanceof Refusal && error.code === "HOST_EXEC_SCRIPT_INVALID",
         )
         const hugeFile = join(root, "huge.mjs")
         writeFileSync(hugeFile, "a".repeat(MAX_SCRIPT_BYTES + 1))
         assert.throws(
             () => prepareOsExec({ script: hugeFile, cwd: root }),
-            (error: unknown) => error instanceof Refusal && error.code === "OS_EXEC_SCRIPT_INVALID",
+            (error: unknown) => error instanceof Refusal && error.code === "HOST_EXEC_SCRIPT_INVALID",
         )
         const okFile = join(root, "ok.mjs")
         writeFileSync(okFile, "process.stdout.write('ok\\n')\n")
         assert.throws(
             () => prepareOsExec({ script: okFile, cwd: join(root, "no-such-dir") }),
-            (error: unknown) => error instanceof Refusal && error.code === "OS_EXEC_CWD_MISSING",
+            (error: unknown) => error instanceof Refusal && error.code === "HOST_EXEC_CWD_MISSING",
         )
 
         // Install guard refusal on a directory whose node_modules is a junction/symlink.
@@ -130,7 +131,7 @@ void test("prepareOsExec validates script existence, size, cwd, and install guar
         writeFileSync(guardedScript, "# comment: npm ci\necho start\nnpm ci\n")
         assert.throws(
             () => prepareOsExec({ script: guardedScript, cwd: work }),
-            (error: unknown) => error instanceof Refusal && error.code === "OS_EXEC_GUARD_DENIED",
+            (error: unknown) => error instanceof Refusal && error.code === "HOST_EXEC_GUARD_DENIED",
         )
         const commentOnly = join(root, "comment.sh")
         writeFileSync(commentOnly, "# npm ci\necho safe\n")
@@ -143,13 +144,13 @@ void test("prepareOsExec validates script existence, size, cwd, and install guar
     }
 })
 
-void test("osExecVerb dry-run prints runtime, sha256 and script without executing", async () => {
+void test("hostExecVerb dry-run prints runtime, sha256 and script without executing", async () => {
     const root = mkdtempSync(join(tmpdir(), "starci-os-exec-dry-"))
     try {
         const marker = join(root, "ran.txt")
         const script = join(root, "hello.mjs")
         writeFileSync(script, `import { writeFileSync } from "node:fs"\nwriteFileSync(${JSON.stringify(marker)}, "ran")\n`)
-        const result = await osExecVerb.run(stubContext(root), {
+        const result = await hostExecVerb.run(stubContext(root), {
             script,
             cwd: root,
             "stdin-env": undefined,

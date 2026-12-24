@@ -1,0 +1,4 @@
+ask: What is the DNA of a grammar?
+answer: >-
+  Its material as code, `src/<id>/dna.ts` with its sheet, and the laws it keeps, each with its measurement in law/. The contexts explain the values and copy none.
+held: [the measurements of `grammar/law`]

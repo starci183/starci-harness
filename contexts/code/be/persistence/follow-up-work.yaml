@@ -1,0 +1,6 @@
+ask: How does a change start a job or an event?
+answer: "The domain service writes it in the same transaction, with its manager: the queue outbox for a job, the event outbox of `@starci/bus` for an
+  event. A relay hands over what was committed, and the receiver claims it through the inbox."
+why: A rollback then never starts work, and a commit never loses it.
+held: [ "outbox-write-tx: R152", "queue-producer-shape: R154" ]
+see: [ code/be/queues/producer, code/be/event-bus/publish, code/be/idempotency/claim ]

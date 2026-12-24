@@ -1,0 +1,10 @@
+ask: How does a worker take a job?
+answer: With `claim`, one atomic upsert keyed by the delivery (the outbox id without the `:r<n>` of a resume) that raises `fencingToken` and returns it.
+rows:
+  - { when: the job is finished, then: "`null`: nothing to do" }
+  - when: another claim is alive
+    then: "`null`, and `heldUntil` says when it ends; the delivery is put back until then, since its worker may be dead"
+  - when: the claim is won
+    then: the runner calls the processor and settles with `complete`, with `fail`, which the queue tries again, or with `park`
+why: Reading and then writing would race, and a delivery completed against the claim of a dead worker would lose the job.
+held: [ "job-write-owner: R157" ]

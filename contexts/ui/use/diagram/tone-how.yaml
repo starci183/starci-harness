@@ -1,0 +1,8 @@
+ask: How does a part of a diagram get its tone?
+rows:
+- {when: a node, then: '`tones={{ B: "danger" }}`, or `class B danger` in the source'}
+- when: an edge, to tell two flows apart
+  then: 'by its id and class (`A r1@--> R`, then `class r1,r2 info`), or by its place among the links from 1, `edgeTones={{ 2: "info" }}`'
+- {when: a message of a sequence, then: '`messageTones={{ 5: "danger" }}`'}
+- {when: the reader must know what a tone means, then: '`legend`'}
+held: [types]

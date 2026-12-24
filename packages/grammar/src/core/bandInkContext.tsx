@@ -7,7 +7,7 @@ import { createContext, useContext, type ReactNode } from "react"
  * top-level `Section sectionRole` paints it; `null` everywhere else. `Section` provides it around a callout or brand band's content and every
  * surface (`SurfaceNesting`: a card, a dialog, a drawer, a popover) resets it, so a card on a dark band draws its own ink again.
  * `Text` and `Heading` read it, stamp `data-grammar-on-band` on themselves and take the band's own ink in their own CSS sections
- * (contributing.md Law 2 and Law 7): no `tone="inverse"` prop exists, the band is the fact.
+ * (contexts/grammar/rule/change/prop.fact and contexts/grammar/rule/change/look.home): no `tone="inverse"` prop exists, the band is the fact.
  */
 export type BandInk = "callout" | "brand"
 

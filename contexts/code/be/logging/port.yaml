@@ -1,0 +1,10 @@
+ask: With what does back-end code log?
+answer: "With the `Logger` of `platform/logging` (`@InjectLogger()`), a capability every back end has: `info(event, fields?)`, `warn(event, fields?)`,
+  `error(event, cause, fields?)`. No `console`, no logger of the framework, no second library."
+rows:
+  - { when: "code that starts the app, outside the container", then: "`createJsonLogger(clock, ids, options?)`" }
+  - { when: a cli prints its output, then: the console client of the port }
+  - { when: the same cause is logged again, then: "nothing is written: the first owner has it" }
+why: A back end without a logger passes every check and records nothing when it fails.
+held: [ "no-framework-logger: R40", no-console, "infra-import-owner: R90" ]
+see: [ code/be/error/log, code/be/logging/event ]

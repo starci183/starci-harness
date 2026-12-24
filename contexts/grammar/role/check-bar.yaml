@@ -1,0 +1,9 @@
+ask: "What belongs to Check bar in every family?"
+data:
+  title: Check bar
+  renderers: [ CheckBar ]
+  variants:
+    status: { chosenBy: "app, from where the question stands" }
+  states: [ idle, ready, checking, right, wrong ]
+  grammarMayChange: [ offset-pop only ]
+see: [grammar/offset-pop/part]

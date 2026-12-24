@@ -1,0 +1,6 @@
+ask: Who runs the containers of a dev environment?
+answer: >-
+  The harness, driven by the unit's `local` block: an agent runs no Docker by hand (`every-task/machine-actions`). The runbook names the bring-up and
+  carries no docker command. Stopping ends the processes and stops the compose project, never a volume or image. A unit on a vps is not brought up,
+  stopped or read this way: it keeps the Swarm operations (`project/stacks/operations`).
+held: [R372]

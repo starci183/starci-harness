@@ -1,0 +1,4 @@
+ask: What stands in the footer of an overlay?
+answer: 'The decision, also when the body holds a form: the form carries an `id`, and the commit is a button with `type="submit"` and `form` naming it. A command
+  at the far start makes the footer one `Cluster justify="between"`.'
+held: [review]

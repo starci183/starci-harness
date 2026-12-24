@@ -1,0 +1,6 @@
+ask: Where are the age recipients of a server recorded?
+answer: >-
+  In `packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml`, tracked, public halves only: each server's own (made on that
+  server) and its one backup. Until a server's `backup` is filled in, R451 reports every deployed environment on it.
+held: [R451]
+see: [project/secrets/server-recipients]

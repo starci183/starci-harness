@@ -1,4 +1,4 @@
-// The config drift of `host up --host` without a server: the files a deployer would write now are compared with the server's by one sha256 each
+// The config drift of `vps up` without a server: the files a deployer would write now are compared with the server's by one sha256 each
 // (the same digest the read-only script prints, checked in a real bash when one is here); an owned running service whose rendered config differs
 // (the monitor stack of sv-hk-1 before its dns_search fix) or whose pinned images moved is planned `update`, an identical one `keep`, an adopted
 // one with drift stays `adopt` (reported only); and `--execute` hands exactly the update and deploy steps to their deployer, the monitor stack once.
@@ -19,9 +19,9 @@ import type { DesiredFile } from "../infra/drift.js"
 import { loadMonitorComponents, monitorDesiredFiles, monitorDir, monitorImages, renderMonitor, selectComponents } from "../infra/monitor.js"
 import { loadVpsPolicy } from "../infra/policy.js"
 
-const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
-const catalog = loadHostRoles(opsDir)
-const policy = loadVpsPolicy(opsDir)
+const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
+const catalog = loadHostRoles(infraDir)
+const policy = loadVpsPolicy(infraDir)
 
 const remote = (id: string): Placement => {
     const placement = placementOf(catalog, id, "remote")
@@ -39,8 +39,8 @@ const boxScope = (t: { after: (fn: () => void) => void }): MachineScope => {
         else process.env.STARCI_LOCAL_ROOT = saved
         rmSync(dir, { recursive: true, force: true })
     })
-    registerMachine({ name: "box-1", host: "203.0.113.7", user: "starci-ops", roles: "app-host,monitor,edge" }, opsDir)
-    return machineScope("box-1", opsDir)
+    registerMachine({ name: "box-1", host: "203.0.113.7", user: "starci-ops", roles: "app-host,monitor,edge" }, infraDir)
+    return machineScope("box-1", infraDir)
 }
 
 /** The server's Docker: every monitor component of the box at its pin, 1/1; Portainer and Traefik under other names (adopted), Traefik off its pin. */
@@ -49,7 +49,7 @@ const observedBox = (scope: MachineScope): ReturnType<typeof readObserved> => {
     for (const id of scope.services) {
         const placement = remote(id)
         if (placement.via !== "vps-monitor") continue
-        const images = placementImages(placement, opsDir)
+        const images = placementImages(placement, infraDir)
         placement.components.forEach((component, index) => lines.push(`svc starci-monitor_${component}|1/1|${images[index] ?? ""}`))
     }
     lines.push(`svc proxy_traefik|1/1|traefik:v3.1.0@sha256:${"a".repeat(64)}`, "ctr portainer|portainer/portainer-ce:2.33.8|")
@@ -58,14 +58,14 @@ const observedBox = (scope: MachineScope): ReturnType<typeof readObserved> => {
 
 const judged = (scope: MachineScope): ServiceState[] => {
     const seen = observedBox(scope)
-    return scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), opsDir), seen, new Set()))
+    return scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), infraDir), seen, new Set()))
 }
 
-/** The monitor files `vps monitor up` renders for the default components (the files its `cmp -s` compares before it redeploys). */
+/** The monitor files `vps up` renders for the default components (the files its `cmp -s` compares before it redeploys). */
 const monitorFiles = (): DesiredFile[] => {
-    const components = loadMonitorComponents(policy, opsDir)
+    const components = loadMonitorComponents(policy, infraDir)
     const selected = selectComponents(components)
-    const render = renderMonitor(policy, monitorDir(policy, opsDir), components, selected, monitorImages(components, selected, opsDir), { target: { kind: "local" }, alertBots: [] })
+    const render = renderMonitor(policy, monitorDir(policy, infraDir), components, selected, monitorImages(components, selected, infraDir), { target: { kind: "local" }, alertBots: [] })
     return monitorDesiredFiles(render, "/opt/starci/monitor")
 }
 
@@ -90,7 +90,7 @@ void test("a monitor stack running 1/1 whose rendered config differs from the se
     const plan = byId(planUp(scope, withMonitorDrift(scope, judged(scope), read.drift)))
     for (const id of ["monitor.prometheus", "monitor.grafana", "monitor.loki", "monitor.alertmanager", "monitor.exporters"]) {
         assert.equal(plan[id]?.action, "update", `${id} runs 1/1 but its config drifted`)
-        assert.match(plan[id].detail, /^config drift: monitor\/stack\.yml differs: starci vps monitor up box-1 with .* --execute, then wait for its health$/u)
+        assert.match(plan[id].detail, /^config drift: monitor\/stack\.yml differs: the monitoring stack with .*, then wait for its health$/u)
         assert.match(plan[id].rollback ?? "", /^docker service rollback starci-monitor_/u, "an update rolls back to the previous spec, never docker stack rm")
     }
 })
@@ -149,7 +149,7 @@ void test("--execute hands exactly the update and deploy steps to their deployer
         },
     }
     const outcomes = await runUpPlan(scope, plan, hooks, { rollback: true })
-    assert.deepEqual(calls, ["update monitor.prometheus via vps-monitor"], "the five monitor services are one stack: one vps monitor up; traefik and portainer are adopted, never deployed")
+    assert.deepEqual(calls, ["update monitor.prometheus via vps-monitor"], "the five monitor services are one stack: one vps up; traefik and portainer are adopted, never deployed")
     const outcome = Object.fromEntries(outcomes.map((one) => [one.id, one.outcome]))
     for (const id of ["monitor.prometheus", "monitor.grafana", "monitor.loki", "monitor.alertmanager", "monitor.exporters"]) assert.equal(outcome[id], "updated")
     assert.equal(outcome["edge.traefik"], "adopted")

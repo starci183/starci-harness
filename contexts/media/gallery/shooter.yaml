@@ -1,0 +1,6 @@
+ask: How are the gallery's shots taken?
+answer: >-
+  By the declarative shooter of `@starci/gallery`: `gallery/shoot.json` (slot `app.gallery-shoot`), shared fixtures under `gallery/fixtures/`, per
+  screen overrides in `gallery/screens/<area>/<screen>.state.json`, seeded sessions in git-ignored `gallery/.session/`. An app with its own capture
+  flow imports the helpers of `@starci/gallery/shooter`.
+paths: ["<app>/gallery/**"]

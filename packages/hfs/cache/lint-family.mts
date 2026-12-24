@@ -1,4 +1,4 @@
-// lint-family.mts - the `lint` family of the app check cache (contexts/project/check-cache.md, ESLint and stylelint): the per-file results of ESLint
+// lint-family.mts - the `lint` family of the app check cache (contexts/lane/cache/edit-reach.yaml): the per-file results of ESLint
 // and stylelint, judged again only for what a change can have altered, on the records of `.starcistacks/cache/lint/<side>/`.
 //
 // ESLint's own `--cache` is not used. A file's result is reused when the side key is unchanged, or when the file is outside the dirty set:
@@ -16,7 +16,7 @@ import { createRequire } from 'node:module';
 import type TypeScript from 'typescript';
 import { braceVariants, globExpression } from '../runtime/scripts/lib/glob.mjs';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
-import { lockEntries, packageDigests } from './fingerprint.mjs';
+import { lockEntries, lockPackageName, packageDigests, type LockEntry } from './fingerprint.mjs';
 import { buildImportGraph, dirtySetOf, posix, type GraphBuild, type GraphHost, type ImportGraph, type ImportNode } from './import-graph.mjs';
 import { canonicalJson, reconcile, sortFindings } from './jsonl.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, Finding, JsonValue } from './types.mjs';
@@ -61,7 +61,7 @@ export interface CanonDeclarations {
   readonly projectGraph: ((input: { repoRoot: string }) => GraphSnapshot) | null;
   /**
    * The level of each rule the installed canon asks for (its `levels`, else its `recommended`): a replayed finding takes its severity from here, from the canon
-   * installed now, never from the run that recorded it (a style rule at warn, PROJECT-LINT-6). Absent for a canon that publishes no levels: its findings are errors.
+   * installed now, never from the run that recorded it (a style rule at warn, contexts/lane/lint/rule-level.yaml). Absent for a canon that publishes no levels: its findings are errors.
    */
   readonly levels?: Readonly<Record<string, 'error' | 'warn'>>;
 }
@@ -117,11 +117,14 @@ export interface LintSideInput {
   styleCanon: CanonDeclarations | null;
   /** The app's own TypeScript, for the import graph. */
   typescript: () => Ts;
-  /** A digest of the side's untracked program inputs (generated code the program reads); a change dirties the side. */
-  extraKey: string;
+  /**
+   * The generated code of the app that git does not track, app-relative posix (codegen.mts). The typed rules read it through the program, so what lies in the side is part of it as a
+   * tracked file is: one that changes, appears or goes dirties what imports it.
+   */
+  generated: readonly string[];
   /** The merge-base of HEAD with the base branch (what the size-growth rules compare with), or a marker when there is none; `git` inputs depend on it. */
   gitToken?: string;
-  /** Set for `--full` or a full decision: ignore the records and rewrite them. */
+  /** Set for `--fresh` or a full decision: ignore the records and rewrite them. */
   full: string | null;
   /** Whether this run may write the side's records. */
   write: boolean;
@@ -308,6 +311,29 @@ function graphHost(ts: Ts, sideRoot: string, hashOf: (file: string) => string | 
 
 const DEPENDENCY_SECTIONS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'] as const;
 
+/** What of a workspace package its importers can read: its sources, data and manifest, no spec. */
+const PACKAGE_SOURCE = /(?<!\.(?:spec|test))\.(?:[cm]?[jt]sx?|json)$/u;
+
+/**
+ * One digest per workspace package of the app, by name. The lockfile holds it as a link, which stays the same whatever the package holds, and its types can come from an output git
+ * does not track; what stands for it is its own files and those of the workspace packages it depends on.
+ */
+function workspaceDigests(root: string, locked: Readonly<Record<string, LockEntry>>, paths: readonly string[], hashOf: (file: string) => string | undefined): Map<string, string> {
+  const folders = new Map(Object.entries(locked).flatMap(([key, entry]) => (entry.link === true && entry.resolved !== undefined && lockPackageName(key) !== null ? [[lockPackageName(key) as string, `${posix(entry.resolved)}/`] as const] : [])));
+  const own = new Map([...folders].map(([name, folder]) => [name, combineHashes(Object.fromEntries(paths.filter((file) => file.startsWith(folder) && PACKAGE_SOURCE.test(file)).map((file) => [file, hashOf(file) ?? 'absent'])))]));
+  const needs = new Map([...folders].map(([name, folder]) => {
+    const text = readText(path.join(root, folder, 'package.json'));
+    let manifest: Partial<Record<(typeof DEPENDENCY_SECTIONS)[number], object>> = {};
+    try { manifest = text === null ? {} : JSON.parse(text) as typeof manifest; } catch { /* a manifest no tool can read: its text is in the digest */ }
+    return [name, DEPENDENCY_SECTIONS.flatMap((section) => Object.keys(manifest[section] ?? {})).filter((need) => folders.has(need))];
+  }));
+  const reached = (name: string, found = new Set<string>()): Set<string> => {
+    if (!found.has(name)) { found.add(name); for (const need of needs.get(name) ?? []) reached(need, found); }
+    return found;
+  };
+  return new Map([...folders.keys()].map((name) => [name, combineHashes(Object.fromEntries([...reached(name)].map((one) => [one, own.get(one) ?? ''])))]));
+}
+
 /**
  * What a lint rule can read of an app's own manifest (the app root's or a side's `package.json`, which the canons name as a cross-file input): the manifest with each
  * dependency's version range reduced to what a rule can tell apart, a workspace, file or link reference (`workspace:`, `file:`, `link:`), an alias (`npm:<name>`) or
@@ -375,7 +401,8 @@ export async function lintSide(input: LintSideInput): Promise<LintSideOutcome> {
     return memo.get(file);
   };
   const trackedHere = session.index.paths.filter((entry) => entry.startsWith(prefix)).map((entry) => entry.slice(prefix.length));
-  const sidePaths = [...new Set([...trackedHere, ...scope, ...stylesheets])].sort();
+  const generated = input.generated.filter((file) => file.startsWith(prefix)).map((file) => file.slice(prefix.length));
+  const sidePaths = [...new Set([...trackedHere, ...scope, ...stylesheets, ...generated])].sort();
   const sideKey = combineHashes(Object.fromEntries(sidePaths.map((file) => [file, hashOf(file) ?? 'absent'])));
   const pathsDigest = hashText(sidePaths.join('\n'));
   const contentHash = (appRelative: string): string | undefined => session.index.hashOf(appRelative) ?? (appRelative.startsWith(prefix) ? hashOf(appRelative.slice(prefix.length)) : hashFile(path.join(session.root, appRelative)));
@@ -399,7 +426,8 @@ export async function lintSide(input: LintSideInput): Promise<LintSideOutcome> {
   const meta = ofStep(LINT_STEPS.meta).find((record) => record.path === SIDE_RECORD);
   const metaData = meta === undefined ? {} : dataOf(meta);
   // the installed packages the side imports, by install digest: a bump re-lints the files that import the package, not the side
-  const installed = packageDigests(lockEntries(session.root), session.root);
+  const locked = lockEntries(session.root);
+  const installed = new Map([...packageDigests(locked, session.root), ...workspaceDigests(session.root, locked, [...session.index.paths, ...input.generated], contentHash)]);
   const recordedPackages = metaData['packages'] !== null && typeof metaData['packages'] === 'object' && !Array.isArray(metaData['packages']) ? (metaData['packages'] as Record<string, JsonValue>) : null;
   const changedPackages = new Set(recordedPackages === null ? [] : Object.keys(recordedPackages).filter((name) => recordedPackages[name] !== (installed.get(name) ?? 'absent')));
   const previousFindings = new Set([...ofStep(LINT_STEPS.eslint), ...ofStep(LINT_STEPS.stylelint)].flatMap((record) => record.findings.map(keyOf)));
@@ -415,7 +443,7 @@ export async function lintSide(input: LintSideInput): Promise<LintSideOutcome> {
   const crossEslint = new Map<string, string | undefined>();
   const crossStyle = new Map<string, string | undefined>();
 
-  const sideUnchanged = whole === null && meta !== undefined && meta.hash === sideKey && metaData['extra'] === input.extraKey && recordedPackages !== null && changedPackages.size === 0
+  const sideUnchanged = whole === null && meta !== undefined && meta.hash === sideKey && recordedPackages !== null && changedPackages.size === 0
     && scope.every((file) => validEslint.has(file)) && stylesheets.every((file) => validStyle.has(file))
     && ofStep(LINT_STEPS.eslint).every((record) => scopeSet.has(record.path)) && ofStep(LINT_STEPS.stylelint).every((record) => styleSet.has(record.path))
     // a file the program reads that is no lint source (a JSON module, untracked generated code) is part of the side too
@@ -442,7 +470,6 @@ export async function lintSide(input: LintSideInput): Promise<LintSideOutcome> {
     const undeclared = input.canons.find((canon) => canon.crossFileInputs === null);
     const styleUndeclared = input.styleCanon !== null && input.styleCanon.crossFileInputs === null;
     if (meta === undefined) whole = 'no recorded lint of this side';
-    else if (metaData['extra'] !== input.extraKey) whole = 'the untracked program inputs of the side changed';
     else if (undeclared !== undefined) whole = `${undeclared.name} declares no crossFileInputs`;
     else if (input.canons.some((canon) => canon.graphRules && canon.projectGraph === null)) whole = `${input.canons.find((canon) => canon.graphRules)?.name ?? 'the canon'} exports no projectGraph`;
     if (whole === null) {
@@ -457,7 +484,7 @@ export async function lintSide(input: LintSideInput): Promise<LintSideOutcome> {
           if (kept === undefined || record.hash === hashOf(record.path)) previous.set(record.path, { hash: record.hash, imports, declaresGlobals: data['globals'] === true, api: typeof data['api'] === 'string' ? data['api'] : undefined, open: typeof data['open'] === 'boolean' ? data['open'] : undefined, refs: strings(data['refs']), packages: strings(data['packages']) });
         }
         const recordedGraph: ImportGraph | null = previous.size === 0 ? null : previous;
-        build = buildImportGraph(graphHost(ts, sideRoot, (file) => hashOf(file) ?? null), scope, recordedGraph, { pathsChanged: metaData['paths'] !== pathsDigest });
+        build = buildImportGraph(graphHost(ts, sideRoot, (file) => hashOf(file) ?? null), [...scope, ...generated], recordedGraph, { pathsChanged: metaData['paths'] !== pathsDigest });
         const dirty = dirtySetOf(recordedGraph, build.graph, recordedPackages === null ? new Set(installed.keys()) : changedPackages);
         if (dirty.wholeSide !== null) whole = dirty.wholeSide;
         else dirtyEslint = new Set([...dirty.dirty].filter((file) => scopeSet.has(file)));
@@ -512,7 +539,7 @@ export async function lintSide(input: LintSideInput): Promise<LintSideOutcome> {
     // What an interrupted run of this very tree already judged is not judged again: its results were journaled under the digest of every input of the side (the
     // side key, the cross-file inputs, the installed packages, the base), which is equal exactly when the tree is the same, so each is the result a run gives now.
     const context = combineHashes({
-      side: sideKey, extra: input.extraKey, paths: pathsDigest, git: input.gitToken ?? '', packages: combineHashes(Object.fromEntries(installed)),
+      side: sideKey, paths: pathsDigest, git: input.gitToken ?? '', packages: combineHashes(Object.fromEntries(installed)),
       cross: combineHashes(Object.fromEntries([...crossEslint].map(([file, digest]) => [file, digest ?? '']))),
     });
     const wanted = new Set(eslintList);
@@ -603,7 +630,7 @@ export async function lintSide(input: LintSideInput): Promise<LintSideOutcome> {
     try {
       if (build === null) {
         const ts = input.typescript();
-        build = buildImportGraph(graphHost(ts, sideRoot, (file) => hashOf(file) ?? null), scope, null);
+        build = buildImportGraph(graphHost(ts, sideRoot, (file) => hashOf(file) ?? null), [...scope, ...generated], null);
       }
       for (const [file, node] of build.graph) {
         if (!moved.has(file)) records.push({ path: file, step: LINT_STEPS.imports, hash: node.hash, findings: [], data: { globals: node.declaresGlobals, imports: node.imports, ...(node.api === undefined ? {} : { api: node.api }), open: node.open !== false, ...(node.refs === undefined ? {} : { refs: node.refs }), ...(node.packages === undefined ? {} : { packages: node.packages }) } });
@@ -620,7 +647,7 @@ export async function lintSide(input: LintSideInput): Promise<LintSideOutcome> {
       return Array.isArray(listed) ? listed.filter((entry): entry is string => typeof entry === 'string') : [];
     };
     const imported = [...new Set(records.filter((record) => record.step === LINT_STEPS.imports).flatMap(packagesOf))].sort();
-    records.push({ path: SIDE_RECORD, step: LINT_STEPS.meta, hash: sideKey, findings: [], data: { extra: input.extraKey, files: scope.length, paths: pathsDigest, stylesheets: stylesheets.length, packages: Object.fromEntries(imported.map((name) => [name, installed.get(name) ?? 'absent'])) } });
+    records.push({ path: SIDE_RECORD, step: LINT_STEPS.meta, hash: sideKey, findings: [], data: { files: scope.length, paths: pathsDigest, stylesheets: stylesheets.length, packages: Object.fromEntries(imported.map((name) => [name, installed.get(name) ?? 'absent'])) } });
     session.replace(folder, records);
     written = true;
   }

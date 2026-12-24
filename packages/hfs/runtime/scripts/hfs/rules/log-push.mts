@@ -1,5 +1,5 @@
-// log-push.mts - an app whose environment pushes its back end's logs to Loki carries the transport that does it (contexts/code/be/logging.md
-// BE-LOGGING-1, contexts/project/monitoring.md PROJECT-MONITORING-2):
+// log-push.mts - an app whose environment pushes its back end's logs to Loki carries the transport that does it (contexts/code/be/logging/loki.yaml,
+// contexts/machine/monitoring/log-push.yaml):
 //   BE_LOGGER_REQUIRED (R40)  an environment of `.starcistacks/application-stacks.yaml` declares `monitoring.logPush` (its services ship their
 //                             own lines to Loki, and the server's Alloy no longer collects their stdout), but no tracked source of the back end's
 //                             `platform/logging` imports `winston-loki`: the render hands those services LOKI_URL and nothing sends to it, so
@@ -34,5 +34,5 @@ export function logPushFindings({ repoRoot, all }: { repoRoot: string; all: read
   if (pushing.length === 0) return [];
   const sources = all.filter((file) => file.startsWith(LOGGING) && /\.ts$/u.test(file) && !/\.spec\.ts$/u.test(file));
   if (sources.some((file) => TRANSPORT_IMPORT.test(readText(repoRoot, file) ?? ''))) return [];
-  return [found(BE_LOGGER_REQUIRED, LOGGING, `${STACKS} pushes logs to Loki (monitoring.logPush of ${pushing.join(', ')}), but no source of ${LOGGING} imports winston-loki: the pushed services get LOKI_URL and their stdout is no longer collected, so their lines reach no store. Bring platform/logging to the Winston adapter with its Loki transport (BE-LOGGING-1), or remove logPush`)];
+  return [found(BE_LOGGER_REQUIRED, LOGGING, `${STACKS} pushes logs to Loki (monitoring.logPush of ${pushing.join(', ')}), but no source of ${LOGGING} imports winston-loki: the pushed services get LOKI_URL and their stdout is no longer collected, so their lines reach no store. Bring platform/logging to the Winston adapter with its Loki transport (contexts/code/be/logging/loki.yaml), or remove logPush`)];
 }

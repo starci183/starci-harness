@@ -1,0 +1,15 @@
+ask: Which type role does a text of the console take?
+rows:
+  - { when: "the key number of a stat cell", then: "`figure`" }
+  - { when: "the message of a whole empty or failed page", then: "`title.page`; the title of a `Page` has its own size, not this role" }
+  - { when: "the title of a section, a card, a panel or the header of a pane", then: "`title.section`" }
+  - { when: "the title of a row, the label above a list, the key of a key and value row", then: "`label.item`, never a `caption`" }
+  - { when: "the head of a table column", then: "`label.field`, muted" }
+  - { when: "the label of a stat cell", then: "`label.group`, muted" }
+  - { when: "a meta line of a row, the help of a field", then: "`caption`, muted" }
+  - { when: "the word of a badge", then: "`badge`, in the badge's tone" }
+  - { when: "a literal", then: "`code`, in the mono stack" }
+  - { when: "running copy, the label of a field", then: "`body`, never muted for a label" }
+why: Sizes, line heights and weights stand in `src/common/ramps.css` as `--grammar-type-<role>-*`; a caller names the role (`Text role`, or the class `starci-type-<role>`).
+held: [types, "check:type", starci-grammar/no-raw-type-size]
+see: [grammar/rule/type/type.site, grammar/rule/type/type.reading]

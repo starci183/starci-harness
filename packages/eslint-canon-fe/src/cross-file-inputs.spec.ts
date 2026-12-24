@@ -1,5 +1,5 @@
 /**
- * The proof that `crossFileInputs` is complete (contexts/project/check-cache.md, ESLint, kind 3).
+ * The proof that `crossFileInputs` is complete (contexts/lane/cache/edit-reach.yaml).
  *
  * Two halves. Static: every source file of this canon that reads the disk is named by a declaration or accounted for below. Dynamic:
  * `../../eslint-canon-be/fixtures/fs-audit.ts`, preloaded into every spec process of this package (`npm test`), records the `node:fs` reads
@@ -27,8 +27,8 @@ const ACCOUNTED: Readonly<Record<string, string>> = {
   "lib/redux-hook-origin.ts": "ts.resolveModuleName on an import of the linted file: module resolution, carried by the import graph",
 }
 
-// `lib/owner-source.ts`, `lib/root-page.ts`, `lib/fe-stack.ts` and `lib/scope.ts` are re-exports of the shared readers of `@starci/eslint-grammar-common`, where the reads are made: the re-export stands for them here.
-const READS_DISK = /from\s+["'](?:node:)?fs(?:\/promises)?["']|\bts\.sys\b|recorded-lines\.mjs|@starci\/eslint-grammar-common\/lib\/(?:owner-source|root-page|fe-stack|scope)\.mjs/
+// `lib/owner-source.ts`, `lib/root-page.ts`, `lib/fe-stack.ts` and `lib/scope.ts` are re-exports of the shared readers of `@starci/eslint-grammar`, where the reads are made: the re-export stands for them here.
+const READS_DISK = /from\s+["'](?:node:)?fs(?:\/promises)?["']|\bts\.sys\b|recorded-lines\.mjs|@starci\/eslint-grammar\/lib\/(?:owner-source|root-page|fe-stack|scope)\.mjs/
 
 const sourceFiles = (folder = SRC): string[] =>
   readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {

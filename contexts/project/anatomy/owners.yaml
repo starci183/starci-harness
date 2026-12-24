@@ -1,0 +1,6 @@
+ask: Why is the tree of a side cut by owners rather than by file kind?
+answer: >-
+  A path names its owner, so a lint rule can judge an import by where its two ends live. A back end is apps that compose, features that receive a
+  trigger, and modules (domain, platform, integrations, events, queues, projections) used by features, in the direction of the tier matrix
+  (`tiers` of `contexts/hfs/slot`; `code/be/architecture/tiers`). A front end is a Next app whose `src/` splits routes, features, components, hooks and
+  modules (`code/fe/ownership/placement`).

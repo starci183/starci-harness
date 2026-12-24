@@ -1,0 +1,13 @@
+ask: Which corner roles does a component choose from?
+data:
+  setBy: common
+  tokens:
+    - --grammar-radius-round
+    - --grammar-radius-pill
+    - --grammar-radius-surface
+    - --grammar-radius-field
+    - --grammar-radius-item
+    - --grammar-radius-overlay
+    - --grammar-radius-chip
+why: Which box takes which role is told by `ui/structure/surface/corner`; every corner of a component is one of them.
+see: [ ui/structure/surface/corner ]

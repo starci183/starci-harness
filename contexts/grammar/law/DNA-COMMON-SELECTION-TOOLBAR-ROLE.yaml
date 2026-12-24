@@ -1,0 +1,6 @@
+ask: "Which ARIA role does a SelectionToolbar have?"
+answer: "A SelectionToolbar exposes the role `toolbar`."
+data:
+  role: editor-menus
+  measure: { kind: attr, select: '[data-component="SelectionToolbar"]', metric: role, op: "=", value: toolbar }
+  owner: grammar/role/editor-menus

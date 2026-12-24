@@ -1,0 +1,12 @@
+ask: How does a database learn its entities?
+answer: Through one file, `platform/database/entities.ts`. Each capability's `persistence/entities/index.ts` exports its `<c>Entities`, and this file
+  lists them by name as `<NAME>_ENTITIES` of each database; no glob, no other export.
+rows:
+  - when: who imports it
+    then: only the compose files of an app, its `app.module.ts` and the test world, by the deep path `@modules/platform/database/entities`
+  - { when: what it imports from a capability, then: only its `<c>Entities` }
+  - when: "`DatabaseModule` and the index of `platform/database`"
+    then: "never name it: that closes a cycle that fails at boot with `InjectEntityManagerOf is not a function`"
+why: It is the one platform file that knows the capabilities, so that knowledge meets in one place.
+held: [ "tier-direction: R26", "owner-export-bypass: R30", "import-owner-entry: R30", "owner-cycle: R27" ]
+see: [ code/be/persistence/connect ]

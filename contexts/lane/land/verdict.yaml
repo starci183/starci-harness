@@ -1,0 +1,7 @@
+ask: "Which verdicts can the CI of a landing have?"
+rows:
+  - { when: "`green` or `red`", then: "the runs have settled; a commit that starts no run is `red`, after a few minutes" }
+  - { when: "`superseded`", then: "a newer push cancelled the run, which is neither green nor red" }
+  - { when: "`skipped`", then: "the lockfile names a registry of this machine, so the commit says `[skip ci]`" }
+  - { when: "`pending`", then: the time of the watch ran out }
+  - { when: "`unreadable`", then: GitHub could not be read }

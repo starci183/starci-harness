@@ -1,0 +1,9 @@
+ask: What does BE_CONNECTION_DUPLICATE require?
+answer: One database is one name in hfs.json `databases` with one `InjectEntityManagerOf("<name>")` injector declared once in `platform/database/database.decorators.ts`, matching the declared databases one to one.
+data:
+  code: "BE_CONNECTION_DUPLICATE"
+  failureCodes: ["BE_CONNECTION_DUPLICATE"]
+  enforcers:
+    - {kind: eslint-be, id: one-connection-per-database}
+    - {kind: eslint-be, id: connection-map}
+  covers: code/be-connection-duplicate

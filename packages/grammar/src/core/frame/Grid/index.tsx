@@ -90,7 +90,6 @@ const RelatedRegions = (props: GridSectionsProps | GridPairProps | GridFeaturedP
         data-tier="frame"
         data-grammar-grid-kind={props.kind}
         {...(props.kind === "pair" ? { "data-grammar-grid-relation": props.relation ?? "equal" } : {})}
-        data-contract="LAYOUT-2 GAP-4 RESPONSIVE-1"
     >
         <div className="starci-core-grid-regions">
             {props.kind === "sections" ? props.children : (
@@ -114,7 +113,6 @@ const WeekGrid = ({ kind, label, children }: GridWeekProps) => {
             data-component="Grid"
             data-tier="frame"
             data-grammar-grid-kind={kind}
-            data-contract="GAP-2 RESPONSIVE-1"
         >
             <div className="starci-core-grid-week-days">{children}</div>
         </div>
@@ -146,7 +144,6 @@ export const Grid = (props: GridProps) => {
             data-grammar-grid-gap={props.gap ?? "card"}
             data-grammar-grid-align={props.align ?? "stretch"}
             data-grammar-grid-size={props.size ?? "card"}
-            data-contract="GAP-2 RESPONSIVE-1"
         >
             {props.children}
         </div>

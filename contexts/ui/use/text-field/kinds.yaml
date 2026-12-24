@@ -1,0 +1,10 @@
+ask: Which field form fits a special value?
+rows:
+- when: a secret or command to copy
+  then: '`CopyField masked` with `lastFour`, or `shown` for a command or URL with the secret hidden; no second printed copy, the clear value only in `onCopy`'
+- when: a search
+  then: '`SearchField`, named, with its shortcut hint; `measure` `"compact"` above a list''s tabs, `"toolbar"` at the start of a toolbar row, else `"fill"`'
+- {when: several values of one kind, then: 'one `Input` each with remove and "add another", never one textarea'}
+- {when: source code written, then: '`Textarea isCode`; code only read => `CodeBlock`'}
+held: [story Forms / Textarea code]
+see: [grammar/rule/choose/copy-field.secret]

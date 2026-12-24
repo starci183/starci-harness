@@ -1,0 +1,4 @@
+ask: What if several regions failed for one reason?
+answer: One notice replaces them all.
+held: [review]
+see: [ui/pick/state/empty-state.choose.cause]

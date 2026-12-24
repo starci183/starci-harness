@@ -1,0 +1,9 @@
+ask: What may a component of each tier import?
+rows:
+  - { when: frame, then: everything below }
+  - { when: composite, then: "branches, leaves, lower composites" }
+  - { when: branch, then: "leaves, branches" }
+  - { when: leaf, then: "the vendor, tokens, leaves" }
+  - { when: block, then: "composites and below, never a block" }
+why: "The vendor part is imported rather than a tier climbed: an overlay's body is a frame's, so it needs no exception."
+held: ["FE_GRAMMAR_TIER_DIRECTION: R26"]

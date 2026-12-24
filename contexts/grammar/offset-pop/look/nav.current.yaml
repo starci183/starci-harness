@@ -1,0 +1,3 @@
+ask: How is the current item of a rail or a pane list drawn?
+answer: In the `Sidebar` a soft pink ground, `--accent-soft`; another item under the pointer is blush.
+see: [sidebar.choose.places]

@@ -1,0 +1,6 @@
+ask: What does a unit's README.md say?
+answer: >-
+  Its runbook: the operations with the project's real commands, the components it binds, its secret custody and data custody (which volumes are
+  authoritative, which rebuildable).
+held: [review]
+paths: ['.starcistacks/**/README.md']

@@ -7,7 +7,7 @@ import { runTool } from "../../shared/exec.js"
 import { git } from "../../shared/git.js"
 
 /**
- * The CI evidence of a deploy (contexts/project/cicd.md, WP3): `starci app stack deploy --ci-run <run>` asks GitHub itself whether the
+ * The CI evidence of a deploy (contexts/release/deploy/gate.yaml, WP3): `starci app stack deploy --ci-run <run>` asks GitHub itself whether the
  * jobs that CI standard requires passed for the exact commit being deployed. The required jobs come from the CI standard of the
  * @starci/hfs this CLI runs with (knowledge/hfs/ci-standard.yaml `jobs`), never from the workflow file of the checkout, so a workflow
  * edited to skip a check gains nothing: the job is missing or skipped in the run, and a missing or skipped job is not a green one.
@@ -58,7 +58,7 @@ export interface CiRunEvidence {
     readonly checked: readonly { readonly job: string; readonly names: readonly string[] }[]
 }
 
-/** The workflow a deploy accepts evidence from: the managed CI (rendered by `starci app sync`). */
+/** The workflow a deploy accepts evidence from: the managed CI (rendered from the managed templates). */
 export const CI_WORKFLOW_PATH = ".github/workflows/ci.yml"
 /** The events whose runs are release evidence; a `pull_request` run judges a merge preview, never the commit that ships. */
 const EVIDENCE_EVENTS: readonly string[] = ["push", "workflow_dispatch"]

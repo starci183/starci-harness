@@ -1,13 +1,13 @@
 import { setTimeout as sleep } from "node:timers/promises"
 import { registeredRepositories } from "../state/registry.js"
 import { asRefusal } from "../../shared/errors.js"
-import { now } from "../state/ledger.js"
+import { now } from "../../shared/state/ledger.js"
 import { inOrder } from "../../shared/sequential.js"
 import { chatName, connectedChannel, processAlive, readChannel, sendMessage, withChannelStore } from "./telegram.js"
 import type { Channel, TelegramBot, TelegramConfig, TelegramUpdate } from "./telegram.js"
 import type { ReleaseNotice } from "./release-notices.js"
 import { hostReleaseFailures, hostReleaseNoticesOf, polledFailedRuns, releaseNoticesOf } from "./release-notices.js"
-import { configuredSlotRoot } from "../resources/slots.js"
+import { configuredLanesRoot } from "../resources/lanes.js"
 import { projectOf } from "../state/work.js"
 import type { Project } from "../state/work.js"
 
@@ -27,12 +27,12 @@ const repositoryProjects = async (): Promise<{ readonly repo: string; readonly p
     return found.flat()
 }
 
-/** The failed runs of the automatic release workflows (ops/telegram.yaml `releaseWorkflows`) of every registered repository, since `since`: a failure to fix, told once per run. */
+/** The failed runs of the automatic release workflows (.config.example/telegram.yaml `releaseWorkflows`) of every registered repository, since `since`: a failure to fix, told once per run. */
 const releaseNotices = async (since: string, config: TelegramConfig): Promise<Notice[]> => {
     if (!config.notices.includes("release")) return []
     const repositories = await repositoryProjects()
     if (repositories.length === 0) return []
-    const recorded = hostReleaseFailures(configuredSlotRoot())
+    const recorded = hostReleaseFailures(configuredLanesRoot())
     const found = await inOrder(repositories, async ({ repo, project }) =>
         [...releaseNoticesOf(project, await polledFailedRuns(repo, config.releaseWorkflows, config.releasePollMinutes), since), ...hostReleaseNoticesOf(project, repo, recorded, since)].map((notice) => ({ ...notice, project })),
     )

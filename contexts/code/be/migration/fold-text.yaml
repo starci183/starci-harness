@@ -1,0 +1,12 @@
+ask: How is the function that takes accents and case off a text written?
+answer: "Once for each database, by a migration, and granted to the app role. It is `immutable`, so an index can stand on it, and names `unaccent` with its schema and
+  dictionary, since the short form reads the `search_path` and may not be indexed. An app that has such a function keeps its name."
+data:
+  lang: sql
+  code: |
+    create function public.app_fold(input text) returns text language sql immutable strict parallel safe
+        as $$ select translate(lower(extensions.unaccent('extensions.unaccent'::regdictionary, input)), 'đ', 'd') $$;
+    create index contacts_name_search_idx on public.contacts
+        using gin (public.app_fold(display_name) extensions.gin_trgm_ops);
+held: [ review, "db-config-ext: R259" ]
+see: [ code/be/database/extensions, code/be/persistence/search ]

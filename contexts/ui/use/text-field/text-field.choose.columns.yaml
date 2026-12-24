@@ -1,0 +1,9 @@
+ask: How are the fields of one form laid out?
+rows:
+- {row: narrow, when: 'a narrow owner (drawer, rail, dialog) or long fields', then: 'one column: `Grid kind="form" columns={1}` or stacked'}
+- row: repeated
+  when: the fields of one repeated row under its name
+  then: '`Grid kind="form" gap="row"` per row, rows a section step apart'
+- {row: pairs, when: short fields read as pairs in a wide owner, then: '`Grid kind="form"`'}
+held: [review, ui/use/field/field.choose.rhythm]
+see: [grammar/rule/choose/field.row]

@@ -1,6 +1,6 @@
 // globals-one.mts - R446: ONE GLOBAL STYLESHEET per web app. An app loads its CSS through exactly one globals entry, `src/app/globals.css`, which
 // imports the Grammar stylesheet and the brand file; no route group, layout or component loads another stylesheet, so the marketing site and the
-// console of one app share the same global CSS (contexts/code/fe/ui.md FE-CSS-4). Per `apps/<app>` of the front end (side-relative paths):
+// console of one app share the same global CSS (contexts/code/fe/ui/one-stylesheet.yaml). Per `apps/<app>` of the front end (side-relative paths):
 //   FE_GLOBALS_NOT_ONE         a tracked `.css` file under the app's `src/` besides `app/globals.css` and `modules/brand/brand.css` (a second global
 //                              sheet, such as a `site.css` of a route group), or a TypeScript file of the app that imports a stylesheet other than
 //                              `globals.css` (the brand file is imported by the globals, never by a layout or a module).
@@ -16,7 +16,7 @@ import type { Finding, Repo } from './rule-types.mjs';
 
 export const FE_GLOBALS_NOT_ONE = 'FE_GLOBALS_NOT_ONE';
 export const FE_GLOBALS_IMPORTS_MISSING = 'FE_GLOBALS_IMPORTS_MISSING';
-const RULE = '(R446, contexts/code/fe/ui.md FE-CSS-4)';
+const RULE = '(R446, contexts/code/fe/ui/one-stylesheet.yaml)';
 const posix = path.posix;
 /** A Fragment stylesheet: `<kebab-name>.fragment.css`, the app's own CSS of a Fragment region (lint owns who imports it and what it holds). */
 const FRAGMENT_CSS = /(?:^|\/)[^/]+\.fragment\.css$/u;

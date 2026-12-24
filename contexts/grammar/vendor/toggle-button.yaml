@@ -1,0 +1,9 @@
+ask: What of HeroUI's ToggleButton does every grammar keep?
+data:
+  component: ToggleButton
+  keep:
+    - 'the variants `default` and `ghost`'
+    - 'the size scale of Button'
+    - 'the selected state'
+  mayChange:
+    - 'the paint of the selected state'

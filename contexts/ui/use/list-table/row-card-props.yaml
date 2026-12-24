@@ -1,0 +1,11 @@
+ask: Which extra row props serve a board card or a demo?
+rows:
+- {when: the card is read before its command, then: '`actionPlacement="foot"`'}
+- {when: command and menu are secondary to the row's press, then: '`actionsAtRest: "hidden"`; a row''s only way to its command stays visible'}
+- when: the row is shown, not used (a demo, a reel, a board, a phone menu)
+  then: '`actionsInert`; an unavailable command is `isDisabled`, a different fact'
+- when: it is a line of a version diff
+  then: '`diff` (`added`, `removed`, `changed`) with `diffLabel`, and `change: { from, to }` on a changed row'
+- {when: the description needs small marks, then: 'a node with inline text ("@chatbot · [logo] Email")'}
+held: [review]
+see: [grammar/rule/scan/item.actions-inert]

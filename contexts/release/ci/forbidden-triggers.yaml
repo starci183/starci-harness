@@ -1,0 +1,4 @@
+ask: "Which triggers may a workflow of an app not have?"
+answer: "`pull_request_target`, `workflow_run`, path filters, and any schedule but that of `cache-verify.yml`."
+why: The first two would run foreign code with the repository's rights.
+held: [R251]

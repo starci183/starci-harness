@@ -1,0 +1,4 @@
+ask: "How does a reader find a concept?"
+answer: "Through the catalog `concepts/README.md`: a table `| Concept | Read when you touch (folders) | One line |`, one row for each concept."
+why: A concept no row links is never read.
+held: ["HFS_CONCEPT_UNCATALOGUED (R433): a concept without a row or a row without its concept; blocks under `--env prod`"]

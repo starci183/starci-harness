@@ -1,0 +1,11 @@
+ask: How do I think up a film?
+do:
+  - "Say in one sentence who watches, and what they know or do afterwards."
+  - "Write the head of the script: its length, the voice, the language that is spoken and that of the captions, the same one unless the request names another (in an app: `ui/use/video/video.choose.captions`), and music only when the film needs it, with its source and the permission to use it."
+  - "Below it one line a clip (`media/film/order`): what is seen, what is said, and which screen or number of the app proves it. Say why the film opens and ends as it does."
+  - "Ask for one yes to the head and the lines together, before a scene is shot. Each clip and the finished cut are shown again (`media/film/scene`, `media/ready`)."
+never:
+  - "what `media/film/never-shown` names"
+  - "music nobody can name the source and the permission of"
+held: [review]
+see: [creative/made-up, creative/wording, media/film/tool]

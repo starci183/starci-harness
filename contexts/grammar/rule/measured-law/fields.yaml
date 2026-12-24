@@ -1,0 +1,9 @@
+ask: What does a measured law say, field by field?
+answer: >-
+  A constraint with the measurement a DNA gate performs on a render, never a judgement; a choice becomes a law only once it has a measure. Its file name is
+  DNA-<SCOPE>-<NAME>, SCOPE being COMMON (held by every grammar) or one family; a closed name is never used again.
+data:
+  role: "a roles[].id, a list of them, or root"
+  measure: "one measure object (fields below)"
+  owner: "who fixes the law or its value: a rule id, a contract role, a contexts section, a package path"
+  followUp: "optional: the open decision whose code change makes the law hold; the gate reports the entry red until it lands"

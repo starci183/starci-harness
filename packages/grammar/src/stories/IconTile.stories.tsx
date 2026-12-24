@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as G from "../common/index.js"
 import { Matrix, SettingsGlyph, State, UserGlyph } from "./fixtures.js"
+import { noop } from './fixtures.js';
+import { HeroPause, HeroPlay } from '../core/leaf/Icon/heroicons.js';
 
 const meta: Meta = { title: "Leaves/IconTile" }
 export default meta
@@ -58,3 +60,28 @@ export const Loading: Story = {
         </Matrix>
     ),
 }
+
+/** (1) The glyph on the exact centre of every round tile (20 `item`, 40 `row`, 48 `head`, a subject tile running) and every round button (32, 40, 48). */
+export const CentredGlyphs: Story = {
+  render: () => (
+    <G.Stack gap="section">
+      <G.Cluster gap="section" align="center">
+        <G.IconTile size="item" source={HeroPlay} />
+        <G.IconTile size="row" source={HeroPlay} />
+        <G.IconTile size="head" source={HeroPlay} />
+        <G.IconTile size="head" source={HeroPlay} activity="running" />
+        <G.IconTile size="row" step={7} />
+        <G.IconTile state="done" />
+      </G.Cluster>
+      <G.Cluster gap="section" align="center">
+        <G.IconButton label="Chạy lại" source={HeroPlay} onPress={noop} />
+        <G.IconButton size="md" label="Chạy lại" source={HeroPlay} onPress={noop} />
+        <G.IconButton size="lg" label="Chạy lại" source={HeroPlay} onPress={noop} />
+        <G.IconButton label="Tạm dừng" source={HeroPause} onPress={noop} />
+        <G.Avatar size="sm" name="Mai Hiền" />
+      </G.Cluster>
+    </G.Stack>
+  ),
+};
+
+CentredGlyphs.parameters = { ...{ layout: 'padded' }, ...CentredGlyphs.parameters };

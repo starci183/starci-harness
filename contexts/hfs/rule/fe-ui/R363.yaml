@@ -1,0 +1,9 @@
+ask: What does FE_GRAMMAR_LITERAL require?
+answer: A Grammar component holds no hardcoded colour, length, utility class or numeric style value (`no-literal-look`); its stylesheets read named roles and ramps.
+data:
+
+  code: "FE_GRAMMAR_LITERAL"
+  failureCodes: ["FE_GRAMMAR_LITERAL"]
+  enforcers:
+    - {kind: grammar-lint, id: no-literal-look, at: packages/grammar/scripts/lint/eslint-plugin.mts}
+  covers: code/fe-grammar-literal

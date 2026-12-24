@@ -1,5 +1,5 @@
 // local-peers.mts - the other projects this machine knows and the ports each one holds, for the overlap row of `starci app stack doctor`, the refusal
-// of `starci app stack up`, the report-only finding of `starci app check --env local` and the base `starci app scaffold` gives a new app (PROJECT-STACKS-10). Each project owns its own hundred, base..base+99, and no two overlap.
+// of `starci app stack up`, the report-only finding of `starci app check --env local` and the base `starci app scaffold` gives a new app (contexts/project/dev-stack/project-hundreds.yaml). Each project owns its own hundred, base..base+99, and no two overlap.
 //
 // Where the projects are read from: the `ledgers` table (one row per registered project, retired ones left out) of every machine registry
 // this process can see: the state base's machine.sqlite (machineFileFor) and, unless STARCI_LOCAL_ROOT or the test registry pins one store,
@@ -30,9 +30,11 @@ export interface UnreadPeer { repoRoot: string; why: string }
 /** What the machine's registries hold besides this app: the projects compared, the checkouts that could not be read, the registries read. */
 export interface MachinePeers { peers: PeerBase[]; unread: UnreadPeer[]; registries: string[] }
 
-/** True when `dir` is a harness checkout: the folder that holds cli/, ops/checks.yaml and policy/quality.yaml. */
-const isHarnessCheckout = (dir: string): boolean =>
-  fs.existsSync(path.join(dir, 'cli')) && fs.existsSync(path.join(dir, 'ops', 'checks.yaml')) && fs.existsSync(path.join(dir, 'policy', 'quality.yaml'));
+/** True when `dir` is a harness checkout. This package cannot import the CLI, so this is its copy of cli/src/shared/harness-checkout.ts (src/harness-checkout.spec.mts holds them equal). */
+export const isHarnessCheckout = (dir: string): boolean => {
+  const declaration = path.join(dir, 'hfs.json');
+  return fs.existsSync(path.join(dir, 'cli', 'package.json')) && fs.existsSync(declaration) && /"kind"\s*:\s*"runtime"/.test(fs.readFileSync(declaration, 'utf8'));
+};
 
 /** The harness home of `from`: the nearest ancestor (itself included) that is a harness checkout, or whose `.claude` folder is one; null when none. */
 export function harnessHomeOf(from: string): string | null {
@@ -171,7 +173,7 @@ export function basePortRows(local: LocalConfig, found: MachinePeers): Prerequis
   const problems = basePortProblems(local);
   const rows: Prerequisite[] = [problems.length === 0
     ? { id: 'base port', ok: true, detail: `${base} (${base}..${base + BASE_PORT_SPAN - 1}): the native process and compose ports follow the role table`, fix: null }
-    : { id: 'base port', ok: false, detail: problems.map((problem) => `${problem.at} ${problem.message}`).join('; '), fix: 'set the ports of environments.<env>/<stack>.local.ports to the role table of PROJECT-STACKS-10 (front end base, api base+1, AI gateway base+2, further processes up to base+79, the compose services from base+80), or run starci app sync --execute' }];
+    : { id: 'base port', ok: false, detail: problems.map((problem) => `${problem.at} ${problem.message}`).join('; '), fix: 'set the ports of environments.<env>/<stack>.local.ports to the role table of contexts/project/dev-stack/project-hundreds.yaml (front end base, api base+1, AI gateway base+2, further processes up to base+79, the compose services from base+80), or run `starci app check` and apply what it shows' }];
   if (overlapsReserved(base)) rows.push({ id: 'port range reserved', ok: false, detail: `${base}..${base + BASE_PORT_SPAN - 1} overlaps ${RESERVED_PORTS.from}..${RESERVED_PORTS.to}, reserved for the shared UI-lane next dev preview`, fix: `change local.basePort so the range stays clear of ${RESERVED_PORTS.from}..${RESERVED_PORTS.to}` });
   const overlap = baseOverlap(base, found);
   rows.push({ id: 'port range', ok: overlap.clashes.length === 0, detail: overlapLine(overlap), fix: overlap.fix });

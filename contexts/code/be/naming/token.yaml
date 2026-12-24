@@ -1,0 +1,9 @@
+ask: How are tokens, log events, databases and queues named?
+rows:
+  - when: a token of injection
+    then: '`export const <THING>: unique symbol = Symbol("<tier>.<owner>.<thing>")`, with its injector `Inject<Thing>`'
+  - { when: log events, then: "the enum `<Owner>LogEvent`, values `<owner>.<event>`" }
+  - { when: a database, then: "a member of `DatabaseName`, equal to its key in `databases` of `hfs.json`" }
+  - { when: a queue, then: "`<QUEUE>_QUEUE` in its contracts" }
+why: One spelling finds every use with one search.
+held: [ "injector-shape: R85", "no-string-token: R85", "one-connection-per-database: R84" ]

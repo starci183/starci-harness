@@ -115,7 +115,7 @@ export const WorkspaceShell = (props: WorkspaceShellProps) => {
     const hasFloatingLayer = props.floatingLayer != null && typeof props.floatingLayer !== "boolean"
     const hasFullscreenLayer = props.fullscreenLayer != null && typeof props.fullscreenLayer !== "boolean"
     const mainLandmark = props.mainLandmark ?? "shell"
-    const primary = mainLandmark === "caller" ? <div className={workspaceShellPrimaryClassName} data-contract="GAP-5" data-grammar-workspace-primary="true" data-grammar-main-landmark="caller" id={props.primaryId} tabIndex={-1}>{props.primary}</div> : <main aria-label={props.primaryLabel} aria-labelledby={props.primaryLabelledBy} className={workspaceShellPrimaryClassName} data-contract="GAP-5" data-grammar-workspace-primary="true" data-grammar-main-landmark="shell" id={props.primaryId} tabIndex={-1}>{props.primary}</main>
+    const primary = mainLandmark === "caller" ? <div className={workspaceShellPrimaryClassName} data-grammar-workspace-primary="true" data-grammar-main-landmark="caller" id={props.primaryId} tabIndex={-1}>{props.primary}</div> : <main aria-label={props.primaryLabel} aria-labelledby={props.primaryLabelledBy} className={workspaceShellPrimaryClassName} data-grammar-workspace-primary="true" data-grammar-main-landmark="shell" id={props.primaryId} tabIndex={-1}>{props.primary}</main>
     const rail = hasRail ? (
         <aside
             aria-label={props.railLabel}
@@ -124,12 +124,11 @@ export const WorkspaceShell = (props: WorkspaceShellProps) => {
             data-grammar-rail-mode={props.railMode ?? "flow"}
             data-grammar-rail-width={props.railWidth ?? "standard"}
         >
-            <div className="starci-core-workspace-shell-rail-frame" data-contract="GAP-4">
+            <div className="starci-core-workspace-shell-rail-frame">
                 {props.isRailLabelHidden === false ? <h2 data-grammar-workspace-rail-heading="true">{props.railLabel}</h2> : null}
                 <div
                     aria-label={props.railLabel}
                     className="starci-core-workspace-shell-rail-body"
-                    data-contract={(props.railInset ?? "none") === "content" ? "OVERFLOW-3 PADDING-3" : "OVERFLOW-3"}
                     data-grammar-rail-inset={props.railInset ?? "none"}
                     role="region"
                     tabIndex={0}
@@ -139,19 +138,19 @@ export const WorkspaceShell = (props: WorkspaceShellProps) => {
             </div>
         </aside>
     ) : null
-    const leadingRule = railPosition === "leading" ? <div aria-hidden="true" className={workspaceShellLeadingRuleClassName} data-contract="BOUNDARY-4" data-grammar-workspace-leading-rule="true" /> : null
+    const leadingRule = railPosition === "leading" ? <div aria-hidden="true" className={workspaceShellLeadingRuleClassName} data-grammar-workspace-leading-rule="true" /> : null
 
-    return <div className={workspaceShellClassName} data-contract="FE-APP-SHELL-1" data-grammar-workspace-viewport={props.viewport ?? "flow"} data-grammar-workspace-floating={hasFloatingLayer ? "present" : "absent"} data-grammar-workspace-fullscreen={hasFullscreenLayer ? "present" : "absent"} data-grammar-workspace-shell="true" data-component="WorkspaceShell" data-tier="frame">
+    return <div className={workspaceShellClassName} data-grammar-workspace-viewport={props.viewport ?? "flow"} data-grammar-workspace-floating={hasFloatingLayer ? "present" : "absent"} data-grammar-workspace-fullscreen={hasFullscreenLayer ? "present" : "absent"} data-grammar-workspace-shell="true" data-component="WorkspaceShell" data-tier="frame">
         {hasHeader ? (resolveWorkspaceHeaderLandmark(props.header, props.headerLandmark) === "slot"
-            ? <div className={workspaceShellHeaderClassName} data-contract="MARGIN-5" data-grammar-workspace-header="true" data-grammar-workspace-header-landmark="slot"><SurfaceNesting>{props.header}</SurfaceNesting></div>
-            : <header className={workspaceShellHeaderClassName} data-contract="MARGIN-5" data-grammar-workspace-header="true" data-grammar-workspace-header-landmark="shell"><SurfaceNesting>{props.header}</SurfaceNesting></header>) : null}
+            ? <div className={workspaceShellHeaderClassName} data-grammar-workspace-header="true" data-grammar-workspace-header-landmark="slot"><SurfaceNesting>{props.header}</SurfaceNesting></div>
+            : <header className={workspaceShellHeaderClassName} data-grammar-workspace-header="true" data-grammar-workspace-header-landmark="shell"><SurfaceNesting>{props.header}</SurfaceNesting></header>) : null}
         {hasCompactHeader ? <div className={cn(workspaceShellCompactHeaderClassName, hasSlotOpener ? workspaceShellOpenerClassName : undefined)} data-grammar-workspace-compact-header="true" data-grammar-workspace-opener={hasSlotOpener ? "true" : undefined}>{props.compactHeader}{drawerSpec === undefined ? null : <WorkspaceNavigationDrawer {...drawerSpec} />}</div> : null}
-        <div className={workspaceShellLayoutClassName} data-contract="GAP-5 MEASURE-1" data-grammar-workspace-align={props.align ?? "start"} data-grammar-workspace-navigation={hasNavigation ? "present" : "absent"} data-grammar-workspace-navigation-track={hasNavigation ? props.navigationTrack ?? (props.viewport === "fixed" ? "intrinsic" : "fixed") : undefined} data-grammar-workspace-navigation-visibility={hasNavigation ? props.navigationVisibility ?? (drawerSpec !== undefined || (hasSlotOpener && hasCompactHeader) ? "wide" : "always") : undefined} data-grammar-workspace-rail={hasRail ? "present" : "absent"} data-grammar-workspace-rail-position={railPosition} data-grammar-workspace-rail-width={hasRail ? props.railWidth ?? "standard" : undefined}>
+        <div className={workspaceShellLayoutClassName} data-grammar-workspace-align={props.align ?? "start"} data-grammar-workspace-navigation={hasNavigation ? "present" : "absent"} data-grammar-workspace-navigation-track={hasNavigation ? props.navigationTrack ?? (props.viewport === "fixed" ? "intrinsic" : "fixed") : undefined} data-grammar-workspace-navigation-visibility={hasNavigation ? props.navigationVisibility ?? (drawerSpec !== undefined || (hasSlotOpener && hasCompactHeader) ? "wide" : "always") : undefined} data-grammar-workspace-rail={hasRail ? "present" : "absent"} data-grammar-workspace-rail-position={railPosition} data-grammar-workspace-rail-width={hasRail ? props.railWidth ?? "standard" : undefined}>
             {hasNavigation ? <nav aria-label={props.navigationLabel} className={workspaceShellNavigationClassName} data-grammar-workspace-navigation-region="true">{props.navigation}</nav> : null}
             {railPosition === "leading" ? rail : null}{leadingRule}{primary}{railPosition === "trailing" ? rail : null}
         </div>
-        {hasCompactNavigation ? <nav aria-label={props.compactNavigationLabel} className={workspaceShellCompactNavigationClassName} data-contract="BOUNDARY-1" data-grammar-workspace-compact-navigation="true" data-grammar-bottom-chrome="true">{props.compactNavigation}</nav> : null}
-        {hasFloatingLayer ? <div className={workspaceShellFloatingLayerClassName} data-contract="OVERFLOW-4" data-grammar-workspace-floating-layer="true">{props.floatingLayer}</div> : null}
-        {hasFullscreenLayer ? <div className={workspaceShellFullscreenLayerClassName} data-contract="OVERFLOW-4" data-grammar-workspace-fullscreen-layer="true">{props.fullscreenLayer}</div> : null}
+        {hasCompactNavigation ? <nav aria-label={props.compactNavigationLabel} className={workspaceShellCompactNavigationClassName} data-grammar-workspace-compact-navigation="true" data-grammar-bottom-chrome="true">{props.compactNavigation}</nav> : null}
+        {hasFloatingLayer ? <div className={workspaceShellFloatingLayerClassName} data-grammar-workspace-floating-layer="true">{props.floatingLayer}</div> : null}
+        {hasFullscreenLayer ? <div className={workspaceShellFullscreenLayerClassName} data-grammar-workspace-fullscreen-layer="true">{props.fullscreenLayer}</div> : null}
     </div>
 }

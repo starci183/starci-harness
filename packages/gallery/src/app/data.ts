@@ -1,5 +1,4 @@
 import raw from "virtual:starci-gallery/data"
-import type { Board } from "../board.ts"
 import type { LoadedShapes } from "../load.ts"
 import type { Model } from "../model.ts"
 
@@ -10,9 +9,7 @@ export interface GalleryData {
     /** A built gallery behind an address: pictures and names, no review (public.ts). */
     readonly isPublic: boolean
     readonly model: Model
-    /** The design board (PROJECT-GALLERY-9), null when the gallery keeps no board.yaml. */
-    readonly board: Board | null
-    /** The things of gallery/shapes (PROJECT-GALLERY-11), empty when the gallery keeps none. */
+    /** The things of gallery/shapes (contexts/media/shape/shelves.yaml), empty when the gallery keeps none. */
     readonly shapes: readonly LoadedShapes[]
 }
 

@@ -1,0 +1,8 @@
+ask: Where does the data an app seeds live?
+answer: >-
+  In two tracked levels of `.starcistacks/` with one structure each, a manifest `seeds.yaml` (schema `starci/seeds`) and `sql/`, `data/`, `files/`:
+  `seeds/`, shared, applied first in every environment (plans, first-party catalogue, module definitions), and `<env>/<stack>/seeds/`, applied in
+  that unit after it (synthetic accounts and demo data in dev, initial configuration in prod). The business's own records live in data copies.
+why: One structure per level keeps seed data beside the environment that applies it, apart from schema and custody.
+held: ['R375: HFS_SEEDS_SHAPE']
+paths: ['.starcistacks/**/seeds/**']

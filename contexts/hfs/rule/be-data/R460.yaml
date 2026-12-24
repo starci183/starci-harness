@@ -1,0 +1,8 @@
+ask: What does BE_CROSS_DATABASE_SQL require?
+answer: "Backend source of the module of one declared database (be/src/modules/<layer>/<database>/ or be/src/features/<kind>/<database>/, specs and tests aside) never names a table of another declared database's schema in a string or template that is raw SQL (`from b.x`, `join b.x`, `insert into b.x`, `update b.x`). Heuristic by design: hfs.json maps a database to be apps, not to modules, so the module is read from its folder name and a module whose folder carries no database name is not judged; only an explicit `schema.table` counts."
+data:
+  code: "BE_CROSS_DATABASE_SQL"
+  failureCodes: ["BE_CROSS_DATABASE_SQL"]
+  enforcers:
+    - {kind: hfs, id: be-cross-database-sql, at: scripts/hfs/rules/database-cross-schema.mjs}
+  covers: repo/be-cross-database-sql

@@ -1,0 +1,13 @@
+ask: What does slot be.feature.application hold?
+data:
+  order: 1100
+  profiles: [be]
+  path: "src/features/{api/,jobs/,reactors/,saga/}<feature>/application/" # inside a trigger kind (jobs, reactors, saga) the feature folder is one level down
+  presence: required
+  tracked: tracked
+  tier: feature
+  allows: ["<action>.{command,query,handler,contracts}.ts"]
+  forbids: [graphql/, http/, message/, schedule/, transport/] # no protocol names under application/
+  tests: none
+  coverage: none
+  rules: [BE_APPLICATION_IMPORTS_TRANSPORT, BE_APPLICATION_TRANSPORT_FRAMEWORK, BE_ENTITY_IN_CONTRACT, BE_CQRS_SHAPE]

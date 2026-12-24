@@ -3,8 +3,8 @@
 // properties leave the catalogs out of CPD only; they stay sources, so lint, analysis and every other rule still hold them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import type { Presets } from '../sync/index.mjs';
-import { SONAR_CPD_EXCLUSIONS, renderTargets } from '../sync/index.mjs';
+import type { Presets } from '../managed/index.mjs';
+import { SONAR_CPD_EXCLUSIONS, renderTargets } from '../managed/index.mjs';
 
 function propertiesOf(text: string): Map<string, string> {
   return new Map(text.split(/\r?\n/u).map(line => line.trim()).filter(line => line && !line.startsWith('#')).map((line): [string, string] => {

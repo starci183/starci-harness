@@ -1,0 +1,7 @@
+ask: Which words leave the size or weight that Common gives them?
+rows:
+  - { when: "a display heading, a page title, the words on a key, a number, a field's label, a field's error", then: "800" }
+  - { when: "the title of a ticket, a finish or a dialog", then: "heavier still, `--offset-pop-weight-heavy`" }
+  - { when: text that is read, then: "Common's, 400 and 500" }
+why: A cartoon speaks in heavy lettering. The lines of a display heading also stand closer than Common sets them, so that they read as one block.
+see: [ui/structure/type/rank]

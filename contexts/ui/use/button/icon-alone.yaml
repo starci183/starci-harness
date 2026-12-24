@@ -1,0 +1,4 @@
+ask: What does a button that is only an icon need?
+answer: An accessible `label` and a tooltip with the same words, always. `IconButton` draws no tooltip of its own, so the app wraps it in a `Tooltip`.
+held: [review]
+see: [ui/judge/accessibility/icon-name]

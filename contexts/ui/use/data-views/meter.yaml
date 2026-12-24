@@ -1,0 +1,3 @@
+ask: When is the label of a `Meter` muted?
+answer: On a secondary gauge, such as a usage line at the foot of a rail (`labelTone="muted"`). A headline gauge keeps the default.
+held: [review]

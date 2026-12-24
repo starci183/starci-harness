@@ -1,0 +1,6 @@
+ask: How does an app move to a new Postgres major?
+answer: >-
+  It declares none: the one StarCi db image (`postgresql` of `contexts/package/stack/pins.yaml`) moves all apps together, and `stack db-upgrade` carries each
+  environment by dump and restore into a declared new volume. The old volume is never written and is the rollback.
+why: An in-place `pg_upgrade` needs both majors' binaries and rewrites the only copy.
+held: [packages/hfs/src/stack-db-upgrade.spec.mts]

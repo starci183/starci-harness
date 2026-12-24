@@ -1,4 +1,4 @@
-// Managed by starci app sync (slot be.identity.sign-in); do not edit: run "npx starci app sync --execute".
+// Managed by @starci/hfs (slot be.identity.sign-in): starci app check compares this file with its template.
 import { Injectable } from "@nestjs/common"
 import { LessThanOrEqual, MoreThan, type EntityManager } from "typeorm"
 import type { RateCounter } from "@modules/integrations/passport"

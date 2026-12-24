@@ -1,0 +1,3 @@
+ask: Is a graph ever a Fragment?
+answer: Never. The Grammar draws every graph itself, in its own tokens, by its graph ext.
+held: [starci-grammar/fragment-only-library]

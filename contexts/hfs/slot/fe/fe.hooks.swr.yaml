@@ -1,0 +1,18 @@
+ask: What does slot fe.hooks.swr hold?
+data:
+  order: 1740
+  renders: false
+  profiles: [fe]
+  # The data hooks (fe-stack data, `code/fe/data/read-hook`): one useSWR / useSWRMutation / useSWRSubscription wrapper per modules/api operation, keyed
+  # QUERY_<X>_SWR_KEY / MUTATE_<X>_SWR_KEY / SUBSCRIBE_<X>_SWR_KEY plus the identity of the request; SwrSideEffects.tsx runs the app-wide hooks once.
+  path: "apps/<app>/src/hooks/swr/"
+  presence: optional
+  tracked: tracked
+  tier: hooks
+  owner: true
+  requires: [index.ts]
+  allows: [index.ts, SwrSideEffects.tsx, api/index.ts, "api/{graphql,rest}/index.ts", "api/{graphql,rest}/{queries,mutations}/index.ts", "api/graphql/queries/useQuery*Swr.ts", "api/graphql/mutations/useMutate*Swr.ts", "api/rest/queries/useGet*Swr.ts", "api/rest/mutations/use{Post,Put,Patch,Delete}*Swr.ts", "api/graphql/subscriptions/index.ts", "api/graphql/subscriptions/useSubscribe*Swr.ts", "api/sse/index.ts", "api/sse/subscriptions/index.ts", "api/sse/subscriptions/useSubscribe*Swr.ts"]
+  roles: {entry: index.ts, effects: SwrSideEffects.tsx}
+  tests: none
+  budget: {file: 200, barrel: 400}
+  rules: [FE_HOOKS_ARE_HOOKS, FE_TRANSPORT_OWNER]

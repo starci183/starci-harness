@@ -1,0 +1,6 @@
+ask: Is an app green while it runs on local-registry pins?
+rows:
+  - { when: a check on this machine, then: "yes: it lists them `LOCAL, REPORT ONLY` and ends `green for local (not pushable)`" }
+  - { when: "the hook of a push, CI, a release", then: "no: the pins block, unless `package/registry/dev-pins` lets them pass" }
+why: Each published build carries a source digest, so the check cache it writes holds the keys of the npm build of the same source.
+held: ["DEPS_PIN_UNPUBLISHED"]

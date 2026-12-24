@@ -1,4 +1,4 @@
-/** BE-IDEMPOTENCY-3: marked client commands preserve their key and execute through the transactional inbox. */
+/** contexts/code/be/idempotency/client-command.yaml: marked client commands preserve their key and execute through the transactional inbox. */
 import ts from "typescript"
 import { hfsOf } from "./hfs.ts"
 import { baseName, ownerNameOf } from "./ports.ts"

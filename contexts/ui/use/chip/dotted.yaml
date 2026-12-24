@@ -1,0 +1,4 @@
+ask: What is a `Badge isDot` for?
+answer: 'A link that stays up: its label changes by itself while nobody touches the record. An entity has at most one, and a run of it is a `Badge state`. A dotted
+  badge whose tone comes from a field of the record is a business status drawn wrong.'
+held: [DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, 'review: no lint can tell where a tone comes from']

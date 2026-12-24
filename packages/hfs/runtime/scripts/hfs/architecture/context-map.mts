@@ -101,7 +101,7 @@ interface PropertySource {
   checker: TypeChecker;
 }
 
-/** A capability array (`<c>Entities` / `<c>Migrations`) a registration literal lists. */
+/** A capability's entity list (`<c>Entities`) a registration literal lists. */
 interface CapabilityArray {
   key: string;
   name: string;
@@ -225,7 +225,7 @@ function nameOfExpression(ctx: NamingContext, checker: TypeChecker, expression: 
   return null;
 }
 
-/** The entity list a capability declares in `persistence/entities/index.ts` (BE-PERSISTENCE-3): `<c>Entities`. */
+/** The entity list a capability declares in `persistence/entities/index.ts` (contexts/code/be/persistence/registry.yaml): `<c>Entities`. */
 const isCapabilityArray = (owner: PersistenceInfo | null, name: string): owner is PersistenceInfo => owner?.below.join('/') === 'entities/index.ts' && name === `${camel(owner.capability)}Entities`;
 
 const arrayDeclarationOf = (kit: MachineKit, checker: TypeChecker, node: Node): NamedVariable | null => {

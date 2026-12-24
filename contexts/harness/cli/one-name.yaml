@@ -1,0 +1,4 @@
+ask: May a command or a flag have two names?
+answer: "No alias, no old name beside the new one, no flag that repeats another, no help text with an old spelling. A rename changes every caller in the same change."
+held: ["cli/src/command/check/registry.test.ts: the same spelling, handler or json schema, an old name in a summary", "the lint of `main.ts`: commander's `alias`", "review: a second name with a handler of its own"]
+see: [update/harness/remove-or-rename]

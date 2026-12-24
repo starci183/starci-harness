@@ -5,7 +5,7 @@
 @layer starci-grammar-ext {
     /* @grammar-owner: Graph */
     .starci-graph {
-        /* The info tone of a graph (an `info` node, container or tile). A running node and edge are this info tone too (owner 2026-11-30, "info soft và info soft bg"); never the brand accent. */
+        /* The info tone of a graph (an `info` node, container or tile). A running node and edge are this info tone too; never the brand accent. */
         --_graph-info: var(--info);
         --_graph-info-soft: var(--info-soft);
         --_graph-info-ink: var(--info-soft-foreground);
@@ -88,7 +88,7 @@
     /* Edges: a quiet line with an arrow and a dot where it leaves. The run draws them: they flow while their source runs (blue), wait (amber, still), */
     /* are taken (solid success), fall back (dashed), or were not taken (faded and dotted). */
 
-    /* The dot an edge starts with and the open V it ends with (owner 2026-11-27): hollow, on the surface, in the line's colour and width (the rules after the edge looks). */
+    /* The dot an edge starts with and the open V it ends with: hollow, on the surface, in the line's colour and width (the rules after the edge looks). */
     .starci-graph-edge-dot {
         --_graph-edge-width: 1.5px;
     }
@@ -101,7 +101,7 @@
     }
 
     /*
-     * Flowing into the running step (the routing law, rule 6a: one edge is one drawn line): the edge's own line in the info tone (owner 2026-11-30), its dashes moving towards the
+     * Flowing into the running step (contexts/grammar/rule/ext/graph.edge-run: one edge is one drawn line): the edge's own line in the info tone, its dashes moving towards the
      * step. No second path is drawn over or beside it.
      */
     .starci-graph .starci-graph-edge--running .react-flow__edge-path,
@@ -124,7 +124,7 @@
         stroke-dasharray: 8 5;
     }
 
-    /* An untaken branch is dotted in the muted tone, never faded away: its words stand at the split and the line visibly reaches its target (the routing law, 6c). */
+    /* An untaken branch is dotted in the muted tone, never faded away: its words stand at the split and the line visibly reaches its target (contexts/grammar/rule/ext/graph.edge-run). */
 
     .starci-graph .starci-graph-edge--skipped .react-flow__edge-path {
         stroke-dasharray: 2 5;
@@ -260,12 +260,12 @@
         }
     }
 
-    /* Where an edge meets another edge's line (the routing law, rule 6): a small dot in the line's colour; the shared stretch is drawn once. */
+    /* Where an edge meets another edge's line (contexts/grammar/rule/ext/graph.shared-line): a small dot in the line's colour; the shared stretch is drawn once. */
 
-    /* Every edge starts at a small round dot centred on its node's border, in its road's colour (owner 2026-11-27), read-only or not. */
+    /* Every edge starts at a small round dot centred on its node's border, in its road's colour, read-only or not. */
 
     /*
-     * Edge kinds (GraphEdgeKind, owner 2026-11-26: "today they all look alike"): which road an edge is. `ok` and `parallel` are the solid neutral line, `yes`
+     * Edge kinds (GraphEdgeKind): which road an edge is. `ok` and `parallel` are the solid neutral line, `yes`
      * solid success green and stronger, `no` grey dots, `loop` accent dashes (its words carry the loop mark), `timeout` round amber dots, `refused` and
      * `declined` thin red dashes. The kind sets the line; the run still says how far it went: a running edge flows blue (info), a waiting one is still amber, one the
      * run has not reached or will not take fades in its own kind's look.
@@ -424,7 +424,7 @@
     }
 
     /*
-     * The wire of a workflow step graph (`StepWire`, owner 2026-12-02, final): ONE look, a solid 2px line in the secondary text colour (`--muted`), the start
+     * The wire of a workflow step graph (`StepWire`, final): ONE look, a solid 2px line in the secondary text colour (`--muted`), the start
      * dot hollow on the surface and the open V stroke-only, both in the wire's colour and width. What a road means is its words on the line; dashes mean
      * only a road the run did not take (dashed inline by `StepWire`, faded here), and the road the run took is solid success green.
      */
@@ -448,7 +448,7 @@
     /* A road the run did not take: dashed (inline) and faded. */
 
     /*
-     * The insert button of an editable wire (owner 2026-12-02, decision 5): a round 20px bordered button on the surface at the middle of the line, the
+     * The insert button of an editable wire (decision 5): a round 20px bordered button on the surface at the middle of the line, the
      * Heroicons plus in the muted ink; it takes the pointer although the wire does not, and shows the focus ring from the keyboard.
      */
     .starci-graph-wire-insert {
@@ -461,7 +461,7 @@
     }
 
     /*
-     * A case's or branch's words in a small pill centred ON the line (owner 2026-12-02, decision 3): the surface fill and a 1px border, so the line passes
+     * A case's or branch's words in a small pill centred ON the line (decision 3): the surface fill and a 1px border, so the line passes
      * behind it and the pill hides it; the way the run took says them bold after the check.
      */
 
@@ -526,6 +526,7 @@
     }
 }
 @layer starci-grammar-lock-ext {
+    /* @grammar-owner: Graph */
     .starci-graph {
         background: var(--surface) !important;
         border: 1px solid var(--border) !important;

@@ -1,0 +1,5 @@
+ask: What may the application layer of a feature know of its doors?
+answer: "Nothing: `application/` imports no DTO, GraphQL type, request object or protocol decorator, and no row or entity travels in a message. The
+  door imports the messages, never the reverse."
+why: Several protocols can share one operation only when it depends on the shape of none.
+held: [ application-never-imports-transport, "feature-layout: R29", "no-entity-in-contract: R37" ]

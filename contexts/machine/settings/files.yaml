@@ -1,0 +1,11 @@
+ask: Which file holds which private setting?
+answer: "One installation has one `.config/`, ignored by git. Each value lies in one file only; a missing file or field takes the default. A value is changed through the settings door of the CLI, which checks the whole file and keeps its comments: a machine entry by the owner, the rest by an owner or debug role."
+rows:
+  - { when: "this computer, the machines, `devSync`, `ciWatch`", then: "`.config/settings.yaml` (`schema: starci/machines`)" }
+  - { when: "heavy work, lanes, Telegram", then: "`.config/heavy.yaml`, `.config/lanes.yaml`, `.config/telegram.yaml`" }
+  - { when: what a server shall host, then: "`.config/vps/<id>.yaml`" }
+  - { when: "a server's address, and its sealed login", then: "`.config/vps/servers/<id>.yaml` and `<id>.enc.yaml`" }
+  - { when: the token of Cloudflare, then: "`.config/vps/cloudflare.enc.yaml`, sealed" }
+  - { when: a secret of this computer, then: "`.config/secret.env`; you never open it" }
+held: ["`checkPrivate` in cli/src/core/services/machines.ts refuses to write a setting git would take"]
+see: [harness/state/settings-merge, every-task/secret]

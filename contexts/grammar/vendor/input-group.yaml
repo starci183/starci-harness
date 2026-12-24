@@ -1,0 +1,21 @@
+ask: What does the Grammar keep and change of HeroUI's InputGroup?
+data:
+  component: InputGroup
+  keep:
+    - 'the parts Prefix and Suffix'
+    - 'the inner corners squared beside them'
+  mayChange:
+    - 'fill, border'
+  wrappers:
+    - file: core/branch/CopyField/index.tsx
+      wraps: [ InputGroup, Label, Tooltip ]
+      overrides:
+        - kind: style
+          target: "InputGroup.Suffix:background"
+          reason: "CopyField action strip suffix is transparent so the outer field frame owns the surface"
+        - kind: style
+          target: "InputGroup.Suffix:border"
+          reason: "CopyField action strip suffix clears inner vendor border so buttons sit flush inside the field"
+        - kind: style
+          target: "InputGroup.Suffix:padding"
+          reason: "CopyField action strip suffix clears vendor padding so inline action buttons hug the field edge"

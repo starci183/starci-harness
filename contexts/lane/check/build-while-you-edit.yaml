@@ -1,0 +1,3 @@
+ask: "Which build may a lane make before its gate?"
+answer: "Only the one that publishes a package edit to the local registry. The build of the app's own packages is the exception: it prepares the worktree (`lane/worktree/own-packages`)."
+see: [package, lane/worktree/own-packages]

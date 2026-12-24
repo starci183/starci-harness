@@ -1,0 +1,7 @@
+ask: "When do the lanes of an app land into another branch than `dev`?"
+answer: >-
+  When its dev stack must hold still, for a demo that is being filmed, say. `landInto` of the app's `devSync.repos` entry in `.config/settings.yaml`
+  names the branch for every lane; one landing may name another. Without either, lanes land on `dev`.
+why: "The dev stack runs `dev` and the dev sync follows it, so a landing on the other branch restarts nothing."
+held: ["LANE_LAND_NO_BRANCH: the branch is not on origin yet"]
+see: [lane/branch/integration-landing, lane/branch/integration-to-dev]

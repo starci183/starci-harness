@@ -14,7 +14,7 @@ export type FinishScreenProps = NoChildren & {
     readonly album?: Pick<StickerAlbumProps, "items" | "earned" | "label" | "labels">
     /** The sticker earned by this lesson: it lands after the stub is torn. An id of `album.items`. */
     readonly earnedId?: string
-    /** One line after the reward ("13 days in a row."). */
+    /** One line on the torn stub, what the reader takes along ("13 days in a row."). Left out, the stub is gone and only the torn edge is left. */
     readonly note?: string
     /** The way on. */
     readonly primaryAction: TicketAction
@@ -29,8 +29,8 @@ const Action = ({ action, variant }: { readonly action: TicketAction; readonly v
     : <Button variant={variant} size={variant === "primary" ? "lg" : "md"} width="fill" href={action.href}>{action.label}</Button>
 
 /**
- * COMPOSITE - `FinishScreen` (Offset Pop): the end of a lesson, a job screen with no navigation (TOON-9). Three things happen one after the other
- * within 1.8 s: the ticket is stamped, its stub tears off, the sticker lands (TOON-3, TOON-4). The buttons stand and answer from the first
+ * COMPOSITE - `FinishScreen` (Offset Pop): the end of a lesson, a job screen with no navigation (contexts/grammar/offset-pop/why/phone.places). Three things happen one after the other
+ * within 1.8 s: the ticket is stamped, its stub tears off, the sticker lands (contexts/grammar/offset-pop/why/motion.own, contexts/grammar/offset-pop/why/motion.kinds). The buttons stand and answer from the first
  * frame; reduced motion shows the last frame at once, and no fact lives in the motion alone.
  */
 export const FinishScreen = ({ title, ticket, album, earnedId, note, primaryAction, secondaryAction, labels }: FinishScreenProps) => {
@@ -41,9 +41,8 @@ export const FinishScreen = ({ title, ticket, album, earnedId, note, primaryActi
     return (
         <div data-tier="composite" data-component="FinishScreen" className="starci-offset-pop-finish">
             <div className="starci-offset-pop-finish-title"><Heading level={1} scale="display">{title}</Heading></div>
-            <TicketPaper facts={ticket} stub={null} isUsed usedLabel={labels?.used ?? "Done"} />
+            <TicketPaper facts={ticket} stub={note === undefined ? null : <div className="starci-offset-pop-finish-note"><Text role="body">{note}</Text></div>} isUsed usedLabel={labels?.used ?? "Done"} />
             {album === undefined ? null : <StickerSheet {...album} earned={earned} {...(earnedId === undefined ? {} : { landingId: earnedId })} />}
-            {note === undefined ? null : <div className="starci-offset-pop-finish-note"><Text role="body">{note}</Text></div>}
             <div className="starci-offset-pop-finish-actions">
                 <Action action={primaryAction} variant="primary" />
                 {secondaryAction === undefined ? null : <Action action={secondaryAction} variant="border" />}

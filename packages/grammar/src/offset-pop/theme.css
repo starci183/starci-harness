@@ -25,7 +25,7 @@
         --accent: #ff3593;
         --accent-foreground: #1c1524;
         --focus: #ff3593;
-        /* A link is ink, the foreground (DNA-OFFSET-POP-LINK-INK). */
+        /* A link is ink, the foreground (contexts/grammar/offset-pop/look/material/type.link.yaml). */
         --link: var(--foreground);
         --success: #91e4ca;
         --success-foreground: #1c1524;
@@ -54,8 +54,8 @@
         --terminal-foreground: var(--background);
         --terminal-title-foreground: var(--warning);
         /* Light only: the pastel tones are 1.3 to 3.7:1 as bare text, so a bare mark wears the soft foreground. */
-        --starci-core-mark-danger: var(--danger-soft-foreground);
-        --starci-core-mark-warning: var(--warning-soft-foreground);
+        --starci-core-mark-danger: var(--danger);
+        --starci-core-mark-warning: var(--warning);
     }
 
     .dark,

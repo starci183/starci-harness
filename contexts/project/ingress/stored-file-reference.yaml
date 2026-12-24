@@ -1,0 +1,6 @@
+ask: What is stored to point at a file?
+answer: >-
+  The bucket and key, never a host, in tables, seeds, catalogues and events. The link is built at read time: presigned and expiring for a private
+  bucket, `publicUrl(bucket, key)` only for a bucket the app declares public. A provider catalogue's sample image is stored the same way, its file
+  seeded into the bucket.
+held: [review]

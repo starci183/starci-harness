@@ -1,0 +1,3 @@
+ask: How is one range shown as the reference of the others?
+answer: By `isReference` on its row of the `IntervalChart`, and by its label, which says so in words.
+held: [types]

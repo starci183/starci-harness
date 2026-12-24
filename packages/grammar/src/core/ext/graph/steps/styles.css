@@ -1,5 +1,5 @@
 /*
- * The step graph's control shapes, its bars, the compact loop node and the round strip (owner 2026-12-02). The outline of a shape is its own SVG, so the
+ * The step graph's control shapes, its bars, the compact loop node and the round strip. The outline of a shape is its own SVG, so the
  * canvas draws the node borderless at its box; a run state sets the outline's tone, the setup view keeps the neutral border colour.
  */
 @layer starci-grammar-ext {
@@ -24,27 +24,27 @@
     }
 
     /*
-     * One state, one colour (owner 2026-12-02, final): a step's outline, its frame and its status pill take the same state colour, the tone's border token
+     * One state, one colour (final): a step's outline, its frame and its status pill take the same state colour, the tone's border token
      * (`--<tone>-border`) for the lines and its soft foreground for the pill's words; a step the run has not reached is dashed in the neutral border.
      */
     :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="info"] {
         --_step-line: var(--info-border);
-        --_step-state-ink: var(--info-soft-foreground);
+        --_step-state-ink: var(--info);
     }
 
     :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="success"] {
         --_step-line: var(--success-border);
-        --_step-state-ink: var(--success-soft-foreground);
+        --_step-state-ink: var(--success);
     }
 
     :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="warning"] {
         --_step-line: var(--warning-border);
-        --_step-state-ink: var(--warning-soft-foreground);
+        --_step-state-ink: var(--warning);
     }
 
     :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="danger"] {
         --_step-line: var(--danger-border);
-        --_step-state-ink: var(--danger-soft-foreground);
+        --_step-state-ink: var(--danger);
     }
 
     :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="pink"] {
@@ -96,7 +96,7 @@
     }
 
     /*
-     * An end is a state machine's final state (owner 2026-12-02): a filled dark dot inside a ring, both in the foreground ink, at the box's top-mid
+     * An end is a state machine's final state: a filled dark dot inside a ring, both in the foreground ink, at the box's top-mid
      * (`STEP_END`: 32 across, a 2px ring, a 10px dot), and its reason as one muted caption line under it. The selection rings it in the accent.
      */
     .starci-step-shape[data-shape="end"] {
@@ -185,8 +185,8 @@
     }
 
     /*
-     * The status pill on the top edge (owner 2026-12-02, final): a bordered pill seated on the edge, the surface fill and a 1px border in the state's tone,
-     * the look of the edge-label pills (identity-mark (A)). It stands CENTRED on the top-mid of every step (owner 2026-12-07: "chip ở giữa trên mỗi thẻ"):
+     * The status pill on the top edge (final): a bordered pill seated on the edge, the surface fill and a 1px border in the state's tone,
+     * the look of the edge-label pills (`InlineStatus`). It stands CENTRED on the top-mid of every step:
      * a card, a hexagon's top edge, a diamond's vertex, a pill, a loop node; the chip and the step read as one outline, and a wire into the top ends on the
      * chip's top (`SizedNode.rise`, `STEP_CHIP_RISE`). A step the run has not reached says so in a dashed grey chip (`notRun`). A step card moves its head
      * down so the tile keeps 4px clear of it.
@@ -286,7 +286,7 @@
         transform: translate(-50%, -50%);
     }
 
-    /* The mode badge of a shape: the footer row of its words' column, inside the outline (owner 2026-12-18, rule 3: never on the border or in a corner). */
+    /* The mode badge of a shape: the footer row of its words' column, inside the outline (rule 3: never on the border or in a corner). */
     .starci-step-shape-foot {
         display: flex;
         justify-content: center;
@@ -399,7 +399,7 @@
     }
 
     /*
-     * A jump (owner 2026-12-02, final): a small node beside its source, the card's border and radius on the surface, the target's small tile and its title
+     * A jump (final): a small node beside its source, the card's border and radius on the surface, the target's small tile and its title
      * (muted, one line) over a small bordered back button with the return glyph; the whole node presses. In a run the way back the run took has a success
      * frame, one it did not take a dashed faded one; a jump into the selected step is tinted in the accent.
      */
@@ -458,7 +458,7 @@
     }
 
     /*
-     * The flash of a step a jump landed on (`isFlashing`, the frame's `flash`; `STEP_FLASH_MS`, owner 2026-12-02, final): its outline pulses once in the
+     * The flash of a step a jump landed on (`isFlashing`, the frame's `flash`; `STEP_FLASH_MS`, final): its outline pulses once in the
      * accent and fades; a reader who asked for reduced motion gets the accent outline for the same time, still.
      */
     :is(.starci-step-frame, .starci-step-shape, .starci-loop-node)[data-flash="true"] {
@@ -486,7 +486,7 @@
     }
 
     /*
-     * The app's handle at a port in the Grammar look (`StepPort`, owner 2026-12-02, decision 5): hidden in a read-only graph (the wires still end on it);
+     * The app's handle at a port in the Grammar look (`StepPort`, decision 5): hidden in a read-only graph (the wires still end on it);
      * in an edit graph a small 10px ring dot on the surface, the accent on hover, that a person drags a new wire from or onto.
      */
     .react-flow__handle.starci-step-port {
@@ -504,8 +504,8 @@
     }
 
     /*
-     * The triggers pill of a step (owner 2026-12-02, final: every step is a door; the automatic triggers that point at it): one short bordered pill CENTRED on
-     * the bottom border and straddling it (owner 2026-12-18, rule 2), mirroring the status pill on the top: the bolt and the app's words ("3 trigger"), the
+     * The triggers pill of a step (final: every step is a door; the automatic triggers that point at it): one short bordered pill CENTRED on
+     * the bottom border and straddling it (rule 2), mirroring the status pill on the top: the bolt and the app's words ("3 trigger"), the
      * surface fill and a 1px border. The way out starts at its bottom (`stepCardPorts`, `stepShapePorts`, `loopNodePorts`). A press opens the app's drawer.
      */
     /* Placement wrapper for the triggers pill on the bottom edge; non-pressable renders Badge via EdgeSlotContext, pressable renders button.starci-step-triggers. */
@@ -518,6 +518,9 @@
         align-items: center;
         transform: translate(-50%, 50%);
     }
+
+    /* The chips on a step's edge are the height the layout counts (`STEP_PILL.height`), so the wire starts at the chip's edge and not inside it. */
+    :is(.starci-step-triggers, .starci-step-state) > [data-component="Badge"][data-grammar-on-edge="true"] { block-size: 1.125rem; }
 
     button.starci-step-triggers {
         gap: 0.25rem;
@@ -547,6 +550,7 @@
     }
 }
 @layer starci-grammar-lock-ext {
+    /* @grammar-owner: StepCard */
     .starci-loop-node[data-state="notRun"],
     .starci-step-frame[data-state="notRun"] {
         border-style: dashed !important;
@@ -654,7 +658,7 @@
         color: var(--success) !important;
     }
     .starci-loop-node-exit[data-exit="exhausted"] {
-        color: var(--warning-soft-foreground) !important;
+        color: var(--warning) !important;
         border-color: var(--warning) !important;
     }
     .starci-loop-node-exit[data-taken="true"] {

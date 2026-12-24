@@ -1,0 +1,4 @@
+ask: May a Form stand directly in a Section, though its fields stand further apart?
+answer: Yes, and a `Fieldset` too. The Section's gap parts its head from its body, so it is not measured against the gap between the fields.
+held: [ starci-grammar/gap-proximity ]
+see: [ grammar/rule/choose/field.space ]

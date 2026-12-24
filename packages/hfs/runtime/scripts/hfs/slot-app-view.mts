@@ -75,7 +75,7 @@ function importAllowedApp({ repo, root, sides }: AppView, fromPath: string, toPa
   return root.importAllowed(fromPath, toPath);
 }
 
-/** The app sides the declaration declares (PROJECT-1): an undeclared side's folder is never required or judged. */
+/** The app sides the declaration declares (contexts/project/shape/project.yaml): an undeclared side's folder is never required or judged. */
 const declaredProfiles = (repo: AppRepo): Side[] => PROFILES.filter((side) => sideDeclared(repo, side));
 
 function requiredPathsApp({ repo, root, sides }: AppView): RequiredPaths {

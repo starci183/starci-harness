@@ -1,0 +1,13 @@
+ask: What does the end of a lesson hold?
+answer: No navigation, and buttons that answer from the first frame.
+data:
+  title: Finish
+  job: end a lesson
+  screen: job
+  pictures:
+    - { 390: finish.390.webp, 1440: finish.1440.webp }
+  code: [packages/grammar/src/stories/pages/offset-pop/finish.tsx]
+  regions:
+    - { region: "the ticket, stamped, and the album", place: "`open`", why: what was finished and what it earned; the torn stub carries what the reader takes along }
+    - { region: "the way on, the way out", place: "`open`", why: the next lesson by its number; stopping today is a real answer }
+see: [grammar/offset-pop/part/finish.order]

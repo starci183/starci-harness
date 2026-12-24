@@ -1,0 +1,11 @@
+ask: Which files does a unit folder hold?
+rows:
+  - { when: any file of the folder, then: it stays within its slot budget }
+  - { when: "a connected block, page, layout or overlay", then: "`X` in `index.tsx` and `XBase` with `XBaseProps` in `component.tsx` (`code/fe/function/split-unit`)" }
+  - { when: "a frame, composite, branch or leaf", then: "`index.tsx` alone" }
+  - { when: the unit writes layout classes, then: "`classNames.ts`" }
+  - { when: a block renders a Fragment, then: "it may keep `<kebab-name>.fragment.css` beside the TSX (`code/fe/ui/one-stylesheet`)" }
+why: Stable basenames make both halves findable, and a helper in a component folder is invisible to the next author who needs it.
+held: ["surface-folder-two-files-only: R91", "no-helper-folder-in-components: R91", "export-matches-folder: R91",
+  "base-import-pair: R92", "component-line-budget: R65", "file-size-growth: R20"]
+see: [code/fe/function/split-unit, code/fe/ui/one-stylesheet]

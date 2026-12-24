@@ -1,0 +1,5 @@
+ask: When does the monitor bot run?
+answer: >-
+  Its default is `alert-bots`: on when an app on the server has a bot ready. The server file's `monitor.components` overrides it. In
+  `infra/roles.yaml` `monitor.bot` is off; with `+monitor.bot`, host doctor judges it on a machine.
+held: ['infra/roles.yaml']

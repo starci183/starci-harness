@@ -1,0 +1,8 @@
+ask: What does HFS_LINT_SUPPRESSION_FILE require?
+answer: A repository keeps no lint-suppression file, script or option; a finding is fixed in the code.
+data:
+  code: "HFS_LINT_SUPPRESSION_FILE"
+  failureCodes: ["HFS_LINT_SUPPRESSION_FILE"]
+  enforcers:
+    - {kind: hfs, id: lint-suppression, at: scripts/hfs/rules/lint-suppression.mjs}
+  covers: repo/hfs-lint-suppression-file

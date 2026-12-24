@@ -1,0 +1,2 @@
+ask: How does a CopyField say what the copy did?
+answer: A copy swaps the glyph and the name for about two seconds and is announced politely; a refused copy is the field's error.

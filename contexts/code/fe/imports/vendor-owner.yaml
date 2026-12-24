@@ -1,0 +1,12 @@
+ask: Where may a vendor package be imported?
+rows:
+  - { when: "`@heroui/react`", then: "`cn` in a `classNames.ts`; `I18nProvider` and the toast region in `providers.tsx` and `modules/toast` only (the router reaches the grammar through its root, `code/fe/i18n/navigation`)" }
+  - { when: a glyph set, then: "only `components/leaves/Icon` (`code/fe/ui/glyphs`)" }
+  - { when: "an identity SDK (`@supabase/*`, `jose`, `next-auth`, OIDC clients)", then: forbidden }
+  - { when: "`@apollo/client`", then: "only `modules/api`" }
+  - { when: "`axios`", then: "only `modules/api/rest`" }
+  - { when: "`@starci/auth/client` and `@starci/auth/client/oidc`", then: "only `modules/auth`" }
+why: A vendor import elsewhere is a second owner of what the grammar or the module already owns, and the start of a local fork.
+held: ["vendor-primitive-has-named-owner: R93", "no-vendor-icon-outside-icon-leaf: R93", "fe-stack-import: R244",
+  "fetch-only-in-api-client: R50", "review: the provider-file allowance"]
+see: [code/fe/i18n/navigation, code/fe/ui/glyphs]

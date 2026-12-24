@@ -1,6 +1,6 @@
 /*
  * Offset Pop, what a finger touches: Button, IconButton, Switch, Checkbox, RadioGroup, ChoiceCard, GradedChoice, Input, Textarea, SearchField,
- * NumberField, Badge; PickRow, TokenBank, CheckBar. Laws: contexts/grammars/offset-pop/README.md, TOON-1 to TOON-9. Three materials: what is pressed stands
+ * NumberField, Badge; PickRow, TokenBank, CheckBar. Laws: contexts/grammar/offset-pop/why, contexts/grammar/offset-pop/why/material to contexts/grammar/offset-pop/why/phone.places. Three materials: what is pressed stands
  * on a wall, what is filled is carved, what is read is flat. Everything stands in the family lock layer, over Common's and the older family rules.
  */
 @layer starci-grammar-lock-offset-pop {
@@ -26,6 +26,7 @@
     }
 
     /* ---------- KEY: a face over a wall. --_d is the wall (rank), --_lift how much of it still shows. ---------- */
+    /* @grammar-owner: Button, IconButton */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"]:not([data-grammar-variant="link"]),
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"]:not([data-variant="link"]) {
         --_d: var(--offset-pop-wall);
@@ -116,6 +117,7 @@
     }
 
     /* a destructive key stands on a hazard wall: readable without colour */
+    /* @grammar-owner: Button, IconButton */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-variant="danger"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"][data-variant="danger"] {
         --_d: var(--offset-pop-wall);
@@ -223,6 +225,7 @@
 
     /* ---------- CARVED: you put something in ---------- */
     /* An Input with an end action is one box: the line stands round the value and the action, the value inside draws nothing. */
+    /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-control > :is(.starci-core-input-field, .input-group),
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Textarea"]:not([data-grammar-in-composer]) [data-grammar-field-control="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="SearchField"] [data-grammar-field-control="true"],
@@ -243,6 +246,7 @@
         outline-offset: 2px !important;
         box-shadow: var(--offset-pop-dent) !important;
     }
+    /* @grammar-owner: SearchField */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="SearchField"] .starci-core-search-field-input {
         border: 0 !important;
         background: transparent !important;
@@ -255,6 +259,7 @@
         block-size: var(--offset-pop-touch) !important;
     }
     /* a code slot is typed into and a pressable field stands for one: both take the ink line, or they vanish on a white card */
+    /* @grammar-owner: PressableField */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="OtpInput"] .input-otp__slot,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-pressable-field {
         border: var(--offset-pop-line) solid var(--foreground) !important;
@@ -266,7 +271,21 @@
         border-color: var(--muted) !important;
         box-shadow: none !important;
     }
+    /* A select, a date and a code box in error are edged by their red border alone; the ink edge or a red outline beside it would be a second line. */
+    /* @grammar-owner: Field */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.select__trigger, .date-input-group),
+    .grammar-common-root[data-grammar-family="offset-pop"] .input-otp__slot[data-invalid="true"] {
+        border-color: var(--danger) !important;
+        outline: none !important;
+    }
+    /* Focused in error the ring is red too: never a red edge inside the accent. */
+    .grammar-common-root[data-grammar-family="offset-pop"].grammar-common-root[data-grammar-family="offset-pop"] :is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.select__trigger, .date-input-group):is(:focus-visible, :focus-within, [data-focus-visible="true"], [data-focus-within="true"]),
+    .grammar-common-root[data-grammar-family="offset-pop"].grammar-common-root[data-grammar-family="offset-pop"] .input-otp__slot[data-invalid="true"][data-active="true"] {
+        outline: 3px solid var(--danger) !important;
+        outline-offset: 2px !important;
+    }
     /* wrong: a torn bottom edge, an icon and the sentence that fixes it; the vendor's red ring would be a second outline */
+    /* @grammar-owner: Input, Textarea, SearchField */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"]):is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.starci-core-input-control > :is(.starci-core-input-field, .input-group), .starci-core-textarea-control, .starci-core-search-field-group):not(:focus, :focus-within) {
         outline: 0 !important;
     }
@@ -281,6 +300,7 @@
         overflow: visible !important;
         margin-block-end: 0.5rem !important;
     }
+    /* @grammar-owner: Input, Textarea, SearchField */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"]):is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.starci-core-input-control, .starci-core-textarea-anchor, .starci-core-search-field-group)::after {
         content: "" !important;
         position: absolute !important;
@@ -290,6 +310,7 @@
         background: var(--foreground) !important;
         mask: var(--offset-pop-mask-tear-line) repeat-x left top !important;
     }
+    /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"]) :is(.starci-core-input-error, .starci-core-field-error)::before {
         content: "" !important;
         display: inline-block !important;
@@ -303,10 +324,12 @@
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"]) :is(.starci-core-input-error, .starci-core-field-error):empty::before {
         content: none !important;
     }
+    /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"])[data-grammar-readonly="true"] :is(.starci-core-input-control > :is(.starci-core-input-field, .input-group), [data-grammar-field-control="true"], .starci-core-number-field-input) {
         border-style: dashed !important;
         box-shadow: none !important;
     }
+    /* @grammar-owner: Input, Textarea, SearchField */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"]):is([data-disabled="true"], [data-grammar-disabled="true"]) :is(.starci-core-input-control > :is(.starci-core-input-field, .input-group), .starci-core-textarea-control, .starci-core-search-field-group, .starci-core-number-field-input) {
         border-style: dashed !important;
         border-color: var(--muted) !important;
@@ -488,6 +511,9 @@
         outline: 3px solid var(--focus) !important;
         outline-offset: 0.5rem !important;
     }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]):is([data-invalid="true"], [data-grammar-invalid="true"]) [data-grammar-choice-target]:is([data-focus-visible="true"], :has(:focus-visible)) [data-grammar-choice-control] {
+        outline-color: var(--danger) !important;
+    }
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-grammar-option][data-disabled="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-option][data-disabled="true"],
@@ -614,6 +640,12 @@
         flex-direction: column !important;
         align-items: stretch !important;
     }
+    /* @grammar-owner: RadioGroup */
+    /* Keys with a logo stand side by side, equal; the letter stays the mark of the chosen one. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options {
+        display: grid !important;
+    }
+    /* @grammar-owner: RadioGroup, GradedChoice, ChoiceCard */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell {
@@ -652,6 +684,20 @@
         align-items: center !important;
         gap: 0.75rem !important;
         padding: 0.5rem 0.75rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-radio-appearance="logos"] .starci-core-choice-row .starci-core-choice-content {
+        gap: 0.5rem !important;
+        padding-inline: 0.5rem !important;
+    }
+    /* Three on a phone: the letter and the logo on one line, the name under them. */
+    @media (max-width: 30rem) {
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options:has(> :nth-child(3)):not(:has(> :nth-child(4))) .starci-core-choice-content {
+            flex-flow: row wrap !important;
+            align-content: center !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options:has(> :nth-child(3)):not(:has(> :nth-child(4))) .starci-core-choice-content [data-grammar-field-label] {
+            flex-basis: 100% !important;
+        }
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row .starci-core-choice-content [data-grammar-field-label] {
         flex: 1 1 auto !important;
@@ -916,7 +962,7 @@
         overflow: visible !important;
         border-color: transparent !important;
         background: transparent !important;
-        color: var(--offset-pop-error) !important;
+        color: var(--danger) !important;
         box-shadow: none !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-destructive="true"][data-chosen="true"]:not(:disabled) {
@@ -944,6 +990,7 @@
     }
 
     /* ---------- TAG: only read, so flat; never a wall ---------- */
+    /* @grammar-owner: Badge */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:not([data-kind="count"], [data-grammar-on-edge="true"], .starci-graph-edge-pill *) {
         position: relative !important;
         isolation: isolate !important;
@@ -1002,10 +1049,7 @@
         background: var(--warning) !important;
         color: var(--warning-foreground) !important;
     }
-    /* These two grounds stay bright in dark, where a status in the badge would keep the pale words of the soft pair: it takes the badge's ink. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:is([data-tone="success"], [data-tone="warning"]):not([data-kind="count"]) .starci-core-inline-status {
-        color: inherit !important;
-    }
+    /* @grammar-owner: Badge */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="muted"]:not([data-kind="count"]),
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="muted"]:not([data-kind="count"])::before {
         border-style: dashed !important;
@@ -1018,6 +1062,7 @@
         border-style: dashed !important;
     }
     /* On a wire or a node's edge the layout has measured the words: a plain outlined pill in that box, with no point and no hole. */
+    /* @grammar-owner: Badge, Graph */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:is([data-grammar-on-edge="true"], .starci-graph-edge-pill *) {
         border-color: var(--foreground) !important;
         border-radius: var(--grammar-radius-pill) !important;
@@ -1026,6 +1071,7 @@
     }
 
     /* ---------- PickRow ---------- */
+    /* @grammar-owner: PickRow */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PickRow"] {
         display: flex !important;
         box-sizing: border-box !important;
@@ -1116,7 +1162,7 @@
         background: var(--surface) !important;
         color: var(--foreground) !important;
         box-shadow: 0 calc(var(--offset-pop-wall-small) - var(--offset-pop-line)) 0 var(--offset-pop-line-out) var(--accent-soft), 0 var(--offset-pop-wall-small) 0 0 var(--foreground) !important;
-        font-family: var(--font-mono) !important;
+        font-family: inherit !important;
         font-weight: var(--grammar-weight-black) !important;
         overflow-wrap: anywhere !important;
         cursor: pointer !important;
@@ -1235,11 +1281,30 @@
         font-size: var(--grammar-text-xl) !important;
         font-weight: var(--grammar-weight-black) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar[data-grammar-status="right"] [data-component="Button"] {
-        --_wall: var(--success);
+    /*
+     * At the foot of a job (EntryFrame) the button stands on the answers' two edges: a foot is as wide as the form, and a CheckBar grows by its own
+     * inset on both sides and down to the edge of the screen.
+     */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer > .starci-core-stack {
+        max-inline-size: var(--grammar-entry-form-measure) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer .starci-offset-check-bar {
+        margin-inline: -0.75rem !important;
+        margin-block-end: calc(-1 * var(--grammar-section-gap)) !important;
+    }
+    @media (max-width: 30rem) {
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer .starci-offset-check-bar {
+            margin-block-end: calc(-1 * var(--grammar-row-gap)) !important;
+        }
+    }
+    @media (min-width: 64rem) {
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer .starci-offset-check-bar {
+            margin-block-end: calc(-1 * var(--grammar-region-gap)) !important;
+        }
     }
 
     @media (forced-colors: active) {
+        /* @grammar-owner: Button, IconButton, PickRow, RadioGroup, GradedChoice, ChoiceCard */
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"]:not([data-grammar-variant="link"]),
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"]:not([data-variant="link"]),
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PickRow"],

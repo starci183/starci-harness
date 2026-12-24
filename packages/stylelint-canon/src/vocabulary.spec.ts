@@ -1,6 +1,6 @@
 /**
- * The vocabulary the rules judge against is HeroUI's theme and the grammar's own: this twin test recomputes it from the grammar CSS snapshot
- * in fixtures/grammar/src and HeroUI's variables in fixtures/heroui, and fails when `lib/vocabulary.generated.ts` is stale (run `npm run vocabulary`).
+ * The vocabulary the rules judge against is HeroUI's theme and the grammar's own: this twin test recomputes it from the sibling grammar's CSS
+ * (`../grammar/src`) and HeroUI's variables in fixtures/heroui, and fails when `lib/vocabulary.generated.ts` is stale (run `npm run vocabulary`).
  */
 import assert from "node:assert/strict"
 import fs from "node:fs"
@@ -10,12 +10,12 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 import postcss, { AtRule } from "postcss"
 import type { Container, Document } from "postcss"
-import { extractHeroTokens, extractVocabulary, FAMILY_PREFIXES, GRAMMAR_CSS, HEROUI_VARIABLES } from "./lib/extract-vocabulary.ts"
-import { BREAKPOINTS, DECLARED, STATUS_TONES, THEME_HOOKS, VENDOR } from "./lib/vocabulary.generated.ts"
+import { extractHeroTokens, extractVocabulary, FAMILY_PREFIXES, grammarCss, HEROUI_VARIABLES } from "./lib/extract-vocabulary.ts"
+import { BREAKPOINTS, DECLARED, STATUS_TONES, VENDOR } from "./lib/vocabulary.generated.ts"
 import { isGrammarToken, isKnownToken } from "./lib/vocabulary.ts"
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const grammarSrc = path.resolve(here, "..", "fixtures", "grammar", "src")
+const grammarSrc = path.resolve(here, "..", "..", "grammar", "src")
 const heroVariables = path.resolve(here, "..", HEROUI_VARIABLES)
 
 test("the generated vocabulary equals what the grammar CSS declares and reads", () => {
@@ -24,8 +24,6 @@ test("the generated vocabulary equals what the grammar CSS declares and reads", 
   assert.deepEqual(VENDOR, fresh.vendor, "VENDOR is stale: run `npm run vocabulary` in packages/stylelint")
   assert.deepEqual(BREAKPOINTS, fresh.breakpoints, "BREAKPOINTS is stale: run `npm run vocabulary` in packages/stylelint")
   assert.deepEqual(STATUS_TONES, fresh.statusTones, "STATUS_TONES is stale: run `npm run vocabulary` in packages/stylelint")
-  assert.deepEqual(THEME_HOOKS, fresh.themeHooks, "THEME_HOOKS is stale: run `npm run vocabulary` in packages/stylelint")
-  assert.deepEqual(THEME_HOOKS, [], "A16-THEME-LOCK: THEME_HOOKS must be empty")
 })
 
 test("the four family namespaces and the semantic layer are grammar tokens", () => {
@@ -58,7 +56,7 @@ test("the grammar declares no HeroUI theme token on its root but the field corne
   for (const name of ["--accent", "--background", "--surface", "--foreground", "--muted", "--border", "--scrollbar", "--radius"]) assert.ok(hero.has(name), `${name} is a HeroUI token`)
   const ROOT = /^\.grammar-common-root(?:\[[^\]]*\])*$/
   const found: string[] = []
-  for (const file of GRAMMAR_CSS) {
+  for (const file of grammarCss(grammarSrc)) {
     postcss.parse(fs.readFileSync(path.join(grammarSrc, file), "utf8")).walkRules((rule) => {
       if (!rule.selectors.every((selector) => ROOT.test(selector.trim()))) return
       // The reader's system colours (forced-colors) replace the theme; nothing else may.
@@ -78,7 +76,7 @@ test("the grammar declares no HeroUI theme token on its root but the field corne
 test("every status tone but info has its solid pair in HeroUI, and the generator refuses one that has not", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "grammar-src-"))
   try {
-    for (const file of GRAMMAR_CSS) {
+    for (const file of grammarCss(grammarSrc)) {
       fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true })
       fs.writeFileSync(path.join(dir, file), ".grammar-common-root { }")
     }

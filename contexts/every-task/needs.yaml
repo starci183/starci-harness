@@ -1,0 +1,35 @@
+ask: What must I have before I start to make something?
+answer: "A plan of five parts for the stage before you, in the form below; later stages are only named. It stands in your plan and in your report, never in a file. A part with nothing in it says `none`, and why."
+rows:
+  - { when: "`prompt`, `context`, `flows`", then: "the words and what they ask for; the business, the files and how it works today, each with the place you read it (`every-task/base-context`); the hook or `none`, the flows,
+      and every file that changes, new ones too, with its flow (`every-task/flow-of-file`). No file changes: the unit, the server or the service that does" }
+  - { when: "`strict`", then: "a row for each thing a line of `guideline` asks: the yaml file you read to its end, the `cli` as you ran it with what it printed, or the line of the
+      project that settles it, and every act it asks of this change. Good: `only our own page reads the field: change both in this release, leave no old field beside it`. Bad: `the contract changes safely`" }
+  - { when: "a line asks about what the change neither adds nor alters, and the task shows it", then: "`not touched` with that fact; lines with the same fact share one row. Bad: `state: the button does that itself`" }
+  - { when: "`zone`", then: "a row for each choice of yours (`every-task/zone`)" }
+  - { when: "no rule answers, after every place of `every-task/where-to-look`, or two contradict each other", then: "the report names it as a fault of the harness, and `every-task/zone` may open it. It does not:
+      `missing: stop` asks before any work, `missing: leave` does the rest; no flow, step or drawing is left out by it" }
+  - { when: "the business is missing and `every-task/zone` does not open it, or a fact or an act only the owner has", then: "all of it is asked at once (`every-task/owner-question`), what does not rest on it goes on, and an
+      answer that is a rule of the business is written into the concept (`project/concept/change`)" }
+  - { when: "only the work can show it: a size, a cause, an operation the code lacks", then: "the first step of the flow finds it out, and the plan is completed before the first change" }
+  - { when: "the task is a big one", then: "split it first, one plan for each piece: `every-task/improve` or `every-task/build-new`" }
+data: |
+  prompt: "<the words>"; asked: <what they want>
+  context:
+    <business, repository, files, today>: <what holds> (<path:line>)
+  flows:
+    1. <repository>, hook <worktree, small or none>: <flow>, <flow>
+       <file> -> <flow>
+    2. <a later stage, by name>
+  strict:
+    <what must be known> | <truth, command or line of the project> | <each act it asks> | kept: <empty until the end>
+  zone:
+    <item> | opened by <words, file and row, or line> | <guide> | made of <what, with its place> | <chosen>, not <the nearest other>: <the fact that decided>
+never:
+  - "a truth read by its head, as with `head -c 600`, or from an output that was cut: what it forbids, and what it asks last, stands at its end"
+  - "a line of a chosen flow without a row, or a file of the change without a line"
+  - "a folder, its `about.yaml` or a file you did not open as the place of a row"
+  - "a choice of yours in `strict`: under the name of a rule it looks proven"
+why: What nobody wrote down looks like freedom to whoever did not look.
+held: [review]
+see: [every-task/zone, every-task/report, every-task/rule-conflict, update/harness/mend-miss]

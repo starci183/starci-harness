@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
-/** LIST-ROW-NAVIGATION (0.37.6): a list row that opens something is pressable as a WHOLE row and ends in a chevron, by `href` or `onPress`; no per-row "View" button. */
+/** contexts/ui/use/list-table/row-opens.yaml (0.37.6): a list row that opens something is pressable as a WHOLE row and ends in a chevron, by `href` or `onPress`; no per-row "View" button. */
 const meta: Meta = { title: 'Surfaces/List row navigation' };
 export default meta;
 type Story = StoryObj;
@@ -64,4 +64,36 @@ export const CurrentRow: Story = {
       />
     </div>
   ),
+};
+
+/* Both modes at 390. */
+const PHONE390 = {
+  parameters: { viewport: { options: { phone390: { name: 'Phone 390 x 844', styles: { width: '390px', height: '844px' }, type: 'mobile' } } } },
+  globals: { viewport: { value: 'phone390', isRotated: false } },
+} as const;
+
+/** A mark beside a title and its description is centred on those words, with or without facts under them. */
+const MarkedRows = () => (
+  <G.SurfaceCard>
+    <G.Section
+      kind="list"
+      title="Cần xem"
+      items={[
+        { id: 'chips', title: 'Quán Sen', description: 'Phát hành v2.4.0 có 2 phần lỗi: ESLint FE', leading: { avatar: { kind: 'logo', name: 'Quán Sen' } }, badges: [{ label: 'Gate có lỗi', tone: 'danger' }], href: '#a' },
+        { id: 'plain', title: 'Chợ Phiên', description: 'Test, đã chạy 48 giây. Đang chạy bộ kiểm thử tích hợp', leading: { avatar: { kind: 'logo', name: 'Chợ Phiên' } }, href: '#b' },
+        { id: 'detail', title: 'Tủ Sách', description: 'Build app, đã chờ 33 giây', leading: { avatar: { kind: 'logo', name: 'Tủ Sách' } }, detail: <G.Meter label="ESLint" value={44} />, href: '#c' },
+      ]}
+      empty={<G.EmptyNotice message="Empty" />}
+    />
+  </G.SurfaceCard>
+);
+export const MarkOnWordsLight: Story = {
+  parameters: { ...PHONE390.parameters },
+  globals: { ...PHONE390.globals, grammarTheme: 'light' },
+  render: () => <MarkedRows />,
+};
+export const MarkOnWordsDark: Story = {
+  parameters: { ...PHONE390.parameters },
+  globals: { ...PHONE390.globals, grammarTheme: 'dark' },
+  render: () => <MarkedRows />,
 };

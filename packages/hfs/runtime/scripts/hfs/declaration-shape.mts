@@ -63,11 +63,11 @@ const validServerTransports = (transports: Parsed): boolean => Array.isArray(tra
 const supportsContract = (app: Parsed): boolean => app.kind === 'api'
   || (app.kind === 'server' && Array.isArray(app.transports) && app.transports.some((entry: Parsed) => entry === 'http' || entry === 'graphql'));
 
-/** Shape problems of a next app's reader (contexts/ui/content.md CONTENT-2): `audience` is business or technical. A concept the audit reads; no check reads the copy. */
+/** Shape problems of a next app's reader (contexts/ui/words/audience.yaml): `audience` is business or technical. A concept the audit reads; no check reads the copy. */
 function contentShapeProblems(app: Parsed, at: string, side: Parsed): string[] {
   if (app.audience === undefined) return [];
   if (side !== 'fe' || app.kind !== 'next') return [`${at}.audience is declared by a next app of fe only`];
-  return app.audience === 'business' || app.audience === 'technical' ? [] : [`${at}.audience is business or technical (contexts/ui/content.md)`];
+  return app.audience === 'business' || app.audience === 'technical' ? [] : [`${at}.audience is business or technical (contexts/ui/words/audience.yaml)`];
 }
 
 /** Shape problems of one app's `boot` (R448): the back-end module file the check composes, the export that is its root (or the factory that returns it) and the stub env it runs with. */
@@ -151,7 +151,7 @@ function declarationSideProblems(side: Parsed, value: Parsed, names: Parsed): st
   const at = `sides.${side}`;
   if (!isPlainObject(value)) return [`${at} must be an object`];
   for (const key of Object.keys(value)) if (!['apps', 'optionalSlots', 'patterns', 'kinds', 'connections', 'reads', 'extraPackages', 'grammar', 'backing', 'dbFunctions', 'sqlPassThrough', 'engineOwned', 'ddlRenderers', 'receiptPorts', 'coverageTiers'].includes(key)) bad.push(`${at} has unknown key ${key}`);
-  // Which measured module is held to which coverage tier (owner 2026-11-25, BE-TEST-13): the app's own declaration, the numbers the canon's.
+  // Which measured module is held to which coverage tier (contexts/code/be/test/tier.yaml): the app's own declaration, the numbers the canon's.
   if (value.coverageTiers !== undefined) bad.push(...(side === 'be' ? tierDeclarationProblems(value.coverageTiers) : [`${at}.coverageTiers belongs to the be side`]));
   if (value.dbFunctions !== undefined && (side !== 'be' || !dbFunctionsOk(value.dbFunctions, { bare: true }))) bad.push(`${at}.dbFunctions belongs to the be side and lists {name, reason} database functions, each schema-qualified (schema.name, never pg_catalog) or a bare pg built-in of the canon's list, with unique names`);
   if (value.sqlPassThrough !== undefined && (side !== 'be' || !sqlPassThroughOk(value.sqlPassThrough))) bad.push(`${at}.sqlPassThrough belongs to the be side and lists {file, reason} files relative to the side folder, forward slashes, unique, each with the reason its SQL text is not the app's own`);
@@ -182,16 +182,16 @@ function observeBlockProblems(observe: Parsed): string[] {
 /** A package folder of `publishes`: repository-relative, forward slashes, no `..`, no leading slash. */
 const PUBLISH_FOLDER = /^(?!\/)(?!.*\.\.)(?!.*\\)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/u;
 
-/** The workspace packages an app puts on the local registry (`starci deps publish-local`): a non-empty unique list of package folders. */
+/** The workspace packages an app puts on the local registry (`starci npm publish-local`): a non-empty unique list of package folders. */
 function publishesProblems(publishes: Parsed): string[] {
   if (publishes === undefined) return [];
-  if (!Array.isArray(publishes) || publishes.length === 0 || !publishes.every((entry: Parsed) => typeof entry === 'string' && PUBLISH_FOLDER.test(entry)) || new Set(publishes).size !== publishes.length) return ['publishes must be a non-empty unique list of workspace package folders relative to the app root (for example "packages/nivoos-sdk"), the packages `starci deps publish-local` puts on the local registry'];
+  if (!Array.isArray(publishes) || publishes.length === 0 || !publishes.every((entry: Parsed) => typeof entry === 'string' && PUBLISH_FOLDER.test(entry)) || new Set(publishes).size !== publishes.length) return ['publishes must be a non-empty unique list of workspace package folders relative to the app root (for example "packages/nivoos-sdk"), the packages `starci npm publish-local` puts on the local registry'];
   return [];
 }
 
 /**
  * The app's dependency policy (`"deps": { "devAllowsLocalRegistry": true }`): its dev branch, and a lane branch that lands on it, may carry exact
- * local-registry pins of the harness packages and their lockfile entries (`starci deps check` on such a push accepts DEPS_PIN_UNPUBLISHED,
+ * local-registry pins of the harness packages and their lockfile entries (`starci app check --push-refs` on such a push accepts DEPS_PIN_UNPUBLISHED,
  * DEPS_LOCAL_REGISTRY_COMMITTED and DEPS_LOCK_INTEGRITY for the local registry; a release, a prod cut and main keep refusing them).
  */
 function depsBlockProblems(deps: Parsed): string[] {
@@ -208,7 +208,7 @@ const RUNTIME_DECLARATION_KEYS = new Set(['hfs', 'kind', 'project']);
 
 function productDeclarationProblems(declaration: Parsed, profiles: Parsed): string[] {
   const bad: string[] = [];
-  for (const key of Object.keys(declaration)) if (!DECLARATION_KEYS.has(key)) bad.push(key === 'rulePacks' || key === 'checks' ? `unknown key ${key}: a project adds its own laws and checks in its ext/ folder (ext/manifest.json, PROJECT-LINT-3), never through hfs.json` : `unknown key ${key}`);
+  for (const key of Object.keys(declaration)) if (!DECLARATION_KEYS.has(key)) bad.push(key === 'rulePacks' || key === 'checks' ? `unknown key ${key}: a project adds its own laws and checks in its ext/ folder (ext/manifest.json, contexts/lane/lint/own-rules.yaml), never through hfs.json` : `unknown key ${key}`);
   bad.push(...dbBlockProblems(declaration.db), ...observeBlockProblems(declaration.observe), ...publishesProblems(declaration.publishes), ...depsBlockProblems(declaration.deps), ...docsBlockProblems(declaration[DOCS_KEY]));
   if (declaration.browser !== undefined && declaration.browser !== true) bad.push('browser is `true` when the app has a browser journey (slot app.browser), and is left out otherwise');
   if (declaration.kind !== APP_KIND) bad.push(`kind must be ${APP_KIND} (a product is one app repository of the sides it declares) or ${RUNTIME_KIND} (the StarCi runtime repository)`);
@@ -223,7 +223,7 @@ function productDeclarationProblems(declaration: Parsed, profiles: Parsed): stri
 }
 
 /**
- * PROJECT-1: `sides` declares a non-empty subset of be, fe and packages; `packages` is the empty object `{}` (the root workspace packages/*).
+ * contexts/project/shape/project.yaml: `sides` declares a non-empty subset of be, fe and packages; `packages` is the empty object `{}` (the root workspace packages/*).
  * It may also hold `nivoos`, the business packages authored with the nivoos SDK, each at packages/<name>/ (nivoos-side.mts, R436), and `desktop`, the
  * Tauri shell that wraps a front-end app in a native window at desktop/ (desktop-side.mts).
  */

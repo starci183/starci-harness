@@ -1,0 +1,10 @@
+ask: In which order do I read the back-end rules for a new feature?
+do:
+  - "the rules both sides share: `contexts/code/shared/`"
+  - "the tiers and the folders: `contexts/code/be/architecture/`, `contexts/code/be/folder/`"
+  - "the topic of its trigger kind: `api`, `webhooks`, `realtime`, `jobs` or `cli`"
+  - "`domain` and `persistence`"
+  - "`error`, `typing` and `naming`"
+  - "`injection` and `config`"
+  - "`test`"
+held: [ review ]

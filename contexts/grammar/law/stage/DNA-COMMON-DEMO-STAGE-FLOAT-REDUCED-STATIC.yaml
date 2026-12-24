@@ -1,0 +1,12 @@
+ask: "Does a DemoStageScene float when the reader asks for less motion?"
+answer: "Under reduced motion a DemoStageScene does not float."
+data:
+  role: motion
+  measure:
+    kind: style
+    context: { reducedMotion: reduce }
+    select: '[data-component="DemoStageScene"][data-grammar-demo-stage-motion="float"]'
+    metric: animation-name
+    op: "="
+    value: none
+  owner: grammar/rule/motion/motion.static-first

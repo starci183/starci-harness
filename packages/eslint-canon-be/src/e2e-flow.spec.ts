@@ -67,7 +67,7 @@ test("operational E2E preserves the production transport boundary", () => {
   })
 })
 
-test("E2E-3: a flow polls for a state and never waits for a duration", () => {
+test("contexts/code/be/test/assert.yaml: a flow polls for a state and never waits for a duration", () => {
   assert.doesNotThrow(() => {
     const SLEEP = "declare const sleep: (ms: number) => Promise<void>\n"
     tester.run("no-sleep-in-flow", noSleepInFlow, {
@@ -96,7 +96,7 @@ test("E2E-3: a flow polls for a state and never waits for a duration", () => {
   })
 })
 
-test("E2E-7: a step asserts one outcome, so it takes no branch", () => {
+test("a step asserts one outcome, so it takes no branch", () => {
   assert.doesNotThrow(() => {
     tester.run("no-branch-in-flow-step", noBranchInFlowStep, {
       valid: [
@@ -150,7 +150,7 @@ test("E2E-7: a step asserts one outcome, so it takes no branch", () => {
   })
 })
 
-test("E2E-8 (per-file half): a flow boots through the shared setup, not a testing module of its own", () => {
+test("contexts/code/be/test/no-own-world.yaml (per-file half): a flow boots through the shared setup, not a testing module of its own", () => {
   assert.doesNotThrow(() => {
     tester.run("no-wiring-in-flow-spec", noWiringInFlowSpec, {
       valid: [

@@ -1,0 +1,5 @@
+ask: How does `BottomNav` look?
+answer: >-
+  A white band flush with the screen's foot, `--grammar-bottom-bar-size` high: a glyph over its muted name. The current place has a grey pill,
+  `--default`, behind the glyph alone, a heavier glyph and a semibold name in ink: the one weight over 500 in a console.
+see: [bottom-nav.choose.compact]

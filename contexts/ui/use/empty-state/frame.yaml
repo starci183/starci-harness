@@ -1,0 +1,7 @@
+ask: Does an empty state have a frame?
+rows:
+- {when: it is one region among peer cards, then: '`frame="card"`, so that the row keeps its shape'}
+- when: it is anything else
+  then: 'none, the default: a card says "this is an object", and round nothing it is the loudest thing on the screen'
+held: [review]
+see: [ui/judge/taste/states]

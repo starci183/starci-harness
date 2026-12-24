@@ -1,0 +1,10 @@
+ask: What does pink mark?
+answer: >-
+  The decision a view asks for, a checked or current state inside a control, a real measurement, and the focus ring. One hue marks four things, so
+  each has a second sign.
+rows:
+  - { when: the action, then: a wall }
+  - { when: the focus, then: a ring }
+  - { when: the chosen, then: "a key that lies down, or a stamp" }
+  - { when: the current, then: an underline or an outlined pill }
+held: [DNA-OFFSET-POP-INK-ON-PINK]

@@ -1,0 +1,5 @@
+ask: Which markdown draws a long authored document?
+answer: The core's markdown ext, only for documents with directives, highlighted passages, Shiki colours or figures drawn ahead; other markdown is core `Markdown`,
+  plain words are `Text`. The core never imports the ext, so an app that draws no document installs none of its libraries and never imports them itself.
+held: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
+see: [ui/pick/read/markdown.choose.renderer, grammar/rule/ext/ext.when, grammar/rule/ext/ext.direction]

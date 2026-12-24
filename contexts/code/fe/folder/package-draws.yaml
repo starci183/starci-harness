@@ -1,0 +1,11 @@
+ask: What may a shared front-end package own?
+answer: >-
+  Transport, the description of the languages (the stack is `@starci/next-i18n`'s, `code/fe/i18n/stack-owner`), catalogs, types, pure
+  data and logic, and the context provider and hooks over its own client. No visual of its own: no class string, colour
+  or world lifecycle, and no component built from anything but the grammar's. A provider draws nothing.
+rows:
+  - { when: a visual two apps share, then: it belongs to the grammar }
+  - { when: "a root package (`project/package/shared-code`) draws a screen", then: "with grammar components alone; every `.tsx` of its source and every slot declared `lint: \"fe\"` (`lane/lint/own-rules`) is judged by the front-end canon and the grammar lint" }
+why: A second visual owner beside the grammar is a fork of the design system.
+held: ["monorepo-tier-belongs-to-its-side: R91", "`package-shape`: R63", "`starciFePackagesConfig` and `grammarPackagesConfig` over the package view"]
+see: [code/fe/i18n/stack-owner, project/package/shared-code, lane/lint/own-rules]

@@ -1,0 +1,10 @@
+ask: How does a schedule show how long something takes?
+rows:
+- {when: an entry has a length, then: '`endColumn`, which makes it a bar; say its share of `progress` in `meta` too'}
+- {when: it is one point, then: '`form="milestone"`'}
+- {when: it waits on others, then: '`after`'}
+- {when: the reader needs the line for now, then: '`todayAt` on its column'}
+- when: a row holds others
+  then: '`isGroup`, which folds the rows whose `parent` it is; the app keeps the state (`isCollapsed`, `onRowToggle`)'
+- {when: the reader may move an end, then: '`onResize`'}
+held: [story Navigation & Data/Schedule timeline]

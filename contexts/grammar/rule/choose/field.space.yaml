@@ -1,0 +1,4 @@
+ask: Who sets the space around a field?
+answer: The field sets label to control and control to help; its `Form`, form `Grid` or `Fieldset` sets field to field. A field never spaces itself
+  from its neighbour.
+see: [ ui/use/field/job ]

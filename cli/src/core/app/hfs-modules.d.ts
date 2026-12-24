@@ -1,9 +1,9 @@
 // The typed surface of the @starci/hfs entries the CLI loads; shared runtime contracts come from the package.
 
 declare module "@starci/hfs" {
-    import type { HeavyNodeRun } from "@starci/hfs/runtime/scripts/api/node/run-node.mjs"
+    import type { Orchestrate } from "@starci/hfs/runtime/scripts/api/node/plan.mjs"
 
-    /** One heavy command of a dev verb: the governor admits it, it runs without a shell, and its outcome comes back as the spawn seam's result. */
+    /** One heavy command of a dev verb: it goes through the one door (shared/heavy), without a shell, and its outcome comes back as the spawn seam's result with how the run ended. */
     export type HeavyCommandRun = (request: { readonly kind: "install" | "build" | "test"; readonly label: string; readonly cwd: string; readonly argv: readonly string[]; readonly env: NodeJS.ProcessEnv }) => Promise<{ readonly status: number | null; readonly stdout: string; readonly stderr: string; readonly error?: Error }>
 
     /** What `main` reads, writes to and where it runs; the rest of its seams are test doubles the CLI never passes. */
@@ -17,7 +17,8 @@ declare module "@starci/hfs" {
         readonly hostIdentity?: { readonly label: string; readonly read: () => string | undefined } | undefined
         readonly stdout: (text: string) => void
         readonly stderr: (text: string) => void
-        readonly runHeavyNode?: HeavyNodeRun | undefined
+        /** Runs the plan of a verb that has children: steps that are commands of this CLI, and judges (shared/orchestrate). */
+        readonly orchestrate?: Orchestrate | undefined
         /** The dev verbs of `starci app stack` (up, prepare): the governed runner of their heavy commands (`npm ci`, a compose build or up). */
         readonly stackIo?: { readonly heavy?: HeavyCommandRun | undefined } | undefined
     }

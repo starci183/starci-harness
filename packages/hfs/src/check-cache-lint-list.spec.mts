@@ -47,18 +47,27 @@ test('600 long paths are ONE eslint child, and none of them is on its command li
   assert.equal(requests[0]?.kind, 'eslint');
 });
 
-test('the eslint request names the number of files its work is made of: the count of the side when the caller names it, else a list its own length', async (context) => {
+/** The eslint budget the CLI hands this package, for the length of a test: 10 minutes, or 5 a thousand files. */
+function budgeted(context: TestContext): void {
+  const set = { STARCI_ESLINT_TIMEOUT_MINUTES: '10', STARCI_ESLINT_MINUTES_PER_1000_FILES: '5' };
+  const before = Object.keys(set).map((name) => [name, process.env[name]] as const);
+  context.after(() => { for (const [name, value] of before) if (value === undefined) delete process.env[name]; else process.env[name] = value; });
+  Object.assign(process.env, set);
+}
+
+test('the time budget of an eslint child is the one of the files its work is made of: the count of the side when the caller names it, else a list its own length', async (context) => {
+  budgeted(context);
   const cwd = side(context);
-  const counts: (number | undefined)[] = [];
+  const budgets: (number | undefined)[] = [];
   const execute: HeavyNodeRun = async (request) => {
-    counts.push(request.files);
+    budgets.push(request.timeoutMs);
     return { status: 0, signal: null, stdout: '[]', stderr: '' };
   };
   await runLinter({ cwd, pkg: 'eslint', bin: 'eslint', args: ['--format', 'json'], list: [longPath(1), longPath(2), longPath(3)] }, execute);
   await runLinter({ cwd, pkg: 'eslint', bin: 'eslint', args: ['--format', 'json', '.'], files: 11_126 }, execute);
   // a diff of 30 files on a side of 11,126 still builds the typed program and the project graph of the whole side
   await runLinter({ cwd, pkg: 'eslint', bin: 'eslint', args: ['--format', 'json'], list: [longPath(1), longPath(2)], files: 11_126 }, execute);
-  assert.deepEqual(counts, [3, 11_126, 11_126]);
+  assert.deepEqual(budgets, [600_000, 3_337_800, 3_337_800]);
 });
 
 test('an eslint child that was killed reaches no verdict: the failure is surfaced and no result is returned', async (context) => {
@@ -91,6 +100,7 @@ test('the list runner lints the list with the ESLint of the side in one process 
 const SNAPSHOT = { files: 3, byFile: { 'src/a.ts': [{ rule: 'starci-fe/duplicate-code', code: 'HFS_DUPLICATE_CODE', line: 2, column: 1, message: 'copy of src/b.ts' }] } };
 
 test('a run that asks for the project graph goes through the list runner, a whole side as the list `.`, and returns the snapshot the child wrote', async (context) => {
+  budgeted(context);
   const cwd = side(context);
   const requests: HeavyNodeRequest[] = [];
   const jobs: { files: string[]; fix: boolean; graph?: { out: string; canons: { name: string; entry: string }[] } }[] = [];
@@ -107,7 +117,7 @@ test('a run that asks for the project graph goes through the list runner, a whol
   assert.deepEqual(jobs[0]?.files, ['.']);
   assert.deepEqual(jobs[0]?.graph?.canons, canons);
   assert.deepEqual(whole.graph, { '@starci/eslint-canon-fe': SNAPSHOT });
-  assert.equal(requests[0]?.files, 11_126, 'the heavy budget still counts the files of the scope');
+  assert.equal(requests[0]?.timeoutMs, 3_337_800, 'the time budget counts the files of the scope');
   assert.ok(requests[0]?.args.some((arg) => String(arg).endsWith('eslint-list.cjs')));
   const listed = await runLinter({ cwd, pkg: 'eslint', bin: 'eslint', args: ['--format', 'json'], list: [longPath(1)], graph: canons }, execute);
   assert.deepEqual(jobs[1]?.files, [longPath(1)]);

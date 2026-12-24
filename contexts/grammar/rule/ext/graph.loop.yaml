@@ -1,0 +1,9 @@
+ask: How does a step graph draw a loop?
+rows:
+  - when: on a step canvas (`LoopNode`)
+    then: >-
+      one compact node with one line that says its condition, never its body and never a road back; pressing it opens the body as a subgraph in
+      place, with its rounds in a `RoundStrip` above
+  - when: "in a `FlowGraph` (`container.kind: \"loop\"`)"
+    then: a frame round the steps it repeats, a solid line on a faint fill in the tone of its state, its label and its limit of rounds at the top
+see: [ grammar/rule/ext/graph.step-shape, grammar/rule/ext/graph.road-back ]

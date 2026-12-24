@@ -1,0 +1,21 @@
+ask: Where does each file of a nivoos package stand?
+answer: >-
+  One class per cell, step, event kind, brain document, agent, workflow and workspace is the SDK's own convention; the layout inside `src/` is the
+  package's, and the slot holds no folder of it.
+data:
+  lang: text
+  code: |
+    <business>/
+      hfs.json                     sides.be (+ fe) and sides.nivoos
+      be/ fe/                      the app: the business's own services
+      packages/<name>/             one nivoos package (slot app.nivoos-package)
+        package.json               name, scripts, nivoos SDK and CLI dependencies
+        tsconfig.json              extends @starci/tsconfig
+        src/<name>.package.ts      the entry: export default { package, cells, workspaces } satisfies Package
+        src/agents/<agent>/        <agent>.agent.ts, <flow>.workflow.ts, <flow>.cell.ts, steps/<step>.step.ts, <agent>.guidance.ts
+        src/accounts/              <account>.account.ts
+        src/brain/                 the brain documents (*.md) and the brain index
+        seed/<name>@<version>.json the seed document `nivoos package build` writes (committed)
+        secrets.env.template       the secret names the package asks for (committed, no value)
+        dev/deploy.mjs             optional: the deploy of the package into a nivoos workspace
+      .starcistacks/ ...           the app's stack; data.sets pins the seed standard

@@ -164,7 +164,6 @@ export type TopBarProps = NoChildren & AriaAttributes & (WithSubnavigation | Wit
  *
  * Landmark rule: a page has ONE banner, and the app bar owns it. Hosted in `WorkspaceShell`'s
  * `header` slot, the shell yields (its wrapper becomes a plain `div`) so the banner is never nested.
- * Contract: menu trigger A11Y-2 STATE-7 (named glyph button, app-owned aria-expanded).
  */
 export const TopBar = ({ brand, navigation, actions, customButtons, menu, search, startInset = "page", measure = "full", subnavigation, subnavigationLabel, fit, position = "sticky", density = "default", ...headerProps }: TopBarProps) => (
     <>
@@ -188,12 +187,11 @@ export const TopBar = ({ brand, navigation, actions, customButtons, menu, search
                 aria-expanded={menu.isOpen}
                 aria-label={menuName(menu)}
                 className="starci-core-top-bar-menu-trigger"
-                data-contract="A11Y-2 STATE-7"
                 data-grammar-top-bar-trigger="true"
                 isIconOnly
                 onPress={() => menu.onOpenChange(!menu.isOpen)}
                 type="button"
-                variant="outline"
+                variant="ghost"
                 {...(menu.controls === undefined ? {} : { "aria-controls": menu.controls })}
             >
                 {menu.icon}

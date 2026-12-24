@@ -8,6 +8,7 @@ import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { useInHeaderMeta } from "../../headerMetaContext.js"
 import type { AvatarData } from "../../surfaceCardData.js"
 import type { NoChildren } from "../../tier.js"
+import { keepUnit } from "../../textMeasure.js"
 
 /**
  * The lead of a fact item: either a 16px control glyph or a 24px avatar of the person or agent the fact names.
@@ -43,7 +44,7 @@ export type DescriptionListProps = NoChildren & {
      */
     readonly density?: "default" | "compact"
     /**
-     * Unresolved values (knowledge STATE-8): every `term` stays real text; each `description` is laid out unseen under a
+     * Unresolved values (contexts/ui/state/loading-real-parts.yaml): every `term` stays real text; each `description` is laid out unseen under a
      * shimmer bar, so every pair keeps its ready size (skeleton parity). The list is `aria-busy`.
      */
     readonly isLoading?: boolean
@@ -54,7 +55,6 @@ export type DescriptionListProps = NoChildren & {
  * `meta` slot (`HeaderMetaContext`), renders as an inline wrapping strip of labelled facts (`term · description`) with
  * optional icon or avatar leads. Key figures are not pairs: a strip of them is `Section kind="figures"`, the ribbon,
  * which owns the cells, the lines between them and the figure scale.
- * Contract: HIERARCHY-3 (term precedes value in source and paint), TRUTH-1 (no tone carrier on facts).
  */
 const DescriptionListInner = (props: DescriptionListProps) => {
     const { density = "default", isLoading = false, layout = "columns" } = props
@@ -67,7 +67,6 @@ const DescriptionListInner = (props: DescriptionListProps) => {
         <dl
             className="starci-core-description-list"
             data-component="DescriptionList"
-            data-contract="HIERARCHY-3 TRUTH-1"
             data-tier="composite"
             {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : {})}
             data-grammar-description-layout={layout}
@@ -88,19 +87,21 @@ const DescriptionListInner = (props: DescriptionListProps) => {
                         {...(avatar.kind === undefined ? {} : { kind: avatar.kind })}
                         {...(avatar.tone === undefined ? {} : { tone: avatar.tone })}
                         {...(avatar.shape === undefined ? {} : { shape: avatar.shape })}
+                        {...(avatar.mark === undefined ? {} : { mark: avatar.mark })}
                     />
                 ) : (
                     <Icon source={item.lead.icon} usage="control" isLoading={isLoading} />
                 )
                 return (
                     <div key={item.id} className="starci-core-description-pair" data-grammar-description-pair="true">
-                        {leadNode === null ? null : <span className="starci-core-description-lead">{leadNode}</span>}
+                        {leadNode === null || item.term !== undefined ? null : <span className="starci-core-description-lead">{leadNode}</span>}
                         {item.term === undefined ? null : (
-                            <dt className="starci-core-description-term">
+                            <dt className="starci-core-description-term" {...(leadNode === null ? {} : { "data-grammar-description-led": "true" })}>
+                                {leadNode === null ? null : <span className="starci-core-description-lead">{leadNode}</span>}
                                 {inHeaderMeta ? <>{item.term} ·</> : item.term}
                             </dt>
                         )}
-                        <dd className="starci-core-description-value">{isLoading ? pending(item.description) : item.description}</dd>
+                        <dd className="starci-core-description-value">{isLoading ? pending(keepUnit(item.description)) : keepUnit(item.description)}</dd>
                     </div>
                 )
             })}
@@ -111,6 +112,5 @@ const DescriptionListInner = (props: DescriptionListProps) => {
 /**
  * Term/value pairs (details, metadata, settings summaries) as a real `<dl>`. Key figures are not pairs: a strip of
  * them is `Section kind="figures"`, the ribbon, which owns the cells, the lines between them and the figure scale.
- * Contract: HIERARCHY-3 (term precedes value in source and paint), TRUTH-1 (no tone carrier on facts).
  */
 export const DescriptionList = withRegionLoading(DescriptionListInner)

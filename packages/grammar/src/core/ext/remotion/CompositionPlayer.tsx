@@ -85,7 +85,6 @@ export const CompositionPlayer = <Props extends Record<string, unknown>>({
             className="starci-composition-player"
             data-component="CompositionPlayer"
             data-tier="branch"
-            data-contract="MOTION-1 MOTION-3"
             data-grammar-reduced-motion={reduced ? "true" : undefined}
             role="region"
             aria-label={label}

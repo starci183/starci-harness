@@ -1,0 +1,6 @@
+ask: "Does a screen reader hear the card that a demo carries between columns?"
+answer: "The card that DemoStageCarry moves is a picture, hidden from assistive technology."
+data:
+  role: motion
+  measure: { kind: attr, select: '[data-component="DemoStageCarry"]', metric: aria-hidden, op: "=", value: "true" }
+  owner: grammar/rule/motion/demo.carry

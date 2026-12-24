@@ -1,4 +1,4 @@
-// gate.mts - `starci app check --release` (formerly `starci app release gate`): the honest release check. It runs the app's own gates on a clean HEAD and when all required gates pass it
+// gate.mts - `starci app check --release`: the honest release check. It runs the app's own gates on a clean HEAD and when all required gates pass it
 // writes the L4 record <git-common-dir>/starci-release/<HEAD sha>.l4.json (head, tag, per-gate log path and sha256) and creates the annotated tag.
 // The canon pre-push hook lets main and v* tags through only for a HEAD with that tag and that record. Nothing is pushed here (see push.mts).
 // The gate list comes from the optional `release:` block of .starcistacks/application-stacks.yaml, else from the app's managed package scripts.
@@ -19,6 +19,7 @@ import { URGENT_RULING, l4Path, readUrgent, recordRow, writeUrgent } from './rec
 import { sonarQualityGate } from './sonar-quality-gate.mjs';
 import type { SpawnResult, VerbContext, VerbResult } from './index.mjs';
 import type { HeavyRequest } from '../stack/context.mjs';
+import { judgedRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { readVerifyLock, type VerifyLock } from './cache-verify-lock.mjs';
 import { activeProfile } from '../runtime/scripts/hfs/branch-profile.mjs';
 import type { ProfileGate } from '../runtime/scripts/lib/stack-declaration.mjs';
@@ -31,7 +32,7 @@ export interface Gate {
 // reason: the quality services come from the YAML-parsed stack declaration (ci-declaration.mts qualityServices); the gate reads only the fields it names
 type Services = any;
 type SonarProvider = any;
-/** The release block normalised, with the package version: what `release gate` and `release push` run. */
+/** The release block normalised, with the package version: what the release check and `app release push` run. */
 export interface ReleaseConfig {
   root?: string; version?: string; gates: Gate[]; tagPrefix: string; defaultBranch: string; requireCi: boolean; services: Services;
 }
@@ -70,10 +71,10 @@ const WRAPPED = new Set(['npm', 'npx']);
 // Every row the managed CI runs, so a release that does not wait for its candidate CI (release.requireCi false) still ran them all locally:
 // fast (audit, format, typecheck), lint, test + coverage (the managed `test` script is the per-file floor), build, the database lint, and Sonar.
 /**
- * The cache use of the release check (contexts/project/check-cache.md, "The release"): by default every row runs diff-only against the warm committed cache the
+ * The cache use of the release check (contexts/release/train/rows.yaml): by default every row runs diff-only against the warm committed cache the
  * release commit carries, trusted only while the newest cache verify of the default branch or of the release's own sha is green (or none has run yet,
  * cache-verify-lock.mts). A red or unreadable verify, or an explicit `--fresh`, runs the `app-check` row as `starci app check --env prod --fresh`: every family
- * is recomputed from scratch and the records are rewritten, so the rows after it reuse what it just judged. `--full` no longer means fresh.
+ * is recomputed from scratch and the records are rewritten, so the rows after it reuse what it just judged.
  * The reuse is real (`coveredBy`): a row `app check` already judges runs no child and takes the verdict of the `app-check` row of the same run, on the same sha.
  */
 export const APP_CHECK_COMMAND: readonly string[] = ['npx', 'starci', 'app', 'check', '--env', 'prod'];
@@ -97,7 +98,7 @@ const DB_DRIFT: Gate = { name: 'db-drift', command: [...DB_DRIFT_COMMAND], summa
 
 /**
  * The rows `starci app check` (whole run, `--env prod`) already judges, by gate name: the script or command the row runs by default and the family of `app check`
- * that judges it (contexts/project/check-cache.md "The command surface", "CI parity"). A row of this table whose command is the default one runs nothing when
+ * that judges it (contexts/lane/app-check/reads-ci.yaml). A row of this table whose command is the default one runs nothing when
  * the `app-check` row of the same run passed: it takes that row's verdict. A row an app declares with another command under one of these names still runs.
  * Not here, so always real rows: Sonar on the main project key (`app check` scans the derived `<key>-local`), and every row an app declares of its own (a world layer
  * among them, which no default row runs: R12).
@@ -263,7 +264,7 @@ export function normalizeRelease(block: unknown, scripts: Record<string, unknown
   }
   const tagPrefix = raw.tagPrefix ?? 'v';
   const defaultBranch = raw.defaultBranch ?? 'main';
-  // The candidate CI of `release push` is an app's choice and off by default; the local gate never is.
+  // The candidate CI of `app release push` is an app's choice and off by default; the local gate never is.
   const requireCi = raw.requireCi ?? false;
   if (typeof tagPrefix !== 'string' || !PREFIX.test(tagPrefix)) problems.push(`release.tagPrefix: must match ${PREFIX}`);
   if (!refName(defaultBranch)) problems.push(`release.defaultBranch: must match ${REF_NAME}`);
@@ -425,14 +426,15 @@ export const withoutCredentials = (values: Record<string, string | undefined> | 
 };
 
 /**
- * Runs a row's command. A heavy command (`heavyKindOf`) goes through the governor the CLI hands in (`ctx.heavy`: a slot of the host-wide semaphore, the heap
- * caps of its kind in NODE_OPTIONS and, for a test run, the workers and worker heap its room holds); an orchestrator (`starci` verbs govern their own steps)
+ * Runs a row's command. A heavy command (`heavyKindOf`) goes through the runner the CLI hands in (`ctx.heavy`: the one pool of the host, the heap caps of its
+ * kind in NODE_OPTIONS and, for a test run, its workers and their heap), and one that was only measured is no row's verdict (`judgedRun`); an orchestrator (`starci` verbs govern their own steps)
  * and a registry call run as plain children. Without a governor (@starci/hfs run on its own, a spec) every row is a plain child.
  */
 async function execute(ctx: VerbContext, gate: Gate, argv: { command: string; args: string[] }, env: NodeJS.ProcessEnv): Promise<SpawnResult> {
   const kind = ctx.heavy ? heavyKindOf(gate) : null;
   if (kind === null || !ctx.heavy) return tool(ctx, argv.command, argv.args, { cwd: ctx.cwd, env });
-  return ctx.heavy({ kind, label: `release gate ${gate.name}`, cwd: ctx.cwd, argv: [argv.command, ...argv.args], env });
+  const label = `release gate ${gate.name}`;
+  return judgedRun(await ctx.heavy({ kind, label, cwd: ctx.cwd, argv: [argv.command, ...argv.args], env }), label);
 }
 
 export async function runGate(ctx: VerbContext, gate: Gate, { dir, platform, credentialNames, preface = '', fresh = false, freshFamilies = [] }: RunOptions): Promise<GateRow> {
@@ -522,7 +524,7 @@ function planLines(config: ReleaseConfig, facts: Facts, dir: string, recordPath:
 }
 
 /**
- * The gate each default release row belongs to, for the gates an app declares off (`gates` of the declaration, PROJECT-LINT-4). The rows of hfs, secrets and db gates (`db-lint`,
+ * The gate each default release row belongs to, for the gates an app declares off (`gates` of the declaration, contexts/lane/lint/gates-that-stay.yaml). The rows of hfs, secrets and db gates (`db-lint`,
  * `db-drift`) are never here: they always run. The `app-check` row runs `app check --env prod`, which reads the same declaration, so it follows it by itself.
  */
 const ROW_GATE: ReadonlyMap<string, ProfileGate> = new Map<string, ProfileGate>([
@@ -545,7 +547,7 @@ export function offRows(cwd: string, env: NodeJS.ProcessEnv): { dropped: Map<str
   return { dropped, lines, entries: Object.entries(declared).map(([gate, reason]) => ({ gate, reason })) };
 }
 
-/** The committed check cache folder of an app (contexts/project/check-cache.md). */
+/** The committed check cache folder of an app (contexts/lane/cache/what.yaml). */
 const CACHE_FOLDER = '.starcistacks/cache/';
 /** The path of one porcelain line, read past its status code whatever its leading blank (git's output may arrive trimmed). */
 const porcelainPath = (line: string): string => (/^ ?\S{1,2} +(.*)$/u.exec(line.trimEnd())?.[1] ?? '').replace(/^"|"$/gu, '');
@@ -651,11 +653,8 @@ export interface CachePlan {
   readonly cache: { readonly use: 'diff' | 'partial' | 'fresh'; readonly because: 'verify-green' | 'verify-partial' | 'asked' | 'verify-locked' | 'verify-unread'; readonly verify: string | null; readonly families?: readonly string[] };
 }
 
-/** The plan line `--full` adds: it is accepted, and it changes nothing. */
-export const FULL_NOTE = 'full           --full changes nothing: the release check always runs every row, and it no longer means --fresh (pass --fresh to recompute every family)';
-
 /**
- * The cache use of one release check (contexts/project/check-cache.md "The release"): `--fresh` recomputes every family and reads no verify; else the verify
+ * The cache use of one release check (contexts/release/train/rows.yaml): `--fresh` recomputes every family and reads no verify; else the verify
  * lock decides: open (green, or no verify yet) reuses the committed records diff-only, locked or unread runs fresh, never refuses.
  */
 export function cachePlan(ctx: VerbContext, defaultBranch: string, head: string, options: { fresh?: boolean; readLock?: (ctx: VerbContext, defaultBranch: string, sha?: string) => VerifyLock }): CachePlan {
@@ -668,16 +667,16 @@ export function cachePlan(ctx: VerbContext, defaultBranch: string, head: string,
 }
 
 /**
- * `starci app check --release` (the deprecated `starci app release gate` runs it too): dry run prints the preconditions, the gate list, the head and the tag; --execute runs every gate and, only if required gates pass,
+ * `starci app check --release` : dry run prints the preconditions, the gate list, the head and the tag; --execute runs every gate and, only if required gates pass,
  * writes the L4 record and creates the annotated tag. options: { execute, source (the --sha ref), tagPrefix, platform, backfill, openTicket }.
- * With `backfill` (a tag pushed by `release push --urgent`, checked out at HEAD) the same full gate judges that commit: green writes its L4 record
+ * With `backfill` (a tag pushed by `app release push --urgent`, checked out at HEAD) the same full gate judges that commit: green writes its L4 record
  * (promotedFrom the urgent record) and marks the urgent record promoted, with no new tag and no push; red opens a fix ticket through `openTicket`.
  */
 export async function releaseGate(ctx: VerbContext, config: ReleaseConfig, options: {
   execute?: boolean; source?: string | boolean | undefined; tagPrefix?: string | boolean | undefined; platform?: string; backfill?: string | boolean | undefined; openTicket?: unknown;
-  fresh?: boolean; full?: boolean; readLock?: (ctx: VerbContext, defaultBranch: string, sha?: string) => VerifyLock;
+  fresh?: boolean; readLock?: (ctx: VerbContext, defaultBranch: string, sha?: string) => VerifyLock;
 } = {}): Promise<VerbResult> {
-  // The gates the app declares off (PROJECT-LINT-4) are not rows of this release, each named in the plan and in the L4 record; the build rows stay.
+  // The gates the app declares off (contexts/lane/lint/gate-off-shown.yaml) are not rows of this release, each named in the plan and in the L4 record; the build rows stay.
   const off = offRows(ctx.cwd, ctx.env as NodeJS.ProcessEnv);
   // The build family also owns the CI typecheck script and scratch database drift. Its absence leaves no verdict for these release rows.
   const buildOff = off.entries.some((entry) => entry.gate === 'build');
@@ -705,7 +704,6 @@ export async function releaseGate(ctx: VerbContext, config: ReleaseConfig, optio
   // The check reuses the warm cache by default, trusted only while the cache verify is green (or none has run yet); a red or unreadable verify, or --fresh, runs fresh.
   const { fresh, freshFamilies, line: cacheLine, cache } = cachePlan(ctx, config.defaultBranch, facts.head, options);
   plan.push(cacheLine);
-  if (options.full === true) plan.push(FULL_NOTE);
   const data = { ...base, cache };
   if (options.execute !== true) return { ok: true, lines: [...plan, '', 'dry run: no gate was run, nothing written. preconditions OK.'], data: { ...data, red: [], executed: false } };
   const results = await runAll(ctx, config, { dir, common, head: facts.head, platform: options.platform ?? process.platform, credentialNames, fresh, freshFamilies });

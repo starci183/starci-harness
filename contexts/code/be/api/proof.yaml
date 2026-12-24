@@ -1,0 +1,9 @@
+ask: What proves an operation?
+rows:
+  - { when: every refusal and branch it can take, then: the spec of the domain service }
+  - { when: that it is wired, then: the boot proof of the app }
+  - when: an e2e flow, run on request (the good path, each declared refusal by its code, the call without sign-in)
+    then: comes on top and replaces neither
+why: A door has no logic to test; what breaks is the decision or the wiring.
+held: [ "boot-proof: R272", "review: which e2e flows an operation has" ]
+see: [ code/be/test/cases, code/be/test/no-own-world ]

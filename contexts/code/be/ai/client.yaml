@@ -1,0 +1,8 @@
+ask: How is the model client built?
+answer: "One way, streamed or not: `integrations/ai` alone imports `@langchain/*`. Its `ai.client.ts` builds two clients, `ChatOpenAI` and `OpenAIEmbeddings`, each with
+  `configuration.baseURL` (`env.url`, no default) and `apiKey` revealed from the `Secret` of `STARCI_AI_KEY`."
+data: |
+  this.chat = new ChatOpenAI({ model: this.options.chatModel, apiKey: this.options.virtualKey.reveal(), configuration: { baseURL: this.options.gatewayUrl } })
+why: Without the address the library would call the provider, and without the key it would read `OPENAI_API_KEY`.
+held: [ "ai-client-through-gateway: R327", "infra-import-owner: R90" ]
+see: [ code/be/infra/integration, code/be/config/default ]

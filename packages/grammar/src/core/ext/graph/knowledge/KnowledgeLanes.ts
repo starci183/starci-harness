@@ -16,7 +16,7 @@ const NUMBER_PLATE: ToneSlot = { soft: "var(--success)", ink: "var(--success-for
 
 /**
  * How far a wire stops short of the chip it points at: the graphs' open V is drawn with its point on the chip's edge and the wire runs on into the V,
- * as a line of the knowledge map does (the routing law, rule 5).
+ * as a line of the knowledge map does (contexts/grammar/rule/ext/graph.line-end).
  */
 const HEAD_INSET = 0.75
 
@@ -210,7 +210,6 @@ const Detail = ({ item, model, props, onPick }: { readonly item: KnowledgeLanesI
                   { className: "starci-knowledge-lanes-detail-action" },
                   h(Button, {
                       variant: "primary",
-                      size: "sm",
                       endArrow: true,
                       onPress: () => {
                           onOpen(item.id)

@@ -1,0 +1,5 @@
+ask: "How is a lint rule proven right?"
+answer: >-
+  With a violation, a valid neighbour and an equal form in another spelling (an alias, a spread), in the tool's own suite. It resolves the binding
+  where a local name can hide a global, and tells a read from a call and a missing value from a defined one.
+held: [review]

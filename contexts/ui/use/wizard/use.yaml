@@ -1,0 +1,6 @@
+ask: What does the app give a wizard?
+answer: '`steps` as data and `labels` for every word; a blocked step says why in `nextDisabledReason`; the step is its own or the app''s (`activeStepId`, `onStepChange`),
+  `allowStepSelect` for jumping, `onComplete` on the last commit with `isSubmitting`, `result` once `isComplete` with `onRestart`. One primary commit advances each
+  step.'
+held: [R319]
+see: [ui/structure/action/primary-count]

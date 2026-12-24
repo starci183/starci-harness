@@ -1,6 +1,6 @@
 name: ci
 
-# Two lines (contexts/project/branches.md PROJECT-BRANCH-3): `dev`, where every harness lane lands, runs the FAST level (the plan's
+# Two lines (contexts/lane/branch/harness-branches.yaml): `dev`, where every harness lane lands, runs the FAST level (the plan's
 # packages built and tested, the CLI typechecked and tested, the light gates; no sonar, no CLI lint); `main`, moved once per
 # release train, runs the FULL level. publish.yml listens to main's runs only, so nothing of dev ever reaches npm.
 on:
@@ -15,7 +15,7 @@ permissions:
 
 # Only the newest run matters, on a pull request, on dev and on main alike: a push cancels the run still going for its older commit
 # and the newer run tests the whole change. Nothing here writes to npm, main or dev, so a cancelled run leaves nothing half done: the publication is
-# publish.yml's, which starts when a run of main completes and is never cancelled (CONTRIBUTING.md CONTRIB-20).
+# publish.yml's, which starts when a run of main completes and is never cancelled (contexts/harness/publish/workflows.yaml).
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -77,7 +77,7 @@ jobs:
       - name: Build the CLI
         working-directory: cli
         run: npx tsc -p tsconfig.build.json
-      # The FAST level (dev) reuses the harness check cache (contexts/harness/check-cache.md "GitHub CI"): a package whose every job step has a green
+      # The FAST level (dev) reuses the harness check cache (contexts/lane/cache/trust.yaml): a package whose every job step has a green
       # record at the trusted base, under the key this commit computes, gets `cached: "true"` and its job runs no step. The commit's own records are
       # only checked (a forged one fails this step). The FULL level (main) runs every package job: its job packs the tarball publish.yml ships.
       - name: The affected packages and jobs
@@ -119,33 +119,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - gate: anatomy drift (contexts/project/anatomy.md)
+          - gate: anatomy (the form of contexts/, flows/ and hooks/, and contexts/index/ as generated)
             scope: harness
             run: contexts anatomy
-          - gate: loosening (policy/loosening.yaml)
+          - gate: loosening (contexts/lane/data/loosening.yaml)
             scope: repo
             run: check loosening
-          - gate: secret scan of the whole tree (policy/security.yaml)
+          - gate: secret scan of the whole tree (contexts/lane/data/security.yaml)
             scope: repo
             run: check secrets --all
-          - gate: harness shape (contexts/hfs/harness.yaml)
+          - gate: harness shape (contexts/hfs/harness-slot)
             scope: repo
             run: check shape
-          - gate: CLI pins (the CLI's @starci requirements and lockfile at contexts/stack/pins.yaml)
+          - gate: CLI pins (the CLI's @starci requirements and lockfile at contexts/package/stack/pins.yaml)
             scope: harness
             run: check pins
           - gate: publish shape (no file, link or workspace specifier in a publishable package's dependencies or peerDependencies, no private sibling)
             scope: harness
             run: check publish-shape
-          - gate: heavy spawn sites (every heavy command through the governor of cli/src/core/resources/heavy.ts)
+          - gate: heavy spawn sites (every heavy command through run() of cli/src/shared/heavy/index.ts)
             scope: harness
             run: check heavy-sites
           - gate: contexts anchors (one place per anchor, no dangling link)
             scope: harness
             run: contexts anchor
-          - gate: contexts search index (cli/dist/contexts-search.json matches the tree)
-            scope: harness
-            run: contexts search
     # publish.yml reads the `repo` gates by this name's prefix.
     name: gate (${{ matrix.scope }}) ${{ matrix.gate }}
     steps:
@@ -211,12 +208,6 @@ jobs:
         if: matrix.cached != 'true'
         working-directory: ${{ matrix.package }}
         run: npm test
-      # hfs's build (run by its test above) is the source of the runtime copies the canon packages bundle; a copy that
-      # drifted from it, or a file in one that its runtime/bundle.json does not list, fails here.
-      - name: Bundle copies match the hfs build
-        if: matrix.package == 'packages/hfs' && matrix.cached != 'true'
-        working-directory: ${{ matrix.package }}
-        run: npm run bundles:check
       # The tested bits are the bits that publish: the package is packed here, once, after its specs and checks, and publish.yml
       # publishes this tarball as it is (stamped with the commit, never rebuilt). A private package is never published.
       - name: Pack ${{ matrix.package }}
@@ -241,7 +232,7 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-  # The CLI and the trees it reads (cli/, contexts/, ops/, policy/, or a package the CLI requires changed).
+  # The CLI and the trees it reads (cli/, contexts/, flows/, hooks/, infra/, or a package the CLI requires changed).
   harness:
     needs: plan
     if: needs.plan.outputs.harness == 'true'
@@ -272,7 +263,7 @@ jobs:
       # The CLI's own tests (node --test over the built tests): a red one keeps publish.yml from publishing the CLI.
       - name: Test the CLI
         working-directory: cli
-        run: node --test --test-concurrency=2 "dist/**/*.test.js"
+        run: node --import ../.github/scripts/spec-temp.mts --test --test-concurrency=2 "dist/**/*.test.js"
 
   # Once per pull request into main and push to main (the FULL level; dev skips it): the CLI is analysed for issues and duplication, never coverage
   # (sonar-project.properties), so it needs nothing the other jobs build.
@@ -285,7 +276,7 @@ jobs:
         with:
           # Sonar reads the history to find new code.
           fetch-depth: 0
-      - name: Sonar (new-code gate, policy/quality.yaml ci.sonar-new-code)
+      - name: Sonar (new-code gate, contexts/lane/data/quality.yaml sonarNewCode)
         uses: SonarSource/sonarqube-scan-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

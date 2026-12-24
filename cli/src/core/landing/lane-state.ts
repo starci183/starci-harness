@@ -1,11 +1,12 @@
+import type { ChangeList } from "../../shared/change-list.js"
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
-import { configuredSlotRoot, takeLiveLock } from "../resources/slots.js"
-import type { DevCiVerdict } from "../integration/dev-ci-watch.js"
+import { configuredLanesRoot, takeLiveLock } from "../resources/lanes.js"
+import type { DevCiVerdict } from "../check/ci.js"
 
 /**
- * The state of a machine's lanes folder (contexts/project/branches.md PROJECT-BRANCH-2): the dev lock a landing holds while it pushes dev, the
+ * The state of a machine's lanes folder (contexts/lane/land/landing.yaml): the dev lock a landing holds while it pushes dev, the
  * status a landed lane leaves, the slots. Every file lives in one lanes folder shared by the lanes of a machine.
  */
 
@@ -27,12 +28,14 @@ export interface LaneStatus {
     readonly sha: string
     readonly laneSha: string
     readonly branch: string
-    /** The branch it landed on when that is not dev: an integration branch (`dev2`), which reaches dev only by `starci dev promote`. */
+    /** The branch it landed on when that is not dev: an integration branch (`dev2`), which reaches dev only by `starci lane promote`. */
     readonly into?: string
     readonly at: string
     readonly reason?: string
     /** Migration files the lane added, to apply once landed. */
     readonly migrations?: readonly string[]
+    /** Each changed file with its flows, and what the change adds: what whoever reviews it asks "where from?" of. */
+    readonly changes?: ChangeList
     /** The GitHub CI verdict of the dev commit that carries it, written by the watcher the landing started (core/integration/dev-ci-watch.ts). */
     readonly ci?: DevCiVerdict
 }
@@ -49,10 +52,10 @@ export const landPaths = (dir: string, scope = ""): LandPaths => ({
     devLock: join(dir, scope === "" ? "_dev-push.lock" : `_dev-push-${scope}.lock`),
 })
 
-/** The lanes folder of this machine: the flag, else STARCI_LANES_DIR, else `root` of .config/slots.yaml; refused when none names one. */
+/** The lanes folder of this machine: the flag, else STARCI_LANES_DIR, else `root` of .config/lanes.yaml; refused when none names one. */
 export const lanesDir = (flag: string | undefined): string => {
-    const dir = flag !== undefined && flag !== "" ? flag : configuredSlotRoot()
-    if (dir === undefined || dir === "") throw new Refusal("LANE_DIR_UNSET", "name the lanes folder with --dir, STARCI_LANES_DIR or starci config set slots.root <dir> (the folder that holds _land-status and _dev-push.lock)")
+    const dir = flag !== undefined && flag !== "" ? flag : configuredLanesRoot()
+    if (dir === undefined || dir === "") throw new Refusal("LANE_DIR_UNSET", "name the lanes folder with --dir, STARCI_LANES_DIR or starci host config set lanes.root <dir> (the folder that holds _land-status and _dev-push.lock)")
     return dir
 }
 
@@ -78,9 +81,12 @@ const readJson = (file: string): unknown => {
     }
 }
 
+/** The file a landed lane's status stands in. */
+export const statusFile = (dir: string, lane: string): string => join(landPaths(dir).status, `${lane}.json`)
+
 /** The status a landed lane leaves. */
 export const writeStatus = (dir: string, status: Omit<LaneStatus, "at"> & { readonly at?: string }): void => {
-    writeJsonWhole(join(landPaths(dir).status, `${status.lane}.json`), { ...status, at: status.at ?? new Date().toISOString() })
+    writeJsonWhole(statusFile(dir, status.lane), { ...status, at: status.at ?? new Date().toISOString() })
 }
 
 /** Every status file, by lane. */

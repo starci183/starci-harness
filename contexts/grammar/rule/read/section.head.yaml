@@ -1,0 +1,4 @@
+ask: What stands in the head of a section?
+answer: "`title`, `count`, `fact`, `meta` and one `action` at the row's end; `caption` stands under the content and `eyebrow` over the title. A
+  `count` is `isAttention` when the number is work that waits for the reader."
+held: [ starci-grammar/section-head-action ]

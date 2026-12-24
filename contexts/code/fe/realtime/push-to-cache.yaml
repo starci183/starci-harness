@@ -1,0 +1,21 @@
+ask: How does a push reach the cache?
+answer: >-
+  `modules/api/sse/clients/event-stream.ts` makes the one instance over the identity client's token and refresh; a
+  stream operation `modules/api/sse/<area>/stream-<channel>.ts` follows a channel with `{ signal, onOpen, onPush, report }`
+  and narrows each frame with a guard; `useSubscribe<Channel>Swr.ts` starts it in `useSWRSubscription` under its key,
+  revalidates every read the channel feeds on (re)open and the reads a push makes stale, and aborts in its cleanup.
+rows:
+  - { when: the token, then: "travels as `code/be/realtime/topic` says" }
+data: |
+  return useSWRSubscription<ActivityPush, Error, ActivityKey>(key, ([, workspaceId], { next }) => {
+      const controller = new AbortController()
+      const staleIn = (names: ReadonlyArray<string>) => (read: unknown) =>
+          Array.isArray(read) && read[1] === workspaceId && names.includes(String(read[0]))
+      void streamActivity({ signal: controller.signal, report: (line) => next(new Error(line)),
+          onOpen: () => void mutate(staleIn(ALL_READS)),
+          onPush: (push) => { next(null, push); void mutate(staleIn(STALE_READS[push.kind])) } })
+      return () => controller.abort()
+  })
+why: The query carries the state and the stream only its changes, so revalidating on open closes the gap a reconnect leaves.
+held: ["subscription-refetches-snapshot: R285", "swr-only-in-family: R285", "effect-subscription-needs-cleanup: R65", "no-hand-typed-wire: R52"]
+see: [code/fe/data/cache-key, code/be/realtime/topic]

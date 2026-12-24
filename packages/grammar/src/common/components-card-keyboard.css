@@ -2,7 +2,7 @@
     /*
      * CardKeyboard (0.64.16): the bottom area of a message card, Telegram's inline keyboard. The card face (`MessageBubble content="card"`) sets
      * `--_card-face-inset` (its own padding); the keyboard cancels it with a negative margin, so its rows run edge to edge of the card and its
-     * seams are full bleed. Every seam is Common's `--grammar-seam-width` in `--separator` (a hairline in Core, the 2px ink line in Offset Pop, BOUNDARY-3):
+     * seams are full bleed. Every seam is Common's `--grammar-seam-width` in `--separator` (a hairline in Core, the 2px ink line in Offset Pop, contexts/grammar/offset-pop/look/material/edge.line.yaml):
      * one above the keyboard, one between rows, one between the keys of a row. A key is the Grammar Button squared into its cell: no radius, no outline, no
      * shadow, the touch size (44) tall at least; its look (the filled primary, the danger, the plain outline look's ink and hover) stays the Button's own.
      */

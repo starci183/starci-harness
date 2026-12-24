@@ -1,0 +1,8 @@
+ask: What does DB_BASELINE_SHAPE require?
+answer: An archived migration chain has exactly one active baseline, archive contents stay immutable, and the db baseline verbs are read-only unless `--execute` is explicit.
+data:
+  code: "DB_BASELINE_SHAPE"
+  failureCodes: ["DB_BASELINE_SHAPE", "DB_ARCHIVE_MUTATED"]
+  enforcers:
+    - {kind: hfs, id: db-baseline-shape, at: scripts/hfs/rules/database-baseline.mjs}
+  covers: repo/db-baseline-shape

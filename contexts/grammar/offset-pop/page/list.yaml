@@ -1,0 +1,12 @@
+ask: What does a list of topics hold?
+answer: "Rows, not a road, because a finished topic is opened again as often as the current one. No button: the rows are the way in."
+data:
+  title: List
+  job: choose another topic
+  screen: place
+  pictures:
+    - { 390: list.390.webp, 1440: list.1440.webp }
+  code: [packages/grammar/src/stories/pages/offset-pop/list.tsx]
+  regions:
+    - { region: the album of topics, place: "`open`", why: "what is earned and what is left; at most six, more is a `Progress`" }
+    - { region: the topics, place: "`open`", why: "the mark's shape says done, now or locked, the line says what opens it" }

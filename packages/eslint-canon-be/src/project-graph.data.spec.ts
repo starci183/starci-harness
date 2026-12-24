@@ -524,7 +524,7 @@ const STUBS = {
     "node_modules/@nestjs/graphql/package.json": '{"name":"@nestjs/graphql","types":"index.d.ts"}',
     "node_modules/@nestjs/graphql/index.d.ts": "export declare function Args(n?:string):ParameterDecorator; export declare function ArgsType():ClassDecorator; export declare function InputType():ClassDecorator; export declare function Mutation(t:()=>unknown,o?:{name?:string}):MethodDecorator; export declare function Query(t:()=>unknown,o?:{name?:string}):MethodDecorator; export declare function registerEnumType(e:object,o:{name:string}):void;",
     "node_modules/typeorm/package.json": '{"name":"typeorm","types":"index.d.ts"}',
-    "node_modules/typeorm/index.d.ts": "export declare function Entity():ClassDecorator; export declare function ViewEntity():ClassDecorator; export declare class EntitySchema { constructor(o:object) } export interface MigrationInterface {}",
+    "node_modules/typeorm/index.d.ts": "export declare function Entity():ClassDecorator; export declare function ViewEntity():ClassDecorator; export declare class EntitySchema { constructor(o:object) }",
 }
 const O = "src/modules/domain/orders"
 const CONTRACT_FILES = {

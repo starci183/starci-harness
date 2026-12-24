@@ -1,0 +1,13 @@
+ask: Which ending does a type have?
+answer: The one of its layer, so storage never shows in a contract; none ends in `Entity`.
+rows:
+  - { when: what an operation asks, then: "`<Action>Request`" }
+  - when: what a service answers
+    then: "`<Name>View`; the form that may be null has a name too, `<Name>Lookup` or `Optional<Name>`"
+  - { when: configuration, then: "`<Name>Options`" }
+  - { when: one object as parameter, then: "`<Name>Params`" }
+  - { when: rows a database function or a `RETURNING` answers, then: "`<Name>Row`, members in snake_case" }
+  - { when: GraphQL, then: "`<Name>Input`, `<Name>Type`, `<Name>Args`" }
+  - { when: HTTP, then: "`<Name>Request`, `<Name>Response`" }
+  - { when: a job, then: "`<Name>Payload`" }
+held: [ "no-entity-in-contract: R37", "review: the endings" ]

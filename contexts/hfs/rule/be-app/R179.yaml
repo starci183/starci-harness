@@ -1,0 +1,8 @@
+ask: What does BE_KIND_DECLARATION require?
+answer: "`hfs.json` `sides.be.kinds` lists exactly the trigger kinds in use, with their required patterns and platform capabilities."
+data:
+  code: "BE_KIND_DECLARATION"
+  failureCodes: ["BE_KIND_DECLARATION"]
+  enforcers:
+    - {kind: hfs, id: kind-declaration, at: scripts/hfs/rules/kinds.mjs}
+  covers: repo/be-kind-declaration

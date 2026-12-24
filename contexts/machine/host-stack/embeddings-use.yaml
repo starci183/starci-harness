@@ -1,0 +1,10 @@
+ask: How does an app use the embedding model?
+do:
+  - "The owner seals `EMBEDDINGS_API_KEY` of this computer into the app, as its `LOCAL_AI_API_KEY`."
+  - "Declare one embeddings profile of `@starci/ai-router` with the endpoints the check of this machine lists for `starci.embed`, in that order: this computer first, the
+    server as the way out. A short timeout for a query, a longer one for an index."
+  - "Declare the need: `hostServices.needs: { starci.embed: [local, <server>] }`."
+  - "Vector columns are `halfvec(2560)`; send no `truncate`."
+why: "Text of staging and production passes over the tunnel to the owner's computer, which the owner accepts. It is encrypted and needs the key."
+held: [HOST_SERVICE_MISSING, HOST_EMBED_MISMATCH]
+see: [machine/host-stack/app-needs, machine/shared-services/key-to-app]

@@ -1,4 +1,4 @@
-// The level split by cost (cache/gate-cost.mts, contexts/project/cicd.md "Gate levels"): every static gate (a file read that settles in seconds against the
+// The level split by cost (cache/gate-cost.mts, contexts/lane/check/levels.yaml): every static gate (a file read that settles in seconds against the
 // committed cache) runs at every level, the fast level of a landing on dev, the pre-push hook and, for the rules a file alone decides, the staged level of the
 // commit; heavy gates run once at the main cut. The law: a release check that finds a finding of a static gate the fast level would not have run is a harness
 // defect. These specs hold it from the declarations, so a new family, step or per-file rule that is not placed is red here, and they prove that the fast level's
@@ -15,10 +15,10 @@ import { FAMILIES } from '../cache/types.mjs';
 import { git } from '../cache/git.mjs';
 import { silentProgress } from '../cache/progress.mjs';
 import { createDiskSession } from '../cache/session.mjs';
-import { runStructurePass } from '../cache/hfs-family.mjs';
 import { perFileRules, trackedFiles, type MachineFn } from '../runtime/scripts/hfs/check.mjs';
-import { STAGED_FILE_RULES } from '../sync/hygiene.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { STAGED_FILE_RULES } from '../managed/hygiene.mjs';
+import { bundledPresets } from '../managed/index.mjs';
+import { analysisNode, structurePass } from './check-cache-structure-support.mjs';
 
 test('every family declares its cost, and the fast level is every static family plus the lane\'s own heavy ones', () => {
   for (const family of FAMILIES) assert.ok(FAMILY_COST[family] !== undefined, `${family} declares a cost in gate-cost.mts`);
@@ -50,7 +50,7 @@ test('the staged level of the commit runs every rule a file alone decides (perFi
   const repo = { kind: 'app', profile: 'app' } as never;
   const ids = perFileRules({ repoRoot: os.tmpdir(), repo, resolver: {} as never, inScope: () => true }).map((rule) => rule.id);
   assert.ok(ids.length > 0);
-  for (const id of ids) assert.ok(Object.hasOwn(STAGED_FILE_RULES, id), `the per-file rule ${id} has its staged judgement in sync/hygiene.mts STAGED_FILE_RULES`);
+  for (const id of ids) assert.ok(Object.hasOwn(STAGED_FILE_RULES, id), `the per-file rule ${id} has its staged judgement in managed/hygiene.mts STAGED_FILE_RULES`);
 });
 
 // --- the hfs pass at the fast level ----------------------------------------------------------------------------------------------------------------------
@@ -88,7 +88,7 @@ async function pass(root: string, heavy: boolean) {
   let emits = 0;
   const machine: MachineFn = () => { machines += 1; return { ok: true, files: 1, kinds: [], violations: [], errors: [] }; };
   const emit = async () => { emits += 1; return { status: 0, signal: null, stdout: '', stderr: '' }; };
-  const result = await runStructurePass(session, { repoRoot: root, tracked, hfs: true, secrets: true, presets: bundledPresets(), machine, execute: emit, harness: { version: '0.0.0' }, heavy });
+  const result = await structurePass(session, { repoRoot: root, tracked, hfs: true, secrets: true, presets: bundledPresets(), machine, execute: analysisNode(emit), harness: { version: '0.0.0' }, heavy });
   session.flush();
   return { machines, emits, skipped: result.heavySkipped, secrets: result.secretsReport !== null };
 }

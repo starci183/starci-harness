@@ -1,0 +1,6 @@
+ask: "How many headings does the header of a page hold?"
+answer: "The page header holds exactly one heading, the page's h1."
+data:
+  role: page
+  measure: { kind: count, scope: '[data-component="PageHeader"]', select: ':is(h1, h2, h3, h4, h5, h6)', op: "=", value: 1 }
+  owner: grammar/rule/frame/page.band

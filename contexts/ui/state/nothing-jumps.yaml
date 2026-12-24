@@ -1,0 +1,4 @@
+ask: What moves when the data arrives?
+answer: 'Nothing: a loading component is as large as its ready twin, and a command or a control loads in the place and at the size it will have, so an app passes
+  the same control while it loads.'
+held: [ui/judge/taste/states, story states-loading-keeps-the-box--loading-keeps-the-box]

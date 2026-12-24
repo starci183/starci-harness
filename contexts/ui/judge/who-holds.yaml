@@ -1,0 +1,8 @@
+ask: Who holds which proof of a look?
+rows:
+- {when: 'a wrong composition: a child, a prop, a structure that is not allowed', then: 'types and lint, on every check'}
+- when: a law measured on the rendered page of a Grammar story
+  then: 'the measurement of the laws over the built Storybook, run as `flows/grammar` says; it judges no taste and no app''s colours'
+- {when: a change of the Grammar, then: 'the review of its code, its stories and its truths, without a picture'}
+- {when: 'an app''s screen: whether it is good', then: 'the audit and the scored lenses; only the eye of the owner approves a look, and no green check replaces it'}
+see: [ui/judge/grammar-no-tests]

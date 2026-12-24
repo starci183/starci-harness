@@ -1,0 +1,6 @@
+ask: Is the monitoring stack a catalog service?
+answer: >-
+  No: its render assembles configs across components (Prometheus jobs, alert groups, Grafana datasources and dashboards, the Alloy pipeline, the
+  Telegram receiver), which a catalog entry has not. The capacity check counts it as one of the shared stacks that run.
+see: [machine/monitoring/owner]
+held: [review]

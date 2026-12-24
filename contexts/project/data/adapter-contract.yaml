@@ -1,0 +1,6 @@
+ask: What does a standard's adapter export?
+answer: >-
+  `adapter/convert.ts` exports `convert(rawDir): StandardContent` (`{format, project, entries}`, `format` the repository name, each entry
+  `{store, entry}` by `recordEntry` or `blobEntry` of `@starci/seed`, its store an id of `data.stores`); `adapter/main.ts` is one line,
+  `process.exitCode = await runStandardAdapter(convert, process.argv.slice(2))`. It reads `raw/` and writes nothing else.
+held: ['R434: HFS_DATA_ADAPTER_DRIFT']

@@ -1,0 +1,6 @@
+ask: What is a grammar?
+answer: >-
+  The visual language an app's UI is drawn in. It is code first: `@starci/grammar` publishes the components, their props and anatomy, the tokens and their values. This folder
+  holds what code cannot say.
+held: [review]
+see: [grammar/rule/contract/contract.reason]

@@ -1,0 +1,11 @@
+ask: "Which inset does the header band of a Page take when it fills a container?"
+answer: "The band of a Page that fills a container takes the open inset by itself."
+data:
+  role: page
+  measure:
+    kind: style
+    select: '[data-component="Page"][data-grammar-page-fill="container"] > [data-component="PageHeader"] > .starci-core-page-header-body'
+    checks:
+      - { metric: padding-inline-start, op: "=", value: { token: --grammar-inset-open } }
+      - { metric: padding-inline-end, op: "=", value: { token: --grammar-inset-open } }
+  owner: grammar/rule/space/space.page-container

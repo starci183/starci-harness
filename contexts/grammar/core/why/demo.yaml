@@ -1,0 +1,4 @@
+ask: What is the demo extension for?
+answer: >-
+  A product walkthrough played by a script: a stage, its scenes, a spotlight, a pointer that carries a card, tiles that fuse or scatter. An app
+  imports `@starci/grammar/core/ext/demo` and its `demo.css`; nothing of it is in Common or in Core itself.

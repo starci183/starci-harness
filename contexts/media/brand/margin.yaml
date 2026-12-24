@@ -1,0 +1,6 @@
+ask: How does a picture get its margin?
+answer: >-
+  `margin: 10` on a base (percent of the shorter side, each side) is not in the prompt, since a model told 10 % leaves 0 to 3 %: the drawn
+  picture is measured, which fits and centres a subject too close to an edge, on the picture's own ground; one with its margin is left as
+  drawn. A scene filling its frame has no plain ground: that is reported, and its shot says `margin: 0`.
+held: ["`packages/hfs/emit/brand-draw.mts`"]

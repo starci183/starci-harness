@@ -1,0 +1,13 @@
+ask: What do I settle once the record is open?
+answer: Open `shape.yaml` and what the family tells the auditor.
+rows:
+- {when: did it arrive, then: 'compare `purpose` and `leads` with your `job` and `saw`; where they differ, believe the picture'}
+- when: is it all there
+  then: each part a shape `has` is on its picture, nothing else is, the picture shows the shape it is named after, and every state a reader will meet has a picture
+- when: is it meant
+  then: strike what a `why`, a `not`, a `considered` or a `kept` explains with a fact about the reader or the content; a reason that repeats a rule explains nothing
+- when: whose is it
+  then: the screen's, or only its sample's (an empty logo, an invented name, a count that does not add up); open the sample that `data` names before you blame it,
+    and what it does not answer came from the running server
+- {when: is it alone, then: a neighbour that draws the same thing another way makes one of the two wrong}
+held: [review]

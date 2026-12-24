@@ -1,0 +1,4 @@
+ask: "How is a project without one of its sides started?"
+answer: >-
+  The scaffold leaves the side out and writes only the declared ones, for every set that holds `be`. A set without `be` is lawful and has
+  no starter yet: it is refused `HFS_SCAFFOLD_SIDES`, since its stack declaration, test world and contract source are the back end's.

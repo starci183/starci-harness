@@ -1,0 +1,8 @@
+ask: What does BE_SCHEMA_AUTHORITY require?
+answer: "Migrations own the application schema and run only through cli migrate or TestWorld; `synchronize` is `false`. TestWorld infrastructure may provision generated write-fault triggers and functions only in its verified private connection, preserving production constraints and existing triggers, holding its operation lock through catalog-confirmed cleanup. One declared exception: a root-package file hfs.json `sides.be.ddlRenderers` lists (the renderer `cli entities plan --write` uses to write NEW migration files) may hold DDL text only to build and return it; it never imports a database client or calls `.query/.execute`, and no file outside the cli and the root packages imports a symbol it declares."
+data:
+  code: "BE_SCHEMA_AUTHORITY"
+  failureCodes: ["BE_SCHEMA_AUTHORITY"]
+  enforcers:
+    - {kind: eslint-be, id: no-runtime-schema}
+  covers: code/be-schema-authority

@@ -4,7 +4,7 @@ import { DEFAULT_LOCALE_COOKIE, defineI18n } from "./config.ts"
 
 const vi = defineI18n({ locales: ["vi", "en"], defaultLocale: "vi", timeZone: "Asia/Ho_Chi_Minh" })
 
-test("FE-I18N-1: the routing is the app's locales, the default and the prefix mode, as-needed unless the app says otherwise", () => {
+test("contexts/code/fe/i18n/stack-owner.yaml: the routing is the app's locales, the default and the prefix mode, as-needed unless the app says otherwise", () => {
     assert.deepEqual(vi.routing.locales, ["vi", "en"])
     assert.equal(vi.routing.defaultLocale, "vi")
     assert.equal(vi.routing.localePrefix, "as-needed")
@@ -12,7 +12,7 @@ test("FE-I18N-1: the routing is the app's locales, the default and the prefix mo
     assert.equal(vi.timeZone, "Asia/Ho_Chi_Minh")
 })
 
-test("FE-I18N-1: the locale cookie is next-intl's own unless the app names one, and the prefix mode never keeps the address bare", () => {
+test("contexts/code/fe/i18n/stack-owner.yaml: the locale cookie is next-intl's own unless the app names one, and the prefix mode never keeps the address bare", () => {
     assert.equal(vi.localeCookieName, DEFAULT_LOCALE_COOKIE)
     const cookie = defineI18n({
         locales: ["vi", "en"],

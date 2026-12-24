@@ -1,0 +1,2 @@
+ask: How is a `TokenBank` used from the keyboard?
+answer: Tab walks the blocks, Enter or Space places one or takes it back, and each move is announced.

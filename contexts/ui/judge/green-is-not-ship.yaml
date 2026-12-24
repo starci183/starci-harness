@@ -1,0 +1,4 @@
+ask: Does a green check overrule taste?
+answer: No. Taste may refuse a page that conforms, which means a rule is missing or wrong; it never allows one that does not. `ship`, `fix-first` and `blocked` are
+  assessments, not leave to release.
+held: [review]

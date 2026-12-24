@@ -1,0 +1,5 @@
+ask: What does the app give a field?
+answer: The label always shows (a placeholder never replaces it), the error lives on the field once, standing guidance is `description`, a field's end action (eye,
+  copy) goes in its own slot with `revealLabel` and `hideLabel`, and a known type declares its autofill and input mode. The host decides the look.
+held: [review]
+see: [grammar/rule/choose/field.order, grammar/rule/choose/field.look]

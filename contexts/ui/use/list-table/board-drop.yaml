@@ -1,0 +1,9 @@
+ask: How does a board stage answer a dragged card?
+answer: '`BoardColumn.canDrop(move)` answers one of three, held to every way of moving; `dropHint` says what a drop leads to, since colour is never the only cue.'
+rows:
+- {when: the move stands, then: '`boardAllow`; move the card in `onMove`'}
+- when: the stage may not take it
+  then: '`boardRefuse(reason)`; nothing moves, the reason is shown and announced, and `onRefuse` may raise a toast'
+- when: the move needs an answer (a booking time, why a lead was lost)
+  then: '`boardNeedsData(kind)`; open the dialog in `onNeedsData`, move on confirm, `moveLabels.announceAsk` is heard'
+held: [stories Surfaces/Board refused drop (0.46.2), stories Surfaces/Board drag and drop]

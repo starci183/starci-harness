@@ -1,6 +1,6 @@
 // monorepo.mts - every product is a monorepo, even a single app: the app root holds one package.json and lockfile whose npm
 // workspaces are the fe apps and packages (turbo runs their tasks), and the back end is a Nest monorepo of be/apps/<app>.
-//   HFS_MONO_WORKSPACES          the root package.json: `workspaces` exactly fe/apps/* and fe/packages/* when the project declares fe (PROJECT-1), then packages/* once the app tracks a root workspace package (slot app.packages), `packageManager` npm at an
+//   HFS_MONO_WORKSPACES          the root package.json: `workspaces` exactly fe/apps/* and fe/packages/* when the project declares fe (contexts/project/shape/project.yaml), then packages/* once the app tracks a root workspace package (slot app.packages), `packageManager` npm at an
 //                                exact version, turbo a root devDependency (its version is the canon pin); turbo.json is app.task-graph
 //   HFS_MONO_FE_WORKSPACE        every fe app's package.json is @<project>/<app>, private, with exactly the workspace scripts; every
 //                                fe package's package.json is private with build and typecheck scripts and the workspace lint
@@ -18,6 +18,7 @@ import { found, readJson, readText } from './read.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import type { Parsed, Repo, Ts } from './rule-types.mjs';
 import { sideDeclared } from '../project-sides.mjs';
+import { slash } from '../../lib/path-key.mjs';
 
 const MONO_WORKSPACES = 'HFS_MONO_WORKSPACES';
 const MONO_FE_WORKSPACE = 'HFS_MONO_FE_WORKSPACE';
@@ -37,7 +38,7 @@ export const ROOT_PACKAGES_WORKSPACE = 'packages/*';
  */
 export const LIBRARY_WORKSPACES: readonly string[] = Object.freeze([FE_PACKAGES_WORKSPACE, ROOT_PACKAGES_WORKSPACE]);
 
-/** The workspaces the tracked tree `files` calls for: the fe ones when the project declares fe (`repo`, PROJECT-1; both app sides when absent), then `packages/*` when a root package tracks its package.json. */
+/** The workspaces the tracked tree `files` calls for: the fe ones when the project declares fe (`repo`, contexts/project/shape/project.yaml; both app sides when absent), then `packages/*` when a root package tracks its package.json. */
 export const workspacesFor = (files: readonly string[], repo?: object): readonly string[] => {
   const fe = sideDeclared(repo, 'fe') ? WORKSPACES : [];
   return files.some((file) => /^packages\/[^/]+\/package\.json$/.test(file)) ? [...fe, ROOT_PACKAGES_WORKSPACE] : fe;
@@ -161,7 +162,7 @@ const typescriptFor = (repoRoot: string) => loadTypescript(repoRoot, HERE);
 function aliasesOf(ts: Ts, dir: string) {
   const file = path.join(dir, 'tsconfig.json');
   if (!fs.existsSync(file)) return [];
-  const read = ts.readConfigFile(file, ts.sys.readFile);
+  const read = ts.readConfigFile(slash(file), ts.sys.readFile);
   if (read.error) return [];
   const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, dir);
   return Object.keys(parsed.options.paths ?? {}).map((key) => (key.endsWith('*') ? { prefix: key.slice(0, -1), exact: false } : { prefix: key, exact: true }));

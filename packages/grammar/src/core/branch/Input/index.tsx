@@ -2,7 +2,7 @@
 
 import { withRegionLoading } from "../../regionScope.js"
 import { FieldDescription, FieldSkeletonScope, type FieldSizeProps } from "../../leaf/Field/index.js"
-import { TablerCircleCheck, TablerCopy, TablerEye, TablerEyeOff } from "../../leaf/Icon/tabler.js"
+import { HeroCheckCircle, HeroDocumentDuplicate, HeroEye, HeroEyeSlash } from "../../leaf/Icon/heroicons.js"
 import { useEffect, useState, type ClipboardEvent, type ComponentType, type ReactNode } from "react"
 import {
     ErrorMessage as HeroErrorMessage,
@@ -56,8 +56,8 @@ export type InputProps = NoChildren & FieldSizeProps & {
     readonly isReadOnly?: boolean
     /**
      * Adds a copy action inside the field, at its end (after the reveal toggle of a secret), that copies the current value;
-     * needs `copyLabel` (its accessible name). The action is an icon, like `CopyField`'s: `copyIcon` (default Tabler `copy`), then `copiedIcon`
-     * (default Tabler `circle-check`) for a moment after a successful copy.
+     * needs `copyLabel` (its accessible name). The action is an icon, like `CopyField`'s: `copyIcon` (default Heroicons `document-duplicate`), then `copiedIcon`
+     * (default Heroicons `check-circle`) for a moment after a successful copy.
      */
     readonly isCopyable?: boolean
     readonly copyLabel?: string
@@ -68,8 +68,8 @@ export type InputProps = NoChildren & FieldSizeProps & {
     /** Called with the copied value after it reached the clipboard. */
     readonly onCopy?: (value: string) => void
     /**
-     * The accessible names of a secret field's toggle (owner 2026-11-29: "thay hiện mật khẩu = con mắt, đồng bộ với copy"): the toggle is the eye icon
-     * (`revealIcon`, default Tabler `eye`) and, while the value shows, the crossed eye (`hideIcon`, default Tabler `eye-off`); the words are never drawn.
+     * The accessible names of a secret field's toggle: the toggle is the eye icon
+     * (`revealIcon`, default Heroicons `eye`) and, while the value shows, the crossed eye (`hideIcon`, default Heroicons `eye-slash`); the words are never drawn.
      */
     readonly revealLabel?: string
     readonly hideLabel?: string
@@ -104,8 +104,8 @@ const KINDS = {
  * `align-items: start` and offset the action by the label above the box, so a description or an error never shifts it.
  */
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
- * (inert, `aria-busy`, the control box painted as a Skeleton), so the loading field keeps the ready box, label and description.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const InputInner = ({ isLoading = false, ...props }: InputProps) => isLoading
     ? <FieldSkeletonScope component="Input" field={props} control={{ kind: "field" }} />
@@ -130,13 +130,13 @@ const InputControl = ({
     isCopyable = false,
     copyLabel,
     copiedLabel,
-    copyIcon: CopyIcon = TablerCopy,
-    copiedIcon: CopiedIcon = TablerCircleCheck,
+    copyIcon: CopyIcon = HeroDocumentDuplicate,
+    copiedIcon: CopiedIcon = HeroCheckCircle,
     onCopy,
     revealLabel,
     hideLabel,
-    revealIcon: RevealIcon = TablerEye,
-    hideIcon: HideIcon = TablerEyeOff,
+    revealIcon: RevealIcon = HeroEye,
+    hideIcon: HideIcon = HeroEyeSlash,
     onValueChange,
     onBlur,
     onPaste,
@@ -192,7 +192,6 @@ const InputControl = ({
                 : { value })}
             onChange={(next: string) => onValueChange?.(next)}
             data-grammar-readonly={isReadOnly ? "true" : "false"}
-            data-contract="GAP-2"
             className="starci-core-input"
         >
             <HeroLabel
@@ -281,7 +280,7 @@ const InputControl = ({
  * `align-items: start` and offset the action by the label above the box, so a description or an error never shifts it.
  */
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
- * (inert, `aria-busy`, the control box painted as a Skeleton), so the loading field keeps the ready box, label and description.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 export const Input = withRegionLoading(InputInner)

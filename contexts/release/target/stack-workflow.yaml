@@ -1,0 +1,3 @@
+ask: "When does an app have `stack-deploy.yml`?"
+answer: "While one of its units runs on Swarm. Where all are k3s, a left copy is deleted."
+held: [slot `app.ci-stack-deploy`]

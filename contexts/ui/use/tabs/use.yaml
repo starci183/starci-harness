@@ -1,0 +1,12 @@
+ask: What does the app give `Tabs`?
+rows:
+- when: tabs reflecting the URL
+  then: every item with `href`, passed as data by a server page with no `selectedKey`; others controlled by both
+- {when: region tabs, then: '`panelId`, one id or a function of the key'}
+- {when: an operation that locks switching, then: '`isDisabled` on every item, selection and panel kept'}
+- {when: loading, then: the labels stay real}
+- when: a strip that plays itself
+  then: '`advance`, or a `progress` per tab when a player owns the clock; the app stops advancing under reduced motion'
+- {when: an app with no sidebar, then: 'the `TopBar` takes `measure="page"`; `Tabs` itself takes no size and no width'}
+held: [stories Navigation/Tabs advance]
+see: [grammar/rule/go/tabs.advance, grammar/rule/go/tabs.disabled, ui/state/loading-and-failed]

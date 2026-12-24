@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { tempRoot } from '../runtime/engine/temp-root.mjs';
 import { GATE_FAILED, SCAN_FAILED, SCAN_SKIPPED, localBranchOf, localKeyOf, propertiesOf, runSonarScan, scanKey } from '../cache/sonar-scan-family.mjs';
-import type { ParityRun } from '../cache/parity-family.mjs';
+import type { CommandRun } from '../cache/steps.mjs';
 import type { ContentIndex } from '../cache/types.mjs';
 
 const TOKEN = 'fixture-analysis-token-value';
@@ -83,14 +83,14 @@ const server = (state: Server) => async (input: string | URL | Request, init?: R
 };
 
 interface Scanned { argv: readonly string[]; env: NodeJS.ProcessEnv }
-const scanner = (root: string, seen: Scanned[], result: { status: number; stdout?: string; stderr?: string } = { status: 0 }): ParityRun => async (request) => {
+const scanner = (root: string, seen: Scanned[], result: { status: number; stdout?: string; stderr?: string } = { status: 0 }): CommandRun => async (request) => {
   seen.push({ argv: request.argv, env: request.env });
   fs.mkdirSync(path.join(root, '.scannerwork'), { recursive: true });
   if (result.status === 0) fs.writeFileSync(path.join(root, '.scannerwork', 'report-task.txt'), `projectKey=x\nserverUrl=${HOST}\nceTaskId=AX-task\ndashboardUrl=${HOST}/dashboard\n`);
   return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
 };
 
-const scan = (_t: TestContext, root: string, state: Server, run: ParityRun, { fresh = false, sealed = true }: { fresh?: boolean; sealed?: boolean } = {}) => {
+const scan = (_t: TestContext, root: string, state: Server, run: CommandRun, { fresh = false, sealed = true }: { fresh?: boolean; sealed?: boolean } = {}) => {
   const cache = path.join(root, '.tool-cache');
   const lintWrites = { count: 0 };
   return {

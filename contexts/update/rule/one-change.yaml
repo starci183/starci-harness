@@ -1,0 +1,13 @@
+ask: How do I change something that is written in several places?
+answer: "The concept changes, in one change: the text, the code, the spec and the message."
+do:
+  - Write down the concept and every word, id and synonym it goes by.
+  - "Search the whole tree for them (`contexts/`, `infra/`, `skills/`, `cli/`, `packages/`, the root documents) and read each hit in its paragraph."
+  - Rewrite those places so that the general rule is true with the change. A new sentence is written only when the concept had no home, and then in its owner.
+  - "Mend code the same way: in the function that owns the behaviour, not at the caller that shows the symptom, and delete the path it leaves dead."
+  - List in the commit message the places found and how each changed, or why it stays.
+never:
+  - "a case note beside the old rule: \"except\", \"note\", \"if E then E'\", a second section for the same concept. An exception the owner rules is written into the general sentence"
+why: Appended cases contradict silently, since a reader takes the first sentence and never meets the second.
+held: [review]
+see: [update/rule/no-old-form]

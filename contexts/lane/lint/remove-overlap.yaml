@@ -1,0 +1,5 @@
+ask: "What do I look at before I remove one of two checks that overlap?"
+answer: >-
+  Both on the same input: which files each covers, which gates run it, its severity, and what it says when the file is missing. The better placed
+  one stays; the codes the apps know stay as its codes.
+held: [review]

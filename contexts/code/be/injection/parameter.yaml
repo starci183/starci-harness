@@ -1,0 +1,17 @@
+ask: How does a class get what it depends on?
+answer: Through its constructor, `private readonly`.
+data: |
+  constructor(
+      @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+      @InjectClock() private readonly clock: Clock,
+      @InjectAgentsQueue() private readonly queue: AgentsQueue,
+      private readonly members: WorkspaceMembersService,
+  ) {}
+rows:
+  - when: the type is declared in `platform/**`, `integrations/**`, `queues/**` or a package
+    then: with its decorator `@Inject<Thing>()`
+  - { when: "it is a domain service, or a class of the same owner", then: "by its class, without a decorator" }
+  - when: its type is in `ruleParams.be.paramNames`
+    then: "the parameter has that name: `clock`, `logger`, `commandBus`, `queryBus`, `entityManager`, `options`"
+why: A raw token at each use lets a wrong type compile, and a platform class by itself ties every user to one implementation.
+held: [ "infra-needs-injector: R85", "provider-param-token: R85", "injected-param-name: R85", "injector-type-match: R85" ]

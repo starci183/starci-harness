@@ -1,0 +1,14 @@
+ask: Which place does each region of a screen get?
+answer: >-
+  Before code, every region gets a place by the questions of (`ui/structure/fold/part-place`), and `why` says why it stands there. The rows add up:
+  every one that applies to a region holds, not only the first.
+rows:
+  - { when: "`place`", then: "`frame` (shell and title block), `open`, `setting` (a row with its value; Đổi opens the editor), `accordion`, `dialog`, `drawer`, `page` or `omitted`" }
+  - { when: "`setting`, `accordion`", then: "`answer` required: what the closed row shows" }
+  - { when: "`page` (required), `omitted` (allowed)", then: "`to`: a route or a gallery screen" }
+  - { when: "something is wrong now or waits on the reader", then: "`urgent: true`, place `open`" }
+  - { when: "it replaces older sections", then: "`was`: their ids" }
+  - { when: "`omitted`", then: "no `actions`: each moves to the section that now holds it" }
+  - { when: "more than 4 `open`", then: "only with `workspace: <reason>` (editor, board, chat, canvas)" }
+  - { when: "more than two fields standing open", then: "needs `form: <reason>` (sign-up, checkout, create)" }
+held: [HFS_APP_GALLERY_SCREEN_INVALID]

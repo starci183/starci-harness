@@ -1,0 +1,3 @@
+ask: What does a status `tone` do to a tile?
+answer: It paints the whole tile with the tone's soft pair, in every family. The badge still says the status in words.
+see: [ grammar/rule/paint/tone.by-ground ]

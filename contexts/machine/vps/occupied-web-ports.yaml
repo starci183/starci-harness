@@ -1,0 +1,5 @@
+ask: Where does Traefik answer when another web server holds 80 and 443?
+answer: >-
+  On a second address of the box, `ingress.edgeAddress` of the server file; while
+  Traefik cannot bind it, the file's `fallback` (a Cloudflare Tunnel door) is the last resort. The owner is asked which address.
+held: [review]

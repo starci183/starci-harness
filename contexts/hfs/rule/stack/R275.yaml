@@ -1,0 +1,8 @@
+ask: What does STACKS_INGRESS_INVALID require?
+answer: Every Swarm environment declares one ingress component with a digest-pinned supported ingress image and its hosts, never a second ingress; each public host declares its DNS owner and receipt, the environment its TLS owner and receipt, and every declared host is routed by the ingress (STACKS_INGRESS_INVALID).
+data:
+  code: "STACKS_INGRESS_INVALID"
+  failureCodes: ["STACKS_INGRESS_INVALID"]
+  enforcers:
+    - {kind: hfs, id: stacks-ingress, at: scripts/hfs/rules/stacks-ingress.mjs}
+  covers: repo/stacks-ingress-invalid

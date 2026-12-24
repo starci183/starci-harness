@@ -1,0 +1,12 @@
+ask: What does BE_ERROR_HOME require?
+answer: Errors live in the owning capability's `errors/` and extend `DomainError`.
+data:
+
+  code: "BE_ERROR_HOME"
+  failureCodes: ["BE_ERROR_HOME"]
+  enforcers:
+    - {kind: eslint-be, id: error-home}
+    - {kind: eslint-be, id: throw-domain-error}
+    - {kind: eslint-be, id: error-family-shape}
+    - {kind: eslint-be, id: error-code-unique}
+  covers: code/be-error-home

@@ -1,0 +1,6 @@
+ask: What do the approval and conflict cards offer?
+rows:
+- {when: '`ApprovalCard`', then: 'the facts as words and one solid action, Approve, with the way into the full editor beside it'}
+- {when: '`ConflictCard`', then: 'the two sides and ways to settle, none solid'}
+- {when: '`meters` of `SchemaForm`', then: a limit read against an array's items (15 of 15 seconds)}
+held: [DNA-COMMON-ONE-ACCENT-FILL]

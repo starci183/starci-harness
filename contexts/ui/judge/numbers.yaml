@@ -1,0 +1,4 @@
+ask: Where do the numbers of a judgement stand?
+answer: In `contexts/ui/judge/thresholds.yaml`, keyed by fact. A gate and a brief read a number there by its key, and a change of a number is a change of that file
+  only.
+held: [review]

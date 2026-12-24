@@ -1,0 +1,11 @@
+ask: What does a data view draw?
+answer: A set of items as stages, as entries on two axes, or as a few amounts to compare, in the four states of a region. A `tone` on it is the app's reading of its
+  own numbers, never the chart's verdict.
+held: [review]
+see:
+- ui/pick/measure/data-views.choose.view
+- ui/pick/scan/list-table.choose.role
+- ui/structure/collection/list-owner
+- ui/structure/collection/owner-by-kind
+- ui/structure/accent/fill
+- ui/state/loading-and-failed

@@ -1,0 +1,11 @@
+ask: What does a `Badge` look like?
+answer: >-
+  A flat hanging tag with a point and a hole at its start, in the ink outline and never on a wall; on a graph's wire or box it is a plain pill, with
+  neither.
+rows:
+  - { when: "`neutral`", then: white }
+  - { when: "`accent`", then: "blush, `--accent-soft`" }
+  - { when: "`success`, `warning`", then: "solid mint, solid yellow" }
+  - { when: "`info`, `danger`", then: the tone's soft ground }
+  - { when: "`muted`", then: "white, its outline dashed" }
+see: [chip.choose.role]

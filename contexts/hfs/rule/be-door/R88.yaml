@@ -1,0 +1,13 @@
+ask: What does BE_TRANSPORT_SHAPE require?
+answer: A transport handler maps its input, dispatches exactly one command or query through the injected bus and maps the result, with no other dependency, branch, loop or envelope.
+data:
+  code: "BE_TRANSPORT_SHAPE"
+  failureCodes: ["BE_TRANSPORT_SHAPE"]
+  enforcers:
+    - {kind: eslint-be, id: door-lives-in-features}
+    - {kind: eslint-be, id: no-capability-imports-features}
+    - {kind: eslint-be, id: transport-is-thin}
+    - {kind: eslint-be, id: no-response-envelope}
+    - {kind: eslint-be, id: no-graphql-json}
+    - {kind: eslint-be, id: em-injection-slots}
+  covers: code/be-transport-shape

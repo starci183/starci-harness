@@ -1,0 +1,5 @@
+ask: Where do the images go that a developer builds on the remote builder?
+answer: >-
+  Back to this computer, or straight from the builder to the registry with the operator's credentials forwarded; nothing is stored there. The builder is
+  the ssh destination named for that build, else the one in `STARCI_BUILDER_HOST`.
+held: [packages/hfs/stack/build.mts]

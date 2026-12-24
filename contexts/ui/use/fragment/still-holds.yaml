@@ -1,0 +1,5 @@
+ask: Which rules hold inside a `Fragment` too?
+answer: 'The laws of the repository''s integrity: lint directives, comments, type safety, translation, transport, the project graph. A front-end rule that judges
+  markup, look or libraries does not report there; outside every rule stays.'
+held: [review]
+see: [grammar/rule/fragment/fragment.lint]

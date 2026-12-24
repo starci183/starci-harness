@@ -1,0 +1,4 @@
+ask: How deep may things fold into one another?
+answer: 'Two levels: the page, then one accordion, dialog or drawer. In that one a single advanced `Disclosure` may stand, and nothing opens from it. A detail drawer
+  stands for a page and may hold one accordion. What needs a third level is a page.'
+held: [starci-grammar/fold-shape (R463)]

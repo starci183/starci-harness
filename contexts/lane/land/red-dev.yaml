@@ -1,0 +1,5 @@
+ask: "What happens when `dev` is red?"
+answer: >-
+  It is fixed forward by a lane, scoped to the checks `gh run list --commit <sha>` shows red, before other work of the same people. It is never
+  reverted, and other lanes keep landing.
+held: [review]

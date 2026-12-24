@@ -1,0 +1,4 @@
+ask: What does a project get with access to a server?
+answer: >-
+  A deploy user of its own and a key made here, sealed into the app. Taking the access away removes that user, and the app's key stops working.
+held: [cli/src/core/vps/access.ts]

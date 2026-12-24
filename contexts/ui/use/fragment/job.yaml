@@ -1,0 +1,5 @@
+ask: Which region is not a `Fragment`, though it looks like one?
+answer: 'A chart, a graph, a map, a video and long authored markdown, which the Grammar draws. A `Fragment` is only for another company''s product drawn on the page
+  or its engine embedded in it. A control or a look the Grammar lacks is no `Fragment` either: `grammar/rule/change/app.gap` draws the line.'
+held: [review]
+see: [grammar/rule/change/app.gap, ui/pick/read/fragment.choose.region, grammar/rule/fragment/fragment.use, grammar/rule/fragment/fragment.graph, grammar/rule/fragment/fragment.sheet]

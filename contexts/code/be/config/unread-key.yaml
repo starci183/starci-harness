@@ -1,0 +1,4 @@
+ask: How is a key named that a chart passes to a service?
+answer: With the name the code of that service reads. A key no code reads sets nothing while it looks set, and a row of `KEYS.md` names it but does
+  not read it.
+held: [ "env-parity: R248" ]

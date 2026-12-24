@@ -1,0 +1,8 @@
+ask: How are line endings and editor settings set?
+answer: >-
+  Text files end lines with LF, and `.gitattributes`, `.editorconfig` and `.prettierignore` are managed files
+  (`code/shared/scripts/script-names`); a file Prettier must skip (generated code, catalogs, lockfiles) is listed there by the render, not
+  by a comment.
+why: A CRLF checkout breaks shell scripts mounted into Linux containers, and a hand edit of a managed file is undone by the next sync.
+held: ["`HFS_MANAGED_FILE_DRIFT`: R05"]
+see: [code/shared/scripts/script-names]

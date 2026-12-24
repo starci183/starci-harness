@@ -12,6 +12,7 @@ import { Avatar, avatarClusterCells, avatarGroupSlots, vendorAvatarSize, type Av
 import { AvatarGroupContext, type AvatarGroupContextValue } from "../../avatarGroupContext.js"
 import type { NoChildren } from "../../tier.js"
 import type { ToneSlot } from "../../toneSlot.js"
+import { StandingReset, useStanding } from "../../standingContext.js"
 
 export { AvatarGroupContext, type AvatarGroupContextValue } from "../../avatarGroupContext.js"
 
@@ -47,7 +48,7 @@ export type AvatarGroupProps = NoChildren & {
     readonly items: ReadonlyArray<AvatarGroupItem>
     /**
      * `row` (default) overlaps the items in a line, for providers and channels beside a name; `grid` is the group's identity, the size of a single Avatar, drawn the
-     * way Zalo draws it (owner 2026-11-26): NOT one big circle cut into tiles, but small round member avatars set close in a 2 by 2 cluster (two members stand on
+     * way Zalo draws it: NOT one big circle cut into tiles, but small round member avatars set close in a 2 by 2 cluster (two members stand on
      * the diagonal, three are two over one, four or more are three members and a count cell that reads the number of members). The cluster is never clipped by an
      * outer circle. `row` follows the overflow rule of `max`.
      */
@@ -64,7 +65,7 @@ export type AvatarGroupProps = NoChildren & {
     readonly photo?: string
     /**
      * `md` 40px (default), the common size: a header, a detail view, a list lead. `sm` 24px, the icon size: inline beside text, in a table cell or a chip, the agents on
-     * an account row. There is no other size (owner 2026-11-22: "giữ 2 size phổ biến 40 và 24 thôi, không có 32"); the 56 `lg` is a lone edited Avatar's alone.
+     * an account row. There is no other size; the 56 `lg` is a lone edited Avatar's alone.
      */
     readonly size?: AvatarGroupSize
     /** App-owned accessible text for hidden members in either layout, e.g. "3 more people". The tile shows "+N" for the same N. */
@@ -86,7 +87,7 @@ export type AvatarGroupProps = NoChildren & {
 const itemTone = (item: AvatarGroupItem) => item.tone ?? "default"
 
 /**
- * The "+N" mark: always the NEUTRAL muted pair (the default plate, the muted ink), never a hashed or accent colour (owner 2026-11-22: "+2 màu muted chớ"). The cluster's
+ * The "+N" mark: always the NEUTRAL muted pair (the default plate, the muted ink), never a hashed or accent colour. The cluster's
  * count cell passes the number of members as its own `text` (no plus: Zalo reads "29", the whole group).
  */
 const OverflowCount = ({ count, text }: { readonly count: number; readonly text?: string }) => (
@@ -101,7 +102,7 @@ const OverflowCount = ({ count, text }: { readonly count: number; readonly text?
 const HOVER_CLOSE_MS = 150
 
 /**
- * The member list (owner 2026-11-22): hover, focus or a tap on the group opens a list of EVERY member, shown and hidden, each row its avatar (`sm`), its name and,
+ * The member list: hover, focus or a tap on the group opens a list of EVERY member, shown and hidden, each row its avatar (`sm`), its name and,
  * for an agent, the small "AI" Chip (`AgentName`). It is a non-modal popover: it takes no focus; Escape, a blur, the pointer leaving or a press outside closes it.
  */
 const useMemberList = () => {
@@ -207,10 +208,9 @@ const MemberList = ({ id, label, items, agentLabel }: { readonly id: string; rea
 /**
  * A group of round items, people and marks together: an overlapping `row` or one Zalo-style `grid` identity. Items past `max - 1` collapse into one "+N" tile.
  * The group shows alone (no member names beside it); hover, focus or a tap opens the member list.
- * Contract: each item and the count A11Y-2 (named once; initials, marks and "+N" silent); the group is named by `label` or `describe`, and it controls the member
- * list (`aria-expanded`, `aria-controls`).
  */
 const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", photo, overflowLabel, describe, agentLabel, hasMemberList = true }: AvatarGroupProps) => {
+    const raisedAttr = useStanding().isRaised === true ? { "data-grammar-on-raised": "true" } : {}
     const cells = layout === "grid" ? avatarClusterCells(items.length) : []
     const { shown, hidden } = layout === "grid"
         ? { shown: cells.filter((cell) => cell.kind === "member").length, hidden: items.length >= 4 ? items.length - 3 : 0 }
@@ -225,7 +225,6 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
         <span
             className="starci-core-avatar-cluster"
             data-component="AvatarGroup"
-            data-contract="COLLECTION-3 A11Y-2"
             data-tier="composite"
             data-grammar-avatar-size={size}
             data-grammar-avatar-layout="grid"
@@ -235,7 +234,7 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
         >
             {photo !== undefined ? <Avatar name={label} src={photo} size={size} isDecorative /> : items.length === 0 ? <Avatar name={label} size={size} isDecorative /> : cells.map((cell) => {
                 if (cell.kind === "count") return (
-                    <span aria-label={overflowLabel(cell.hidden)} className="starci-core-avatar-group-count" data-contract="A11Y-2" data-grammar-avatar-count="true" data-grammar-cluster-slot={cell.slot} key="count" role="img">
+                    <span aria-label={overflowLabel(cell.hidden)} className="starci-core-avatar-group-count" data-grammar-avatar-count="true" data-grammar-cluster-slot={cell.slot} {...raisedAttr} key="count" role="img">
                         <OverflowCount count={cell.hidden} text={String(cell.total)} />
                     </span>
                 )
@@ -284,7 +283,7 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
                 ))}
             </AvatarGroupContext.Provider>
             {hidden > 0 ? (
-                <HeroAvatarGroup.Count aria-label={overflowLabel(hidden)} className="starci-core-avatar" data-contract="A11Y-2" data-grammar-avatar-size={size} data-grammar-avatar-count="true" role="img">
+                <HeroAvatarGroup.Count aria-label={overflowLabel(hidden)} className="starci-core-avatar" data-grammar-avatar-size={size} data-grammar-avatar-count="true" role="img">
                     <OverflowCount count={hidden} />
                 </HeroAvatarGroup.Count>
             ) : null}
@@ -316,7 +315,7 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
                     data-grammar-overlay-surface="popover"
                     data-grammar-avatar-popover="true"
                 >
-                    <MemberList id={listId} label={label} items={items} agentLabel={agentLabel} />
+                    <StandingReset isOnHost isInOverlay isRaised><MemberList id={listId} label={label} items={items} agentLabel={agentLabel} /></StandingReset>
                 </AriaPopover>
             ) : null}
         </span>
@@ -325,6 +324,5 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
 
 /**
  * A group of round items, people and marks together, in two sizes (`md` 40px, `sm` 24px); hover, focus or a tap opens the list of every member.
- * Contract: each item and the count A11Y-2; the group is named by `label` or `describe` and controls its member list.
  */
 export const AvatarGroup = withRegionGeometry(AvatarGroupInner)

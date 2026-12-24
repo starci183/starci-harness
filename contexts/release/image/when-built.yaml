@@ -1,0 +1,4 @@
+ask: "When is an image built and pushed?"
+answer: >-
+  In the CI of a candidate or a tag, beside the checks, so a deploy waits for the longer of the two. A pull request builds without pushing. An image
+  under `sha-<commit>` is inert until a release names it.

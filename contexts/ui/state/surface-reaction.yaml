@@ -1,0 +1,5 @@
+ask: When may a surface react to the pointer?
+answer: 'Only when the whole surface is one destination or one command, through its whole-action contract: one target, one name. A static surface has no handler and
+  no hover.'
+held: [review]
+see: [grammar/rule/scan/card.whole-action]

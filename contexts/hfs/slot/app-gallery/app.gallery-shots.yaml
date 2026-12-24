@@ -1,0 +1,10 @@
+ask: What does slot app.gallery-shots hold?
+data:
+  order: 330
+  profiles: [app]
+  path: "gallery/pages/**/*.png"
+  presence: optional
+  tracked: ignored
+  tier: none
+  tests: none
+  rules: []

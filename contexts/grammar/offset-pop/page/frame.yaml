@@ -1,0 +1,5 @@
+ask: What stands round every page of an Offset Pop app?
+answer: A place stands in `Place`, a job in `Job`; an app writes each once.
+data:
+  code: [packages/grammar/src/stories/pages/offset-pop/place.tsx, packages/grammar/src/stories/pages/offset-pop/job.tsx]
+see: [grammar/offset-pop/why/phone.places]

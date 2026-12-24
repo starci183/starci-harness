@@ -39,7 +39,7 @@ const Face = ({ target }: { readonly target: ShareTarget }) => (
 )
 
 const ShareTargetsInner = ({ label, targets }: ShareTargetsProps) => (
-    <ul className="starci-core-share-targets" aria-label={label} data-component="ShareTargets" data-tier="composite" data-contract="GAP-2 A11Y-2 FOCUS-1">
+    <ul className="starci-core-share-targets" aria-label={label} data-component="ShareTargets" data-tier="composite">
         {targets.map((target) => (
             <li key={target.id} className="starci-core-share-targets-item">
                 {target.href === undefined ? (
@@ -56,7 +56,6 @@ const ShareTargetsInner = ({ label, targets }: ShareTargetsProps) => (
  * COMPOSITE - `ShareTargets`: the row of places a link can be sent to. Every target is one equal cell, the whole of it the press target (at least the 44
  * touch size on both axes): the mark on the quiet round tile of a row (a glyph through `IconTile`, a logo at the same glyph size on the same plate), its name centred under it. A target that leaves the app is a real link
  * opened in a new tab; a command of the page (the system's share sheet) is a button; both look the same. Cells share the width and wrap when it runs out.
- * The app gives the logos (Grammar ships no brand logos), the names and the addresses. Contract: GAP-2 (cells 8 apart), A11Y-2 (the mark is silent, the name is
- * the label), FOCUS-1.
+ * The app gives the logos (Grammar ships no brand logos), the names and the addresses. The mark is silent, the name is the label.
  */
 export const ShareTargets = withRegionInert(ShareTargetsInner)

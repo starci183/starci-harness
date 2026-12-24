@@ -1,0 +1,9 @@
+ask: How does a view answer while it is not ready?
+rows:
+- row: loading
+  when: the first read has no data
+  then: '`isLoading` on the view or its band, with the columns, headings and labels already known'
+- {row: error, when: the read failed, then: 'the `error` slot, with its retry'}
+- {row: empty, when: the read finished with nothing, then: 'the `empty` slot, with one action at most'}
+held: [stories navigation-data-data-views--*, DNA-COMMON-EMPTY-ACTIONS (empty)]
+see: [ui/state/read-states]

@@ -1,0 +1,8 @@
+ask: "How does a fresh lane get its `node_modules`?"
+answer: >-
+  By links out of the repository's install cache, when lockfiles, manifests, Node and npm are those of an entry, and by `npm ci` when they are not.
+  `STARCI_SHARED_INSTALL=off` turns the sharing off, `copy` copies instead of linking.
+why: >-
+  The first lane pays for the install, the others take seconds. The app's dev checkout is only ever copied from, since a write through a link would
+  change a file the running stack serves.
+held: ["`cli/src/core/lane`"]

@@ -1,0 +1,6 @@
+ask: Which database file is the one in use?
+answer: "The `host-<8 hex>.sqlite` written last. The digits are the fingerprint of its schema: a CLI with another schema has another file, which starts empty, and nothing converts one into the other."
+rows:
+  - { when: "the pool, the runs, the locks, the list of projects", then: "the host store, `host-<8 hex>.sqlite`; the logs of its runs in the folder of the same name" }
+  - { when: "the data of one repository", then: "`projects/<ledger_id>/project-<8 hex>.sqlite`" }
+held: [cli/src/shared/state/ledger.ts]

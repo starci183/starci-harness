@@ -1,0 +1,14 @@
+ask: What does slot app.db.pending hold?
+data:
+  order: 680
+  profiles: [app]
+  # A destructive migration whose readers still exist (`project/data/reset-baseline`): one kebab-named
+  # file per pending drop, never applied by the migration run and judged by no migration rule until it enters db/migrations as a
+  # `<ts14>_contract_<name>.sql` stamped after the newest migration, once the previous release no longer reads its targets (R259).
+  path: "db/pending/<database>/<name>.sql"
+  declaredBy: databases
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [DB_MIGRATION_PATH]

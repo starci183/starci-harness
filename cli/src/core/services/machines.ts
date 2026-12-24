@@ -1,15 +1,16 @@
 import { randomUUID } from "node:crypto"
-import { existsSync, linkSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path"
-import { parse, parseDocument, stringify } from "yaml"
+import { parse, parseDocument } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureGitSync } from "../../shared/git.js"
-import { LOCAL_ROOT_ENV, mainCheckoutOf, runtimeRoot } from "../state/ledger.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
+import { LOCAL_ROOT_ENV, mainCheckoutOf, runtimeRoot } from "../../shared/state/ledger.js"
 import { harnessHomeOf } from "../config/secret-env.js"
 
 /**
- * The machines and dev settings of this installation live in .config/settings.yaml, written by `starci vps add|set|remove` and never pushed.
+ * The machines and dev settings of this installation live in .config/settings.yaml, written by `starci vps add` and `starci host config set` and never pushed.
  * Addresses, users, ports and key paths are private to this installation.
  * A secret never does: the keys stay in the sealed stores (.config/vps/servers/<id>.enc.yaml), named only.
  * The machine `local` (this host) is always present: when the file does not list it, it reads as the catalog's `local` entry.
@@ -33,54 +34,33 @@ const machineSchema = z.strictObject({
     server: z.string().regex(MACHINE_NAME).optional(),
     roles: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).min(1, "a machine hosts at least one role"),
     services: z.record(z.string().regex(/^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/), z.boolean()).default({}),
-    // A service's own settings this machine overrides against the catalog's defaults (ops/host-roles.yaml `settings`, host-roles.ts serviceSettings).
+    // A service's own settings this machine overrides against the catalog's defaults (infra/roles.yaml `settings`, host-roles.ts serviceSettings).
     settings: z.record(z.string().regex(/^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/), z.record(z.string().regex(/^[a-z][a-zA-Z0-9]*$/), z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]))).default({}),
     // Services found running under another name and adopted by `host up`: recorded and checked, never redeployed.
     adopted: z.record(z.string(), adoptedSchema).default({}),
 })
 
 /**
- * The settings of this host as a machine (contexts/harness/host.md "Host settings"): the one place every CLI copy on the machine (the harness checkout,
+ * The settings of this host as a machine (contexts/machine/settings/files.yaml): the one place every CLI copy on the machine (the harness checkout,
  * its lane worktrees, a CLI installed in an app's node_modules) reads them from, fresh at each use (core/config/host-settings.ts).
  */
-/** The dimensions of a task reservation, shared by ops defaults and the private settings reader. */
-export const workloadSchema = z.partialRecord(z.enum(["eslint", "tsc", "build", "appBuild", "install", "uat"]), z.strictObject({
-    baseMb: z.number().positive(),
-    perFileMb: z.number().nonnegative().optional(),
-    perKlocMb: z.number().nonnegative().optional(),
-    perLockMiB: z.number().nonnegative().optional(),
-}))
-
 const hostSettingsSchema = z.strictObject({
-    resources: z.strictObject({
-        memoryLimitMb: z.number().int().positive().optional(),
-        pageFraction: z.number().min(0).max(1).optional(),
-        ramReserveMb: z.number().int().nonnegative().optional(),
-        pageBudgetMb: z.number().int().nonnegative().optional(),
-        commitReserveMb: z.number().int().nonnegative().optional(),
-        sampleIntervalMs: z.number().int().min(100).max(10000).optional(),
-        bytesPerLine: z.number().positive().optional(),
-        workload: workloadSchema.optional(),
-        testRun: z.strictObject({ parentMb: z.number().int().positive(), workerMb: z.number().int().positive() }).optional(),
-        maxTestWorkers: z.number().int().positive().optional(),
-        maxHeavyCommands: z.number().int().positive().optional(),
-    }).optional(),
-    // The free space a heavy command's drive keeps, in MB; over .config/resources.yaml diskFloorMb, which is only the default of a host that sets none.
+    // The free space a heavy command's drive keeps, in MB; over .config/heavy.yaml diskFloorMb, which is only the default of a host that sets none.
     diskFloorMb: z.number().int().nonnegative().optional(),
-    // The free space under which `lane gate` warns early and lists the landed worktrees that can be removed (core/resources/disk-warning.ts); over diskWarnMb of .config/resources.yaml.
+    // The free space under which `lane gate` warns early and lists the landed worktrees that can be removed (core/resources/disk-warning.ts); over diskWarnMb of .config/heavy.yaml.
     diskWarnMb: z.number().int().nonnegative().optional(),
 })
 
 /**
- * A branch a lane may land into (contexts/project/branches.md PROJECT-BRANCH-4): `dev`, or an integration branch a repository's lanes land into
- * instead (`dev2`), which reaches `dev` only by `starci dev promote`. Never `main`, which moves only by a release (PROJECT-BRANCH-1).
+ * A branch a lane may land into (contexts/lane/branch/integration-branch.yaml): `dev`, or an integration branch a repository's lanes land into
+ * instead (`dev2`), which reaches `dev` only by `starci lane promote`. Never `main`, which moves only by a release (contexts/lane/branch/main-moves.yaml).
  */
 export const landBranchSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9._-]+)*$/u, "a branch name").refine((name) => name !== "main" && !name.startsWith("lane/"), "main moves only by a release and lane/* are the lanes' own branches")
 
 export const devSyncSchema = z.object({
     /** The branch this machine's lanes land into (default dev); a repository's entry of `repos` overrides it. */
     landInto: landBranchSchema.default("dev"),
-    /** After a lane lands on dev, run `dev sync --execute` on the app's main dev checkout (default off). */
+    /** After a lane lands on dev, run `lane pull --execute` on the app's main dev checkout (default off). */
     afterLand: z.boolean().default(false),
     /** The dev checkout to sync (default: the app's main checkout). */
     checkout: z.string().min(1).optional(),
@@ -93,7 +73,7 @@ export const devSyncSchema = z.object({
      * brings the stack up again and leaves the checkout marked so the next sync redoes it whole (default 20 min).
      */
     stallMinutes: z.number().int().min(1).default(20),
-    /** Harness packages the sync keeps installed from the local registry (`dev sync --local <pkg>`, or `<pkg>@<exact version>`); empty restores the registry versions. */
+    /** Harness packages the sync keeps installed from the local registry (`lane pull --local <pkg>`, or `<pkg>@<exact version>`); empty restores the registry versions. */
     local: z.array(z.string().min(1)).default([]),
     /** The stack processes of each side: a change under be/ restarts `be`, under fe/ restarts `fe`, anything else both. */
     processes: z.object({ be: z.array(z.string().min(1)).default(["api"]), fe: z.array(z.string().min(1)).default(["web"]) }).default({ be: ["api"], fe: ["web"] }),
@@ -107,7 +87,7 @@ export const devSyncSchema = z.object({
             z.string().min(1),
             z.object({
                 afterLand: z.boolean().default(true),
-                /** The branch the repository's lanes land into: `dev` (the default), or an integration branch that `starci dev promote` fast-forwards dev to. */
+                /** The branch the repository's lanes land into: `dev` (the default), or an integration branch that `starci lane promote` fast-forwards dev to. */
                 landInto: landBranchSchema.optional(),
                 checkout: z.string().min(1).optional(),
                 env: z.string().min(1).optional(),
@@ -122,12 +102,10 @@ export const devSyncSchema = z.object({
      * Optional, never defaulted, so a file without it parses, prints and is rewritten exactly as before.
      */
     laneBatch: z
-        .object({
+        .strictObject({
             enabled: z.boolean().default(false),
             /** The most ready lanes one batch takes (default 10). */
             maxLanes: z.number().int().min(1).default(10),
-            /** The most gates of one batch run at once while it halves a red batch (default 2). */
-            maxParallelGates: z.number().int().min(1).default(2),
         })
         .optional(),
 })
@@ -175,8 +153,8 @@ export const LOCAL = "local"
 export interface MachinesBaseInputs {
     /** STARCI_LOCAL_ROOT: the whole state base, as for every other host state. */
     readonly localRoot?: string | undefined
-    /** STARCI_OPS_DIR: the harness ops/ folder, whose checkout holds the state. */
-    readonly opsDir?: string | undefined
+    /** STARCI_INFRA_DIR: the harness infra/ folder, whose checkout holds the state. */
+    readonly infraDir?: string | undefined
     /** The harness home of the working folder (secret-env.ts harnessHomeOf): the checkout itself or an ancestor's `.claude`. */
     readonly home?: string | undefined
     /** The harness checkout this CLI is built in; undefined for a published CLI (its own package is never the home). */
@@ -187,7 +165,7 @@ const insideNodeModules = (path: string): boolean => resolve(path).split(sep).so
 
 /**
  * The folder of the machines' sealed files: STARCI_LOCAL_ROOT, else the `.runtime` of the harness main checkout found as the
- * fleet's ops/ is (vps/policy.ts locateFleetOps): STARCI_OPS_DIR's checkout, else the harness home of the working folder, else the checkout
+ * fleet's infra/ is (vps/policy.ts locateFleetInfra): STARCI_INFRA_DIR's checkout, else the harness home of the working folder, else the checkout
  * the CLI is built in. A published CLI's own package copy is never it, and no folder inside node_modules is: with none found it is refused.
  */
 export const machinesBaseOf = (inputs: MachinesBaseInputs): string => {
@@ -196,25 +174,35 @@ export const machinesBaseOf = (inputs: MachinesBaseInputs): string => {
         if (insideNodeModules(local)) throw new Refusal("HOST_STATE_NOT_FOUND", `${LOCAL_ROOT_ENV}=${local} is inside node_modules; machine state is never written into a package`)
         return resolve(local)
     }
-    const homes = [inputs.opsDir === undefined || inputs.opsDir === "" ? undefined : dirname(resolve(inputs.opsDir)), inputs.home, inputs.checkout]
+    const homes = [inputs.infraDir === undefined || inputs.infraDir === "" ? undefined : dirname(resolve(inputs.infraDir)), inputs.home, inputs.checkout]
     const found = homes.find((home): home is string => home !== undefined && !insideNodeModules(home))
     const looked = homes.filter((home) => home !== undefined).join(", ")
-    if (found === undefined) throw new Refusal("HOST_STATE_NOT_FOUND", `no harness home holds machine state (looked at ${looked === "" ? "STARCI_OPS_DIR, the working folder's harness home and the CLI's checkout" : looked}): run from the harness checkout (or below the folder whose .claude is one), or set STARCI_OPS_DIR or ${LOCAL_ROOT_ENV}; a published CLI never writes into its own package`)
+    if (found === undefined) throw new Refusal("HOST_STATE_NOT_FOUND", `no harness home holds machine state (looked at ${looked === "" ? "STARCI_INFRA_DIR, the working folder's harness home and the CLI's checkout" : looked}): run from the harness checkout (or below the folder whose .claude is one), or set STARCI_INFRA_DIR or ${LOCAL_ROOT_ENV}; a published CLI never writes into its own package`)
     return join(mainCheckoutOf(found), ".runtime")
 }
 
-/** The checkout this CLI is built in (cli/ and ops/checks.yaml side by side), or undefined for a published copy. */
+/** The checkout this CLI is built in, or undefined for a published copy. */
 const builtCheckout = (): string | undefined => {
     const root = runtimeRoot()
-    return existsSync(join(root, "cli", "package.json")) && existsSync(join(root, "ops", "checks.yaml")) ? root : undefined
+    return isHarnessCheckout(root) ? root : undefined
 }
 
 /** The machine state base for this process, including its sealed files. */
 export const machinesBase = (cwd: string = process.cwd()): string =>
-    machinesBaseOf({ localRoot: process.env[LOCAL_ROOT_ENV], opsDir: process.env.STARCI_OPS_DIR, home: harnessHomeOf(cwd), checkout: builtCheckout() })
+    machinesBaseOf({ localRoot: process.env[LOCAL_ROOT_ENV], infraDir: process.env.STARCI_INFRA_DIR, home: harnessHomeOf(cwd), checkout: builtCheckout() })
+
+/** What lies at `path`, or undefined. A path through a file holds nothing: Windows calls that no entry, Linux an error of its own. */
+const entryAt = (path: string): ReturnType<typeof lstatSync> => {
+    try {
+        return lstatSync(path, { throwIfNoEntry: false })
+    } catch (error) {
+        if (error instanceof Error && "code" in error && error.code === "ENOTDIR") return undefined
+        throw error
+    }
+}
 
 const regular = (path: string, kind: "directory" | "file"): boolean => {
-    const stat = lstatSync(path, { throwIfNoEntry: false })
+    const stat = entryAt(path)
     if (stat === undefined) return false
     if (kind === "directory" ? !stat.isDirectory() : !stat.isFile()) throw new Refusal("MACHINES_INVALID", `${path} must be a regular ${kind}, not a link`)
     return true
@@ -275,7 +263,7 @@ export const loadDevSettings = (file?: string): DevSettings => {
 const repoKey = (path: string): string => path.replaceAll("\\", "/").replace(/\/+$/, "").toLowerCase()
 
 /**
- * The dev sync settings a landing in `repo` uses: the machine-wide ones with that repository's entry laid over them (its own checkout, env,
+ * The lane pull settings a landing in `repo` uses: the machine-wide ones with that repository's entry laid over them (its own checkout, env,
  * debounce, processes; `local` stays machine-wide). With entries listed and none for `repo`, afterLand is off: a landing never
  * syncs a checkout that is not its own app's. Pure.
  */
@@ -291,12 +279,11 @@ export const devSyncForRepo = (settings: DevSyncSettings, repo: string): DevSync
 export interface LaneBatchSettings {
     readonly enabled: boolean
     readonly maxLanes: number
-    readonly maxParallelGates: number
 }
 
 export const laneBatchOf = (settings: DevSyncSettings): LaneBatchSettings => {
     const own = settings.laneBatch
-    return { enabled: own?.enabled === true, maxLanes: own?.maxLanes ?? 10, maxParallelGates: own?.maxParallelGates ?? 2 }
+    return { enabled: own?.enabled === true, maxLanes: own?.maxLanes ?? 10 }
 }
 
 /**
@@ -345,21 +332,23 @@ export const checkPrivate = (file: string, root: string = dirname(dirname(file))
     }
 }
 
-const storeSettings = (file: string, content: string, create: boolean): void => {
+const storeSettings = (file: string, content: string): void => {
     checkPrivate(file)
     parseMachines(file, content)
     mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
     const temp = `${file}.${randomUUID()}.tmp`
     writeFileSync(temp, content, { encoding: "utf8", flag: "wx", mode: 0o600 })
     try {
-        if (create) linkSync(temp, file)
-        else renameSync(temp, file)
+        renameSync(temp, file)
     } finally {
         if (existsSync(temp)) unlinkSync(temp)
     }
 }
 
-const SETTINGS_HEADER = "# The machines and dev settings of this harness host (contexts/harness/host.md \"Machines\").\n# Never pushed: it holds addresses, users, ports, key paths and devSync/ciWatch settings. No secret is ever written here.\n"
+const SETTINGS_HEADER = "# The machines and dev settings of this harness host (contexts/machine/settings/writer.yaml).\n# Never pushed: it holds addresses, users, ports, key paths and devSync/ciWatch settings. No secret is ever written here.\n"
+
+/** The call that changes one value of a machine, as a message tells it: `starci host config set settings.machines.box-1.roles +ci`. */
+export const machineSettingCall = (name: string, key: string, value: string): string => `starci host config set settings.machines.${name}.${key} ${value}`
 
 /**
  * The one writer of settings.yaml: sets the value at `path` (or deletes it when `value` is undefined) by a round trip of the file's own YAML document,
@@ -375,7 +364,7 @@ export const editSettings = (file: string, path: readonly string[], value: unkno
     const doc = parseDocument(content)
     if (value === undefined) doc.deleteIn(path)
     else doc.setIn(path, doc.createNode(value))
-    storeSettings(file, doc.toString({ lineWidth: 0 }), false)
+    storeSettings(file, doc.toString({ lineWidth: 0 }))
 }
 
 /** Writes one machine of settings.yaml (or forgets it with `undefined`); nothing else of the file changes (editSettings). */
@@ -387,31 +376,6 @@ export const writeMachine = (file: string, name: string, machine: Machine | unde
 /** Sets `devSync.local` of settings.yaml to exactly `entries`; nothing else of the file changes (editSettings). */
 export const writeDevSyncLocal = (file: string, entries: readonly string[]): void => {
     editSettings(file, ["devSync", "local"], [...entries])
-}
-
-/** Local steps of config init. The result never includes a setting or a machine name. */
-export interface SettingsInit {
-    readonly target: string
-    readonly steps: string[]
-    readonly executed: boolean
-}
-
-/** Create only missing paths in the private config tree. An existing settings file must validate. */
-export const initSettings = (execute: boolean): SettingsInit => {
-    const { file: target, exists } = readMachines()
-    const vps = join(dirname(target), "vps")
-    const servers = join(vps, "servers")
-    const steps: string[] = []
-    checkPrivate(target)
-    const hasVps = regular(vps, "directory")
-    const hasServers = hasVps && regular(servers, "directory")
-    if (!exists) steps.push(`create ${target}`)
-    if (!hasVps) steps.push(`create ${vps}`)
-    if (!hasServers) steps.push(`create ${servers}`)
-    if (execute && !exists) storeSettings(target, stringify({ schema: settingsSchema }), true)
-    if (execute && !hasVps) mkdirSync(vps, { recursive: true, mode: 0o700 })
-    if (execute && !hasServers) mkdirSync(servers, { recursive: true, mode: 0o700 })
-    return { target, steps, executed: execute }
 }
 
 /** Whether a machine is this host (`local`) or a server. */

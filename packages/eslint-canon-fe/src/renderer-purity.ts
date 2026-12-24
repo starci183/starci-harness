@@ -1,7 +1,7 @@
 /**
  * RENDERER-PURITY-1: a renderer of a root workspace package (every `.tsx` file of its source, `packages/<pkg>/src/**\/*.tsx`) holds presentation only: mapping rows to
  * components, choosing what to show, formatting. The business logic it would otherwise hold lives in a measured `.ts` module the renderer calls,
- * where the unit run holds it at its coverage tier and the per-file floor (BE-TEST-13); the renderer itself is outside coverage (SHARED-TEST-1).
+ * where the unit run holds it at its coverage tier and the per-file floor (contexts/code/be/test/coverage.yaml); the renderer itself is outside coverage (contexts/code/shared/test/tested-side.yaml).
  *
  * Refused in such a file, each as `FE_RENDERER_LOGIC`:
  *   - data computation: arithmetic (`- * / % **`) between two non-literal values, `+=`/`-=` accumulation of a data value;
@@ -148,7 +148,7 @@ const rendererPurity = defineRule<Id>({
     type: "problem",
     docs: { description: "RENDERER-PURITY-1: a renderer (.tsx) of a root package holds presentation only; data computation, aggregation, date math, domain rules and mutations live in measured .ts." },
     schema: [],
-    messages: Object.fromEntries(Object.entries(MESSAGES).map(([id, message]) => [id, `FE_RENDERER_LOGIC: ${message}; move it into a measured .ts module the renderer calls (BE-TEST-13, FE-PACKAGES-2) and let the renderer map, choose and format.`])) as Record<Id, string>,
+    messages: Object.fromEntries(Object.entries(MESSAGES).map(([id, message]) => [id, `FE_RENDERER_LOGIC: ${message}; move it into a measured .ts module the renderer calls (contexts/code/be/test/coverage.yaml, contexts/code/fe/folder/package-renderer.yaml) and let the renderer map, choose and format.`])) as Record<Id, string>,
   },
   create(context) {
     if (!isRootPackageRenderer(context.filename)) return {}

@@ -3,12 +3,12 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
-import { captureGit, currentBranch, isAncestor, refExists, repositoryRoot, resolveSha, trackedChanges } from "../../shared/git.js"
-import { assertMayPushBranch } from "../pkg/edit.js"
+import { captureGit, isAncestor, refExists, repositoryRoot, resolveSha, trackedChanges } from "../../shared/git.js"
 import { formatTable } from "../../shared/output.js"
 import { defineVerb } from "../../shared/verb.js"
 import { requireCiGreen } from "../check/ci.js"
-import { NPMJS_FLAGS } from "../deps/local-refs.js"
+import { NPMJS_FLAGS } from "../../shared/local-refs.js"
+import { assertCliLoads, CLI_DIR } from "../deps/pack-loads.js"
 import { packStamped, stampArchive, tarballName } from "../deps/pack-stamped.js"
 import { npmCopy, npmTagged } from "../deps/npm-copy.js"
 import type { NpmCopy, TaggedCopy } from "../deps/npm-copy.js"
@@ -19,7 +19,7 @@ import type { WorkspacePackage } from "../../shared/workspace.js"
 import { inOrder } from "../../shared/sequential.js"
 import { FOLLOW_FILES } from "./affected.js"
 import { BACK_MERGE_STEP } from "./back-merge-step.js"
-import { isHarnessCheckout } from "./harness-checkout.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { meetsPin } from "./pin-range.js"
 import { judgeContent, nextVersion } from "./publish-judge.js"
 import type { Action } from "./publish-judge.js"
@@ -61,6 +61,8 @@ export interface PublishQuestions {
     readonly served: (name: string, version: string) => Promise<NpmCopy | undefined>
     /** The newest version npm serves under a dist-tag. */
     readonly tagged: (name: string, tag: string) => Promise<TaggedCopy | undefined>
+    /** The number the land branch holds for a package; only a lane is judged against one. */
+    readonly held?: (name: string) => Promise<{ readonly version: string; readonly holder: string } | undefined>
     /** The content digest of the package folder at this commit (packages.ts contentDigest). */
     readonly content: (pkg: WorkspacePackage) => Promise<string>
 }
@@ -97,6 +99,7 @@ const publishRow = async (pkg: WorkspacePackage, row: PlanRow, root: string, tar
         const prebuilt = tarballs === undefined ? undefined : join(tarballs, tarballName(row.package, row.version))
         // A tarball CI packed after the package's tests is published as it is (stamped, not rebuilt); a package no test job packed is packed here.
         const tarball = prebuilt !== undefined && existsSync(prebuilt) ? await stampArchive({ pkg, root, archive: prebuilt, scratch, name, gitHead }) : await packStamped({ pkg, root, scratch, name, gitHead })
+        if (row.dir === CLI_DIR) await assertCliLoads({ tarball, name: row.package, dir: pkg.dir, registry: NPMJS_FLAGS })
         const run = await captureNpm(["publish", tarball, "--tag", row.distTag, ...provenance, ...NPMJS_FLAGS], scratch)
         return run.exitCode === 0 ? undefined : `${row.package}@${row.version}: ${(run.stderr || run.stdout).split("\n").slice(-3).join(" ")}`
     } catch (error: unknown) {
@@ -153,7 +156,7 @@ const settleBatch = async (rows: readonly PlanRow[], packages: readonly Workspac
  * already serves, so it is published after the siblings, as its commit stands: its @starci requirements and lockfile at their
  * stack pins (assertCliPins), each a version npm serves (judgeRequires).
  */
-const HELD_DIR = "cli"
+const HELD_DIR = CLI_DIR
 
 /**
  * Publishes the due rows: the siblings as one batch, then the held CLI at its pins once npm serves them (its lockfile installs
@@ -262,8 +265,8 @@ const judgeBumped = async (rows: readonly PlanRow[], root: string, base: string)
     return new Map(stale.filter((line): line is readonly [string, string] => line !== undefined))
 }
 
-/** The row of each package of `chosen` (default: all), judged among `packages`, which name its dependents. */
-const planOf = async (packages: readonly WorkspacePackage[], ask: PublishQuestions, chosen: readonly WorkspacePackage[] = packages): Promise<PlanRow[]> =>
+/** The row of each package of `chosen`, each judged by its own content. */
+const planOf = async (ask: PublishQuestions, chosen: readonly WorkspacePackage[]): Promise<PlanRow[]> =>
     Promise.all(
         chosen.map(async (pkg): Promise<PlanRow> => {
             const row = { package: pkg.name, version: pkg.version, dir: pkg.relativeDir, distTag: distTagOf(pkg.version) }
@@ -271,13 +274,14 @@ const planOf = async (packages: readonly WorkspacePackage[], ask: PublishQuestio
             const served = await ask.served(pkg.name, pkg.version)
             // The repository's own package (dir ".") has no folder of its own to digest: on npm or not is all that is said of it.
             if (pkg.relativeDir === ".") return served === undefined ? { ...row, action: "publish", reason: "version not on npm" } : { ...row, action: "published", reason: "on npm" }
-            const dependents = packages.filter((other) => !other.private && other.name !== pkg.name && other.requires[pkg.name] !== undefined).map((other) => other.name)
-            const verdict = judgeContent({ name: pkg.name, version: pkg.version, content: await ask.content(pkg), served, tagged: served === undefined ? await ask.tagged(pkg.name, row.distTag) : undefined, dependents })
+            const content = await ask.content(pkg)
+            const tagged = served === undefined || (served.content !== undefined && served.content !== content) ? await ask.tagged(pkg.name, row.distTag) : undefined
+            const verdict = judgeContent({ name: pkg.name, version: pkg.version, content, served, tagged, held: await ask.held?.(pkg.name) })
             return { ...row, ...verdict }
         }),
     )
 
-/** The rows that are not simply on npm, as a table: what `release push` and `release publish` print (package, version, action, reason). */
+/** The rows that are not simply on npm, as a table: what `release promote` and `release publish` print (package, version, action, reason). */
 export const planTable = (rows: readonly PlanRow[]): string => {
     const shown = rows.filter((row) => row.action !== "published" && row.action !== "private")
     if (shown.length === 0) return "no package to publish; every version is on npm with the content it holds here"
@@ -291,18 +295,18 @@ const withStale = async (rows: readonly PlanRow[], root: string, base: string | 
 }
 
 /** The version step of judgePlan alone, for the packages of `chosen`: a `refused` row is changed content under a number already taken. The lane gate asks it (core/lane/version-gate.ts). */
-export const judgeVersions = async (root: string, packages: readonly WorkspacePackage[], chosen: readonly WorkspacePackage[], base: string | undefined, ask: PublishQuestions): Promise<PlanRow[]> =>
-    withStale(await planOf(packages, ask, chosen), root, base)
+export const judgeVersions = async (root: string, chosen: readonly WorkspacePackage[], base: string | undefined, ask: PublishQuestions): Promise<PlanRow[]> =>
+    withStale(await planOf(ask, chosen), root, base)
 
 /** What a `refused` row says: the package, its number and why. */
 export const refusedLine = (row: PlanRow): string => `${row.package}@${row.version}: ${row.reason}`
 
 /**
- * The plan judgement of CI's publish step, one function for `release publish` and `release push`: every package's row, the
+ * The plan judgement of CI's publish step, one function for `release publish` and `release promote`: every package's row, the
  * sibling requirements of each due package, the stack pins (each a version npm serves or this run publishes, and no peer range that excludes a pinned or published sibling), and with a base the packages changed since it that are already on npm.
  */
 export const judgePlan = async (root: string, packages: readonly WorkspacePackage[], base: string | undefined, ask: PublishQuestions = askTheWorld(root)): Promise<PlanRow[]> => {
-    const rows = await planOf(packages, ask)
+    const rows = await planOf(ask, packages)
     await judgeRequires(rows, packages, root)
     const pins = stackPinVersions(root)
     const unserved = await unservedPins(rows, pins, (name, version) => versionOnRegistry(name, version, root))
@@ -315,7 +319,7 @@ export const judgePlan = async (root: string, packages: readonly WorkspacePackag
     const refused = settled.filter((row) => row.action === "refused")
     if (refused.length > 0) {
         const named = refused.map(refusedLine)
-        throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `already on npm, yet changed: ${named.join("; ")}; raise each version in its package.json and add its CHANGELOG entry\n${planTable(settled)}`)
+        throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `already on npm, yet changed: ${named.join("; ")}; raise each version in its package.json and add its CHANGELOG entry (contexts/update/harness/change-code.yaml)\n${planTable(settled)}`)
     }
     return rows
 }
@@ -355,7 +359,6 @@ export const releasePublishVerb = defineVerb({
     },
     run: async (context, flags) => {
         const root = await repositoryRoot(context.cwd)
-        if (flags.execute) assertMayPushBranch(await currentBranch(root))
         const all = listPackages(root)
         const named = flags.package
         const packages = all.filter((pkg) => named.length === 0 || named.includes(pkg.relativeDir) || named.includes(pkg.name))
@@ -375,7 +378,7 @@ export const releasePublishVerb = defineVerb({
             await captureGit(["fetch", "--quiet", "origin", "main"], root)
             const head = await resolveSha(root, "HEAD")
             if (!(await refExists(root, "origin/main")) || !(await onMainOrFollowsIt(root, head))) {
-                throw new Refusal("PUBLISH_NOT_ON_REMOTE_MAIN", "push the commit first (starci release push --execute); a published version must come from a commit on main")
+                throw new Refusal("PUBLISH_NOT_ON_REMOTE_MAIN", "push the commit first (starci release promote --execute); a published version must come from a commit on main")
             }
             await requireCiGreen(context, root, "release.publish", head)
             await publishDue(due, all, root, published, flags.tarballs)

@@ -1,4 +1,4 @@
-// queues-cli.spec.mts - `cli queues resume [--job <id>]` of an app (BE-RESILIENCE-2): rendered once the app has both its cli app
+// queues-cli.spec.mts - `cli queues resume [--job <id>]` of an app (contexts/code/be/jobs/hand-back.yaml): rendered once the app has both its cli app
 // and its jobs platform, whichever `add` comes second, with the cli app's platform group composing the outbox writer and the jobs
 // capability's resume requests; an existing group is never overwritten, and a cli tree the renderer cannot read is refused.
 import { test } from 'node:test';
@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { init } from '../runtime/scripts/api/git/init.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { addKind } from '../scaffold/add.mjs';
 import { ensureQueuesCli } from '../scaffold/queues-cli.mjs';

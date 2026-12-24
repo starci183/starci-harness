@@ -1,0 +1,13 @@
+ask: What does a page that teaches one idea hold?
+answer: A story first, then the reason, the numbers, a question.
+data:
+  title: Lesson
+  job: read and learn
+  pictures:
+    - { file: lesson.webp }
+  code: [packages/grammar/src/stories/pages/core/lesson.tsx]
+  regions:
+    - { region: the text, place: "`open`", why: "`Markdown kind=\"article\"`; one drawing and one small table, each right after the words that need it" }
+    - { region: parts of the lesson, place: rail, why: four titled parts and a tall page; on a phone it folds to one line on top }
+    - { region: the question, place: "`open`", why: "each answer explains itself, a wrong one says which mistake leads there" }
+    - { region: next lesson, place: "`open`, last", why: "the way on, quiet: reading was the job" }

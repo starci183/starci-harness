@@ -1,0 +1,8 @@
+ask: How many places stand in the bar?
+rows:
+- {when: no place is daily, then: there is no bar; the shell's `navigationDrawer` holds a `Sidebar presentation="drawer"`}
+- {when: it has one or two, then: 'no bar, since that is no navigation; two are the page''s tabs'}
+- {when: the app has three to five, then: 'all of them, in `items`'}
+- {when: it has more, then: 'at most the first four daily ones in `items`, the rest in `more`'}
+held: [review]
+see: [ui/structure/shell/phone-bar]

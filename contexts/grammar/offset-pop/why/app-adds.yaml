@@ -1,0 +1,4 @@
+ask: What may an app not add to an object of this family?
+answer: >-
+  A border, a blurred shadow, a gradient, a second accent, a palette for one screen: the outline, the offset and the pink are the grammar, and a layer
+  over them breaks the dark theme and forced colours. The app sets HeroUI's tokens and nothing else.

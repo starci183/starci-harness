@@ -10,7 +10,8 @@ import { stringify } from "yaml"
 import { captureTool } from "../../shared/exec.js"
 import { captureGitSync } from "../../shared/git.js"
 import { landPaths } from "../landing/lane-state.js"
-import { landLane } from "./land-direct.js"
+import type { ChangeList } from "../../shared/change-list.js"
+import { changesBetween, landLane } from "./land-direct.js"
 import type { LandDeps } from "./land-direct.js"
 
 const gitIn = (cwd: string, ...args: string[]): string => {
@@ -79,7 +80,8 @@ void test("a lane whose gate merged the dev that still stands lands as ONE squas
     const { lane, dir, origin } = scratch(t)
     const gated = gitIn(lane, "rev-parse", "origin/dev")
     const log: string[] = []
-    const done = await landLane({ root: lane, lane: "feature", branch: "lane/feature", profile: "app", dir, gatedBase: gated, say: () => undefined }, fakeDeps(log))
+    const changes = await changesBetween(lane, gated, "HEAD", "app")
+    const done = await landLane({ root: lane, lane: "feature", branch: "lane/feature", profile: "app", dir, gatedBase: gated, changes, say: () => undefined }, fakeDeps(log))
     assert.deepEqual(log, ["push", "sync devcheckout: feature", "watch feature sha"], "the landed sha's CI is watched once the landing stands")
     assert.equal(done.rechecked, false)
     const dev = gitIn(origin, "rev-parse", "dev")
@@ -90,10 +92,21 @@ void test("a lane whose gate merged the dev that still stands lands as ONE squas
     assert.match(message, /land lane feature onto dev/u)
     assert.match(message, /Landed-lane: feature [0-9a-f]{40}/u)
     assert.deepEqual(done.migrations, ["db/migrations/001.sql"])
-    const status = JSON.parse(readFileSync(join(landPaths(dir).status, "feature.json"), "utf8")) as { state: string; sha: string }
+    const status = JSON.parse(readFileSync(join(landPaths(dir).status, "feature.json"), "utf8")) as { state: string; sha: string; changes: ChangeList }
     assert.equal(status.state, "landed")
     assert.equal(status.sha, done.sha)
+    assert.deepEqual(status.changes.files.map(({ file }) => file), ["b.txt", "db/migrations/001.sql"], "whoever reviews it finds the whole list there")
     assert.equal(existsSync(landPaths(dir).devLock), false, "the dev lock is released")
+})
+
+void test("what a lane changes is read the same under any git settings of its user, a move as one file; what git cannot tell is null and stops nothing", async (t) => {
+    const { lane } = scratch(t)
+    gitIn(lane, "mv", "a.txt", "c.txt")
+    gitIn(lane, "commit", "-q", "-m", "move")
+    for (const [key, value] of [["diff.noprefix", "true"], ["color.ui", "always"], ["diff.renames", "false"]] as const) gitIn(lane, "config", key, value)
+    const changes = await changesBetween(lane, "origin/dev", "HEAD", "app")
+    assert.deepEqual(changes?.files.map(({ file }) => file), ["b.txt", "c.txt", "db/migrations/001.sql"])
+    assert.equal(await changesBetween(lane, "no-such-commit", "HEAD", "app"), null)
 })
 
 void test("the CI watcher of a landing starts in the main checkout, never in the lane's worktree, which the cleanup removes right after; the lane's sha is reported", async (t) => {
@@ -146,7 +159,7 @@ void test("a conflict with the newest dev stops with its files, lands nothing an
 
 void test("the check cache records the gate's push left uncommitted are committed with the lane before the merge, so a dev that moved lands instead of refusing", async (t) => {
     const { lane, pusher, dir, origin } = scratch(t)
-    // The app's committed cache (contexts/project/check-cache.md), merged as a union the way the managed .gitattributes marks it.
+    // The app's committed cache (contexts/lane/cache/what.yaml), merged as a union the way the managed .gitattributes marks it.
     const record = join(".starcistacks", "cache", "check", "types", "be.jsonl")
     mkdirSync(join(pusher, ".starcistacks", "cache", "check", "types"), { recursive: true })
     writeFileSync(join(pusher, ".gitattributes"), ".starcistacks/cache/** text eol=lf merge=union\n")
@@ -173,7 +186,7 @@ void test("the check cache records the gate's push left uncommitted are committe
     assert.match(gitIn(lane, "log", "--format=%s", "-3"), /chore\(cache\): check records \(lane gate\)/u)
 })
 
-void test("a lane whose repository lands into an integration branch lands there under that branch's own lock, and marks no dev sync", async (t) => {
+void test("a lane whose repository lands into an integration branch lands there under that branch's own lock, and marks no lane pull", async (t) => {
     const { lane, pusher, dir, origin } = scratch(t)
     gitIn(pusher, "push", "-q", "origin", "dev:dev2")
     gitIn(lane, "fetch", "-q", "origin")
@@ -188,7 +201,7 @@ void test("a lane whose repository lands into an integration branch lands there 
             return captureTool("git", ["push", "origin", `${sha}:refs/heads/${into}`], root)
         },
     })
-    assert.deepEqual(log, ["push dev2", "watch feature sha"], "no dev sync is marked for a landing on the integration branch")
+    assert.deepEqual(log, ["push dev2", "watch feature sha"], "no lane pull is marked for a landing on the integration branch")
     assert.equal(done.into, "dev2")
     assert.deepEqual(done.syncs, [])
     assert.equal(gitIn(origin, "rev-parse", "dev2"), done.sha)
@@ -196,7 +209,7 @@ void test("a lane whose repository lands into an integration branch lands there 
     assert.match(gitIn(origin, "log", "-1", "--format=%B", "dev2"), /land lane feature onto dev2[\s\S]*Landed-lane: feature [0-9a-f]{40}/u)
     const status = JSON.parse(readFileSync(join(landPaths(dir).status, "feature.json"), "utf8")) as { into?: string }
     assert.equal(status.into, "dev2")
-    assert.ok(said.some((line) => line.includes("dev promote")), "the landing names the promote that brings it to dev")
+    assert.ok(said.some((line) => line.includes("lane promote")), "the landing names the promote that brings it to dev")
     assert.equal(existsSync(landPaths(dir, "into-dev2").devLock), false, "the integration branch's lock is released")
 })
 
@@ -235,4 +248,25 @@ void test("a push dev refused because it moved meanwhile (CI's back-merge holds 
     const refused: LandDeps = { ...fakeDeps([]), push: () => Promise.resolve({ exitCode: 1, timedOut: false, stdout: "", stderr: "remote: denied" }) }
     await assert.rejects(landLane({ root: still.lane, lane: "feature", branch: "lane/feature", profile: "app", dir: still.dir, gatedBase: gitIn(still.lane, "rev-parse", "origin/dev"), say: () => undefined }, refused), (error: { code?: string; message?: string }) => error.code === "LANE_LAND_PUSH" && (error.message ?? "").includes('dev did not move'))
     assert.equal(existsSync(landPaths(still.dir).devLock), false)
+})
+
+/** A lockfile whose one harness package comes from `host`. */
+const lockFrom = (host: string): string => {
+    const resolved = `${host}/@starci/hfs/-/hfs-6.2.2.tgz`
+    return `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved } } }, null, 2)}\n`
+}
+
+void test("a lane whose lockfile installs from the local registry lands with [skip ci] and says why; the same lane with npm's pins lands without it", async (t) => {
+    for (const [host, skips] of [["http://127.0.0.1:4873", true], ["https://registry.npmjs.org", false]] as const) {
+        const { lane, dir, origin } = scratch(t)
+        writeFileSync(join(lane, "package-lock.json"), lockFrom(host))
+        gitIn(lane, "add", ".")
+        gitIn(lane, "commit", "-q", "-m", "pins")
+        const said: string[] = []
+        await landLane({ root: lane, lane: "feature", branch: "lane/feature", profile: "app", dir, gatedBase: gitIn(lane, "rev-parse", "origin/dev"), say: (line) => said.push(line) }, fakeDeps([]))
+        const message = gitIn(origin, "log", "-1", "--format=%B", "dev")
+        assert.equal(message.includes("[skip ci] package-lock.json: "), skips, message)
+        assert.match(message, /Landed-lane: feature [0-9a-f]{40}$/u)
+        assert.equal(said.some((line) => line.startsWith("[skip ci]: package-lock.json of the landed tree")), skips)
+    }
 })

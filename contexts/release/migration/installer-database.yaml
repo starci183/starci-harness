@@ -1,0 +1,4 @@
+ask: "How does an installer measure, copy and restore the database?"
+answer: "With the `cli` image, through the harness, never with `psql` in its script. The passphrase of a copy comes from a variable, never from an argument."
+held: ["R250: HFS_DEPLOY_NO_LOGIC"]
+see: [release/migration/restore, project/stacks/installer-scripts]

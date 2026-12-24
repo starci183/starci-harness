@@ -1,0 +1,11 @@
+ask: How tall is a control?
+answer: >-
+  Every control has one height, the height of a field, wherever it stands: on a page, in a bar, a form, a card, a drawer or a row, alone or beside others, on a desk and on a
+  phone. A filled width changes no height.
+rows:
+  - { when: "it is the call to action of a landing hero", then: "`lg`, once in a view; the only other step" }
+  - { when: "it is a chip, a count, a status dot or a glyph", then: "its own smaller scale: it labels and is not pressed" }
+  - { when: "it is the row, the head or the bar that holds a control", then: "at least the height of the control" }
+why: A row is read as one object, so controls of different heights read as an error, not as a rank. Emphasis is the look's job.
+held: [starci-grammar/one-control-size, starci-fe/control-height]
+see: [scale.choose.step, grammar/token/control-height, grammar/token/target]

@@ -15,7 +15,7 @@ import { DateFieldBox, DateSegments } from "../DateField/index.js"
 import type { NoChildren } from "../../tier.js"
 
 export type TimeFieldProps = NoChildren & FieldControlProps & {
-    /** Unresolved (knowledge STATE-8): the ready anatomy as geometry, inert and `aria-busy`, label and description kept; a loading region is inherited. */
+    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     readonly value?: TimeValue | null
     readonly defaultValue?: TimeValue | null
@@ -48,7 +48,6 @@ const TimeFieldControl = ({
         <HeroTimeField
             data-tier="leaf"
             data-component="TimeField"
-            data-contract="A11Y-1 FEEDBACK-1 STATE-1"
             className="starci-core-field starci-core-time-field"
             fullWidth
             {...vendorFieldProps(field)}

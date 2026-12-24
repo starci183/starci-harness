@@ -1,0 +1,9 @@
+ask: Which extras does an `Image` take?
+rows:
+- {when: it needs a caption, then: '`caption` makes it a figure'}
+- {when: the reader should open it larger, then: '`zoom` with its open and close labels'}
+- {when: cut-out art with alpha (a logo), then: '`plate="none"`'}
+- {when: what a person who cannot see needs, then: '`alt`; `""` only when the words already state it'}
+- when: it is the first screen's picture
+  then: '`loading="eager"`; `fetchPriority="high"` only for the page''s largest paint, `low` for an eager one that can wait'
+held: [review]

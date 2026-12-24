@@ -1,0 +1,11 @@
+ask: Where does a new technical mechanism of an app belong?
+answer: "Could a second, unrelated app use it unchanged (mail, storage, an event bus, a protocol adapter, a front-end primitive)?"
+rows:
+  - { when: "yes", then: "a package `packages/<name>`, `@starci/<name>`, from its first line: its own specs, a `./testing` double where one helps, an exact pin in the stack pins and in hfs's canon pins.
+      Each app keeps a thin glue module that reads its settings and registers it" }
+  - { when: "no, it belongs to one product's business", then: "that app, or a package of that business repository (`publishes` in `hfs.json`)" }
+never:
+  - "built inside one app first, to be taken out later"
+  - a copy in an app that patches a gap of the package
+held: [review]
+see: [package, update/rule/app-business]

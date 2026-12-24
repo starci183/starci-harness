@@ -1,5 +1,5 @@
-// The dev object store of the starters and the compose ports of the base port (R389, PROJECT-STACKS-10): the starter's dev compose runs `db`, `storage` and the one-shot
-// `storage-init` on the StarCi PostgreSQL, MinIO and mc pinned once in contexts/stack/pins.yaml and held equal to the harness images/sources.json (PROJECT-STATICS-2); every host
+// The dev object store of the starters and the compose ports of the base port (R389, contexts/project/dev-stack/port-table.yaml): the starter's dev compose runs `db`, `storage` and the one-shot
+// `storage-init` on the StarCi PostgreSQL, MinIO and mc pinned once in contexts/package/stack/pins.yaml and held equal to the harness images/sources.json (contexts/media/statics/storage-service.yaml); every host
 // port of the rendered starters follows the role table.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,11 +9,12 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { basePortProblems, literalPublishes } from '../runtime/scripts/hfs/stack-base-port.mjs';
 import { normalizeLocal } from '../runtime/scripts/hfs/stack-local-config.mjs';
 import { scaffoldPorts } from '../scaffold/app.mjs';
+import { STATICS_CAPTIONS, STATICS_MEDIA } from '../runtime/scripts/hfs/rules/statics-shape.mjs';
 import { DB_BASE_IMAGE, MC_IMAGE, STORAGE_IMAGE } from '../db/image.mjs';
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
 const TEMPLATES = path.join(import.meta.dirname, '..', 'templates', 'app');
-const pins = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'stack', 'pins.yaml'), 'utf8')).images;
+const pins = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'pins.yaml'), 'utf8')).images;
 const sources = JSON.parse(fs.readFileSync(path.join(REPOSITORY, 'images', 'sources.json'), 'utf8'));
 const render = (text: string, base: number): string => Object.entries(scaffoldPorts(base)).reduce((out, [name, port]) => out.replaceAll(`{{${name}}}`, port), text)
   .replaceAll('{{project}}', 'demo').replaceAll('{{stackSidesNote}}', 'This project has a back end (be) and a front end (fe).').replaceAll('{{stackSides}}', '{be: true, fe: true, packages: false}')
@@ -54,6 +55,8 @@ for (const [skeleton, compose] of STARTERS) {
     assert.ok(init.volumes.includes('../../../../../statics:/statics:ro'));
     assert.deepEqual({ bucket: init.environment.STATICS_BUCKET, prefix: init.environment.STATICS_PREFIX, public: init.environment.STATICS_PUBLIC }, { bucket: 'demo-dev-app', prefix: 'statics', public: 'download' });
     assert.doesNotMatch(init.command.join('\n'), /--remove/u, 'storage-init never deletes');
+    const loaded = [...init.command.join('\n').matchAll(/-name '\*\.([a-z0-9]+)'/gu)].map((match) => match[1]);
+    assert.deepEqual(loaded, [...STATICS_MEDIA, STATICS_CAPTIONS], 'storage-init loads each kind R438 admits, and no prompt');
     assert.ok(Object.hasOwn(file.volumes, 'storage-data'));
     const { config, problems } = normalizeLocal(stacks.environments['dev/app'].local, { project: 'demo', env: 'dev/app' });
     assert.deepEqual(problems, []);

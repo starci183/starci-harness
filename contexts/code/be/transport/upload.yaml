@@ -1,0 +1,14 @@
+ask: How does a browser upload a file?
+answer: Straight to the storage, through an address the domain signs with `presignPut` after it authorized the key; `confirmUpload` proves what
+  arrived before a row names it. No door takes a buffered multipart body.
+rows:
+  - when: other people will see the picture
+    then: "a job encodes it anew on the server and stores that copy (`code/be/jobs/effect`); nobody but its owner sees anything before, and what was uploaded is
+      never served to others. It proves that it is a picture and drops its metadata"
+  - { when: "somebody must judge the picture, report it or hide it", then: "missing: ask the owner" }
+  - when: how large it may be and of which type
+    then: "the `limits` of `@starci/object-storage` say it, `maxBytes` and `contentTypes`, for the store or for one call: `presignPut` then signs the exact length, and
+      `confirmUpload` refuses what lies there and breaks them"
+  - { when: what the browser checked itself, then: "feedback only: `code/fe/transport/upload`" }
+held: [ "no-buffered-upload: R312" ]
+see: [ code/be/transport/download ]

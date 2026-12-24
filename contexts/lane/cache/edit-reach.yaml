@@ -1,0 +1,6 @@
+ask: "How far does an edit of one file reach in the lint?"
+answer: >-
+  To that file alone when only bodies change; to the files that import it when a signature, an export or a doc comment does; further, one step at a
+  time, where a type is inferred. So an export has an explicit type.
+held: ["R368: explicit-export-surface"]
+see: [code]

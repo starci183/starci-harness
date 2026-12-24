@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { renderTargets, sonarScope, writeTargets } from '../sync/index.mjs';
-import { managedFindings } from '../sync/managed.mjs';
+import { renderTargets, sonarScope } from '../managed/index.mjs';
+import { writeTargets } from '../scaffold/write-targets.mjs';
+import { managedFindings } from '../managed/managed.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 
 const propertiesOf = (text: string) => new Map<string, string[]>(text.split('\n').filter((line: string) => /^sonar\.[\w.]+=/.test(line)).map((line: string): [string, string[]] => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1).split(',')]));

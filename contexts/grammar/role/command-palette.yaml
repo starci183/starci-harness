@@ -1,0 +1,7 @@
+ask: "What belongs to Command palette in every family?"
+data:
+  title: Command palette
+  renderers: [ CommandPalette ]
+  states: [ closed, results, no result, loading, failed ]
+  grammarMayChange: [ "nothing: the place, the field, the rows and the keyboard are Common's" ]
+see: [ui/use/command-palette]

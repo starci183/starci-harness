@@ -1,0 +1,12 @@
+ask: How is a column renamed while old and new code run side by side?
+do:
+  - A migration adds the new column and a trigger that keeps both columns in step at every insert and update, whichever of the two was written.
+  - "A fenced job fills the new column of the older rows in bounded batches (`code/be/jobs/guarded-write`)."
+  - The code reads and writes the new column alone; the entity maps no other.
+  - "A contract migration (`code/be/migration/drop`) drops the trigger, its function and the old column, once no release that can still run uses it."
+never:
+  - keep the two in step by writing both from the code
+  - rename the column in place
+why: During a rollout the old build writes only the old column and the new build only the new one; the database alone sees both.
+held: [ "db-migration-destructive: R259", "review: a spec that applies the chain proves the trigger, which `code/be/persistence/drift` does not compare" ]
+see: [ code/be/transport/evolve, code/be/migration/drop, code/be/persistence/drift ]

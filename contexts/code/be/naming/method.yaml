@@ -1,0 +1,10 @@
+ask: How is a method named?
+rows:
+  - { when: of a service, then: "a verb of the business: `require`, `draft`, `confirm`, `ship`, `listPage`" }
+  - { when: of a door, then: its operation }
+  - { when: of a handler, then: "`process`" }
+  - { when: of a producer, then: "`enqueue<Job>`" }
+  - { when: a read that may find nothing, then: answers `null` and says so in its docblock }
+  - { when: "a version in a name (`placeOrderV2`), or an export that is only a verb (`get`)", then: never }
+why: The name tells a caller what it promises, and names with versions pile up copies.
+held: [ "no-version-in-name: R89" ]

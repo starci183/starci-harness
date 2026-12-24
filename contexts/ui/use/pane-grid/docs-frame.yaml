@@ -1,0 +1,4 @@
+ask: What frames a page of a manual?
+answer: '`DocsFrame`: a reading article between an optional `navigation` and `aside`, each with its landmark name (`navigationLabel`, `asideLabel`, `label`). On a
+  narrow screen an aside holding only a `TableOfContents` is not drawn.'
+held: [stories Frames/DocsFrame (A19-21)]

@@ -1,0 +1,5 @@
+ask: How is a chat composer made?
+answer: 'A `Textarea` with `onSubmitShortcut`, in every chat: `send={{ label, onPress, isDisabled, isPending }}` draws send after the box and `startAction` one icon
+  button inside; no `Cluster` or gap around them.'
+held: [types]
+see: [code/fe/data/state-owner]

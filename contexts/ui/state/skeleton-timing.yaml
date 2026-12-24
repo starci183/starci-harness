@@ -1,0 +1,4 @@
+ask: When does a skeleton appear and go?
+answer: By the gate of `@starci/next-data` (`useSkeletonGate`, `skeletonGate`), which waits before it shows one and then holds it a moment, so a fast read never flashes.
+  The Grammar has no timer.
+held: [review]

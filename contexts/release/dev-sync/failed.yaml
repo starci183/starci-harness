@@ -1,0 +1,11 @@
+ask: "What does a failed dev sync leave behind?"
+answer: >-
+  The commit and the install that ran before, together, and the processes back on them: new code never runs on an old install. The next landing, or a sync you ask for, tries again.
+rows:
+  - { when: "`LANE_PULL_DIRTY`, also for an edit in a `package.json` that holds pins of the local overlay", then: "somebody's edit is there: keep it first, as `lane/worktree/move-edit` says, then sync again" }
+  - { when: "`LANE_PULL_NOT_DEV`, `LANE_PULL_DIVERGED`", then: somebody worked in the dev checkout; the work goes to a lane }
+  - { when: "`LANE_PULL_BUILD`, `LANE_PULL_SMOKE`, `LANE_PULL_MIGRATE`", then: "what landed does not install, build or migrate: a lane mends it" }
+  - { when: "`LANE_PULL_STOP`, `LANE_PULL_BUSY`, `LANE_PULL_SWAP`", then: "something holds the files; end what holds them, then request again" }
+  - { when: "`LANE_PULL_STALLED`", then: a step said nothing for `devSync.stallMinutes`; its log names it }
+held: ["`cli/src/core/dev`"]
+see: [lane/worktree/move-edit]

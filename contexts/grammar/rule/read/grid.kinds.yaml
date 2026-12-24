@@ -1,0 +1,21 @@
+ask: What does each `kind` of Grid promise?
+answer: A track layout named by what stands in it, never by a breakpoint or a column count. The DOM and focus order stay the reading order.
+rows:
+  - when: "`cards`"
+    then: equal peers the card gap apart, or the inline gap with `gap="inline"`; `size="tile"` lowers the track so small peers stand two to a row on a phone, and the controls inside keep their own floors; a tile grid of bare `Image`s
+      stands three to a row where the host is too narrow
+  - when: "`form`"
+    then: fields on shared tracks, a section gap apart, or a row gap with `gap="row"`
+  - when: "`main-rail`"
+    then: the main column beside its rail, the region gap apart; `isDivided` draws the one rule between two columns that are separate subjects
+  - when: "`sections`"
+    then: working regions that stay independent, the section gap apart
+  - when: "`pair`"
+    then: two portions, equal or `narrative-media`, copy beside a wider picture, the section gap apart
+  - when: "`featured`"
+    then: one focus between symmetric support, the section gap apart
+  - when: "`week`"
+    then: seven day regions, an agenda in a narrow container and seven tracks from the medium width, the inline gap apart
+  - when: "`week-summary`"
+    then: the figures of seven days, in one, four, then seven tracks, the inline gap apart
+see: [ grid.choose.content, grammar/rule/choose/field.row ]

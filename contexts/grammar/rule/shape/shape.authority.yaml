@@ -1,0 +1,7 @@
+ask: Who answers a question of a shape?
+rows:
+  - { when: "it is a fact of the product or the order of regions", then: "the product's spec" }
+  - { when: "it is what something means", then: "contexts/ui" }
+  - { when: "it is anatomy or style", then: "the grammar of the app" }
+  - { when: "none of them answers and it matters", then: "it is asked, never invented" }
+held: [review]

@@ -1,0 +1,6 @@
+ask: What separates two regions that stand side by side?
+rows:
+  - { when: "they are panes that touch", then: "no gap; whether a line stands between them is the family's, and such a line leaves with its pane" }
+  - { when: "they are cards", then: "the gap of their `Grid` kind and no divider" }
+why: Mixed, the reader cannot tell a pane from an object.
+held: [review]

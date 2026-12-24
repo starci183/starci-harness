@@ -1,0 +1,2 @@
+holds: the GitHub Actions runners a server gives an app's CI
+not: which runner an app's workflows ask for (release)

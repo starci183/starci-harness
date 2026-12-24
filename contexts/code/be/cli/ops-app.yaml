@@ -1,0 +1,7 @@
+ask: Where does a one-off or scheduled action of the cluster run?
+answer: >-
+  In `be/apps/cli`, the only app of kind `cli`, the one image `<project>/cli` for every such action (`migrate`, `bootstrap`, `seed`, `queues prune`,
+  sync, cleanup, operator commands), invoked as `cli <group> <command>` by a `Job`, `CronJob` or Swarm `replicated-job`. It never ships to a user.
+why: One image gives one place to find, deploy and audit every operator action.
+see: [code/be/migration/apply, code/be/queues/schedule]
+held: [R148]

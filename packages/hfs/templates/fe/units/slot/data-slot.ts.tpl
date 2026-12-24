@@ -12,7 +12,7 @@ interface Unset {
 }
 
 /**
- * The status of one read (FE-ERROR-1), a union over the flags so an impossible mix (loading and error together) cannot be built.
+ * The status of one read (contexts/code/fe/status/data-slot.yaml), a union over the flags so an impossible mix (loading and error together) cannot be built.
  * Only `slotOfSwr`, `slotOfReads`, `mapSlot` and `loadingSlot` build one. `items` exists only on the ready member. `isLoading` is a
  * first load with no data. `isValidating` is a refresh beside data: the content stays and no skeleton is drawn. `isEmpty` is a
  * finished read with nothing, never a failed one. Every field is an atom, so a slot crosses into a pure half; a region with two

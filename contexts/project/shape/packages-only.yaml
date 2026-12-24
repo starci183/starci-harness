@@ -1,0 +1,5 @@
+ask: "May a project be nothing but packages?"
+answer: >-
+  Yes: an app whose root workspace packages are its whole product. It is not the way of the `@starci` packages, which stand in the harness
+  repository.
+see: [package/edit]

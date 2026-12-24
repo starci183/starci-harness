@@ -1,0 +1,21 @@
+ask: What do I do when a change must be seen in Core only or in Offset Pop only?
+answer: Common owns every renderer; a family owns its paint and its few own components.
+paths: ["packages/grammar/src/offset-pop/**", "packages/grammar/src/core/look-*.css", packages/grammar/src/core/dna.ts, "contexts/grammar/core/**", "contexts/grammar/offset-pop/**"]
+do:
+  - Ask first whether it is true in both. If it is, it belongs to Common, and both families are looked at.
+  - Read why the family looks as it does and how the thing looks there, in the family's `index.md`.
+  - "Write the departure in the family's own folder, on the component's own class, inside a layer of that family (`src/common/layers.css`): Core in `src/core/look-*.css`, Offset
+    Pop in `src/offset-pop/`."
+  - A situation only one family has gets a component of its own there (`update/grammar/add-component`), with a truth in the family's `why/` that says it exists only there.
+  - A Common component a family does not have is listed in `src/offset-pop/absent.ts` with what to use instead.
+  - Rewrite the family's truths, `look/` for what it looks like and `why/` for the reason, in the same change.
+  - Look at the other family's stories of the same part, to see that nothing moved.
+never:
+  - a debt of Offset Pop that drives a rule or a prop of Core or Common
+  - a Common prop, element or ARIA role changed from a family
+  - one family imported from the other, or a family named in `contexts/ui`
+held:
+  - "NotInOffsetPop: an absent name does not type-check and names the replacement"
+  - "ANATOMY_UI_NAMES_FAMILY: a family named in contexts/ui"
+  - "ANATOMY_LOOK_PAIR: a look file one family has and the other lacks"
+  - "review: the scope and layer of each sheet"

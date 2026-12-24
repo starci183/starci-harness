@@ -1,0 +1,16 @@
+ask: What does a job step do?
+answer: "Two things: it records itself with `claims.advance`, then calls one method of a domain service, which checks the payload and does the work."
+data: |
+  @Injectable()
+  /** Runs the queued generation once and writes its answer, or its failure, on the row. */
+  export class GenerateStep implements JobStep {
+      constructor(private readonly runner: GenerationRunnerService, @InjectJobClaims() private readonly claims: JobClaims) {}
+
+      /** Records the step with the held token first, so a stale worker stops before any effect. */
+      async run(job: ClaimedJob): Promise<void> {
+          await this.claims.advance({ jobId: job.jobId, expectedFencingToken: job.fencingToken, step: "generate" })
+          await this.runner.runJob(job)
+      }
+  }
+why: A thin step keeps the decision in a service that is tested.
+held: [ "job-shape: R160", "feature-thin: R203" ]

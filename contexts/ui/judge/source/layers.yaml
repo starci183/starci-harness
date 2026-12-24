@@ -1,0 +1,4 @@
+ask: Which layers does a drawn direction keep?
+answer: The ground, one surface, its controls. A form is one unit on one surface, and no surface stands in another.
+held: [review]
+see: [ui/structure/surface/layers]

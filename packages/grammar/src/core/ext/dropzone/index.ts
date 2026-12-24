@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * `@starci/grammar/core/ext/dropzone`: the upload extension of the core grammar. An app takes EVERY upload with its `Dropzone`, never with
  * `react-dropzone` imported directly (DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY). It imports core's components and tokens; core never imports it.

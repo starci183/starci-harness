@@ -28,7 +28,7 @@ const repository = (t: TestContext): { readonly dir: string; readonly repo: stri
 /** A separate node process that runs `body` with this build's modules at hand. */
 const child = (body: string, args: readonly string[]): ChildProcess => {
     const at = (name: string): string => JSON.stringify(new URL(name, import.meta.url).href)
-    const head = `import { worktreeGit } from ${at("./worktree-turn.js")}; import { takeLiveLock } from ${at("../resources/slots.js")}; const args = process.argv.slice(1);`
+    const head = `import { worktreeGit } from ${at("./worktree-turn.js")}; import { takeLiveLock } from ${at("../resources/lanes.js")}; const args = process.argv.slice(1);`
     return spawn(process.execPath, ["--input-type=module", "-e", `${head}\n${body}`, "--", ...args], { stdio: ["ignore", "pipe", "pipe"] })
 }
 

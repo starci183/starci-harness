@@ -1,0 +1,10 @@
+ask: How does a public route of a dev unit get made?
+do:
+  - "Bringing the dev unit up adds missing hosts to `~/.cloudflared/<tunnel>.yml` as text, before the catch-all; a host routed elsewhere is refused (`STACK_LOCAL_TUNNEL_CONFLICT`), and the declaration decides."
+  - "It then routes the DNS name to the tunnel id over the machine's `cert.pem`, always with `cloudflared --config <ingress file>`."
+  - "It says when the tunnel connector, which reads the file at start, must be restarted, prints each public origin and reads `/minio/health/live` once."
+  - "The unit's journeys fail when that read is not 200; its check has a row for cloudflared, the certificate and the ingress file."
+never:
+  - "Without `--config`: cloudflared then reads the home's `config.yml`, and the record lands on another tunnel (`STACK_LOCAL_TUNNEL_DNS`)."
+  - "A dashboard step."
+held: [packages/hfs/stack/local-tunnel.mts]

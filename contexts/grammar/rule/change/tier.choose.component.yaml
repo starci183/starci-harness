@@ -1,0 +1,10 @@
+ask: Which tier does a component belong to?
+answer: The first row that holds; choose by what it does, not by its size. The folder is the tier.
+rows:
+  - { when: it reads data through hooks (apps only), then: block }
+  - { when: "it owns a region (tracks, inset, scroll, ground, overlay) and adds no content", then: frame }
+  - { when: it draws a fixed anatomy from fields, then: composite }
+  - { when: it holds its own interaction state and reads no data, then: branch }
+  - { when: it is one element or one vendor part, then: leaf }
+held: ["FE_GRAMMAR_TIER_STAMP: the folder (R26)"]
+see: [grammar/rule/change/tier.content, grammar/rule/change/tier.imports, grammar/rule/change/tier.state]

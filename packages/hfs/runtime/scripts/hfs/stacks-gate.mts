@@ -240,7 +240,7 @@ const checkStackEntry=(entry: fs.Dirent,environmentNames: Set<string>,add: Add,{
   if(RESERVED_STACK_FOLDERS.has(entry.name))return; // the check cache, the service image folders and the shared seed level (rules/stacks.mts): reserved, never an environment
   const levelDir=path.join(stacksRoot,entry.name);
   if(!(ENVIRONMENT_LEVELS as readonly string[]).includes(entry.name)){add(LEGACY_LAYOUT,`${STACKS_DIR}/${entry.name}`,legacyLayoutMessage(`${STACKS_DIR}/${entry.name}/`));return;}
-  let stacks: fs.Dirent[]=[];try{stacks=fs.readdirSync(levelDir,{withFileTypes:true});}catch{}
+  let stacks: fs.Dirent[]=[];try{stacks=fs.readdirSync(levelDir,{withFileTypes:true});}catch{/* an unreadable path is reported by the rule that requires it */}
   for(const stack of stacks){
     const at=`${STACKS_DIR}/${entry.name}/${stack.name}`;
     if(UNIT_ENTRIES.has(stack.name)){add(LEGACY_LAYOUT,at,legacyLayoutMessage(at));continue;}
@@ -255,7 +255,7 @@ const checkDeclaredEnvironmentDirs=(stacksRoot: string,environmentNames: Set<str
 };
 const checkStacksTree=({stacksRoot,manifest,environmentNames,add}: {stacksRoot: string; manifest: Parsed; environmentNames: Set<string>; add: Add}): void=>{
   if(!directory(stacksRoot))return;
-  let entries: fs.Dirent[]=[];try{entries=fs.readdirSync(stacksRoot,{withFileTypes:true});}catch{}
+  let entries: fs.Dirent[]=[];try{entries=fs.readdirSync(stacksRoot,{withFileTypes:true});}catch{/* an unreadable path is reported by the rule that requires it */}
   for(const entry of entries)checkStackEntry(entry,environmentNames,add,{stacksRoot});
   checkDeclaredEnvironmentDirs(stacksRoot,environmentNames,add);
   const k8sDir=path.join(stacksRoot,'k8s'),k8sExists=directory(k8sDir);
@@ -285,7 +285,7 @@ const checkRunbook=({spec,environment,envDir,add}: {spec: Parsed; environment: u
     if(!runbookFile||!regular(runbookFile,{root:envDir})||oversized)
       add('runbook-path-invalid',`environments.${environment}.runbook`,'runbook must resolve to an existing regular non-symlink file below the environment directory');
     else{
-      let text='';try{text=fs.readFileSync(runbookFile,'utf8');}catch{}
+      let text='';try{text=fs.readFileSync(runbookFile,'utf8');}catch{/* an unreadable path is reported by the rule that requires it */}
       for(const command of spec.runtime==='k3s'?[]:RUNBOOK_COMMANDS){
         const rowPattern=new RegExp(String.raw`^\s*\|\s*${command}\s*\|`,'im');
         if(!rowPattern.test(text))add('runbook-command-missing',`environments.${environment}.runbook#${command}`,`runbook must document the ${command} command`);
@@ -302,7 +302,7 @@ const checkSecret=(secret: Parsed,at: string,{envDir,root,tracked,secretNames,ad
   const member=nonempty(secret.where)?[`${secret.where}.enc.yaml`,`${secret.where}.enc`].map(name=>resolvedPath(envDir,name)).find(file=>file&&regular(file,{root:envDir})):null;
   const enc=member??(nonempty(secret.where)?resolvedPath(envDir,`${secret.where}.enc.yaml`):null);
   // A member the declaration names that is not in the tree yet, or a key its envelope does not hold yet, is STACKS_SEALED_MEMBER_MISSING: the one
-  // shape a pending cutover reports (PROJECT-STACKS-20); a file that is there but no envelope stays encrypted-ref-invalid.
+  // shape a pending cutover reports (contexts/project/cutover/cutover-tolerated.yaml); a file that is there but no envelope stays encrypted-ref-invalid.
   // An environment that cannot be sealed yet (R451: no rule reaches it and its recipient set is unresolved, e.g. a new app's production before its
   // server and backup keys exist) reports that once as HFS_SOPS_RECIPIENT_UNDECLARED; its absent members are not each a finding of their own.
   if(nonempty(secret.where)&&!member&&enc&&!fs.existsSync(enc)){
@@ -399,7 +399,7 @@ const checkInputPaths=({environment,stacksRoot,manifestFile,deploymentModelFile,
   if(!regular(manifestFile,{root:stacksRoot}))add('manifest-unavailable',`${STACKS_DIR}/application-stacks.yaml`,`manifest must be a regular file inside ${STACKS_DIR}`);
   if(!regular(deploymentModelFile))add('deployment-model-unavailable','deploymentModelFile','rendered deployment evidence must be a regular, non-symlink file');
   for(const [file,at] of [[manifestFile,`${STACKS_DIR}/application-stacks.yaml`],[deploymentModelFile,'deploymentModelFile']] as Array<[string,string]>)
-    try{if(fs.statSync(file).size>MAX_INPUT_BYTES)add('input-too-large',at,'input exceeds the 4 MiB static-check limit');}catch{}
+    try{if(fs.statSync(file).size>MAX_INPUT_BYTES)add('input-too-large',at,'input exceeds the 4 MiB static-check limit');}catch{/* an unreadable path is reported by the rule that requires it */}
 };
 const componentIdsOf=(manifest: Parsed,add: Add): Set<string>=>{
   const catalog=object(manifest.components)?manifest.components:{},ids=new Set(Object.keys(catalog));

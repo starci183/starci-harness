@@ -1,0 +1,10 @@
+ask: How does a dead letter run again?
+answer: It goes back to the queue as `<jobKey>:r<resume_count>` and claims its own row, so its recorded steps and their outputs stay, and no outside
+  effect repeats.
+rows:
+  - { when: a new build starts, then: "`ParkedJobResumerService` hands back every dead letter at boot, without a new item" }
+  - when: the sweep `parked-jobs:sweep` runs in the worker
+    then: it hands back only transient ones, each a bounded number of times, without a new item
+  - { when: a person resumes it, then: "one job, as a new episode with an item of its own" }
+held: [ "review: the platform's specs, and two specs of each chain, one killed between two steps and one that fails for good and is resumed" ]
+see: [ code/be/jobs/resume, code/be/jobs/effect ]

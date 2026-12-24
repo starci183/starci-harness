@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.12.9 - 2026-12-24
+
+- Changed: the messages and comments name the truth that answers, `contexts/<folder>/<question>.yaml`. App follow-up: none.
+- Changed: the README and the refusals name the managed templates where they named `starci app sync`; a refusal says to run `starci app check` and apply what it shows.
+
 ## 2.12.8 - 2026-12-18
 
 - Fixed (h-jest-preset-esm-k8s): back-end unit suites that import `@starci/kubernetes` or `@starci/swarm` (0.2.1) no longer fail with "Unexpected token 'export'" (about 40 suites of nivoos).

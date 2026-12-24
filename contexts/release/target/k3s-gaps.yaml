@@ -1,0 +1,4 @@
+ask: "What does a k3s unit not have yet?"
+answer: >-
+  A journal of its releases and a backup command: before a risky migration take the copy yourself. Its `helm` history stands in for the journal.
+see: [release/migration/installer-database]

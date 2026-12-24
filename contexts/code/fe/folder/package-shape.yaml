@@ -1,0 +1,16 @@
+ask: What shape does a shared front-end package have?
+answer: >-
+  `fe/packages/<pkg>/` with a `package.json` whose `exports` point at `dist/*.js` and `.d.ts`, a `build` script
+  (`tsc -p tsconfig.build.json`), `src/index.ts` and one source file per declared subpath (`code/fe/folder/second-entry` for a UI package).
+data: |
+  {
+    "name": "@<project>/i18n", "private": true, "type": "module",
+    "exports": {
+      ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+      "./proxy": { "types": "./dist/proxy.d.ts", "default": "./dist/proxy.js" }
+    },
+    "scripts": { "build": "tsc -p tsconfig.build.json" }
+  }
+why: A package that ships source depends on its consumer's compiler, and a declared export with no file breaks the first consumer.
+held: ["`package-shape`: R63", "package-export-bypass: R30", "dead-exports: R25"]
+see: [code/fe/folder/second-entry]

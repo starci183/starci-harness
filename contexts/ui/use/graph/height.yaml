@@ -1,0 +1,8 @@
+ask: How tall is a graph?
+rows:
+- when: it stands in a frame
+  then: as its parent, which has a height (`height="frame"`, the default); about 70vh on a phone, so the page still scrolls past it
+- when: it is a flow from the top down in a wide column
+  then: as its content (`height="content"`), with no height on the parent, so it opens at full size
+- {when: it is alone in a pane, then: as the pane (`height="pane"`)}
+held: [types]

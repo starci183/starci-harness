@@ -1,0 +1,4 @@
+ask: What may a door for public files do?
+answer: It is `@Get` or `@Head`, takes no body, reads neither `Authorization` nor a cookie, and injects only the read side. The site is picked by `Host`.
+held: [ review ]
+see: [ code/be/transport/rest-reason ]

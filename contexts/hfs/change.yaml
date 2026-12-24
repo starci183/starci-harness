@@ -1,0 +1,8 @@
+ask: Who may change a slot or a rule of the app shape?
+rows:
+  - { when: "a path, a presence, an import edge or a budget changes", then: "the owner, first: it is a major change" }
+  - { when: an optional slot or a rule is added, then: "you; a new rule needs `update/rule/new-check`" }
+answer: "It changes in its one entry first, and the truths of `code/` name it. A rule is what a machine can decide; judgement is a truth held by review. No baseline, allowlist or suppression exists for an
+  app."
+held: [review]
+see: [update/harness/change-rule]

@@ -1,0 +1,13 @@
+ask: Are these page tabs or region tabs?
+rows:
+- row: region
+  when: they switch a panel inside a drawer, dialog, card or rail, or one page tab's views, never in the URL
+  then: region tabs inside that surface; a filter of one page tab is row 2 of `header.tabs`
+- row: page
+  when: they switch the page's main area under the header and may reflect the URL, one set per page
+  then: '`header.tabs` of the `Page`'
+- row: nesting
+  when: a set stands in the panel of another set
+  then: it is region tabs; two sets of one level never nest, and a page stacks at most two underline layers
+held: [starci-grammar/tabs-depth (region), starci-grammar/page-tabs-in-header (page)]
+see: [ui/use/page-header/page-header.choose.slot]

@@ -1,0 +1,3 @@
+ask: What is the ground of a page and its bars?
+answer: "One ground: `--background` is `--surface` in both themes, white in light and plum in dark, so no region is told apart by its fill."
+see: [ui/structure/surface/ground]

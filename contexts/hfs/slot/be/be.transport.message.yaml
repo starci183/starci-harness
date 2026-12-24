@@ -1,0 +1,15 @@
+ask: What does slot be.transport.message hold?
+data:
+  order: 1170
+  profiles: [be]
+  path: "src/features/{api/,reactors/,saga/}<feature>/transport/message/"
+  presence: opt-in # event consumer: composed by a worker app (never an api app)
+  pattern: event-bus # a consumer reads the event bus; declaring the pattern enables the slot
+  tracked: tracked
+  tier: feature
+  requires: ["<feature>-message.module.ts"]
+  allows: ["<event>.consumer.ts", "<feature>-message.module-definition.ts", "<feature>-message.options.ts"] # BE-CONVENTION 1.6: transport/message holds only consumers; a .message.ts is outside the closed suffix list
+  tests: none
+  coverage: none
+  composedBy: [worker]
+  rules: [BE_BACKGROUND_UNOWNED]

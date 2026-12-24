@@ -1,0 +1,11 @@
+ask: How is a backup taken?
+answer: >-
+  By a container job of the cluster that calls the ops `cli`, never a worker scheduler (`code/be/queues/schedule`). One run exports the stores once,
+  skips when the manifest digest equals the newest copy's, and writes the export to every destination; a cap refusal or a failed destination fails the
+  run for a person, and a failed destination leaves the others. A verify run restores the newest into a scratch store and compares digests.
+  None of this can be run yet: the ops `cli` has no backup command and `@starci/seed` has no object store adapter, so no copy of a set can be made.
+  Asked for a backup, build them, or stop and say they are missing; never report data as backed up by them. Before anything that would overwrite data:
+  stop and ask the owner. A database dump keeps the database only, never the stored files, and is no copy of a set; nor is the dump a deploy takes
+  before a migration (`release/migration/backup`).
+held: [review]
+see: [project/stacks/one-off-commands]

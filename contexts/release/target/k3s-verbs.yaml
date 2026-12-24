@@ -1,0 +1,6 @@
+ask: "What differs when a unit is deployed to k3s?"
+answer: >-
+  A deploy is one atomic `helm upgrade`, which goes back by itself when a hook or a workload fails, not when a check after it does. An operation
+  only Swarm has is refused, `STACK_K3S_UNSUPPORTED`.
+held: ["`packages/hfs/stack/k3s.mts`"]
+see: [release/deploy/failed]

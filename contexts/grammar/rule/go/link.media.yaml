@@ -1,0 +1,2 @@
+ask: What names a link that is a picture?
+answer: Its `label`, required and kept while the picture loads or fails. A link carries words or one picture, never both.

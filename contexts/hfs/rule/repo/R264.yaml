@@ -1,0 +1,8 @@
+ask: What does HFS_FEATURE_LOGIC_ROLE require?
+answer: A non-door feature-tier role declares data, types and DTO metadata only, apart from a top-level `registerEnumType` in a GraphQL transport type file.
+data:
+  code: "HFS_FEATURE_LOGIC_ROLE"
+  failureCodes: ["HFS_FEATURE_LOGIC_ROLE"]
+  enforcers:
+    - {kind: eslint-be, id: feature-logic-role}
+  covers: code/hfs-feature-logic-role

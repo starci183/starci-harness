@@ -1,0 +1,10 @@
+ask: Which ways to get a dependency are refused?
+answer: "`ModuleRef`, `forwardRef` and `@Inject()` on a field."
+rows:
+  - when: a cycle of constructors must stay
+    then: "`LazyRef` of `@starci/nest-kit`: `constructor(@InjectLazy(Rooms) private readonly rooms: LazyRef<Rooms>)`, `lazyProvider(Rooms)` among the
+      providers, and `this.rooms.get()` inside a method"
+  - { when: "a static, a `let` of the module or a class that only passes on", then: never }
+why: They hide the graph the lint reads; `LazyRef` names the one edge that waits, and refuses a lookup while things are built.
+held: [ "no-module-ref: R85", "no-forward-ref: R85" ]
+see: [ code/be/injection/ring ]

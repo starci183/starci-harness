@@ -1,11 +1,11 @@
-// The coverage tiers (owner 2026-11-25, BE-TEST-13, R273): the numbers are the canon gate's, which module is in which tier is the app's
+// The coverage tiers (contexts/code/be/test/tier.yaml, R273): the numbers are the canon gate's, which module is in which tier is the app's
 // declaration (hfs.json sides.be.coverageTiers), and the renders (be/jest.config.js, codecov.yml) and the hfs.json shape check read them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { coverageBar, loadSonarGate } from '../runtime/scripts/gates/sonar-gate.mjs';
 import { moduleKeyOf, tierComponentId, tierDeclarationProblems, tierOf, tierScopes } from '../runtime/scripts/hfs/coverage-tiers.mjs';
-import { jestCoverageSource, renderTargets, tierComponentsYaml } from '../sync/index.mjs';
-import type { AppSourceFacts, Presets } from '../sync/index.mjs';
+import { jestCoverageSource, renderTargets, tierComponentsYaml } from '../managed/index.mjs';
+import type { AppSourceFacts, Presets } from '../managed/index.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 
 const bar = coverageBar();

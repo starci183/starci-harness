@@ -1,0 +1,17 @@
+ask: What does the Grammar keep and change of HeroUI's Card?
+data:
+  component: Card
+  ships: >-
+    It has no size, and its corner is capped so that a large radius does not swell.
+  keep:
+    - 'Header, Title, Description, Content, Footer'
+    - 'the variants as levels of a surface'
+  mayChange:
+    - 'fill, edge, corner, shadow'
+  wrappers:
+    - file: core/frame/SurfaceCard/index.tsx
+      wraps: [ Card ]
+      overrides:
+        - kind: slot
+          target: ".card"
+          reason: "a SurfaceCard draws the one edge of its family, a border, a shadow or an outline (check:type)"

@@ -29,7 +29,6 @@ export type ClauseProps = NoChildren & {
 
 /**
  * COMPOSITE - `Clause`: a numbered clause or passage of an editorial or legal document, pairing its identifier with its body.
- * Contract: HIERARCHY-3 (structured document prose), STATE-8 (loading skeleton parity).
  */
 const ClauseInner = ({ number, body, heading, id, kind = "paragraph", isLoading = false }: ClauseProps) => {
     if (isLoading) {
@@ -40,7 +39,6 @@ const ClauseInner = ({ number, body, heading, id, kind = "paragraph", isLoading 
                 className="starci-core-clause"
                 data-component="Clause"
                 data-tier="composite"
-                data-contract="HIERARCHY-3 STATE-8"
                 data-grammar-clause-kind={kind}
                 data-grammar-skeleton="true"
             >
@@ -56,7 +54,6 @@ const ClauseInner = ({ number, body, heading, id, kind = "paragraph", isLoading 
                 className="starci-core-clause"
                 data-component="Clause"
                 data-tier="composite"
-                data-contract="HIERARCHY-3 STATE-8"
                 data-grammar-clause-kind="entry"
             >
                 <span className="starci-core-clause-number">{number}</span>
@@ -74,7 +71,6 @@ const ClauseInner = ({ number, body, heading, id, kind = "paragraph", isLoading 
             className="starci-core-clause"
             data-component="Clause"
             data-tier="composite"
-            data-contract="HIERARCHY-3 STATE-8"
             data-grammar-clause-kind="paragraph"
         >
             <span className="starci-core-clause-number">{number}</span>
@@ -88,6 +84,5 @@ const ClauseInner = ({ number, body, heading, id, kind = "paragraph", isLoading 
 
 /**
  * COMPOSITE - `Clause`: a numbered clause or passage of an editorial or legal document, pairing its identifier with its body.
- * Contract: HIERARCHY-3 (structured document prose), STATE-8 (loading skeleton parity).
  */
 export const Clause = withRegionLoading(ClauseInner)

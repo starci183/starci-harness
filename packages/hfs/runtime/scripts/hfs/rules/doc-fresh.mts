@@ -8,6 +8,7 @@ import { CATALOG } from '../../../packages/cli/src/catalog.generated.mjs';
 import { checkCommand, extractCommands } from '../doc-commands.mjs';
 import { globExpression } from '../../lib/glob.mjs';
 import { loadRuleCatalog } from '../rule-catalog.mjs';
+import { ignoredMessage } from './ignored.mjs';
 import { found, readJson, readText } from './read.mjs';
 import type { Parsed, Repo, Resolver } from './rule-types.mjs';
 import { siteFolder, type DocsSite } from '../docs-sites.mjs';
@@ -18,6 +19,8 @@ const RULE_UNKNOWN = 'HFS_DOC_RULE_UNKNOWN';
 const DOCUMENT = /(?:^|\/)README\.md$|(?:^|\/)docs\/.+\.mdx?$/i;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i;
 const PLACEHOLDER = /[<>{}*$]/;
+/** A truth of the harness (`contexts/<area>/…/<name>.yaml`) or a folder of truths (`contexts/`): it stands in the harness, never in an app. */
+const HARNESS_TRUTH = /^contexts\/(?:[\w.-]+\/)*(?:[\w.-]+\.yaml)?$/;
 const PATH_TOKEN = /^(?:\.\.?\/)?[\w@.-]+(?:\/[\w@.()[\]-]+)*\/?$/;
 let runtimeCatalogs;
 
@@ -44,18 +47,35 @@ function codePathRoots(file: string, tracked: Parsed) {
   return [...new Set(['', side, packageDirectory(file, tracked)])];
 }
 
+/** The repository paths a citation of `target` in `file` may mean. */
+function candidatesOf(target: string, file: string, link: Parsed, roots: Parsed, sitePage: boolean): string[] {
+  const relative = path.posix.normalize(path.posix.join(path.posix.dirname(file), target));
+  const pages = sitePage && link ? [`${relative}.md`, `${relative}.mdx`] : [];
+  const candidates: string[] = link ? [relative, ...pages] : [relative, ...roots.map((root: string) => path.posix.join(root, target))];
+  return candidates.filter((candidate) => !candidate.startsWith('../'));
+}
+
 function resolvedPath(raw: Parsed, file: string, tracked: Parsed, link: Parsed, generated: Parsed, roots: Parsed, sitePage = false) {
   const target = cleanPath(raw);
   if (target === null) return true;
-  const relative = path.posix.normalize(path.posix.join(path.posix.dirname(file), target));
-  const pages = sitePage && link ? [`${relative}.md`, `${relative}.mdx`] : [];
-  const candidates = link ? [relative, ...pages] : [relative, ...roots.map((root: string) => path.posix.join(root, target))];
-  return candidates.some((candidate) => !candidate.startsWith('../') && (trackedPath(candidate, tracked) || generated.has(candidate)));
+  return candidatesOf(target, file, link, roots, sitePage).some((candidate) => trackedPath(candidate, tracked) || generated.has(candidate));
 }
 
 const INLINE_LINK = /\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+['"][^)]*)?\)/.source;
 const REFERENCE_LINK = /^\s*\[[^\]]+\]:\s*(?:<([^>]+)>|(\S+))/.source;
 const MARKDOWN_LINK = new RegExp(`${INLINE_LINK}|${REFERENCE_LINK}`, 'g');
+
+/** A path of running text without the sentence around it: closing punctuation goes, and so does a bracket the path itself never opened (`app/(shop)` keeps its own). */
+function withoutSentence(raw: string): string {
+  let target = raw;
+  for (;;) {
+    const last = target.at(-1) ?? '';
+    const open = last === ')' ? '(' : last === ']' ? '[' : null;
+    const unopened = open !== null && target.split(open).length < target.split(last).length;
+    if (last === '' || (!unopened && !'.,;:'.includes(last))) return target;
+    target = target.slice(0, -1);
+  }
+}
 
 function pathReferences(line: string) {
   const refs = [];
@@ -71,27 +91,31 @@ function pathReferences(line: string) {
   // Unquoted prose paths need a slash; dotted words and API routes are not file citations.
   const prose = masked.replace(/`[^`]*`|\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, '');
   for (const match of prose.matchAll(/(?<![\w@./:-])((?:\.\.?\/)?[\w@.-]+\/(?:[\w@.()[\]-]+\/)*[\w@.()[\]-]*)(?![\w/])/g)) {
-    refs.push({ target: match[1]!.replace(/[.,;:]$/, ''), link: false });
+    refs.push({ target: withoutSentence(match[1]!), link: false });
   }
   return refs;
 }
 
-/** A cited host location (the untracked custody file `.claude/secret.env`, `~/...`) or a prose pair (`expand/contract`: no extension and no tracked top-level folder of that name) is no repository path. */
+/** A cited host location (the untracked custody file `.claude/secret.env`, `~/...`) or a prose pair (`expand/contract`: no extension and no tracked top-level folder of that name) is no repository path. So is a harness truth, in a repository that has no `contexts/` of its own. */
 function hostOrProse(target: Parsed, tracked: Parsed, link: Parsed, roots: Parsed) {
   if (!link && (target === 'process.env' || target === 'import.meta.env')) return true;
+  if (!link && HARNESS_TRUTH.test(target) && !trackedPath('contexts', tracked)) return true;
   if (target === '.claude/secret.env' || /^(?:~\/|\/)/.test(target)) return true;
   if (link || /\.[A-Za-z0-9]+$/.test(target) || target.endsWith('/') || target.startsWith('.')) return false;
   const top = target.split('/')[0];
   return !roots.some((root: string) => trackedPath(path.posix.join(root, top), tracked));
 }
 
-function pathFindings(file: string, lines: string[], tracked: Parsed, generated: Parsed, sitePage = false) {
+function pathFindings(repoRoot: string, file: string, lines: string[], tracked: Parsed, generated: Parsed, sitePage = false) {
   const findings = [];
   const roots = codePathRoots(file, tracked);
   for (const [index, line] of lines.entries()) {
     for (const { target, link } of pathReferences(line)) {
       if (hostOrProse(target, tracked, link, roots)) continue;
-      if (!resolvedPath(target, file, tracked, link, generated, roots, sitePage)) findings.push(found(PATH_MISSING, file, `${file} cites a missing repository path ${target}; update the documentation or restore the path`, { line: index + 1, reference: target }));
+      if (!resolvedPath(target, file, tracked, link, generated, roots, sitePage)) {
+        const ignored = candidatesOf(cleanPath(target)!, file, link, roots, sitePage).map((candidate) => ignoredMessage(repoRoot, candidate)).find((message) => message !== null);
+        findings.push(found(PATH_MISSING, file, ignored ?? `${file} cites a missing repository path ${target}; update the documentation or restore the path`, { line: index + 1, reference: target }));
+      }
     }
   }
   return findings;
@@ -208,7 +232,7 @@ export function docFreshFindings({ repoRoot, files = [], all = files, repo, reso
     const sitePage = sites.some((folder) => file.startsWith(folder));
     const text = sitePage ? withoutCode(read) : read;
     const lines = text.split(/\r?\n/);
-    findings.push(...pathFindings(file, lines, tracked, generated, sitePage), ...commandFindings(repoRoot, file, text, tracked, commands), ...ruleFindings(file, lines, rules));
+    findings.push(...pathFindings(repoRoot, file, lines, tracked, generated, sitePage), ...commandFindings(repoRoot, file, text, tracked, commands), ...ruleFindings(file, lines, rules));
   }
   const seen = new Set();
   return findings.filter((finding) => {

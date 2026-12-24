@@ -1,0 +1,11 @@
+ask: "Which type scale does Markdown take for an article?"
+answer: "Markdown of `kind=\"article\"` takes the size and line of the reading ramp."
+data:
+  role: page
+  measure:
+    kind: style
+    select: '.starci-core-markdown-article[data-grammar-markdown-kind="article"]'
+    checks:
+      - { metric: font-size, op: "=", value: { token: --grammar-type-reading-body-size } }
+      - { metric: line-height, op: "=", value: { token: --grammar-type-reading-body-line } }
+  owner: grammar/rule/read/markdown.kinds

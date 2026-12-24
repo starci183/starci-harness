@@ -1,7 +1,7 @@
 /**
  * The shape a publishable package ships in: what an installer reads from the tarball's `dependencies` and `peerDependencies`.
  *
- * Two defects the in-repo install hides and the registry exposes (the first publish of `@starci/eslint-grammar-common`):
+ * Two defects the in-repo install hides and the registry exposes (the first publish of `@starci/eslint-grammar`):
  * - a local specifier (`file:`, `link:`, `workspace:`) in `dependencies` or `peerDependencies` names a folder of this repository, which the installer of an app does not have;
  *   a link between siblings belongs in `devDependencies` (the repository's own installs) with a real semver range beside it in `peerDependencies` or `dependencies`;
  * - a requirement on a sibling the installer cannot get: a private package, or a package that is neither on npm nor published in the same run (a partial train that names the

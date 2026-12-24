@@ -1,0 +1,5 @@
+ask: How tall is a card?
+answer: 'As tall as its content. It never stretches to the window or the column, takes no `min-height`, and does not stay open empty: without content there is no
+  card. Peers of one row share its height, the only stretch there is.'
+held: [review]
+see: [grammar/rule/scan/card.short-tile, grammar/rule/state/empty.parts]

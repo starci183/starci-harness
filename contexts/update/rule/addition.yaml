@@ -1,0 +1,10 @@
+ask: Do I add this at all?
+answer: "Before a component, prop, rule, check, command, flag, package or page: the first row that holds decides. The report says for each addition what you searched and why nothing fits."
+rows:
+  - { when: "it exists, in the Grammar, hfs, a lint package or `contexts/`", then: use it or name it }
+  - { when: "an existing thing can take it as a parameter, a variant or an option", then: widen that }
+  - { when: "for a lint or a check: the compiler, a type or an existing check catches it", then: add nothing }
+  - { when: no app needs it now, then: add nothing }
+  - { when: none of these, then: "add it, and take out in the same change what it replaces" }
+held: [review]
+see: [grammar/rule/change/component.need, update/harness/remove-or-rename]

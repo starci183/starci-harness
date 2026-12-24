@@ -56,3 +56,55 @@ export const OnEveryCard: Story = {
     await expect(inner === null ? '' : getComputedStyle(inner).boxShadow).toBe('none');
   },
 };
+
+export const AlertHostGround: Story = {
+  render: () => (
+    <G.Stack gap="row">
+      <G.Alert
+        tone="informative"
+        title="Workspace sync ready"
+        description="Review the updated billing rules before publishing."
+        action={{ label: 'Review changes', onAction: () => undefined }}
+      />
+      <G.Alert
+        tone="affirmative"
+        title="Deployment live"
+        description="All health checks passed on production."
+        action={{ label: 'Open release', onAction: () => undefined }}
+      />
+      <G.Alert
+        tone="cautionary"
+        title="API key expiring"
+        description="Rotate the webhook secret within 7 days."
+        action={{ label: 'Rotate key', onAction: () => undefined }}
+      />
+      <G.Alert
+        tone="negative"
+        title="Sync paused"
+        description="The upstream token was revoked."
+        action={{ label: 'Disconnect', isDestructive: true, onAction: () => undefined }}
+      />
+    </G.Stack>
+  ),
+};
+
+/* Both modes at 390. */
+const PHONE390 = {
+  parameters: { viewport: { options: { phone390: { name: 'Phone 390 x 844', styles: { width: '390px', height: '844px' }, type: 'mobile' } } } },
+  globals: { viewport: { value: 'phone390', isRotated: false } },
+} as const;
+
+/** A row banner's chevron stands halfway down the banner. */
+const RowBanner = () => (
+  <G.Alert tone="negative" title="Phát hành v2.4.0 có 2 phần lỗi" description="ESLint FE" action={{ kind: 'row', label: 'Mở lượt chạy của gate', href: '#gate' }} />
+);
+export const RowChevronLight: Story = {
+  parameters: { ...PHONE390.parameters },
+  globals: { ...PHONE390.globals, grammarTheme: 'light' },
+  render: () => <RowBanner />,
+};
+export const RowChevronDark: Story = {
+  parameters: { ...PHONE390.parameters },
+  globals: { ...PHONE390.globals, grammarTheme: 'dark' },
+  render: () => <RowBanner />,
+};

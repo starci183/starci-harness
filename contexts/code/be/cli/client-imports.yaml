@@ -1,0 +1,6 @@
+ask: What may a client cli not import?
+answer: >-
+  A domain, events, queues or projections module, anything of `platform/database` or a persistence folder, `typeorm`, `@nestjs/typeorm` or `pg`, and a
+  feature of another kind, the ops root `features/cli` included.
+see: [code/be/architecture/kinds]
+held: [R398]

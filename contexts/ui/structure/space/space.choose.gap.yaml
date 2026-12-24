@@ -1,0 +1,19 @@
+ask: Which gap role stands between two siblings?
+answer: Their relation decides; the first row that is true wins. A flex that holds two relations is two stacks, one inside the other.
+rows:
+- {row: gap-0, when: a separator or joined faces already divide them, then: no gap}
+- row: gap-1
+  when: two lines read as one cluster (a title and its qualifier, a field and its help, a value and its unit)
+  then: '`identity`'
+- {row: gap-2, when: 'companions inside one unit (a glyph and a label, chips of one set, a decision and its way out)', then: '`inline`'}
+- row: gap-3
+  when: peers of one row or group, each read on its own (the bands of a card, the head, filter and body of a `Section`)
+  then: '`row`'
+- row: gap-4
+  when: independent blocks of one region, each with its own heading or edge (the groups of a rail, the fields of a form)
+  then: '`section`'
+- row: gap-5
+  when: regions of the page with their own heading (a summary over a history, main and rail, header and body), or a named major transition
+  then: '`region`, the largest there is'
+held: [review]
+see: [grammar/rule/space/space.gap-name, ui/structure/space/nested-gap]

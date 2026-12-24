@@ -1,6 +1,6 @@
 // records.mts - the release records of an app, all under <git common dir>/starci-release (gate.mts releaseDir):
 //   <head>.l4.json        the L4 record: every gate of the release gate passed on a clean HEAD (gate.mts writes it)
-//   <head>.urgent.json    the URGENT record: `release push --urgent` tagged and pushed HEAD after the
+//   <head>.urgent.json    the URGENT record: `app release push --urgent` tagged and pushed HEAD after the
 //                         fast local checks alone; it names who (role), why (reason), the checks with their verdicts and the commit, and
 //                         carries the back-fill verdict once `app check --release --backfill <tag>` has run the full gate on the same commit
 //   <head12>/rows.json    every gate row run on that head (name, command, verdict, log and its sha256), so a later urgent push reuses a green
@@ -56,7 +56,7 @@ export function greenRow(dir: string, head: string, name: string, command: strin
   return row && row.log && fileSha256(row.log) === row.logSha256 ? row : null;
 }
 
-/** The trailer keys an urgent release writes into its tag annotation (WP3 of contexts/project/cicd.md): the tag's CI run reads them to back-fill the record. */
+/** The trailer keys an urgent release writes into its tag annotation (WP3 of contexts/release/deploy/urgent-after.yaml): the tag's CI run reads them to back-fill the record. */
 export const URGENT_TRAILER = 'Starci-Urgent';
 export const URGENT_REASON_TRAILER = 'Starci-Urgent-Reason';
 

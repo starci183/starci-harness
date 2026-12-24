@@ -1,0 +1,2 @@
+ask: How does a list row show the state of its record?
+answer: By its status chip or its mark, as Common draws them; `edgeTone` is a bar on the start edge.

@@ -1,4 +1,4 @@
-// The types step builds the workspace packages that programs resolve through a build output before it runs `tsc` (contexts/project/check-cache.md, "Which step reuses what"):
+// The types step builds the workspace packages that programs resolve through a build output before it runs `tsc` (contexts/lane/cache/what-is-reused.yaml):
 // a fresh tree holds no dist, so a program that imports one would report every import. The key of such a program changes with the package's tracked sources.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,10 +7,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { runTypesForApp } from '../cache/app-families.mjs';
+import { prepareFindings, prepareInputs } from '../cache/prepare.mjs';
 import { buildPackages, builtPackagesOf, programsWithBuiltReads, TYPES_PACKAGE_BUILD_FAILED } from '../cache/built-packages.mjs';
 import { generatedInputs, TYPES_CODEGEN_FAILED } from '../cache/codegen.mjs';
 import { createFakeSession } from '../cache/fake-session.mjs';
-import type { ParityRun } from '../cache/parity-family.mjs';
+import type { CommandRun } from '../cache/steps.mjs';
+import type { CheckSession } from '../cache/types.mjs';
 import { programKey, type TypesProgram } from '../cache/types-family.mjs';
 
 const json = (value: unknown): string => `${JSON.stringify(value)}\n`;
@@ -41,9 +43,10 @@ function app(): { root: string; files: Record<string, string>; tracked: string[]
 }
 
 /** A command port that "builds" a package by writing its dist, and records the folders it was asked for. */
-function builder(root: string, order: string[], fail: ReadonlySet<string> = new Set()): ParityRun {
+function builder(root: string, order: string[], fail: ReadonlySet<string> = new Set()): CommandRun {
   return async (request) => {
-    const dir = /--workspace (\S+)/u.exec(request.argv.at(-1) ?? '')?.[1] ?? '';
+    assert.deepEqual(request.argv, ['npm', 'run', 'build']);
+    const dir = path.relative(root, request.cwd).split(path.sep).join('/');
     order.push(dir);
     if (fail.has(dir)) return { status: 1, stdout: '', stderr: `error TS2307: boom in ${dir}\n` };
     fs.mkdirSync(path.join(root, dir, 'dist'), { recursive: true });
@@ -93,27 +96,33 @@ test('buildPackages builds dependencies first, skips an unchanged package whose 
   assert.deepEqual((await run(edit)).built, ['@app/ui'], 'a missing output rebuilds its package alone');
 });
 
+/** The types step after the `prepare` step, as the plan of the check runs them, and what each of the two found. */
+const typesAfterPrepare = async (session: CheckSession, { run, ...input }: Omit<Parameters<typeof runTypesForApp>[1], 'prepared'> & { readonly run: CommandRun }): Promise<Awaited<ReturnType<typeof runTypesForApp>> & { readonly failed: ReturnType<typeof prepareFindings> }> => {
+  const prepared = await prepareInputs({ session, repoRoot: input.repoRoot, tracked: input.tracked, env: input.env, run });
+  return { ...await runTypesForApp(session, { ...input, prepared }), failed: prepareFindings(prepared) };
+};
+
 test('a failed package build is one coded failure, its dependents are not built and the programs that read it do not run', async () => {
   const { root, files, tracked } = app();
   const order: string[] = [];
   const ran: string[] = [];
-  const outcome = await runTypesForApp(createFakeSession({ files }), {
-    repoRoot: root, tracked, env: { STARCI_CACHE_HOME: path.join(root, '.home') }, parity: builder(root, order, new Set(['fe/packages/i18n'])),
+  const outcome = await typesAfterPrepare(createFakeSession({ files }), {
+    repoRoot: root, tracked, env: { STARCI_CACHE_HOME: path.join(root, '.home') }, run: builder(root, order, new Set(['fe/packages/i18n'])),
     tsc: (program) => { ran.push(program.name); return { status: 0, output: '', files: [] }; },
   });
   assert.deepEqual(order, ['fe/packages/i18n'], 'ui depends on the failed i18n and is not built');
-  assert.deepEqual(outcome.findings.map((found) => [found.code, found.path]), [[TYPES_PACKAGE_BUILD_FAILED, 'fe/packages/i18n/package.json']]);
-  assert.match(outcome.findings[0]?.message ?? '', /boom in fe\/packages\/i18n/u);
+  assert.deepEqual(outcome.failed.map((found) => [found.code, found.path]), [[TYPES_PACKAGE_BUILD_FAILED, 'fe/packages/i18n/package.json']]);
+  assert.match(outcome.failed[0]?.message ?? '', /boom in fe\/packages\/i18n/u);
   assert.deepEqual(ran.sort(), ['be', 'fe/packages/i18n'], 'ui and web read the failed package through its dist and do not run; the failed package own program and be do');
-  assert.deepEqual([...outcome.result.incomplete].sort(), ['fe/apps/web', 'fe/packages/ui']);
+  assert.deepEqual([...outcome.unread].sort(), ['fe/apps/web', 'fe/packages/ui'], 'they are named, not passed');
 });
 
-test('the types step builds the packages before the first tsc, so a program that imports a dist finds it', async () => {
+test('the prepare step builds the packages before the first tsc, so a program that imports a dist finds it', async () => {
   const { root, files, tracked } = app();
   const order: string[] = [];
   const seen: Record<string, boolean> = {};
-  const outcome = await runTypesForApp(createFakeSession({ files }), {
-    repoRoot: root, tracked, env: { STARCI_CACHE_HOME: path.join(root, '.home') }, parity: builder(root, order),
+  const outcome = await typesAfterPrepare(createFakeSession({ files }), {
+    repoRoot: root, tracked, env: { STARCI_CACHE_HOME: path.join(root, '.home') }, run: builder(root, order),
     tsc: (program) => { seen[program.name] = ['ui', 'i18n'].every((pkg) => fs.existsSync(path.join(root, 'fe/packages', pkg, 'dist/index.d.ts'))); return { status: 0, output: '', files: [] }; },
   });
   assert.deepEqual(order, ['fe/packages/i18n', 'fe/packages/ui']);
@@ -132,7 +141,7 @@ function appWithCodegen(): ReturnType<typeof app> {
 }
 
 /** A command port: `npm run codegen` writes the generated file (or fails), a workspace build writes its dist. */
-function generator(root: string, calls: string[], failCodegen = false): ParityRun {
+function generator(root: string, calls: string[], failCodegen = false): CommandRun {
   const build = builder(root, calls);
   return async (request) => {
     if (!/codegen/u.test(request.argv.at(-1) ?? '')) return build(request);
@@ -144,14 +153,14 @@ function generator(root: string, calls: string[], failCodegen = false): ParityRu
   };
 }
 
-test('the types step runs the app codegen before the first tsc, skips it while its inputs and outputs are unchanged, and runs it again when an input changed', async () => {
+test('the prepare step runs the app codegen before the first tsc, skips it while its inputs and outputs are unchanged, and runs it again when an input changed', async () => {
   const { root, files } = appWithCodegen();
   const tracked = Object.keys(files).sort();
   const calls: string[] = [];
   const env = { STARCI_CACHE_HOME: path.join(root, '.home') };
   const seen: boolean[] = [];
   const tsc = (): { status: number; output: string; files: string[] } => { seen.push(fs.existsSync(path.join(root, 'fe/apps/web/src/__generated__/graphql.ts'))); return { status: 0, output: '', files: [] }; };
-  const step = (changes: Record<string, string> = {}): ReturnType<typeof runTypesForApp> => runTypesForApp(createFakeSession({ files: { ...files, ...changes } }), { repoRoot: root, tracked, env, parity: generator(root, calls), tsc });
+  const step = (changes: Record<string, string> = {}): ReturnType<typeof typesAfterPrepare> => typesAfterPrepare(createFakeSession({ files: { ...files, ...changes } }), { repoRoot: root, tracked, env, run: generator(root, calls), tsc });
   await step();
   assert.equal(calls[0], 'codegen', 'codegen runs before the package builds and the first tsc');
   assert.ok(seen.length > 0 && seen.every(Boolean), 'every program ran with the generated file present');
@@ -167,12 +176,13 @@ test('a failed codegen is one coded failure and no program runs', async () => {
   const { root, files } = appWithCodegen();
   const calls: string[] = [];
   const ran: string[] = [];
-  const outcome = await runTypesForApp(createFakeSession({ files }), {
-    repoRoot: root, tracked: Object.keys(files).sort(), env: { STARCI_CACHE_HOME: path.join(root, '.home') }, parity: generator(root, calls, true),
+  const outcome = await typesAfterPrepare(createFakeSession({ files }), {
+    repoRoot: root, tracked: Object.keys(files).sort(), env: { STARCI_CACHE_HOME: path.join(root, '.home') }, run: generator(root, calls, true),
     tsc: (program) => { ran.push(program.name); return { status: 0, output: '', files: [] }; },
   });
-  assert.deepEqual(outcome.findings.map((found) => found.code), [TYPES_CODEGEN_FAILED]);
-  assert.match(outcome.findings[0]?.message ?? '', /Unable to find any GraphQL/u);
+  assert.deepEqual(outcome.failed.map((found) => found.code), [TYPES_CODEGEN_FAILED]);
+  assert.deepEqual(outcome.findings, []);
+  assert.match(outcome.failed[0]?.message ?? '', /Unable to find any GraphQL/u);
   assert.deepEqual(ran, []);
   assert.deepEqual(calls, ['codegen'], 'the package builds are not started either');
 });

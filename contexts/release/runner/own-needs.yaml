@@ -1,0 +1,4 @@
+ask: "What must an own runner have?"
+answer: >-
+  Linux on x64 with `bash`, `git`, `curl`, `tar`, `sha256sum`, `jq`, `ssh` and `gh`; a rootless Docker with buildx for its user alone; a way out to
+  GitHub, the image registry and npm, and `ssh` to each manager it deploys to; one runner process for each job that is to run at once.

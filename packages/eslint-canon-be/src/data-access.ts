@@ -1,5 +1,5 @@
 /**
- * The rules that hold `data-access.md` and the persistence half of the back-end convention (R82, R83).
+ * The rules that hold `contexts/code/be/persistence/` (R82, R83).
  *
  * The database is reached one way: the shared TypeORM `EntityManager`, injected through `InjectEntityManagerOf("<database>")`
  * with the name of a declared database as a string literal, called directly. Every rule here identifies its receiver by its
@@ -33,10 +33,8 @@ import {
     ENTITY_MANAGER_INJECTOR,
     inDatabaseCapability,
     inCli,
-    implementsMigration,
     infraTypeOf,
     injectionSites,
-    isMigrationFile,
 } from "./lib/persistence.ts"
 import { isPackageType, originsOfType, typed, typeOrigins } from "./lib/types.ts"
 import { isGlobalReference } from "./resilience.ts"
@@ -100,7 +98,7 @@ export const namedEntityManagerOnly: RuleModule = {
     create(context) {
         const hfs = hfsOf(context)
         const filename = context.filename
-        const mayHoldConnections = inDatabaseCapability(hfs, filename) || inCli(hfs, filename) || inTestWorld(hfs, filename) || isMigrationFile(hfs, filename)
+        const mayHoldConnections = inDatabaseCapability(hfs, filename) || inCli(hfs, filename) || inTestWorld(hfs, filename)
         const CONNECTION_TYPES = new Set(["DataSource", "QueryRunner"])
         /** The connection type (DataSource / QueryRunner) a value or written type is declared as, else null. */
         const connectionTypeOf = (node: Node): string | null => {
@@ -114,13 +112,6 @@ export const namedEntityManagerOnly: RuleModule = {
             const awaited = checker.getAwaitedType(type) ?? type
             const origin = originsOfType(checker, awaited).find((entry) => entry.module === "typeorm" && CONNECTION_TYPES.has(entry.name))
             return origin ? origin.name : null
-        }
-        /** True when the node sits inside a class that implements typeorm's `MigrationInterface` (it receives a `QueryRunner` by contract). */
-        const insideMigrationClass = (node: Node): boolean => {
-            for (let current: Node | undefined = node.parent; current; current = current.parent) {
-                if ((current.type === "ClassDeclaration" || current.type === "ClassExpression") && implementsMigration(context, current)) return true
-            }
-            return false
         }
         /** The annotation of the constructor parameter or class property that contains this type node, else null. */
         const siteAnnotationOf = (node: Node): TSESTree.TypeNode | null => {
@@ -169,13 +160,13 @@ export const namedEntityManagerOnly: RuleModule = {
             TSTypeReference(node) {
                 if (mayHoldConnections) return
                 const type = connectionTypeOf(node)
-                if (!type || insideMigrationClass(node)) return
+                if (!type) return
                 const site = siteAnnotationOf(node)
                 if (site && infraTypeOf(context, site)) return
                 context.report({ node, messageId: "exposed", data: { type } })
             },
             AwaitExpression(node) {
-                if (mayHoldConnections || insideMigrationClass(node)) return
+                if (mayHoldConnections) return
                 const { checker, toTs } = typed(context)
                 const tsNode = toTs(node)
                 const type = tsNode ? connectionOfType(checker.getTypeAtLocation(tsNode)) : null
@@ -253,7 +244,7 @@ export const noInjectedRepository: RuleModule = {
     },
 }
 
-// -- DATA-3 ----------------------------------------------------------------------------------------
+// -- contexts/code/be/persistence/entity.yaml ------------------------------------------------------
 
 /** An entity names its table, so a class rename cannot become a dropped table. */
 export const requireEntityTableName: RuleModule = {
@@ -349,7 +340,7 @@ export const noOuterManagerInTransaction: RuleModule = {
     },
 }
 
-// -- DATA-5 (Rule 6) --------------------------------------------------------------------------------
+// -- contexts/code/be/persistence/entity.yaml ------------------------------------------------------
 
 /** Relation decorators whose `eager` option can grant the relation to every caller. */
 const RELATION_DECORATORS = /^(?:ManyToOne|OneToOne|OneToMany|ManyToMany)$/
@@ -359,7 +350,7 @@ export const noEagerRelation: RuleModule = {
     meta: {
         type: "problem",
         docs: {
-            description: "A relation decorator carries no `eager: true` (data-access.md DATA-5, Rule 6).",
+            description: "A relation decorator carries no `eager: true` (contexts/code/be/persistence/entity.yaml).",
         },
         schema: [],
         messages: {

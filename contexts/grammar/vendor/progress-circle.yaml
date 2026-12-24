@@ -1,0 +1,8 @@
+ask: What of HeroUI's ProgressCircle does every grammar keep?
+data:
+  component: ProgressCircle
+  keep:
+    - 'the semantics of the value'
+    - 'the label'
+  mayChange:
+    - 'paint'

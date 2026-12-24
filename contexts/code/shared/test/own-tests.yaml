@@ -1,0 +1,11 @@
+ask: Which tests does an author write and run?
+answer: >-
+  It writes or updates the spec of every changed back-end file that owes one (`code/be/test/unit-owed`), though the goal does not say so, and runs only the
+  specs that reach the changed files, at the app's per-file coverage. CI runs the whole unit suite.
+rows:
+  - { when: a fault is mended, then: "first the spec that shows it, seen red for exactly that cause; then the code, until it is green" }
+  - { when: "integration, e2e and contract suites", then: "only on request, locally (R12), never in CI, a hook or a release gate" }
+  - { when: a test would be skipped or weakened to pass, then: never (`code/shared/loosening/no-suppression`) }
+why: A scoped run keeps a task fast and deterministic; a red CI becomes its own scoped task.
+held: ["`staged-spec-presence`, `BE_UNIT_SPEC_NOT_STAGED`: R47"]
+see: [code/shared/loosening/no-suppression]

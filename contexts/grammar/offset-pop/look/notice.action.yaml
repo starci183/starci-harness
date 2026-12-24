@@ -1,0 +1,3 @@
+ask: How are the buttons of an `Alert` drawn?
+answer: As ordinary white keys, never tinted.
+see: [ui/structure/action/primary-count]

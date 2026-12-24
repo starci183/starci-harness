@@ -1,0 +1,16 @@
+ask: What does an error, not-found or loading file render?
+answer: One feature owner and no markup of its own.
+rows:
+  - { when: "`app/global-error.tsx` and every `error.tsx`", then: '`"use client"`, one `*ErrorPage` with `onRetry={props.reset}`' }
+  - { when: "every `loading.tsx`", then: "one `*LoadingPage` that draws that segment's page in skeleton mode, the only page-level loading view (`code/fe/status/region`)" }
+  - { when: "every `not-found.tsx`", then: "one `*NotFoundPage`" }
+  - { when: a `Suspense`, then: it always has a visible fallback }
+data: |
+  "use client"
+  type ErrorProps = { readonly reset: () => void }
+  /** Catches a render failure below the locale layout and offers to render the segment again. */
+  const ErrorBoundary = (props: ErrorProps) => <AppErrorPage onRetry={props.reset} />
+  export default ErrorBoundary
+why: Without a boundary a render error blanks the page; a boundary that writes its own markup is a second look of the same failure.
+held: ["no-null-suspense-fallback: R53", "`error-boundary-missing`: R53", "route-files-thin: R54", "route-slot-fixed-name: R91"]
+see: [code/fe/status/region, code/fe/ui/state-pages]

@@ -8,7 +8,6 @@
     "test:integration": "npm run typecheck:tests && cd be && jest --selectProjects integration",
     "test:e2e": "npm run typecheck:tests && cd be && jest --selectProjects e2e",
     "test:contract": "npm run typecheck:tests && cd be && jest --selectProjects contract",
-    "test:world": "starci app world up",
 {{supabaseScripts}}
     "contract:emit": "starci app emit"
   }

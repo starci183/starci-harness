@@ -11,6 +11,7 @@ import { slotOwnsSecrets } from './rules/secrets.mjs';
 import { specPlacementFindings } from './rules/spec-placement.mjs';
 import { APP_SCOPE } from './slots.mjs';
 import type { Resolver } from './slots.mjs';
+import { isLegacyWorkPath, LEGACY_WORK_CODE, LEGACY_WORK_DIR, legacyWorkFolderOf, legacyWorkMessage } from '../lib/legacy-work.mjs';
 import type { PlacedPath } from './slot-classify.mjs';
 import type { RuleParams, Slot } from './manifest-shape.mjs';
 
@@ -60,7 +61,6 @@ function sourceFormContext(file: string, resolver: Resolver, suffixes: string[],
   if (admitted?.allowed && admitted.entry?.includes('/') && path.posix.basename(admitted.entry) === base) return null;
   // A plain entry names its file by a variable only (`<x>.ts`, or `compose/<area>.ts` of an app slot): a kebab name is its form.
   if (admitted?.allowed && PLAIN_ENTRY.test(path.posix.basename(admitted.entry ?? '')) && KEBAB.test(base.slice(0, -'.ts'.length))) return null;
-  if (c.slot === 'be.persistence' && path.posix.basename(path.posix.dirname(file)) === 'migrations') return null;
   return { c, base, suffixes, bannedSuffixes };
 }
 
@@ -75,14 +75,14 @@ function sourceFormFinding(file: string, { c, base, suffixes, bannedSuffixes }: 
     return { code: 'BE_SOURCE_FORM', level: 'error', path: file, suffix: parts.at(-1), message: `${file}: the suffix .${parts.at(-1)}.ts belongs to ${(boundSuffixes.get(parts.at(-1) as string) as Slot).path} only; move the file there` };
   }
   if (parts.length < 2 || !parts.every((part) => KEBAB.test(part)) || !suffixes.includes(parts.at(-1) as string)) {
-    return { code: 'BE_SOURCE_FORM', level: 'error', path: file, message: `${file}: the name must be <kebab-name>.<suffix>.ts with a suffix from the closed list (${suffixes.join(', ')}), or index.ts, main.ts or a migration` };
+    return { code: 'BE_SOURCE_FORM', level: 'error', path: file, message: `${file}: the name must be <kebab-name>.<suffix>.ts with a suffix from the closed list (${suffixes.join(', ')}), or index.ts or main.ts` };
   }
   return null;
 }
 
 /**
  * BE_SOURCE_FORM (R89): every tracked src/ or apps/ TypeScript file of a back end is index.ts, main.ts, the one file a file
- * slot names by its path (the entity registry src/modules/platform/database/entities.ts), a migration of be.persistence, the matching <app>.env.ts explicitly admitted by its app slot, or <kebab-name>.<suffix>.ts with <suffix> in the closed vocabulary ruleParams.be.suffixes (a name such
+ * slot names by its path (the entity registry src/modules/platform/database/entities.ts), the matching <app>.env.ts explicitly admitted by its app slot, or <kebab-name>.<suffix>.ts with <suffix> in the closed vocabulary ruleParams.be.suffixes (a name such
  * as order.service.spec.ts keeps its inner words kebab-case). A suffix of ruleParams.be.bannedSuffixes anywhere in the
  * name is refused by name. Paths no slot owns are HFS_SLOT_UNDECLARED's, not this code's.
  */
@@ -114,8 +114,6 @@ function forbiddenPathFinding(file: string, c: PlacedPath, resolver: Resolver): 
 }
 
 function pathStatusFinding(file: string, resolver: Resolver): PathFinding | null {
-  const workFinding = starciworkFinding(file, resolver);
-  if (workFinding) return workFinding;
   const c = resolver.classifyPath(file);
   if (c.status === 'no-slot') {
     const nearestNote = c.nearest ? `; nearest slot ${c.nearest.slot} (${c.nearest.pattern}), matched ${c.nearest.matchedPrefix || '.'} then expected ${c.nearest.expectedNext ?? 'nothing'}` : '';
@@ -128,38 +126,20 @@ function pathStatusFinding(file: string, resolver: Resolver): PathFinding | null
   return null;
 }
 
-/** The Work boundary, read from app.starciwork's admission list, including paths a narrower slot owns. */
-export function starciworkFinding(file: string, resolver: Resolver, { dir = false }: { dir?: boolean } = {}): PathFinding | null {
-  if (!resolver.slot('app.starciwork')) return null;
-  const p = resolver.classifyPath(file).path;
-  if (!p.startsWith('.starciwork/')) return null;
-  // A directory is admitted when the slot admits any file below it (`brand/**`), the record it holds (`concepts/index.yaml`) or its
-  // README (`prompts/README.md` of `prompts/**/*.md`).
-  const admits = (probe: string): boolean => {
-    const admitted = allowsFile(resolver, probe);
-    return admitted?.slot === 'app.starciwork' && admitted.allowed;
-  };
-  if (dir ? admits(`${p}/.probe`) || admits(`${p}/index.yaml`) || admits(`${p}/README.md`) : admits(p)) return null;
-  return { code: 'HFS_STARCIWORK_FORBIDDEN', level: 'error', path: p, slot: 'app.starciwork', message: `${p}: .starciwork holds only workspace.yaml, master-plan.yaml, brand/, the concepts (concepts/README.md and concepts/<topic>.md; the records concepts/index.yaml and concepts/<name>/index.yaml of an app that still keeps them) and the app's own authoring prompts (prompts/**/*.md) (plus .gitignore); remove this path (per-feature Work documents are retired; full also admits shell/, _resources/ and _derived/)` };
-}
+/** The one finding of a repository that still has the retired Work folder (R212): `at` is the folder, its message the command that moves it. */
+export const legacyWorkFinding = (at: string = LEGACY_WORK_DIR): PathFinding => ({ code: LEGACY_WORK_CODE, level: 'error', path: at, message: legacyWorkMessage(at) });
 
-/** Local Work leftovers, including metadata ignored by an old .gitignore. */
-export function starciworkTreeFindings(repoRoot: string, resolver: Resolver, tracked: string[]): PathFinding[] {
-  if (!resolver.slot('app.starciwork')) return [];
-  let entries: fs.Dirent[] = [];
-  try { entries = fs.readdirSync(path.join(repoRoot, '.starciwork'), { withFileTypes: true }); } catch { /* Work is optional. */ }
-  const trackedSet = new Set(tracked);
-  return entries.flatMap(entry => {
-    const file = `.starciwork/${entry.name}`;
-    if (trackedSet.has(file)) return [];
-    const finding = starciworkFinding(file, resolver, { dir: entry.isDirectory() });
-    return finding ? [finding] : [];
-  });
+/** A local leftover of the retired folder no commit holds (evidence of an old run, a folder a checkout kept): the same one finding. */
+export function legacyWorkTreeFindings(repoRoot: string, tracked: readonly string[]): PathFinding[] {
+  if (tracked.some((file) => legacyWorkFolderOf(file) === LEGACY_WORK_DIR) || !fs.existsSync(path.join(repoRoot, LEGACY_WORK_DIR))) return [];
+  return [legacyWorkFinding()];
 }
 
 /** The findings of the slot manifest over `files` (repository-relative tracked paths) of a repository of `profile`. */
-export function pathFindings({ files, resolver, profile }: { files: string[]; resolver: Resolver; profile: string }): PathFinding[] {
-  const findings: PathFinding[] = [];
+export function pathFindings({ files: tracked, resolver, profile }: { files: string[]; resolver: Resolver; profile: string }): PathFinding[] {
+  // A retired Work folder is one finding, however many files it holds: its files are judged where the migration puts them.
+  const findings: PathFinding[] = [...new Set(tracked.map(legacyWorkFolderOf))].filter((at) => at !== null).map((at) => legacyWorkFinding(at));
+  const files = tracked.filter((file) => !isLegacyWorkPath(file));
   for (const file of files) {
     if (profile === 'fe' && isFeTestPath(file)) continue;   // a test path of a front end is FE_NO_TESTS's, the one finding of that file
     const finding = pathStatusFinding(file, resolver);

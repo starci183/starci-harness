@@ -1,0 +1,8 @@
+ask: What proves a change of the harness?
+rows:
+  - { when: "the CLI", then: "a `node:test` spec beside the code, `<file>.test.ts`. A change that touches processes or files is also run once, built, against a scratch repository with
+      `STARCI_LOCAL_ROOT` at a temporary folder: never in a real project or this checkout's `.runtime/`" }
+  - { when: "a package", then: "its own specs, `npm test` in its folder; a rule of a canon comes with the spec that holds it" }
+  - { when: "the Grammar", then: "its code, its stories and its contract, read in review; it keeps no specs and no shots" }
+held: ["SHAPE_FORBIDDEN: `never.grammar-tests` and `never.grammar-shots`", review]
+see: [update/rule/tests-to-run, update/grammar/prove-and-review]

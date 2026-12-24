@@ -1,0 +1,5 @@
+ask: What must the kernel allow for BuildKit?
+answer: >-
+  `user.max_user_namespaces`, `kernel.unprivileged_userns_clone` and on Ubuntu 24.04+ `kernel.apparmor_restrict_unprivileged_userns=0`; changing it is
+  a host security setting, so the step stops and names it.
+held: [review]

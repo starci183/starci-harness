@@ -1,0 +1,6 @@
+ask: What is checked before a pinned standard is applied?
+answer: >-
+  The pin is fetched into the harness cache (`pinRepository`); with `adapter/` it is installed from its lockfile in a scratch checkout and the drift
+  check run. A drifting or unreadable pin is refused `STACK_SEED_ADAPTER_DRIFT` (`STACK_SEED_ADAPTER_INSTALL`, `STACK_SEED_STANDARD_UNREADABLE`) and
+  nothing is seeded. A verified pin is recorded in the receipts, scope `standard`, once.
+held: [R434, STACK_SEED_ADAPTER_DRIFT]

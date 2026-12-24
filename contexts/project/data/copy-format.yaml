@@ -1,0 +1,6 @@
+ask: What does a copy repository hold?
+answer: >-
+  `manifest.json` (schema `starci/data-manifest`: sets with counts and digests, file index, shard widths, sealing recipients, no value),
+  `data/<store>/<set>/<shard>.json`, `blobs/<store>/<set>/<aa>/<id>[.<n>].bin`, `index/<store>/<set>.json`. In a backup each is a sops envelope
+  (`*.sops.json`, age); in a standard none. Set schemas are `blob` or `<format>/<set>`, no version suffixes; no app code, plaintext export or key.
+held: ['R400: HFS_DATA_COPY_INVALID', '@starci/seed/git']

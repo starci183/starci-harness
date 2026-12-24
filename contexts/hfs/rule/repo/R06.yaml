@@ -1,0 +1,9 @@
+ask: What does HFS_PLAINTEXT_SECRET require?
+answer: Secrets exist only as sealed `.starcistacks/<env>/<stack>/secrets/<slug>.enc` members, and the committed check cache holds codes, paths, positions and digests, never a message that could carry one.
+data:
+  code: "HFS_PLAINTEXT_SECRET"
+  failureCodes: ["HFS_PLAINTEXT_SECRET"]
+  enforcers:
+    - {kind: hfs, id: plaintext-secret, at: scripts/hfs/rules/secrets.mjs}
+    - {kind: hfs, id: plaintext-secret-staged, at: packages/hfs/managed/hygiene.mjs}
+  covers: repo/hfs-plaintext-secret

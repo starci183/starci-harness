@@ -1,0 +1,3 @@
+ask: How does the main pane of a `PaneGrid` stand beside its neighbours?
+answer: Flat on the one ground, as every pane; only the line between two panes tells them apart.
+see: [pane-grid.choose.frame]

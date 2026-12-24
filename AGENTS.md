@@ -1,86 +1,38 @@
 # StarCi harness bootstrap
 
-Before planning, reading source or running a verb, read [contexts/README.md](contexts/README.md) and follow its load order. It names
-what to read for your task, where state lives, how a project is found and the hard rules.
+This checkout, the **harness**, holds how StarCi work is done; what the work is about lies in the repository you were sent to. The prompt, that repository and this checkout are all you start from. Take these nine
+steps in order, for every task. Steps 2 to 6 write the five parts of your plan.
 
-This checkout is the runtime root: the `starci` CLI is `node cli/dist/main.js` after `npm ci` in `cli/`. Tracked policy and
-templates live in `ops/`, installation-private configuration and sealed envelopes live in `.config/` (git-ignored), and
-disposable runtime state lives in `.runtime/` (git-ignored), never in a product repository ([contexts/harness/state.md](contexts/harness/state.md)).
-When you delegate or change directory, pass this checkout's path and the project root on explicitly.
+1. **Read [contexts/index/main.md](contexts/index/main.md) whole.** It leads each job to its flow and each subject to its domain. It answers nothing itself.
+2. **`prompt`** ([the form of the whole plan](contexts/every-task/needs.yaml)): the words as they stand, and what they ask for. A plain question, or one command on this computer or the dev stack that changes no file, no data
+   and nothing a customer reaches, needs no plan: name in your answer the truth or the flow you went by.
+3. **`context`**: the business, the repository, the files, how it works today. Go round the repository, its `.starcistacks` and its code until it is clear
+   ([where, and when it is clear](contexts/every-task/base-context.yaml)).
+4. **`flows`**: cut the task into stages ([how](contexts/every-task/stage.yaml)) and list the files the first one changes, each with [the flow whose `paths` hold it](contexts/every-task/flow-of-file.yaml): go by the files, not
+   by the words of the prompt; often it is several flows. None fits: [flex](flows/flex.yaml). Something is wrong and nobody knows where it comes from: the first stage only finds out ([cause](flows/cause.yaml)). Files of a
+   repository change: one hook, by the `when` of `hooks/`; none do: no hook. **`small` has no flow**: what it needs of steps 5 to 9 stands in the hook.
+5. **`strict`**: settle the `guideline` of those flows, one line after the other. A line says what to know and in `where` the folder of `contexts/` that answers it, with a name in `<…>` for you to fill in
+   ([what each stands for](contexts/every-task/placeholder.yaml)). Open that folder's page of the index: `code/be/error` has `contexts/index/part/code/be/error.md`, a folder without a page of its own stands in
+   `contexts/index/part/<domain>.md`. Pick the questions there that touch your task, open their yaml files and read each to its last line, several in one call only when nothing of the output is cut; write the
+   row, and only then take the next line. `cli` is the command that does or checks that very thing.
+6. **`zone`**: what you decide yourself in this task, each thing with [what opened it](contexts/every-task/zone.yaml), the guide of `contexts/creative/` you make it by, and [the test](contexts/creative/made-up.yaml) that it is
+   created and not made up. That no rule speaks of it opens nothing.
+7. **Go round again**, for a rule brings a file, a file its flow and a flow its rules, until a round changes nothing in the plan. Then begin, with the `start` of the hook.
+8. **Do the flows** one after the other, in the order of their `after`: the last step of one is done before the first edit of the next, and a drawing is committed before the code of its screen. A result calls for
+   another flow, or you touch a file of one: steps 5 and 6 for it, before you go on.
+9. **End**: [close the plan](contexts/every-task/report.yaml), each row with its `kept`, but for acts of a later step, and nothing new in the change that no row opened; then the `end` of the hook, and last the report. The work failed or stops halfway:
+   the hook's `stopped`, and the report all the same.
 
-## Where the rules are
+- **Something missing? Look on, never guess**: for a rule the other domains, then a text search of `contexts/`; for the context `.starcistacks`, then the code. No place is left: a missing rule is a fault of the harness and the
+  report names it; what only the owner knows or can do is asked, all at once ([how](contexts/every-task/owner-question.yaml)).
+- **The prompt goes against a rule? Stop and ask** whether the rule stays or changes for every place ([how](contexts/every-task/rule-conflict.yaml)).
+- **The hard rules and what your role may do** hold all the time: [contexts/index/part/every-task.md](contexts/index/part/every-task.md).
+- **Commands** stand in `flows/` and `hooks/`, each at its place; `--help` says its flags, and the line of a refusal says what to do. None names one for your step? Change nothing with it.
+- **Another agent works for you?** Give it this checkout's path, the path of the repository and the paths of the rules, never their words.
 
-- Before adding anything to the harness, or removing or replacing something in it: [CONTRIBUTING.md](CONTRIBUTING.md) CONTRIB-21
-  (challenge the addition first; a removal migrates NIVO and Next and leaves nothing behind).
-- Whenever a new general, product-agnostic runtime concept arises (a transport/protocol adapter, NestJS runtime capability, or shared FE/BE primitive usable across apps): birth it directly in `packages/<name>` as `@starci/<name>`, never duplicated inside an app: [CONTRIBUTING.md](CONTRIBUTING.md) CONTRIB-22 and [contexts/authority/packages.md](contexts/authority/packages.md).
-- Look a rule up before you act, in English and in several phrasings, and after every context compaction:
-  [contexts/harness/rules.md](contexts/harness/rules.md) rule 7, as [contexts/README.md](contexts/README.md) "Looking a rule up" says.
-- Before changing anything in a repository, read its `.starcistacks/application-stacks.yaml` WHOLE (gates declared off with
-  their reasons, components, environments, ports, tunnel, secret members, backing services) and the `.starcistacks/<env>/<stack>/README.md`
-  of each unit the task touches; then its `.starciwork/concepts` (`concepts/README.md`, the `conventions` concept, then
-  the concept of every folder the task touches); only then its code. They hold its persistent shared context (terms, data model,
-  naming, business rules), and a task across repositories reads each one's. A task that contradicts a declaration stops and asks:
-  [contexts/harness/rules.md](contexts/harness/rules.md) rule 10. The harness itself holds no app's business: rule 9.
-- Every reply to the owner states what you believe after checking, grounded in the code, the data or the settled
-  decisions; no alternative directions, "later we could switch" asides or objections you do not hold; name the real cost
-  of what you recommend, and change a position only for a new argument or fact: [contexts/harness/rules.md](contexts/harness/rules.md) rule 11.
-- A question to the owner that has a shape (UI options, a flow, an architecture, a before/after, a comparison) is drawn: in
-  Claude `show_widget` or an Artifact, in Codex or ChatGPT an attached image or small HTML page; options side by side, the
-  recommended one marked, then one short question. A plain yes/no or a credential step needs none:
-  [contexts/harness/rules.md](contexts/harness/rules.md) rule 12.
-- What your role may edit, commit, merge and push: [contexts/authority/README.md](contexts/authority/README.md); a branch:
-  [contexts/authority/branch.md](contexts/authority/branch.md); a package edit and its local build:
-  [contexts/authority/packages.md](contexts/authority/packages.md); removing a worktree: [contexts/authority/README.md](contexts/authority/README.md) "Worktrees".
-- Integration and e2e suites run on request only (a `starci` verb or npm script the person invokes, `npm run test:e2e`), never in CI, a
-  hook or a default gate row: an agent proves a change by the typecheck and the gates its contract declares, and runs a suite only
-  when asked: [contexts/project/cicd.md](contexts/project/cicd.md) "Triggers and what runs" (R12).
-- Run `starci app check` (`--env local`, the default) while you work; it is the one check command. The pre-push hook, CI and the release
-  (`starci app check --release`, reusing the trusted cache) run `--env prod`
-  ([contexts/project/check-cache.md](contexts/project/check-cache.md) "The operating procedure").
-- An app's branches, `main` and `dev`: [contexts/project/branches.md](contexts/project/branches.md) PROJECT-BRANCH-1; the `dev` branch profile: [contexts/project/lint.md](contexts/project/lint.md) PROJECT-LINT-2.
-- The host environment (Windows shims, Devin's `ACP_BACKEND`, `robocopy`, PowerShell encodings):
-  [contexts/harness/host.md](contexts/harness/host.md).
+**Words.** A truth is one yaml file of `contexts/`; inside `contexts/` a truth is named without that folder and without `.yaml`, as `every-task/stage`. A lane is one change on a branch `lane/<lane>` in a worktree of its
+own; `<lanes>` is the folder where all of them lie ([where](contexts/lane/worktree/lanes-folder.yaml)). The dev checkout is the folder the running dev stack of an app is built from; a unit is `<env>/<stack>`
+in `.starcistacks/`. The owner is the person whose repositories these are; the coordinator is the chat session the owner talks to.
 
-## Skills: procedures that need the harness and ops
-
-The default skill is `/starci`. A procedure that needs the harness together with ops (installing or repairing a VPS, the remote BuildKit and
-its build keys, the GitHub runners, the harness release train, an app release and its deploy) lives in a skill of its own under
-[skills/](skills/); an agent follows that skill and never improvises its steps (owner 2026-12-12: "quy trình cần harness + ops thì ghi skills").
-A procedure that has no skill yet is written as one, in a lane, before it is run.
-
-| skill | for | where |
-|---|---|---|
-| `/starci` (default) | all coding work: lanes, gates, land, `app check` | [skills/starci](skills/starci/SKILL.md) |
-| `/design` | drawing a canvas or a design board, published as an Artifact | [skills/design](skills/design/SKILL.md), which runs [skills/claude-design](skills/claude-design/SKILL.md) |
-| `/install-vps <id>` | installing or repairing a VPS from its file `.config/vps/<id>.yaml` (Traefik, monitoring, BuildKit and build keys, runners): the agent reads the file and `starci vps scan <id>` and calls the `starci vps` primitives (`vps bootstrap`, `vps install <component>`, `vps swarm init`, `host up --host`), each a dry run, then `--execute` with the owner's yes, and ends with `vps verify <id>` green ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file") | [skills/install-vps](skills/install-vps/SKILL.md) |
-| `/release` | release an app from a fixed commit or follow the harness release train | [skills/release](skills/release/SKILL.md) |
-| `/deploy` | deploy one unit and verify its workloads, migrations and domains | [skills/deploy](skills/deploy/SKILL.md) |
-
-`starci vps` is the only way to run anything on a server: a primitive when one exists, otherwise `starci vps exec <id> --script <file>`
-(the sealed login, logged); never raw ssh and never an ad-hoc script outside the harness. On the local host, prefer the host CLI
-primitives first ([contexts/harness/host.md](contexts/harness/host.md#host-operations-facts-to-primitives)), and use
-`starci os exec --script <file>` (dry run first, `--execute` with owner OK, audited in `.runtime/os-exec.log`) when no primitive fits.
-A custom script that repeats becomes a primitive in a lane ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file").
-
-## Misc work: read misc/ first
-
-Work that is not code and not the harness (filming, cutting and voicing a demo video, a recording, a pitch asset) has its
-know-how in [misc/](misc/README.md), a folder beside `contexts/`. Before doing such a job, read the file its row names:
-
-- Film, record, cut, zoom or voice a product demo (screen clips of an app, mocked "before" scenes, the phone scenes, the
-  automatic camera, the voice-over): [misc/film.md](misc/film.md) — the tech stack and the rules of a shoot.
-
-## Dev and prod: two flows that never wait for each other
-
-Dev is the fast path and comes first; prod is the slow, careful path and may run later. Neither waits for the other and neither moves the
-other's checkout ([contexts/project/cicd.md](contexts/project/cicd.md) "Dev and prod").
-
-- **Dev.** A lane lands itself: `starci lane gate --push --land` gates the lane, then under the repository's dev lock squashes it into one
-  commit on `dev` and pushes it ([contexts/project/branches.md](contexts/project/branches.md) PROJECT-BRANCH-2). The app's dev checkout syncs by
-  its debounced runner and runs built artifacts, never a watcher; it is the one web and the one api of the app, and a lane looks at it, never starts its own
-  ([contexts/authority/lanes.md](contexts/authority/lanes.md) "Gate and land", "Shots and looks"). A harness change reaches apps through the local registry at once.
-- **Hotfix.** A small coordinator-only fix (the limits of `ops/hotfix.yaml`) goes straight to `dev` with `starci hotfix land` and no lane
-  ([contexts/authority/lanes.md](contexts/authority/lanes.md) "Hotfix").
-- **Prod.** A release is cut from one fixed sha on `main` with the full checks, npm pins, docker images, staging, the tag and CI
-  ([contexts/project/cicd.md](contexts/project/cicd.md)).
-- **The harness repository** has `dev` and `main` too ([contexts/project/branches.md](contexts/project/branches.md) PROJECT-BRANCH-3).
+`starci` is `node <this checkout>/cli/dist/main.js`, after `npm ci` in `cli/`; the lane of an app uses the one its own install brought. `.config/` (private settings) and `.runtime/` (state) lie in this checkout, are
+ignored by git and never go into a product repository.

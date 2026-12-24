@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
 import { z } from "zod"
-import { defaultContractFile, entriesFor, judgePart, loadDnaContract } from "../quality/dna.js"
+import { defaultKnowledge, entriesFor, judgePart, loadDnaContract } from "../quality/dna.js"
 import type { DnaBreak, DnaEntry, DnaVariant } from "../quality/dna.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
@@ -14,7 +14,7 @@ import { trimEndChars } from "../../shared/trim.js"
 import { inOrder } from "../../shared/sequential.js"
 
 /*
- * `starci dna check`: the measured laws of contexts/grammars/contract.yaml, judged on rendered pages in one headless browser. A
+ * `starci check dna`: the measured laws of contexts/grammar/law/, judged on rendered pages in one headless browser. A
  * built Storybook is opened story by story in each family and theme; a url or a folder is opened by its routes. The laws that need
  * a context of their own (a coarse pointer, forced colours) or an act on the page (hover, press, a key) are not run here: the render
  * proof of packages/grammar (Playwright over the stories) owns pixels, and the lint gates own `source` laws.
@@ -54,6 +54,8 @@ export interface LawRow {
     readonly status: "green" | "red" | "not-exercised" | "known" | "not-run"
     readonly followUp: string | null
     readonly law: string
+    /** The truth that says why the law stands and how it is mended. */
+    readonly owner: string
     readonly evaluated: number
     readonly broken: number
     readonly pages: number
@@ -67,6 +69,8 @@ interface Row {
     readonly family: string
     readonly followUp: string | null
     readonly law: string
+    /** The truth that says why the law stands and how it is mended. */
+    readonly owner: string
     status: LawRow["status"]
     evaluated: number
     broken: number
@@ -121,7 +125,7 @@ const pagesOf = async (cwd: string, flags: { target: string | undefined; storybo
     return { pages: start.map((route) => ({ label: route, url: `${site.url}/${route.replace(/^\/+/, "")}`, story: false })), site }
 }
 
-/** The data of a dna check. */
+/** The data of `check dna`. */
 export interface DnaCheckData {
     readonly contract: string
     readonly widths: readonly number[]
@@ -137,7 +141,7 @@ const lawEntry = (row: LawRow, family: string): string[] => {
     const lines: string[] = []
     const followUpSuffix = row.followUp === null ? "" : ` follow-up ${row.followUp}`
     const statusText = row.status === "not-exercised" ? "not exercised" : `${String(row.broken)} element(s) on ${String(row.pages)} page(s)`
-    lines.push(`${row.status === "known" ? "known" : "red"} ${row.id} [${family}]${followUpSuffix} ${statusText}: ${row.law}`)
+    lines.push(`${row.status === "known" ? "known" : "red"} ${row.id} [${family}]${followUpSuffix} ${statusText}: ${row.law} (why, and how to mend it: ${row.owner})`)
     if (row.status === "red") for (const example of row.examples.slice(0, SHOWN_EXAMPLES)) lines.push(`    ${example.page}: ${example.path}`, `      ${example.breaks[0]?.metric ?? ""} measured ${example.breaks[0]?.measured ?? ""}, wants ${example.breaks[0]?.want ?? ""}`)
     return lines
 }
@@ -190,7 +194,7 @@ const planOf = (contract: ReturnType<typeof loadDnaContract>, rows: Map<string, 
             for (const variant of entry.variants) {
                 const key = `${family}|${entry.id}`
                 if (!rows.has(key)) {
-                    const row = { id: entry.id, family, status: "not-run" as LawRow["status"], followUp: entry.followUp, law: entry.law, evaluated: 0, broken: 0, pages: 0, notes: isStatic ? [] : ["not run here: a source, contextual or acting law"], examplesMutable: [], pageSet: new Set<string>() }
+                    const row = { id: entry.id, family, status: "not-run" as LawRow["status"], followUp: entry.followUp, law: entry.law, owner: entry.owner, evaluated: 0, broken: 0, pages: 0, notes: isStatic ? [] : ["not run here: a source, contextual or acting law"], examplesMutable: [], pageSet: new Set<string>() }
                     rows.set(key, row)
                 }
                 if (variant.kind === "source" || isDynamic(variant) || hasContext(variant)) continue
@@ -202,12 +206,12 @@ const planOf = (contract: ReturnType<typeof loadDnaContract>, rows: Map<string, 
     return plan
 }
 
-export const dnaCheckVerb = defineVerb({
-    path: ["dna", "check"],
+export const checkDnaVerb = defineVerb({
+    path: ["check", "dna"],
     summary: "measure rendered UI (a built Storybook, a url with --routes, a static folder or html file) against the static DNA laws of the Grammar contract in both families, light and dark, at 1920 and 390 and, for a law that names `context.widths` (the phone laws), at 320, 360 and 390; red per law id with element path and measured vs wanted",
     effect: "local-write",
     roles: EVERYONE,
-    schema: "starci/dna-check",
+    schema: "starci/check-dna",
     flags: {
         target: { kind: "string", positional: true, summary: "a url, a built Storybook folder, a static folder or one html file" },
         storybook: { kind: "string", summary: "a built Storybook folder: every story is opened" },
@@ -215,15 +219,15 @@ export const dnaCheckVerb = defineVerb({
         routes: { kind: "string", summary: "comma-separated routes under the url or folder (default /)" },
         stories: { kind: "string", summary: "only the Storybook stories whose id contains this text" },
         shard: { kind: "string", summary: "i/n: only every n-th Storybook story from the i-th, so a long run splits over several browsers (the --out reports of the shards add up)" },
-        contract: { kind: "string", summary: "the grammar contract (default contexts/grammars/contract.yaml of the harness)" },
+        contract: { kind: "string", summary: "the contexts folder whose grammar/law/ is measured (default the harness's own)" },
         widths: { kind: "string", summary: `comma-separated widths in px (default ${DEFAULT_WIDTHS.join(",")})` },
         browser: { kind: "string", summary: "the Chromium binary (default STARCI_BROWSER, else the installed Chrome, Edge or Chromium)" },
         timeout: { kind: "string", summary: "seconds a page may take to render its Grammar root (default 8)" },
         out: { kind: "string", summary: "a file to write the whole report to as json" },
     },
     run: async (context, flags) => {
-        const contract = loadDnaContract(flags.contract === undefined ? defaultContractFile() : resolve(context.cwd, flags.contract))
-        if (contract.entries.length === 0) throw new Refusal("DNA_NO_LAWS", `${contract.file} declares no measured mustKeep entry`)
+        const contract = loadDnaContract(flags.contract === undefined ? defaultKnowledge() : resolve(context.cwd, flags.contract))
+        if (contract.entries.length === 0) throw new Refusal("DNA_NO_LAWS", `${contract.file} holds no measured law`)
         const waitMs = Math.round(Number(flags.timeout ?? "8") * 1000)
         if (!Number.isFinite(waitMs) || waitMs < 0) throw new UsageError(`--timeout takes seconds, not ${flags.timeout ?? ""}`)
         const widths = numbersOf(flags.widths)

@@ -1,0 +1,9 @@
+ask: How often is a job tried, and how long does it wait between?
+answer: As its ladder says. A ladder is declared once for a class of flow in `job-ladders.policy.ts` of `platform/jobs`, never in a job or a flow; the
+  numbers are the app's, and the broker's own attempt count is a ceiling above every ladder.
+rows:
+  - { when: nobody waits for it, then: "`background`: seconds, such as 5, 10 and 20" }
+  - { when: a person waits for it, then: "`waited`: minutes, such as 1, 2, 4 and 8" }
+why: A change of the numbers is one edit.
+held: [ review ]
+see: [ code/be/jobs/dead-letter ]

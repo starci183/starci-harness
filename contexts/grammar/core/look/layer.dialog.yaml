@@ -1,0 +1,3 @@
+ask: What does a `Dialog` look like?
+answer: A white panel at an open inset, its body words muted, with no line between head, body and foot.
+see: [dialog-drawer.choose.role]

@@ -1,0 +1,18 @@
+ask: What does the Grammar keep and change of HeroUI's ScrollShadow?
+data:
+  component: ScrollShadow
+  keep:
+    - 'the orientation'
+    - 'the fade at the edge'
+  wrappers:
+    - file: core/frame/VerticalScrollRegion/index.tsx
+      wraps: [ ScrollShadow ]
+      overrides:
+        - kind: slot
+          target: ".scroll-shadow"
+          reason: "contained scroll region fills its parent pane without clipping sticky headers"
+        - kind: slot
+          target: ".scroll-shadow--vertical"
+          status: proposed
+          reason: "a contained scroll region fills its parent's block size, so the parent owns the height cap and one owner scrolls each axis"
+    - { file: core/HorizontalScrollFrame.tsx, wraps: [ ScrollShadow ] }

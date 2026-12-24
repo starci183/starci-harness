@@ -1,0 +1,4 @@
+ask: In which order does a component take what it shows?
+answer: A typed field first, then a named slot, and `children` only on a frame.
+held: [types NoChildren and LabelChild, starci-grammar/tier-props]
+see: [grammar/rule/change/tier.content]

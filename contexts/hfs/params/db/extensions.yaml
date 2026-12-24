@@ -1,0 +1,3 @@
+ask: Which extensions parameters do the db rules read?
+data:
+  extensions: [pgcrypto, pg_trgm, vector, uuid-ossp, unaccent, btree_gist, pgmq]

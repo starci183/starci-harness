@@ -1,0 +1,4 @@
+ask: What is a stage of a funnel?
+answer: 'A step in the order of the process, never sorted. A count that leaves sideways (lost, cancelled) is none: it is the `lost` bucket, its split in `note`. `stepLabel`
+  writes the words of a step, and `layout="steps"` is the funnel in one row.'
+held: [types]

@@ -1,0 +1,7 @@
+ask: What does the gallery app show?
+answer: >-
+  A tree of screens with a status dot (matches, built but differs, stale, drawn not coded, from `design.json`, else from the frames and shots there
+  are), a count in the top bar, and per screen three views at 1440 or 390: the drawing, the comparison (side by side, slider, onion skin,
+  difference) and the real shot; a view missing its side is disabled with the reason. A phone shows one pane, the states as chips, the explanation
+  and a flow map. It also reads `gallery/flows.json` and the design canvas (`.starcistacks/canvas`, an option).
+paths: ["<app>/gallery/**"]

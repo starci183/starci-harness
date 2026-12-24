@@ -1,0 +1,7 @@
+ask: Which name carries the typeface?
+answer: >-
+  `--font-sans` alone, which the Grammar reads. No component, page or stylesheet names a family, and no CSS sets the variable again; a demo that
+  draws another company's product keeps that product's face, and a Grammar `<Fragment reason>` region with its `*.fragment.css` keeps its own. Which face is the brand's choice: Core's theme is drawn for Inter, and an app that
+  wants the system face says so in the font module or its brand sheet.
+held: [starci-fe/no-raw-font, "starci/token-only"]
+paths: ["<app>/fe/**"]

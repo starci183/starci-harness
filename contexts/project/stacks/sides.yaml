@@ -1,0 +1,5 @@
+ask: What must sides say?
+answer: >-
+  What `hfs.json` declares, under the plain-words comment the scaffold writes. No component, deploy image or local process runs an app of a side the
+  project lacks (no web component without fe, no api without be). A manifest without the field is warned `STACKS_SIDES_UNDECLARED`.
+held: ['R399: STACKS_SIDES_DRIFT, STACKS_COMPONENT_SIDE']

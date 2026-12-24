@@ -1,0 +1,7 @@
+ask: What does each kind of `Button` look like?
+rows:
+  - { when: "`primary`", then: a solid `--accent` pill }
+  - { when: "`border`", then: "a quiet grey pill, `--default`, with no edge" }
+  - { when: "`danger`", then: a solid `--danger` pill }
+  - { when: "`link`", then: words alone }
+see: [button.choose.variant]

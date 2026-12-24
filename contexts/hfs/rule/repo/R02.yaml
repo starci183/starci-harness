@@ -1,0 +1,11 @@
+ask: What does HFS_SLOT_REQUIRED_MISSING require?
+answer: Every slot holds its required files, and the root README keeps its standard shape.
+data:
+  code: "HFS_SLOT_REQUIRED_MISSING"
+  failureCodes: ["HFS_SLOT_REQUIRED_MISSING", "HFS_MIN_INSTANCES", "HFS_REQUIRED_FILE_MISSING", "HFS_ROOT_ENTRY_MISSING", "HFS_APPS_REQUIRED", "HFS_APP_LAYOUT_INVALID", "HFS_README_INVALID"]
+  enforcers:
+    - {kind: hfs, id: slot-required-missing, at: scripts/hfs/check.mjs}
+    - {kind: machine, id: required-files, at: scripts/hfs/architecture/required-files.mjs}
+    - {kind: machine, id: repository-tree-required, at: scripts/hfs/architecture/hfs.mjs}
+    - {kind: runtime, id: runtime-required, at: scripts/hfs/runtime-check.mjs}
+  covers: repo/hfs-slot-required-missing

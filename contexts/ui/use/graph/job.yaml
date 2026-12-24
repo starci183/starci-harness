@@ -1,0 +1,5 @@
+ask: When does an app draw a graph?
+answer: Only when the reader must see a structure of steps, relations or clusters. It is the core's `@starci/grammar/core/ext/graph`, a component of the Grammar,
+  so it needs no `Fragment` and stands inside the app's `GrammarRoot`.
+held: [review]
+see: [ui/pick/measure/graph.choose.map, ui/pick/measure/diagram.choose.renderer, grammar/rule/ext/ext.when]

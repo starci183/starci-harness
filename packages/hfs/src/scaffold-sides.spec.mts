@@ -1,5 +1,5 @@
 // proves: HFS_SIDE_FOLDER_MISSING
-// `starci app scaffold <name> --without <side[,side]> [--contract rest]` (PROJECT-1): a project declares any non-empty set of be, fe and packages, and the
+// `starci app scaffold <name> --without <side[,side]> [--contract rest]` (contexts/project/shape/start-without-side.yaml): a project declares any non-empty set of be, fe and packages, and the
 // scaffold writes only the declared sides, with the stack declaration's `sides` field and its plain-words line. The be+packages rest project passes its
 // own check on everything but what needs an installed tree; its sign-in and health doors carry their OpenAPI shape, so R396 holds.
 import { test } from 'node:test';
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
 import { ScaffoldError } from '../scaffold/service.mjs';

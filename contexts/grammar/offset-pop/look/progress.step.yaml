@@ -1,0 +1,7 @@
+ask: How does the mark of a step show its state?
+answer: A flow of stops is a `Journey`; the round markers a `Wizard` still draws wear the ink ring.
+rows:
+  - { when: done, then: solid mint }
+  - { when: current, then: solid pink }
+  - { when: ahead, then: dashed }
+see: [wizard.choose.role, grammar/offset-pop/part/journey.state]

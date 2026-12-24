@@ -1,7 +1,7 @@
 // prepare.mts - `starci app stack prepare`: its dry run is the read-only check of the Swarm manager (doctorHost), --execute adds the missing external
 // volumes and the ONE-TIME, owner-approved `docker swarm init`. Every docker call runs ON the manager through the ssh runner (remote.mts), so the
 // same code serves CI and the owner's machine. Lines are `ok    text` / `FAIL  text`; a failing check makes the result not ok but all checks run.
-// An environment that declares `deploy.renamedFrom` (PROJECT-STACKS-18) is checked on both sides: each new volume of the map and the old volume it is copied
+// An environment that declares `deploy.renamedFrom` (contexts/project/data/rename-declaration.yaml) is checked on both sides: each new volume of the map and the old volume it is copied
 // from, the old stack's services and how many still run, and the old releases base with its last accepted release (the rollback target of the adoption).
 import fs from 'node:fs';
 import type { DeployConfig } from './config.mjs';

@@ -1,4 +1,4 @@
-// What a built gallery gives to whoever opens its address (PROJECT-GALLERY-1 item 4): the pictures and their names, nothing else. Everything the owner reads beside a picture
+// What a built gallery gives to whoever opens its address (contexts/media/gallery/built-or-live.yaml): the pictures and their names, nothing else. Everything the owner reads beside a picture
 // (routes, source files, samples, reviews, the options weighed, the design canvas) stays on the machine that has the repository.
 import type { Loaded, LoadedShapes } from "./load.ts"
 import type { Model, Screen } from "./model.ts"

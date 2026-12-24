@@ -1,0 +1,5 @@
+ask: Where are one server's choices for a shared service?
+answer: >-
+  In its gitignored `.config/vps/servers/<id>.yaml`: `services: {embeddings: {components: {...}, model: <variant>}}`. A component turned off is
+  removed by `docker stack deploy --prune`; configs and the key's secret are named by a hash of their content, so a rollback finds the old one.
+held: ['cli/src/core/infra/services.ts']

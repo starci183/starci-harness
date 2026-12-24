@@ -1,0 +1,6 @@
+ask: "When does the frame of a ScrollStage stick while the page scrolls?"
+answer: "With motion allowed the frame of a ScrollStage sticks."
+data:
+  role: motion
+  measure: { kind: style, select: '[data-component="ScrollStage"] > .starci-core-scroll-stage-frame', metric: position, op: "=", value: sticky }
+  owner: grammar/rule/motion/motion.pieces

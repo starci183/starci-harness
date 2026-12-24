@@ -1,6 +1,6 @@
 "use client"
 
-import { TablerArrowDown } from "../../leaf/Icon/tabler.js"
+import { HeroArrowDown } from "../../leaf/Icon/heroicons.js"
 import type { CSSProperties, ReactNode } from "react"
 import { Icon } from "../../leaf/Icon/index.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
@@ -120,7 +120,6 @@ export const FunnelChart = ({ label, stages, empty, format = String, isLoading: 
         <div
             data-tier="composite"
             data-component="FunnelChart"
-            data-contract="GAP-1 STATE-8"
             className="starci-core-funnel-chart"
             data-layout={layout}
             {...(quiet ? { "data-grammar-quiet": "true" } : {})}
@@ -153,7 +152,7 @@ export const FunnelChart = ({ label, stages, empty, format = String, isLoading: 
                                             <Skeleton shape="text" />
                                         ) : (
                                             <>
-                                                <span className="starci-core-funnel-step-mark" aria-hidden="true"><Icon source={TablerArrowDown} usage="text" /></span>
+                                                <span className="starci-core-funnel-step-mark" aria-hidden="true"><Icon source={HeroArrowDown} usage="text" /></span>
                                                 {stage.stepLabel ?? rateOf(previous, count)}
                                             </>
                                         )}

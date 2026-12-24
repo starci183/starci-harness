@@ -1,0 +1,4 @@
+ask: What draws a graph whose nodes the app places itself?
+answer: '`PlacedGraph`, which owns the canvas and the camera, with no import of xyflow: `nodes` with their position, size and `render`, `edges` with their `render`
+  and `renderLabel`, `onCamera`, `height`. Its `reader` says the graph in the app''s words, one item for each node and road, never one joined string.'
+held: [types]

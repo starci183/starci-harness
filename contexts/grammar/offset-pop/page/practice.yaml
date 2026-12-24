@@ -1,0 +1,18 @@
+ask: What does a question screen hold?
+data:
+  title: Practice
+  job: answer one question
+  screen: job
+  pictures:
+    - { says: asked, 390: practice.390.webp, 1440: practice.1440.webp }
+    - { says: right, 390: practice-right.390.webp, 1440: practice-right.1440.webp }
+    - { says: wrong, 390: practice-wrong.390.webp, 1440: practice-wrong.1440.webp }
+  code: [packages/grammar/src/stories/pages/offset-pop/practice.tsx]
+  regions:
+    - { region: the pawn and the count, place: "`Job` progress", why: "how much is left, in one glance" }
+    - { region: "what is said, the answers", place: "`open`", why: "a person asks, the reader answers; keys as wide as the column" }
+    - region: check, then the verdict
+      place: "`Job` foot"
+      why: >-
+        one place under the thumb for both; before a choice the button says what is missing. It stays pink, right or wrong: going on is the same command, the ground and its
+        edge say the verdict

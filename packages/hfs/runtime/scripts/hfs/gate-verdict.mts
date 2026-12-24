@@ -1,6 +1,6 @@
 // gate-verdict.mts - the verdict of `starci app check` and of every gate it runs: green only with zero error findings.
 // A finding the branch profile reports (`report: true`) is listed and recorded but is not passed in here, so it never counts
-// (contexts/project/lint.md PROJECT-LINT-2). Typecheck, build and the tests are not judged here.
+// (contexts/lane/lint/branch-profile.yaml). Typecheck, build and the tests are not judged here.
 
 /** The gate's verdict over a run's error findings: `pass` is true with no error finding; `line` says which, for the report (null when green with nothing to say). */
 export interface GateVerdict { pass: boolean; count: number; line: string | null }

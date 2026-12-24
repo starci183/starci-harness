@@ -1,5 +1,5 @@
 /**
- * The mechanically recognisable buffering surfaces of BE-TRANSPORT-1. Browser uploads use storage grants; the API
+ * The mechanically recognisable buffering surfaces of contexts/code/be/transport/upload.yaml. Browser uploads use storage grants; the API
  * exchanges metadata. An actual byte-stream route remains a separate transport case, so `StreamableFile` stays legal.
  * This rule does not prove a storage policy's principal, key, expiry or byte bound; the integration's behavior specs do.
  */
@@ -74,7 +74,7 @@ export const noBufferedUpload: RuleModule = {
         docs: { description: "Browser file uploads use presigned storage grants, without Nest/Multer or GraphQL multipart buffering in the API." },
         schema: [],
         messages: {
-            buffered: "[BE_UPLOAD_BUFFERED] `{{name}}` accepts multipart files in the API. Return an authenticated, short-lived presigned PUT scoped to the principal and exact object key, signed for the exact content type and length, verify the stored object with a head call after the upload, and send the file directly to storage. An actual streaming REST route needs its own BE-TRANSPORT-1 evidence.",
+            buffered: "[BE_UPLOAD_BUFFERED] `{{name}}` accepts multipart files in the API. Return an authenticated, short-lived presigned PUT scoped to the principal and exact object key, signed for the exact content type and length, verify the stored object with a head call after the upload, and send the file directly to storage. An actual streaming REST route needs its own contexts/code/be/transport/rest-reason.yaml evidence.",
         },
     },
     create(context) {

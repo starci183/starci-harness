@@ -1,0 +1,19 @@
+ask: What does slot app.starcistacks hold?
+data:
+  order: 580
+  profiles: [app]
+  # The stack declarations and the sealed custody of the app, at the app root beside be/ and fe/ (never under a side), and the product's Work beside them: the Master Plan
+  # here, the brand, the concepts and the writing rules each in a slot of its own (`project/work/tree`).
+  path: ".starcistacks/"
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  # An app declares its units <env>/<stack> (a docker-swarm prod/<stack>, a k3s unit whose infra tree is <env>/<stack>/infra/k3s/: `release/target/choose`), app runtime config, sealed custody and the seed levels.
+  # The db service supplies the database; schedules are BullMQ job schedulers of platform/queue; production has no Compose or host cron.
+  requires: [application-stacks.yaml]
+  # Two axes (`project/stacks/layout`): <env> is one of dev, staging, prod; <stack> is what runs. A planned stack is a folder holding only .gitkeep.
+  # master-plan.yaml (3.42.0): the project's Master Plan, nine layers of decisions, reasons and rules (R449).
+  allows: [application-stacks.yaml, master-plan.yaml, "images/<name>/**", "<env>/<stack>/.gitkeep", "<env>/<stack>/README.md", "<env>/<stack>/environment.json", "<env>/<stack>/infra/{compose,swarm,k3s}/**", "<env>/<stack>/infra/metadata.json", "<env>/<stack>/runtime/{config,env}/**", "<env>/<stack>/runtime/env/KEYS.md", "<env>/<stack>/secrets/<slug>.{enc.yaml,enc}", "<env>/<stack>/secrets/.gitkeep", "seeds/seeds.yaml", "seeds/{sql,data,files}/**", "<env>/<stack>/seeds/seeds.yaml", "<env>/<stack>/seeds/{sql,data,files}/**"]
+  forbids: ["<env>/<stack>/runtime/files/**", "**/*.enc outside <env>/<stack>/secrets/", "<env>/{infra,runtime,secrets,seeds,README.md,environment.json} and any other <name>/ (the one-level layout)", DESIGN.md, deployment.json, "k8s/ at root", evidence/, logs/, reports/, captures/, runs/, "kernel-*/", "*.sqlite*"]
+  rules: [HFS_STACKS_SHAPE, HFS_STACKS_IN_SIDE, HFS_PLAINTEXT_SECRET, HFS_IDENTITY_CUSTODY, HFS_SEEDS_SHAPE, HFS_SEED_PII, HFS_AGENT_DATA_TRACKED, HFS_MASTER_PLAN_INVALID, HFS_MASTER_PLAN_MISSING]

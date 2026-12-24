@@ -193,7 +193,7 @@ test('HFS_COVERAGE_BELOW: summary-only reports require each record to prove the 
   assert.match(fileFindings(below, LOGIC)[0]!.message, /is below the per-file floor of 50%/, '49.99995% is below 50, never rounded up to it');
 });
 
-test('HFS_COVERAGE_BELOW: a tier is judged over its files as a whole, against the bar of the tier the app declares (owner 2026-11-25)', (t) => {
+test('HFS_COVERAGE_BELOW: a tier is judged over its files as a whole, against the bar of the tier the app declares', (t) => {
   // orders at 70% lines: above the per-file floor (50), below tier A (85) and the default tier B (75), above tier C (60).
   const lcov = spread(LOGIC, 7, 10);
   const undeclared = coverageBelowReport(fixture(t, lcov));

@@ -1,0 +1,5 @@
+ask: How does a project ship its web app as an installable program?
+answer: >-
+  As a Tauri v2 shell (macOS, Windows, Linux) that opens the deployed web app in a native window: the Next app in `fe/` is the program and
+  `desktop/` installs it, registers its deep links and updates it. A mobile target joins the same declaration later.
+why: The product stays one codebase.

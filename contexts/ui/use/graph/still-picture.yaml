@@ -1,0 +1,3 @@
+ask: How does a film or a card show a graph?
+answer: With `interactive={false}`; `floorZoom` keeps it readable while it follows `focusId`, or the running step.
+held: [types]

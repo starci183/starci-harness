@@ -1,0 +1,8 @@
+ask: Which tone does a count on a navigation item take?
+answer: The first row that applies.
+rows:
+- {row: work, when: work waiting on this person who must act, then: '`badgeTone: "danger"`, or `"warning"` when due and not late'}
+- {row: news, when: an outcome or new material that is good or just new, then: '`badgeTone: "success"` or `"accent"`'}
+- {row: info, when: only to know, then: 'nothing: `neutral`'}
+held: [review]
+see: [ui/structure/accent/status-colour, grammar/rule/paint/tone.by-ground]

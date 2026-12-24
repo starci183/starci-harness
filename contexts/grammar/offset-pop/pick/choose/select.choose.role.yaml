@@ -1,0 +1,19 @@
+rows:
+  - row: words
+    use: RadioGroup
+    how: "keys in sight under their label: up to four short names, up to three among other values on a settings page, and for a screen's only question as many as it holds. A product's key carries its `logo`"
+    not: { PickRow: "it hides behind a press what has room in sight", Tabs: "it changes what is shown; in this family it holds no value, not even in a settings row" }
+    why: at the end of a row two keys would be as tall as two rows
+    story: offset-pop-checkbar--states
+  - row: combo
+    use: SearchField
+    how: "over a `Section kind=\"list\"` on a screen of its own"
+    not: { PickRow: "a sheet of keys cannot be searched" }
+    story: forms--search-field
+    check: "type: `ComboBox` is `NotInOffsetPop`"
+  - row: select
+    use: PickRow
+    how: "from five names on; among other values on a settings page from four on, or when the names are nearly sentences; never for a screen's only question. More than its sheet shows is `combo`. No `logo`"
+    not: { RadioGroup: "a long column of keys pushes the rest of the screen away" }
+    story: offset-pop-pickrow--states
+    check: "type: `Select` is `NotInOffsetPop`"

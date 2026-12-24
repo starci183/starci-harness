@@ -1,0 +1,5 @@
+ask: What happens to a delivery a provider sends?
+answer: "Three steps: the door proves it, one domain intake records it, and a job processes it after the commit. The signing scheme, the callback
+  setup and the live proof come from the research of the integration. A redirect of a sign-in provider is no webhook."
+held: [ review ]
+see: [ code/be/webhooks/door, code/be/webhooks/intake, project/work/integration-research ]

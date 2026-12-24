@@ -5,7 +5,7 @@
  * `py-2.5` on a table column, a 3px body offset). The Grammar's scale is 0 4 8 12 16 24 32 (common/spacing.ts), so each
  * part below takes the step its role names. These rules sit in `starci-grammar-common`, which is declared after
  * Tailwind's `components` and `utilities` layers so they outrank vendor layered spacing and utilities alike; rules that
- * fight unlayered vendor declarations keep `!important`. The overrides are recorded in contexts/vendor/wrappers.yaml.
+ * fight unlayered vendor declarations keep `!important`. The overrides are recorded in contexts/grammar/vendor/.
  */
 @layer starci-grammar-common {
     /* Dialog and drawer: one inset on every side; header, body and footer are spaced by the dialog's row gap alone. */
@@ -27,6 +27,9 @@
     :is(.starci-core-dialog, .starci-core-drawer) > .starci-core-overlay-header ~ .starci-core-overlay-body {
         margin: calc(-1 * var(--grammar-identity-gap)) calc(-1 * var(--grammar-inline-gap));
         padding: var(--grammar-identity-gap) var(--grammar-inline-gap);
+        /* A nav list standing in the body puts its row words on the title's line: what it shifts and pads from where the body starts. */
+        --_overlay-list-shift: calc(-1 * var(--grammar-inline-gap));
+        --_overlay-list-pad: 0px;
     }
 
     /* bodyInset="none": the body runs edge to edge across the sheet; block-end too when no footer follows it. */
@@ -34,6 +37,8 @@
         margin-block: 0;
         margin-inline: calc(-1 * var(--grammar-overlay-inset));
         padding: 0;
+        --_overlay-list-shift: 0px;
+        --_overlay-list-pad: calc(var(--grammar-overlay-inset) - var(--grammar-inline-gap));
     }
     .starci-core-drawer > .starci-core-overlay-body[data-grammar-body-inset="none"]:last-child {
         margin-block-end: calc(-1 * var(--grammar-overlay-inset));

@@ -1,0 +1,5 @@
+ask: How does an app use an unreleased package edit at once?
+answer: >-
+  Through the npm registry on 127.0.0.1:4873 only, installed like npm: nothing is linked or copied into an app's `node_modules`, so every checkout,
+  verify and walk runs the package its lockfile names. It is no publication: nothing in it reaches npm.
+held: ["review"]

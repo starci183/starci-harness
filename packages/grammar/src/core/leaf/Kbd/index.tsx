@@ -25,9 +25,9 @@ export const kbdChordContent = (keys: readonly string[]) => keys.map((key, index
     ? <HeroKbd.Abbr key={`${key}-${index}`} keyValue={key} />
     : <HeroKbd.Content key={`${key}-${index}`}>{key}</HeroKbd.Content>)
 
-/** LEAF - `Kbd`: one neutral shortcut chord as a single `<kbd>` element (TRUTH-1); named keys retain `<abbr title>`. */
+/** LEAF - `Kbd`: one neutral shortcut chord as a single `<kbd>` element (contexts/ui/judge/truth/neutral-fact.yaml); named keys retain `<abbr title>`. */
 export const Kbd = ({ keys }: KbdProps) => (
-    <HeroKbd data-tier="leaf" data-component="Kbd" data-contract="TRUTH-1" className="starci-core-kbd">
+    <HeroKbd data-tier="leaf" data-component="Kbd" className="starci-core-kbd">
         {kbdChordContent(keys)}
     </HeroKbd>
 )

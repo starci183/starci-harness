@@ -1,0 +1,12 @@
+ask: How does an `AvatarGroup` stand?
+answer: The first row that applies.
+rows:
+- {row: room, when: the group is the identity of a room or conversation, then: '`layout="grid"`, or the group''s own `photo` in its place'}
+- row: inline
+  when: it rides a row, a cell, a chip or a summary like an icon ("5 việc của [group]", the providers on an agent card)
+  then: '`size="sm"`'
+- row: alone
+  when: 'it stands on its own: a row''s lead, a header, a detail view'
+  then: '`size="md"`, in the lead column or the header''s mark slot'
+held: [review]
+see: [grammar/rule/size/avatar.size, grammar/rule/recognise/avatar.group]

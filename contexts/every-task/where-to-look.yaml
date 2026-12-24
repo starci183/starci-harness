@@ -1,0 +1,10 @@
+ask: Where do I look for a rule before I call it missing?
+answer: In this order, and again after a context compaction. A rule is never quoted from memory.
+do:
+  - The place the need names, through `contexts/index/`.
+  - The other domains of `contexts/index/main.md`.
+  - A text search over `contexts/`, in English and in several words for the thing, the action and the id.
+never:
+  - "the code taken for the rule: it says how the app does it now. Where it differs from a truth, the truth holds and the report says so"
+held: [review]
+see: [every-task/base-context]

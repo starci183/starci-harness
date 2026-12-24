@@ -1,0 +1,13 @@
+ask: How is the contract of a REST app published?
+answer: As `contracts/<app>/openapi.json`, generated and never written by hand. `@nestjs/swagger` builds it from the source of the
+  controllers, without starting the app, and from the head `apps/<app>/src/openapi.ts`, which exports `OPENAPI`; `main.ts` serves the same head with
+  `SwaggerModule.setup`, so Swagger equals the file.
+rows:
+  - { when: a path, then: written whole in `@Controller` }
+  - when: every path has a prefix
+    then: one literal `setGlobalPrefix("<prefix>")` in `main.ts`; the emit refuses any other form, and a graph with `RouterModule`
+  - when: the contract is published
+    then: it is pinned as `contracts/<app>/openapi.pin.json`; it only adds, or raises the major of `info.version`
+why: Other projects read only this file.
+held: [ "contract-snapshot-drift: R23", "rest-contract-breaking: R177" ]
+see: [ code/be/transport/openapi-operation ]

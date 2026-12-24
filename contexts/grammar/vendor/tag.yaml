@@ -1,0 +1,7 @@
+ask: What of HeroUI's Tag does every grammar keep?
+data:
+  component: Tag
+  keep:
+    - 'the variants `default` and `surface`'
+  mayChange:
+    - 'paint'

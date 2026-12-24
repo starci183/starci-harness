@@ -1,0 +1,4 @@
+ask: "When is the cache left aside?"
+answer: >-
+  Only when I suspect it of being wrong: everything is judged again, or one family of checks, and the records are rewritten. The nightly verify runs
+  so, and the full gate after a red verify; daily work never does.

@@ -4,7 +4,7 @@
 // proves: BRANCH_DEV_NOT_ON_MAIN
 // proves: BRANCH_MAIN_NOT_CHECKED_OUT
 // proves: BRANCH_MAIN_NOT_CHECKED_OUT
-// The two long-lived branches of an app (contexts/project/branches.md PROJECT-BRANCH-1) held by the managed pre-push hook, run against disposable git repositories:
+// The two long-lived branches of an app (contexts/lane/branch/app-branches.yaml) held by the managed pre-push hook, run against disposable git repositories:
 // main moves only to a commit on dev, dev always contains main, and a push of main is judged as main.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -34,7 +34,7 @@ test('the happy path: main fast-forwards to a commit on dev, judged as main by t
   assert.match(other.stdout, /judged branch: \(the checkout\).*level full/);
 });
 
-test('the integration branch the lanes land into (starci lane into) runs the fast level as dev does; without that verb, or for another branch, it is the full level', t => {
+test('the integration branch the lanes land into runs the fast level as dev does; any other branch is judged at the full level', t => {
   const repo = repository(t, HOOK, { landInto: 'dev2' });
   const landed = push(repo, [ref('refs/heads/dev2', repo.head, repo.older)]);
   assert.equal(landed.status, 0, landed.stderr);
@@ -44,8 +44,8 @@ test('the integration branch the lanes land into (starci lane into) runs the fas
   const other = push(repo, [ref('refs/heads/dev3', repo.head)]);
   assert.match(other.stdout, /level full/);
   const plain = fixture(t);
-  const older = push(plain, [ref('refs/heads/dev2', plain.head)]);
-  assert.match(older.stdout, /level full/);
+  const elsewhere = push(plain, [ref('refs/heads/dev2', plain.head)]);
+  assert.match(elsewhere.stdout, /level full/);
 });
 
 test('a push of main from a dev checkout, and a release tag, are judged as main whatever branch is checked out', t => {

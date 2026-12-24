@@ -1,0 +1,13 @@
+ask: "May a placeholder be the only name of a field?"
+answer: "A field's accessible name is its visible label, never its placeholder."
+data:
+  role: [ input, select ]
+  measure:
+    kind: a11y
+    select: ':is(input,textarea,[role="combobox"]):is([data-component="Input"] *,[data-component="Textarea"] *,[data-component="Select"]
+      *,[data-component="ComboBox"] *,[data-component="SearchField"] *,[data-component="NumberField"] *)'
+    metric: name
+    op: "="
+    value: { fixture: label }
+  owner: ui/judge/accessibility/field-name
+  followUp: "no story declares the label fixture"

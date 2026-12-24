@@ -569,7 +569,7 @@ export class PoolState {
         }
         if (errorClass === "quota") {
             // The provider's window, else its request-limit reset (Groq's daily requests), else the pool's TTL; a later retry-after wins.
-            const reset = info !== null && info.remainingRequests === 0 && info.requestsResetAt > now ? info.requestsResetAt : now + this.#settings.quotaBlacklistMs
+            const reset = info?.remainingRequests === 0 && info.requestsResetAt > now ? info.requestsResetAt : now + this.#settings.quotaBlacklistMs
             const window = error.window === undefined ? reset : windowEnd(error.window, now)
             await this.#blacklist(lane, "quota", Math.max(window, retryAt), fingerprintOf(secret), error.code)
             return

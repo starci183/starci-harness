@@ -11,6 +11,8 @@ import { HeroPause } from "../../leaf/Icon/heroicons.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
 import { MarkerContext } from "../../markerContext.js"
 import type { NoChildren } from "../../tier.js"
+import { Stand } from "../../standingContext.js"
+import { stepStateFor } from "./stepState.js"
 
 /** `current` is the reader's own step. `running` is the current step while the system works on it: its ring turns. `paused` is a step that stopped for a reason outside the flow (out of credit, waiting on the owner) and resumes by itself. */
 export type StepperStepState = "complete" | "current" | "running" | "upcoming" | "error" | "paused"
@@ -44,7 +46,7 @@ type StepperBaseProps = NoChildren & {
     /** App-owned assistive text per state, e.g. "completed". Omitted states are announced by position only. */
     readonly stateLabel?: (state: StepperStepState) => string | undefined
     /**
-     * The flow is loading (knowledge STATE-8): step labels stay real text when given (an empty label draws a Skeleton text line), each
+     * The flow is loading (contexts/ui/state/loading-real-parts.yaml): step labels stay real text when given (an empty label draws a Skeleton text line), each
      * marker becomes a static Skeleton circle, descriptions are not drawn, no step is current or a button, and the landmark is `aria-busy`.
      * The horizontal connector lines keep the border colour, since no step is complete.
      */
@@ -78,21 +80,11 @@ type BarStepperProps = StepperBaseProps & {
 
 export type StepperProps = MarkerStepperProps | BarStepperProps
 
-/** Position-derived state: before the current step is complete, after it is upcoming. */
-export const stepStateFor = (steps: ReadonlyArray<StepperStep>, currentStepId: string, index: number): StepperStepState => {
-    const step = steps[index]
-    if (step?.state !== undefined) return step.state
-    const currentIndex = steps.findIndex((candidate) => candidate.id === currentStepId)
-    if (index === currentIndex) return "current"
-    return currentIndex >= 0 && index < currentIndex ? "complete" : "upcoming"
-}
-
 /**
  * A multi-step flow's progress. The current step carries `aria-current="step"`; each step exposes
  * `data-grammar-step-state`. With `onStepSelect` the steps are buttons and the arrow keys move
  * between them. A horizontal stepper centres each marker over its label and joins the markers with a connector line
  * (darker grey after a completed step); when they do not all fit whole it names only the current step.
- * Contract: list HIERARCHY-3 (+FOCUS-2 when interactive), step STATE-1, marker A11Y-2, control FOCUS-1.
  */
 const StepperInner = (props: StepperProps) => {
     if (props.kind === "bar") return <StepperBar {...props} states={props.steps.map((_, index) => stepStateFor(props.steps, props.currentStepId, index))} />
@@ -103,9 +95,9 @@ const StepperInner = (props: StepperProps) => {
 export const stepperMarkState = (state: StepperStepState): MarkState | "current" => state === "running" ? "running" : state === "complete" ? "done" : state === "error" ? "error" : state === "paused" ? "waiting" : state === "upcoming" ? "notRun" : "current"
 
 /**
- * The marker of one step: the round 20 item tile (owner 2026-12-02, a number is always 20): the current step, the reader's own, is its number (or
- * `renderMarker`) on the filled ink circle, the one strong mark of the bar; a complete step the check on a grey plate (owner 2026-12-22); an error the bare x on the danger soft plate;
- * a paused step the empty outline circle; a step not reached yet its number in the outline circle, no plate, no ring inside. A dense stepper (a list row) wears the same marks (owner 2026-12-23), only its names are 12px.
+ * The marker of one step: the round 20 item tile (a number is always 20): the current step, the reader's own, is its number (or
+ * `renderMarker`) on the filled ink circle, the one strong mark of the bar; a complete step the check on a grey plate; an error the bare x on the danger soft plate;
+ * a paused step the empty outline circle; a step not reached yet its number in the outline circle, no plate, no ring inside. A dense stepper (a list row) wears the same marks, only its names are 12px.
  */
 const markerOf = (
     step: StepperStep,
@@ -128,7 +120,7 @@ const markerOf = (
         const content = renderMarker(step, index, state)
         return <IconTile state="running" artwork={content} size="item" />
     }
-    // A step not reached yet is its number in the outline circle (owner 2026-12-02): a number is always the 20 tile, never a ring on a grey plate.
+    // A step not reached yet is its number in the outline circle: a number is always the 20 tile, never a ring on a grey plate.
     if (mark === "notRun" && !isSymbol) return <IconTile step={index + 1} progress="todo" />
     return <IconTile state={mark} size="item" />
 }
@@ -195,9 +187,9 @@ const StepperMarkers = ({
         data-grammar-stepper-size={size}
         data-grammar-stepper-interactive="false"
     >
-        <ol className="starci-core-stepper-list" data-contract="HIERARCHY-3 STATE-8">
+        <ol className="starci-core-stepper-list">
             {steps.map((step) => (
-                <li key={step.id} className="starci-core-step" data-contract="STATE-1" data-grammar-step-state="upcoming" data-grammar-current="false" data-grammar-skeleton="true">
+                <li key={step.id} className="starci-core-step" data-grammar-step-state="upcoming" data-grammar-current="false" data-grammar-skeleton="true">
                     <span className="starci-core-step-body">
                         <span aria-hidden="true" className="starci-core-step-marker starci-core-step-skeleton-marker" data-grammar-step-marker="true"><Skeleton shape="circle" size="sm" /></span>
                         <span className="starci-core-step-copy">
@@ -221,7 +213,6 @@ const StepperMarkers = ({
     >
         <ol
             className="starci-core-stepper-list"
-            data-contract={onStepSelect === undefined ? "HIERARCHY-3" : "HIERARCHY-3 FOCUS-2"}
             onKeyDown={onStepSelect === undefined ? undefined : (event) => { moveFocusBetweenPeers(event, "[data-grammar-step-control]", orientation === "vertical" ? "vertical" : "horizontal") }}
         >
             {steps.map((step, index) => {
@@ -231,9 +222,9 @@ const StepperMarkers = ({
                 const isHere = step.id === currentStepId || state === "current" || state === "running"
                 const isVertical = orientation === "vertical"
                 const content = <>
-                    <span aria-hidden="true" className="starci-core-step-marker" data-contract="A11Y-2" data-grammar-step-marker="true">
+                    <span aria-hidden="true" className="starci-core-step-marker" data-grammar-step-marker="true">
                         <MarkerContext.Provider value="stepper">
-                            {markerOf(step, index, state, renderMarker, face)}
+                            <Stand step={{ state, mark: face }}>{markerOf(step, index, state, renderMarker, face)}</Stand>
                         </MarkerContext.Provider>
                     </span>
                     <span className="starci-core-step-copy">
@@ -248,7 +239,6 @@ const StepperMarkers = ({
                         key={step.id}
                         aria-current={isHere ? "step" : undefined}
                         className="starci-core-step"
-                        data-contract="STATE-1"
                         data-grammar-step-state={state}
                         data-grammar-current={isHere ? "true" : "false"}
                         data-grammar-step-mark={face}
@@ -258,7 +248,6 @@ const StepperMarkers = ({
                         ) : (
                             <button
                                 className="starci-core-step-body starci-core-step-control"
-                                data-contract="FOCUS-1"
                                 data-grammar-step-control="true"
                                 disabled={step.isDisabled === true}
                                 onClick={() => onStepSelect(step.id)}
@@ -281,6 +270,5 @@ const StepperMarkers = ({
  * `data-grammar-step-state`. With `onStepSelect` the steps are buttons and the arrow keys move
  * between them. A horizontal stepper centres each marker over its label and joins the markers with a connector line
  * (darker grey after a completed step); when they do not all fit whole it names only the current step.
- * Contract: list HIERARCHY-3 (+FOCUS-2 when interactive), step STATE-1, marker A11Y-2, control FOCUS-1.
  */
 export const Stepper = withRegionInert(StepperInner)

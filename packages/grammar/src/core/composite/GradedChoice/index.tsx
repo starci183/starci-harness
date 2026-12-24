@@ -61,7 +61,7 @@ export type GradedChoiceLocalProps = GradedChoiceCommon & {
 }
 
 /**
- * Server grading (0.55.1, owner 2026-11-23): the answer key never reaches the browser. A pick calls `onPick`; the app sends it, marks it
+ * Server grading (0.55.1): the answer key never reaches the browser. A pick calls `onPick`; the app sends it, marks it
  * `pendingId` while it is graded (every other answer waits), and passes back what the server answered in `verdicts`, by answer id. A
  * wrong verdict locks that answer with its reason; a correct one solves the question, and the answers never picked dim, each with its
  * `reason` verdict once the server released it.
@@ -86,13 +86,12 @@ const NO_VERDICTS: Readonly<Record<string, GradedChoiceVerdict>> = {}
 type OptionState = "open" | "wrong" | "correct" | "spent" | "pending"
 
 /**
- * COMPOSITE - `GradedChoice`: a question a learner answers until they find the right answer (owner 2026-11-23, a lesson's question). Each
+ * COMPOSITE - `GradedChoice`: a question a learner answers until they find the right answer (a lesson's question). Each
  * answer is a large plate with its key. A wrong pick locks that answer in the danger tone with its reason under it, and the learner picks
  * again; the right pick turns success with its reason, and every answer still open dims and locks. Grading is local (`isCorrect` on each
  * answer) or, with `grading="server"`, the server's: the app passes the verdicts it received, so no answer key is in the browser before a
  * pick. Each answer is a real button (a locked one `aria-disabled`, its verdict and reason part of its name): Tab and the arrow keys move
  * between them, Enter or Space picks, and the verdict is announced politely.
- * Contract: A11Y-2 (the group is named, each answer by its words), FOCUS-1, STATE-7 (controlled picks or verdicts).
  */
 const GradedChoiceInner = (props: GradedChoiceProps) => {
     const { label, options, keys = KEYS, labels } = props
@@ -157,7 +156,6 @@ const GradedChoiceInner = (props: GradedChoiceProps) => {
             className="starci-core-graded-choice"
             data-component="GradedChoice"
             data-tier="composite"
-            data-contract="A11Y-2 FOCUS-1 STATE-7"
             data-grammar-graded-solved={isSolved ? "true" : "false"}
             data-grammar-graded-grading={isServer ? "server" : "local"}
             aria-busy={pendingId === undefined ? undefined : true}

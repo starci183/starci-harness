@@ -18,7 +18,7 @@ const SERVICE = at("src/modules/domain/plan/plan.service.ts")
 const SPEC = at("src/features/api/plan/transport/http/dto/create-plan.request.spec.ts")
 
 const IMPORTS =
-    "import { ArrayMaxSize, IsArray, IsBoolean, IsEnum, IsIn, IsInt, IsOptional, IsString, IsUUID, MaxLength, Min, ValidateNested } from 'class-validator'\nimport { Type } from 'class-transformer'\nenum Tier { Free = 'free', Paid = 'paid' }\ninterface Address { street: string }\n"
+    "import { ArrayMaxSize, IsArray, IsBoolean, IsEnum, IsIn, IsInt, IsOptional, IsString, IsUUID, MaxLength, Min, ValidateNested } from 'class-validator'\nimport { Type } from 'class-transformer'\nenum Tier { Free = 'free', Paid = 'paid' }\nclass Address { @IsString() @MaxLength(80) street!: string }\n"
 
 test("every rule this law declares is exported under its published name", () => {
     for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
@@ -79,7 +79,7 @@ test("R42: every property of an input class is validated and bounded by its type
 
 const JSON_FIELDS = [
     "import { Field, InputType } from '@nestjs/graphql'",
-    "import { ArrayMaxSize, IsOptional, ValidateNested } from 'class-validator'",
+    "import { ArrayMaxSize, IsObject, IsOptional, ValidateNested } from 'class-validator'",
     "import { Type } from 'class-transformer'",
     "import { GRAPHQL_DEPTH, GraphqlJson, GraphqlJsonValue, MaxJsonBytes } from '@modules/platform/graphql'",
     "type JsonValue = string | number | boolean | null | ReadonlyArray<JsonValue> | { readonly [key: string]: JsonValue }",
@@ -95,9 +95,9 @@ test("R42: a JSON scalar field is bounded by the byte size of its value, never l
                 { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJsonValue, { nullable: true }) @IsOptional() @MaxJsonBytes(65536) value: JsonValue | null = null }` },
                 // the byte bound is itself the validator
                 { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJsonValue) @MaxJsonBytes(1024) value!: JsonValue }` },
-                // a JSON object may keep the nested pair, or carry the byte bound instead
-                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJson) @ValidateNested() @Type(() => Object) row!: object }` },
-                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJson) @MaxJsonBytes(4096) row!: { readonly name: string } }` },
+                // a free-form JSON object: held as an object, bounded by its bytes
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJson) @IsObject() @MaxJsonBytes(4096) row!: object }` },
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJson) @IsObject() @MaxJsonBytes(4096) row!: { readonly name: string } }` },
             ],
             invalid: [
                 // unbounded: a list-shaped JSON value with no bound at all
@@ -109,10 +109,48 @@ test("R42: a JSON scalar field is bounded by the byte size of its value, never l
                 { filename: WRITE, code: `${JSON_FIELDS}declare const size: number\n@InputType() export class W { @Field(() => GraphqlJsonValue, { nullable: true }) @IsOptional() @MaxJsonBytes(size) value: JsonValue | null = null }`, errors: [{ messageId: "json" }] },
                 // a same-named local decorator is not the capability's bound
                 { filename: WRITE, code: `${JSON_FIELDS.replace(", MaxJsonBytes }", " }")}const MaxJsonBytes = (_bytes: number): PropertyDecorator => () => undefined\n@InputType() export class W { @Field(() => GraphqlJsonValue, { nullable: true }) @IsOptional() @MaxJsonBytes(1024) value: JsonValue | null = null }`, errors: [{ messageId: "json" }] },
-                // a JSON object with neither the byte bound nor the nested pair
-                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJson) @IsOptional() row!: { readonly name: string } }`, errors: [{ messageId: "nested" }] },
+                // a JSON object with no bound at all
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJson) @IsOptional() row!: { readonly name: string } }`, errors: [{ messageId: "freeForm" }] },
+                // the nested pair on `Object` makes the validation pipe refuse every filled object
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJson) @ValidateNested() @Type(() => Object) row!: object }`, errors: [{ messageId: "freeForm" }] },
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJson) @IsObject() @MaxJsonBytes(64) @ValidateNested() @Type(() => Object) row!: object }`, errors: [{ messageId: "freeForm" }] },
+                // the byte bound alone does not say it is an object
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJson) @MaxJsonBytes(4096) row!: object }`, errors: [{ messageId: "freeForm" }] },
                 // a value of platform/graphql that is not a scalar is no JSON field: the array still owes @ArrayMaxSize
                 { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GRAPHQL_DEPTH) @IsOptional() ids!: Array<string> }`, errors: [{ messageId: "array" }] },
+            ],
+        })
+    })
+})
+
+const OPEN = `${IMPORTS}import { IsObject } from 'class-validator'\nimport { MaxJsonBytes } from '@modules/platform/graphql'\ntype Json = string | number | null | ReadonlyArray<Json> | { readonly [key: string]: Json }\n`
+
+test("R42: a free-form object is held by @IsObject and its byte size; the nested pair counts only for a class with validated properties", () => {
+    assert.doesNotThrow(() => {
+        tester.run("input-bounded", inputBounded, {
+            valid: [
+                { filename: REQUEST, code: `${OPEN}export class R { @IsObject() @MaxJsonBytes(4096) data!: Record<string, unknown> }` },
+                { filename: REQUEST, code: `${OPEN}export class R { @IsOptional() @IsObject() @MaxJsonBytes(4096) data: Record<string, unknown> | null = null }` },
+                { filename: REQUEST, code: `${OPEN}export class R { @IsArray() @ArrayMaxSize(5) @IsObject({ each: true }) @MaxJsonBytes(4096) rows!: Array<Record<string, unknown>> }` },
+                // a JSON value may be a list or a scalar: the byte bound alone holds it
+                { filename: REQUEST, code: `${OPEN}export class R { @MaxJsonBytes(4096) value!: Json }` },
+                // the class the pair names is what validates, whatever the property is typed as
+                { filename: REQUEST, code: `${OPEN}interface Place { street: string }\nexport class R { @ValidateNested() @Type(() => Address) place!: Place }` },
+                { filename: REQUEST, code: `${OPEN}class Home extends Address {}\nexport class R { @ValidateNested() @Type(() => Home) home!: Home }` },
+                { filename: REQUEST, code: `${OPEN}export class R { @IsArray() @ArrayMaxSize(5) @ValidateNested({ each: true }) @Type(() => Address) places!: Array<Address> }` },
+            ],
+            invalid: [
+                { filename: REQUEST, code: `${OPEN}export class R { @ValidateNested() @Type(() => Object) data!: Record<string, unknown> }`, errors: [{ messageId: "freeForm" }] },
+                // an http request with no GraphQL field owes the same
+                { filename: REQUEST, code: `${OPEN}export class R { @IsObject() data!: Record<string, unknown> }`, errors: [{ messageId: "freeForm" }] },
+                { filename: REQUEST, code: `${OPEN}export class R { @IsOptional() data?: object }`, errors: [{ messageId: "freeForm" }] },
+                { filename: REQUEST, code: `${OPEN}interface Place { street: string }\nexport class R { @ValidateNested() @Type(() => Place) place!: Place }`, errors: [{ messageId: "freeForm" }] },
+                { filename: REQUEST, code: `${OPEN}export class R { @IsArray() @ArrayMaxSize(5) rows!: Array<Record<string, unknown>> }`, errors: [{ messageId: "freeFormList" }] },
+                { filename: REQUEST, code: `${OPEN}export class R { @IsArray() @ArrayMaxSize(5) @ValidateNested({ each: true }) @Type(() => Object) rows!: Array<object> }`, errors: [{ messageId: "freeFormList" }] },
+                { filename: REQUEST, code: `${OPEN}export class R { @IsOptional() value: Json = null }`, errors: [{ messageId: "jsonValue" }] },
+                // a class with no validated property knows no key either
+                { filename: REQUEST, code: `${OPEN}class Bare { a!: string }\nexport class R { @ValidateNested() @Type(() => Bare) bare!: Bare }`, errors: [{ messageId: "missing" }, { messageId: "nested" }] },
+                { filename: REQUEST, code: `${OPEN}export class R { @ValidateNested() @Type(() => Object) address!: Address }`, errors: [{ messageId: "nested" }] },
             ],
         })
     })

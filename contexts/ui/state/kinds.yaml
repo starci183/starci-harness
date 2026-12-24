@@ -1,0 +1,8 @@
+ask: What carries each kind of state?
+rows:
+- {when: 'a cue that lasts while the input lasts (hover, focus, pressed)', then: 'the Grammar, never a stored value'}
+- {when: 'a value that stays (selected, expanded)', then: 'a controlled value (`selectedKey`, `isOpen`), across blur, rerender and reflow'}
+- {when: 'work that runs (unavailable, pending, unresolved)', then: the carriers of `ui/structure/action/cannot-act`}
+- {when: 'an outcome authority settled (success, error, cancellation)', then: 'an owner of the state, a field error or a notice'}
+- {when: something that does not exist, then: 'nothing: it is unmounted'}
+held: [review]

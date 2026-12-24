@@ -50,7 +50,7 @@ const reroute = (route: MutableRoute, start: readonly [number, number], end: rea
 }
 
 /**
- * Aligns each decision's main branch (owner: "Chốt", the routing law, rule 3): the branch leaving by the port on the flow's side (SOUTH top-down, EAST across)
+ * Aligns each decision's main branch (contexts/grammar/rule/ext/graph.main-road): the branch leaving by the port on the flow's side (SOUTH top-down, EAST across)
  * continues straight on, its target centred on the decision across the flow, and the other branches turn to the side. The deepest decision goes first; the main
  * branch moves with everything only it reaches (a subtree moves as one) and the side branches move with it by the same amount, away from the decision, so
  * nothing comes closer to anything. The edges of what moved are moved with it, or, when their two ends moved by different amounts, drawn again in the same

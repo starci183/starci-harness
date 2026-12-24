@@ -121,7 +121,7 @@
     /* The status: a small chip that cuts the card's top edge, a glyph and a word in the tone of the state (the card ground behind it only keeps the border from running through the words). */
     /* The status is the core's InlineStatus, set on the card's top edge on the surface (so the border never runs through its words). */
     /*
-     * The node's ONE badge slot (owner 2026-12-18, rule 7): centred on the top border (a diamond's top vertex) and straddling it, 18 tall: the run status, or
+     * The node's ONE badge slot (rule 7): centred on the top border (a diamond's top vertex) and straddling it, 18 tall: the run status, or
      * a setup node's tag (the core's Badge). A wire into the top ends on its top (`withChipRise`). No badge sits in a corner.
      */
     .starci-graph-status {
@@ -251,7 +251,7 @@
         line-clamp: 3;
     }
 
-    /* A container: a group is a solid box with a header, a loop is a dashed frame with its exits on its end edge. */
+    /* A container: a group is a solid box with a header, a loop is a solid-lined frame with its exits on its end edge. */
     .starci-graph-container {
         box-sizing: border-box;
         position: relative;
@@ -317,7 +317,7 @@
 
 
     /*
-     * The shapes of the spine layout (`shapeOf`, owner 2026-11-26), read from a step's kind: an action a rounded card (above), an if a diamond, a switch a flat
+     * The shapes of the spine layout (`shapeOf`), read from a step's kind: an action a rounded card (above), an if a diamond, a switch a flat
      * hexagon with its count badge, a wait a pill (its clock), an end the end dot (below), a parallel step a square-cornered rectangle, a step that runs another workflow
      * a hexagon with a dashed outline. Every shape keeps its ports at the middles of its box's sides.
      */
@@ -327,7 +327,7 @@
     }
 
     /*
-     * An end (owner 2026-12-02): a state machine's final state, never a pill. The node draws no border, ground or chip: a 32 ring in the foreground ink
+     * An end: a state machine's final state, never a pill. The node draws no border, ground or chip: a 32 ring in the foreground ink
      * (2px) round a filled 20 dot (the ring's ground the surface between them), at the top-mid top-down with its reason under it, at the start across with its
      * reason after it; the reason one muted caption line.
      */
@@ -379,7 +379,7 @@
     }
 
     /*
-     * StepCard (0.64.2, the owner's node design 2026-11-27): the inside of one workflow step card. The studio purple is the graph's own pair (HeroUI has no
+     * StepCard (0.64.2): the inside of one workflow step card. The studio purple is the graph's own pair (HeroUI has no
      * purple); the seam above each row is the owner's 0.5px line.
      */
     /* The studio pair of the mode badge, shared by the card, the step shapes and the loop node (HeroUI has no purple). */
@@ -410,7 +410,7 @@
         --_graph-studio-ink: oklch(84% 0.1 300);
     }
 
-    /* The head: the kind's 40 round tile beside the kind line over the name, 8px above and below it (owner 2026-12-01: "icontile 40px ở tất cả node"). */
+    /* The head: the kind's 40 round tile beside the kind line over the name, 8px above and below it. */
     /* The head: the 40 tile at the top beside its column (the kind line, the name and the description), 8px from the top (14 under a status pill). */
     .starci-step-card-head {
         display: flex;
@@ -443,7 +443,7 @@
     }
 
     /*
-     * What the step does (owner 2026-12-02, final): secondary text, 12/17, muted, in the name's column beside the tile, wrapping to two lines then an
+     * What the step does (final): secondary text, 12/17, muted, in the name's column beside the tile, wrapping to two lines then an
      * ellipsis, never out of the card.
      */
     .starci-step-card-line {
@@ -473,7 +473,7 @@
 
     /*
      * One way out: 8px by 12px, 32px tall, a 0.5px seam above it (the first row too), its words and its port (a hollow dot) on the right edge. Every tone draws
-     * in the one line colour (owner 2026-12-01, "chốt 1 màu thôi"); only the run's state colours a row (a taken row is success green).
+     * in the one line colour; only the run's state colours a row (a taken row is success green).
      */
     .starci-step-card-row {
         --_step-card-row-tone: var(--muted);
@@ -549,6 +549,7 @@
 
 @layer starci-grammar-lock-ext{
 
+    /* @grammar-owner: Graph */
     .starci-graph-node,
     .starci-graph-entity{
         background: var(--surface) !important;
@@ -764,6 +765,7 @@
         fill: color-mix(in oklab, var(--_graph-tone-select, var(--_graph-tone)) 8%, var(--surface)) !important;
     }
 
+    /* @grammar-owner: StepCard */
     .starci-step-card-kind{
         color: var(--muted) !important;
         white-space: nowrap !important;

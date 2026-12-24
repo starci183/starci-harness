@@ -1,0 +1,6 @@
+ask: How many regions stand open in the first view?
+rows:
+- {when: on an overview, then: 'more, ordered broken, waiting, today, the rest; the rest starts below the first view, nothing urgent does'}
+- {when: 'on a working surface (an editor, a board, a chat)', then: 'as many as it needs, with `workspace` and a reason in `shape.yaml`'}
+- {when: on any other page, then: 'at most four at 1440 by 900, and one primary'}
+held: ['gallery shooter: judgeFirstView counts open regions, primaries, loose fields and silent rows']

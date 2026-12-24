@@ -1,0 +1,4 @@
+ask: "How does a job find the app's own runner?"
+answer: >-
+  By `self-hosted`, `linux`, `x64` and the `labels` of the declaration, `[starci]` unless named; a runner takes the job only when it carries every
+  one.

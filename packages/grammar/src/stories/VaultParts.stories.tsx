@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
-import { TablerFileText, TablerHash, TablerLink, TablerMenu2 } from '../core/leaf/Icon/tabler.js';
+import { HeroBars3, HeroDocumentText, HeroLink } from '../core/leaf/Icon/heroicons.js';
+import { HeroHashtag } from './heroicons.js';
 import { COMMANDS, RIBBON, RIBBON_BOTTOM, SWITCHER_ITEMS, TREE, glyph } from './vaultFixtures.js';
 
 /**
@@ -107,11 +108,11 @@ export const FileTreeLoadingAndEmpty: Story = {
 export const NoteTabs: Story = {
   render: () => {
     const [tabs, setTabs] = useState<readonly G.NoteTab[]>([
-      { id: 'n-price', title: 'Bảng giá dịch vụ', icon: glyph(TablerFileText), isPinned: true },
-      { id: 'n-facial', title: 'Quy trình chăm sóc da mặt cho khách lần đầu', icon: glyph(TablerFileText), isDirty: true },
-      { id: 'n-vip', title: 'Chính sách khách hàng thân thiết', icon: glyph(TablerFileText) },
-      { id: 'graph', title: 'Đồ thị', icon: glyph(TablerLink) },
-      { id: 'n-welcome', title: 'Bắt đầu từ đây', icon: glyph(TablerFileText) },
+      { id: 'n-price', title: 'Bảng giá dịch vụ', icon: glyph(HeroDocumentText), isPinned: true },
+      { id: 'n-facial', title: 'Quy trình chăm sóc da mặt cho khách lần đầu', icon: glyph(HeroDocumentText), isDirty: true },
+      { id: 'n-vip', title: 'Chính sách khách hàng thân thiết', icon: glyph(HeroDocumentText) },
+      { id: 'graph', title: 'Đồ thị', icon: glyph(HeroLink) },
+      { id: 'n-welcome', title: 'Bắt đầu từ đây', icon: glyph(HeroDocumentText) },
     ]);
     const [active, setActive] = useState('n-facial');
     return (
@@ -141,9 +142,9 @@ export const SidePanel: Story = {
           activeId={active}
           onSelect={setActive}
           tabs={[
-            { id: 'backlinks', icon: glyph(TablerLink), label: 'Liên kết đến', count: 3, content: <G.Text>Chính sách khách hàng thân thiết, Bắt đầu từ đây, Quy trình chăm sóc da mặt</G.Text> },
-            { id: 'outline', icon: glyph(TablerMenu2), label: 'Mục lục', count: 4, content: <G.Text>Bảng giá dịch vụ · Chăm sóc da · Việc cần làm</G.Text> },
-            { id: 'tags', icon: glyph(TablerHash), label: 'Thẻ', content: <G.Text>#gia #dich-vu/combo</G.Text> },
+            { id: 'backlinks', icon: glyph(HeroLink), label: 'Liên kết đến', count: 3, content: <G.Text>Chính sách khách hàng thân thiết, Bắt đầu từ đây, Quy trình chăm sóc da mặt</G.Text> },
+            { id: 'outline', icon: glyph(HeroBars3), label: 'Mục lục', count: 4, content: <G.Text>Bảng giá dịch vụ · Chăm sóc da · Việc cần làm</G.Text> },
+            { id: 'tags', icon: glyph(HeroHashtag), label: 'Thẻ', content: <G.Text>#gia #dich-vu/combo</G.Text> },
           ]}
         />
       </Frame>
@@ -180,7 +181,7 @@ export const VaultFrame: Story = {
         left={<G.FileTree label="Tệp" nodes={TREE} defaultExpandedIds={['f-services']} selectedId="n-price" />}
         centerHead={<G.NoteTabs tabs={[{ id: 'n-price', title: 'Bảng giá dịch vụ' }]} activeId="n-price" onSelect={() => undefined} onClose={() => undefined} />}
         center={<div style={{ padding: '1.5rem' }}><G.Text>Nội dung ghi chú.</G.Text></div>}
-        right={<G.SidePanel activeId="a" onSelect={() => undefined} tabs={[{ id: 'a', icon: glyph(TablerLink), label: 'Liên kết đến', content: <G.Text>Không có liên kết.</G.Text> }]} />}
+        right={<G.SidePanel activeId="a" onSelect={() => undefined} tabs={[{ id: 'a', icon: glyph(HeroLink), label: 'Liên kết đến', content: <G.Text>Không có liên kết.</G.Text> }]} />}
         status={<G.StatusBar end={[{ id: 'w', content: '0 từ' }]} />}
       />
     </div>

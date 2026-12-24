@@ -3,14 +3,14 @@
 // One input: the slot manifest. Every tracked slot of the be profile declares `coverage: required | none`,
 // `ruleParams.be.logicRoles` names the roles that carry logic, and a required slot may declare in `logic` the files of its own that
 // carry logic without a logic-role suffix. A file `<name>.<role>.ts` of a logic role inside a required slot, and every declared logic
-// file, is measured at its coverage tier (BE-TEST-13); every other file of the back end is not. Three consumers read this module and nothing else:
+// file, is measured at its coverage tier (contexts/code/be/test/coverage.yaml); every other file of the back end is not. Three consumers read this module and nothing else:
 //   - the jest preset: `jestCoverage` (roots x roles, the declared logic files, and the none subtrees inside a root) becomes the
 //     per-file thresholds and collectCoverageFrom of the rendered be/jest.config.js;
 //   - Sonar: `sonarCoverageExclusions` are the complement (SonarQube has no inclusions and no negation), rendered into
 //     sonar.coverage.exclusions;
 //   - Codecov: `codecovPaths` are the measured roots, and `coverageComponents` one component per service app plus platform,
 //     each at the patch bar (the tier components hold the tier bars), rendered into codecov.yml.
-// starci app sync renders the three for an app, scripts/checks/check-examples-ci.mjs for the example apps of the runtime repository,
+// the managed templates render the three for an app, scripts/checks/check-examples-ci.mjs for the example apps of the runtime repository,
 // and `starci app check` compares the files with this derivation. Nothing here lists a path of a product: it all comes from slots.yaml.
 import { braceVariants, globExpression } from '../lib/glob.mjs';
 import { declaredLogicOf, logicRolesOf, type Slot, type SlotManifest } from './manifest-shape.mjs';
@@ -284,12 +284,12 @@ export const PACKAGE_TYPE_MODULE = /[.-]types\.ts$/;
 export interface PackagesCoverage { folders: string[]; files: string[]; excludes: string[] }
 
 /**
- * THE derivation of what the root packages measure (BE-TEST-13): every TypeScript file below a package's `src/` but its barrels and type modules
+ * THE derivation of what the root packages measure (contexts/code/be/test/coverage.yaml): every TypeScript file below a package's `src/` but its barrels and type modules
  * (PACKAGE_ALWAYS_UNMEASURED) and the slots the project opts out with a reason (ext/manifest.json packages), at its coverage tier and the per-file floor in the back end's unit run. The rendered be/jest.config.js, Sonar's coverage exclusions and sources, Codecov's paths and R273 read it.
  */
 export function packagesCoverage(folders: readonly string[], declared: (folder: string) => readonly string[] | null = () => null): PackagesCoverage {
   const sorted = [...new Set(folders)].sort(byCodeUnit);
-  // A package whose slots the project declares (ext/manifest.json packages, PROJECT-LINT-3) is measured by them: everything but its barrels, type files and opted-out slots.
+  // A package whose slots the project declares (ext/manifest.json packages, contexts/lane/lint/package-slots.yaml) is measured by them: everything but its barrels, type files and opted-out slots.
   return { folders: sorted, files: sorted.map((folder) => `${folder}/src/**/*.ts`), excludes: sorted.flatMap((folder) => (declared(folder) ?? PACKAGE_ALWAYS_UNMEASURED).map((glob) => `${folder}/${glob}`)) };
 }
 
@@ -330,7 +330,7 @@ export function declaredPackageSlots(read: (file: string) => string | null): (fo
 
 /**
  * The globs a declared nivoos package leaves unmeasured (package-relative): its barrels and type modules, like every root package. The rest of its src/
- * is measured at the business bar (owner 2026-11-25, BE-TEST-13: knowledge/sonar-gate.yaml `overall.coverage.business`) and the per-file floor.
+ * is measured at the business bar (contexts/code/be/test/coverage.yaml: knowledge/sonar-gate.yaml `overall.coverage.business`) and the per-file floor.
  */
 export const NIVOOS_UNMEASURED: readonly string[] = PACKAGE_ALWAYS_UNMEASURED;
 

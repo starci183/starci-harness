@@ -1,0 +1,15 @@
+ask: What does slot app.starcistacks.brand hold?
+data:
+  order: 720
+  profiles: [app]
+  # The brand sheet of the app (`media/brand/sheet`): brand.md (name, the brand colour tokens by NAME, voice), illustration.md (the concept of the AI images) and illustration.yaml (its
+  # machine-readable half: the versioned basePrompt every image prompt starts with), plus references/ (the approved reference images) and shots/ (one sheet per picture, drawn by the image drawer). App-owned: scaffolding writes the starter once
+  # (templates/app/skeleton*/.starcistacks/brand/) and the app edits it; sync never renders or overwrites it. Read first by /design and by every image or design brief.
+  # index.yaml and assets/ are the brand record (`work/brand`: the owner's direction, its drawings) of an app that keeps one (`project/work/tree`).
+  path: ".starcistacks/brand/"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  allows: ["brand.md", "illustration.md", "illustration.yaml", "media.md", "media.yaml", "references/**", "shots/*.yaml", "index.yaml", "assets/**"]
+  rules: [HFS_BRAND_INVALID, HFS_BRAND_PROMPT_INVALID]

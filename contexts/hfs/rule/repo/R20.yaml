@@ -1,0 +1,10 @@
+ask: What does HFS_SIZE_GROWTH require?
+answer: Over-budget files do not grow; new files are inside budget.
+data:
+  code: "HFS_SIZE_GROWTH"
+  failureCodes: ["HFS_SIZE_GROWTH"]
+  enforcers:
+    - {kind: eslint-be, id: file-size-growth}
+    - {kind: eslint-fe, id: file-size-growth}
+    - {kind: sonar, id: cognitive-complexity, at: knowledge/sonar-gate.yaml}
+  covers: code+quality/hfs-size-growth

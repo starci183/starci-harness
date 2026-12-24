@@ -1,0 +1,8 @@
+ask: Which files does an operation have?
+answer: "Three in `application/`, and nothing else is there: no `*.use-case.ts`, no service that only forwards, no folder of a protocol."
+rows:
+  - { when: the message, then: "`<action>.command.ts` for a write, `<action>.query.ts` for a read" }
+  - { when: the handler, then: "`<action>.handler.ts`, one for an operation" }
+  - { when: what it asks for, then: "`<action>.contracts.ts` with the plain interface `<Action>Request`" }
+why: One shape gives one place to intercept, so what happens never hides in a wrapper.
+held: [ "no-use-case: R87", "feature-layout: R29" ]

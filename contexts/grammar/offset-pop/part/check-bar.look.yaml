@@ -1,0 +1,8 @@
+ask: How does a `CheckBar` show where the question stands?
+answer: It is stuck to the bottom of its scroller, and the verdict is a live region.
+rows:
+  - { when: "`idle`", then: a dashed button whose words say what is missing }
+  - { when: "`checking`", then: "the key held half way, three squares" }
+  - { when: "`right`", then: "a wavy top edge, with the title" }
+  - { when: "`wrong`", then: "a torn top edge, with the title" }
+see: [offset-pop-keys.choose.role]

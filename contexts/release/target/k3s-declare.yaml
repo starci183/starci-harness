@@ -1,0 +1,7 @@
+ask: "What does a k3s unit declare?"
+answer: >-
+  `deploy.k3s`: the namespace, the chart (a path with a `Chart.yaml`), its value files below the unit's `infra/k3s/`, and the Secrets to make from
+  sealed members. The rest has defaults. A Secret the owner made on the cluster is not
+  declared. The fields of a Swarm unit are refused: the chart holds what they held.
+held: ["R294: STACKS_DEPLOY_CONFIG_INVALID", "`packages/hfs/runtime/scripts/hfs/stack-deploy-config.mts`"]
+paths: [<app>/.starcistacks/application-stacks.yaml]

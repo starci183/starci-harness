@@ -1,0 +1,25 @@
+ask: How does a person without an account open something by a link?
+answer: By one of two links, and which one it is decides who may open it. Both show only what that page needs, never an e-mail address, an internal id or another
+  record, and both are doors with a reason of `code/be/api-auth/public-reason`.
+rows:
+  - when: "it is meant for one person (a form being filled in, a file)"
+    then: "a private link: whoever holds its secret. The secret is 32 random bytes in base64url, handed out once; the row keeps only its SHA-256 digest and the date it
+      ends. It opens that one row and nothing beside it"
+  - when: "its owner shows it to everybody (a public CV, the page that verifies a certificate)"
+    then: "a published page: anybody with the address. A readable slug or a code, private until the owner switches it on, and `noindex`"
+  - when: how long it lives
+    then: "a private link always ends: a constant of the domain, never later than the record itself is kept; one that only fetches a file ends after minutes. A
+      published page lives until its owner switches it off"
+  - when: it is taken back
+    then: "the owner can do it at any time and it holds at once: the digest is cleared, or the switch goes off. A new link replaces the old one. A certificate that was
+      revoked says so on its page"
+  - { when: "the link is unknown, ended, replaced or taken back, or the page is private", then: "one and the same `not found`, so nobody learns that it once existed" }
+  - when: how the secret travels
+    then: "behind the `#` of the address, which no server logs; the page takes it off the address bar and sends it as the bearer token, never as a query parameter or a
+      variable of an operation. Only the secret of a file stands in the path, since a download sends no header: a second one, made for that file.
+      To come back without the link, the back end sets the secret as an `httpOnly` cookie that ends with the link"
+  - { when: it is guessed at or used in a loop, then: "the service counts per address, and per link what the link changes, beside `code/be/api-auth/rate-limit`" }
+  - { when: "the link goes by mail and works once (confirm a mailbox, reset a password, an invitation)", then: "not this: `code/be/api-auth/account-mail`" }
+why: A link is forwarded, photographed and logged; it may open only what its holder is meant to see, for as long as that is true.
+held: [ "public-needs-reason: R41", "review: a spec opens an ended, a replaced and a taken back link" ]
+see: [ code/be/api-auth/secret-compare, code/be/api-auth/resource, code/be/transport/download ]

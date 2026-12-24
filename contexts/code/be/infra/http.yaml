@@ -1,0 +1,8 @@
+ask: How does the back end call something over HTTP?
+answer: Through the `HttpClient` port of `platform/http` (`@InjectHttpClient()`), only from an integration. `timeoutMs` is required and comes from the
+  options of the integration; a failure of the network rejects with its `HttpError`.
+rows:
+  - when: a test world, or a private authority
+    then: one more trusted CA, `HTTP_TRUSTED_CA`; checking certificates is never turned off
+why: A required field makes "every call has a deadline" an error of types.
+held: [ "http-needs-timeout: R70", http-client-only-in-integrations ]

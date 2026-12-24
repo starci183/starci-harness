@@ -1,0 +1,4 @@
+ask: Which button of a group shows that work runs?
+answer: The one that started it. Its peers keep their own state.
+held: [review]
+see: [ui/structure/action/cannot-act]

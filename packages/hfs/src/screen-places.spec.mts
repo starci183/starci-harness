@@ -1,7 +1,7 @@
 // proves: HFS_APP_GALLERY_SCREEN_INVALID
 // proves: HFS_APP_GALLERY_REGION_LOST
 // proves: UI_PLACE_MISSING
-// Schema 2 of screen.yaml (runtime/scripts/hfs/screen-yaml.mts; contexts/project/gallery.md PROJECT-GALLERY-8, contexts/ui/composition.md LAYOUT-7): every region of a page has a place
+// Schema 2 of screen.yaml (runtime/scripts/hfs/screen-yaml.mts; contexts/media/screen-record/places.yaml, contexts/ui/structure/fold/part-place.yaml): every region of a page has a place
 // with its reason, and a region the base version had is never dropped in silence (rules/gallery-coupling.mts). Schema 1 stays valid as it stands.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -17,8 +17,8 @@ import { appGalleryFindings } from '../runtime/scripts/hfs/rules/gallery.mjs';
 import { auditBrief, nextCycle, nextRound, parseScreen, PLACES, SCREEN_SCHEMA, stringifyYaml } from '../runtime/scripts/hfs/screen-yaml.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { uiAuditFindings } from '../cache/uiaudit-family.mjs';
-import { bundledPresets } from '../sync/index.mjs';
-import { nativeTestNode } from './fixtures/heavy-node.mts';
+import { bundledPresets } from '../managed/index.mjs';
+import { nativeOrchestrate } from './fixtures/orchestrate.mts';
 import { main } from './main.mjs';
 
 type Region = Record<string, unknown>;
@@ -38,8 +38,8 @@ const accepted = (sections: Region[], over: Record<string, unknown> = {}): void 
 
 test('place is required and one of the eight', () => {
   assert.equal(SCREEN_SCHEMA, 2);
-  refused([region('header', undefined)], /sections\[0\] \(header\) has no place.*LAYOUT-7/u);
-  refused([region('header', 'sidebar')], /place is "sidebar".*LAYOUT-7/u);
+  refused([region('header', undefined)], /sections\[0\] \(header\) has no place.*contexts\/ui\/structure\/fold\/part-place\.yaml/u);
+  refused([region('header', 'sidebar')], /place is "sidebar".*contexts\/ui\/structure\/fold\/part-place\.yaml/u);
   const extra: Record<string, Region> = { setting: { answer: 'Minh' }, accordion: { answer: '5 mốc' }, page: { to: '/leads' } };
   for (const place of PLACES) accepted([region('header', place, extra[place] ?? {})]);
   refused([{ id: 'header', title: 'x', place: 'frame' }], /why is missing/u);
@@ -47,7 +47,7 @@ test('place is required and one of the eight', () => {
 
 test('a setting and an accordion show their answer', () => {
   for (const place of ['setting', 'accordion']) {
-    refused([region('owner', place)], /answer is missing.*LAYOUT-7/u);
+    refused([region('owner', place)], /answer is missing.*contexts\/ui\/structure\/fold\/closed-row\.yaml/u);
     refused([region('owner', place, { answer: ' ' })], /answer is missing/u);
     accepted([region('owner', place, { answer: 'Trần Minh' })]);
   }
@@ -55,7 +55,7 @@ test('a setting and an accordion show their answer', () => {
 });
 
 test('a page region names a route or a gallery screen; omitted may; any other place may not', () => {
-  refused([region('orders', 'page')], /to is missing.*LAYOUT-7/u);
+  refused([region('orders', 'page')], /to is missing.*contexts\/ui\/structure\/fold\/part-place\.yaml/u);
   for (const to of ['orders', 'https://x.y/orders', 'a/b/c', 3]) refused([region('orders', 'page', { to })], /write a route starting with "\/"/u);
   for (const to of ['/leads/[id]/orders', '/', 'leads/orders']) accepted([region('orders', 'page', { to })]);
   accepted([region('orders', 'omitted', { to: 'leads/orders' })]);
@@ -64,7 +64,7 @@ test('a page region names a route or a gallery screen; omitted may; any other pl
 });
 
 test('an urgent region is open', () => {
-  refused([region('failure', 'accordion', { answer: 'Lỗi', urgent: true })], /is urgent and its place is accordion.*place: open.*LAYOUT-7/u);
+  refused([region('failure', 'accordion', { answer: 'Lỗi', urgent: true })], /is urgent and its place is accordion.*place: open.*contexts\/ui\/structure\/fold\/part-place\.yaml/u);
   refused([region('failure', 'open', { urgent: 'yes' })], /urgent is not true/u);
   accepted([region('failure', 'open', { urgent: true })]);
 });
@@ -76,14 +76,14 @@ test('was is a list of older ids', () => {
 });
 
 test('an omitted region holds no action', () => {
-  refused([region('export', 'omitted', { actions: ['Xuất CSV'] })], /still has actions \("Xuất CSV"\): move each action.*LAYOUT-7/u);
+  refused([region('export', 'omitted', { actions: ['Xuất CSV'] })], /still has actions \("Xuất CSV"\): move each action.*contexts\/ui\/structure\/fold\/part-place\.yaml/u);
   accepted([region('export', 'omitted', { actions: [] }), region('menu', 'frame', { actions: ['Xuất CSV'] })]);
 });
 
 test('at most four regions are open, unless the page is a workspace; form is a reason', () => {
   const open = (count: number): Region[] => Array.from({ length: count }, (_, index) => region(`r${String(index)}`, 'open'));
   accepted([region('header', 'frame'), ...open(4)]);
-  refused(open(5), /has 5 sections with place: open \(r0, r1, r2, r3, r4\), at most 4.*LAYOUT-7/u);
+  refused(open(5), /has 5 sections with place: open \(r0, r1, r2, r3, r4\), at most 4.*contexts\/ui\/structure\/fold\/open-regions\.yaml/u);
   accepted(open(5), { workspace: 'Trình soạn quy trình: các khung cùng làm việc' });
   refused(open(1), /workspace is not a text/u, { workspace: ' ' });
   refused(open(5), /at most 4/u, { form: 'Trang tạo khách' });
@@ -126,7 +126,7 @@ test('a broken connection whose consequence is folded fails; open at the top it 
   accepted([region('consequence', 'open', { urgent: true, actions: ['Kết nối lại'] }), ...rest]);
 });
 
-test('the starter screens are schema 2 and valid; audit run, cycle and the brief keep the places', () => {
+test('the starter screens are schema 2 and valid; ui-audit, ui-audit-close and the brief keep the places', () => {
   const pages = fileURLToPath(new URL('../templates/app/skeleton/gallery/pages/', import.meta.url));
   const ids = fs.readdirSync(pages).flatMap((area) => fs.readdirSync(path.join(pages, area)).map((screen) => `${area}/${screen}`));
   assert.ok(ids.length >= 6);
@@ -190,7 +190,7 @@ test('REGION_LOST: a dropped id is named with its actions; the id, a `was` or an
   assert.equal(finding?.code, 'HFS_APP_GALLERY_REGION_LOST');
   assert.equal(finding.level, 'error');
   assert.equal(finding.path, FILE);
-  assert.match(finding.message, /"timeline" of its base version.*"timeline" had the actions "Thêm ghi chú", "Lọc".*LAYOUT-7/u);
+  assert.match(finding.message, /"timeline" of its base version.*"timeline" had the actions "Thêm ghi chú", "Lọc".*contexts\/media\/screen-record\/region-lost\.yaml/u);
   for (const next of [region('timeline', 'accordion', { answer: '5 mốc' }), region('history', 'accordion', { answer: '5 mốc', was: ['timeline'] }), region('timeline', 'omitted')]) {
     write(root, FILE, stringifyYaml(document([region('header', 'frame'), next])));
     assert.deepEqual(lost(root, base), [], JSON.stringify(next));
@@ -226,7 +226,7 @@ test('`starci app check` refuses a lost region in both environments, on the lane
   for (const env of ['prod', 'local']) {
     let stdout = '';
     let stderr = '';
-    const code = await main(['check', '--gate', 'hfs', '--json', '--env', env], { cwd: root, presets: bundledPresets(), runHeavyNode: nativeTestNode, env: { PATH: process.env.PATH }, stdout: (text: string) => { stdout += text; }, stderr: (text: string) => { stderr += text; } });
+    const code = await main(['check', '--gate', 'hfs', '--json', '--env', env], { cwd: root, presets: bundledPresets(), orchestrate: nativeOrchestrate, env: { PATH: process.env.PATH }, stdout: (text: string) => { stdout += text; }, stderr: (text: string) => { stderr += text; } });
     assert.equal(code, 1, stderr);
     const findings = (JSON.parse(stdout) as { findings: { code: string; level: string; report?: boolean }[] }).findings.filter((finding) => finding.code === 'HFS_APP_GALLERY_REGION_LOST');
     assert.deepEqual(findings.map((finding) => [finding.level, finding.report ?? false]), [['error', false]], env);
@@ -241,7 +241,7 @@ test('R395 reports a schema 2 problem as SCREEN_INVALID; UI_PLACE_MISSING lists 
   assert.deepEqual(places(), [], 'an untouched screen');
   write(root, FEATURE, 'export const LeadPage = () => 1\n');
   assert.equal(places().length, 1);
-  assert.match(String(places()[0]?.message), /write the place of each region \(LAYOUT-7\)/u);
+  assert.match(String(places()[0]?.message), /write the place of each region \(contexts\/ui\/structure\/fold\/part-place\.yaml\)/u);
   write(root, FILE, stringifyYaml(document([region('header', 'frame'), region('timeline', 'accordion')])));
   assert.deepEqual(places(), []);
   assert.match(String(invalid()[0]?.message), /answer is missing/u);

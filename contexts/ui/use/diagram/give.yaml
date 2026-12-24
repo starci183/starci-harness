@@ -1,0 +1,4 @@
+ask: What does a `MermaidDiagram` take?
+answer: 'Four facts and the words. `source`, the text of the fence; `label`, which names what it shows; `caption`, one line that says what to look at; and `height` (`sm`, `md`, `lg`), the
+  step the finished drawing fills, so that the loading box is the ready box. `labels`, the words of the canvas and of the text version, in the app''s language: left out they are English.'
+held: [types]

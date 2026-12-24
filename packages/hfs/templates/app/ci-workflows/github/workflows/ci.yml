@@ -7,10 +7,10 @@ name: ci
 #                 and uploads, never judged); a pull request into main always runs the full gate
 #   pull_request  the checks and the image builds of a change to main, with no secret and no environment (a Dependabot or fork run has none anyway);
 #                 and no run of this workflow executes a pull request's code with a token that can write
-#   main          a push is refused unless its commit is on origin/dev (the pre-push hook's rule, held again here for a push that bypassed the hook); judged only when no release tag points at the pushed commit (the release push sends main and its tag together; the tag run is the release run)
+#   main          a push is refused unless its commit is on origin/dev (the pre-push hook's rule, held again here for a push that bypassed the hook); judged only when no release tag points at the pushed commit (the app release push sends main and its tag together; the tag run is the release run)
 #   candidate     release/candidate-<version>: the run of a release the tag run then reuses
 #   tag v*        the release run: {{ciReleaseRun}}; a unit that declares a pending cutover is not contacted (no preflight, no
-#                 deploy) and the run names it; an expired or unsound declaration fails the plan (contexts/project/stacks.md PROJECT-STACKS-20)
+#                 deploy) and the run names it; an expired or unsound declaration fails the plan (contexts/project/cutover/cutover-pending.yaml)
 on:
   push:
     branches:
@@ -31,13 +31,13 @@ on:
 permissions:
   contents: read
 
-# The committed check cache (.starcistacks/cache, contexts/project/check-cache.md): a run judges only what differs from the cache at its trusted base
+# The committed check cache (.starcistacks/cache, contexts/lane/cache/what.yaml): a run judges only what differs from the cache at its trusted base
 # (the first parent of a push to main, the merge-base with main of a release candidate or tag, whose cache main's CI verified); the nightly
 # cache-verify.yml proves that trust.
 env:
   STARCI_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
 
-# One run per ref, and a newer commit cancels the run it supersedes (owner 2026-11-22: "nếu push commit mới thì cancel lun commit cũ"): a pull
+# One run per ref, and a newer commit cancels the run it supersedes: a pull
 # request, main, dev and every profile branch, a release candidate. A release tag run is never cancelled: it publishes the release (and runs the
 # deploy-<env> jobs where an environment declares deploy.auto), GitHub cancels a whole run (a job's own group cannot shield it), and a half-done publish or
 # deploy is worse than a stale run. A tag takes no new commit, so no newer run of it supersedes it anyway; each deploy job also keeps its own group with cancel-in-progress false.
@@ -98,7 +98,7 @@ jobs:
             checks=false push=true note="manual image rebuild of the candidate: no build of the same source is reused (force_rebuild)"
           fi
           if [[ "$EVENT" == push && "$REF_TYPE" == branch && "$GITHUB_REF_NAME" == main ]]; then
-            git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/dev || { echo "::error::main moves only to a commit on dev (contexts/project/branches.md PROJECT-BRANCH-1)"; exit 1; }
+            git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/dev || { echo "::error::main moves only to a commit on dev (contexts/lane/branch/app-branches.yaml)"; exit 1; }
           fi{{planBranchProfiles}}
           { echo "checks=$checks"; echo "images=$images"; echo "push=$push"; echo "full=$full"; echo "release=$release"; echo "ci_run=$ci_run"; echo "sonar=$sonar"; echo "codecov=$codecov"; } >> "$GITHUB_OUTPUT"
           echo "plan: $note" >> "$GITHUB_STEP_SUMMARY"{{planGatesOff}}{{planCutoverSteps}}

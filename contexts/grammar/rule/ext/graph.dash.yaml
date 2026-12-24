@@ -1,0 +1,8 @@
+ask: What may a dashed line mean on a graph?
+answer: Never decoration.
+rows:
+  - { when: a line of a run, then: "not reached, not taken, a fallback or a road back" }
+  - { when: "an outline of a step", then: "not run yet, not set up yet, or another workflow behind it" }
+  - { when: "a frame of a `MermaidDiagram`", then: "its steps repeat, or it is the machine an architecture runs on" }
+  - { when: "a line of a `MermaidDiagram`", then: "a reply, a message through a queue, or data" }
+see: [ grammar/rule/ext/graph.edge-run, grammar/rule/ext/diagram.edge-kind ]

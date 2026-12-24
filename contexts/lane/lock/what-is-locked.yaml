@@ -1,0 +1,9 @@
+ask: "What does a lane have to wait for?"
+rows:
+  - when: memory
+    then: >-
+      every compiler, linter, test, build, install and container books its memory in one pool and starts when that much is free; no number of
+      lanes or gates is a limit
+  - when: "one install a folder, one gate a lane, one user of the shared stack, one landing a repository"
+    then: "a lock, which excludes and never counts"
+see: [machine, lane/lock/life]

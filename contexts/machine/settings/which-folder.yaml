@@ -1,0 +1,7 @@
+ask: Which .config folder does the CLI read?
+answer: "The first that is given. Every linked worktree resolves to the same installation."
+rows:
+  - { when: "`STARCI_LOCAL_ROOT` is set", then: "its `.config`: a whole state of its own, for tests too" }
+  - { when: "`STARCI_CONFIG_DIR` is set", then: "that folder alone, an absolute one outside `node_modules`" }
+  - { when: neither, then: "`.config/` of the main checkout: by `STARCI_INFRA_DIR`, then the harness home of the working folder, then the checkout the CLI was built from" }
+held: [cli/src/core/services/machines.ts]

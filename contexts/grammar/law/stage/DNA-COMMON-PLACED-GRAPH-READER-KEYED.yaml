@@ -1,0 +1,6 @@
+ask: "How do the words of a PlacedGraph's reader list stay with their own step?"
+answer: "Every item of a PlacedGraph's reader list is keyed by its node or edge, so the words of a step always name that step."
+data:
+  role: workflow-graph
+  measure: { kind: count, scope: '[data-component="PlacedGraphReader"]', select: 'li:not([data-id])', op: "=", value: 0 }
+  owner: grammar/role/workflow-graph

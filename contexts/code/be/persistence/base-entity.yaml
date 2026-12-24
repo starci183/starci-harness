@@ -1,0 +1,8 @@
+ask: Which columns does an entity inherit?
+answer: Those every table shares, from `abstract.entity.ts` of `platform/database`; it never repeats them. The base maps no table, and it is
+  written with the first table that extends it.
+rows:
+  - { when: "`created_at` and `updated_at`, set by the database", then: it extends `AbstractEntity` }
+  - { when: those and the generated uuid `id`, then: it extends `UuidAbstractEntity` }
+  - { when: "the app sets a time, the key is no uuid, or one of the two is missing", then: it extends nothing and declares its own }
+held: [ "entity-extends-base: R342" ]

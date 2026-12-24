@@ -4,7 +4,7 @@ title: Forgot password
 route: /auth/forgot
 area: auth
 summary: The forgot-password door of the starter. One Grammar Page; replace the copy and the form
-  with the product's own and keep this explanation current (PROJECT-GALLERY-5).
+  with the product's own and keep this explanation current (contexts/media/gallery/coupling.yaml).
 form: The page is the request form of the reset link, one email field.
 code:
   - features/pages/AppForgotPage

@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 import { AiRouterError } from "../src/errors.ts"
 import { createFakeProvider } from "../src/fake.ts"
-import { ask, provider, record, setup, sleep } from "./helpers.ts"
+import { ask, provider, record, setup, stopClock, tickUntil } from "./helpers.ts"
 
 function routerError(errorClass: string): (error: unknown) => boolean {
     return (error: unknown) => {
@@ -110,13 +110,16 @@ describe("keys", () => {
         assert.ok(fake.calls.slice(after).some((call) => call.key === "sk-a-k1"))
     })
 
-    test("authDisableMs re-enables a key after its time", async () => {
+    test("authDisableMs re-enables a key after its time", async (t) => {
+        const clock = stopClock(t)
         const { router, fake } = setup(oneProvider(), { resilience: { authDisableMs: 30 } })
         fake.on({ key: "sk-a-k1" }, { status: 403 }, {})
         const disabled = record(router, "key-disabled")
-        await router.chat(ask())
+        await tickUntil(clock, router.chat(ask()))
         assert.equal(typeof disabled[0]?.until, "number")
-        await sleep(40)
+        clock.tick((disabled[0]?.until ?? 0) - Date.now() - 1)
+        assert.equal((await router.health()).providers[0]?.keys[0]?.disabled, true)
+        clock.tick(1)
         assert.equal((await router.health()).providers[0]?.keys[0]?.disabled, false)
     })
 
@@ -238,36 +241,39 @@ describe("rate limits", () => {
 })
 
 describe("circuit breakers", () => {
-    test("a key breaker opens, admits one probe when half-open, and closes on success", async () => {
+    test("a key breaker opens, admits one probe when half-open, and closes on success", async (t) => {
+        const clock = stopClock(t)
         const { router, fake } = setup(oneProvider(["k1"]), { resilience: { keyBreaker: { failureThreshold: 2, cooldownMs: 40 } } })
         fake.on({}, { status: 500 }, { status: 500 }, {})
         const breakers = record(router, "breaker")
-        await assert.rejects(router.chat(ask(), { policy: { maxAttempts: 2 } }), routerError("transient"))
+        await assert.rejects(tickUntil(clock, router.chat(ask(), { policy: { maxAttempts: 2 } })), routerError("transient"))
         assert.deepEqual(breakers.map((event) => [event.scope, event.from, event.to]), [["key", "closed", "open"]])
         assert.equal((await router.health()).providers[0]?.keys[0]?.breaker, "open")
-        await sleep(45)
+        clock.tick(40)
         assert.equal((await router.health()).providers[0]?.keys[0]?.breaker, "half-open")
-        const result = await router.chat(ask())
+        const result = await tickUntil(clock, router.chat(ask()))
         assert.equal(result.routing.attempts, 1)
         assert.deepEqual(breakers.at(-1), { type: "breaker", scope: "key", provider: "a", key: "k1", from: "half-open", to: "closed" })
     })
 
-    test("a failed probe reopens the breaker with a doubled cooldown", async () => {
+    test("a failed probe reopens the breaker with a doubled cooldown", async (t) => {
+        const clock = stopClock(t)
         const { router, fake } = setup(oneProvider(["k1"]), { resilience: { keyBreaker: { failureThreshold: 1, cooldownMs: 30, maxCooldownMs: 1000 } } })
         fake.on({}, { status: 500 }, { status: 500 }, {})
         const breakers = record(router, "breaker")
-        await assert.rejects(router.chat(ask(), { policy: { maxAttempts: 1 } }), routerError("transient"))
-        await sleep(35)
-        await assert.rejects(router.chat(ask(), { policy: { maxAttempts: 1 } }), routerError("transient"))
+        await assert.rejects(tickUntil(clock, router.chat(ask(), { policy: { maxAttempts: 1 } })), routerError("transient"))
+        clock.tick(30)
+        await assert.rejects(tickUntil(clock, router.chat(ask(), { policy: { maxAttempts: 1 } })), routerError("transient"))
         assert.deepEqual(breakers.map((event) => `${event.from}>${event.to}`), ["closed>open", "half-open>open"])
         // The reopened cooldown is 60 ms: the call waits for it, probes, and closes the breaker.
         const started = Date.now()
-        await router.chat(ask())
-        assert.ok(Date.now() - started >= 40)
+        await tickUntil(clock, router.chat(ask()))
+        assert.ok(Date.now() - started >= 50, "the second cooldown is longer than the first")
         assert.equal(breakers.at(-1)?.to, "closed")
     })
 
-    test("a half-open breaker lets exactly one probe through", async () => {
+    test("a half-open breaker lets exactly one probe through", async (t) => {
+        const clock = stopClock(t)
         const fake = createFakeProvider()
         const starts: number[] = []
         const timed = (input: string, init: RequestInit): Promise<Response> => {
@@ -276,14 +282,14 @@ describe("circuit breakers", () => {
         }
         const { router } = setup(oneProvider(["k1"]), { fetch: timed, resilience: { keyBreaker: { failureThreshold: 1, cooldownMs: 20 } } })
         fake.on({}, { status: 500 }, { latencyMs: 40 })
-        await assert.rejects(router.chat(ask(), { policy: { maxAttempts: 1 } }), routerError("transient"))
-        await sleep(25)
+        await assert.rejects(tickUntil(clock, router.chat(ask(), { policy: { maxAttempts: 1 } })), routerError("transient"))
+        clock.tick(20)
         starts.length = 0
-        await Promise.all([router.chat(ask()), router.chat(ask()), router.chat(ask())])
+        await tickUntil(clock, Promise.all([router.chat(ask()), router.chat(ask()), router.chat(ask())]))
         // The probe goes alone; the other two start only once it has closed the breaker.
         const [probe = 0, ...rest] = starts
         assert.equal(rest.length, 2)
-        assert.ok(rest.every((start) => start - probe >= 35), `starts ${starts.map((start) => String(start - probe)).join(",")}`)
+        assert.ok(rest.every((start) => start - probe >= 40), `starts ${starts.map((start) => String(start - probe)).join(",")}`)
     })
 
     test("a provider breaker opens on failures across its keys and steers calls to another provider", async () => {

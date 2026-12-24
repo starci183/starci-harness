@@ -1,0 +1,10 @@
+ask: What does harness slot never.cli-elsewhere hold?
+data:
+  order: 70
+  path: "cli/src/**"
+  except:
+    - "cli/src/{main,registry}.ts"
+    - "cli/src/{command,shared,core}/"
+  presence: forbidden
+  holds: anything of the CLI outside its four places; cli/src holds command/, shared/, main.ts and registry.ts, so a command goes to command/<group>/ and what several groups use to shared/
+  rule: harness/cli/top-folders

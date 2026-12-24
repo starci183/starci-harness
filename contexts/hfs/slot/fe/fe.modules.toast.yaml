@@ -1,0 +1,16 @@
+ask: What does slot fe.modules.toast hold?
+data:
+  order: 1950
+  profiles: [fe]
+  # Mutation feedback (fe-stack toast, `code/fe/form/toast`): the HeroUI toast wrapper, showGraphQLToast over a GraphQLResponse and the
+  # use*WithToast hooks with next-intl labels.
+  path: "apps/<app>/src/modules/toast/"
+  presence: optional
+  tracked: tracked
+  tier: modules
+  owner: true
+  requires: [index.ts, toast.tsx, api.ts, hooks.ts]
+  allows: [index.ts, toast.tsx, api.ts, hooks.ts]
+  roles: {entry: index.ts, hooks: hooks.ts} # hooks.ts: the use*WithToast hooks of the toast module
+  tests: none
+  rules: [FE_I18N_LITERAL, FE_HOOKS_ARE_HOOKS, FE_HTTP_STATUS_COLLAPSE]

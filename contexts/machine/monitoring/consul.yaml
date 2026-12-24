@@ -1,0 +1,6 @@
+ask: When is Consul turned on?
+answer: >-
+  Only for a workload outside Swarm or across several hosts: on one server Swarm discovers, checks and replaces tasks, and Prometheus and Alloy read
+  it natively. Turned on, it is one server (`-bootstrap-expect=1`) with its UI behind the door with auth, scraped by Prometheus. An app's block has
+  no Consul field.
+held: [review]

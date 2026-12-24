@@ -1,0 +1,10 @@
+ask: "What belongs to Message status in every family?"
+data:
+  title: Message status
+  renderers: [ MessageStatus ]
+  variants:
+    kind: { chosenBy: "app: a receipt or a transport fact" }
+    state: { chosenBy: the authority that acknowledged it }
+  states: [ polite announcement ]
+  grammarMayChange: [ "the paint of its marks, through tokens" ]
+see: [ui/use/message-bubble]

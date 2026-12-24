@@ -1,0 +1,40 @@
+when: you change a table, the entity that maps it, a migration, the data an app is born with, or a copy of its data
+paths: ["<app>/db/**", "<app>/be/**/*.entity.ts", "<app>/.starcistacks/seeds/**", "<app>/.starcistacks/**/seeds/**"]
+after: [package, stack, design]
+guideline:
+  - { know: "how a schema changes: the file, its keys, its policies, what may be dropped and when", where: code/be/migration, missing: stop, cli: "starci app db new <kebab-name>" }
+  - { know: "which database holds it, which role owns it and which one the app has", where: code/be/database, missing: stop }
+  - { know: "how an entity maps a table", where: code/be/persistence, missing: stop, cli: starci app db drift }
+  - { know: "where seed data lies, what kinds there are, and how it is applied, copied and brought back", where: project/data, missing: stop }
+  - { know: "which file each part lies in", where: hfs, missing: stop, cli: "starci app slot <path>" }
+steps:
+  - do: read the tables as the migrations build them today, and every reader and writer of what you change
+  - do: "a schema change: `starci app db new <kebab-name>` makes the empty migration, with `--database <name>` when the app has more than one; a constraint that only gets wider is an
+      ordinary one too (`code/be/migration/drop`); one that drops a column or a table, or changes it in place: `starci app db new --contract <kebab-name>`, a step of its own after the
+      code stopped using it; while something still reads the target it waits in `db/pending` (`project/data/pending-drop`). A column gets another name by the steps of
+      `code/be/migration/rename-column`. Write the statements in it. A new table with its entity comes from `starci app add table <name>`"
+  - do: make the entity map what the migration makes
+  - do: "seed data: an entry in the manifest of its level with its file beside it, never in a migration. A row gets another natural key: it is moved before the upsert, and proven on a
+      database that holds the old row and something pointing at it (`project/data/seed-natural-key`)"
+  - do: "new content of a standard the app pins, or a field it does not carry yet: a stage in the repository of the standard comes first, then the pin moves in the app, by `flows/stack`
+      (`project/data/pin-move`)"
+  - do: "a long chain to one: the owner first confirms that no database it runs on holds data to keep (`code/be/migration/one-baseline`); then a rehearsal database is built in the order
+      and by the logins `code/be/database/deploy-login` names for a database outside: `starci app db bootstrap --database <name> --db-url-env <NAME of the superuser's address>
+      --execute`, `starci app db migrate --database <name> --execute`, which reads the address of the migrator in `<N>_DB_URL`, and the bootstrap once more. Then `starci app db baseline
+      --squash --database <name> --db-url-env <NAME of the superuser's address> --stamp <ts14> --seed-tables <tables>`, as the superuser of this throwaway database, never of a live one,
+      since it reads every role and schema and rows that row security hides from the migrator; read the report and repeat with `--execute`"
+  - do: "a migration from another branch stands before one that is on `dev`, or shares its stamp: `starci app db restamp --map <restamp.yaml>`, with `--database <name>` when the app has
+      more than one, dry, then with `--execute`. The map gives each old stamp `{ to: <new stamp>, applied: false }`, `to` after the last file of the chain; without `to` it moves by a
+      second only, and without `applied` it is recorded as run. `applied: true` only where the database of `DATABASE_URL` ran it already. Then `starci app check --gate db`"
+  - do: "a database whose tables were built before it had a name: the bring-up of the stack takes it over by itself. For one it does not reach, name how far it stands when nobody
+      recorded that (`code/be/database/adopt`), then `starci app db adopt --database <name> --db-url-env <NAME>`; read what it would record, then repeat with `--execute`"
+  - do: "a database that goes to a new major of Postgres: stop its environment, `starci app stack standby --env <unit>` on a server and `starci app stack down --env <unit>` for dev, then
+      `starci app stack db-upgrade --env <unit>`, on a server with `--image <image>@sha256:<digest>`; each dry, then with `--execute`. What brings the new one into service says
+      `project/data/db-upgrade-switch`"
+  - do: "a repository of standard data: `starci app data-standard init --dir <folder>`, with `--adapter` when raw files are converted into it; then in `adapter/` `starci npm install
+      @starci/seed@<version>`, the version its `package.json` pins, and commit the lockfile it makes"
+  - do: "data brought back from a copy, into the environment it came from: `starci app data status --env <unit>`, `starci app data verify --env <unit> --set <id>`, then `starci app data
+      sync --env <unit> --set <id> --from <commit>`, dry first and then with `--execute`. Where the environment holds data it also needs a young healthy copy beside that one, which
+      `status` shows (`project/data/sync-rule`); there is none: the one-off command the app declares for it makes one first, by the flow `release` (`project/stacks/one-off-commands`)"
+  - run: starci app db drift            # the entities against the schema the whole chain builds in a throwaway database
+  - do: "red: mend the new migration, never one that is on dev already; that one is followed by the next"

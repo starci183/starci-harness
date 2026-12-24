@@ -1,0 +1,10 @@
+ask: "Is an unchanged image built again?"
+answer: >-
+  No. Each build has a key made of what its Dockerfile reads: the copied files, the base digests, the build arguments, the platforms. When the
+  registry holds that key, the image only gets its new names.
+rows:
+  - { when: "a run that pushes nothing, as that of a pull request", then: "it reuses nothing: every image of the run is built" }
+  - { when: "an image no unit deploys and `images.jobs` does not name", then: "it is built every time" }
+  - { when: "an image without a key, as with a base that is not pinned or an `ADD` of an address", then: "it is built every time; the log says why" }
+held: ["`packages/hfs/cache/artifact-key.mts`", "`packages/hfs/managed/stack-images.mts`"]
+see: [release/image/key-moves, release/image/rebuild]

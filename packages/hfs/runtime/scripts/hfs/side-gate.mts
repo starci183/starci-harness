@@ -1,4 +1,4 @@
-// side-gate.mts - the app verbs that work on one side refuse a project that does not declare it (PROJECT-1), before they touch a folder:
+// side-gate.mts - the app verbs that work on one side refuse a project that does not declare it (contexts/project/shape/missing-side.yaml), before they touch a folder:
 // `SIDE_NOT_DECLARED` names the verb, the side and the declaration, instead of a crash on a missing be/ or fe/. A verb that judges or renders
 // every side (check, sync) skips an undeclared one by the declaration itself (slots.mts declaredAppSides), so it needs no gate here.
 import fs from 'node:fs';
@@ -34,5 +34,5 @@ export function requireSides(repoRoot: string, sides: readonly ProjectSide[], wh
   if (declaration.kind !== 'app' || declaration.sides === null || typeof declaration.sides !== 'object') return;
   const declared = declaredSidesOf(declaration.sides);
   const missing = sides.filter((side) => !declared.includes(side));
-  if (missing.length) throw new SideRefusal(`${what} works on the ${missing.join(' and ')} side, which hfs.json does not declare (sides: ${declared.join(', ')}); a project declares its sides under sides (PROJECT-1)`);
+  if (missing.length) throw new SideRefusal(`${what} works on the ${missing.join(' and ')} side, which hfs.json does not declare (sides: ${declared.join(', ')}); a project declares its sides under sides (contexts/project/shape/missing-side.yaml)`);
 }

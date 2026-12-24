@@ -1,4 +1,4 @@
-// The image jobs of images.yml (owner 2026-12-13, after NIVO v0.0.29 ran 13 image jobs at once against the remote BuildKit and four failed on transient errors):
+// The image jobs of images.yml (after NIVO v0.0.29 ran 13 image jobs at once against the remote BuildKit and four failed on transient errors):
 // `ci.imageMaxParallel` caps the matrix (default 4, fail-fast false, a positive integer), and a TRANSIENT failure of the install, the key, the registry calls or the
 // build is retried (at most two more attempts, 30 s then 60 s) by generated bash; a real failure fails at the first attempt.
 import test from 'node:test';
@@ -8,9 +8,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import { renderTargets } from '../sync/index.mjs';
-import { DEFAULT_IMAGE_MAX_PARALLEL, NPM_FETCH_ENV, RETRY_DELAYS_SECONDS, TRANSIENT_FAILURE_PATTERNS, declaredStack } from '../sync/stack-images.mjs';
-import type { DeclaredStack } from '../sync/stack-images.mjs';
+import { renderTargets } from '../managed/index.mjs';
+import { DEFAULT_IMAGE_MAX_PARALLEL, NPM_FETCH_ENV, RETRY_DELAYS_SECONDS, TRANSIENT_FAILURE_PATTERNS, declaredStack } from '../managed/stack-images.mjs';
+import type { DeclaredStack } from '../managed/stack-images.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
 import { supplyChainFindings } from '../runtime/scripts/hfs/rules/supply-chain.mjs';
 import { releaseProvenanceFindings } from '../runtime/scripts/hfs/rules/release-provenance.mjs';
@@ -81,12 +81,6 @@ test('the image job sets npm fetch retries and the supply-chain and release-prov
   // A release name built (not retagged) is still refused in the bash build.
   fs.writeFileSync(path.join(dir, '.github', 'workflows', 'images.yml'), text.replace('tags=(--tag "$REPO:sha-$GITHUB_SHA")', 'tags=(--tag "$REPO:sha-$GITHUB_SHA" --tag "$REPO:$GITHUB_REF_NAME")'));
   assert.deepEqual(releaseProvenanceFindings({ repoRoot: dir, files, repo: { kind: 'app', profile: 'app' }, isRoot: true, env: {} }).map((finding: Doc) => finding.code), ['HFS_RELEASE_TAG_MISMATCH']);
-});
-
-test('contexts/project/cicd.md documents the setting and every transient pattern', () => {
-  const doc = fs.readFileSync(new URL('../../../contexts/project/cicd.md', import.meta.url), 'utf8');
-  assert.match(doc, /ci\.imageMaxParallel/u);
-  for (const pattern of TRANSIENT_FAILURE_PATTERNS) assert.ok(doc.includes(pattern), `cicd.md lists ${pattern}`);
 });
 
 const hasBash = spawnSync('bash', ['-c', 'true'], { windowsHide: true }).status === 0;

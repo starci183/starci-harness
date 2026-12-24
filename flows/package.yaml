@@ -1,0 +1,34 @@
+when: "you add or raise a library, an app takes a new version of the harness or of a `@starci` package, or one of its tool settings changes (lint, types, format, git hooks). The app's own `version`, raised alone, is none of these: it is the request for a release (`release/train/app-release`)"
+paths:
+  - "<app>/**/{package,package-lock,tsconfig,nest-cli}.json"
+  - "<app>/**/tsconfig.*.json"
+  - "<app>/**/*.config.{js,mjs}"
+  - "<app>/{turbo.json,codecov.yml,sonar-project.properties}"
+  - "<app>/**/.{editorconfig,gitattributes,gitignore,nvmrc,npmrc,prettierrc,prettierignore}"
+  - "<app>/.husky/**"
+  - "<app>/.starcistacks/security/**"
+after: [harness, grammar]
+guideline:
+  - { know: "which library does the job, whether a new one may come in, and its exact version", where: package/stack, missing: stop }
+  - { know: "how an app takes a version of a `@starci` package or of the harness, what is looked at after one of the Grammar, from which registry it comes, which pins may be committed and how it goes back to npm (`package/registry`)",
+      where: update/app, missing: stop, cli: starci app check }
+steps:
+  - do: "a library the app does not have yet: go through the rows of `contexts/package/stack/new-library.yaml` before you install. Only money or a licence waits for the owner"
+  - do: "read the CHANGELOG from the version the app has to the one it takes. `App follow-up:` is the work list; of the Grammar note the `Look:` lines too, and the records in
+      `gallery/shapes` that had no settled review before you came: they are not yours"
+  - do: "a version of the `@starci` family: `starci npm install-local <package>@<version>... --execute`, from the registry of this computer. When it is not there yet, `starci npm
+      publish-local --execute` in the worktree of the repository that makes the package. The `-dev` builds each landing puts there are for the dev checkout alone
+      (`release/train/dev-line`), never a pin"
+  - do: "any other library: `starci npm install <package>@<version>` in the folder of the `package.json` that needs it, with `--dev` for one only the build uses"
+  - do: "generate before you judge, when the app has the script: `starci npm run codegen --kind build`. Without it every use of a generated type is red"
+  - do: "a dependency of production came or went up: `starci app audit --omit-dev`. A finding is mended by the raise that fixes it"
+  - run: starci app check
+  - do: "red: each finding names the file, what is wrong and what is expected. Edit the code by hand until it is green; a file the app has to match is copied from the text the finding prints"
+  - do: "a version of the Grammar: the shooter takes the shared dev stack, never your worktree, so the pictures are a stage after this one, which your plan names now. There `starci test
+      shoot` for the shapes it can reach, then `starci test ui-review --all --out <folder>`; open each picture that differs, at 390 and at 1440, and the same pages in dark mode, which
+      the shooter does not take. `contexts/update/app/take-grammar-version.yaml` decides what becomes of it: what got worse the same way everywhere is mended in the Grammar, and until
+      that mend is there the app keeps its old version, with no style of its own over the fault"
+  - do: "a message was unclear or a follow-up line was missing: mend it in the harness, by the flow `harness`, before the next app starts"
+  - do: "back to npm, always before `main`, a tag or production: `starci npm install-local --restore` in the worktree that installed (in another one by hand, `update/app/take-version`),
+      then raise each pin to the version npm serves, and commit pins and lockfile. An app whose `hfs.json` does not declare `deps.devAllowsLocalRegistry` does it before this very commit;
+      one that does keeps the local pins on `dev`, and goes back in a change of its own before its release"

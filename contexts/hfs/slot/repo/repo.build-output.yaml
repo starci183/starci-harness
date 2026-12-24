@@ -1,0 +1,11 @@
+ask: What does slot repo.build-output hold?
+data:
+
+  # ----- never tracked: build output the tools need in place ---------------------------------------------
+  order: 890
+  profiles: [be, fe]
+  path: "{**/node_modules/,dist/,apps/*/dist/,packages/*/dist/,.next/,apps/*/.next/,coverage/,reports/,test-results/,**/next-env.d.ts,**/*.tsbuildinfo}"
+  presence: optional
+  tracked: ignored
+  tier: none
+  tests: none

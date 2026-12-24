@@ -36,8 +36,8 @@ export type DividerProps = NoChildren & (LabelledDivider | UnlabelledDivider)
 
 /**
  * A labelled alternative boundary ("or") with intrinsic separator semantics, or - without a label - the
- * one-pixel hairline between touching bands (GAP-0 case-1: joined faces of one surface, stacked bands).
- * The unlabelled rule is BOUNDARY-1: a hairline on `--separator`, full width of its container.
+ * one-pixel hairline between touching bands (contexts/ui/structure/space/space.choose.gap.yaml: joined faces of one surface, stacked bands).
+ * The unlabelled rule is contexts/ui/structure/surface/line.yaml: a hairline on `--separator`, full width of its container.
  */
 export const Divider = (props: DividerProps) => {
     useRefuseInCardActions("Divider")
@@ -52,7 +52,6 @@ export const Divider = (props: DividerProps) => {
                 data-component="Divider"
                 data-grammar-divider="bare"
                 data-grammar-divider-semantics={semantics}
-                data-contract="BOUNDARY-1"
                 className="starci-core-divider-bare"
                 {...(semantics === "presentation" ? { "aria-hidden": true } : {})}
             />
@@ -63,12 +62,11 @@ export const Divider = (props: DividerProps) => {
             data-tier="leaf"
             data-component="Divider"
             data-grammar-divider="labelled"
-            data-contract="GAP-3"
             className="starci-core-divider"
         >
-            <Separator aria-label={props.label} data-contract="BOUNDARY-5" className="starci-core-divider-rule" />
+            <Separator aria-label={props.label} className="starci-core-divider-rule" />
             <span aria-hidden="true"><Text as="span" role="body" tone="muted">{props.label}</Text></span>
-            <Separator aria-hidden="true" data-contract="BOUNDARY-5" className="starci-core-divider-rule" />
+            <Separator aria-hidden="true" className="starci-core-divider-rule" />
         </div>
     )
 }

@@ -1,4 +1,4 @@
-// gate-cost.mts - the cost every gate of `starci app check` declares, and the one place the two levels are derived from (contexts/project/cicd.md "Gate levels").
+// gate-cost.mts - the cost every gate of `starci app check` declares, and the one place the two levels are derived from (contexts/lane/check/levels.yaml).
 // The split is by COST, never by moment: a STATIC gate only reads files and settles in seconds against the committed cache (the hfs rules, the plaintext
 // secret scan, the managed-file sync, the declaration schemas, Prettier, the database rules, the ui-audit list), so it runs at every level, the fast level of a
 // landing on dev and the pre-push hook included; a HEAVY gate builds, boots, lints the whole program or runs a suite (wiring, lint, sonar, build, audit, the
@@ -34,8 +34,10 @@ export const FAMILY_COST: Readonly<Record<FamilyId, CostEntry>> = Object.freeze(
 /** The heavy families the fast level still runs, scoped to the lane: a red one breaks dev for everyone at once. */
 export const LANE_FAMILIES: readonly FamilyId[] = Object.freeze(['types', 'lint', 'test']);
 
-/** The steps of the check graph that belong to no family, with their cost: they run only where every family they read runs. */
+/** The steps of the check graph that belong to no family, with their cost. `prepare` and `analyses` run wherever a family that reads them does, at the fast level too; the others only where every family they read runs. */
 export const STEP_COST: Readonly<Partial<Record<StepId, CostEntry>>> = Object.freeze({
+  prepare: { cost: 'heavy', why: 'generates the code of the app and builds its workspace packages, when their stamps no longer hold' },
+  analyses: { cost: 'heavy', why: 'the parts of the hfs family below: at the fast level it only reads their records' },
   checks: { cost: 'heavy', why: 'the project checks of ext/manifest.json, the nivoos package checks, the boot entries and the distribution tools run commands' },
   coverage: { cost: 'heavy', why: 'reads the merged lcov of the whole suite' },
   ratchet: { cost: 'heavy', why: 'lints every file the branch touched' },

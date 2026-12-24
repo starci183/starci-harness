@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 
-// The root workspace packages of an app (`packages/<name>` beside `be/`, PROJECT-3) run their specs in the back end's unit project, so the
+// The root workspace packages of an app (`packages/<name>` beside `be/`, contexts/project/package/specs.yaml) run their specs in the back end's unit project, so the
 // test gate, the CI shards and the merged coverage proof count them: the packages option adds each package's `src/` to the unit roots, and
 // the measured files of a package come through the rendered coverage scope like any other declared logic file.
 const require = createRequire(import.meta.url);
@@ -141,7 +141,7 @@ test('the root packages are a second unit project rooted at the app root, and a 
   assert.equal((units[1] as { rootDir?: string }).rootDir, '..');
   assert.equal(preset.starciJestConfig({ coverage: scope }).projects.filter((project) => project.displayName === 'unit').length, 1);
   for (const packagesOption of ['packages/sdk', { folders: ['packages/sdk'] }, { folders: [''], files: [], excludes: [] }]) {
-    assert.throws(() => preset.starciJestConfig({ coverage: scope, packages: packagesOption }), /needs the root packages starci app sync renders/);
+    assert.throws(() => preset.starciJestConfig({ coverage: scope, packages: packagesOption }), /needs the root packages the managed templates render/);
   }
 });
 
@@ -190,5 +190,5 @@ test('a package listed under tests runs its specs in a unit project with the ext
   assert.equal(units[0]?.resolver, undefined, 'the back end projects keep jest resolver');
   const measured = JSON.stringify(preset.starciJestConfig({ coverage: scope, packages: { folders: [], files: [], excludes: [], tests: ['packages/biz'] } }));
   assert.equal(measured.includes('packages/biz/src/**'), false, 'a tests-only package is no coverage subject');
-  assert.throws(() => preset.starciJestConfig({ coverage: scope, packages: { folders: [], files: [], excludes: [], tests: 'packages/biz' } }), /needs the root packages starci app sync renders/);
+  assert.throws(() => preset.starciJestConfig({ coverage: scope, packages: { folders: [], files: [], excludes: [], tests: 'packages/biz' } }), /needs the root packages the managed templates render/);
 });

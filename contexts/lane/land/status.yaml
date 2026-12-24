@@ -1,0 +1,5 @@
+ask: "Where does it say whether a lane has landed?"
+answer: >-
+  In `<lanes>/_land-status/<lane>.json`: `landed` with the `sha` on `dev`, the `migrations` it added, the branch (`into`) and the verdict of its
+  `ci`; under `changes` each changed file with its flows, and by name what the change adds: whoever reviews it asks `creative/made-up` of each.
+see: [lane/worktree/lanes-folder, creative/made-up]

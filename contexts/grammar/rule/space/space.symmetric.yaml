@@ -1,0 +1,3 @@
+ask: May a closed box have more room on one side?
+answer: No. Its block sides are equal and its inline inset is at most one step away from them; more separation is the parent's gap, and comfort of reading comes from the measure.
+held: [review]

@@ -1,0 +1,6 @@
+ask: Who speaks to the broker of the queue?
+answer: "Only `platform/queue`: nothing else imports BullMQ or Redis for the queue. Its relay, in the worker, adds each committed outbox row to BullMQ
+  with the outbox id as the job id, and marks the row sent only after Redis confirmed it."
+why: The relay delivers at least once; a job id that is always the same makes it once.
+held: [ "infra-import-owner: R90" ]
+see: [ code/be/background/compose ]

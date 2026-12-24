@@ -1,0 +1,3 @@
+ask: How wide is a divider?
+answer: The full width of its card, pane or list. Padding sits on the bands beside it, never on an ancestor of the divider.
+held: [review]

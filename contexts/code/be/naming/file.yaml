@@ -1,0 +1,10 @@
+ask: How is a back-end file named?
+answer: "`<kebab-name>.<role>.ts`, with a role of the closed list `ruleParams.be.suffixes`; those of `ruleParams.be.bannedSuffixes` (`repository`,
+  `use-case`, `util`, `helper`, `types`, `constants`, `dto`) do not exist."
+rows:
+  - { when: a cli command, then: "`.cli.ts`: `.command.ts` is the message of CQRS" }
+  - { when: a pure decision, then: "`.policy.ts`" }
+  - { when: a pure change of shape, then: "`.mapper.ts`" }
+why: What a file is follows from where it lies and what it is called.
+held: [ "source-suffix: R89", "slot-undeclared: R01" ]
+see: [ code/shared/naming/identifier-case ]

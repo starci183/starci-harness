@@ -1,0 +1,3 @@
+ask: Which tokens does an app never read or write?
+answer: "`--starci-core-*`, `--grammar-*` and `--offset-pop-*`. They are private to `@starci/grammar`."
+held: [starci/no-grammar-private-token]

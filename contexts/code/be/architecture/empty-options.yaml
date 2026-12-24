@@ -1,0 +1,7 @@
+ask: What is the options type of a module without options?
+answer: "`export type XOptions = EmptyOptions`, from `@starci/common`; never a type of its own."
+rows:
+  - when: "`Record<string, never>`"
+    then: "wrong: its index signature turns `isGlobal` into `never`, and `register({ isGlobal: true })` no longer compiles"
+  - { when: "`interface {}`", then: "wrong: `@typescript-eslint/no-empty-object-type` refuses it" }
+held: [ empty-options-type ]

@@ -1,0 +1,4 @@
+ask: What does the app do for reactions?
+answer: Pass `reactions` (`{ emoji, count, mine }`) and `messageActions` for the rail with the app's `menu` (copy, pin, recall on its own); putting the composer in
+  reply mode and the full picker are the app's. An engine card (approval, stop) takes no rail.
+held: [review]

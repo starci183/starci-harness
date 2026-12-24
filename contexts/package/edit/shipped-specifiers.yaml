@@ -1,0 +1,4 @@
+ask: Which dependency specifiers may a published package not hold?
+answer: No `file:`, `link:` or `workspace:` specifier and no private sibling that would ship.
+held: ["the publish checks of the harness: `cli/src/core/check/publish-shape.ts`"]
+paths: ["packages/*/package.json"]

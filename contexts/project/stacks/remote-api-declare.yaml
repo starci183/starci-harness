@@ -1,0 +1,5 @@
+ask: What does a caller declare about a remote API?
+answer: >-
+  Its owner, failure domain, separately kept deployment declaration, accepted contract, an endpoint reachable from the caller's network (not a
+  cluster-internal address), the credential's custody reference, deadline and readiness check.
+held: [review]

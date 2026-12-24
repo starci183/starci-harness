@@ -1,0 +1,4 @@
+ask: May the harness take a new dependency?
+answer: Only for a reason the owner accepted.
+held: [review]
+see: [update/rule/owner-question, package/stack/new-library]

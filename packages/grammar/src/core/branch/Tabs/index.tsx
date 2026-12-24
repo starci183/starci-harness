@@ -19,6 +19,7 @@ import type { NoChildren } from "../../tier.js"
 import { useRefuseInCardActions, useTabsLineDefault } from "../../zoneContext.js"
 import { usePaneHost } from "../../paneContext.js"
 import { BoardStageNameContext } from "../../boardStageNameContext.js"
+import { Stand } from "../../standingContext.js"
 
 /** One stable peer destination rendered by the Core tab object. */
 export type TabItem = {
@@ -169,7 +170,7 @@ export type PrimaryTabItems =
 
 /**
  * `primary` (HeroUI's primary variant): a pill in a track, still `role="tab"`. It toggles a period or mode of the same data ("7 days /
- * 30 days", "Day / Week / Month") among 2 to 4 short, fixed options, and never navigates (owner 2026-11-23: whatever changes the route or
+ * 30 days", "Day / Week / Month") among 2 to 4 short, fixed options, and never navigates (whatever changes the route or
  * switches a block's views, "Board / Calendar / List", is the underline, secondary): no `count`, no
  * `href`, no more than four items (refused by the types, and by a development throw for what the types cannot see). It has no
  * line; it stands at the trailing edge of the head it switches (a `Section` `action`).
@@ -192,6 +193,12 @@ export type TabsProps = SecondaryTabsProps | PrimaryTabsProps
 const inlineEdges = (box: Element): number => {
     const style = getComputedStyle(box)
     return [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth].reduce((sum, value) => sum + (Number.parseFloat(value) || 0), 0)
+}
+
+/** A tab's own width, its words and its padding: on a phone the tabs share the strip, so the drawn box may be wider than what the tab needs. */
+const tabWidth = (tab: Element): number => {
+    const words = tab.querySelector("[data-grammar-tab-id]")
+    return Math.ceil(words === null ? tab.getBoundingClientRect().width : words.getBoundingClientRect().width + inlineEdges(tab))
 }
 
 /** A path without its trailing slash, the root kept as `/`. */
@@ -505,11 +512,10 @@ const TabsInner = (props: TabsProps) => {
     // Page (views) tabs fold only when the app names the fold menu (`overflowLabel`), else they scroll. Filter tabs never fold (0.48.0): a "+n" menu hid
     // the groups a reader filters by on a phone, so the strip scrolls sideways with the fading edges and the page controls, every group one swipe away.
     const folds = !isPill && !isFilter && props.overflowLabel !== undefined
-    const frameContract = inset === "page" ? "PADDING-5" : undefined
     const hasEnd = !isPill && props.end !== undefined && props.end !== null && props.end !== false
     // A progress strip (0.64.65): `advance` or any underline tab carrying a `progress` share; the fill replaces the selected underline (the stylesheet hides the vendor indicator).
     const hasProgress = !isPillLook && (hasAdvance || items.some((item) => item.progress !== undefined))
-    const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), ...(tabsHost === undefined ? {} : { "data-grammar-tabs-host": tabsHost }), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false", ...(hasProgress ? { "data-grammar-tabs-progress": "true" } : {}), ...(hasAdvance ? { "data-grammar-tabs-advance": "true", "data-grammar-tabs-advance-state": isAdvancePaused ? "paused" : "running" } : {}), ...(none ? { "data-grammar-tabs-none": "true" } : {}) } as const
+    const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), ...(tabsHost === undefined ? {} : { "data-grammar-tabs-host": tabsHost }), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", ...(isPillLook ? { "data-grammar-tabs-names": String(items.length) } : {}), "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false", ...(hasProgress ? { "data-grammar-tabs-progress": "true" } : {}), ...(hasAdvance ? { "data-grammar-tabs-advance": "true", "data-grammar-tabs-advance-state": isAdvancePaused ? "paused" : "running" } : {}), ...(none ? { "data-grammar-tabs-none": "true" } : {}) } as const
 
     // `filter`: the tabs that do not fit fold into a "+n" menu. All tabs draw once to be measured (the widths are kept), then
     // the fit is recomputed from those widths whenever the frame resizes; the selected tab is always one of the shown.
@@ -530,7 +536,7 @@ const TabsInner = (props: TabsProps) => {
         // The tabs on the line tell their true width: one read before the web font arrived is the fallback font's.
         const drawn = Array.from(frame.querySelectorAll<HTMLElement>("[role='tab']"))
         const drawnAt = items.flatMap((item, index) => hiddenIds.has(item.id) ? [] : [index])
-        if (drawn.length === drawnAt.length) widths.current = widths.current.map((width, index) => drawnAt.includes(index) ? Math.ceil(drawn[drawnAt.indexOf(index)]?.getBoundingClientRect().width ?? width) : width)
+        if (drawn.length === drawnAt.length) widths.current = widths.current.map((width, index) => drawnAt.includes(index) ? (drawn[drawnAt.indexOf(index)] === undefined ? width : tabWidth(drawn[drawnAt.indexOf(index)] as HTMLElement)) : width)
         const trigger = frame.querySelector(".starci-core-tabs-more")
         if (trigger !== null) moreWidth.current = Math.max(moreWidth.current, Math.ceil(trigger.getBoundingClientRect().width))
         const room = Math.floor(frame.getBoundingClientRect().width - edges.current - (endRef.current?.getBoundingClientRect().width ?? 0))
@@ -551,7 +557,7 @@ const TabsInner = (props: TabsProps) => {
         // The tabs' own gap (the list's computed column gap) is what separates two of them: measure it, never assume one.
         const list = tabs[0]?.parentElement
         gap.current = list == null ? 0 : Number.parseFloat(getComputedStyle(list).columnGap) || 0
-        widths.current = tabs.map((tab) => Math.ceil(tab.getBoundingClientRect().width))
+        widths.current = tabs.map(tabWidth)
         // The frame's and the list's own padding and border take room the tabs cannot have.
         edges.current = Math.ceil([frame, list].reduce((sum, box) => sum + (box == null ? 0 : inlineEdges(box)), 0))
         setFittedFor(fitSignature)
@@ -691,7 +697,7 @@ const TabsInner = (props: TabsProps) => {
         return () => { live = false; for (const move of moves) frame.removeEventListener(move, leave, { capture: true }); window.removeEventListener("resize", refit); frame.removeEventListener("scroll", trim, { capture: true }); cancelAnimationFrame(later); mutations.disconnect(); resizes?.disconnect() }
     }, [isClientReady, awaitsPath, selectedKey, labelSignature, folds])
 
-    if (!isClientReady || awaitsPath) return <div aria-hidden="true" className={tabsFrameClassName} data-contract={frameContract} {...frameData} data-grammar-tabs-client="pending" />
+    if (!isClientReady || awaitsPath) return <div aria-hidden="true" className={tabsFrameClassName} {...frameData} data-grammar-tabs-client="pending" />
 
     const tabs = shownItems.map((item) => (
         <HeroTabs.Tab
@@ -700,14 +706,13 @@ const TabsInner = (props: TabsProps) => {
             isDisabled={item.isDisabled ?? false}
             {...(item.href === undefined ? {} : { href: item.href })}
             aria-label={labelOf(item)}
-            data-contract="PADDING-3"
         >
-            <span className={tabContentClassName} data-contract="GAP-2" data-grammar-tab-id={item.id}>
+            <span className={tabContentClassName} data-grammar-tab-id={item.id}>
                 {item.leading}
                 <span className={tabLabelClassName} style={props.labelVisibility === "always" || item.leading == null ? { display: "inline" } : undefined}>{item.label}</span>
                 {shownCount(item) === undefined ? null : (
                     <span className="starci-core-tab-count" data-grammar-tab-count="true" {...(item.isAttention === true ? { "data-grammar-attention": "true" } : {})}>
-                        {isLoading ? <SkeletonPlaceholder>{item.count}</SkeletonPlaceholder> : <Badge kind="count" tone={item.isAttention === true ? "accent" : "neutral"}>{String(item.count)}</Badge>}
+                        {isLoading ? <SkeletonPlaceholder>{item.count}</SkeletonPlaceholder> : <Stand nav={{ kind: "tab", isCurrent: item.id === currentKey }}><Badge kind="count" tone={item.isAttention === true ? "accent" : "neutral"}>{String(item.count)}</Badge></Stand>}
                     </span>
                 )}
             </span>
@@ -722,13 +727,12 @@ const TabsInner = (props: TabsProps) => {
         </HeroTabs.Tab>
     ))
 
-    return <div ref={frameRef} className={tabsFrameClassName} data-contract={frameContract} {...frameData} data-grammar-tabs-client="ready" data-grammar-tab-labels={props.labelVisibility ?? "responsive"} {...(renderAll ? { "data-grammar-tabs-measuring-fit": "true" } : {})} {...(none ? { onClickCapture: activateVendorNone, onKeyDownCapture: activateVendorNone } : {})} {...(hasAdvance ? { onMouseEnter: () => setIsHovered(true), onMouseLeave: () => setIsHovered(false), onFocus: () => setIsFocused(true), onBlur: (event: FocusEvent<HTMLDivElement>) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false) } } : {})}>
+    return <div ref={frameRef} className={tabsFrameClassName} {...frameData} data-grammar-tabs-client="ready" data-grammar-tab-labels={props.labelVisibility ?? "responsive"} {...(renderAll ? { "data-grammar-tabs-measuring-fit": "true" } : {})} {...(none ? { onClickCapture: activateVendorNone, onKeyDownCapture: activateVendorNone } : {})} {...(hasAdvance ? { onMouseEnter: () => setIsHovered(true), onMouseLeave: () => setIsHovered(false), onFocus: () => setIsFocused(true), onBlur: (event: FocusEvent<HTMLDivElement>) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false) } } : {})}>
         <HeroTabs
             variant={isPillLook ? "primary" : "secondary"}
             {...(selectedKey === undefined ? {} : { selectedKey })}
             onSelectionChange={(key) => select(String(key))}
             className={tabsClassName ?? ""}
-            data-contract="FLOW-2"
         >
             <HeroTabs.List aria-label={props.label} render={({ children, ref, ...listProps }) => filterPill ? (
                 <HorizontalScrollFrame appearance="region" carets={false} hideScrollBar size={32} scrollPreviousLabel={scrollPreviousLabel} scrollNextLabel={scrollNextLabel} className="starci-core-tabs-pill-scroller">

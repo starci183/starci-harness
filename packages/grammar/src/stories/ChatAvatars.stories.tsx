@@ -3,7 +3,7 @@ import * as G from '../common/index.js';
 import { Matrix, State, placeholderImage } from './fixtures.js';
 
 /**
- * THE CHAT AVATARS (0.60.0, owner 2026-11-26, NIVO feedback 5, 6, 7). Every circle avatar is a true circle at 24 and 40. A group is NOT one big circle cut into tiles:
+ * THE CHAT AVATARS (0.60.0, NIVO feedback 5, 6, 7). Every circle avatar is a true circle at 24 and 40. A group is NOT one big circle cut into tiles:
  * it is small round member avatars set close in a 2 by 2 cluster, the way Zalo draws it (two on the diagonal, three as two over one, four or more as three members
  * and a count cell that reads the number of members); a group photo replaces the cluster. A customer's avatar carries a small channel badge in its corner.
  */

@@ -1,0 +1,4 @@
+ask: "Who waits for a green CI?"
+answer: Only the actions `requireCi` of `lane/data/quality` lists. Every other work goes on while it runs.
+held: [CI_NOT_GREEN]
+see: [lane/land/watch]

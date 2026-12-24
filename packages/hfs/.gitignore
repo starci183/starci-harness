@@ -12,5 +12,11 @@
 # The vendored yaml bundle and the catalog gen-catalog writes, each with its hand-written types, are tracked as they are.
 !runtime/engine/yaml.mjs
 !runtime/engine/yaml.d.mts
+# The reader of contexts/hfs is hand-written like the yaml bundle; the JSON files are what the build bundles from contexts/.
+!runtime/engine/hfs-source.mjs
+!runtime/engine/hfs-source.d.mts
+/runtime/knowledge/hfs/rules.json
+/runtime/knowledge/hfs/slots.json
+/runtime/knowledge/hfs/framework-pinned.json
 !runtime/packages/cli/src/catalog.generated.mjs
 !runtime/packages/cli/src/catalog.generated.d.mts

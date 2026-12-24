@@ -1,0 +1,5 @@
+ask: May a card wrap panes or stand in a side pane?
+answer: Never wrap panes in a `SurfaceCard`, and no card in a side pane or around a list, table or figures, which stand flat in their `Section`; cards stand in a
+  `Page` or a main pane of cards.
+held: [starci-grammar/no-raised-surface-in-surface, R340]
+see: [ui/structure/collection/owner-by-kind]

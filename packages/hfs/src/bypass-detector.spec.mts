@@ -13,7 +13,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { bypassesIn } from '../runtime/scripts/lib/bypass-markers.mjs';
 import { bypassMarkerFindings } from '../runtime/scripts/hfs/rules/bypass-markers.mjs';
-import { judge as hygieneJudge, runWorkHygiene } from '../sync/hygiene.mjs';
+import { judge as hygieneJudge, runWorkHygiene } from '../managed/hygiene.mjs';
 import { FORBIDDEN, LOOKALIKES } from './fixtures/loosening/forms.mjs';
 import { FORBIDDEN_INDEX, LOOKALIKES_INDEX } from './fixtures/bypass-index.mjs';
 
@@ -122,13 +122,15 @@ test(`HFS_BYPASS_MARKER: the tree rule and the staged guard accept a clean front
 
 test('the pre-commit hook ends on every failing step: the stylelint step cannot be skipped', () => {
   const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-commit', import.meta.url), 'utf8');
-  const commands = hook.split(/\r?\n/).filter((line) => line.trim() && !line.trimStart().startsWith('#') && !line.includes('{{'));
+  // A function the steps read their files from is no step of its own; it may only ask git, so no lint hides in it.
+  const FUNCTION = /^\w+\(\) \{\r?\n[^]*?^\}\r?\n/gmu;
+  for (const [body] of hook.matchAll(FUNCTION)) assert.doesNotMatch(body, /\bstarci\b|\bnp[mx]\b|\beslint\b|\bstylelint\b|\bprettier\b|\|\| *(?:true|:)/u);
+  const commands = hook.replace(FUNCTION, '').split(/\r?\n/).filter((line) => line.trim() && !line.trimStart().startsWith('#') && !line.includes('{{'));
   const pipelines = commands.join('\n').split(/\n(?=\S)/);
-  assert.ok(pipelines.length >= 6, 'hygiene, sync check, eslint per side, stylelint, prettier');
+  assert.ok(pipelines.length >= 6, 'the staged guard, eslint per side, stylelint, prettier');
   for (const pipeline of pipelines) assert.match(pipeline, /\|\| exit \$\?\s*$/, `${pipeline.split('\n')[0]} ends the hook when it fails`);
   assert.match(hook, /starci app check --staged \|\| exit/);
-  assert.match(hook, /starci app sync \|\| exit/);
-  assert.match(hook, /npx stylelint "\$@"/);
+  assert.match(hook, /starci npm exec -- stylelint "\$@"/);
   assert.doesNotMatch(hook, /if \[ -n "\$styles" \]/);
   assert.deepEqual(bypassesIn('.husky/pre-commit', hook), [], 'the hook the canon renders holds no bypass of its own');
 });

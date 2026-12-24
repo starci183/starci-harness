@@ -6,11 +6,16 @@
  *     decorated `@InputType`/`@ArgsType`. Every property carries a `class-validator` decorator; a `string` is bounded by
  *     `@MaxLength`, an enum-typed property by `@IsEnum`, an array by `@ArrayMaxSize`, a nested object by
  *     `@ValidateNested()` plus `@Type(() => X)`. The property's TYPE decides which bound it owes, never its name.
+ *     The pair counts only when `X` is a class with validated properties of its own: the validation pipe (whitelist,
+ *     forbidNonWhitelisted) knows no property of `Object`, an interface or a record type and refuses every filled object.
+ *     Such a free-form object (`Record<…>`, `object`, an interface, a JSON object) owes `@IsObject()` and `@MaxJsonBytes(n)`
+ *     of `platform/graphql`, a list of them `@ArrayMaxSize`, `@IsObject({ each: true })` and `@MaxJsonBytes`; a JSON value
+ *     that may also be a list or a scalar owes `@MaxJsonBytes` alone.
  *     This one rule holds the whole obligation: it replaces `dto-needs-validator`, which held only its first sentence.
  *     A property whose GraphQL type is a JSON scalar of `platform/graphql` (`@Field(() => GraphqlJsonValue)`, a `GraphQLScalarType`) is
  *     one scalar on the wire, so the emitter refuses a collection bound there: its bound is the byte size of the value,
  *     `@MaxJsonBytes(n)` of `platform/graphql` (a class-validator constraint on the length of its JSON text). An array-typed JSON
- *     field owes it and nothing else counts; a nested-typed one may carry it instead of `@ValidateNested()` + `@Type`. No JSON field
+ *     field owes it and nothing else counts; a class-typed one may carry it instead of `@ValidateNested()` + `@Type`. No JSON field
  *     is left unbounded.
  *   - `no-offset-pagination` refuses offset paging: `skip`/`offset` in the options of a `find*` on an `EntityManager`,
  *     an `OFFSET` keyword in an `sql` template (or a static string given to `.query`), and `page`/`pageNumber`/`offset`
@@ -72,8 +77,66 @@ const obligationOf = (checker: ts.TypeChecker, type: ts.Type | null): "enum" | "
     if (parts.every((part) => part.flags & ts.TypeFlags.EnumLike)) return "enum"
     if (parts.every((part) => part.flags & STRINGY)) return "string"
     if (parts.some((part) => (checker.isArrayType?.(part) ?? false) || part.getSymbol()?.name === "Array" || part.getSymbol()?.name === "ReadonlyArray")) return "array"
-    if (parts.some((part) => part.flags & ts.TypeFlags.Object && !NOT_NESTED.has(part.getSymbol()?.name ?? "") && part.getCallSignatures().length === 0)) return "nested"
+    if (parts.some(isObjectPart)) return "nested"
     return null
+}
+
+/** True for a type whose value is an object with keys: `object`, or an object type that is no list, date, map or function. */
+const isObjectPart = (part: ts.Type): boolean =>
+    (part.flags & ts.TypeFlags.NonPrimitive) !== 0 || ((part.flags & ts.TypeFlags.Object) !== 0 && !NOT_NESTED.has(part.getSymbol()?.name ?? "") && part.getCallSignatures().length === 0)
+
+const isClassType = (part: ts.Type): boolean => ((part.getSymbol()?.flags ?? 0) & ts.SymbolFlags.Class) !== 0
+
+/** What the object-shaped values under a property are: instances of a class, keys nothing declares (`free`), or none. A list is read by its elements. */
+const objectsOf = (checker: ts.TypeChecker, type: ts.Type | null): "class" | "free" | null => {
+    const values = presentParts(type).flatMap((part) => {
+        if (!(checker.isArrayType?.(part) ?? false)) return [part]
+        const element = checker.getIndexTypeOfType(part, ts.IndexKind.Number)
+        return element ? presentParts(element) : []
+    }).filter(isObjectPart)
+    if (values.length === 0) return null
+    return values.every(isClassType) ? "class" : "free"
+}
+
+/** True for a JSON value type: it may be a list and may also be a keyed object nothing declares, so no list bound and no object check fits it. */
+const isJsonValue = (checker: ts.TypeChecker, type: ts.Type | null): boolean => {
+    const parts = presentParts(type)
+    const list = (part: ts.Type): boolean => (checker.isArrayType?.(part) ?? false) || part.getSymbol()?.name === "ReadonlyArray"
+    return parts.some(list) && parts.some((part) => !list(part) && isObjectPart(part) && !isClassType(part))
+}
+
+/** Packages whose property decorators say nothing to `class-validator`. */
+const NOT_VALIDATORS = new Set(["@nestjs/graphql", "@nestjs/swagger", "class-transformer", "typeorm"])
+
+/** The module a decorator's name is imported from, or null when its file declares it. */
+const importedFrom = (checker: ts.TypeChecker, callee: ts.Node): string | null => {
+    let node: ts.Node | undefined = checker.getSymbolAtLocation(callee)?.getDeclarations()?.[0]
+    while (node && !ts.isImportDeclaration(node)) node = node.parent
+    return node && ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : null
+}
+
+/** True when the class (its inherited and mapped members too) has a property `class-validator` knows. */
+const hasValidatedProperty = (checker: ts.TypeChecker, symbol: ts.Symbol): boolean =>
+    checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(symbol)).some((property) =>
+        (property.getDeclarations() ?? []).some((declaration) =>
+            ts.canHaveDecorators(declaration) && (ts.getDecorators(declaration) ?? []).some(({ expression }) => {
+                const callee = ts.isCallExpression(expression) ? expression.expression : expression
+                const source = importedFrom(checker, callee)
+                return source === null || !NOT_VALIDATORS.has(source)
+            })))
+
+/** True when the property's `@Type` names a class with validated properties of its own, or declares a discriminator over classes. */
+const namesValidatedClass = (context: Context, member: Node, transformers: Map<string, string>): boolean => {
+    const { checker, toTs } = typed(context)
+    return decoratorsOf(member).some((decorator) => {
+        const local = decoratorName(decorator)
+        if (local === null || transformers.get(local) !== "Type") return false
+        const [thunk, options] = decoratorArguments(decorator)
+        if (options?.type === "ObjectExpression" && options.properties.some((item) => item.type === "Property" && keyName(item.key) === "discriminator")) return true
+        if (thunk?.type !== "ArrowFunctionExpression" || thunk.body.type === "BlockStatement") return false
+        const symbol = symbolOf(checker, toTs(thunk.body))
+        return symbol !== undefined && (symbol.flags & ts.SymbolFlags.Class) !== 0 && hasValidatedProperty(checker, symbol)
+    })
 }
 
 /** The symbol an expression names, through an import alias. */
@@ -142,7 +205,10 @@ export const inputBounded: RuleModule = {
             string: "`{{name}}` is a `string` with no `@MaxLength(n)`, so a string of any length is accepted. Bound it with `@MaxLength`.",
             enum: "`{{name}}` is enum-typed with no `@IsEnum(...)`, so any string is accepted. Add `@IsEnum(TheEnum)`.",
             array: "`{{name}}` is an array with no `@ArrayMaxSize(n)`, so an array of any count is accepted. Bound it with `@ArrayMaxSize`.",
-            nested: "`{{name}}` is a nested object and needs both `@ValidateNested()` (from `class-validator`) and `@Type(() => X)` (from `class-transformer`), or its fields are never validated.",
+            nested: "`{{name}}` is a nested object and needs both `@ValidateNested()` (from `class-validator`) and `@Type(() => X)` (from `class-transformer`), `X` a class whose properties carry validators, or its fields are never validated and the validation pipe refuses a filled object.",
+            freeForm: "`{{name}}` is a free-form object: `class-validator` knows no key of it, so `@ValidateNested()` with `@Type(() => Object)` makes the validation pipe refuse every filled object. Write `@IsObject() @MaxJsonBytes(n)` (`MaxJsonBytes` of `platform/graphql`); when its keys are fixed, declare a class with validators and name it in `@ValidateNested()` + `@Type(() => X)`.",
+            freeFormList: "`{{name}}` is a list of free-form objects: `class-validator` knows no key of them, so `@ValidateNested({ each: true })` on them makes the validation pipe refuse every filled object. Write `@IsArray() @ArrayMaxSize(n) @IsObject({ each: true }) @MaxJsonBytes(m)` (`MaxJsonBytes` of `platform/graphql`).",
+            jsonValue: "`{{name}}` is a JSON value (a list, an object with any keys or a scalar) and no bound holds its size. Write `@MaxJsonBytes(n)` of `platform/graphql`.",
             json: "`{{name}}` is a JSON scalar on the wire (`@Field(() => {{scalar}})`) whose value may be a list, and no bound holds its size. Bound it with `@MaxJsonBytes(n)` of `platform/graphql` (the byte length of its JSON text): a collection bound such as `@ArrayMaxSize` constrains a GraphQL list, never a scalar, and the emitter refuses it.",
         },
     },
@@ -167,19 +233,35 @@ export const inputBounded: RuleModule = {
                     context.report({ node: member.key, messageId: "missing", data: { name } })
                     continue
                 }
-                const obligation = obligationOf(checker, typeOf(context, member))
                 const memberType = typeOf(context, member)
-                if (isJsonScalarField(context, member)) {
-                    const bytes = hasJsonByteBound(context, member)
-                    if (obligation === "array" && !bytes) context.report({ node: member.key, messageId: "json", data: { name, scalar: jsonScalarName(member) } })
-                    else if (obligation === "nested" && !bytes && !(have.has("ValidateNested") && have.has("transform:Type"))) context.report({ node: member.key, messageId: "nested", data: { name } })
-                    if (obligation === "array" || obligation === "nested") continue
+                const obligation = obligationOf(checker, memberType)
+                const report = (messageId: string, data: Record<string, string> = {}): void => context.report({ node: member.key, messageId, data: { name, ...data } })
+                const scalar = isJsonScalarField(context, member)
+                const bytes = hasJsonByteBound(context, member)
+                const objects = objectsOf(checker, memberType)
+                const nestedPair = have.has("ValidateNested") && have.has("transform:Type") && namesValidatedClass(context, member, transformers)
+                const heldAsObject = have.has("IsObject") && bytes
+                // `@ValidateNested` over objects whose class `@Type` does not name refuses every filled one.
+                const broken = have.has("ValidateNested") && objects === "free" && !nestedPair
+                if (obligation === "nested") {
+                    if (objects !== "free") {
+                        if (!nestedPair && !(scalar && bytes && !have.has("ValidateNested"))) report("nested")
+                    } else if (broken || (!nestedPair && !heldAsObject)) report("freeForm")
+                    continue
+                }
+                if (obligation === "array") {
+                    if (scalar) {
+                        if (!bytes) report("json", { scalar: jsonScalarName(member) })
+                        else if (broken) report("freeFormList")
+                    } else if (isJsonValue(checker, memberType)) {
+                        if (!bytes || have.has("ValidateNested")) report("jsonValue")
+                    } else if (!have.has("ArrayMaxSize")) report("array")
+                    else if (broken || (objects === "free" && !nestedPair && !heldAsObject)) report("freeFormList")
+                    continue
                 }
                 const boundedByMembership = obligation === "string" && isLiteralSet(memberType) && (have.has("IsIn") || have.has("Equals"))
-                if (obligation === "string" && !have.has("MaxLength") && !boundedByMembership) context.report({ node: member.key, messageId: "string", data: { name } })
-                else if (obligation === "enum" && !have.has("IsEnum")) context.report({ node: member.key, messageId: "enum", data: { name } })
-                else if (obligation === "array" && !have.has("ArrayMaxSize")) context.report({ node: member.key, messageId: "array", data: { name } })
-                else if (obligation === "nested" && !(have.has("ValidateNested") && have.has("transform:Type"))) context.report({ node: member.key, messageId: "nested", data: { name } })
+                if (obligation === "string" && !have.has("MaxLength") && !boundedByMembership) report("string")
+                else if (obligation === "enum" && !have.has("IsEnum")) report("enum")
             }
         }
         return {

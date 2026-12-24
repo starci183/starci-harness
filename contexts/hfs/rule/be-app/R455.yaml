@@ -1,0 +1,8 @@
+ask: What does BE_KIND_UNKNOWN require?
+answer: Every folder of `be/src/features/` is a trigger kind of the slot manifest (api, webhooks, realtime, saga, reactors, jobs, cli, client-cli), and declaring a kind in use with its patterns is R179's (BE_KIND_DECLARATION).
+data:
+  code: "BE_KIND_UNKNOWN"
+  failureCodes: ["BE_KIND_UNKNOWN"]
+  enforcers:
+    - {kind: hfs, id: kind-unknown, at: scripts/hfs/rules/kinds.mjs}
+  covers: repo/be-kind-unknown

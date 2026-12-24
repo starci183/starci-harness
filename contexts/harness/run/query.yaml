@@ -1,0 +1,9 @@
+ask: How do I read the runs?
+answer: "Read-only (`PRAGMA query_only = ON`), in one short transaction. Look for the table in `sqlite_master` first: a store no such CLI has opened lacks it."
+rows:
+  - { when: what runs now, then: "`SELECT * FROM runs WHERE state = 'running' ORDER BY started_at`" }
+  - { when: "what waits, in the order it asked", then: "`SELECT * FROM runs WHERE state = 'queued' ORDER BY rowid`" }
+  - { when: the last ends of a project, then: "`SELECT * FROM runs WHERE project = :project AND ended_at IS NOT NULL ORDER BY queued_at DESC LIMIT 50`" }
+  - { when: a gate with everything below it, then: "`WITH RECURSIVE tree (id, depth) AS (SELECT id, 0 FROM runs WHERE id = :gate UNION SELECT runs.id, tree.depth + 1 FROM runs JOIN tree ON
+      runs.parent_id = tree.id WHERE tree.depth < 16) SELECT tree.depth, runs.* FROM tree JOIN runs USING (id) ORDER BY tree.depth, runs.queued_at`; each row is judged by its own processes" }
+held: [review]

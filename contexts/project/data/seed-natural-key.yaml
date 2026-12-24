@@ -1,0 +1,14 @@
+ask: How does a seed row get another natural key?
+do:
+  - "Treat it as a rename. An upsert finds no row under the new key: it adds a second one, or fails on another unique column, and what points at the old row stays there."
+  - "Move the row first, then upsert: `sql` updates the key where the old one stands and the new one does not, in the same entry; the app command of a `data` entry does the
+    same. The id stays."
+  - "For a pinned standard the load never renames (`project/data/standard-once`): a command of the app's cli moves the key first, then the new pin is loaded."
+  - "Prove it on a database that holds the old row and something pointing at it: seed the content of the base, then the new one. One row, the same id, the reference still leads
+    to it. A second run changes nothing."
+never:
+  - "Prove it on an empty database only: there the new key is right either way."
+  - "Delete the old row to make room: what pointed at it goes too."
+why: A dev database made anew passes; every environment that was seeded before then has the row twice.
+held: [review]
+see: [project/data/seed-kinds, project/data/seed-mode, project/data/standard-once]

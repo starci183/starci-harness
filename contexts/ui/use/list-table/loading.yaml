@@ -1,0 +1,4 @@
+ask: What does a loading list draw?
+answer: Placeholder rows of its layout by itself. A block that knows more passes placeholder rows of the same shape as `items`, with the real `action` label and the
+  state it expects, never a blank.
+held: [review]

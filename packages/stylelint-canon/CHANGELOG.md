@@ -2,6 +2,15 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.10.4 - 2026-12-24
+
+- Fixed: its tests install `@starci/hfs` from this repository, not 6.18.5 from npm. App follow-up: none.
+- Changed: the messages and comments name the truth that answers, `contexts/<folder>/<question>.yaml`; no rule judges anything new. App follow-up: none.
+- Changed: the README and a code comment no longer name `starci app sync`; no rule changes.
+- Removed `starci/component-owns-look`: it judged only the Grammar's own stylesheets, and is now a rule of that package's lint. App follow-up: none.
+- Changed: the token vocabulary is read from the Grammar's source, every family's sheets, not from a copy kept here; the private `--_` properties are not listed. Names no sheet holds any more left the vocabulary (`--informative*`, `--muted-surface`, the old `--starci-*` component names, the `63.999rem` breakpoint); names the copy lacked joined it (`--shiki-*`, `--scroll-shadow-size`, `--avatar-group-overlap`, `29.999rem`, `30.001rem`).
+- Removed: the theme hook list (empty since the theme lock).
+
 ## 2.10.3 - 2026-12-18
 
 - Updated `starci/globals-shape` at error level to require `@import "@starci/grammar/layers.css";` as the first import in every app `globals.css` (`A16-01A`).

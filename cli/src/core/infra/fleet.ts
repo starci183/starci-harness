@@ -2,18 +2,15 @@ import { existsSync, readFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
-import { headline, stderrTail } from "../../shared/exec.js"
+import { stderrTail } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { inventoryDir, loadInventory } from "./policy.js"
 import type { ManagedServer, VpsPolicy } from "./policy.js"
-import { uiHost } from "./plan.js"
 import type { PlanStep, StepSecret, VpsPlan } from "./plan.js"
-import { healthScript, readHealth, unreachable } from "./probe.js"
-import type { VpsHealth } from "./probe.js"
 import { requireKey, SERVER_KEYS } from "./sealed.js"
 import type { SealedStore } from "./sealed.js"
 import { openSession } from "./ssh.js"
 import type { SshSession, SshTarget } from "./ssh.js"
+import { machineSettingCall } from "../services/machines.js"
 
 /** The user's own known_hosts (`~/.ssh/known_hosts`), which pins a settings.yaml machine's host keys; refused when absent. */
 export const userKnownHosts = (): string => {
@@ -26,7 +23,7 @@ export const userKnownHosts = (): string => {
 export type ServerLogin = Pick<SshTarget, "user" | "privateKey" | "knownHosts">
 
 /**
- * The login of a server, by where it is registered (contexts/harness/managed-vps.md "Machines and roles"):
+ * The login of a server, by where it is registered (contexts/machine/vps/login.yaml):
  * - a machine of settings.yaml with a key file (`sshKey`) logs in as its user with that file, its host key pinned by the user's known_hosts;
  * - an inventory server (.config/vps/servers/<id>.yaml) logs in with the login sealed beside it (VPS_USER, privateKey, knownHosts);
  * - a machine of settings.yaml with no key file logs in with a login its own sealed file holds, and otherwise is refused VPS_LOGIN_MISSING
@@ -46,7 +43,7 @@ export const loginOf = (server: ManagedServer, store: SealedStore, as?: string, 
         if (login.some((value) => value.trim() === ""))
             throw new Refusal(
                 "VPS_LOGIN_MISSING",
-                `${server.id} has no login this host can use: ${server.loginGap}. Give it one: put those inventory files back into .config/vps/servers/ (or set STARCI_CONFIG_DIR), or name its private key file with \`starci vps set ${server.id} --ssh-key <path>\` (settings.yaml keeps the path, never the key; its host key is pinned by your ~/.ssh/known_hosts)`,
+                `${server.id} has no login this host can use: ${server.loginGap}. Give it one: put those inventory files back into .config/vps/servers/ (or set STARCI_CONFIG_DIR), or name its private key file with \`${machineSettingCall(server.id, "sshKey", "<path>")}\` (settings.yaml keeps the path, never the key; its host key is pinned by your ~/.ssh/known_hosts)`,
             )
     }
     const sealed = store.open(server.sealedFile)
@@ -103,39 +100,4 @@ export const runPlan = async (policy: VpsPolicy, server: ManagedServer, store: S
     } finally {
         session.close()
     }
-}
-
-/** One row of the fleet, as `vps list --json` and the harness app's Managed VPS page read it. */
-export interface FleetRow {
-    readonly id: string
-    readonly provider: string
-    readonly os: string
-    readonly ingress: "tunnel" | "edge"
-    readonly swarmRole: string
-    readonly projects: readonly string[]
-    readonly panelUrl: string | null
-    readonly uiUrl: string
-    readonly health: VpsHealth | null
-}
-
-/** The fleet: every server of the inventory with its health (probed in parallel over its sealed login, unless `probe` is false). */
-export const fleetOf = async (policy: VpsPolicy, _opsDir: string, probe: boolean, store: (() => Promise<SealedStore>) | undefined): Promise<FleetRow[]> => {
-    const servers = loadInventory(policy, inventoryDir(policy))
-    const opened = probe && servers.length > 0 && store !== undefined ? await store() : undefined
-    return Promise.all(
-        servers.map(async (server): Promise<FleetRow> => {
-            const base = { id: server.id, provider: server.provider, os: server.os, ingress: server.ingressMode, swarmRole: server.swarm.role, projects: server.projects, panelUrl: server.panel.url, uiUrl: `https://${uiHost(policy, server)}` }
-            if (opened === undefined) return { ...base, health: null }
-            let session: SshSession | undefined
-            try {
-                session = await sessionFor(policy, server, opened)
-                const run = await session.run({ script: healthScript(policy), root: true, timeoutMs: policy.ssh.connectTimeoutSeconds * 3000 })
-                return { ...base, health: run.exitCode === 0 ? readHealth(policy, run.stdout) : unreachable(headline(run.stderr) || `exit ${String(run.exitCode)}`) }
-            } catch (error: unknown) {
-                return { ...base, health: unreachable(error instanceof Error ? error.message : String(error)) }
-            } finally {
-                session?.close()
-            }
-        }),
-    )
 }

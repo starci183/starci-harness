@@ -1,0 +1,14 @@
+ask: "What belongs to List in every family?"
+data:
+  title: List
+  renderers: [ ListBox, DataTable ]
+  variants:
+    descriptionLines: { chosenBy: "app, by `grammar/rule/scan/list.description`" }
+    leadingSize: { chosenBy: "app, from what leads the row" }
+    inset: { chosenBy: context }
+    emphasis: { chosenBy: "app, from the fact that the item is unread" }
+    phone: { chosenBy: "app, by `grammar/rule/scan/table.narrow`" }
+    actionsAtRest: { chosenBy: "app: the row's commands always drawn, or on hover and focus; always drawn where nothing hovers" }
+  states: [ hover, focus-visible, selected, disabled, loading, empty ]
+  grammarMayChange: [ the paint of a row's state and of a seam ]
+see: [ui/use/list-table]

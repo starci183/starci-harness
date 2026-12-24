@@ -140,7 +140,9 @@ export const FirstTabAtTheStart: Story = {
     await expect(first).toHaveAttribute('aria-selected', 'true');
     await frames(4);
     const inset = Math.round(first.getBoundingClientRect().left - scroller.getBoundingClientRect().left + scroller.scrollLeft);
-    await expect(inset).toBeGreaterThan(0);
+    // Core's strip has an inset; Offset Pop's keys start at the strip's edge, so there is nothing to nudge it by.
+    if (canvasElement.querySelector('[data-grammar-family="offset-pop"]') === null) await expect(inset).toBeGreaterThan(0);
+    else await expect(inset).toBe(0);
     scroller.scrollLeft = inset;
     window.dispatchEvent(new Event('resize'));
     await waitFor(() => expect(scroller.scrollLeft).toBe(0));

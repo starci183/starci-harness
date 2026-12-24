@@ -4,6 +4,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import type { ChildProcess, SpawnOptions as NodeSpawnOptions } from 'node:child_process';
 import type { SshConnection } from './ssh-session.mjs';
 import { defaultSops } from '../runtime/scripts/hfs/secret-sops.mjs';
+import type { HeavyRunFacts } from '../runtime/scripts/api/node/run-node.mjs';
 import type { AgeHost } from '../runtime/scripts/hfs/secret-init.mjs';
 
 const MAX_BUFFER = 1 << 24;
@@ -57,10 +58,10 @@ export interface PipeResult {
   stderr: string;
 }
 
-/** One heavy command the dev verbs and the release gate run (`npm ci`, a compose build or up, a release row's npm script or scanner): admitted by the harness's heavy-command governor when it hands one in; a `test` kind is sized with the workers and worker heap its room holds. */
+/** One heavy command the dev verbs and the release gate run (`npm ci`, a compose build or up, a release row's npm script or scanner): admitted by the harness's heavy-command governor when it hands one in; a `test` kind is sized by it with its workers and their heap. */
 export interface HeavyRequest { kind: 'install' | 'build' | 'test'; label: string; cwd: string; argv: string[]; env: NodeJS.ProcessEnv }
 /** The governed runner: waits for a slot of the host-wide semaphore, runs the argv without a shell and returns its result. */
-export type HeavyRun = (request: HeavyRequest) => Promise<RunResult>;
+export type HeavyRun = (request: HeavyRequest) => Promise<RunResult & HeavyRunFacts>;
 
 /** The secret seam: decrypts the app's sops files. */
 export interface Sops {
@@ -69,6 +70,8 @@ export interface Sops {
   updateKeys(file: string): void;
   /** Refuses up front when the owner identity is unreachable (optional: a spec double has none). */
   requireIdentity?(file: string): void;
+  /** Refuses a member the identity cannot open, keeping nothing of it (server-key --rotate, before the server is touched). */
+  requireOpens?(file: string): void;
   /** Where the age identity was found; a seam without it (a spec double) decides for itself. */
   identity?: { source: string | null; looked: string[] } | undefined;
 }

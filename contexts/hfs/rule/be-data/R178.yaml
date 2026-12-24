@@ -1,0 +1,8 @@
+ask: What does BE_CONTEXT_PLATFORM_TABLES require?
+answer: "A `perConnection` platform capability (`hfs/rule/be-data/R35`) registers its entities on every connection it serves."
+data:
+  code: "BE_CONTEXT_PLATFORM_TABLES"
+  failureCodes: ["BE_CONTEXT_PLATFORM_TABLES"]
+  enforcers:
+    - {kind: eslint-be, id: context-platform-tables}
+  covers: code/be-context-platform-tables

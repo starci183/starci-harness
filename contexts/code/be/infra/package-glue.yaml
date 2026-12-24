@@ -1,0 +1,12 @@
+ask: Which app folder imports which `@starci` package?
+answer: "One thin module each: it parses the settings and registers the package. The libraries inside a package are imported by no app file."
+rows:
+  - when: "`@starci/object-storage`"
+    then: "`integrations/object-storage`, which keeps the bucket; the domain that stores an object owns its key; the S3 client is the package's"
+  - when: "`@starci/mail`"
+    then: "`integrations/mail`; the domain that sends a mail owns its words and layout; `nodemailer` is the package's"
+  - { when: "`@starci/auth` and its `./server`", then: "`integrations/passport`; `jose` and passport are the package's" }
+  - { when: "`@starci/bus`", then: "`platform/event-bus`; `nats` and `eventemitter2` are the package's" }
+  - { when: "`@starci/seed`", then: "`integrations/seed`, whose adapters read only through platform" }
+held: [ "infra-import-owner: R328", "third-party-import-owner: R279" ]
+see: [ code/be/api-auth/sign-in, code/be/event-bus/transport, project/data/store-adapters ]

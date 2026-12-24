@@ -27,7 +27,7 @@ export interface ImageEntry { app: string; image?: string; buildArgs: ImageBuild
 
 /** The repository name an image of `deploy.images` is published under: its `image`, else its app. */
 export const imageNameOf = (entry: { app: string; image?: string | undefined }): string => entry.image ?? entry.app;
-/** One sealed source of a grant; `optional` is set only for an explicit `required: false`, whose member may not be sealed yet (PROJECT-STACKS-5). */
+/** One sealed source of a grant; `optional` is set only for an explicit `required: false`, whose member may not be sealed yet (contexts/project/secrets/sealed-form.yaml). */
 export interface SourceEntry { member: string; keys: string[] | null; required: boolean; fill: boolean; optional?: true }
 export interface GrantEntry { service: string; filePointers: boolean; from: SourceEntry[] }
 export interface SettingsEntry { member: string; keys: string[] }
@@ -47,12 +47,12 @@ export interface NotifyConfig { webhook: { member: string; key: string }; on: st
 /** The image registry of an environment: the host, the visibility, and from `images.registry` the namespace, the CI push secret names, the pull secret and the ghcr mirror. */
 export interface RegistryConfig { host: string; visibility: string; namespace?: string | undefined; pushSecret?: PushSecret | undefined; pullSecret?: PullSecret | undefined; mirrorGhcr?: true | undefined }
 /**
- * `deploy.renamedFrom`: the stack this environment's stack was renamed from (PROJECT-STACKS-18). `stack` is the old stack name, `releasesBase` its
+ * `deploy.renamedFrom`: the stack this environment's stack was renamed from (contexts/project/data/runtime-rename.yaml). `stack` is the old stack name, `releasesBase` its
  * release store on the manager (default /srv/<old stack>), `volumes` maps each new volume of this environment to the old volume its data is copied from.
  */
 export interface RenamedFrom { stack: string; releasesBase: string; volumes: Record<string, string> }
 /**
- * `deploy.dbUpgrade`: the database volume of a Postgres major upgrade that keeps the stack name (PROJECT-STACKS-19). `volumes` maps the new volume
+ * `deploy.dbUpgrade`: the database volume of a Postgres major upgrade that keeps the stack name (contexts/project/data/postgres-volumes.yaml). `volumes` maps the new volume
  * (one of `deploy.volumes`, the one the stack source mounts as the database data directory) to the old volume `stack db-upgrade` restores it from.
  */
 export interface DbUpgrade { volumes: Record<string, string> }
@@ -65,9 +65,9 @@ export type K3sCommandArgKind = 'token' | 'text';
  * One named one-shot command of a k3s environment (`deploy.k3s.commands.<name>`, run by `starci app stack run-command`): `argv` is fixed in the repository and
  * runs inside `deployment` (its `container`, else the default one) by `kubectl exec -i`; only the declared `args` come from the caller, each as `--<name> <value>`,
  * two separate argv entries. `stdin: generated-password` is the one input source: the server makes a password, pipes it on the command's stdin, and returns it
- * only encrypted with age to `recipients`.
+ * only encrypted with age to `recipients`. A command that reads no password declares neither: nothing is made, stored or sent (`stdin` null, no recipients).
  */
-export interface K3sCommand { deployment: string; container: string | null; argv: string[]; args: Record<string, K3sCommandArgKind>; stdin: 'generated-password'; recipients: string[] }
+export interface K3sCommand { deployment: string; container: string | null; argv: string[]; args: Record<string, K3sCommandArgKind>; stdin: 'generated-password' | null; recipients: string[] }
 /** One reachability probe of `stack preflight`, run from inside the cluster before the images are built: an HTTP(S) `url` (2xx or 3xx) or a TCP `tcp` `host:port`. */
 export interface K3sProbe { name: string; url: string | null; tcp: string | null }
 /**
@@ -82,7 +82,7 @@ export interface K3sPreflight { image: string | null; probes: K3sProbe[] }
  */
 export interface K3sSeed { cronJob: string; database: string; memory: string | null }
 /**
- * `deploy.k3s` (contexts/project/edition.md "Deploy targets"): where and how a k3s environment is installed. `chart` is a path from the repository root, `values` the value files
+ * `deploy.k3s` (contexts/release/target/k3s-declare.yaml): where and how a k3s environment is installed. `chart` is a path from the repository root, `values` the value files
  * below `.starcistacks/<env>/<stack>/infra/k3s/`; the verbs run `helm upgrade --install --atomic` of `release` in `namespace` on the server named by `remote`.
  */
 export interface K3sConfig {
@@ -273,7 +273,7 @@ export function remote(c: Collector, block: Block): RemoteConfig {
     const member: string = block.sealed;
     sealed = { ops: member, sshKey: member, knownHosts: member };
   } else if (block.sealed !== undefined) {
-    c.problem('deploy.remote.sealed', 'names one member holding VPS_HOST, VPS_USER, privateKey and knownHosts (sealed: vps); fold a member per role into it with starci app secret migrate --env <env> <member> --to vps --into-existing --execute');
+    c.problem('deploy.remote.sealed', 'names one member holding VPS_HOST, VPS_USER, privateKey and knownHosts (sealed: vps); fold a member per role into it with starci app secret split --env <env> <member> --group <KEY>=vps --into-existing --execute');
   }
   return { host: block.host ?? 'vps', releasesBase: block.releasesBase ?? null, sealed, serverRecipient: block.serverRecipient ?? null };
 }
@@ -294,7 +294,7 @@ function imageBuildArgs(c: Collector, at: string, block: Block, members: Set<str
 }
 
 /**
- * One image per sha (owner, 2026-11-21: "1 ảnh chỉnh theo môi trường chứ?"). Next.js inlines every NEXT_PUBLIC_* read at build time, so a public URL
+ * One image per sha. Next.js inlines every NEXT_PUBLIC_* read at build time, so a public URL
  * baked into the image ties it to one environment. An image that declares `runtimePublicEnv: true` keeps its NEXT_PUBLIC_* build values out of the
  * build: images.yml and `stack build-args` pass only the other keys, and the deploy hands the public ones to the service as runtime environment
  * (render.mts), where the app's server renders them into `window.__ENV` (@starci/next-data publicEnv). Without the opt-in both halves are what they were.
@@ -326,7 +326,7 @@ export function runtimePublicArgs(entry: ImageArgsSource): ImageBuildArgs {
 
 function memberRef(c: Collector, at: string, member: unknown, members: Set<string>): void {
   if (!nameField(c, at, member)) return;
-  // A member the declaration names but the environment has not sealed yet is a finding of its own, so a pending cutover (PROJECT-STACKS-20) can report it.
+  // A member the declaration names but the environment has not sealed yet is a finding of its own, so a pending cutover (contexts/project/cutover/cutover-tolerated.yaml) can report it.
   if (members.size > 0 && !members.has(member as string)) c.problem(at, `sealed member ${member} has no .starcistacks/<env>/<stack>/secrets/${member}.enc`, SEALED_MEMBER_MISSING);
 }
 
@@ -675,12 +675,12 @@ const MAX_ARGS = 8;
 const MAX_RECIPIENTS = 16;
 
 /**
- * `deploy.k3s.commands`: `{ <name>: { deployment, container?, argv, args?, stdin: generated-password, recipients } }`. The argv is fixed here; `args` maps each
+ * `deploy.k3s.commands`: `{ <name>: { deployment, container?, argv, args?, stdin?: generated-password, recipients? } }` (`stdin` and `recipients` together or not at all). The argv is fixed here; `args` maps each
  * argument the caller gives to its kind; every recipient is an age public key and appears once.
  */
 function k3sCommands(c: Collector, block: Block): Record<string, K3sCommand> {
   if (block === undefined) return {};
-  if (!plain(block)) { c.problem('deploy.k3s.commands', 'must map each command name to { deployment, container?, argv, args?, stdin: generated-password, recipients }'); return {}; }
+  if (!plain(block)) { c.problem('deploy.k3s.commands', 'must map each command name to { deployment, container?, argv, args?, stdin?: generated-password, recipients? }'); return {}; }
   const out: Record<string, K3sCommand> = {};
   for (const [name, entry] of Object.entries(block as Record<string, Block>)) {
     const at = `deploy.k3s.commands.${name}`;
@@ -700,11 +700,15 @@ function k3sCommands(c: Collector, block: Block): Record<string, K3sCommand> {
         else args[arg] = kind as K3sCommandArgKind;
       }
     }
-    if (entry.stdin !== 'generated-password') c.problem(`${at}.stdin`, 'must be generated-password: the server makes a password, pipes it on stdin and returns it only encrypted to the recipients');
-    const recipients = Array.isArray(entry.recipients) ? entry.recipients : [];
-    if (recipients.length === 0 || recipients.length > MAX_RECIPIENTS || new Set(recipients).size !== recipients.length) c.problem(`${at}.recipients`, `must list 1 to ${MAX_RECIPIENTS} distinct age public keys (age1...): only their holders can read the password`);
-    stringList(c, `${at}.recipients`, recipients, AGE_RECIPIENT);
-    out[name] = { deployment: entry.deployment, container: entry.container ?? null, argv, args, stdin: 'generated-password', recipients };
+    const password = entry.stdin !== undefined || entry.recipients !== undefined;
+    const recipients = password && Array.isArray(entry.recipients) ? entry.recipients : [];
+    if (password) {
+      if (entry.stdin === undefined) c.problem(`${at}.stdin`, 'recipients are named only for a password: declare `stdin: generated-password` with them, or drop `recipients`');
+      else if (entry.stdin !== 'generated-password') c.problem(`${at}.stdin`, 'must be generated-password: the server makes a password, pipes it on stdin and returns it only encrypted to the recipients');
+      if (recipients.length === 0 || recipients.length > MAX_RECIPIENTS || new Set(recipients).size !== recipients.length) c.problem(`${at}.recipients`, `must list 1 to ${MAX_RECIPIENTS} distinct age public keys (age1...): only their holders can read the password; a command that reads no password declares neither \`stdin\` nor \`recipients\``);
+      stringList(c, `${at}.recipients`, recipients, AGE_RECIPIENT);
+    }
+    out[name] = { deployment: entry.deployment, container: entry.container ?? null, argv, args, stdin: password ? 'generated-password' : null, recipients };
   }
   return out;
 }
@@ -788,9 +792,9 @@ function k3sBlock(c: Collector, block: Block, probe: DeployProbe, members: Set<s
 const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/u;
 
 /**
- * `deploy.dispatch: {actors: [<login>...]}` of a k3s environment (owner 2026-12-11 "Chỉ bạn được bấm"): who may deploy it. Every job of
+ * `deploy.dispatch: {actors: [<login>...]}` of a k3s environment: who may deploy it. Every job of
  * k3s-deploy.yml refuses a run that another `github.actor` or `github.triggering_actor` started. Alone, it makes CI deploy only on a manual run
- * dispatched on a release tag by one of `actors`, never on a tag push. With deploy.auto beside it (owner 2026-12-20: releases reach prod by
+ * dispatched on a release tag by one of `actors`, never on a tag push. With deploy.auto beside it (releases reach prod by
  * themselves), ci.yml also deploys every green release tag that one of `actors` pushed, after the preflight and the images. Like deploy.auto, it
  * needs the Environment (custody environment) and deploy.remote.
  */
@@ -809,7 +813,7 @@ function k3sDeploy(c: Collector, block: Block, probe: DeployProbe, members: Set<
   const checks = verify(c, block.verify, new Set());
   if (checks.exec.length > 0) c.problem('deploy.verify.exec', 'runs a command inside a Swarm task; a k3s environment verifies with deploy.verify.http');
   // CI deploys a k3s environment only from a release tag, inside its GitHub Environment (deployment refs v* tags; required reviewers when approval
-  // reviewers, which GitHub Free refuses on a private repository: owner 2026-12-11, the gate is then who pushes the tag), over its sealed server (the
+  // reviewers, which GitHub Free refuses on a private repository: the gate is then who pushes the tag), over its sealed server (the
   // managed k3s-deploy.yml): auto needs the Environment (deploy.custody environment, never ci-key) and deploy.remote.
   if (block.dispatch !== undefined) dispatchBlock(c, block);
   if (block.auto === true) {

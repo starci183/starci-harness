@@ -1,0 +1,3 @@
+ask: Which layer is on top when one opens over another?
+answer: The one opened last, without any `z-index`.
+held: [review]

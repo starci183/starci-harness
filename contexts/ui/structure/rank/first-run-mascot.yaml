@@ -1,0 +1,4 @@
+ask: How does the mascot stand on a first-run wizard?
+answer: Small (`sm` or `md`), in a place of its own beside or over the form, never over a field, a description, an error or an action. A first-run wizard is the one
+  flow a new account walks before its first real page, declared so in the spec.
+held: [review]

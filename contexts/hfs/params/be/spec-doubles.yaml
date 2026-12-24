@@ -1,0 +1,26 @@
+ask: Which specDoubles parameters do the be rules read?
+data:
+  # R48 BE_SPEC_QUALITY spec-infra-double-from-kit: in a `<name>.service.spec.ts` a provider `{ provide: TOKEN, useValue: X }` takes X from
+  # the kit named here (the package root of `kit`). The token name is normalised to UPPER_SNAKE (`EntityManager` -> ENTITY_MANAGER), the
+  # FIRST entry whose `token` regex matches decides, and `fallback` decides for every other token. `forms` say what X may be:
+  # Inbox-like names resolve their token declaration first: genuine platform/inbox aliases keep fakeInbox, while a business service
+  # or queue producer containing Inbox keeps its collaborator double. An unresolved origin retains the lexical table choice.
+  # call = `double(...)`, new = `new Double(...)`, curried = `double(...)(...)`, object = a plain object literal (REAL values),
+  # primitive = a string/number/boolean literal, array = an array literal (multi-providers of doubles). A const bound to such a value counts.
+  # An entry may add `from`, a regex over the path of the file that DECLARES its port's token: the declaration decides, not the import written
+  # in the spec. A token declared in another module that ends alike is a different port (`CORRELATION_IDS` of logging is not `IDS` of ids), and
+  # the owner's token stays that port however it is re-exported or renamed. A token that cannot be resolved is judged by its spelling.
+  specDoubles:
+    kit: "@starci/jest-preset"
+    doubles:
+      - {token: "(?:^|_)OPTIONS$", double: builder, forms: [curried, object]}
+      - {token: "(?:^|_)ENTITY_MANAGER$", double: mockEntityManager, forms: [call]}
+      - {token: "(?:^|_)TRANSACTION(?:_RUNNER)?$", double: fakeTransaction, forms: [call]}
+      - {token: "(?:^|_)CLOCK$", double: FakeClock, forms: [new]}
+      - {token: "(?:^|_)EVENT_BUS$", double: recordingEventBus, forms: [call]}
+      - {token: "(?:^|_)QUEUE_OUTBOX$", double: recordingQueueOutbox, forms: [call]}
+      - {token: "(?:^|_)INBOX(?:_|$)", double: fakeInbox, forms: [call]}
+      - {token: "(?:^|_)CACHE(?:_|$)", double: fakeCache, forms: [call]}
+      - {token: "(?:^|_)(?:LOCK|LEASE|FENCE|HOLD)(?:_|$)", double: fakeLock, forms: [call]}
+      - {token: "(?:^|_)(?:IDS|ID_GENERATOR|ID_FACTORY)$", from: "/src/modules/platform/ids/", double: fakeIds, forms: [call]}
+    fallback: {double: mock, forms: [call, primitive, array]}

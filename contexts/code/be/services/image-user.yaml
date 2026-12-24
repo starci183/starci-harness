@@ -1,0 +1,6 @@
+ask: As which user does a service image run?
+answer: "As `USER node`. Every folder it writes at run time is made for that user first: `RUN mkdir -p <dir> && chown node:node <dir>`."
+rows:
+  - { when: a volume exists already, then: "it keeps its owner: change it once on the server" }
+why: Docker makes a missing mount path as root, and the service then cannot open its file.
+held: [ "docker: R188" ]

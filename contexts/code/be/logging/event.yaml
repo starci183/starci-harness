@@ -1,0 +1,9 @@
+ask: What does a log call say?
+answer: "Its first argument is a member of the owner's enum in `<owner>.log-events.ts`, never a sentence; the fields are plain ids and codes, and a
+  failure passes the caught value as `cause`: `this.logger.error(OrdersLogEvent.ShipFailed, cause, { workspaceId, orderId })`."
+rows:
+  - { when: the enum, then: '`OrdersLogEvent { ShipFailed = "orders.ship_failed" }`, each member documented' }
+  - { when: "a `Secret`, a token, the body of a request, anything that names a person", then: never logged }
+why: A stable name can be searched and alerted on, and a cause keeps the stack.
+held: [ "no-interpolated-log-message: R40", "no-error-wording-as-log-identity: R40", "no-secret-in-log: R71" ]
+see: [ code/be/error/log ]

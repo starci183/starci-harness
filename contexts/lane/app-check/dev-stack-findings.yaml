@@ -1,0 +1,3 @@
+ask: "Which findings come from the running dev stack?"
+answer: "Migrations that wait and messages that die again and again; only a run for this machine reads them, with the `hfs` gate."
+see: [project/dev-stack/live-checks]

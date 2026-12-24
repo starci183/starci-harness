@@ -1,0 +1,7 @@
+ask: May a canvas generator or front end file write a colour as a value?
+answer: >-
+  No: a canvas generator under `.starcistacks/canvas/gen/` writes `var(--token)` over `tokens.css` and holds no literal (hex, colour function,
+  named colour, Tailwind arbitrary or palette class); the board's own chrome in `gen/kit/` is outside. In TypeScript, CSS and inline styles the
+  lint of R61 refuses the same.
+held: [FE_BRAND_CANVAS_LITERAL, no-raw-brand-value, raw-brand-value, R445]
+paths: ["<app>/.starcistacks/canvas/gen/**"]

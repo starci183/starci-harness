@@ -1,0 +1,3 @@
+ask: Does a read-only field show that it is required?
+answer: 'No: nothing is asked of a reader who may only read.'
+held: [review]

@@ -1,0 +1,9 @@
+ask: How does the agent runtime act on the app?
+answer: Only through the tools of the one MCP gateway. It authenticates the agent, applies the same rights as every door, runs the app's use case and
+  writes the audit row. The runtime calls models through the ai-router gateway with `STARCI_AI_KEY` and holds no database credential. The app neither
+  embeds the runtime nor calls it from a chain.
+rows:
+  - { when: the catalog of its tools, then: the committed `contracts/<app>/<server>@<major>.tools.json` }
+why: Every effect of an agent then passes the checks a person's request passes, and can be traced.
+held: [ "mcp-tools-snapshot: R302", "review: its credentials and tools" ]
+see: [ code/be/api-auth/resource, code/be/ai/virtual-key ]

@@ -1,14 +1,14 @@
-// ci-runner.spec.mts - where the managed workflows run (contexts/project/cicd.md "The runner"): `ci.runner` of application-stacks.yaml renders every
+// ci-runner.spec.mts - where the managed workflows run (contexts/release/runner/choose.yaml): `ci.runner` of application-stacks.yaml renders every
 // runs-on of ci.yml, images.yml, stack-deploy.yml and cache-verify.yml. Absent (or `use: github`) the render is the text the templates always held; `self-hosted`
 // asks the app's own runner by labels; `variable` lets the repository variable STARCI_CI_RUNNER decide at each run; a pull_request run stays on the hosted image.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderTargets } from '../sync/index.mjs';
-import type { DeclaredStack } from '../sync/stack-images.mjs';
-import { declaredStack } from '../sync/stack-images.mjs';
-import { declaredRunner, GITHUB_RUNNER, RUNNER_VARIABLE, runsOn, type CiRunner } from '../sync/ci-runner.mjs';
+import { renderTargets } from '../managed/index.mjs';
+import type { DeclaredStack } from '../managed/stack-images.mjs';
+import { declaredStack } from '../managed/stack-images.mjs';
+import { declaredRunner, GITHUB_RUNNER, RUNNER_VARIABLE, runsOn, type CiRunner } from '../managed/ci-runner.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
 import { workflowContextsFindings } from '../runtime/scripts/hfs/rules/workflow-contexts.mjs';
 import { ciCustodyFindings } from '../runtime/scripts/hfs/rules/ci-custody.mjs';

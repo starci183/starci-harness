@@ -1,0 +1,6 @@
+ask: Which typefaces may an app set?
+data:
+  setBy: app
+  tokens: [ font-sans, font-mono ]
+why: Sizes, weights and line heights are Common's.
+see: [ grammar/rule/type/type.role, grammar/rule/type/type.weight ]

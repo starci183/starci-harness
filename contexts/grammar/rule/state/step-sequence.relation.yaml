@@ -1,0 +1,10 @@
+ask: How do the steps of a StepSequence relate?
+rows:
+  - when: "`ordered`"
+    then: independent steps in an order; upright, they stand on the ground with a hairline between them
+  - when: "`chained`"
+    then: stages linked one to the next; a `gap` states the hole before the next stage as an item of its own, in the warning's soft pair
+  - when: "`cycle`"
+    then: the last step returns to the first
+why: It shows a timeless order; a run or a form in progress is a `Stepper`.
+held: [ DNA-COMMON-STEP-SEQUENCE-GAP-WARNING, DNA-COMMON-STEP-SEQUENCE-GAP-BETWEEN ]

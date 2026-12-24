@@ -34,7 +34,7 @@ test("every rule this law declares is exported under its published name, at erro
   for (const level of Object.values(recommended)) assert.equal(level, "error")
 })
 
-test("OBSERVABILITY-1: the framework logger is refused, imported, constructed or extended", () => {
+test("contexts/code/be/logging/port.yaml: the framework logger is refused, imported, constructed or extended", () => {
   assert.doesNotThrow(() => {
       tester.run("no-framework-logger", noFrameworkLogger, {
         valid: [
@@ -58,7 +58,7 @@ test("OBSERVABILITY-1: the framework logger is refused, imported, constructed or
   })
 })
 
-test("OBSERVABILITY-1: the platform/logging owner may build what it adapts", () => {
+test("contexts/code/be/logging/port.yaml: the platform/logging owner may build what it adapts", () => {
   assert.doesNotThrow(() => {
       tester.run("no-framework-logger", noFrameworkLogger, {
         valid: [{ filename: LOGGING, code: "import { Logger } from '@nestjs/common'\nexport const inner = new Logger('adapter')" }],
@@ -67,7 +67,7 @@ test("OBSERVABILITY-1: the platform/logging owner may build what it adapts", () 
   })
 })
 
-test("OBSERVABILITY-2: a Logger call's first argument is a member of a log-events enum", () => {
+test("contexts/code/be/logging/event.yaml: a Logger call's first argument is a member of a log-events enum", () => {
   assert.doesNotThrow(() => {
       tester.run("no-interpolated-log-message", noInterpolatedLogMessage, {
         valid: [
@@ -100,7 +100,7 @@ test("OBSERVABILITY-2: a Logger call's first argument is a member of a log-event
   })
 })
 
-test("OBSERVABILITY-5: a failure log carries the exception's code, not only its wording", () => {
+test("contexts/code/be/logging/event.yaml: a failure log carries the exception's code, not only its wording", () => {
   assert.doesNotThrow(() => {
       tester.run("no-error-wording-as-log-identity", noErrorWordingAsLogIdentity, {
         valid: [
@@ -128,7 +128,7 @@ test("OBSERVABILITY-5: a failure log carries the exception's code, not only its 
   })
 })
 
-test("BE-ERROR-4: a DomainError is answered by the errors filter, never logged as a failure", () => {
+test("contexts/code/be/error/log.yaml: a DomainError is answered by the errors filter, never logged as a failure", () => {
   const HEAD = [
     'import type { Logger } from "@modules/platform/logging/logging.port"',
     'import { DomainError } from "@modules/platform/errors"',

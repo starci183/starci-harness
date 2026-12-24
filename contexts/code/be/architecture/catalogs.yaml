@@ -1,0 +1,6 @@
+ask: How do the errors and texts of the capabilities reach the platform?
+answer: The file of an area may also export them as typed lists, the `<C>_ERROR_KINDS` and the `<C>_MESSAGES` of its capabilities;
+  `compose/platform.ts` spreads these into `ErrorsModule.register({ kinds })` and `I18nModule.register({ bundles })`.
+why: So each compose file of a large app stays within its budget.
+held: [ app-file-budget ]
+see: [ code/be/error/family, code/be/messages/bundle ]

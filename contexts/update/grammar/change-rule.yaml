@@ -1,0 +1,17 @@
+ask: What do I do when I add or change a lint rule or a DNA law of the Grammar?
+answer: As `update/harness/change-rule` says. A rule judges how the Grammar is composed and what was invented beside it, never how a component looks.
+paths: ["packages/eslint-grammar/**", "packages/grammar/scripts/lint/**", "contexts/grammar/law/*.yaml"]
+do:
+  - Take the first that can hold it, a type, then a component that draws it right by itself, and only then a rule.
+  - Put it where it is true, `grammar/rule/change/rule.choose.home`.
+  - Ship a lint rule whole, with a spec of a refused and an accepted form, its `why`, its doc page, its row in `contexts/hfs/rule`, and the truth that teaches it.
+  - For a DNA law, name selector, metric and expected value, and see that a story exercises it. A law that matches nothing is not kept; it is not measured.
+  - When a rule refuses a right form, mend the rule. An exception for one file is not a repair.
+never:
+  - a component's own paint, size or shape judged by lint
+  - a warning level, an off switch or an inline disable
+  - a second Grammar lint package, or one for a family (`grammar/rule/lint/lint.one`)
+held:
+  - "npm test: the specs of each package"
+  - "ANATOMY_RULE_NO_DOC: a rule no page names"
+  - "cli/src/core/dna: the laws are measured on demand, never by a gate; a law no story shows is `not-exercised`"

@@ -8,14 +8,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 
 const HARNESS = { version: '1.1.0-alpha.3' };
-// HFS_DOC_ too: a runbook the starter writes cites only what the app holds (R270: a harness path like contexts/project/monitoring.md is missing in the app).
+// HFS_DOC_ too: a runbook the starter writes cites only what the app holds (R270: a harness path like contexts/machine/monitoring/owner.yaml is missing in the app).
 const JUDGED = /^(?:STACKS_|HFS_DOCKER_|HFS_DOC_)/u;
 
 const lockedOk = (root: string): LockResult => {

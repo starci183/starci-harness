@@ -1,0 +1,4 @@
+ask: What does a finding of a lens record beside the fault?
+answer: The layer that failed (what the Grammar gives, what the family adds, what the app adds) and its owner. An exception the owner accepted keeps the failed observation
+  beside the decision.
+held: [review]

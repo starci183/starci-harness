@@ -1,0 +1,4 @@
+ask: "What does a run of single gates prove?"
+answer: >-
+  Those gates alone, or the lint of one side; it gives no verdict on the cache or on the parity with CI. The jobs of CI run so; an agent that wants
+  a verdict runs the whole.

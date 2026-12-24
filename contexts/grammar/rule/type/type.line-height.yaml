@@ -1,0 +1,4 @@
+ask: How tall is a line of type at least?
+answer: 1.33 times its size. `title.page` stands just under it, and no other role does.
+why: Vietnamese diacritics need the room.
+held: ["check:type"]

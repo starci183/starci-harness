@@ -1,0 +1,13 @@
+ask: What does a page to choose and pay hold?
+answer: One page from choice to payment, so the total never leaves the eye.
+data:
+  title: Choose a plan and pay
+  job: choose and pay
+  pictures:
+    - { file: checkout.webp }
+  code: [packages/grammar/src/stories/pages/core/checkout.tsx]
+  regions:
+    - region: period, plan, way to pay
+      place: "`open`"
+      why: three choices, each with its default already picked; what a plan adds is one sentence inside it, so no list stands before the choice
+    - { region: the order, place: "rail, sticky", why: "the sum to pay today, until when, tax; it holds the page's one filled button, whose words follow the way to pay" }

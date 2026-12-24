@@ -1,5 +1,5 @@
 // local-live-checks.mts - the checks of `starci app check --env local` that read the LIVE state of the dev environment and of the machine instead of
-// the tree (contexts/project/stacks.md PROJECT-STACKS-10, PROJECT-STACKS-11), so a green check means the running dev stack is sound, not only that its files are:
+// the tree (contexts/project/dev-stack/live-checks.yaml), so a green check means the running dev stack is sound, not only that its files are:
 //   base-port-overlap    STACK_BASE_PORT_OVERLAP     the hundred of a dev environment's local.basePort overlaps another project the machine registries enrol
 //                                                    (stack/local-peers.mts, the doctor's `port range` row); a warning, report-only: the tree may be lawful
 //                                                    and either project may move, CI has no machine registry to compare (`--env prod` never asks), and the
@@ -145,7 +145,7 @@ export function deadLetterRepeats(file: string, now: number, windowMs: number = 
   }
   const findings = [...groups.values()].filter((group) => group.count > 1).sort((a, b) => b.count - a.count).map(({ delivery, count }) => ({
     code: DEAD_LETTER_REPEAT, level: 'error' as const,
-    message: `queue ${delivery.queue}${delivery.job === '' ? '' : `, job ${delivery.job}`} dead-lettered ${String(count)} times in the last 24 hours (last at ${new Date(delivery.at).toISOString()}); last error: ${delivery.message.slice(0, MESSAGE_LIMIT) || '(no message)'}. A job that dead-letters again and again is a defect nothing retries away: read the log, fix the cause, then resume or requeue it (BE-RESILIENCE-2)`,
+    message: `queue ${delivery.queue}${delivery.job === '' ? '' : `, job ${delivery.job}`} dead-lettered ${String(count)} times in the last 24 hours (last at ${new Date(delivery.at).toISOString()}); last error: ${delivery.message.slice(0, MESSAGE_LIMIT) || '(no message)'}. A job that dead-letters again and again is a defect nothing retries away: read the log, fix the cause, then resume or requeue it (contexts/code/be/jobs/hand-back.yaml)`,
   }));
   return { findings, read };
 }

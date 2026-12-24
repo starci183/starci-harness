@@ -3,8 +3,8 @@
 // `optional` setting, and the local release gate runs every row the managed CI runs whether or not release.requireCi waits for the candidate CI.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderTargets } from '../sync/index.mjs';
-import { filledShards } from '../sync/ci-commands.mjs';
+import { renderTargets } from '../managed/index.mjs';
+import { filledShards } from '../managed/ci-commands.mjs';
 import { normalizeRelease, releaseGate } from '../release/gate.mjs';
 import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
 import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci-standard.mjs';

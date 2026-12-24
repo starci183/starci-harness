@@ -1,7 +1,7 @@
 // Spec: the release gate reuses what `app check` already judged and governs what it still runs. The `app-check` row is `app check --env prod` (whole run,
 // governed step by step); the rows it covers (format, typecheck, build, lint, db lint, test + coverage, audit, entity drift) run nothing and take its verdict
 // for the same sha, the L4 record says from which run; a red `app-check` stops the gate; Sonar on the main project and the tag stay real; every row that still
-// runs a heavy command goes through the governor (`ctx.heavy`), never as a raw child. (contexts/project/check-cache.md "Release with starci app release gate")
+// runs a heavy command goes through the governor (`ctx.heavy`), never as a raw child. (contexts/release/train/rows.yaml)
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -126,16 +126,16 @@ test('--fresh runs the app-check row as --fresh and the covered rows still reuse
   assert.deepEqual((recordOf(result) as unknown as { cache: unknown }).cache, { use: 'fresh', because: 'asked', verify: null }, 'the L4 record says the release ran fresh and why');
 });
 
-test('a red cache verify runs the release fresh instead of refusing it; --full alone keeps the diff-only run', async (t) => {
+test('a red cache verify runs the release fresh instead of refusing it; a green one keeps the diff-only run', async (t) => {
   const red = world(t);
   const locked = await releaseGate(red.ctx(), configOf(), { execute: true, platform: 'linux', readLock: () => ({ state: 'locked', line: 'HFS_CHECK_CACHE_VERIFY_LOCKED: red' }) });
   assert.equal(locked.ok, true, locked.lines!.join('\n'));
   assert.deepEqual(children(red.plain), ['npx starci app check --env prod --fresh']);
   assert.equal((recordOf(locked) as unknown as { cache: { because: string } }).cache.because, 'verify-locked');
-  const full = world(t);
-  const kept = await releaseGate(full.ctx(), configOf(), { execute: true, full: true, platform: 'linux', readLock: () => ({ state: 'open', line: 'cache verify   green' }) });
+  const green = world(t);
+  const kept = await releaseGate(green.ctx(), configOf(), { execute: true, platform: 'linux', readLock: () => ({ state: 'open', line: 'cache verify   green' }) });
   assert.equal(kept.ok, true, kept.lines!.join('\n'));
-  assert.deepEqual(children(full.plain), ['npx starci app check --env prod'], '--full is no fresh run');
+  assert.deepEqual(children(green.plain), ['npx starci app check --env prod']);
 });
 
 test('a red app-check row stops the gate: no covered row runs or is reused, no world layer, no record, no tag', async (t) => {

@@ -1,0 +1,5 @@
+ask: What does a thing look like while it loads?
+answer: >-
+  Its own shape in Core's corners: a field bone has the field corner, a `Button` bone the pill, a choice bone the box or the pill, a text bone a small
+  corner.
+see: [ui/state/read-states]

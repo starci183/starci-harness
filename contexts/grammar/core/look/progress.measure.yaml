@@ -1,0 +1,3 @@
+ask: How is a bar that measures drawn?
+answer: A plain fill on an empty `--default` track.
+see: [grammar/rule/measure/bar.one-track, state.choose.progress]

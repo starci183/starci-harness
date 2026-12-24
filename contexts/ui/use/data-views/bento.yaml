@@ -1,0 +1,4 @@
+ask: How is a mixed overview built?
+answer: '`BentoCell` round a `SurfaceCard`; `isFeatured` marks the one that leads.'
+held: [types]
+see: [grammar/rule/frame/bento.cell]

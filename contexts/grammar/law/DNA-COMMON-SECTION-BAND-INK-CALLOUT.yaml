@@ -1,0 +1,12 @@
+ask: "Which colour does copy take on a callout band?"
+answer: "On a callout band the default and the muted copy take `--background`, never the foreground on itself."
+data:
+  role: section
+  measure:
+    kind: style
+    select: '[data-component="Section"][data-grammar-section-role="callout"] :is([data-component="Heading"], [data-component="Text"][data-tone="default"],
+      [data-component="Text"][data-tone="muted"], .starci-core-section-title):not([data-component="SurfaceCard"] *)'
+    metric: color
+    op: "="
+    value: { token: --background }
+  owner: grammar/rule/read/section.role

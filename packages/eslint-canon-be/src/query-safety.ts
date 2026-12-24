@@ -14,12 +14,10 @@
  *   template in any other file stay refused.
  * - `query-needs-limit` (R69 `BE_QUERY_UNBOUNDED`) - `find`, `findBy` and `findAndCount` on an `EntityManager` carry `take`.
  * - `no-query-in-loop` (R77 `BE_QUERY_IN_LOOP`) - an `EntityManager` read does not run once per element of a loop.
- *
- * A migration is hand-written DDL run once by the cli migrate command; its `queryRunner.query(...)` takes plain text.
  */
 import ts from "typescript"
 import { hfsOf } from "./lib/hfs.ts"
-import { baseNameOf, inDatabaseCapability, infraTypeOf, isMigrationFile } from "./lib/persistence.ts"
+import { baseNameOf, inDatabaseCapability, infraTypeOf } from "./lib/persistence.ts"
 import { isPackageType, typed, typeOrigins } from "./lib/types.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
@@ -77,7 +75,6 @@ export const noInterpolatedSql: RuleModule = {
         const hfs = hfsOf(context)
         const sourceCode = context.sourceCode
         const filename = context.filename
-        const migration = isMigrationFile(hfs, filename)
         const callStatementFile = isCallStatementFile(hfs, filename)
         /** A `.query(` template is built text, unless every substitution is a part the call-statement file checked (R334). */
         const builtTemplate = (template: TSESTree.TemplateLiteral): boolean =>
@@ -92,7 +89,7 @@ export const noInterpolatedSql: RuleModule = {
                 }
             },
             CallExpression(node) {
-                if (migration || !isQueryCall(context, node)) return
+                if (!isQueryCall(context, node)) return
                 const first = node.arguments[0]
                 if (first?.type === "TemplateLiteral" && builtTemplate(first)) context.report({ node: first, messageId: "built" })
                 else if (first?.type === "BinaryExpression" && first.operator === "+") context.report({ node: first, messageId: "built" })

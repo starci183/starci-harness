@@ -1,0 +1,6 @@
+ask: "What does a demo draw over the card it carries?"
+answer: "A carried card lies above the scenes of a DemoStage and below its pointer."
+data:
+  role: motion
+  measure: { kind: style, select: '[data-component="DemoStageCarry"]', metric: z-index, op: "<", value: 40 }
+  owner: grammar/rule/motion/demo.carry

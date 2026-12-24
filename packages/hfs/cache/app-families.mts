@@ -16,9 +16,9 @@ import { git as runGitText } from './git.mjs';
 import { toolCacheDir } from './run-log.mjs';
 import { untrackedProgramInputs } from './side-key.mjs';
 import { createJestEnvironment, installedSpecMerge, runTestFamily, shardArgs, type TestFamilyResult } from './test-family.mjs';
-import { buildPackages, builtPackagesOf, programsDependingOn, programsWithBuiltReads, TYPES_PACKAGE_BUILD_FAILED } from './built-packages.mjs';
-import { generatedInputs, runCodegen, TYPES_CODEGEN_FAILED } from './codegen.mjs';
-import type { ParityRun } from './parity-family.mjs';
+import { builtPackagesOf, programsDependingOn, programsWithBuiltReads } from './built-packages.mjs';
+import { generatedInputs } from './codegen.mjs';
+import type { Prepared } from './prepare.mjs';
 import { createTscRunner, runTypesFamily, type TypesFamilyResult, type TypesProgram } from './types-family.mjs';
 import { changedLinesFromDiff, gitRunner, lineCoverageOf, recordsAtCommit, runQualityFamily, type ChangedLines, type QualityFamilyResult } from './quality-baselines.mjs';
 import type { CheckSession, Finding } from './types.mjs';
@@ -65,21 +65,17 @@ export function typecheckTsconfigs(dir: string, packageJson: string | undefined)
   return [...new Set(files.filter((file) => file.startsWith(`${dir}/`)))];
 }
 
-/** `--types`: `tsc --noEmit` per workspace program through the app's TypeScript, reused by program key. */
-export async function runTypesForApp(session: CheckSession, { repoRoot, tracked, env, execute, concurrency, parity, tsc }: { repoRoot: string; tracked: readonly string[]; env: NodeJS.ProcessEnv; execute?: HeavyNodeRun | undefined; concurrency?: ((programs: number) => number) | undefined; parity?: ParityRun | undefined; tsc?: Parameters<typeof runTypesFamily>[0]['run'] | undefined }): Promise<{ result: TypesFamilyResult; findings: CheckFinding[] }> {
+/** `--types`: `tsc --noEmit` per workspace program through the app's TypeScript, reused by program key. A program that reads what could not be generated or built (`prepared`) does not run and is named in `unread`. */
+export async function runTypesForApp(session: CheckSession, { repoRoot, tracked, env, execute, prepared, tsc }: { repoRoot: string; tracked: readonly string[]; env: NodeJS.ProcessEnv; execute?: HeavyNodeRun | undefined; prepared?: Prepared | undefined; tsc?: Parameters<typeof runTypesFamily>[0]['run'] | undefined }): Promise<{ result: TypesFamilyResult; findings: CheckFinding[]; unread: readonly string[] }> {
   const built = builtPackagesOf(repoRoot, tracked);
   const readApp = (file: string): string | undefined => { try { return fs.readFileSync(path.join(repoRoot, file), 'utf8'); } catch { return undefined; } };
   const programs = programsWithBuiltReads(programsOf(tracked, readApp), built, repoRoot);
   const trackedSet = new Set(tracked);
-  // The packages programs resolve through a build output are built first (built-packages.mts): a fresh tree holds no dist, and tsc would report every import of them.
-  // The app's code generation (`npm run codegen`) runs first: its untracked output is read by the programs, and a failure of it blocks them all.
-  const generated = parity === undefined ? undefined : await runCodegen({ session, repoRoot, toolCacheDir: toolCacheDir(repoRoot, env), env, run: parity });
-  const builds = parity === undefined || generated?.state === 'failed' || built.length === 0 ? undefined : await buildPackages({ session, repoRoot, built, toolCacheDir: toolCacheDir(repoRoot, env), env, run: parity });
-  const failedBuilds = builds?.failed ?? [];
+  const generated = prepared?.generated;
+  const failedBuilds = prepared?.builds?.failed ?? [];
   const blocked = new Set(generated?.state === 'failed' ? programs.map((program) => program.name) : programsDependingOn(programs, built, new Set(failedBuilds.map((failed) => failed.pkg.name)), repoRoot));
   const result = await runTypesFamily({
     session, programs, blocked, run: tsc ?? createTscRunner({ appRoot: repoRoot, execute }), toolCacheDir: toolCacheDir(repoRoot, env),
-    ...(concurrency === undefined ? {} : { concurrency }),
     inputsOf: (program) => {
       const rootPackage = program.name.startsWith(`${ROOT_PACKAGES}/`);
       // A root package's script-named tsconfig (`packages/x/tsconfig.spec.json`) reads the untracked inputs its own config includes, in its own folder.
@@ -89,9 +85,7 @@ export async function runTypesForApp(session: CheckSession, { repoRoot, tracked,
       return { staged, untracked: [...new Set([...untrackedProgramInputs(repoRoot, side, trackedSet, rootPackage ? path.posix.basename(program.tsconfig) : undefined).filter((file) => file.startsWith(prefix)), ...generatedInputs(repoRoot, prefix)])].sort() };
     },
   });
-  const codegenFindings: CheckFinding[] = generated?.state === 'failed' ? [{ code: TYPES_CODEGEN_FAILED, level: 'error', engine: 'tsc', path: 'package.json', message: generated.message ?? 'npm run codegen failed' }] : [];
-  const buildFindings: CheckFinding[] = failedBuilds.map(({ pkg, message }) => ({ code: TYPES_PACKAGE_BUILD_FAILED, level: 'error', engine: 'tsc', path: `${pkg.dir}/package.json`, message }));
-  return { result, findings: [...codegenFindings, ...buildFindings, ...result.findings.map((found) => asFinding(found, 'TS_DIAGNOSTIC', 'error', 'tsc'))] };
+  return { result, findings: result.findings.map((found) => asFinding(found, 'TS_DIAGNOSTIC', 'error', 'tsc')), unread: [...blocked] };
 }
 
 /** `--test`: the unit specs of the back end through the app's own Jest, reused by closure key; the merged total is judged by `@starci/hfs` (the coverage proof). */
@@ -114,7 +108,7 @@ export async function runTestForApp(session: CheckSession, { repoRoot, tracked, 
   return { result, findings };
 }
 
-/** `--test --full --shard i/n`: one shard of the full unit run in the shape the shard merge reads; nothing is recorded. */
+/** `--gate test --shard i/n`: one shard of the full unit run in the shape the shard merge reads; nothing is recorded. */
 export async function runTestShard(repoRoot: string, index: number, total: number, execute?: HeavyNodeRun): Promise<number> {
   const shard = shardArgs(index, total);
   const jestBin = createRequire(path.join(repoRoot, 'be', 'package.json')).resolve('jest/bin/jest');

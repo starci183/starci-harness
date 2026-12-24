@@ -1,0 +1,10 @@
+ask: What does HFS_FUNCTION_BUDGET require?
+answer: Every function, method or arrow body stays within the function line budget (ruleParams.common.functionLines).
+data:
+
+  code: "HFS_FUNCTION_BUDGET"
+  failureCodes: ["HFS_FUNCTION_BUDGET"]
+  enforcers:
+    - {kind: eslint-be, id: function-line-budget}
+    - {kind: eslint-fe, id: function-line-budget}
+  covers: code/hfs-function-budget

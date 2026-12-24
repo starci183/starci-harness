@@ -1,0 +1,15 @@
+ask: How does a class reach the database?
+answer: 'A domain service, or a platform capability with its own tables, injects `@InjectEntityManagerOf("<db>") private readonly entityManager:
+  EntityManager`. A door, a handler, an integration and an app get no manager.'
+rows:
+  - { when: "`getRepository`, `@InjectRepository`, `Repository<T>`, a repository or a store class", then: none }
+  - { when: "`DataSource` or `QueryRunner`", then: only in `platform/database` and the cli }
+why: A repository is bound to one table and cannot carry a transaction into a second.
+held:
+  [
+    "must-inject-entity-manager: R83",
+    "named-entity-manager-only: R83",
+    "no-injected-repository: R83",
+    "no-repository-class: R83",
+    "em-injection-slots: R88"
+  ]

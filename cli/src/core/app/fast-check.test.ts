@@ -1,4 +1,4 @@
-// The two-level gate: `app check --level dev` is the fast level of a landing on dev (the deps check with dev-local pins allowed, then @starci/hfs's fast
+// The two-level gate: `app check --level dev` is the fast level of a landing on dev (the deps gate with dev-local pins allowed, then @starci/hfs's fast
 // families), once per push; a push of dev or a lane branch and lane gate use it; main, a release tag and the release verbs use the full level
 // (core/app/fast-check.ts, push.ts, core/lane/gate.ts).
 import assert from "node:assert/strict"
@@ -7,7 +7,7 @@ import { Refusal } from "../../shared/errors.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { LANE_CHECK_ARGS } from "../lane/gate.js"
 import type { PushTarget } from "../deps/dev-local.js"
-import { fastTarget, levelOfTarget, pushRefsOf, pushTargetOfArgs, runFastCheck } from "./fast-check.js"
+import { fastTarget, levelOfCheck, levelOfTarget, pushRefsOf, pushTargetOfArgs, runFastCheck, runFullCheck } from "./fast-check.js"
 import type { FastPorts } from "./fast-check.js"
 import { FULL_CHECK_ARGS, warmAndPush } from "./push.js"
 import type { PushPorts } from "./push.js"
@@ -27,6 +27,18 @@ void test("a landing on dev is detected from the target: every ref dev or a lane
     assert.equal(levelOfTarget(pushTargetOfArgs([], undefined)), "full", "a detached HEAD with no refspec names nothing")
     assert.deepEqual(fastTarget(undefined).refs, ["refs/heads/dev"], "a dev-level check with no push refs judges for dev")
     assert.deepEqual(fastTarget(`${line("refs/heads/lane/x")}\n`).refs, ["refs/heads/lane/x"])
+})
+
+void test("a push with no --level is judged at the level of its refs; a push judged as main and a check with no push at the full one", () => {
+    const integration = ["refs/heads/dev2"]
+    assert.equal(levelOfCheck(undefined, line("refs/heads/dev"), [], false), "dev")
+    assert.equal(levelOfCheck(undefined, `${line("refs/heads/lane/x")}\n${line("refs/heads/dev2")}\n`, integration, false), "dev")
+    assert.equal(levelOfCheck(undefined, line("refs/heads/dev2"), [], false), "full", "dev2 is no integration branch of this machine")
+    assert.equal(levelOfCheck(undefined, `${line("refs/heads/dev")}\n${line("refs/heads/main")}`, integration, false), "full")
+    assert.equal(levelOfCheck(undefined, line("refs/heads/dev"), [], true), "full", "judged as main")
+    assert.equal(levelOfCheck(undefined, undefined, integration, false), "full")
+    assert.equal(levelOfCheck("dev", undefined, [], true), "dev", "--level is taken at its word")
+    assert.equal(levelOfCheck("full", line("refs/heads/dev"), [], false), "full")
 })
 
 void test("the lane push uses the fast level; the full push path uses the full level", () => {
@@ -75,7 +87,7 @@ void test("one check pass per push: a green fast run on a clean tree is remember
     const first = await runFastCheck(args, w.ports)
     assert.equal(first.exitCode, 0)
     assert.deepEqual(w.forwarded, [["--env", "prod", "--level", "dev"]], "--push-refs is the CLI's: @starci/hfs never sees it")
-    assert.deepEqual(w.targets.map((target) => target.refs), [["refs/heads/dev"]], "the deps check is judged for the pushed refs (dev: local pins allowed)")
+    assert.deepEqual(w.targets.map((target) => target.refs), [["refs/heads/dev"]], "the deps gate is judged for the pushed refs (dev: local pins allowed)")
     assert.equal(w.memos.size, 1)
     const second = await runFastCheck(args, w.ports)
     assert.equal(second.exitCode, 0)
@@ -96,7 +108,7 @@ void test("a red run or a dirty tree is never remembered", async () => {
     assert.equal(dirty.memos.size, 0)
 })
 
-void test("the deps check is part of the fast level: a refusal is a finding on package.json and @starci/hfs does not run; a declared-off deps gate is said and skipped", async () => {
+void test("the deps gate is part of the fast level: a refusal is a finding on package.json and @starci/hfs does not run; a declared-off deps gate is said and skipped", async () => {
     const refused = world({
         deps: () => {
             throw new Refusal("DEPS_PIN_UNPUBLISHED", "CI cannot install these committed @starci pins")
@@ -114,6 +126,26 @@ void test("the deps check is part of the fast level: a refusal is a finding on p
     const accepted = await runFastCheck(["--level", "dev"], noted.ports)
     assert.deepEqual((accepted.data as { deps?: { notes: string[] } }).deps?.notes, ["dev-local: refs/heads/dev accepts DEPS_PIN_UNPUBLISHED"])
     assert.equal(pushRefsOf(["--push-refs=abc"]), "abc")
+})
+
+void test("a full check of a push runs the deps gate first, and a push judged as main cannot declare it off", async () => {
+    const plain = world()
+    await runFullCheck(["--level", "full"], plain.ports, false)
+    assert.deepEqual([plain.targets, plain.forwarded], [[], [["--level", "full"]]], "a run that names no push judges no pins")
+    const args = ["--level", "full", "--push-refs", line("refs/heads/main")]
+    const pushed = world()
+    assert.equal((await runFullCheck(args, pushed.ports, true)).exitCode, 0)
+    assert.deepEqual(pushed.targets.map((target) => target.refs), [["refs/heads/main"]])
+    assert.deepEqual(pushed.forwarded, [["--level", "full"]], "--push-refs is the CLI's: @starci/hfs never sees it")
+    const refuses = (): never => {
+        throw new Refusal("DEPS_PIN_UNPUBLISHED", "CI cannot install these committed @starci pins")
+    }
+    const refused = world({ deps: refuses, depsOff: true })
+    assert.equal((await runFullCheck(args, refused.ports, true)).exitCode, 1)
+    assert.equal(refused.forwarded.length, 0, "the long gate never starts")
+    const off = world({ deps: refuses, depsOff: true })
+    assert.equal((await runFullCheck(args, off.ports, false)).exitCode, 0)
+    assert.ok(off.log.some((text) => text.startsWith("deps: off by declaration")))
 })
 
 const pushPorts = (): { ports: PushPorts; log: string[] } => {
@@ -147,9 +179,9 @@ void test("app push of a landing on dev runs no check of its own (its hook runs 
     assert.deepEqual(main.log, ["check", "push origin main"])
 })
 
-void test("a standing hotfix pass skips the fast level for its one push: no deps check, no hfs, no memo", async () => {
+void test("a standing hotfix pass skips the fast level for its one push: no deps gate, no hfs, no memo", async () => {
     const w = world()
-    const covered: FastPorts = { ...w.ports, hotfix: (refs) => (refs === undefined ? undefined : "hotfix: abc is the one commit of the running starci hotfix land") }
+    const covered: FastPorts = { ...w.ports, hotfix: (refs) => (refs === undefined ? undefined : "hotfix: abc is the one commit of the running starci lane hotfix") }
     const run = await runFastCheck(["--env", "prod", "--level", "dev", "--push-refs", line("refs/heads/dev")], covered)
     assert.equal(run.exitCode, 0)
     assert.equal(w.forwarded.length, 0)

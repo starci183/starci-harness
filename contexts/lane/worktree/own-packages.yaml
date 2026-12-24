@@ -1,0 +1,7 @@
+ask: "When are the app's own packages built in a worktree?"
+answer: >-
+  Once, right after the install, and again when a merge brought new pins and the install ran again: it belongs to preparing the worktree. It is the
+  script `build:modules` (`project/package/build`); an app without that script has no package of its own to build.
+why: "The app reads its own packages from their built output, which git ignores. Without it the types and the lint of a fresh worktree are red though nobody touched them."
+held: [review]
+see: [lane/worktree/install, lane/check/build-while-you-edit]

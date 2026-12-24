@@ -1,0 +1,18 @@
+ask: What does slot be.integrations.seed hold?
+data:
+  order: 1540
+  profiles: [be]
+  # The glue of @starci/seed, the data standard (`project/data/store-adapters`, R426): the one module that imports the package (R90). A store
+  # adapter that reads only through platform (the starter's DatabaseStore, a package store such as postgresStore) is a <store>.adapter.ts
+  # here, registered by seed.module.ts (DataSeedModule), so the file a store's `adapter.module` names is composed into an app; an adapter that reads a
+  # domain's own data lives in a domain capability, registered by its module, and takes the port from this folder's index (an
+  # integration never imports the domain, `code/be/infra/integration`).
+  path: "src/modules/integrations/seed/"
+  presence: optional
+  tracked: tracked
+  tier: integrations
+  owner: true
+  requires: [index.ts, seed.options.ts, seed.decorators.ts, seed.module-definition.ts, seed.module.ts]
+  tests: unit-beside
+  rules: [BE_TIER_DIRECTION, BE_ERROR_HOME, BE_SECRET_DEFAULT, BE_INFRA_OWNER]
+  coverage: required

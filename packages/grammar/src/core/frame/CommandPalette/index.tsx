@@ -4,7 +4,6 @@ import { Autocomplete } from "react-aria-components"
 import { OverlayTriggerStateContext } from "react-aria-components/Dialog"
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { ListBox, type ListBoxItem, type ListBoxSection } from "../../branch/ListBox/index.js"
-import { fuzzyScore } from "../../fuzzy.js"
 import { Icon } from "../../leaf/Icon/index.js"
 import { Kbd } from "../../leaf/Kbd/index.js"
 import { SearchField } from "../../leaf/SearchField/index.js"
@@ -13,6 +12,7 @@ import type { OverlayOpenState } from "../../overlayScope.js"
 import { PaneHostContext } from "../../paneContext.js"
 import { Dialog } from "../Dialog/index.js"
 import type { CommandPaletteEntry, CommandPaletteGroup, CommandPaletteItem } from "./data.js"
+import { commandPaletteMatches } from "./matches.js"
 
 /** The palette the app searches: it passes the query and the grouped results. */
 export type CommandPaletteSearchProps = OverlayOpenState & {
@@ -86,7 +86,7 @@ type BodyProps = Omit<CommandPaletteSearchProps, "closeLabel" | "footer" | "item
 const PaletteBody = ({ label, query, onQueryChange, placeholder, clearLabel, groups, onAction, empty, isLoading = false, error }: BodyProps) => {
     const overlay = useContext(OverlayTriggerStateContext)
     return (
-        <div className="starci-core-command-palette" data-component="CommandPalette" data-tier="frame" data-grammar-command-palette="true" data-contract="FOCUS-3 STATE-3 STATE-8">
+        <div className="starci-core-command-palette" data-component="CommandPalette" data-tier="frame" data-grammar-command-palette="true">
             <Autocomplete inputValue={query} onInputChange={onQueryChange}>
                 <SearchField
                     label={label}
@@ -127,7 +127,6 @@ const PaletteBody = ({ label, query, onQueryChange, placeholder, clearLabel, gro
  *
  * The app opens it with `isOpen` and registers the shortcut with `useCommandPaletteShortcut`; a `TopBar` search control (an `IconButton` or a `Button`
  * with a `Kbd`) opens it by press.
- * Contract: FOCUS-3 (modal trap and return), STATE-3 (empty), STATE-8 (loading keeps the list's shape).
  */
 const SearchPalette = ({ closeLabel, footer, ...rest }: CommandPaletteSearchProps) => {
     const { isOpen, defaultOpen, onOpenChange, items: _items, onSelect: _onSelect, ...body } = rest
@@ -144,24 +143,6 @@ const SearchPalette = ({ closeLabel, footer, ...rest }: CommandPaletteSearchProp
             <PaletteBody {...body} />
         </Dialog>
     )
-}
-
-const UNGROUPED = "\u0000"
-
-/** The entries that match `query`, best first (the given order for an empty query), at most `max`, grouped by their `group` in the order the groups first appear. */
-export const commandPaletteMatches = (items: ReadonlyArray<CommandPaletteEntry>, query: string, max: number): ReadonlyArray<CommandPaletteGroup> => {
-    const scored = items
-        .map((item, index) => ({ item, index, score: fuzzyScore(query, item.hint === undefined ? item.label : `${item.label} ${item.hint}`) }))
-        .filter((entry): entry is { item: CommandPaletteEntry; index: number; score: number } => entry.score !== null)
-    // The label alone ranks first: a hint (a folder) only lets an entry in.
-    const ranked = query.trim() === "" ? scored : scored.map((entry) => ({ ...entry, score: entry.score + (fuzzyScore(query, entry.item.label) ?? -500) })).sort((a, b) => b.score - a.score || a.index - b.index)
-    const groups = new Map<string, CommandPaletteItem[]>()
-    for (const { item } of ranked.slice(0, max)) {
-        const key = item.group ?? UNGROUPED
-        const row: CommandPaletteItem = { id: item.id, label: item.label, ...(item.hint === undefined ? {} : { hint: item.hint }) }
-        groups.set(key, [...(groups.get(key) ?? []), row])
-    }
-    return [...groups.entries()].map(([key, rows]) => ({ id: key === UNGROUPED ? "ungrouped" : `group:${key}`, label: key === UNGROUPED ? "" : key, items: rows }))
 }
 
 const ListPalette = ({ items, onSelect, placeholder, label, closeLabel, clearLabel, empty, maxResults = 50, footer, isOpen, defaultOpen, onOpenChange }: CommandPaletteListProps) => {
@@ -214,7 +195,7 @@ const ListBody = ({ label, query, onQueryChange, placeholder, clearLabel, empty,
     const overlay = useContext(OverlayTriggerStateContext)
     const content = items === undefined ? { sections: sections ?? [] } : { items }
     return (
-        <div className="starci-core-command-palette" data-component="CommandPalette" data-tier="frame" data-grammar-command-palette="true" data-grammar-palette-mode="items" data-contract="FOCUS-3 STATE-3">
+        <div className="starci-core-command-palette" data-component="CommandPalette" data-tier="frame" data-grammar-command-palette="true" data-grammar-palette-mode="items">
             <Autocomplete inputValue={query} onInputChange={onQueryChange}>
                 <SearchField label={label} isLabelHidden value={query} onValueChange={onQueryChange} autoFocus placeholder={placeholder} {...(clearLabel === undefined ? {} : { clearLabel })} />
                 <ListBox
@@ -246,7 +227,6 @@ const ListBody = ({ label, query, onQueryChange, placeholder, clearLabel, empty,
  *
  * The app opens it with `isOpen` and registers the shortcut with `useCommandPaletteShortcut` (Ctrl K) or `useHotkey` (any chord); a `TopBar` search control (an `IconButton` or a `Button`
  * with a `Kbd`) opens it by press.
- * Contract: FOCUS-3 (modal trap and return), STATE-3 (empty), STATE-8 (loading keeps the list's shape).
  */
 export const CommandPalette = (props: CommandPaletteProps) => (props.items === undefined ? <SearchPalette {...props} /> : <ListPalette {...props} />)
 

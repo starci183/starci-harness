@@ -1,0 +1,10 @@
+ask: "What belongs to Marketing motion in every family?"
+data:
+  title: Marketing motion
+  renderers: [ Reveal, Marquee, CountUp, StickyStory, ScrollStage, LayerStack ]
+  variants:
+    Reveal kind: { chosenBy: "app, by `motion.choose.reveal`" }
+    StickyStory stage: { chosenBy: "app: the side the pinned stage stands on, in reading order" }
+  states: [ static, moving with the scroll, marked by an observer, counting, paused, pinned ]
+  grammarMayChange: [ the values of the motion tokens on its own root ]
+see: [ui/use/motion]

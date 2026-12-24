@@ -1,0 +1,3 @@
+ask: What stands at the ends of a line in a graph?
+answer: One open arrowhead whose point touches the target's border, and a hollow dot on the border it leaves; dots a person can drag from show only on an
+  `editable` graph.

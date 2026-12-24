@@ -1,0 +1,12 @@
+ask: What is a vault?
+answer: 'A knowledge base of linked notes on one page: folders, tabs, writing with links, the graph of notes and keyboard jumps.'
+held: [stories Vault/Parts (0.64.43), Vault/Vault (0.64.43)]
+see:
+- ui/pick/measure/vault.choose.page
+- ui/pick/measure/graph.choose.map
+- ui/judge/accessibility/icon-name
+- ui/judge/focus/visible
+- ui/structure/width/overflow
+- ui/state/absent
+- ui/state/loading-and-failed
+- ui/structure/width/what-survives

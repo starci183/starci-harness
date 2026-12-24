@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { configuredSlotRoot, takeLiveLock } from "../resources/slots.js"
+import { configuredLanesRoot, takeLiveLock } from "../resources/lanes.js"
 import { holderLine, landPaths, releaseLockFile } from "../landing/lane-state.js"
 import { lockScope, profileNameFor } from "../landing/land-profile.js"
 import { Refusal } from "../../shared/errors.js"
@@ -10,7 +10,7 @@ import { defineVerb } from "../../shared/verb.js"
 import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
- * The main -> dev back-merge of a release train. A train lands dev on main (the FULL gate, then `release push`), and `release publish` (publish.yml)
+ * The main -> dev back-merge of a release train. A train lands dev on main (`release promote`: the FULL gate, then the push), and `release publish` (publish.yml)
  * may add one commit on main after it, the cli-follow commit that moves the CLI onto the pins npm now serves. That commit, and anything else main
  * holds that dev lacks, comes back to dev at once, so main stays an ancestor of dev and the two lines never drift.
  */
@@ -111,7 +111,7 @@ export const backMergeSettled = async (given: Parameters<typeof backMerge>[0], t
 }
 
 /**
- * `starci release back-merge`: main -> dev after a release train (contexts/project/branches.md PROJECT-BRANCH-3); publish.yml's back-merge job runs it after
+ * `starci release back-merge`: main -> dev after a release train (contexts/lane/branch/harness-branches.yaml); publish.yml's back-merge job runs it after
  * every publish run of main. Dry until --execute. While it pushes it holds the dev lock of the lanes folder (when one is configured, as on a workstation; CI has
  * none, and a landing whose push it beat merges the new dev and pushes again), and a push refused because dev moved is tried again (`backMergeSettled`).
  */
@@ -123,12 +123,12 @@ export const releaseBackMergeVerb = defineVerb({
     schema: "starci/release-back-merge",
     flags: {
         remote: { kind: "string", summary: "the remote holding main and dev (default origin)" },
-        dir: { kind: "string", summary: "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else slots.root; none configured: no lock)" },
+        dir: { kind: "string", summary: "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else lanes.root; none configured: no lock)" },
         execute: { kind: "boolean", summary: "merge and push dev (default: report how dev stands to main only)" },
     },
     run: async (context, flags) => {
         const root = await repositoryRoot(context.cwd)
-        const dir = flags.dir ?? configuredSlotRoot()
+        const dir = flags.dir ?? configuredLanesRoot()
         const lock = flags.execute && dir !== undefined && dir !== "" ? landPaths(dir, lockScope(profileNameFor(root, undefined))).devLock : undefined
         if (lock !== undefined && !takeLiveLock(lock, holderLine(), context.progress)) throw new Refusal("RELEASE_BACKMERGE_LOCKED", `${lock} is held (a landing is pushing dev): run it again in a moment`)
         try {

@@ -1,0 +1,3 @@
+ask: Does a page of one column need a pane grid?
+answer: No, it is a `Page` with its content on the ground. In a tabbed page only the tab that is a working area takes `chrome="panes"`.
+held: [review]

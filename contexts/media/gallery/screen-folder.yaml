@@ -1,0 +1,8 @@
+ask: What may a screen folder of the gallery hold?
+answer: >-
+  `gallery/pages/<area>/<screen>/` (area: the product area, usually the route group; screen: one agent in one state, both kebab case) holds only
+  `1440.png`, `390.png`, the record (`screen.yaml` or `explain.md`) and `links.json`, plus the crops an audit writes. A state (`today-menu-open`)
+  or an agent variant (`today-sales`) is its own folder, so there is no `1440-open.png`, `1920.png` or `before/`, and no file straight in
+  `pages/` or an area folder.
+held: [HFS_APP_GALLERY_SCREEN_FILE]
+paths: ["<app>/gallery/pages/**"]

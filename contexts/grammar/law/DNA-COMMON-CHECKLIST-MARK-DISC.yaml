@@ -1,0 +1,12 @@
+ask: "Which shape and size do the marks of a CheckList have?"
+answer: "The mark of every CheckList point is a round disc of one size."
+data:
+  role: checklist
+  measure:
+    kind: style
+    select: '[data-component="CheckList"] .starci-core-checklist-mark'
+    checks:
+      - { metric: width, op: "=", value: { token: --grammar-tile-item-size } }
+      - { metric: height, op: "=", value: { token: --grammar-tile-item-size } }
+      - { metric: border-radius, op: "=", value: "50%" }
+  owner: grammar/rule/read/checklist.mark

@@ -14,7 +14,7 @@ const PILL_TONE: Readonly<Record<string, BadgeTone>> = { taken: "success", runni
 const DOT = 4
 const ARROW = 10
 /**
- * The arrowhead is an open V (owner 2026-11-27: "M1 1 L11 6 L1 11", no fill, the line's colour and width, round corners), its point at the route's end on the
+ * The arrowhead is an open V ("M1 1 L11 6 L1 11", no fill, the line's colour and width, round corners), its point at the route's end on the
  * target's border; the stylesheet moves it back by half its stroke (`--_graph-edge-width`) so the drawn point touches the border. The line runs on
  * into the V and stops that far short of the border too.
  */
@@ -64,7 +64,7 @@ export const roundedPath = (given: readonly Point[], radius: number): string => 
 
 /**
  * The point of a route nearest to `at` (each segment's closest point, the nearest of them): a step graph's edge words are centred there, on the line, so
- * the pill ELK reserved room for beside the edge moves onto the edge it names (owner 2026-12-02, decision 3).
+ * the pill ELK reserved room for beside the edge moves onto the edge it names (decision 3).
  */
 export const nearestOnRoute = (points: readonly Point[], at: Point): Point => {
     let best: Point = points[0] ?? at
@@ -150,7 +150,7 @@ export const StepEdge = ({ id, source, target, sourceX, sourceY, targetX, target
         { "data-edge-source": source, "data-edge-target": target },
         h(BaseEdge, { path, interactionWidth: 0 }),
         h("circle", { className: "starci-graph-edge-dot", cx: start[0], cy: start[1], r: DOT }),
-        // One arrowhead per target (the routing law, rule 6): an edge that ends on another edge's line draws a junction dot there instead.
+        // One arrowhead per target (contexts/grammar/rule/ext/graph.shared-line): an edge that ends on another edge's line draws a junction dot there instead.
         bareEnd
             ? null
             : joinEnd

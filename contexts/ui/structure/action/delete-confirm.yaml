@@ -1,0 +1,6 @@
+ask: When does a delete ask first?
+rows:
+- {when: it removes stored data, then: always}
+- when: it removes a row not yet submitted (a pasted link, a queued file)
+  then: 'never: a `danger` icon button removes it at once, named for screen readers ("Remove link 2")'
+held: [review]

@@ -1,0 +1,12 @@
+ask: What is a mark beside a name for?
+answer: A compact anchor that helps the reader scan peers. It always stands beside the visible name it belongs to and never takes its place.
+held: [review, starci-grammar/avatar-row-uses-group, DNA-COMMON-AVATAR-ROW-GROUP]
+see:
+- ui/pick/recognise/identity-mark.choose.role
+- ui/pick/recognise/identity-mark.choose.logo
+- ui/pick/recognise/identity-mark.choose.status
+- ui/pick/state/state.choose.progress
+- ui/structure/accent/identity
+- ui/structure/collection/group-identity
+- ui/structure/shell/bar-end
+- ui/judge/accessibility/icon-name

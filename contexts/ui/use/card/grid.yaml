@@ -1,0 +1,4 @@
+ask: Which grid do tiles stand in?
+answer: '`Grid kind="cards"`; with `size="tile"` for small peers, two a row on a phone.'
+held: [types]
+see: [grammar/rule/read/grid.kinds]

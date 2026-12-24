@@ -34,13 +34,13 @@ const readers = (values: Values): { readonly asked: string[]; readonly readers: 
     }
 }
 
-test("FE-I18N-1: the locale the route states wins, and no header or cookie is read for it", async () => {
+test("contexts/code/fe/i18n/stack-owner.yaml: the locale the route states wins, and no header or cookie is read for it", async () => {
     const { asked, readers: r } = readers({ route: "en", header: "vi", cookie: "vi" })
     assert.equal(await readRequestLocale(i18n, r), "en")
     assert.deepEqual(asked, ["route"])
 })
 
-test("FE-I18N-1: without a route locale the proxy's header decides, then the cookie, then the default", async () => {
+test("contexts/code/fe/i18n/stack-owner.yaml: without a route locale the proxy's header decides, then the cookie, then the default", async () => {
     assert.equal(await readRequestLocale(i18n, readers({ route: "fr", header: "en" }).readers), "en")
     const cookie = readers({ header: "fr", cookie: "en" })
     assert.equal(await readRequestLocale(i18n, cookie.readers), "en")

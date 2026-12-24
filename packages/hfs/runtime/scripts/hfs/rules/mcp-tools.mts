@@ -80,5 +80,5 @@ function missingCatalogFindings(repoRoot: string, files: readonly string[]) {
   const servers = files.filter((file) => SOURCE.test(file) && !SPEC.test(file) && MCP_SERVER_IMPORT.test(readText(repoRoot, file) ?? ''));
   if (servers.length === 0) return [];
   const [first] = servers;
-  return [found(MCP_TOOLS_SNAPSHOT_MISSING, first!, `${first} serves an MCP server (it imports @modelcontextprotocol/sdk/server${servers.length > 1 ? `, as ${servers.length - 1} more file${servers.length === 2 ? ' does' : 's do'}` : ''}), but the back end commits no tool catalog: commit the server's \`tools/list\` result at contracts/<app>/<server>@<major>.tools.json of the app that serves it (R302, BE-AI-6)`, { local: true, servers })];
+  return [found(MCP_TOOLS_SNAPSHOT_MISSING, first!, `${first} serves an MCP server (it imports @modelcontextprotocol/sdk/server${servers.length > 1 ? `, as ${servers.length - 1} more file${servers.length === 2 ? ' does' : 's do'}` : ''}), but the back end commits no tool catalog: commit the server's \`tools/list\` result at contracts/<app>/<server>@<major>.tools.json of the app that serves it (R302, contexts/code/be/ai/runtime.yaml)`, { local: true, servers })];
 }

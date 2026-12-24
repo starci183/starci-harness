@@ -1,14 +1,11 @@
 ---
 name: design
 description: >-
-  Draw a StarCi app's canvas or design board and publish it as an Artifact: the owner's short name for /claude-design. Use on an
-  explicit /design request, or when the owner asks to "vẽ mockup", "vẽ lại trang", "canvas" or "design board" for a StarCi app.
-disable-model-invocation: true
-triggers: [user]
+  Draw a StarCi app's screens before code: every page and state at 1440 and 390 on the app's canvas, from its real business
+  and its Grammar, published as an Artifact. Use when somebody asks for a mockup or a drawn screen of a StarCi app
+  ("vẽ mockup", "vẽ màn", "vẽ lại trang", "canvas mockup"), or on /design.
 ---
 
 # Design
 
-`/design` is `/claude-design`, under the name the owner's skill catalog gives it (AGENTS.md "Skills"). Read
-[../claude-design/SKILL.md](../claude-design/SKILL.md) whole and follow it exactly, with its references and its kit. This file adds no rule
-of its own.
+Begin at [AGENTS.md](../../AGENTS.md). The flow is [flows/design.yaml](../../flows/design.yaml).

@@ -1,0 +1,5 @@
+ask: Where is a database upgrade recorded?
+answer: >-
+  A Swarm run is one attempt (kind `db-upgrade`) under the deploy lock, each step a journal phase with its `upgrade` record (volumes, majors,
+  images, inventory, measures; names and digests only). A dev run writes the same to its state folder under a lock file.
+held: ['packages/hfs/stack/db-upgrade.mts']

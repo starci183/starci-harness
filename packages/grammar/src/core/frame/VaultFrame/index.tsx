@@ -2,8 +2,9 @@
 
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 import { IconButton } from "../../leaf/IconButton/index.js"
-import { TablerLayoutSidebar, TablerLayoutSidebarRight } from "../../leaf/Icon/tabler.js"
+import { HeroSplitPane, HeroSplitPaneEnd } from "../../leaf/Icon/heroicons.js"
 import { Drawer } from "../Drawer/index.js"
+import { Stand } from "../../standingContext.js"
 
 /** The two side panes of a vault. */
 export type VaultSide = "left" | "right"
@@ -124,7 +125,6 @@ const ResizeHandle = ({ side, label, width, onWidth, onSettle }: HandleProps) =>
  * At desktop width the side panes are resizable (drag the edge, or focus it and use the arrows) and each collapses with its button in the head
  * row (`isLeftOpen`, `isRightOpen`, `onSideOpenChange`, or kept by the frame). Below 48rem the side panes leave the row and become sheets
  * (`Drawer`, the left one holding the ribbon too), opened by the same two buttons, named `leftLabel` and `rightLabel`.
- * Contract: A11Y-2, OVERFLOW-3, RESPONSIVE-1, DNA-COMMON-ONE-SCROLL-OWNER (each pane owns its scroll).
  */
 export const VaultFrame = ({
     ribbon,
@@ -174,7 +174,6 @@ export const VaultFrame = ({
             className="starci-core-vault-frame"
             data-tier="frame"
             data-component="VaultFrame"
-            data-contract="A11Y-2 OVERFLOW-3 RESPONSIVE-1"
             data-phone={phone ? "true" : "false"}
             data-left={shown.left && !phone ? "open" : "closed"}
             data-right={shown.right && !phone ? "open" : "closed"}
@@ -187,7 +186,7 @@ export const VaultFrame = ({
             {!phone && shown.left ? (
                 <>
                     <aside className="starci-core-vault-pane" data-pane="left" aria-label={leftLabel}>
-                        {left}
+                        <Stand isInVaultPane>{left}</Stand>
                     </aside>
                     <ResizeHandle side="left" label={leftLabel} width={widths.left} onWidth={setWidth("left")} onSettle={settle("left")} />
                 </>
@@ -197,7 +196,7 @@ export const VaultFrame = ({
                     {left === undefined && (ribbon === undefined || !phone) ? null : (
                         <IconButton
                             variant="link"
-                            source={TablerLayoutSidebar}
+                            source={HeroSplitPane}
                             label={leftLabel}
                             isActive={phone ? sheet === "left" : shown.left}
                             aria-expanded={phone ? sheet === "left" : shown.left}
@@ -208,7 +207,7 @@ export const VaultFrame = ({
                     {right === undefined ? null : (
                         <IconButton
                             variant="link"
-                            source={TablerLayoutSidebarRight}
+                            source={HeroSplitPaneEnd}
                             label={rightLabel}
                             isActive={phone ? sheet === "right" : shown.right}
                             aria-expanded={phone ? sheet === "right" : shown.right}
@@ -222,7 +221,7 @@ export const VaultFrame = ({
                 <>
                     <ResizeHandle side="right" label={rightLabel} width={widths.right} onWidth={setWidth("right")} onSettle={settle("right")} />
                     <aside className="starci-core-vault-pane" data-pane="right" aria-label={rightLabel}>
-                        {right}
+                        <Stand isInVaultPane>{right}</Stand>
                     </aside>
                 </>
             ) : null}

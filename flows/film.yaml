@@ -1,0 +1,18 @@
+when: you make a film of a product, or an app gets one, with its poster or its captions
+paths: ["<app>/{statics,fe}/**/*.{mp4,webm,vtt}"]
+after: [data, fe-ui]
+guideline:
+  - { know: "with what each part of a film is made, how a scene is shot, what is never shown, and where the film lies; for a film an app plays, also its file kinds and its captions (`ui/use/video`)", where: media/film, missing: stop }
+  - { know: "how the brand looks and sounds", where: media/brand, missing: stop }
+  - { know: "which names, numbers and claims may stand in it", where: ui/judge/truth, missing: stop }
+steps:
+  - do: "the film is made already and only goes into an app: the last two steps are the whole work here, and `flows/fe-ui` changes the page that plays it"
+  - do: write the script, one line a clip, and have the owner agree to it, with each click that writes and the voice that speaks
+  - do: put the demo data into the dev stack (`flows/data`), through the app's own seeds and API
+  - run: starci app secret get --env <env> <member> <KEY> --to-file    # the password of the seeded owner; later the key of the voice
+  - do: "record the scenes of the app, signed in as the seeded owner, and the \"before\" scenes, while the stack stands still: `starci lane lock stack -- <the recording command>`"
+  - do: show the owner every clip, and shoot again what failed
+  - do: take the phone scenes with the owner
+  - do: put the camera on every clip, then the voice on each, then cut
+  - do: "an app plays it: a webm and an mp4 of the cut, and a captions file for what is spoken (`ui/use/video`); where the film lies and how large it may be says `media/statics`"
+  - do: "the cut is looked at from its first second to its last, held against what is true, and shown to whoever asked for it, as `media/ready` says; on their yes it lies where `media/film/home` names"

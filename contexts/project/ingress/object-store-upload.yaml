@@ -1,0 +1,9 @@
+ask: How is a staging or production bucket on k3s opened for a presigned PUT?
+answer: >-
+  No command and no rendered template does it: the chart of the app is its own, and no check judges a deployed store's routes. Done by hand in the
+  app's chart and declaration: a route of the storage host for the path of the one bucket uploads go to (never the S3 root, the admin API or the
+  metrics), `STORAGE_PUBLIC_URL` of that host on every process that signs an address (`project/ingress/storage-values`), and the bucket stays private,
+  so only a signed request reads or writes it. Prove it with one upload from a browser on staging.
+held: [review]
+paths: ["<app>/charts/**"]
+see: [project/ingress/storage-values, project/ingress/object-store-route, code/be/transport/upload]

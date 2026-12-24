@@ -1,4 +1,4 @@
-// The managed .gitattributes `app sync` renders (templates/app/skeleton/.gitattributes): `.starcistacks/** text eol=lf` keeps the
+// The managed .gitattributes the app template (templates/app/skeleton/.gitattributes): `.starcistacks/** text eol=lf` keeps the
 // deploy data LF, and a binary file there (a brand reference image, a font) stays binary, so git never rewrites its bytes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,7 +26,7 @@ test('the managed .gitattributes keeps binaries binary under the LF text rule of
     assert.equal(got.text, 'unset', `${file} is not text`);
     assert.equal(got.diff, 'unset', `${file} has no text diff`);
   }
-  for (const file of ['.starcistacks/application-stacks.yaml', '.starcistacks/prod/README.md', 'scripts/deploy.sh']) {
+  for (const file of ['.starcistacks/application-stacks.yaml', '.starcistacks/prod/README.md', 'scripts/deploy.sh', 'statics/video/intro.vi.vtt']) {
     assert.deepEqual([attrs(file).text, attrs(file).eol], ['set', 'lf'], `${file} stays LF text`);
   }
   assert.equal(attrs('.starcistacks/cache/check/hfs/records.jsonl').merge, 'union', 'the check cache keeps its union merge');

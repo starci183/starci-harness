@@ -1,0 +1,6 @@
+ask: Which trigger kinds does a slot name?
+data:
+  
+  # The trigger kinds of the back end's features: what starts the work of a feature. A feature slot names its kind in `trigger`; no kind imports another
+  # (BE_KIND_ISOLATION), every cross-kind call is an event on the bus, and only be/apps/* compose features.
+  triggerKinds: [api, webhooks, realtime, saga, reactors, jobs, cli, client-cli]

@@ -1,0 +1,30 @@
+ask: What are lists and tables for?
+answer: Several of one kind of thing in a page section, with equal rows the reader can scan and compare.
+held:
+- starci-grammar/card-is-object
+- starci-grammar/surface-in-surface
+- starci-grammar/row-title-link
+- starci-grammar/table-cell-type
+- starci-grammar/list-item-has-key
+- starci-grammar/no-commit-in-collection-item
+see:
+- ui/pick/scan/list-table.choose.role
+- ui/pick/scan/list-table.choose.surface
+- ui/pick/state/state.choose.progress
+- ui/structure/collection/list-owner
+- ui/structure/collection/card-object
+- ui/structure/collection/group-identity
+- ui/structure/collection/owner-by-kind
+- ui/structure/surface/line
+- ui/structure/surface/line
+- ui/structure/surface/list-look
+- ui/structure/region/scroll-owner
+- ui/structure/surface/bare-or-surface
+- ui/structure/width/overflow
+- ui/structure/type/align
+- ui/state/retry
+- ui/state/loading-and-failed
+- ui/structure/action/button-look
+- ui/judge/taste/edges
+- ui/judge/taste/states
+- ui/judge/ux/find

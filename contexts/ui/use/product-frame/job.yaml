@@ -1,0 +1,5 @@
+ask: What is a product frame or demo stage for?
+answer: 'Showing a real Grammar screen scaled uniformly into a bounded slot, or choreographing timed overlays over one, with no inline style or hand-made `transform:
+  scale()`.'
+held: [starci-grammar/no-component-reach, starci-grammar/fragment-reason-form]
+see: [ui/pick/talk/product-frame.choose.role, grammar/rule/frame/product-frame.scale]

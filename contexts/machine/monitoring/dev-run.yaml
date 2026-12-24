@@ -1,0 +1,6 @@
+ask: How does the monitoring stack run on the dev machine?
+answer: >-
+  The machine `local` runs the default components, brought up as `monitor.prometheus`, on its own swarm (`docker swarm init` first; the scripts run
+  in Git for Windows' bash). The doors are on `localPort` (Grafana `http://localhost:3300`), the `edge` network is left out,
+  Alertmanager routes everything to `held`, and the generated secrets are sealed in `.config/vps/servers/local.enc.yaml`.
+held: ['cli/src/core/infra/monitor.ts']

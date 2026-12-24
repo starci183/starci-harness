@@ -1,0 +1,3 @@
+ask: How do several areas share one chart?
+answer: As further `series` of the same rows, `stacked` when they add up.
+held: [types]

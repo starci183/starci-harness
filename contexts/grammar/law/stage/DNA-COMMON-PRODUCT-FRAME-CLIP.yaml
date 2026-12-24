@@ -1,0 +1,11 @@
+ask: "What happens to the part of a scaled screen that passes the edge of its ProductFrame?"
+answer: "A ProductFrame and its viewport clip the scaled screen."
+data:
+  role: product-frame
+  measure:
+    kind: style
+    op: "="
+    cases:
+      - { select: '[data-component="ProductFrame"]', metric: overflow, value: hidden }
+      - { select: '[data-component="ProductFrame"] [data-grammar-product-frame-viewport="true"]', metric: overflow, value: hidden }
+  owner: grammar/rule/frame/product-frame.scale

@@ -1,0 +1,5 @@
+ask: What does a menu or the list of a picker look like?
+rows:
+  - { when: "`DropdownMenu`", then: "the surface corner, muted glyphs; the chosen mark at the start, the submenu mark at the end, lines between sections" }
+  - { when: the list of a `Select`, then: the chosen mark at the end }
+see: [menu.choose.placement]

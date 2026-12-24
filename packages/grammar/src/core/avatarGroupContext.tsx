@@ -8,7 +8,7 @@ import type { AvatarClusterSlot } from "./leaf/Avatar/identity.js"
  *
  * `Avatar` reads this context and stamps `data-grammar-in-avatar-group` (and its cluster slot when in a `grid`
  * cluster) on itself so `Avatar` owns its own ring, radius, sizing and danger outline in its own CSS section
- * with zero look props (`contributing.md` Laws 2 and 7).
+ * with zero look props (contexts/grammar/rule/change/prop.fact and contexts/grammar/rule/change/look.home).
  */
 export type AvatarGroupContextValue =
     | { readonly layout: "row" }

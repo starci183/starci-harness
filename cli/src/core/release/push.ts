@@ -1,13 +1,12 @@
 import { loadPolicy, refusalRules } from "../config/policy.js"
 import { judgePush } from "../deps/push-gate.js"
-import { assertMayPushBranch } from "../pkg/edit.js"
 import { exceptSecrets } from "../check/secrets-scan.js"
 import { Refusal } from "../../shared/errors.js"
-import { captureGit, currentBranch, git, nulPaths, isAncestor, refExists, repositoryRoot, resolveSha, trackedChanges } from "../../shared/git.js"
+import { captureGit, git, nulPaths, isAncestor, refExists, resolveSha, trackedChanges } from "../../shared/git.js"
 import { isSealedPath, scanDiff } from "../../shared/secrets.js"
 import type { SecretFinding } from "../../shared/secrets.js"
-import { defineVerb } from "../../shared/verb.js"
-import { isHarnessCheckout, judgeHarnessPush } from "./push-gate.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
+import { judgeHarnessPush } from "./push-gate.js"
 import { BACK_MERGE_STEP } from "./back-merge-step.js"
 
 interface PushData {
@@ -46,7 +45,7 @@ const assertNoSecretsAdded = async (root: string, head: string, previous: string
 }
 
 /**
- * The light gate of a push of `branch` and the push itself (CONTRIB-18), shared by `release push` and `release promote`: the tree is clean and its
+ * The light gate of a push of `branch` and the push itself (contexts/harness/publish/by-hand.yaml), the last step of `release promote`: the tree is clean and its
  * HEAD is what is pushed (so the tree judged is the commit pushed), the deps push gate, a fast-forward of `<remote>/<branch>`, no secret in the pushed
  * range, and in the harness repository the publish plan CI would judge (RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW, RELEASE_PIN_UNPUBLISHED, ...)
  * and the contexts anchors; then `git push <remote> HEAD:refs/heads/<branch>`, never forced, unless `dryRun`.
@@ -72,28 +71,5 @@ export const pushJudged = async (root: string, remote: string, branch: string, d
     const data: PushData = { remote, branch, head, previous, commits, pushed: !dryRun, dryRun }
     const judgedSuffix = judged === undefined ? "" : `
 ${judged}${branch === "main" ? `\n${BACK_MERGE_STEP}` : ""}`
-    return { data, message: `${dryRun ? "would push" : "pushed"} ${String(commits)} commit(s) to ${remoteRef} (${head.slice(0, 9)})${dryRun ? " (dry run; add --execute)" : ""}; CI is the critic: starci check ci --sha ${head}${judgedSuffix}` }
+    return { data, message: `${dryRun ? "would push" : "pushed"} ${String(commits)} commit(s) to ${remoteRef} (${head.slice(0, 9)})${dryRun ? " (dry run; add --execute)" : ""}; CI is the critic: gh run list --commit ${head}${judgedSuffix}` }
 }
-
-/** `starci release push`: the light gate before main is pushed (CONTRIB-18): on the branch, clean, fast-forward, no secret; then git push with hooks. */
-export const releasePushVerb = defineVerb({
-    path: ["release", "push"],
-    summary: "push main right after a green scoped check (dry until --execute): refuses a dirty tree, a non fast-forward or a secret in the pushed range",
-    effect: "remote",
-    roles: ["owner", "release", "coordinator", "lead", "debug"],
-    schema: "starci/release-push",
-    flags: {
-        remote: { kind: "string", summary: "the remote to push to (default origin)" },
-        branch: { kind: "string", summary: "the branch to push (default main)" },
-        execute: { kind: "boolean", summary: "push for real (default: a dry run that runs every judgement and pushes nothing)" },
-    },
-    run: async (context, flags) => {
-        const root = await repositoryRoot(context.cwd)
-        const remote = flags.remote ?? "origin"
-        const branch = flags.branch ?? "main"
-        assertMayPushBranch(branch)
-        assertMayPushBranch(await currentBranch(root))
-        if ((await currentBranch(root)) !== branch) throw new Refusal("PUSH_NOT_ON_BRANCH", `check out ${branch} first; only ${branch} is pushed`)
-        return pushJudged(root, remote, branch, !flags.execute)
-    },
-})

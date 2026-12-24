@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { render, TEMPLATES_DIR } from '../sync/index.mjs';
+import { render, TEMPLATES_DIR } from '../managed/index.mjs';
 import { ScaffoldError } from './service.mjs';
 
 const invalid = (file: string): never => {

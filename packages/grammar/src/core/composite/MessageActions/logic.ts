@@ -6,7 +6,7 @@
 /** `incoming`: someone else's or an agent's message (left); `outgoing`: the viewer's own (right). The same two sides as `MessageBubble`. */
 export type MessageActionsSide = "incoming" | "outgoing"
 
-/** The reaction picker's emoji, in the owner's order (2026-11-21). */
+/** The reaction picker's emoji, in their order. */
 export const MESSAGE_REACTION_PICKER_EMOJI: readonly string[] = Object.freeze(["❤️", "😆", "😮", "😢", "😡", "👍"])
 
 /**

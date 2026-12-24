@@ -1,0 +1,3 @@
+ask: How do the boxes of a graph look?
+answer: The frame, the boxes and the loops are drawn in the 2px ink line; a box still ahead or skipped is dashed.
+see: [graph.choose.map]

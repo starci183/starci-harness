@@ -1,0 +1,4 @@
+ask: Who decides what happens in an operation?
+answer: "The domain service: it proves membership or ownership, opens the transaction, takes the time from the clock and decides."
+held: [ "handler-is-thin: R87", review ]
+see: [ code/be/api-auth/resource, code/be/domain/capability ]

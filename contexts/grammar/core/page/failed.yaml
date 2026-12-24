@@ -1,0 +1,15 @@
+ask: What does a page show for what could not be read?
+answer: >-
+  The notice at the size of what is missing. An `Alert` is for a thing that broke, as on `grammar/core/page/broken`, not for a read that failed. The picture
+  shows the second and the third row.
+data:
+  title: Not read
+  job: could not be read
+  pictures:
+    - { file: failed.webp }
+  code: [packages/grammar/src/stories/pages/core/failed.tsx]
+  regions:
+    - { region: the whole page, place: "`open`", why: "the title stays, one notice in the middle with \"Thử lại\"" }
+    - { region: one value, place: "`setting`", why: "its row says \"Chưa tải được\" and holds the retry; no banner" }
+    - { region: one region, place: "`open`", why: "the notice stands inside the region, under its title" }
+see: [ui/use/empty-state/failed-look]

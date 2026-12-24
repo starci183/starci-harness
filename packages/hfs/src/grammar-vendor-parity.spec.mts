@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { cssRules, propertyFamily, ruleFamilies, utilityFamilies } from '../runtime/scripts/lib/css-rules.mjs';
-import { WRAPPERS_SCHEMA, classifyRoleContracts, heroTags, importAliases, manifestDigest, parityFindings, pinFindings } from '../runtime/scripts/lib/grammar-vendor-parity.mjs';
+import { classifyRoleContracts, heroTags, importAliases, manifestDigest, parityFindings, pinFindings } from '../runtime/scripts/lib/grammar-vendor-parity.mjs';
 import type { ParityFinding, StyleFinding } from '../runtime/scripts/lib/grammar-vendor-parity.mjs';
 
 const FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'grammar-vendor');
@@ -25,14 +25,13 @@ const row = (extra: Record<string, unknown> = {}) => ({
   overrides: [],
   ...extra,
 });
-/** Source DNA declares ownership, parity and arrangement; the manifest cannot choose a family's mode. */
+/** Source DNA declares ownership, parity and arrangement; a wrapper row cannot choose a family's mode. */
 const arrangement = { indicatorSide: { default: 'start', submenu: 'end' }, separators: 'between-sections', iconSize: { default: 'vendor', 'Dropdown.Item:leading-glyph-size': '20px' }, density: 'vendor' };
 const GRAMMARS = [
   { id: 'starci', paths: ['common/', 'core/'], vendor: { name: 'heroui', parity: 'strict' }, arrangement },
   { id: 'skin', paths: ['skin/'], vendor: { name: 'heroui', parity: 'custom' }, arrangement },
 ];
-const manifest = (...rows: unknown[]) => ({ schema: WRAPPERS_SCHEMA, wrappers: rows });
-const judge = ({ text, styles = [], wrapper = row(), file = DROPDOWN_FILE }: { text: string; styles?: { file: string; text: string }[]; wrapper?: unknown; file?: string }) => parityFindings({ grammars: GRAMMARS, references, manifest: manifest(wrapper), sources: [{ file, text }], styles });
+const judge = ({ text, styles = [], wrapper = row(), file = DROPDOWN_FILE }: { text: string; styles?: { file: string; text: string }[]; wrapper?: unknown; file?: string }) => parityFindings({ grammars: GRAMMARS, references, wrappers: [wrapper], sources: [{ file, text }], styles });
 const rules = (findings: ParityFinding[]) => findings.map((finding) => finding.rule);
 
 test('the DropdownMenu before b0a5d1f77 is red: the dot indicator replaces the vendor default and no separator divides the sections', () => {
@@ -94,7 +93,7 @@ test('every vendor slot claimed by a wrapper row needs the compound part that su
   const withContainer = without.replace('<HeroTabs.List>', '<HeroTabs.ListContainer><HeroTabs.List>').replace('</HeroTabs.List>', '</HeroTabs.List></HeroTabs.ListContainer>');
   const measure = (text: string, custom = false) => parityFindings({
     references: { ...references, tabs: tabsReference }, grammars: GRAMMARS,
-    manifest: manifest({ file: custom ? 'skin/Tabs.tsx' : 'core/branch/Tabs/index.tsx', wraps: ['Tabs'], overrides: claimed }),
+    wrappers: [{ file: custom ? 'skin/Tabs.tsx' : 'core/branch/Tabs/index.tsx', wraps: ['Tabs'], overrides: claimed }],
     sources: [{ file: custom ? 'skin/Tabs.tsx' : 'core/branch/Tabs/index.tsx', text }],
     styles: [{ file: 'common/x.css', text: `${claimed.map((entry) => entry.target).join(', ')} { display: flex; }` }],
   });
@@ -116,12 +115,12 @@ test('a claimed vendor data-slot also needs its rendered or delegated part', () 
   assert.ok(!supplied.some((entry) => /omits vendor slot/.test(entry.message)));
 });
 
-test('a file that wraps a HeroUI component its manifest row does not declare is red, and so is a row for a file that is gone', () => {
+test('a file that wraps a HeroUI component its wrapper row does not declare is red, and so is a row for a file that is gone', () => {
   const text = fixture('dropdown-menu.at-b0a5d1f77.tsx.txt');
   assert.ok(judge({ text, wrapper: row({ wraps: ['Dropdown'] }) }).some((finding) => finding.rule === 'undeclared'));
-  const orphan = parityFindings({ grammars: GRAMMARS, references, manifest: manifest(row(), row({ file: 'core/branch/Gone/index.tsx' })), sources: [{ file: DROPDOWN_FILE, text }], styles: [] });
+  const orphan = parityFindings({ grammars: GRAMMARS, references, wrappers: [row(), row({ file: 'core/branch/Gone/index.tsx' })], sources: [{ file: DROPDOWN_FILE, text }], styles: [] });
   assert.ok(orphan.some((finding) => finding.rule === 'undeclared' && /names a file that does not exist/.test(finding.message)));
-  const unlisted = parityFindings({ grammars: GRAMMARS, references, manifest: manifest(), sources: [{ file: DROPDOWN_FILE, text }], styles: [] });
+  const unlisted = parityFindings({ grammars: GRAMMARS, references, wrappers: [], sources: [{ file: DROPDOWN_FILE, text }], styles: [] });
   assert.ok(unlisted.some((finding) => finding.rule === 'undeclared' && /no row for it/.test(finding.message)));
 });
 
@@ -148,7 +147,7 @@ test('Grammar CSS keyed on a stamp of a vendor part may not repaint what the ven
   assert.deepEqual(rules(judge({ text, styles: sheet('[data-grammar-menu-item] { padding: 0; }'), wrapper: declared })), []);
 });
 
-test('lock-layer mirror declarations keep 100% parity strictness without wrappers.yaml bloat (A16-PARITY-01)', () => {
+test('lock-layer mirror declarations keep 100% parity strictness without extra wrapper rows (A16-PARITY-01)', () => {
   const text = fixture('dropdown-menu.at-b0a5d1f77.tsx.txt');
   const sheet = (css: string) => [{ file: 'common/x.css', text: css }];
 
@@ -180,15 +179,15 @@ test('lock-layer mirror declarations keep 100% parity strictness without wrapper
     '4. lock layer never bypasses slot parity',
   );
 
-  // 5. PASS: genuine deviation inside `@layer starci-grammar-lock` with pinned `wrappers.yaml` override consumes override (0 style, 0 stale)
+  // 5. PASS: genuine deviation inside `@layer starci-grammar-lock` with a declared override consumes override (0 style, 0 stale)
   const declaredDeviation = row({ overrides: [{ kind: 'style', target: 'Dropdown.Item:padding', reason: 'deliberate deviation test' }] });
   assert.deepEqual(
     judge({ text, styles: sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { padding: 0 !important; } }'), wrapper: declaredDeviation }),
     [],
-    '5. genuine deviation inside lock layer consumes its wrappers.yaml override with 0 stale',
+    '5. genuine deviation inside lock layer consumes its override with 0 stale',
   );
 
-  // 6. FAIL: redundant `wrappers.yaml` override on a pure mirror lock fires RED `stale:`
+  // 6. FAIL: redundant override on a pure mirror lock fires RED `stale:`
   const redundantOverride = row({ overrides: [{ kind: 'style', target: 'Dropdown.Item:radius', reason: 'redundant for pure mirror lock' }] });
   assert.deepEqual(
     rules(judge({ text, styles: sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: var(--radius-2xl) !important; } }'), wrapper: redundantOverride })),
@@ -245,7 +244,7 @@ test('lock-layer mirror declarations keep 100% parity strictness without wrapper
   const judgeSynth = (css: string) => parityFindings({
     grammars: GRAMMARS,
     references: synthRef,
-    manifest: manifest(row()),
+    wrappers: [row()],
     sources: [{ file: DROPDOWN_FILE, text }],
     styles: sheet(css),
   });
@@ -357,7 +356,7 @@ test('generated vendor roles cover tooltip, separator, table, toolbar and role e
   assert.equal(judge({ text: mapping + '<span role={ROLES.seam} />', wrapper }).filter((entry) => entry.rule === 'role').length, 1);
   assert.deepEqual(judge({ text: mapping + '<span role={ROLES.off} />', wrapper }), []);
   const index = { ...references, roles: { ...references.roles, roles: { ...references.roles.roles, futurewidget: { componentRole: true, contracts: ['FutureWidget.Root'] } } } };
-  const findings = parityFindings({ grammars: GRAMMARS, references: index, manifest: manifest(wrapper), sources: [{ file: DROPDOWN_FILE, text: '<div role={"futurewidget"} />' }], styles: [] });
+  const findings = parityFindings({ grammars: GRAMMARS, references: index, wrappers: [wrapper], sources: [{ file: DROPDOWN_FILE, text: '<div role={"futurewidget"} />' }], styles: [] });
   assert.equal(findings.filter((entry) => entry.rule === 'role').length, 1, 'the reader follows the generated data, not a literal role list');
 });
 
@@ -373,7 +372,7 @@ test('vendor role props and a compatible forwarded render root remain under vend
   const meter = { component: 'Meter', anatomy: { parts: [], required: [], embeds: [] }, parts: { Root: {} }, css: { classes: [], dataSlots: [] } };
   const refs = { ...references, meter };
   const wrapper = row({ wraps: ['Meter'] });
-  const judgeMeter = (text: string) => parityFindings({ grammars: GRAMMARS, references: refs, manifest: manifest(wrapper), sources: [{ file: DROPDOWN_FILE, text }], styles: [] });
+  const judgeMeter = (text: string) => parityFindings({ grammars: GRAMMARS, references: refs, wrappers: [wrapper], sources: [{ file: DROPDOWN_FILE, text }], styles: [] });
   const prefix = 'import { Meter as HeroMeter } from "@heroui/react";\n';
   assert.deepEqual(judgeMeter(prefix + 'const Root = (domProps) => <div {...domProps} role="meter" />;\nexport const M = () => <HeroMeter render={Root} />'), []);
   assert.deepEqual(judgeMeter(prefix + 'export const M = () => <HeroMeter role="meter" />'), []);
@@ -400,25 +399,24 @@ test('component-role ownership uses ARIA taxonomy and public APIs without equati
 
 test('a missing, empty or malformed generated role index refuses parity measurement', () => {
   for (const roles of [undefined, { schema: 'wrong', roles: {} }, { schema: 'starci/vendor-heroui-roles', roles: {} }, { schema: 'starci/vendor-heroui-roles', roles: { tooltip: null } }]) {
-    const findings = parityFindings({ grammars: GRAMMARS, references: { ...references, roles }, manifest: manifest(row()), sources: [{ file: DROPDOWN_FILE, text: fixture('dropdown-menu.at-b0a5d1f77.tsx.txt') }], styles: [] });
+    const findings = parityFindings({ grammars: GRAMMARS, references: { ...references, roles }, wrappers: [row()], sources: [{ file: DROPDOWN_FILE, text: fixture('dropdown-menu.at-b0a5d1f77.tsx.txt') }], styles: [] });
     assert.deepEqual(rules(findings), ['reference']);
   }
 });
 
 test('DNA owns family paths and mode; missing or malformed declarations are grammar findings', () => {
   const text = fixture('dropdown-menu.at-b0a5d1f77.tsx.txt');
-  const input = { references, manifest: manifest(row()), sources: [{ file: DROPDOWN_FILE, text }], styles: [] };
-  const orphan = parityFindings({ ...input, grammars: GRAMMARS, sources: [{ file: 'elsewhere/Menu.tsx', text }], manifest: manifest(row({ file: 'elsewhere/Menu.tsx' })) });
+  const input = { references, wrappers: [row()], sources: [{ file: DROPDOWN_FILE, text }], styles: [] };
+  const orphan = parityFindings({ ...input, grammars: GRAMMARS, sources: [{ file: 'elsewhere/Menu.tsx', text }], wrappers: [row({ file: 'elsewhere/Menu.tsx' })] });
   assert.ok(orphan.some((entry) => entry.rule === 'grammar' && /belongs to no declared Grammar/.test(entry.message)));
-  const legacy = { ...input.manifest, grammars: GRAMMARS };
-  assert.ok(parityFindings({ ...input, manifest: legacy }).some((entry) => entry.rule === 'grammar'), 'a manifest declaration cannot replace missing DNA');
+  assert.ok(parityFindings(input).some((entry) => entry.rule === 'grammar'), 'without DNA no family owns the file');
   for (const extra of [{ vendor: { name: 'heroui', parity: 'loose' } }, { arrangement: {} }, { paths: [] }, { paths: 'core/' }]) {
     const grammars = [{ ...GRAMMARS[0], ...extra }];
     assert.ok(parityFindings({ ...input, grammars }).some((entry) => entry.rule === 'grammar' && /in its DNA/.test(entry.message)));
   }
   const custom = [{ ...GRAMMARS[0], vendor: { name: 'heroui', parity: 'custom' } }];
   const styles = [{ file: 'core/x.css', text: '[data-grammar-menu-item] { padding: 0; }' }];
-  assert.deepEqual(parityFindings({ ...input, grammars: custom, styles, manifest: legacy }), [], 'source DNA custom mode wins over a legacy strict manifest declaration');
+  assert.deepEqual(parityFindings({ ...input, grammars: custom, styles }), [], 'a family in custom mode may repaint');
 });
 
 test('strict repaint findings retain the Grammar value, wrapper, DNA family and measured vendor defaults', () => {
@@ -432,20 +430,6 @@ test('strict repaint findings retain the Grammar value, wrapper, DNA family and 
   assert.deepEqual(entry.grammarValue, { apply: [], declarations: [{ property: 'padding-inline', value: '0' }], wraps: ['@media (min-width: 40rem)'] });
   assert.ok((entry.vendorDefault as { apply: string[] }[]).some((rule) => rule.apply.some((utility) => utility.startsWith('px-'))));
 });
-
-test('WRAPPERS_SCHEMA matches contexts/vendor/wrappers.yaml (starci/vendor-wrappers)', () => {
-  assert.equal(WRAPPERS_SCHEMA, 'starci/vendor-wrappers');
-  const bad = parityFindings({
-    grammars: GRAMMARS,
-    references,
-    manifest: { schema: 'starci/vendor-heroui-wrappers', wrappers: [] },
-    sources: [{ file: DROPDOWN_FILE, text: fixture('dropdown-menu.at-b0a5d1f77.tsx.txt') }],
-    styles: [],
-  });
-  assert.deepEqual(rules(bad), ['manifest']);
-  assert.equal(bad[0]?.file, 'contexts/vendor/wrappers.yaml');
-});
-
 test('a bare data-grammar-* attribute stamp does not match a selector carrying a foreign starci-* component class', () => {
   const text = `
 import { Dropdown as HeroDropdown } from "@heroui/react"

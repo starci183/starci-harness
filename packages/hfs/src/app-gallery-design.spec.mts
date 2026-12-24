@@ -8,9 +8,9 @@
 // proves: HFS_APP_GALLERY_DESIGN_SHOT_MISSING
 // proves: HFS_APP_GALLERY_DESIGN_SHOT_STALE
 // proves: HFS_APP_GALLERY_DESIGN_SHOT_STALE
-// R395, the design pass drawn before code (rules/gallery-design.mts; contexts/project/gallery.md PROJECT-GALLERY-6): .starcistacks/canvas/design.json records each screen's design status
+// R395, the design pass drawn before code (rules/gallery-design.mts; contexts/media/canvas/manifest.yaml): .starcistacks/canvas/design.json records each screen's design status
 // (drafted, approved, built, matches); a built page has its screen and the sha256 of its 1440 and 390 shots, recorded after the approval and equal to the shots in the work tree
-// wherever they exist; a screen needs no owner approval to be built (owner decision 2026-11-25). The manifest's shape is an error; the rest are `local` (report-only in `--env local`).
+// wherever they exist; a screen needs no owner approval to be built. The manifest's shape is an error; the rest are `local` (report-only in `--env local`).
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,7 +27,7 @@ import { loadSlotManifest } from '../runtime/scripts/hfs/slots.mjs';
 const CODES = ['HFS_APP_GALLERY_DESIGN_MANIFEST', 'HFS_APP_GALLERY_DESIGN_PAGE_MISSING', 'HFS_APP_GALLERY_DESIGN_SHOT_MISSING', 'HFS_APP_GALLERY_DESIGN_SHOT_STALE'];
 const BOARD = 'https://claude.ai/artifact/0123abcd';
 const APPROVED = '2026-11-17T09:30:00+07:00';
-const EXPLAIN = (area: string): string => `---\ntitle: Khách hàng\nroute: /customers\narea: ${area}\n---\nChủ shop tìm lại một khách trong 5 giây.\n\n## Danh sách\nVì sao: tìm theo tên hoặc số điện thoại.\nLuật: PROJECT-GALLERY-2\nGrammar: \`List\`\n`;
+const EXPLAIN = (area: string): string => `---\ntitle: Khách hàng\nroute: /customers\narea: ${area}\n---\nChủ shop tìm lại một khách trong 5 giây.\n\n## Danh sách\nVì sao: tìm theo tên hoặc số điện thoại.\nLuật: contexts/media/gallery/explain-regions.yaml\nGrammar: \`List\`\n`;
 const PNG = { '1440': Buffer.from('shot-1440'), '390': Buffer.from('shot-390') };
 const sha = (bytes: Buffer): string => crypto.createHash('sha256').update(bytes).digest('hex');
 const SHOTS = { '1440': sha(PNG['1440']), '390': sha(PNG['390']) };
@@ -107,6 +107,13 @@ test(`a built page with no gallery screen is HFS_APP_GALLERY_DESIGN_PAGE_MISSING
   assert.equal(found[0]?.local, true);
 });
 
+test('in a gallery of shapes a built page is judged by its record: no screen folder and no recorded shot is asked for', (t) => {
+  const root = app(t, [], { areas: ['customers'], pages: { 'customers/list': { status: 'built', board: BOARD, approvedAt: APPROVED }, 'customers/list-empty': { status: 'approved', board: BOARD, approvedAt: APPROVED, shots: SHOTS } } });
+  assert.deepEqual(codes(design(run(root))), ['HFS_APP_GALLERY_DESIGN_PAGE_MISSING', 'HFS_APP_GALLERY_DESIGN_SHOT_STALE']);
+  write(root, 'gallery/shapes/pages/CustomersPage/shape.yaml', 'schema: 2\nkind: page\n');
+  assert.deepEqual(codes(design(run(root))), ['HFS_APP_GALLERY_DESIGN_SHOT_STALE']);
+});
+
 test(`a screen of a designed area with no entry or a drafted one is built without any finding: design needs no owner approval`, (t) => {
   const root = app(t, ['customers/list', 'customers/list-empty', 'customers/detail', 'orders/list'], {
     areas: ['customers'],
@@ -160,7 +167,7 @@ test('the design canvas folder is a slot of its own: its files are owned, no sta
   assert.deepEqual(stacksFindings({ repoRoot: root, files: canvas, resolver: opened }), []);
 });
 
-// The critique record (PROJECT-GALLERY-7 item 3): a matches page needs "## Phương án đã cân nhắc" in its explain.md.
+// The critique record (contexts/media/ui-change/review.yaml): a matches page needs "## Phương án đã cân nhắc" in its explain.md.
 test(`a matches page without the options section is an error from the release on, and info (not final yet) before it`, (t) => {
   const page = (extra: Record<string, unknown>) => ({ areas: ['customers'], pages: { 'customers/list': { status: 'matches', board: BOARD, approvedAt: APPROVED, shots: SHOTS, ...extra } } });
   const critique = (root: string) => run(root).filter((finding) => finding.code === 'HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING');

@@ -1,0 +1,6 @@
+ask: "What does one audit exception say?"
+answer: >-
+  `advisory` (one GHSA id), `package`, `via`, `reason`, `approvedBy` (the owner), `approvedAt` and `expires`, both with a time zone. `via` lists the
+  packages the paths pass through: the exception holds only when every path to the vulnerable package passes one of them, since the owner approves
+  the routes.
+held: [AUDIT_EXCEPTION_INVALID, "`packages/hfs/audit/`"]

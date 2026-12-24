@@ -1,0 +1,9 @@
+ask: Does an api app speak GraphQL or REST?
+answer: "As `sides.be.apps[].contract` of `hfs.json` says: `graphql`, also when it is absent, or `rest`. All api apps of one back end declare the
+  same, since they share their features."
+rows:
+  - { when: "`graphql`", then: a REST route needs a reason }
+  - when: "`rest`"
+    then: controllers need no reason; there is no GraphQL door and no GraphQL platform, and the contract is committed
+held: [ rest-app-graphql, "review: HFS_DECLARATION_INVALID refuses two kinds in one back end" ]
+see: [ code/be/transport/rest-reason, code/be/transport/openapi ]

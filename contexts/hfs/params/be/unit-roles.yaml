@@ -1,0 +1,11 @@
+ask: Which unitRoles parameters do the be rules read?
+data:
+  # THE list of unit-tested roles of a back end whose spec is REQUIRED (the ONE source every consumer reads: the eslint unit-test rules, hfs
+  # spec-placement and the cli spec check, the architecture machine's unit-spec checks and the unit-run gate). A role's subject is
+  # `<name>.<role>.ts` (inside `slot` when one is named) and its unit spec `<name>.<spec>.ts` beside it. What the unit run MEASURES is not
+  # listed here: it is `logicRoles` over the slots whose `coverage` is required (scripts/hfs/coverage-scope.mts). `exempt` lists the rules
+  # the role is exempt from: a cli command is an action runner, not a thin transport (R149). A lane that adds a spec-required role adds
+  # its entry here and nowhere else.
+  unitRoles:
+    - {role: service, spec: service.spec}
+    - {role: cli, spec: cli.spec, slots: [be.cli, be.client-cli], exempt: [BE_TRANSPORT_SHAPE]}

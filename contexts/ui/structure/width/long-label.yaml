@@ -1,0 +1,3 @@
+ask: What happens to a control whose label is too long?
+answer: 'It keeps its step: the label wraps where the control fills its parent, or the control is made to fill it.'
+held: [review]

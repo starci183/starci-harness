@@ -1,0 +1,4 @@
+ask: Where does a wrong value say what is wrong?
+answer: 'On its field, once: `isInvalid` with `errorMessage`. Standing guidance is the field''s `description`, which does not come and go, and what was typed survives
+  the check.'
+held: [review]

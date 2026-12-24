@@ -1,0 +1,5 @@
+ask: "How is a Helm chart of an app published?"
+answer: >-
+  It is listed in `images.charts` and packaged at the version of the tag, whatever `Chart.yaml` says. A chart more than one project uses lives only
+  in `charts/` of the harness; an app takes it as an OCI dependency and keeps only its own.
+held: ["R294: STACKS_IMAGE_CHART_INVALID", charts/README.md]

@@ -1,0 +1,5 @@
+ask: What does one chip say?
+answer: How far this piece of work is, and nothing else. More than one chip on a row, the same word on every row, or a chip that states no progress is a fault. A
+  label that should not be loud is no chip, so it is never greyed to hide it.
+held: ['picture check CHIP, a reminder']
+see: [ui/pick/state/chip.choose.repeat, ui/structure/rank/element-goes]

@@ -1,6 +1,6 @@
 /**
  * The rules that keep `zod` to the boundary of untrusted data and keep every schema bounded (catalog R304 `BE_SCHEMA_PLACE`,
- * R305 `BE_SCHEMA_BOUNDED`, BE-TYPING-8).
+ * R305 `BE_SCHEMA_BOUNDED`, contexts/code/be/typing/zod.yaml).
  *
  * The back end validates by zone. A transport door (GraphQL `@InputType`, REST request class) is validated by
  * `class-validator` (R42). Data that never reaches a DTO is read through a `zod` schema: a provider's HTTP response, a tool

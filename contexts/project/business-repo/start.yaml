@@ -1,0 +1,8 @@
+ask: How is a new business repository started?
+do:
+  - "Scaffold the app: that writes `hfs.json`, `be/`, `.starcistacks/` and the managed files. Nothing scaffolds a package."
+  - "Create `packages/<name>/` by hand: `package.json` (SDK and zod pinned; `nivoos` and `@starci/tsconfig` in devDependencies; scripts as `project/business-repo/npm-scripts`), `tsconfig.json` and the entry, as `project/business-repo/package-layout`."
+  - "Declare it as `project/business-repo/declare`, then apply what the app check shows (`eslint.config.mjs`, the workspace entry, the coverage scope)."
+  - "Write the package against the SDK, run its script `seed` (`npm run seed`), commit `seed/<name>@<version>.json` and have the app check green."
+  - "Put seed data in the business's seed standard (`project/data/seed-copies`), never in this repository; the package's seed document is its build output."
+held: [R436]

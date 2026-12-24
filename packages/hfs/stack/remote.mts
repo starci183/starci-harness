@@ -97,7 +97,7 @@ function sshCommandArgv(sshCmd: unknown): Argv {
 }
 
 /**
- * The key each sealed SSH member of `deploy.remote.sealed` holds (contexts/project/stacks.md PROJECT-STACKS-5): the one owner of
+ * The key each sealed SSH member of `deploy.remote.sealed` holds (contexts/project/secrets/deploy-transport.yaml): the one owner of
  * these names. `sshKey` names the member whose `privateKey` is the PEM private key, `knownHosts` the member whose `knownHosts` is
  * the pinned known_hosts text.
  */
@@ -108,7 +108,7 @@ function openMember<T>(slug: string, read: () => T): T {
   try { return read(); } catch (error) { throw refusal('STACK_REMOTE_SEALED', `cannot open the sealed member ${slug}: ${(error as Error).message}`); }
 }
 
-/** The optional `VPS_PORT` of the sealed ops member (PROJECT-STACKS-5): a TCP port, 22 (no `-p`) when absent. */
+/** The optional `VPS_PORT` of the sealed ops member (contexts/project/secrets/deploy-transport.yaml): a TCP port, 22 (no `-p`) when absent. */
 export function sealedPort(value: unknown, slug: string): number | undefined {
   if (value === undefined || value === null || value === '') return undefined;
   const text = String(value).trim();

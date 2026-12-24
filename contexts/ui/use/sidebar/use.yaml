@@ -1,0 +1,10 @@
+ask: What does the app give a sidebar and its bars?
+rows:
+- {when: an item, then: 'a real anchor with `href` through the root''s router; `onAction(id)` runs alongside, and alone for a command'}
+- when: collapsing
+  then: the rail's own control (`collapseLabel`, `expandLabel`, `toggleSource`, `onCollapsedChange`); the app never draws a collapse row and persists the state
+- {when: the header, then: it starts on the sidebar's edge by itself in a `WorkspaceShell`; a `TopBar` outside takes `startInset="sidebar"`; in the shell the app passes no inset or offset and never indents the brand}
+- when: the bar's search
+  then: '`TopBar search={{ wide, compact }}`: a `SearchField` or a `Button` with `Kbd` that opens the `CommandPalette`, and an `IconButton`; no media class'
+held: [story Navigation & Data/Phone fixes (0.48.0)]
+see: [grammar/rule/frame/shell.one]

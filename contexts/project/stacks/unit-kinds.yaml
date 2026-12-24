@@ -1,0 +1,6 @@
+ask: How does each kind of unit run?
+rows:
+  - { when: "a `dev` unit", then: "every dependency in Docker Linux containers from the unit's compose files, app processes may run natively; non-secret config under `runtime/{config,env}/`" }
+  - { when: "a `staging` or `prod` unit", then: "the app and its dependencies on a Docker Swarm stack (`infra/swarm/`) or k3s (`infra/k3s/`); images immutable and pinned, secrets versioned external Swarm secrets, every service with healthcheck, placement and rollout" }
+held: [R266, R267, R294]
+see: [project/stacks/runbook]

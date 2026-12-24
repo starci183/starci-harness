@@ -11,7 +11,7 @@
 // The tree is read as it stands, by the library of the runtime's own loosening check (scripts/lib/loosening-state.mts, knowledge/hfs/design-truths.yaml);
 // `starci app check --staged` (the pre-commit hook) reads the staged bypass markers with the same table (scripts/lib/bypass-markers.mts). The ignore and
 // exclude lists of a managed config are the managed-file drift's (HFS_MANAGED_FILE_DRIFT).
-// One marker reaches one rule (contexts/project/lint.md PROJECT-LINT-7): a suppression comment and a skipped or focused test in a TypeScript source
+// One marker reaches one rule (contexts/lane/lint/one-check.yaml): a suppression comment and a skipped or focused test in a TypeScript source
 // file are the canon lint's (R18 no-inline-suppression / no-inline-lint-config, R48 spec-no-skip); a rule switched off in a managed eslint or stylelint
 // config is the managed-file drift's (R17); a strictness option of a side's tsconfig.json is R22's; a lint-suppression file is R104's.
 import fs from 'node:fs';
@@ -51,7 +51,7 @@ const ownedElsewhere = (entry: Parsed): boolean => (entry.kind === 'rule-off' &&
 /**
  * The markers of one product file this rule owns: every marker, including inline disable and type-escape directives in TypeScript source
  * (eslint-disable, stylelint-disable, @ts-ignore, @ts-nocheck, @ts-expect-error), less the test markers of a TypeScript source file,
- * which the canon lint owns (R48). The tree rule and the staged guard of the pre-commit hook (sync/hygiene.mts) both read a file through it.
+ * which the canon lint owns (R48). The tree rule and the staged guard of the pre-commit hook (managed/hygiene.mts) both read a file through it.
  */
 export const productBypassHits = (file: string, text: string, idle: ReadonlySet<string>): Parsed[] => {
   const linted = LINTED_SOURCE.test(file);
@@ -59,7 +59,7 @@ export const productBypassHits = (file: string, text: string, idle: ReadonlySet<
 };
 
 const markerFindings = ({ repoRoot, files }: { repoRoot: string; files: string[] }) => {
-  // The jobs of the managed ci.yml the gate declaration idles are its render (PROJECT-LINT-4), not a bypass.
+  // The jobs of the managed ci.yml the gate declaration idles are its render (contexts/lane/lint/gate-off.yaml), not a bypass.
   // Read only when the managed ci.yml is judged: its per-file record depends on the declaration (perFileRules deps), every other file on itself alone.
   const idle = files.includes(MANAGED_CI) ? idleJobs(declaredGatesOff(repoRoot)) : new Set<string>();
   return files.flatMap((file: string) => {

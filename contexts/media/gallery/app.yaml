@@ -1,0 +1,8 @@
+ask: What is the gallery of an app?
+answer: >-
+  `gallery/` at the app root, beside `be/` and `fe/`, outside the npm workspaces: a standalone Vite app and a thin config over `@starci/gallery`
+  (`vite.config.js` calls `defineGallery({ app, locale, allowedHosts })`, no page code of its own, no `gallery/src`). It is the one place where the
+  shots of every screen and the reason each region is drawn that way are kept and looked at. Its `package.json`, `index.html`, `README.md` and
+  `vite.config.js` are managed (slot `app.gallery`; a hand edit is `HFS_MANAGED_FILE_DRIFT`); the lockfile is the app's.
+held: [HFS_APP_GALLERY_MISSING]
+paths: ["<app>/gallery/**"]

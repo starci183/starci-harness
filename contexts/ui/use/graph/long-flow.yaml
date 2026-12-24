@@ -1,0 +1,4 @@
+ask: How does a long flow stay readable?
+answer: '`collapse={{ label: (n) => ... }}` folds the side roads the run did not reach behind a "+N steps" pill. A run view passes every edge of the workflow, also
+  those the run did not take, and never folds a branch into the text of a card.'
+held: [types]

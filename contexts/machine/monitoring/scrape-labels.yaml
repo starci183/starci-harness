@@ -1,0 +1,7 @@
+ask: What does the render do to a scraped service?
+answer: >-
+  Each `metrics` service and native exporter (minio, qdrant, kafka-connect, ingress) gets the deploy labels `starci.monitor.scrape|port|path|stack`
+  and joins the external network. A minio service also gets `MINIO_PROMETHEUS_AUTH_TYPE=public`, so its metrics are open on the private network
+  only. Probe URLs become `starci.monitor.probe.<n>` labels on one carrier: the own ingress, else the first shared-edge route's service, else the
+  first metrics service.
+held: [STACKS_DEPLOY_CONFIG_INVALID]

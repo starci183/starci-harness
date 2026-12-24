@@ -1,0 +1,13 @@
+ask: What does slot be.tests.fixtures hold?
+data:
+  order: 1570
+  profiles: [be]
+  path: "src/tests/fixtures/"
+  presence: optional
+  tracked: tracked
+  tier: fixtures
+  allows: [i18n/] # i18n/ is the one folder that may carry localized text
+  tests: none
+  coverage: none
+  why: >-
+    DATA and BUILDERS only: payload fixtures with a role suffix (the doubles come from @starci/jest-preset, not from here) and the test data builders of its builders/ slot; importable by unit specs, integration and e2e; never imports a feature. A boot helper, an AppModule, @nestjs/testing, NestFactory, a container or docker client, `.listen(` or an `override*` call is infrastructure and lives only in the world slot (BE_TEST_TOPOLOGY, `code/be/test/no-own-world`)

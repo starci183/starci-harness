@@ -1,0 +1,9 @@
+ask: What is the .prompt.yaml beside a picture?
+answer: >-
+  What the picture was drawn from, written with it on the one road a project draws by (`media/brand/one-road`).
+  It is judged against `.starcistacks/brand/` (`media/brand/findings`) and never loaded into the store. A picture made smaller keeps its name and its
+  prompt file: `customers.webp` in place of `customers.png`. A picture nobody drew this way (a screenshot of the product, a film's
+  poster, a logo, a photo) has none, and no check asks for one.
+held: [R437]
+see: [media/statics/photo]
+paths: ['statics/**']

@@ -1,0 +1,7 @@
+ask: What does a failed seed command or post-deploy task print?
+answer: >-
+  Its failure line and an error-only, redacted tail (`runtime/scripts/lib/error-tail.mts`): only error, stack-frame, Nest dependency and `ERR_*`,
+  `ECONN*` lines, at most 14. Every value of the opened secrets is masked (raw, percent, JSON), then shared redaction; environment dumps never.
+  A post-deploy task runs where the harness opened no value list, so only shared redaction filters it.
+why: The harness holds the secrets at the failure, so it can say why without printing a value.
+held: [STACK_SEED_COMMAND, STACK_SEED_DOOR_REFUSED, packages/hfs/src/stack-seeds.spec.mts]

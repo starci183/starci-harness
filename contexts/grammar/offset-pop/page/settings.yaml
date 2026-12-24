@@ -1,0 +1,12 @@
+ask: What does a screen of settings hold?
+answer: Values, each changed alone. Values that are filled in or true only together are a form (`grammar/rule/shape/shape.settings`).
+data:
+  title: Settings
+  job: change a value
+  screen: place
+  pictures:
+    - { 390: settings.390.webp, 1440: settings.1440.webp }
+  code: [packages/grammar/src/stories/pages/offset-pop/settings.tsx]
+  regions:
+    - { region: "goal, voice", place: "`setting`", why: a `PickRow` says the value and opens its keys in a sheet }
+    - { region: "reminder, account", place: "`setting`", why: "on or off in place; the account, with sign-out, is its own screen" }

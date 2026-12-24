@@ -9,14 +9,14 @@
  *     `@features/api/plan`), never a file inside it, and an alias that names a tier but no owner (`@modules/domain`) names
  *     nothing importable. A same-owner import is relative and never goes through the owner's own `index.ts`. The entity
  *     registry (slot role `entity-registry`, `@modules/platform/database/entities`) is the one file reached by deep path, and only
- *     from the files its slot's `importedBy` names (persistence.md BE-PERSISTENCE-3).
+ *     from the files its slot's `importedBy` names (contexts/code/be/persistence/entity.yaml).
  *   - `no-self-module-alias` - inside an owner, imports are relative, never the owner's own alias.
  *   - `no-relative-capability-escape` - a relative import never walks out of its own owner.
  *   - `no-folder-reexport` - a specifier that names a directory is refused; a nested `index.ts` (any index that is not
  *     at its owner's root) is refused; an owner's `index.ts` holds only named `export { }` / `export type { }` lines
  *     re-exporting from files, never `export *`, never a declaration, and at most `budget.indexExports` names. One
  *     sanctioned exception: `<owner>/persistence/entities/index.ts` imports its entity files and declares the
- *     owner's `<c>Entities` array, the list `platform/database/entities.ts` names (persistence.md BE-PERSISTENCE-3).
+ *     owner's `<c>Entities` array, the list `platform/database/entities.ts` names (contexts/code/be/persistence/entity.yaml).
  *
  * "Which owner does this file belong to" is `hfs.ownerOf`; "which owner does this specifier reach" is the same question
  * asked of the file the specifier resolves to. Nothing here touches disk.
@@ -166,7 +166,7 @@ export const noSelfModuleAlias: RuleModule = {
 
 // -- no-folder-reexport ----------------------------------------------------------------------------
 
-/** The entity list of a capability: `<owner>/persistence/entities/index.ts` (BE-PERSISTENCE-3). */
+/** The entity list of a capability: `<owner>/persistence/entities/index.ts` (contexts/code/be/persistence/registry.yaml). */
 const ENTITY_LIST = /(?:^|\/)persistence\/entities\/index\.ts$/
 
 /** Whether a file is an index by its role name. */

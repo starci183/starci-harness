@@ -1,0 +1,4 @@
+ask: Which host ports may no app take?
+answer: >-
+  3900 to 3999, the shared UI-lane `next dev` preview, which no `basePort` range may overlap, and 9000, the host's shared analysis server.
+held: [review]

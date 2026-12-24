@@ -17,7 +17,7 @@ const regions: ReadonlyArray<G.TabItem> = [
   { id: 'saigon', label: 'Ho Chi Minh City', count: 6 },
 ];
 
-/** The header's tab tuple (owner 2026-12-02): `[views]` or `[views, filter]`; row 2 is drawn compact on the toolbar tier, its `end` pushed right. */
+/** The header's tab tuple: `[views]` or `[views, filter]`; row 2 is drawn compact on the toolbar tier, its `end` pushed right. */
 const Demo = ({ rows }: { readonly rows: 1 | 2 }) => {
   const [tab, setTab] = useState('channels');
   const [region, setRegion] = useState('all');

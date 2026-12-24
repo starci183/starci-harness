@@ -1,0 +1,3 @@
+ask: When does a rail stick?
+answer: "`isRailSticky` pins it while it stands beside the main column; stacked, it flows in reading order."
+held: [ DNA-COMMON-PRIMARY-RAIL-STICKY, DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS ]

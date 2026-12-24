@@ -1,0 +1,10 @@
+ask: Which files does a saga have?
+answer: "`features/saga/<saga>/`, where the orchestrator passes every step and every compensation to `platform/saga`, each compensation as an object
+  that names its step."
+rows:
+  - { when: the orchestrator, then: "`<saga>.saga.service.ts`" }
+  - { when: a step, then: "`steps/<step>.saga-step.ts`" }
+  - { when: its undo, then: "`compensations/<step>.compensation.ts`, the name of an existing step" }
+  - { when: the state, then: "`<saga>.saga-state.ts`" }
+why: Names in pairs make an undo without a step a finding.
+held: [ "slot-undeclared: R01", "feature-thin: R203" ]

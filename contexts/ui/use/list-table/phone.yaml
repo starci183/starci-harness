@@ -1,0 +1,5 @@
+ask: What does the app choose for a table on a phone?
+answer: From three columns it is a list by itself. Bare numbers read as a matrix take `phone="table"` with lesser columns `priority="low"`, and become the list if they still do not fit; `phone="cards"` keeps
+  each value under its label.
+held: [review]
+see: [grammar/rule/scan/table.narrow]

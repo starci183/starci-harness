@@ -1,0 +1,12 @@
+ask: What does slot fe.transport.generated hold?
+data:
+  order: 1830
+  renders: false
+  profiles: [fe]
+  path: "apps/<app>/src/modules/api/graphql/__generated__/"
+  presence: optional
+  tracked: ignored
+  tier: transport
+  tests: none
+  why: the canonical GraphQL client output of codegen is local and never committed; this specific slot overrides the tracked API parent
+  rules: [FE_WIRE_GENERATED]

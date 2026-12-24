@@ -1,5 +1,5 @@
-// secret-records.mts - the contract of the secrets family's records in the committed check cache (contexts/project/check-cache.md, "The secrets
-// records"). The cache is committed, so what the secrets family writes may never be secret material: a record holds codes, paths, positions
+// secret-records.mts - the contract of the secrets family's records in the committed check cache (contexts/lane/cache/secrets-in-records.yaml).
+// The cache is committed, so what the secrets family writes may never be secret material: a record holds codes, paths, positions
 // and hashes. The finding's rule is one of the family's codes, its message is the sha256 prefix of the message the run printed (the identity
 // the new / known / fixed comparison needs), and the record carries no `data`. The cache writer (hfs cache/secret-records.mts) projects its
 // records to this form; the secret judgement of R06 (scripts/hfs/rules/secrets.mts, shared by `starci app check` and the commit hook) judges a
@@ -15,7 +15,7 @@ export const SECRETS_CACHE_FILE = /(?:^|\/)\.starcistacks\/cache\/check\/secrets
 /** The finding codes of the secrets family: plaintext secrets, sealed custody, untracked secret files. */
 export const SECRET_CODES: ReadonlySet<string> = new Set([
   'HFS_PLAINTEXT_SECRET', 'HFS_SECRET_PLAINTEXT_FILE', 'HFS_SCRIPT_PLAINTEXT_LOAD', 'HFS_SECRET_CUSTODY', 'HFS_IDENTITY_CUSTODY',
-  'HFS_AGE_KEY_CUSTODY', 'RT_SECRET_TRACKED', 'STACKS_SECRET_ENV_LITERAL', 'STACKS_SECRET_NOT_EXTERNAL', 'STACKS_SECRET_UNVERSIONED', 'SEALED_CUSTODY_LOCATION',
+  'HFS_AGE_KEY_CUSTODY', 'STACKS_SECRET_ENV_LITERAL', 'STACKS_SECRET_NOT_EXTERNAL', 'STACKS_SECRET_UNVERSIONED', 'SEALED_CUSTODY_LOCATION',
   'APP_SECRET_IN_CI', 'CI_SECRET_SEALED', 'BE_LOG_SECRET', 'BE_SECRET_DEFAULT', 'HFS_DOCKER_SECRETS',
 ]);
 

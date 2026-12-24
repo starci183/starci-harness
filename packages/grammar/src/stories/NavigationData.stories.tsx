@@ -38,7 +38,7 @@ export const Accordion: Story = {
 };
 
 /**
- * One caret, one side (`ui/scale.md` the caret table): in every part that folds something in place it ends the head like HeroUI's accordion: an Accordion head, a Disclosure
+ * One caret, one side (contexts/grammar/rule/icon/icon.caret.yaml): in every part that folds something in place it ends the head like HeroUI's accordion: an Accordion head, a Disclosure
  * (row and quiet), a code block's fold and the phone contents bar. Closed it points down, open it turns up (-180); never before the label.
  */
 export const CaretAtTheEnd: Story = {
@@ -705,7 +705,7 @@ const wizardSteps: ReadonlyArray<G.StepperStep> = [
 ];
 
 /**
- * Every step number reads against its own circle (COLOR-5, `contrast.text`) on the card, in light and dark: the marker's circle and numeral follow the card's ground as a pair.
+ * Every step number reads against its own circle (contexts/ui/judge/contrast/pairs.yaml, `contrast.text`) on the card, in light and dark: the marker's circle and numeral follow the card's ground as a pair.
  */
 export const StepperOnTheCard: Story = {
   render: (_args, { globals }) => (

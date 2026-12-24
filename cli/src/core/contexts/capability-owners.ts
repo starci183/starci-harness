@@ -5,7 +5,7 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 
 /**
- * One capability, one owner (contexts/project/lint.md PROJECT-LINT-7): the registry contexts/harness/capabilities.yaml names each capability of
+ * One capability, one owner (contexts/lane/lint/one-owner.yaml): the `data` of contexts/harness/capabilities.yaml names each capability of
  * the harness, the module that owns it and the text that marks an implementation of it. A file outside the owners that holds a mark
  * reimplements the capability instead of calling its owner; a `known` entry is a reimplementation still to be folded into its owner, and the
  * list only shrinks.
@@ -13,8 +13,7 @@ import { Refusal } from "../../shared/errors.js"
 export const CAPABILITIES_FILE = join("harness", "capabilities.yaml")
 
 const registrySchema = z.object({
-    schema: z.literal("starci/capabilities"),
-    capabilities: z.array(
+    data: z.array(
         z.object({
             id: z.string(),
             summary: z.string(),
@@ -59,7 +58,7 @@ export const capabilityGaps = (root: string, registryFile: string): CapabilityGa
     const parsed = registrySchema.safeParse(parse(readFileSync(registryFile, "utf8")))
     if (!parsed.success) throw new Refusal("KNOWLEDGE_INVALID", `${registryFile} is invalid: ${z.prettifyError(parsed.error)}`)
     const gaps: CapabilityGap[] = []
-    for (const capability of parsed.data.capabilities) {
+    for (const capability of parsed.data.data) {
         const marks = capability.marks.map((mark) => new RegExp(mark))
         const holding = new Set(
             capability.scope.flatMap((folder) => filesUnder(root, folder)).filter((file) => {

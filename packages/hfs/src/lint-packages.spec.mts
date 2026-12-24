@@ -7,7 +7,7 @@ import type { TestContext } from 'node:test';
 import { eslintRepository } from '../lint/run.mjs';
 import type { LinterRunner, LinterSpec } from '../lint/run.mjs';
 import { loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { renderRepo } from '../sync/index.mjs';
+import { renderRepo } from '../managed/index.mjs';
 import { PRESETS } from './helpers/hfs-cli-fixture.mjs';
 
 // No config of a side reaches `packages/` (ESLint ignores a file outside the base path of the config), so the code of an app's root workspace
@@ -99,7 +99,7 @@ test('sync renders the root config for an app with root packages, selecting the 
   assert.equal(target.scope, 'app');
   assert.match(target.content, /import \{ loadPackagesHfs as loadBePackages, starciBePackagesConfig \} from "@starci\/eslint-canon-be"/);
   assert.match(target.content, /import \{ loadPackagesHfs as loadFePackages, starciFePackagesConfig \} from "@starci\/eslint-canon-fe"/);
-  assert.match(target.content, /export default \[\n {4}\.\.\.\(await starciBePackagesConfig\(\{ hfs: be \}\)\),\n {4}\.\.\.starciFePackagesConfig\(\{ hfs: fe \}\),\n {4}\.\.\.coreGrammarPackagesConfig\(\{ hfs: fe \}\),\n\]/, 'laid out as the canon config prints it (src/sync-prettier.spec.mts)');
+  assert.match(target.content, /export default \[\n {4}\.\.\.\(await starciBePackagesConfig\(\{ hfs: be \}\)\),\n {4}\.\.\.starciFePackagesConfig\(\{ hfs: fe \}\),\n {4}\.\.\.grammarPackagesConfig\(\{ hfs: fe \}\),\n\]/, 'laid out as the canon config prints it (src/managed-prettier.spec.mts)');
   fs.rmSync(path.join(root, 'packages'), { recursive: true });
   const bare = await renderRepo(root, { presets: PRESETS });
   assert.equal(bare.targets.some((item) => item.path === 'eslint.config.mjs'), false);

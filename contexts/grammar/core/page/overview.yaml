@@ -1,0 +1,13 @@
+ask: What does a page that opens the day hold?
+answer: It answers "what do I do now", so work comes before figures.
+data:
+  title: Overview
+  job: open the day, see what waits
+  pictures:
+    - { file: overview.webp }
+  code: [packages/grammar/src/stories/pages/core/overview.tsx]
+  regions:
+    - { region: what waits for the reader, place: "`open`, `urgent`", why: "first; the one that cannot wait carries the filled button, the others stay quiet" }
+    - { region: three figures of the day, place: "`open`", why: only numbers that change what the reader does this afternoon }
+    - { region: the people still to come, place: "`open`", why: "a row opens the person; the time leads each row, because that is what the eye looks for" }
+    - { region: takings of 14 days, place: "`open`, last", why: "looked at, not acted on; today is the strong bar" }

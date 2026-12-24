@@ -1,4 +1,4 @@
-// A committed record names no path of the host that wrote it (check-cache.md "Layout and format"): the architecture machine's report and the boot
+// A committed record names no path of the host that wrote it (contexts/lane/cache/machine-local.yaml): the architecture machine's report and the boot
 // proof's result keep every path under the app root as `<app>/...` with forward slashes, so one commit writes the same bytes in every checkout and
 // on CI, and the record served in another checkout names that checkout's paths again.
 import test from 'node:test';

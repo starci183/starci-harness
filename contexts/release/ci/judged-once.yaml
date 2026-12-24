@@ -1,0 +1,4 @@
+ask: "Is a commit judged again by the run of its tag?"
+answer: >-
+  No. The job `plan` looks for a green run of the same commit on its candidate branch and reuses it as evidence; the deploy reads that evidence and
+  never the shape of the jobs.

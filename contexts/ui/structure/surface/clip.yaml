@@ -1,0 +1,3 @@
+ask: What does a rounded box do with children that reach its corner?
+answer: It clips them, whenever it paints them or lays them out.
+held: [review]

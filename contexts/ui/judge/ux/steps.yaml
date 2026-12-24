@@ -1,0 +1,3 @@
+ask: How many steps may a task take?
+answer: Those of the flow's budget, else of its class. No step only acknowledges the one before, and somebody who returns is not asked again.
+held: [steps.<class>]

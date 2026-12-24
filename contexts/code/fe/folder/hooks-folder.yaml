@@ -1,0 +1,12 @@
+ask: What belongs in `hooks/`?
+answer: >-
+  One hook per `use*.ts` file, a function that calls a hook (React, SWR, Redux, a listed library hook or the app's own,
+  resolved by symbol). Transport, session, toast, environment, routes, i18n, storage and brand each live in their
+  `modules/<capability>`.
+rows:
+  - { when: a hook family, then: "`swr`, `rhf`, `zustand/<store>`, `effects` with its `*SideEffect.tsx`, `reuseables`, `socketio`" }
+  - { when: "a domain folder `hooks/<domain>/`", then: "an `index.ts`, at most one `<domain>.shared.ts` for constants, view types and pure helpers, and the server readers `<name>.server.ts` (`code/fe/data/page-head`)" }
+why: Saying what a hooks folder is also says where everything else goes, so no transport hides in a hook and no helper is copied.
+held: ["hooks-folder-holds-hooks-only: R56", "hooks-are-hooks: R56", "hook-location: R56", "no-env-outside-config: R49",
+  "duplicate-code: R21", "duplicate-symbol: R21"]
+see: [code/fe/data/page-head]

@@ -1,0 +1,18 @@
+ask: When does a job become a dead letter?
+answer: "`JobRunnerService` alone judges it, and parks the row (`JobClaims.park`) as `failed_awaiting_fix`, with its class, build, time and episode;
+  the job's failure hook writes the state the domain row shows. A start is counted before the work runs, so a crash is a counted start."
+rows:
+  - { when: a failure that is not transient, then: at once }
+  - { when: a payload its guard refuses, then: "at once, as `input`" }
+  - { when: a transient failure on its last start, then: then }
+  - { when: a delivery whose counted start is past the ladder, then: "without running: it killed its worker every time" }
+  - { when: a domain method stops early for a typed business reason, then: "never: it returns" }
+why: One judge and one row for each job mean that no flow stops silently.
+held:
+  [
+    "flow-failure: R377",
+    "no-hand-rolled-retry: R81",
+    "job-write-owner: R157",
+    "review: the numbers of a ladder and a try count on a domain row; the platform's specs prove the rest"
+  ]
+see: [ code/be/resilience/failure-class, code/be/resilience/ladder, code/be/jobs/hand-back, code/be/jobs/person-item ]

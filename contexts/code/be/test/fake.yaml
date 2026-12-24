@@ -1,0 +1,10 @@
+ask: What may an integration or e2e spec fake?
+answer: Only a provider outside, at the edge of the network (`world.fake.<provider>`). No provider, guard or token is overridden, and the stored state
+  is read back through `world.db.<connection>`.
+rows:
+  - { when: a setting differs, then: pass options; `process.env` is never patched }
+  - when: the provider needs TLS, such as an OIDC issuer
+    then: "`defineHttpFake({ https: true })`; the app trusts the authority of the run through `HTTP_TRUSTED_CA`, and checking certificates stays on"
+why: Claims about transactions, locks and fences need the real store.
+held: [ "tests-no-override: R47", "e2e-asserts-persisted-state: R48", "no-direct-env-read: R43" ]
+see: [ code/be/infra/http, code/be/persistence/world-sql, code/shared/loosening/no-suppression ]

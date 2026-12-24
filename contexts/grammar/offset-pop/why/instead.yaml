@@ -1,0 +1,9 @@
+ask: What stands here in the place of a component of Core?
+answer: The left name does not type-check from `@starci/grammar/offset-pop`; `src/offset-pop/absent.ts` names what to use.
+rows:
+  - { when: "`Stepper`", then: "`Journey`: on a phone the reader asks where I am and what I do now, not for a row of circles" }
+  - when: "`Select`, `ComboBox`"
+    then: "keys in sight, a `PickRow` or a search, by `select.choose.role`: a small popover hides the choices, keys as wide as the column show them"
+  - { when: "`Slider`", then: "`NumberField`, or keys with ready levels: the thumb covers a handle" }
+  - { when: "`MessageBubble`", then: "`SpeechBubble`, `SpeakerTag`, `Narration`: the tail and the shape say who speaks and how, and long words leave the bubble" }
+  - { when: "`AiChatThread`, `CardKeyboard`", then: "`SpeechBubble` and `ReplyTray`, the steps as a `Journey`: the answers stand under the thumb" }

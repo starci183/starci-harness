@@ -1,0 +1,11 @@
+ask: "What happens to the other steps while a StepSequence narrates one?"
+answer: "Every step of a narrated StepSequence but the current one is faded."
+data:
+  role: step-sequence
+  measure:
+    kind: style
+    select: '[data-component="StepSequence"] .starci-core-step-sequence-item[data-grammar-step-current="false"]'
+    metric: opacity
+    op: "="
+    value: { token: --grammar-opacity-faded }
+  owner: grammar/rule/state/step-sequence.current

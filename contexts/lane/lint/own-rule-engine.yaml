@@ -1,0 +1,11 @@
+ask: "In which form is a project's own rule written?"
+answer: The manifest names a rule file relative to `ext/` (`rules/hfs/x.mts`), and a program from the app root (`ext/rules/project/x.mts`).
+rows:
+  - when: "it judges tracked paths, a configuration or how files relate"
+    then: "`rules[].hfs`, a file of `ext/rules/hfs/` that exports `(context) => findings`"
+  - { when: "it judges an expression, a symbol or a type at one place", then: "`rules[].lint`, an ESLint rule in `ext/rules/eslint/`" }
+  - when: "it computes once over the whole project, such as a generated list against its source"
+    then: "`checks[].run`, a program in `ext/rules/project/` that exits 0 when green"
+why: The program runs in a process of its own; a script that exits cannot be loaded as a rule.
+held: ["R402: HFS_PROJECT_CHECK_FAILED"]
+paths: [<app>/ext/**]

@@ -1,0 +1,6 @@
+ask: How is an adopted release rolled back?
+answer: >-
+  To the old stack's last release, never its bytes under the new name: a failed deploy puts the new stack in standby and resumes the old, and
+  `stack rollback --env <env> --data-acknowledged --execute` does so later (`STACK_ROLLBACK_ADOPTED_DATA` without the acknowledgement, writes made
+  on the new stack stay on its volumes).
+held: [STACK_ROLLBACK_ADOPTED_DATA]

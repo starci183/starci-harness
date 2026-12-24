@@ -1,4 +1,4 @@
-// boot-entry-check.mts - the boot entry check of `starci app check` (R448, contexts/code/be/injection.md BE-INJECTION-6): for each back-end app hfs.json
+// boot-entry-check.mts - the boot entry check of `starci app check` (R448, contexts/code/be/injection/boot-entry.yaml): for each back-end app hfs.json
 // `sides.be.apps[].boot` declares, the composition root a command of the app boots is composed for real, without listening (runtime/scripts/hfs/app-boot.mts).
 // It runs inside the `checks` step, beside the project checks and the nivoos package checks, so it runs wherever the hfs gate runs: a project that switched the
 // wiring gate off still has the entry it declared composed (the incident: wiring off, a provider injecting a token its module did not import, the stack seed

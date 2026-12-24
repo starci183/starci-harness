@@ -1,0 +1,10 @@
+ask: When may a plan that changes something running be applied?
+answer: >-
+  After its review, and only as the exact plan that was reviewed. This holds for the plan of a server and for an app's own infrastructure plan.
+rows:
+  - { when: the plan changed after its review, then: "it is a new plan: review it again before the apply" }
+  - { when: "it costs money: a new server, a bigger one, a paid service", then: "the owner's yes, always" }
+  - { when: "it needs a limit nobody has written down", then: "the limit counts as not given: ask the owner" }
+  - { when: "it stays within what the owner has already given", then: "apply it as `every-task/public-action` says" }
+held: [review]
+see: [machine/vps/dry-run, every-task/public-action]

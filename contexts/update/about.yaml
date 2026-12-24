@@ -1,0 +1,2 @@
+holds: "what each kind of change to the harness, the Grammar or an app's version asks for, and the laws every such change keeps"
+not: "the order of the steps and their commands (`flows/harness`, `flows/grammar`, `flows/package`), the rules a change follows (the domain of the rule)"

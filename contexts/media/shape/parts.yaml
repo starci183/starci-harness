@@ -1,0 +1,7 @@
+ask: What does each part and each shape of a record say?
+rows:
+  - { when: "a part (once, by kebab id)", then: "`title`, `shows`, `actions` (everything pressable; omit if none), `why`; on a page also `place`, `why`, `answer`, `to`, `urgent`, `was` as `media/screen-record/places` (at most 4 `open` without `workspace`)" }
+  - { when: "a part's Grammar choice", then: "`component` (what draws it), `pick` (the choice and its row, `list-table.choose.role:list`, as `ui/think/cite-choice` says), `not` (the near component left and what would be lost); drawn otherwise than its row says `why`. On a page write `component` and `pick` for every part that is drawn; a record without them is still valid, and nothing compares them with code" }
+  - { when: "a shape (by id)", then: "`title`, `has` (part ids in the order met, dialogs and drawers last), `leads` (seen first), `covers`, `loading`, `widths` (`[1440]` or `[390]` if one), own `at`, `data` (`null` for none) or `select`" }
+  - { when: "a block or a page", then: "one of its shapes says whether it loads; `loading: false` when it reads nothing" }
+held: [HFS_APP_GALLERY_SHAPE_INVALID]

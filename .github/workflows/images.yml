@@ -3,7 +3,7 @@
 # The recipe is the folder's Dockerfile (its build context is the folder); the tag is `<upstream version>-starci.<n>` and is never reused
 # (the first step refuses a tag the registry already has). The image's org.opencontainers.image.source label names this repository, which
 # is what links the ghcr package to it (images/README.md "Package link and visibility"). The digest it prints is what a harness lane
-# records in images/sources.json and pins in contexts/stack/pins.yaml.
+# records in images/sources.json and pins in contexts/package/stack/pins.yaml.
 name: images
 
 on:

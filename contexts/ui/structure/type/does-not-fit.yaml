@@ -1,0 +1,5 @@
+ask: What if the text does not fit its box?
+answer: The layout is mended. Body copy is never shrunk, and an app states no type size of its own.
+held:
+- 'starci-grammar/no-raw-type-size: a text-size utility, a `fontSize` or a `font-size`'
+- 'starci/token-only: a `font-size` in a stylesheet that is no token'

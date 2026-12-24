@@ -3,7 +3,7 @@ import * as G from "../common/index.js"
 import { BellGlyph, Matrix, State, noop } from "./fixtures.js"
 
 /*
- * The four states of a region (contexts/ui/loading.md): loading (a first read with no data: the ready structure as geometry),
+ * The four states of a region (contexts/ui/state/read-states.yaml): loading (a first read with no data: the ready structure as geometry),
  * content, error (a failed read has its own place and never reads as empty) and empty (the read finished with nothing). One story per
  * component draws them together, in both families, light and dark. A component with no
  * empty answer of its own (a figures strip, a tile, a body) shows three.

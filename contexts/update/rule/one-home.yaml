@@ -1,0 +1,5 @@
+ask: Where does a fact stand?
+answer: "In one place, its owner; every other place names it. A copy you find goes in the same commit, and an owner that is missing is made first."
+never:
+  - an allowlist, a baseline or a suppression as the answer to a duplicate
+held: ["ANATOMY_TRUTH_TWICE: two truths with one question or nearly one answer", review]

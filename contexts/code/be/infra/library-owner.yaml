@@ -1,0 +1,17 @@
+ask: Who may import a raw library?
+answer: Exactly one owner; everybody else uses its port.
+rows:
+  - when: the queue, Redis, the Postgres driver, sockets, timers, loggers, dates, `node:async_hooks`
+    then: the platform capability the table `ruleParams.be.infraOwners` names; an entry `slot:<slot id>` makes every file of that slot an owner
+  - { when: a model library, then: "`code/be/ai/gateway`, `code/be/ai/client`" }
+  - { when: a package of the app itself (`@<project>/sdk`), then: "own source, no library; its own files are judged by this rule" }
+  - { when: "Redis, Qdrant or NATS", then: only when `sides.be.backing` of `hfs.json` declares it; without Qdrant vectors are pgvector }
+  - when: "a pure library: values, validation, ids, decimals, `rxjs`, GraphQL helpers, yaml, semver (`PURE` of `third-party-import-owner`)"
+    then: any file
+  - when: a library that calls nobody (images, PDF, a parser, a sandbox)
+    then: "`integrations/<library>/`, like a provider: its client is the one file that imports it, and `<library>.config.ts` holds its fixed limits,
+      with no key of the environment when it needs none"
+  - { when: any other dependency outside the allowed framework and pure libraries, then: its one provider integration }
+why: A library used in two places has two configurations, two ways to fail and two upgrades.
+held: [ "infra-import-owner: R90", "third-party-import-owner: R279" ]
+see: [ code/be/infra/package-glue, code/be/infra/no-library ]

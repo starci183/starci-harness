@@ -1,0 +1,8 @@
+ask: How does a tier get what it may not import?
+rows:
+  - { when: a domain needs something of a domain that imports it already, then: "a port of its own: `code/be/domain/port`" }
+  - when: platform needs a value of a domain
+    then: the app passes it in `register(options)`, as it does the kinds of the errors and the texts
+  - { when: an integration needs something of a domain, then: "it does not: the domain calls the public entry of the integration" }
+  - { when: an api feature must start background work, then: the domain service it calls enqueues the job }
+held: [ "tier-direction: R26", "kind-isolation: R156" ]

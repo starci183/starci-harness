@@ -1,0 +1,4 @@
+ask: May a workstation publish the harness to npm?
+answer: "Only when CI cannot, and only after the owner's yes: npm is public and permanent."
+held: [review]
+see: [every-task/public-action, harness/publish/workflows]

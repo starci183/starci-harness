@@ -1,4 +1,4 @@
-// coverage-tiers.mts - which measured module is held to which coverage tier (owner 2026-11-25, BE-TEST-13, R273).
+// coverage-tiers.mts - which measured module is held to which coverage tier (contexts/code/be/test/tier.yaml, R273).
 //
 // The NUMBERS are the canon's and live once, in knowledge/sonar-gate.yaml (`overall.coverage`: the per-file floor, the tiers, the
 // default tier; `newCode.coverage`: the patch bar), read through coverageBar. WHICH module is in which tier is the app's: module
@@ -126,7 +126,7 @@ export const barOf = (tier: string, bar: CoverageBar = coverageBar()): TierBar =
 export const COVERAGE_OBLIGATION_GATES = Object.freeze(['test', 'coverage'] as const);
 
 /**
- * The gate an app declares off (.starcistacks/application-stacks.yaml `gates`, PROJECT-LINT-4) that switches the coverage obligations off, as the line every
+ * The gate an app declares off (.starcistacks/application-stacks.yaml `gates`, contexts/lane/lint/gate-off.yaml) that switches the coverage obligations off, as the line every
  * report shows for it (`test: off (declared: <reason>)`), or null when both gates run. The coverage tiers, the per-file floor and the business bar (R273) and
  * the spec of every cell and flow of a business package (HFS_NIVOOS_SPEC_MISSING, R436) are test and coverage obligations: judged only while those gates run,
  * never as an hfs finding of an app that declared them off.

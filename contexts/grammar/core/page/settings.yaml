@@ -1,0 +1,17 @@
+ask: What does a page of settings hold?
+answer: >-
+  Values, changed one at a time. Nothing on the page waits for a save, so what stands there already holds. Values that are filled in or true only together
+  are a form (`grammar/rule/shape/shape.settings`).
+data:
+  title: Settings
+  job: see and change values
+  pictures:
+    - { file: settings.webp }
+  code: [packages/grammar/src/stories/pages/core/settings.tsx]
+  regions:
+    - { region: "name, address, hours, people", place: "`setting`", why: the row says the value; no field stands open }
+    - region: messages that send themselves
+      place: "`setting`"
+      why: a switch that holds when pressed, because nothing else hangs on it; the row says what is sent and when
+    - { region: the name's editor, place: "`dialog`", why: "one field, one save, whose button names what it saves" }
+see: [select.choose.role]

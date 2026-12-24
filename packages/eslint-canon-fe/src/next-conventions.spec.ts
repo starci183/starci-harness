@@ -25,7 +25,7 @@ test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("FE-NEXT-3: next-intl is the only i18n stack", () => {
+test("contexts/code/fe/i18n/stack-owner.yaml: next-intl is the only i18n stack", () => {
   assert.doesNotThrow(() => tester.run("no-second-i18n-stack", noSecondI18nStack, {
     valid: [
       { code: "import { useTranslations } from \"next-intl\"" },
@@ -44,7 +44,7 @@ test("FE-NEXT-3: next-intl is the only i18n stack", () => {
   }))
 })
 
-test("FE-NEXT-4: html lang comes from the locale", () => {
+test("contexts/code/fe/i18n/stack-owner.yaml: html lang comes from the locale", () => {
   assert.doesNotThrow(() => tester.run("html-lang-from-locale", htmlLangFromLocale, {
     valid: [
       { code: "const L = ({ locale }) => <html lang={locale}><body /></html>" },
@@ -60,7 +60,7 @@ test("FE-NEXT-4: html lang comes from the locale", () => {
   }))
 })
 
-test("FE-NEXT-5: every page exports metadata", () => {
+test("contexts/code/fe/function/route-metadata.yaml: every page exports metadata", () => {
   assert.doesNotThrow(() => tester.run("page-exports-metadata", pageExportsMetadata, {
     valid: [
       { filename: at("apps/web/src/app/[locale]/page.tsx"), code: "export const metadata = { title: 'Home' }\nexport default function P() {}" },
@@ -85,7 +85,7 @@ test("FE-NEXT-5: every page exports metadata", () => {
   }))
 })
 
-test("FE-NEXT-6: a Suspense boundary has a fallback that renders something", () => {
+test("contexts/code/fe/boundaries/boundary-files.yaml: a Suspense boundary has a fallback that renders something", () => {
   assert.doesNotThrow(() => tester.run("no-null-suspense-fallback", noNullSuspenseFallback, {
     valid: [
       { code: "const A = () => <Suspense fallback={<Skeleton />}><B /></Suspense>" },
@@ -101,7 +101,7 @@ test("FE-NEXT-6: a Suspense boundary has a fallback that renders something", () 
   }))
 })
 
-test("FE-NEXT-7: navigation helpers come from the locale-aware public owner", () => {
+test("contexts/code/fe/i18n/navigation.yaml: navigation helpers come from the locale-aware public owner", () => {
   assert.doesNotThrow(() => tester.run("navigation-from-intl", navigationFromIntl, {
     valid: [
       { filename: at("apps/web/src/components/blocks/Nav/index.tsx"), code: "import { Link, useRouter, usePathname } from '@/modules/routes'" },
@@ -129,7 +129,7 @@ test("FE-NEXT-7: navigation helpers come from the locale-aware public owner", ()
   }))
 })
 
-test("FE-NEXT-8: no hand-drawn anchor for an internal route", () => {
+test("contexts/code/fe/i18n/navigation.yaml: no hand-drawn anchor for an internal route", () => {
   assert.doesNotThrow(() => tester.run("no-native-anchor", noNativeAnchor, {
     valid: [
       { code: 'const A = () => <a href="https://example.com" target="_blank" rel="noopener noreferrer">x</a>' },
@@ -148,7 +148,7 @@ test("FE-NEXT-8: no hand-drawn anchor for an internal route", () => {
   }))
 })
 
-test("FE-NEXT-9: a route is built by modules/routes, not written at the call", () => {
+test("contexts/code/fe/i18n/navigation.yaml: a route is built by modules/routes, not written at the call", () => {
   const NAV = at("apps/web/src/components/blocks/Nav/index.tsx")
   assert.doesNotThrow(() => tester.run("no-hardcoded-route", noHardcodedRoute, {
     valid: [
@@ -176,7 +176,7 @@ test("FE-NEXT-9: a route is built by modules/routes, not written at the call", (
   }))
 })
 
-test("FE-I18N-1: the next-intl stack is built by @starci/next-i18n, never by a product source", () => {
+test("contexts/code/fe/i18n/stack-owner.yaml: the next-intl stack is built by @starci/next-i18n, never by a product source", () => {
   const multi = slotTester()
   const single = slotTester({ declaration: { ...FE_DECLARATION, apps: [{ name: "web", kind: "next" }] } })
   const ROUTING = 'import { defineRouting } from "next-intl/routing"\nexport const routing = defineRouting({ locales: ["vi"], defaultLocale: "vi", localePrefix: "as-needed" })'

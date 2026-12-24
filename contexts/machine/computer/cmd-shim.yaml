@@ -1,0 +1,3 @@
+ask: How do I start npm or npx from code on Windows?
+answer: "Run `node.exe` with the script of the tool. A `.cmd` or `.bat` cannot run without a shell, and the CLI refuses one."
+held: [cli/src/shared/exec.ts]

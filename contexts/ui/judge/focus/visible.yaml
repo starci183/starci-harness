@@ -1,0 +1,4 @@
+ask: When does the focus count as visible?
+answer: 'When an indicator stands on the exact target, never cut and never removed by a style; a field of one line has one ring, on its frame. The ring is
+  the keyboard''s alone: on a button or a tab it does not stay after a mouse click. It fails on `outline: none` without a replacement, or on two rings.'
+held: ['UAT: active element trace']

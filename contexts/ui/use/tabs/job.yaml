@@ -1,0 +1,17 @@
+ask: What does `Tabs` switch?
+answer: 'Which panel of content shows: each tab owns a panel and one controlled value selects it.'
+held:
+- starci-grammar/tabs-switch-zone
+- starci-grammar/tabs-depth
+- starci-grammar/tabs-in-well
+- starci-fe/no-primary-tabs-misuse
+- starci-grammar/page-tabs-in-header
+see:
+- ui/pick/go/tabs.choose.role
+- ui/state/peer-choice
+- ui/structure/action/primary-count
+- ui/structure/accent/told-apart
+- ui/structure/rank/reading-order
+- ui/judge/focus/order
+- ui/judge/contrast/apart
+- ui/judge/ux/place-kept

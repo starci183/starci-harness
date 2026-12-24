@@ -1,0 +1,4 @@
+ask: What does an outline of a page become when its rail collapses?
+answer: A contents bar that leads the column, sticks for its whole length and names the section in view, with the list folded under it. The outline is
+  written once and the layout's width picks the form; `kind="bar"` is a bar at every width.
+held: [ DNA-COMMON-TOC-COLLAPSED-BAR, DNA-COMMON-TOC-WIDE-RAIL, DNA-COMMON-TOC-ACTIVE-LOCATION ]

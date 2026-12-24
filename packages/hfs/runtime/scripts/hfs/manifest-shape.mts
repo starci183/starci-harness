@@ -14,10 +14,7 @@ export type SlotTracking = 'tracked' | 'ignored' | 'external' | 'generated';
 export type SlotTests = 'unit-beside' | 'e2e' | 'none';
 export type SlotCoverage = 'required' | 'none';
 
-/** A reference to the file that exemplifies a slot. */
-export type SlotEvidenceRef = string | { path: string };
-
-/** One slot of the manifest (knowledge/hfs/slots.yaml, or runtime-slots.yaml for kind runtime), as the loader validated it. */
+/** One slot of the manifest (contexts/hfs/slot, or runtime-slots.yaml for kind runtime), as the loader validated it. */
 export interface Slot {
   id: string;
   profiles: string[];
@@ -56,7 +53,6 @@ export interface Slot {
   rules?: string[];
   goesTo?: string;
   why?: string;
-  since?: string;
   perConnection?: string[];
   parent?: string;
   /** The presence of a both-sides slot on one side, where it differs from `presence`. */
@@ -65,8 +61,6 @@ export interface Slot {
   coverage?: SlotCoverage;
   entries?: string[];
   outcomeHome?: boolean;
-  templateNa?: string;
-  exemplifiedBy?: SlotEvidenceRef[];
   role?: string;
   importedBy?: string[];
   rewrittenBy?: string;
@@ -164,7 +158,6 @@ export interface SlotManifest {
   tiers: Record<string, Record<string, TierDef>>;
   ruleParams: ManifestRuleParams;
   slots: Slot[];
-  consumers?: string[];
   crossOwner?: string;
   crossApp?: string;
 }
@@ -180,8 +173,8 @@ const CONTEXT_ISOLATIONS = Object.freeze(["database", "schema"]);
 const CONTEXT_OWNER_KINDS = Object.freeze(["api", "worker", "server"]);
 /** The database engine a connection runs on. */
 const CONNECTION_PROVIDERS = Object.freeze(["postgres"]);
-/** What decides where schema changes live (ruleParams.<side>.schemaAuthority): TypeORM migrations under persistence/, or the SQL migration tree db/migrations. */
-export const SCHEMA_AUTHORITIES = Object.freeze(["typeorm", "sql"]);
+/** What decides where schema changes live (ruleParams.<side>.schemaAuthority): the SQL migration tree db/migrations. */
+export const SCHEMA_AUTHORITIES = Object.freeze(["sql"]);
 /**
  * The shape problems of the `connections` of one side: a list of {name, envPrefix, owner, isolation}, the owner an api or worker app
  * of the same side (a connection is a bounded context and one service owns it), isolation `database` or `schema`.
@@ -216,7 +209,7 @@ export const APP_KIND = 'app';
  */
 export const unitRolesOf = (manifest: SlotManifest): UnitRole[] => manifest.ruleParams.be.unitRoles;
 
-/** The roles that carry logic (ruleParams.be.logicRoles): measured at its coverage tier (BE-TEST-13) inside a coverage-required slot. */
+/** The roles that carry logic (ruleParams.be.logicRoles): measured at its coverage tier (contexts/code/be/test/coverage.yaml) inside a coverage-required slot. */
 export const logicRolesOf = (manifest: SlotManifest): string[] => manifest.ruleParams.be.logicRoles;
 
 /** A declared logic file: `<name>.<part>.ts` below the slot path, kebab-case parts, no placeholder, glob or spec. */
@@ -227,7 +220,7 @@ export const suffixOf = (file: string): string | null => /\.([a-z0-9-]+)\.ts$/.e
 
 /**
  * The files a slot declares as logic (`logic`, names relative to the slot path): a file that carries logic without a logic-role suffix.
- * Each is measured like a logic-role file (its coverage tier and the per-file floor, BE-TEST-13) (scripts/hfs/coverage-scope.mts), and its `<stem>.spec.ts` beside it is a
+ * Each is measured like a logic-role file (its coverage tier and the per-file floor, contexts/code/be/test/coverage.yaml) (scripts/hfs/coverage-scope.mts), and its `<stem>.spec.ts` beside it is a
  * legitimate unit spec its slot admits (scripts/hfs/allows.mts, eslint-canon-be unit-test-colocated). No role name is added for it.
  */
 export const declaredLogicOf = (slot: Pick<Slot, 'logic'> | null | undefined): string[] => (Array.isArray(slot?.logic) ? slot.logic : []);
@@ -278,15 +271,15 @@ export function roleListProblems(be: Parsed): string[] {
 /** The kind of a manifest and of a declaration that describes the StarCi runtime repository; also its one profile. */
 export const RUNTIME_KIND = 'runtime';
 export const MANIFEST_KINDS = [APP_KIND, RUNTIME_KIND];
-/** The kind of a parsed manifest: `kind`, or app when absent (knowledge/hfs/slots.yaml carries none). */
+/** The kind of a parsed manifest: `kind`, or app when absent (contexts/hfs/slot carries none). */
 export const manifestKind = (m: Parsed): string => (isPlainObject(m) && m.kind !== undefined ? m.kind : APP_KIND);
 const strList = (v: Parsed) => stringList(v);
 
-const APP_SLOT_KEYS = ['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'appKind', 'exceptAppKinds', 'declaredBy', 'exceptDeclaredBy', 'lintProfile', 'minInstances', 'requiredWhen', 'requiredInstances', 'requires', 'pattern', 'trigger', 'allows', 'forbids', 'layers', 'kinds', 'roles', 'composedBy', 'budget', 'managedBy', 'rules', 'goesTo', 'why', 'since', 'perConnection', 'parent', 'sidePresence', 'provider', 'coverage', 'entries', 'outcomeHome', 'templateNa', 'exemplifiedBy', 'role', 'importedBy', 'rewrittenBy', 'logic', 'managedOnly', 'renders', 'managedWhenSides', 'managedWhen'];
-/** The roles a file slot may play that a rule reads (`role`): the entity registry of persistence.md BE-PERSISTENCE-3 (architecture/entity-registry.mts). */
+const APP_SLOT_KEYS = ['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'appKind', 'exceptAppKinds', 'declaredBy', 'exceptDeclaredBy', 'lintProfile', 'minInstances', 'requiredWhen', 'requiredInstances', 'requires', 'pattern', 'trigger', 'allows', 'forbids', 'layers', 'kinds', 'roles', 'composedBy', 'budget', 'managedBy', 'rules', 'goesTo', 'why', 'perConnection', 'parent', 'sidePresence', 'provider', 'coverage', 'entries', 'outcomeHome', 'role', 'importedBy', 'rewrittenBy', 'logic', 'managedOnly', 'renders', 'managedWhenSides', 'managedWhen'];
+/** The roles a file slot may play that a rule reads (`role`): the entity registry of contexts/code/be/persistence/entity.yaml (architecture/entity-registry.mts). */
 const SLOT_ROLES = ['entity-registry'];
 /** A runtime slot has no app kind, side composition, layer or managed template; it may name the generator of a generated copy. */
-const RUNTIME_SLOT_KEYS = ['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'minInstances', 'requires', 'allows', 'forbids', 'budget', 'rules', 'goesTo', 'why', 'since', 'generatedBy', 'parent', 'coverage'];
+const RUNTIME_SLOT_KEYS = ['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'minInstances', 'requires', 'allows', 'forbids', 'budget', 'rules', 'goesTo', 'why', 'generatedBy', 'parent', 'coverage'];
 
 const isPositiveInt = (v: Parsed) => Number.isInteger(v) && v >= 1;
 const instancesShapeOk = (v: Parsed) => isPlainObject(v) && Object.values(v).every((list: Parsed) => strList(list) && list.length);
@@ -390,37 +383,11 @@ function slotListProblems(slot: Parsed, at: string): string[] {
 
 function slotAppOptionProblems(slot: Parsed, at: string): string[] {
   const bad = [];
-  bad.push(...slotCoverageEvidenceProblems(slot, at));
-  // Legacy coverage status derives only from an explicit `since`; a slot that omits it is refused, so a new slot can never be taken for an old one.
-  if (slot.since === undefined) bad.push(`${at}: since is required (the manifest version that added the slot)`);
   if (slot.sidePresence !== undefined && !(isPlainObject(slot.sidePresence) && Object.keys(slot.sidePresence).length && Object.entries(slot.sidePresence).every(([side, value]: [string, Parsed]) => ['be', 'fe'].includes(side) && PRESENCE.includes(value)))) bad.push(`${at}: sidePresence must map sides (be, fe) to presence values`);
   if (slot.provider !== undefined) {
     if (!CONNECTION_PROVIDERS.includes(slot.provider)) bad.push(`${at}: provider must be one of ${CONNECTION_PROVIDERS.join(' | ')}`);
     else if (slot.presence !== 'opt-in' || slot.appKind !== undefined) bad.push(`${at}: provider belongs to an opt-in slot that is not an app kind (a connection with that provider enables it)`);
   }
-  return bad;
-}
-
-const slotEvidencePathValid = (value: Parsed) => relPath(value) && /^[^\s]+$/.test(value);
-
-function slotEvidenceRefValid(ref: Parsed) {
-  if (typeof ref === 'string') return slotEvidencePathValid(ref);
-  if (!isPlainObject(ref) || !slotEvidencePathValid(ref.path)) return false;
-  return Object.keys(ref).every((key: Parsed) => key === 'path');
-}
-
-const slotEvidenceRefKey = (ref: Parsed) => typeof ref === 'string' ? ref
-  : ref.path;
-
-function slotCoverageEvidenceProblems(slot: Parsed, at: string): string[] {
-  const bad = [];
-  if (slot.templateNa !== undefined && !(typeof slot.templateNa === 'string' && slot.templateNa.trim()))
-    bad.push(`${at}: templateNa must be non-empty text`);
-  if (slot.exemplifiedBy === undefined) return bad;
-  const refs = slot.exemplifiedBy;
-  const valid = Array.isArray(refs) && refs.length > 0 && refs.every(slotEvidenceRefValid)
-    && new Set(refs.map(slotEvidenceRefKey)).size === refs.length;
-  if (!valid) bad.push(`${at}: exemplifiedBy must be unique repository-relative paths or {path} references`);
   return bad;
 }
 
@@ -442,7 +409,6 @@ function slotPolicyProblems(slot: Parsed, at: string): string[] {
   const bad = [];
   if (slot.rules !== undefined && !(Array.isArray(slot.rules) && slot.rules.every((r: Parsed) => /^[A-Z][A-Z0-9_]*\*?$/.test(String(r))) && new Set(slot.rules).size === slot.rules.length)) bad.push(`${at}: rules must be unique rule ids`);
   if (slot.perConnection !== undefined && !(slot.id === 'be.persistence' && strList(slot.perConnection) && slot.perConnection.length && new Set(slot.perConnection).size === slot.perConnection.length && slot.perConnection.every((name: Parsed) => NAME.test(name)))) bad.push(`${at}: perConnection is a unique list of capability names, only on be.persistence (the platform capabilities whose tables exist on every connection that uses them)`);
-  if (slot.since !== undefined && !SEMVER.test(String(slot.since))) bad.push(`${at}: since must be a version`);
   if (slot.tracked === 'external' && (typeof slot.goesTo !== 'string' || slot.presence !== 'forbidden')) bad.push(`${at}: an external slot is forbidden and says where it goes (goesTo)`);
   if (slot.presence === 'forbidden' && slot.tracked !== 'external') bad.push(`${at}: a forbidden slot is external`);
   return bad;
@@ -469,11 +435,10 @@ const relPath = (v: Parsed) => typeof v === 'string' && v.length > 0 && !v.start
 
 function runtimeHeaderProblems(m: Parsed): string[] {
   const bad = [];
-  const allowed = new Set(['schema', 'kind', 'version', 'versioning', 'presenceValues', 'trackedValues', 'testValues', 'profiles', 'tiers', 'ruleParams', 'crossOwner', 'crossSystem', 'slots', 'consumers']);
+  const allowed = new Set(['schema', 'kind', 'version', 'presenceValues', 'trackedValues', 'testValues', 'profiles', 'tiers', 'ruleParams', 'crossOwner', 'crossSystem', 'slots']);
   for (const key of Object.keys(m)) if (!allowed.has(key)) bad.push(`unknown top-level key ${key}`);
   if (m.schema !== 'starci/runtime-slots') bad.push('schema must be starci/runtime-slots');
   if (!SEMVER.test(String(m.version))) bad.push('version must be MAJOR.MINOR.PATCH');
-  if (!isPlainObject(m.versioning) || !['patch', 'minor', 'major', 'pins'].every((k: Parsed) => typeof m.versioning[k] === 'string')) bad.push('versioning needs patch, minor, major and pins text');
   if (JSON.stringify(m.presenceValues) !== JSON.stringify(PRESENCE)) bad.push(`presenceValues must be ${PRESENCE.join(', ')}`);
   if (JSON.stringify(m.trackedValues) !== JSON.stringify(RUNTIME_TRACKED)) bad.push(`trackedValues must be ${RUNTIME_TRACKED.join(', ')}`);
   if (JSON.stringify(m.testValues) !== JSON.stringify(TESTS)) bad.push(`testValues must be ${TESTS.join(', ')}`);
@@ -491,7 +456,6 @@ function runtimeSectionsProblems(m: Parsed): string[] {
   else bad.push(...runtimeParamProblems(rp.runtime));
   if (!Array.isArray(m.slots) || !m.slots.length) bad.push('slots must be a non-empty list');
   else m.slots.forEach((slot: Parsed, index: number) => bad.push(...slotProblems(slot, index, RUNTIME_KIND)));
-  if (m.consumers !== undefined && !strList(m.consumers)) bad.push('consumers must be a list of paths');
   return bad;
 }
 

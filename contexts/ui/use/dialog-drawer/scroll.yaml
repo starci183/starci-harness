@@ -1,0 +1,4 @@
+ask: Who scrolls inside a sheet?
+answer: The sheet itself. An app writes no `overflow-y-auto`; for a region of its own it takes the Grammar's scroller or `PaneSection scroll`.
+held: [starci-grammar/no-raw-scroll]
+see: [ui/structure/width/scrollbar]

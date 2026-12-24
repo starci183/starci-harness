@@ -1,0 +1,7 @@
+ask: "What may `enforcedBy` of a Master Plan rule name?"
+answer: >-
+  An hfs rule only where it truly judges the rule or a named part of it, and `review` beside it for the part no machine reads, so the plan never
+  reads as held by more than the gate holds. A rule that names only `review`, or nothing, and that a machine could decide is a gap to close as a
+  gate.
+held: [review]
+see: [lane/lint/fact-to-machine]

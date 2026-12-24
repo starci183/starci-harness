@@ -1,0 +1,21 @@
+id: o03
+grammar: core
+size: page
+reader: An agent about to answer this customer, who wants to know them in ten seconds.
+leads: Who this is, and what they last wrote or wait for.
+parts:
+  - { id: who, must: "Name with face or initials, as the head of the page", use: [Page, PageHeader, PaneHeader] }
+  - { id: contact, must: "Phone, email, channel as pairs of name and value", use: [DescriptionList] }
+  - { id: history, must: "Each time they wrote, newest first, each one opens", use: [Section, Timeline, DataTable] }
+  - { id: notes, must: "The team's notes, each with its writer and time", use: [Section, Timeline] }
+  - { id: add-note, must: "Write a new note", use: [Textarea] }
+  - { id: reply, must: "One clear way to answer this customer", use: [Button] }
+wrong:
+  - Contact facts in a table or in disabled inputs (fails contact)
+  - The three things behind three tabs, so the last message is not in sight on arrival (fails the lead)
+  - Notes not marked as internal, so an agent fears the customer reads them (fails notes)
+  - Phone number or name said again in every section (extra part)
+decide:
+  - Is the last message visible with no press?
+  - Do the record's words say that notes are for the team only?
+  - Is there one filled button, and is it the reply?

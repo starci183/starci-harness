@@ -1,0 +1,5 @@
+ask: What does db-upgrade not carry?
+answer: >-
+  `ALTER SYSTEM` settings (`postgresql.auto.conf`, named by the dry run) and volumes on another node than the verb's containers; counts compare rows,
+  not their contents. The old volume (hold volume) stays until the owner retires it, and `dbUpgrade` leaves the declaration then.
+held: [review]

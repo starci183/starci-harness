@@ -1,0 +1,13 @@
+ask: How do I design the layout of a page?
+do:
+  - "Name the reader and their questions first (`ui/think/reader`, `ui/think/noun-or-question`); the parts come from those."
+  - "Begin from the page whose job is nearest, in `grammar/core/page` or `grammar/offset-pop/page`. Copy its frame, never its questions."
+  - "Set down two arrangements: how many regions, which one leads, their order, what stands side by side."
+  - "Keep the one a fact about the reader decides (`ui/think/why`). The other goes under `considered` of the record (`media/shape/record`, `media/screen-record/fields`), and until there is one into the report."
+  - "Look at the whole before the code and again on the picture (`ui/think/whole`)."
+never:
+  - a page begun from nothing
+  - "a drawn control that is neither wired nor marked as one whose route does not exist yet"
+  - "a part no operation feeds and no note names as missing (`media/canvas/compose`)"
+held: [review]
+see: [creative/made-up, creative/other-component, ui/structure/rank/reading-order]

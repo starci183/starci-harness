@@ -1,4 +1,4 @@
-// cutover.mts - the deploy guard of an environment pending its cutover (contexts/project/stacks.md PROJECT-STACKS-20). While
+// cutover.mts - the deploy guard of an environment pending its cutover (contexts/project/cutover/cutover-deploy.yaml). While
 // `environments.<env>/<stack>.cutover` is in .starcistacks/application-stacks.yaml (sound, expired or malformed alike), `stack deploy` in every form
 // (the image form, `--ci-run` from the managed stack-deploy.yml, the one-command `--urgent`, `--adopt`) and `stack prepare --execute` refuse that
 // environment with STACK_CUTOVER_PENDING before anything is read from the server, so nothing half-migrated can reach it. The cutover runbook
@@ -39,7 +39,7 @@ export function refuseCutoverPending(repoRoot: string, action: string | undefine
   const state = declared === undefined
     ? 'its cutover block is not sound (starci app check names the problem)'
     : `it is pending its cutover until ${declared.until}${declared.expired ? ' (expired)' : ''}: ${declared.reason.replace(/\.$/u, '')}`;
-  throw refusal(CUTOVER_PENDING, `stack ${String(action)} --env ${env}: ${state}. Nothing was changed. Run the environment's cutover runbook; its last step removes environments.${env}.cutover from .starcistacks/application-stacks.yaml, and only then does ${env} deploy (PROJECT-STACKS-20)`);
+  throw refusal(CUTOVER_PENDING, `stack ${String(action)} --env ${env}: ${state}. Nothing was changed. Run the environment's cutover runbook; its last step removes environments.${env}.cutover from .starcistacks/application-stacks.yaml, and only then does ${env} deploy (contexts/project/cutover/cutover-deploy.yaml)`);
 }
 
 /** Text as the data of a GitHub workflow command (`::notice::<data>`). */
@@ -66,6 +66,6 @@ export async function reportCutovers(ctx: StackContext, argv: readonly string[])
   for (const { code, message } of findings) ctx.stderr(`${github ? '::error::' : 'starci app stack: '}${commandData(`${code}: ${message}`)}\n`);
   if (!ok) return EXIT.failed;
   if (github && ctx.env['GITHUB_OUTPUT']) fs.appendFileSync(ctx.env['GITHUB_OUTPUT'], `cutover=${JSON.stringify(Object.fromEntries(units.map(({ unit, ...rest }) => [unit, rest])))}\n`);
-  if (github && ctx.env['GITHUB_STEP_SUMMARY']) fs.appendFileSync(ctx.env['GITHUB_STEP_SUMMARY'], lines.map((line) => `cutover pending: ${line} (this run does not contact it, PROJECT-STACKS-20)\n\n`).join(''));
+  if (github && ctx.env['GITHUB_STEP_SUMMARY']) fs.appendFileSync(ctx.env['GITHUB_STEP_SUMMARY'], lines.map((line) => `cutover pending: ${line} (this run does not contact it, contexts/project/cutover/cutover-release.yaml)\n\n`).join(''));
   return EXIT.ok;
 }

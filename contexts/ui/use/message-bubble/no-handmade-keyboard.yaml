@@ -1,0 +1,4 @@
+ask: May an app build a card's answers from buttons?
+answer: 'No: never a keyboard from `Button width="fill"` or a `Grid`, and `CardKeyboard` is never placed by hand.'
+held: [review]
+see: [grammar/rule/talk/card-keyboard.place]

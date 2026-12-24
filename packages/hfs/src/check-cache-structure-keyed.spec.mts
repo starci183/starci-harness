@@ -1,5 +1,5 @@
 // The cross-file finders the structure cache keys by their read set (`KEYED_FINDERS` of a15-findings.mts): proved to reach the app only through readText / readJson under a file-system
-// recorder, and shown reused while the files they read are unchanged and re-run when one changes (contexts/project/check-cache.md "Which step reuses what").
+// recorder, and shown reused while the files they read are unchanged and re-run when one changes (contexts/lane/cache/what-is-reused.yaml).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

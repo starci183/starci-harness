@@ -1,0 +1,5 @@
+ask: How does the edge of a server get certificates?
+answer: >-
+  Traefik (digest pinned), stack `starci-edge` on 80/443 in host mode, routes labelled services of the `edge` network; ACME DNS-01 through Cloudflare,
+  the token a swarm secret named by its hash, read as `CF_DNS_API_TOKEN_FILE`.
+held: [review]

@@ -1,0 +1,2 @@
+ask: "What if `dev` moved on while its CI ran?"
+answer: Nothing is released for the older commit; the CI of the newer tip decides.

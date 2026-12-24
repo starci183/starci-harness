@@ -1,4 +1,4 @@
-// database-role-names.mts - DB_ROLE_NAME (R255), the standard-roles half (owner decision 2026-12-13, db-roles.mts): the roles of a database are four
+// database-role-names.mts - DB_ROLE_NAME (R255), the standard-roles half (db-roles.mts): the roles of a database are four
 // configured names and the bootstrap (db/roles-sql.mts, run as the superuser at deploy and by `stack up`) creates them, so a migration
 //   - never names a role literal that is not one of the database's configured role names (`to legacy_app` when the configured app role is shop_app,
 //     `current_user = 'legacy_app'` in a policy, `owner to x`): the literal would grant to, or test for, a role the database does not have; and

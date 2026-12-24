@@ -12,7 +12,12 @@ export const DEFAULT_BATCH_SIZE = 100
 export interface OutboxRelayOptions {
     readonly pollIntervalMs?: number | undefined
     readonly batchSize?: number | undefined
+    /** Called for every relay pass that failed. */
     readonly onError?: ((error: unknown) => void) | undefined
+    /** Called for the first pass that failed after one that worked: once per outage. */
+    readonly onFailing?: ((error: unknown) => void) | undefined
+    /** Called for the first pass that worked after one that failed. */
+    readonly onRecovered?: (() => void) | undefined
 }
 
 const assertPositiveInt = (value: number, field: string): number => {
@@ -29,6 +34,9 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     readonly #pollIntervalMs: number
     readonly #batchSize: number
     readonly #onError: ((error: unknown) => void) | undefined
+    readonly #onFailing: ((error: unknown) => void) | undefined
+    readonly #onRecovered: (() => void) | undefined
+    #failing = false
     #timer: ReturnType<typeof setInterval> | null = null
     #inFlight: Promise<number> | null = null
     #rerunRequested = false
@@ -40,6 +48,8 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
         this.#pollIntervalMs = assertPositiveInt(options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS, "pollIntervalMs")
         this.#batchSize = assertPositiveInt(options.batchSize ?? DEFAULT_BATCH_SIZE, "batchSize")
         this.#onError = options.onError
+        this.#onFailing = options.onFailing
+        this.#onRecovered = options.onRecovered
     }
 
     async onModuleInit(): Promise<void> {
@@ -63,11 +73,26 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
         await this.#adapter.close?.()
     }
 
+    /**
+     * Resolves while the transport can relay and deliver, else rejects with why. The readiness of a process that relays or consumes registers this service as a
+     * required probe; a process that only writes to the outbox (`outboxOnly`) has none, since an outage does not stop it.
+     */
+    async probe(): Promise<void> {
+        await this.#adapter.probe?.()
+    }
+
     /** Wakes the relay immediately (typically called after committing a transaction that wrote to the outbox). */
     nudge(): void {
         if (this.#stopped) return
-        void this.drainOnce().catch((error: unknown) => {
+        void this.drainOnce().then(() => {
+            if (!this.#failing) return
+            this.#failing = false
+            this.#onRecovered?.()
+        }, (error: unknown) => {
             this.#onError?.(error)
+            if (this.#failing) return
+            this.#failing = true
+            this.#onFailing?.(error)
         })
     }
 

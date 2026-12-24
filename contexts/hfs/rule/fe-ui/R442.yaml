@@ -1,0 +1,9 @@
+ask: What does FE_RAW_MEDIA_ELEMENT require?
+answer: A picture, a video or decorative art is drawn by Grammar's Image, Video or Illustration, never by a raw img, video or picture element in app source (the family-ui package, whose components are the renderers, and a Grammar Fragment region are exempt); a raw element reserves no ratio, loads at once and carries none of the Grammar's alt, rendition, caption, track or stream contract.
+data:
+
+  code: "FE_RAW_MEDIA_ELEMENT"
+  failureCodes: ["FE_RAW_MEDIA_ELEMENT"]
+  enforcers:
+    - {kind: eslint-grammar, id: no-raw-media}
+  covers: code/fe-raw-media-element

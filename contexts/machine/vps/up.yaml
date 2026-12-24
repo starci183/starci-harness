@@ -1,0 +1,11 @@
+ask: What does bringing a server up do to a service that is there?
+answer: >-
+  A server with no swarm gets a one-manager swarm and the network `edge`, then each missing service is deployed, each drifted owned one updated by its
+  deployer and awaited healthy. One service can be brought up alone.
+rows:
+  - { when: "it runs as its deployer renders it", then: keep }
+  - { when: "a monitoring stack without a component", then: "kept; adding one is the owner's, by name" }
+  - { when: "an owned one with config or image drift", then: "update; never healthy: `docker service rollback` each Swarm service, a host-compose project stays for inspection" }
+  - { when: "one running under another name", then: "adopt: recorded and checked, never redeployed or restarted, its config not compared" }
+  - { when: "missing", then: "deploy; never healthy: rolled back (`stack rm`, `compose down`, stop), volumes kept; it stays for inspection when that is asked for" }
+held: [cli/src/core/infra]

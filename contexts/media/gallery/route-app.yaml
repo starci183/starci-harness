@@ -1,0 +1,6 @@
+ask: Which front end app does a screen's route belong to?
+answer: >-
+  A route is keyed `<app>:<route>`, since two apps may serve the same path. A screen's app is its `app` (in the record), else the app whose route
+  tree serves the route, else the only front end app; two serving it with no `app` is `HFS_APP_GALLERY_ROUTE_AMBIGUOUS` (warning in local, error
+  in prod). A `routes.json` entry or board section takes `app` the same way; without it every app's route is excluded.
+held: [HFS_APP_GALLERY_ROUTE_AMBIGUOUS]

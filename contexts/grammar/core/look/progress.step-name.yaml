@@ -1,0 +1,4 @@
+ask: How do the names of the steps and the lines between them look?
+answer: >-
+  The name of a step that is current, running, failed or paused is medium; done and ahead are regular. The line is a hairline, solid after a finished
+  step and dashed after any other.

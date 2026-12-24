@@ -1,0 +1,6 @@
+ask: How does a capability get its settings?
+answer: "`<c>.config.ts` exports `parse<C>Config(env: EnvSource): <C>Options`, and `<c>.options.ts` the type. The app hands the value to `X.register({
+  isGlobal: true, ...options.x })`; the token of the options is the `optionsInjectionToken` of the module, and a class reads them with
+  `@Inject<C>Options()`. No central file knows every provider."
+why: A central file imports a type of everybody and grows without an owner.
+held: [ "config-parsed-in-main: R43", "infra-needs-injector: R85" ]

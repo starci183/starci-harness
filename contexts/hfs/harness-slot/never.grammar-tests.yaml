@@ -1,0 +1,14 @@
+ask: What does harness slot never.grammar-tests hold?
+data:
+  order: 40
+  path:
+    - "packages/grammar/**/*.{spec,test}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"
+    - "packages/grammar/**/*.{spec,test}.d.{ts,mts,cts}"
+    - "packages/grammar/**/*.snap.json"
+    - "packages/grammar/**/{specs,spec,tests,test,__tests__,e2e,proof}/"
+    - "packages/grammar/**/{jest,vitest,playwright}.config.*"
+    - "packages/grammar/tsconfig.{specs,spec,test,tests}.json"
+  presence: forbidden
+  holds: >-
+    a spec, test, snapshot, test folder or test-runner config in the Grammar package, with no exception. A Grammar change is proven by its code, its stories, its contract row and its family context, read in review
+  rule: contexts/ui/judge/grammar-no-tests.yaml

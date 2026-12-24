@@ -1,0 +1,5 @@
+ask: "Where does the documentation of one feature go?"
+answer: >-
+  Nowhere in the tree: what stays true across the product is a concept, what one task must do is its contract, and what was built is the code and
+  its history. A `features/` folder or a root `index.yaml` in `.starcistacks` is refused.
+held: [HFS_STACKS_SHAPE (R10)]

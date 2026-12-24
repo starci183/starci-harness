@@ -1,0 +1,9 @@
+ask: What does the Grammar keep and change of HeroUI's Breadcrumbs?
+data:
+  component: Breadcrumbs
+  keep:
+    - 'the semantics of the current page'
+  mayChange:
+    - 'the separator'
+    - 'paint'
+  wrappers: [ { file: core/composite/Breadcrumbs/index.tsx, wraps: [ Breadcrumbs ] } ]

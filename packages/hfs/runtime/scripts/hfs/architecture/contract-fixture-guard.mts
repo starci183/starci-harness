@@ -33,7 +33,7 @@ export interface ContractFixtureGuardResult {
  *      fixture accessor, `renderPayload("<provider>", ...)`), an import from `fakes/<provider>/`, or a string that names
  *      `fakes/<provider>/`; and
  *   2. compares shapes: an `expect(<... shapeOf(real) ...>).toEqual(<... shapeOf(fixture) ...>)` (or `toStrictEqual`), where
- *      `shapeOf` is the helper the world vocabulary names (knowledge/hfs/slots.yaml ruleParams.be.contractShape.helper) and
+ *      `shapeOf` is the helper the world vocabulary names (contexts/hfs/slot ruleParams.be.contractShape.helper) and
  *      is imported, never declared in the spec.
  * A fake with fixtures and no such spec is a finding at its first fixture. The tree is the tracked one over the world's own
  * slot; nothing names a path. Fakes the test-world library provides (declared in `test-world.config.ts`, held in the library

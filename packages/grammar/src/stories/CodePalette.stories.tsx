@@ -6,7 +6,7 @@ import type { CodeToken, MarkdownTree } from '../core/ext/markdown/types.js';
 import '../core/ext/markdown/styles.css';
 
 /**
- * THE CODE PALETTE (0.55.1, owner 2026-11-23: "Chốt, làm luôn"). Code has its own colours (`--grammar-code-*`, common/tones-code.css): keyword
+ * THE CODE PALETTE (0.55.1). Code has its own colours (`--grammar-code-*`, common/tones-code.css): keyword
  * purple, function blue, string green, number orange, type teal, comment grey italic, on a near-white or graphite ground; never the brand,
  * red only for a diff's removed row. TS, bash and a diff through the markdown ext's Shiki variables, the lesson CodeBlock and inline code,
  * each in the light and the dark theme. The tokens below are what Shiki's css-variables theme gives these lines, written out so the story

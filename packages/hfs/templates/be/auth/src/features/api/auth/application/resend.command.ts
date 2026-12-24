@@ -1,4 +1,4 @@
-// Managed by starci app sync (slot be.feature.auth); do not edit: run "npx starci app sync --execute".
+// Managed by @starci/hfs (slot be.feature.auth): starci app check compares this file with its template.
 import { Command } from "@nestjs/cqrs"
 import type { PublicExecuteParams } from "@modules/platform/cqrs"
 import type { AddressData } from "./auth.contracts"

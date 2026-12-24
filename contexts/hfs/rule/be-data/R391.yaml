@@ -1,0 +1,9 @@
+ask: What does BE_SAGA_CUSTOMER_HOLDING_LINE require?
+answer: A run triggered by a customer message that parks or dead-letters before the customer received a reply sends the customer one holding line, in the run's locale, through the same outbound channel as the reply and claimed idempotently under the run id, so a customer is never left silent and a resume or a second park never sends it twice.
+data:
+
+  code: "BE_SAGA_CUSTOMER_HOLDING_LINE"
+  failureCodes: ["BE_SAGA_CUSTOMER_HOLDING_LINE"]
+  enforcers:
+    - {kind: hfs, id: saga-holding-line, status: planned}
+  covers: repo/be-saga-customer-holding-line

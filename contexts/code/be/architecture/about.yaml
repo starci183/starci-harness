@@ -1,0 +1,2 @@
+holds: which tier imports which, what an app holds, the shape of a module, how trigger kinds meet
+slots: [be.app, be.app.api, be.app.worker, be.app.cli, be.app.client-cli, be.feature]

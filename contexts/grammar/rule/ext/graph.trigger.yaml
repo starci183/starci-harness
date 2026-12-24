@@ -1,0 +1,4 @@
+ask: Is a trigger a step of the graph?
+answer: No. Any step is a door a run may enter, so the automatic triggers that point at a step are counted on its chip; the manual run is never counted.
+  With none, no chip is drawn.
+see: [ grammar/rule/ext/graph.badge-place ]

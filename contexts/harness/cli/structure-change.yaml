@@ -1,0 +1,4 @@
+ask: Who may change the structure of the CLI?
+answer: "The owner alone: a new group, a new folder of `cli/src`, a wider import, a command that only reads. These truths, the guard and its spec move together. If your work does not fit, stop and ask."
+held: [review]
+see: [update/harness/add-command-or-flag]

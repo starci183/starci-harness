@@ -1,4 +1,4 @@
-// standard-gate.mts - the seed step's gate over the seed-standards an environment loads (contexts/project/stacks.md PROJECT-STACKS-13): before
+// standard-gate.mts - the seed step's gate over the seed-standards an environment loads (contexts/project/data/standard-verify.yaml): before
 // the seed step applies, every `data.sets` seed-standard of the environment (a git destination, pinned by `commit`, no project-defined
 // `completeness`) is read at its pinned commit, and when that commit carries an adapter/ the adapter is run over its raw/ twice and compared,
 // byte for byte, with the committed manifest.json, data/, blobs/ and index/ (R434, rules/data-adapter.mts). A pin whose output drifts, or
@@ -81,7 +81,7 @@ export function standardGate({ pins, receipts, execute, verify }: { pins: readon
     }
     if (verdict.findings.length > 0) {
       const named = verdict.findings.slice(0, 3).map((finding) => finding.message).join('; ');
-      throw refusal('STACK_SEED_ADAPTER_DRIFT', `${short(pin)} of the set ${pin.set}: the adapter's output over raw/ drifts from the committed standard (${String(verdict.findings.length)} finding(s): ${named}); the pin is refused and nothing is seeded: pin a commit whose own check is green (R434, PROJECT-STACKS-13)`);
+      throw refusal('STACK_SEED_ADAPTER_DRIFT', `${short(pin)} of the set ${pin.set}: the adapter's output over raw/ drifts from the committed standard (${String(verdict.findings.length)} finding(s): ${named}); the pin is refused and nothing is seeded: pin a commit whose own check is green (R434, contexts/project/data/standard-verify.yaml)`);
     }
     lines.push(`${name}: ${verdict.adapter ? 'the adapter output matches the committed standard' : 'no adapter, the committed standard stands'} (${short(pin)})`);
     verified.push(pin);

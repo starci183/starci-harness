@@ -1,0 +1,19 @@
+id: o07
+grammar: core
+size: part
+trap: bảng so sánh
+reader: An agent with a waiting customer, who reads both and sends one.
+leads: The two answers, whole, near each other.
+parts:
+  - { id: answers, must: "Both answers in full, one can be chosen", use: [RadioGroup, SurfaceCard] }
+  - { id: question, must: "What the customer asked, next to the answers", use: [MessageBubble, Quote, ReplyStrip, Text] }
+  - { id: send, must: "Send the chosen one", use: [Button] }
+wrong:
+  - DataTable; two texts have no columns to compare (fails answers)
+  - Tabs or a carousel, which show one answer at a time (fails answers)
+  - Answers cut with an ellipsis (fails answers)
+  - Two filled buttons of equal weight and also a choice above them (fails send)
+  - Scores or model names nobody asked for (extra part)
+decide:
+  - Can both answers be read to the end at once, at 1440?
+  - Is it impossible to send without knowing which one goes?

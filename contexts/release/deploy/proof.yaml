@@ -1,0 +1,3 @@
+ask: "What proves that a deploy worked?"
+answer: "What runs: every expected workload at the expected version, and the declared journeys. An empty list of workloads proves nothing."
+held: ["`packages/hfs/stack/verify.mts`"]

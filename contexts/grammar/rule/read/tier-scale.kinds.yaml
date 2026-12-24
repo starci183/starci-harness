@@ -1,0 +1,6 @@
+ask: When is a TierScale a ladder?
+answer: Either way the list is ordered; a rung not settled yet is `tentative`, drawn with a dashed edge.
+rows:
+  - { when: each rung adds to the one before, then: "`ladder`" }
+  - { when: the levels are ranked and stand alone, then: "`levels`" }
+held: [ DNA-COMMON-TIER-SCALE-ORDERED ]

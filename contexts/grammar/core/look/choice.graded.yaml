@@ -1,0 +1,6 @@
+ask: How does a graded answer show right and wrong?
+rows:
+  - { when: the right answer, then: "a success soft plate with a success edge, its key filled" }
+  - { when: a wrong answer, then: a danger soft plate with a danger edge }
+  - { when: the answers left over, then: muted words }
+see: [lesson.choose.question]

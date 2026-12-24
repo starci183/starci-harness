@@ -1,0 +1,15 @@
+ask: How do I think up a rule of the business that the owner leaves to me?
+answer: "A way that `every-task/zone` keeps closed until the owner says yes is a proposal: nothing of it reaches `dev` before they pick. Any other you take by the same steps, and name in the report."
+do:
+  - "Read what stands: the concepts, the numbers of the app's policies, what its operations can do, what customers hold already. Name what cannot be read here, and who knows it."
+  - "Say in one sentence what the rule is for, and which figure would show that it works."
+  - "Write two or three ways, each as it would stand in the concept, with its numbers: the app's, or worked out from them with the sum beside it. A guess says that it is one."
+  - "Beside each way: what the customer gains, what it costs the owner at today's numbers, how it can be misused, and how it is taken back."
+  - "Mark the one you recommend. When it weighs, ask one question (`every-task/owner-question`); what does not rest on the answer goes on."
+  - "The way taken goes into the concept under its rules, in the change that builds it (`project/concept/change`); a way refused with a reason goes under `Don't / Instead` (`project/concept/headings`)."
+never:
+  - "code on `dev`, a price or a message to customers that rests on a way the owner has still to pick"
+  - "a rule of another firm as if it were ours: it is a source, with its address and date"
+  - what a customer already holds made worth less, unless the owner orders exactly that
+held: [review]
+see: [creative/made-up, project/concept/what-it-holds]

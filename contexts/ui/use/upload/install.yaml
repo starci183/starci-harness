@@ -1,0 +1,3 @@
+ask: What does an app install for a `Dropzone`?
+answer: 'The optional peer `react-dropzone`, pinned in `contexts/package/stack/pins.yaml`; the app reaches it only through `Dropzone` of `@starci/grammar/core/ext/dropzone`. `FileDropzone` of Common needs nothing.'
+held: [review]

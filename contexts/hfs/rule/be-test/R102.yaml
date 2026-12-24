@@ -1,0 +1,10 @@
+ask: What does BE_SPEC_PLACEMENT require?
+answer: "A back-end spec lives only in one of the four test layers: a unit spec beside its unit-tested subject, or an integration, e2e or contract spec under `be/src/tests`."
+data:
+  code: "BE_SPEC_PLACEMENT"
+  failureCodes: ["BE_SPEC_PLACEMENT"]
+  enforcers:
+    - {kind: hfs, id: spec-placement, at: scripts/hfs/rules/spec-placement.mjs}
+    - {kind: eslint-be, id: spec-placement}
+  covers: split/be-spec-placement
+  split: hfs judges spec placement over the tree; on a TypeScript file the lint's spec-placement reports and app check drops its own copy (LINT_ENFORCERS).

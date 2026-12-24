@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
+import { Matrix } from './fixtures.js';
+import { State } from './fixtures.js';
+import { HeroCalendar } from './heroicons.js';
 
 const meta: Meta = {
   title: 'Forms/SearchField',
@@ -37,3 +40,22 @@ export const Loading: Story = {
     </G.Stack>
   ),
 };
+
+/** A toolbar: a picker and a 240px search field in one row; the search fills the row below 30rem (a phone). */
+export const ToolbarSearch: Story = {
+  render: () => (
+    <Matrix maxWidth={900}>
+      <State label="measure=toolbar beside a picker" direction="column">
+        <div data-story-toolbar="true">
+          <G.Cluster gap="inline" align="end">
+            <G.SearchField label="Search orders" measure="toolbar" placeholder="Search" />
+            <G.Select label="Period" appearance="compact" icon={HeroCalendar} options={[{ id: "week", label: "This week" }, { id: "month", label: "This month" }]} defaultValue="week" />
+          </G.Cluster>
+        </div>
+      </State>
+      <State label="compact (26rem) for comparison" direction="column"><G.SearchField label="Search all orders" measure="compact" placeholder="Search" /></State>
+    </Matrix>
+  ),
+}
+
+ToolbarSearch.parameters = { ...{ layout: "padded" }, ...ToolbarSearch.parameters };

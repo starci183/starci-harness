@@ -1,0 +1,8 @@
+ask: Which fields has a slot of the harness that a slot of an app lacks?
+rows:
+  - { when: "`per`, `requires`, `exempt`", then: "a required slot holds in every folder of that pattern, the files each needs, the folders it does not apply to" }
+  - { when: "`jsonKey`", then: "a forbidden slot matches only JSON files that declare the key" }
+  - { when: "`generated`", then: "copies made from an owner in `contexts/`" }
+  - { when: "`holds`, `rule`", then: "what lies there and the rule it serves" }
+  - { when: "`enforce`, `exceptions`", then: "`target` is a law whose exceptions name a file, `until`, `owner` and `why`; a gate slot has none" }
+held: ["cli/src/core/check/shape-scan.ts"]

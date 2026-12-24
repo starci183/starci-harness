@@ -1,0 +1,6 @@
+ask: How does a unit that awaits its cutover declare it?
+answer: >-
+  Under its unit in `application-stacks.yaml`, `cutover: {state: pending, reason, until: YYYY-MM-DD, keep?: [<member> or <member>/<KEY>]}`. `reason` and `until` are required,
+  `keep` names old sealed members kept for rollback; anything else is `HFS_CUTOVER_DECLARATION_INVALID`, and an unsound one tolerates nothing.
+why: A branch carrying the new shape would stay red until the owner cuts every unit over, and switching a gate off would hide real findings.
+held: ['R450: HFS_CUTOVER_DECLARATION_INVALID']

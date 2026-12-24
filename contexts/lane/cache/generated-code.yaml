@@ -1,0 +1,5 @@
+ask: "What is generated or built before a check reads it?"
+answer: >-
+  The app's `codegen` and its workspace packages whose entry lies in an untracked folder, by the run itself, and only when their inputs changed.
+  When that fails, what depends on it is named as not judged, instead of hundreds of false findings.
+held: [TYPES_CODEGEN_FAILED, TYPES_PACKAGE_BUILD_FAILED]

@@ -1,0 +1,5 @@
+ask: How does a demo carry a card between columns?
+answer: "`DemoStageCarry` moves a picture of the card, a `BoardCardGhost`, under the stage's pointer, while the live card stays the Board's, hidden by
+  its `carriedId`."
+held: [ DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER ]
+see: [ grammar/rule/measure/board.carried ]

@@ -1,0 +1,6 @@
+ask: What does the Grammar keep and change of HeroUI's Form?
+data:
+  component: Form
+  keep:
+    - 'errors found by the name of the field'
+  wrappers: [ { file: core/frame/Form/index.tsx, wraps: [ Form ] } ]

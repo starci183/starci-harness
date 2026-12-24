@@ -1,0 +1,9 @@
+ask: What does FE_TABLE_IN_CARD require?
+answer: "A DataTable is not placed inside a SurfaceCard, on the page or in a pane: plain rows with a few facts are a Section kind=list with its title and its caption, and a table is a Section holding the DataTable, with no card around it. The rule reads the JSX of the file: a DataTable enclosed by a SurfaceCard element, or rendered by a component of the same file that a SurfaceCard encloses."
+data:
+
+  code: "FE_TABLE_IN_CARD"
+  failureCodes: ["FE_TABLE_IN_CARD"]
+  enforcers:
+    - {kind: eslint-fe, id: no-table-in-card}
+  covers: code/fe-table-in-card

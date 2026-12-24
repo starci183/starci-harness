@@ -1,0 +1,16 @@
+ask: What does the Grammar keep and change of HeroUI's ComboBox?
+data:
+  component: ComboBox
+  keep:
+    - 'the InputGroup as its trigger'
+    - 'the required Popover with a ListBox'
+  mayChange:
+    - 'the edge of the popover'
+  wrappers:
+    - file: core/branch/ComboBox/index.tsx
+      wraps: [ ComboBox, Input, ListBox, Spinner ]
+      overrides:
+        - kind: slot
+          target: ".combo-box__popover"
+          reason: "combo-box popover binds Grammar overlay corner role and surface elevation"
+        - { kind: slot, target: ".combo-box__input-group", reason: "the frame in error draws the one danger line; its input draws none" }

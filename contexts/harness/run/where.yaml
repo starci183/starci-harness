@@ -1,0 +1,4 @@
+ask: Where is a heavy run recorded?
+answer: "One row of the table `runs` in the host store, written before its process exists and once more when it ends, and one log file. A reader writes to neither, opens the store read-only, and picks it
+  anew at every reading (`harness/state/store`; a `-wal` that is empty does not count)."
+held: [cli/src/shared/heavy/ledger.ts, cli/src/shared/heavy/log.ts]

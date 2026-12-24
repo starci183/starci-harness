@@ -1,0 +1,9 @@
+ask: "What belongs to Select in every family?"
+data:
+  title: Select
+  renderers: [ Select, ComboBox, DatePicker, DateRangePicker ]
+  variants:
+    nowrap in a filter row: { chosenBy: context }
+  states: [ open, selected, focus-visible, invalid, disabled, pending, loading ]
+  grammarMayChange: [ the paint of trigger and options, the popover's edge, the side of the option's mark ]
+see: [ui/use/select]

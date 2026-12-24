@@ -1,0 +1,4 @@
+ask: Which panes can the reader resize?
+answer: 'Touching panes in `ResizableSplitPane`: the main one is `children` and takes the rest, `leading` and `trailing` take `defaultWidth` or `width` with `onWidthChange`;
+  `isResizable={false}` holds one. It does not stack: on a narrow screen leave out `leading` or `trailing`.'
+held: ['stories Layout/ResizableSplitPane, Sticky Aside and Anchor Nav']

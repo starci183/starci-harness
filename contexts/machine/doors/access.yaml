@@ -1,0 +1,4 @@
+ask: What guards an admin UI door?
+answer: >-
+  A Cloudflare Access application (Zero Trust, self-hosted, the UI's name, the owner's identity), put in front once the name answers.
+held: [review]

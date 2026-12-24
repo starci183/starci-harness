@@ -1,0 +1,8 @@
+ask: Which form does the outline of a long part take?
+rows:
+- row: responsive
+  when: it stands beside the text in the rail of `Grid kind="main-rail"` (an article, a legal page, a lesson part)
+  then: '`TableOfContents` with the default `kind`; never a second outline or a breakpoint class'
+- {row: bar, when: 'it is a bar at every width (a phone-only screen, a narrow pane with no rail)', then: '`TableOfContents kind="bar"`'}
+held: [DNA-COMMON-TOC-COLLAPSED-BAR, DNA-COMMON-TOC-WIDE-RAIL]
+see: [grammar/rule/go/contents.form]

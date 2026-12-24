@@ -1,0 +1,8 @@
+ask: Which side reads which folder of the other?
+data:
+  
+  # The two sides of an app: the folder of each is its profile name (be/, fe/). `reads` lists the only paths of the OTHER side a side
+  # may read (hfs.json sides.<side>.reads names a subset), or a tree an app-root slot owns; nothing else crosses sides.
+  sides:
+    be: {reads: []}
+    fe: {reads: [be/contracts/]} # be/contracts/: the committed contract snapshots, the input of the front end's codegen

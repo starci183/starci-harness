@@ -1,0 +1,25 @@
+ask: What does the colour mean?
+look: [chosen or only read, a colour itself or a state]
+rows:
+  - row: few
+    when: the reader chooses among a few given colours
+    see: select.choose.role:colour
+  - row: pick
+    when: the reader may choose any colour at all, by eye or as a hex (a brand accent)
+    use: ColorPicker
+    how: "`presets` for the likely ones; `onValueChange` hands `#RRGGBB`; a stored brand accent goes to `BrandTheme`"
+    not: { Input: "a bare hex shows no colour, so the reader types blind" }
+    story: forms-colorpicker--interactive-with-presets
+  - row: state
+    when: the colour is only read and stands for an outcome
+    use: Badge
+    how: "its tone, always with words; whether a chip is due at all: `chip.choose.repeat`"
+    not: { ColorSwatch: "it reports a colour, so the reader never learns what the colour means" }
+    see: chip.choose.repeat
+    story: self-badge--tones-and-dots
+  - row: value
+    when: the colour is only read and is itself the fact (a palette, a material sample)
+    use: ColorSwatch
+    how: "`color` and a `label`, with the name and the value in words beside it"
+    not: { Badge: "its tones are the theme's, so the true colour is lost" }
+    story: leaves-color-swatch--states

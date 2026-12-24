@@ -1,0 +1,3 @@
+ask: How is the surface of a list drawn?
+answer: One white raised card, its row lines inset to the words.
+see: [list-table.choose.surface, ui/structure/surface/bare-or-surface]

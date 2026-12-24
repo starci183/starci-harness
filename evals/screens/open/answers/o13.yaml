@@ -1,0 +1,19 @@
+id: o13
+grammar: core
+size: page
+reader: A free learner who already wants Pro and now decides how to pay.
+leads: The two ways to pay, with their prices.
+parts:
+  - { id: period, must: "Monthly or yearly, one chosen, both prices in sight", use: [RadioGroup, SurfaceCard] }
+  - { id: gain, must: "What Pro adds to free", use: [CheckList, DataTable] }
+  - { id: terms, must: "What is paid now, and whether it renews", use: [DescriptionList, Text, RadioGroup] }
+  - { id: pay, must: "One button that pays, with the sum", use: [Button, PinnedActionBar] }
+wrong:
+  - Free as a third choice beside a pay button; the reader has it already (fails period)
+  - A Switch between month and year, which shows one price at a time (fails period)
+  - The saving as a chip, a sentence and a struck-out price (fails period)
+  - A countdown, or customers' praise nobody asked for (extra part)
+decide:
+  - Are both prices visible at once?
+  - If cards are used, does each carry its own way to pay, with one filled button on the page?
+  - Is the sum on, or right beside, the button?

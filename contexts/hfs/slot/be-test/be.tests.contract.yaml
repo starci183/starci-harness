@@ -1,0 +1,13 @@
+ask: What does slot be.tests.contract hold?
+data:
+  order: 1630
+  profiles: [be]
+  path: "src/tests/contract/<provider>/*.contract-spec.ts"
+  presence: optional
+  tracked: tracked
+  tier: e2e
+  tests: e2e
+  goesTo: "src/tests/contract/<provider>/*.contract-spec.ts: optional provider sandbox specs via test:contract"
+  coverage: none
+  why: provider sandbox contracts, skipped without sandbox config; run only by test:contract, never part of test or test:e2e
+  rules: [BE_TEST_TOPOLOGY]

@@ -1,0 +1,2 @@
+ask: Why does every grammar implement one contract?
+answer: So a new grammar is added without touching the others, and two apps on one grammar come out the same.

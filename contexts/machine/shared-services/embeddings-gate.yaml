@@ -1,0 +1,6 @@
+ask: What can a caller reach on the embeddings server?
+answer: >-
+  Only the gate, `embeddings-gate` on the network `starci-embeddings`: the routes `POST /v1/embeddings`, `POST /api/embed` and `GET /v1/models`
+  with the bearer key (401 without it), 404 for everything else, a 1 MB body cap, at most 4 requests upstream (`infra/host/stack/embeddings.Caddyfile`
+  with its upstream moved to `model:11434`).
+held: ['infra/host/stack/embeddings.Caddyfile']

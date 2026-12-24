@@ -1,0 +1,5 @@
+ask: How tall is an item a person moves between in a column?
+answer: One box everywhere, the `--grammar-nav-item-*` tokens, so no pane draws a denser row than the app's own navigation.
+rows:
+  - { when: "a sidebar entry, a tree row, a list row, or a page's own column of items", then: "that box; the page's own column takes the class `starci-core-nav-item`" }
+  - { when: "an option of a picker, a note tab, a glyph of the ribbon or of a side panel", then: its own control }

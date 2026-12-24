@@ -20,7 +20,7 @@ test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("BRAND-1: no raw colour, hex or px value outside brand.css", () => {
+test("contexts/code/fe/ui/brand-file.yaml: no raw colour, hex or px value outside brand.css", () => {
   assert.doesNotThrow(() => {
   tester.run("no-raw-brand-value", noRawBrandValue, {
     valid: [
@@ -55,7 +55,7 @@ test("BRAND-1: no raw colour, hex or px value outside brand.css", () => {
       { filename: BLOCK, code: "const c = \"rgba(0, 0, 0, 0.5)\"", errors: [{ messageId: "color" }] },
       { filename: BLOCK, code: "const c = \"oklch(0.7 0.1 200)\"", errors: [{ messageId: "color" }] },
       { filename: BLOCK, code: "const c = \"bg-[#fff]\"", errors: [{ messageId: "color" }] },
-      // BRAND-1 (one brand source): a named colour or a default-palette class in a class string is a colour outside the brand file
+      // contexts/code/fe/ui/brand-file.yaml (one brand source): a named colour or a default-palette class in a class string is a colour outside the brand file
       { filename: BLOCK, code: "const c = \"bg-[red] p-4\"", errors: [{ messageId: "arbitrary" }] },
       { filename: BLOCK, code: "const c = \"text-[color:navy]\"", errors: [{ messageId: "arbitrary" }] },
       { filename: BLOCK, code: "const c = \"hover:bg-red-500\"", errors: [{ messageId: "palette" }] },

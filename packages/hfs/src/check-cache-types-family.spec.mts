@@ -174,7 +174,7 @@ test('the .tsbuildinfo goes to the untracked tool cache, one file per program, a
   assert.doesNotThrow(() => tsBuildInfoPath('/home/cache/app-check', '/work/app', BE));
 });
 
-test('a tsc that did not complete stores nothing, a program whose files changed during the run stores nothing, and --full ignores the records', async () => {
+test('a tsc that did not complete stores nothing, a program whose files changed during the run stores nothing, and --fresh ignores the records', async () => {
   const h = harness();
   const first = await runOnce(h, files(), []);
   h.outcomes['be'] = { status: 1, output: 'Segmentation fault\n', files: [] };
@@ -272,29 +272,35 @@ test('the native compiler requests its own tsc slot and rejects partial diagnost
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
-test('the programs run together as far as the concurrency given at the start allows, never more, and every program is judged once', async () => {
-  const programs: TypesProgram[] = ['a', 'b', 'c', 'd', 'e'].map((name) => ({ name: `fe/apps/${name}`, tsconfig: `fe/apps/${name}/tsconfig.json` }));
+test('every program is handed over at once, the answers are folded in program order whatever order they end in, and one that was only measured leaves no record', async () => {
+  const programs: TypesProgram[] = ['a', 'b', 'c', 'd'].map((name) => ({ name: `fe/apps/${name}`, tsconfig: `fe/apps/${name}/tsconfig.json` }));
   const tree = Object.fromEntries(programs.map((program) => [program.tsconfig, '{}\n']));
-  const asked: number[] = [];
-  let active = 0;
-  let most = 0;
-  const ran: string[] = [];
-  const result = await runTypesFamily({
-    session: createFakeSession({ files: tree, records: { [TYPES_FOLDER]: [] }, mode: 'diff' }),
-    programs,
-    toolCacheDir: path.join(os.tmpdir(), 'starci-cache-test', 'app-check'),
-    concurrency: (count) => { asked.push(count); return 2; },
-    run: async (program) => {
-      active += 1;
-      most = Math.max(most, active);
-      ran.push(program.name);
-      await new Promise<void>((resolve) => { setTimeout(resolve, 5); });
-      active -= 1;
-      return { status: 0, output: '', files: [] };
-    },
-  });
-  assert.deepEqual(asked, [5], 'asked once, with the programs of the run');
-  assert.equal(most, 2, 'two tsc programs at once');
-  assert.deepEqual([...ran].sort(), programs.map((program) => program.name).sort());
-  assert.equal(result.ran.length, 5);
+  const pass = async (measured: string | undefined) => {
+    const session = createFakeSession({ files: tree, records: { [TYPES_FOLDER]: [] }, mode: 'diff' });
+    const asked: string[] = [];
+    const ended: string[] = [];
+    const work = runTypesFamily({
+      session,
+      programs,
+      toolCacheDir: path.join(os.tmpdir(), 'starci-cache-test', 'app-check'),
+      run: async (program) => {
+        asked.push(program.name);
+        await new Promise<void>((resolve) => { setTimeout(resolve, 10 * (programs.length - programs.indexOf(program))); });
+        assert.equal(asked.length, programs.length, 'all were asked for before the first ended');
+        ended.push(program.name);
+        if (program.name === measured) throw Object.assign(new Error('measured'), { code: 'HEAVY_MEASURED' });
+        return { status: 0, output: '', files: [] };
+      },
+    });
+    return { session, ended, work };
+  };
+  const names = programs.map((program) => program.name);
+  const whole = await pass(undefined);
+  assert.deepEqual((await whole.work).ran, names);
+  assert.deepEqual(whole.ended, [...names].reverse());
+  assert.equal(whole.session.replaced.get(TYPES_FOLDER)?.length, 4);
+  const partly = await pass('fe/apps/b');
+  await assert.rejects(partly.work, { code: 'HEAVY_MEASURED' });
+  assert.equal(partly.ended.length, 4, 'the others ran to their end');
+  assert.equal(partly.session.replaced.has(TYPES_FOLDER), false, 'no green record from a run without a verdict');
 });

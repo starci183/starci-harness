@@ -1,0 +1,11 @@
+ask: Which operations does every runbook declare?
+answer: "Seven, one row each, with the project's command and its acceptance gate."
+rows:
+  - { when: "`prepare`", then: "checks tools, capacity, identity, materializes secrets, gets images, runs setup; refuses on anything missing, never generates a replacement secret, creates or joins no swarm" }
+  - { when: "`doctor`", then: "read-only inspection (render, envelopes, identity, images, ports, volumes, swarm); never prints a value" }
+  - { when: "`up`", then: "starts and waits for health after `prepare` passes; on vps only an approved immutable release after a verified backup and a migration with a receipt" }
+  - { when: "`status`", then: "desired against running, migration receipt, dependency-backed readiness; a container present or a returned command is not success" }
+  - { when: "`logs`", then: "one named service, bounded in time and lines, redacted, never env or credentials" }
+  - { when: "`down`", then: "stops, never `--volumes`; volumes and ciphertext survive; on vps refused without a retention and drain decision, never another stack" }
+  - { when: "`verify`", then: "after a real start: liveness, an authenticated journey through the ingress, private endpoints denied, restart, restore; a render or passing check is not it" }
+held: [review]

@@ -11,8 +11,8 @@ import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { configuredRecipients } from '../runtime/scripts/hfs/secret-init.mjs';
 import { materializeDeclaredPlaceholders } from '../runtime/scripts/hfs/sealed-members.mjs';
-import { REDIS_IMAGE, TEMPLATES_DIR, redisDevScripts, render } from '../sync/index.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { REDIS_IMAGE, TEMPLATES_DIR, redisDevScripts, render } from '../managed/index.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 import { withSqlIdentifierError } from './add-database.mjs';
 import { jsonText, packageJsonText } from './app.mjs';
 import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
@@ -154,7 +154,7 @@ const QUEUE_CLIENTS = Object.freeze(['bullmq', 'ioredis']);
 
 /**
  * hfs.json declares redis in sides.be.backing; the package.json gains the queue's clients at their canon pins, and the managed
- * development scripts of the declared Redis that `starci app sync` renders for it. Each is added when it is missing, so a Redis an
+ * development scripts of the declared Redis that the managed templates render for it. Each is added when it is missing, so a Redis an
  * earlier capability declared (a cache on ioredis) still gains bullmq; a file already complete is left alone.
  */
 function declarationPatches(repoRoot: string, project: string): FilePatch[] {

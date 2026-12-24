@@ -1,0 +1,8 @@
+ask: What does BE_USER_COPY_LITERAL require?
+answer: Exception messages, notification texts and response copy come from the capability's messages catalog through the `MessageCatalog` port; the operation and field documentation a REST door hands to an `@nestjs/swagger` export is contract text, judged with the emitted document (R396).
+data:
+  code: "BE_USER_COPY_LITERAL"
+  failureCodes: ["BE_USER_COPY_LITERAL"]
+  enforcers:
+    - {kind: eslint-be, id: user-copy-through-catalog}
+  covers: code/be-user-copy-literal

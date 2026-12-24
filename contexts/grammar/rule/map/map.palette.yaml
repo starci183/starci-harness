@@ -1,0 +1,4 @@
+ask: What does a page show when neither the app nor a family sets a palette?
+answer: HeroUI's own colours. Common writes no fallback.
+held: [starci-grammar/no-literal]
+see: [grammar/rule/theme/theme.owner]

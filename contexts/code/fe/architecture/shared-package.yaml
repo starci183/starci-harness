@@ -1,0 +1,11 @@
+ask: Where does code go that two apps need?
+answer: >-
+  Into a workspace package, imported by its package name through its declared exports and never past them (no relative
+  or aliased path into its `src/`). A package never imports an app, and an app never imports another app.
+rows:
+  - { when: only the front end uses it, then: "`fe/packages/<pkg>`" }
+  - { when: both sides use it, then: "a root package `packages/<pkg>` (`project/package/shared-code`)" }
+why: Apps that import each other cannot build or deploy separately, and a package export is a distribution contract.
+held: ["app-isolation: R64", "cross-app-duplicate: R21", "package-export-bypass: R30", "package-imports-app: R26",
+  "`ARCH_INTERNAL_IMPORT_OUTSIDE` for a root package, which stops the lint run and the app check"]
+see: [project/package/shared-code]

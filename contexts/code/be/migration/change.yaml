@@ -1,0 +1,12 @@
+ask: How does the schema of a database change?
+answer: By one SQL file, `db/migrations/<name>/<stamp>_<name>.sql`; nothing else changes it. The stamp comes after every older one. The entity
+  then maps what the migration made.
+rows:
+  - { when: "`synchronize`", then: the literal `false` }
+  - when: "`migrationsRun`, statements of the schema outside a migration, a glob of entities or migrations, generated database types"
+    then: none
+  - when: seed data
+    then: "never a migration: an entry of a seed level of `.starcistacks/`, which holds no statement of the schema"
+why: When an ORM changes the schema at boot, the live schema is whatever the code says that day.
+held: [ "no-runtime-schema: R34", "db-migration-shape: R213", "db-path: R332", "seeds-shape: R375" ]
+see: [ project/data/seed-levels, code/be/persistence/drift ]

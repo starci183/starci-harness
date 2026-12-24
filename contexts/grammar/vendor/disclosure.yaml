@@ -1,0 +1,19 @@
+ask: What does the Grammar keep and change of HeroUI's Disclosure?
+data:
+  component: Disclosure
+  keep:
+    - 'the trigger and its panel'
+    - 'the expanded state'
+  mayChange:
+    - 'paint'
+  wrappers:
+    - file: core/branch/Disclosure/index.tsx
+      wraps: [ Disclosure ]
+      overrides:
+        - kind: style
+          target: "Disclosure.Indicator:block-size"
+          reason: "disclosure chevron uses Grammar text-icon size token"
+        - { kind: style, target: "Disclosure.Indicator:color", reason: "disclosure chevron uses Grammar --muted secondary ink" }
+        - kind: style
+          target: "Disclosure.Indicator:margin"
+          reason: "disclosure chevron aligns at the end of the trigger row"

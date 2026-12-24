@@ -1,0 +1,10 @@
+ask: What does a `RadioGroup` option carry?
+answer: The app gives each option what it has and never names a shape; the group stands in a `Section` or `Form`, never a card, and a taken option is disabled, not
+  missing.
+rows:
+- {when: '`color`', then: 'swatches; `ownColor={{ label }}` adds the system picker'}
+- {when: '`preview`', then: 'picture tiles, `label` naming the option'}
+- {when: '`detail` (credit and price)', then: tiles}
+- {when: '`description`, `reveal` or `disabledReason`', then: rows with their sentence}
+held: [review]
+see: [grammar/rule/choose/radio-group.shape, grammar/rule/choose/option.logo, ui/structure/collection/owner-by-kind]

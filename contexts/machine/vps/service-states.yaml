@@ -1,0 +1,9 @@
+ask: In which state can a service of a machine be?
+rows:
+  - { when: "`partial`", then: "a monitoring stack that runs without a component" }
+  - { when: "`running`", then: "its stack or compose project runs" }
+  - { when: "`adopted`", then: "it runs under another name, found by its image; recorded in settings.yaml, image drift reported only" }
+  - { when: "`unsupported`", then: "no placement for this kind of machine" }
+  - { when: "`unbuilt`", then: "a host-compose service whose definition is not built" }
+  - { when: "`missing`", then: "it does not run" }
+held: [cli/src/core/infra]

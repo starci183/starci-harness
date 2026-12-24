@@ -1,0 +1,6 @@
+ask: What does the gallery's address serve?
+answer: >-
+  The built gallery: `npm run dev` is `vite build && vite preview`, so a new shot shows after a restart. The build leaves out routes, source
+  paths, samples, reviews, reasons and the canvas (`publicCut`), since anyone with the address can open it; `vite build --mode full` keeps them for
+  its owner. `npm run live` reads files off the disk and answers localhost only.
+paths: ["<app>/gallery/**"]

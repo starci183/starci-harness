@@ -1,0 +1,4 @@
+ask: "How long is the dev stack away during a sync?"
+answer: >-
+  For the swap and the restart only: the new install and build are made beside the running tree and checked first, and a published web keeps its old
+  page until the new one answers with its styles.

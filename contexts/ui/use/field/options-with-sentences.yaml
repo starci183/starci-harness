@@ -1,0 +1,5 @@
+ask: How do options stand that carry a sentence each?
+answer: As `RadioGroup appearance="rows"`, the default once an option has a `description` or a `reveal`, in the full content width, never centred or capped. `reveal`
+  holds what only the chosen option asks for, as a people picker under "only the people chosen".
+held: [types]
+see: [grammar/rule/choose/radio-group.shape]

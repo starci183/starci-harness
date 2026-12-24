@@ -1,0 +1,11 @@
+ask: What shows one message of a conversation?
+answer: '`MessageBubble`, in a thread the app keeps, for every conversation between people: no screen draws its own bubble and no app restyles a face. One reader
+  with one assistant is AI chat. A family without `MessageBubble` says in its README what it speaks through.'
+held: [review]
+see:
+- ui/pick/talk/message-bubble.choose.thread
+- ui/pick/talk/message-bubble.choose.part
+- ui/pick/talk/message-bubble.choose.suggestions
+- grammar/rule/talk/message.faces
+- ui/state/loading-and-failed
+- ui/structure/surface/list-look

@@ -1,0 +1,6 @@
+ask: What about a drawn screen waits for the owner?
+answer: >-
+  Only a choice of what the business wants, asked as a question. How the screen looks waits for nobody: an agent drafts it and builds it, and the
+  owner says what to change once it stands on dev.
+held: [review]
+see: [media/canvas/lifecycle, media/ui-change/order]

@@ -1,0 +1,2 @@
+ask: "May the linters repair what they find?"
+answer: "Yes, what ESLint and stylelint can write by themselves. The check then judges the result like any edit."

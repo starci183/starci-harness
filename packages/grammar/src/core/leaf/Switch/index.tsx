@@ -21,7 +21,7 @@ export type SwitchSize = "md" | "lg" | "control"
 export type SwitchKind = "toggle" | "compact"
 
 /**
- * A Switch with a visible label MUST carry its description (owner, 0.37.5): the row is label + description at the start and the control at the end.
+ * A Switch with a visible label MUST carry its description (0.37.5): the row is label + description at the start and the control at the end.
  * Only a bare control (`isLabelHidden`, an icon-only or theme switch) may go without.
  */
 export type SwitchDescription =
@@ -53,9 +53,8 @@ export type SwitchProps = NoChildren & Omit<FieldControlProps, "description" | "
     /** The thumb glyph while on (a sun/moon theme switch passes the moon here). Needs `thumbIcon`; without one it is ignored. */
     readonly selectedThumbIcon?: IconSource
     /**
-     * Initial unresolved content (knowledge STATE-8), with skeleton parity: the ready anatomy at the same props (label,
-     * description, control box, options) inside an inert, `aria-busy` scope, its control box painted as a Skeleton and its
-     * value or mark not drawn, so the loading field keeps the ready box. Nothing is invalid or pending while it loads.
+     * Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control box and the description are inert Skeleton shapes,
+     * with no words, value or mark, and the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
     readonly isLoading?: boolean
 }
@@ -87,7 +86,6 @@ const SwitchControl = ({ value, isSelected, defaultSelected, onSelectedChange, k
     <HeroSwitch
         data-tier="leaf"
         data-component="Switch"
-        data-contract="A11Y-1 STATE-1"
         data-grammar-switch-size={look}
         data-grammar-switch-kind={look === "compact" ? "compact" : "toggle"}
         data-grammar-switch-labelled={field.isLabelHidden === true ? "false" : "true"}

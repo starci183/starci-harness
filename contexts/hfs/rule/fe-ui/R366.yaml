@@ -1,0 +1,9 @@
+ask: What does FE_LABEL_IN_GRID require?
+answer: "A SurfaceCard with a label repeated in a Grid kind=cards is a tile drawn with the wrong anatomy: a peer you recognise and open names itself inside (SurfaceCard kind=tile), and peers compared by a fact are one Section kind=list."
+data:
+
+  code: "FE_LABEL_IN_GRID"
+  failureCodes: ["FE_LABEL_IN_GRID"]
+  enforcers:
+    - {kind: eslint-grammar, id: no-label-in-grid}
+  covers: code/fe-label-in-grid

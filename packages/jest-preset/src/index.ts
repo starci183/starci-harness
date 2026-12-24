@@ -34,10 +34,10 @@ export interface StarciCoverageMetrics {
   readonly statements: number
 }
 /**
- * The coverage scope `starci app sync` renders from the slot manifest: the measured roots (a directory pattern per measured slot, a placeholder
+ * The coverage scope the managed templates render from the slot manifest: the measured roots (a directory pattern per measured slot, a placeholder
  * folder written as a star), the logic roles measured in them, the logic files a slot declares (`logic`: a file that carries logic without a
  * logic-role suffix, measured like one), the directories inside a root that are never measured (each ending in a double star) and the per-file
- * floor every measured file reaches on every metric (`perFile`, the canon's number in @starci/hfs knowledge/sonar-gate.yaml; owner 2026-11-25).
+ * floor every measured file reaches on every metric (`perFile`, the canon's number in @starci/hfs knowledge/sonar-gate.yaml).
  */
 export interface StarciCoverageScope {
   readonly roots: readonly string[]
@@ -47,7 +47,7 @@ export interface StarciCoverageScope {
   readonly perFile: StarciCoverageMetrics
 }
 /**
- * The root workspace packages of an app (`packages/<name>` at the app root, PROJECT-3), as `starci app sync` renders them from the same derivation as the
+ * The root workspace packages of an app (`packages/<name>` at the app root, contexts/project/package/shared-code.yaml), as the managed templates render them from the same derivation as the
  * coverage scope, every path relative to the app root: the package folders whose `src/` holds specs, the files measured in them and the ones never measured.
  */
 export interface StarciPackagesScope {
@@ -79,7 +79,7 @@ export type StarciJestConfig = Omit<Config, "projects" | "coverageReporters" | "
  * inside the roots the slot manifest marks `coverage: required` (the modules of the back end: domain, integrations, platform, projections), and
  * every logic file such a slot declares (`logic`: a file that carries logic without a logic-role suffix).
  * The features (handlers, resolvers, controllers, consumers, processors, steps, sagas, cli commands) are thin by rule (BE_FEATURE_THIN) and are
- * never measured. The scope is NOT written here: `starci app sync` renders it from the manifest (scripts/hfs/coverage-scope.mjs) into the repository's
+ * never measured. The scope is NOT written here: the managed templates render it from the manifest (scripts/hfs/coverage-scope.mjs) into the repository's
  * jest.config.js as `starciJestConfig({ coverage: { roots, roles, files, excludes } })`, and the same derivation renders Sonar's
  * `sonar.coverage.exclusions` and the Codecov paths and components, so the three can never disagree. Every measured file must reach the rendered per-file
  * floor (`perFile`) on every metric; the tier bars (a group of modules as a whole) are held by R273 over the lcov and by Codecov, since a jest glob key holds each file alone.
@@ -151,7 +151,7 @@ function transform(tsconfig: string | Record<string, unknown>): Record<string, [
 }
 
 /**
- * The runtime dependencies of a back end that ship ECMAScript modules only (jose, @kubernetes/client-node, openid-client, `@starci/kubernetes`, `@starci/swarm`, ...):
+ * The runtime dependencies of a back end that ship ECMAScript modules only (jose, @kubernetes/client-node, openid-client, `@starci/bus`, ...):
  * jest's CommonJS runtime cannot load them, so their files are compiled to CommonJS like the repository's own (ts-jest with `allowJs`) instead of being skipped as
  * node_modules. There is no list to keep: the packages are found from the install, by what each one's own package.json says (`isEsmOnly`), so a new package of ours
  * or a third party's is compiled the day it is installed.
@@ -385,7 +385,7 @@ const underTests = (folder: string): string => String.raw`[\\/]src[\\/]tests[\\/
  * The whole jest config of a Nest repository: projects `unit` (colocated `<name>.spec.ts`), `integration`
  * (`src/tests/integration/<capability>/<name>.integration-spec.ts`), `e2e` (`src/tests/e2e/<area>/<name>.e2e-spec.ts`) and
  * `contract` (`src/tests/contract/<provider>/<name>.contract-spec.ts`). It takes the coverage scope and, in an app with root workspace packages, those packages: the
- * repository's `jest.config.js` is a managed file (R05), rendered by `starci app sync` as `module.exports = require("@starci/jest-preset").starciJestConfig({ coverage: { roots, roles,
+ * repository's `jest.config.js` is a managed file (R05), rendered from the managed templates as `module.exports = require("@starci/jest-preset").starciJestConfig({ coverage: { roots, roles,
  * files, excludes }, packages: { folders, files, excludes } })`, both derived from the slot manifest; the specs of the packages run in a second `unit` project.
  *
  * The managed scripts select one project each (`test` = unit, `test:integration`, `test:e2e`, `test:contract`); the
@@ -464,7 +464,7 @@ const isList = (value: unknown): value is string[] => Array.isArray(value) && va
 const fieldOf = (value: unknown, name: string): unknown => (typeof value === "object" && value !== null && name in value ? Reflect.get(value, name) : undefined)
 
 /**
- * The scope `{ roots, roles, files, excludes }` of an options object, or a refusal: the scope is rendered by `starci app sync`, never defaulted.
+ * The scope `{ roots, roles, files, excludes }` of an options object, or a refusal: the scope is rendered from the managed templates, never defaulted.
  * `files` (the declared logic files) is absent from a config rendered before slots could declare them, and is then empty.
  */
 function coverageOf(options: unknown): StarciCoverageScope {
@@ -475,7 +475,7 @@ function coverageOf(options: unknown): StarciCoverageScope {
   const excludes = fieldOf(coverage, "excludes")
   const perFile = metricsOf(fieldOf(coverage, "perFile"))
   if (!coverage || !isList(roots) || !isList(roles) || !roles.length || !isList(files) || !isList(excludes) || perFile === null) {
-    throw new Error("starciJestConfig({ coverage: { roots, roles, files, excludes, perFile } }) needs the coverage scope starci app sync renders from the slot manifest, with the per-file floor of the canon gate; run \"npx starci app sync --execute\"")
+    throw new Error("starciJestConfig({ coverage: { roots, roles, files, excludes, perFile } }) needs the coverage scope the managed templates render from the slot manifest, with the per-file floor of the canon gate; run \"npx starci app check\" and apply what it shows")
   }
   return { roots, roles, files, excludes, perFile }
 }
@@ -491,7 +491,7 @@ function metricsOf(value: unknown): StarciCoverageMetrics | null {
   return { lines, branches, functions, statements }
 }
 
-/** The root packages of an options object (none when absent), or a refusal: each field is a list of app-relative paths `starci app sync` renders. */
+/** The root packages of an options object (none when absent), or a refusal: each field is a list of app-relative paths the managed templates render. */
 function packagesOf(options: unknown): StarciPackagesScope {
   const packages = fieldOf(options, "packages")
   if (packages === undefined) return NO_PACKAGES
@@ -500,7 +500,7 @@ function packagesOf(options: unknown): StarciPackagesScope {
   const excludes = fieldOf(packages, "excludes")
   const tests = fieldOf(packages, "tests") ?? []
   if (!isList(folders) || !isList(files) || !isList(excludes) || !isList(tests)) {
-    throw new Error("starciJestConfig({ packages: { folders, files, excludes } }) needs the root packages starci app sync renders; run \"npx starci app sync --execute\"")
+    throw new Error("starciJestConfig({ packages: { folders, files, excludes } }) needs the root packages the managed templates render; run \"npx starci app check\" and apply what it shows")
   }
   return { folders, files, excludes, tests }
 }

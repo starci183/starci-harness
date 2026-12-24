@@ -1,0 +1,11 @@
+ask: "Which layers does a Master Plan have?"
+rows:
+  - { when: "`business`", then: "what the product is for, who acts in it, how work moves" }
+  - { when: "`tech`", then: "frameworks, data stores, AI, infrastructure, repository" }
+  - { when: "`patterns`", then: the design patterns every flow follows }
+  - { when: "`ui`", then: "component set, typography, viewports" }
+  - { when: "`data`", then: "schema, stores, naming and data conventions" }
+  - { when: "`testing`", then: what counts as proof and when suites run }
+  - { when: "`security`", then: "custody of secrets and keys, access, isolation" }
+  - { when: "`observability`", then: "run logs, retries, parking, alerts, recovery" }
+  - { when: "`domains`", then: the boundaries of the code and how the work is split }

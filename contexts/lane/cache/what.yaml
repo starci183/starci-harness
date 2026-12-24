@@ -1,0 +1,8 @@
+ask: "What is the check cache?"
+answer: >-
+  The verdicts of the checks, committed with the code they judged and keyed by the content each check read, so a run on a desk and a run in CI judge
+  only what differs. An app keeps them in `.starcistacks/cache/`, the harness repository in `.cache/check/`.
+why: "One rule carries it: a reused verdict is the one a full run would give now. Where the cache cannot prove that, the step runs."
+held: [R343, "`packages/hfs/cache/`", "`cli/src/core/release/check-cache.ts`"]
+paths: [<app>/.starcistacks/cache/**, .cache/check/**]
+see: [lane/cache/trust, lane/cache/what-is-reused, lane/cache/harness]

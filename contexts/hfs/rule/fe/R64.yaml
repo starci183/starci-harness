@@ -1,0 +1,8 @@
+ask: What does FE_APP_ISOLATION require?
+answer: "An app never imports another app: not a value, a type, a re-export or a dynamic import."
+data:
+  code: "FE_APP_ISOLATION"
+  failureCodes: ["FE_APP_ISOLATION"]
+  enforcers:
+    - {kind: eslint-fe, id: app-isolation}
+  covers: code/fe-app-isolation

@@ -1,0 +1,6 @@
+ask: Which component draws a chat with an assistant?
+answer: '`AiChatThread` of `@starci/grammar/core/ext/chat`, on every assistant page: the reader asks, the answer streams in as markdown, tools are called, and a final
+  result is approved or revised. An app never imports `@assistant-ui/react` itself and never builds a thread of bubbles and a composer for an assistant. A chat between
+  people is `MessageBubble` in a `ChatFrame`; a family without `AiChatThread` says in its README what it uses instead.'
+held: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
+see: [ui/pick/talk/message-bubble.choose.thread, grammar/rule/talk/ai-chat.owner, grammar/rule/talk/ai-chat.parts]

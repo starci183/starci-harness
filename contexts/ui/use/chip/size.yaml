@@ -1,0 +1,6 @@
+ask: Which size does a pill take?
+rows:
+- {when: a `Badge`, then: none}
+- {when: a `TagGroup` in dense rows, then: '`sm`'}
+- {when: a `TagGroup` beside other controls, then: '`md`'}
+held: [types]

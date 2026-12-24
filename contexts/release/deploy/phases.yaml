@@ -1,0 +1,10 @@
+ask: "In which order does a deploy to a Swarm stack run?"
+do:
+  - "lock: one deploy a unit at a time"
+  - "preflight: render, store the release, pull its images, and prove that those of the way back still pull"
+  - "backup, when a migration waits; then migrate"
+  - "deploy, converge, the declared tasks after a deploy, verify the declared journeys"
+  - "accept: only now does the pointer to the current release move"
+  - contract migrations
+held: ["`packages/hfs/stack/deploy.mts`"]
+see: [release/deploy/failed, release/deploy/repeat, release/migration/shape]

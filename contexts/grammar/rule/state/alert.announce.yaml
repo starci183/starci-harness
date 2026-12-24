@@ -1,0 +1,8 @@
+ask: How is a notice announced?
+rows:
+  - when: '`kind="callout"`, a standing note of the page'
+    then: "not announced: it is a note, with no status glyph unless `leading` gives one"
+  - when: its tone is negative
+    then: at once (assertive)
+  - when: any other tone
+    then: politely

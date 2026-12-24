@@ -1,0 +1,12 @@
+ask: Where do the inbox and the client receipts of an app come from?
+answer: "From the templates of `@starci/hfs`, never invented: `platform/inbox`, `platform/idempotency` and the migration of the table `inbox`."
+rows:
+  - { when: the app gets its first webhook, then: "the command that adds it lays them down (`flows/be`)" }
+  - when: a client command is the first to need them
+    then: "no command does it. Copy `inbox/` and `idempotency/` of `templates/be/inbox/platform/`, without `.tpl`, into `be/src/modules/platform/`; make one
+      migration from the parts of its two `.sql.tpl` files that concern `inbox`, with the app role of the database; register `InboxModule` in the root of the app"
+  - when: a client command uses an inbox that lacks `Effectful`
+    then: "`effectful.decorators.ts` comes from `templates/be/patterns/idempotency/platform/inbox/`, exported by the index; nothing else is taken from there, its
+      queries are SQL text (`code/be/persistence/read-write`)"
+held: [ review, "no-raw-sql: R334" ]
+see: [ code/be/database/role-names ]

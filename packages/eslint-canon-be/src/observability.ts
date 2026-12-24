@@ -1,5 +1,5 @@
 /**
- * The rules that hold `observability.md` (catalog R40 `BE_LOGGER_REQUIRED`, logging half).
+ * The rules that hold `contexts/code/be/logging/` (catalog R40 `BE_LOGGER_REQUIRED`, logging half).
  *
  * Three rules covering the three ways a log escapes the pipeline: the framework's own logger, a name fused with its
  * data, and a failure line whose identity is its wording. The logger is identified by its TYPE - the `Logger` port of
@@ -10,7 +10,7 @@
  * implementation of a rule everybody has would be a maintenance cost with no gain. It is named in `recommended` so a
  * consuming repository switches it on with the others.
  *
- * OBSERVABILITY-4 and -5 are judgements a rule cannot make. Whether a log records a decision or merely an arrival
+ * One judgement is beyond a rule. Whether a log records a decision or merely an arrival
  * needs to know what the code is FOR, and no parser knows that.
  */
 import { derivesFromErrorBase, typeOf } from "./lib/declared.ts"
@@ -33,7 +33,7 @@ const nameOf = (node: Node | undefined): string | undefined => (node?.type === "
 const calleeName = (callee: TSESTree.Expression): string =>
   nameOf(callee) ?? (callee.type === "MemberExpression" || callee.type === "MetaProperty" ? nameOf(callee.property) : undefined) ?? "Logger"
 
-// -- OBSERVABILITY-1 -------------------------------------------------------------------------------
+// -- contexts/code/be/logging/port.yaml ------------------------------------------------------------
 
 /** Logs leave through the `Logger` port, never the framework's own logger. */
 export const noFrameworkLogger: RuleModule = {
@@ -74,7 +74,7 @@ export const noFrameworkLogger: RuleModule = {
   },
 }
 
-// -- OBSERVABILITY-2 -------------------------------------------------------------------------------
+// -- contexts/code/be/logging/event.yaml -----------------------------------------------------------
 
 /** The event name is a member of an owner's log-event enum, never a string built at the call site. */
 export const noInterpolatedLogMessage: RuleModule = {
@@ -138,7 +138,7 @@ interface ErrorUsage {
  * shapes a data object is normally built from - object properties, array elements, template
  * expressions, ternary branches, boolean joins. It does not need a type checker: these three wording
  * shapes and the one identity shape are syntactic, not semantic, which is exactly the boundary
- * OBSERVABILITY-5 draws between what a parser can hold and what needs a reader.
+ * between what a parser can hold and what needs a reader.
  */
 const scanErrorUsage = (node: Node | null | undefined, errorName: string, found: ErrorUsage): void => {
   if (!node || typeof node !== "object" || typeof node.type !== "string") return
@@ -192,14 +192,14 @@ const scanErrorUsage = (node: Node | null | undefined, errorName: string, found:
  * A failure log's data carries the exception's `code`, not only its rendered message. Scoped to log
  * calls sitting inside a `catch`, and to references to that `catch`'s OWN error identifier - a field
  * that happens to be named `error` elsewhere is not this rule's business, and neither is a call
- * outside a `catch`, since OBSERVABILITY-5 only binds where the line is what an alert groups by.
+ * outside a `catch`, since contexts/code/be/logging/event.yaml only binds where the line is what an alert groups by.
  */
 export const noErrorWordingAsLogIdentity: RuleModule = {
   meta: {
     type: "problem",
     docs: {
       description:
-        "OBSERVABILITY-5 (Rule 5): a failure log's data carries the exception's `code`, so improving the wording never splits an alert in two.",
+        "contexts/code/be/logging/event.yaml: a failure log's data carries the exception's `code`, so improving the wording never splits an alert in two.",
     },
     schema: [],
     messages: {
@@ -221,7 +221,7 @@ export const noErrorWordingAsLogIdentity: RuleModule = {
         if (!errorName) return
         if (!isLoggerCall(context, node)) return
 
-        // the event name (first argument) is OBSERVABILITY-2's business, not this rule's
+        // the event name (first argument) is `no-interpolated-log-message`'s business, not this rule's
         const dataArgs = node.arguments.slice(1)
         if (dataArgs.length === 0) return
 
@@ -244,7 +244,7 @@ export const noErrorWordingAsLogIdentity: RuleModule = {
   },
 }
 
-// -- BE-ERROR-4: a refusal is answered, never logged -------------------------------------------------
+// -- contexts/code/be/error/log.yaml: a refusal is answered, never logged -------------------------------------------------
 
 /**
  * A `DomainError` is a declared refusal: the global errors filter maps it to its code and status and logs nothing, and the
@@ -256,7 +256,7 @@ export const noErrorWordingAsLogIdentity: RuleModule = {
 export const noDomainErrorLogged: RuleModule = {
   meta: {
     type: "problem",
-    docs: { description: "BE-ERROR-4: a `DomainError` is answered by the errors filter, never logged as a failure." },
+    docs: { description: "contexts/code/be/error/log.yaml: a `DomainError` is answered by the errors filter, never logged as a failure." },
     schema: [],
     messages: {
       logged:

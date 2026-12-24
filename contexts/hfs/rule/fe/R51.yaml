@@ -1,0 +1,11 @@
+ask: What does FE_HTTP_STATUS_COLLAPSE require?
+answer: A front end declares one `GraphQLResponse<T>` envelope, never collapses a failure into empty data, and turns an unauthenticated or forbidden answer into `refused` after one token refresh.
+data:
+  code: "FE_HTTP_STATUS_COLLAPSE"
+  failureCodes: ["FE_HTTP_STATUS_COLLAPSE", "FE_OUTCOME_KIND_UNHANDLED"]
+  enforcers:
+    - {kind: eslint-fe, id: client-maps-auth-to-refused}
+    - {kind: eslint-fe, id: no-failure-collapse}
+    - {kind: eslint-fe, id: outcome-kinds-exhaustive}
+    - {kind: eslint-fe, id: one-outcome-union}
+  covers: code/fe-http-status-collapse

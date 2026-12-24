@@ -1,0 +1,11 @@
+ask: "What marks the current step in the dots of a ScrollStage?"
+answer: "The dot of a ScrollStage's current step is the accent."
+data:
+  role: motion
+  measure:
+    kind: style
+    select: '[data-component="ScrollStage"] .starci-core-scroll-stage-dot[data-active="true"]'
+    metric: background-color
+    op: "="
+    value: { token: --accent }
+  owner: grammar/role/motion

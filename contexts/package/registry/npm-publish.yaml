@@ -1,0 +1,6 @@
+ask: When does a package reach npm?
+answer: CI publishes to npm once per release train, for prod only; it never gates an app's verification or a lane.
+rows:
+  - { when: a package has a name npm does not know, then: "the name is staged there once with an empty version nobody approves; CI then publishes the first real version" }
+  - { when: "an app's own publish to npm", then: only from a commit on remote main }
+held: ["harness/publish/workflows", "PUBLISH_NOT_ON_REMOTE_MAIN"]

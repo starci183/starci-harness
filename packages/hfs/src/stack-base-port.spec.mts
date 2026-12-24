@@ -282,9 +282,9 @@ test('the harness home of an app is the nearest ancestor that is a harness check
   const top = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-harness-home-'));
   t.after(() => fs.rmSync(top, { recursive: true, force: true }));
   const home = path.join(top, '.claude');
-  for (const dir of ['cli', 'ops', 'policy']) fs.mkdirSync(path.join(home, dir), { recursive: true });
-  fs.writeFileSync(path.join(home, 'ops', 'checks.yaml'), '');
-  fs.writeFileSync(path.join(home, 'policy', 'quality.yaml'), '');
+  fs.mkdirSync(path.join(home, 'cli'), { recursive: true });
+  fs.writeFileSync(path.join(home, 'cli', 'package.json'), '{}');
+  fs.writeFileSync(path.join(home, 'hfs.json'), '{ "kind": "runtime" }');
   fs.mkdirSync(path.join(top, 'apps', 'shop'), { recursive: true });
   assert.equal(harnessHomeOf(path.join(top, 'apps', 'shop')), home);
   assert.equal(harnessHomeOf(home), home);
@@ -307,7 +307,7 @@ test('the scaffold base: the name base when free, else the next free hundred sai
   assert.throws(() => scaffoldBase({ name, root: 'D:/apps/alpha', explicit: String(preferred + 50), found: found([holder]) }), (error: unknown) => {
     assert.ok(error instanceof ScaffoldError);
     assert.equal(error.code, 'HFS_SCAFFOLD_BASE_PORT_TAKEN');
-    assert.match(error.message, new RegExp(`^--base-port ${preferred + 50} \\(${preferred + 50}\\.\\.${preferred + 149}\\) overlaps neighbour .*each project owns its own hundred \\(PROJECT-STACKS-10\\); the next free base is \\d+: run starci app scaffold alpha --base-port \\d+`, 'u'));
+    assert.match(error.message, new RegExp(`^--base-port ${preferred + 50} \\(${preferred + 50}\\.\\.${preferred + 149}\\) overlaps neighbour .*each project owns its own hundred \\(contexts/project/dev-stack/project-hundreds.yaml\\); the next free base is \\d+: run starci app scaffold alpha --base-port \\d+`, 'u'));
     return true;
   });
   const elsewhere = preferred === 4800 ? 4700 : 4800;

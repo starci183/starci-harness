@@ -1,0 +1,15 @@
+ask: What does FE_CLIENT_BOUNDARY require?
+answer: Server first; `"use client"` only where allowed; a package's server-safe entry (`src/entries/<name>.ts`, `code/fe/folder/second-entry`) may re-export a `"use client"` module (a legal boundary, not entered) but only its components and types, and reaches no module, without crossing such a boundary, that calls a hook or `createContext` or re-exports a hook.
+data:
+
+  code: "FE_CLIENT_BOUNDARY"
+  failureCodes: ["FE_CLIENT_BOUNDARY", "FE_CLIENT_SERVER_IMPORT", "FE_CLIENT_REACHES_SERVER", "FE_ENTRY_REACHES_CLIENT", "FE_SERVER_ONLY_MARK", "FE_STORAGE_OUTSIDE_MODULES", "FE_DANGEROUS_HTML"]
+  enforcers:
+    - {kind: eslint-fe, id: use-client-only-at-boundary}
+    - {kind: eslint-fe, id: client-no-server-import}
+    - {kind: eslint-fe, id: server-module-marks-server-only}
+    - {kind: eslint-fe, id: web-storage-only-in-modules}
+    - {kind: eslint-fe, id: no-dangerous-html}
+    - {kind: eslint-fe, id: client-reaches-server}
+    - {kind: eslint-fe, id: server-safe-entry}
+  covers: code/fe-client-boundary

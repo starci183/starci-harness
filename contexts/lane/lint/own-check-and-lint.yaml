@@ -1,0 +1,4 @@
+ask: "May a project's own check leave a condition to the package lint?"
+answer: >-
+  Only for a file that a finished, blocking lint covered: the check reads `STARCI_PROJECT_PACKAGES_LINT_BLOCKING` and the list in
+  `STARCI_PROJECT_PACKAGES_LINT_FILES`. For any other file it judges for itself, and only an identical condition may be left out.

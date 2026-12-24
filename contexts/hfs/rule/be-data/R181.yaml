@@ -1,0 +1,8 @@
+ask: What does BE_SQL_RETURNING_SHAPE require?
+answer: A `sql` UPDATE or DELETE with RETURNING is wrapped as a CTE that SELECTs from the changed rows.
+data:
+  code: "BE_SQL_RETURNING_SHAPE"
+  failureCodes: ["BE_SQL_RETURNING_SHAPE"]
+  enforcers:
+    - {kind: eslint-be, id: sql-returning}
+  covers: code/be-sql-returning-shape

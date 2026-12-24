@@ -1,5 +1,5 @@
-// PROJECT-MONITORING-2 (stack/monitoring.mts): a service named in `monitoring.logPush` pushes its own lines to the shared Loki (the Winston
-// adapter of platform/logging, BE-LOGGING-1). It gets LOKI_URL and its labels, joins the monitoring network, and the collector no longer keeps
+// contexts/machine/monitoring/log-push.yaml (stack/monitoring.mts): a service named in `monitoring.logPush` pushes its own lines to the shared Loki (the Winston
+// adapter of platform/logging, contexts/code/be/logging/loki.yaml). It gets LOKI_URL and its labels, joins the monitoring network, and the collector no longer keeps
 // its stdout, so each line reaches Loki once; every other service keeps the collector label while `logs` is on.
 import test from 'node:test';
 import assert from 'node:assert/strict';

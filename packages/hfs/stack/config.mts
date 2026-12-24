@@ -74,7 +74,7 @@ export interface IngressConfig {
 
 /** The normalised `deploy` block of one environment (stack-deploy-config.mts). */
 export interface DeployBlock {
-  /** deploy.kind: swarm (default) or k3s (contexts/project/edition.md "Deploy targets"). */
+  /** deploy.kind: swarm (default) or k3s (contexts/release/target/choose.yaml). */
   kind: 'swarm' | 'k3s';
   /** deploy.k3s: present exactly when kind is k3s. */
   k3s?: K3sConfig | undefined;
@@ -102,9 +102,9 @@ export interface DeployBlock {
   notify: NotifyBlock | null;
   ingress: IngressConfig | null;
   registry: RegistryBlock;
-  /** deploy.renamedFrom (PROJECT-STACKS-18): the old stack, its releases base and the volume map new -> old; absent unless declared. */
+  /** deploy.renamedFrom (contexts/project/data/rename-declaration.yaml): the old stack, its releases base and the volume map new -> old; absent unless declared. */
   renamedFrom?: RenamedFrom | undefined;
-  /** deploy.dbUpgrade (PROJECT-STACKS-19): the new database volume and the old one it is restored from; absent unless declared. */
+  /** deploy.dbUpgrade (contexts/project/data/postgres-volumes.yaml): the new database volume and the old one it is restored from; absent unless declared. */
   dbUpgrade?: DbUpgrade | undefined;
 }
 

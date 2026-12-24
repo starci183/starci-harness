@@ -1,0 +1,20 @@
+ask: What does an object store declaration look like in a dev unit?
+data:
+  lang: yaml
+  code: |
+    local:
+      ports: {api: 4301, storage: 4393, storage-console: 4394}
+      services:
+        - {name: storage, wait: tcp, port: storage, kind: object-store, console: storage-console}
+      tunnel:
+        name: shop-dev
+        routes:
+          - {name: storage, host: shop-local-files.example.org, port: storage}
+      processes:
+        - name: api
+          argv: [node, dist/main.js]
+          port: api
+          env:
+            STORAGE_ENDPOINT: "http://127.0.0.1:${port.storage}"
+            STORAGE_PUBLIC_URL: "https://shop-local-files.example.org"
+see: [project/ingress/object-store-route]

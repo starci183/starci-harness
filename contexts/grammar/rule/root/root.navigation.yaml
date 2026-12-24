@@ -1,0 +1,5 @@
+ask: What makes an `href` of the Grammar navigate inside the app?
+answer: >-
+  The root takes `navigate` and `useHref` of the app's router once and mounts the vendor's `RouterProvider`. Every `href` of a component then navigates without a reload, and the
+  app mounts no router provider of its own.
+held: [review]

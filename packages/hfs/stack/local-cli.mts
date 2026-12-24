@@ -1,4 +1,4 @@
-// local-cli.mts - the dev actions of `starci app stack` (PROJECT-STACKS-6): doctor, up, down and logs, and prepare, status and verify when the
+// local-cli.mts - the dev actions of `starci app stack` (contexts/project/dev-stack/dev-verbs.yaml): doctor, up, down and logs, and prepare, status and verify when the
 // named environment runs docker-compose. Each takes only its own flags; effects (up, down, prepare) are dry runs until --execute.
 //   starci app stack doctor  --env <env>
 //   starci app stack prepare --env <env> [--execute]
@@ -8,7 +8,7 @@
 //   starci app stack logs    --env <env> --service <name> [--lines <n>]
 //   starci app stack verify  --env <env>
 //   starci app stack down    --env <env> [--execute]
-//   starci app stack db-upgrade --env <env> [--old-image <ref>] [--execute]   (PROJECT-STACKS-19, local-db-upgrade.mts)
+//   starci app stack db-upgrade --env <env> [--old-image <ref>] [--execute]   (contexts/project/data/postgres-major.yaml, local-db-upgrade.mts)
 import { loadLocalConfig, isLocalEnvironment } from './local-config.mjs';
 import type { LocalConfig } from './local-config.mjs';
 import type { StackContext } from './context.mjs';

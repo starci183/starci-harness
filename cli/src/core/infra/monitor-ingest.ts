@@ -5,8 +5,8 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 
 /**
- * The ingest of the shared monitor (contexts/project/monitoring.md "Ingest from customer installs"): the installs of a registered app
- * (ops/vps/monitor/ingest.yaml) push their own metrics (Prometheus remote write) and logs (Loki push) to one public name, and every series and
+ * The ingest of the shared monitor (contexts/machine/monitoring/ingest.yaml): the installs of a registered app
+ * (infra/vps/monitor/ingest.yaml) push their own metrics (Prometheus remote write) and logs (Loki push) to one public name, and every series and
  * stream they push is stored under the instance id the app's own verify URL answered for the push's Bearer token, never a value the client sent.
  *
  * Three components of the monitoring stack (components.yaml), each its own toggle:
@@ -28,7 +28,7 @@ import { Refusal } from "../../shared/errors.js"
 /** The shape of an instance id: what the gateway accepts from a verify answer, and what a tenant `<app>.<id>` can carry unambiguously. */
 export const INSTANCE_ID = /^[A-Za-z0-9_-]{1,64}$/
 
-/** The port the gateway listens on (the host file's edge forwards the app's name to `<stack>_ingest:8080`). */
+/** The port the gateway listens on (the server's edge forwards the app's name to `<stack>_ingest:8080`). */
 export const INGEST_PORT = 8080
 /** The port of ingest-metrics (vmagent) and of ingest-logs' Loki push listener (Alloy loki.source.api). */
 export const INGEST_METRICS_PORT = 8429
@@ -63,21 +63,21 @@ const fileSchema = z.strictObject({ schema: z.literal("starci/monitor-ingest"), 
 /** One registered app of the ingest. */
 export type IngestApp = z.infer<typeof appSchema> & { readonly id: string }
 
-/** Reads and checks ops/vps/monitor/ingest.yaml (beside components.yaml): every app, a host and a label used once. */
+/** Reads and checks infra/vps/monitor/ingest.yaml (beside components.yaml): every app, a host and a label used once. */
 export const loadIngestApps = (dir: string): IngestApp[] => {
     const file = join(dir, "ingest.yaml")
-    if (!existsSync(file)) throw new Refusal("OPS_INVALID", `the ingest runs but ${file} registers no app`)
+    if (!existsSync(file)) throw new Refusal("INFRA_INVALID", `the ingest runs but ${file} registers no app`)
     const parsed = fileSchema.safeParse(parse(readFileSync(file, "utf8")))
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     const apps = Object.entries(parsed.data.apps).map(([id, app]) => ({ ...app, id }))
     for (const key of ["host", "label"] as const) {
         const seen = new Set<string>()
         for (const app of apps) {
-            if (seen.has(app[key])) throw new Refusal("OPS_INVALID", `${file}: two apps share the ${key} ${app[key]}; each app has its own`)
+            if (seen.has(app[key])) throw new Refusal("INFRA_INVALID", `${file}: two apps share the ${key} ${app[key]}; each app has its own`)
             seen.add(app[key])
         }
     }
-    if (apps.length === 0) throw new Refusal("OPS_INVALID", `${file} registers no app`)
+    if (apps.length === 0) throw new Refusal("INFRA_INVALID", `${file} registers no app`)
     return apps
 }
 
@@ -96,7 +96,7 @@ export interface IngestRender {
 /** The gateway's nginx.conf: one server per app on its host, a 404 for any other name, the verify subrequests cached. */
 export const gatewayConfig = (apps: readonly IngestApp[], stack: string, pipelines: { readonly metrics: boolean; readonly logs: boolean }): string => {
     const lines = [
-        "# Written by `starci vps monitor up` (cli/src/core/infra/monitor-ingest.ts) from ops/vps/monitor/ingest.yaml: the ingest gateway.",
+        "# Written by `starci vps up`: the ingest gateway.",
         "worker_processes 1;",
         "pid /tmp/nginx.pid;",
         "events { worker_connections 1024; }",
@@ -205,7 +205,7 @@ export const gatewayConfig = (apps: readonly IngestApp[], stack: string, pipelin
 /** The logs pipeline: the gateway's Loki pushes, one pipeline per app (its tenant made its label, its lines capped and scrubbed), to Loki. */
 export const logsPipeline = (apps: readonly IngestApp[], stack: string): string => {
     const lines = [
-        "// Written by `starci vps monitor up` (cli/src/core/infra/monitor-ingest.ts) from ops/vps/monitor/ingest.yaml: the logs of the",
+        "// Written by `starci vps up`: the logs of the",
         "// installs, pushed through the ingest gateway with X-Scope-OrgID <app>.<instance>, one pipeline per app, to the stack's Loki.",
         'loki.source.api "ingest" {',
         "  http {",

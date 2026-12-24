@@ -2,9 +2,11 @@
 
 import { withRegionInert } from "../../regionScope.js"
 import { Pagination as HeroPagination } from "@heroui/react"
+import { inlineGlyph } from "../../leaf/Icon/inline.js"
 import type { ReactNode } from "react"
 import { usePaneHost } from "../../paneContext.js"
 import type { NoChildren } from "../../tier.js"
+import { paginationTokens } from "./tokens.js"
 
 export type PaginationToken = number | "start-ellipsis" | "end-ellipsis"
 
@@ -25,23 +27,6 @@ export type PaginationProps = NoChildren & {
     readonly summary?: ReactNode
 }
 
-const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, index) => from + index)
-
-/** The page tokens drawn for one position: first, last, the current window and collapsed gaps. */
-export const paginationTokens = (page: number, pageCount: number, siblingCount = 1): ReadonlyArray<PaginationToken> => {
-    const count = Math.max(0, Math.floor(pageCount))
-    const current = Math.min(Math.max(1, Math.floor(page)), Math.max(1, count))
-    if (count <= siblingCount * 2 + 5) return range(1, count)
-    const left = Math.max(current - siblingCount, 1)
-    const right = Math.min(current + siblingCount, count)
-    const showStart = left > 2
-    const showEnd = right < count - 1
-    const edge = 3 + siblingCount * 2
-    if (!showStart && showEnd) return [...range(1, edge), "end-ellipsis", count]
-    if (showStart && !showEnd) return [1, "start-ellipsis", ...range(count - edge + 1, count)]
-    return [1, "start-ellipsis", ...range(left, right), "end-ellipsis", count]
-}
-
 /*
  * Consumer hooks: `starci-core-pagination-summary` names a HeroUI part whose vendor paint Common
  * leaves as it is. No shipped sheet paints it; the Grammar name lets a consumer or family select
@@ -54,7 +39,6 @@ export const paginationTokens = (page: number, pageCount: number, siblingCount =
  * The current page carries `aria-current="page"`. Below 30rem the previous/next labels and the
  * non-adjacent page numbers leave the paint (the first, last and current page stay), so the strip
  * fits a 360px viewport without horizontal scroll.
- * Contract: list FOCUS-2 (tab order = page order), steps A11Y-2 FOCUS-1, pages FOCUS-1 STATE-1.
  */
 const PaginationInner = ({
     label,
@@ -79,16 +63,15 @@ const PaginationInner = ({
             {...(inTableFooter ? { "data-grammar-in-table-footer": "true" } : {})}
         >
             {summary === undefined ? null : <HeroPagination.Summary className="starci-core-pagination-summary" data-grammar-pagination-summary="true">{summary}</HeroPagination.Summary>}
-            <HeroPagination.Content className="starci-core-pagination-list" data-contract="FOCUS-2">
+            <HeroPagination.Content className="starci-core-pagination-list">
                 <HeroPagination.Item className="starci-core-pagination-item" data-grammar-pagination-step="previous">
                     <HeroPagination.Previous
                         aria-label={previousLabel}
                         className="starci-core-pagination-step"
-                        data-contract="A11Y-2 FOCUS-1"
                         isDisabled={page <= 1}
                         onPress={() => onPageChange(page - 1)}
                     >
-                        <HeroPagination.PreviousIcon />
+                        <HeroPagination.PreviousIcon>{inlineGlyph("chevron-start")}</HeroPagination.PreviousIcon>
                         <span aria-hidden="true" className="starci-core-pagination-step-label">{previousLabel}</span>
                     </HeroPagination.Previous>
                 </HeroPagination.Item>
@@ -102,7 +85,6 @@ const PaginationInner = ({
                         <HeroPagination.Link
                             aria-label={pageLabel(token)}
                             className="starci-core-pagination-page"
-                            data-contract="FOCUS-1 STATE-1"
                             data-grammar-current={token === page ? "true" : "false"}
                             isActive={token === page}
                             onPress={() => { if (token !== page) onPageChange(token) }}
@@ -119,12 +101,11 @@ const PaginationInner = ({
                     <HeroPagination.Next
                         aria-label={nextLabel}
                         className="starci-core-pagination-step"
-                        data-contract="A11Y-2 FOCUS-1"
                         isDisabled={page >= last}
                         onPress={() => onPageChange(page + 1)}
                     >
                         <span aria-hidden="true" className="starci-core-pagination-step-label">{nextLabel}</span>
-                        <HeroPagination.NextIcon />
+                        <HeroPagination.NextIcon>{inlineGlyph("chevron-end")}</HeroPagination.NextIcon>
                     </HeroPagination.Next>
                 </HeroPagination.Item>
             </HeroPagination.Content>
@@ -138,6 +119,5 @@ const PaginationInner = ({
  * The current page carries `aria-current="page"`. Below 30rem the previous/next labels and the
  * non-adjacent page numbers leave the paint (the first, last and current page stay), so the strip
  * fits a 360px viewport without horizontal scroll.
- * Contract: list FOCUS-2 (tab order = page order), steps A11Y-2 FOCUS-1, pages FOCUS-1 STATE-1.
  */
 export const Pagination = withRegionInert(PaginationInner)

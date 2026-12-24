@@ -1,0 +1,5 @@
+ask: How does a rebuild avoid overwriting the running output?
+answer: >-
+  Build and start get `STARCI_SERVE_SLOT` (`a` or `b`, recorded per process) and each build takes the slot the running copy does not use; a build
+  that would overwrite it builds elsewhere (a Next web sets `distDir: .next/serve-${STARCI_SERVE_SLOT}`).
+held: [review]

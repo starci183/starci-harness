@@ -1,0 +1,6 @@
+ask: "How do many ready lanes land together?"
+answer: >-
+  As one merge commit a lane on one branch, with one version bump for each changed package and one gate; a red batch is halved until the failing
+  lanes stand alone. The lanes may come without a gate of their own, and the batch's is then the only one. It is off until
+  `devSync.laneBatch.enabled` of the machine's settings is true.
+held: ["`cli/src/core/lane/batch.ts`"]

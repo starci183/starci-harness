@@ -1,5 +1,5 @@
 /**
- * The proof that `crossFileInputs` is complete (contexts/project/check-cache.md, ESLint, kind 3).
+ * The proof that `crossFileInputs` is complete (contexts/lane/cache/edit-reach.yaml).
  *
  * Two halves. Static: every source file of this canon that reads the disk is named by a declaration or accounted for below. Dynamic:
  * `fixtures/fs-audit.ts`, preloaded into every spec process of this package, records the `node:fs` reads of each rule under every fixture

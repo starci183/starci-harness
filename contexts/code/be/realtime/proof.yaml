@@ -1,0 +1,6 @@
+ask: What proves a realtime channel?
+answer: "Integration specs titled `realtime/<scenario>: ...` for each scenario of `ruleParams.be.patternScenarios`, with a real event-stream or socket
+  client that carries the token of the principal: a push arrives, a foreign topic stays silent, a disconnect releases the subscription, a push crosses
+  replicas, a reconnect resumes. The spec of the door covers its wiring with a double of the hub."
+why: The door has no logic; the risk is delivery, isolation and leaks on a real connection.
+held: [ "proof-lane: R155" ]

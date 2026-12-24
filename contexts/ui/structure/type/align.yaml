@@ -1,0 +1,6 @@
+ask: How is text aligned?
+rows:
+- {when: a column of numbers that is compared down, then: at the end}
+- {when: one short line in a symmetric region, then: centred}
+- {when: anything else, then: 'at the start, never justified'}
+held: [review]

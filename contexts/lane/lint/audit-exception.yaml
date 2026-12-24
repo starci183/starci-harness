@@ -1,0 +1,7 @@
+ask: "May a known vulnerability stay in production dependencies for a while?"
+answer: >-
+  Only with an exception the owner approved, in `.starcistacks/security/audit-exceptions.yaml`, for at most 14 days and only while no fix of that
+  package exists. An agent never adds, renews or lengthens one: it upgrades the dependency, or reports the finding and asks.
+held: ["the audit of the production dependencies: AUDIT_HIGH, AUDIT_EXCEPTION_EXPIRED, AUDIT_EXCEPTION_TOO_LONG, AUDIT_EXCEPTION_FIX_AVAILABLE, AUDIT_EXCEPTION_UNUSED"]
+paths: [<app>/.starcistacks/security/audit-exceptions.yaml]
+see: [lane/lint/audit-exception-fields, lane/lint/audit-fix]

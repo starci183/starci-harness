@@ -1,4 +1,4 @@
-// gallery-explain.mts - the reader of a gallery page's explanation (R395, contexts/project/gallery.md PROJECT-GALLERY-2): `gallery/pages/<area>/<page>/explain.md` has a
+// gallery-explain.mts - the reader of a gallery page's explanation (R395, contexts/media/gallery/explain-regions.yaml): `gallery/pages/<area>/<page>/explain.md` has a
 // front matter (`title`, `route`, `area`) and one `## <region name>` per visible region of the page, each with the lines `Vì sao:`, `Luật:` and `Grammar:`.
 // Pure functions; nothing here touches the disk. The managed gallery app reads the same file with `templates/app/gallery/gallery/src/explain.js`, which holds this logic
 // in plain JavaScript (the browser cannot import this module); `src/app-gallery.spec.mts` runs both over the same texts and requires equal answers.
@@ -16,7 +16,7 @@ export const FRONT_MATTER_KEYS = ['title', 'route', 'area'] as const;
 /** A value that starts with one of the owner's two verdict words says the region cannot be explained (`CHƯA RÕ`, not yet clear) or is wrong (`SAI`): a bug, never an explanation. */
 export const UNCLEAR_VALUE = /^(?:CHƯA RÕ|SAI)(?![\p{L}\p{N}])/u;
 
-/** The heading of the final critique's record (PROJECT-GALLERY-7 item 3): the options the critic weighed. It is not a region of the screen, so the readers skip it. */
+/** The heading of the final critique's record (contexts/media/ui-change/review.yaml): the options the critic weighed. It is not a region of the screen, so the readers skip it. */
 export const OPTIONS_HEADING = /^Phương án đã cân nhắc$/iu;
 
 /** True when `markdown` holds the section `## Phương án đã cân nhắc` with at least one non-empty line under it. */

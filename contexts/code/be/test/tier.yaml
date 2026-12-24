@@ -1,0 +1,12 @@
+ask: How does an app say which coverage tier a module is in?
+answer: The one `sides.be.coverageTiers` of `hfs.json` gives it, as `<layer>/<module>` with a `*` allowed in the name, or `packages/<name>`; a module
+  not named is in B. When two entries fit, the one without `*` wins, then the longer pattern, then the stricter tier.
+data:
+  lang: json
+  code: |
+    "coverageTiers": {
+      "A": ["domain/billing", "domain/identity", "platform/outbox"],
+      "C": ["integrations/*", "platform/*"]
+    }
+held: [ "coverage-below: R273" ]
+see: [ code/be/test/coverage, code/be/test/module-tier ]

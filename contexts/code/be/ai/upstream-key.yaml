@@ -1,0 +1,8 @@
+ask: Who holds the keys of the providers?
+answer: "Only `integrations/ai-gateway`: its `ai-gateway.config.ts` reads them as `Secret` and declares the pool with `poolFromEnv`. Their variables
+  (`PROVIDER_KEY_VARIABLES` of `@starci/eslint-canon-be`) are named in no other file, spec or runtime."
+rows:
+  - when: more headroom is wanted
+    then: "keys of separate accounts or providers, or with caps of their own: keys of one account share its credits and limits"
+held: [ "provider-key-custody: R326" ]
+see: [ code/be/config/secret, code/be/config/default ]

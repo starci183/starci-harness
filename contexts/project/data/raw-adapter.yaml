@@ -1,0 +1,5 @@
+ask: How is authored content kept in a standard?
+answer: >-
+  In `raw/` (people write Markdown, YAML, images, any layout) converted by `adapter/` into the usual `manifest.json`, `data/`, `blobs/`, `index/`,
+  which the git driver writes and no one edits by hand. The bring-up sees no difference. `data/` stays the record shards only.
+held: [R434]

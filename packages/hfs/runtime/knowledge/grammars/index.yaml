@@ -14,7 +14,7 @@ provenance:
     Component names, tokens and gap tables describe the reference family at observation time.
     Verify actual package identity/version, exported types, CSS and renderer source in the selected
     repository before using snapshot APIs or gaps. Record current source references in the selected
-    .starciwork node; an old source census is not current UAT evidence. The current public consumer
+    product Work record; an old source census is not current UAT evidence. The current public consumer
     entry observed for FE work is @starci/grammar/common — confirm installed exports before import.
     The `common` entry is a DNA snapshot of that semantic entry and nothing more: it declares no palette,
     no family boundary and no composition playbook, because the entry itself ships none of them.
@@ -36,7 +36,7 @@ guidance:
       Common semantics, renderer anatomy, state and accessibility remain owned by knowledge/ui.
       A family owns its scoped visual realization and promoted idioms; the product owns its facts,
       content, routes and approved composition.
-      Apply FE-RULE-OWNERSHIP in knowledge/patterns/fe/index.yaml when placing requirements and checks.
+      Apply contexts/code/fe/ownership/placement.yaml when placing requirements and checks.
     rationale: |
       Keeps universal UI law separate from family-scoped DNA and product composition.
 topics:
@@ -85,8 +85,8 @@ families:
     scope: |
       DNA snapshot only. This catalog carries no Common-side family boundary, idiom set or composition
       playbook: `@starci/grammar/common` is the semantic/props entry every visual family is defined over
-      (`defineGrammarFamily`), not a family that ships a palette, so `authority`, `reusableStyle`,
-      `productComposition` and `index` have nothing to name here. Universal semantics, renderer anatomy,
+      (`defineGrammarFamily`), not a family that ships a palette, so `authority`, `reusableStyle`
+      and `index` have nothing to name here. Universal semantics, renderer anatomy,
       state and accessibility remain owned by knowledge/ui.
   - id: core
     title: core
@@ -99,13 +99,12 @@ families:
       styleEntry: '@starci/grammar/core/styles.css'
       themeEntries: ['@starci/grammar/core/theme.css']
     lint:
-      package: '@starci/eslint-grammar-core'
-      factory: coreGrammarConfig
+      package: '@starci/eslint-grammar'
+      factory: grammarConfig
       prefix: starci-grammar
     authority: core/family.yaml
     packageSnapshot: core/DNA.yaml
     reusableStyle: core/idioms.yaml
-    productComposition: core/playbook.yaml
     index: core/index.yaml
   - id: offset-pop
     title: offset-pop
@@ -118,11 +117,10 @@ families:
       styleEntry: '@starci/grammar/offset-pop/styles.css'
       themeEntries: ['@starci/grammar/offset-pop/theme.css']
     lint:
-      package: '@starci/eslint-grammar-offset-pop'
-      factory: offsetPopGrammarConfig
+      package: '@starci/eslint-grammar'
+      factory: grammarConfig
       prefix: starci-grammar
     authority: offset-pop/family.yaml
     packageSnapshot: offset-pop/DNA.yaml
     reusableStyle: offset-pop/idioms.yaml
-    productComposition: offset-pop/playbook.yaml
     index: offset-pop/index.yaml

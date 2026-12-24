@@ -88,11 +88,11 @@ test("R83: no property injection, no injected DataSource or QueryRunner outside 
               { filename: SERVICE, code: `${TYPEORM}class Clock { now(): number { return 1 } }\nclass S { constructor(private readonly clock: Clock) {} }` },
               // a manager written as a type is the handler's and service's business, not a connection
               { filename: SERVICE, code: `${TYPEORM}export const run = (manager: EntityManager): Promise<unknown> => manager.query("select 1")` },
-              // a migration receives a QueryRunner by contract, as a class and in a migration file
-              { filename: SERVICE, code: `import { MigrationInterface, QueryRunner } from "typeorm"\nexport class CreateOrders implements MigrationInterface {\n up(runner: QueryRunner): Promise<void> { return runner.query("select 1").then(() => undefined) }\n down(runner: QueryRunner): Promise<void> { return runner.query("select 1").then(() => undefined) } }` },
-              { filename: at("src/modules/domain/order/persistence/migrations/1730000000000-create-orders.ts"), code: `${TYPEORM}export const up = (runner: QueryRunner) => runner.query("select 1")` },
           ],
           invalid: [
+              // a TypeORM migration class is no exception, in a service or in persistence/migrations/: the schema changes by SQL files
+              { filename: SERVICE, code: `import { MigrationInterface, QueryRunner } from "typeorm"\nexport class CreateOrders implements MigrationInterface {\n up(runner: QueryRunner): Promise<void> { return runner.query("select 1").then(() => undefined) }\n down(runner: QueryRunner): Promise<void> { return runner.query("select 1").then(() => undefined) } }`, errors: [{ messageId: "exposed" }, { messageId: "exposed" }] },
+              { filename: at("src/modules/domain/order/persistence/migrations/1730000000000-create-orders.ts"), code: `${TYPEORM}export const up = (runner: QueryRunner) => runner.query("select 1")`, errors: [{ messageId: "exposed" }] },
               { filename: HANDLER, code: `${TYPEORM}class S { @InjectEntityManagerOf("core") private readonly entityManager: EntityManager }`, errors: [{ messageId: "property" }] },
               { filename: HANDLER, code: `${TYPEORM}class S { private readonly dataSource!: DataSource }`, errors: [{ messageId: "property" }] },
               { filename: HANDLER, code: constructorOf("private readonly dataSource: DataSource"), errors: [{ messageId: "infra" }] },
@@ -154,7 +154,7 @@ test("R83: persistence never arrives as a repository", () => {
   })
 })
 
-test("DATA-3: an entity names its table", () => {
+test("contexts/code/be/persistence/entity.yaml: an entity names its table", () => {
   assert.doesNotThrow(() => {
       tester.run("require-entity-table-name", requireEntityTableName, {
           valid: [
@@ -206,7 +206,7 @@ test("R83: everything inside a transaction receives the transactional manager", 
   })
 })
 
-test("DATA-5: a relation carries no eager: true", () => {
+test("contexts/code/be/persistence/entity.yaml: a relation carries no eager: true", () => {
   assert.doesNotThrow(() => {
       tester.run("no-eager-relation", noEagerRelation, {
           valid: [

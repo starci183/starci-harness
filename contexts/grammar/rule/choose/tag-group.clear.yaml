@@ -1,0 +1,2 @@
+ask: Where does "Clear all" stand in a row of active filters?
+answer: After the last chip, as a text action. It wraps under the chips when the row is full and leaves with the last chip.

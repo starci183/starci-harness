@@ -1,0 +1,9 @@
+ask: Which schemas may every database use?
+rows:
+  - { when: "`auth`, `storage`, `extensions`", then: "yes: the bootstrap makes them for all, owned by `starci_shared`" }
+  - { when: "`pg_catalog`, `information_schema`", then: yes }
+  - { when: one listed in `db.sharedSchemas` of `hfs.json`, then: "yes; `db/bootstrap.sql` makes it, never a migration" }
+  - { when: "`private`, or any schema a migration of a module makes", then: "no, it is that module's" }
+  - { when: a name without a schema, then: it lands in the schema of the connection }
+held: [ "db-cross-schema: R459" ]
+see: [ code/be/database/bootstrap ]

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 
-/** The width (px) under which a graph is laid out top-down so it fits a phone's width (the routing law, rule 4): the Grammar's 30rem phone step. */
+/** The width (px) under which a graph is laid out top-down so it fits a phone width (contexts/grammar/rule/ext/graph.phone): the Grammar's 30rem phone step. */
 export const PHONE_LAYOUT_WIDTH = 480
 
 const QUERY = `(max-width: ${String(PHONE_LAYOUT_WIDTH - 0.02)}px)`

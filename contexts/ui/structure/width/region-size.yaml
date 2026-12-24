@@ -1,0 +1,13 @@
+ask: What decides the width and the height of a region?
+answer: Fluid before fitted, fitted before capped, never fixed.
+rows:
+- {row: measure-1, when: a routed page, then: 'the measure of the page container (default, reading, full); it never caps a region'}
+- {row: measure-2, when: a region that fills, then: the width of its host}
+- {row: measure-3, when: a box that follows its content, then: 'its content, with a cap at the full width'}
+- row: measure-4
+  when: prose, a form, a sign-in panel, a region with one task
+  then: one step of the width scale, centred, never left in a wide column
+- {row: measure-5, when: a region that may be empty, then: 'a floor that is the same empty and full, and still grows'}
+- {row: measure-6, when: its host has a definite height, then: it fills that}
+- {row: measure-7, when: it must not grow past a height, then: a cap together with a scroll owner; alone it cuts silently}
+held: [review]

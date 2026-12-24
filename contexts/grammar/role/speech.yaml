@@ -1,0 +1,12 @@
+ask: "What belongs to Speech in every family?"
+data:
+  title: Speech
+  renderers: [ SpeechBubble, SpeakerTag, Narration, ReplyTray ]
+  variants:
+    voice: { chosenBy: "app, by `grammar/offset-pop/part/speech.voice`" }
+    side: { chosenBy: "app: whose words they are" }
+    mode of the tray: { chosenBy: "app, by `speech.choose.tray`" }
+  states: [ ready, wrong, loading ]
+  grammarMayChange: [ offset-pop only ]
+held: [ starci-grammar/tier-props ]
+see: [grammar/offset-pop/part]

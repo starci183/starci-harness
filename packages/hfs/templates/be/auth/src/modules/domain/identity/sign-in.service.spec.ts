@@ -1,4 +1,4 @@
-// Managed by starci app sync (slot be.identity.sign-in); do not edit: run "npx starci app sync --execute".
+// Managed by @starci/hfs (slot be.identity.sign-in): starci app check compares this file with its template.
 import "reflect-metadata"
 import { Test } from "@nestjs/testing"
 import { mock } from "@starci/jest-preset"

@@ -1,0 +1,7 @@
+ask: How does the ingest check a push?
+answer: >-
+  It asks the app's verify URL (`auth_request`) with the push's `Authorization`, `X-Ingest-Signal: metrics|logs` and `X-Original-URI`, caching per
+  token and signal (200 for 60s, 401/403 for 10s). Another verify answer falls back on the token's last one, kept 10 minutes unused. Rate and body
+  size are capped per token and signal; the client's `Authorization`, `X-Scope-OrgID` and query string never pass.
+why: One signal of an instance may be refused and the other kept.
+held: ['cli/src/core/infra/monitor-ingest.ts']

@@ -1,6 +1,6 @@
 # {{project}} brand
 
-The sheet every design and image brief of {{project}} reads first (contexts/project/brand.md PROJECT-BRAND-1, 3). It is the app's own: edit it.
+The sheet every design and image brief of {{project}} reads first (contexts/media/brand/sheet.yaml, read-first.yaml). It is the app's own: edit it.
 Replace each `TODO(brand)`. Name a colour by its token, never by a value.
 
 ## Name
@@ -18,10 +18,11 @@ The tokens are the app's own, in its theme file (TODO(brand): the path, for exam
 | brand, soft | TODO(brand) | the soft tint and its foreground, for a surface held by the brand |
 | neutral | TODO(brand) | the grey and the cream an illustration may add to the brand colour |
 
-The owner's direction for these tokens is the Work record `.starciwork/brand/index.yaml`; this table points at it and copies nothing from it.
+The owner decides them; a ruling that changes one is written here, in this file, and nowhere else.
 
 ## Voice and tone
 
 - Voice: TODO(brand) (who speaks, to whom; one line)
 - Tone: TODO(brand) (three adjectives, and what the product never sounds like)
+- The reader is addressed as: TODO(brand) (one form for the whole app, in each language of the copy)
 - Language of the copy: TODO(brand)

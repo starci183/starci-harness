@@ -4,7 +4,7 @@
 // edge holds the declared port, the web itself listens on a free backend port, and the edge forwards to it only once its page probe passed (the
 // page answers 200, every stylesheet it links answers 200 and, in an app on Grammar, holds Grammar's `.starci-core-icon` rule). Until then the
 // tunnel gets a page saying the app is updating that reloads itself, never a page with no Grammar CSS. The edge is started once and outlives
-// every restart and `dev sync` (it is no recorded process of the stack, and it runs a copy of its script from the state folder, so no install
+// every restart and `lane pull` (it is no recorded process of the stack, and it runs a copy of its script from the state folder, so no install
 // touches it); `stack down` ends it.
 //
 // One tree per process. Before a process starts, every earlier tree of the same command started from the same checkout is ended by its root

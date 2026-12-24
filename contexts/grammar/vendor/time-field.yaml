@@ -1,0 +1,9 @@
+ask: What does the Grammar keep and change of HeroUI's TimeField?
+data:
+  component: TimeField
+  keep:
+    - 'the segments'
+    - 'the field frame'
+  mayChange:
+    - 'fill, border'
+  wrappers: [ { file: core/leaf/TimeField/index.tsx, wraps: [ TimeField ] } ]

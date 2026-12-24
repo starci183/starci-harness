@@ -1,0 +1,7 @@
+ask: "Which gates go off together?"
+rows:
+  - { when: "`test` is off", then: "`coverage`, `codecov` and `sonar` too: they read its coverage" }
+  - { when: "`coverage` is off", then: "`codecov` too" }
+  - { when: "`lint` is off", then: "`sonar` too: the scan imports its report" }
+  - { when: "`checks` is off", then: the project's own checks and those of its nivoos packages stop with it }
+held: ["HFS_GATE_DECLARATION_INVALID: a reader left on"]

@@ -8,6 +8,7 @@ import { SurfaceNesting } from "../../surfaceContext.js"
 import { overlayOpenProps, resolveTriggerlessOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import type { OverlayFooter } from "../Dialog/index.js"
+import { Stand } from "../../standingContext.js"
 
 /** Edge the sheet slides from. `bottom` is the mobile bottom sheet. */
 export type DrawerPlacement = "left" | "right" | "top" | "bottom"
@@ -54,7 +55,6 @@ export type DrawerProps = OverlayOpenState & {
  * Same modal rules as `Dialog` (focus trap and return, Escape/outside dismiss, scroll lock, inert
  * page, scoped portal). Placement is echoed on `data-placement` so anatomy and families can shape the
  * sheet edge; the slide motion is removed under reduced motion.
- * Contract: surface FOCUS-3 LAYOUT-4 BOUNDARY-6 (as `Dialog`); sliding content MOTION-2.
  */
 export const Drawer = ({
     title,
@@ -91,21 +91,20 @@ export const Drawer = ({
             className="starci-core-overlay-backdrop starci-core-drawer-backdrop"
             {...resolveTriggerlessOpenProps(trigger, openState)}
         >
-            <HeroDrawer.Content placement={placement} data-contract="MOTION-2" data-grammar-drawer-width={width} className="starci-core-drawer-content">
+            <HeroDrawer.Content placement={placement} data-grammar-drawer-width={width} className="starci-core-drawer-content">
                 <HeroDrawer.Dialog
                     data-tier="frame"
                     data-component="Drawer"
                     data-placement={placement}
                     data-grammar-overlay-surface="drawer"
                     data-grammar-nesting="surface"
-                    data-contract="FOCUS-3 LAYOUT-4 BOUNDARY-6"
                     {...(description === undefined ? {} : { "aria-describedby": descriptionId })}
                     {...(chatCount > 0 ? { "data-grammar-drawer-chat": "" } : {})}
                     className="starci-core-drawer"
                 >
                     {({ close }) => (
                         <>
-                        <LoadingScope isLoading={false}><SurfaceNesting host="overlay">
+                        <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand {...(chatCount > 0 ? {} : { isOnHost: true, isInOverlay: true })} isRaised>
                             {hasHandle ? <HeroDrawer.Handle data-grammar-drawer-handle="true" className="starci-core-drawer-handle" /> : null}
                             <HeroDrawer.Header className="starci-core-overlay-header">
                                 {leading === undefined ? null : <span className="starci-core-overlay-leading" data-grammar-overlay-leading="true">{leading}</span>}
@@ -125,7 +124,7 @@ export const Drawer = ({
                                     {typeof footer === "function" ? footer(close) : footer}
                                 </HeroDrawer.Footer>
                             )}
-                        </SurfaceNesting></LoadingScope>
+                        </Stand></SurfaceNesting></LoadingScope>
                         </>
                     )}
                 </HeroDrawer.Dialog>

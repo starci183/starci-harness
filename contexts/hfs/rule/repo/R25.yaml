@@ -1,0 +1,9 @@
+ask: What does HFS_UNUSED_EXPORT require?
+answer: "No public export without a consumer; no source file nothing reaches. `MaxJsonBytes` of `platform/graphql` stands before its first consumer: `input-bounded` (R42) sends a free-form object to it."
+data:
+  code: "HFS_UNUSED_EXPORT"
+  failureCodes: ["HFS_UNUSED_EXPORT", "HFS_UNUSED_FILE"]
+  enforcers:
+    - {kind: eslint-be, id: dead-exports}
+    - {kind: eslint-fe, id: dead-exports}
+  covers: code/hfs-unused-export

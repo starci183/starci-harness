@@ -1,0 +1,2 @@
+holds: naming a database, its environment keys, its roles and schema, bootstrap, extensions, grants between databases
+slots: [be.persistence, be.platform.database.entities]

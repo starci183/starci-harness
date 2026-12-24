@@ -1,0 +1,11 @@
+ask: "How wide is the picture of a CompositionPlayer in its frame?"
+answer: "A CompositionPlayer's picture is as wide as its frame."
+data:
+  role: composition-player
+  measure:
+    kind: relation
+    select: '[data-component="CompositionPlayer"] .starci-composition-player-canvas'
+    metric: width
+    op: "="
+    ref: { within: '[data-component="CompositionPlayer"]', select: '.starci-composition-player-frame', metric: width }
+  owner: grammar/rule/read/composition-player.controls

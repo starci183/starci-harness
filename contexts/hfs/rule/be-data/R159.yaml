@@ -1,0 +1,8 @@
+ask: What does BE_JOB_EFFECT_PIECE require?
+answer: In a job step, and in a function that takes a `ClaimedJob`, every call on an integration port that its port does not declare an outside read (`OutsideReads<'member'>` of `platform/effects`, extended by the port's interface, by an interface merged with a client class, or held by the contract a class implements) is the `act` or the `confirm` read of an `Effects.once` call of `platform/effects`, which commits the intent row before the act and the result after; a declared read needs no intent, an undeclared member is an act.
+data:
+  code: "BE_JOB_EFFECT_PIECE"
+  failureCodes: ["BE_JOB_EFFECT_PIECE"]
+  enforcers:
+    - {kind: eslint-be, id: job-effect-piece}
+  covers: code/be-job-effect-piece

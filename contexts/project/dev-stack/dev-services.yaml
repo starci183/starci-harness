@@ -1,0 +1,7 @@
+ask: Which compose services does a dev environment run?
+answer: >-
+  Its database, Mailpit (the `mail` sink the sign-in mails reach on loopback, its web UI an origin) and, when storage is needed, MinIO as `storage`
+  with the dev `storage` member's keys as root credentials and its console an origin. A service that reads what migrations create (a Debezium server
+  reading their publication) is declared `after: migrate`, never the database service.
+held: [R372]
+see: [media/statics/storage-condition]

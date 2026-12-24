@@ -1,0 +1,2 @@
+ask: How does a quiet button stay visible on a grey ground?
+answer: On a card message, on a card in a dialog, a drawer or a popover, or on an `Inset` a `border` button is white, `--surface`, as the grey fill would vanish there.

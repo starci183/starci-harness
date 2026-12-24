@@ -17,7 +17,6 @@ export type FigureFrameProps = {
  * FRAME - `FigureFrame`: a semantic `<figure>` frame pairing arbitrary content (a product window, diagram, table or media) with its `<figcaption>`.
  * Unlike `MediaFrame` (a leaf that crops bitmaps to an aspect viewport), `FigureFrame` wraps any Grammar frame or composition without clipping it.
  * Named `FigureFrame` to follow the frame tier convention (`ChatFrame`, `EntryFrame`, `VaultFrame`) and avoid colliding with the KPI `Figure` data type.
- * Contract: HIERARCHY-3 (captioned content), A11Y-2 (semantic `<figure>` + `<figcaption>`).
  */
 export const FigureFrame = ({ children, caption, label, source, id }: FigureFrameProps) => (
     <figure
@@ -25,7 +24,6 @@ export const FigureFrame = ({ children, caption, label, source, id }: FigureFram
         className="starci-core-figure-frame"
         data-component="FigureFrame"
         data-tier="frame"
-        data-contract="HIERARCHY-3 A11Y-2"
     >
         <div className="starci-core-figure-frame-content">{children}</div>
         <figcaption className="starci-core-figure-frame-caption">

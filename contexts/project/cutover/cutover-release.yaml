@@ -1,0 +1,7 @@
+ask: How does a release run go on past a pending unit?
+answer: >-
+  The plan job of `ci.yml` reads the cutover of every unit on every release tag, against today. A unit under a sound declaration is not contacted (no
+  preflight, deploy or secret read), is named with reason and until, and its skipped preflight is accepted; images still build and every other
+  preflight must pass. A `deploy.auto` unit after a pending one is not deployed either. An expired or unsound one fails the plan before any contact or
+  build.
+held: ['packages/hfs/stack/cutover.mts', 'R301: CI_STANDARD']

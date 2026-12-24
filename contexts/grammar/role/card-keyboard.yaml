@@ -1,0 +1,10 @@
+ask: "What belongs to Card keyboard in every family?"
+data:
+  title: Card keyboard
+  renderers: [ CardKeyboard ]
+  variants:
+    kind: { chosenBy: "the card's state: the keys it offers, the pick or the value it asks for, or the answer it already has" }
+    key kind: { chosenBy: "app, from the answer: the card's one main answer, one that loses something, any other" }
+  states: [ ready, pending key, disabled key, settled ]
+  grammarMayChange: [ "the paint of its seams, through tokens", "the paint of a key, through the Button's looks" ]
+see: [ui/use/message-bubble]

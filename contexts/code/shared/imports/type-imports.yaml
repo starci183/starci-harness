@@ -1,0 +1,7 @@
+ask: How is a type imported?
+answer: >-
+  With `import type` (or `export type`). A module is imported once: a value and a type from it are one
+  `import { value, type Type } from "x"`, and `--fix` merges them. Order and grouping are the author's (`code/shared/format/prettier`).
+why: A type import disappears from the emitted code, so it can never create a runtime cycle.
+held: ["no-duplicate-import (both canons): R235", "review: the `import type` form"]
+see: [code/shared/format/prettier]

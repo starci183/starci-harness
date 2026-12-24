@@ -1,0 +1,4 @@
+ask: How does the Grammar draw a component that HeroUI ships?
+answer: It wraps HeroUI's component once and keeps its parts, roles, keyboard and focus. It never redraws one, and no sheet of a component reaches into a child component.
+held: [DNA-COMMON-VENDOR-PARITY, starci-grammar/component-owns-look]
+see: [grammar/rule/heroui/heroui.parity-mode]

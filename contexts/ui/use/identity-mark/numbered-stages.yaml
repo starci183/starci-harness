@@ -1,0 +1,9 @@
+ask: What shows numbered stages the reader only reads?
+answer: '`StepSequence`; live progress of a run or a form stays `Stepper`. `relation` states a fact (`ordered`, `chained`, `cycle`) and there is no marketing look.
+  A numbered list that is no progress (a course''s lessons) leaves `progress` out.'
+rows:
+- when: steps whose sentences wrap to any length
+  then: '`orientation="vertical"`, never a "1." typed into a title, and not `ListRow leading.position` whose description is short'
+- {when: a lone numbered circle, then: '`IconTile step`'}
+held: [review]
+see: [grammar/rule/state/step-sequence.relation, ui/pick/state/state.choose.progress]

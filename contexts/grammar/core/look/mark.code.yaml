@@ -1,0 +1,6 @@
+ask: How do code, a key and a `Terminal` look?
+rows:
+  - { when: "`CodeBlock`", then: "white, with a hairline edge and the code palette, `--grammar-code-*`, never the brand" }
+  - { when: "`Kbd`", then: a small muted cap with no edge }
+  - { when: "`Terminal`", then: as Common draws it }
+see: [lesson.choose.code]

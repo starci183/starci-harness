@@ -1,0 +1,5 @@
+ask: "What does a shown thing stand on: a specimen, a framed product?"
+rows:
+  - { when: a `SpecimenCard` with dark ink, then: white }
+  - { when: a `ProductFrame`, then: "a white raised card, its bar on the ground" }
+see: [product-frame.choose.role]

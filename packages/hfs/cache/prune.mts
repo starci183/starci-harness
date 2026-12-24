@@ -1,4 +1,4 @@
-// prune.mts - what a flush removes from the committed cache that no family will ever read again (contexts/project/check-cache.md): the record files of a folder no family
+// prune.mts - what a flush removes from the committed cache that no family will ever read again (contexts/lane/cache/what.yaml): the record files of a folder no family
 // writes any more (a retired step), and, in the folders of the families whose record `path` names a file or a folder of the tree, the records of a path that
 // no longer exists (a deleted file, a removed package). A folder a run replaced is already exactly what the run judged and never reaches this: only the folders of
 // families that did not run in this invocation can hold such leftovers. The records of another cache format are replaced as a whole by the fingerprint's `cache-format` part

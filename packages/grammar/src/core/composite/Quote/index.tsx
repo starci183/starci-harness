@@ -5,8 +5,9 @@ import { useNestedQuote } from "../../nestedBlockContext.js"
 import { ChatThreadContext } from "../../hostContexts.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
-import { TablerQuote } from "../../leaf/Icon/tabler.js"
+import { HeroQuote } from "../../leaf/Icon/heroicons.js"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
+import { useStanding } from "../../standingContext.js"
 
 export type QuoteProps = {
     /**
@@ -22,21 +23,22 @@ export type QuoteProps = {
     /** Where and when the words were said, muted under them, e.g. "Chat, 09:41". */
     readonly byline?: string
     /**
-     * Draw the quote as inert geometry while it is unresolved (knowledge STATE-8): the tinted ground with two Skeleton text
+     * Draw the quote as inert geometry while it is unresolved (contexts/ui/state/loading-and-failed.yaml): the tinted ground with two Skeleton text
      * lines and no source or byline. The quote is `aria-hidden`; the region that loads it owns `aria-busy`.
      */
     readonly isLoading?: boolean
 }
 
 /**
- * COMPOSITE - `Quote`: words taken from a source, as a `<blockquote>`. Drawn as a pull quote (owner 2026-11-28): the quote mark
+ * COMPOSITE - `Quote`: words taken from a source, as a `<blockquote>`. Drawn as a pull quote: the quote mark
  * in the accent, the words one step larger than the body, a straight accent rule on the start edge and square corners. It is not a surface: no shadow, no outline and no action, so it stands in a pane, a card or a
  * drawer without nesting a surface in a surface. Use it to show what was said or stored, never an outcome (that is `Alert`) and never a replied-to chat message (that is `ReplyStrip`).
- * Contract: INSET-NESTED by `--grammar-inset-nested`, STATE-8 by `isLoading`.
  */
 const QuoteInner = ({ children, text, source, byline, isLoading = false }: QuoteProps) => {
     const isNested = useNestedQuote()
     const { onAccent } = useOutgoingBubble()
+    const { bubble } = useStanding()
+    const bubbleAttr = bubble?.inBody === true ? { "data-grammar-bubble-body": bubble.side, "data-grammar-bubble-card": bubble.isCard ? "true" : "false" } : {}
     // A family may draw a quote inside a thread its own way; Core does not.
     const inChat = useContext(ChatThreadContext)
     if (isLoading) {
@@ -44,8 +46,8 @@ const QuoteInner = ({ children, text, source, byline, isLoading = false }: Quote
             <blockquote
                 aria-hidden="true"
                 className="starci-core-quote"
+                {...bubbleAttr}
                 data-component="Quote"
-                data-contract="INSET-NESTED STATE-8"
                 data-grammar-skeleton="true"
                 data-grammar-quote-nested={isNested ? "true" : undefined}
                 data-tier="composite"
@@ -58,15 +60,15 @@ const QuoteInner = ({ children, text, source, byline, isLoading = false }: Quote
     return (
         <blockquote
             className="starci-core-quote"
+                {...bubbleAttr}
             data-component="Quote"
-            data-contract="INSET-NESTED STATE-8"
             data-grammar-quote-nested={isNested ? "true" : undefined}
             data-tier="composite"
             {...(onAccent ? { "data-grammar-on-accent": "" } : {})}
             {...(inChat ? { "data-grammar-in-chat": "" } : {})}
         >
-            {/* Opens with the quote mark (owner 2026-11-28 "có icon quote"); decorative, the blockquote already says it is a quote. */}
-            <TablerQuote className="starci-core-quote-mark" aria-hidden />
+            {/* Opens with the quote mark; decorative, the blockquote already says it is a quote. */}
+            <HeroQuote className="starci-core-quote-mark" aria-hidden />
             {source == null ? null : <span className="starci-core-quote-source">{source}</span>}
             <span className="starci-core-quote-words">{children ?? text}</span>
             {byline == null ? null : <span className="starci-core-quote-byline">{byline}</span>}
@@ -75,9 +77,8 @@ const QuoteInner = ({ children, text, source, byline, isLoading = false }: Quote
 }
 
 /**
- * COMPOSITE - `Quote`: words taken from a source, as a `<blockquote>`. The block (owner 2026-11-28) is a pull quote: the quote mark
+ * COMPOSITE - `Quote`: words taken from a source, as a `<blockquote>`. The block is a pull quote: the quote mark
  * in the accent, the words one step larger than the body, a straight accent rule on the start edge and square corners. It is not a surface: no shadow, no outline and no action, so it stands in a pane, a card or a
  * drawer without nesting a surface in a surface. Use it to show what was said or stored, never an outcome (that is `Alert`).
- * Contract: INSET-NESTED by `--grammar-inset-nested`, STATE-8 by `isLoading`.
  */
 export const Quote = withRegionLoading(QuoteInner)

@@ -1,0 +1,17 @@
+id: o14
+grammar: offset-pop
+size: page
+reader: A learner on a phone, standing in a bus, with five minutes.
+leads: Today's lesson and its one way in.
+parts:
+  - { id: today, must: "Today's lesson as a thing to enter, with how long it takes", use: [Ticket] }
+  - { id: so-far, must: "A small sign of how far the reader is", use: [StickerAlbum, Journey, Progress, Text] }
+  - { id: places, must: "The app's other places, under the thumb", use: [BottomNav] }
+wrong:
+  - A plain SurfaceCard or a row in a list for today's lesson (fails today)
+  - Several tickets of equal weight (fails today)
+  - Points, coins, a rank or a strip of figures above the lesson (extra part)
+  - A greeting that pushes the lesson below the fold (fails the lead)
+decide:
+  - From opening the app, is it one press to the lesson?
+  - On a 390 by 844 screen, does the button stand in the first screen?

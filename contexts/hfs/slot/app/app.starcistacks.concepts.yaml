@@ -1,0 +1,13 @@
+ask: What does slot app.starcistacks.concepts hold?
+data:
+  order: 730
+  profiles: [app]
+  # What the owner ruled and why (`project/concept/what-it-holds`): the catalog README.md, one Markdown file a topic, and the older `work/concept`
+  # records an app may still keep. Read before the code it governs; nothing an agent produces lives here.
+  path: ".starcistacks/concepts/"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  allows: ["README.md", "<topic>.md", "index.yaml", "<name>/index.yaml"]
+  rules: [HFS_STACKS_SHAPE, HFS_CONCEPT_CONVENTIONS_MISSING, HFS_CONCEPT_UNCATALOGUED]

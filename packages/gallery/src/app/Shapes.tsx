@@ -1,4 +1,4 @@
-// The shapes view (PROJECT-GALLERY-11). `#/shapes` is the wall: every page, block, layout and overlay as its picture with where its review stands. `#/shapes/<kind>s/<Name>` is one of
+// The shapes view (contexts/media/shape/shots.yaml). `#/shapes` is the wall: every page, block, layout and overlay as its picture with where its review stands. `#/shapes/<kind>s/<Name>` is one of
 // them: every shape at 1440 with 390 beside it, then what the review found and why it is built so. Loading is no shape, so no skeleton is here.
 import { Accordion, Alert, Badge, Button, DescriptionList, EmptyNotice, Image, MediaGrid, Page, PageToolbar, SearchField, Section, Select, Text } from "@starci/grammar/core"
 import type { ReactElement } from "react"
@@ -21,10 +21,10 @@ const coverOf = (thing: LoadedShapes): string | null => {
     return file === undefined ? null : pictureOf(thing, file)
 }
 
-const STATUS_TONE = { none: "neutral", waiting: "neutral", open: "danger", stale: "warning", reviewed: "success" } as const
-/** The order a coordinator reads them: what is wrong, what changed, what waits, what nobody looked at, what is done. */
-const STATUSES: readonly ShapeStatus[] = ["open", "stale", "waiting", "none", "reviewed"]
-const openOf = (thing: LoadedShapes): readonly ShapeFinding[] => (thing.review?.findings ?? []).filter((finding) => finding.verdict === "open")
+const STATUS_TONE = { none: "neutral", waiting: "neutral", owner: "danger", open: "danger", stale: "warning", reviewed: "success" } as const
+/** The order a coordinator reads them: what the owner must answer, what is wrong, what is to be looked at again, what waits, what nobody looked at, what is done. */
+const STATUSES: readonly ShapeStatus[] = ["owner", "open", "stale", "waiting", "none", "reviewed"]
+const openOf = (thing: LoadedShapes): readonly ShapeFinding[] => thing.review?.open ?? []
 const statusWords = (thing: LoadedShapes, labels: Labels): string => (thing.status === "open" ? fill(labels.shapeOpenCount, { n: openOf(thing).length }) : labels.shapeStatuses[thing.status])
 /** Where the review stands, on a picture; a public gallery says nothing of reviews. */
 const badgeOf = (thing: LoadedShapes, labels: Labels) => (data.isPublic ? {} : { badge: { label: statusWords(thing, labels), tone: STATUS_TONE[thing.status] } })

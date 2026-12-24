@@ -1,0 +1,4 @@
+ask: "How does a unit get a human gate?"
+answer: >-
+  `deploy.approval: reviewers` in `application-stacks.yaml`, with the reviewers set in its GitHub Environment. GitHub's free plans refuse reviewers on a private repository, so
+  there the pause does it on Swarm, and on k3s `deploy.dispatch.actors` without `deploy.auto`.

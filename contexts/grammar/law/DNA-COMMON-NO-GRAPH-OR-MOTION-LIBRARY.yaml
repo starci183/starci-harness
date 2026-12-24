@@ -1,0 +1,7 @@
+ask: "Who may import a graph, chart or animation library?"
+answer: >-
+  A library that an ext wraps is imported in that ext alone, never in Common, the core, a family or an app; an animation library is imported nowhere.
+data:
+  role: fragment
+  measure: { kind: source, check: "lint:starci-grammar/no-graph-or-animation-library, lint:starci-grammar/ext-boundary, npm run check:libraries" }
+  owner: grammar/rule/ext/ext.direction

@@ -1,0 +1,5 @@
+ask: "What does one layer of a Master Plan hold?"
+answer: >-
+  `decisions[]`, one text each; `reason`, empty while undecided; `rules[]`; an optional `roadmap[]` of what is planned and never built ahead; an
+  optional `title` in the product's language. A rule is `{ id, kind, text, enforcedBy? }`: an id unique in the plan (`DATA-3`), `always` or `never`,
+  the rule in the plan's own words, and what holds it, an hfs rule id or `review`.

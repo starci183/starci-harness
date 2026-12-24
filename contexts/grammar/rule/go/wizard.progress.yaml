@@ -1,0 +1,5 @@
+ask: How does a Wizard show where the reader is?
+rows:
+  - { when: "`allowStepSelect` lets the reader jump", then: a `Stepper` of pressable markers }
+  - { when: otherwise the steps are read in order, then: a bar }
+held: [ DNA-COMMON-WIZARD-STEPPER-PRESENT, DNA-COMMON-WIZARD-SURFACE-RADIUS ]

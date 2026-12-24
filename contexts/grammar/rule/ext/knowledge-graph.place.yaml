@@ -1,0 +1,3 @@
+ask: Who places the boxes of a vault's graph?
+answer: The server. `KnowledgeGraph` draws each node exactly at its box and never moves it; only a box under its kind's least size, or a title that takes a
+  second line, grows and pushes its neighbours aside. The server sizes a box by `KNOWLEDGE_GRAPH_BOX`.

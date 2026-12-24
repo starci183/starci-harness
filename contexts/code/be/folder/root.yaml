@@ -1,0 +1,13 @@
+ask: Which root does a back-end file belong to?
+rows:
+  - { when: it composes a process, then: "`be/apps/<app>/`; a monorepo even with one app" }
+  - { when: it is triggered from outside, then: "`be/src/features/<kind>/`, one folder for each trigger kind" }
+  - { when: it is a business rule, then: "`be/src/modules/domain/<capability>/`" }
+  - { when: it is technical runtime, then: "`be/src/modules/platform/<capability>/`" }
+  - { when: it talks to one provider, then: "`be/src/modules/integrations/<capability>/`" }
+  - when: it belongs to a declared pattern
+    then: "the tier of that pattern: `queues`, `events` or `projections` under `be/src/modules/`"
+  - { when: "it is a test that is no unit test, or data tests share", then: "`be/src/tests/`" }
+  - { when: anything else, then: it has no place under `be/src` }
+why: Ownership decides the place.
+held: [ "slot-undeclared: R01", "slot-required-missing: R02", "monorepo: R145", "kind-unknown: R455", "kind-transport: R456" ]

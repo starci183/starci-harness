@@ -1,0 +1,4 @@
+ask: Where does the text explaining a list stand?
+answer: 'No description under the label: a `caption` says what is above it (source, period) below the list; an instruction is read first, so it stands above as the
+  first `Text` of the section or in the form''s field descriptions.'
+held: [starci-grammar/no-label-description]

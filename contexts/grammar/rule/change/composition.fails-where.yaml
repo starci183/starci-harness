@@ -1,0 +1,3 @@
+ask: Where does a wrong composition fail?
+answer: As early as it can. It does not compile, else does not lint, else throws in development, else breaks a DNA law.
+held: ["review: the type or rule each truth names"]

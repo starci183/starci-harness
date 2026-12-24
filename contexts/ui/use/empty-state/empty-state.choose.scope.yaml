@@ -1,0 +1,14 @@
+ask: How large is an empty state?
+rows:
+- row: page
+  when: 'it is the whole page: a first visit, nothing yet, a paywall, a 404, a 500'
+  then: '`scope="page"` with an icon; only the 404 and the 500 take an `illustration`, and say so with `systemPage`'
+- row: line
+  when: nothing matches a filter or a search; an empty panel, palette or subsection
+  then: '`mark="none"`: a plain line and at most one action'
+- row: region
+  when: 'it is inside a page: an empty section, list or table the reader can fill'
+  then: '`scope="region"`, the default, with an `icon`'
+why: A picture on every empty page would be met on every new screen, and drawn and kept in one style. The two pages without content of their own are the only ones
+  that carry art.
+held: [types]

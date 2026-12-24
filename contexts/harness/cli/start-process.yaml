@@ -1,0 +1,3 @@
+ask: How does code of the CLI start a process?
+answer: "Without a shell, through `cli/src/shared/exec.ts`; git through the one runner in `cli/src/shared/git.ts`; a heavy one through `cli/src/shared/heavy` (`harness/cli/heavy-child`)."
+held: ["the lint of `cli/`", review]

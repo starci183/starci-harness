@@ -25,7 +25,6 @@ export interface LooseningReport {
     readonly root: string
     readonly banned: readonly LooseningMarker[]
     readonly policy: string
-    readonly overlay: string | null
     readonly scanned: number
     readonly findings: readonly LooseningFinding[]
     readonly excepted: readonly ExceptedFinding[]
@@ -49,7 +48,7 @@ const judgeFile = (root: string, policy: Policy, file: string, banned: ReadonlyS
 }
 
 /**
- * The Sonar block `starci app sync --execute` writes for the app that holds `file` (its sonar-project.properties), or undefined when
+ * The Sonar block the managed template renders for the app that holds `file` (its sonar-project.properties), or undefined when
  * the file is no app's Sonar file or the block cannot be derived; then no block is accepted and every exclusion is judged.
  */
 const generatedSonarBlock = (root: string, file: string): readonly string[] | undefined => {
@@ -87,7 +86,7 @@ export const scanLoosening = async (root: string, policy: Policy): Promise<Loose
     const declared = policy.loosening.exceptions.map((exception) => ({ ...exception, rule: exception.marker }))
     const { open, excepted, stale } = applyExceptions(findings, (finding) => ({ file: finding.file, rule: finding.marker, text: finding.text }), declared)
     const verdict = open.length === 0 && stale.length === 0 && unjudged.length === 0 ? "green" : "red"
-    return { root, banned: [...banned], policy: policy.dir, overlay: policy.overlay ?? null, scanned, findings: open, excepted, stale, unjudged, verdict }
+    return { root, banned: [...banned], policy: policy.dir, scanned, findings: open, excepted, stale, unjudged, verdict }
 }
 
 /** The human lines of a loosening report: one `file:line marker (label)` per finding, the exceptions applied, stale entries and unjudged files. */
@@ -95,6 +94,6 @@ export const describeLoosening = (report: LooseningReport): string[] => [
     `loosening: ${report.verdict}; ${String(report.scanned)} file(s) read, ${String(report.findings.length)} finding(s), ${String(report.excepted.length)} excepted`,
     ...report.findings.map((finding) => `${finding.file}:${String(finding.line)} ${finding.marker} (${finding.label})`),
     ...report.excepted.map((finding) => `excepted ${coverageLabel(finding)}: ${finding.file}:${String(finding.line)} ${finding.marker}`),
-    ...report.stale.map((entry) => `EXCEPTION_STALE: ${entry.path} ${entry.rule} (${entry.kind}) match ${JSON.stringify(entry.match)} covers no finding; remove it from policy/loosening.yaml`),
+    ...report.stale.map((entry) => `EXCEPTION_STALE: ${entry.path} ${entry.rule} (${entry.kind}) match ${JSON.stringify(entry.match)} covers no finding; remove it from contexts/lane/data/loosening.yaml`),
     ...report.unjudged.map((file) => `unjudged: ${file} is larger than scan.maxFileBytes; split it, the gate cannot read it`),
 ]

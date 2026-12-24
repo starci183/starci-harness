@@ -1,6 +1,6 @@
 name: publish
 
-# The one publishing path (CONTRIBUTING.md CONTRIB-20), split out of ci.yml so that ci can be cancelled by a newer push without
+# The one publishing path (contexts/harness/publish/order.yaml), split out of ci.yml so that ci can be cancelled by a newer push without
 # ever cutting a publication short. It starts when a `ci` run of a push to main completes and publishes the versions that run
 # tested, writing to npm and, through cli-follow, to main, then bringing main back into dev (its back-merge job); no other workflow
 # writes to npm, and main moves otherwise only by the train (promote.yml). Its runs are never cancelled: they queue one at a
@@ -8,7 +8,7 @@ name: publish
 # the newer commit publishes every version not yet on npm, its own and the older ones.
 #
 # GitHub files a workflow_run run under the head of the default branch, not under the commit it publishes, so the run is named after
-# that commit (`starci check ci` finds a commit's publish runs by this name, cli/src/core/check/ci.ts `publishRunsOf`). A failed
+# that commit (the require-ci gate finds a commit's publish runs by this name, cli/src/core/check/ci.ts `publishRunsOf`). A failed
 # run is red for that commit.
 run-name: publish ${{ github.event.workflow_run.head_sha }}
 
@@ -196,7 +196,7 @@ jobs:
           git add cli/package.json cli/package-lock.json CHANGELOG.md
           git commit -m "$(grep '^message=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2-)"
           # The install above replaced the commit's packed siblings by the registry copies the lockfile names: build and test the CLI on those.
-          (cd cli && npm run build && node --test --test-concurrency=2 "dist/**/*.test.js")
+          (cd cli && npm run build && node --import ../.github/scripts/spec-temp.mts --test --test-concurrency=2 "dist/**/*.test.js")
           echo "followed=true" >> "$GITHUB_OUTPUT"
       - name: Judge the plan and the held siblings of the CLI
         if: steps.plan.outputs.go == 'true' && steps.due.outputs.cli == 'true'
@@ -255,7 +255,7 @@ jobs:
           git rebase origin/main || { git rebase --abort; echo "::error::main moved and the cli-follow commit does not rebase onto it; move the CLI onto its pins by hand"; exit 1; }
           git push origin HEAD:main
 
-  # main comes back into dev after every publish run of main, published or not (contexts/project/branches.md PROJECT-BRANCH-3 item 4): the release record
+  # main comes back into dev after every publish run of main, published or not (contexts/harness/publish/workflows.yaml): the release record
   # and the cli-follow commit main holds reach dev, so main stays an ancestor of dev and the next train (promote.yml) can fast-forward main again. It runs
   # when main's ci failed too (main then holds a commit dev lacks, and only dev's fix can move main), and never for a ci run a newer push cancelled. The push
   # of dev is made with HARNESS_BOT_TOKEN, so dev's ci runs on it (and, green, the next train); a dev that moved meanwhile is judged again

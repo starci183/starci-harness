@@ -1,0 +1,3 @@
+ask: "Which processes may a lane end?"
+answer: "Those it started, by the pid it recorded, never by a pattern of the command line such as `node` or `next`, which other lanes run too."
+see: [lane/lock/kill, machine/memory/stopped]

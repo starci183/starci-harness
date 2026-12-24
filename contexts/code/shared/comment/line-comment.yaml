@@ -1,0 +1,9 @@
+ask: What does a `//` comment say and where does it stand?
+answer: >-
+  On its own line above the code, the reason or consequence; never a narration of the next line. Code that needs no reason
+  carries no comment.
+data: |
+  // idempotent add, because a second row would violate the unique key on (order, sku)
+  await manager.query(UPSERT_ORDER_LINE, [orderId, sku, quantity])
+why: The code already says what it does; the reason is the one thing a later reader cannot recover.
+held: ["placement and form (back end): R89", "review: front end"]

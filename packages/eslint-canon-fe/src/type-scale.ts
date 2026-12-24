@@ -7,7 +7,7 @@
  * `textTransform` style, is a typography decision that skipped the scale: it does not move with the grammar, drifts from the
  * other screens and breaks the label / content hierarchy.
  *
- * THE FACE IS THE BRAND'S (contexts/project/brand.md PROJECT-BRAND-5, HFS R464). A font family is named in no component or page: not by a style, an SVG
+ * THE FACE IS THE BRAND'S (contexts/media/brand/typeface-module.yaml, HFS R464). A font family is named in no component or page: not by a style, an SVG
  * `fontFamily` attribute, a style object kept in a const, nor a family utility (`font-serif`, `font-(...)`, `[font-family:...]`). `next/font` is
  * imported by the one brand font module (`brand/font.ts`, `packages/brand/src/font.mts`) or the root layout alone (`next-font-owner`).
  *
@@ -53,7 +53,7 @@ export const noRawFont = defineRule({
       style:
         "An inline `{{key}}`. Typography is the grammar's scale, never a style on a component: use `Text`, `Heading` or a Section, list or row part.",
       family:
-        "`{{key}}` names a font family. The brand's one font module loads the face and `<body>` carries it (PROJECT-BRAND-5): drop it, and the text inherits the face.",
+        "`{{key}}` names a font family. The brand's one font module loads the face and `<body>` carries it (contexts/media/brand/typeface-module.yaml): drop it, and the text inherits the face.",
     },
   },
   create(context) {
@@ -102,7 +102,7 @@ export const nextFontOwner = defineRule({
     schema: [],
     messages: {
       owner:
-        "`{{from}}` is imported outside the brand font module. One module loads the app's face (`modules/brand/font.ts`, or `font` of the shared brand package) and the root layout puts its class on `<body>` (PROJECT-BRAND-5): a second import is a second face and a second download.",
+        "`{{from}}` is imported outside the brand font module. One module loads the app's face (`modules/brand/font.ts`, or `font` of the shared brand package) and the root layout puts its class on `<body>` (contexts/media/brand/typeface-module.yaml): a second import is a second face and a second download.",
     },
   },
   create(context) {

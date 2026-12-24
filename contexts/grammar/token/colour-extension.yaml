@@ -1,0 +1,5 @@
+ask: Which colour pair does the Grammar add to HeroUI's?
+data:
+  setBy: app
+  tokens: [ info, info-foreground ]
+why: HeroUI has no tone for what informs. Where neither the app nor the family sets it, a read falls back to the accent.

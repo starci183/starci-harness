@@ -1,0 +1,5 @@
+ask: What does a BentoCell decide about the tile in it?
+answer: Its width (`span`) and whether it is featured; it draws nothing itself. The card, the `CheckList` or the `Meter` inside reads the fact and
+  answers with its own edge or motion.
+held: [ DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT, DNA-COMMON-BENTO-CHECKLIST-TRACK ]
+see: [ grammar/rule/host/host.owner ]

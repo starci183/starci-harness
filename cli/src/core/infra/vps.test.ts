@@ -1,4 +1,4 @@
-// The managed-VPS seams without a server or the network: ops/vps.yaml and the example server load and validate, the dry-run
+// The managed-VPS seams without a server or the network: infra/vps/policy.yaml and the example server load and validate, the dry-run
 // planners give idempotent steps that hold no secret, the probes are judged from fixed output, the Cloudflare planning is pure and
 // its http seam keeps the token in the header, and the secret scan refuses a tracked server file and a password key.
 import assert from "node:assert/strict"
@@ -17,29 +17,32 @@ import { outcomeOf } from "./fleet.js"
 import { bootstrapPlan, deployUser, describePlan, edgeBindScript, edgeRouteStep, edgeStackFile, edgeUpPlan, grantPlan, routeOf, swarmInitPlan, traefikServes, uiStackFile, uiUpPlan } from "./plan.js"
 import { cloudflareFile, edgeAddressOf, inventoryDir, loadServer, loadVpsPolicy, parseServer, resolvePins, serverIds } from "./policy.js"
 import type { ManagedServer } from "./policy.js"
-import { placementIds } from "./placement-files.js"
-import { doctorScript, judgeDoctor, judgeEdge, readHealth } from "./probe.js"
+import { doctorScript, judgeDoctor, judgeEdge } from "./probe.js"
 import { remoteCommand, remoteInput } from "./ssh.js"
+import { posixShOnPath } from "../../shared/posix-sh.js"
 
-const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
-const policy = loadVpsPolicy(opsDir)
-const pins = resolvePins(policy, opsDir)
-const exampleFile = join(opsDir, "vps", "server.example.yaml")
-const example = parseServer(policy, parse(readFileSync(exampleFile, "utf8")), exampleFile, join(opsDir, "vps"))
+/** The bash of this machine by its path (Git for Windows' `sh` is bash). */
+const BASH = (process.platform === "win32" ? posixShOnPath() : undefined) ?? "/bin/bash"
+
+const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
+const policy = loadVpsPolicy(infraDir)
+const pins = resolvePins(policy, infraDir)
+const exampleFile = join(infraDir, "..", ".config.example", "vps", "server.example.yaml")
+const example = parseServer(policy, parse(readFileSync(exampleFile, "utf8")), exampleFile, join(infraDir, "vps"))
 
 const variant = (patch: Record<string, unknown>): ManagedServer => {
     const raw = { ...(parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>), ...patch }
-    return parseServer(policy, raw, exampleFile, join(opsDir, "vps"))
+    return parseServer(policy, raw, exampleFile, join(infraDir, "vps"))
 }
 
-void test("ops/vps.yaml loads, holds no host, and its pins resolve to digests and an exact engine version", () => {
+void test("infra/vps/policy.yaml loads, holds no host, and its pins resolve to digests and an exact engine version", () => {
     assert.equal(policy.ingress.domain, "starci.org")
     assert.match(pins.uiServer, /^portainer\/portainer-ce:[\d.]+@sha256:[0-9a-f]{64}$/)
     assert.match(pins.uiAgent, /^portainer\/agent:[\d.]+@sha256:[0-9a-f]{64}$/)
     assert.match(pins.connector, /^cloudflare\/cloudflared:[\d.]+@sha256:[0-9a-f]{64}$/)
     assert.match(pins.edge, /^traefik:v[\d.]+@sha256:[0-9a-f]{64}$/)
     assert.match(pins.docker, /^\d+\.\d+\.\d+$/)
-    const text = readFileSync(join(opsDir, "vps.yaml"), "utf8")
+    const text = readFileSync(join(infraDir, "vps", "policy.yaml"), "utf8")
     assert.doesNotMatch(text, /\b(?:\d{1,3}\.){3}\d{1,3}\b/, "no IP address in the tracked policy")
 })
 
@@ -48,7 +51,7 @@ void test("the example server validates; a bad id, an unknown os and a file name
     assert.equal(example.firewallKind, "ufw")
     assert.equal(example.ingressMode, "tunnel")
     assert.throws(() => variant({ id: "Bad_Id" }), /VPS_SERVER_INVALID|invalid/)
-    assert.throws(() => variant({ os: "windows" }), /no OS ops\/vps.yaml osFamilies knows/)
+    assert.throws(() => variant({ os: "windows" }), /no OS infra\/vps\/policy.yaml osFamilies knows/)
     assert.throws(() => parseServer(policy, { ...(parse(readFileSync(exampleFile, "utf8")) as object), id: "other" }, exampleFile, "."), /named after its id/)
     assert.equal(variant({ os: "almalinux" }).firewallKind, "firewalld")
     assert.equal(variant({ firewall: "csf" }).firewallKind, "csf")
@@ -74,7 +77,6 @@ void test("the inventory lists real servers only, never the example or a sealed 
     assert.deepEqual(serverIds(policy, serversDir), ["a1"])
     assert.equal(loadServer(policy, "a1", serversDir).sealedFile, join(serversDir, "a1.enc.yaml"))
     assert.equal(cloudflareFile(policy), join(dir, "state", ".config", "vps", "cloudflare.enc.yaml"))
-    assert.deepEqual(placementIds(), [], "cloudflare.enc.yaml under .config/vps/ is never treated as a placement spec")
     assert.throws(() => loadServer(policy, "b2", serversDir), /the servers are a1/)
 })
 
@@ -162,12 +164,20 @@ void test("a remote script reads its secrets from exports on stdin, quoted, and 
     assert.equal(remoteCommand("root", true), "bash -s")
 })
 
-void test("health and doctor are judged from the probe output", () => {
-    const health = readHealth(policy, ["uptime.seconds=86400", "cpu.count=2", "load.1=0.5", "mem.totalKb=1000", "mem.availableKb=50", "disk.usedPercent=91", "ssh.failed=240", "swarm.state=active", "swarm.nodes=1", "swarm.services=3"].join("\n"))
-    assert.equal(health.memoryPercent, 95)
-    assert.equal(health.swarm?.services, 3)
-    assert.equal(health.alerts.length, 3)
-    const good = ["clean.panels=", "clean.listeners=", "os=ubuntu", "sshd.passwordauthentication=no", "sshd.kbdinteractiveauthentication=no", "sshd.permitrootlogin=without-password", "sshd.permitemptypasswords=no", "listen=22,80,443", "firewall=ufw", "firewall.active=yes", "intrusion.fail2ban=active", `docker.version=${pins.docker}`, "swarm.state=active", "updates.security=0", "reboot.required=no"]
+void test("the doctor counts the failed SSH logins of the policy's window and warns from its threshold on, or when it cannot count", () => {
+    const { failedLoginsHours, failedLoginsAlert } = policy.health
+    const script = doctorScript(policy, example)
+    assert.ok(script.includes(`--since "-${String(failedLoginsHours)} hours" -t sshd`))
+    assert.equal(spawnSync(BASH, ["-n"], { input: script, encoding: "utf8" }).status, 0)
+    const judged = (stdout: string): { readonly status: string; readonly detail: string } | undefined => judgeDoctor(policy, example, pins, stdout).find((finding) => finding.check === "sshd.failed")
+    assert.equal(judged(`ssh.failed=${String(failedLoginsAlert - 1)}`)?.status, "ok")
+    assert.equal(judged(`ssh.failed=${String(failedLoginsAlert)}`)?.status, "warn")
+    assert.match(judged(`ssh.failed=${String(failedLoginsAlert)}`)?.detail ?? "", new RegExp(`^${String(failedLoginsAlert)} failed SSH login`))
+    assert.equal(judged("")?.status, "warn")
+})
+
+void test("the doctor is judged from the probe output", () => {
+    const good = ["clean.panels=", "clean.listeners=", "os=ubuntu", "sshd.passwordauthentication=no", "sshd.kbdinteractiveauthentication=no", "sshd.permitrootlogin=without-password", "sshd.permitemptypasswords=no", "ssh.failed=0", "listen=22,80,443", "firewall=ufw", "firewall.active=yes", "intrusion.fail2ban=active", `docker.version=${pins.docker}`, "swarm.state=active", "updates.security=0", "reboot.required=no"]
     assert.ok(judgeDoctor(policy, example, pins, good.join("\n")).every((finding) => finding.status === "ok"))
     const bad = judgeDoctor(policy, example, pins, good.map((line) => (line.startsWith("sshd.passwordauthentication") ? "sshd.passwordauthentication=yes" : line.startsWith("listen") ? "listen=22,80,443,9000" : line)).join("\n"))
     assert.equal(bad.find((finding) => finding.check === "sshd.password")?.status, "red")
@@ -223,14 +233,14 @@ void test("bootstrap on a DirectAdmin + CSF + nginx-on-80 box plans every step w
 })
 
 void test("every bootstrap step is valid bash on every kind of box", (t) => {
-    const bash = spawnSync("bash", ["--version"], { encoding: "utf8" })
+    const bash = spawnSync(BASH, ["--version"], { encoding: "utf8" })
     if (bash.status !== 0) {
         t.skip("no bash on this machine")
         return
     }
     for (const server of [example, panelBox(), variant({ os: "rocky" }), variant({ firewall: "csf" })]) {
         for (const step of bootstrapPlan(policy, server, pins).steps) {
-            const check = spawnSync("bash", ["-n"], { input: `set -euo pipefail\n${step.script}\n`, encoding: "utf8" })
+            const check = spawnSync(BASH, ["-n"], { input: `set -euo pipefail\n${step.script}\n`, encoding: "utf8" })
             assert.equal(check.status, 0, `${server.id}/${server.os} ${step.id}: ${check.stderr}`)
         }
     }
@@ -311,7 +321,7 @@ void test("Traefik serves an address it binds, or every address; the doctor flag
     ])
     const wrongAddress = judgeEdge(onHost, ["203.0.113.20"], new Map())
     assert.equal(wrongAddress.find((finding) => finding.check === "edge.address")?.status, "red")
-    assert.match(wrongAddress[0]?.detail ?? "", /not on the edge address 203\.0\.113\.10 \(the host; no ingress\.edgeAddress\): `starci vps edge address example/)
+    assert.match(wrongAddress[0]?.detail ?? "", /not on the edge address 203\.0\.113\.10 \(the host; no ingress\.edgeAddress\): `starci vps up example --service edge\.traefik --ip/)
     const judged = judgeEdge(bound, ["203.0.113.20"], records)
     assert.equal(judged.find((finding) => finding.check === "edge.address")?.status, "ok")
     const names = judged.find((finding) => finding.check === "edge.names")
@@ -357,12 +367,12 @@ void test("the secret scan refuses a tracked server file and a password key anyw
         [
             ...new Set(
                 refusedPathHits(
-                    [".config/settings.yaml", ".config/vps/servers/a1.yaml", ".config/vps/cloudflare.enc.yaml", "ops/vps/servers/a1.yaml", "ops/vps/servers/a1.enc.yaml", "ops/vps/cloudflare.enc.yaml", "ops/vps/server.example.yaml", "ops/vps.yaml"],
+                    [".config/settings.yaml", ".config/vps/servers/a1.yaml", ".config/vps/cloudflare.enc.yaml", "infra/vps/servers/a1.yaml", "infra/vps/servers/a1.enc.yaml", "infra/vps/cloudflare.enc.yaml", ".config.example/vps/server.example.yaml", "infra/vps/policy.yaml"],
                     rules,
                 ).map((hit) => hit.file),
             ),
         ],
-        [".config/settings.yaml", ".config/vps/servers/a1.yaml", ".config/vps/cloudflare.enc.yaml", "ops/vps/servers/a1.yaml", "ops/vps/servers/a1.enc.yaml", "ops/vps/cloudflare.enc.yaml"],
+        [".config/settings.yaml", ".config/vps/servers/a1.yaml", ".config/vps/cloudflare.enc.yaml", "infra/vps/servers/a1.yaml", "infra/vps/servers/a1.enc.yaml", "infra/vps/cloudflare.enc.yaml"],
     )
     const key = ["VPS", "PASSWORD"].join("_")
     assert.deepEqual(refusedKeyFindings(`${key}: x`, rules), ["server-password-key"])
@@ -378,8 +388,8 @@ void test("the secret scan refuses a tracked server file and a password key anyw
     assert.deepEqual(refusedKeyFindings(`  secrets: {a: {generate: hex32}, ${dockerSecret}: hunter2hunter2}`, rules), ["server-password-key"])
     // An assigned secret whose value is a file:// reference names the file the service reads, never the credential.
     const secretKey = ["AUTHENTIK", "SECRET", "KEY"].join("_")
-    assert.deepEqual(lineFindings("ops/host-config/catalog/auth.yaml", `${secretKey}: "file:///run/secrets/secret-key"`), [])
-    assert.deepEqual(lineFindings("ops/host-config/catalog/auth.yaml", `${secretKey}: "q8Zr2Lw0Vt5Kp1Xn"`), ["assigned-secret"])
+    assert.deepEqual(lineFindings("infra/catalog/auth.yaml", `${secretKey}: "file:///run/secrets/secret-key"`), [])
+    assert.deepEqual(lineFindings("infra/catalog/auth.yaml", `${secretKey}: "q8Zr2Lw0Vt5Kp1Xn"`), ["assigned-secret"])
     const envelope = ["+++ b/x.enc.yaml", "@@ -0,0 +1,2 @@", `+${key}: ENC[AES256_GCM,data:abc,type:str]`, "+sops: {}"].join("\n")
     assert.deepEqual(
         scanDiff(envelope, [], () => `${key}: ENC[AES256_GCM,data:abc]\nsops: {}\n`, rules).map((hit) => hit.pattern),

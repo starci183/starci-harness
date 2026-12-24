@@ -9,6 +9,7 @@ import { PageToolbar, toolbarOfRow, type PageToolbarProps, type TabRows } from "
 import { TabsLineHost } from "../../zoneContext.js"
 import { PageContainerPart, type PageContainerProps } from "../PageContainer/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
+import { isTabTuple } from "./tabTuple.js"
 import { useCommandUnderFacts } from "./useCommandUnderFacts.js"
 
 /** The trail above the page heading: the `Breadcrumbs` the header draws in its first row. */
@@ -21,13 +22,13 @@ export type PageHeaderBreadcrumbs = {
 }
 
 /**
- * One row of page tabs written as an object, the shape before the tuple (owner 2026-12-02): it is row 1, exactly `[tabs]`. Kept so every app that
+ * One row of page tabs written as an object, the shape before the tuple: it is row 1, exactly `[tabs]`. Kept so every app that
  * passes `tabs: { label, items, ... }` keeps working; new code writes the tuple.
  */
 export type PageHeaderTabs = Omit<SecondaryTabsProps, "appearance" | "inset">
 
 /**
- * The header's tab rows (owner 2026-12-02): `tabs` is a tuple, `[views]` or `[views, filter]`, and a third row is a type error. Row 1 switches the whole
+ * The header's tab rows: `tabs` is a tuple, `[views]` or `[views, filter]`, and a third row is a type error. Row 1 switches the whole
  * page and stands flush on the header's line; row 2 narrows the view row 1 shows, as compact filter tabs on the toolbar tier (its `lead`, its `end`
  * controls, its chips and "Xoá lọc", its phone sheet). The header draws both, so they stick together, share the inset and close on ONE hairline; the
  * active view only supplies row 2's data. `toolbar` is the same tier for filters that are not tabs, only when there is no row 2.
@@ -36,32 +37,23 @@ export type PageHeaderTabs = Omit<SecondaryTabsProps, "appearance" | "inset">
  * (0.64.67): the strip stays and works, no tab is selected (no underline, no `aria-selected`), and the page body is no tab's panel.
  */
 type PageHeaderTabRows =
-    | { readonly tabs?: undefined; readonly subTabs?: never; readonly toolbar?: ReactNode }
+    | { readonly tabs?: undefined; readonly toolbar?: ReactNode }
     | {
         readonly tabs: PageHeaderTabs | TabRows
-        /**
-         * @deprecated Write row 2 of the tuple: `tabs: [views, { kind: "filter", ... }]`. Drawn exactly as `tabs[1]` (compact, on the toolbar tier); never
-         * beside a tuple's own row 2 (a development error).
-         */
-        readonly subTabs?: PageHeaderTabs
         /** Filters that are not tabs, on the toolbar tier; only when there is no row 2 (a development error beside one). */
         readonly toolbar?: ReactNode
     }
 
-/** The two rows the header draws, from the tuple, the one-row object or the deprecated `subTabs`. */
-export const headerTabRows = (tabs: PageHeaderTabs | TabRows | undefined, subTabs: PageHeaderTabs | undefined): { readonly views: PageHeaderTabs | undefined; readonly filter: PageToolbarProps | undefined } => {
+/** The two rows the header draws, from the tuple or the one-row object. */
+export const headerTabRows = (tabs: PageHeaderTabs | TabRows | undefined): { readonly views: PageHeaderTabs | undefined; readonly filter: PageToolbarProps | undefined } => {
     if (tabs === undefined) return { views: undefined, filter: undefined }
-    if (!isTabTuple(tabs)) return { views: tabs, filter: subTabs === undefined ? undefined : { label: subTabs.label, tabs: subTabs } }
+    if (!isTabTuple(tabs)) return { views: tabs, filter: undefined }
     const [views, filter] = tabs
-    if (filter !== undefined && subTabs !== undefined && process.env.NODE_ENV !== "production") throw new Error("PAGE_HEADER_TWO_ROW_2: `subTabs` is the deprecated spelling of `tabs[1]`; give row 2 once.")
-    return { views, filter: filter !== undefined ? toolbarOfRow(filter) : subTabs === undefined ? undefined : { label: subTabs.label, tabs: subTabs } }
+    return { views, filter: filter === undefined ? undefined : toolbarOfRow(filter) }
 }
 
-/** Whether `tabs` is the tuple (an array) rather than the one-row object. */
-export const isTabTuple = (tabs: PageHeaderTabs | TabRows): tabs is TabRows => Array.isArray(tabs)
-
 export type PageHeaderProps = PageHeaderTabRows & {
-    /** The page heading, the document's one `h1` (FONT-4). */
+    /** The page heading, the document's one `h1` (contexts/ui/structure/type/rank.yaml). */
     readonly title: ReactNode
     /** Optional short topic/category pill kicker above the page heading, led by the brand accent dot (Q04=B). */
     readonly eyebrow?: string
@@ -74,9 +66,9 @@ export type PageHeaderProps = PageHeaderTabRows & {
      * trail by design. An app console page states one of the two (lint `page-breadcrumbs`); `"root"` draws nothing.
      */
     readonly breadcrumbs?: PageHeaderBreadcrumbs | "root"
-    /** The one supporting line under the heading (FONT-2, muted). */
+    /** The one supporting line under the heading (contexts/ui/structure/type/rank.yaml, muted). */
     readonly description?: ReactNode
-    /** A short summary line of facts about the page's subject (FONT-1, muted), e.g. "Acme Pay · Globex Bank · ****6789". */
+    /** A short summary line of facts about the page's subject (contexts/ui/structure/type/rank.yaml, muted), e.g. "Acme Pay · Globex Bank · ****6789". */
     readonly meta?: ReactNode
     /** Status chips beside the heading (`Badge`, `StatusDot`): settled facts about the page's subject. */
     readonly status?: ReactNode
@@ -87,7 +79,7 @@ export type PageHeaderProps = PageHeaderTabRows & {
     /** The measure of the page content below, so the header's content edges align with it. Default `product`. */
     readonly measure?: PageContainerProps["measure"]
     /**
-     * Draw the header as inert geometry while the subject is unresolved (STATE-8). Skeleton parity: `title`,
+     * Draw the header as inert geometry while the subject is unresolved (contexts/ui/state/loading-and-failed.yaml). Skeleton parity: `title`,
      * `description`, `meta`, `status`, `mark` and `actions` keep their slots and are laid out unseen as measured
      * placeholders under a shimmer, so the loading band has the ready band's box. The breadcrumbs and the tabs stay real
      * (a crumb whose label is unknown takes its own `isLoading`); the root is `aria-busy`.
@@ -105,7 +97,7 @@ const slot = (content: ReactNode, isLoading: boolean, shape: "text" | "block" = 
  * The page header band: the trail, the page heading with its mark, status and summary, the page's commands, the level-1 page tabs and the toolbar
  * tier, on a surface band across the primary region.
  *
- * THE BAND IS FIXED, THE BODY SCROLLS (owner 2026-12-02). The band is sticky under the app bar on the solid surface; everything in it (trail, title,
+ * THE BAND IS FIXED, THE BODY SCROLLS. The band is sticky under the app bar on the solid surface; everything in it (trail, title,
  * description, actions, tabs, toolbar) stays while the page body scrolls under it. Its rhythm is the header's own: 16 above the trail, 12 from the
  * description to the tabs, the tabs flush on the line (0), 8 to the toolbar and 8 under it. The lines:
  * - row 1 alone: the band's bottom border IS the tab baseline, one line edge to edge of the region (the strip is hosted and draws none; the tab
@@ -113,7 +105,7 @@ const slot = (content: ReactNode, isLoading: boolean, shape: "text" | "block" = 
  * - row 2 or a `toolbar`: row 1 stands on the tab row's own full-width edge; the toolbar tier follows, its compact tabs drawing no line of their
  *   own, and the band's bottom edge under it is its ONE closing hairline, always drawn;
  * - no tabs and no toolbar: the band's bottom border is the divider between the header and the content, always drawn, edge to edge of the
- *   region (owner 2026-12-11).
+ *   region.
  *
  * The band's content sits in a `PageContainer` of the page's measure, so its edges are the content's edges by construction. Place the header first in
  * the primary region, outside the page's `PageContainer`; it is a plain `div`, never `<header>`, because the page banner belongs to the app bar.
@@ -130,14 +122,13 @@ export const PageHeader = ({
     mark,
     actions,
     tabs,
-    subTabs,
     toolbar,
     measure = "product",
     isLoading = false,
     panelId,
 }: PageHeaderProps) => {
-    // Row 1 and row 2 from the tuple, the one-row object or `subTabs`; the page body is their panel unless a row names its own.
-    const rows = headerTabRows(tabs, subTabs)
+    // Row 1 and row 2 from the tuple or the one-row object; the page body is their panel unless a row names its own.
+    const rows = headerTabRows(tabs)
     const withPanel = <Row extends { readonly panelId?: SecondaryTabsProps["panelId"] }>(row: Row): Row => panelId === undefined || row.panelId !== undefined ? row : { ...row, panelId }
     const views = rows.views === undefined ? undefined : withPanel(rows.views)
     const filterTabs = rows.filter?.tabs
@@ -153,7 +144,6 @@ export const PageHeader = ({
             className="starci-core-page-header"
             data-component="PageHeader"
             data-tier="frame"
-            data-contract={isLoading ? "MARGIN-5 STATE-8" : "MARGIN-5"}
             data-grammar-page-header="true"
             data-grammar-page-header-tabs={views === undefined ? "false" : "true"}
             data-grammar-page-header-toolbar={hasTier ? "true" : "false"}
@@ -161,7 +151,7 @@ export const PageHeader = ({
             {...(breadcrumbs === "root" ? { "data-grammar-page-root": "true" } : {})}
             {...(isLoading ? { "data-grammar-skeleton": "true", "data-loading": "true", "aria-busy": true } : {})}
         >
-            <PageContainerPart className="starci-core-page-header-body" data-contract="GAP-3 PADDING-5" measure={measure}>
+            <PageContainerPart className="starci-core-page-header-body" measure={measure}>
                 {breadcrumbs === undefined || breadcrumbs === "root" ? null : (
                     <Breadcrumbs
                         label={breadcrumbs.label}
@@ -169,10 +159,10 @@ export const PageHeader = ({
                         {...(breadcrumbs.onAction === undefined ? {} : { onAction: breadcrumbs.onAction })}
                     />
                 )}
-                <div ref={rowRef} className="starci-core-page-header-row" data-contract="GAP-5">
-                    <div className="starci-core-page-header-lead" data-contract="GAP-3">
+                <div ref={rowRef} className="starci-core-page-header-row">
+                    <div className="starci-core-page-header-lead">
                         {mark === undefined ? null : <div className="starci-core-page-header-mark" aria-hidden={isLoading || undefined}>{slot(mark, isLoading, "block")}</div>}
-                        <div className="starci-core-page-header-copy" data-contract="GAP-1">
+                        <div className="starci-core-page-header-copy">
                             {eyebrow === undefined ? null : (
                                 <div className="starci-core-page-header-eyebrow" data-grammar-page-header-eyebrow="true" aria-hidden={isLoading || undefined}>
                                     {slot(
@@ -185,34 +175,33 @@ export const PageHeader = ({
                                     )}
                                 </div>
                             )}
-                            <div className="starci-core-page-header-title-line" data-contract="GAP-2">
+                            <div className="starci-core-page-header-title-line">
                                 <h1
                                     className="starci-core-section-title starci-core-page-header-title"
-                                    data-contract="FONT-4 MARGIN-0"
                                     {...(titleScale === "title" ? { "data-grammar-title-scale": "title" } : {})}
                                     {...(titleId === undefined ? {} : { id: titleId })}
                                     {...(isLoading ? { "aria-hidden": true } : {})}
                                 >
                                     {slot(title, isLoading)}
                                 </h1>
-                                {status === undefined ? null : <div className="starci-core-page-header-status" data-contract="GAP-2" aria-hidden={isLoading || undefined}>{slot(status, isLoading)}</div>}
+                                {status === undefined ? null : <div className="starci-core-page-header-status" aria-hidden={isLoading || undefined}>{slot(status, isLoading)}</div>}
                             </div>
-                            {/* The description is the line under the heading, then the facts (owner 2026-11-28: what the page is about reads before its counts). */}
-                            {description === undefined ? null : <div className="starci-core-page-header-description" data-contract="FONT-2 TONE-2" aria-hidden={isLoading || undefined}>{slot(description, isLoading)}</div>}
-                            {meta === undefined ? null : <div className="starci-core-page-header-meta" data-contract="FONT-1 TONE-2" aria-hidden={isLoading || undefined}><HeaderMetaHost>{slot(meta, isLoading)}</HeaderMetaHost></div>}
+                            {/* The description is the line under the heading, then the facts (what the page is about reads before its counts). */}
+                            {description === undefined ? null : <div className="starci-core-page-header-description" aria-hidden={isLoading || undefined}>{slot(description, isLoading)}</div>}
+                            {meta === undefined ? null : <div className="starci-core-page-header-meta" aria-hidden={isLoading || undefined}><HeaderMetaHost>{slot(meta, isLoading)}</HeaderMetaHost></div>}
                         </div>
                     </div>
-                    {actions === undefined ? null : <div className="starci-core-page-header-actions" data-contract="GAP-2" aria-hidden={isLoading || undefined}>{slot(actions, isLoading, "block")}</div>}
+                    {actions === undefined ? null : <div className="starci-core-page-header-actions" aria-hidden={isLoading || undefined}>{slot(actions, isLoading, "block")}</div>}
                 </div>
                 {hasTier ? null : pageTabs}
             </PageContainerPart>
             {!hasTier || pageTabs === null ? null : (
                 <div className="starci-core-page-header-tabrow" data-grammar-page-header-tabrow="views">
-                    <PageContainerPart data-contract="PADDING-5" measure={measure}>{pageTabs}</PageContainerPart>
+                    <PageContainerPart measure={measure}>{pageTabs}</PageContainerPart>
                 </div>
             )}
             {!hasTier ? null : (
-                <PageContainerPart className="starci-core-page-header-toolbar" data-contract="PADDING-5" measure={measure}>
+                <PageContainerPart className="starci-core-page-header-toolbar" measure={measure}>
                     {filterRow === undefined ? toolbar : <PageToolbar {...filterRow} />}
                 </PageContainerPart>
             )}

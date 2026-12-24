@@ -1,26 +1,11 @@
 "use client"
 
 import type { ComponentType, ReactNode, SVGProps } from "react"
-import { TablerCheck, TablerCircleCheck, TablerCircleX, TablerX } from "./leaf/Icon/tabler.js"
+import { HeroCheck, HeroCheckCircle, HeroXCircle, HeroXMark } from "./leaf/Icon/heroicons.js"
 import { useMarkerHost } from "./markerContext.js"
-
-/**
- * The state of one step, run or node (0.55.0, the status-mark rule, owner "chốt"). One closed set for every status mark in Grammar:
- * `done`, `running`, `waiting`, `error`, `skipped` and `notRun`. The tone of a mark is the state's (`MARK_STATE_TONE`), never the app's choice.
- */
-export const MARK_STATES = ["done", "running", "waiting", "error", "skipped", "notRun"] as const
+import { tileStanding, useStanding } from "./standingContext.js"
+import type { MARK_STATES } from "./markStates.js"
 export type MarkState = (typeof MARK_STATES)[number]
-
-/**
- * The plate tone of each state, always its soft pair (owner 2026-11-30, "info soft và info soft bg"): info = running (the info-soft ink on the
- * info-soft ground, everywhere: a step, a run, a chip), success = done alone, warning = waiting, danger = error (the danger soft pair; the solid
- * danger is for emphasis only), neutral = skipped or not run. Accent stays the brand for selection, links and the primary action.
- */
-export const MARK_STATE_TONE: Readonly<Record<MarkState, "success" | "info" | "warning" | "danger" | "neutral">> = {
-    done: "success", running: "info", waiting: "warning", error: "danger", skipped: "neutral", notRun: "neutral",
-}
-
-export const isMarkState = (value: unknown): value is MarkState => typeof value === "string" && (MARK_STATES as readonly string[]).includes(value)
 
 type Glyph = ComponentType<SVGProps<SVGSVGElement>>
 
@@ -50,7 +35,7 @@ const SpinnerCircle = ({ r, className, kind }: { readonly r: number; readonly cl
 }
 
 /**
- * The status glyphs: THREE and the spinner (owner 2026-11-22, overview-v2): circle-check is done; circle-x is error (stopped, cancelled,
+ * The status glyphs: THREE and the spinner (overview-v2): circle-check is done; circle-x is error (stopped, cancelled,
  * overdue); the plain circle is waiting (warning), skipped and not run (muted); running is the same circle as a spinning ring. No pause,
  * clock, minus, dashed or info glyph is a status. Two maps of the same three:
  * - `inline` (A), no plate: circle-check, circle-x, the plain circle.
@@ -60,8 +45,8 @@ export const STATUS_GLYPH: {
     readonly tile: Readonly<Record<Exclude<MarkState, "running">, Glyph>>
     readonly inline: Readonly<Record<Exclude<MarkState, "running">, Glyph>>
 } = {
-    tile: { done: TablerCheck, waiting: BareCircleIcon, error: TablerX, skipped: BareCircleIcon, notRun: BareCircleIcon },
-    inline: { done: TablerCircleCheck, waiting: CircleIcon, error: TablerCircleX, skipped: CircleIcon, notRun: CircleIcon },
+    tile: { done: HeroCheck, waiting: BareCircleIcon, error: HeroXMark, skipped: BareCircleIcon, notRun: BareCircleIcon },
+    inline: { done: HeroCheckCircle, waiting: CircleIcon, error: HeroXCircle, skipped: CircleIcon, notRun: CircleIcon },
 }
 const TILE_GLYPH = STATUS_GLYPH.tile
 const INLINE_GLYPH = STATUS_GLYPH.inline
@@ -98,6 +83,7 @@ export const StatusTile = ({ tone, state, children, hasSubject = false, label, s
     readonly label?: string | undefined
 }): ReactNode => {
     const markerHost = useMarkerHost()
+    const standing = useStanding()
     return (
         <span
             {...(label === undefined ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
@@ -112,7 +98,7 @@ export const StatusTile = ({ tone, state, children, hasSubject = false, label, s
             {...(markerHost === false ? {} : { "data-grammar-in-marker": "", "data-grammar-marker-host": markerHost })}
             {...(state === undefined ? {} : { "data-grammar-mark-state": state })}
             data-grammar-mark-subject={hasSubject ? "true" : "false"}
-            data-contract="OVERFLOW-2 A11Y-2"
+            {...tileStanding(standing, markerHost)}
         >
             {children}
         </span>

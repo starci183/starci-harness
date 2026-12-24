@@ -1,0 +1,2 @@
+ask: Where does an app's own portal mount?
+answer: In `overlayRootOf(element)`, the nearest Grammar root around it, so the overlay keeps the family's tokens and sheet.

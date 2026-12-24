@@ -1,0 +1,29 @@
+ask: What is looked at when an app takes a new version of the Grammar?
+answer: "The pictures of every shape it can reach. Green types say that nothing is missing, not that it looks right. The rest is `update/app/take-version`."
+paths: ["<app>/**/package.json", "<app>/**/package-lock.json"]
+edits: ["@starci/grammar", "@starci/eslint-grammar", "@starci/stylelint-canon"]
+do:
+  - part: the pictures
+    steps:
+      - Before raising anything, note which records in `gallery/shapes` have no settled `review`. Those are not yours.
+      - Beside the `App follow-up:` lines, list the `Look:` lines. Take the Grammar and the lint package the CHANGELOG names together.
+      - "Choose what to shoot. A token, ramp, layer, root, `Page` or shell changed: every shape. Otherwise the shapes that draw a component of the `Look:` lines or a component that
+        draws it; a list row is seen through `Section`, not through its own import. Loading changed: the skeletons too. Unsure: every shape."
+      - "Once dev runs the version, shoot them, a stage after the raise, and compare them with the last ones judged: the two commands stand in `flows/package`, in its step for a version of the Grammar."
+      - Open each picture that is not the one last judged, 390 first, then 1440.
+      - "Look at each: cut or overlapping text, sideways scroll, a target that shrank, a gap that closed, two strong colours, a part that vanished. Then open the same pages in
+        dark mode, since the shooter takes light only."
+      - When the pins go back to npm, look again only if the version is another one.
+  - part: what you see decides, the first line that holds
+    steps:
+      - "The same, or better: a review round records the new picture."
+      - "Worse, because this page used the part wrongly: mend the page, in a stage of its own."
+      - "Worse, the same way on every page: `root: grammar` (`update/grammar/mend-finding`); the app goes back to its old version until the Grammar is mended."
+      - "Another look, neither right nor wrong: before and after at 390 to the owner, once for all pages."
+never:
+  - a local style, wrapper or `Fragment` that brings the old look back
+  - a version taken without looking because the types are green
+why: "`UI_REVIEW_DUE` never blocks, and it speaks only of a page whose own code changed, not of a picture a new version changed."
+held:
+  - "the type check and lint: the edits"
+  - "review: that somebody looked, at 390 and in dark"

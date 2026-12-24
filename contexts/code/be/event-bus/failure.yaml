@@ -1,0 +1,9 @@
+ask: What happens to an event its consumer cannot handle?
+answer: It is delivered again, without a limit. `@starci/bus` counts no tries and keeps no dead letters.
+rows:
+  - when: the consumer can never handle it, as when its payload does not parse
+    then: the consumer calls `delivery.nack(false)`, which drops the event for good, and logs its id, its topic and the cause
+  - { when: any other failure, then: "the consumer throws; its transaction takes the claim of the inbox back, so the next delivery does the work" }
+why: An event retried for ever costs a try on every round, and in one process it holds back every event behind it.
+held: [ review ]
+see: [ code/be/resilience/failure-class, code/be/event-bus/consumer ]

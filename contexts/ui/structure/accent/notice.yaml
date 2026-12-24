@@ -1,0 +1,5 @@
+ask: What does a notice on a page consist of?
+answer: 'The Grammar''s `Alert`, never a row built by hand and never an `IconTile` as its mark. Its tone comes from its meaning (`ui/use/toast-alert/toast-alert.choose.tone`):
+  an informative one is neutral and spends no accent, and `accent` is the brand''s "new" band, which counts in the budget.'
+held: [review]
+see: [grammar/core/look/notice.alert, grammar/offset-pop/look/notice.alert]

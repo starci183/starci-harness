@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { appPinnedCli, cliHfsSkew, installedCli, loadedHfs, requiredHfs, SKEW_CODE, writes } from "./skew.js"
+import { appPinnedCli, cliHfsSkew, installedCli, loadedHfs, requiredHfs, SKEW_CODE } from "./skew.js"
 
 const same = { cli: "1.1.0-alpha.160", hfsWanted: "6.13.40", hfsLoaded: "6.13.40", pinned: "1.1.0-alpha.160" }
 
@@ -17,7 +17,7 @@ void test("a CLI of another version than the app pins is a coded skew that names
     const skew = cliHfsSkew({ ...same, pinned: "1.1.0-alpha.155" })
     assert.ok(skew)
     assert.equal(skew.code, SKEW_CODE)
-    assert.match(skew.message, /HFS_CLI_HFS_SKEW: this CLI is starci-harness 1\.1\.0-alpha\.160 \(@starci\/hfs 6\.13\.40\) but the app pins starci-harness 1\.1\.0-alpha\.155/u)
+    assert.match(skew.message, /^this CLI is starci-harness 1\.1\.0-alpha\.160 \(@starci\/hfs 6\.13\.40\) but the app pins starci-harness 1\.1\.0-alpha\.155/u)
     assert.match(skew.message, /npx --no-install starci <verb>/u)
 })
 
@@ -61,12 +61,4 @@ void test("the app's pin is the exact starci-harness dependency of its package.j
 void test("this build knows the hfs it requires and the hfs it loads", () => {
     assert.match(requiredHfs() ?? "", /^\d+\.\d+\.\d+/u)
     assert.match(loadedHfs() ?? "", /^\d+\.\d+\.\d+/u)
-})
-
-void test("only the writes into an app are refused under a skew", () => {
-    assert.equal(writes("sync", ["--execute"]), true)
-    assert.equal(writes("sync", []), false)
-    assert.equal(writes("check", ["--fix"]), true)
-    assert.equal(writes("check", ["--env", "prod"]), false)
-    assert.equal(writes("audit", ["--execute"]), false)
 })

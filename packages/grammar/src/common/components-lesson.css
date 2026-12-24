@@ -1,5 +1,5 @@
 /*
- * THE LESSON PARTS (0.55.1, owner 2026-11-23, StarCi Next lesson pages): CodeBlock, GradedChoice, Sidenotes and TableOfContents. Every
+ * THE LESSON PARTS (0.55.1, StarCi Next lesson pages): CodeBlock, GradedChoice, Sidenotes and TableOfContents. Every
  * colour, radius, type size and step is a Grammar token; the reading roles (ramps.css) carry the prose sizes.
  */
 @layer starci-grammar-common {
@@ -304,6 +304,13 @@
         .starci-core-toc[data-grammar-toc-collapses="true"][data-grammar-toc-open="false"] > .starci-core-toc-fold { display: none; }
         .starci-core-toc[data-grammar-toc-collapses="true"][data-grammar-toc-open="true"] > .starci-core-toc-fold { padding-block-start: var(--grammar-inline-gap); }
     }
+    @container grammar-docs (max-width: 63.99rem) {
+        .starci-core-toc[data-grammar-toc-collapses="true"] { z-index: 1; gap: 0; padding-block: var(--grammar-inline-gap); }
+        .starci-core-toc[data-grammar-toc-collapses="true"] > .starci-core-toc-bar { display: flex; }
+        .starci-core-toc[data-grammar-toc-collapses="true"] > .starci-core-toc-title { display: none; }
+        .starci-core-toc[data-grammar-toc-collapses="true"][data-grammar-toc-open="false"] > .starci-core-toc-fold { display: none; }
+        .starci-core-toc[data-grammar-toc-collapses="true"][data-grammar-toc-open="true"] > .starci-core-toc-fold { padding-block-start: var(--grammar-inline-gap); }
+    }
 
     @media (prefers-reduced-motion: reduce) {
         :is(.starci-core-code-block-caret, .starci-core-graded-option, .starci-core-sidenote, .starci-core-toc-link, .starci-core-toc-bar-caret) { transition: none; }
@@ -373,6 +380,7 @@
         line-height: var(--grammar-type-body-line) !important;
         white-space: pre !important;
     }
+    /* @grammar-owner: FencedCodeBlock */
     .starci-core-code-block-code [data-grammar-line-numbers="true"] .starci-core-code-line::before { font-variant-numeric: tabular-nums !important;
     }
     .starci-core-code-block-code .starci-core-code-line[data-grammar-line-highlighted="true"]::before { color: var(--grammar-code-fg) !important; font-weight: var(--grammar-weight-medium) !important;
@@ -394,6 +402,7 @@
         font-size: var(--grammar-type-body-size) !important;
         line-height: var(--grammar-type-body-line) !important;
     }
+    /* @grammar-owner: GradedChoice */
     .starci-core-graded-option {
         border: var(--grammar-border-edge) !important;
         border-radius: var(--grammar-radius-surface) !important;

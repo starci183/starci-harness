@@ -1,0 +1,5 @@
+ask: How does an app take files and uploads?
+answer: With `Dropzone` from `@starci/grammar/core/ext/dropzone` for every upload but one picture (`ui/use/upload/one-image`, the only upload `FileDropzone` shows), never `react-dropzone` or another upload library; the upload itself (presigned PUT, queue, retry)
+  is the app's.
+held: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
+see: [ui/pick/choose/upload.choose.role, grammar/rule/choose/dropzone.states, grammar/rule/choose/dropzone.folder]

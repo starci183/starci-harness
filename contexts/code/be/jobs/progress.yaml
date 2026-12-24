@@ -1,0 +1,18 @@
+ask: How can a person watch a job run?
+answer: "The job declares `progress`: `topic(payload)` returns a `JobProgressTopic`, the principal first and then the root of the chain, the same for
+  every job of the chain."
+rows:
+  - when: the state of the row changes (running, tried again at a time, done, dead letter)
+    then: it is published after the commit
+  - when: the work itself advances
+    then: the domain method calls `report(job, done, total, labelKey)` of the `JobProgress` port, which stores it on the row and then publishes it
+  - { when: "nobody listens, or publishing fails", then: the job goes on }
+  - { when: a frame, then: "carries keys only, no text a person reads" }
+why: Progress is a view of what the rows already hold, so it is right after a crash and costs nothing unwatched.
+held:
+  [
+    "job-progress-shape: R404",
+    "realtime-topic-scope: R186",
+    "review: that a failed publish never fails the job and frames carry keys only, which the platform's specs prove"
+  ]
+see: [ code/be/realtime/job-progress ]

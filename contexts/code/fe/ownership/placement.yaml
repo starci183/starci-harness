@@ -1,0 +1,8 @@
+ask: Who owns a front-end requirement and the check of it?
+answer: Ask four questions in this order; the first yes decides.
+rows:
+  - { when: it would hold for any design system, then: "universal knowledge: `ui/` for interface meaning, hfs and these patterns for code law" }
+  - { when: "it is one grammar's visual choice (a value, token, shape, effect)", then: "that grammar, in code and in `grammar/`" }
+  - { when: "it is about calling the grammar's components (names, props, variants, sizes)", then: "`@starci/eslint-grammar`, for every family" }
+  - { when: it is checkable on any code whatever the grammar, then: "`@starci/eslint-canon-fe`, which names no grammar component, prop, variant or size" }
+see: [code/fe/ui/compose-grammar]

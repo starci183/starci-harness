@@ -1,0 +1,5 @@
+ask: Where is an app's bot token opened?
+answer: >-
+  On the server only: the plan ships each member's ciphertext and the server's own key opens it there with `sops`. The token
+  becomes a swarm secret named by its hash and the admin ids fill the bot's config. A server without sops or its key stops the step, naming which.
+held: ['cli/src/core/infra/alerts.ts']

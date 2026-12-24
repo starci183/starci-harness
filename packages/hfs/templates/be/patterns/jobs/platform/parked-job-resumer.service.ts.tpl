@@ -10,7 +10,7 @@ import type { JobClaims } from "./jobs.port"
 
 @Injectable()
 /**
- * Resumes parked jobs (BE-RESILIENCE-2): at boot every job parked under another build, on the sweep every parked job, and one job on
+ * Resumes parked jobs (contexts/code/be/jobs/hand-back.yaml): at boot every job parked under another build, on the sweep every parked job, and one job on
  * the owner's demand. Each goes back to its queue under a new delivery id and claims its own row again, which keeps its recorded
  * steps; a job that cannot be handed back stays parked for the next resume.
  */

@@ -1,0 +1,10 @@
+ask: Where do the wire types come from?
+answer: >-
+  The front end reads `be/contracts/<app>/schema.graphql` in place (`hfs.json` `sides.fe.reads`), keeps no copy, and
+  `npm run codegen` generates `modules/api/graphql/__generated__/` (ignored) before typecheck, lint and build; every
+  document is a `TypedDocumentNode` of the generated result and variables, and no response is typed by hand.
+rows:
+  - { when: an operation is added, then: "add the resolver, emit the contract, run codegen, then write the operation file" }
+why: A hand-written type drifts from the back end without a signal; the committed contract makes the interface reviewable.
+held: ["no-hand-typed-wire: R52", "`wire-generated`: R52", "`fe-contract-documents`: R113"]
+see: [code/shared/scripts/generated-code]

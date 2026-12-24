@@ -8,7 +8,7 @@
 //   partial   it is red, but its shard verdicts (cache-verify-verdict.mts) prove it red only because some families' checks failed, with no forged or rewritten
 //             record: the release reuses every other family and runs those fresh (`--fresh-gate`); any doubt stays `locked`
 // A locked or unread verify never refuses the release: the check runs fresh instead (gate.mts cachePlan, its app-check row with --fresh). An explicit
-// `--fresh` reads no verify at all. `--full` no longer means fresh.
+// `--fresh` reads no verify at all.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

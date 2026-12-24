@@ -1,0 +1,22 @@
+ask: How is a model task written?
+answer: "As one method of the client: a `ChatPromptTemplate` from `<task>.templates.ts`, piped to the model. A failure becomes the error of the
+  integration with its cause."
+data: |
+  /** Classifies a support message into the catalog's categories; a refusal or a gateway failure is an AiError. */
+  async classifyMessage(input: ClassifyMessageInput): Promise<MessageCategory> {
+      const chain = classifyMessagePrompt.pipe(this.chat.withStructuredOutput(messageCategorySchema, { name: "classify_message" }))
+      return chain.invoke({ message: input.text }).catch((cause: unknown) => {
+          throw new AiError({ code: AiErrorCode.Unavailable, cause })
+      })
+  }
+rows:
+  - { when: the result is typed, then: "`withStructuredOutput(schema, { name })`, the bounded schema in `<task>.schema.ts`" }
+  - { when: the result is text, then: "`StringOutputParser`" }
+  - when: a person reads the text while it is written
+    then: "the same client and chain, with `.stream(input, { signal })` for `invoke`; the method answers its pieces of text, and the domain that asked publishes
+      them on a channel (`code/be/realtime/publish`), whose door only follows (`code/be/realtime/door`)"
+  - when: "something must always be there: a disclaimer, a signature, a link, a status line"
+    then: code appends it after the answer; the model is never asked for it
+why: The parser checks a fixed shape, and a tail written by code is exact every time.
+held: [ "schema-place: R304", "schema-bounded: R305", "review: the chain" ]
+see: [ code/be/typing/zod, code/be/error/catch, code/fe/realtime/door ]

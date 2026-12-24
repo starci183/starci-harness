@@ -1,0 +1,3 @@
+ask: How are parts of a known whole shown?
+answer: With `ProportionBar`, which takes the `total` (storage against a quota) and names what is left in `rest`, never as a `neutral` part.
+held: [types]

@@ -1,0 +1,10 @@
+ask: Which files does an api feature have?
+answer: "`be/src/features/api/<feature>/`; it imports only `modules/*`."
+rows:
+  - { when: its entry, then: "`index.ts`, with nothing but its transport modules" }
+  - { when: its handlers, then: "`<feature>.module.ts` with its definition and options, and `application/`" }
+  - when: each door
+    then: "`transport/graphql/` or `transport/http/`, with `<feature>-<protocol>.module.ts`, the doors, `<action>.mapper.ts` and `dto/`"
+  - { when: one operation is reached over GraphQL and over HTTP, then: one message and one handler; both doors dispatch it }
+why: An app composes only the transports it serves, and protocols share the operation.
+held: [ "feature-layout: R29", "feature-imports-feature: R28", "feature-not-composed: R31" ]

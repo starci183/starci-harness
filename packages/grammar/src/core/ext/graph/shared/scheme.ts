@@ -29,7 +29,7 @@ const luminanceOf = (color: string): number | undefined => {
     return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
 }
 
-/** The scheme the element's surface token resolves to. */
+/** The scheme the element's surface token resolves to. Client code only: it measures the colour in the page. */
 export const schemeOf = (element: HTMLElement): GraphScheme => {
     const probe = document.createElement("span")
     probe.setAttribute("aria-hidden", "true")

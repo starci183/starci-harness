@@ -1,0 +1,10 @@
+ask: How do I cut a request into parts?
+answer: By the reader's questions, not by the nouns of the request.
+rows:
+- {when: two nouns answer one question (an address and its map), then: one part}
+- {when: a noun answers no question, then: 'it is not on the page, however good its data'}
+- when: a question has no noun
+  then: 'the part the request forgot: which of these are mine, what does it cost, what happens next, can I undo it, what stands here on the first day'
+- {when: one part is asked for alone, then: it still carries what the reader decides by and the act that ends it}
+why: Nouns are how we store things, questions are how they are read.
+held: [review]

@@ -1,0 +1,10 @@
+ask: Which workflow of the harness does what?
+answer: "Nobody stands between a green dev and npm. Three workflows follow each other; the last writes npm, the first writes main, the middle one writes neither."
+rows:
+  - { when: "`promote.yml`, after a green `ci` of a push to dev", then: "the train: the full check of dev's tip, its release record, then main moves to it by
+      fast-forward. One train at a time" }
+  - { when: "`ci.yml`, on every push", then: "tests; each package is packed once after its specs. A newer push cancels the run of an older one" }
+  - { when: "`publish.yml`, after a green `ci` of a push to main", then: "publishes what npm lacks, from the tarballs that run tested. It is never cancelled, runs one at a time, and publishes nothing when
+      its commit is no longer main's tip" }
+held: [".github/workflows/{promote,ci,publish}.yml"]
+see: [harness/publish/order, lane/branch/harness-branches]

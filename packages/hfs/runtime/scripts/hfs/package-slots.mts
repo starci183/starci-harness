@@ -1,4 +1,4 @@
-// package-slots.mts - the slots a project declares for the tree of one of its root workspace packages (PROJECT-LINT-3, R382), in the project's
+// package-slots.mts - the slots a project declares for the tree of one of its root workspace packages (contexts/lane/lint/package-slots.yaml, R382), in the project's
 // extension manifest (`ext/manifest.json`, scripts/lib/project-ext.mts), under `packages`, by the package's app-relative folder:
 //   "packages": { "packages/<name>": {
 //     "closed": true,                                          (default) every file below src/ belongs to a slot
@@ -8,13 +8,13 @@
 //         "allows": ["*.ts", "*.tsx"] },                       (optional) what else an instance may hold
 //       { "id": "views", "path": "src/views/**",               a glob slot
 //         "lint": "fe",                                        (optional) the canon that judges it: be (the default) or fe
-//         "coverage": { "none": "front-end views, proven by the front end's own gates (SHARED-TEST-1)" } },
+//         "coverage": { "none": "front-end views, proven by the front end's own gates (contexts/code/shared/test/tested-side.yaml)" } },
 //       { "id": "barrel", "path": "src/index.ts" } ] } }
 // A package has no manifest of its own: the project declares it. `packages/<name>/slots.yaml` (`schema: starci/package-slots`, the same keys in
 // YAML) is still read for a package the project's manifest does not declare.
 // hfs enforces the slots as it enforces the be and fe slots: an instance lacking a required file, a file an instance does not allow and a file of no
-// slot are findings, and a declaration it cannot read is one too. Coverage follows the slots: every file of a package is measured at its coverage tier (BE-TEST-13) in
-// the back end's unit run (BE-TEST-13), but its barrels and type files and the slots that opt out with `coverage: { none: <reason> }`, a reason
+// slot are findings, and a declaration it cannot read is one too. Coverage follows the slots: every file of a package is measured at its coverage tier (contexts/code/be/test/coverage.yaml) in
+// the back end's unit run (contexts/code/be/test/coverage.yaml), but its barrels and type files and the slots that opt out with `coverage: { none: <reason> }`, a reason
 // required. A package no declaration names is measured whole but its barrels and type files (PACKAGE_ALWAYS_UNMEASURED).
 // The canon that lints a file follows the slots too (packageLintScopes): the first slot that holds a file decides, as it decides the file's place;
 // a file of no slot, and every file of a package the project does not declare, is the back end's. The harness knows no folder name of a package.
@@ -133,7 +133,7 @@ export function frontEndGlobs(manifest: PackageSlots): string[] {
 
 /** The findings of one package (`folder`, app-relative) under its declaration at `at` (the file that holds it), over the package's tracked files (package-relative). */
 export function packageSlotProblems(folder: string, manifest: PackageSlots, files: readonly string[], at = `${folder}/${PACKAGE_SLOTS_FILE}`): { code: string; path: string; message: string }[] {
-  if (manifest.problems.length > 0) return manifest.problems.map((problem) => ({ code: PACKAGE_SLOTS_INVALID, path: at, message: `${at} ${problem} (R382, PROJECT-LINT-3)` }));
+  if (manifest.problems.length > 0) return manifest.problems.map((problem) => ({ code: PACKAGE_SLOTS_INVALID, path: at, message: `${at} ${problem} (R382, contexts/lane/lint/package-slots.yaml)` }));
   const out: { code: string; path: string; message: string }[] = [];
   const compiled = manifest.slots.map((slot) => ({ slot, expression: slotExpression(slot) }));
   const instances = new Map<string, { slot: PackageSlot; root: string; values: Record<string, string>; files: string[] }>();

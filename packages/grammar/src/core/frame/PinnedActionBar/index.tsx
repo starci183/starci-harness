@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { keepUnit } from "../../textMeasure.js"
 
 /** `narrow` shows the bar below 48rem only (the page header carries the command at wider widths); `always` at every width. */
 export type PinnedActionBarVisibility = "narrow" | "always"
@@ -14,8 +15,17 @@ type PinnedActionBarBase = {
 type SingleCommandBar = PinnedActionBarBase & {
     readonly children: ReactNode
     readonly summary?: never
+    readonly total?: never
     readonly dismiss?: never
     readonly commit?: never
+}
+
+/** What the reader is about to pay or commit to: a word and the amount, already formatted. */
+export type PinnedActionBarTotal = {
+    /** What the amount is, e.g. "Total". */
+    readonly label: string
+    /** The amount in the app's format, e.g. "15.833.232 ₫". */
+    readonly amount: string
 }
 
 /**
@@ -26,30 +36,45 @@ type SingleCommandBar = PinnedActionBarBase & {
 type SummaryBar = PinnedActionBarBase & {
     readonly children?: never
     readonly summary: ReactNode
+    readonly total?: never
     readonly dismiss?: ReactNode
     readonly commit?: ReactNode
 }
 
-export type PinnedActionBarProps = SingleCommandBar | SummaryBar
+/** A total with up to two actions: the bar draws the amount as its strongest words, so an app never picks a type for it. */
+type TotalBar = PinnedActionBarBase & {
+    readonly children?: never
+    readonly summary?: never
+    readonly total: PinnedActionBarTotal
+    readonly dismiss?: ReactNode
+    readonly commit?: ReactNode
+}
+
+export type PinnedActionBarProps = SingleCommandBar | SummaryBar | TotalBar
 
 /**
- * The page's primary command pinned to the bottom edge on a narrow screen, in thumb reach (UX-9 case-1):
- * sticky at the bottom of its scroll container, on the ground it stands on (its family's: `contexts/grammars/<family>/look.md`) behind a 1px `--separator` top hairline
- * (BOUNDARY-1), inset 0.75rem above and below and 1rem at the sides (none in a page body, whose gutter it already has, so its command lines up with the content) - plus the device's bottom safe-area
- * inset. It holds one Button, or a summary beside up to two Buttons (dismiss, then commit); it is not
+ * The page's primary command pinned to the bottom edge on a narrow screen, in thumb reach (contexts/ui/judge/ux/thumb.yaml):
+ * sticky at the bottom of its scroll container, on the ground it stands on (its family's: `contexts/grammar/<family>/look/nav.pinned.yaml`) behind a 1px `--separator` top hairline
+ * (contexts/ui/structure/surface/line.yaml), inset 0.75rem above and below and 1rem at the sides (none in a page body, whose gutter it already has, so its command lines up with the content) - plus the device's bottom safe-area
+ * inset. It holds one Button, or a summary (or a `total`, its amount in full ink) beside up to two Buttons (dismiss, then commit); it is not
  * navigation. Hidden at 48rem and wider unless `visibility="always"`, so the same
- * command is shown once per viewport (LAYOUT-4 case-2).
+ * command is shown once per viewport (contexts/ui/structure/width/one-branch.yaml).
  */
 export const PinnedActionBar = (props: PinnedActionBarProps) => {
     const { label, visibility = "narrow" } = props
-    const hasSummary = props.summary !== undefined
+    const summary = props.total === undefined ? props.summary : (
+        <dl className="starci-core-pinned-action-bar-total" data-grammar-pinned-total="true">
+            <dt>{props.total.label}</dt>
+            <dd>{keepUnit(props.total.amount)}</dd>
+        </dl>
+    )
+    const hasSummary = summary !== undefined
     return (
         <div
             aria-label={label}
             className="starci-core-pinned-action-bar"
             data-component="PinnedActionBar"
             data-grammar-bottom-chrome="true"
-            data-contract="BOUNDARY-1"
             data-grammar-pinned-visibility={visibility}
             data-grammar-pinned-layout={hasSummary ? "summary" : "command"}
             data-tier="frame"
@@ -57,7 +82,7 @@ export const PinnedActionBar = (props: PinnedActionBarProps) => {
         >
             {hasSummary ? (
                 <>
-                    <div className="starci-core-pinned-action-bar-summary" data-grammar-pinned-summary="true">{props.summary}</div>
+                    <div className="starci-core-pinned-action-bar-summary" data-grammar-pinned-summary="true">{summary}</div>
                     <div className="starci-core-pinned-action-bar-actions" data-grammar-pinned-actions="true">
                         {props.dismiss}
                         {props.commit}

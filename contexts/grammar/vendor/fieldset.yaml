@@ -1,0 +1,11 @@
+ask: What does the Grammar keep and change of HeroUI's Fieldset?
+data:
+  component: Fieldset
+  keep:
+    - 'the semantics of the legend'
+  mayChange:
+    - 'paint'
+  wrappers:
+    - file: core/frame/Fieldset/index.tsx
+      wraps: [ Fieldset ]
+      overrides: [ { kind: style, target: "Fieldset.Actions:padding", reason: "fieldset actions row sits on Grammar spacing scale" } ]

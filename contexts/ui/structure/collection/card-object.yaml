@@ -1,0 +1,5 @@
+ask: When is something a card?
+answer: When it is one object with a face of its own (a customer, an agent, a provider, a plan, a message, an approval), or a layer over the page. Its facts and controls
+  are the body, its commands the one `actions` band. A section of content, a page's facts or a form with a page around it is no card.
+held: ['starci-grammar/card-is-object: a card whose only content is a collection, a form or a placeholder', review]
+see: [grammar/rule/scan/card.no-nesting, ui/pick/scan/card.choose.role]

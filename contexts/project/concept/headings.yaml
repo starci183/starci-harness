@@ -1,0 +1,11 @@
+ask: "Which headings does a concept have, in which order?"
+rows:
+  - { when: "`# <name>`", then: the topic and a summary of one or two lines }
+  - { when: "`## Terms`", then: "each term and its one meaning, with *not to confuse with* where a near word misleads" }
+  - { when: "`## Data`", then: "shapes, keys and life cycle, by name; when it has any" }
+  - { when: "`## Naming`", then: the patterns of names with examples; when it has any }
+  - { when: "`## Rules`", then: "numbered: what must hold, and why" }
+  - { when: "`## Example`", then: "a few lines: an input and its result" }
+  - { when: "`## Don't / Instead`", then: "what is not done, and what is done in its place" }
+  - { when: "`## Where`", then: "the folders that hold the topic, never files" }
+  - { when: "`Related:`", then: the concepts it reads }

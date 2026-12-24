@@ -1,0 +1,8 @@
+ask: What does harness slot never.second-cli hold?
+data:
+  order: 110
+  path:
+    - "packages/{cli,*-cli}/"
+  presence: forbidden
+  holds: a second CLI package; the CLI is one, cli/ (starci-harness)
+  rule: the CLI is one package, cli/; update/rule/one-home

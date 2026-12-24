@@ -1,4 +1,4 @@
-// judge.mts - the production dependency audit judged against the app's time-boxed exceptions (contexts/project/lint.md PROJECT-LINT-5).
+// judge.mts - the production dependency audit judged against the app's time-boxed exceptions (contexts/lane/lint/audit-exception.yaml).
 //
 // The input is what `npm audit --omit=dev --json` prints (the npm 7+ report: `vulnerabilities[name].{severity, via[], effects[], fixAvailable, nodes}`),
 // the app's package-lock.json and `.starcistacks/security/audit-exceptions.yaml`. The output is a list of findings; any `error` fails the gate.

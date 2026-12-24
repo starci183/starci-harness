@@ -1,0 +1,6 @@
+ask: "Where may the reading and lead type roles stand?"
+answer: "The reading and lead roles stand directly on the page; inside a block the copy is `body`."
+data:
+  role: root
+  measure: { kind: source, check: "lint:starci-grammar/type-nesting" }
+  owner: grammar/rule/type/type.reading

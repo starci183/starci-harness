@@ -1,4 +1,4 @@
-// R269 / PROJECT-LINT-5: the production audit is `starci app audit`, judged against the time-boxed, owner-approved exceptions of
+// R269 / contexts/lane/lint/audit-exception.yaml: the production audit is `starci app audit`, judged against the time-boxed, owner-approved exceptions of
 // .starcistacks/security/audit-exceptions.yaml. One case per code, and the rules of exemption (every path under via, exact advisory and package, the level).
 // proves: AUDIT_HIGH
 // proves: AUDIT_EXCEPTION_INVALID
@@ -17,10 +17,10 @@ import { auditMain } from '../audit/cli.mjs';
 import { judge, parseExceptions, rootsReaching } from '../audit/judge.mjs';
 import type { AuditReport, Lockfile } from '../audit/judge.mjs';
 import { parityStepsOf, familyOfStep } from '../cache/parity-family.mjs';
-import { ciWorkflowCommands } from '../sync/ci-commands.mjs';
+import { ciWorkflowCommands } from '../managed/ci-commands.mjs';
 import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
 import { supplyChainFindings } from '../runtime/scripts/hfs/rules/supply-chain.mjs';
-import { renderTargets } from '../sync/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 import { OR_TRUE } from './fixtures/loosening/swallows.mjs';
 

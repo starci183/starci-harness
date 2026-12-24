@@ -1,0 +1,3 @@
+ask: "What does a unit name under `deploy.k3s.preflight` in `application-stacks.yaml`?"
+answer: "Only what has to be there before the deploy and is not of it: an identity provider, a database outside the chart."
+held: [R294]

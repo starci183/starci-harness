@@ -1,0 +1,9 @@
+ask: How do I start a process that has to outlive my session?
+answer: "Through the operating system, with its output in a log file: a dev server, a watcher, a tunnel. Read its state from its own status command and that log. A short command, a check or a
+  build stays in your shell."
+rows:
+  - { when: "a dev stack brought up by the stack command of its app", then: "nothing more: it starts each of its processes detached from its caller itself" }
+  - { when: Windows, then: "`schtasks /Create /SC ONCE ... /F`, then `schtasks /Run /TN <name>`" }
+  - { when: another system, then: "`systemd-run --user` or `nohup setsid`" }
+why: "A process started in the shell of a desktop agent app is a child of that app and dies with its update, without a message. It then looks like a crash of the stack."
+held: [review, "review: the stack row is not measured across an update of the desktop app"]

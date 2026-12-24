@@ -1,0 +1,4 @@
+ask: How far does one surface reach?
+answer: Round one group, and never past its content. The group's heading stays on the ground over it, and an empty or failed list has none, since its notice stands
+  on the ground.
+held: ['gallery shooter: judgeFirstView names a surface that runs past its content; `workspace` with a reason lifts it']

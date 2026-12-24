@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { TablerCircleCheck } from '../core/leaf/Icon/tabler.js';
+import { HeroCheckCircle } from '../core/leaf/Icon/heroicons.js';
 import * as G from '../common/index.js';
 
 const meta: Meta = { title: 'Surfaces/Pricing cards', parameters: { layout: 'padded' } };
@@ -12,7 +12,7 @@ const PLANS = [
   { id: 'business', name: 'Business', price: '$499', unit: '/month', features: ['Up to 15 people', '24,000 AI credits a month'] },
 ] as const;
 
-/** A pricing grid: the leading value of each card at the figure size (FONT-5) with its lighter unit (`Text unit`, DISCIPLINE-2), the recommended plan with the accent ring and a badge, steps finished with a check. */
+/** A pricing grid: the leading value of each card at the figure size (contexts/ui/structure/type/rank.yaml) with its lighter unit (`Text unit`, contexts/ui/structure/rank/key-figure.yaml), the recommended plan with the accent ring and a badge, steps finished with a check. */
 export const PricingGrid: Story = {
   render: () => (
     <G.Stack gap="region">
@@ -40,7 +40,7 @@ export const PricingGrid: Story = {
               </G.Stack>
               <G.Stack gap="row">
                 {plan.features.map((feature) => (
-                  <G.Text key={feature} role="body" startContent={<G.Icon source={TablerCircleCheck} usage="control" />}>{feature}</G.Text>
+                  <G.Text key={feature} role="body" startContent={<G.Icon source={HeroCheckCircle} usage="control" />}>{feature}</G.Text>
                 ))}
               </G.Stack>
             </G.SurfaceCard>

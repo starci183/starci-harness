@@ -55,7 +55,7 @@ export const isPendingMigration = (file: string) => /^db\/pending\/[a-z0-9]+(?:-
 export const isActiveMigration = (file: string) => file.startsWith(`${MIGRATIONS_DIR}/`) && !isArchivedMigration(file);
 /** The shared SQL seed `db baseline --squash --seed-tables` writes the reference rows to, an entry of the shared seed level (R375). */
 export const SEED_FILE = '.starcistacks/seeds/sql/reference.sql';
-/** The managed pre-migration bootstrap (slot app.db.bootstrap): `starci app sync` renders it, and `db baseline --squash` owns one marked section. */
+/** The managed pre-migration bootstrap (slot app.db.bootstrap): the managed templates render it, and `db baseline --squash` owns one marked section. */
 export const BOOTSTRAP_FILE = `${DB_DIR}/bootstrap.sql`;
 export const BOOTSTRAP_SQUASH_BEGIN = '-- >>> starci app db baseline --squash: roles, role settings and grants a per-database dump loses (regenerate with the verb; do not edit) >>>';
 export const BOOTSTRAP_SQUASH_END = '-- <<< starci app db baseline --squash <<<';

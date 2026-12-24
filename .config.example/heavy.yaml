@@ -1,0 +1,125 @@
+# The limits of all heavy work on this host (compilers, linters, tests, builds, installs, containers), by example: .config/heavy.yaml overrides these defaults by
+# key. Fields: cli/README.md "Heavy-command governor". The defaults suit a machine of any size. The only ceiling is memory: no key limits how many commands run.
+
+# The RAM all heavy commands together may book, in MiB. Left out: all the machine (or its cgroup) has.
+# ramLimitMb: 49152
+# The page file they may book beyond it. It counts only where the host reports its free commit (Windows).
+pageLimitMb: 0
+# The free commit every start leaves the host, and how long a just-admitted command counts against the readings.
+commitFloorMb: 8192
+commitRampSeconds: 60
+# The defaults of a host whose settings.yaml sets no host.diskFloorMb and host.diskWarnMb.
+# The disk floor counts no commands: it holds new ones back while the drive they work on is nearly full, which would break every one of them.
+diskFloorMb: 15360
+diskWarnMb: 51200
+
+# The first run of a command nothing measured: started at once while minFreeMb is free, stopped at maxSeconds, then run for real at its peak times margin.
+# A kind that is not listed, and work a stop would leave half done, starts the same way and is measured to its end.
+smoke:
+  minFreeMb: 8192
+  maxSeconds: 180
+  margin: 1.5
+  kinds: [tsc, eslint, test, build]
+
+pollSeconds: 2
+# How often the memory of the running commands and the free commit are read, in whole seconds, at least 1.
+sampleSeconds: 5
+# How long others pass a command that waits for room running commands will give back; then nothing new starts before it.
+backfillSeconds: 120
+# While a command waits for memory outside the pool: how long others pass it, then how long nothing new starts.
+outside:
+  passSeconds: 600
+  drainSeconds: 120
+
+# The figure of a command: the average of its last historySize peaks times safetyFactor; cold estimates one nothing measured:
+# from its family in the same folder (under peers of them: the highest times factor), in the folders beside it, in any, else from jobs or more measured jobs of its kind.
+safetyFactor: 1.2
+historySize: 5
+cold:
+  factor: 2
+  peers: 3
+  jobs: 20
+shortRun:
+  mb: 1024
+  maxMs: 1000
+server:
+  upSeconds: 60
+  measureSeconds: 60
+  margin: 1.25
+  idleMinutes: 20
+  idleCpuPercent: 3
+checkMb: 1024
+
+# The heap cap of a node tool by kind, which is also what an unmeasured command of the kind books.
+caps:
+  tsc:
+    capMb: 8192
+  eslint:
+    capMb: 8192
+  build:
+    capMb: 4096
+  appBuild:
+    capMb: 12288
+  install:
+    capMb: 3072
+  uat:
+    capMb: 4096
+# What a program that takes no heap cap books while nothing measured it.
+tools:
+  helm: 1024
+  terraform: 1024
+  kubeconform: 1024
+  shellcheck: 1024
+  docker-compose-up: 4096
+  docker-build: 4096
+# The workers of a test run, a count or a percent of the cores, and the heap of its parent and of each worker.
+testWorkers: 50%
+testRun:
+  parentMb: 2048
+  workerMb: 1536
+# How long a command may go without working (no processor time of its process tree and no output) before it is ended. One that works is never ended.
+timeoutMinutes:
+  install: 15
+  tsc: 10
+  eslint: 10
+timeoutMinutesPer1000Files:
+  eslint: 5
+bootProofTimeoutSeconds: 300
+
+# Source-size estimates, kept beside a measured peak for comparison only: nothing books them.
+bytesPerLine: 52
+workload:
+  eslint:
+    baseMb: 4096
+    perFileMb: 0.75
+    perKlocMb: 8
+  tsc:
+    baseMb: 3072
+    perFileMb: 0.5
+    perKlocMb: 6
+  build:
+    baseMb: 1536
+    perFileMb: 0.25
+    perKlocMb: 2
+  appBuild:
+    baseMb: 4096
+    perFileMb: 0.25
+    perKlocMb: 5
+  install:
+    baseMb: 1024
+    perLockMiB: 128
+  uat:
+    baseMb: 4096
+# The heap of an app check and the size of its lint chunks.
+plan:
+  parent:
+    baseMb: 1024
+    perRecordMb: 3
+    perFileMb: 0.25
+    perKlocMb: 4
+    minMb: 2048
+    maxMb: 16384
+  lintChunk:
+    files: 600
+    referenceHeapMb: 8192
+    sourceKiBPerFile: 8

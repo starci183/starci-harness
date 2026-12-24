@@ -1,0 +1,7 @@
+ask: When may a file export by default?
+answer: >-
+  Only where a framework loads it by default: a Next.js route file (`page`, `layout`, `loading`, `not-found`, `error`),
+  which declares a local `const` and ends `export default Page`, and `global-setup.ts` and `global-teardown.ts` of the
+  test world. Every other export is named.
+why: A named export is found by search and renamed in one place; a default lets every importer pick its own name.
+held: ["no-default-export (back end): R89", "`route-slot-fixed-name`, `export-matches-folder` (front end): R91"]

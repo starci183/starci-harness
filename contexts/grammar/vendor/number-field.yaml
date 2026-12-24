@@ -1,0 +1,25 @@
+ask: What does the Grammar keep and change of HeroUI's NumberField?
+data:
+  component: NumberField
+  keep:
+    - 'the buttons that step up and down'
+    - 'the field frame'
+  mayChange:
+    - 'fill, border'
+  wrappers:
+    - file: core/leaf/NumberField/index.tsx
+      wraps: [ NumberField ]
+      overrides:
+        - kind: slot
+          target: ".number-field__group"
+          rule: starci-grammar/one-control-size
+          reason: "one control height (grammar/token/size) and the field corner (`ui/structure/surface/corner`)"
+        - kind: style
+          target: "NumberField.Group:block-size"
+          rule: starci-grammar/one-control-size
+          reason: "one control height (grammar/token/size)"
+        - kind: style
+          target: "NumberField.Group:radius"
+          reason: "number field takes Grammar --grammar-radius-item corner role"
+        - { kind: style, target: "NumberField.Group:background", reason: "SchemaForm writing state paints secondary surface" }
+        - { kind: style, target: "NumberField.Group:border", reason: "SchemaForm missing-field state paints warning border" }

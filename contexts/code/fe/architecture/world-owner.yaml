@@ -1,0 +1,12 @@
+ask: Which unit may read data, session, store, locale or the router?
+answer: >-
+  A connected block, in its `"use client"` `index.tsx`, which renders its sibling `XBase`. Pages and layouts are server
+  components that resolve copy with `getTranslations`, compose blocks and read no data. Frames, composites, branches
+  and leaves own at most intrinsic interaction (`code/fe/function/split-unit`).
+rows:
+  - { when: "client data builds the page header", then: "the server page or segment layout composes one connected block as its sole root, which hands the owner content as `children` to its own Base's Page" }
+  - { when: "an ordinary block, a relay, a nested root or an unused Page", then: "no content door: that composition is one level, never block to block and never a generic render slot" }
+why: Each region reads its own data and fails alone, and every pure half can be drawn from a fixture.
+held: ["use-client-only-at-boundary: R55", "connected-block-has-presentational-twin: R92", "presentational-purity: R92",
+  "component-purity: R92", "no-copy-resolution-below-block: R58", "unit-hook-budget: R65"]
+see: [code/fe/function/split-unit, ui/pick/read/page-header.choose.head]

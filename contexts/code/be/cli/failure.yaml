@@ -1,0 +1,6 @@
+ask: How does a command that throws end the process?
+answer: >-
+  Non-zero. `main.ts` hands `CommandFactory.run` the `serviceErrorHandler` `createCommandFailureHandler(logger)` of `platform/logging`, which logs the
+  failure and sets `process.exitCode = 1`; nest-commander's default prints the error and exits 0.
+why: "`errorHandler` receives only a wrong command line."
+held: [R148]

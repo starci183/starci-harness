@@ -1,5 +1,5 @@
-// freshness.mts - the cache verdict of a whole `starci app check` run and the push gate of the committed check cache (contexts/project/check-cache.md, "Every push
-// carries a warm cache"). CI re-checks only what the committed cache does not cover, so a push whose cache records are missing or stale sends CI cold and past its
+// freshness.mts - the cache verdict of a whole `starci app check` run and the push gate of the committed check cache (contexts/lane/app-check/before-push.yaml).
+// CI re-checks only what the committed cache does not cover, so a push whose cache records are missing or stale sends CI cold and past its
 // ESLint budget. A whole run goes diff-only against the cache in the tree; when it had to write or remove a cache file, or the tree holds cache files git does not
 // have committed, the records a push would carry are not the ones a real run on its tree produces (HFS_CHECK_CACHE_UNWARMED).
 // That is a fact about the push, never a defect in the code: the run computed every family it had no valid record for and wrote the records. So the finding is
@@ -69,7 +69,7 @@ export interface FreshnessInput {
 
 /**
  * Whether HEAD is the pristine first commit of an app: a root commit (no parent) whose tree holds no file under the cache folder, which is what
- * `starci app scaffold` records (it writes no cache, contexts/project/check-cache.md). Its push is the bootstrap push of PROJECT-BRANCH-1 (main and dev at
+ * `starci app scaffold` records (it writes no cache, contexts/lane/cache/what.yaml). Its push is the bootstrap push of contexts/lane/branch/first-push.yaml (main and dev at
  * that one commit into an empty remote): it carries no record to be stale, so CI runs it in full (HFS_CHECK_CACHE_MISSING warns there), and the cache the
  * hook's run writes is the first commit on dev.
  */
@@ -101,7 +101,7 @@ export function freshnessFindings(input: FreshnessInput): FreshnessFinding[] {
   if (!input.portable) {
     return [{
       code: UNPORTABLE, level: 'error', path: CACHE_DIR,
-      message: `this host cannot write a cache CI can trust (${input.localReasons[0] ?? 'a local package'}); run \`starci deps install-local --restore\`, then \`starci app check --env prod\`, commit ${CACHE_DIR} and push`,
+      message: `this host cannot write a cache CI can trust (${input.localReasons[0] ?? 'a local package'}); run \`starci npm install-local --restore\`, then \`starci app check --env prod\`, commit ${CACHE_DIR} and push`,
       ...(input.localRegistry === true ? { local: true as const } : {}),
     }];
   }

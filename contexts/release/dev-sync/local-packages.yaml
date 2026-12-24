@@ -1,0 +1,5 @@
+ask: "How does the dev stack run harness packages npm does not serve?"
+answer: >-
+  `devSync.local` names them with their exact versions; every sync installs them until the list is empty. A package may also be named for one sync alone.
+  The manifests in the checkout always name what is installed.
+see: [release/train/dev-line]

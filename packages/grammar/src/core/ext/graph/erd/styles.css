@@ -112,6 +112,7 @@
     }
 }
 @layer starci-grammar-lock-ext {
+    /* @grammar-owner: Graph */
     .starci-graph-entity.starci-erd {
         border: 0 !important;
         box-shadow: none !important;
@@ -178,7 +179,13 @@
         white-space: nowrap !important;
     }
     .starci-erd-row[data-link="true"] .starci-erd-type {
+        color: var(--_erd-info) !important;
+    }
+    .starci-erd-row[data-link="true"][data-lit="true"] .starci-erd-type {
         color: var(--_erd-info-ink) !important;
+    }
+    .starci-erd-row[data-link="true"][data-selected="true"] .starci-erd-type {
+        color: var(--accent-soft-foreground) !important;
     }
     .starci-erd-row.starci-erd-more {
         color: var(--muted) !important;

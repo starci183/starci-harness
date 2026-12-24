@@ -1,0 +1,10 @@
+ask: What does each member of a unit's shape need?
+answer: >-
+  A line in the inventory the type comes from (`export const X_SHAPES = [...] as const`, `type XShape = (typeof
+  X_SHAPES)[number]`), listed before the unit is written; a case of one exhaustive `switch` on `shape` in the pure half;
+  and a story of `XBase` drawn from a fixture (`args: { shape: "<member>" }`).
+rows:
+  - { when: the unit, then: "also one skeleton story with every slot loading (`parameters: { dna: { pair, phase: \"loading\" } }`, the pair the DNA gate compares)" }
+  - { when: "a standard state of a leaf or control (default, filled, disabled, invalid, loading)", then: "the grammar's to render (`ui/use`), not a shape" }
+why: A member nobody enumerated is a screen nobody drew, and it surfaces first in production.
+held: ["exhaustive-shape-switch: R92", "review: one story per member"]

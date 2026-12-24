@@ -1,0 +1,8 @@
+ask: How does a caller sign in to a REST contract?
+rows:
+  - { when: a user, then: the bearer access token; `addBearerAuth()` names the scheme `bearer` }
+  - when: a door with `@Credential({ kind })`
+    then: '`CredentialGuard` reads only the `Authorization` header; the door names its scheme with `@ApiBearerAuth("<scheme>")`'
+  - { when: a client that acts for two workspaces, then: "two credentials: each carries exactly one workspace" }
+held: [ "rest-contract: R396" ]
+see: [ code/be/api-auth/default-deny, code/be/api-auth/resource ]

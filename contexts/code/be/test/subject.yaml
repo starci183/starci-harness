@@ -1,0 +1,35 @@
+ask: How does a unit spec build its subject?
+answer: "With the testing module from providers only, usually in one `build()`: the subject and exactly the dependencies of its constructor. No `new`
+  of the subject, no `imports`, no `override*`, no `jest.mock`."
+data: |
+  const build = async () => {
+      const members = mock<WorkspaceMembersService>()
+      const orders = mock<OrdersService>()
+      const moduleRef = await Test.createTestingModule({
+          providers: [
+              OrdersReadService,
+              { provide: WorkspaceMembersService, useValue: members },
+              { provide: OrdersService, useValue: orders },
+          ],
+      }).compile()
+      return { reads: moduleRef.get(OrdersReadService), members, orders }
+  }
+rows:
+  - { when: a port, then: "its exported token, `{ provide: CLOCK, useValue: clock }`" }
+  - { when: a domain service, then: its class with a `mock<T>()` }
+  - when: a parameter with Nest's `@Optional()`
+    then: may be left out to prove its absence; one that is optional only in TypeScript may not
+  - { when: a `*.schema.ts`, then: parsed directly }
+  - when: plain exported functions
+    then: "under a local token as the real functions of that one file, `{ provide: SUBJECT, useValue: { fnA, fnB } }`; a function of another module is
+      called directly"
+why: A subject built by hand drifts from its constructor, and an extra provider hides a dependency it lost.
+held:
+  [
+    "spec-builds-with-testing-module: R281",
+    "spec-no-new-subject: R281",
+    "spec-module-definition-only-providers: R281",
+    "spec-no-module-mock: R281",
+    "unit-spec-providers: R48"
+  ]
+see: [ code/be/test/double ]

@@ -1,0 +1,5 @@
+ask: Who writes the row of a job?
+answer: Only `platform/jobs` of the app, through `JobClaims`; the table and its functions are a migration of the app under `db/migrations/`. An app
+  that has jobs declares in `hfs.json` the pattern `fenced-job` (`sides.be.patterns`) and Redis (`sides.be.backing`).
+why: A second writer defeats the fence.
+held: [ "job-write-owner: R157", "sql-owner: R86" ]

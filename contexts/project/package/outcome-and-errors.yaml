@@ -1,0 +1,5 @@
+ask: "How does a root package name the result union and the errors the canon asks of a side?"
+answer: >-
+  Its one result union stands in the `starci` key of its manifest, `outcome: { name, file }`, the file below its `src/`, since it cannot import the
+  app's owners. Its errors derive from `DomainError` of `@starci/common` and are declared nowhere; a manifest with `errorBase` stops the lint.
+see: [code/fe/error/kept, code/be/error/family]

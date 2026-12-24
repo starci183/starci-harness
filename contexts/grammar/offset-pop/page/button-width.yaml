@@ -1,0 +1,2 @@
+ask: How wide is the main button of a phone screen?
+answer: "As wide as the column: `size=\"lg\" width=\"fill-narrow\"`."

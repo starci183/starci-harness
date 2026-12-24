@@ -1,5 +1,5 @@
-// add-api-rest.spec.mts - `starci app add api <feature>` writes the door of the contract the app's api apps declare (BE-TRANSPORT-1,
-// BE-TRANSPORT-4): a rest app gets the swagger-described controller, its DTOs, mapper and HTTP module, composed in the api group, and never
+// add-api-rest.spec.mts - `starci app add api <feature>` writes the door of the contract the app's api apps declare (contexts/code/be/transport/contract-kind.yaml,
+// contexts/code/be/transport/openapi.yaml): a rest app gets the swagger-described controller, its DTOs, mapper and HTTP module, composed in the api group, and never
 // a GraphQL door, peer or platform (R278); a graphql app keeps its resolver. The emitted document and R396 are proved on a scaffold (rest-contract.spec).
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { init } from '../runtime/scripts/api/git/init.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { addKind } from '../scaffold/add.mjs';
 import { entriesForContract, readTree } from '../scaffold/add-plan.mjs';
@@ -23,13 +23,13 @@ const app = (t: TestContext, contract: 'graphql' | 'rest'): string => {
 };
 const read = (root: string, relative: string): string => fs.readFileSync(path.join(root, ...relative.split('/')), 'utf8');
 /** The domain service the handler delegates to (an add api registers it on the domain barrel), then the api feature. */
-const addOrders = (root: string) => {
+const addOrders = (root: string, noun: 'api' | 'webhook' = 'api') => {
   const domain = path.join(root, 'be', 'src', 'modules', 'domain', 'orders');
   fs.mkdirSync(domain, { recursive: true });
   fs.writeFileSync(path.join(domain, 'orders.module.ts'), 'export class OrdersModule {}\n');
   fs.writeFileSync(path.join(domain, 'index.ts'), 'export { OrdersModule } from "./orders.module"\n');
   fs.writeFileSync(path.join(domain, 'orders.service.ts'), 'export class OrdersService {}\n');
-  return addKind({ repoRoot: root, noun: 'api', name: 'orders', options: { service: 'OrdersService=@modules/domain/orders' } });
+  return addKind({ repoRoot: root, noun, name: 'orders', options: { service: 'OrdersService=@modules/domain/orders' } });
 };
 const FEATURE = 'be/src/features/api/orders';
 
@@ -76,4 +76,9 @@ test('a contract entry belongs to its contract alone, its optional notwithstandi
   assert.equal(rest.find((entry) => entry.path === 'src/features/api/<feature>/index.ts')?.template, 'api/feature.index.rest.ts.tpl');
   assert.equal(graphql.find((entry) => entry.path === 'src/features/api/<feature>/index.ts')?.template, 'api/feature.index.ts.tpl');
   assert.ok(!rest.some((entry) => entry.path.includes('/graphql/')));
+});
+
+test('a webhook says that its event bus is laid down on pgmq and is written by hand on @starci/bus', (t) => {
+  const { notes } = addOrders(app(t, 'rest'), 'webhook');
+  assert.ok(notes?.some((note) => note.includes('pgmq') && note.includes('@starci/bus') && note.includes('contexts/code/be/event-bus/')));
 });

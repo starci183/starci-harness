@@ -1,0 +1,10 @@
+ask: What does slot app.readme hold?
+data:
+  order: 20
+  profiles: [app]
+  path: README.md
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_README_*]

@@ -1,0 +1,18 @@
+ask: What more do I do when I remove or rename a component, prop, value, token, class, story or export of the Grammar?
+answer: "`update/harness/remove-or-rename` says how something goes; this says where a part of the Grammar hides."
+paths: [packages/grammar/src/common/registry.tsx, "packages/grammar/src/*/index.ts*"]
+do:
+  - "For a component, search `origin/dev` of every app first (`git grep`, by every spelling and by the components that draw it). Remove it on your own when no app uses it and another
+    component covers its job; your report carries the search of each app, the empty results included, and names the component that covers it. When an app still uses it, the
+    owner decides (`update/rule/owner-question`)."
+  - List every place first, by every spelling, `grammar/rule/change/grammar-name.places`.
+  - Look at the open lanes that add stories or call the part. Tell each its new name before you land; the later one mends.
+  - Change them all, and delete what only the old form needed, its context, CSS section, check, lint rule, DNA law and exemption.
+  - Count what the apps call (search only) and write it in the hand-over.
+  - Ship it in a patch with its `App follow-up:` line (`update/grammar/release`).
+never:
+  - a guard, a second spelling or a `deprecated` value for the old form
+held:
+  - "the type check: components and props, in this package and in each app"
+  - "ANCHOR_DANGLING, ANATOMY_TRUTH_SEE: a link to a truth that is gone, a law a page cites that nobody has"
+  - "review: a token, a class or a word in prose, by the last search"

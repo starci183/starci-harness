@@ -1,12 +1,9 @@
-import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { runTool } from "../../shared/exec.js"
 import { isAncestor, refExists } from "../../shared/git.js"
 import { listPackages } from "../../shared/workspace.js"
-import { EVAL_FILE, checkAnchors, loadAnchors } from "../contexts/anchors.js"
+import { checkAnchors, loadAnchors } from "../contexts/anchors.js"
 import { judgePlan, planTable } from "./publish.js"
-
-export { isHarnessCheckout } from "./harness-checkout.js"
 
 /**
  * The base CI's plan measures this push from (the `base` step of ci.yml, which publish.yml reads back from the run): the head of the last successful CI run on main (`status=success` is a conclusion, so a run cancelled by a newer push never counts) when
@@ -25,14 +22,14 @@ export const ciBase = async (root: string, head: string, previous: string | null
 }
 
 /**
- * What `release push` judges in the harness repository before it pushes, the light gates CI refuses a push on: the publish
+ * What `release promote` judges in the harness repository before it pushes, the light gates CI refuses a push on: the publish
  * plan of publish.yml's judge step against the base CI would use (RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW,
  * RELEASE_DEPENDENCY_UNPUBLISHED) and the contexts anchors (no duplicate, no dangling link: PUSH_ANCHORS_RED).
  */
 export const judgeHarnessPush = async (root: string, head: string, previous: string | null): Promise<string> => {
     const { base, from } = await ciBase(root, head, previous)
     const plan = await judgePlan(root, listPackages(root), base)
-    const report = checkAnchors(loadAnchors(root), { file: join(root, EVAL_FILE), label: EVAL_FILE.replaceAll("\\", "/") })
+    const report = checkAnchors(loadAnchors(root))
     const red = [...report.duplicates.map((item) => `ANCHOR_DUPLICATE ${item.id}: ${item.places.join(", ")}`), ...report.dangling.map((item) => `ANCHOR_DANGLING ${item.ref} (named at ${item.from}:${String(item.line)})`)]
     if (red.length > 0) {
         const redSuffix = red.length > 10 ? `; and ${String(red.length - 10)} more` : ""

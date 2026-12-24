@@ -1,0 +1,3 @@
+ask: How is an overview of many sections composed?
+answer: One `Section` for each, key figures above the section they sum up, and a head link where a section leads on. Cards stand only for objects.
+held: [starci-grammar/card-is-object]

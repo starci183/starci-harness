@@ -1,4 +1,4 @@
-// The monitor bot of PROJECT-MONITORING-6 without Telegram, Prometheus, Loki, Alertmanager or Docker: every one of them is a fake. The
+// The monitor bot of contexts/machine/monitoring/bot-runtime.yaml without Telegram, Prometheus, Loki, Alertmanager or Docker: every one of them is a fake. The
 // renderers (table, bar, sparkline, Vietnamese numbers), the command parsing, the owner-only and admin-only refusals, the PromQL and LogQL
 // builders and their scope, the alert-button flow (an offer, an admin's confirmation, the silence's matchers), the resolved message, the
 // daily report's schedule and the code's purity (Node built-ins and this folder only). Built with the CLI, run by `npm test`.
@@ -25,7 +25,7 @@ import { bar, escapeHtml, fitMessage, formatBytes, formatDuration, formatNumber,
 import { everyDay, localDate, nextDaily } from "./schedule.js"
 import type { Keyboard, Telegram, Update } from "./telegram.js"
 import { replyMarkup } from "./telegram.js"
-import { alertQueue, memoryStore, parseStore, storeText } from "./owners.js"
+import { alertQueue, memoryStore, ownerKey, parseStore, storeText } from "./owners.js"
 
 const here = dirname(fileURLToPath(import.meta.url))
 
@@ -95,27 +95,26 @@ void test("the commands parse into checked arguments; another bot's mention, pla
     }
 })
 
-const entry = (over: Partial<BotEntry> = {}): BotEntry => ({ slot: 0, project: "nivo", env: "production", stack: "nivo-production", tokenFile: "/run/secrets/alerts_0", chat: 42, owner: null, admins: [], ...over })
+const entry = (over: Partial<BotEntry> = {}): BotEntry => ({ slot: 0, project: "nivo", env: "production", stack: "nivo-production", tokenFile: "/run/secrets/alerts_0", owner: "starci183", admins: [], ...over })
 
 void test("only the owner chat is answered; a write needs a listed admin, or the owner chat's own user with no list", () => {
-    assert.equal(accessOf(entry(), 7, 7), "none", "another chat is ignored")
-    assert.equal(accessOf(entry(), 42, 42), "write", "a private owner chat is its user's")
-    assert.equal(accessOf(entry({ chat: -100 }), -100, 42), "read", "a group with no admin list: everyone reads, nobody writes")
-    assert.equal(accessOf(entry({ chat: -100, admins: [42] }), -100, 42), "write")
-    assert.equal(accessOf(entry({ chat: -100, admins: [42] }), -100, 43), "read")
-    assert.equal(accessOf(entry({ admins: [9] }), 42, 42), "read", "a listed admin list replaces the private-chat default")
+    assert.equal(accessOf(null, [], 42, 42), "none", "no chat is learned yet: nobody is answered")
+    assert.equal(accessOf(42, [], 7, 7), "none", "another chat is ignored")
+    assert.equal(accessOf(42, [], 42, 42), "write", "the owner chat is its user's")
+    assert.equal(accessOf(42, [], 42, undefined), "read", "a message that names no sender writes nothing")
+    assert.equal(accessOf(42, [42], 42, 42), "write")
+    assert.equal(accessOf(42, [9], 42, 42), "read", "a listed admin list replaces the owner")
     assert.deepEqual(parseAdmins(" 1, -2 ,3"), [1, -2, 3])
     assert.deepEqual(parseAdmins(""), [])
     assert.throws(() => parseAdmins("1;rm"), /no comma list/)
 })
 
-void test("the config is checked: a chat the server did not fill is refused, the admins are parsed", () => {
+void test("the config is checked: the admins are parsed, a stack name that is none is refused", () => {
     const base = { server: "sv-1", telegram: "https://api.telegram.org", prometheus: "http://prometheus:9090", loki: null, alertmanager: "http://alertmanager:9093", docker: "http://socket-proxy:2375", grafana: "https://grafana-sv-1.example", renderer: false, listen: 9095, memoryAlertPercent: 90, diskAlertPercent: 85, reportHour: 8, reportOffsetMinutes: 420 }
-    const config = parseConfig(JSON.stringify({ ...base, bots: [{ slot: 0, project: "nivo", env: "production", stack: "nivo-production", tokenFile: "/run/secrets/alerts_0", chat: -1001, admins: "5,6" }] }))
+    const config = parseConfig(JSON.stringify({ ...base, bots: [{ slot: 0, project: "nivo", env: "production", stack: "nivo-production", tokenFile: "/run/secrets/alerts_0", owner: "starci183", admins: "5,6" }] }))
     assert.deepEqual(config.bots[0]?.admins, [5, 6])
     assert.equal(config.loki, null)
-    assert.throws(() => parseConfig(`${JSON.stringify({ ...base, bots: [] }).slice(0, -1)},"bots":[{"slot":0,"project":"n","env":"p","stack":"n-p","tokenFile":"/t","chat":__STARCI_ALERTS_CHAT_0__,"admins":""}]}`), SyntaxError)
-    assert.throws(() => parseConfig(JSON.stringify({ ...base, bots: [{ slot: 0, project: "n", env: "p", stack: "N P", tokenFile: "/t", chat: 1, admins: "" }] })), /no swarm stack name/)
+    assert.throws(() => parseConfig(JSON.stringify({ ...base, bots: [{ slot: 0, project: "n", env: "p", stack: "N P", tokenFile: "/t", owner: "starci183", admins: "" }] })), /no swarm stack name/)
 })
 
 const scope = { project: "nivo", stacks: ["nivo-staging", "nivo-production"] }
@@ -212,11 +211,16 @@ const fakeSources = (answers: (expr: string) => Sample[] = () => [], series: Ser
 const message = (chat: number, from: number, text: string, date = NOW / 1000): Update => ({ update_id: 1, message: { message_id: 10, date, text, chat: { id: chat, type: chat < 0 ? "group" : "private" }, from: { id: from } } })
 const press = (chat: number, from: number, data: string): Update => ({ update_id: 2, callback_query: { id: `cb-${data}`, data, from: { id: from }, message: { message_id: 99, chat: { id: chat } } } })
 
+/** A bot whose owner has written to it already: chat 42 is learned for every entry. */
 const botWith = (entries: readonly BotEntry[], sources: Sources) => {
     const telegram = fakeTelegram()
     let next = 0
+    const nextId = (): string => {
+        next += 1
+        return `id${String(next)}`
+    }
     const logs: string[] = []
-    const deps: BotDeps = { telegram: telegram.client, username: "nivo_monitor_bot", sources, id: () => `id${String((next += 1))}`, log: (line) => logs.push(line) }
+    const deps: BotDeps = { telegram: telegram.client, username: "nivo_monitor_bot", sources, id: nextId, log: (line) => logs.push(line), store: memoryStore(new Map(entries.map((one) => [ownerKey(one), { username: one.owner, chat: 42, at: "" }])), null) }
     return { bot: createBot(entries, deps), telegram, logs }
 }
 
@@ -242,29 +246,29 @@ void test("a read command answers the owner chat with a <pre> reply and buttons;
 
 void test("a silence needs an admin and an admin's confirmation, and matches only the app's stacks", async () => {
     const { sources, silences } = fakeSources()
-    const group = entry({ chat: -100, admins: [5] })
-    const { bot, telegram } = botWith([group, entry({ slot: 1, env: "staging", stack: "nivo-staging", chat: -100, admins: [5] })], sources)
+    const production = entry({ admins: [5] })
+    const { bot, telegram } = botWith([production, entry({ slot: 1, env: "staging", stack: "nivo-staging", admins: [5] })], sources)
     const { edited, answered } = telegram
-    await bot.handle(message(-100, 6, "/silence HostCpuBusy 1h"))
+    await bot.handle(message(42, 6, "/silence HostCpuBusy 1h"))
     assert.match(telegram.sent[0]?.html ?? "", /^⛔ Chỉ admin/)
     assert.equal(bot.state().pending, 0)
-    await bot.handle(message(-100, 5, "/silence EdgeErrorRate 2h"))
+    await bot.handle(message(42, 5, "/silence EdgeErrorRate 2h"))
     const prompt = telegram.sent[1]
     assert.match(prompt?.html ?? "", /Im lặng <b>EdgeErrorRate<\/b> trong 2 giờ\?/)
     assert.deepEqual(prompt?.keyboard?.[0]?.map((button) => button.data), ["s:id1", "x:id1"])
-    await bot.handle(press(-100, 6, "s:id1"))
+    await bot.handle(press(42, 6, "s:id1"))
     assert.equal(silences.length, 0, "a non-admin's press silences nothing")
     assert.equal(answered.at(-1)?.notice, "Chỉ admin mới làm được việc này")
-    await bot.handle(press(-100, 5, "s:id1"))
+    await bot.handle(press(42, 5, "s:id1"))
     assert.deepEqual(silences, [{ matchers: [{ name: "alertname", value: "EdgeErrorRate", isRegex: false, isEqual: true }, { name: "stack", value: "nivo-production|nivo-staging", isRegex: true, isEqual: true }], seconds: 7200 }])
     assert.match(edited.at(-1)?.html ?? "", /Đã im lặng <b>EdgeErrorRate<\/b> đến 03:00 UTC/)
-    await bot.handle(press(-100, 5, "s:id1"))
+    await bot.handle(press(42, 5, "s:id1"))
     assert.equal(silences.length, 1, "a confirmation is pressed once")
     assert.match(edited.at(-1)?.html ?? "", /hết hạn/)
-    await bot.handle(message(-100, 5, "/silence all 30m"))
-    await bot.handle(press(-100, 5, "x:id2"))
+    await bot.handle(message(42, 5, "/silence all 30m"))
+    await bot.handle(press(42, 5, "x:id2"))
     assert.equal(silences.length, 1, "a cancel silences nothing")
-    assert.deepEqual(silenceMatchers(scopeOf([group]), "all"), [{ name: "stack", value: "nivo-production", isRegex: true, isEqual: true }], "all is all of the app's, never the host's")
+    assert.deepEqual(silenceMatchers(scopeOf([production]), "all"), [{ name: "stack", value: "nivo-production", isRegex: true, isEqual: true }], "all is all of the app's, never the host's")
 })
 
 const payload = (alerts: Record<string, unknown>[], status = "firing"): string => JSON.stringify({ version: "4", status, groupLabels: {}, alerts })
@@ -332,7 +336,7 @@ void test("the daily report is due at 08:00 Asia/Ho_Chi_Minh and runs again the 
     assert.match(report.html, /production +99,95%/)
 })
 
-void test("bots that share a token are polled once; another project on the same token posts but answers nothing", () => {
+void test("bots that share a token are polled once; another project on the same token polls nothing, and is named", () => {
     const warnings: string[] = []
     const tokens: Record<number, string> = { 0: "t1", 1: "t1", 2: "t2", 3: "t1" }
     const groups = groupByToken([entry(), entry({ slot: 1, env: "staging", stack: "nivo-staging" }), entry({ slot: 2, project: "next", stack: "next-production" }), entry({ slot: 3, project: "next", env: "staging", stack: "next-staging" })], (one) => tokens[one.slot] ?? "", (line) => warnings.push(line))
@@ -359,7 +363,7 @@ void test("an owner username: alerts wait until that user (any case) writes in p
     const store = memoryStore(new Map(), (text) => persisted.push(text))
     const queue = alertQueue(2)
     const deps: BotDeps = { telegram: telegram.client, username: "nivo_monitor_bot", sources, id: () => "k", log: () => undefined, store, queue }
-    const owned = [entry({ chat: null, owner: "starci183" }), entry({ slot: 1, env: "staging", stack: "nivo-staging", chat: null, owner: "starci183" })]
+    const owned = [entry(), entry({ slot: 1, env: "staging", stack: "nivo-staging" })]
     const bot = createBot(owned, deps)
     const firing = (name: string): WebhookPayload => parsePayload(payload([{ status: "firing", labels: { alertname: name, stack: "nivo-production" }, annotations: { summary: name }, startsAt: "2026-11-21T00:58:00Z", endsAt: "" }]))
     for (const name of ["A1", "A2", "A3"]) await bot.notify(0, firing(name))
@@ -385,24 +389,19 @@ void test("an owner username: alerts wait until that user (any case) writes in p
     assert.match(telegram.sent.at(-1)?.html ?? "", /\/status/, "the owner chat is answered")
 })
 
-void test("the learned chats survive a restart; a changed owner drops the old chat; a legacy chat is never overridden", async () => {
+void test("the learned chats survive a restart; a changed owner drops the old chat; the config names an owner", () => {
     const text = storeText(new Map([["nivo/production", { username: "starci183", chat: 42, at: "2026-11-26T00:00:00.000Z" }]]))
     const restarted = memoryStore(parseStore(text), null)
     assert.equal(restarted.get("nivo/production", "starci183"), 42)
     assert.equal(restarted.get("nivo/production", "someone_else"), null, "the config names another owner now: learned again")
     assert.deepEqual([...parseStore('{"chats":{"x/y":{"username":"ok_name","chat":"7"}}}')], [], "a broken entry is dropped")
     assert.deepEqual([...parseStore("not json")], [])
-    const { sources } = fakeSources()
-    const telegram = fakeTelegram()
-    const bot = createBot([entry({ chat: 42, owner: "starci183" })], { telegram: telegram.client, username: "nivo_monitor_bot", sources, id: () => "k", log: () => undefined, store: memoryStore(new Map(), null) })
-    await bot.handle(fromUser(99, "starci183", "/start"))
-    assert.equal(telegram.sent.length, 0, "a sealed chat (legacy) stays the one chat")
     assert.equal(normalizeUsername("@StarCi183"), "starci183")
     assert.equal(normalizeUsername("@ab"), null)
     const base = { server: "sv-1", telegram: "https://api.telegram.org", prometheus: "http://p:9090", loki: null, alertmanager: "http://a:9093", docker: "http://d:2375", grafana: null, renderer: false, listen: 9095, memoryAlertPercent: 90, diskAlertPercent: 85, reportHour: 8, reportOffsetMinutes: 420, state: "/home/node/owner-chats.json" }
     const one = (over: Record<string, unknown>): string => JSON.stringify({ ...base, bots: [{ slot: 0, project: "n", env: "p", stack: "n-p", tokenFile: "/t", admins: "", ...over }] })
-    assert.deepEqual(parseConfig(one({ chat: null, owner: "@StarCi183" })).bots[0]?.owner, "starci183")
-    assert.equal(parseConfig(one({ chat: null, owner: "starci183" })).state, "/home/node/owner-chats.json")
-    assert.throws(() => parseConfig(one({ chat: null, owner: null })), /names neither a chat nor an owner/)
-    assert.throws(() => parseConfig(one({ chat: null, owner: "x y" })), /owner is no Telegram username/)
+    assert.deepEqual(parseConfig(one({ owner: "@StarCi183" })).bots[0]?.owner, "starci183")
+    assert.equal(parseConfig(one({ owner: "starci183" })).state, "/home/node/owner-chats.json")
+    assert.throws(() => parseConfig(one({ owner: null })), /owner is no Telegram username/)
+    assert.throws(() => parseConfig(one({ owner: "x y" })), /owner is no Telegram username/)
 })

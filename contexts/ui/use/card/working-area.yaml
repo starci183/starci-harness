@@ -1,0 +1,3 @@
+ask: Is a working area a card?
+answer: No. A thread, a canvas, an editor, a mail list or a file explorer is a `Pane`, which fills the height because the reader works in it.
+held: [review]

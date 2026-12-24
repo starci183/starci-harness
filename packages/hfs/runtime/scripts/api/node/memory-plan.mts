@@ -1,6 +1,6 @@
 // memory-plan.mts - the memory plan an app check runs under, as starci-harness hands it (STARCI_MEMORY_PLAN, cli/src/core/resources/memory-plan.ts): the
-// heaps the CLI sized from the app's scope. The CLI applies them to the children it runs; this side reads two parts of it: the files one ESLint
-// child of the lint ratchet takes, and the plan an out-of-memory message names. Without a plan (an older CLI) neither changes.
+// heap of the check's own process, sized from the app's scope, and the fixed measure one ESLint child is cut by (files, bytes a file costs, the heap both
+// are stated for). It says nothing of the memory free on the host: how many children run together is the CLI's pool's to decide.
 
 /** The environment variable that carries the plan. */
 export const MEMORY_PLAN_ENV = 'STARCI_MEMORY_PLAN';
@@ -36,5 +36,5 @@ export function lintChunkOf(fallback: number, env: NodeJS.ProcessEnv = process.e
 export function planClause(env: NodeJS.ProcessEnv = process.env): string {
   const plan = planInForce(env);
   if (plan === undefined) return '';
-  return `the memory plan in force: parent ${String(plan.parentMb)} MB (starci app check --explain prints the test run the free RAM gives)`;
+  return `the memory plan in force: parent ${String(plan.parentMb)} MB (starci app check --explain prints it whole)`;
 }

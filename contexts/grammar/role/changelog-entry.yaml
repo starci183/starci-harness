@@ -1,0 +1,8 @@
+ask: "What belongs to Changelog entry in every family?"
+data:
+  title: Changelog entry
+  renderers: [ ChangelogEntry ]
+  states: [ ready, loading ]
+  grammarMayChange: [ "the paint of the hairline and the meta line, through tokens" ]
+held: [ starci-grammar/tier-props ]
+see: [ui/use/editorial]

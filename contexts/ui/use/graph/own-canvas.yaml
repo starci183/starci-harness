@@ -1,0 +1,16 @@
+ask: How does an app draw a workflow canvas of its own?
+answer: From the parts of the ext, never restyled. The canvas owns the place of the frame, the selection and the handles; each part draws its own inside.
+rows:
+- when: 'a plain step: an action, an AI step, an approval, a wait, code'
+  then: '`StepCard`, in `stepCardFrame(status, flash, { isSelected, isDimmed, isPlaceholder })`, spread on the element at the layout''s box, with no size, ground
+    or corner of the caller''s'
+- {when: 'an if, a switch, steps at once, a wait, an end, and their bars', then: '`StepShape`, `StepBar`'}
+- when: a loop, and the rounds above its opened body
+  then: '`LoopNode` with its `line` ("For each service asked · 5 services"), `RoundStrip`; `onLoopOpen` opens the body in place'
+- when: the end of a road back
+  then: '`StepJump`, whose `onJump` pans to the target, selects it and flashes it (`STEP_FLASH_MS`); the target''s drawer lists the ways back'
+- when: the lines, their legend, the zoom
+  then: '`StepWire` with the `label` of its case, `WireLegend`, `ZoomBar`; `insertLabel` with `onInsert` when `editable`'
+- {when: a handle, then: '`StepPort`, passed through `renderPort`, with `onConnect` when `editable`'}
+- {when: the app has no canvas, then: '`StepCanvas`, the smallest host, with `nodes` and `wires`'}
+held: ['stories Graph/Step card (0.64.7), Step shapes (0.64), Step graph jumps and edit (0.64), Step anatomy (rules 1-7)']

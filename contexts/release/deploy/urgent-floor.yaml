@@ -1,0 +1,5 @@
+ask: "What does an urgent deploy never skip?"
+answer: >-
+  The way back, a fresh proven backup even when no migration waits, the migrations in their order, the check that the service answers, and the
+  automatic rollback. A step that fails refuses the deploy.
+held: ["`packages/hfs/stack/urgent-floor.mts`"]

@@ -1,0 +1,2 @@
+holds: the ops cli and a client cli, their commands, the job a command runs as
+slots: [be.app.cli, be.app.client-cli, be.app.client-cli.package, be.cli, be.client-cli, repo.app-image]

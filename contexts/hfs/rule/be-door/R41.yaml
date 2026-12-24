@@ -1,0 +1,13 @@
+ask: What does BE_DEFAULT_DENY require?
+answer: "APP_GUARD plus `@Public({ reason: PublicReason.X })`; no `@UseGuards`; typed bodies; `timingSafeEqual`."
+data:
+  code: "BE_DEFAULT_DENY"
+  failureCodes: ["BE_DEFAULT_DENY"]
+  enforcers:
+    - {kind: eslint-be, id: no-untyped-body}
+    - {kind: eslint-be, id: public-needs-reason}
+    - {kind: eslint-be, id: secret-compare-timing-safe}
+    - {kind: eslint-be, id: no-auth-use-guards}
+    - {kind: eslint-be, id: no-guard-injects-guard}
+    - {kind: eslint-be, id: default-deny-app-guard}
+  covers: code/be-default-deny

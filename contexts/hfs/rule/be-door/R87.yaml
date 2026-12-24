@@ -1,0 +1,15 @@
+ask: What does BE_CQRS_SHAPE require?
+answer: "The application layer is CQRS: readonly typed commands and queries whose handlers make exactly one delegating service call, with no use-case classes, forwarder services or in-process events."
+data:
+  code: "BE_CQRS_SHAPE"
+  failureCodes: ["BE_CQRS_SHAPE", "BE_READONLY_BOUNDARY"]
+  enforcers:
+    - {kind: eslint-be, id: handler-overrides-process}
+    - {kind: eslint-be, id: handler-is-thin}
+    - {kind: eslint-be, id: message-carries-params-only}
+    - {kind: eslint-be, id: message-typed-result}
+    - {kind: eslint-be, id: no-use-case}
+    - {kind: eslint-be, id: no-event-bus}
+    - {kind: eslint-be, id: execute-params-shape}
+    - {kind: eslint-be, id: readonly-boundary}
+  covers: code/be-cqrs-shape

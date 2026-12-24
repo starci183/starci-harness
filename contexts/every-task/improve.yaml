@@ -1,0 +1,12 @@
+ask: How do I take on improving something that already runs?
+answer: Judge it by the rules first; only then change it. Each fault has its own plan (`every-task/needs`).
+do:
+  - Look at what runs, on the running app or in its code, and hold it against the `guideline` of its flows.
+  - Write the list of faults. Each names the truth that proves it.
+  - Write down what is right too, so that nobody touches it.
+  - "Mend the faults a rule names. What no rule names changes only where the prompt opens it (`every-task/zone`)."
+  - "The rest is only proposed: the choice with a picture of each, for the owner to pick."
+never:
+  - a change whose only reason is that it looks better to you
+held: [review]
+see: [every-task/build-new, update/grammar/mend-finding, ui/judge]

@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 
 /**
- * The in-place install of `dev sync`, which never leaves a half-wiped `node_modules`. A sync builds first in a staging worktree of the whole tree and
+ * The in-place install of `lane pull`, which never leaves a half-wiped `node_modules`. A sync builds first in a staging worktree of the whole tree and
  * swaps it in, re-pointing the workspace links into the checkout (stage.ts); this path is its fallback, for a seam with no staging and for a copy an
  * interrupted in-place sync left aside:
  *  1. every `node_modules` npm ci replaces (the root's, and each workspace's that exists) is renamed aside first, on the same volume. On
@@ -108,7 +108,7 @@ const moveAside = (places: readonly string[], fs: InstallFs): { readonly moved: 
             moved.push(place)
         } catch (error) {
             const undo = moveBack(moved, fs)
-            if (undo !== undefined) throw new Refusal("DEV_SYNC_INSTALL", undo)
+            if (undo !== undefined) throw new Refusal("LANE_PULL_INSTALL", undo)
             return { held: place, code: codeOf(error) }
         }
     }
@@ -117,7 +117,7 @@ const moveAside = (places: readonly string[], fs: InstallFs): { readonly moved: 
 
 /**
  * Runs `install` with every existing `node_modules` of the app moved aside, and puts them back when it fails; the old copies are removed
- * only once it succeeded. A folder still held by a process after the one retry refuses DEV_SYNC_BUSY before anything is deleted.
+ * only once it succeeded. A folder still held by a process after the one retry refuses LANE_PULL_BUSY before anything is deleted.
  */
 export const installWithCopyAside = async (root: string, install: () => Promise<void>, say: (line: string) => void, fs: InstallFs = realInstallFs, pause: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms))): Promise<void> => {
     const all = installPlaces(root)
@@ -128,7 +128,7 @@ export const installWithCopyAside = async (root: string, install: () => Promise<
         await pause(RETRY_MS)
         aside = moveAside(places, fs)
     }
-    if ("held" in aside) throw new Refusal("DEV_SYNC_BUSY", `${aside.held} could not be moved aside (${aside.code}): a process still holds a file in it. Nothing was installed or deleted; node_modules is as it was. End what runs from it (starci app stack down --env <env> --execute, or the process named by the error) and sync again`)
+    if ("held" in aside) throw new Refusal("LANE_PULL_BUSY", `${aside.held} could not be moved aside (${aside.code}): a process still holds a file in it. Nothing was installed or deleted; node_modules is as it was. End what runs from it (starci app stack down --env <env> --execute, or the process named by the error) and sync again`)
     if (places.length > 0) say(`moved ${places.join(", ")} aside (${ASIDE}) until the install passes`)
     try {
         await install()
@@ -136,7 +136,7 @@ export const installWithCopyAside = async (root: string, install: () => Promise<
         // What the install wrote where no copy stood is removed too: the places come back as they were.
         for (const place of all.filter((one) => !places.includes(one) && fs.exists(one))) fs.remove(place)
         const undo = moveBack(aside.moved, fs)
-        if (undo !== undefined) throw new Refusal("DEV_SYNC_INSTALL", `${error instanceof Error ? error.message : String(error)}\n${undo}`)
+        if (undo !== undefined) throw new Refusal("LANE_PULL_INSTALL", `${error instanceof Error ? error.message : String(error)}\n${undo}`)
         say("the install failed: the previous node_modules is back in place")
         throw error
     }

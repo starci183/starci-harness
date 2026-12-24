@@ -6,13 +6,13 @@ import { grammarContractFor, grammarLintFor, resolveGrammarFamily } from "@starc
 test("core resolves its lint family and the shared component contract", () => {
   assert.deepEqual(resolveGrammarFamily("core"), { id: "core" })
   assert.deepEqual(grammarLintFor("core"), {
-    family: "core", package: "@starci/eslint-grammar-core", factory: "coreGrammarConfig", prefix: "starci-grammar",
+    family: "core", package: "@starci/eslint-grammar", factory: "grammarConfig", prefix: "starci-grammar",
   })
   assert.equal(grammarContractFor("core").entry, "@starci/grammar/common")
 })
 
 test("offset-pop is the other family; any other id, starci and starci-core included, is refused", () => {
-  assert.equal(grammarLintFor("offset-pop").factory, "offsetPopGrammarConfig")
+  assert.equal(grammarLintFor("offset-pop").factory, "grammarConfig")
   for (const other of ["starci", "starci-core", "paper"]) {
     assert.throws(() => resolveGrammarFamily(other), /no declared lint contract/)
   }

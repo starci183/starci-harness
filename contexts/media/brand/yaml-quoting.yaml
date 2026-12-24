@@ -1,0 +1,6 @@
+ask: Why does a colour in a brand or shot file need quotes?
+answer: >-
+  In YAML ` #` starts a comment and a comma inside `{ }` or `[ ]` starts the next entry: write `colour: "cream #FFF6E9, ink"`. A sheet that
+  lost a colour that way is refused, and nothing is drawn.
+held: ["`packages/hfs/emit/brand-draw.mts`"]
+paths: ["<app>/.starcistacks/brand/**/*.yaml"]

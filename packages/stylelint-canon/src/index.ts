@@ -1,7 +1,7 @@
 /**
  * @starci/stylelint-canon: the CSS half of the StarCi lint canon (HFS R61 `FE_STYLE_TOKEN_ONLY`).
  *
- *   // stylelint.config.mjs (the managed one-liner `starci app sync` renders)
+ *   // stylelint.config.mjs (the managed one-liner)
  *   import { loadAppTokens, starciStylelintConfig } from "@starci/stylelint-canon"
  *   export default starciStylelintConfig({ appTokens: loadAppTokens(import.meta.url) })
  *
@@ -9,7 +9,6 @@
  * turn a rule off, downgrade it, ignore a file or honour an inline `stylelint-disable`; `assertEveryRuleOn`
  * refuses a config that does.
  */
-import { componentOwnsLook } from "./component-owns-look.ts"
 import { themeLayerShape } from "./theme-layer-shape.ts"
 import { breakpointScale } from "./breakpoint-scale.ts"
 import { fragmentScope } from "./fragment-scope.ts"
@@ -58,7 +57,6 @@ export const rules = {
   "breakpoint-scale": breakpointScale,
   "spacing-scale": spacingScale,
   "source-resolves": sourceResolves,
-  "component-owns-look": componentOwnsLook,
 }
 
 /** The stylelint plugin objects, in rule order. */
@@ -141,6 +139,6 @@ export function starciStylelintConfig(options: StarciStylelintOptions = {}): Sta
 
 export default plugins
 
-// The result cache of `starci app check --gate lint` (contexts/project/check-cache.md) reads the disk inputs the rules declare.
+// The result cache of `starci app check --gate lint` (contexts/lane/cache/what.yaml) reads the disk inputs the rules declare.
 export { crossFileInputs } from "./lib/cross-file-inputs.ts"
 export type { CrossFileInput } from "./lib/cross-file-inputs.ts"

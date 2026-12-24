@@ -1,0 +1,12 @@
+ask: "What belongs to Video in every family?"
+data:
+  title: Video
+  renderers: [ Video ]
+  variants:
+    ratio: { chosenBy: "app, by `video.choose.ratio`" }
+    controls, autoPlay: { chosenBy: "app, by `video.choose.behaviour`" }
+    player: { chosenBy: "Grammar, from the type of each source and what the browser plays" }
+    loading: { chosenBy: "app: `eager` on the first screen alone" }
+  states: [ idle, loading, ready, playing, paused, muted, captions on, failed, unsupported ]
+  grammarMayChange: [ "the paint of the stage, the controls and the notice", the accent of the current chapter and rate, "the corner, from the theme" ]
+see: [ui/use/video]

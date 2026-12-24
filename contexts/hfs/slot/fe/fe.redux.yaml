@@ -1,0 +1,16 @@
+ask: What does slot fe.redux hold?
+data:
+  order: 1800
+  profiles: [fe]
+  # App-wide shared state (fe-stack state-global, FE-STATE-REDUX): the store, its typed hooks, the provider and one file per slice.
+  path: "apps/<app>/src/redux/"
+  presence: optional
+  tracked: tracked
+  tier: modules
+  owner: true
+  requires: [index.ts, store.ts, hooks.ts]
+  allows: [index.ts, store.ts, hooks.ts, ReduxProvider.tsx, "slices/*.ts"]
+  roles: {entry: index.ts, store: store.ts, hooks: hooks.ts} # hooks.ts: the typed useAppDispatch/useAppSelector of the store
+  tests: none
+  budget: {file: 400}
+  rules: [FE_SOURCE_FORM, FE_HOOKS_ARE_HOOKS, FE_OWNER_REACHABLE]

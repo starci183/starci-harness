@@ -11,11 +11,9 @@ void test("the harness checkout lands with the harness profile, any other reposi
     const app = mkdtempSync(join(tmpdir(), "starci-profile-app-"))
     try {
         mkdirSync(join(harness, "cli"), { recursive: true })
-        mkdirSync(join(harness, "contexts"), { recursive: true })
-        mkdirSync(join(harness, "packages"), { recursive: true })
         writeFileSync(join(harness, "cli", "package.json"), "{}")
-        writeFileSync(join(harness, "contexts", "README.md"), "#")
-        assert.equal(profileNameFor(harness, undefined), "harness", "the marker release push and publish-local read")
+        writeFileSync(join(harness, "hfs.json"), '{ "kind": "runtime" }')
+        assert.equal(profileNameFor(harness, undefined), "harness", "the marker release promote and publish-local read")
         assert.equal(profileNameFor(app, undefined), "app")
         assert.equal(profileNameFor(app, "harness"), "harness")
         assert.equal(profileNameFor(harness, "app"), "app")
@@ -28,7 +26,7 @@ void test("the harness checkout lands with the harness profile, any other reposi
 
 void test("the harness gates with the lane's own CLI at the FAST level from the lane's base and pushes with git", () => {
     const profile = harnessProfile("/cli/dist/main.js")
-    assert.deepEqual(profile.gate("/wt", "abc123"), { file: process.execPath, args: ["/cli/dist/main.js", "check", "--level", "dev", "--base", "abc123", "--json"] })
+    assert.deepEqual(profile.gate("/wt", "abc123"), { file: process.execPath, args: ["/cli/dist/main.js", "check", "--base", "abc123", "--json"] })
     assert.deepEqual(profile.push("/wt", "dev"), { file: "git", args: ["push", "origin", "HEAD:dev"] })
     assert.equal(appCli("/wt").replaceAll("\\", "/"), "/wt/node_modules/starci-harness/dist/main.js")
 })

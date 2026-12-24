@@ -1,0 +1,6 @@
+ask: "How are the two branches of a new app pushed for the first time?"
+answer: >-
+  Together, at the same commit: `git push origin main dev`. A new app has its first commit on `main` and `dev` checked out at it; where git refused
+  that commit (no identity), every file stays staged on the unborn `main`, and it is made by hand first. `main` alone into an empty remote is
+  refused.
+held: ["R388: BRANCH_MAIN_NOT_ON_DEV"]

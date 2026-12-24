@@ -1,0 +1,41 @@
+ask: Which tier may import which?
+data:
+  
+  # ---------------------------------------------------------------------------------------------------------
+  # Tiers and the dependency direction matrix (type-only imports count; no cycles anywhere)
+  # mayImport lists the tiers a file of that tier may import. Importing inside the same owner is always allowed.
+  # mayImportKinds narrows a permitted tier edge to its named from/to folder kinds; other kind pairs remain forbidden.
+  # ---------------------------------------------------------------------------------------------------------
+  tiers:
+    be:
+      app: {mayImport: [feature, domain, events, queues, projections, platform, integrations, package]}
+      feature: {mayImport: [domain, events, queues, projections, platform, integrations, package]} # never another feature
+      domain: {mayImport: [domain, events, queues, platform, integrations, package], acyclic: true} # a domain service writes the outbox: it publishes events and enqueues queue jobs inside its own transaction
+      events: {mayImport: [events, platform, package], acyclic: true} # modules/events/<service>: typed event classes (pattern event-bus)
+      queues: {mayImport: [queues, events, platform, package], acyclic: true} # modules/queues/<queue>: typed producers and schedulers (pattern queue)
+      projections: {mayImport: [projections, domain, events, platform, integrations, package], acyclic: true} # modules/projections/<name>: read models (pattern projection)
+      integrations: {mayImport: [platform, package]}
+      platform: {mayImport: [platform, package], acyclic: true}
+      e2e: {mayImport: [e2e, app, feature, domain, events, queues, projections, platform, integrations, fixtures, package]}
+      fixtures: {mayImport: [domain, events, queues, projections, platform, integrations, package]} # public contracts only
+      package: {mayImport: [package]}
+    fe:
+      # Of the hooks a route may import only a server reader (hooks/<domain>/<name>.server.ts, role `server`): the metadata image routes read their words from it.
+      route: {mayImport: [feature, hooks, foundation, modules, transport, package], mayImportSlots: {hooks: {to: ["fe.hooks#server"]}}} # app/** adapters
+      feature: {mayImport: [feature, components, hooks, foundation, modules, package], mayImportKinds: {feature: {from: [pages, layouts], to: [overlays]}}} # pages and layouts compose overlays and blocks; data goes through hooks/swr
+      # A component never reaches data: config, routes, i18n and types are foundation; every other module and the api
+      # transport are reached through a hook.
+      components: {mayImport: [components, hooks, foundation, package], lowerLayerOnly: true} # blocks, frames, composites, branches, leaves
+      # Across domains a hook is imported only through the other domain's public index (hooks/<domain>/index.ts), never deep.
+      hooks: {mayImport: [hooks, foundation, modules, transport, package], mayImportSlots: {transport: {from: [fe.hooks.swr, "fe.hooks#server"]}}} # only hooks/swr and a server reader import an operation
+      foundation: {mayImport: [foundation, package], acyclic: true} # modules/{config,i18n,routes,types}
+      modules: {mayImport: [foundation, modules, transport, package], acyclic: true}
+      transport: {mayImport: [foundation, modules, package]} # modules/api: the one fetch
+      package: {mayImport: [package]}
+    # A component library (packages/grammar): src/core/<tier>/<Name>/ and the data-tier stamp equal the tier folder. A tier imports nothing
+    # above itself (FE_GRAMMAR_TIER_DIRECTION); a shared untiered module under src/core is followed, so one hop of indirection hides nothing.
+    grammar:
+      leaf: {mayImport: [leaf]} # one element or one vendor part
+      branch: {mayImport: [leaf, branch]} # a leaf plus its own interaction state
+      composite: {mayImport: [leaf, branch, composite]} # a fixed arrangement of lower tiers
+      frame: {mayImport: [leaf, branch, composite, frame]} # owns a region; the one tier that takes children

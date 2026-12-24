@@ -1,0 +1,9 @@
+ask: "What belongs to CopyField in every family?"
+data:
+  title: CopyField
+  renderers: [ CopyField ]
+  variants:
+    masked: { chosenBy: "app, from the fact that the value is a secret" }
+  states: [ rest, focus-visible, pending, copied, failed, disabled, loading ]
+  grammarMayChange: [ "the paint of the frame, as a field's", the paint of the action's glyph ]
+see: [ui/use/text-field]

@@ -1,0 +1,4 @@
+ask: What may split a flowchart?
+answer: "Only a decision, a `{…?}` node whose words ask the condition, with one labelled edge for each answer. An ordinary box with two labelled edges out is
+  not a branch: when both are taken their words belong in the nodes."
+held: [ "a development warning (branchesWithoutDecision)" ]

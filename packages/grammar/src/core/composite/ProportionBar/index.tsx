@@ -79,7 +79,6 @@ export const ProportionBar = ({ label, parts, total, rest, empty, isLoading: own
         <div
             data-tier="composite"
             data-component="ProportionBar"
-            data-contract="GAP-1 STATE-8"
             className="starci-core-proportion-bar"
             data-size={size}
             {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : {})}

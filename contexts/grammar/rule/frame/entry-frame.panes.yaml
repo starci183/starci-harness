@@ -1,0 +1,5 @@
+ask: What does an EntryFrame show at each width?
+answer: The task stands bounded and centred at every width, `tools` at the top end and `footer` under it. The `label` names the page's main landmark.
+rows:
+  - { when: 'on a desktop, `layout="split"`', then: "two equal panes, the artwork with its intro beside the task" }
+  - { when: on a phone, then: "the task alone, under the compact identity; the artwork pane is hidden" }

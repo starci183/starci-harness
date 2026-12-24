@@ -1,0 +1,7 @@
+ask: Which corner does each thing take?
+rows:
+  - { when: "a card, a media frame, a field that is typed into", then: "the card corner, `--offset-pop-surface-radius`, smaller on a phone" }
+  - { when: "a `Button`, a popover, a menu, a date or time field, a side of a `ConflictCard`, the proposal in a `SchemaForm`", then: "the control corner, `--offset-pop-control-radius`" }
+  - { when: "a `Dialog` panel, a `Kbd`", then: "the sharp corner, `--offset-pop-radius-md`" }
+  - { when: an `IconButton`, then: round }
+see: [ui/structure/surface/corner]

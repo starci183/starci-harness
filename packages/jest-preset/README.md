@@ -1,15 +1,15 @@
 # @starci/jest-preset
 
-The jest config of a Nest repository and the one shared unit-test double kit (`mock<T>()`, `mockEntityManager`, `fakeTransaction`, `fakeQueryBuilder`, `queueQueryBuilders`, `fakeCache`, `fakeLock`, `recordingEventBus`, `recordingQueueOutbox`, `fakeInbox`, `builder`, `FakeClock`, `fakeIds` and the Outcome matchers). Install it from the npm registry at the exact version in the StarCi runtime's `knowledge/stack/pins.yaml` (see [`packages/README.md`](../README.md)).
+The jest config of a Nest repository and the one shared unit-test double kit (`mock<T>()`, `mockEntityManager`, `fakeTransaction`, `fakeQueryBuilder`, `queueQueryBuilders`, `fakeCache`, `fakeLock`, `recordingEventBus`, `recordingQueueOutbox`, `fakeInbox`, `builder`, `FakeClock`, `fakeIds` and the Outcome matchers). Install it from the npm registry at the exact version in the StarCi runtime's `contexts/package/stack/pins.yaml` (see [`packages/README.md`](../README.md)).
 
 ```js
-// jest.config.js (a managed file: `starci app sync` renders it, `starci app check` compares it; do not edit)
+// jest.config.js (a managed file: the managed templates render it, `starci app check` compares it; do not edit)
 module.exports = require("@starci/jest-preset").starciJestConfig({
   coverage: { roots, roles, files, excludes },
 })
 ```
 
-The only option is `coverage`: the measured scope `starci app sync` derives once from the slot manifest
+The only option is `coverage`: the measured scope the managed template derives once from the slot manifest
 (`scripts/hfs/coverage-scope.mjs`, R204 `HFS_COVERAGE_SCOPE_DRIFT`) — the measured roots, the roles a measured file carries,
 the logic files a slot declares (`logic`) and the exclusions. A repository has no other jest setting to tune.
 
@@ -24,7 +24,7 @@ the logic files a slot declares (`logic`) and the exclusions. A repository has n
   (a framework registry such as `@nestjs/graphql`'s type metadata) reaches the file; on the data slots of `@starci/test-world` the app declares (`tests.<kind>.workers`, one file at a time when absent;
   `STARCI_TEST_WORLD_SLOT`), up to `min(workers, slots)` files at once, an exclusive spec alone afterwards, never two files on one slot,
   because the test world resets a slot's data when a file boots; and through the result cache ("Result cache and slots" below). The runner reads test-world state protocol 2 only: pin
-  the two packages together (`knowledge/stack/pins.yaml`); another protocol fails with `JEST_PRESET_WORLD_PAIR_MISMATCH`. Only the unit project has a `setupFilesAfterEnv`. The managed scripts select one
+  the two packages together (`contexts/package/stack/pins.yaml`); another protocol fails with `JEST_PRESET_WORLD_PAIR_MISMATCH`. Only the unit project has a `setupFilesAfterEnv`. The managed scripts select one
   project each: `test`, `test:integration`, `test:e2e`, `test:contract`; a contract spec skips itself without sandbox config.
 - **The three path aliases** `@features/*`, `@modules/*`, `@tests/*` (`MODULE_NAME_MAPPER`), the same ones the managed `tsconfig.json` declares.
 - **No list: jest-preset compiles every ESM-only package it finds installed.** Jest's CommonJS runtime fails with "Unexpected token 'export'" on a package that ships ES modules only, so the `transform` and `transformIgnorePatterns` of every project compile such a package to CommonJS (ts-jest with `allowJs`, `.js` and `.mjs` files). The packages come from a scan of the install when jest loads the config: every `node_modules` from the back end's folder up (the workspace root's too) and each package's own nested `node_modules`. A package is ESM-only when some entry point (a subpath of `exports`, or `main`) names a runtime file and a `require` reaches no CommonJS file: the first matching `require`/`node`/`default` condition is followed, and its target is ESM by its extension (`.mjs`) or, for `.js`, by the nearest package.json `type` (`dist/cjs/package.json` makes a folder CommonJS); `.cjs` is CommonJS. Each subpath is judged alone, so an import-only subpath makes the package compiled. A path is judged at its last `node_modules` segment, so a non-hoisted ESM package under a CommonJS dependency is compiled. Names are regex-escaped into one alternation per run. `import.meta` in a compiled file is rewritten to the CommonJS file's own `{ url, filename, dirname }`. The scan is cached in `node_modules/.cache/starci-jest-preset/esm-<hash>.json`, the hash taken from the content of the nearest lockfile, so CI and watch mode scan once per install (no lockfile: no cache). Nothing is listed by hand and `starciJestConfig` has no option for it: a package that is still not compiled is a gap in `isEsmOnly`, fixed there. The specs `esm-dependencies`, `esm-detection` and `esm-old-list` hold it, and one of them loads every back-end `@starci` package of this repository through a real jest run (never Node's `require`, which loads ESM since Node 22.12), so a package that ships ESM only and is not detected fails `npm test`, the publish gate. The harness release check `starci check esm-dist` repeats that over each package's built `dist` after the build, which is where a drift between a manifest and the files shows (a `require` entry that is really ESM).
@@ -34,7 +34,7 @@ the logic files a slot declares (`logic`) and the exclusions. A repository has n
   runs on code that does not type-check.
 - **Coverage of the measured logic, per-file floor.** `collectCoverageFrom` is one glob per `coverage.roots` entry covering `<root>/**/*.{<roles>}.ts`
   (the `ruleParams.be.logicRoles` of the rendered scope) plus each `coverage.files` entry (a logic file its slot declares), minus its `excludes`, `dist` and `coverage`, and `coverageThreshold` holds
-  the rendered `coverage.perFile` (the per-file floor of the coverage tiers, owner 2026-11-25; its number is @starci/hfs knowledge/sonar-gate.yaml's, never this package's) on one union glob
+  the rendered `coverage.perFile` (the per-file floor of the coverage tiers; its number is @starci/hfs knowledge/sonar-gate.yaml's, never this package's) on one union glob
   of those roots and files. Jest applies a glob threshold to each file on its own, so every file of a `ruleParams.be.logicRoles` role inside a measured slot, and every declared logic file,
   must reach the floor on every metric (an average never passes); a scope rendered without `perFile` is refused. The tier bars, which hold a group of modules as a whole, are R273's and
   Codecov's, since a jest glob key cannot hold a group. The
@@ -47,7 +47,7 @@ the logic files a slot declares (`logic`) and the exclusions. A repository has n
   Source conditionals, including branches on the same constructor line, still count toward per-file coverage. Decorator helpers
   come from `tslib`, which the repository lists in its devDependencies (`UNIT_COMPILER_OPTIONS`). Reporters are `text-summary`,
   `text` and the bundled LCOV reporter (which gives same-named callbacks unique function identities): the run writes `coverage/lcov.info` under the repository (be/) root.
-- **Sonar and Codecov import that lcov, scoped to the same measured files.** `starci app sync` renders `sonar.coverage.exclusions` (the complement of the measured files: SonarQube has no coverage inclusions) and the `codecov.yml`
+- **Sonar and Codecov import that lcov, scoped to the same measured files.** The managed templates render `sonar.coverage.exclusions` (the complement of the measured files: SonarQube has no coverage inclusions) and the `codecov.yml`
   status paths and components from the one derivation (`scripts/hfs/coverage-scope.mjs`), so jest, Sonar and Codecov measure the same files;
   the Sonar gate holds new code at the patch bar and every measured file at the per-file floor. `sonarExclusions()` still renders `sonar.exclusions`
   (`**/*.spec.ts,**/*.e2e-spec.ts,**/dist/**,**/coverage/**`). There is no coverage exclusion list.
@@ -112,7 +112,7 @@ const service = moduleRef.get(CommissionService)
 ```
 
 No `new` of the service, no `imports`, no `overrideProvider`, no `jest.mock`, no casts, no `Date.now()` and no `process.env`. The
-full rules and the dependency-to-double-to-cases table are `contexts/code/be/test.md` (the BE-TEST rules). Every
+full rules and the dependency-to-double-to-cases table are `contexts/code/be/test/`. Every
 export below is on the package root (`@starci/jest-preset`); the sub-paths `./mock`, `./clock`, `./entity-manager`, `./ids`,
 `./query-builder`, `./matchers`, `./cache`, `./lock`, `./event-bus`, `./queue`, `./inbox` and `./builders` exist as well.
 

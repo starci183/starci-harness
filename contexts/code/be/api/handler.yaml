@@ -1,0 +1,18 @@
+ask: What does a handler do?
+answer: "One thing: `process` returns one call of one domain service with the mapped params. No branch, loop, manager or second call. It extends
+  `ICQRSHandler<X, R>` of `platform/cqrs`, whose `execute` it leaves alone, and injects only the Logger, for the base, and domain services."
+data: |
+  @QueryHandler(GetOrderQuery)
+  /** Proves membership before reading the selected order. */
+  export class GetOrderHandler extends ICQRSHandler<GetOrderQuery, OrderViewLookup> {
+      constructor(@InjectLogger() logger: Logger, private readonly orders: OrdersReadService) {
+          super(logger)
+      }
+
+      protected override process(query: GetOrderQuery): Promise<OrderViewLookup> {
+          return this.orders.find(query.params.principal.id, query.params.request.workspaceId, query.params.request.id)
+      }
+  }
+why: One template gives every operation the same failure log, and a decision outside the feature is one a service spec reaches.
+held: [ "handler-overrides-process: R87", "handler-is-thin: R87", "explicit-handler-return-type: R75", "feature-thin: R203" ]
+see: [ code/be/api/scenario, code/be/error/log ]

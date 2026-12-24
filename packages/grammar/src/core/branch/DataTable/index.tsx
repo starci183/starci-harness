@@ -1,13 +1,16 @@
 "use client"
 
 import { Checkbox as HeroCheckbox, Link as HeroLink, Table as HeroTable, type Selection, type SortDescriptor } from "@heroui/react"
+import { selectionTick } from "../../selectionTick.js"
 import { useEffect, useRef, useState, type CSSProperties, type DragEventHandler, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react"
+import { HeroCheck } from "../../leaf/Icon/heroicons.js"
 import { Skeleton, SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { useIsLoading } from "../../regionScope.js"
 import { PaneHostContext } from "../../paneContext.js"
 import type { RowEdgeTone, RowGroundTone } from "../../surfaceCardData.js"
 import type { NoChildren } from "../../tier.js"
+import { Stand } from "../../standingContext.js"
 
 /** A table of this many columns or fewer fits its container (its columns shrink to their words); a wider one keeps its natural width and scrolls. */
 const FIT_COLUMNS = 4
@@ -132,7 +135,7 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
     readonly selectAllLabel?: string
     readonly selectRowLabel?: (row: Row) => string
     /**
-     * The first read has no data yet (knowledge STATE-8). The table is busy, the real column headers stay and the body draws one
+     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml). The table is busy, the real column headers stay and the body draws one
      * skeleton row per row it was given (the block's same-shape placeholder), or a default few when it has none. A refresh that
      * has data is not loading. Loading comes first, then `error`, then `emptyContent`.
      */
@@ -200,7 +203,7 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
     readonly selectedCountLabel?: (count: number) => string
 }
 
-/** The vendor row part filters aria-hidden out of its props, so the skeleton rows take it by ref (knowledge STATE-8). */
+/** The vendor row part filters aria-hidden out of its props, so the skeleton rows take it by ref (contexts/ui/state/read-states.yaml). */
 const hideFromAssistiveTechnology = (node: HTMLElement | null) => node?.setAttribute("aria-hidden", "true")
 
 const SELECTION_COLUMN = "starci-data-table-selection"
@@ -391,7 +394,7 @@ const SelectionCheckbox = ({ label }: { readonly label: string | undefined }) =>
     <HeroCheckbox className="starci-core-data-table-checkbox" slot="selection" {...(label === undefined ? {} : { "aria-label": label })}>
         <HeroCheckbox.Content>
             <HeroCheckbox.Control className="starci-core-data-table-check">
-                <HeroCheckbox.Indicator />
+                <HeroCheckbox.Indicator>{selectionTick}</HeroCheckbox.Indicator>
             </HeroCheckbox.Control>
         </HeroCheckbox.Content>
     </HeroCheckbox>
@@ -409,7 +412,6 @@ const SelectionCheckbox = ({ label }: { readonly label: string | undefined }) =>
  * `data-grammar-selected`), empty and loading states, an optional sticky header, and its own
  * horizontal scroll so a wide table never widens a 360px page. It has one flat look and is never a card: it stands under its
  * `Section` (head, `filter` row, caption) with its pager in `footer`.
- * Contract: scroll LAYOUT-3, grid FOCUS-2 STATE-1, row FOCUS-1, empty STATE-3.
  */
 export const DataTable = <Row extends DataTableRow>({
     label,
@@ -508,7 +510,7 @@ export const DataTable = <Row extends DataTableRow>({
     const isRowSelected = (id: string) => selection === "all" || selection.includes(id)
     const isLoading = useIsLoading(ownLoading)
     const skeletonRows = isLoading ? Array.from({ length: rows.length > 0 ? Math.min(12, rows.length) : LOADING_ROWS }, (_, index) => ({ id: `starci-skeleton-${index}`, source: rows[index] })) : []
-    // A loading cell is the ready cell's own box under a shimmer when the caller gives placeholder rows (STATE-8), else a line of text.
+    // A loading cell is the ready cell's own box under a shimmer when the caller gives placeholder rows (contexts/ui/use/list-table/loading.yaml), else a line of text.
     const bone = (source: Row | undefined, column: DataTableColumn<Row>) => source === undefined || column.editor !== undefined
         ? <Skeleton shape="text" />
         : <SkeletonPlaceholder shape="block">{renderCell(source, column.id)}</SkeletonPlaceholder>
@@ -554,7 +556,6 @@ export const DataTable = <Row extends DataTableRow>({
                     aria-label={label}
                     {...(hasEditors ? { keyboardNavigationBehavior: "tab" as const } : getCellInteraction === undefined ? {} : { keyboardNavigationBehavior: "arrow" as const })}
                     className="starci-core-data-table-content"
-                    data-contract="FOCUS-2 STATE-1"
                     selectionMode={isLoading ? "none" : selectionMode}
                     {...(showTotals || openIds.length > 0 ? { disabledKeys: [...(showTotals ? [TOTALS_ID] : []), ...openIds.map((id) => `${DETAIL_PREFIX}${id}`)] } : {})}
                     // A detail holds real controls: its row leaves selection but the arrows still reach it.
@@ -603,7 +604,7 @@ export const DataTable = <Row extends DataTableRow>({
                         className="starci-core-data-table-body"
                         renderEmptyState={() => failed
                             ? <div className="starci-core-data-table-placeholder" data-grammar-table-error="true"><ErrorView error={error} /></div>
-                            : <div className="starci-core-data-table-placeholder" data-contract="STATE-3" data-grammar-table-empty="true">{emptyContent}</div>}
+                            : <div className="starci-core-data-table-placeholder" data-grammar-table-empty="true">{emptyContent}</div>}
                     >
                         {skeletonRows.map((row) => (
                             <HeroTable.Row key={row.id} id={row.id} ref={hideFromAssistiveTechnology} className="starci-core-data-table-row" data-grammar-table-row="true" data-grammar-skeleton="true" data-grammar-selected="false">
@@ -627,7 +628,6 @@ export const DataTable = <Row extends DataTableRow>({
                                 key={row.id}
                                 id={row.id}
                                 className="starci-core-data-table-row"
-                                data-contract="FOCUS-1"
                                 data-grammar-table-row="true"
                                 {...(openIds.includes(row.id) ? { "data-grammar-table-row-open": "true" } : {})}
                                 {...(row.href === undefined ? {} : { href: row.href })}
@@ -819,7 +819,7 @@ export const DataTable = <Row extends DataTableRow>({
                             <label className="starci-core-data-table-list-select" data-grammar-list-select="true" onClick={(event) => event.stopPropagation()}>
                                 <input type="checkbox" checked={isRowSelected(row.id)} onChange={() => toggleRow(row.id)} aria-label={selectRowLabel?.(row) ?? row.id} />
                                 <span className="starci-core-data-table-list-mark" aria-hidden="true">
-                                    <svg viewBox="0 0 20 20" focusable="false"><path d="M5 10.5 8.25 14 15 6.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
+                                    <HeroCheck />
                                 </span>
                             </label>
                         ) : null}
@@ -862,7 +862,7 @@ export const DataTable = <Row extends DataTableRow>({
                 )}
             </div>) : null}
             {failed ? <div className="starci-core-data-table-placeholder" data-grammar-table-error="true"><ErrorView error={error} /></div> : null}
-            {!isLoading && !failed && rows.length === 0 ? <div className="starci-core-data-table-placeholder" data-contract="STATE-3" data-grammar-table-empty="true">{emptyContent}</div> : null}
+            {!isLoading && !failed && rows.length === 0 ? <div className="starci-core-data-table-placeholder" data-grammar-table-empty="true">{emptyContent}</div> : null}
             {entries.map(({ group, row }) => group !== undefined
                 ? <div key={`group-${group.id}`} role="presentation" className="starci-core-data-table-list-group"><span>{group.label}</span>{group.fact === undefined ? null : <span>{group.fact}</span>}</div>
                 : row === undefined ? null : listRow(row))}
@@ -904,7 +904,7 @@ export const DataTable = <Row extends DataTableRow>({
                             <label className="starci-core-data-table-list-select" data-grammar-list-select="true" onClick={(event) => event.stopPropagation()}>
                                 <input type="checkbox" checked={isRowSelected(row.id)} onChange={() => toggleRow(row.id)} aria-label={selectRowLabel?.(row) ?? row.id} />
                                 <span className="starci-core-data-table-list-mark" aria-hidden="true">
-                                    <svg viewBox="0 0 20 20" focusable="false"><path d="M5 10.5 8.25 14 15 6.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
+                                    <HeroCheck />
                                 </span>
                             </label>
                         ) : null}
@@ -956,7 +956,7 @@ export const DataTable = <Row extends DataTableRow>({
                 )}
             </div>) : null}
             {failed ? <div className="starci-core-data-table-placeholder" data-grammar-table-error="true"><ErrorView error={error} /></div> : null}
-            {!isLoading && !failed && rows.length === 0 ? <div className="starci-core-data-table-placeholder" data-contract="STATE-3" data-grammar-table-empty="true">{emptyContent}</div> : null}
+            {!isLoading && !failed && rows.length === 0 ? <div className="starci-core-data-table-placeholder" data-grammar-table-empty="true">{emptyContent}</div> : null}
             {entries.map(({ group, row }) => group !== undefined
                 ? <div key={`group-${group.id}`} role="presentation" className="starci-core-data-table-list-group"><span>{group.label}</span>{group.fact === undefined ? null : <span>{group.fact}</span>}</div>
                 : row === undefined ? null : cardRow(row))}
@@ -997,7 +997,8 @@ export const DataTable = <Row extends DataTableRow>({
             data-grammar-table-cards={isCards ? "true" : "false"}
             data-grammar-table-fill={fill ? "true" : "false"}
         >
-            {isList ? listBody : isCards ? cardsBody : <HeroTable.ScrollContainer ref={scrollRef} className="starci-core-data-table-scroll" data-contract="LAYOUT-3" data-grammar-table-scroll="true" {...(overflows ? { tabIndex: 0, role: "region", "aria-label": label, "data-grammar-table-overflows": "true" } : {})} style={scrollStyle} onKeyDownCapture={onCellKeyDown}>
+            <Stand isRaised>
+            {isList ? listBody : isCards ? cardsBody : <HeroTable.ScrollContainer ref={scrollRef} className="starci-core-data-table-scroll" data-grammar-table-scroll="true" {...(overflows ? { tabIndex: 0, role: "region", "aria-label": label, "data-grammar-table-overflows": "true" } : {})} style={scrollStyle} onKeyDownCapture={onCellKeyDown}>
                 {resizable ? <HeroTable.ResizableContainer onResizeEnd={onResizeEnd}>{content}</HeroTable.ResizableContainer> : content}
             </HeroTable.ScrollContainer>}
             {scrollHint !== undefined && !isStacked && !isLoading && !failed && rows.length > 0 && overflows ? (
@@ -1009,6 +1010,7 @@ export const DataTable = <Row extends DataTableRow>({
                     <PaneHostContext.Provider value="table-footer">{footer}</PaneHostContext.Provider>
                 </HeroTable.Footer>
             )}
+            </Stand>
         </HeroTable>
     )
     return table

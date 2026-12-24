@@ -1,0 +1,8 @@
+ask: What does BE_CLI_REQUIRED require?
+answer: Every one-off back-end action lives in the one ops cli app `be/apps/cli` (the only app of kind `cli`) with its own image, required whenever the back end declares a connection or an ops command.
+data:
+  code: "BE_CLI_REQUIRED"
+  failureCodes: ["BE_CLI_REQUIRED"]
+  enforcers:
+    - {kind: hfs, id: cli, at: scripts/hfs/rules/cli.mjs}
+  covers: repo/be-cli-required

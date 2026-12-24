@@ -1,0 +1,21 @@
+ask: How does hfs.json declare a desktop app?
+answer: >-
+  Under `sides.desktop`, beside the required `fe`. It is a declaration side with a folder of its own, so the be, fe and packages checks never see
+  it; a project that declares none has none of the desktop files. A wrong shape is `HFS_DECLARATION_INVALID`, and the schema holds each key's form.
+  `app`: the `sides.fe.apps` app the shell wraps. `name`, `identifier`: the product name (window title, installer) and the reverse-DNS name the
+  system knows the app by. `origin`, `devOrigin`, `allowedOrigins`: the https web app a release loads; the local host a debug build loads; other
+  https origins the window may visit (a sign-in provider). `schemes`: deep link schemes: `shop://crm/leads?id=3` opens `<origin>/crm/leads?id=3`.
+  `targets`: the systems the release builds; all three by default. `updater` (`pubkey`, `endpoint`): the content of the `.pub` file, never a path or
+  the private key, and the manifest URL; omitted, the release ships plain installers.
+data:
+  lang: json
+  code: |
+    "desktop": {
+      "app": "web", "name": "Shop", "identifier": "example.shop.desktop",
+      "origin": "https://app.shop.example", "devOrigin": "http://localhost:3000",
+      "allowedOrigins": ["https://accounts.google.com"], "schemes": ["shop"],
+      "targets": ["macos", "windows", "linux"],
+      "updater": { "pubkey": "dW50cnVzdGVk...", "endpoint": "https://github.com/<owner>/<repo>/releases/latest/download/latest.json" }
+    }
+held: [HFS_DECLARATION_INVALID]
+paths: ["<app>/hfs.json"]

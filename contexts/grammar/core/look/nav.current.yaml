@@ -1,0 +1,3 @@
+ask: How is the current item of a rail or a pane list drawn?
+answer: "A neutral `--default` fill with the page's ink: no accent and no bar. An app may set `--starci-core-sidebar-selected*` for both."
+see: [sidebar.choose.places]

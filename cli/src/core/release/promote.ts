@@ -5,13 +5,13 @@ import type { VerbContext } from "../../shared/verb.js"
 import { backMergeSettled } from "./back-merge.js"
 import type { BackMerge, BackMergeGit } from "./back-merge.js"
 import { checkVerb } from "./gate.js"
-import { isHarnessCheckout } from "./harness-checkout.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { pushJudged } from "./push.js"
 
 /**
- * The harness's release train with no human step (contexts/project/branches.md PROJECT-BRANCH-3 item 4): `.github/workflows/promote.yml` runs it when a `ci`
+ * The harness's release train with no human step (contexts/harness/publish/workflows.yaml): `.github/workflows/promote.yml` runs it when a `ci`
  * run of a push to dev succeeds, in a checkout of that run's commit. The train is the one the coordinator ran by hand, every gate kept: the dev tip CI found
- * green, `starci check --release` on it, the check cache records it wrote committed as the release record, then `release push`'s own judgements (clean,
+ * green, `starci check --release` on it, the check cache records it wrote committed as the release record, then the push gate's judgements (clean,
  * fast-forward, no secret, the publish plan CI judges: RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW, RELEASE_PIN_UNPUBLISHED, the anchors) and the push
  * of main, never forced. The push of main starts main's ci, whose green run publish.yml publishes; publish.yml's back-merge job then brings main back into dev.
  */
@@ -35,7 +35,7 @@ export interface PromoteDeps {
     /** `starci check --release` on the checkout: green or red, and its report. */
     readonly check: (root: string) => Promise<{ readonly green: boolean; readonly message: string }>
     readonly backMerge: (root: string, remote: string) => Promise<BackMerge>
-    /** `release push`'s judgements and the push of HEAD to `<remote>/main`. */
+    /** The push gate's judgements and the push of HEAD to `<remote>/main`. */
     readonly push: (root: string, remote: string) => Promise<{ readonly message: string }>
 }
 
@@ -69,7 +69,7 @@ export const promote = async (given: { readonly root: string; readonly remote?: 
     }
     if ((await deps.git(root, ["diff", "--quiet", main, dev, "--", ".", `:(exclude)${RECORDS}`])).ok) return { state: "even", dev, main, lines: [`dev ${dev.slice(0, 9)} holds nothing main ${main.slice(0, 9)} lacks beyond check records: nothing to release`] }
     const commits = (await deps.git(root, ["rev-list", "--count", `${main}..${dev}`])).out
-    if (!execute) return { state: "would-promote", dev, main, lines: [`would release ${commits} commit(s) of dev ${dev.slice(0, 9)}: starci check --release, its release record, then release push of main (dry run; add --execute)`] }
+    if (!execute) return { state: "would-promote", dev, main, lines: [`would release ${commits} commit(s) of dev ${dev.slice(0, 9)}: starci check --release, its release record, then the push of main (dry run; add --execute)`] }
     say(`releasing ${commits} commit(s) of dev ${dev.slice(0, 9)} over main ${main.slice(0, 9)}: starci check --release`)
     const checked = await deps.check(root)
     if (!checked.green) throw new Refusal("RELEASE_PROMOTE_RED", `starci check --release is red on dev ${dev.slice(0, 9)}: nothing was pushed; fix it in a lane on dev and the next green dev releases\n${checked.message}`)
@@ -85,11 +85,11 @@ export const promote = async (given: { readonly root: string; readonly remote?: 
     return { state: "promoted", dev, main, pushed: tip, lines: [checked.message.split("\n").filter((line) => line.includes(" gate ")).join("\n"), staged ? `release record ${tip.slice(0, 9)} committed on dev ${dev.slice(0, 9)}` : "no record to commit", pushed.message].filter((line) => line !== "") }
 }
 
-/** The real seams: git, the harness check verb at --release, the back-merge verb's core and release push's judgements. */
+/** The real seams: git, the harness check verb at --release, the back-merge verb's core and the push gate. */
 export const realPromoteDeps = (context: VerbContext): PromoteDeps => ({
     git: gitOutcome,
     check: async () => {
-        const run = await checkVerb.run(context, { release: true, level: undefined, base: undefined, verdict: undefined, fresh: false })
+        const run = await checkVerb.run(context, { release: true, base: undefined, verdict: undefined, fresh: false })
         return { green: (run.exitCode ?? 0) === 0, message: run.message }
     },
     backMerge: (root, remote) => backMergeSettled({ root, remote, execute: true, say: context.progress }),
@@ -98,11 +98,11 @@ export const realPromoteDeps = (context: VerbContext): PromoteDeps => ({
 
 /**
  * `starci release promote`: the release train of the harness with no human step, run by `.github/workflows/promote.yml` after a green ci run of dev
- * (CONTRIBUTING.md CONTRIB-20). Dry until --execute.
+ * (contexts/harness/publish/workflows.yaml). Dry until --execute.
  */
 export const releasePromoteVerb = defineVerb({
     path: ["release", "promote"],
-    summary: "the harness release train with no human step (promote.yml runs it after a green ci of dev): dev's green tip checked with starci check --release, its records committed as the release record and main fast-forwarded to it by release push's judgements; a main dev lacks is brought back into dev first; dry until --execute",
+    summary: "the harness release train with no human step (promote.yml runs it after a green ci of dev): dev's green tip checked with starci check --release, its records committed as the release record and main fast-forwarded to it by the push gate's judgements; a main dev lacks is brought back into dev first; dry until --execute",
     effect: "remote",
     roles: ["owner", "release", "coordinator", "lead", "debug"],
     schema: "starci/release-promote",

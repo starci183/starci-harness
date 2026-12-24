@@ -1,0 +1,11 @@
+ask: What does slot fe.modules.routes hold?
+data:
+  order: 1900
+  profiles: [fe]
+  path: "apps/<app>/src/modules/routes/"
+  presence: required
+  tracked: tracked
+  tier: foundation
+  tests: none
+  why: every href builder; FE_HREF_RESOLVES checks each against app/
+  rules: [FE_HREF_RESOLVES, FE_ROUTE_HARDCODED]

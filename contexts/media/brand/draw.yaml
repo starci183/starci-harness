@@ -1,0 +1,10 @@
+ask: What changes when a drawn picture is not right?
+answer: The picture is judged by eye (`media/brand/look`), since the negative list is only words to the model.
+rows:
+  - { when: "a person has written their name in `approvedBy`", then: "nothing is drawn over it: the new one takes a new `place.key` (`…-v2`), and both are seen before the old one goes" }
+  - { when: "one item of the list fails on a draft", then: "the shot or the brand, never only the luck; the next drawing replaces the draft" }
+  - { when: "no picture came", then: "nothing was written; `media/brand/one-road` says what the drawing needs" }
+why: The drawing runs on the person's own sign-in; the harness reads no key and no sign-in file.
+held: [review]
+paths: ["<app>/statics/**", "<app>/.starcistacks/brand/**"]
+see: [media/brand/look, media/brand/picture-files, media/statics/redraw-key]

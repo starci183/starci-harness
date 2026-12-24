@@ -1,0 +1,10 @@
+ask: What does BE_OPERATION_CONTRACT require?
+answer: A versioned operation is declared once by `defineOperations` with bounded zod schemas and a closed refusal union, validated by the operation pipe before dispatch, and its OpenAPI is derived by the app emit.
+data:
+  code: "BE_OPERATION_CONTRACT"
+  failureCodes: ["BE_OPERATION_CONTRACT"]
+  enforcers:
+    - {kind: eslint-be, id: operation-contract-decidable}
+    - {kind: eslint-be, id: operation-route-driven-by-table}
+    - {kind: eslint-be, id: operation-table-schemas}
+  covers: code/be-operation-contract

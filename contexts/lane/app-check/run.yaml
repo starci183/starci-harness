@@ -1,0 +1,5 @@
+ask: "What does a check of an app cover?"
+answer: >-
+  With nothing selected every gate, against the cache, with what the app's CI runs besides. After a pin moved the install comes first, so that it
+  matches the pins. It is the one check of an app; lint has none of its own.
+see: [lane/app-check/env, lane/app-check/one-gate, lane/cache/what, lane/app-check/reads-ci]

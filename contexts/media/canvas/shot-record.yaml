@@ -1,0 +1,7 @@
+ask: How is the sha256 of a built page's shots recorded?
+answer: Hash the 1440 and 390 PNGs of `gallery/pages/<area>/<screen>/` and write them into the entry's `shots`.
+data:
+  lang: bash
+  code: |
+    node -e "const c=require('crypto'),f=require('fs');for(const w of ['1440','390'])console.log(w,c.createHash('sha256').update(f.readFileSync('gallery/pages/<area>/<screen>/'+w+'.png')).digest('hex'))"
+see: [media/canvas/lifecycle]

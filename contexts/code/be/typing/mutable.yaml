@@ -1,0 +1,8 @@
+ask: What may be changed after it was made?
+rows:
+  - { when: "an injected dependency, the params of a message, the members of a contract", then: "`readonly`" }
+  - { when: an array in a contract, then: "`ReadonlyArray<T>`" }
+  - { when: a DTO class, then: "may be mutable, since the validator writes it" }
+  - { when: a variable of a module, then: no `let` }
+why: State in a module breaks across replicas.
+held: [ readonly-boundary, "no-module-let: R45" ]

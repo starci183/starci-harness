@@ -1,0 +1,6 @@
+ask: What must renamedFrom name?
+answer: >-
+  In `application-stacks.yaml`: a `stack` that is not the environment's own; each new volume one of `deploy.volumes`, each old one named once (`releasesBase` defaults to
+  `/srv/<stack>`). `stack prepare` checks that old volumes exist, new ones exist or are created, what of the old stack runs and its last accepted
+  release.
+held: [STACKS_DEPLOY_CONFIG_INVALID]

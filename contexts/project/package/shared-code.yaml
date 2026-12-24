@@ -1,0 +1,7 @@
+ask: "Where does code go that both sides of an app use?"
+answer: >-
+  In a root package: a folder `packages/<name>/` with a `package.json` and a `src/`, whatever its name (root `workspaces` lists `packages/*`). It is
+  the app's own code; the harness writes none. The sides import it by its package name through the `exports` of its manifest and never past them.
+held: [ARCH_INTERNAL_IMPORT_OUTSIDE]
+paths: [<app>/packages/**]
+see: [contexts/hfs/slot]

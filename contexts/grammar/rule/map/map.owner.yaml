@@ -1,0 +1,9 @@
+ask: Who decides a thing on a screen?
+rows:
+  - { when: "it is the same in every app: anatomy, looks, sizes, distances, icons", then: "the package; the app writes nothing" }
+  - { when: "it is a choice between components, ranks, relations or places", then: "a rule or a choice of contexts/ui; the app names its answer in a prop" }
+  - { when: "it is the palette, the one corner `--radius` or the typeface", then: "the app, in its theme (`grammar/rule/theme/theme.owner`)" }
+  - { when: "it is a fact of the product, its copy or the order of regions", then: "the app, from its spec" }
+why: A structural choice that two apps could make differently is a gap until an API, a lint rule or one rule here removes it.
+held: ["@starci/eslint-grammar", "@starci/eslint-canon-fe"]
+see: [grammar/rule/space/space.gap-name, grammar/rule/contract/contract.may-paint]

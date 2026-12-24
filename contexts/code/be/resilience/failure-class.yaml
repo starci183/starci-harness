@@ -1,0 +1,11 @@
+ask: Is a failure transient or not?
+answer: "`classifyFailure(cause, DomainError)` of `@starci/nest-kit` decides it, and nothing else does. Code that knows better throws its error with
+  an explicit `failureClass`."
+rows:
+  - { when: the error carries `failureClass`, then: that class }
+  - { when: "a dropped connection, a timeout, a lock conflict", then: "`transient`" }
+  - { when: an error of the app whose code names a configuration or a connection, then: "`config`" }
+  - { when: any other error of the app, then: "`input`: the data is wrong" }
+  - { when: every other failure, then: "`code`" }
+why: A second list of error codes or message texts (`ECONNRESET`, `40001`, `/timeout/`) drifts from this one.
+held: [ "failure-class: R432, a failure code matched in back-end source" ]

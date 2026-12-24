@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { expect, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
 
 /** Page tabs in fold mode (`overflowLabel`): the strip folds what does not fit into a "More" menu instead of scrolling, the underline stays under its label. */
@@ -38,6 +39,13 @@ const FoldPage = ({ initial }: { readonly initial: string }) => {
 /** The underline's top is at or below the label's bottom, its bottom on the line; when the strip folds, the selected tab stays in the strip and the menu trigger is drawn. */
 const foldStory = (width: string | number, initial: string): Story => ({
   render: () => <div style={{ width }}><FoldPage initial={initial} /></div>,
+  play: async ({ canvasElement }) => {
+    const chosen = () => canvasElement.querySelector<HTMLElement>("[role='tab'][aria-selected='true']");
+    await waitFor(() => expect(chosen()?.querySelector('.tabs__indicator')).toBeTruthy());
+    const mark = getComputedStyle(chosen()?.querySelector('.tabs__indicator') as Element);
+    // An underline is one line: a shadow under it would draw a second. (Core's mark is a raised pill as high as the tab, which wears one.)
+    if (Number.parseFloat(mark.height) <= 4) await expect(mark.boxShadow.replace(/(rgba\(0, 0, 0, 0\)|transparent) 0px 0px 0px 0px(, )?/g, '').replace('none', '')).toBe('');
+  },
 });
 
 /** At 1440 the six views fit: no menu, the underline under "Overview". */

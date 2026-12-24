@@ -1,22 +1,24 @@
-// What `release push` judges in the harness repository: only a harness checkout is judged, and a dangling anchor refuses the push
+// What `release promote` judges in the harness repository: only a harness checkout is judged, and a dangling anchor refuses the push
 // with PUSH_ANCHORS_RED. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { isHarnessCheckout, judgeHarnessPush } from "./push-gate.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
+import { judgeHarnessPush } from "./push-gate.js"
 
-const harness = (readme: string, then: (root: string) => Promise<void>): Promise<void> => {
+const harness = (page: string, then: (root: string) => Promise<void>): Promise<void> => {
     const root = mkdtempSync(join(tmpdir(), "starci-push-gate-"))
-    for (const dir of ["cli", "contexts", "packages"]) mkdirSync(join(root, dir), { recursive: true })
+    for (const dir of ["cli", "contexts"]) mkdirSync(join(root, dir), { recursive: true })
     writeFileSync(join(root, "cli", "package.json"), "{}")
-    writeFileSync(join(root, "contexts", "README.md"), readme)
+    writeFileSync(join(root, "hfs.json"), '{ "kind": "runtime" }')
+    writeFileSync(join(root, "contexts", "page.md"), page)
     writeFileSync(join(root, "contexts", "other.md"), "# Other\n\nText.\n")
     return then(root).finally(() => { rmSync(root, { recursive: true, force: true }); })
 }
 
-void test("a repository without the CLI, contexts and packages is not a harness checkout", () => {
+void test("a repository that holds no CLI and declares no kind is not a harness checkout", () => {
     const root = mkdtempSync(join(tmpdir(), "starci-push-gate-"))
     try {
         assert.equal(isHarnessCheckout(root), false)

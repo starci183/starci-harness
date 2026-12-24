@@ -1,0 +1,7 @@
+ask: How do the screens of the gallery link into flows?
+answer: >-
+  A screen's optional `links.json` lists hotspots `{ to: "<area>/<screen>", x, y, w, h }` (fractions of the shot) that open the target;
+  `gallery/flows.json` names flows as ordered screen ids. The flow map draws each flow and every link. A `to` or step naming no screen folder is
+  `HFS_APP_GALLERY_LINKS`.
+held: [HFS_APP_GALLERY_LINKS]
+paths: ["<app>/gallery/**/*.json"]

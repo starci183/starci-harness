@@ -1,0 +1,11 @@
+ask: What stands in the log of a run?
+answer: "`runs/<id>.jsonl` in the folder named as the store: one JSON object a line, appended as it happens. A server checks that the path of the row lies in that folder."
+rows:
+  - { when: "`type: event`", then: "`at`, `level` (info, warn, error), `kind`, `run`, `message`, `fields`; the console prints these to stderr" }
+  - { when: "`type: output`", then: "`at`, `stream`, `text`: a line of the command" }
+  - { when: "`type: plan`", then: "an orchestrator's steps before the first starts, `{ id, label, kind }`, and again when a judge asks for more; a batch of lanes has none" }
+  - { when: a line has no end yet, then: read it again later }
+  - { when: "a text reads `[redacted:<rule>]`", then: a secret the redactor knows }
+  - { when: "an event counts lines left out, and `at` goes back once", then: "the log passed 1 MiB: it keeps its first 768 KiB and its last 192 KiB" }
+  - { when: a line was longer than 8192 characters, then: it is cut and says so }
+held: [cli/src/shared/heavy/log.ts]

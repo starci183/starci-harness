@@ -1,0 +1,10 @@
+ask: What does BE_CORS_ALLOWLIST require?
+answer: Every back-end API declares an exact CORS origin allowlist, applies the http-security middleware, hides x-powered-by and trusts an explicit proxy hop count.
+data:
+  code: "BE_CORS_ALLOWLIST"
+  failureCodes: ["BE_CORS_ALLOWLIST", "BE_SECURITY_HEADERS", "BE_TRUST_PROXY"]
+  enforcers:
+    - {kind: eslint-be, id: cors-allowlist}
+    - {kind: eslint-be, id: security-headers}
+    - {kind: eslint-be, id: trust-proxy}
+  covers: code/be-cors-allowlist

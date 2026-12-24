@@ -1,0 +1,5 @@
+ask: "From where does a verb know which lane it serves?"
+answer: >-
+  From `STARCI_LANE=<lane>`, or from the checked-out branch `lane/<lane>`; a lane named to the verb overrides both. A verb that cannot tell refuses, so no lock
+  names a lane that does not exist.
+held: [LANE_UNSET]

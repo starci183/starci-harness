@@ -1,5 +1,5 @@
 // local-target.mts - `--env <dev env>` of the `starci app db` verbs that read or write one database (adopt, migrate): the database of the
-// environment's own local stack (a docker-compose environment, PROJECT-STACKS-6), reached the way `starci app stack up` reaches it. Its custody is
+// environment's own local stack (a docker-compose environment, contexts/project/dev-stack/dev-database.yaml), reached the way `starci app stack up` reaches it. Its custody is
 // opened in memory, the owner role's connection string is built from it and never printed, and psql runs inside the running db service's container
 // (STARCI_DB_CONTAINER), so neither a URL in the shell nor a PostgreSQL client on the host is needed. The databases the unit holds (`database.holds`, else every declared
 // one) live in that one database, each in its own schema and ledger; another is refused. A deployed environment is never reached this way: its database is named by --db-url-env.

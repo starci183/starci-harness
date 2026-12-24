@@ -1,0 +1,6 @@
+ask: What is a store's seed door?
+answer: >-
+  Its `command`, argv from the app root, serving the store with `serveStore` over `starci/data-entries` (`describe`, `export`, `import` with entry
+  lines on stdin, `identity`); each protocol line starts `starci/data-entries ` and unmarked lines are ignored. A backed-up store and a store a
+  standard fills each declare one.
+held: ['R426: DATA_STORE_INVALID']

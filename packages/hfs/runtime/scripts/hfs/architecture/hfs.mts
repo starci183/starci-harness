@@ -8,12 +8,13 @@ import type { Resolver } from '../slots.mjs';
 import { APP_KIND } from '../manifest-shape.mjs';
 import { isFeTestPath } from '../rules/fe-no-tests.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
+import { LEGACY_WORK_DIR, legacyWorkMessage } from '../../lib/legacy-work.mjs';
 import type { ArchitectureConfig } from './config.mjs';
 import type { ArchitectureViolation } from './hfs-graph.mjs';
 import { checkRepoPresentationImpl } from './presentation.mjs';
 import { e2eInAutomaticGate, testTreesOutOfDefaultProgram } from './automatic-gates.mjs';
 /**
- * HFS repository-tree check (knowledge/hfs/README.md): every StarCi repository is an
+ * HFS repository-tree check (contexts/hfs/slot): every StarCi repository is an
  * apps/<app>/ monorepo on npm with a fixed root-entry allowlist; backend composition lives in
  * apps/<app>/src and shared source under src/{features,modules,tests} with the three module tiers
  * domain/platform/integrations; frontend source lives only under apps/<app>/src. The judged tree is
@@ -249,7 +250,7 @@ function checkSideRootEntry(state: HfsState, entry: string) {
   if (NON_NPM_ENTRIES.has(entry) || /\.md$/iu.test(entry)) return;
   if (entry === '.starcistacks') { finding('HFS_STACKS_IN_SIDE', entry, `The ${profile} side must not hold .starcistacks; stack declarations and sealed custody live in the app root .starcistacks.`); return; }
   if (frontend && !backend) {
-    if (entry === '.starciwork') { finding('HFS_WORK_IN_FE', entry, 'The fe side must not hold a .starciwork tree; Work records live in the app root .starciwork.'); return; }
+    if (entry === LEGACY_WORK_DIR) { finding('HFS_WORK_IN_FE', entry, `The fe side must not hold a Work tree; Work records live in the app root .starcistacks. ${legacyWorkMessage(`fe/${LEGACY_WORK_DIR}`)}.`); return; }
     if (entry === 'src') { finding('HFS_ROOT_SRC_FORBIDDEN_FE', entry, 'The fe side keeps source only under apps/<app>/src; the fe/src/ tree must move.'); return; }
     if (isFeTestPath(entry) || isFeTestPath(`${entry}/x`)) return;
   }

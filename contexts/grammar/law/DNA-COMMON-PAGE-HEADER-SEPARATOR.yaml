@@ -1,0 +1,6 @@
+ask: "What draws the line under the header band of a page?"
+answer: "The band of a page ends in its own border and holds no Divider."
+data:
+  role: page
+  measure: { kind: count, scope: '[data-component="PageHeader"]', select: '[data-component="Divider"]', op: "=", value: 0 }
+  owner: grammar/rule/frame/page.band

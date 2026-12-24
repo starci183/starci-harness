@@ -1,0 +1,12 @@
+ask: How is the chain squashed for a production that starts empty?
+do:
+  - "Apply the whole active chain to a rehearsal database, so its history records it."
+  - "Squash it from that database, dry first: name the tables of reference rows, the extensions to drop beyond `pg_net` and `pg_cron`, and the queues moved to BullMQ. Read the report before the real run."
+  - "It writes the one baseline, the role section of `db/bootstrap.sql` and the seed entry `reference`, archives the chain, and refuses unless the replay equals the rehearsal minus what it drops."
+  - "Production then takes the baseline on its empty database, and the seed."
+never:
+  - "Write a migration after the squash by hand."
+  - "Squash a chain whose hosted data must be restored."
+held: [review]
+why: "The chain stays, archived. When the owner rules that the history itself goes, it is `project/data/reset-baseline` instead."
+see: [project/data/reset-baseline]

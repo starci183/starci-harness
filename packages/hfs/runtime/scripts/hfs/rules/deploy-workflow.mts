@@ -19,7 +19,7 @@ const DEPLOY = 'HFS_DEPLOY_WORKFLOW';
 const TOOL = 'HFS_CI_TOOL_INSTALL';
 const TRIGGER = 'HFS_APP_WORKFLOW_TRIGGER';
 // Only the age identity and SSH transport credentials belong in the CI secret store, plus SEED_STANDARD_TOKEN: a read-only token for the
-// private repositories a declared data set is cloned from on the deploy runner (the seed standard), owner 2026-11-29 ("thầy tạo token").
+// private repositories a declared data set is cloned from on the deploy runner (the seed standard).
 const CI_SECRET_ENV_NAMES = new Set(['SOPS_AGE_KEY', 'SEED_STANDARD_TOKEN', 'SSH_KEY', 'SSH_PRIVATE_KEY', 'SSH_KNOWN_HOSTS', 'VPS_SSH_KEY', 'VPS_SSH_PRIVATE_KEY', 'VPS_KNOWN_HOSTS', 'VPS_SSH_KNOWN_HOSTS', 'DEPLOY_SSH_KEY', 'DEPLOY_SSH_PRIVATE_KEY', 'DEPLOY_KNOWN_HOSTS', 'DEPLOY_SSH_KNOWN_HOSTS']);
 const nonempty = (value: Parsed) => typeof value === 'string' && value.trim().length > 0;
 function executable(script: Parsed) {
@@ -121,7 +121,7 @@ function triggerFindings(doc: Parsed, refuse: Parsed, file = '', profiles: reado
   if (!record(on) || !Object.keys(on).length) return [refuse(TRIGGER, 'declare release tags [v*] and/or workflow_dispatch')];
   const findings = [];
   if (isCi(file) && !(record(on.push) && Array.isArray(on.push.branches) && on.push.branches.includes(CANDIDATE_BRANCHES))) {
-    findings.push(refuse(TRIGGER, `the release CI must run on push of branches ['${CANDIDATE_BRANCHES}']: starci app release push waits for that run (starci app sync renders it)`));
+    findings.push(refuse(TRIGGER, `the release CI must run on push of branches ['${CANDIDATE_BRANCHES}']: starci app release push waits for that run (the managed templates render it)`));
   }
   for (const [event, options] of Object.entries<Parsed>(on)) {
     if (event === 'workflow_dispatch' || event === 'workflow_call' || (event === 'schedule' && isCacheVerify(file))) continue;
@@ -196,7 +196,7 @@ function callerFindings(name: string, job: Parsed, doc: Parsed, refuse: Parsed) 
   const environment = record(job.with) ? job.with.environment : undefined;
   if (job.environment !== undefined) findings.push(refuse(DEPLOY, `job ${name} calls a reusable workflow, which cannot bind an environment itself; pass the name as with.environment and let the called job bind it`));
   if (!nonempty(environment)) findings.push(refuse(DEPLOY, `job ${name} must pass with.environment: the GitHub environment the called deploy job binds`));
-  if (DEPLOY_CALLEES.has(job.uses) && job.secrets !== 'inherit') findings.push(refuse(DEPLOY, `job ${name} calls ${String(job.uses).split('/').pop()} without \`secrets: inherit\`: a called workflow reads only the secrets its caller passes, an Environment secret included, so its SOPS_AGE_KEY would be empty (run starci app sync)`));
+  if (DEPLOY_CALLEES.has(job.uses) && job.secrets !== 'inherit') findings.push(refuse(DEPLOY, `job ${name} calls ${String(job.uses).split('/').pop()} without \`secrets: inherit\`: a called workflow reads only the secrets its caller passes, an Environment secret included, so its SOPS_AGE_KEY would be empty (run \`starci app check\` and apply what it shows)`));
   if (!validPermissions(job.permissions ?? doc.permissions)) findings.push(refuse(DEPLOY, `job ${name} must declare permissions at job or workflow scope`));
   if (!validConcurrency(job.concurrency ?? doc.concurrency)) findings.push(refuse(DEPLOY, `job ${name} must declare concurrency at job or workflow scope`));
   return findings;
@@ -244,7 +244,7 @@ function unboundOf(name: string, job: Parsed, file: string): { names: string[]; 
   return names.length ? { names, allowed: true, where: '' } : null;
 }
 /**
- * A job that leaves names without an environment reads the repository's SOPS_AGE_KEY for them (the app's CI key, PROJECT-STACKS-7): accepted only
+ * A job that leaves names without an environment reads the repository's SOPS_AGE_KEY for them (the app's CI key, contexts/project/secrets/ci-member-key.yaml): accepted only
  * in stack-deploy.yml and images.yml's sealed job, behind the release-tag steps, for names the declaration gives deploy.custody ci-key.
  */
 function unboundFindings(name: string, job: Parsed, doc: Parsed, file: string, ciKey: ReadonlySet<string>, refuse: Parsed) {
@@ -287,7 +287,7 @@ const readsAgeKey = (value: Parsed) => strings(value).some((text: string) => AGE
 
 /**
  * A job that reads secrets.SOPS_AGE_KEY opens the members of one environment, so it is bound to that GitHub Environment, whose
- * SOPS_AGE_KEY is the environment's server identity (PROJECT-STACKS-5/7); unbound, it would read a repository secret of that name.
+ * SOPS_AGE_KEY is the environment's server identity (contexts/project/secrets/ci-member-key.yaml); unbound, it would read a repository secret of that name.
  * Disabled steps do not count. A deployment job is judged by deploymentJobFindings, which already requires its environment.
  */
 function ageKeyJobFindings(doc: Parsed, file: string, refuse: Parsed, ciKey: ReadonlySet<string>) {

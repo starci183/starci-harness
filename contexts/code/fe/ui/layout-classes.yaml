@@ -1,0 +1,12 @@
+ask: Which classes may an app write?
+answer: >-
+  Those in a colocated `classNames.ts` that arrange the boxes the app owns (flex and grid, gap, width and measure, order,
+  overflow and scroll) on the grammar's scale only. Paint, tone, radius, shadow, border, font, control size and the
+  padding inside a grammar surface are the grammar's, and no selector or passed class targets a grammar part.
+rows:
+  - { when: "a spacing or radius seems to have no class", then: "the direction is wrong, or the role belongs to the grammar" }
+why: Each of these is a way to fork the design system inside one app.
+held: ["no-inline-class-name: R92", "class-names-in-colocated-file: R92", "cn-arguments-are-single-tokens: R92",
+  "no-public-classname-prop: R92", "no-arbitrary-value: R61", "no-raw-brand-value: R61", "no-app-surface-paint: R318",
+  "no-grammar-internal-selector: R318"]
+see: [code/fe/naming/class-names]

@@ -1,0 +1,17 @@
+ask: What does slot fe.components.providers hold?
+data:
+  order: 1720
+  profiles: [fe]
+  # The client providers the root layout mounts once (fe-stack theme/state-global/data): the redux store,
+  # the SWR configuration, the theme (next-themes), the HeroUI toast region and the side-effect components (SwrSideEffects,
+  # SocketIoSideEffects). A provider wires state, so it sits at the feature tier, above components.
+  path: "apps/<app>/src/components/providers/<name>/"
+  presence: optional
+  tracked: tracked
+  tier: feature
+  owner: true
+  requires: [index.tsx]
+  allows: [index.tsx]
+  roles: {entry: index.tsx}
+  tests: none
+  rules: [FE_CLIENT_BOUNDARY]

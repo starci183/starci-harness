@@ -1,0 +1,8 @@
+ask: What does HFS_DOC_NOT_ENGLISH require?
+answer: Every Markdown and YAML document under a side's docs, source and apps, and under the runtime's knowledge and docs, is English, except data in message-catalog or i18n-fixtures slots.
+data:
+  code: "HFS_DOC_NOT_ENGLISH"
+  failureCodes: ["HFS_DOC_NOT_ENGLISH"]
+  enforcers:
+    - {kind: machine, id: doc-language, at: scripts/hfs/architecture/doc-language.mjs}
+  covers: repo/hfs-doc-not-english

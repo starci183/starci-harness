@@ -1,0 +1,6 @@
+ask: "When do the migrations of a deploy run?"
+rows:
+  - when: a Swarm unit
+    then: "the adding ones before the services change, the contract ones after the release is accepted; both inside the database's own container, so CI holds no address of the database"
+  - { when: a k3s unit, then: "in the hook jobs of its chart, before the upgrade" }
+see: [release/deploy/phases, release/migration/external, release/migration/chart-hook]

@@ -1,0 +1,15 @@
+ask: How is an injector written?
+answer: "In `<owner>.decorators.ts` at the root of the owner, the only file that calls `Inject(` or an `Inject*` of a library: the token, and a
+  function without arguments built with `injector<T>(token)` of `platform/composition`. Its docblock names the type of the parameter; a variant with a
+  key is an injector of its own."
+data: |
+  /** Token of the Telegram client. */
+  export const TELEGRAM: unique symbol = Symbol("integrations.telegram")
+
+  /** Injects the Telegram client. Parameter type: TelegramClient. */
+  export const InjectTelegram = (): TypedParameterDecorator<TelegramClient> => injector<TelegramClient>(TELEGRAM)
+rows:
+  - { when: the module, then: binds the token with `useClass` or `useExisting` }
+  - { when: the token of options, then: is the `optionsInjectionToken` of the module definition }
+why: One declaration ties the token to its type, and "who uses this port" is one search.
+held: [ "injector-only: R85", "injector-shape: R85", injection-token-exported, "no-string-token: R85" ]

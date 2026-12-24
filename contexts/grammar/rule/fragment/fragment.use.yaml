@@ -1,0 +1,6 @@
+ask: When does an app use Fragment?
+answer: >-
+  Only for another company's product: its window drawn on the page, or its engine embedded where `grammar/rule/change/app.gap` says so. Inside it the app writes its own markup and classes
+  and may use a library. It names that product, `reason="external: <product>"`, and is the same in every grammar because it adds no paint.
+held: [DNA-COMMON-FRAGMENT-REASON, starci-grammar/fragment-reason-form]
+see: [grammar/rule/fragment/fragment.graph, grammar/rule/fragment/fragment.library, grammar/rule/change/app.gap]

@@ -1,16 +1,15 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { z } from "zod"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { Refusal } from "../../shared/errors.js"
-import { captureNpm } from "../../shared/exec.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
 import { contentDigest, sourceDigest, sourceDigestParts, tail, type SourceSplit } from "./packages.js"
 import { withManifest } from "./tarball.js"
 
 /**
  * The manifest field that carries the source digest of a packed harness or tool package. The check cache keys a package on it, not on its version or
- * integrity (`@starci/hfs` `cache/fingerprint.mts` SOURCE_FIELD), so the build `deps publish-local` packs and the build CI publishes to npm from one
+ * integrity (`@starci/hfs` `cache/fingerprint.mts` SOURCE_FIELD), so the build `starci npm publish-local` packs and the build CI publishes to npm from one
  * source are one key. It is stamped into the tarball's manifest; the folder's `package.json` in git never holds it.
  */
 export const SOURCE_FIELD = "starciSource"
@@ -18,7 +17,7 @@ export const SOURCE_FIELD = "starciSource"
 /**
  * The manifest field that carries the source digest in parts, for a package that ships a pure-data file the check cache keys on its own: `core` (every tracked
  * file but the named ones) and one digest per named file. `starciSource` stays the digest of the whole. The cache keys `@starci/hfs` on `core` and its pin data
- * on its own part, so a Grammar-only release that moves `canon-pins.yaml` never re-runs the structure records (check-cache.md "The fingerprint").
+ * on its own part, so a Grammar-only release that moves `canon-pins.yaml` never re-runs the structure records (contexts/lane/cache/invalidated-by.yaml).
  */
 export const SOURCE_PARTS_FIELD = "starciSourceParts"
 
@@ -76,11 +75,11 @@ export const packedFilename = (stdout: string): string | undefined => {
 
 /**
  * Packs the package folder as `npm pack` does (its lifecycle scripts run there) into `scratch` and returns the path of a tarball whose manifest is `edit` of
- * the packed one with the source digest of `root` stamped on top (and `gitHead`, which npm records for a folder publish and a tarball publish takes from the manifest). Every package is published from this tarball, by CI and by `deps publish-local` alike.
+ * the packed one with the source digest of `root` stamped on top (and `gitHead`, which npm records for a folder publish and a tarball publish takes from the manifest). Every package is published from this tarball, by CI and by `starci npm publish-local` alike.
  */
 export const packStamped = async (given: { readonly pkg: WorkspacePackage; readonly root: string; readonly scratch: string; readonly name: string; readonly edit?: ((text: string) => string) | undefined; readonly entries?: EntryEdit | undefined; readonly gitHead?: string | undefined }): Promise<string> => {
     const { pkg, root, scratch, name, edit = (text: string) => text, entries, gitHead } = given
-    const packed = await withHeavySlot("build", `npm pack ${pkg.name}`, pkg.dir, { restartable: false }, (held) => captureNpm(["pack", "--pack-destination", scratch, "--json"], pkg.dir, held.options))
+    const packed = asToolRun(await runHeavy({ kind: "build", label: `npm pack ${pkg.name}`, cwd: pkg.dir, argv: ["npm", "pack", "--pack-destination", scratch, "--json"], restartable: false }))
     const filename = packedFilename(packed.stdout)
     if (packed.exitCode !== 0 || filename === undefined) throw new Refusal("PUBLISH_LOCAL_FAILED", `npm pack of ${pkg.name} failed:\n${tail(packed.stdout, packed.stderr)}`)
     return stampArchive({ pkg, root, archive: join(scratch, filename.replaceAll("/", "-").replace(/^@/, "")), scratch, name, edit, entries, gitHead })

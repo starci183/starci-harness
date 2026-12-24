@@ -1,0 +1,15 @@
+ask: What does the prompt file beside a drawn picture record?
+answer: "`<name>.prompt.yaml` beside each picture under `statics/`, written with the picture and never by hand. Only `approvedBy` is filled in by a person, once they have looked (`media/brand/look`)."
+data:
+  lang: yaml
+  code: |
+    basePrompt: { name: illustration, version: 3 }
+    shot: shots/not-found.yaml
+    references: [{ file: references/two.png, sha256: ... }]   # the bytes that were sent
+    subject: ...
+    prompt: ...          # the base's block, a blank line, the shot
+    model: codex image_gen
+    ratio: "1:1"
+    aiGenerated: true
+    approvedBy: null
+see: [media/brand/look, media/statics/prompt-file]

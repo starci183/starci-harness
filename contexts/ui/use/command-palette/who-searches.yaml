@@ -1,0 +1,7 @@
+ask: Who does the searching of a palette?
+rows:
+- when: the results come from a search
+  then: the app, which takes `query` and passes `groups` in its own order, so a server search and a local one are the same call
+- when: the page already holds the whole list (a vault's quick switcher, its commands)
+  then: 'the palette, given `items` and `onSelect`: accents ignored, letters in order, best first'
+held: [types]

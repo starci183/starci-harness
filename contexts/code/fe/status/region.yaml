@@ -1,0 +1,18 @@
+ask: How does a region that reads data show its status?
+answer: >-
+  Through the one status view, in its own place inside the unchanged surface, by one recipe in every app and grammar:
+  the pure half renders the region through `components/composites/SlotView`. It is the slot axis of `code/fe/function/split-unit`.
+rows:
+  - { when: the viewer is signed out, then: "never reaches a region: the proxy and the session gate send them to sign-in" }
+  - { when: the resource behind a route is missing, then: "`notFound()` in the page owner, never a region status" }
+  - { when: the page cannot stand without this read, then: '`scope="page"`: its failure or refusal is the whole page''s state under the page header' }
+  - { when: the read failed, then: "the failure notice with a retry that re-runs exactly that read" }
+  - { when: a primary region is forbidden, then: 'the notice (`forbidden="notice"`)' }
+  - { when: a secondary region is forbidden, then: 'nothing (`"hide"`)' }
+  - { when: the region is empty, then: the region's empty sentence }
+data: |
+  <SlotView slot={props.props.leads} placeholder={LEADS_PLACEHOLDER} labels={props.props.slotLabels} onRetry={props.on.retry}>
+      {(leads, isLoading) => <LeadRows rows={leads} isLoading={isLoading} />}
+  </SlotView>
+why: A region that draws its own loading, error or empty branch is one more variant somebody has to draw.
+held: ["slot-status-through-slotview: R92", "review: that the copy of a status comes from the shared status namespace through `useSlotLabels`"]

@@ -10,7 +10,8 @@ import path from "node:path";
 import { app } from "./helpers/hfs-secret-fixture.mjs";
 import { secretMain } from "../runtime/scripts/hfs/secret.mjs";
 import { parseYaml } from "../runtime/engine/yaml.mjs";
-import { auditSecrets } from "../runtime/scripts/hfs/secret-standard.mjs";
+import { refusal } from "../stack/errors.mjs";
+import { auditSecrets, recordServerRecipient } from "../runtime/scripts/hfs/secret-standard.mjs";
 import {
   SERVER_AGE_IDENTITY, ageKeygenScript, ensureIdentityScript, publicKeyScript, swapIdentityScript,
 } from "../stack/server-key.mjs";
@@ -257,4 +258,96 @@ test("server-key --backup is refused: the server key is never copied into a repo
     assert.match(result.err, /starci app secret: --backup is refused: the server key is never copied into a repository; its break-glass backup lives only in the harness repository's break-glass environment/u);
   }
   assert.deepEqual(server.state.calls, [], "refused before the server is asked anything");
+});
+
+// --- a rotation is a matter of the machine: every unit of the repository sealed to the old key --------------------------------------------------------
+
+const OTHER = `age1${"r".repeat(58)}`;
+
+const unitBlock = (unit: string, remote: string) => [
+  `  ${unit}:`, "    runtime: docker-swarm", "    composeFiles: [stack.yml]", "    deploy:", "      remote:", `        host: ${remote}`,
+];
+
+/** Three production-like units: prod/app and staging/app on the server that holds SERVER, prod/other on a server of its own (OTHER). */
+async function machineApp(t: TestContext) {
+  const fixture = await productionApp(t);
+  const stacksFile = path.join(fixture.root, ".starcistacks", "application-stacks.yaml");
+  fs.writeFileSync(stacksFile, ["stacks:", "  app:", "    summary: the app", "  other:", "    summary: another", "environments:",
+    ...unitBlock("prod/app", "vps"), ...unitBlock("staging/app", "vps"), ...unitBlock("prod/other", "elsewhere"), ""].join("\n"));
+  for (const [unit, name, server] of [["staging/app", "staging.enc.yaml", SERVER], ["prod/other", "other.enc.yaml", OTHER]] as const) {
+    const folder = path.join(fixture.root, ".starcistacks", ...unit.split("/"), "secrets");
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, name), member);
+    fs.writeFileSync(path.join(folder, "..", "stack.yml"), "services:\n  api:\n    image: x\n");
+    assert.equal(await secretMain(["recipients", "--env", unit, "--add", `${OWNER}`, "--add", server, "--execute"], { cwd: fixture.root, env: fixture.env, stdout: () => {}, stderr: () => {} }), 0);
+  }
+  for (const unit of ["prod/app"]) assert.equal(await secretMain(["recipients", "--env", unit, "--add", SERVER, "--execute"], { cwd: fixture.root, env: fixture.env, stdout: () => {}, stderr: () => {} }), 0);
+  recordServerRecipient(fixture.root, "prod/app", SERVER);
+  recordServerRecipient(fixture.root, "staging/app", SERVER);
+  recordServerRecipient(fixture.root, "prod/other", OTHER);
+  return fixture;
+}
+
+const rulesOf = (fixture: Fixture) => Object.fromEntries(["prod/app", "staging/app", "prod/other"].map((unit) => {
+  const [environment, stack] = unit.split("/") as [string, string];
+  const config = parseYaml(fs.readFileSync(path.join(fixture.root, ".sops.yaml"), "utf8"));
+  const rule = config.creation_rules.find((each: { path_regex?: unknown }) => new RegExp(String(each.path_regex), "u").test(`.starcistacks/${environment}/${stack}/secrets/x.enc.yaml`));
+  return [unit, rule.age.split(",")];
+}));
+const recordedIn = (fixture: Fixture, unit: string) =>
+  parseYaml(fs.readFileSync(path.join(fixture.root, ".starcistacks", "application-stacks.yaml"), "utf8")).environments[unit].deploy.remote.serverRecipient;
+
+const changedNothing = (server: ReturnType<typeof fakeServer>) =>
+  server.state.calls.every(({ input }) => input === ageKeygenScript() || input === publicKeyScript(SERVER_AGE_IDENTITY));
+
+test("--rotate dry run names every unit sealed to the server's key, and says what another repository must do", async (t) => {
+  const fixture = await machineApp(t);
+  const server = fakeServer({ identity: SERVER });
+  const result = await serverKey(fixture, ["prod/app", "--rotate"], { server });
+  assert.equal(result.code, 0, result.err);
+  assert.match(result.out, /2 units of this repository: prod\/app, staging\/app/u);
+  assert.doesNotMatch(result.out, /prod\/other/u);
+  assert.match(result.out, /a unit of another repository on this machine cannot be seen from here/iu);
+  assert.match(result.out, /keep the old identity file until each of them was done/u);
+  assert.ok(changedNothing(server));
+});
+
+test("--rotate wraps, records and then cleans every unit of the machine, and leaves a unit of another server alone", async (t) => {
+  const fixture = await machineApp(t);
+  const server = fakeServer({ identity: SERVER });
+  const result = await serverKey(fixture, ["prod/app", "--rotate", "--execute"], { server });
+  assert.equal(result.code, 0, result.err);
+  assert.equal(server.state.identity, NEXT);
+  assert.deepEqual(rulesOf(fixture), { "prod/app": [OWNER, NEXT], "staging/app": [OWNER, NEXT], "prod/other": [OWNER, OTHER] });
+  assert.deepEqual([recordedIn(fixture, "prod/app"), recordedIn(fixture, "staging/app"), recordedIn(fixture, "prod/other")], [NEXT, NEXT, OTHER]);
+  assert.deepEqual(result.sops.wrapped, ["app.enc.yaml", "staging.enc.yaml", "app.enc.yaml", "staging.enc.yaml"], "all to old + new before the swap, all to new alone after");
+  assert.match(result.out, /a unit of another repository on this machine cannot be seen from here/iu);
+});
+
+test("--rotate refuses before the server is touched when the owner identity cannot open a member of any of those units", async (t) => {
+  const fixture = await machineApp(t);
+  const server = fakeServer({ identity: SERVER });
+  const sops = fakeSops();
+  Object.assign(sops.seam, { requireOpens: (file: string) => { if (path.basename(file) === "staging.enc.yaml") throw refusal("SECRET_IDENTITY_MISMATCH", "cannot open staging.enc.yaml"); } });
+  const before = fs.readFileSync(path.join(fixture.root, ".sops.yaml"), "utf8");
+  const result = await serverKey(fixture, ["prod/app", "--rotate", "--execute"], { server, sops });
+  assert.notEqual(result.code, 0);
+  assert.match(result.err, /cannot open staging\.enc\.yaml/u);
+  assert.ok(changedNothing(server), "nothing was staged or swapped");
+  assert.equal(fs.readFileSync(path.join(fixture.root, ".sops.yaml"), "utf8"), before);
+  assert.deepEqual(sops.wrapped, []);
+});
+
+test("--rotate that breaks before the swap locks nothing out: every rule holds both keys, and a second run completes", async (t) => {
+  const fixture = await machineApp(t);
+  const server = fakeServer({ identity: SERVER });
+  const broken = { run: Object.assign((command: string, options: { input?: string } = {}) => (options.input?.includes('mv "$n" "$f"') ? { status: 255, stdout: "", stderr: "connection lost\n" } : server.run(command, options)), { cleanup: () => {}, notes: [] }) };
+  const result = await serverKey(fixture, ["prod/app", "--rotate", "--execute"], { server: broken });
+  assert.notEqual(result.code, 0);
+  assert.equal(server.state.identity, SERVER);
+  assert.deepEqual(rulesOf(fixture), { "prod/app": [OWNER, SERVER, NEXT], "staging/app": [OWNER, SERVER, NEXT], "prod/other": [OWNER, OTHER] });
+  const again = await serverKey(fixture, ["prod/app", "--rotate", "--execute"], { server });
+  assert.equal(again.code, 0, again.err);
+  assert.deepEqual(rulesOf(fixture), { "prod/app": [OWNER, NEXT], "staging/app": [OWNER, NEXT], "prod/other": [OWNER, OTHER] });
+  assert.equal(server.state.identity, NEXT);
 });

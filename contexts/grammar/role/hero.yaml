@@ -1,0 +1,9 @@
+ask: "What belongs to Hero in every family?"
+data:
+  title: Hero
+  renderers: [ Hero ]
+  variants:
+    centred or split: { chosenBy: "Grammar, from whether `media` is given" }
+  states: [ with media, without media, loading ]
+  grammarMayChange: [ "nothing: the layout is Common's, and what stands in it carries the family's paint" ]
+see: [ui/structure/region/page-frame]

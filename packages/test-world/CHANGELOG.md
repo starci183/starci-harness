@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.2.8 - 2026-12-24
+
+- Changed: the README and the comments name `starci test world up|down|status`.
+- Changed: the usage and the refusals of the warm stack name `starci test world <up|down|status>`, where they said `starci app stack`.
+- The package's own specs leave no temporary folder; what it does is unchanged.
+
 ## 2.2.7 - 2026-12-21
 
 - Preserve the original Nest boot error in the assigned test worker when a provider fails to initialize.

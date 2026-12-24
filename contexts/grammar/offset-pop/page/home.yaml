@@ -1,0 +1,14 @@
+ask: What does the home hold?
+answer: "The road is the whole page. Missions, points and counts are left out: each asks for a look and none says what to do now."
+data:
+  title: Home
+  job: see where I am and go on
+  screen: place
+  pictures:
+    - { 390: home.390.webp, 1440: home.1440.webp }
+  code: [packages/grammar/src/stories/pages/offset-pop/home.tsx]
+  regions:
+    - { region: the road of the current topic (`Journey`), place: "`open`", why: "where I am, what is behind, what comes" }
+    - { region: "the greeting: the current stop's `description`", place: on the road, why: "the pawn's card says it, so no part is added for a hello" }
+    - { region: "today's lesson: the current stop's `action`", place: on the road, why: the one pink button; a `Ticket` beside the road would offer the same lesson twice }
+    - { region: "days in a row: a `Badge`", place: header `status`, why: "one fact, a tag, never a card" }

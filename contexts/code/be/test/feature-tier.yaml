@@ -1,0 +1,9 @@
+ask: How is the feature tier tested?
+answer: By the spec of the service it calls, the wiring proof and the integration specs; it is never measured. A handler, resolver, controller,
+  processor, step or mapper of `features/` maps and makes one call.
+rows:
+  - { when: a decision is wanted in a door, then: "move the `if`, the loop and the manager into the service and test it there" }
+  - { when: "a cli command, the door of a webhook or of realtime", then: owes its spec of the delegation }
+why: A branch hidden in a door is one no unit spec reaches.
+held: [ "feature-thin: R203", "unit-test-colocated: R47" ]
+see: [ code/be/test/unit-owed, code/be/architecture/tiers ]

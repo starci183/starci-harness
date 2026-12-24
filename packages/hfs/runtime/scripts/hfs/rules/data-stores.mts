@@ -1,4 +1,4 @@
-// data-stores.mts - R426: every store that must be kept has an adapter (contexts/project/stacks.md PROJECT-STACKS-14), over the `data:` member
+// data-stores.mts - R426: every store that must be kept has an adapter (contexts/project/data/store-adapters.yaml), over the `data:` member
 // of .starcistacks/application-stacks.yaml:
 //   DATA_STORE_INVALID  the one code of R426; its message names which of these it is:
 //     - a stateful component or declared backing (the one definition of stateful-components.mts, shared with R267) is the
@@ -46,7 +46,7 @@ export function dataStoreFindings(doc: Parsed, tracked: ReadonlySet<string>, sou
   const stateful = statefulComponentsOf(doc);
   if (doc.data === undefined && stateful.length === 0) return [];
   const findings: Finding[] = [];
-  const at = (code: string, where: string, message: string, extra: Record<string, unknown> = {}) => findings.push(found(code, STACK_FILE, `data.${where}: ${message} (PROJECT-STACKS-14)`, extra));
+  const at = (code: string, where: string, message: string, extra: Record<string, unknown> = {}) => findings.push(found(code, STACK_FILE, `data.${where}: ${message} (contexts/project/data/store-adapters.yaml)`, extra));
   if (doc.data !== undefined && !plain(doc.data)) at('DATA_STORE_INVALID', '', 'the data declaration must be a mapping of stores, derived and sets');
   const data = mapping(doc.data);
   const components = declaredComponents(doc);

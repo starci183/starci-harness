@@ -1,5 +1,5 @@
 // package-closure.mts - what a tool read to produce one cached result, beyond the files its own key already holds: the installed packages it loaded and the
-// app files outside that key (contexts/project/check-cache.md "Which step reuses what"). A record that carries its reads is reused only while each package has the
+// app files outside that key (contexts/lane/cache/what-is-reused.yaml). A record that carries its reads is reused only while each package has the
 // installs the lockfile resolved when it ran and each file its hash, so a package bump re-runs the results that loaded the package and no other. A tool that
 // reports what it loaded (Jest's runtime, `tsc --listFiles`, the boot proof's module cache) gives the reads; one that resolves from the lockfile (a CI build,
 // the database step) takes the lockfile closure of the manifests it builds from.

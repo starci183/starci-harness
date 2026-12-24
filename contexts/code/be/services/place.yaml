@@ -1,0 +1,13 @@
+ask: Where does a second back-end service lie?
+answer: "In `be/apps/<service>/`, a Nest app with its own Dockerfile and image; it shares `be/src` and the one `package.json`. The default is one
+  stateless back end, and only an app that runs several declares this. Each has its kind in `appKinds.be` and is a component `role: service` of the
+  stacks."
+rows:
+  - { when: a service needs code of another, then: shared code lies in `be/src`; no app imports a file of its sibling }
+  - { when: a service needs something of another at run time, then: "its contract, or an event over `@starci/bus`" }
+  - when: another `package.json` or Dockerfile
+    then: "refused, except the manifest of the workbench of an agent, `packages/<pkg>/workbench/<app>/package.json`: a front end the cli of the package
+      builds, with exact versions, outside `workspaces`"
+why: Each service can be deployed alone while every rule sees all the code; an import between two apps makes them one again.
+held: [ "services-placement: R163", "service-isolation: R168", "services-stack-declaration: R165" ]
+see: [ code/be/background/app-kind, code/be/event-bus/transport, code/be/database/one-schema ]

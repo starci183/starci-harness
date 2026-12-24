@@ -1,0 +1,8 @@
+ask: What does FE_TAG_GROUP_SELECTION require?
+answer: 'A TagGroup holds values the user entered, to remove or to order, and has no selection: selectionMode, selectedIds, defaultSelectedIds and onSelectionChange on it are refused. Peer values that filter a collection that stays in place are Tabs kind="filter".'
+data:
+
+  code: "FE_TAG_GROUP_SELECTION"
+  failureCodes: ["FE_TAG_GROUP_SELECTION"]
+  enforcers: []
+  covers: review/fe-tag-group-selection

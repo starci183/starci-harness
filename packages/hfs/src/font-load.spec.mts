@@ -1,6 +1,7 @@
 // proves: FE_FONT_LOAD
 // R464: the typeface is loaded by next/font from the app's own origin. The finder over small front ends, then the level a lane runs before it lands on dev
 // (`app check --env prod --level dev`) through the real hfs family: each fault is an error there and in `--env local`, and the repaired app has none.
+import { nativeOrchestrate } from './fixtures/orchestrate.mts';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import prettier from 'prettier';
 import { main } from './main.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { git } from './helpers/pre-push-fixture.mjs';
 import { localOnlyCodes } from '../runtime/scripts/hfs/check-env.mjs';
 import { A15_CODES, FINDERS } from '../runtime/scripts/hfs/rules/a15-findings.mjs';
@@ -108,7 +109,7 @@ async function check(t: TestContext, files: Readonly<Record<string, string>>, ar
   git(root, 'commit', '-q', '-m', 'app');
   let out = '';
   let err = '';
-  const code = await main(['check', ...argv, '--json'], { cwd: root, presets: bundledPresets(), prettier, env: { ...process.env, STARCI_CACHE_HOME: path.join(root, 'tool-cache') }, stdout: (text) => { out += text; }, stderr: (text) => { err += text; } });
+  const code = await main(['check', ...argv, '--json'], { orchestrate: nativeOrchestrate, cwd: root, presets: bundledPresets(), prettier, env: { ...process.env, STARCI_CACHE_HOME: path.join(root, 'tool-cache') }, stdout: (text) => { out += text; }, stderr: (text) => { err += text; } });
   assert.ok(out.trim().startsWith('{'), `no report: ${err.slice(-2000)}`);
   const report = JSON.parse(out) as { findings: { code: string; level: string; path?: string }[] };
   return { code, errors: report.findings.filter((finding) => finding.level === 'error').map((finding) => `${finding.code} ${finding.path ?? ''}`).sort() };

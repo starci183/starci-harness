@@ -1,0 +1,8 @@
+ask: What does HFS_EVENT_CONTRACT require?
+answer: The async contract between services is emitted into `be/contracts/<service>/events.json`, compensations name an existing event, and every consumed entry exists in the provider's snapshot at its version.
+data:
+  code: "HFS_EVENT_CONTRACT"
+  failureCodes: ["HFS_EVENT_CONTRACT"]
+  enforcers:
+    - {kind: hfs, id: services-event-contract, at: scripts/hfs/rules/services.mjs}
+  covers: repo/hfs-event-contract

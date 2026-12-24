@@ -1,0 +1,5 @@
+ask: What does a grammar ship over Common?
+answer: >-
+  Its own `GrammarRoot`, which stamps the family, and one stylesheet whose rules sit in the family's layer under that stamp. Grammars are siblings: none imports another, and none
+  changes a prop of Common.
+held: [types]

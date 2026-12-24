@@ -1,0 +1,7 @@
+ask: How are the rows of a changing statement read?
+answer: "An `UPDATE ... RETURNING` stays one statement of the builder, never a write and then a read. Its `raw` goes through `returnedRows(result.raw,
+  rowShape({ column: kind }))` of `platform/database`, never a cast; another shape is refused with `DATABASE_RETURNING_ROW_REJECTED`."
+rows:
+  - { when: an insert, then: '`.returning("id")` in the string form; TypeORM ignores an array' }
+  - { when: a join, then: 'the entity or the unqualified table; a dotted name (`innerJoin("public.x", ...)`) throws' }
+held: [ "no-raw-sql: R334" ]

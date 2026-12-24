@@ -1,0 +1,3 @@
+ask: What does an asset of a direction record?
+answer: The reference renders and the brand revision it was made from. A release of the Grammar marks the directions that depend on it as stale.
+held: [review]

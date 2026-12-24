@@ -1,0 +1,3 @@
+ask: "May a lane hold the shared stack while it waits for something?"
+answer: "No: not for a review, an audit or another lane."
+held: [review]

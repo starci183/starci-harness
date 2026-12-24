@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
 /**
- * LABEL / SUBLABEL HIERARCHY (0.37.7, LABEL-SUBLABEL-HIERARCHY). One Label per section (14 / 500, 12px above its content); the groups nested in it are named by a Sublabel
+ * LABEL / SUBLABEL HIERARCHY (0.37.7, contexts/ui/use/card/sublabel.yaml). One Label per section (14 / 500, 12px above its content); the groups nested in it are named by a Sublabel
  * (12 / 500 muted, 8px above its group), never by a second Label; sibling groups stand 8px apart (only top-level Label sections stand 24 apart). `sublabel` and `title` / `label` are never given together (the types refuse it).
  */
 const meta: Meta = { title: 'Surfaces/Label hierarchy' };

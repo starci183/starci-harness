@@ -1,0 +1,10 @@
+ask: From what is a screen drawn?
+answer: >-
+  From the business read in the code and from the Grammar. What is drawn of the page that runs today depends on the change; every row that is true holds.
+rows:
+  - { when: "a new page, or one drawn anew as a whole", then: "its present layout is never copied: it only tells which jobs exist" }
+  - { when: "a small change of a page that stands, drawn before or not", then: "a fragment with only the states the change touches: the change as it shall be, the rest of the frame as the page runs today. That the page has no drawing yet is no reason to leave it out" }
+  - { when: "the Grammar lacks an element the screen needs", then: "draw it, marked `cần Grammar: <what>` in the frame and on its `Grammar:` line, and list it as a Grammar request; never stop" }
+  - { when: "the code lacks an operation, query or field", then: "draw it as existing, named `cần API: <operation>` in the note's introduction, list it; it is built with the page" }
+held: [review]
+see: [media/ui-change/applies-to, media/canvas/states, media/canvas/owner-word]

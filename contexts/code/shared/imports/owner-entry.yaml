@@ -1,0 +1,12 @@
+ask: Through which path does a file import another owner?
+answer: >-
+  Through that owner's public entry: the side's alias (`@modules/*`, `@features/*`, `@tests/*` back end; `@/` front-end
+  app) to its `index.ts`, or a package name and declared export. Inside one owner imports are relative and never go
+  through its own entry. An entry re-exports named symbols only, never `export *`. Aliases are the tsconfig `paths`
+  (`code/shared/typing/tsconfig`).
+data: |
+  import { InvoicesService } from "@modules/domain/invoices"
+  import { normalizeAdjustment } from "./adjustment.policy"
+why: One public entry per owner is the only way to change internals without a repository-wide search.
+held: ["`import-owner-entry`, `no-folder-reexport`, `alias-reexport` (back end), `owner-export-bypass` (both): R30"]
+see: [code/shared/typing/tsconfig]

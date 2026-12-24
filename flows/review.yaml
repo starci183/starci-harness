@@ -1,0 +1,22 @@
+when: you shoot and judge screens that run, and mend no code
+guideline:
+  - { know: "the order of looking, what counts as a fault, how one is written, and where it is mended", where: ui/judge, missing: stop }
+  - { know: "how the app's family, `sides.fe.grammar` in `hfs.json`, draws what stands there", where: grammar/<family>/look, missing: stop, cli: "starci check dna --url <url> --routes <route,...>" }
+  - { know: "what is looked for on a screen that runs on dev", where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
+  - { know: "how the shapes of a gallery are reviewed, whose turn it is, and what the record holds; a gallery without shapes keeps its records in `media/screen-record`", where: media/shape, missing: stop,
+      cli: "starci test ui-review <kind>s/<Name> --builder <model> --reviewer <model> --out <brief.md>" }
+steps:
+  - do: list the routes and states to look at, and read nothing yet of why they look as they do
+  - do: take their pictures on the running dev stack
+  - do: open every picture at full size, 390 before 1440, and write down what you see and each fault with the truth it breaks
+  - do: "only then read what the change added: `changes` in `<lanes>/_land-status/<lane>.json` (`lane/land/status`), and ask `creative/made-up` of each thing a reader meets"
+  - do: "the task asks for a review of the gallery, or the owner has said yes to the screen on dev: take the pictures of its records with `starci test shoot --port <web port> --shapes
+      <kind>s/<Name> --local-web <origin>`, of a gallery without shapes with `starci test shoot --port <web port> --screens <area>/<screen>`"
+  - do: "open the round for each record the change reaches, one call each: `starci test ui-review <kind>s/<Name> --builder <model> --reviewer <model> --out <brief.md>`, and hand its
+      brief to an agent that did not build the screen, and nothing else. `--all --out <folder>` opens one for every record of the gallery that has no settled review: only when the whole
+      gallery is reviewed, as after a new version of the Grammar. Of a gallery without shapes it is `starci test ui-audit <area>/<screen> --builder <agent> --auditor <agent> --out
+      <brief.md>`. After the fourth round of a screen, `starci test ui-audit-close <area>/<screen> --reason <why>` comes first"
+  - do: "a journey only a walk proves: `starci test uat <script.mjs> --forward <port> --env <NAME>`, with a script that writes nothing the owner has not allowed"
+  - do: "the round passed and its pictures were compared with the frames of the canvas: set the page `matches` in `design.json`. The one who built the page never does"
+  - do: "the canvas follows the mend, never the finding: `flows/fe-ui` changes the code, then the frames and the note, and the next round compares its pictures with those"
+  - do: "report the findings as `every-task/finding` says; mending them is a stage of its own. A round changed records: say which; those files land with this stage (`every-task/stage`)"

@@ -5,7 +5,7 @@ import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import { Link as HeroLink } from "@heroui/react"
 import type { CSSProperties } from "react"
 import { Icon } from "../Icon/index.js"
-import { glyphSource } from "../Icon/glyphs.js"
+import { ExternalGlyph, glyphSource } from "../Icon/glyphs.js"
 import { FramedGroundScope } from "../../framedGroundContext.js"
 import { Image, type ImageProps } from "../Image/index.js"
 import { useLinkHost } from "../../linkHostContext.js"
@@ -13,7 +13,7 @@ import type { NoChildren } from "../../tier.js"
 
 export type LinkKind = "internal" | "external"
 /**
- * `inline` (default): a text link in prose and meta, HeroUI v3's own link (owner 2026-11-23): `--link`, the foreground, weight 500, a muted 1.5px underline on hover only; it only ever goes to another page. It ends in the external anchor icon ONLY when it is `kind="external"` (0.37.14): an internal
+ * `inline` (default): a text link in prose and meta, HeroUI v3's own link: `--link`, the foreground, weight 500, a muted 1.5px underline on hover only; it only ever goes to another page. It ends in the external anchor icon ONLY when it is `kind="external"` (0.37.14): an internal
  * destination never draws it. `plain` (0.37.14): a destination named by its label where the surrounding component owns the affordance (a navigation list row, the brand in a shell,
  * a nav entry): the text colour, no underline, no icon; a row draws its own chevron. `head`: the section-head navigation (0.36.0): the label
  * ends in the outline arrow-right icon (16px, currentColor; never the typed glyph) that slides about 3px toward the end on hover, with the hover underline and the inherited size. A `Section` head's `action`
@@ -21,7 +21,7 @@ export type LinkKind = "internal" | "external"
  */
 export type LinkVariant = "inline" | "head" | "plain"
 /*
- * A Link has no size (owner, 2026-11-09): it is HeroUI v3's own link (the underline on hover only, the foreground `--link`, the anchor icon
+ * A Link has no size: it is HeroUI v3's own link (the underline on hover only, the foreground `--link`, the anchor icon
  * `Link.Icon` at the end of its label) and its type size and
  * leading are INHERITED from the text around it (14 in a body, 12 inside meta or caption text). The packaged sheet never sets a
  * size on it; lint `no-link-size` refuses a size prop or a class on a Link.
@@ -63,7 +63,6 @@ export type LinkProps = (TextLinkContent | MediaLinkContent) & {
  * It is always a real anchor (middle-click, copy-link and the `link` role come from the platform).
  * `TextAction` owns action-shaped links; `Link` owns prose and directory links, including the
  * visited and current destination states that action chrome does not draw.
- * Contract: anchor ACTION-3 (always a destination) FOCUS-1, external glyph A11Y-2.
  */
 const LinkInner = ({
     children,
@@ -103,7 +102,6 @@ const LinkInner = ({
             className="starci-core-link"
             data-component="Link"
             {...(onAccent ? { "data-grammar-on-accent": "true" } : {})}
-            data-contract="ACTION-3 FOCUS-1"
             data-tier="leaf"
             data-grammar-link-kind={kind}
             data-grammar-link-variant={media === undefined ? variant : "inline"}
@@ -121,7 +119,7 @@ const LinkInner = ({
         >
             {media === undefined ? children : <FramedGroundScope host="link"><Image {...media} /></FramedGroundScope>}
             {media === undefined && variant === "head" ? <span aria-hidden="true" className="starci-core-link-arrow" data-grammar-link-arrow="true"><Icon source={glyphSource("arrow-end")} usage="control" /></span> : null}
-            {media === undefined && variant === "inline" && external ? <HeroLink.Icon aria-hidden="true" data-grammar-link-icon="true" /> : null}
+            {media === undefined && variant === "inline" && external ? <span aria-hidden="true" className="starci-core-link-external" data-grammar-link-icon="true"><Icon source={ExternalGlyph} usage="text" /></span> : null}
             {external && externalHint !== undefined ? <span className="starci-core-nav-visually-hidden">{` ${externalHint}`}</span> : null}
         </HeroLink>
     )
@@ -133,6 +131,5 @@ const LinkInner = ({
  * It is always a real anchor (middle-click, copy-link and the `link` role come from the platform).
  * `TextAction` owns action-shaped links; `Link` owns prose and directory links, including the
  * visited and current destination states that action chrome does not draw.
- * Contract: anchor ACTION-3 (always a destination) FOCUS-1, external glyph A11Y-2.
  */
 export const Link = withRegionInert(LinkInner)

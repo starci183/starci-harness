@@ -10,6 +10,7 @@ import { blockingFindings } from "../landing/lane-state.js"
 import { ciLightGates, ESM_DIST, failingTests, failureMessage, findingLines, harnessGateSteps, runHarnessGate, tsSpecifierDeclarations } from "./gate.js"
 import type { GateStep } from "./gate.js"
 import type { Affected } from "./affected.js"
+import { grammarProofNotices } from "./grammar-proof.js"
 
 const SCRIPTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     "packages/grammar": { build: "tsc", typecheck: "tsc --noEmit", lint: "eslint .", test: "jest" },
@@ -50,10 +51,10 @@ void test("the FAST level installs and builds each build order once, then typech
     assert.ok(!steps.some((step) => step.startsWith("lint ")), "a landing on dev lints nothing: lint belongs to the release (full) gate")
 })
 
-void test("a package with bundles:check runs it at the FAST level, then its npm test; a typecheck its test already runs is not run twice", () => {
-    const hfs = { "packages/hfs": { build: "tsc", typecheck: "tsc --noEmit", "bundles:check": "node scripts/sync-bundles.mjs --check", test: "npm run typecheck && node-test" } }
+void test("a package runs its publish check and then its npm test; a typecheck its test already runs is not run twice", () => {
+    const hfs = { "packages/hfs": { build: "tsc", typecheck: "tsc --noEmit", test: "npm run typecheck && node-test" } }
     const steps = named(harnessGateSteps(plan({ packages: [{ name: "@starci/hfs", dir: "packages/hfs", build: ["packages/hfs"] }] }), "dev", (dir): Readonly<Record<string, string>> => (dir === "packages/hfs" ? hfs["packages/hfs"] : {}), []))
-    assert.deepEqual(steps, ["install packages/hfs", "build packages/hfs", "declarations packages/hfs", "bundles packages/hfs", "test packages/hfs"])
+    assert.deepEqual(steps, ["install packages/hfs", "build packages/hfs", "declarations packages/hfs", "test packages/hfs"])
 })
 
 void test("the FULL level lints a package once: a lint its npm test already runs is not a second step", () => {
@@ -91,6 +92,22 @@ void test("a red light gate refuses the FAST gate at once: the other light gates
     assert.deepEqual(ran, ["install cli", "build cli", "check . check shape", "check . contexts anchor"])
     assert.equal(gate.verdict, "red")
     assert.deepEqual(gate.findings.map((finding) => [finding.code, finding.message]), [["HARNESS_GATE_CHECK", "check check shape in . failed: verdict: red"]])
+})
+
+void test("the gate names what is to run before its first step starts, with the labels of the runs, and leaves out what a record proves", async () => {
+    const order: string[] = []
+    const plannedSteps: string[] = []
+    await runHarnessGate("/r", plan(), "dev", scriptsOf, LIGHT, (_root, step) => {
+        order.push(step.kind)
+        return Promise.resolve({ ok: true, output: "" })
+    }, () => undefined, (step) => step.kind === "typecheck", (steps) => {
+        order.push("plan")
+        plannedSteps.push(...steps.map((step) => `${step.kind ?? ""}: ${step.label}`))
+    })
+    assert.equal(order[0], "plan")
+    assert.equal(order.length - 1, plannedSteps.length, "every step that ran was named, and no other")
+    assert.deepEqual(plannedSteps.slice(0, 4), ["install: npm ci cli", "build: release gate: npm run build cli", "check: check shape", "task: contexts anchor"])
+    assert.ok(!plannedSteps.some((step) => step.startsWith("tsc")))
 })
 
 void test("the light gates are the list of ci.yml's gates job itself, and a workflow without one is refused, never an empty list", () => {
@@ -194,16 +211,24 @@ void test("a red package test at the FAST level is a blocking finding `lane gate
 })
 
 void test("long failing names never push the last lines out: the names line and each tail line are cut, and all 15 last lines are kept", () => {
-    const step: GateStep = { dir: "packages/eslint-grammar-offset-pop", kind: "test" }
+    const step: GateStep = { dir: "packages/eslint-grammar", kind: "test" }
     const names = Array.from({ length: 6 }, (_, n) => `not ok ${String(n + 1)} - group ${String(n)}: ${"a long description of what the test proves ".repeat(8)}`)
     const tail = Array.from({ length: 40 }, (_, line) => `line ${String(line)} ${"y".repeat(300)}`)
     const message = failureMessage(step, [...names, ...tail].join("\n"))
     const [first = "", ...rest] = message.split("\n")
     assert.ok(message.length <= 2400)
-    assert.match(first, /^test in packages\/eslint-grammar-offset-pop failed: 6 failing: group 0: /)
+    assert.match(first, /^test in packages\/eslint-grammar failed: 6 failing: group 0: /)
     assert.ok(first.length <= 600, "the names line is capped")
     assert.equal(rest.length, 15, "all 15 last lines fit")
     assert.match(rest[0] ?? "", /^line 25 y+…$/)
     assert.match(rest.at(-1) ?? "", /^line 39 y+…$/)
     assert.equal(findingLines({ code: "HARNESS_GATE_TEST", path: step.dir, message }).length, 16)
+})
+
+void test("a family's context counts as the proof of its component's change", () => {
+    const changed = ["packages/grammar/src/offset-pop/frame/Ticket/index.tsx", "packages/grammar/src/stories/Ticket.stories.tsx"]
+    const read = () => "Ticket"
+    assert.equal(grammarProofNotices(changed, read).length, 1)
+    assert.deepEqual(grammarProofNotices([...changed, "contexts/grammar/offset-pop/look/card.tone.yaml"], read), [])
+    assert.equal(grammarProofNotices([...changed, "contexts/grammar/core/look/card.tone.yaml"], read).length, 1)
 })

@@ -1,0 +1,16 @@
+ask: "What belongs to Fragment in every family?"
+data:
+  title: Fragment
+  renderers: [ Fragment ]
+  variants:
+    box: { chosenBy: "app, from the fact that the region fills its host" }
+  grammarMayChange: [ "nothing: it adds no paint, inset or corner" ]
+held:
+  [
+    starci-grammar/fragment-has-reason,
+    starci-grammar/no-graph-or-animation-library,
+    starci-grammar/ext-boundary,
+    starci-grammar/fragment-only-library,
+    starci-grammar/fragment-css-import
+  ]
+see: [ui/use/fragment]

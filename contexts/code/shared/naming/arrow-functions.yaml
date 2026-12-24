@@ -1,0 +1,6 @@
+ask: How is a module-level function declared?
+answer: "`const name = (...) => ...`, never a `function` declaration, exported or not."
+rows:
+  - { when: a back-end overload set, then: "`function`: TypeScript can declare it no other way" }
+why: A `const` cannot be used before the line that declares it, so the file reads in the order it runs.
+held: ["prefer-arrow-export (front end): R91", "review: back end"]

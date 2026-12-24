@@ -1,4 +1,4 @@
-// A slot may declare which of its own files carry logic (`logic`): each is measured like a logic-role file (its coverage tier and the per-file floor, BE-TEST-13)
+// A slot may declare which of its own files carry logic (`logic`): each is measured like a logic-role file (its coverage tier and the per-file floor, contexts/code/be/test/coverage.yaml)
 // (scripts/hfs/coverage-scope.mts, R204, R273), and its `<file>.spec.ts` beside it is admitted by the slot without being listed
 // (scripts/hfs/allows.mts). No role name joins ruleParams.be.logicRoles. be.integrations.passport declares its kit file (the verifier
 // mapping over @starci/auth). The same file also proves the object-storage slot's names are the capability folder's (`object-storage.*`).
@@ -12,7 +12,7 @@ import { coverageScope, isMeasured, jestCoverage, sonarCoverageExclusions, witho
 import { slotLogicProblems } from '../runtime/scripts/hfs/manifest-shape.mjs';
 import { coverageBelowReport } from '../runtime/scripts/hfs/rules/coverage-below.mjs';
 import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { jestCoverageSource } from '../sync/index.mjs';
+import { jestCoverageSource } from '../managed/index.mjs';
 import { APP, cleanup, gitAdd, installTypeScript, writeCleanRepo } from './helpers/hfs-cli-fixture.mjs';
 
 const manifest = loadSlotManifest();

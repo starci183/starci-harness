@@ -1,0 +1,6 @@
+ask: What kind of package is a business's nivoos package?
+answer: >-
+  A root workspace package (`project/package/shared-code`) that no side imports and that the nivoos CLI proves. A repository may hold
+  several (one business, several workspaces), each declared by name. Its agents, workflows, cells, steps, brain documents, accounts and seed
+  document are all in it.
+held: [R436]

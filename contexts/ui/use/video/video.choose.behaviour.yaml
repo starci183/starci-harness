@@ -1,0 +1,7 @@
+ask: How does a video start?
+rows:
+- {row: watch, when: the reader came to watch, then: '`controls`, a `poster`, no `autoPlay`'}
+- {row: ambient, when: a muted loop carrying no information, then: '`autoPlay` `loop` `controls={false}`'}
+- {row: first-screen, when: in the first screen, then: '`loading="eager"`; every other stays `lazy`'}
+held: [review]
+see: [grammar/rule/read/video.autoplay]

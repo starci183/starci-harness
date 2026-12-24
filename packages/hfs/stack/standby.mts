@@ -1,4 +1,4 @@
-// standby.mts - `starci app stack standby` and `starci app stack resume` (PROJECT-STACKS-18): a whole stack taken out of service and given back, in order.
+// standby.mts - `starci app stack standby` and `starci app stack resume` (contexts/project/data/standby.yaml): a whole stack taken out of service and given back, in order.
 //   standby  --env <env> [--renamed-from] [--timeout <s>] [--execute]   writers to 0, then stores to 0, then the router labels off (traefik.enable=false)
 //   resume   --env <env> [--renamed-from] [--timeout <s>] [--execute]   stores back and healthy, then writers back and healthy, then the router labels back
 // A store is a service that mounts a named volume; every other service is a writer (it serves or writes through a store). A replicated service is scaled,

@@ -1,0 +1,3 @@
+ask: "What is lost when a check is killed?"
+answer: Only what it had not judged yet. The next plain run takes up the rest from the journal of this machine.
+held: ["`packages/hfs/cache/journal.mts`"]

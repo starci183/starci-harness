@@ -2,7 +2,7 @@ import { ISLAND_GAP, ISLANDS_WIDTH, NODE_WIDTH, estimateLabel, isAncestor, islan
 import type { GraphPosition } from "./types.js"
 
 /**
- * THE SPINE LAYOUT of a `FlowGraph` (owner decision 2026-11-26, the default `layout`). A flow reads down one straight column:
+ * THE SPINE LAYOUT of a `FlowGraph` (the default `layout`). A flow reads down one straight column:
  *
  * 1. **The spine.** The longest path from the start to an end that follows `ok`, `yes` and `parallel` edges is one column, every node on it centred on the
  *    same x. Side roads stand in columns to its right, at `x = spine + lane * (NODE_WIDTH + columnGap)`; the branches of a parallel fork split evenly round

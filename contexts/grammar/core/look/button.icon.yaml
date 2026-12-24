@@ -1,0 +1,5 @@
+ask: What does an `IconButton` look like?
+rows:
+  - { when: "`border`, floating over content", then: white }
+  - { when: "`border`, inside a bar", then: clear }
+  - { when: "`border`, anywhere else", then: "the grey circle, `--default`" }

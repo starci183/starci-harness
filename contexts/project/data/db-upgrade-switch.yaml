@@ -1,0 +1,7 @@
+ask: How does an upgraded database get into service?
+rows:
+  - { when: "Swarm, same stack", then: "`stack deploy --env <env> --adopt --image db=<image> ... --execute` (accepted release, database stopped, newest upgrade matches; `STACK_ADOPT_UPGRADE_*`); a failure redeploys the old release on the old volume" }
+  - { when: "Swarm, renamed stack", then: "the adopted first release (`project/data/adopt`)" }
+  - { when: "dev with `from`", then: "nothing more: the restore is in the declared volume" }
+  - { when: "dev with `hold`", then: "old data copied to the hold volume and proven, database volume emptied, restore copied in (`STACK_DB_UPGRADE_SWAP_FAILED` copies the hold back), then `stack up`" }
+held: ['packages/hfs/stack/adopt.mts']

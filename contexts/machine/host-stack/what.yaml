@@ -1,0 +1,7 @@
+ask: Which services does the harness run on this computer?
+answer: "`infra/host/services.yaml` declares each: its check, start, stop and schedule. Its containers are one Compose project, `starci`, with its files in `infra/host/stack/` and nowhere else.
+  Starting them leaves alone what is up; stopping one stops what needs it too and keeps containers and volumes."
+never:
+  - "`docker run` or a compose file of another folder for one of them: a container Compose did not make blocks the stack's own"
+held: [cli/src/core/services/host.ts]
+paths: ["infra/host/**"]

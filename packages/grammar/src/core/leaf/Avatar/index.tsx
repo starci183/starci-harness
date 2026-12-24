@@ -3,8 +3,8 @@
 import { withRegionLoading } from "../../regionScope.js"
 import { Avatar as HeroAvatar } from "@heroui/react"
 import { createElement, isValidElement, useEffect, useId, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react"
-import { avatarDataUri } from "./dicebear.js"
-import { avatarHue, avatarInitials } from "./identity.js"
+import { avatarDataUri } from "./initialsImage.js"
+import { AVATAR_PALETTE, avatarHue, avatarInitials } from "./identity.js"
 import { PlainPressable } from "../../PlainPressable.js"
 import { navigationClassName } from "../../navigationClassNames.js"
 import { Skeleton } from "../Skeleton/index.js"
@@ -12,12 +12,13 @@ import { StatusDotMark, type StatusDotTone } from "../StatusDot/index.js"
 import type { IconSource } from "../Icon/index.js"
 import type { NoChildren } from "../../tier.js"
 import { isToneSlot, toneSlotStyle, type ToneSlot } from "../../toneSlot.js"
-import { TablerMessageDots } from "../Icon/tabler.js"
-import { CHANNEL_LOGOS } from "./channelLogos.js"
+import { HeroChatBubbleLeftEllipsis } from "../Icon/heroicons.js"
+import { CHANNEL_LOGOS } from "../../logos/channelLogos.js"
 import { useAvatarGroupContext } from "../../avatarGroupContext.js"
+import { useStanding } from "../../standingContext.js"
 
 /**
- * The round-mark sizes (owner 2026-11-22: "giữ 2 size phổ biến 40 và 24 thôi, không có 32. 24 là size icon, avatargroup lúc này như icon, còn 40 là size phổ thông"):
+ * The round-mark sizes:
  * `md` 40px, the common size (a header, a detail view, a list lead, the control height of a bar), and `sm` 24px, the icon size (inline beside text, in a table cell or
  * a chip, the agents on an account row, a fact of a page head). `lg` 56px (0.64.28) is the identity being EDITED alone: the picture beside a "name and picture"
  * setting, never a list, a group or a head. No 32 exists.
@@ -27,8 +28,8 @@ export type AvatarSize = "sm" | "md" | "lg"
 export type AvatarGroupSize = Exclude<AvatarSize, "lg">
 /**
  * `person` and `agent` are people; `logo` is a brand or channel logo image (Google, Facebook, Zalo…, the app's `src`): the FULL image in the avatar's size
- * box (`object-fit: contain`), no circle clip, plate, border or ring (owner 2026-12-02); with no image it falls back to the initials on the round plate. A logo row is an `AvatarGroup` of them, and a
- * lone logo is an `Avatar` of the same `size` (owner 2026-11-23: sized by the `size` prop only, never by hand).
+ * box (`object-fit: contain`), no circle clip, plate, border or ring; with no image it falls back to the initials on the round plate. A logo row is an `AvatarGroup` of them, and a
+ * lone logo is an `Avatar` of the same `size` (sized by the `size` prop only, never by hand).
  */
 export type AvatarKind = "person" | "agent" | "logo"
 export type AvatarShape = "circle" | "square" | "rounded"
@@ -76,7 +77,7 @@ export type AvatarProps = NoChildren & {
      */
     readonly tone?: AvatarTone | ToneSlot
     /**
-     * The channel this person writes from (0.60.0, owner 2026-11-26): a small round badge with the channel's logo on the avatar's bottom end corner, on a white plate
+     * The channel this person writes from (0.60.0): a small round badge with the channel's logo on the avatar's bottom end corner, on a white plate
      * ringed in the surface so it reads on a photo and on initials alike. It is outside the avatar's round clip, never inside it. The badge is named by `channelLabel`
      * (the brand's own name when omitted) so the avatar and its channel are one image for assistive technology.
      */
@@ -89,12 +90,12 @@ export type AvatarProps = NoChildren & {
     readonly onPress?: () => void
     /** Disables the pressable control when `onPress` is provided. */
     readonly isDisabled?: boolean
-    /** Unresolved identity: an unnamed Skeleton; the owner carries aria-busy (STATE-8). */
+    /** Unresolved identity: an unnamed Skeleton; the owner carries aria-busy (contexts/ui/state/busy-owner.yaml). */
     readonly isLoading?: boolean
 }
 
 export { avatarInitials, avatarHue, avatarGroupTiles, avatarGroupSlots, avatarClusterCells, AVATAR_PALETTE, type AvatarTile, type AvatarClusterCell, type AvatarClusterSlot } from "./identity.js"
-export { CHANNEL_LOGOS } from "./channelLogos.js"
+export { CHANNEL_LOGOS } from "../../logos/channelLogos.js"
 
 /**
  * The generated avatar image (DiceBear Initials, drawn locally): two letters on a solid Grammar tone, the colour from `seed` (else the name). The same image
@@ -102,7 +103,8 @@ export { CHANNEL_LOGOS } from "./channelLogos.js"
  */
 export const AvatarInitialsImage = ({ name, seed, text }: { readonly name: string; readonly seed?: string; readonly text?: string }) => {
     const imageSrc = useMemo(() => avatarDataUri(name, seed, text), [name, seed, text])
-    return <img alt="" aria-hidden="true" className="starci-core-avatar-initials" src={imageSrc} style={{ "--starci-avatar-initials-src": `url("${imageSrc}")` } as CSSProperties} />
+    const plate = AVATAR_PALETTE[avatarHue(seed ?? name)]?.token === "--foreground" ? "foreground" : undefined
+    return <img alt="" aria-hidden="true" className="starci-core-avatar-initials" data-grammar-avatar-plate={plate} src={imageSrc} style={{ "--starci-avatar-initials-src": `url("${imageSrc}")` } as CSSProperties} />
 }
 
 /** What an avatar with no image draws: the generated image, or, on an explicit plate `tone` (a named plate or the app's `slot`), the letters in CSS. */
@@ -135,7 +137,7 @@ export const AvatarMarkPlate = ({ mark }: { readonly mark: AvatarMark }) => (
 
 /** The logo of a mark: the app's node, the app's icon source drawn as a decorative glyph, or (none passed) the generic channel glyph; never initials. */
 const markLogo = (logo: AvatarMark["logo"]): ReactNode => {
-    if (logo === undefined) return <TablerMessageDots aria-hidden="true" focusable="false" />
+    if (logo === undefined) return <HeroChatBubbleLeftEllipsis aria-hidden="true" focusable="false" />
     // An icon source is a component: a function, or a forwardRef or memo object (Heroicons), never an element.
     if (typeof logo === "function" || (typeof logo === "object" && logo !== null && !isValidElement(logo) && "$$typeof" in logo)) {
         return createElement(logo as unknown as ComponentType<{ "aria-hidden": boolean; focusable: "false" }>, { "aria-hidden": true, focusable: "false" })
@@ -158,7 +160,7 @@ const avatarImageKey = (src: string): string => {
 }
 
 /**
- * The uploaded picture, steady across a new `src` (owner 2026-12-02: the avatar flashed to its initials on every refetch of a presigned URL). The vendor `Avatar.Image`
+ * The uploaded picture, steady across a new `src` (the avatar flashed to its initials on every refetch of a presigned URL). The vendor `Avatar.Image`
  * resets to "loading" on every `src` change, which removes the img and shows the Fallback until the new one loads. So the vendor image is only ever given a source
  * that has ALREADY loaded: a probe loads the incoming `src` off screen and, on load, swaps it in (the browser holds it decoded, so the vendor sees it complete in
  * the same layout pass and nothing paints between). Rules: the picture on screen stays until the new one has loaded; a failed new source keeps the picture on screen
@@ -220,7 +222,7 @@ const plateOf = (tone: AvatarPlate): Exclude<AvatarPlate, "danger"> => tone === 
 /**
  * A MARK (0.55.0): the round identity of a provider or a channel, its brand LOGO on a circle of one colour, shown beside people in the same `AvatarGroup`. It is
  * decorative (the avatar's `name` names it). A provider always shows its real brand logo, never initials ("ZA", "FA"): Grammar ships no brand logos, the app
- * passes its own through `logo` (owner 2026-11-22, overview-v2).
+ * passes its own through `logo` (overview-v2).
  */
 export type AvatarMark = {
     /**
@@ -264,13 +266,14 @@ const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = 
     const statusId = useId()
     const avatarClassName = "starci-core-avatar"
     const group = useAvatarGroupContext()
+    const raisedAttr = useStanding().isRaised === true ? { "data-grammar-on-raised": "true" } : {}
     const { plate, style } = avatarToneProps(tone)
     if (isLoading) return (
         <span aria-hidden="true" className={"starci-core-avatar starci-core-avatar-skeleton"}
-            data-component="Avatar" data-contract="STATE-8" data-tier="leaf" data-grammar-avatar-size={size}
+            data-component="Avatar" data-tier="leaf" data-grammar-avatar-size={size}
             data-grammar-avatar-shape={shape} data-grammar-current="false" data-grammar-skeleton="true"
             {...(group === undefined ? {} : { "data-grammar-in-avatar-group": group.layout })}
-            {...(group?.layout === "grid" ? { "data-grammar-cluster-slot": group.slot } : {})}>
+            {...(group?.layout === "grid" ? { "data-grammar-cluster-slot": group.slot } : {})} {...raisedAttr}>
             <Skeleton shape="circle" size={size === "lg" ? "md" : size} />
         </span>
     )
@@ -278,11 +281,11 @@ const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = 
     const hasStatus = status !== undefined
     const avatar = (
         <HeroAvatar {...avatarA11yProps(name, isInteractive || isDecorative, kind)} className={avatarClassName}
-            data-component="Avatar" data-contract="A11Y-2" data-tier="leaf" data-grammar-avatar-size={size}
+            data-component="Avatar" data-tier="leaf" data-grammar-avatar-size={size}
             data-grammar-avatar-shape={shape} data-grammar-avatar-kind={kind} data-grammar-current={isCurrent ? "true" : "false"}
             data-grammar-avatar-tone={plate}
             {...(group === undefined ? {} : { "data-grammar-in-avatar-group": group.layout })}
-            {...(group?.layout === "grid" ? { "data-grammar-cluster-slot": group.slot } : {})}
+            {...(group?.layout === "grid" ? { "data-grammar-cluster-slot": group.slot } : {})} {...raisedAttr}
             {...(style === undefined ? {} : { style })}
             size={vendorAvatarSize(size)}>
             {avatarParts(name, src, fallback, seed, plate, mark)}
@@ -318,6 +321,5 @@ const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = 
 /**
  * An uploaded image, else two initials from DiceBear's Initials style on a colour the seed always gets (the rule and palette are in `identity.ts`), or a MARK (an
  * icon on a brand-colour circle). It carries no AI badge: an agent's "AI" is the Chip after its name (`AgentName`).
- * Contract: A11Y-2 (named once; the initials and the mark are silent).
  */
 export const Avatar = withRegionLoading(AvatarInner)

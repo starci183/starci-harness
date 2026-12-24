@@ -1,0 +1,6 @@
+ask: How does a card say that it needs the reader?
+rows:
+  - { when: "`isHighlight`", then: "a neutral edge with one short `--danger` or `--warning` streak running round it, no glow" }
+  - { when: "`tone=\"danger\"` on `body` or `spotlight`", then: "the alarm: the same edge and a `--danger` glow round it; a loading card does not glow" }
+  - { when: "another `tone` on `body` or `spotlight`", then: "a 1px edge in `--<tone>-border`, white inside, no shadow" }
+see: [grammar/core/look/material/motion.attention, grammar/rule/scan/card.tile-tone]

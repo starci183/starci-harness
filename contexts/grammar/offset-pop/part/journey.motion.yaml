@@ -1,0 +1,2 @@
+ask: When does the pawn move from stop to stop?
+answer: "When the current stop moves forward: it jumps once, then the stop it left is stamped. The first paint and going back move nothing."

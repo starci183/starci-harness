@@ -1,0 +1,5 @@
+ask: Which origin does a person open the app at?
+answer: >-
+  The ingress origin of the environment, never a process port; the back end trusts that origin (`code/be/api-auth/edge`). A dev environment with native processes
+  declares no compose ingress and the origin `up` prints is it.
+held: [review]

@@ -6,7 +6,7 @@ import '../core/ext/graph/styles.css';
 import { BookGlyph } from './fixtures.js';
 
 /**
- * WHAT IS QUIET IS STILL SEEN (COLOR-5). A mark that says "not yet", the line of a timeline and the edge of a drawn node are 3:1 on what they stand on; words, a
+ * WHAT IS QUIET IS STILL SEEN (contexts/ui/judge/contrast/pairs.yaml). A mark that says "not yet", the line of a timeline and the edge of a drawn node are 3:1 on what they stand on; words, a
  * destructive command and the words on a pressed or hovered fill are 4.5:1. Judged in light and in dark, in both families.
  */
 const meta: Meta = { title: 'Foundations/Quiet contrast' };
@@ -78,11 +78,13 @@ export const StepMarks: Story = {
     </G.SurfaceCard>
   ),
   play: async ({ canvasElement }) => {
-    for (const state of ['notRun', 'skipped', 'waiting']) {
+    for (const state of ['notRun', 'skipped']) {
       const tile = need(canvasElement, `[data-grammar-mark-state="${state}"]`);
       await reads(`the ring of ${state}`, paint(outlineOf(tile), groundOf(tile)), groundOf(tile), 3);
     }
-    // waiting for a person is a warning, never the empty ring of what has not run
+    // waiting for a person is a warning with its glyph, never the empty ring of what has not run
+    const warning = need(canvasElement, '[data-grammar-mark-state="waiting"]');
+    await reads('the glyph of waiting', paint(getComputedStyle(need(warning, '[data-grammar-status-glyph="waiting"]')).color), paint(getComputedStyle(warning).backgroundColor, groundOf(warning)), 3);
     const waiting = getComputedStyle(need(canvasElement, '[data-grammar-mark-state="waiting"]'));
     const notRun = getComputedStyle(need(canvasElement, '[data-grammar-mark-state="notRun"]'));
     await expect(waiting.backgroundColor).not.toBe(notRun.backgroundColor);

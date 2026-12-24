@@ -4,7 +4,7 @@ import * as G from '../common/index.js';
 import { EllipsisGlyph, Matrix, State, familyScope } from './fixtures.js';
 
 /**
- * THE SIX CORNER ROLES (src/common/ramps.css "CORNERS", contexts ui/presentation.md RADIUS-1 to RADIUS-8). An app tunes one knob,
+ * THE SIX CORNER ROLES (src/common/ramps.css "CORNERS", contexts/ui/structure/surface/corner.yaml). An app tunes one knob,
  * HeroUI's `--radius`; every corner of the Grammar is one of six roles derived from it. Each swatch is drawn at its role and named with
  * its token and its value at `--radius` 8px, beside the real parts that take it; the nesting example is a 12 panel with 4 padding that
  * holds 8 options; the last row draws the same parts under a Grammar root whose `--radius` is 4px, so every role moves with the knob.

@@ -1,4 +1,4 @@
-import { badgeTokenNotices } from '../sync/readme-badges.mjs';
+import { badgeTokenNotices } from '../managed/readme-badges.mjs';
 import { refuse, scopeArgs, scopeName } from './github.mjs';
 import type { CiDeclaration, CiEntry, CiOptions, CiScope, Gh } from './github.mjs';
 import { boundSealedKey, type ServiceBinding } from '../runtime/scripts/hfs/ci-declaration.mjs';

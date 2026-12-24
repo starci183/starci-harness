@@ -1,0 +1,5 @@
+ask: What does a traced or profiled service get?
+answer: >-
+  `OTEL_EXPORTER_OTLP_ENDPOINT=http://starci-monitor_alloy:4318`, `OTEL_SERVICE_NAME`, `PYROSCOPE_SERVER_ADDRESS`, `PYROSCOPE_APPLICATION_NAME`,
+  and the monitoring network. An app emits traces only once it adds an OpenTelemetry SDK.
+held: [STACKS_DEPLOY_CONFIG_INVALID]

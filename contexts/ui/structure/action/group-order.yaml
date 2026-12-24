@@ -1,0 +1,5 @@
+ask: In which order do the buttons of a decision stand?
+answer: 'Way out, alternative, primary: the `border` way out first, the primary last, as separate buttons at the inline gap. The order is the same at every width,
+  so when the group stacks the primary lands last, nearest the thumb. The spec names the longest translated label; the group wraps and never overlaps.'
+held: [review]
+see: [ui/pick/act/action-group.choose.kind]

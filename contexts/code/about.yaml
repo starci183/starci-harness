@@ -1,0 +1,2 @@
+holds: "how the code of an app is written: the rules of both sides (shared), of the back end (be) and of the front end (fe)"
+not: "which file may lie where (hfs), what a screen holds (ui), how the code of the harness is written (harness, update)"

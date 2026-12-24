@@ -1,0 +1,3 @@
+ask: How does a `VaultFrame` part and mark its places?
+answer: "By lines: 2px ink at the edges of the frame, the rail, the head and the status bar; 1px between its panes."
+see: [vault.choose.page]

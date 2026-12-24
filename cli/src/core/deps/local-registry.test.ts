@@ -1,5 +1,5 @@
-// The local registry of `deps publish-local`: one service of the host stack (ops/host.yaml `local-registry`, compose file and config in
-// ops/host/stack/), loopback-only by construction, the npm settings reach `@starci` only, and its lifecycle (state, an idempotent
+// The local registry of `starci npm publish-local`: one service of the host stack (infra/host/services.yaml `local-registry`, compose file and config in
+// infra/host/stack/), loopback-only by construction, the npm settings reach `@starci` only, and its lifecycle (state, an idempotent
 // start through `host up`) with the ping and the host start replaced. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
@@ -11,7 +11,7 @@ import type { UpOutcome } from "../services/host.js"
 import { ensureRegistry, installFlags, installNpmrc, publishNpmrc, registryFlags, registryFolder, registryState, registryUrl } from "./local-registry.js"
 import type { RegistryIo } from "./local-registry.js"
 
-const registryDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops", "host", "stack")
+const registryDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra", "host", "stack")
 
 const refusal = (code: string) => (error: unknown) => error instanceof Error && "code" in error && error.code === code
 

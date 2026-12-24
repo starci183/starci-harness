@@ -1,0 +1,11 @@
+ask: What does slot app.gallery-shapes hold?
+data:
+  order: 400
+  profiles: [app]
+  # The gallery by shape (`media/shape/what-is`): what each block, page, layout and overlay is made of, one record per thing.
+  path: "gallery/shapes/**/shape.yaml"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_APP_GALLERY_SHAPE_INVALID, HFS_APP_GALLERY_SHAPE_MISSING, HFS_APP_GALLERY_REGION_LOST, UI_REVIEW_DUE]

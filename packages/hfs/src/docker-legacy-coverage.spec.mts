@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { imageFiles } from '../sync/index.mjs';
-import type { ResolvedApp } from '../sync/index.mjs';
+import { imageFiles } from '../managed/index.mjs';
+import type { ResolvedApp } from '../managed/index.mjs';
 import { dockerFindings, NODE_IMAGE } from '../runtime/scripts/hfs/rules/docker.mjs';
 
 const API = 'be/apps/api/Dockerfile';

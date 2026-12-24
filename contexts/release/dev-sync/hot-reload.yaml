@@ -1,0 +1,3 @@
+ask: "Does the dev stack reload what I edit?"
+answer: "Only when it is brought up with its watchers. Else it runs what was built, never a watcher."
+see: [project/dev-stack/built-processes]

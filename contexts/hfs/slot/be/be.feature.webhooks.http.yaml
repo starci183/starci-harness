@@ -1,0 +1,15 @@
+ask: What does slot be.feature.webhooks.http hold?
+data:
+  order: 1190
+  profiles: [be]
+  path: "src/features/webhooks/<provider>/transport/http/"
+  presence: opt-in # the one door of the provider: its module, the signed webhook and the door's own spec
+  pattern: webhooks
+  tracked: tracked
+  tier: feature
+  requires: ["<provider>-http.module.ts", "<provider>.webhook.ts", "<provider>.webhook.spec.ts"]
+  allows: ["<provider>-http.module.ts", "<provider>-http.module-definition.ts", "<provider>-http.options.ts", "<provider>.webhook.ts", "<provider>.webhook.spec.ts", dto/]
+  tests: unit-beside # the door's own spec (<provider>.webhook.spec.ts) beside the door: the one non-service unit spec of this kind
+  coverage: none
+  composedBy: [api]
+  rules: [BE_WEBHOOK_SHAPE, BE_WEBHOOK_UNVERIFIED, BE_DEFAULT_DENY, BE_INPUT_BOUNDED]

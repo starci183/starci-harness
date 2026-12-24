@@ -1,0 +1,3 @@
+ask: How does the CLI know whether a tree is an app or the harness?
+answer: "By the nearest `hfs.json` up to the repository root: `kind` is `runtime` for the harness, and `policy` names the profile it is judged under."
+held: ["contexts/lane/data/quality.yaml: the profiles and the default of each kind"]

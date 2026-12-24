@@ -1,0 +1,14 @@
+ask: What does the Grammar keep and change of HeroUI's Slider?
+data:
+  component: Slider
+  keep:
+    - 'track, fill and thumb'
+    - 'the semantics of the value'
+  mayChange:
+    - 'paint'
+  wrappers:
+    - file: core/leaf/Slider/index.tsx
+      wraps: [ Slider ]
+      overrides:
+        - { kind: style, target: "Slider.Track:background", reason: "SchemaForm writing state paints secondary surface" }
+        - { kind: style, target: "Slider.Track:border", reason: "SchemaForm missing-field state paints warning border" }

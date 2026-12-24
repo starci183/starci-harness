@@ -1,0 +1,11 @@
+ask: "Which corner does a ProductFrame have?"
+answer: "A ProductFrame takes the surface corner."
+data:
+  role: product-frame
+  measure:
+    kind: style
+    select: '[data-component="ProductFrame"]'
+    metric: border-top-left-radius
+    op: "="
+    value: { token: --grammar-radius-surface }
+  owner: grammar/role/product-frame

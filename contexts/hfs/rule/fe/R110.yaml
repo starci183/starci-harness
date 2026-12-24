@@ -1,0 +1,8 @@
+ask: What does FE_PROPS_MUTABLE require?
+answer: The props type of an exported rendering function is readonly all the way down.
+data:
+  code: "FE_PROPS_MUTABLE"
+  failureCodes: ["FE_PROPS_MUTABLE"]
+  enforcers:
+    - {kind: eslint-fe, id: props-fields-readonly}
+  covers: code/fe-props-mutable

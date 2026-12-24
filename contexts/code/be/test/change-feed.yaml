@@ -1,0 +1,6 @@
+ask: How is a consumer proven that the change feed of the database wakes?
+answer: "End to end in the test world: `stacks.debezium` with `postgresql.logicalReplication: true` and `redis`; nothing of it is faked. The README of
+  `@starci/test-world` has the rest."
+data: |
+  stacks: { postgresql: { connections: [{ name: "primary" }], logicalReplication: true }, redis: {}, debezium: {} }
+held: [ "test-world-files: R47" ]

@@ -1,4 +1,4 @@
-// R377: every job and saga flow runs itself again after a failure of any kind (BE-RESILIENCE-2, BE-JOBS-7). A processor, a job step, a saga
+// R377: every job and saga flow runs itself again after a failure of any kind (contexts/code/be/resilience/flow.yaml, contexts/code/be/jobs/dead-letter.yaml). A processor, a job step, a saga
 // step or compensation, a message consumer and a domain method that takes a `ClaimedJob` (the work a job calls) let a failure reach the
 // runner, which classifies it, retries a transient one on its ladder and dead-letters any other with one item for a person; a `catch` that
 // neither rethrows nor parks swallows the failure (feature and domain code never catches to wait, loop, retry, count or swallow), and BullMQ's `removeOnFail` set to
@@ -70,9 +70,9 @@ export function flowFailureFindings({ repoRoot, files = [], all = files, repo, i
     const findings = [];
     const flowFile = FLOW_FILE.test(file) || (JOB_DOMAIN_FILE.test(file) && CLAIMED_JOB.test(source));
     if (flowFile && swallows(source))
-      findings.push(found(BE_FLOW_FAILURE_SWALLOWED, file, `${file} catches a failure and neither rethrows nor parks it, so the flow ends without a retry, a dead letter or an item for a person; let it reach the runner, which retries a transient failure on its ladder and dead-letters the rest (R377, BE-RESILIENCE-2)`));
+      findings.push(found(BE_FLOW_FAILURE_SWALLOWED, file, `${file} catches a failure and neither rethrows nor parks it, so the flow ends without a retry, a dead letter or an item for a person; let it reach the runner, which retries a transient failure on its ladder and dead-letters the rest (R377, contexts/code/be/resilience/flow.yaml)`));
     if (deletesFailed(source))
-      findings.push(found(BE_FLOW_FAILURE_SWALLOWED, file, `${file} sets removeOnFail to delete failed jobs (true, a bare count or a value the rule cannot read), which drops the failed job before its durable park is proven; a failure is parked as failed_awaiting_fix, and the broker copy is kept (removeOnFail: false) or kept bounded with an object literal naming age or count (removeOnFail: { age: <seconds> }) (R377, BE-RESILIENCE-2)`));
+      findings.push(found(BE_FLOW_FAILURE_SWALLOWED, file, `${file} sets removeOnFail to delete failed jobs (true, a bare count or a value the rule cannot read), which drops the failed job before its durable park is proven; a failure is parked as failed_awaiting_fix, and the broker copy is kept (removeOnFail: false) or kept bounded with an object literal naming age or count (removeOnFail: { age: <seconds> }) (R377, contexts/code/be/resilience/broker-copy.yaml)`));
     return findings;
   });
 }

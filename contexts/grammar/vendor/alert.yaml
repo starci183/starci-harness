@@ -1,0 +1,36 @@
+ask: What does the Grammar keep and change of HeroUI's Alert?
+data:
+  component: Alert
+  ships: >-
+    One surface for every status: a status is information about the content, not a new surface.
+  keep:
+    - 'Indicator, Content, Title, Description'
+    - '`status` alone'
+    - 'the tone on the indicator and the title'
+  mayChange:
+    - 'the surface'
+    - 'the paint of the tone'
+  wrappers:
+    - file: core/composite/Toast/index.tsx
+      wraps: [ Alert, Spinner ]
+      overrides:
+        - kind: style
+          target: "Alert.Root:padding"
+          reason: "a toast holds its content at the container inset, its close side one step less"
+    - file: core/composite/Alert/index.tsx
+      wraps: [ Alert, Spinner ]
+      overrides:
+        - kind: style
+          target: "Alert.Root:padding"
+          reason: "an alert holds its content at the container inset, the nested step inside a card"
+        - { kind: style, target: "Alert.Root:radius", reason: "alert surface uses Grammar --grammar-radius-surface corner role" }
+        - { kind: style, target: "Alert.Root:background", reason: "loading alert keeps neutral surface under shimmer" }
+        - { kind: style, target: "Alert.Root:shadow", reason: "loading alert suppresses elevation while pending" }
+        - { kind: style, target: "Alert.Indicator:color", reason: "the icon is painted by grammar/rule/paint/tone.by-ground" }
+        - { kind: style, target: "Alert.Indicator:block-size", reason: "alert icon aligns to the first text line height" }
+        - { kind: style, target: "Alert.Indicator:padding", reason: "alert icon clears vendor inset" }
+        - { kind: style, target: "Alert.Title:color", reason: "the title is painted by grammar/rule/paint/tone.by-ground" }
+        - { kind: style, target: "Alert.Title:font", reason: "the title of a notice takes its type role (grammar/rule/type/type.role)" }
+        - { kind: style, target: "Alert.Description:color", reason: "the description is painted by grammar/rule/paint/tone.by-ground" }
+        - { kind: style, target: "Alert.Description:font", reason: "the words of a notice are body (grammar/rule/type/type.role)" }
+        - { kind: style, target: "Alert.Content:block-size", reason: "alert content aligns cleanly beside its icon" }

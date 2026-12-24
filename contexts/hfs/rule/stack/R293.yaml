@@ -1,0 +1,8 @@
+ask: What does STACK_TOOLING_REIMPLEMENTED require?
+answer: An app does not re-implement the canon Swarm deploy tooling in its own scripts or workflows.
+data:
+  code: "STACK_TOOLING_REIMPLEMENTED"
+  failureCodes: ["STACK_TOOLING_REIMPLEMENTED"]
+  enforcers:
+    - {kind: hfs, id: stack-tooling, at: scripts/hfs/rules/stack-tooling.mjs}
+  covers: repo/stack-tooling-reimplemented

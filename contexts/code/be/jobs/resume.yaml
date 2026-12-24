@@ -1,0 +1,12 @@
+ask: How does code resume a parked job?
+answer: "By asking for it. Only the worker hands a job back (`code/be/jobs/hand-back`); every other process records a request.
+  A resumed job goes on: its recorded steps and the kept results of its effects stay."
+rows:
+  - when: in an `api` or a `cli` process
+    then: "`ParkedJobResumeRequestsService.request(jobId)`: it writes the request through the outbox, for the worker"
+  - when: in the `worker`
+    then: "`ParkedJobResumerService.resume({ jobId })`: it answers how many went back, 0 when the job was not parked"
+  - { when: as an operator, then: "`cli queues resume [--job <id>]`, which records that request: the job runs once the worker took it, not when the command ends. On a server it is a declared command (`project/stacks/one-off-commands`), on a dev stack it runs by hand (`project/dev-stack/ops-command`)" }
+  - { when: by a change of the job table by hand, then: never }
+held: [ "flow-failure: R377" ]
+see: [ code/be/background/compose, code/be/cli/ops-app, code/be/jobs/hand-back ]

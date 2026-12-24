@@ -1,0 +1,2 @@
+ask: "Where do the layers of an image build wait for the next one?"
+answer: "In the cache of GitHub Actions, or in the registry with `ci.imageCache: registry` in `application-stacks.yaml`, for an app whose images outgrow the first."

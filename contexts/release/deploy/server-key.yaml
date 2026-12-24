@@ -1,0 +1,6 @@
+ask: "What can the deploy key of CI do on a server?"
+answer: >-
+  `docker` over ssh and the named operations of the harness, through the forced command `starci-ssh-gate`; no shell. Docker is still root there, so
+  the key is one of its own, never the owner's, and can be revoked alone. A new host key is never accepted by CI.
+held: ["`packages/hfs/stack/ssh-gate.mts`", R248]
+see: [release/deploy/make-server-key, project/secrets/deploy-transport]

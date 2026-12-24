@@ -1,0 +1,12 @@
+ask: How does a capability ask for something of another it may not import?
+answer: "By a port of its own. `<what>.port.ts` in the asking capability holds the interface, its token and its injector, in the words of the asker. The
+  module option `register({ <what>: <Class> })` names the class that answers, the module binds the token to it with `useExisting`, and the root of the app
+  passes the class."
+rows:
+  - { when: the import closes no cycle, then: "no port: call the service the other capability exports (`code/be/domain/now-or-later`)" }
+  - when: the other capability imports this one already, or a read model answers
+    then: "the port; the class that answers fits its shape and imports nothing of the asker, since a type closes a cycle too"
+  - { when: an app composes the capability without an answer, then: "a class of the asker that answers empty, never a missing provider" }
+why: The asker owns the question, and only the app knows both sides.
+held: [ "owner-cycle: R27", "tier-direction: R26", "injector-only: R85", "di-ring: R401" ]
+see: [ code/be/architecture/tiers, code/be/injection/ring, code/be/projections/read-model ]

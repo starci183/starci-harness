@@ -9,6 +9,7 @@ import { reportUnresolvedStatics, useMediaUrl, type MediaSourceRef } from "./med
 import { ImageLightbox } from "./ImageLightbox.js"
 import { StateGlyph } from "./StateGlyph.js"
 import type { NoChildren } from "../../tier.js"
+import { renditionSrcSet } from "./renditions.js"
 
 export type { AssetSlotProps } from "./assetSlot.js"
 export type { MediaSourceRef } from "./mediaSource.js"
@@ -73,16 +74,6 @@ export type ImageProps = NoChildren & AssetSlotProps & ImageFacts & MediaSourceR
     readonly measure?: ImageMeasure
 }
 
-/** The `srcset` value of a list of renditions, with the URL each resolves to; renditions that resolve to nothing are left out. */
-export const renditionSrcSet = (renditions: readonly ImageRendition[], urlOf: (source: MediaSourceRef) => string | null): string | undefined => {
-    const parts = renditions.flatMap((rendition) => {
-        const url = urlOf(rendition)
-        if (url === null) return []
-        return [`${url} ${rendition.width === undefined ? `${rendition.density}x` : `${rendition.width}w`}`]
-    })
-    return parts.length === 0 ? undefined : parts.join(", ")
-}
-
 /**
  * A reserved-ratio picture with its loading, loaded and error states.
  *
@@ -90,7 +81,6 @@ export const renditionSrcSet = (renditions: readonly ImageRendition[], urlOf: (s
  * until the picture decodes, and a neutral glyph on the plate stands in it when the file fails. `renditions` and `sizes`
  * become `srcset` and `sizes`, so a phone fetches the small file and a wide screen the large one. The picture is lazy and
  * async-decoded by default. `alt` is required by type; `""` marks it decorative. The corner is the Grammar's one radius.
- * Contract: img MOTION-2 (load choreography preserves the final frame under reduced motion).
  */
 const ImageInner = ({
     src,
@@ -170,7 +160,6 @@ const ImageInner = ({
                         ref={imageRef}
                         alt={alt}
                         className="starci-core-image-element"
-                        data-contract="MOTION-2"
                         decoding={isDataUri ? "sync" : "async"}
                         loading={effectiveLoading}
                         {...(fetchPriority === undefined ? {} : { fetchPriority })}
@@ -182,7 +171,7 @@ const ImageInner = ({
                         onError={() => report("error")}
                         onLoad={() => report("loaded")}
                     />
-                    {!isDataUri && state === "loading" && loading === "lazy" ? <HeroSkeleton animationType="shimmer" aria-hidden="true" className="starci-core-skeleton starci-core-image-skeleton" data-contract="STATE-2 MOTION-2" /> : null}
+                    {!isDataUri && state === "loading" && loading === "lazy" ? <HeroSkeleton animationType="shimmer" aria-hidden="true" className="starci-core-skeleton starci-core-image-skeleton" /> : null}
                 </>
             )}
             {zoom === undefined || failed ? null : (
@@ -197,7 +186,7 @@ const ImageInner = ({
     return (
         <figure className="starci-core-image-figure" data-component="Image" data-tier="leaf" {...measureAttr} {...assetSlotAttributes(assetSlot)} {...widthCap}>
             {box}
-            <figcaption className="starci-core-media-caption" data-contract="FLOW-3">{caption}</figcaption>
+            <figcaption className="starci-core-media-caption">{caption}</figcaption>
         </figure>
     )
 }

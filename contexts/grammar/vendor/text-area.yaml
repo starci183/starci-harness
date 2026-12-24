@@ -1,0 +1,31 @@
+ask: What does the Grammar keep and change of HeroUI's TextArea?
+data:
+  component: TextArea
+  keep:
+    - 'the field frame'
+  mayChange:
+    - 'fill, border'
+  wrappers:
+    - file: core/branch/Textarea/index.tsx
+      wraps: [ TextArea, TextField ]
+      overrides:
+        - kind: role
+          target: "core/branch/Textarea/index.tsx:listbox"
+          reason: "inline @mention completion list anchored beside the caret without stealing focus from the textarea"
+        - { kind: slot, target: ".textarea", reason: "textarea aligns to Grammar field corner role and composer sizing" }
+        - kind: style
+          target: "TextArea.Root:block-size"
+          reason: "composer textarea sets Grammar minimum and auto-grow block size"
+        - { kind: style, target: "TextArea.Root:padding", reason: "textarea inset follows Grammar spacing scale" }
+        - kind: style
+          target: "TextArea.Root:background"
+          reason: "SchemaForm writing state and focus state paint Grammar surface ground"
+        - kind: style
+          target: "TextArea.Root:border"
+          reason: "SchemaForm missing-field and focus states paint Grammar border tokens"
+        - kind: style
+          target: "TextArea.Root:radius"
+          reason: "composer-embedded textarea clears inner corner radius so the outer chat box owns the frame"
+        - kind: style
+          target: "TextArea.Root:shadow"
+          reason: "composer-embedded textarea suppresses inner field shadow so the outer chat box owns elevation"

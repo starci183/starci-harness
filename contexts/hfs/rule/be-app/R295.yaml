@@ -1,0 +1,8 @@
+ask: What does BE_MODULE_DEFINITION_MISSING require?
+answer: Every NestJS module has its module definition and options files and is imported only through `register`.
+data:
+  code: "BE_MODULE_DEFINITION_MISSING"
+  failureCodes: ["BE_MODULE_DEFINITION_MISSING"]
+  enforcers:
+    - {kind: eslint-be, id: module-definition-required}
+  covers: code/be-module-definition-missing

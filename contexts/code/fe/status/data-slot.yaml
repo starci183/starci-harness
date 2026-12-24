@@ -1,0 +1,14 @@
+ask: What value carries the state of one read to the region that draws it?
+answer: >-
+  A `DataSlot<T>`, a union over flags built only by `slotOfSwr`, `mapSlot`, `loadingSlot` and `slotOfReads`; `mapSlot`
+  carries the status over to the view made of the items.
+rows:
+  - { when: loading, then: "`{ isLoading: true }`" }
+  - { when: forbidden, then: "`{ isForbidden: true }`" }
+  - { when: failed, then: "`{ isError: true, reason? }`" }
+  - { when: empty, then: "`{ isEmpty: true, isValidating? }`: empty is explicit" }
+  - { when: ready, then: "`{ items, isValidating? }`: `items` only on a ready slot" }
+  - { when: several reads feed one frame, then: "one status, loading while any read has no data" }
+  - { when: a read revalidates, then: "`isValidating`: it never makes a slot loading" }
+why: A failed read is `isError`, never an empty array.
+held: ["no-data-status-shape: R92", "no-view-data-status: R92, a `state`, `status` or `shape` of a view type is never a string union that lists `loading` or two read-status words"]

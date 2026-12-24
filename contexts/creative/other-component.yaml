@@ -1,0 +1,11 @@
+ask: How do I choose a component when the row of a choice does not fit?
+do:
+  - "Read every row of that choice first (`ui/think/choose`, `ui/think/cite-choice`)."
+  - "Name the promise the reader needs, and the one the row makes (`ui/think/promise`)."
+  - "Take a published component of the app's family that makes that promise."
+  - "Write `pick` with the row you left, `not` with what the reader would have lost, and propose the row that was missing (`ui/think/cite-choice`)."
+never:
+  - "a substitute built in the app (`ui/think/missing-capability`)"
+  - another component because it looks better
+held: [review]
+see: [creative/made-up, creative/page-layout]

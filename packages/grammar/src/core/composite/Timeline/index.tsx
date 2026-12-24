@@ -24,7 +24,7 @@ export type TimelineItem = {
      */
     readonly state?: PresentationState
     /**
-     * The step's status (0.64.64, owner 2026-12-10, the step-progress design): ONE round 20 tile per step, never a ring inside a tile. `done` the
+     * The step's status (0.64.64, the step-progress design): ONE round 20 tile per step, never a ring inside a tile. `done` the
      * success soft plate with a small check; `running` a small dot with a thin arc turning round it in the running tone (info) (still under reduced
      * motion); `waiting`, `skipped` and `notRun` a small grey dot only, no plate and no ring, the title muted; `error` the danger soft plate with a
      * small x. The `title` names the step; the meta line under it (time, duration or detail) never repeats the status in words.
@@ -44,7 +44,7 @@ export type TimelineProps = NoChildren & {
     readonly label: string
     readonly items: ReadonlyArray<TimelineItem>
     /**
-     * The first read has no data yet (knowledge STATE-8). The list draws one skeleton entry per item it was given (a static marker,
+     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml). The list draws one skeleton entry per item it was given (a static marker,
      * a title line, and a time and a description line where that item has them), or a default few when it has none, in the same
      * named list, which is `aria-busy`. A refresh that has data is not loading. Loading comes first, then `error`.
      */
@@ -80,12 +80,11 @@ const DEFAULT_ENTRIES: ReadonlyArray<TimelineItem> = Array.from({ length: LOADIN
  * presentation states and `data-grammar-current`; the connector line is drawn by the stylesheet.
  * Each marker is one round 20 tile (0.64.64, the step-progress design): a check, an x, the turning info dot or a grey dot; the 2px connector
  * under a done step is the success tone, under any other the separator. The title names the step; one muted meta line follows it.
- * Contract: list HIERARCHY-3, entry STATE-1 TRUTH-1 (closed presentation states, neutral default), marker A11Y-2.
  */
 export const Timeline = ({ label, items, isLoading: ownLoading, error }: TimelineProps) => {
     const isLoading = useIsLoading(ownLoading)
     if (!isLoading && error !== undefined) {
-        return <div aria-label={label} role="group" className="starci-core-timeline" data-component="Timeline" data-contract="HIERARCHY-3" data-tier="composite" data-grammar-timeline-error="true"><ErrorView error={error} /></div>
+        return <div aria-label={label} role="group" className="starci-core-timeline" data-component="Timeline" data-tier="composite" data-grammar-timeline-error="true"><ErrorView error={error} /></div>
     }
     return (
     <ol
@@ -94,11 +93,10 @@ export const Timeline = ({ label, items, isLoading: ownLoading, error }: Timelin
         {...(isLoading ? { "aria-busy": true } : {})}
         className="starci-core-timeline"
         data-component="Timeline"
-        data-contract="HIERARCHY-3"
         data-tier="composite"
     >
         {isLoading ? (items.length > 0 ? items : DEFAULT_ENTRIES).map((entry) => (
-            <li key={entry.id} aria-hidden="true" className="starci-core-timeline-item" data-contract="STATE-1 STATE-8" data-grammar-timeline-state="neutral" data-grammar-current="false" data-grammar-skeleton="true">
+            <li key={entry.id} aria-hidden="true" className="starci-core-timeline-item" data-grammar-timeline-state="neutral" data-grammar-current="false" data-grammar-skeleton="true">
                 <span aria-hidden="true" className="starci-core-timeline-marker starci-core-timeline-skeleton-marker" data-grammar-timeline-marker="true"><Skeleton shape="circle" size="sm" /></span>
                 <div className="starci-core-timeline-copy">
                     <div className="starci-core-timeline-title"><Skeleton shape="text" /></div>
@@ -115,14 +113,13 @@ export const Timeline = ({ label, items, isLoading: ownLoading, error }: Timelin
                     key={item.id}
                     aria-current={item.isCurrent ? "step" : undefined}
                     className="starci-core-timeline-item"
-                    data-contract="STATE-1 TRUTH-1"
                     data-grammar-timeline-state={state}
                     data-grammar-current={item.isCurrent ? "true" : "false"}
                     data-grammar-attention={item.isAttention ? "true" : undefined}
                     data-grammar-mark-state={mark}
                     {...(isPlainEntry(item) ? { "data-grammar-timeline-plain": "true" } : {})}
                 >
-                    <span aria-hidden="true" className="starci-core-timeline-marker" data-contract="A11Y-2" data-grammar-timeline-marker="true">
+                    <span aria-hidden="true" className="starci-core-timeline-marker" data-grammar-timeline-marker="true">
                         <MarkerContext.Provider value="timeline">
                             <TimelineMark mark={mark} />
                         </MarkerContext.Provider>

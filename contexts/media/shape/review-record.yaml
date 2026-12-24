@@ -1,0 +1,10 @@
+ask: What does the review block of a shape record hold?
+answer: >-
+  `builder` and `reviewer` (the model, not the agent) and at most four `rounds`, plus `escalate` (the owner's question), `earlier` (closed findings,
+  by the command) and `proposals` (`{ picture, says }`, holding nothing up).
+rows:
+  - { when: "`n`, `at`, `shots`", then: "number, time, sha256 per `<shape>.<width>`; written by the command" }
+  - { when: "`think`", then: "`saw`, `job`, `beauty`, `better`; the reviewer, before opening the record" }
+  - { when: "`findings`", then: "one per fault, `[]` when none: `shape`, `says`, `verdict` (`open`, `fixed`, `kept` with `why`); optional `weight`, `fix`, `root` (`page` default, `grammar`, `law`, `sample`), `law` (rule or pick row broken)" }
+  - { when: "`verdict`", then: "`pass`, `fix` or `owner`; the reviewer, last" }
+held: [HFS_APP_GALLERY_SHAPE_INVALID]

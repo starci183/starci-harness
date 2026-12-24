@@ -1,0 +1,8 @@
+ask: What does HFS_MANAGED_FILE_DRIFT require?
+answer: A managed file equals its template render.
+data:
+  code: "HFS_MANAGED_FILE_DRIFT"
+  failureCodes: ["HFS_MANAGED_FILE_DRIFT"]
+  enforcers:
+    - {kind: hfs, id: managed-file-drift, at: packages/hfs/managed/managed.mjs}
+  covers: repo/hfs-managed-file-drift

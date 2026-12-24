@@ -1,0 +1,5 @@
+ask: "Where is what was learned about a provider written down?"
+rows:
+  - { when: what stays true of the provider, then: its concept }
+  - { when: the sources read and the date, then: "the contract of the task that builds the integration, and the result of that task" }
+see: [project/concept/what-it-holds]

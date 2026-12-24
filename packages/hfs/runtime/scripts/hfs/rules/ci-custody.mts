@@ -14,7 +14,7 @@ const identity = (kind: string, name: string) => `${kind}:${name}`;
 const atCi = (section: Parsed) => `${DECLARATION}#ci.${section}`;
 /**
  * The variables the managed workflows themselves read; an app declares none of them. STARCI_DEPLOY_PAUSED is the brake of the automatic deploy, set per GitHub
- * environment by the owner; STARCI_CI_RUNNER is the runner switch of an app that declares `ci.runner.use: variable` (sync/ci-runner.mts RUNNER_VARIABLE).
+ * environment by the owner; STARCI_CI_RUNNER is the runner switch of an app that declares `ci.runner.use: variable` (managed/ci-runner.mts RUNNER_VARIABLE).
  */
 const MANAGED_VARIABLES = ['STARCI_DEPLOY_PAUSED', 'STARCI_CI_RUNNER'];
 
@@ -77,7 +77,7 @@ function driftFindings(doc: Parsed, ci: Parsed, references: Parsed) {
   const findings = workflowFindings(doc, declared, references);
   if (doc.ci === undefined) return findings;
   const reads = new Set(references.map(({ kind, name }: { kind: string; name: string }) => identity(kind, name)));
-  // A service whose id names a gate the declaration switches off (PROJECT-LINT-4: sonar, codecov) has no workflow consumer in the render, so its names need no read.
+  // A service whose id names a gate the declaration switches off (contexts/lane/lint/gate-off.yaml: sonar, codecov) has no workflow consumer in the render, so its names need no read.
   const off = readGateDeclarations(doc).off;
   const unconsumed = new Set(ciNamesOfServices(doc).filter((entry) => off[entry.service as ProfileGate] !== undefined && typeof entry.name === 'string')
     .map((entry) => identity(`${entry.kind}s`, String(entry.name))));

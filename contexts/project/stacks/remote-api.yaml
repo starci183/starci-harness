@@ -1,0 +1,5 @@
+ask: What does calling a remote application API grant?
+answer: >-
+  Consumption only. Three contracts stay apart, each with adapter, permissions and proof: consumption (protocol, auth, result mapping, deadline,
+  recovery, `code/be/infra/integration`), deployment (its owner rolls out workload and migrations) and cluster administration (its owner runs nodes and network).
+held: [review]

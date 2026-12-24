@@ -1,0 +1,7 @@
+ask: What do environment, stack and unit mean?
+rows:
+  - { when: environment, then: "exactly `dev`, `staging` or `prod`: the safety level, which says what a mistake costs and who may open the secrets" }
+  - { when: stack, then: "the app's own name for a deployable whole that runs in it (`control`, `self-hosted`, `app`)" }
+  - { when: unit, then: "one pair `<env>/<stack>`: the key of `environments` in `application-stacks.yaml`, its folder and every verb's `--env`" }
+why: In a runbook, manifest block or verb "environment" means a unit; only a rule that names the level says dev, staging or prod.
+held: [review]

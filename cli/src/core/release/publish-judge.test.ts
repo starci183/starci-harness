@@ -13,7 +13,7 @@ import { judgePlan, planTable } from "./publish.js"
 import type { PublishQuestions } from "./publish.js"
 import { judgeContent, nextVersion, UNCHANGED_CODE } from "./publish-judge.js"
 
-const facts = (over: Partial<Parameters<typeof judgeContent>[0]>): Parameters<typeof judgeContent>[0] => ({ name: "@s/a", version: "1.0.1", content: "c1".repeat(32), served: undefined, tagged: undefined, dependents: [], ...over })
+const facts = (over: Partial<Parameters<typeof judgeContent>[0]>): Parameters<typeof judgeContent>[0] => ({ name: "@s/a", version: "1.0.1", content: "c1".repeat(32), served: undefined, tagged: undefined, ...over })
 const copy = (content: string | undefined): NpmCopy => ({ integrity: "sha512-x", source: "s", content })
 const tagged = (version: string, content: string | undefined): TaggedCopy => ({ version, copy: copy(content) })
 
@@ -43,12 +43,17 @@ void test("a version on npm with the same content is published already", () => {
     assert.equal(judgeContent(facts({ served: copy("c1".repeat(32)) })).action, "published")
 })
 
-void test("a version on npm with other content is refused, naming the next version and the dependents", () => {
-    const verdict = judgeContent(facts({ served: copy("d".repeat(64)), dependents: ["@s/b", "@s/c"] }))
+void test("a version on npm with other content is refused with the next free number, and names no package but itself", () => {
+    const verdict = judgeContent(facts({ served: copy("d".repeat(64)) }))
     assert.equal(verdict.action, "refused")
-    assert.match(verdict.reason, /raise @s\/a to 1\.0\.2/)
-    assert.match(verdict.reason, /@s\/b, @s\/c require it and move to 1\.0\.2 too/)
-    assert.match(judgeContent(facts({ served: copy("d".repeat(64)) })).reason, /no package requires it/)
+    assert.match(verdict.reason, /1\.0\.2 is the next free number: raise @s\/a to 1\.0\.2$/)
+    assert.match(judgeContent(facts({ served: copy("d".repeat(64)), tagged: tagged("1.0.9", "e") })).reason, /raise @s\/a to 1\.0\.10$/, "npm serves later numbers already")
+    assert.match(judgeContent(facts({ served: copy("d".repeat(64)), tagged: tagged("1.0.3", "e"), held: { version: "1.0.5", holder: "dev" } })).reason, /1\.0\.1 is below the 1\.0\.5 on dev; 1\.0\.6 is the next free number/)
+})
+
+void test("a number the land branch has passed is refused, the one it holds or a later one is judged by its content", () => {
+    const at = (version: string): string => judgeContent(facts({ version, held: { version: "1.0.5", holder: "dev" } })).action
+    assert.deepEqual([at("1.0.4"), at("1.0.5"), at("1.0.6")], ["refused", "publish", "publish"])
 })
 
 void test("a version on npm from before content digests is judged by its commit (legacy)", () => {
@@ -120,11 +125,11 @@ void test("judgePlan: a sibling that requires an unchanged version is refused, s
     await assert.rejects(judgePlan("/nowhere", [pkg("a", "1.0.1"), pkg("b", "1.0.1", { a: "1.0.1" })], undefined, world1), (error: unknown) => error instanceof Error && "code" in error && error.code === "RELEASE_DEPENDENCY_UNPUBLISHED")
 })
 
-void test("judgePlan: changed content under a version npm serves is refused with the next version and the dependents", async () => {
+void test("judgePlan: changed content under a version npm serves is refused with the next version, and a package that requires it is not named", async () => {
     const asked = world({ "a@1.0.0": copy("old"), "b@1.0.0": copy("keep") }, {}, { a: "new", b: "keep" })
     await assert.rejects(
         judgePlan("/nowhere", [pkg("a", "1.0.0"), pkg("b", "1.0.0", { a: "1.0.0" })], undefined, asked),
-        (error: unknown) => error instanceof Error && "code" in error && error.code === "RELEASE_VERSION_NOT_BUMPED" && error.message.includes("raise a to 1.0.1; b requires it") && error.message.includes("refused"),
+        (error: unknown) => error instanceof Error && "code" in error && error.code === "RELEASE_VERSION_NOT_BUMPED" && error.message.includes("raise a to 1.0.1") && !error.message.includes("requires it") && error.message.includes("refused"),
     )
 })
 

@@ -1,0 +1,4 @@
+ask: Who raises the CLI after its packages are on npm?
+answer: "CI, in the publish run: it raises the CLI's requirements and lockfile to the pins, its own version when that is taken, and the changelog; then it builds, tests and publishes the CLI and pushes that
+  one commit to main. Its own `ci` run finds nothing due."
+held: [.github/scripts/cli-follow.mts]

@@ -1,0 +1,4 @@
+ask: Who may import the socket library?
+answer: "`@nestjs/websockets` only the gateway file of a channel with its spec, and `platform/realtime`; every other file reaches a socket through the
+  hub. `socket.io-client` only integration specs."
+held: [ "infra-import-owner: R90" ]

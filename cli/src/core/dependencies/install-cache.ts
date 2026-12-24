@@ -2,11 +2,11 @@ import { createHash, randomBytes } from "node:crypto"
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, rmdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
-import { captureNpm, npmVersion, pidAlive } from "../../shared/exec.js"
+import { npmVersion, pidAlive } from "../../shared/exec.js"
 import type { RunOptions, ToolRun } from "../../shared/exec.js"
 import { evidenceTail } from "../../shared/output.js"
-import { withHeavySlot } from "../resources/heavy.js"
-import { installCachePath } from "../state/ledger.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import { installCachePath } from "../../shared/state/ledger.js"
 import { assertNotRemoving } from "../worktree/remove-lock.js"
 import { inOrder } from "../../shared/sequential.js"
 
@@ -160,7 +160,7 @@ const fromCache = (dir: string, entry: string): void => {
 
 /**
  * The install of a clean checkout's lockfile folder `dir`, shared through the cache keyed by installKey: a hit links
- * the cached node_modules into the checkout without running npm; a miss runs `npm ci` under a heavy-command slot and caches its
+ * the cached node_modules into the checkout without running npm; a miss runs `npm ci`, booked in the pool, and caches its
  * result for the next checkout. A cache entry that cannot be read falls back to `npm ci`.
  */
 export const cachedInstall = async (dir: string, options: RunOptions): Promise<CachedInstall> => {
@@ -253,7 +253,7 @@ const fromEntry = async (dir: string, entry: string, key: string, options: RunOp
 }
 
 const freshInstall = async (dir: string, entry: string, key: string, options: RunOptions): Promise<CachedInstall> => {
-    const run = await withHeavySlot("install", "npm ci", dir, options, (held) => captureNpm(["ci", "--no-audit", "--no-fund"], dir, held.options))
+    const run = asToolRun(await runHeavy({ ...options, kind: "install", label: "npm ci", cwd: dir, argv: ["npm", "ci", "--no-audit", "--no-fund"] }))
     if (run.exitCode !== 0 || existsSync(entry)) return { run, key, reused: false, note: `npm ci ran (install cache ${key})` }
     try {
         populate(dir, entry)
@@ -288,34 +288,20 @@ ${evidenceTail(cached.run.stdout, cached.run.stderr)}`
     return { status: exitCode === 0 ? "green" : "red", exitCode, detail: `${cached.note}${tail}` }
 }
 
-/**
- * Links the cached install of a lockfile folder `dir` into it when the install cache holds its key (a real node_modules whose
- * every package is a link into the cache, as a clean checkout gets it), without running npm; false on a miss, or when `dir`
- * has no lockfile or already holds a node_modules.
- */
-export const linkCachedInstall = (dir: string): boolean => {
-    assertNotRemoving(dir)
-    if (!existsSync(lockfileOf(dir)) || existsSync(join(dir, "node_modules"))) return false
-    const entry = installCachePath(installKey(dir))
-    if (!existsSync(join(entry, LINKS_FILE))) return false
-    try {
-        fromCache(dir, entry)
-        return true
-    } catch {
-        unlinkInstallLinks(dir)
-        rmSync(join(dir, "node_modules"), { recursive: true, force: true })
-        return false
-    }
-}
-
 const MODULES_DEPTH = 4
+
+/** What a node_modules folder set aside during an install is named after (command/npm/detach.ts): beside it, and never walked as part of the checkout. */
+export const ASIDE_PREFIX = "node_modules.starci-"
+
+/** Whether a folder walk of a checkout leaves this name out. */
+const unwalked = (name: string): boolean => name === ".git" || name.startsWith(ASIDE_PREFIX)
 
 /** The node_modules folders of a checkout, relative to it, down to a few levels (a linked one included), never inside one another or inside .git. */
 export const modulesFolders = (root: string, at = root, depth = MODULES_DEPTH): string[] => {
     if (depth < 0 || !existsSync(at)) return []
     const found: string[] = []
     for (const entry of readdirSync(at, { withFileTypes: true })) {
-        if (entry.name === ".git") continue
+        if (unwalked(entry.name)) continue
         const path = join(at, entry.name)
         if (entry.name === "node_modules" && (entry.isDirectory() || entry.isSymbolicLink())) found.push(toSlash(relative(root, path)))
         else if (entry.isDirectory()) found.push(...modulesFolders(root, path, depth - 1))
@@ -328,7 +314,7 @@ export const lockfileFolders = (root: string, at = root, depth = MODULES_DEPTH):
     if (depth < 0 || !existsSync(at)) return []
     const found = existsSync(join(at, "package-lock.json")) ? [toSlash(relative(root, at)) || "."] : []
     for (const entry of readdirSync(at, { withFileTypes: true })) {
-        if (entry.isDirectory() && entry.name !== ".git" && entry.name !== "node_modules") found.push(...lockfileFolders(root, join(at, entry.name), depth - 1))
+        if (entry.isDirectory() && !unwalked(entry.name) && entry.name !== "node_modules") found.push(...lockfileFolders(root, join(at, entry.name), depth - 1))
     }
     return found
 }
@@ -362,6 +348,21 @@ export const unlinkInstallLinks = (checkout: string, links: readonly string[] = 
     }
 }
 
+/** Removes one node_modules folder, link only when it is a link; the package links of a real one are unlinked first, so the delete reaches nothing they name. */
+export const removeModules = (modules: string): void => {
+    const stat = lstatSync(modules, { throwIfNoEntry: false })
+    if (stat === undefined) return
+    if (stat.isSymbolicLink()) {
+        unlinkFolder(modules)
+        return
+    }
+    for (const name of entriesOf(modules)) unlinkFolder(join(modules, name))
+    rmSync(modules, { recursive: true, force: true })
+}
+
+/** The links a real node_modules folder holds at its package level, by path. */
+export const packageLinks = (modules: string): string[] => entriesOf(modules).map((name) => join(modules, name)).filter((path) => lstatSync(path).isSymbolicLink())
+
 /** One install folder reinstallStale made anew: the lockfile folder (relative to the checkout) and what its install did. */
 export interface Reinstalled extends CachedInstall {
     readonly folder: string
@@ -373,8 +374,8 @@ export interface Reinstalled extends CachedInstall {
  * branch it was cut from, that install was already behind, or npm left no record of it), or that lacks a node_modules the
  * checkout was given (`expected`, folders relative to it: an earlier reinstall stopped half-way), has that node_modules removed
  * (link only when it is a link to the target's install; a real one has its package links unlinked first) and is installed anew
- * through `cachedInstall` under the key of its own inputs: from the cache when that key is cached, else by `npm ci` under a
- * heavy-command slot, one fill per key.
+ * through `cachedInstall` under the key of its own inputs: from the cache when that key is cached, else by `npm ci`,
+ * booked in the pool, one fill per key.
  */
 export const reinstallStale = async (checkout: string, expected: readonly string[], options: RunOptions): Promise<Reinstalled[]> => {
     const owed = new Set(expected)
@@ -386,13 +387,7 @@ export const reinstallStale = async (checkout: string, expected: readonly string
     const done: Reinstalled[] = []
     await inOrder(stale, async (folder) => {
         const dir = join(checkout, folder)
-        const modules = join(dir, "node_modules")
-        const stat = lstatSync(modules, { throwIfNoEntry: false })
-        if (stat?.isSymbolicLink() === true) unlinkFolder(modules)
-        else if (stat !== undefined) {
-            for (const name of entriesOf(modules)) unlinkFolder(join(modules, name))
-            rmSync(modules, { recursive: true, force: true })
-        }
+        removeModules(join(dir, "node_modules"))
         done.push({ folder, ...(await cachedInstall(dir, options)) })
     })
     return done

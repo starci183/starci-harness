@@ -1,0 +1,12 @@
+ask: What does a sidebar list?
+answer: The places of the app in groups, each with an optional count, as the wide rail and as the drawer of the compact width.
+held: [stories Compositions/App shell]
+see:
+- ui/pick/go/sidebar.choose.places
+- ui/pick/go/bottom-nav.choose.compact
+- ui/structure/shell/frame
+- ui/structure/shell/phone-bar
+- ui/structure/shell/collapsed-sidebar
+- ui/structure/accent/status-colour
+- ui/structure/rank/focal-point
+- ui/judge/accessibility/icon-name

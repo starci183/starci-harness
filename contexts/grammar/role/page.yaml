@@ -1,0 +1,14 @@
+ask: "What belongs to Page in every family?"
+data:
+  title: Page
+  renderers: [ Page ]
+  variants:
+    chrome: { chosenBy: "app, by `page-header.choose.head`" }
+    fill: { chosenBy: "app: the window, or the bounded frame it stands in" }
+    header: { chosenBy: "app, by `page-header.choose.slot`" }
+    tabs, toolbar: { chosenBy: "app, by `tabs.choose.level` and `tabs.choose.placement`" }
+    measure: { chosenBy: "app: reading, product or full" }
+  states: [ ready, loading ]
+  grammarMayChange: [ the band's paint, the separator's paint and weight, the weight of the title ]
+held: [ starci-grammar/pane-grid-page ]
+see: [ui/use/page-header]

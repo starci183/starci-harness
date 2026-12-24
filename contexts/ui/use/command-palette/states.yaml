@@ -1,0 +1,7 @@
+ask: What does a palette show when it has no results to list?
+rows:
+- {when: the search runs, then: '`isLoading`'}
+- {when: it failed, then: '`error`, with its retry in the place of the results'}
+- {when: nothing matches, then: '`empty`, an `EmptyNotice`'}
+- {when: one group has none, then: that group is not drawn}
+held: [types]

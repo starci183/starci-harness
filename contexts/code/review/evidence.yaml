@@ -1,0 +1,6 @@
+ask: What proves a claim of concurrency, crash, authorization or recovery?
+answer: >-
+  A test at the boundary the claim names, on the real store, broker or provider; a unit double proves control flow only,
+  and a static pass or a live process proves nothing beyond what it measured.
+why: A green check means only what it actually ran.
+held: ["review"]

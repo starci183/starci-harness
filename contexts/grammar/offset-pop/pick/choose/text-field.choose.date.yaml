@@ -1,0 +1,7 @@
+rows:
+  - row: slot
+    use: PickRow
+    how: "a taken time stays among the keys, `isDisabled` with its `reason`; a few times, or a screen's only question, stand in sight in a `RadioGroup` (`select.choose.role:words` says how many)"
+    not: { TimeField: "it lets the reader type a time nobody offers" }
+    story: offset-pop-pickrow--states
+    check: "type: `Select` is `NotInOffsetPop`"

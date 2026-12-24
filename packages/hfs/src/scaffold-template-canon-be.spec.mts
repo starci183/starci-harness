@@ -1,6 +1,6 @@
 // scaffold-template-canon-be.spec.mts - the skeleton's platform capabilities, code and specs, the sign-in (identity and passport), its
 // specs included, and the store adapters of integrations/seed (the data standard, R426) pass the back-end canon they ship with, its borrowed typescript-eslint, stylistic and Sonar way rules included (shippedCanon), and so do the entity base of platform/database and the table entity that extends it, which
-// the first `starci app add table` writes (persistence.md BE-PERSISTENCE-3).
+// the first `starci app add table` writes (contexts/code/be/persistence/entity.yaml).
 // An app copies a platform capability byte-identical, so a skeleton file the canon refuses is a finding every app inherits
 // and cannot fix. The starter is scaffolded into a temp folder and every file under its src/modules/platform is linted, typed, with the
 // starci-be rules of @starci/eslint-canon-be (the sibling package's built entry, typed by its declarations: the factory the rendered
@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { ESLint } from 'eslint';
 import type { Linter } from 'eslint';
 import type { LockResult } from '../scaffold/app.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { addKind } from '../scaffold/add.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
@@ -48,7 +48,7 @@ const TYPE_GRAPH_RULES = new Set(['@typescript-eslint/no-unsafe-assignment', '@t
 /**
  * The canon's flat config as the rendered be/eslint.config.mjs builds it: the starci-be laws, the borrowed typescript-eslint rules
  * (array-type, consistent-type-assertions, ...), the stylistic and Sonar way blocks, all of it but TYPE_GRAPH_RULES. A managed file
- * `app sync` requires byte for byte and the canon it ships with therefore never contradict each other.
+ * `app check` requires byte for byte and the canon it ships with therefore never contradict each other.
  */
 const shippedCanon = (config: Linter.Config[]): Linter.Config[] => config.map((block) => (block.rules === undefined ? block : {
   ...block, rules: Object.fromEntries(Object.entries(block.rules).filter(([id]) => !TYPE_GRAPH_RULES.has(id))),
@@ -98,7 +98,7 @@ const installMail = (root: string) => {
 /** The entity base of platform/database and the entity of the table `add table` writes over a postgres connection. */
 const ENTITY_BASE = 'src/modules/platform/database/abstract.entity.ts';
 const TABLE_ENTITY = 'src/modules/domain/widgets/persistence/entities/widgets.entity.ts';
-/** The one integration of @starci/seed: the starter's store adapter, its spec and the module that registers it (BE-INFRA-1, PROJECT-STACKS-14). */
+/** The one integration of @starci/seed: the starter's store adapter, its spec and the module that registers it (contexts/code/be/infra/library-owner.yaml, contexts/project/data/store-module.yaml). */
 const SEED_INTEGRATION = 'src/modules/integrations/seed/**/*.ts';
 
 /**

@@ -1,0 +1,12 @@
+ask: Which way may a front-end import point?
+answer: >-
+  Down the tiers of `hfs/slot` (`tiers.fe`), through owner entries, without cycles: route to features and modules;
+  features to components, hooks and modules; blocks to frames, composites, branches, leaves, never block to block and never up.
+rows:
+  - { when: a page or layout owner, then: it may also point to an overlay }
+  - { when: a component, then: it points to hooks only for intrinsic or domain view hooks }
+  - { when: a hook, then: "it points to hooks and modules; only `hooks/swr` imports API operations, and hooks import generated contract bounds through the API owner entry" }
+  - { when: a module, then: "it points to modules, acyclically" }
+  - { when: a reusable unit needs product state, then: "hand it the resolved values, or move the orchestration up to the block" }
+why: A one-way graph lets each unit be read alone, and a cycle makes two owners one.
+held: ["tier-direction: R26", "owner-cycle: R27", "owner-export-bypass: R30"]

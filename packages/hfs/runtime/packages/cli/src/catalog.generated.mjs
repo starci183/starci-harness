@@ -46,230 +46,14 @@ export const CATALOG = {
     "doctor": {
       "verbs": {},
       "self": {
-        "summary": "check Node, git, npm, and gh on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starciwork",
+        "summary": "check Node, git, npm, and gh on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starcistacks Work",
         "flags": [],
-        "positional": [],
-        "json": "flag"
-      }
-    },
-    "check": {
-      "verbs": {
-        "run": {
-          "summary": "run the runtime tier of the project's policy profile over the scope of the diff, or of the given paths when the diff changes nothing, building first the workspace dependencies whose entries are missing (the CI tier runs on CI after the push)",
-          "flags": [
-            {
-              "name": "base",
-              "type": "string",
-              "summary": "compare against this ref (default the branch base: origin/main on main, else the fork point from main or origin/main)"
-            },
-            {
-              "name": "all",
-              "type": "boolean",
-              "summary": "check every package and scan every file, not only the changed ones"
-            },
-            {
-              "name": "within",
-              "type": "boolean",
-              "summary": "judge only the changed files under the given paths, never the rest of the diff"
-            }
-          ],
-          "positional": [
-            {
-              "name": "paths",
-              "required": false,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        },
-        "lint": {
-          "summary": "lint the changed source files, each with the nearest ESLint config up to the repository root (every file of each package with --all)",
-          "flags": [
-            {
-              "name": "base",
-              "type": "string",
-              "summary": "compare against this ref (default the branch base: origin/main on main, else the fork point from main or origin/main)"
-            },
-            {
-              "name": "all",
-              "type": "boolean",
-              "summary": "lint every package in full"
-            },
-            {
-              "name": "within",
-              "type": "boolean",
-              "summary": "judge only the changed files under the given paths, never the rest of the diff"
-            }
-          ],
-          "positional": [
-            {
-              "name": "paths",
-              "required": false,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        },
-        "loosening": {
-          "summary": "scan the tree as it stands for banned loosening markers (policy/loosening.yaml); red with file:line for each",
-          "flags": [],
-          "positional": [],
-          "json": "flag"
-        },
-        "secrets": {
-          "summary": "scan the changed files (every file with --all) for secrets per policy/security.yaml; red with file:line and rule, never the value",
-          "flags": [
-            {
-              "name": "base",
-              "type": "string",
-              "summary": "compare against this ref (default the branch base: origin/main on main, else the fork point from main or origin/main)"
-            },
-            {
-              "name": "all",
-              "type": "boolean",
-              "summary": "scan every file of the tree"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "shape": {
-          "summary": "place every file of the harness tree in its slot of contexts/hfs/harness.yaml; red for an unplaced or forbidden file, a missing required slot, or a stale or expired exception",
-          "flags": [],
-          "positional": [],
-          "json": "flag"
-        },
-        "pins": {
-          "summary": "judge the CLI's own @starci packages against contexts/stack/pins.yaml: every requirement of cli/package.json and every copy cli/package-lock.json resolves is at its pin; red names each CLI_PIN_SKEW with the package, where, the pin and the version found; pending (exit 0) when every skew pins a version of this repository that npm does not serve yet, which the commit's publication brings",
-          "flags": [],
-          "positional": [],
-          "json": "flag"
-        },
-        "publish-shape": {
-          "summary": "judge the shape every publishable package ships in: no file:/link:/workspace: specifier in dependencies or peerDependencies (a link belongs in devDependencies beside a real range) and no requirement on a private sibling; red names each package",
-          "flags": [],
-          "positional": [],
-          "json": "flag"
-        },
-        "esm-dist": {
-          "summary": "load every back-end @starci package from its built dist through jest and the jest-preset (an ESM-only package the preset does not compile, or an exports map whose require entry is ESM, is red); needs every package and @starci/jest-preset built",
-          "flags": [],
-          "positional": [],
-          "json": "flag"
-        },
-        "heavy-sites": {
-          "summary": "audit the CLI's source: every spawn of a heavy command (an npm install or build, a command check, tsc, eslint, a test runner, a container) goes through the host heavy-command governor; red names each site that bypasses it",
-          "flags": [],
-          "positional": [],
-          "json": "flag"
-        },
-        "ci": {
-          "summary": "read the GitHub Actions verdict of a commit (green, red, pending, cancelled, none or unreadable) and its runs, publish runs included; exit 0 only on green",
-          "flags": [
-            {
-              "name": "sha",
-              "type": "string",
-              "summary": "the commit to judge (default: the commit of --ref)"
-            },
-            {
-              "name": "ref",
-              "type": "string",
-              "summary": "the ref whose commit is judged when no --sha is given (default HEAD)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        }
-      },
-      "self": {
-        "summary": "the harness's own check (starci release gate is its deprecated spelling): --release (= --level full, the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; --level dev (default, the FAST level of a landing on dev) installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js, bundles:check) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
-        "flags": [
-          {
-            "name": "release",
-            "type": "boolean",
-            "summary": "the release check of the train: the same as --level full"
-          },
-          {
-            "name": "level",
-            "type": "string",
-            "summary": "dev (default: the packages changed since --base and their dependents, built, typechecked and their npm test run) or full (everything, with lint, tests and CI's light gates)"
-          },
-          {
-            "name": "base",
-            "type": "string",
-            "summary": "the commit the FAST level measures from (default: where HEAD forks from origin/dev, else origin/main); the full level ignores it"
-          },
-          {
-            "name": "verdict",
-            "type": "string",
-            "summary": "write the gate's verdict (starci/check-verdict: the sha, the forged records it found, the cached steps that did not verify) to this file; the nightly cache-verify.yml uploads it so the release check can trust the records of every step a red run did verify"
-          },
-          {
-            "name": "fresh",
-            "type": "boolean",
-            "summary": "ignore the harness check cache (.cache/check): run every step, rewrite the records, and report a committed record the run contradicts as HARNESS_CHECK_CACHE_FORGED (the nightly verify runs --level full --fresh)"
-          }
-        ],
         "positional": [],
         "json": "flag"
       }
     },
     "release": {
       "verbs": {
-        "push": {
-          "summary": "push main right after a green scoped check (dry until --execute): refuses a dirty tree, a non fast-forward or a secret in the pushed range",
-          "flags": [
-            {
-              "name": "remote",
-              "type": "string",
-              "summary": "the remote to push to (default origin)"
-            },
-            {
-              "name": "branch",
-              "type": "string",
-              "summary": "the branch to push (default main)"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "push for real (default: a dry run that runs every judgement and pushes nothing)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "cut": {
-          "summary": "tag a commit already on the remote main as v<version> with its CHANGELOG notes and push the tag alone (dry until --execute); it runs no suite and waits for a green CI (or, with --urgent, the commit's urgent record) when policy requires it",
-          "flags": [
-            {
-              "name": "package",
-              "type": "string",
-              "summary": "the package whose version is released (default: the root package, or the only package)"
-            },
-            {
-              "name": "remote",
-              "type": "string",
-              "summary": "the remote (default origin)"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "tag and push for real (default: a dry run that runs every judgement and tags nothing)"
-            },
-            {
-              "name": "from",
-              "type": "string",
-              "summary": "cut this fixed sha (on the remote main) in its own temporary worktree, removed after: prod work never moves the dev checkout (default: this checkout's HEAD)"
-            },
-            {
-              "name": "urgent",
-              "type": "boolean",
-              "summary": "accept the commit's pushed urgent record (starci app release push --urgent) in place of a green CI (contexts/project/cicd.md \"The urgent path\")"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
         "publish": {
           "summary": "plan the npm publication of every package version not yet on the registry; --execute performs it and reads each back",
           "flags": [
@@ -319,38 +103,6 @@ export const CATALOG = {
           "positional": [],
           "json": "flag"
         },
-        "gate": {
-          "summary": "renamed: use starci check (--level dev) or starci check --release (--level full); this deprecated spelling prints the rename and runs the same check",
-          "flags": [
-            {
-              "name": "release",
-              "type": "boolean",
-              "summary": "the release check of the train: the same as --level full"
-            },
-            {
-              "name": "level",
-              "type": "string",
-              "summary": "dev (default: the packages changed since --base and their dependents, built, typechecked and their npm test run) or full (everything, with lint, tests and CI's light gates)"
-            },
-            {
-              "name": "base",
-              "type": "string",
-              "summary": "the commit the FAST level measures from (default: where HEAD forks from origin/dev, else origin/main); the full level ignores it"
-            },
-            {
-              "name": "verdict",
-              "type": "string",
-              "summary": "write the gate's verdict (starci/check-verdict: the sha, the forged records it found, the cached steps that did not verify) to this file; the nightly cache-verify.yml uploads it so the release check can trust the records of every step a red run did verify"
-            },
-            {
-              "name": "fresh",
-              "type": "boolean",
-              "summary": "ignore the harness check cache (.cache/check): run every step, rewrite the records, and report a committed record the run contradicts as HARNESS_CHECK_CACHE_FORGED (the nightly verify runs --level full --fresh)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
         "back-merge": {
           "summary": "bring main back into dev after a release train (the cli-follow commit and anything else dev lacks): a fast-forward when dev is behind, else a merge commit made in a temporary worktree, pushed to dev under the dev lock; dry until --execute",
           "flags": [
@@ -362,7 +114,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else slots.root; none configured: no lock)"
+              "summary": "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else lanes.root; none configured: no lock)"
             },
             {
               "name": "execute",
@@ -374,7 +126,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "promote": {
-          "summary": "the harness release train with no human step (promote.yml runs it after a green ci of dev): dev's green tip checked with starci check --release, its records committed as the release record and main fast-forwarded to it by release push's judgements; a main dev lacks is brought back into dev first; dry until --execute",
+          "summary": "the harness release train with no human step (promote.yml runs it after a green ci of dev): dev's green tip checked with starci check --release, its records committed as the release record and main fast-forwarded to it by the push gate's judgements; a main dev lacks is brought back into dev first; dry until --execute",
           "flags": [
             {
               "name": "remote",
@@ -397,20 +149,155 @@ export const CATALOG = {
         }
       }
     },
+    "check": {
+      "verbs": {
+        "loosening": {
+          "summary": "scan the tree as it stands for banned loosening markers (contexts/lane/data/loosening.yaml); red with file:line for each",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        },
+        "secrets": {
+          "summary": "scan the changed files (every file with --all) for secrets per contexts/lane/data/security.yaml; red with file:line and rule, never the value",
+          "flags": [
+            {
+              "name": "base",
+              "type": "string",
+              "summary": "compare against this ref (default the branch base: origin/main on main, else the fork point from main or origin/main)"
+            },
+            {
+              "name": "all",
+              "type": "boolean",
+              "summary": "scan every file of the tree"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
+        "shape": {
+          "summary": "place every file of the harness tree in its slot of contexts/hfs/harness-slot; red for an unplaced or forbidden file, a missing required slot, or a stale or expired exception",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        },
+        "pins": {
+          "summary": "judge the CLI's own @starci packages against contexts/package/stack/pins.yaml: every requirement of cli/package.json and every copy cli/package-lock.json resolves is at its pin; red names each CLI_PIN_SKEW with the package, where, the pin and the version found; pending (exit 0) when every skew pins a version of this repository that npm does not serve yet, which the commit's publication brings",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        },
+        "publish-shape": {
+          "summary": "judge the shape every publishable package ships in: no file:/link:/workspace: specifier in dependencies or peerDependencies (a link belongs in devDependencies beside a real range) and no requirement on a private sibling; red names each package",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        },
+        "esm-dist": {
+          "summary": "load every back-end @starci package from its built dist through jest and the jest-preset (an ESM-only package the preset does not compile, or an exports map whose require entry is ESM, is red); needs every package and @starci/jest-preset built",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        },
+        "heavy-sites": {
+          "summary": "audit the CLI's source: every spawn of a heavy command (an npm install or build, a command check, tsc, eslint, a test runner, a container) goes through the one door for heavy work, run(); red names each site that goes around it",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        },
+        "dna": {
+          "summary": "measure rendered UI (a built Storybook, a url with --routes, a static folder or html file) against the static DNA laws of the Grammar contract in both families, light and dark, at 1920 and 390 and, for a law that names `context.widths` (the phone laws), at 320, 360 and 390; red per law id with element path and measured vs wanted",
+          "flags": [
+            {
+              "name": "storybook",
+              "type": "string",
+              "summary": "a built Storybook folder: every story is opened"
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "summary": "the base url of a running app"
+            },
+            {
+              "name": "routes",
+              "type": "string",
+              "summary": "comma-separated routes under the url or folder (default /)"
+            },
+            {
+              "name": "stories",
+              "type": "string",
+              "summary": "only the Storybook stories whose id contains this text"
+            },
+            {
+              "name": "shard",
+              "type": "string",
+              "summary": "i/n: only every n-th Storybook story from the i-th, so a long run splits over several browsers (the --out reports of the shards add up)"
+            },
+            {
+              "name": "contract",
+              "type": "string",
+              "summary": "the contexts folder whose grammar/law/ is measured (default the harness's own)"
+            },
+            {
+              "name": "widths",
+              "type": "string",
+              "summary": "comma-separated widths in px (default 1920,390)"
+            },
+            {
+              "name": "browser",
+              "type": "string",
+              "summary": "the Chromium binary (default STARCI_BROWSER, else the installed Chrome, Edge or Chromium)"
+            },
+            {
+              "name": "timeout",
+              "type": "string",
+              "summary": "seconds a page may take to render its Grammar root (default 8)"
+            },
+            {
+              "name": "out",
+              "type": "string",
+              "summary": "a file to write the whole report to as json"
+            }
+          ],
+          "positional": [
+            {
+              "name": "target",
+              "required": false,
+              "variadic": false
+            }
+          ],
+          "json": "flag"
+        }
+      },
+      "self": {
+        "summary": "the harness's own check: --release (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; without it (the FAST level of a landing on dev) it installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
+        "flags": [
+          {
+            "name": "release",
+            "type": "boolean",
+            "summary": "the release check of the train: every package and the CLI, with lint, tests and CI's light gates"
+          },
+          {
+            "name": "base",
+            "type": "string",
+            "summary": "the commit the FAST level measures from (default: where HEAD forks from origin/dev, else origin/main); --release ignores it"
+          },
+          {
+            "name": "verdict",
+            "type": "string",
+            "summary": "write the gate's verdict (starci/check-verdict: the sha, the forged records it found, the cached steps that did not verify) to this file; the nightly cache-verify.yml uploads it so the release check can trust the records of every step a red run did verify"
+          },
+          {
+            "name": "fresh",
+            "type": "boolean",
+            "summary": "ignore the harness check cache (.cache/check): run every step, rewrite the records, and report a committed record the run contradicts as HARNESS_CHECK_CACHE_FORGED (the nightly verify runs --release --fresh)"
+          }
+        ],
+        "positional": [],
+        "json": "flag"
+      }
+    },
     "app": {
       "verbs": {
-        "info": {
-          "summary": "show what this app declares: back-end and front-end apps, canonical patterns and backing services",
-          "flags": [],
-          "positional": [],
-          "json": "flag"
-        },
-        "master-plan": {
-          "summary": "list each rule of the project's Master Plan (.starciwork/master-plan.yaml, PROJECT-MASTER-PLAN-3) with what holds it: enforced (its enforcedBy names only machines, each an hfs rule of the installed catalog with a built enforcer or a check preset of ops/checks.yaml), partial (a named machine holds a part and review the rest), planned (an hfs rule whose enforcers are all still owed), review (a reviewer only), unenforced (it names nothing) or unknown (a name that resolves to nothing, which exits 1); a malformed plan is refused MASTER_PLAN_INVALID and a project without one MASTER_PLAN_MISSING",
-          "flags": [],
-          "positional": [],
-          "json": "flag"
-        },
         "add": {
           "summary": "add one canonical back-end capability or front-end unit, service, spec or image and register its patterns",
           "flags": [],
@@ -424,7 +311,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "check": {
-          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh (--full no longer means fresh), then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); --level full|dev (default full) is the two-level gate: dev is the FAST level of a landing on dev (a lane push, a push of dev and lane gate): every static gate (the hfs rules without their heavy parts, the secret scan, format, db, the ui-audit list; packages/hfs/cache/gate-cost.mts), the deps check (local-registry pins allowed where hfs.json deps.devAllowsLocalRegistry is declared; --push-refs <the pre-push stdin> names the target, else dev), types with its package builds and codegen, the lane's own tests (the changed and related unit specs) and db; it prints one line naming the gates it skips, which run once at the main cut, and a tree it already judged green is not judged again (one pass per push); full is every gate, run by a push of main or a release tag, release cut, release push and app release; --gate selects, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and only decides whether the findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs, secrets and db, each `{ run: off, reason }`, contexts/project/lint.md PROJECT-LINT-4): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
+          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh, then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); --level full|dev (default full) is the two-level gate: dev is the FAST level of a landing on dev (a lane push, a push of dev and lane gate): every static gate (the hfs rules without their heavy parts, the secret scan, format, db, the ui-audit list; packages/hfs/cache/gate-cost.mts), the deps gate (local-registry pins allowed where hfs.json deps.devAllowsLocalRegistry is declared; --push-refs <the pre-push stdin> names the target, else dev), types with its package builds and codegen, the lane's own tests (the changed and related unit specs) and db; it prints one line naming the gates it skips, which run once at the main cut, and a tree it already judged green is not judged again (one pass per push); full is every gate, run by a push of main or a release tag, release promote and app release, and with --push-refs it runs the deps gate for that push first (always for main and a release tag); --gate selects, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and only decides whether the findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs, secrets and db, each `{ run: off, reason }`, contexts/lane/lint/gate-off.yaml): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
           "flags": [],
           "positional": [
             {
@@ -459,18 +346,6 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
-        "stacks": {
-          "summary": "migrate .starcistacks to <env>/<stack> units (migrate [--map old=<env>/<stack>] [--execute]): git mv, rewritten declaration, .sops.yaml and references, sealed files byte-identical; dry until --execute",
-          "flags": [],
-          "positional": [
-            {
-              "name": "args",
-              "required": false,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        },
         "coverage": {
           "summary": "merge the sharded unit coverage into one lcov report, or prove that report against the coverage tiers and the per-file floor",
           "flags": [],
@@ -495,6 +370,18 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
+        "draw": {
+          "summary": "<shot>: the one way a project draws a picture (contexts/media/brand/one-road.yaml): joins the art direction of .starcistacks/brand/ with shots/<shot>.yaml and prints the prompt; --execute hands it and the reference pictures to the Codex CLI of this machine, on the person's own Codex sign-in, writes the picture and its .prompt.yaml under statics/ as a draft (approvedBy null) and prints what must not be in it, to be looked for by eye; an approved picture is never drawn over, and --redraw replaces a draft",
+          "flags": [],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
         "data": {
           "summary": "status and verify the seed-backup copies of an environment and sync a snapshot into the same environment (dry until --execute, merge mode); refuses another environment's snapshot (DATA_SYNC_OTHER_ENVIRONMENT) and a non-empty target without a young backup (DATA_SYNC_TARGET_UNPROTECTED)",
           "flags": [],
@@ -503,6 +390,39 @@ export const CATALOG = {
               "name": "args",
               "required": false,
               "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "data-standard": {
+          "summary": "init a seed-standard copy repository (the folder, named <name>-seed-standard, or any folder with --name <name>-seed-standard): .gitattributes, an empty plain manifest.json, the commit hook .githooks/pre-commit (core.hooksPath set) and the CI workflow .github/workflows/seed-standard.yml, both running starci app check --staged (R400, R434); --adapter adds raw/README.md and an adapter/ (main.ts, a convert.ts stub, package.json pinning @starci/seed, tsconfig.json) whose output over raw/ the hook and CI compare byte for byte with the committed layout (HFS_DATA_ADAPTER_DRIFT); an existing file is kept unless --force",
+          "flags": [
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the standard's repository folder (default: the working directory)"
+            },
+            {
+              "name": "adapter",
+              "type": "boolean",
+              "summary": "add raw/ and an adapter/ that converts it into the standard layout"
+            },
+            {
+              "name": "force",
+              "type": "boolean",
+              "summary": "rewrite the managed files that exist"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "summary": "the repository's name, <name>-seed-standard, when the folder is named otherwise (a repository converted in place during its rename); validated instead of the folder"
+            }
+          ],
+          "positional": [
+            {
+              "name": "action",
+              "required": true,
+              "variadic": false
             }
           ],
           "json": "flag"
@@ -573,7 +493,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder (default: STARCI_LANES_DIR, else slots.root)"
+              "summary": "the lanes folder (default: STARCI_LANES_DIR, else lanes.root)"
             },
             {
               "name": "sha",
@@ -602,7 +522,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "alerts": {
-          "summary": "`alerts setup --env <env> --owner @username`: declare the environment's own alert bot (monitoring.alerts.telegram: member and the owner's plain Telegram username), seal its token at a masked prompt when the member lacks it, and name the bot to Start: the server's monitor bot learns the owner's chat from that message; `alerts discover-chat --env <env>` (legacy) seals ALERTS_TELEGRAM_CHAT_ID instead; never the harness bot",
+          "summary": "declare an environment's own alert bot (monitoring.alerts.telegram: member and the owner's plain Telegram username), seal its token at a masked prompt when the member lacks it, and name the bot to Start: the server's monitor bot learns the owner's chat from that message; never the harness bot",
           "flags": [
             {
               "name": "env",
@@ -613,35 +533,24 @@ export const CATALOG = {
             {
               "name": "owner",
               "type": "string",
-              "summary": "setup: the owner's Telegram username (@name); kept from the config when omitted"
+              "summary": "the owner's Telegram username (@name); kept from the config when omitted"
             },
             {
               "name": "member",
               "type": "string",
-              "summary": "setup: the sealed member of the token (default: the declared one, else alerts)"
+              "summary": "the sealed member of the token (default: the declared one, else alerts)"
             },
             {
               "name": "token",
               "type": "boolean",
-              "summary": "setup: ask and seal the token again even when the member holds one"
-            },
-            {
-              "name": "chat",
-              "type": "string",
-              "summary": "discover-chat: the chat id to seal when several chats wrote to the bot"
+              "summary": "ask and seal the token again even when the member holds one"
             }
           ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            }
-          ],
+          "positional": [],
           "json": "flag"
         },
         "secret": {
-          "summary": "initialize, seal, edit, materialize, verify, migrate, split and audit app secrets: one <member>.enc.yaml per provider or owner group, set prompts masked and seals several keys in one write, recipients manages .sops.yaml, server-key makes the deploy server's identity on the server and seals the environment to it",
+          "summary": "initialize, seal, edit, materialize, verify, split and audit app secrets: one <member>.enc.yaml per provider or owner group, set prompts masked and seals several keys in one write, recipients manages .sops.yaml, server-key makes the deploy server's identity on the server and seals the environment to it",
           "flags": [],
           "positional": [
             {
@@ -675,9 +584,37 @@ export const CATALOG = {
             }
           ],
           "json": "flag"
+        }
+      }
+    },
+    "test": {
+      "verbs": {
+        "ui-audit": {
+          "summary": "prepare the next UI audit round of a gallery screen (contexts/media/screen-record/run.yaml): record the shot sha256 of 1440.png and 390.png, write the next round as ten open lenses into gallery/pages/<area>/<screen>/screen.yaml and print the brief (shots at full size, the ten lenses, the laws) that an auditor agent other than the builder reads and fills; --builder and --auditor name the agents, --out writes the brief to a file",
+          "flags": [],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
         },
-        "sync": {
-          "summary": "compare every managed app file and the Sonar block with their canonical template (exit 1 on drift); --execute writes them; a check kept outside ext/checks/ is named with the ext/manifest.json checks declaration to add, never moved",
+        "ui-audit-close": {
+          "summary": "close a gallery screen's UI audit cycle into its screen.yaml `considered` (the reason, the rounds and their dates, the last verdict of each lens, builder and auditor; the rounds stay in git history) and start an empty audit, so the next `starci test ui-audit` prepares round 1 of a new cycle; the lawful way back to a screen after its round 4 (audit rounds are evidence, never a gate)",
+          "flags": [],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "ui-review": {
+          "summary": "prepare the next review round of a block, page, layout or overlay (contexts/media/shape/review-commands.yaml): record the sha256 of each of its pictures in its gallery/shapes/<kind>s/<Name>/shape.yaml and print the brief (the pictures, what to ask of its kind, what the round before found) that a reviewer who did not build it reads, writing one finding per defect; --builder and --reviewer name the models, --out writes the brief to a file, and --all prepares every record that has no settled review, one brief each in the --out folder",
           "flags": [],
           "positional": [
             {
@@ -700,173 +637,8 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
-        "look": {
-          "summary": "look at the running dev stack with real data (PROJECT-GALLERY-7 step 2b): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome under a shoot slot, write PNGs and index.json (route, width, time, dev sha) into .starciwork/evidence/look/ or --out; never starts a server",
-          "flags": [
-            {
-              "name": "app",
-              "type": "string",
-              "summary": "the app: its hfs.json project or folder name, or its folder (default: the app around the working folder)"
-            },
-            {
-              "name": "env",
-              "type": "string",
-              "summary": "the unit (<env>/<stack>) of gallery/look.json to look at; a bare environment holding one stack names it (default dev)"
-            },
-            {
-              "name": "paths",
-              "type": "list",
-              "summary": "the routes the change reaches, comma-separated or repeated (/chat,/leads); prefixed by the workspace route when a workspace is chosen",
-              "required": true
-            },
-            {
-              "name": "workspace",
-              "type": "string",
-              "summary": "the workspace id (default: the declared demo workspace; none: paths are taken as typed)"
-            },
-            {
-              "name": "widths",
-              "type": "list",
-              "summary": "viewport widths, comma-separated (default 1440,390)"
-            },
-            {
-              "name": "out",
-              "type": "string",
-              "summary": "the folder for the PNGs and index.json (default: <app>/.starciwork/evidence/look/<stamp>-<env>-<stack>)"
-            },
-            {
-              "name": "settle",
-              "type": "string",
-              "summary": "milliseconds to wait after the page settles, before the shot (default 1500)"
-            },
-            {
-              "name": "lane",
-              "type": "string",
-              "summary": "the lane that holds the shoot slot (default: STARCI_LANE, else the branch lane/<lane>)"
-            },
-            {
-              "name": "wait",
-              "type": "string",
-              "summary": "seconds to wait for a shoot slot before SLOT_BUSY (default: until one frees)"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        }
-      }
-    },
-    "audit": {
-      "verbs": {
-        "run": {
-          "summary": "prepare the next UI audit round of a gallery screen (PROJECT-GALLERY-8): record the shot sha256 of 1440.png and 390.png, write the next round as ten open lenses into gallery/pages/<area>/<screen>/screen.yaml and print the brief (shots at full size, the ten lenses, the laws) that an auditor agent other than the builder reads and fills; --builder and --auditor name the agents, --out writes the brief to a file",
-          "flags": [],
-          "positional": [
-            {
-              "name": "args",
-              "required": false,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        },
-        "cycle": {
-          "summary": "close a gallery screen's UI audit cycle into its screen.yaml `considered` (the reason, the rounds and their dates, the last verdict of each lens, builder and auditor; the rounds stay in git history) and start an empty audit, so the next `starci audit run` prepares round 1 of a new cycle; the lawful way back to a screen after its round 4 (audit rounds are evidence, never a gate)",
-          "flags": [],
-          "positional": [
-            {
-              "name": "args",
-              "required": false,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        },
-        "status": {
-          "summary": "list the gallery screens whose UI audit is pending, open, stale or past its round 4, with the count of audited and not yet audited screens (--json for machines); evidence for the builder, never a gate",
-          "flags": [],
-          "positional": [
-            {
-              "name": "args",
-              "required": false,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
-    "data": {
-      "verbs": {
-        "standard": {
-          "summary": "init a seed-standard copy repository (the folder, named <name>-seed-standard, or any folder with --name <name>-seed-standard): .gitattributes, an empty plain manifest.json, the commit hook .githooks/pre-commit (core.hooksPath set) and the CI workflow .github/workflows/seed-standard.yml, both running starci app check --staged (R400, R434); --adapter adds raw/README.md and an adapter/ (main.ts, a convert.ts stub, package.json pinning @starci/seed, tsconfig.json) whose output over raw/ the hook and CI compare byte for byte with the committed layout (HFS_DATA_ADAPTER_DRIFT); an existing file is kept unless --force",
-          "flags": [
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the standard's repository folder (default: the working directory)"
-            },
-            {
-              "name": "adapter",
-              "type": "boolean",
-              "summary": "add raw/ and an adapter/ that converts it into the standard layout"
-            },
-            {
-              "name": "force",
-              "type": "boolean",
-              "summary": "rewrite the managed files that exist"
-            },
-            {
-              "name": "name",
-              "type": "string",
-              "summary": "the repository's name, <name>-seed-standard, when the folder is named otherwise (a repository converted in place during its rename); validated instead of the folder"
-            }
-          ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
-    "worktree": {
-      "verbs": {
-        "gc": {
-          "summary": "collect landed package and retired project worktrees or exclusively selected --path checkouts; preserve Git work and refs, quarantine proven project remnants whole, and block selected live, primary, caller or foreign folders (dry until --execute)",
-          "flags": [
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "remove what is due (default: a dry run that judges every harness worktree and changes nothing)"
-            },
-            {
-              "name": "now",
-              "type": "boolean",
-              "summary": "retry a folder left busy now instead of after its backoff, and take a folder git no longer lists however recently it changed"
-            },
-            {
-              "name": "path",
-              "type": "list",
-              "summary": "exclusively select reviewed linked worktrees or canonical direct-child remnants of this project's state worktrees (repeatable); preserve Git work or quarantine all remnant bytes, blocking live holders"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        }
-      }
-    },
-    "uat": {
-      "verbs": {
-        "run": {
-          "summary": "run a Playwright ESM script in the pinned Playwright image (ops/uat.yaml), after giving the checkout what a wave gives the checkout it judges, its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, its evidence folder at /evidence; exit 0 is green. The harness keeps a receipt of the run (script digest, image, container, exit, times, every evidence file by digest in its store), the only source a uat-flow check reads observations from, and the pages the walk opened; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED, an environment failure",
+        "uat": {
+          "summary": "run a Playwright ESM script in the pinned Playwright image (contexts/lane/data/uat.yaml), after giving the checkout what a wave gives the checkout it judges, its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, its evidence folder at /evidence; exit 0 is green. The harness keeps a receipt of the run (script digest, image, container, exit, times, every evidence file by digest in its store), the only source a uat-flow check reads observations from, and the pages the walk opened; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED, an environment failure",
           "flags": [
             {
               "name": "forward",
@@ -881,7 +653,7 @@ export const CATALOG = {
             {
               "name": "timeout",
               "type": "string",
-              "summary": "seconds to the deadline of the run; the container is killed and removed at it (default ops/uat.yaml timeoutMs)"
+              "summary": "seconds to the deadline of the run; the container is killed and removed at it (default contexts/lane/data/uat.yaml timeoutMs)"
             },
             {
               "name": "image",
@@ -907,11 +679,7 @@ export const CATALOG = {
             }
           ],
           "json": "flag"
-        }
-      }
-    },
-    "test": {
-      "verbs": {
+        },
         "live": {
           "summary": "run a live-provider suite (useSandbox specs) the way the harness verifies it: the declared keys come from the app's custody into that one run's environment, never shown; its output is scrubbed; red when the suite fails",
           "flags": [
@@ -973,107 +741,624 @@ export const CATALOG = {
           ],
           "positional": [],
           "json": "flag"
+        },
+        "contract": {
+          "summary": "typecheck tests and run the contract Jest project on request, including configured provider sandboxes, without the world result cache",
+          "flags": [
+            {
+              "name": "spec",
+              "type": "list",
+              "summary": "select a contract spec by a literal path or a part of it (repeatable)"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
+        "look": {
+          "summary": "look at the running dev stack with real data (contexts/media/ui-change/look-on-dev.yaml): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
+          "flags": [
+            {
+              "name": "app",
+              "type": "string",
+              "summary": "the app: its hfs.json project or folder name, or its folder (default: the app around the working folder)"
+            },
+            {
+              "name": "env",
+              "type": "string",
+              "summary": "the unit (<env>/<stack>) of gallery/look.json to look at; a bare environment holding one stack names it (default dev)"
+            },
+            {
+              "name": "paths",
+              "type": "list",
+              "summary": "the routes the change reaches, comma-separated or repeated (/chat,/leads); prefixed by the workspace route when a workspace is chosen",
+              "required": true
+            },
+            {
+              "name": "workspace",
+              "type": "string",
+              "summary": "the workspace id (default: the declared demo workspace; none: paths are taken as typed)"
+            },
+            {
+              "name": "widths",
+              "type": "list",
+              "summary": "viewport widths, comma-separated (default 1440,390)"
+            },
+            {
+              "name": "out",
+              "type": "string",
+              "summary": "the folder for the PNGs and index.json (default: <app>/reports/look/<stamp>-<env>-<stack>)"
+            },
+            {
+              "name": "settle",
+              "type": "string",
+              "summary": "milliseconds to wait after the page settles, before the shot (default 1500)"
+            },
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the lanes folder, where the run is recorded for starci lane reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
+        "shoot": {
+          "summary": "shoot the gallery against the app's one running web server, the shared dev stack's: wait for --ready-url, refuse when nothing listens on --port (a lane never starts its own web or api server), run the app's capture command ({port}, {url} filled in) or @starci/gallery/shooter-cli when gallery/shoot.json exists; a shoot whose caller died is stopped by the reaper",
+          "flags": [
+            {
+              "name": "screens",
+              "type": "string",
+              "summary": "comma-separated screen ids or areas forwarded to @starci/gallery/shooter-cli (--screens)"
+            },
+            {
+              "name": "shapes",
+              "type": "string",
+              "summary": "shoot the shapes of gallery/shapes in place of the screens: all, or a comma list of <kind>s, <kind>s/<Name>, <kind>s/<Name>/<shape>"
+            },
+            {
+              "name": "skeletons",
+              "type": "boolean",
+              "summary": "with --shapes: shoot their skeletons in their place, to check them"
+            },
+            {
+              "name": "member",
+              "type": "string",
+              "summary": "seeded member seat forwarded to @starci/gallery/shooter-cli (--member)"
+            },
+            {
+              "name": "widths",
+              "type": "string",
+              "summary": "comma-separated widths forwarded to @starci/gallery/shooter-cli (--widths)"
+            },
+            {
+              "name": "local-web",
+              "type": "string",
+              "summary": "local web origin forwarded to @starci/gallery/shooter-cli (--local-web)"
+            },
+            {
+              "name": "out",
+              "type": "string",
+              "summary": "JSON report file path forwarded to @starci/gallery/shooter-cli (--json)"
+            },
+            {
+              "name": "port",
+              "type": "string",
+              "summary": "the port the shared dev stack's web server listens on ({port}; {url} is http://localhost:<port>)"
+            },
+            {
+              "name": "ready-url",
+              "type": "string",
+              "summary": "a URL that must answer 200 before anything is shot (the api the screens read)"
+            },
+            {
+              "name": "timeout",
+              "type": "string",
+              "summary": "seconds --ready-url has to answer (default 180)"
+            },
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the lanes folder, where the run is recorded for starci lane reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)"
+            }
+          ],
+          "positional": [
+            {
+              "name": "command",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        }
+      }
+    },
+    "lane": {
+      "verbs": {
+        "gc": {
+          "summary": "collect retired project worktrees or exclusively selected --path checkouts; preserve Git work and refs, quarantine proven project remnants whole, and block selected live, primary, caller or foreign folders (dry until --execute)",
+          "flags": [
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "remove what is due (default: a dry run that judges every harness worktree and changes nothing)"
+            },
+            {
+              "name": "now",
+              "type": "boolean",
+              "summary": "retry a folder left busy now instead of after its backoff, and take a folder git no longer lists however recently it changed"
+            },
+            {
+              "name": "path",
+              "type": "list",
+              "summary": "exclusively select reviewed linked worktrees or canonical direct-child remnants of this project's state worktrees (repeatable); preserve Git work or quarantine all remnant bytes, blocking live holders"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
+        "hooks": {
+          "summary": "write the generated hooks folder (core.hooksPath, husky's .husky/_) this worktree lacks, so git runs the repository's hooks here again; run it right after git worktree add; refused WORKTREE_HOOKS_MISSING when it cannot be written",
+          "flags": [
+            {
+              "name": "cwd",
+              "type": "string",
+              "summary": "a folder of the worktree (default: the current directory)"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
+        "ci-watch": {
+          "summary": "follow the GitHub CI runs of a dev commit a landing pushed (gh run list --commit) until they settle or ciWatch.minutes (45) passes, then write the verdict (green, red, superseded, pending, none, unreadable) into <lanes>/_land-status/_dev-ci/<sha>.json and the ci of each landed lane's status; a red one is printed loudly and sent to ciWatch.notifySession of the local settings (claude -p --resume) when set; a green one of an app starts its automatic release (starci app auto-release: dev's untagged version released through app check --release --execute and app release push --execute). Never reverts or blocks dev. lane gate --land starts it detached after each landing",
+          "flags": [
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the lanes folder (default: STARCI_LANES_DIR)"
+            },
+            {
+              "name": "lanes",
+              "type": "string",
+              "summary": "the lanes the commit landed, comma-separated (their status files get the verdict)"
+            },
+            {
+              "name": "minutes",
+              "type": "string",
+              "summary": "the time limit in minutes (default ciWatch.minutes)"
+            }
+          ],
+          "positional": [
+            {
+              "name": "sha",
+              "required": false,
+              "variadic": false
+            }
+          ],
+          "json": "flag"
+        },
+        "pull": {
+          "summary": "fast-forward the app's dev checkout to origin/dev, npm ci, install each --local harness package from the local registry, run the app's codegen and build:modules (its workspace packages), bring the stack up (app stack up: the migrate step, compose up --build) when new migrations or files a compose-built image is made from (statics/) arrived, then rebuild and restart only the changed api/web of the running dev stack; a plain sync drops any local overlay (dry until --execute)",
+          "flags": [
+            {
+              "name": "local",
+              "type": "list",
+              "summary": "a harness package to install from the local registry after the install (grammar, @starci/hfs@6.18.0-local.1; repeat); without it the sync uses this machine's devSync.local, and with that empty every @starci package comes from npm"
+            },
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the app's dev checkout (default: the current one)"
+            },
+            {
+              "name": "env",
+              "type": "string",
+              "summary": "the dev unit of the running stack, <env>/<stack> or the bare dev when it holds one stack (default: the local settings' devSync.env, dev)"
+            },
+            {
+              "name": "no-restart",
+              "type": "boolean",
+              "summary": "move the checkout and install, but leave the running stack as it is"
+            },
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "move, install and restart for real (default: a dry run that fetches and prints the plan)"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
+        "pull-runner": {
+          "summary": "the debounced lane pull of an app's dev checkout: --request marks the checkout as wanting a sync and starts its one runner detached (lane gate --land does this after a landing); the runner waits devSync.debounceSeconds (120 s) with no newer landing, stops the checkout's stray dev servers, syncs once to the newest origin/dev (lane pull --execute: the new tree built first, the api and web swapped last) and writes its status, a failure with its reason; --status prints it",
+          "flags": [
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the app's dev checkout (default: the current one)"
+            },
+            {
+              "name": "request",
+              "type": "boolean",
+              "summary": "mark the checkout as wanting a sync and start its runner detached when none runs"
+            },
+            {
+              "name": "status",
+              "type": "boolean",
+              "summary": "print the runner's last status and the pending mark; changes nothing"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
+        "promote": {
+          "summary": "move dev to the integration branch the repository's lanes land into (landInto of the local settings, or --from), only when the owner asks: under the dev lock fast-forward dev to origin/<from>, or one merge commit when dev holds commits the branch lacks (never forced; a conflict refuses LANE_PROMOTE_CONFLICT and pushes nothing), push dev (an app's through app push from a worktree at the pushed commit, so its pre-push hook judges that tree), then mark the lane pull once (the harness publishes its dev line instead); dry until --execute, printing the lanes (Landed-lane trailers) that would arrive on dev",
+          "flags": [
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "a checkout of the app (default: the current folder)"
+            },
+            {
+              "name": "from",
+              "type": "string",
+              "summary": "the integration branch (default: devSync.repos.<repo>.landInto of the local settings)"
+            },
+            {
+              "name": "lanes",
+              "type": "string",
+              "summary": "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else lanes.root)"
+            },
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "push dev (default: report what would arrive on dev only)"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
+        "gate": {
+          "summary": "the local gate of a lane before it lands: merge origin/dev, npm ci when the merge changed a manifest or lockfile, codegen, then the app's own app check --env prod --level dev (the fast level of a landing on dev: every static gate, hfs rules, secrets, format, db, then deps, types and the lane's own tests; the heavy gates run once at the main cut), or --push app push (its pre-push hook runs the fast level once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced lane pull); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no lane pull and no harness dev publish (starci lane promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree)",
+          "flags": [
+            {
+              "name": "ref",
+              "type": "string",
+              "summary": "the ref merged before the gate (default: origin/<the land branch>, origin/dev unless the repository lands into an integration branch)"
+            },
+            {
+              "name": "into",
+              "type": "string",
+              "summary": "the branch to merge and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev): an integration branch (dev2) lands under its own lock, marks no lane pull and publishes no harness dev line; dev takes it with starci lane promote"
+            },
+            {
+              "name": "skip-merge",
+              "type": "boolean",
+              "summary": "gate the tree as it is, merging nothing"
+            },
+            {
+              "name": "install",
+              "type": "boolean",
+              "summary": "run npm ci whatever the merge changed"
+            },
+            {
+              "name": "push",
+              "type": "boolean",
+              "summary": "instead of the check, app push origin HEAD:<branch>: it runs the check, commits the cache records and pushes once"
+            },
+            {
+              "name": "land",
+              "type": "boolean",
+              "summary": "after a green push, land the lane on dev now: under the dev lock merge the newest origin/dev, re-check (the app's app check --gate types, the harness CLI's typecheck) only when dev moved since the gate, squash into ONE commit on dev and push it (never forced); a conflict refuses LANE_LAND_CONFLICT with its files; then the harness publishes its dev line and the dev checkout is marked for its debounced sync; with an integration branch (--into, landInto) all of it happens on that branch, and neither the dev publish nor the lane pull follows"
+            },
+            {
+              "name": "keep",
+              "type": "boolean",
+              "summary": "with --land: keep the lane's worktree after the landing (default: once dev is pushed it is removed to save disk, the branch kept, local and remote; a worktree in use, with uncommitted non-cache work, or still busy after retries is kept and the one line says why)"
+            },
+            {
+              "name": "wait",
+              "type": "string",
+              "summary": "seconds to wait for a lock another process holds before LOCK_BUSY (default: until it is free)"
+            },
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml)"
+            },
+            {
+              "name": "profile",
+              "type": "string",
+              "summary": "app or harness (default: harness in the harness checkout, else app): the harness gates with starci check and pushes with git push"
+            }
+          ],
+          "positional": [
+            {
+              "name": "lane",
+              "required": false,
+              "variadic": false
+            }
+          ],
+          "json": "flag"
+        },
+        "batch": {
+          "summary": "batch landing, a merge queue (off unless devSync.laneBatch.enabled of the local settings is true; refused LANE_BATCH_OFF otherwise): take the lanes of this repository in the lanes folder that passed their own gate (pushed at HEAD by lane gate --push, clean, not landed; --ungated also takes committed lanes that did not pass their own gate; --lanes narrows them), at most laneBatch.maxLanes, oldest first; merge them into a branch <prefix>batch-<n> from origin/<land branch> with git merge --no-ff (one revertible merge commit per lane; a lane that does not merge is left out and reported); give each published package it changes ONE version step above the land branch's (pins a lane raised kept equal, changelog sections folded into one); run lane gate on the batch branch once, the same gate at the same level; green lands it as it is (fast-forward under the dev lock, with the dev publish, lane pull, CI watch and lane cleanup of a lane landing); red halves the batch, each half on its own branch and gate beside the others until the failing lanes are isolated: they are reported and not landed, the rest land; lane gate itself is unchanged",
+          "flags": [
+            {
+              "name": "lanes",
+              "type": "string",
+              "summary": "only these lanes, comma-separated (default: every ready lane of the lanes folder, up to laneBatch.maxLanes)"
+            },
+            {
+              "name": "ungated",
+              "type": "boolean",
+              "summary": "also take committed, clean, unlanded lanes that did not pass their own lane gate --push (the batch gate is their gate; a red one is isolated by halving and not landed)"
+            },
+            {
+              "name": "push",
+              "type": "boolean",
+              "summary": "push each batch branch whose gate is green (lane gate --push on it); without it the batch is gated and nothing is pushed"
+            },
+            {
+              "name": "land",
+              "type": "boolean",
+              "summary": "after a green pushed gate, land each green group on the land branch, under the dev lock, its merge commits kept"
+            },
+            {
+              "name": "keep",
+              "type": "boolean",
+              "summary": "with --land: keep each landed lane's worktree (default: removed as lane gate --land removes it)"
+            },
+            {
+              "name": "into",
+              "type": "string",
+              "summary": "the branch to merge from and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev)"
+            },
+            {
+              "name": "prefix",
+              "type": "string",
+              "summary": "the prefix of the batch branch (default: the <word>- every chosen lane's name starts with, e.g. h-, else none)"
+            },
+            {
+              "name": "wait",
+              "type": "string",
+              "summary": "seconds each gate waits for a lock another process holds before LOCK_BUSY (default: until it is free)"
+            },
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml)"
+            },
+            {
+              "name": "profile",
+              "type": "string",
+              "summary": "app or harness (default: harness in the harness checkout, else app)"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
+        "hotfix": {
+          "summary": "the coordinator's hotfix (contexts/lane/hotfix/make.yaml): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most contexts/lane/data/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a lane pull of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through lane pull (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), waits for --health-url to answer 200, and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs starci npm publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
+          "flags": [
+            {
+              "name": "message",
+              "type": "string",
+              "summary": "what the hotfix fixes: the subject of its commit",
+              "required": true
+            },
+            {
+              "name": "health-url",
+              "type": "string",
+              "summary": "after the restart, wait until this url answers 200 (contexts/lane/data/hotfix.yaml healthWaitSeconds); without it the restart's own health wait stands"
+            },
+            {
+              "name": "dry-run",
+              "type": "boolean",
+              "summary": "print the size, the limits and the restart plan; take no lock, commit nothing"
+            },
+            {
+              "name": "only",
+              "type": "list",
+              "summary": "a path of the hotfix (repeat it; a folder ends with a slash). A new file is landed only when named here, tracked changes outside the list stop the hotfix (HOTFIX_FOREIGN), and the harness checkout, which holds other work, requires it"
+            },
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml)"
+            },
+            {
+              "name": "profile",
+              "type": "string",
+              "summary": "app or harness (default: harness in the harness checkout, else app)"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
+        "lock": {
+          "summary": "hold a named lock of this host while one command runs (stack: the one shared dev stack): it is let go when the command ends, fails or dies; while another process holds it this waits, and says who does with the id starci lane kill takes",
+          "flags": [
+            {
+              "name": "lane",
+              "type": "string",
+              "summary": "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)"
+            },
+            {
+              "name": "wait",
+              "type": "string",
+              "summary": "seconds to wait for the lock before LOCK_BUSY (default: until it is free)"
+            },
+            {
+              "name": "out",
+              "type": "string",
+              "summary": "also write the command's whole output to this file"
+            },
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the lanes folder, where the run is recorded for starci lane reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)"
+            }
+          ],
+          "positional": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false
+            },
+            {
+              "name": "command",
+              "required": true,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "kill": {
+          "summary": "the last resort: end the process tree of one row, a heavy command (the command itself, else the process that waits for it) or the holder of a lock, and drop the row, logged in slot_events; the id is the one a waiting command names; refuses a pid that now runs another process (LANE_KILL_REUSED) or whose start cannot be matched (LANE_KILL_UNPROVEN); a row whose process is gone is only dropped; dry until --execute",
+          "flags": [
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "kill and drop; without it, print what would be killed"
+            }
+          ],
+          "positional": [
+            {
+              "name": "id",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "json": "flag"
+        },
+        "remove": {
+          "summary": "remove a lane worktree safely, the only sanctioned way: refuse a main or unregistered checkout or tracked changes, hold a removal lock the install paths respect, unlink every junction and symlink as a link (never its target), check none remains, then git worktree remove and prune; the branch is kept (dry until --execute)",
+          "flags": [
+            {
+              "name": "keep-branch",
+              "type": "boolean",
+              "summary": "keep the lane's branch (the default and the only mode: the branch is never deleted)"
+            },
+            {
+              "name": "discard",
+              "type": "boolean",
+              "summary": "remove although tracked changes stand, throwing them away"
+            },
+            {
+              "name": "lane",
+              "type": "string",
+              "summary": "the lane named in the removal lock (default: STARCI_LANE, else the worktree's lane/<lane> branch)"
+            },
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the lanes folder, where a land cleanup leaves its marker (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)"
+            },
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "remove the worktree (default: a dry run that prints the plan and changes nothing)"
+            }
+          ],
+          "positional": [
+            {
+              "name": "worktree",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "json": "flag"
+        },
+        "prune-installs": {
+          "summary": "delete the reinstallable folders (janitor.dirs of .config/lanes.yaml: node_modules, .next, dist, .turbo, and safe-install trash) of every lane worktree of the lanes folder idle at least --idle-hours that nothing holds (no removal lock, no live lock of its lane, no git operation, no process working inside it); links are unlinked first, never deleted through; the worktree, its branch and every tracked file stay; then the Docker sweep of janitor.docker: build cache unused for buildCacheHours (72), dangling images, and unused anonymous volumes (64-hex name, attached to no container) removed batch (50) per docker call, each removal logged in <lanes>/_docker-janitor.log, never a named volume, a container or a tagged image (dry run until --execute, printing what and how many MB)",
+          "flags": [
+            {
+              "name": "idle-hours",
+              "type": "string",
+              "summary": "take a worktree only when it has not moved for this many hours (default: janitor.idleHours of .config/lanes.yaml)"
+            },
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)"
+            },
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "delete (default: a dry run that measures and prints, changing nothing)"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
+        "reap": {
+          "summary": "stop the harness-started runs (lane locks, lane gates, installs, gallery shoots and looks, app checks; recorded in <lanes>/_runs/ with their launchers) whose launcher has been gone longer than reap.graceMinutes of .config/lanes.yaml: the run's whole process tree goes and each stop is logged in <lanes>/_reap.log; a process the harness did not record is never touched (dry run until --execute; an --execute also stamps when an orphan was first seen; --temp also reaps stale scratch entries in the OS temp folder)",
+          "flags": [
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)"
+            },
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "stop the orphans past their grace (default: a dry run that says what it would stop)"
+            },
+            {
+              "name": "temp",
+              "type": "boolean",
+              "summary": "also reap stale harness/test scratch entries in the OS temp folder older than --temp-minutes (links/junctions unlinked first, never traversed)"
+            },
+            {
+              "name": "temp-minutes",
+              "type": "string",
+              "summary": "minimum age in minutes for --temp (default 60)"
+            },
+            {
+              "name": "temp-dir",
+              "type": "string",
+              "summary": "override the temp directory for --temp (default: os.tmpdir())"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
         }
       }
     },
     "contexts": {
       "verbs": {
         "anatomy": {
-          "summary": "judge the project anatomy (slot tree per side) rendered from hfs/slots.yaml, its per-side slices, the contexts index and the section indexes against the files (drift exits 1); --execute regenerates them, --slice prints one slice",
+          "summary": "judge contexts/, flows/ and hooks/: each truth asks one question and answers it once, a flow or a hook leads only to folders, commands and flags that are there, every name of a truth leads to one, contexts/index/ is as generated (drift or a gap exits 1); --execute writes it",
           "flags": [
             {
               "name": "execute",
               "type": "boolean",
-              "summary": "rewrite anatomy.md's generated block, the slices, the contexts index and the section indexes (default: a dry run that exits 1 when one differs from the generator, or a slot rule code or a rule leaves a gap)"
+              "summary": "write contexts/index/ (default: a dry run that exits 1 when one differs from the generator or the gate finds a gap)"
             },
             {
-              "name": "slice",
-              "type": "boolean",
-              "summary": "print the slice of one side (the app root plus that side), as a task reads it"
-            },
-            {
-              "name": "side",
+              "name": "only",
               "type": "string",
-              "summary": "the side of --slice: be or fe"
+              "summary": "judge one folder of contexts/ (code/be/error), or flows, or hooks: its gaps alone, no generated file"
             }
           ],
           "positional": [],
           "json": "flag"
         },
         "anchor": {
-          "summary": "resolve an anchor id (tabs.choose, R12, DNA-..., <file>#<heading slug>) to its text and file; with no id, judge the anchors (exit 1 on a duplicate or dangling one)",
+          "summary": "judge the ids and links of contexts/, infra/, the skills and the harness documents: exit 1 when an id names two places or a link names none",
           "flags": [
             {
               "name": "cwd",
               "type": "string",
-              "summary": "the tree to read instead of the harness's own (contexts/, ops/, policy/, skills/starci, docs)"
+              "summary": "the tree to judge instead of the harness's own (contexts/, infra/, skills/, docs)"
             }
           ],
-          "positional": [
-            {
-              "name": "id",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "search": {
-          "summary": "look up contexts, op files, policy and harness docs for a question, anchor first (BM25 fused with local embeddings); with no question, judge the index (stale exits 1; --execute rebuilds it); --eval fails under the recall floor",
-          "flags": [
-            {
-              "name": "scope",
-              "type": "string",
-              "summary": "comma-separated scopes to search: ui, grammars, vendor, code, hfs, stack, project, harness"
-            },
-            {
-              "name": "also",
-              "type": "list",
-              "summary": "another phrasing of the question (repeat: the action, the artifact or rule id): each is ranked and all are fused, each hit counting the phrasings that found it"
-            },
-            {
-              "name": "limit",
-              "type": "string",
-              "summary": "how many hits to print (default 5)"
-            },
-            {
-              "name": "lexical",
-              "type": "boolean",
-              "summary": "rank by BM25 only, even when the index carries vectors"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "with no question: rebuild the index from the harness's own tree, as the build does"
-            },
-            {
-              "name": "cwd",
-              "type": "string",
-              "summary": "with no question: the tree to compare the built index with instead of the harness's own"
-            },
-            {
-              "name": "eval",
-              "type": "boolean",
-              "summary": "measure recall@5 and MRR of each ranking on the search eval set; exit 1 under its floor"
-            },
-            {
-              "name": "file",
-              "type": "string",
-              "summary": "with --eval: an eval file other than the one beside the verb's source"
-            }
-          ],
-          "positional": [
-            {
-              "name": "question",
-              "required": false,
-              "variadic": false
-            }
-          ],
+          "positional": [],
           "json": "flag"
         }
       }
     },
-    "connect": {
+    "host": {
       "verbs": {
         "telegram": {
           "summary": "Telegram release alerts: discover-chat connects a private chat, status reports the connection, notify sends pending alerts and bridge runs the service",
@@ -1102,135 +1387,14 @@ export const CATALOG = {
             }
           ],
           "json": "flag"
-        }
-      }
-    },
-    "host": {
-      "verbs": {
-        "status": {
-          "summary": "with one argument naming a host file (.starcistacks/hosts/<host>.yaml of --dir, or --file): each platform and addon up or down with its CPU and memory against its limits, and each domain's HTTPS status; otherwise report each host service of ops/host.yaml (up, down, not installed) with its evidence, and the StarCi tasks the harness does not own; with --host <name>, the services that machine's roles turn on, their gaps and the model endpoints",
-          "flags": [
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the app checkout whose .starcistacks/hosts/<host>.yaml declares the machine (default: the current folder)"
-            },
-            {
-              "name": "file",
-              "type": "string",
-              "summary": "read this host file instead of <dir>/.starcistacks/hosts/<host>.yaml (an untracked copy, a fixture)"
-            },
-            {
-              "name": "stack",
-              "type": "string",
-              "summary": "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)"
-            },
-            {
-              "name": "host",
-              "type": "string",
-              "summary": "a machine of settings.yaml: report each service its roles turn on (running, adopted, partial, missing, unsupported, unbuilt), its image drift and config drift (the files its deployer would write now against the server's, read-only) as findings, the gaps, and the endpoints of every served model in router order (`--json` data.endpoints, what the apps' ai-router reads)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "ids",
-              "required": false,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        },
-        "plan": {
-          "summary": "diff a host file (.starcistacks/hosts/<host>.yaml: platforms docker|k3s|libvirt, addons each on ONE platform) against the real machine over its ssh login, read-only: one line per platform, addon and the generated edge, = no change, + add, ~ change, > move, ! blocked (needs a hand the CLI has not got), with the steps apply would run; what the host runs that no addon declares is listed and never touched",
-          "flags": [
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the app checkout whose .starcistacks/hosts/<host>.yaml declares the machine (default: the current folder)"
-            },
-            {
-              "name": "file",
-              "type": "string",
-              "summary": "read this host file instead of <dir>/.starcistacks/hosts/<host>.yaml (an untracked copy, a fixture)"
-            },
-            {
-              "name": "verbose",
-              "type": "boolean",
-              "summary": "print the evidence of unchanged lines too"
-            }
-          ],
-          "positional": [
-            {
-              "name": "host",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "apply": {
-          "summary": "print the plan of a host file and, only with --confirm, run its steps (platforms, then addons, then the edge), each idempotent: it adds and changes what the file declares and never removes or touches anything undeclared; a blocked line runs nothing; secrets (registry accounts) are generated on the host and never printed or stored here; the first failed step stops the rest",
-          "flags": [
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the app checkout whose .starcistacks/hosts/<host>.yaml declares the machine (default: the current folder)"
-            },
-            {
-              "name": "file",
-              "type": "string",
-              "summary": "read this host file instead of <dir>/.starcistacks/hosts/<host>.yaml (an untracked copy, a fixture)"
-            },
-            {
-              "name": "confirm",
-              "type": "boolean",
-              "summary": "run the printed plan (default: print it and change nothing)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "host",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "catalog": {
-          "summary": "`catalog list`: the addon catalog (ops/host-config/catalog: 13 categories, each tool's platforms, install, pinned version, limits and UI host); `catalog test --id <id> | --all`: deploy entries with what they require into a throwaway docker:dind (swarm, docker) or rancher/k3s (k3s) sandbox on this machine's docker, judge them running, and remove the sandbox; never a real host",
-          "flags": [
-            {
-              "name": "id",
-              "type": "list",
-              "summary": "a catalog entry to test (repeat)"
-            },
-            {
-              "name": "all",
-              "type": "boolean",
-              "summary": "test every entry the catalog installs itself (stack, containers, helm, manifest)"
-            },
-            {
-              "name": "category",
-              "type": "string",
-              "summary": "only this category (list and --all)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
         },
         "guard": {
-          "summary": "judge a shell command line before it runs: an npm, pnpm or yarn command that writes node_modules (ci, install, i, uninstall, update, prune, dedupe, rebuild, link and their aliases), chained, in the background or wrapped (&&, ;, |, &, start /b, cmd /c, sh -c), is refused when its target node_modules is a junction or symlink or another worktree's node_modules links to it; --hook reads a pre-tool hook's JSON on stdin and prints the deny decision",
+          "summary": "judge a shell command line before it runs: an npm, pnpm or yarn command that writes node_modules (ci, install, i, uninstall, update, prune, dedupe, rebuild, link and their aliases), chained, in the background or wrapped (&&, ;, |, &, start /b, cmd /c, sh -c), is refused when its target node_modules is a junction or symlink or another worktree's node_modules links to it; --hook reads a pre-tool hook's JSON on stdin and prints the deny decision, and for a file edit names the flows and the truths of contexts/ that hold for that file",
           "flags": [
             {
               "name": "hook",
               "type": "boolean",
-              "summary": "read the host's pre-tool hook input ({ tool_input: { command }, cwd }) on stdin and print its permission decision"
+              "summary": "read the host's pre-tool hook input ({ tool_input: { command } or { file_path }, cwd }) on stdin and print its answer: a deny decision, or the flows and truths that hold for an edited file"
             }
           ],
           "positional": [
@@ -1242,34 +1406,13 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
-        "load": {
-          "summary": "show the host's heavy-command governor: the MiB budget, usage and initial demand of each kind, the disk floor when it holds, every running one with its child's pid and RSS, the queue with each wait and why, the harness worktrees left held after their reap with who holds each, who holds the memory (managed or not), and on Windows a Defender scan burning CPU with the owner's exclusion command",
-          "flags": [],
-          "positional": [],
-          "json": "flag"
-        },
         "up": {
-          "summary": "start the host services of ops/host.yaml that are down, each after what it requires; one already up is left alone. With --host <name>: plan the union of the services that machine's roles turn on (ops/host-roles.yaml, settings.yaml) and with --execute bring each missing one up through its deployer, and update an owned running one whose deployer would render it otherwise (config drift) or whose pinned images moved through the same deployer; wait for its health and roll it back when it never turns healthy; a service running under another name is adopted, never redeployed or restarted, its drift only reported; no app stack is touched; one writer per host (HOST_BUSY); --host local also merges [experimental] autoMemoryReclaim=dropcache into %UserProfile%/.wslconfig (other keys kept; effective after the next WSL restart, never run by the harness)",
+          "summary": "start the host services of infra/host/services.yaml that are down, each after what it requires; one already up is left alone. The services a machine's roles turn on are `vps up <id>`'s (`vps up local` for this one)",
           "flags": [
             {
               "name": "stack",
               "type": "string",
-              "summary": "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)"
-            },
-            {
-              "name": "host",
-              "type": "string",
-              "summary": "a machine of settings.yaml (local, or one `starci vps add` registered): bring up the services its roles turn on"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "with --host: apply the plan (default: a dry run that observes the machine and prints the plan)"
-            },
-            {
-              "name": "no-rollback",
-              "type": "boolean",
-              "summary": "with --host --execute: keep a deployed service that never turned healthy, for inspection, instead of rolling it back"
+              "summary": "select a stack from infra/host/services.yaml (starci includes the native monitor when installed)"
             }
           ],
           "positional": [
@@ -1282,12 +1425,12 @@ export const CATALOG = {
           "json": "flag"
         },
         "down": {
-          "summary": "stop the named host services of ops/host.yaml (and what requires them) that declare a stop; data and volumes are never removed",
+          "summary": "stop the named host services of infra/host/services.yaml (and what requires them) that declare a stop; data and volumes are never removed",
           "flags": [
             {
               "name": "stack",
               "type": "string",
-              "summary": "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)"
+              "summary": "select a stack from infra/host/services.yaml (starci includes the native monitor when installed)"
             }
           ],
           "positional": [
@@ -1335,7 +1478,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "uninstall": {
-          "summary": "remove the schedules and launchers of the host services; StarCi tasks ops/host.yaml does not declare are never touched",
+          "summary": "remove the schedules and launchers of the host services; StarCi tasks infra/host/services.yaml does not declare are never touched",
           "flags": [
             {
               "name": "execute",
@@ -1356,11 +1499,35 @@ export const CATALOG = {
             }
           ],
           "json": "flag"
-        }
-      }
-    },
-    "os": {
-      "verbs": {
+        },
+        "backup": {
+          "summary": "the encrypted database copies this machine keeps under its role backup (service backup.pull): `status` (the default) prints the job and per app the date of the last good copy, reading only this machine; `run` pulls now the newest dump of each app (or --app), verifies its digest and keeps the newest ones, a dry run until --execute; `login --app <name>` takes the app's registry password at a masked prompt or on stdin and seals it to the owner key, a dry run until --execute. The copies stay encrypted: this machine is never given the key that opens them. The job is installed and removed by `vps up local --execute`",
+          "flags": [
+            {
+              "name": "app",
+              "type": "string",
+              "summary": "one app of the setting backup.pull.from (default every one)"
+            },
+            {
+              "name": "due",
+              "type": "boolean",
+              "summary": "with run: only an app with no good copy since Sunday (what the job runs every hour)"
+            },
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "with run or login: do it (default: a dry run)"
+            }
+          ],
+          "positional": [
+            {
+              "name": "action",
+              "required": false,
+              "variadic": false
+            }
+          ],
+          "json": "flag"
+        },
         "exec": {
           "summary": "run a local script file (.ps1, .sh, .mjs or .mts) directly on this host with install-guard checks, secret redaction and an audit line in <shared state>/os-exec.log; dry run until --execute",
           "flags": [
@@ -1393,25 +1560,30 @@ export const CATALOG = {
           ],
           "positional": [],
           "json": "flag"
+        },
+        "config set": {
+          "summary": "change one harness setting in the YAML file that owns it, comments kept; the whole file is validated first and a refused value leaves it untouched",
+          "flags": [],
+          "positional": [
+            {
+              "name": "key",
+              "required": true,
+              "variadic": false
+            },
+            {
+              "name": "value",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "json": "flag"
         }
       }
     },
     "vps": {
       "verbs": {
-        "list": {
-          "summary": "list this host's machines (settings.yaml, never pushed: local and every `vps add`, each with its roles and the services they turn on), then the managed VPS fleet of .config/vps/servers and settings.yaml with each server's health over its sealed login (reachable, uptime, CPU, memory, disk, failed ssh logins, swarm nodes and services) and its UI and panel links; changes nothing",
-          "flags": [
-            {
-              "name": "offline",
-              "type": "boolean",
-              "summary": "only the inventory, no ssh (no owner key needed)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
         "doctor": {
-          "summary": "judge one managed server against ops/vps.yaml, read-only: what else runs there (a control panel, another web server; reported, never a failure), sshd settings, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records)",
+          "summary": "the facts of one managed server (OS, control panel, web listeners, firewall, Docker, swarm, k3s, the addresses Traefik answers on, build keys), then its judgment against infra/vps/policy.yaml, read-only: what else runs there (a control panel, another web server; reported, never a failure), sshd settings, failed SSH logins, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records); then each shared service of infra/vps/services: its stack, tasks, model line and network",
           "flags": [],
           "positional": [
             {
@@ -1423,7 +1595,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "add": {
-          "summary": "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (ops/host-roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev), no question asked, --import <.config/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write .config/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
+          "summary": "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (infra/roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev, backup), no question asked, --import <.config/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write .config/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
           "flags": [
             {
               "name": "host",
@@ -1520,75 +1692,8 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
-        "show": {
-          "summary": "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (ops/host-roles.yaml) and what host up adopted; reads only the file",
-          "flags": [],
-          "positional": [
-            {
-              "name": "name",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "set": {
-          "summary": "change a machine of this host's settings.yaml: --roles app-host,starci replaces its roles, --roles +ci,-edge adds and removes roles (app-host, starci, monitor, ci, edge, dev), --roles +starci.sonar,-starci.embed turns one service on or off against its role's default, and -<role>.<service> drops a toggle kept for a service the catalog no longer has; --setting <role>.<service>.<key>=<value> overrides a service setting (ci.gh-runners.repos=<owner>/<name>, ci.gh-runners.count=6; no `=` drops it back to the default); --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
-          "flags": [
-            {
-              "name": "roles",
-              "type": "string",
-              "summary": "a comma list: plain roles replace the list; +role/-role add or remove one; +role.service/-role.service toggle one service"
-            },
-            {
-              "name": "host",
-              "type": "string",
-              "summary": "its address (an IP or a DNS name)"
-            },
-            {
-              "name": "user",
-              "type": "string",
-              "summary": "the login user"
-            },
-            {
-              "name": "port",
-              "type": "string",
-              "summary": "its ssh port"
-            },
-            {
-              "name": "ssh-key",
-              "type": "string",
-              "summary": "the private key file ssh logs in with (the path is kept, never the key)"
-            },
-            {
-              "name": "setting",
-              "type": "list",
-              "summary": "<role>.<service>.<key>=<value>, repeatable: a service setting of ops/host-roles.yaml this machine overrides (a list is a comma list); <role>.<service>.<key> alone drops it"
-            }
-          ],
-          "positional": [
-            {
-              "name": "name",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "remove": {
-          "summary": "forget a machine of this host's settings.yaml; nothing on the server, no stack and no sealed file is touched (local cannot be removed)",
-          "flags": [],
-          "positional": [
-            {
-              "name": "name",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
         "bootstrap": {
-          "summary": "bring a managed server to ops/vps.yaml beside whatever else it runs: ops user (key only, sudo), sshd hardening (a panel's password logins kept), firewall with 80/443/ssh open (an active CSF, firewalld or ufw adopted, never replaced), fail2ban or CSF lfd, automatic security updates, Docker at its pin (an existing engine adopted); a dry run until --execute, idempotent",
+          "summary": "bring a managed server to infra/vps/policy.yaml beside whatever else it runs: ops user (key only, sudo), sshd hardening (a panel's password logins kept), firewall with 80/443/ssh open (an active CSF, firewalld or ufw adopted, never replaced), fail2ban or CSF lfd, automatic security updates, Docker at its pin (an existing engine adopted); a dry run until --execute, idempotent",
           "flags": [
             {
               "name": "execute",
@@ -1605,28 +1710,62 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
-        "install": {
-          "summary": "`install <component> <id>`: install one component on a managed server through the verbs that already deploy it: docker (vps bootstrap, which adopts an engine already there), k3s (declared, not built: refused), edge [--ip <addr>] (vps edge up, then edge address), monitor (vps monitor up), buildkit [--repo <r>...] (starci.buildkit on in settings.yaml, host up --host, vps build-key add), runners --repo <r>... [--count <n>] [--label <l>...] (ci.gh-runners on with its settings, host up --host); a dry run until --execute, stopping at the first command that fails",
+        "up": {
+          "summary": "bring a machine of settings.yaml (local, or a server `starci vps add` registered) to the roles it declares: judges each service of those roles and prints what is missing or drifted; with --execute a server that is no swarm yet is made one, each missing service is deployed and each owned one that drifted is updated, through its deployer, its health is awaited and it is rolled back when it never turns healthy; a service running under another name is adopted, never redeployed or restarted; no app stack is touched and nothing is removed but a job of this machine no role turns on any more; one writer per host (HOST_BUSY). --service <name> does that for one service of the roles, and also adds the components its running stack lacks. `vps up local` also merges [experimental] autoMemoryReclaim=dropcache into %UserProfile%/.wslconfig (other keys kept; effective after the next WSL restart); on local, --service naming a server stack (a shared service, a monitoring or CI service) runs it on this machine's swarm. A dry run until --execute",
           "flags": [
+            {
+              "name": "service",
+              "type": "string",
+              "summary": "only this service of the machine's roles: <role>.<service>, a bare name (buildkit) or a shared service (embeddings)"
+            },
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
+            },
+            {
+              "name": "no-rollback",
+              "type": "boolean",
+              "summary": "with --execute: keep a deployed service that never turned healthy, for inspection, instead of rolling it back"
+            },
+            {
+              "name": "acknowledge-reindex",
+              "type": "boolean",
+              "summary": "with --service <shared service>: accept a model variant the server file chooses instead of the pinned default, which forces every app to re-embed its index"
+            },
+            {
+              "name": "key-from-host",
+              "type": "string",
+              "summary": "with --service <shared service>: take the gate's key once from this harness secret (EMBEDDINGS_API_KEY) instead of generating it; a sealed key is never replaced"
+            },
+            {
+              "name": "app",
+              "type": "list",
+              "summary": "with --service <monitoring service>: an app checkout whose alert bots (environments.<env>/<stack>.monitoring.alerts) the server's Alertmanager reads, beside the checkouts registered with this harness (repeat)"
+            },
             {
               "name": "ip",
               "type": "string",
-              "summary": "edge: the address Traefik answers on beside another web server (ingress.edgeAddress)"
-            },
+              "summary": "with --service edge.traefik: the address Traefik answers 80/443 on, written as ingress.edgeAddress of the server's file; refused when Traefik does not answer there"
+            }
+          ],
+          "positional": [
             {
-              "name": "repo",
-              "type": "list",
-              "summary": "buildkit: a repository that builds through it (a build key each); runners: a repository the runners register to; repeatable"
-            },
+              "name": "id",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "json": "flag"
+        },
+        "down": {
+          "summary": "remove one shared service (infra/vps/services) from a server, or with the id local from this machine's swarm: its stack goes, its model volume, its network and its key's secrets stay, so `vps up` serves again at once; no other stack is removed; a dry run until --execute",
+          "flags": [
             {
-              "name": "count",
+              "name": "service",
               "type": "string",
-              "summary": "runners: runners per repository"
-            },
-            {
-              "name": "label",
-              "type": "list",
-              "summary": "runners: a custom label beside self-hosted, linux and x64; repeatable"
+              "summary": "the shared service (embeddings, or the role service that runs it: starci.embed)",
+              "required": true
             },
             {
               "name": "execute",
@@ -1636,11 +1775,6 @@ export const CATALOG = {
           ],
           "positional": [
             {
-              "name": "component",
-              "required": true,
-              "variadic": false
-            },
-            {
               "name": "id",
               "required": true,
               "variadic": false
@@ -1648,13 +1782,13 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
-        "import": {
-          "summary": "validate one private host file from <from>/vps/<id>.yaml. With --execute create a private .config/vps/<id>.yaml without overwriting an existing file or reaching any server",
+        "restart": {
+          "summary": "restart exactly ONE service of a server, a host-compose project its roles turn on and the harness owns (buildkit): it judges that service alone and refuses one that is not enabled, adopted, not running or not a compose project of its own; a dry run until --execute that reads the server read-only and prints the files that differ with their changed lines and each container's memory limits now against the rendered ones; --execute takes the host lock (one writer per host) and either runs its deployer for a drifted service (`compose up -d --wait`, rolled back when never healthy) or restarts the containers of one that runs as rendered; a build in flight is killed, the cache volume stays, no other service is touched",
           "flags": [
             {
-              "name": "from",
+              "name": "service",
               "type": "string",
-              "summary": "configuration folder containing vps/<id>.yaml",
+              "summary": "the service of the machine's roles (buildkit or starci.buildkit)",
               "required": true
             },
             {
@@ -1695,36 +1829,6 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
-        "schema": {
-          "summary": "print the JSON schema of .config/vps/<id>.yaml for an editor. Use vps plan for catalog and cross-file constraints",
-          "flags": [],
-          "positional": [],
-          "json": "flag"
-        },
-        "scan": {
-          "summary": "the facts of a managed server, read-only over its sealed login: OS, control panel, the non-Docker listeners on 80/443, the firewall with its open TCP ports (and CSF's DOCKER), Docker and swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's keys; with the server file's ssh port, ingress and edge address and the Docker pin; judges nothing (`vps doctor` judges, the skill /install-vps decides)",
-          "flags": [],
-          "positional": [
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "verify": {
-          "summary": "validate .config/vps/<id>.yaml and probe the declared HTTPS URLs. Use vps plan for offline review",
-          "flags": [],
-          "positional": [
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
         "exec": {
           "summary": "run a local script file as root on a managed server over its sealed login (sudo -n when the login is the ops user), its output streamed and redacted, one line appended to <runtime>/vps-exec.log: the escape hatch when no `starci vps` primitive fits, never raw ssh; without --execute it prints the script and its sha256 and runs nothing",
           "flags": [
@@ -1742,7 +1846,7 @@ export const CATALOG = {
             {
               "name": "timeout",
               "type": "string",
-              "summary": "seconds before ssh is killed (default ops/vps.yaml ssh.commandTimeoutSeconds, at most 3600)"
+              "summary": "seconds before ssh is killed (default infra/vps/policy.yaml ssh.commandTimeoutSeconds, at most 3600)"
             },
             {
               "name": "execute",
@@ -1751,52 +1855,6 @@ export const CATALOG = {
             }
           ],
           "positional": [
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "swarm": {
-          "summary": "`swarm init <id>`: make a managed server a one-manager Docker swarm advertised on its address, with the shared overlay network of ops/vps.yaml; a dry run until --execute, idempotent",
-          "flags": [
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "ui": {
-          "summary": "`ui up <id>`: deploy the Swarm UI (Portainer CE and its agent, digests pinned in contexts/stack/pins.yaml) on a managed server, published on no port; `vps domain add <id> <sub> --to ui` opens it through the tunnel; a dry run until --execute",
-          "flags": [
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            },
             {
               "name": "id",
               "required": true,
@@ -1806,7 +1864,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "grant": {
-          "summary": "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (PROJECT-STACKS-5); a grant again rotates the key; a dry run until --execute",
+          "summary": "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (contexts/project/secrets/deploy-transport.yaml); a grant again rotates the key; with --service <name>: seal that shared service's key into the environment's member through `app secret set` instead, which reaches no server (the environment opts in with `services.<name>`); a dry run until --execute",
           "flags": [
             {
               "name": "app",
@@ -1819,6 +1877,21 @@ export const CATALOG = {
               "type": "string",
               "summary": "the app's unit the access is for, <env>/<stack> (its .starcistacks/<env>/<stack>)",
               "required": true
+            },
+            {
+              "name": "service",
+              "type": "string",
+              "summary": "instead of deploy access: the shared service (embeddings) whose key the app environment gets; the id local reads this machine's swarm"
+            },
+            {
+              "name": "member",
+              "type": "string",
+              "summary": "with --service: the sealed member that holds the key (default the catalog's app.member, ai)"
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "summary": "with --service: the key name in that member (default the catalog's app.key, EMBEDDINGS_API_KEY)"
             },
             {
               "name": "execute",
@@ -1860,179 +1933,6 @@ export const CATALOG = {
             {
               "name": "id",
               "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "edge": {
-          "summary": "`edge up <id>`: deploy Traefik as the swarm stack of ops/vps.yaml `edge` on a managed server: 80 and 443 in host mode, routing to labelled swarm services of the shared network, certificates by ACME DNS-01 through Cloudflare with the sealed token as a swarm secret; `edge address <id> [<ip>]`: the address every edge name's A record points at (ingress.edgeAddress of the server's file, else its host) beside the addresses Traefik really binds, and with <ip> set it, refused when Traefik does not answer there; a dry run until --execute",
-          "flags": [
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "address",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "monitor": {
-          "summary": "`monitor up <id>` (or `up --local`): deploy the shared monitoring stack of a managed server (ops/vps/monitor/components.yaml: Prometheus, Alertmanager to each app's own Telegram bot (monitoring.alerts; held behind a null receiver until one is ready), the two-way monitor bot when an app has a bot ready, Grafana, Loki, Alloy, node-exporter, cAdvisor, a read-only socket proxy, and the optional components its file turns on), digests pinned, with its memory budget; a dry run until --execute",
-          "flags": [
-            {
-              "name": "local",
-              "type": "boolean",
-              "summary": "the swarm of this machine (Docker Desktop) instead of a server: the same components, doors on localhost, no alert sent"
-            },
-            {
-              "name": "with",
-              "type": "list",
-              "summary": "a component to turn on for this run, beside the server file's monitor.components (repeat)"
-            },
-            {
-              "name": "without",
-              "type": "list",
-              "summary": "a component to turn off for this run (repeat)"
-            },
-            {
-              "name": "app",
-              "type": "list",
-              "summary": "an app checkout whose alert bots (environments.<env>/<stack>.monitoring.alerts) this server's Alertmanager reads, beside the checkouts registered with this harness (repeat)"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "id",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "ci": {
-          "summary": "`ci up <id>` (or `up --local`): deploy the CI stack of a managed server that hosts the role ci (ops/vps/ci/components.yaml: a shared Jenkins controller configured as code, its plugins pinned, no Docker socket, behind the server's door with its own sealed admin password), a stack of its own (starci-ci) beside the monitoring stack, digests pinned, with its memory budget; a dry run until --execute",
-          "flags": [
-            {
-              "name": "local",
-              "type": "boolean",
-              "summary": "the swarm of this machine (Docker Desktop) instead of a server: the same components, doors on localhost"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "id",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "service": {
-          "summary": "`service restart <id> --service <name>`: re-render and restart ONE service of a server, a host-compose project its roles turn on and the harness owns (buildkit): it judges that service alone, refuses one that is not enabled, adopted, not running or not a compose project of its own, and is a dry run until --execute that reads the server read-only and prints the files that differ with their changed lines and each container's memory limits now against the rendered ones; --execute takes the host lock (one writer per host), runs that one deployer step (`compose up -d --wait`, which recreates the container only when its rendered config or image changed: a build in flight is killed, the cache volume stays), waits for its health and touches no other service. And `service up|status|down|grant <id> --service <name>` (or `--local`): an opt-in shared service of a managed server from ops/vps/services/<name>/components.yaml (embeddings: one CPU embeddings server, qwen3-embedding:4b (2560 dimensions) pinned by digest, behind a bearer-key gate), one stack per server, its components toggled, digests pinned, refused when it does not fit the measured memory, CPUs and disk; `grant` seals its key into an app environment's member; a dry run until --execute",
-          "flags": [
-            {
-              "name": "service",
-              "type": "string",
-              "summary": "the shared service, a folder of ops/vps/services (embeddings); with restart, the service of the machine's roles (buildkit or starci.buildkit)",
-              "required": true
-            },
-            {
-              "name": "local",
-              "type": "boolean",
-              "summary": "the swarm of this machine (Docker Desktop) instead of a server: the same stack and the same capacity check"
-            },
-            {
-              "name": "with",
-              "type": "list",
-              "summary": "up: a component to turn on for this run, beside the server file's services.<name>.components (repeat)"
-            },
-            {
-              "name": "without",
-              "type": "list",
-              "summary": "up: a component to turn off for this run (repeat)"
-            },
-            {
-              "name": "acknowledge-reindex",
-              "type": "boolean",
-              "summary": "up: accept a model variant the server file chooses instead of the pinned default, which forces every app to re-embed its index"
-            },
-            {
-              "name": "key-from-host",
-              "type": "string",
-              "summary": "up: take the gate's key once from this harness secret (EMBEDDINGS_API_KEY) instead of generating it; a sealed key is never replaced"
-            },
-            {
-              "name": "app",
-              "type": "string",
-              "summary": "grant: the app's root folder"
-            },
-            {
-              "name": "env",
-              "type": "string",
-              "summary": "grant: the app's unit, <env>/<stack> (its .starcistacks/<env>/<stack>)"
-            },
-            {
-              "name": "member",
-              "type": "string",
-              "summary": "grant: the sealed member that holds the key (default the catalog's app.member, ai)"
-            },
-            {
-              "name": "key",
-              "type": "string",
-              "summary": "grant: the key name in that member (default the catalog's app.key, EMBEDDINGS_API_KEY)"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "id",
-              "required": false,
               "variadic": false
             }
           ],
@@ -2137,7 +2037,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "domain": {
-          "summary": "`domain add <id> <sub> --to <service:port|port|ui|ssh>`, `domain list <id>`, `domain remove <id> <sub>`: a name <sub>.<domain of ops/vps.yaml> for a managed server: the UI and SSH through its Cloudflare tunnel, an app service through the tunnel or through Traefik (DNS-only A record, labels, DNS-01 certificate) by the server's ingress mode; add and remove are dry runs until --execute",
+          "summary": "`domain add <id> <sub> --to <service:port|port|ui|ssh>`, `domain list <id>`, `domain remove <id> <sub>`: a name <sub>.<domain of infra/vps/policy.yaml> for a managed server: the UI and SSH through its Cloudflare tunnel, an app service through the tunnel or through Traefik (DNS-only A record, labels, DNS-01 certificate) by the server's ingress mode; add and remove are dry runs until --execute",
           "flags": [
             {
               "name": "to",
@@ -2194,131 +2094,7 @@ export const CATALOG = {
         }
       }
     },
-    "config": {
-      "verbs": {
-        "list": {
-          "summary": "list every harness setting (or one file's) as a dotted key with its value and the YAML file that owns it",
-          "flags": [
-            {
-              "name": "file",
-              "type": "string",
-              "summary": "only this settings file: liveness, resources, heavy, tasks, checks, host, uat, telegram, vps, slots, hotfix"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "get": {
-          "summary": "print one harness setting by its dotted key (e.g. heavy.workload.eslint.perFileMb) and the file that owns it",
-          "flags": [],
-          "positional": [
-            {
-              "name": "key",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "set": {
-          "summary": "change one harness setting in the YAML file that owns it, comments kept; the whole file is validated first and a refused value leaves it untouched",
-          "flags": [],
-          "positional": [
-            {
-              "name": "key",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "value",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "init": {
-          "summary": "initialize .config/settings.yaml, .config/vps/ and .config/vps/servers/ once, preserving existing files",
-          "flags": [
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan to this installation only (default: print the steps without changing files)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        }
-      }
-    },
-    "dna": {
-      "verbs": {
-        "check": {
-          "summary": "measure rendered UI (a built Storybook, a url with --routes, a static folder or html file) against the static DNA laws of the Grammar contract in both families, light and dark, at 1920 and 390 and, for a law that names `context.widths` (the phone laws), at 320, 360 and 390; red per law id with element path and measured vs wanted",
-          "flags": [
-            {
-              "name": "storybook",
-              "type": "string",
-              "summary": "a built Storybook folder: every story is opened"
-            },
-            {
-              "name": "url",
-              "type": "string",
-              "summary": "the base url of a running app"
-            },
-            {
-              "name": "routes",
-              "type": "string",
-              "summary": "comma-separated routes under the url or folder (default /)"
-            },
-            {
-              "name": "stories",
-              "type": "string",
-              "summary": "only the Storybook stories whose id contains this text"
-            },
-            {
-              "name": "shard",
-              "type": "string",
-              "summary": "i/n: only every n-th Storybook story from the i-th, so a long run splits over several browsers (the --out reports of the shards add up)"
-            },
-            {
-              "name": "contract",
-              "type": "string",
-              "summary": "the grammar contract (default contexts/grammars/contract.yaml of the harness)"
-            },
-            {
-              "name": "widths",
-              "type": "string",
-              "summary": "comma-separated widths in px (default 1920,390)"
-            },
-            {
-              "name": "browser",
-              "type": "string",
-              "summary": "the Chromium binary (default STARCI_BROWSER, else the installed Chrome, Edge or Chromium)"
-            },
-            {
-              "name": "timeout",
-              "type": "string",
-              "summary": "seconds a page may take to render its Grammar root (default 8)"
-            },
-            {
-              "name": "out",
-              "type": "string",
-              "summary": "a file to write the whole report to as json"
-            }
-          ],
-          "positional": [
-            {
-              "name": "target",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
-    "deps": {
+    "npm": {
       "verbs": {
         "install-local": {
           "summary": "install the version the local registry's last publish-local gave each named @starci package into the app like npm and record the pins they replace (dry until --execute); --restore puts the npm pins back and reinstalls from npmjs before a commit",
@@ -2326,12 +2102,12 @@ export const CATALOG = {
             {
               "name": "execute",
               "type": "boolean",
-              "summary": "change the pins and install (default: print the plan only)"
+              "summary": "apply a local install (without --execute a local install only prints the plan)"
             },
             {
               "name": "restore",
               "type": "boolean",
-              "summary": "put the recorded npm pins back and install them from npmjs, dropping every lock entry resolved on this machine"
+              "summary": "immediately restore the recorded npm pins and reinstall from npmjs, even without --execute, dropping local registry entries"
             }
           ],
           "positional": [
@@ -2344,7 +2120,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "publish-local": {
-          "summary": "build the packages changed here (or --package) and publish each to a registry on this machine (127.0.0.1 only) under the version committed in git (refused when npm serves that version with other content), for starci deps install-local; an app whose hfs.json declares publishes publishes exactly the package folders it declares; dry until --execute",
+          "summary": "build the packages changed here (or --package) and publish each to a registry on this machine (127.0.0.1 only) under the version committed in git (refused when npm serves that version with other content), for starci npm install-local; an app whose hfs.json declares publishes publishes exactly the package folders it declares; dry until --execute",
           "flags": [
             {
               "name": "execute",
@@ -2387,764 +2163,163 @@ export const CATALOG = {
           "positional": [],
           "json": "flag"
         },
-        "check": {
-          "summary": "refuse a push whose committed @starci pins npm cannot install (DEPS_PIN_UNPUBLISHED), a lockfile that names the local registry (DEPS_LOCAL_REGISTRY_COMMITTED) or a lockfile whose harness package integrity is not the one npm serves for that version (DEPS_LOCK_INTEGRITY)",
+        "ci": {
+          "summary": "install the lockfile's packages from scratch: from this host's shared install cache when it holds that lockfile, else npm ci; the old node_modules comes back when it fails; a second install of the same folder waits for the first",
           "flags": [
             {
-              "name": "sha",
-              "type": "string",
-              "summary": "judge the package.json files committed at this commit (default HEAD)"
+              "name": "ignore-scripts",
+              "type": "boolean",
+              "summary": "run no lifecycle script of any package; such an install neither comes from the shared cache nor fills it"
             },
             {
-              "name": "push-refs",
+              "name": "timeout",
               "type": "string",
-              "summary": "the pre-push hook's stdin (one `<local ref> <sha> <remote ref> <sha>` line per ref): a push whose every ref is dev or a lane branch, of an app declaring hfs.json deps.devAllowsLocalRegistry, accepts local-registry pins; without it every local pin is refused"
+              "summary": "seconds npm may go without working (no processor time, no output) before it is stopped"
             }
           ],
           "positional": [],
           "json": "flag"
-        }
-      }
-    },
-    "pkg": {
-      "verbs": {
-        "branch": {
-          "summary": "cut a package edit branch pkg/<app>-<topic> from harness main into its own harness worktree, where this app's session edits @starci packages; Debug alone merges, pushes and publishes it",
+        },
+        "install": {
+          "summary": "add packages to package.json and the lockfile at exact versions; a node_modules linked to a shared install is detached first, so no other checkout's packages change (a failed install puts everything back); a second install of the same folder waits for the first",
           "flags": [
             {
-              "name": "cwd",
+              "name": "dev",
+              "type": "boolean",
+              "summary": "add them to devDependencies"
+            },
+            {
+              "name": "timeout",
               "type": "string",
-              "summary": "the harness repository to branch (default the one this CLI runs from)"
+              "summary": "seconds the install may go without working (no processor time, no output) before it is stopped"
             }
           ],
           "positional": [
             {
-              "name": "topic",
+              "name": "packages",
               "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "handoff": {
-          "summary": "record this package edit branch (pkg/*) and its committed head for Debug to merge, push and publish; --urgent when an app's deploy waits on it; --list prints the queue",
-          "flags": [
-            {
-              "name": "urgent",
-              "type": "boolean",
-              "summary": "an app needs to deploy on this edit: Debug publishes the batch at once"
-            },
-            {
-              "name": "note",
-              "type": "string",
-              "summary": "one line for Debug: what changed and which app waits"
-            },
-            {
-              "name": "list",
-              "type": "boolean",
-              "summary": "print every recorded handoff, urgent first, and record nothing"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "test": {
-          "summary": "run a @starci package's own typecheck, lint and specs (npm test) in packages/<name> of this app's package edit worktree, each under a heavy-command slot; red when any fails",
-          "flags": [
-            {
-              "name": "worktree",
-              "type": "string",
-              "summary": "the package edit worktree to test (default: the newest pkg/<app>-* worktree of the harness that changes the package)"
-            },
-            {
-              "name": "cwd",
-              "type": "string",
-              "summary": "the harness repository the edit branched from (default the one this CLI runs from)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "package",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
-    "lane": {
-      "verbs": {
-        "status": {
-          "summary": "print who holds the dev lock, each lane's landing status (the commit that carries it, the branch it landed on and its CI verdict) and, per repository whose lanes land into an integration branch (landInto), the lanes on that branch that are not on dev yet (as of the last fetch; starci dev promote brings them)",
-          "flags": [
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder (default: STARCI_LANES_DIR)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "lane",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "into": {
-          "summary": "print the branch the repository's lanes land into: dev, or the integration branch devSync.repos.<repo>.landInto of the local settings names (the managed pre-push hook reads it to judge a push of that branch at the fast level)",
-          "flags": [
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "a checkout of the repository (default: the current folder)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "ci-watch": {
-          "summary": "follow the GitHub CI runs of a dev commit a landing pushed (gh run list --commit) until they settle or ciWatch.minutes (45) passes, then write the verdict (green, red, superseded, pending, none, unreadable) into <lanes>/_land-status/_dev-ci/<sha>.json and the ci of each landed lane's status; a red one is printed loudly and sent to ciWatch.notifySession of the local settings (claude -p --resume) when set; a green one of an app starts its automatic release (starci app auto-release: dev's untagged version released through app check --release --execute and app release push --execute). Never reverts or blocks dev. lane gate --land starts it detached after each landing",
-          "flags": [
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder (default: STARCI_LANES_DIR)"
-            },
-            {
-              "name": "lanes",
-              "type": "string",
-              "summary": "the lanes the commit landed, comma-separated (their status files get the verdict)"
-            },
-            {
-              "name": "minutes",
-              "type": "string",
-              "summary": "the time limit in minutes (default ciWatch.minutes)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "sha",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "gate": {
-          "summary": "the local gate of a lane before it lands: merge origin/dev, npm ci under an npm slot when the merge changed a manifest or lockfile, codegen, then under a gate slot the app's own app check --env prod --level dev (the fast level of a landing on dev: every static gate, hfs rules, secrets, format, db, then deps, types and the lane's own tests; the heavy gates run once at the main cut), or --push app push (its pre-push hook runs the fast level once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced dev sync); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no dev sync and no harness dev publish (starci dev promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree, releases its slot)",
-          "flags": [
-            {
-              "name": "ref",
-              "type": "string",
-              "summary": "the ref merged before the gate (default: origin/<the land branch>, origin/dev unless the repository lands into an integration branch)"
-            },
-            {
-              "name": "into",
-              "type": "string",
-              "summary": "the branch to merge and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev): an integration branch (dev2) lands under its own lock, marks no dev sync and publishes no harness dev line; dev takes it with starci dev promote"
-            },
-            {
-              "name": "skip-merge",
-              "type": "boolean",
-              "summary": "gate the tree as it is, merging nothing"
-            },
-            {
-              "name": "install",
-              "type": "boolean",
-              "summary": "run npm ci whatever the merge changed"
-            },
-            {
-              "name": "push",
-              "type": "boolean",
-              "summary": "instead of the check, app push origin HEAD:<branch> under the gate slot: it runs the check, commits the cache records and pushes once"
-            },
-            {
-              "name": "land",
-              "type": "boolean",
-              "summary": "after a green push, land the lane on dev now: under the dev lock merge the newest origin/dev, re-check (the app's app check --gate types, the harness CLI's typecheck) only when dev moved since the gate, squash into ONE commit on dev and push it (never forced); a conflict refuses LANE_LAND_CONFLICT with its files; then the harness publishes its dev line and the dev checkout is marked for its debounced sync; with an integration branch (--into, landInto) all of it happens on that branch, and neither the dev publish nor the dev sync follows"
-            },
-            {
-              "name": "keep",
-              "type": "boolean",
-              "summary": "with --land: keep the lane's worktree after the landing (default: once dev is pushed it is removed to save disk, the branch kept, local and remote; a worktree in use, with uncommitted non-cache work, or still busy after retries is kept and the one line says why)"
-            },
-            {
-              "name": "wait",
-              "type": "string",
-              "summary": "seconds to wait for each slot before SLOT_BUSY (default: until one frees)"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the slot root and lanes folder (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)"
-            },
-            {
-              "name": "profile",
-              "type": "string",
-              "summary": "app or harness (default: harness in the harness checkout, else app): the harness gates with starci check --level dev and pushes with git push"
-            }
-          ],
-          "positional": [
-            {
-              "name": "lane",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "batch": {
-          "summary": "batch landing, a merge queue (off unless devSync.laneBatch.enabled of the local settings is true; refused LANE_BATCH_OFF otherwise): take the lanes of this repository in the lanes folder that passed their own gate (pushed at HEAD by lane gate --push, clean, not landed; --ungated also takes committed lanes that did not pass their own gate; --lanes narrows them), at most laneBatch.maxLanes, oldest first; merge them into a branch <prefix>batch-<n> from origin/<land branch> with git merge --no-ff (one revertible merge commit per lane; a lane that does not merge is left out and reported); give each published package it changes ONE version step above the land branch's (pins a lane raised kept equal, changelog sections folded into one); run lane gate on the batch branch once, the same gate at the same level; green lands it as it is (fast-forward under the dev lock, with the dev publish, dev sync, CI watch and lane cleanup of a lane landing); red halves the batch, each half on its own branch and gate, at most laneBatch.maxParallelGates at once, until the failing lanes are isolated: they are reported and not landed, the rest land; lane gate itself is unchanged",
-          "flags": [
-            {
-              "name": "lanes",
-              "type": "string",
-              "summary": "only these lanes, comma-separated (default: every ready lane of the lanes folder, up to laneBatch.maxLanes)"
-            },
-            {
-              "name": "ungated",
-              "type": "boolean",
-              "summary": "also take committed, clean, unlanded lanes that did not pass their own lane gate --push (the batch gate is their gate; a red one is isolated by halving and not landed)"
-            },
-            {
-              "name": "push",
-              "type": "boolean",
-              "summary": "push each batch branch whose gate is green (lane gate --push on it); without it the batch is gated and nothing is pushed"
-            },
-            {
-              "name": "land",
-              "type": "boolean",
-              "summary": "after a green pushed gate, land each green group on the land branch, under the dev lock, its merge commits kept"
-            },
-            {
-              "name": "keep",
-              "type": "boolean",
-              "summary": "with --land: keep each landed lane's worktree (default: removed as lane gate --land removes it)"
-            },
-            {
-              "name": "into",
-              "type": "string",
-              "summary": "the branch to merge from and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev)"
-            },
-            {
-              "name": "prefix",
-              "type": "string",
-              "summary": "the prefix of the batch branch (default: the <word>- every chosen lane's name starts with, e.g. h-, else none)"
-            },
-            {
-              "name": "wait",
-              "type": "string",
-              "summary": "seconds each gate waits for its slot before SLOT_BUSY (default: until one frees)"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)"
-            },
-            {
-              "name": "profile",
-              "type": "string",
-              "summary": "app or harness (default: harness in the harness checkout, else app)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "remove": {
-          "summary": "remove a lane worktree safely, the only sanctioned way: refuse a main or unregistered checkout or tracked changes, hold a removal lock the install paths respect, unlink every junction and symlink as a link (never its target), check none remains, then git worktree remove and prune; the branch is kept (dry until --execute)",
-          "flags": [
-            {
-              "name": "keep-branch",
-              "type": "boolean",
-              "summary": "keep the lane's branch (the default and the only mode: the branch is never deleted)"
-            },
-            {
-              "name": "discard",
-              "type": "boolean",
-              "summary": "remove although tracked changes stand, throwing them away"
-            },
-            {
-              "name": "lane",
-              "type": "string",
-              "summary": "the lane named in the removal lock (default: STARCI_LANE, else the worktree's lane/<lane> branch)"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder whose foreign slot lock files of the lane are released too (its store rows always are; default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "remove the worktree (default: a dry run that prints the plan and changes nothing)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "worktree",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "prune-installs": {
-          "summary": "delete the reinstallable folders (janitor.dirs of .config/slots.yaml: node_modules, .next, dist, .turbo, and safe-install trash) of every lane worktree of the lanes folder idle at least --idle-hours that nothing holds (no removal lock, no live slot of its lane, no git operation, no process working inside it); links are unlinked first, never deleted through; the worktree, its branch and every tracked file stay; then the Docker sweep of janitor.docker: build cache unused for buildCacheHours (72), dangling images, and unused anonymous volumes (64-hex name, attached to no container) removed batch (50) per docker call, each removal logged in <lanes>/_docker-janitor.log, never a named volume, a container or a tagged image (dry run until --execute, printing what and how many MB)",
-          "flags": [
-            {
-              "name": "idle-hours",
-              "type": "string",
-              "summary": "take a worktree only when it has not moved for this many hours (default: janitor.idleHours of .config/slots.yaml)"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "delete (default: a dry run that measures and prints, changing nothing)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        }
-      }
-    },
-    "dev": {
-      "verbs": {
-        "sync": {
-          "summary": "fast-forward the app's dev checkout to origin/dev, npm ci, install each --local harness package from the local registry, run the app's codegen and build:modules (its workspace packages), bring the stack up (app stack up: the migrate step, compose up --build) when new migrations or files a compose-built image is made from (statics/) arrived, then rebuild and restart only the changed api/web of the running dev stack; a plain sync drops any local overlay (dry until --execute)",
-          "flags": [
-            {
-              "name": "local",
-              "type": "list",
-              "summary": "a harness package to install from the local registry after the install (grammar, @starci/hfs@6.18.0-local.1; repeat); without it the sync uses this machine's devSync.local, and with that empty every @starci package comes from npm"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the app's dev checkout (default: the current one)"
-            },
-            {
-              "name": "env",
-              "type": "string",
-              "summary": "the dev unit of the running stack, <env>/<stack> or the bare dev when it holds one stack (default: the local settings' devSync.env, dev)"
-            },
-            {
-              "name": "no-restart",
-              "type": "boolean",
-              "summary": "move the checkout and install, but leave the running stack as it is"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "move, install and restart for real (default: a dry run that fetches and prints the plan)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "sync-runner": {
-          "summary": "the debounced dev sync of an app's dev checkout: --request marks the checkout as wanting a sync and starts its one runner detached (lane gate --land does this after a landing); the runner waits devSync.debounceSeconds (120 s) with no newer landing, stops the checkout's stray dev servers, syncs once to the newest origin/dev (dev sync --execute: the new tree built first, the api and web swapped last) and writes its status, a failure with its reason; --status prints it",
-          "flags": [
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the app's dev checkout (default: the current one)"
-            },
-            {
-              "name": "request",
-              "type": "boolean",
-              "summary": "mark the checkout as wanting a sync and start its runner detached when none runs"
-            },
-            {
-              "name": "status",
-              "type": "boolean",
-              "summary": "print the runner's last status and the pending mark; changes nothing"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "promote": {
-          "summary": "move dev to the integration branch the repository's lanes land into (landInto of the local settings, or --from), only when the owner asks: under the dev lock fast-forward dev to origin/<from>, or one merge commit when dev holds commits the branch lacks (never forced; a conflict refuses DEV_PROMOTE_CONFLICT and pushes nothing), push dev (an app's through app push from a worktree at the pushed commit, so its pre-push hook judges that tree), then mark the dev sync once (the harness publishes its dev line instead); dry until --execute, printing the lanes (Landed-lane trailers) that would arrive on dev",
-          "flags": [
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "a checkout of the app (default: the current folder)"
-            },
-            {
-              "name": "from",
-              "type": "string",
-              "summary": "the integration branch (default: devSync.repos.<repo>.landInto of the local settings)"
-            },
-            {
-              "name": "lanes",
-              "type": "string",
-              "summary": "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else slots.root)"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "push dev (default: report what would arrive on dev only)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        }
-      }
-    },
-    "hotfix": {
-      "verbs": {
-        "land": {
-          "summary": "the coordinator's hotfix (contexts/authority/lanes.md \"Hotfix\"): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most ops/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a dev sync of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through dev sync (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), waits for --health-url to answer 200, and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs deps publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
-          "flags": [
-            {
-              "name": "message",
-              "type": "string",
-              "summary": "what the hotfix fixes: the subject of its commit",
-              "required": true
-            },
-            {
-              "name": "health-url",
-              "type": "string",
-              "summary": "after the restart, wait until this url answers 200 (ops/hotfix.yaml healthWaitSeconds); without it the restart's own health wait stands"
-            },
-            {
-              "name": "dry-run",
-              "type": "boolean",
-              "summary": "print the size, the limits and the restart plan; take no lock, commit nothing"
-            },
-            {
-              "name": "only",
-              "type": "list",
-              "summary": "a path of the hotfix (repeat it; a folder ends with a slash). A new file is landed only when named here, tracked changes outside the list stop the hotfix (HOTFIX_FOREIGN), and the harness checkout, which holds other work, requires it"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)"
-            },
-            {
-              "name": "profile",
-              "type": "string",
-              "summary": "app or harness (default: harness in the harness checkout, else app)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "status": {
-          "summary": "where a hotfix stands in the dev checkout: the files and changed lines of its uncommitted edit against the limits of ops/hotfix.yaml, whether its restart would be light or the full sync steps, how far the checkout is behind origin/dev, who holds the dev lock and whether a dev sync of the checkout is running; changes nothing",
-          "flags": [
-            {
-              "name": "only",
-              "type": "list",
-              "summary": "a path of the hotfix (repeat it; a folder ends with a slash). A new file is landed only when named here, tracked changes outside the list stop the hotfix (HOTFIX_FOREIGN), and the harness checkout, which holds other work, requires it"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)"
-            },
-            {
-              "name": "profile",
-              "type": "string",
-              "summary": "app or harness (default: harness in the harness checkout, else app)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "abort": {
-          "summary": "abandon the uncommitted hotfix of the dev checkout: restore every touched tracked file from HEAD and delete the files the edit added (the check-cache records are left); dry until --execute, and it touches nothing committed",
-          "flags": [
-            {
-              "name": "only",
-              "type": "list",
-              "summary": "a path of the hotfix (repeat it; a folder ends with a slash). A new file is landed only when named here, tracked changes outside the list stop the hotfix (HOTFIX_FOREIGN), and the harness checkout, which holds other work, requires it"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "restore and delete (default: a dry run that lists them)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        }
-      }
-    },
-    "slot": {
-      "verbs": {
-        "take": {
-          "summary": "wait for a free machine-wide slot of a kind (npm, gate, shoot, stack; .config/slots.yaml) and hold it under the lane's name, reclaiming a holder proven gone (pid dead or reused, or taken before this boot; never by age); prefer slot run",
-          "flags": [
-            {
-              "name": "lane",
-              "type": "string",
-              "summary": "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)"
-            },
-            {
-              "name": "pid",
-              "type": "string",
-              "summary": "the process the slot lives as long as (a long-lived shell or agent); once it is gone the next take reclaims the slot",
-              "required": true
-            },
-            {
-              "name": "wait",
-              "type": "string",
-              "summary": "seconds to wait for a free slot before SLOT_BUSY (default: until one frees)"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
-            }
-          ],
-          "positional": [
-            {
-              "name": "kind",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "release": {
-          "summary": "release the slots of a kind this lane holds (each only after it is read and names the lane); --stale reclaims every slot whose holder is proven gone (pid dead or reused, taken before this boot, or a pid-less lock whose lane is proven gone), logging the evidence; age never reclaims",
-          "flags": [
-            {
-              "name": "lane",
-              "type": "string",
-              "summary": "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)"
-            },
-            {
-              "name": "n",
-              "type": "string",
-              "summary": "only this slot number"
-            },
-            {
-              "name": "stale",
-              "type": "boolean",
-              "summary": "reclaim the slots of the kind whose holder is proven gone, whoever holds them; an old one is reported, never removed"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
-            }
-          ],
-          "positional": [
-            {
-              "name": "kind",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "list": {
-          "summary": "list the machine-wide slots, all rows of the host store (core.sqlite: the same file from every folder and CLI copy): each lane slot (npm, gate, shoot, stack) with lane, pid, child, age, command, holder alive (yes, no, unknown), state and whether it is reclaimable (free, held, old: a warning only; reclaimable: dead, reused, rebooted, gone), a foreign lock file of an older copy marked with its path, then every heavy-command slot (kind heavy: id, state, units, pid, child, age, command); a held slot says why it is not reclaimable",
-          "flags": [
-            {
-              "name": "events",
-              "type": "string",
-              "summary": "also print the newest N slot events (taken, released, reclaimed, killed, with who and the evidence)"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
-            }
-          ],
-          "positional": [
-            {
-              "name": "kind",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "kill": {
-          "summary": "the last resort on a slot: kill the process tree of the one process it maps to (a lane slot: its holder; heavy <id>: the heavy command, else its holder) and free the slot, logged in slot_events with what was killed; refuses a free slot, a pid now running another program (SLOT_KILL_REUSED) or a holder whose start cannot be matched (SLOT_KILL_UNPROVEN); a holder already gone is only reclaimed; dry until --execute",
-          "flags": [
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "kill and free; without it, print what would be killed"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "kind",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "slot",
-              "required": true,
-              "variadic": false
+              "variadic": true
             }
           ],
           "json": "flag"
         },
         "run": {
-          "summary": "run one command while holding a machine-wide slot of a kind (npm ci under npm, a full gate or push under gate): the slot, a row of core.sqlite, records this process's pid and start and the command's own pid as its child, and is released the moment the command ends (its exit, an error or a signal); a run killed outright leaves a row whose pid is dead, reclaimed at the next take or list",
+          "summary": "run one script of the package under the machine's memory pool; its output and exit code are the script's own",
           "flags": [
-            {
-              "name": "lane",
-              "type": "string",
-              "summary": "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)"
-            },
-            {
-              "name": "wait",
-              "type": "string",
-              "summary": "seconds to wait for a free slot before SLOT_BUSY (default: until one frees)"
-            },
-            {
-              "name": "out",
-              "type": "string",
-              "summary": "also write the command's whole output to this file"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
-            }
-          ],
-          "positional": [
             {
               "name": "kind",
-              "required": true,
-              "variadic": false
+              "type": "string",
+              "summary": "what the command is, when it does not say so itself: tsc, eslint, test, build, appBuild, install or uat"
             },
             {
-              "name": "command",
-              "required": true,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
-    "gallery": {
-      "verbs": {
-        "shoot": {
-          "summary": "shoot the gallery under a machine-wide shoot slot (one of the host's maxHeavy heavy jobs) against the app's one running web server, the shared dev stack's: wait for --ready-url and the slot, refuse when nothing listens on --port (a lane never starts its own web or api server), run the app's capture command ({port}, {url} filled in) or @starci/gallery/shooter-cli when gallery/shoot.json exists, and release the slot; a shoot whose caller died is stopped by the reaper",
-          "flags": [
-            {
-              "name": "screens",
-              "type": "string",
-              "summary": "comma-separated screen ids or areas forwarded to @starci/gallery/shooter-cli (--screens)"
-            },
-            {
-              "name": "member",
-              "type": "string",
-              "summary": "seeded member seat forwarded to @starci/gallery/shooter-cli (--member)"
-            },
-            {
-              "name": "widths",
-              "type": "string",
-              "summary": "comma-separated widths forwarded to @starci/gallery/shooter-cli (--widths)"
-            },
-            {
-              "name": "local-web",
-              "type": "string",
-              "summary": "local web origin forwarded to @starci/gallery/shooter-cli (--local-web)"
-            },
-            {
-              "name": "out",
-              "type": "string",
-              "summary": "JSON report file path forwarded to @starci/gallery/shooter-cli (--json)"
-            },
-            {
-              "name": "port",
-              "type": "string",
-              "summary": "the port the shared dev stack's web server listens on ({port}; {url} is http://localhost:<port>)"
-            },
-            {
-              "name": "ready-url",
-              "type": "string",
-              "summary": "a URL that must answer 200 before the slot is taken (the api the screens read)"
+              "name": "smoke",
+              "type": "boolean",
+              "summary": "only measure its memory: it is stopped at the smoke limit, exits 4 and is never a pass (tsc, eslint, test and build only)"
             },
             {
               "name": "timeout",
               "type": "string",
-              "summary": "seconds --ready-url has to answer (default 180)"
-            },
-            {
-              "name": "lane",
-              "type": "string",
-              "summary": "the lane that holds the slot (default: STARCI_LANE, else the branch lane/<lane>)"
-            },
-            {
-              "name": "wait",
-              "type": "string",
-              "summary": "seconds to wait for a shoot slot before SLOT_BUSY (default: until one frees)"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
+              "summary": "seconds it may go without working (no processor time, no output) before it is stopped"
             }
           ],
           "positional": [
             {
-              "name": "command",
+              "name": "script",
+              "required": true,
+              "variadic": false
+            },
+            {
+              "name": "args",
               "required": false,
               "variadic": true
             }
           ],
           "json": "flag"
+        },
+        "exec": {
+          "summary": "run one program of node_modules/.bin, or node <file> or node --test, under the machine's memory pool, never fetching it; its output and exit code are the program's own",
+          "flags": [
+            {
+              "name": "kind",
+              "type": "string",
+              "summary": "what the command is, when it does not say so itself: tsc, eslint, test, build, appBuild, install or uat"
+            },
+            {
+              "name": "smoke",
+              "type": "boolean",
+              "summary": "only measure its memory: it is stopped at the smoke limit, exits 4 and is never a pass (tsc, eslint, test and build only)"
+            },
+            {
+              "name": "timeout",
+              "type": "string",
+              "summary": "seconds it may go without working (no processor time, no output) before it is stopped"
+            }
+          ],
+          "positional": [
+            {
+              "name": "command",
+              "required": true,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
         }
       }
     },
-    "ops": {
+    "docker": {
       "verbs": {
-        "reap": {
-          "summary": "stop the harness-started runs (slot runs, lane gates, gallery shoots and looks, app checks; recorded in <slot root>/_runs/ with their launchers) whose launcher has been gone longer than reap.graceMinutes of .config/slots.yaml: the run's whole process tree goes and each stop is logged in <slot root>/_reap.log; a process the harness did not record is never touched (dry run until --execute; an --execute also stamps when an orphan was first seen; --temp also reaps stale scratch entries in the OS temp folder)",
+        "build": {
+          "summary": "build one image from a Dockerfile under the machine's memory pool; it never publishes the image",
           "flags": [
             {
-              "name": "dir",
+              "name": "timeout",
               "type": "string",
-              "summary": "the slot root (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "stop the orphans past their grace (default: a dry run that says what it would stop)"
-            },
-            {
-              "name": "temp",
-              "type": "boolean",
-              "summary": "also reap stale harness/test scratch entries in the OS temp folder older than --temp-minutes (links/junctions unlinked first, never traversed)"
-            },
-            {
-              "name": "temp-minutes",
-              "type": "string",
-              "summary": "minimum age in minutes for --temp (default 60)"
-            },
-            {
-              "name": "temp-dir",
-              "type": "string",
-              "summary": "override the temp directory for --temp (default: os.tmpdir())"
+              "summary": "seconds it may go without working (no processor time, no output) before it is stopped"
             }
           ],
-          "positional": [],
+          "positional": [
+            {
+              "name": "args",
+              "required": true,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "up": {
+          "summary": "start the services of a compose file, always detached, under the machine's memory pool; it never renews a volume",
+          "flags": [
+            {
+              "name": "timeout",
+              "type": "string",
+              "summary": "seconds it may go without working (no processor time, no output) before it is stopped"
+            }
+          ],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "down": {
+          "summary": "stop and remove the containers and networks of a compose file; volumes and images stay, and any spelling that deletes them is refused",
+          "flags": [
+            {
+              "name": "timeout",
+              "type": "string",
+              "summary": "seconds it may go without working (no processor time, no output) before it is stopped"
+            }
+          ],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
           "json": "flag"
         }
       }

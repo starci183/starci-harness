@@ -1,0 +1,10 @@
+ask: What does a realtime door do?
+answer: "One call that reads: a connection that stays open for long can then not write. No manager, bus, queue or domain service reaches it."
+rows:
+  - when: the client reads its first state by a query on every open
+    then: "`this.hub.stream(topic, { after: lastEventId })` of the injected `RealtimeHub`"
+  - when: the stream must begin with the current state
+    then: one call of one stream read service, a class whose public methods only read and answer an `Observable`; it gets the principal, the selector and
+      `lastEventId`, checks membership, builds the topic, reads the state and follows the hub
+held: [ "realtime-read-only: R185", "feature-thin: R203" ]
+see: [ code/be/realtime/topic, code/be/realtime/job-progress ]

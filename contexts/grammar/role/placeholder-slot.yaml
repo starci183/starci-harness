@@ -1,0 +1,9 @@
+ask: "What belongs to PlaceholderSlot in every family?"
+data:
+  title: PlaceholderSlot
+  renderers: [ PlaceholderSlot ]
+  variants:
+    kind: { chosenBy: "app, from what the empty slot will hold: a mark or a story card" }
+  states: [ ready, loading ]
+  grammarMayChange: [ the paint of the dashed edge, the corner ]
+see: [ui/use/color-swatch]

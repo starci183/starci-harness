@@ -1,8 +1,7 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { withHeavySlot } from "../resources/heavy.js"
-import { captureTool } from "../../shared/exec.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { tail } from "../deps/packages.js"
@@ -109,7 +108,7 @@ for (const project of config.projects) {
 }
 module.exports = config
 `)
-        const run = await withHeavySlot("test", `esm-dist: ${manifest.name} through jest`, be, {}, (held) => captureTool(process.execPath, [join(preset, "node_modules", "jest", "bin", "jest.js"), "--selectProjects", "unit", "--ci", "--runInBand", "--cacheDirectory", join(scratch, ".jest-cache")], be, held.options))
+        const run = asToolRun(await runHeavy({ kind: "test", label: `esm-dist: ${manifest.name} through jest`, cwd: be, argv: [process.execPath, join(preset, "node_modules", "jest", "bin", "jest.js"), "--selectProjects", "unit", "--ci", "--runInBand", "--cacheDirectory", join(scratch, ".jest-cache")] }))
         return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }
     } finally {
         rmSync(scratch, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })
@@ -127,12 +126,13 @@ export const checkEsmDistVerb = defineVerb({
     path: ["check", "esm-dist"],
     summary: "load every back-end @starci package from its built dist through jest and the jest-preset (an ESM-only package the preset does not compile, or an exports map whose require entry is ESM, is red); needs every package and @starci/jest-preset built",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/check-esm-dist",
     flags: {},
     run: async (context) => {
         const root = await repositoryRoot(context.cwd)
-        const pins = readFileSync(join(root, "contexts", "stack", "pins.yaml"), "utf8")
+        const pins = readFileSync(join(root, "contexts", "package", "stack", "pins.yaml"), "utf8")
         const frontEnd = frontEndPackages(pins)
         const folders = readdirSync(join(root, "packages")).filter((folder) => existsSync(join(root, "packages", folder, "package.json")) && isBackEndEsmPackage(folder, readJson(join(root, "packages", folder, "package.json")), frontEnd))
         const lacking = missing(root, folders)

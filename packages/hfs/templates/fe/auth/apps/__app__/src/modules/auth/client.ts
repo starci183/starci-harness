@@ -1,4 +1,4 @@
-// Managed by starci app sync (slot fe.modules.auth.client); do not edit: run "npx starci app sync --execute".
+// Managed by @starci/hfs (slot fe.modules.auth.client): starci app check compares this file with its template.
 import { createAuthClient } from "@starci/auth/client"
 import { apiUrl } from "@/modules/config"
 import type { AuthClient, AuthFailure, AuthSession } from "./contracts"

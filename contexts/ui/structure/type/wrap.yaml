@@ -1,0 +1,6 @@
+ask: Does text wrap?
+rows:
+- {when: 'a control, a badge, a tab', then: by its own rule of one line}
+- {when: 'a string that can hold an address, a token or a pasted value', then: inside a word as well}
+- {when: 'any other text, translated or written by a user', then: 'always, never `nowrap`'}
+held: [review]

@@ -1,0 +1,15 @@
+ask: What does slot app.statics hold?
+data:
+  order: 700
+  profiles: [app]
+  # The repo-owned static media of the app (`media/statics/home`): images and videos the app serves from its own object store, keyed by their path under
+  # statics/ (the staticsKey), with a <name>.prompt.yaml sidecar for an AI image (judged against the brand sheet, R436)
+  # and the <film>.<language>.vtt captions beside a film. The
+  # storage-init job uploads the folder into the bucket. R438 judges the names, kinds and sizes, so the slot admits any name.
+  path: "statics/"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  allows: [".gitkeep", "**"]
+  rules: [HFS_STATICS_FILE_KIND, HFS_STATICS_KEY, HFS_STATICS_FILE_SIZE]

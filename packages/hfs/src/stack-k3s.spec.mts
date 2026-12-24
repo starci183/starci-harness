@@ -1,6 +1,6 @@
 // proves: STACKS_K3S_KIND_MISMATCH
 // proves: STACKS_IMAGES_REGISTRY_INVALID
-// A k3s environment (runtime k3s, deploy.kind k3s) and the registry `images.registry` of an app (contexts/project/edition.md "Deploy targets"):
+// A k3s environment (runtime k3s, deploy.kind k3s) and the registry `images.registry` of an app (contexts/release/target/k3s-declare.yaml):
 // the deploy block is judged by normalizeDeploy, the verbs render, deploy, verify, status and rollback run against a fake SSH runner, the chart packs
 // to a real ustar archive, and the CI workflows log in to and push to the declared registry (ghcr.io when none).
 import test from 'node:test';
@@ -17,7 +17,7 @@ import { stackContext } from '../stack/context.mjs';
 import { deployK3s, generatedValues, imageReferences, installScript, manifests, renderK3s, rollbackK3s, statusK3s, verifyK3s } from '../stack/k3s.mjs';
 import { filesBelow, packBase64 } from '../stack/k3s-pack.mjs';
 import { stackMain } from '../stack/cli.mjs';
-import { readDeclaredStack, stackWorkflowVariables } from '../sync/stack-images.mjs';
+import { readDeclaredStack, stackWorkflowVariables } from '../managed/stack-images.mjs';
 import type { Runner } from '../stack/remote.mjs';
 
 const REGISTRY = { host: 'registry.nivo.vn', namespace: 'nivo', pushSecret: { username: 'REGISTRY_USERNAME', password: 'REGISTRY_PASSWORD' }, pullSecret: { name: 'nivo-registry', member: 'registry', usernameKey: 'REGISTRY_PULL_USER', passwordKey: 'REGISTRY_PULL_TOKEN' } };
@@ -277,7 +277,7 @@ test('a helm failure prints the failed Jobs\' last log lines and the warning eve
   assert.match(text, /ECONNREFUSED/);
   assert.match(text, /postgres:\/\/\*\*\*:\*\*\*@control-db/);
   assert.doesNotMatch(text, /s3cret/);
-  assert.match(text, /BackOff  Back-off restarting failed container/);
+  assert.match(text, /BackOff {2}Back-off restarting failed container/);
   assert.equal(calls.filter(({ command }) => command.includes('kubectl logs')).length, 1);
   assert.match(calls.find(({ command }) => command.includes('kubectl logs'))?.command ?? '', /job\/nivo-control-migrate/);
 });

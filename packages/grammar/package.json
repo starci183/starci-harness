@@ -1,6 +1,6 @@
 {
   "name": "@starci/grammar",
-  "version": "0.64.125",
+  "version": "0.64.127",
   "description": "Reusable StarCi React components, compositions, and packaged visual DNA.",
   "keywords": [
     "starci",
@@ -89,7 +89,6 @@
       "import": "./dist/core/ext/remotion/index.js"
     },
     "./core/ext/remotion.css": "./dist/core/ext/remotion/styles.css",
-    "./theme-hooks.json": "./dist/common/theme-hooks.json",
     "./offset-pop": {
       "types": "./dist/offset-pop/index.d.ts",
       "import": "./dist/offset-pop/index.js"
@@ -109,14 +108,13 @@
     "check:directives:dist": "node scripts/check-directive-position.mts --dist",
     "check:tones": "node scripts/check-tone-tokens.mts",
     "check:type": "node scripts/check-type-roles.mts",
-    "check:hooks": "node scripts/check-theme-hooks.mts",
     "check:brand-contract": "node scripts/check-brand-theme-contract.mts",
     "check:libraries": "node scripts/check-libraries.mts",
     "check:page-document": "node scripts/check-page-document.mts",
     "check:landing-apis": "node scripts/check-landing-apis.mts",
-    "check:examples": "node scripts/sync-page-examples.mts --check",
+    "check:examples": "node scripts/check-page-examples.mts",
     "check:parity": "node scripts/check-parity.mts",
-    "test": "npm run typecheck && npm run check:loading && npm run check:client && npm run check:directives && npm run check:tones && npm run check:type && npm run check:hooks && npm run check:brand-contract && npm run check:libraries && npm run lint && npm run build && npm run check:directives:dist && npm run check:page-document && npm run check:landing-apis && npm run check:examples && npm run check:parity",
+    "test": "npm run typecheck && npm run check:loading && npm run check:client && npm run check:directives && npm run check:tones && npm run check:type && npm run check:brand-contract && npm run check:libraries && npm run lint && npm run build && npm run check:directives:dist && npm run check:page-document && npm run check:landing-apis && npm run check:examples && npm run check:parity",
     "pack:check": "npm run build && npm pack --dry-run",
     "prepack": "npm run typecheck && npm run build",
     "storybook": "storybook dev -p 6006",
@@ -128,8 +126,6 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@dicebear/core": "10.4.0",
-    "@dicebear/styles": "10.4.0",
     "dashjs": "5.3.0",
     "hls.js": "1.7.4",
     "mdast-util-from-markdown": "2.1.0",

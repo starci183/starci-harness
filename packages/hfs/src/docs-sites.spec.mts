@@ -1,4 +1,4 @@
-/** The developer documentation sites an app declares (PROJECT-DOCS-1..6, R452): hfs.json `docs.sites`, the slots app.docs-site and app.docs-site-build, the tree findings and the managed ignore lines. */
+/** The developer documentation sites an app declares (contexts/project/docs/declare.yaml, R452): hfs.json `docs.sites`, the slots app.docs-site and app.docs-site-build, the tree findings and the managed ignore lines. */
 // proves: HFS_DOCS_SITE_UNDECLARED
 // proves: HFS_DOCS_SITE_MISSING
 // proves: HFS_DOCS_SITE_STACK
@@ -16,7 +16,7 @@ import { docsSitesFindings } from '../runtime/scripts/hfs/rules/docs-sites.mjs';
 import { depFindings } from '../runtime/scripts/hfs/rules/deps.mjs';
 import { pinFindings } from '../runtime/scripts/hfs/pin-findings.mjs';
 import { APP_SCOPE, createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { docsVariables } from '../sync/docs-sites.mjs';
+import { docsVariables } from '../managed/docs-sites.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
 // reason: hfs.json declarations are JSON trees the assertions build and judge.

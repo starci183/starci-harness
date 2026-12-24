@@ -1,0 +1,5 @@
+ask: Must a stack exist in every environment?
+answer: >-
+  No: a `self-hosted` edition may have `dev/self-hosted` only, while `control` runs in all three. A new product is a new stack folder, never a new
+  environment name. A stack folder holding only `.gitkeep` is a planned placeholder: no declaration, no finding, a unit once declared.
+held: [R10]

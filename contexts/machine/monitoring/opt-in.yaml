@@ -1,0 +1,6 @@
+ask: How does an app unit opt in to monitoring?
+answer: >-
+  With `environments.<env>/<stack>.monitoring` in `application-stacks.yaml`: `metrics` (`{service, port, path}`, path `/metrics`), `logs` (default true), `logPush`, `probes`,
+  `exporters` (one per backing service), `traces`, `profiles`, `alerts` and `network` (default the server's `monitor.network`, `starci-monitor`).
+  The schema is `$defs.environment.monitoring` of `application-stacks.schema.yaml`; a docker-compose environment declares no block.
+held: [HFS_STACKS_SHAPE, STACKS_DEPLOY_CONFIG_INVALID, 'rules/stacks-monitoring.mts']

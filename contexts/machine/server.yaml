@@ -1,0 +1,7 @@
+ask: What must never happen while a server is installed or repaired?
+answer: "Each primitive is picked by the fact it answers (`machine/vps/facts`), and one already right is skipped. Each changes something only on the owner's yes for that run; the first failure stops the rest."
+never:
+  - a guess for a fact the table lacks, instead of telling the owner the fact and the proposal
+  - raw ssh (`machine/vps/only-cli`)
+  - a server reached by a password (`machine/vps/keys-only`)
+held: [review]

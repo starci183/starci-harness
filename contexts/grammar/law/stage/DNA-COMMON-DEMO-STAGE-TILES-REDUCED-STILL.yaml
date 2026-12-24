@@ -1,0 +1,12 @@
+ask: "How do the tiles of a demo stand when the reader asks for less motion?"
+answer: "Under reduced motion every tile of DemoStageTiles rests fully drawn and no flash is."
+data:
+  role: motion
+  measure:
+    kind: style
+    context: { reducedMotion: reduce }
+    op: "="
+    cases:
+      - { select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-tile', metric: opacity, value: "1" }
+      - { select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-flash', metric: display, value: none }
+  owner: grammar/rule/motion/motion.static-first

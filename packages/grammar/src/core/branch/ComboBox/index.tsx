@@ -8,6 +8,7 @@ import {
     Spinner as HeroSpinner,
     type Key,
 } from "@heroui/react"
+import { HeroChevronDown } from "../../leaf/Icon/heroicons.js"
 import { useState, type ReactNode } from "react"
 import {
     FieldDescription,
@@ -42,7 +43,7 @@ export type ComboBoxProps = NoChildren & FieldControlProps & FieldSizeProps & {
     readonly isPending?: boolean
     /** When the list opens: while typing (default), on focus, or only from the trigger/arrow keys. */
     readonly menuTrigger?: "input" | "focus" | "manual"
-    /** Initial unresolved content (knowledge STATE-8): the same anatomy, inert, its control painted as a Skeleton. */
+    /** Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes. */
     readonly isLoading?: boolean
 }
 
@@ -59,8 +60,8 @@ export type ComboBoxProps = NoChildren & FieldControlProps & FieldSizeProps & {
  */
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
- * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const ComboBoxInner = ({ isLoading = false, ...props }: ComboBoxProps) => isLoading
     ? <FieldSkeletonScope component="ComboBox" field={props} control={{ kind: "field" }} />
@@ -98,7 +99,6 @@ const ComboBoxControl = ({
         <HeroComboBox
             data-tier="branch"
             data-component="ComboBox"
-            data-contract="A11Y-1 FEEDBACK-1 STATE-1"
             className="starci-core-field starci-core-combo-box"
             fullWidth
             {...vendorFieldProps({ ...field, isPending })}
@@ -128,17 +128,17 @@ const ComboBoxControl = ({
                     {...(isPending ? { "aria-busy": true } : {})}
                 />
                 <HeroComboBox.Trigger className="starci-core-combo-box-trigger">
-                    {isPending ? <HeroSpinner size="sm" color="current" aria-hidden="true" className="starci-core-field-spinner" /> : undefined}
+                    {isPending ? <HeroSpinner size="sm" color="current" aria-hidden="true" className="starci-core-field-spinner" /> : <HeroChevronDown aria-hidden="true" data-slot="combo-box-trigger-default-icon" />}
                 </HeroComboBox.Trigger>
             </HeroComboBox.InputGroup>
             <FieldDescription>{field.description}</FieldDescription>
             <FieldErrorText>{field.errorMessage}</FieldErrorText>
-            <HeroComboBox.Popover className="starci-core-list-popover" data-grammar-popover="ComboBox" data-contract="LAYOUT-4" {...portalProps}><LoadingScope isLoading={false}>
+            <HeroComboBox.Popover className="starci-core-list-popover" data-grammar-popover="ComboBox" {...portalProps}><LoadingScope isLoading={false}>
                 <HeroListBox
                     className="starci-core-list"
                     {...(isPending ? { "aria-busy": true } : {})}
                     {...(emptyState == null ? {} : {
-                        renderEmptyState: () => <div className="starci-core-list-empty" data-grammar-list-empty="true" data-contract="STATE-3">{emptyState}</div>,
+                        renderEmptyState: () => <div className="starci-core-list-empty" data-grammar-list-empty="true">{emptyState}</div>,
                     })}
                 >
                     <ListOptions options={options} />
@@ -149,7 +149,7 @@ const ComboBoxControl = ({
 }
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
- * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 export const ComboBox = withRegionLoading(ComboBoxInner)

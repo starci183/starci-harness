@@ -1,0 +1,11 @@
+ask: What does slot app.quality-config hold?
+data:
+  order: 130
+  profiles: [app]
+  path: "{sonar-project.properties,codecov.yml}"
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: quality-config # the coverage scope, Sonar import and Codecov flags
+  rules: [HFS_SONAR_CONFIG, HFS_MANAGED_FILE_DRIFT]

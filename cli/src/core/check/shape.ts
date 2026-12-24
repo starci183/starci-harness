@@ -4,11 +4,12 @@ import { loadShapeManifest } from "./shape-manifest.js"
 import { describeShape, scanShape } from "./shape-scan.js"
 import { treeFiles } from "./tree-files.js"
 
-/** `starci check shape`: every file of the harness tree as it stands placed in contexts/hfs/harness.yaml, its own HFS. */
+/** `starci check shape`: every file of the harness tree as it stands placed in contexts/hfs/harness-slot, its own HFS. */
 export const checkShapeVerb = defineVerb({
     path: ["check", "shape"],
-    summary: "place every file of the harness tree in its slot of contexts/hfs/harness.yaml; red for an unplaced or forbidden file, a missing required slot, or a stale or expired exception",
+    summary: "place every file of the harness tree in its slot of contexts/hfs/harness-slot; red for an unplaced or forbidden file, a missing required slot, or a stale or expired exception",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/check-shape",
     flags: {},

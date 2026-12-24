@@ -6,7 +6,7 @@ import { captureGit } from "../../shared/git.js"
 import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
- * The build-first half of `dev sync` the new tree is installed and built in a staging worktree of the dev checkout while the running
+ * The build-first half of `lane pull` the new tree is installed and built in a staging worktree of the dev checkout while the running
  * api and web keep serving the old one, and only then swapped in, so the downtime of a sync is the swap and the restart. The staging worktree is
  * `<parent>/.<checkout>.starci-next`, a detached worktree of the checkout's own repository at the commit the sync moves to; the swap moves every path the
  * staging install and build produced (git's ignored entries of the staging tree: each `node_modules`, each `dist`, generated files) into the checkout by
@@ -22,13 +22,13 @@ export const stagingPath = (root: string): string => join(dirname(resolve(root))
 
 const git = async (cwd: string, args: readonly string[]): Promise<string> => {
     const run = await captureGit(args, cwd)
-    if (run.exitCode !== 0) throw new Refusal("DEV_SYNC_STAGE", `git ${args.join(" ")} in ${cwd}: ${run.stderr.trim()}`)
+    if (run.exitCode !== 0) throw new Refusal("LANE_PULL_STAGE", `git ${args.join(" ")} in ${cwd}: ${run.stderr.trim()}`)
     return run.stdout
 }
 
 const worktree = async (cwd: string, args: readonly string[]): Promise<void> => {
     const run = await worktreeGit(cwd, args)
-    if (run.exitCode !== 0) throw new Refusal("DEV_SYNC_STAGE", `git worktree ${args.join(" ")} in ${cwd}: ${run.stderr.trim()}`)
+    if (run.exitCode !== 0) throw new Refusal("LANE_PULL_STAGE", `git worktree ${args.join(" ")} in ${cwd}: ${run.stderr.trim()}`)
 }
 
 /** Makes (or resets) the staging worktree of `root` at `to`, empty of every ignored and untracked file a previous sync left. */
@@ -152,7 +152,7 @@ export interface Swapped {
     readonly copied: readonly string[]
     readonly relinked: number
     /**
-     * The replaced entries, renamed `<entry>.starci-old` and not yet removed: deleting a whole node_modules takes minutes on Windows, so `dev sync` removes them
+     * The replaced entries, renamed `<entry>.starci-old` and not yet removed: deleting a whole node_modules takes minutes on Windows, so `lane pull` removes them
      * with `removeAside` once the stack runs again, never while it is stopped.
      */
     readonly aside: readonly string[]
@@ -160,7 +160,7 @@ export interface Swapped {
 
 /**
  * Moves the staged outputs into the checkout and copies the tracked files the staged install changed. Each replaced entry is renamed aside first and
- * returned in `aside` once every move succeeded, for `removeAside` after the restart; a move that fails moves back everything moved before it, puts the replaced entries back and refuses DEV_SYNC_SWAP.
+ * returned in `aside` once every move succeeded, for `removeAside` after the restart; a move that fails moves back everything moved before it, puts the replaced entries back and refuses LANE_PULL_SWAP.
  */
 export const swapStaged = async (staging: string, root: string, listed: readonly string[], tracked: readonly string[], fs: SwapFs = realSwapFs, pause: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms))): Promise<Swapped> => {
     // A path inside another listed path moves with it.
@@ -187,7 +187,7 @@ export const swapStaged = async (staging: string, root: string, listed: readonly
             fs.rename(join(root, entry), join(staging, entry))
             if (replaced) fs.rename(join(root, `${entry}${OLD}`), join(root, entry))
         }
-        throw new Refusal("DEV_SYNC_SWAP", `the staged build could not be moved into ${root} (${error instanceof Error ? error.message : String(error)}): every move was put back, the checkout runs its previous install; stop what holds the file and sync again`)
+        throw new Refusal("LANE_PULL_SWAP", `the staged build could not be moved into ${root} (${error instanceof Error ? error.message : String(error)}): every move was put back, the checkout runs its previous install; stop what holds the file and sync again`)
     }
     for (const file of tracked) fs.copy(join(staging, file), join(root, file))
     let relinked = 0

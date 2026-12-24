@@ -1,5 +1,5 @@
 {{header}}
-# Builds the installers of the desktop app (hfs.json sides.desktop; contexts/project/desktop.md) for every operating system the declaration names and
+# Builds the installers of the desktop app (hfs.json sides.desktop; contexts/project/desktop/) for every operating system the declaration names and
 # publishes them on the GitHub Release of the tag, with the updater manifest (latest.json) when an updater is declared.
 #   trigger    a v<version> tag push (the tag of the release ci.yml deploys) or a dispatch naming an existing tag; the tag must be v<version of package.json>,
 #              so the installers, the updater and the web app share one number (the verify job refuses anything else).

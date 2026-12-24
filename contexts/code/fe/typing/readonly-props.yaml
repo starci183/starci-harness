@@ -1,0 +1,8 @@
+ask: How are a component's props typed?
+answer: >-
+  Every field is `readonly`, nested objects and collections too (`ReadonlyArray<T>`, `Readonly<Record<K, V>>`); interface
+  versus type follows `code/be/typing/shape`; a component that ignores its input declares no parameter instead of `_props` or
+  `void props`, and declares no prop it never reads.
+why: Props are inputs, so mutating one is a bug the compiler can stop, and an unread parameter is an API that lies.
+held: ["props-fields-readonly: R110", "no-unused-prop-types: R235", "review: `interface` versus `type`"]
+see: [code/be/typing/shape, code/shared/typing/arrays]

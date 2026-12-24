@@ -22,7 +22,6 @@ coverage
 
 # runtime and developer state
 .claude
-.starciwork
 .tools
 .workspaces
 .artifacts

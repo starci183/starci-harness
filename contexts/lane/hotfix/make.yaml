@@ -1,0 +1,4 @@
+ask: "Which CLI lands a hotfix?"
+answer: "The machine's `_cli-current`, never the build of the checkout the edit lies in."
+held: [review]
+see: [lane/worktree/which-cli, lane/hotfix/paths, lane/hotfix/after]

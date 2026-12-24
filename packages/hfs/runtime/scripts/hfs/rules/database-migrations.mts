@@ -628,7 +628,7 @@ function destructiveObjectFinding(unit: MigrationUnit, object: Parsed, contract:
     return found(DB_MIGRATION_DESTRUCTIVE, file, `${at} drops ${object.name}, replaced by ${replacement.creator}, but ${reader.file} still reads column ${column}, which the new ${object.leaf} lacks`, { line: object.line, object: object.name, reference: reader.file, column });
   }
   const reason = reference && contract ? `${reference.file} still references this object; remove the reference before the contract migration${object.kind === 'table' ? `, or, when a later migration creates ${object.leaf} anew, mark that migration with the comment line "-- replaces: ${object.leaf}"` : ''}`
-    : 'use a *_contract_* migration after the application stops using this object';
+    : 'use a *_contract_* migration (`starci app db new --contract <kebab-name>`) after the application stops using this object';
   return found(DB_MIGRATION_DESTRUCTIVE, file, `${at} destructively changes ${object.name}; ${reason}`,
     { line: object.line, object: object.name, ...(reference ? { reference: reference.file } : {}) });
 }
@@ -807,7 +807,7 @@ const BE_SQL_SOURCE = /^be\/src\/.+\.(?:sql|entity)\.[cm]?tsx?$/;
 const RELEASE_TAG_GLOB = 'v*';
 
 /**
- * A contract migration must not ship in the same release as the code change it depends on (cicd.md, Database migrations). The deploy applies
+ * A contract migration must not ship in the same release as the code change it depends on (contexts/release/migration/shape.yaml). The deploy applies
  * a contract migration right after the accept, while the release it replaced is still the rollback target: if that release's code still names
  * the destroyed object, a rollback after the contract would run code against a schema that no longer has it. The check judges exactly that
  * with git: each contract migration that is new since the previous release tag (absent there) is read for the objects it destroys, and the
@@ -859,7 +859,7 @@ export function destructiveMigrationFindings({ repoRoot, migrations, files }: { 
   const context = schemaContext(repoRoot);
   const references = ts ? sources.map((file: string) => ({ file, scopes: sourceNameScopes(ts, readText(repoRoot, file) ?? '', file, context) })) : [];
   const rulings = destructiveRulings(repoRoot);
-  const units = migrationUnits(repoRoot, [...migrations].sort(), (file) => readText(repoRoot, file));
+  const units = migrationUnits(repoRoot, [...migrations].map(String).sort(), (file) => readText(repoRoot, file));
   const replacements = replacementsOf(units, context);
   const findings: Parsed[] = [...replacements.problems.map((problem) => found(DB_MIGRATION_DESTRUCTIVE, problem.file, problem.message, {})),
     ...units.flatMap((unit) => destructiveUnitFindings(unit, references, context, rulings.get(unit.name), replacements.byDrop.get(unit.name)))];

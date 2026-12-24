@@ -1,0 +1,11 @@
+ask: "What belongs to Grid in every family?"
+data:
+  title: Grid
+  renderers: [ Grid ]
+  variants:
+    kind: { chosenBy: "app, by `grid.choose.content`" }
+    isDivided: { chosenBy: "app, from the fact that the two columns are separate subjects of one page" }
+    gap: { chosenBy: "app: a form's fields, or the fields of one repeated row under its own name" }
+  states: [ each region keeps its own loading and empty state ]
+  grammarMayChange: [ "nothing: tracks, order and spacing are Common's" ]
+see: [ui/structure/region]

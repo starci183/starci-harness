@@ -13,7 +13,7 @@
 // proves: HFS_STACKS_IN_SIDE
 // proves: HFS_STACKS_IN_SIDE
 // R01, the repository tree layout of the architecture machine (scripts/hfs/architecture/hfs.mts): the root entries of a side and of the app, the back-end
-// src/ and its module tiers, and the trees that belong to the app root alone (.starciwork, .starcistacks). Each case lets the
+// src/ and its module tiers, and the trees that belong to the app root alone (.starcistacks). Each case lets the
 // machine judge a hermetic app and compares the paths it names with the clean tree.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -24,10 +24,11 @@ import type { ArchitectureCheckResult } from '../runtime/scripts/hfs/architectur
 import { archFixture, appDeclaration, runArch } from './helpers/hfs-arch-fixture.mjs';
 import { checkHfsWithoutConfig } from '../runtime/scripts/hfs/architecture/hfs.mjs';
 import { byCodeUnit } from '../runtime/scripts/lib/list.mjs';
+import { LEGACY_WORK_DIR } from '../runtime/scripts/lib/legacy-work.mjs';
 
 const APP_ROOT = {
   '../.gitattributes': '* text=auto\n', '../.gitignore': 'node_modules\n', '../.github/workflows/ci.yml': 'name: ci\non: workflow_dispatch\n', '../.husky/pre-commit': 'npm run lint\n',
-  '../package-lock.json': '{}\n', '../README.md': '# fixture\n', '../sonar-project.properties': 'sonar.projectKey=x\n', '../.starciwork/.keep': '',
+  '../package-lock.json': '{}\n', '../README.md': '# fixture\n', '../sonar-project.properties': 'sonar.projectKey=x\n',
 };
 const ROOT_FE = { ...APP_ROOT, 'eslint.config.mjs': 'export default [];\n', 'stylelint.config.mjs': 'export default {};\n' };
 const APP_FE = Object.fromEntries(['next.config.ts', 'tsconfig.json', 'postcss.config.mjs'].map((name) => [`apps/web/${name}`, name.endsWith('.json') ? '{}\n' : 'export default {};\n']));
@@ -46,9 +47,16 @@ test(`a root entry of a side that no slot names is refused, a clean side is acce
   assert.deepEqual(paths(sideRun(context, 'be', ROOT_BE), 'HFS_ROOT_ENTRY_FORBIDDEN'), []);
 });
 
-test(`Markdown at the app root other than the README is refused, docs Markdown is accepted`, (context) => {
+test(`Markdown at the app root other than the README and AGENTS.md is refused, docs Markdown is accepted`, (context) => {
   assert.deepEqual(paths(rootRun(context, { ...ROOT_FE, ...APP_FE, '../NOTES.md': '# notes\n' }), 'HFS_ROOT_MARKDOWN_FORBIDDEN'), ['NOTES.md']);
   assert.deepEqual(paths(rootRun(context, { ...ROOT_FE, ...APP_FE, 'docs/notes.md': '# notes\n' }), 'HFS_ROOT_MARKDOWN_FORBIDDEN'), []);
+});
+
+test(`an app without AGENTS.md is refused, one that has it is accepted`, (context) => {
+  const missing = (files: FileMap) => paths(rootRun(context, { ...ROOT_FE, ...APP_FE, ...files }), 'HFS_ROOT_ENTRY_MISSING').filter((entry) => entry === 'AGENTS.md');
+  assert.deepEqual(missing({}), ['AGENTS.md']);
+  assert.deepEqual(missing({ '../AGENTS.md': '# fixture\n' }), []);
+  assert.deepEqual(paths(rootRun(context, { ...ROOT_FE, ...APP_FE, '../AGENTS.md': '# fixture\n', '../CLAUDE.md': '# fixture\n' }), 'HFS_ROOT_MARKDOWN_FORBIDDEN'), ['CLAUDE.md']);
 });
 
 test(`a src tree at the root of the front-end side is refused, the back-end side keeps one`, (context) => {
@@ -67,7 +75,7 @@ test(`a module tier no slot names is refused, the known tiers are accepted`, (co
 });
 
 test(`a Work tree inside the front-end side is refused, the app root keeps it`, (context) => {
-  assert.deepEqual(paths(sideRun(context, 'fe', { ...ROOT_FE, ...APP_FE, '.starciwork/workspace.yaml': 'schema: work/workspace\n' }), 'HFS_WORK_IN_FE'), ['.starciwork']);
+  assert.deepEqual(paths(sideRun(context, 'fe', { ...ROOT_FE, ...APP_FE, [`${LEGACY_WORK_DIR}/master-plan.yaml`]: 'schema: starci/master-plan\n' }), 'HFS_WORK_IN_FE'), [LEGACY_WORK_DIR]);
   assert.deepEqual(paths(sideRun(context, 'fe', { ...ROOT_FE, ...APP_FE }), 'HFS_WORK_IN_FE'), []);
 });
 

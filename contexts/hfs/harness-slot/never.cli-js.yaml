@@ -1,0 +1,7 @@
+ask: What does harness slot never.cli-js hold?
+data:
+  order: 60
+  path: "cli/src/**/*.{js,mjs,cjs,jsx}"
+  presence: forbidden
+  holds: JavaScript source in the CLI; the CLI is TypeScript built to cli/dist
+  rule: every-task/loosening; cli/README.md

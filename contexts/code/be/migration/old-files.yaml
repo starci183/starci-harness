@@ -1,0 +1,4 @@
+ask: Is an old migration judged by the rules of keys?
+answer: "No: what stands unchanged on the base is a known item, reported and never blocking; every new one is judged in full. A file moved into the
+  folder of its database is still the old one, as long as its text did not change."
+held: [ "db-key-shape: R431" ]

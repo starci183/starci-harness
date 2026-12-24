@@ -1,0 +1,3 @@
+ask: What does a diagram that cannot be drawn leave behind?
+answer: "Its box and its source: a diagram is one named image in a frame that keeps its height in every state, and a refused source stays there as
+  code under the error."

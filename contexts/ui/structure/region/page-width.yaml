@@ -1,0 +1,7 @@
+ask: How wide is a page?
+answer: A page with tabs keeps one measure across them, a tab with a working area apart.
+rows:
+- when: it holds rows, facts, prose or fields (a setting, a detail, a form, something broken)
+  then: '`Page measure="reading"`, so a name and its button stay in one glance'
+- {when: 'it holds a table, a board, key figures or a grid of cards', then: the default measure}
+held: [review]

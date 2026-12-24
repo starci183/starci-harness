@@ -17,7 +17,7 @@ import { postgresStore } from "./store.ts"
 /* ---------------------------------------------------------------------------------------------------------------
  * A REAL PostgreSQL. The server is, in this order:
  *   1. the one STARCI_SEED_PG_URL names (a throwaway server: the spec creates and drops its own scratch databases);
- *   2. a Docker container of the image pinned in contexts/stack/pins.yaml (`postgres` 17.11, by digest), started on a
+ *   2. a Docker container of the image pinned in contexts/package/stack/pins.yaml (`postgres` 17.11, by digest), started on a
  *      random loopback port with a random password and removed after the run, when `docker info` answers;
  *   3. neither: every test below is skipped with that reason.
  * The `pg` client lives in this spec only.

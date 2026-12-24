@@ -71,7 +71,7 @@ export function grammarLintFor(family: unknown): Readonly<{ family: string; pack
   }
   const lint = selected.lint;
   if (lint.package === null) return Object.freeze({ family: selected.id, package: null });
-  if (typeof lint.package !== 'string' || !lint.package.startsWith('@starci/eslint-grammar-')
+  if (typeof lint.package !== 'string' || lint.package !== '@starci/eslint-grammar'
     || typeof lint.factory !== 'string' || !/^[a-zA-Z][a-zA-Z0-9]*$/.test(lint.factory)
     || typeof lint.prefix !== 'string' || !/^[a-z][a-z0-9-]*$/.test(lint.prefix)) {
     throw new Error(`Grammar family ${family} has an invalid lint contract in knowledge/grammars/index.yaml`);
@@ -81,7 +81,7 @@ export function grammarLintFor(family: unknown): Readonly<{ family: string; pack
 
 /** The lint package of every catalog family that declares one, sorted: the packages one family's selection swaps between. */
 export function grammarLintPackages(): readonly string[] {
-  const names = (readCatalog().families ?? []).map(entry => entry.lint?.package).filter((name): name is string => typeof name === 'string' && name.startsWith('@starci/eslint-grammar-'));
+  const names = (readCatalog().families ?? []).map(entry => entry.lint?.package).filter((name): name is string => typeof name === 'string' && name === '@starci/eslint-grammar');
   return Object.freeze([...new Set(names)].sort());
 }
 

@@ -1,0 +1,9 @@
+ask: "How is the worktree of a lane removed?"
+answer: >-
+  Through the harness, from outside the folder and after reading what goes; tracked changes go only when you say so. The branch is kept. Never `git
+  worktree remove --force`, `rmdir /S`, `robocopy` or a recursive delete by hand.
+why: >-
+  npm makes directory junctions on Windows, and those tools walk through them, so one removal can empty the install of another lane and delete
+  tracked files elsewhere. The harness unlinks every link as a link first.
+held: ["`cli/src/core/worktree/worktree-remove.ts`"]
+see: [machine/computer/linked-install]

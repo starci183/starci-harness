@@ -1,0 +1,6 @@
+ask: Where is the lint of a rule documented?
+answer: In the entry of its `R<n>` in `hfs/rule` and the documentation of its enforcer.
+rows:
+  - { when: front-end canon, then: "`packages/eslint-canon-fe/docs/<law>.md`" }
+  - { when: back-end canon, then: "the rule source header in `packages/eslint-canon-be/<law>.mjs`" }
+  - { when: a grammar call, then: the grammar lint }

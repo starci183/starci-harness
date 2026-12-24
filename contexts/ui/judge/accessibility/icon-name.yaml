@@ -1,0 +1,4 @@
+ask: What must a screen reader hear at an icon?
+answer: At a command that is only an icon, its label as the name; at a decoration nothing; at a glyph with a meaning of its own an image with a name. It fails on
+  a tooltip as the only name.
+held: ['UAT: computed tree']

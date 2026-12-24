@@ -1,0 +1,22 @@
+ask: When does a scenario need more than the smallest mechanism?
+rows:
+  - { when: a provider or a protocol needs its own adapter, then: "an integration: `code/be/infra/integration`" }
+  - { when: a read needs the data of another context, then: "a read model: `code/be/projections/writer`" }
+  - { when: competing writes need a row lock, then: "`code/be/persistence/transaction`" }
+  - when: a repeated charge or message must not double
+    then: "the committed outcome is replayed: `code/be/idempotency/client-command`"
+  - { when: another context or service must react, then: "an event: `code/be/event-bus/publish`" }
+  - { when: a person must be able to undo an earlier step that committed elsewhere, then: "a declared undo: `code/be/saga/undo`" }
+  - { when: the effect of a job is remote, then: "the effects piece: `code/be/jobs/effect`" }
+  - { when: a remote call must be tried again, then: "the ladder of a job, only that: `code/be/resilience/retry`" }
+  - { when: isolation or a breaker is measured to be needed, then: no file owns one; review holds it }
+  - { when: a read model must be rebuilt, then: "replay: `code/be/projections/proof`" }
+  - when: "a client must learn of a change, and a person waits for it (`code/fe/data/refresh`)"
+    then: "a push with resume: `code/be/realtime/channel`, `code/be/realtime/resume`, `code/fe/realtime/push-to-cache`"
+  - { when: a client writes before the answer, then: "an optimistic write with its rollback: `code/fe/data/write-command`" }
+  - { when: two columns must stay in step for a while, then: "a trigger, until the old one is dropped: `code/be/migration/rename-column`" }
+  - { when: a backfill is needed, then: "a fenced job: `code/be/jobs/guarded-write`" }
+  - when: history must rebuild the state
+    then: "never: event sourcing is no mechanism here; keep current-state tables and an audit row where one is needed"
+held: [ review ]
+see: [ code/be/mechanism/choose ]

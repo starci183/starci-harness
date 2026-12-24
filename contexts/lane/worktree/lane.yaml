@@ -1,0 +1,6 @@
+ask: "What is a lane?"
+answer: >-
+  One session that works on one change, on a branch `lane/<lane>` in a worktree of its own, cut from `dev` or from the integration branch, never in
+  the checkout the app runs from. Many lanes share one host and one lanes folder; every step that has to agree with other lanes is a command of the
+  harness, so no lane writes a lock or a landing script of its own.
+see: [lane/branch/app-branches, lane/branch/integration-branch]

@@ -1,0 +1,3 @@
+ask: What is the tinted box inside a card?
+answer: "An `Inset`: a neutral ground at the nested inset, one corner step below its host, with an optional muted label that names the group. It is no
+  card, yet it refuses a card inside as a card does."

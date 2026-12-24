@@ -140,7 +140,6 @@ const SelectionToolbarInner = ({
             style={floatingStyle}
             data-tier="branch"
             data-component="SelectionToolbar"
-            data-contract="OVERLAY-1 FOCUS-1 FOCUS-2"
             data-grammar-selection-toolbar-floating={anchor === undefined ? "false" : "true"}
             data-grammar-selection-toolbar-mode={inlinePrompt === undefined ? "actions" : "prompt"}
             onMouseDown={inlinePrompt === undefined ? (event) => event.preventDefault() : undefined}

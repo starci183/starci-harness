@@ -52,7 +52,6 @@ export const PrimaryRailLayout = ({
     <div className="starci-core-primary-rail-container" data-component="PrimaryRailLayout" data-tier="frame">
         <div
             className="starci-core-primary-rail-layout"
-            data-contract="GAP-5"
             data-grammar-layout-align={align}
             data-grammar-layout-collapsed-order={collapsedOrder}
             data-grammar-layout-rail={rail === undefined ? "absent" : "present"}

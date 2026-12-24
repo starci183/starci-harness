@@ -1,0 +1,7 @@
+ask: Where may the Grammar write a margin?
+rows:
+  - { when: "a capped container is centred: a form, a reading measure, the body of a page", then: "an automatic margin" }
+  - { when: "a marker is placed absolutely: a badge on an avatar", then: "its offset" }
+  - { when: "a part of the vendor has an offset of its own", then: "that offset, kept for parity" }
+  - { when: "anywhere else", then: "none; a gap of the parent separates, and `PaneSection bleed` or the `actions` band of a card reaches an edge" }
+held: [review]

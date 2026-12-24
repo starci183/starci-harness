@@ -1,0 +1,339 @@
+# Requests in the words of a person, each part with the components that may answer it.
+# `parts`: what the screen needs; each part is answered by any one of `any` (a component name, or `Component:word` when the
+# component alone is not the answer and the variant word must be named beside it). `never`: the wrong component people reach for.
+# `family: offset-pop` marks a prompt of a Miamia kind of screen; every other prompt is Core.
+# `from`: the real screen the expectation is taken from (N = next-heroui, V = nivo-heroui, M = miamia), or the owner's settled rule.
+version: 1
+prompts:
+  # --- Vietnamese (28)
+  - id: vi-01
+    job: choose
+    q: "form tạo dự án mới: đặt tên, chọn công cụ code là Claude Code hay Codex, chọn kho GitHub trong danh sách kho của mình"
+    parts: [{ need: name, any: [Input] }, { need: one of two tools, any: [RadioGroup] }, { need: one repository of many, any: [Select, ComboBox] }]
+    never: [Select for the two tools]
+    why: two short named answers are seen at once; repositories are many. Two traps in one page.
+    from: "N ProjectNew (Input, RadioGroup, Select); owner 2026-12-23"
+  - id: vi-02
+    job: choose
+    q: "trang cài đặt thông báo, mỗi loại thông báo bật tắt riêng, bật là ăn ngay"
+    parts: [{ need: on or off at once, any: [Switch] }]
+    never: [Checkbox]
+    why: it takes effect without a save
+    from: V AccountNotifications
+  - id: vi-03
+    job: choose
+    q: "khách chọn trả theo 1 tháng, 6 tháng hay 12 tháng, mỗi lựa chọn có một câu giải thích và giá"
+    parts: [{ need: one option with an explanation, any: [RadioGroup] }]
+    never: [Select, Tabs]
+    why: the sentence under each option is what decides, so it is read before choosing
+    from: "N PremiumPlans, V CheckoutConfigure"
+  - id: vi-04
+    job: choose
+    q: "cho người dùng kéo thả nhiều file hợp đồng vào một lúc, thấy từng file đang tải tới đâu, file lỗi thì tải lại"
+    parts: [{ need: many files, each with its progress, any: [Dropzone] }]
+    never: [FileButton]
+    why: several uploads each with their own state
+    from: "V BrainImport, DataWorkbench; owner's settled upload rule"
+  - id: vi-05
+    job: choose
+    q: "đổi ảnh đại diện"
+    parts: [{ need: one picture, any: [FileDropzone] }]
+    never: [Dropzone]
+    why: one picture, seen in its frame
+    from: "N ProfileEdit, V StudioImageField"
+  - id: vi-06
+    job: choose
+    q: "hẹn gọi lại cho khách: chọn ngày, chọn giờ, ghi chú rồi bấm lưu"
+    parts: [{ need: a day, any: [DateField, DatePicker] }, { need: an hour, any: [TimeField, DateField] }, { need: a note of several lines, any: [Textarea] }]
+    never: [Select of hours, Input for the note]
+    why: a typed date and hour, words of more than one line
+    from: V LeadListDialogs (DateField, TimeField, Textarea in a Dialog)
+  - id: vi-07
+    job: go
+    q: "trang hồ sơ khách hàng có mấy phần: tổng quan, lịch sử trò chuyện, đơn hàng, ghi chú, chuyển qua lại giữa các phần"
+    parts: [{ need: views of one record, any: [Tabs] }]
+    never: [Accordion, RadioGroup]
+    why: peer views of one thing, one open at a time
+    from: V ContactProfileTabs
+  - id: vi-08
+    job: go
+    q: "trên điện thoại cần thanh ở dưới cùng để qua lại 4 mục chính của app"
+    parts: [{ need: the app's places on a phone, any: [BottomNav] }]
+    never: [Tabs, Sidebar]
+    why: top-level places under the thumb
+    from: V ConsoleBottomBar
+  - id: vi-09
+    job: go
+    q: "khách mua hàng đi qua 3 bước cấu hình, giỏ hàng, thanh toán, cho họ biết đang ở bước mấy, nút thanh toán luôn thấy ở dưới màn hình"
+    parts: [{ need: which step I am at, any: [Stepper] }, { need: the commit that stays in reach, any: [PinnedActionBar] }]
+    never: [Tabs, Breadcrumbs, Progress]
+    why: ordered steps with a state; the money button does not scroll away. Two traps.
+    from: "V CheckoutSteps, CheckoutCart, CheckoutConfigure"
+  - id: vi-10
+    job: go
+    q: "màn hình hộp thư: bên trái danh sách hội thoại, ở giữa là tin nhắn, bên phải là thông tin khách"
+    parts: [{ need: regions that touch, any: [PaneGrid, Pane] }, { need: the conversations to pick from, any: [ListBox, Section:list] }, { need: the thread, any: [ChatFrame] }]
+    never: [Grid of cards]
+    why: one working screen in three panes. Two traps.
+    from: V ConversationsInbox, AgentProfileInboxList, TeamChatRoom
+  - id: vi-11
+    job: scan
+    q: "các lần chạy gần đây: chạy lúc nào, mất bao lâu, ai bấm, kết quả ra sao; so lần này với lần kia, xem tiếp các lần cũ hơn"
+    parts: [{ need: rows compared by column, any: [DataTable] }, { need: go to older ones, any: [Pagination, "DataTable:footer"] }]
+    never: [Timeline, SurfaceCard]
+    why: the same four facts are compared down a column. Two traps.
+    from: V WorkbenchRuns, RunBoard, ProviderDeliveries
+  - id: vi-12
+    job: scan
+    q: "yêu cầu của khách đang ở đâu: mới nhận, đang làm, chờ khách trả lời, xong; nhìn là biết chỗ nào dồn"
+    parts: [{ need: items by stage, any: [Board] }]
+    never: [DataTable, Stepper, Tabs]
+    why: things stand in stages and move on; the crowded stage is the answer
+    from: V WorkbenchBoard, LeadList
+  - id: vi-13
+    job: scan
+    q: "kho mẫu trợ lý có sẵn, mỗi mẫu có hình, tên và một câu nói nó làm được gì, ưng cái nào thì mở cái đó"
+    parts: [{ need: tiles to pick from, any: [SurfaceCard] }, { need: more than one per row, any: ["Grid:cards", "SurfaceCard:tile"] }]
+    never: [DataTable, a button at the bottom of every tile]
+    why: judged one by one by picture and sentence
+    from: V ProviderCatalog, SiteCards
+  - id: vi-14
+    job: scan
+    q: "thông báo chưa đọc, mỗi cái một dòng, bấm vào thì tới đúng chỗ cần xem"
+    parts: [{ need: rows that open, any: ["Section:list", ListRow] }]
+    never: [DataTable, Toast]
+    why: one line, one press
+    from: V NotificationRows
+  - id: vi-15
+    job: act
+    q: "nút xoá hẳn một khách hàng, phải hỏi lại cho chắc vì không lấy lại được"
+    parts: [{ need: confirm what cannot be undone, any: [AlertDialog] }]
+    never: [Dialog, Toast, Popover]
+    why: irreversible
+    from: V ContactProfileDialogs
+  - id: vi-16
+    job: act
+    q: "mỗi dòng trong bảng nhân viên có mấy việc: đổi quyền, gửi lại lời mời, gỡ khỏi nhóm"
+    parts: [{ need: several commands on one row, any: [DropdownMenu] }]
+    never: [three Buttons in the row, Select]
+    why: three buttons on every row drown the table
+    from: V StaffConsole (DropdownMenu, IconButton)
+  - id: vi-17
+    job: act
+    q: "bấm vào một bước trong quy trình thì mở chi tiết ở bên cạnh mà vẫn nhìn thấy sơ đồ, sửa xong đóng lại"
+    parts: [{ need: a task beside the page, any: [Drawer] }, { need: the drawn flow, any: [FlowGraph] }]
+    never: [Dialog, a new page]
+    why: the diagram must stay in sight. Two traps.
+    from: V StepDrawer, FlowGraph
+  - id: vi-18
+    job: act
+    q: "tạo khoá API mới rồi hiện ra cho người ta chép, chỉ hiện đúng một lần"
+    parts: [{ need: make it in a layer, any: [Dialog] }, { need: a value to copy, any: [CopyField] }, { need: say it is shown once, any: [Alert] }]
+    never: [Input read-only, Toast holding the key]
+    why: the value must be copied whole and the warning must stay. Two traps.
+    from: V AccountApiKeysDialogs
+  - id: vi-19
+    job: read
+    q: "trang chi tiết đơn hàng: mã đơn, ngày mua, người mua, số tiền; còn lịch sử thay đổi thì ít ai xem, để gọn ở dưới"
+    parts: [{ need: facts of one thing, any: [DescriptionList] }, { need: folded support, any: [Accordion, Disclosure] }]
+    never: [DataTable, Tabs]
+    why: label and value pairs; the history opens in place. Two traps.
+    from: V CheckoutOrder, PackageDetailSections, ContactProfileRail
+  - id: vi-20
+    job: read
+    q: "trang bài học dài có đoạn code, bên cạnh có mục lục để nhảy tới từng phần"
+    parts: [{ need: the outline, any: [TableOfContents] }, { need: the long text with code, any: [Markdown, DocsFrame] }]
+    never: [Sidebar, Tabs]
+    why: one long document and its outline
+    from: N DocReader, RichMarkdown
+  - id: vi-21
+    job: state
+    q: "chưa có cuộc trò chuyện nào thì chỗ đó hiện gì"
+    parts: [{ need: nothing yet, any: [EmptyNotice] }]
+    never: [Alert, Text alone]
+    why: says why it is empty and what to do
+    from: V ConversationsInbox, PaneBlank
+  - id: vi-22
+    job: state
+    q: "nhập tài liệu chạy lâu: đọc file, tách ý, chờ duyệt, xong; hỏng ở bước nào phải thấy ngay"
+    parts: [{ need: named stages of one run, any: [Stepper] }]
+    never: [Progress, Spinner]
+    why: the stages have names and one can fail
+    from: V BrainImportDrawer
+  - id: vi-23
+    job: state
+    q: "bấm lưu xong thì báo đã lưu rồi tự mất, còn thanh toán bị lỗi thì thông báo phải nằm lại trên trang"
+    parts: [{ need: passing confirmation, any: [Toast] }, { need: a failure that stays, any: [Alert] }]
+    never: [Toast for the failure, Dialog]
+    why: one passes, one needs an action. Two traps.
+    from: N CheckoutResult (Alert); owner's settled rule
+  - id: vi-24
+    job: recognise
+    q: "cho thấy ai đang phụ trách cuộc trò chuyện này, có khi tới 5 người"
+    parts: [{ need: several people in little room, any: [AvatarGroup] }]
+    never: [TagGroup, one Avatar per person in a row]
+    why: faces first, the rest counted
+    from: V AgentManagersInline, NivoAvatarGroup
+  - id: vi-25
+    job: measure
+    q: "trang tổng quan tháng này: doanh thu, số khách mới, tỉ lệ trả lời, bên dưới là biểu đồ tin nhắn theo từng ngày"
+    parts: [{ need: key figures, any: ["Section:figures", FigureGrid, Figure] }, { need: an amount per day, any: [BarChart, AreaChart, LineChart] }]
+    never: [one card per figure, DonutChart]
+    why: figures are read together; days are compared. Two traps.
+    from: V OverviewHomeTiles, OverviewHomeGeneral
+  - id: vi-26
+    job: measure
+    q: "lịch hẹn cả tuần theo giờ, thấy khung nào trống để xếp thêm"
+    parts: [{ need: entries by day and hour, any: [ScheduleGrid] }]
+    never: [Calendar, DataTable]
+    why: two axes; the empty slot is the answer
+    from: V AgentProfileCalendarParts
+  - id: vi-27
+    job: measure
+    q: "tháng này đã dùng hết bao nhiêu hạn mức AI, gần hết thì đổi màu"
+    parts: [{ need: an amount against its limit, any: [Meter] }]
+    never: [Progress, DonutChart]
+    why: a level against a limit, not a task that finishes
+    from: V ConsoleCredit, StudioAiPanel
+  - id: vi-28
+    job: talk
+    q: "khung trò chuyện với trợ lý AI, dưới câu trả lời gợi ý vài câu hỏi, bấm vào là hỏi luôn"
+    parts: [{ need: a whole chat with an assistant, any: [AiChatThread] }, { need: suggested questions, any: [Button] }]
+    never: [ChatFrame with MessageBubbles, TagGroup, Badge]
+    why: one reader and one assistant is AiChatThread; a suggestion is a command, not a tag. Two traps.
+    from: "V Assistant, SetupChat; owner's settled rules: contexts/ui/use/ai-chat, quick replies"
+    corrected: "2026-12-23, on the coordinator's word: it expected ChatFrame (what nivo still draws); the settled rule is AiChatThread for every assistant chat page. Corrected before any pick file was read and before the first scored run."
+  # --- English (12)
+  - id: en-01
+    job: choose
+    q: "profile form where people set their time zone and write a short bio"
+    parts: [{ need: one of very many, any: [Select, ComboBox] }, { need: several lines, any: [Textarea, "Input:multiline"] }]
+    never: [RadioGroup, a one-line Input for the bio]
+    why: hundreds of zones; a bio wraps
+    from: N ProfileEdit
+  - id: en-02
+    job: choose
+    q: "pick which permissions this API key gets, several at once, each one needs a line of explanation"
+    parts: [{ need: several, each explained, any: [CheckboxGroup] }]
+    never: [Switch, ComboBox]
+    why: several answers saved together
+    from: V SettingsCapabilitiesDialogs, PolicyField
+  - id: en-03
+    job: go
+    q: "press Ctrl K from anywhere and jump to a page or a customer"
+    parts: [{ need: go by typing, any: [CommandPalette] }]
+    never: [SearchField, ComboBox]
+    why: it goes somewhere from any page
+    from: V ConsoleSearchPalette
+  - id: en-04
+    job: act
+    q: "card where the manager approves or rejects what the agent wants to send, showing who asked and why"
+    parts: [{ need: the one thing to decide, any: [SurfaceCard] }, { need: who and why, any: [DescriptionList] }, { need: the two answers, any: [Button] }]
+    never: [Switch, AlertDialog, RadioGroup]
+    why: a decision about one object with its facts beside it. Two traps.
+    from: V ApprovalCard, AssistantProposals
+  - id: en-05
+    job: scan
+    q: "pricing page with three plans side by side, the popular one stands out, each lists what is included"
+    parts: [{ need: plans side by side, any: [SurfaceCard, FeaturedSurface] }, { need: what is included, any: [CheckList] }]
+    never: [DataTable, Tabs]
+    why: three offers weighed as wholes. Two traps.
+    from: V SitePricingPlans
+  - id: en-06
+    job: read
+    q: "top of the landing page: a big headline, two buttons and a screenshot of the product"
+    parts: [{ need: the opening statement, any: [Hero] }]
+    never: [PageHeader]
+    why: a statement, not a page head
+    from: V SiteHero
+  - id: en-07
+    job: read
+    q: "frequently asked questions at the bottom of the pricing page"
+    parts: [{ need: questions that open, any: [Accordion] }]
+    never: [Tabs, Section list]
+    why: each reader wants one or two answers
+    from: N PremiumPlans, V help/faq
+  - id: en-08
+    job: state
+    q: "what do we show for a page that does not exist and for a server error"
+    parts: [{ need: a whole-page state, any: [EmptyNotice] }]
+    never: [Alert, AlertDialog]
+    why: nothing else is on the page
+    from: N NotFoundNotice, ErrorNotice
+  - id: en-09
+    job: recognise
+    q: "in the agents table show which channels each agent is connected to, as small logos"
+    parts: [{ need: several product marks in a cell, any: [AvatarGroup] }]
+    never: [Badge per channel, IconTile]
+    why: real marks, small, the rest counted
+    from: "V AgentProfileTableCells; owner's logo rule"
+  - id: en-10
+    job: measure
+    q: "show what is filling up the storage: documents, images, recordings and what is still free, in one bar"
+    parts: [{ need: parts of one whole on a line, any: [ProportionBar] }]
+    never: [Progress, BarChart]
+    why: shares of one amount in a narrow place
+    from: V StorageSummary
+  - id: en-11
+    job: state
+    q: "table is still loading and I don't want the page to jump when the rows come in"
+    parts: [{ need: the shape of what is coming, any: ["Section:isLoading", "DataTable:isLoading", Skeleton] }]
+    never: [Spinner]
+    why: the known shape keeps its place
+    from: "N PremiumPlans (isLoading on Section), V consoles; owner's loading rule"
+  - id: en-12
+    job: talk
+    q: "marketing page: explain how it works in four steps while the picture stays pinned, then a customer's quote"
+    parts: [{ need: pinned picture and steps, any: [ScrollStage, StickyStory] }, { need: a person's words, any: [Quote] }]
+    never: [Video carousel, Stepper]
+    why: a story told by scrolling; words of a named person. Two traps.
+    from: V SiteStoryPageSteps, SiteQuote
+  # --- Offset Pop (6)
+  - id: op-01
+    job: choose
+    family: offset-pop
+    q: "phần cài đặt của app học tiếng Nhật: chọn giọng đọc trong 5 giọng, bật tắt tiếng động"
+    parts: [{ need: one value of a setting, any: [PickRow] }, { need: on or off, any: [Switch] }]
+    never: [Select, Slider]
+    why: Offset Pop has no dropdown; the row shows the value and opens keys. Two traps.
+    from: offset-pop README, absent.ts
+  - id: op-02
+    job: choose
+    family: offset-pop
+    q: "xếp các từ rời thành câu đúng rồi bấm kiểm tra, báo đúng hay sai ngay dưới màn hình"
+    parts: [{ need: pieces put in order, any: [TokenBank] }, { need: check and verdict, any: [CheckBar] }]
+    never: [Board, Toast]
+    why: known pieces in one order, one action and its verdict in one place. Two traps.
+    from: M PracticeRunner; offset-pop README
+  - id: op-03
+    job: state
+    family: offset-pop
+    q: "đường học: đã qua những chặng nào, giờ đang ở đâu, tiếp theo là gì, bấm vào bài đang học dở thì học tiếp"
+    parts: [{ need: where I am on the road, any: [Journey] }, { need: the thing to go into, any: [Ticket] }]
+    never: [Stepper, SurfaceCard for the lesson to enter]
+    why: Offset Pop tells a flow as a journey; what one enters is a ticket. Two traps.
+    from: M ContinueLearningCard, TopicList; offset-pop README
+  - id: op-04
+    job: state
+    family: offset-pop
+    q: "học xong một bài thì hiện màn chúc mừng, cho biết được gì và nút về trang chính"
+    parts: [{ need: the end of a lesson, any: [FinishScreen] }]
+    never: [Dialog, Toast, EmptyNotice]
+    why: a screen of its own ends a lesson
+    from: offset-pop README
+  - id: op-05
+    job: talk
+    family: offset-pop
+    q: "chat with Mia, the teacher character: she speaks in bubbles and I answer by tapping a ready reply with my thumb"
+    parts: [{ need: what she says, any: [SpeechBubble] }, { need: replies to tap, any: [ReplyTray] }]
+    never: [MessageBubble, CardKeyboard]
+    why: neither of the Core parts exists in this family. Two traps.
+    from: M HoiMiaChat; offset-pop README
+  - id: op-06
+    job: choose
+    family: offset-pop
+    q: "multiple choice question with four answers, after checking show which one was right"
+    parts: [{ need: answers with a verdict, any: [GradedChoice, RadioGroup] }, { need: check and verdict, any: [CheckBar] }]
+    never: [Select, Toast]
+    why: the reader sees all answers and the right one after. Two traps.
+    from: M PracticeRunner

@@ -1,4 +1,4 @@
-// nivoos-package-check.mts - the nivoos package check of `starci app check` (R436, contexts/project/business-repo.md PROJECT-BUSINESS-1): for each package
+// nivoos-package-check.mts - the nivoos package check of `starci app check` (R436, contexts/project/business-repo/declare.yaml): for each package
 // hfs.json `sides.nivoos.packages` declares, `nivoos package check <entry> --out <out>` run from the package folder with this Node, through the heavy governor
 // (a `build` child of the step's parity port). The nivoos CLI type-checks the entry under the package's own tsconfig, loads it, builds the seed document in memory and
 // fails when the committed seed document or secrets template differs from that fresh build. It runs inside the `checks` step, beside the project checks
@@ -12,15 +12,15 @@
 // installed the finding says how to add it, and nothing is run.
 import fs from 'node:fs';
 import path from 'node:path';
+import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import { nivoosPackagesOf, type NivoosPackage } from '../runtime/scripts/hfs/nivoos-side.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import { revisionSha, VerdictBook, verdictKey, type VerdictKey } from './check-verdicts.mjs';
 import { hashFile } from './hash.mjs';
 import { buildPackages, builtPackagesOf } from './built-packages.mjs';
 import { toolCacheDir } from './run-log.mjs';
-import { launch } from '../stack/local-host.mjs';
 import type { CheckSession } from './types.mjs';
-import type { ParityRun } from './parity-family.mjs';
+import type { CommandRun } from './steps.mjs';
 
 /** The finding of a nivoos package whose check failed or could not run. */
 export const NIVOOS_PACKAGE_CHECK = 'HFS_NIVOOS_PACKAGE_CHECK';
@@ -127,30 +127,43 @@ export function workbenchFolders(repoRoot: string, name: string): string[] {
   } catch { return []; }
 }
 
-/** True when the app at `folder` has its dependencies installed and not older than its lockfile (the stamp `npm ci` leaves is node_modules/.package-lock.json). */
-export function workbenchInstalled(repoRoot: string, folder: string): boolean {
+interface Locked { readonly version?: string; readonly integrity?: string; readonly optional?: boolean; readonly devOptional?: boolean }
+
+/** The places of a lockfile, or of the record npm keeps of an install (node_modules/.package-lock.json), below node_modules; undefined when there is no such file. */
+function lockedPlaces(file: string): ReadonlyMap<string, Locked> | undefined {
   try {
-    const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, folder, 'package.json'), 'utf8')) as { dependencies?: object; devDependencies?: object };
+    const { packages = {} } = JSON.parse(fs.readFileSync(file, 'utf8')) as { packages?: Record<string, Locked> };
+    return new Map(Object.entries(packages).filter(([place]) => place.startsWith('node_modules/')));
+  } catch { return undefined; }
+}
+
+/** True when the app at `folder` has the dependencies its lockfile names installed: npm's own record of the install holds each at that version. Only an optional one may be absent. */
+export function workbenchInstalled(repoRoot: string, folder: string): boolean {
+  const at = path.join(repoRoot, folder);
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(at, 'package.json'), 'utf8')) as { dependencies?: object; devDependencies?: object };
     if (Object.keys({ ...manifest.dependencies, ...manifest.devDependencies }).length === 0) return true; // nothing to install
   } catch { return false; }
-  try {
-    const stamp = fs.statSync(path.join(repoRoot, folder, 'node_modules', '.package-lock.json')).mtimeMs;
-    const lock = path.join(repoRoot, folder, 'package-lock.json');
-    return !fs.existsSync(lock) || stamp >= fs.statSync(lock).mtimeMs;
-  } catch { return false; }
+  const wanted = lockedPlaces(path.join(at, 'package-lock.json'));
+  const held = lockedPlaces(path.join(at, 'node_modules', '.package-lock.json'));
+  if (wanted === undefined || held === undefined) return false;
+  return [...wanted].every(([place, lock]) => {
+    const found = held.get(place);
+    return found === undefined ? lock.optional === true || lock.devOptional === true : found.version === lock.version && found.integrity === lock.integrity;
+  });
 }
 
 /**
- * Installs the dependencies of every workbench app of a package that lacks them (a fresh worktree has none), with `npm ci --ignore-scripts` through the heavy governor, before the package is judged:
+ * Installs the dependencies of every workbench app of a package that lacks them (a fresh worktree has none), with `npm ci` and no install script, before the package is judged:
  * the CLI builds the workbench, so a missing install would be a false red. The folders still not installed afterwards (an install that failed), one message each.
  */
-export async function ensureWorkbenchInstalls({ repoRoot, name, run, env }: { repoRoot: string; name: string; run: ParityRun; env: NodeJS.ProcessEnv }): Promise<{ folder: string; message: string }[]> {
+export async function ensureWorkbenchInstalls({ repoRoot, name, run, env }: { repoRoot: string; name: string; run: CommandRun; env: NodeJS.ProcessEnv }): Promise<{ folder: string; message: string }[]> {
   const failed: { folder: string; message: string }[] = [];
   for (const folder of workbenchFolders(repoRoot, name)) {
     if (workbenchInstalled(repoRoot, folder)) continue;
-    const lock = fs.existsSync(path.join(repoRoot, folder, 'package-lock.json'));
-    const [file, args] = launch(process.platform, 'npm', [lock ? 'ci' : 'install', '--ignore-scripts', '--no-audit', '--no-fund']);
-    const result = await run({ kind: 'install', label: `app check workbench install ${folder}`, cwd: path.join(repoRoot, folder), argv: [file, ...args], env });
+    if (!fs.existsSync(path.join(repoRoot, folder, 'package-lock.json'))) { failed.push({ folder, message: `${folder} has no package-lock.json, so what would be installed is not settled: commit one` }); continue; }
+    // The install scripts of a workbench's packages stay off: npm reads the setting from its environment.
+    const result = await run({ kind: 'install', label: `app check workbench install ${folder}`, cwd: path.join(repoRoot, folder), argv: ['npm', 'ci'], env: { ...env, npm_config_ignore_scripts: 'true' } });
     if (result.error !== undefined || result.status !== 0 || !workbenchInstalled(repoRoot, folder)) failed.push({ folder, message: result.error?.message ?? `npm exit ${String(result.status)}${tailOf(`${result.stdout}
 ${result.stderr}`) === '' ? '' : `
 ${tailOf(`${result.stdout}
@@ -176,9 +189,9 @@ export function nivoosPackageKey(session: CheckSession, repoRoot: string, entry:
 
 /**
  * Builds the workspace packages the nivoos CLI of the declared packages runs from (the CLI and the SDK it loads: `dist/` is untracked and stale after a source change), by the same
- * stamped build the types step uses (built-packages.mts): a package whose tracked sources are unchanged is not built again. The failures, one message per package that could not be built.
+ * stamped build the prepare step uses (built-packages.mts): a package whose tracked sources are unchanged is not built again. The failures, one message per package that could not be built.
  */
-export async function buildNivoosTools({ session, repoRoot, run, env, packages }: { session: CheckSession; repoRoot: string; run: ParityRun; env: NodeJS.ProcessEnv; packages: readonly NivoosPackage[] }): Promise<{ pkg: string; message: string }[]> {
+export async function buildNivoosTools({ session, repoRoot, run, env, packages }: { session: CheckSession; repoRoot: string; run: CommandRun; env: NodeJS.ProcessEnv; packages: readonly NivoosPackage[] }): Promise<{ pkg: string; message: string }[]> {
   const closure = new Set(packages.flatMap((entry) => workspaceClosure(repoRoot, `packages/${entry.name}`, NIVOOS_CLI_PACKAGES)));
   const built = builtPackagesOf(repoRoot, session.index.paths).filter((pkg) => closure.has(pkg.dir));
   if (built.length === 0) return [];
@@ -187,7 +200,7 @@ export async function buildNivoosTools({ session, repoRoot, run, env, packages }
 }
 
 /** Runs the check of every declared nivoos package: its findings (one per red package) and one line per package, `nivoos package check <name>: green|red (exit n)`. */
-export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { repoRoot: string; run: ParityRun; env: NodeJS.ProcessEnv; session?: CheckSession | undefined }): Promise<{ findings: CheckFinding[]; lines: string[] }> {
+export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { repoRoot: string; run: CommandRun; env: NodeJS.ProcessEnv; session?: CheckSession | undefined }): Promise<{ findings: CheckFinding[]; lines: string[] }> {
   const findings: CheckFinding[] = [];
   const lines: string[] = [];
   const declared = declaredNivoosPackages(repoRoot);
@@ -200,15 +213,17 @@ export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { 
     if (failed.length > 0) return { findings, lines };
   }
   const book = session === undefined ? undefined : new VerdictBook(session, NIVOOS_PACKAGE_STEP, session.decide('hfs').mode === 'diff');
+  const children = childrenInTurn();
   for (const entry of declared) {
     const folder = `packages/${entry.name}`;
     const cli = nivoosCli(repoRoot, entry.name);
     if (cli === null) {
-      findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${folder}/package.json`, message: `the nivoos CLI is not installed for ${folder}: add "@starci/nivoos-cli" to the devDependencies of ${folder}/package.json (with the nivoos SDK it authors with) and run npm install, then \`nivoos package check ${entry.entry} --out ${entry.out}\` runs here (PROJECT-BUSINESS-1)` });
+      findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${folder}/package.json`, message: `the nivoos CLI is not installed for ${folder}: add "@starci/nivoos-cli" to the devDependencies of ${folder}/package.json (with the nivoos SDK it authors with) and run npm install, then \`nivoos package check ${entry.entry} --out ${entry.out}\` runs here (contexts/project/business-repo/app-check.yaml)` });
       lines.push(`  nivoos package check ${entry.name}: red, the nivoos CLI is not installed`);
       continue;
     }
-    const notInstalled = await ensureWorkbenchInstalls({ repoRoot, name: entry.name, run, env });
+    const notInstalled = await children.of(() => ensureWorkbenchInstalls({ repoRoot, name: entry.name, run, env }));
+    if (notInstalled === undefined) continue;
     if (notInstalled.length > 0) {
       // No verdict is judged or stored on a missing install: it would be a false red that the cache then keeps.
       for (const { folder: workbench, message } of notInstalled) findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${workbench}/package.json`, message: `the dependencies of the workbench ${workbench} could not be installed, so nivoos package check ${entry.name} was not judged (nothing is recorded): ${message}` });
@@ -228,7 +243,8 @@ export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { 
       }
       continue;
     }
-    const result = await run({ kind: 'build', label: `app check nivoos package check ${entry.name}`, cwd: path.join(repoRoot, folder), argv: [process.execPath, cli, 'package', 'check', entry.entry, '--out', entry.out], env });
+    const result = await children.of(() => run({ kind: 'build', label: `app check nivoos package check ${entry.name}`, cwd: path.join(repoRoot, folder), argv: [process.execPath, cli, 'package', 'check', entry.entry, '--out', entry.out], env }));
+    if (result === undefined) continue;
     const output = tailOf(`${result.stdout}\n${result.stderr}`);
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
     const settled = result.error === undefined && result.status !== null && result.status >= 0 && result.status < 128;
@@ -242,5 +258,6 @@ export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { 
     lines.push(`  nivoos package check ${entry.name}: red (${exit})`);
   }
   book?.finish();
+  children.end();
   return { findings, lines };
 }

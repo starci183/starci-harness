@@ -1,0 +1,26 @@
+ask: What does the Grammar keep and change of HeroUI's Chip?
+data:
+  component: Chip
+  ships: >-
+    `color` says which fact, `variant` how loud. It is small because it labels and is no target.
+  keep:
+    - 'the two axes, tone and emphasis'
+    - 'sizes below the scale of controls'
+  mayChange:
+    - 'the paint of the tone'
+  wrappers:
+    - file: core/leaf/Badge/index.tsx
+      wraps: [ Chip ]
+      overrides:
+        - kind: style
+          target: "Chip.Root:color"
+          reason: "Core restores HeroUI's neutral chip ink on --default, which Common's warm neutral soft pair replaces"
+        - kind: slot
+          target: ".chip"
+          reason: "a Badge takes the corner of its family and the sentence-case caption scale (check:type)"
+        - kind: style
+          target: "Chip.Root:background"
+          reason: "EdgeSlotContext Badge straddling a graph node border paints an opaque --surface mask, so the wire does not show through"
+        - kind: style
+          target: "Chip.Root:radius"
+          reason: "EdgeSlotContext Badge straddling a graph node border is a pill, --grammar-radius-pill"

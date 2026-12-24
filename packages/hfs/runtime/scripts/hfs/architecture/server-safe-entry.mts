@@ -24,7 +24,7 @@ interface ChainState {
 }
 
 /**
- * R55 `server-safe-entry` (FE_ENTRY_REACHES_CLIENT, FE-FOLDER-5 and FE-CLIENT-1). A package entry beside its root barrel
+ * R55 `server-safe-entry` (FE_ENTRY_REACHES_CLIENT, contexts/code/fe/boundaries/server-safe-entry.yaml and contexts/code/fe/boundaries/client-files.yaml). A package entry beside its root barrel
  * (`src/entries/<name>.ts`, declared in `package.json` `exports` as `"./<name>"`) exists for one reason: a Server Component imports
  * it without pulling the hook code of the root barrel into the server graph. So the machine walks the resolved import graph from every
  * such entry over runtime edges only (a type-only import vanishes at build; the same walk as FE_CLIENT_REACHES_SERVER, the other way
@@ -190,7 +190,7 @@ const scanEntry = (entry: GraphFile, { graph, edges, offenseAt, isBoundary, viol
       const at = state.first ?? own;
       violations.push({
         ruleId: RULE, path: entry.rel, line: at.line, column: at.column, entry: entry.rel, importer: rel, dependencyChain: state.chain,
-        message: `${entry.rel} is a server-safe entry (src/${ENTRIES_FOLDER}/<name>.ts) and reaches ${rel}, which ${offense.what}, through ${state.chain.join(' -> ')}; a Server Component that imports this entry would pull client code into the server graph. Re-export only plain functions, constants, types, server-renderable components and the components of "use client" modules, and leave the hook-using names to the root barrel (FE-FOLDER-5).`,
+        message: `${entry.rel} is a server-safe entry (src/${ENTRIES_FOLDER}/<name>.ts) and reaches ${rel}, which ${offense.what}, through ${state.chain.join(' -> ')}; a Server Component that imports this entry would pull client code into the server graph. Re-export only plain functions, constants, types, server-renderable components and the components of "use client" modules, and leave the hook-using names to the root barrel (contexts/code/fe/folder/second-entry.yaml).`,
       });
     }
     for (const edge of edges.get(rel) ?? []) {

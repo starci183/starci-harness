@@ -73,7 +73,7 @@ const Shell = ({ scope, grid }: { readonly scope: ReturnType<typeof familyScope>
 
 /**
  * The three heads share one row: the same height and top, one continuous divider under all three, no pink band in the aside. The list and aside heads are
- * white; the chat pane is a chat frame (0.37.33, DNA-COMMON-CHAT-FRAME), so its head is the frame's --background.
+ * white; the chat pane is a chat frame (0.37.33, contexts/grammar/rule/talk/chat-frame.zones.yaml), so its head is the frame's --background.
  */
 export const ThreePaneWorkspace: Story = {
   render: (_, { globals }) => <Shell scope={familyScope(globals)} />,

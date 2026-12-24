@@ -1,0 +1,12 @@
+ask: "What belongs to Avatar in every family?"
+data:
+  title: Avatar
+  renderers: [ Avatar, AvatarGroup, AgentName, IconTile, DescriptionList ]
+  variants:
+    kind: { chosenBy: "app, from the fact: a person, an agent or a logo" }
+    layout: { chosenBy: "app: a row, or the cluster that is the identity of a room" }
+    tone: { chosenBy: "app: `danger` rings a broken account" }
+  states: [ picture, initials, mark, ringed, channel badge, group cluster, group photo, loading ]
+  grammarMayChange: [ ring, paint of the initials ]
+held: [ starci-grammar/avatar-row-uses-group ]
+see: [ui/use/identity-mark]

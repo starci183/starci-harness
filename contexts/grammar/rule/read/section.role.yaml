@@ -1,0 +1,13 @@
+ask: What does the `sectionRole` of a full-width section say?
+answer: "The band is the fact, so there is no inverse tone: copy on it takes the band's ink, and a card on it starts anew with its own."
+rows:
+  - { when: "`content`", then: reading or document flow; neighbours take turns on the second surface by themselves }
+  - { when: "`callout`", then: "one region of high contrast, a commitment" }
+  - { when: "`brand`", then: "the brand's own call to action, nothing else" }
+held:
+  [
+    DNA-COMMON-SECTION-BAND-INK-CALLOUT,
+    DNA-COMMON-SECTION-BAND-INK-BRAND,
+    DNA-COMMON-SECTION-BAND-INK-SURFACE-RESET,
+    DNA-COMMON-SECTION-ROLE-OVERFLOW
+  ]

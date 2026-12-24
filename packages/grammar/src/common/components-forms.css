@@ -22,7 +22,7 @@
      * Fieldset) keep HeroUI's group order: legend or label, description, then the options or fields.
      */
     /*
-     * THE FIELD RULE (owner, 2026-11-09). One spacing contract for every control (Input, Select, NumberField, Textarea,
+     * THE FIELD RULE. One spacing contract for every control (Input, Select, NumberField, Textarea,
      * ComboBox, DatePicker, DateField, TimeField, SearchField, CopyField, CheckboxGroup, RadioGroup, Switch,
      * Checkbox, Slider):
      *   label -> control            = inline 8   (the label: md 14 / medium 500)
@@ -82,7 +82,7 @@
     }
 
     /*
-     * A field's label is plain text (0.64.64, owner 2026-12-10: "label mọi ô là chữ thường màu chữ chính"): the body size and the regular
+     * A field's label is plain text (0.64.64): the body size and the regular
      * weight in the main foreground, in every field (Input, Select, Textarea, ComboBox, the date and number fields, `Field`). Only the
      * help under the field (the caption role below) stays muted. A table column header keeps the label.field role (13 / 18 / 500, muted).
      */
@@ -148,7 +148,7 @@
     /* @grammar-owner: Textarea */
 
     /*
-     * Loading field (knowledge STATE-8; owner, 2026-11-21: "ý là đơn giản code ske là if else, if trả về Skeleton của heroui thôi chứ không đi sửa màu hay gì").
+     * Loading field (contexts/ui/state/loading-real-parts.yaml).
      * A loading control draws HeroUI's own Skeleton shapes in the field's anatomy (`FieldSkeletonScope`), never its real control painted over: one fill and shimmer,
      * no border, no ring, no tone. This sheet only places and sizes the shapes; their look is the vendor's.
      */
@@ -162,7 +162,7 @@
         gap: var(--grammar-row-gap);
     }
 
-    /* The bones stand on the ready label's line and step, so the field is the same height before and after (STATE-8). */
+    /* The bones stand on the ready label's line and step, so the field is the same height before and after (contexts/ui/state/nothing-jumps.yaml). */
     .starci-core-field-skeleton-label { font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
     .starci-core-field-skeleton-description { font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
     .starci-core-field-skeleton > .starci-core-field-skeleton-label { margin-block-end: var(--grammar-inline-gap); }
@@ -320,7 +320,7 @@
         align-self: stretch;
         padding-inline: 0.75rem 0.25rem;
         overflow: hidden;
-        /* What is copied is a command, a key or a code: it reads in the code face (owner 2026-11-28 "code thì dùng mono font"). */
+        /* What is copied is a command, a key or a code: it reads in the code face. */
         cursor: text;
         user-select: text;
     }
@@ -434,7 +434,7 @@
     }
 
     /*
-     * ONE FOCUS RING PER FIELD (FOCUS-1). The ring is drawn once, on the field frame:
+     * ONE FOCUS RING PER FIELD (contexts/ui/judge/focus/visible.yaml). The ring is drawn once, on the field frame:
      * the group of SearchField, NumberField, ComboBox and the date fields, the trigger of Select, the control itself
      * for Input and a native control handed to Field. The inner text input of a grouped field never draws a ring,
      * outline or shadow of its own, whatever the page's global `:focus-visible` rule says, so the wrapper and the input
@@ -460,13 +460,13 @@
      * only: its vendor ring stands off the box by HeroUI's ring offset. `!important`: the vendor sets these variables in its focus rules and the
      * sheets load in either order.
      */
-    :is(.input, .input-group, .textarea, .number-field__group, .search-field__group, .date-input-group, .input-otp__slot):not([data-invalid="true"], [aria-invalid="true"]) {
+    :is(.input, .input-group, .textarea, .number-field__group, .search-field__group, .date-input-group, .input-otp__slot):not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *) {
         --tw-ring-color: var(--starci-core-field-ring, var(--focus)) !important;
         --tw-ring-offset-color: var(--starci-core-field-ring, var(--focus)) !important;
         --tw-ring-offset-width: calc(var(--starci-core-field-ring-width, var(--grammar-ring-width)) - var(--grammar-ring-width)) !important;
     }
 
-    .select:not([data-invalid="true"], [aria-invalid="true"]) .select__trigger {
+    .select:not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *) .select__trigger {
         --tw-ring-color: var(--starci-core-field-ring, var(--focus)) !important;
     }
 
@@ -596,7 +596,7 @@
     }
 
     /*
-     * THE BORDER BUTTON STANDS ON WHITE (owner 2026-12-02): the `border` look (Button and IconButton) is its 1px edge on the surface ground, never a grey
+     * THE BORDER BUTTON STANDS ON WHITE: the `border` look (Button and IconButton) is its 1px edge on the surface ground, never a grey
      * fill and never the ground behind it showing through; a header's actions read as one red primary and white bordered buttons beside it. Hover and
      * press keep the vendor's soft neutral. A button on a band ground (`ground`) keeps its own transparent look.
      */
@@ -613,7 +613,7 @@
      * bordered card, on the section's left edge at the full content width (never centred, never a floating card per option), the rows divided by
      * full-bleed seams (`--grammar-seam-width` in `--separator`: a hairline in Core, the ink line in Offset Pop). A row is the radio at the start,
      * the label (foreground 14, weight 400; 500 once selected) and the muted 12 description under it, the whole row pressable. The selected row is
-     * QUIET: the radio's dot and the label's weight say which; no fill, no coloured or thicker edge (DNA-COMMON-RADIO-ROW-SELECTED-QUIET). Keyboard
+     * QUIET: the radio's dot and the label's weight say which; no fill, no coloured or thicker edge. Keyboard
      * focus draws the field ring inside the row. A selected option's reveal stands under its description, on the label's edge, filling the row.
      */
     [data-component="RadioGroup"] { --_choice-indent: calc(1rem + var(--grammar-inline-gap)); }
@@ -623,6 +623,15 @@
         inline-size: 100%;
     }
 
+    /* A mark in error has one ring, the danger one: the vendor's outline goes, or two rings are drawn. Keyboard focus adds a danger ring around it. */
+    :is([data-invalid="true"], [data-grammar-invalid="true"]) [data-grammar-choice-control] {
+        --grammar-choice-ring: var(--danger);
+        outline: none !important;
+    }
+    :is([data-invalid="true"], [data-grammar-invalid="true"]) [data-focus-visible="true"] [data-grammar-choice-control] {
+        outline: var(--grammar-ring-width) solid var(--danger) !important;
+        outline-offset: var(--grammar-ring-width) !important;
+    }
     [data-grammar-radio-appearance="rows"] > .starci-core-choice-group-options {
         box-sizing: border-box;
         inline-size: 100%;
@@ -722,7 +731,7 @@
         --_switch-width: var(--grammar-switch-compact-width);
         --_switch-thumb: var(--grammar-switch-compact-thumb);
         --_switch-inset: var(--grammar-switch-compact-inset);
-        /* The compact track is a mark; the switch it stands in is still pressed on the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49). */
+        /* The compact track is a mark; the switch it stands in is still pressed on the one control size (40, contexts/grammar/token/size.yaml, 0.64.49). */
         min-block-size: var(--starci-core-control-min-size);
         align-items: center;
     }
@@ -782,7 +791,7 @@
     }
 
     /*
-     * A SWITCH HAS NO BORDER by default (owner, 0.36.2): HeroUI's native look. Off: a grey track with no outline, hairline or ring; on: the primary
+     * A SWITCH HAS NO BORDER by default (0.36.2): HeroUI's native look. Off: a grey track with no outline, hairline or ring; on: the primary
      * colour (the accent). The off track has its own hook (0.40.2, owner): `--starci-core-switch-track-off`, by default the foreground at 28% over the
      * surface (0.44.0: between neutral-300 and neutral-400 on white, so a compact 32x18 track reads on a white card with no app token), never
      * `--default`, which a white theme sets to the surface and which ghost hover shares. `--starci-core-switch-track-off-border` (default 0) lets a theme draw a hairline on it, as an
@@ -1042,8 +1051,8 @@
     }
 
     /*
-     * There is no compact field step (0.64.49, owner 2026-12-02, DNA-COMMON-ONE-CONTROL-SIZE): a single-line field is the one control size,
-     * 40, in a form, a toolbar, a list head or a pane head alike. The deprecated `size="sm"` writes no attribute and draws the 40 field.
+     * There is no compact field step (0.64.49, contexts/grammar/token/size.yaml): a single-line field is the one control size,
+     * 40, in a form, a toolbar, a list head or a pane head alike.
      */
 
     @media (prefers-reduced-motion: reduce) {
@@ -1071,7 +1080,7 @@
 
     /*
      * ColorPicker (0.64.56): the vendor's ColorInputGroup is 36 tall; it is the one single-line field box here (40, the field corner, full
-     * width, DNA-COMMON-ONE-CONTROL-SIZE). The swatch button at its start is the swatch alone, at the inline gap from the hex text, its
+     * width, contexts/grammar/token/size.yaml). The swatch button at its start is the swatch alone, at the inline gap from the hex text, its
      * hit area the full field height; the popover is the vendor's, at the width of its colour area.
      */
     .starci-core-color-group {
@@ -1104,6 +1113,29 @@
     }
 }
 @layer starci-grammar-lock {
+    /*
+     * A FIELD IN ERROR HAS ONE EDGE (owner 2026-12-24): the danger outline alone, no neutral ring or drop shadow beside it, and focused it is the
+     * same line at the ring's width, never red with the accent. The doubled root weighs more than every frame's own focus rule.
+     */
+    /* @grammar-owner: Field */
+    .grammar-common-root:not([data-grammar-family="offset-pop"]):not(#_) :is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.input, .textarea, .input-group, .select__trigger, .combo-box__input-group, .number-field__group, .search-field__group, .date-input-group, .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea)),
+    .grammar-common-root:not([data-grammar-family="offset-pop"]):not(#_) .input-otp__slot[data-invalid="true"] {
+        outline: var(--grammar-hairline) solid var(--danger) !important;
+        outline-offset: 0 !important;
+        box-shadow: none !important;
+    }
+    .grammar-common-root:not([data-grammar-family="offset-pop"]):not(#_) :is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.input, .textarea, .input-group, .select__trigger, .combo-box__input-group, .number-field__group, .search-field__group, .date-input-group, .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea)):is(:focus-visible, :focus-within, [data-focus-visible="true"], [data-focus-within="true"]),
+    .grammar-common-root:not([data-grammar-family="offset-pop"]):not(#_) .input-otp__slot[data-invalid="true"][data-active="true"] {
+        outline: var(--grammar-ring-width) solid var(--danger) !important;
+        outline-offset: 0 !important;
+        box-shadow: none !important;
+    }
+    /* A frame that is a group draws the line itself; the input inside it draws none. */
+    .grammar-common-root:not([data-grammar-family="offset-pop"]):not(#_) :is([data-invalid="true"], [data-grammar-invalid="true"]) .combo-box__input-group > .input {
+        outline: none !important;
+        box-shadow: none !important;
+    }
+
     .starci-core-field-label {
         color: var(--foreground) !important;
         font-size: var(--grammar-type-body-size) !important;
@@ -1112,7 +1144,7 @@
         overflow-wrap: anywhere !important;
     }
     .starci-core-field-required {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
     .starci-core-field-description {
         color: var(--muted) !important;
@@ -1133,7 +1165,7 @@
         font-variant-numeric: tabular-nums !important;
     }
     .starci-core-field-count[data-grammar-invalid="true"] {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
     .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
         border: var(--field-border-width) solid var(--field-border) !important;
@@ -1154,6 +1186,7 @@
     .starci-core-field[data-grammar-invalid="true"] > .starci-core-field-control > :where(input, select, textarea) {
         border-color: var(--danger) !important;
     }
+    /* @grammar-owner: Textarea */
     .starci-core-textarea[data-grammar-in-composer] .starci-core-textarea-control {
         border: 0 !important;
         border-radius: 0 !important;
@@ -1191,6 +1224,7 @@
     .starci-core-field-skeleton-bone[data-part="mark"] {
         border-radius: var(--grammar-radius-chip) !important;
     }
+    /* @grammar-owner: ComboBox, SearchField, CopyField, Select */
     .starci-core-combo-box-group,
     .starci-core-search-field-group,
     .starci-core-number-field-group,
@@ -1215,18 +1249,22 @@
     .starci-core-copy-field-tooltip {
         overflow-wrap: anywhere !important;
     }
+    /* @grammar-owner: Input */
     .starci-core-input-copy[data-grammar-copy-failed="true"] {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
     @media (forced-colors: active) {
+        /* @grammar-owner: CopyField */
         .starci-core-copy-field-group:has(.starci-core-copy-field-value:focus-visible) {
             outline: 2px solid Highlight !important;
         }
     }
+    /* @grammar-owner: ComboBox */
     .starci-core-combo-box-input:is(:focus, :focus-visible, [data-focused="true"], [data-focus-visible="true"]) {
         box-shadow: none !important;
     }
-    :is(.starci-core-input-field, .starci-core-combo-box-input, .starci-core-textarea-control):is(:focus, [data-focused="true"]):not([data-invalid="true"], [aria-invalid="true"]) {
+    /* @grammar-owner: Input, ComboBox, Textarea */
+    :is(.starci-core-input-field, .starci-core-combo-box-input, .starci-core-textarea-control):is(:focus, [data-focused="true"]):not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *) {
         border-color: var(--field-border) !important;
         background-color: var(--field-background) !important;
     }
@@ -1234,6 +1272,7 @@
         box-shadow: 0 0 0 var(--starci-core-field-ring-width, var(--grammar-ring-width)) var(--starci-core-field-ring, var(--focus)) !important;
     }
     @media (forced-colors: active) {
+        /* @grammar-owner: SearchField, ComboBox */
         :is(.starci-core-search-field-group, .starci-core-number-field-group, .starci-core-combo-box-group, .starci-core-date-group):focus-within {
             outline: 2px solid Highlight !important;
         }
@@ -1246,27 +1285,21 @@
         color: var(--muted) !important;
         font-size: var(--grammar-text-md) !important;
     }
+
+    /* A labelled switch is a row (contexts/ui/use/field/switch-description.yaml): label 14 and description 12 at both kinds, never a section title's size. */
     [data-component="Switch"] .starci-core-switch-text > [data-grammar-field-label] {
-        font-size: var(--grammar-text-lg) !important;
-        font-weight: var(--grammar-weight-regular) !important;
-        line-height: var(--grammar-leading-lg) !important;
-    }
-    [data-component="Switch"] .starci-core-switch-text > [data-grammar-field-description] {
-        color: var(--muted) !important;
-        font-size: var(--grammar-text-md) !important;
-        font-weight: var(--grammar-weight-regular) !important;
-        line-height: var(--grammar-leading-md) !important;
-    }
-    /* The compact switch is a row among rows: its title and hint take the sizes of a choice row (14 and 12), not the settings row's 16 and 14. */
-    [data-component="Switch"][data-grammar-switch-kind="compact"] .starci-core-switch-text > [data-grammar-field-label] {
         font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-medium) !important;
         line-height: var(--grammar-leading-md) !important;
     }
-    [data-component="Switch"][data-grammar-switch-kind="compact"] .starci-core-switch-text > [data-grammar-field-description] {
+    [data-component="Switch"] .starci-core-switch-text > [data-grammar-field-description] {
+        color: var(--muted) !important;
         font-size: var(--grammar-text-xs) !important;
+        font-weight: var(--grammar-weight-regular) !important;
         line-height: var(--grammar-leading-xs) !important;
     }
+
+    /* @grammar-owner: Button, IconButton */
     :is(.starci-core-button, .starci-core-icon-button):is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-action-pending="true"], [data-loading="true"]) {
         opacity: 1 !important;
     }
@@ -1279,6 +1312,7 @@
         border-radius: var(--grammar-radius-surface) !important;
         background: transparent !important;
     }
+    /* @grammar-owner: RadioGroup */
     [data-grammar-radio-appearance="rows"] .starci-core-choice-row {
         color: var(--foreground) !important;
     }
@@ -1319,6 +1353,7 @@
     }
     /* A disabled Switch or Checkbox fades its control only: its words are a value the reader still reads, so they stay muted at full strength
        (the vendor dims the root and then the label and description inside it, which multiplied to words nobody could read). */
+    /* @grammar-owner: Switch, Checkbox */
     .starci-core-choice:is(.starci-core-switch, .starci-core-checkbox):is([data-disabled="true"], [data-disabled="true"]:hover),
     .starci-core-choice:is(.starci-core-switch, .starci-core-checkbox)[data-disabled="true"] :is([data-grammar-field-label], [data-grammar-field-description], [data-slot="description"], [data-slot="field-error"]) {
         opacity: 1 !important;
@@ -1361,6 +1396,7 @@
     }
     /* A read-only value stands without the field surface: no box, fill or shadow, its words on the label's edge. It stays focusable (the ring stays). Offset Pop keeps its own dashed box.
        A field with its own buttons (reveal, copy), a composer and a field an agent is writing keep their box. */
+    /* @grammar-owner: Input, Textarea */
     .starci-core-input:not([data-grammar-family="offset-pop"] *) > .starci-core-input-control > input.starci-core-input-field:read-only:not(:disabled, [data-grammar-schema-state="writing"]),
     .starci-core-textarea:not([data-grammar-in-composer], [data-grammar-family="offset-pop"] *) textarea.starci-core-textarea-control:read-only:not(:disabled, [data-grammar-composer], [data-grammar-schema-state="writing"]) {
         border-color: transparent !important;
@@ -1408,6 +1444,11 @@
     }
     .starci-core-file-dropzone[data-grammar-invalid="true"] .starci-core-file-dropzone-target {
         border-color: var(--danger) !important;
+    }
+    /* Focused in error: the ring is the danger colour, against the red edge, so one colour is seen. */
+    .starci-core-file-dropzone[data-grammar-invalid="true"] .starci-core-file-dropzone-target:has(.starci-core-file-dropzone-input:focus-visible) {
+        outline: 2px solid var(--danger) !important;
+        outline-offset: 0 !important;
     }
     .starci-core-file-dropzone[data-grammar-disabled="true"] .starci-core-file-dropzone-target {
         opacity: var(--disabled-opacity) !important;

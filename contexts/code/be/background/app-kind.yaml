@@ -1,0 +1,16 @@
+ask: Which kind of app runs which part of the back end?
+answer: "`appKinds.be` of `hfs.json` gives each app under `be/apps/<app>` its kind. A feature stays in the folder of its one trigger kind whatever app
+  composes it."
+rows:
+  - when: "`api`"
+    then: "only doors: HTTP, GraphQL, webhooks, realtime. It may write queue outbox rows, and composes no job, relay, scheduler, consumer, reactor, saga
+      or timer"
+  - { when: "`worker`", then: "queues, fenced jobs, schedulers, message consumers, sagas and reactors" }
+  - when: "`server`, with an explicit `transports: [...]`"
+    then: exactly the transports it lists, doors and background work together in one process that always runs
+  - { when: "`cli`", then: "the operator's commands, started by a container job of the cluster, never by a host crontab" }
+  - { when: "`client-cli`", then: a published command-line app on the machine of a customer }
+why: A door that is copied for load must not copy a background loop with it, and going from one `server` to `api` and `worker` changes composition
+  only, no feature.
+held: [ "background-unowned: R46", "feature-not-composed: R31", "stacks-release: R268", "deploy-scan: R250" ]
+see: [ code/be/architecture/kinds, code/be/cli/ops-app, code/be/cli/client, code/be/queues/schedule ]

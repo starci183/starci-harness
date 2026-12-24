@@ -1,0 +1,6 @@
+ask: What of HeroUI's ColorSlider does every grammar keep?
+data:
+  component: ColorSlider
+  keep:
+    - 'the hue channel with its keyboard steps'
+    - 'the localized name of the channel'

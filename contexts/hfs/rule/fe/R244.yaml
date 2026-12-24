@@ -1,0 +1,10 @@
+ask: What does FE_STACK_FORBIDDEN require?
+answer: "A front end uses the one canonical library of each concern of knowledge/hfs/fe-stack.yaml: no front-end package.json (an app or a `fe/packages/*` package) depends on, and no source file under `fe/` imports, a package or scoped package family that the catalog lists under a concern's `forbids`; a missing concern is added to the catalog (with its pin in canon-pins.yaml), never installed beside it. Grammar owns DiceBear: apps use seed on Avatar, AvatarButton or AvatarGroup members and never declare or import @dicebear/*."
+data:
+  code: "FE_STACK_FORBIDDEN"
+  failureCodes: ["FE_STACK_FORBIDDEN"]
+  enforcers:
+    - {kind: hfs, id: fe-stack, at: scripts/hfs/rules/fe-stack.mjs}
+    - {kind: eslint-fe, id: fe-stack-import}
+  covers: split/fe-stack-forbidden
+  split: eslint-fe refuses an import of a library outside the stack in source; hfs fe-stack judges the dependencies of package.json.

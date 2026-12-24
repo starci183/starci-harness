@@ -1,0 +1,8 @@
+ask: What does BE_FLOW_FAILURE_SWALLOWED require?
+answer: "Every job and saga flow runs itself again after a failure of any kind: a processor, a job step, a saga step or compensation, a message consumer and a domain method that takes a `ClaimedJob` never catch a failure without rethrowing or parking it (feature and domain code never catches to wait, loop, retry, count or swallow), and no back-end source sets BullMQ's `removeOnFail` to delete failed jobs (`true`, a bare count, an unreadable value), while a bounded retention of the broker copy (an object literal naming `age` or `count`), `false` and a type member that only declares the option are accepted, the parked row being the durable failure; the runner classifies the failure (`classifyFailure`), retries a transient one on the flow's declared ladder and ends any other as a dead letter, parked `failed_awaiting_fix` with one item for a person per park episode until a resume, so no flow ends silently."
+data:
+  code: "BE_FLOW_FAILURE_SWALLOWED"
+  failureCodes: ["BE_FLOW_FAILURE_SWALLOWED"]
+  enforcers:
+    - {kind: hfs, id: flow-failure, at: scripts/hfs/rules/flow-failure.mjs}
+  covers: repo/be-flow-failure-swallowed

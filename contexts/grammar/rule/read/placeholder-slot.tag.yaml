@@ -1,0 +1,2 @@
+ask: How does a reader know an example is not live data?
+answer: "`PlaceholderSlot` draws a dashed edge and an example tag in a `Badge`."

@@ -1,0 +1,6 @@
+ask: What may a Fragment stylesheet never select or set?
+answer: >-
+  Anything of the Grammar: no stamp (`data-grammar-*`, `data-starci-*`, `data-slot`), no class of its own and none of its tokens, private or public. It also selects no `:root`,
+  `html` or `body`, and no bare element or id first.
+why: The CSS of a region never restyles a component.
+held: [starci/fragment-scope]

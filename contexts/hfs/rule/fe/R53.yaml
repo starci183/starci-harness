@@ -1,0 +1,10 @@
+ask: What does FE_ERROR_BOUNDARY_MISSING require?
+answer: Global, locale error, not-found and loading boundaries exist.
+data:
+  code: "FE_ERROR_BOUNDARY_MISSING"
+  failureCodes: ["FE_ERROR_BOUNDARY_MISSING", "FE_SUSPENSE_NULL_FALLBACK"]
+  enforcers:
+    - {kind: eslint-fe, id: no-null-suspense-fallback}
+    - {kind: machine, id: error-boundary-missing, at: scripts/hfs/architecture/required-files.mjs}
+  covers: split/fe-error-boundary-missing
+  split: eslint-fe judges a Suspense fallback inside one file; the machine error-boundary-missing judges the route tree for a missing error boundary.

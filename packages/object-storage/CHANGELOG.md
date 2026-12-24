@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.3.6 - 2026-12-24
+
+- Require `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` 3.1194.0.
+
 ## 0.3.5 - 2026-12-17
 
 - Require `@starci/common@1.0.4`.

@@ -1,0 +1,18 @@
+ask: What does BE_TEST_TOPOLOGY require?
+answer: The back end has one jest config with the unit, integration, e2e and contract projects, unit specs beside their subjects (a logic-role file, or a logic file its slot declares) at full per-file coverage, and `be/src/tests/world/` as the only test infrastructure, running the real stack.
+data:
+  code: "BE_TEST_TOPOLOGY"
+  failureCodes: ["BE_TEST_TOPOLOGY", "BE_CONTRACT_UNGUARDED", "BE_UNIT_SPEC_NOT_STAGED", "BE_SPEC_WORLD_MISSING"]
+  enforcers:
+    - {kind: hfs, id: test-topology, at: scripts/hfs/rules/test-topology.mjs}
+    - {kind: hfs, id: test-infra-placement, at: scripts/hfs/rules/test-infra-placement.mjs}
+    - {kind: hfs, id: staged-spec-presence, at: scripts/hfs/rules/staged-specs.mjs}
+    - {kind: machine, id: test-kind-unsupported, at: scripts/hfs/architecture/hfs.mjs}
+    - {kind: eslint-be, id: test-world-files}
+    - {kind: machine, id: contract-fixture-guard, at: scripts/hfs/architecture/contract-fixture-guard.mjs}
+    - {kind: eslint-be, id: unit-test-colocated}
+    - {kind: eslint-be, id: tests-infra-only-in-world}
+    - {kind: eslint-be, id: tests-no-override}
+    - {kind: eslint-be, id: test-world-shape}
+  covers: split/be-test-topology
+  split: eslint-be judges the spec and world files' contents; hfs and the machine judge the jest config, the test tree, staged unit specs and contract fixtures; test-world-files on a source file is the lint's and app check drops its own copy (LINT_ENFORCERS).

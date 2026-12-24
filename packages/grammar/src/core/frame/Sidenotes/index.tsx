@@ -47,12 +47,11 @@ const SidenotesContext = createContext<SidenotesContextValue | null>(null)
 const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
 
 /**
- * FRAME - `Sidenotes`: prose with its terms explained in the margin (owner 2026-11-23, a lesson's vocabulary). On a wide frame the notes
+ * FRAME - `Sidenotes`: prose with its terms explained in the margin (a lesson's vocabulary). On a wide frame the notes
  * stand in a column beside the prose, in reading order from the heading down, each level with the dotted term it explains only where that costs at most two gaps of room (no void in the column); a frame with no notes draws no heading;
  * hovering or focusing a term marks its note, and its note is the term's description. On a narrow frame (under 52rem) the column folds
  * into one quiet line under the prose, "Terms (n)", and pressing a term opens it at that note; with `narrow="inline"` (0.58.0) there is no
  * fold and a pressed term opens its own note in place, under it in the paragraph.
- * Contract: A11Y-2 (the column is a named complementary landmark, a term is described by its note), FOCUS-1.
  */
 export const Sidenotes = ({ children, notes, title, foldLabel, narrow = "fold" }: SidenotesProps) => {
     const base = useId()
@@ -149,7 +148,7 @@ export const Sidenotes = ({ children, notes, title, foldLabel, narrow = "fold" }
 
     return (
         <SidenotesContext.Provider value={context}>
-            <div ref={frame} className="starci-core-sidenotes" data-component="Sidenotes" data-tier="frame" data-contract="A11Y-2 FOCUS-1">
+            <div ref={frame} className="starci-core-sidenotes" data-component="Sidenotes" data-tier="frame">
                 <div className="starci-core-sidenotes-grid">
                     <div className="starci-core-sidenotes-main">
                         {children}

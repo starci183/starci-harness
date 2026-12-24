@@ -1,0 +1,3 @@
+ask: When does a textarea show its count?
+answer: With `maxLength` it shows only near the limit; `isCountShown` keeps it always, for a field whose budget is the task (a bio, a headline).
+held: [story Forms / Textarea count]

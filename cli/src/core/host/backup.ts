@@ -9,14 +9,14 @@ import type { MachineScope } from "../services/host-machine.js"
 import { placementOf, serviceSettings } from "../services/host-roles.js"
 import { jobState } from "../services/host-schedule.js"
 import type { JobState } from "../services/host-schedule.js"
-import { LOCAL, machineSealedFile } from "../services/machines.js"
+import { LOCAL, machineSealedFile, machineSettingCall } from "../services/machines.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 
 /**
- * `starci host backup status|run|login` and what `host up --host local` needs of the service `backup.pull` (contexts/harness/managed-vps.md
+ * `starci host backup status|run|login` and what `vps up local` needs of the service `backup.pull` (contexts/machine/server.yaml
  * "Backup copies"). The registry password of each app is sealed to the owner key in this machine's sealed file and opened in memory only.
  */
 
@@ -85,7 +85,7 @@ const notify = async (warning: string, cwd: string): Promise<void> => {
         if (process.platform === "win32") await captureTool("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", TOAST], cwd, { timeoutMs: 60_000, env: { STARCI_WARNING: warning } })
         else await captureTool("notify-send", ["--urgency=critical", "StarCi backup", warning], cwd, { timeoutMs: 60_000 })
     } catch {
-        // No desktop to show it on: WARNING_FILE, `vps show` and `host doctor` still say it.
+        // No desktop to show it on: WARNING_FILE, `host doctor` still says it.
     }
 }
 
@@ -139,7 +139,7 @@ const login = async (settings: BackupSettings, execute: boolean): BackupResult =
 /** `starci host backup status|run|login`: the encrypted database copies this machine keeps under its role `backup`. */
 export const hostBackupVerb = defineVerb({
     path: ["host", "backup"],
-    summary: "the encrypted database copies this machine keeps under its role backup (service backup.pull): `status` (the default) prints the job and per app the date of the last good copy, reading only this machine; `run` pulls now the newest dump of each app (or --app), verifies its digest and keeps the newest ones, a dry run until --execute; `login --app <name>` takes the app's registry password at a masked prompt or on stdin and seals it to the owner key, a dry run until --execute. The copies stay encrypted: this machine is never given the key that opens them. The job is installed and removed by `host up --host local --execute`",
+    summary: "the encrypted database copies this machine keeps under its role backup (service backup.pull): `status` (the default) prints the job and per app the date of the last good copy, reading only this machine; `run` pulls now the newest dump of each app (or --app), verifies its digest and keeps the newest ones, a dry run until --execute; `login --app <name>` takes the app's registry password at a masked prompt or on stdin and seals it to the owner key, a dry run until --execute. The copies stay encrypted: this machine is never given the key that opens them. The job is installed and removed by `vps up local --execute`",
     effect: "host",
     roles: ["owner"],
     schema: "starci/host-backup",
@@ -153,7 +153,7 @@ export const hostBackupVerb = defineVerb({
         const action = flags.action ?? "status"
         if (!["status", "run", "login"].includes(action)) throw new UsageError(`host backup takes status, run or login, not ${action}`)
         const scope = machineScope(LOCAL)
-        if (!scope.services.includes(BACKUP_SERVICE)) throw new Refusal("BACKUP_ROLE_OFF", `this machine does not hold the role backup: starci vps set local --roles +backup`)
+        if (!scope.services.includes(BACKUP_SERVICE)) throw new Refusal("BACKUP_ROLE_OFF", `this machine does not hold the role backup: ${machineSettingCall(LOCAL, "roles", "+backup")}`)
         const all = backupSettingsOf(scope)
         const apps = flags.app === undefined ? all.apps : all.apps.filter((app) => app.name === flags.app)
         if (apps.length === 0) throw new Refusal("BACKUP_APP_UNKNOWN", `${flags.app ?? ""} is not in ${BACKUP_SERVICE}.from (${all.apps.map((app) => app.name).join(", ")})`)

@@ -1,0 +1,5 @@
+ask: May a side of an app carry its own .starcistacks?
+answer: >-
+  No (`HFS_STACKS_IN_SIDE`): it lives only at the app root, the repository that owns the product's Work, and covers every side the app declares. A
+  front end that ships from its own repository finds its stack and CI credentials in the root's custody.
+held: [HFS_STACKS_IN_SIDE]

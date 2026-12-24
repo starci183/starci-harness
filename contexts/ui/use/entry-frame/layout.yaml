@@ -1,0 +1,5 @@
+ask: Which layout does an `EntryFrame` take?
+rows:
+- {when: there is art, then: '`split`, the default, with `artwork` and `intro`'}
+- {when: there is none, then: '`centred`'}
+held: [types]

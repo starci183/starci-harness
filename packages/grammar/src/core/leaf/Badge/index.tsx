@@ -4,7 +4,7 @@ import { withRegionLoading } from "../../regionScope.js"
 import { Chip, skeletonVariants } from "@heroui/react"
 import type { ReactNode } from "react"
 import { InlineStatus, inlineActivityOf, type InlineStatusState } from "../InlineStatus/index.js"
-import { TILE_ACTIVITY_LOOK } from "../IconTile/index.js"
+import { TILE_ACTIVITY_LOOK } from "../IconTile/activity.js"
 import { StatusDotMark } from "../StatusDot/index.js"
 import type { CustomTone } from "../../../common/tones.js"
 import { useBadgeHost } from "../../badgeHostContext.js"
@@ -13,6 +13,7 @@ import { useCustomTone } from "../../useCustomTone.js"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import { useOverlayCountHost } from "../../overlayCountContext.js"
 import { useOnEdge } from "../../edgeSlotContext.js"
+import { useStanding } from "../../standingContext.js"
 
 /** Core's built-in tones (HeroUI's palette) and the quiet `muted`; an app adds its own through `GrammarToneRegistry` (`tone="info"` where declared). */
 export type BadgeBuiltInTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger" | "muted" | "pink"
@@ -67,7 +68,7 @@ const TONE_COLORS = {
     success: "success",
     warning: "warning",
     danger: "danger",
-    // Grammar's own pink (0.64.21, "Hỏi bạn": the agent asks the reader): the default Chip, painted with `--grammar-pink`'s soft pair
+    // Grammar's own pink (0.64.21: the agent asks the reader): the default Chip, painted with `--grammar-pink`'s soft pair
     pink: "default",
 } as const
 
@@ -89,8 +90,8 @@ const capitaliseFirst = (children: ReactNode): ReactNode => {
  * HeroUI `Chip`, and `isLive` makes it the state of a live feed. `muted` uses HeroUI's tertiary Chip (transparent
  * fill) with the muted ink on its content, so no vendor rule is overridden.
  *
- * The glyph and its words share one status owner. Contract: TRUTH-1 (the tone is stated, never
- * inferred, and defaults to neutral).
+ * The glyph and its words share one status owner. The tone is stated, never
+ * inferred, and defaults to neutral.
  */
 const BadgeInner = (props: BadgeProps) => {
     const { children: words, isLoading = false, kind = "status" } = props
@@ -106,17 +107,23 @@ const BadgeInner = (props: BadgeProps) => {
     const countHost = useOverlayCountHost()
     const hostAttr = badgeHost === null ? {} : { "data-grammar-badge-host": badgeHost }
     const onEdge = useOnEdge()
+    const { bubble, isRaised, nav } = useStanding()
+    const standingAttrs = {
+        ...(bubble?.inBody === true ? { "data-grammar-bubble-body": bubble.side } : {}),
+        ...(isRaised === true ? { "data-grammar-on-raised": "true" } : {}),
+        ...(nav === undefined ? {} : { "data-grammar-nav": nav.kind, "data-grammar-nav-current": nav.isCurrent === true ? "true" : "false" }),
+    }
     if (kind === "count") {
         return (
             <span
                 data-tier="leaf"
                 data-component="Badge"
                 data-kind="count"
-                data-contract="TRUTH-1"
                 data-tone={tone}
                 data-loading={isLoading ? "true" : "false"}
                 {...(countHost === "overlay" ? { "data-grammar-overlay-count": "true" } : {})}
                 {...(countHost === null ? {} : { "data-grammar-count-host": countHost })}
+                {...standingAttrs}
                 ref={custom.ref}
                 {...custom.attrs}
                 className={isLoading ? `starci-core-badge-count ${SKELETON_CLASS_NAME}` : "starci-core-badge-count"}
@@ -133,7 +140,6 @@ const BadgeInner = (props: BadgeProps) => {
             <Chip
                 data-tier="leaf"
                 data-component="Badge"
-                data-contract="TRUTH-1"
                 data-grammar-badge-dot="true"
                 data-grammar-badge-live={isLive ? "true" : undefined}
                 data-grammar-on-edge={onEdge ? "true" : undefined}
@@ -141,6 +147,7 @@ const BadgeInner = (props: BadgeProps) => {
                 data-badge-tone={tone}
                 data-loading={isLoading ? "true" : "false"}
                 {...hostAttr}
+                {...standingAttrs}
                 {...(onAccent ? { "data-grammar-on-accent": "" } : {})}
                 ref={custom.ref}
                 {...custom.attrs}
@@ -163,11 +170,11 @@ const BadgeInner = (props: BadgeProps) => {
         <Chip
             data-tier="leaf"
             data-component="Badge"
-            data-contract="TRUTH-1"
             data-tone={tone}
             data-grammar-on-edge={onEdge ? "true" : undefined}
             data-loading={isLoading ? "true" : "false"}
             {...hostAttr}
+            {...standingAttrs}
             {...(onAccent ? { "data-grammar-on-accent": "" } : {})}
             ref={custom.ref}
             {...custom.attrs}
@@ -195,7 +202,7 @@ const BadgeInner = (props: BadgeProps) => {
  * HeroUI `Chip`, and `isLive` makes it the state of a live feed. `muted` uses HeroUI's tertiary Chip (transparent
  * fill) with the muted ink on its content, so no vendor rule is overridden.
  *
- * The glyph and its words share one status owner. Contract: TRUTH-1 (the tone is stated, never
- * inferred, and defaults to neutral).
+ * The glyph and its words share one status owner. The tone is stated, never
+ * inferred, and defaults to neutral.
  */
 export const Badge = withRegionLoading(BadgeInner)

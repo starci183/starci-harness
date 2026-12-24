@@ -1,0 +1,7 @@
+ask: What does infra/ hold?
+rows:
+  - { when: "`infra/roles.yaml`", then: "the roles and the services each turns on" }
+  - { when: "`infra/catalog/`", then: "the addon catalog of a server (`machine/vps/addon-catalog`)" }
+  - { when: "`infra/host/`", then: "this computer: `services.yaml` and the Compose files of the host stack" }
+  - { when: "`infra/vps/`", then: "a managed server: `policy.yaml`, the `monitor/` and `ci/` stacks, `services/`" }
+held: [review]

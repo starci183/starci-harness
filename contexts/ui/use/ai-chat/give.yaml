@@ -1,0 +1,16 @@
+ask: What does the app give an `AiChatThread`?
+rows:
+- when: the conversation
+  then: '`messages`, whose parts are markdown text or tool calls, and `isRunning`; a streamed answer is the app growing the last text part'
+- {when: sending, then: '`onSend(text)`; the app appends the reader''s turn and starts the run'}
+- {when: stopping, then: '`onStop`; without it the send action stays disabled while a run goes'}
+- {when: trying again, then: '`onRetry`, shown on the last assistant turn while nothing runs'}
+- {when: a result to approve, then: '`preview` with `onApprove` and `onRevise`, after the last message; approving is the region''s one primary'}
+- {when: words, then: '`labels`, every word, in the app''s language'}
+- when: something round the thread
+  then: '`header` above it, `afterMessages` after the last message (a divider "you approved version 2", an inline `Alert` for an error), `composerHint` under the
+    composer'
+- {when: a chat that may only be read, then: '`disabled`'}
+- {when: the assistant's face, then: '`assistantAvatar`; initials, a `mark`, or a logo with its `src`'}
+held: [types, story Navigation & Data/AI chat]
+see: [grammar/role/ai-chat]

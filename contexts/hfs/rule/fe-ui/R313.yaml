@@ -1,0 +1,7 @@
+ask: What does FE_APP_SHELL_FRAME require?
+answer: The selected Grammar shell owns the fixed application frame with independent navigation and content scroll, and the application layout never recreates it.
+data:
+  code: "FE_APP_SHELL_FRAME"
+  failureCodes: ["FE_APP_SHELL_FRAME"]
+  enforcers: []
+  covers: review/fe-app-shell-frame

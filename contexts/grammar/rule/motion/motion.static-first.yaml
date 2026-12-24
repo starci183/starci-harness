@@ -1,0 +1,11 @@
+ask: What does a moving piece show without its motion?
+answer: "Its complete content, still. Every piece draws that first and moves only under `prefers-reduced-motion: no-preference`, so reduced motion, a
+  failed script and a browser without scroll timelines land on the same page."
+held:
+  [
+    DNA-COMMON-SCROLL-STAGE-REDUCED-STATIC,
+    DNA-COMMON-LAYER-STACK-REDUCED-STILL,
+    DNA-COMMON-BENTO-MOTION-REDUCED-STATIC,
+    DNA-COMMON-DEMO-STAGE-FLOAT-REDUCED-STATIC,
+    DNA-COMMON-DEMO-STAGE-TILES-REDUCED-STILL
+  ]

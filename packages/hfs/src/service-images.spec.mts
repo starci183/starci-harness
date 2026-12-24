@@ -1,4 +1,4 @@
-// The StarCi service images (harness images/README.md): an upstream image that works is used as is and pinned in contexts/stack/pins.yaml only;
+// The StarCi service images (harness images/README.md): an upstream image that works is used as is and pinned in contexts/package/stack/pins.yaml only;
 // an image StarCi publishes is a `wrap` (FROM the upstream digest plus only what is missing) or, as a last resort, a `source` build. Each published
 // one has its recipe and a README beside images/sources.json, its published reference is its pin, and the hfs constants that render an app's db
 // image, storage image and declared Redis are those pins.
@@ -8,11 +8,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { DB_BASE_IMAGE, DB_BASE_MAJOR, MC_IMAGE } from '../db/image.mjs';
-import { REDIS_IMAGE } from '../sync/index.mjs';
+import { REDIS_IMAGE } from '../managed/index.mjs';
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
 const IMAGES = path.join(REPOSITORY, 'images');
-const pins = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'stack', 'pins.yaml'), 'utf8')).images;
+const pins = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'pins.yaml'), 'utf8')).images;
 type Source = { kind: string; why: string; repository: string; recipe: string; workflow: string; published?: { reference: string; built: { repository: string; commit: string; workflow: string; run: string } } };
 const sources = JSON.parse(fs.readFileSync(path.join(IMAGES, 'sources.json'), 'utf8')) as Record<string, Source>;
 
@@ -31,7 +31,7 @@ test('every image StarCi publishes is a wrap or a source build under ghcr.io/sta
     if (image.published === undefined) continue;
     assert.match(image.published.built.commit, /^[0-9a-f]{40}$/u, `${name}: published.built is the repository, commit and run that pushed the pinned reference`);
     assert.match(image.published.built.run, /^https:\/\/github\.com\/starci183\/[a-z-]+\/actions\/runs\/\d+$/u, name);
-    assert.equal(image.published.reference, `ghcr.io/starci183/${name}:${String(pins[name]?.version)}`, `${name}: contexts/stack/pins.yaml images.${name} is the published reference`);
+    assert.equal(image.published.reference, `ghcr.io/starci183/${name}:${String(pins[name]?.version)}`, `${name}: contexts/package/stack/pins.yaml images.${name} is the published reference`);
     assert.match(image.published.reference, /@sha256:[0-9a-f]{64}$/u, name);
   }
   const folders = fs.readdirSync(IMAGES, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();

@@ -1,0 +1,5 @@
+ask: Which member holds Sonar's analysis token?
+answer: >-
+  Exactly `sonar.enc.yaml` of the environment's secrets; another basename or an absent member fails. Operator and admin logins are a separate
+  authority member; a scanner and its CI copy take the analysis credential only.
+held: [review]

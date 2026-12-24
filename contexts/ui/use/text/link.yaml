@@ -1,0 +1,8 @@
+ask: Which `variant` does a `Link` take?
+answer: A `Link` only goes to another page (a command is a `Button`), with no size or look beyond its `variant`; whether it is prose or stands alone is judgement.
+rows:
+- {when: it stands in a sentence, then: none}
+- {when: it ends a section head, then: '`head`'}
+- {when: 'it stands alone and is not prose (back, cancel, legal footer, navigation entry)', then: '`plain`'}
+held: [starci-grammar/link-look]
+see: [grammar/rule/go/link.look, ui/structure/action/link-or-button]

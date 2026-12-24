@@ -6,7 +6,7 @@ import { useIsLoading } from "../../regionScope.js"
 import type { NoChildren } from "../../tier.js"
 import { Button } from "../../leaf/Button/index.js"
 import { Progress } from "../../leaf/Progress/index.js"
-import { TablerPhoto, TablerUpload } from "../../leaf/Icon/tabler.js"
+import { HeroArrowUpTray, HeroPhoto } from "../../leaf/Icon/heroicons.js"
 
 /** The words of a one-image frame; English by default, the app passes its own (any subset). */
 export type FileDropzoneImageLabels = {
@@ -67,8 +67,7 @@ export type FileDropzoneProps = NoChildren & FieldControlProps & FileDropzoneSha
     /** Copy inside the drop target. The words are the app's. */
     readonly prompt: ReactNode
     /**
-     * Unresolved content (knowledge STATE-8): the ready anatomy at the same props inside an inert, `aria-busy` scope, the drop
-     * target painted as a Skeleton, the label and description kept as real text. A region that is loading (`Section`,
+     * Unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the drop target and the description are inert Skeleton shapes. A region that is loading (`Section`,
      * `PaneSection`, a card) tells it so; a region's flag wins only when this is not set.
      */
     readonly isLoading?: boolean
@@ -131,7 +130,6 @@ const FileDropzoneControl = ({
         <div
             data-tier="branch"
             data-component="FileDropzone"
-            data-contract="A11Y-1 FEEDBACK-1 STATE-1"
             className="starci-core-field starci-core-file-dropzone"
             {...fieldStateAttributes({ isInvalid: invalid, isDisabled, isReadOnly, isRequired })}
             {...(image === undefined ? {} : { "data-grammar-dropzone-image": imageState })}
@@ -149,7 +147,6 @@ const FileDropzoneControl = ({
                 className="starci-core-file-dropzone-target"
                 data-grammar-field-control="true"
                 data-grammar-drag={isDragging ? "over" : "idle"}
-                data-contract="FOCUS-5"
                 onDragEnter={() => { if (!blocked) setIsDragging(true) }}
                 onDragOver={(event) => { if (blocked) event.preventDefault() }}
                 onDragLeave={() => setIsDragging(false)}
@@ -180,15 +177,15 @@ const FileDropzoneControl = ({
                 />
                 {image === undefined ? (
                     <span className="starci-core-file-dropzone-prompt">
-                        {icon == null ? null : <span aria-hidden="true" className="starci-core-file-dropzone-icon" data-contract="A11Y-2">{icon}</span>}
+                        {icon == null ? null : <span aria-hidden="true" className="starci-core-file-dropzone-icon">{icon}</span>}
                         <span>{prompt}</span>
                     </span>
                 ) : (
                     <>
                         {hasPicture ? <img className="starci-core-file-dropzone-preview" src={image.src ?? ""} alt={image.alt} /> : null}
                         {hasPicture && imageState !== "over" ? null : (
-                            <span aria-hidden="true" className="starci-core-file-dropzone-icon" data-contract="A11Y-2">
-                                {imageState === "over" || imageState === "uploading" ? <TablerUpload /> : <TablerPhoto />}
+                            <span aria-hidden="true" className="starci-core-file-dropzone-icon">
+                                {imageState === "over" || imageState === "uploading" ? <HeroArrowUpTray /> : <HeroPhoto />}
                             </span>
                         )}
                         {isUploading ? (

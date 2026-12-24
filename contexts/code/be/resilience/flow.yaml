@@ -1,0 +1,27 @@
+ask: What makes a job or a saga recover by itself from any failure?
+answer: "Every step may run again and nothing swallows a failure: a processor, a consumer, a saga step and the domain method a job calls let it reach
+  the runner."
+rows:
+  - { when: an async step or a side effect starts, then: "through the outbox, in the transaction of the change" }
+  - when: it arrives
+    then: it is claimed through the inbox; an inbound delivery is stored raw first and processed from the stored row
+  - { when: the flow is long, then: a chain of jobs }
+  - when: a step fails
+    then: "the flow goes forward only: a row a person sees as failed or stopped, never an undo by the machine"
+why: A flow that stays failed waits for somebody to notice; outbox, inbox, fence and effect ledger make the run after it safe.
+held:
+  [
+    "flow-failure: R377, reads processors, steps, consumers and the domain files that name a `ClaimedJob`",
+    "job-fence-required: R158",
+    "job-effect-piece: R159",
+    "review: a domain method a job reaches that takes no `ClaimedJob`"
+  ]
+see:
+  [
+    code/be/persistence/follow-up-work,
+    code/be/queues/producer,
+    code/be/idempotency/claim,
+    code/be/jobs/dead-letter,
+    code/be/jobs/declaration,
+    code/be/saga/undo
+  ]

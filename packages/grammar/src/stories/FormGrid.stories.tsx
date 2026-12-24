@@ -40,7 +40,7 @@ export const ControlLine: Story = {
   ),
 };
 
-/** Inside a narrow owner the grid is one column at every viewport (RESPONSIVE-1): the container decides, never the device. */
+/** Inside a narrow owner the grid is one column at every viewport (contexts/ui/structure/width/form-columns.yaml): the container decides, never the device. */
 export const NarrowOwner: Story = {
   name: 'Narrow owner (1 column)',
   render: () => (

@@ -1,5 +1,5 @@
-// rest-contract.mts - the REST contract of an api app whose hfs.json entry declares `contract: "rest"` (contexts/code/be/transport.md
-// BE-TRANSPORT-4), judged on the committed `contracts/<app>/openapi.json` that `starci app emit` writes (its freshness is R23's):
+// rest-contract.mts - the REST contract of an api app whose hfs.json entry declares `contract: "rest"` (contexts/code/be/transport/contract-kind.yaml),
+// judged on the committed `contracts/<app>/openapi.json` that `starci app emit` writes (its freshness is R23's):
 //   R396 BE_REST_OPERATION_ID   every operation names an explicit operationId `<area>.<action>` (dotted lower camel), unique in the document;
 //        BE_REST_UNTYPED        every JSON request body and every 2xx JSON answer is a named schema of components.schemas (a $ref, or an
 //                               array of one), and a 2xx answer other than 204 has a JSON body;
@@ -138,14 +138,14 @@ export function restContractFindings({ repoRoot, repo, files = [] }: { repoRoot:
   const apis = (repo.apps ?? []).filter((entry: Parsed) => isHttpApp(entry));
   if (apis.length > 0 && apis.every((entry: Parsed) => contractOf(entry) === 'rest')) {
     for (const file of files) {
-      if (GRAPHQL_PLATFORM.test(file) || GRAPHQL_DOOR.test(file)) findings.push(found('BE_REST_APP_GRAPHQL', file, `${file} is a GraphQL door or the GraphQL platform, but the api apps of this back end declare contract rest: a rest back end serves controllers (transport/http) described by contracts/<app>/openapi.json (BE-TRANSPORT-1)`));
+      if (GRAPHQL_PLATFORM.test(file) || GRAPHQL_DOOR.test(file)) findings.push(found('BE_REST_APP_GRAPHQL', file, `${file} is a GraphQL door or the GraphQL platform, but the api apps of this back end declare contract rest: a rest back end serves controllers (transport/http) described by contracts/<app>/openapi.json (contexts/code/be/transport/contract-kind.yaml)`));
     }
   }
   for (const app of (repo.apps ?? []).filter((entry: Parsed) => isHttpApp(entry) && contractOf(entry) === 'rest')) {
     const snapshot = restSnapshotPath(app.name);
     const doc = tracked.has(snapshot) ? readJson(repoRoot, snapshot) : null;
     if (!plain(doc)) continue;
-    for (const [code, message] of restContractProblems(doc)) findings.push(found(code, snapshot, `${snapshot}: ${message} (BE-TRANSPORT-4)`, { app: app.name }));
+    for (const [code, message] of restContractProblems(doc)) findings.push(found(code, snapshot, `${snapshot}: ${message} (contexts/code/be/transport/openapi-operation.yaml)`, { app: app.name }));
     const pin = restPinPath(app.name);
     const pinned = tracked.has(pin) ? readJson(repoRoot, pin) : null;
     if (!plain(pinned)) continue;

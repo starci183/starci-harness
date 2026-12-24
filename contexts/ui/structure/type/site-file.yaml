@@ -1,0 +1,5 @@
+ask: Which files of an app count as its public site?
+answer: A `Site…` or `Marketing…` owner in `fe.components` or `fe.feature`, a route under the `(site)` or the `(marketing)` group, and a `site…` capability of `fe.modules`.
+  No slot of hfs marks them.
+held: [starci-grammar/site-type-role]
+see: [grammar/rule/type/type.site]

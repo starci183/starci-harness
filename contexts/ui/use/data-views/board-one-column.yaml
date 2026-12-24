@@ -1,0 +1,5 @@
+ask: How does a Board show one stage at a time on a phone?
+answer: The strip of stages, `Tabs kind="filter"`, stands in the Board's own `filter`. The lone column then draws no head while the chosen tab says its title; a strip
+  outside `filter`, or a tab with other words, leaves the head standing.
+held: [story surfaces-board-of-one-column--named-by-the-filter]
+see: [grammar/rule/measure/board.lanes]

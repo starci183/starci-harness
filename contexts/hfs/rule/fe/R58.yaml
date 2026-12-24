@@ -1,0 +1,11 @@
+ask: What does FE_I18N_LITERAL require?
+answer: No display text at any tier, no escape comment.
+data:
+
+  code: "FE_I18N_LITERAL"
+  failureCodes: ["FE_I18N_LITERAL"]
+  enforcers:
+    - {kind: eslint-fe, id: no-hardcoded-copy}
+    - {kind: eslint-fe, id: html-lang-from-locale}
+    - {kind: eslint-fe, id: no-copy-resolution-below-block}
+  covers: code/fe-i18n-literal

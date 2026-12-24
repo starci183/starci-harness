@@ -1,0 +1,6 @@
+ask: When does new code count as part of an app?
+answer: "When an app composes it, in the same change: every feature, transport and capability module. An api feature is static: one
+  `<feature>.module.ts` for its handlers and one `<feature>-<protocol>.module.ts` for each transport folder."
+why: Code that no app composes never runs, even when its specs pass.
+held: [ "feature-not-composed: R31", "owner-cycle: R27", "boot-proof: R272" ]
+see: [ code/be/test/no-own-world ]

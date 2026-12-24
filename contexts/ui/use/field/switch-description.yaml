@@ -1,0 +1,4 @@
+ask: Where does the explanation of a setting stand?
+answer: In the `description` of its `Switch`, which the type asks for unless the control is bare (`isLabelHidden`); never in a loose line under it. The whole row
+  is the target, with the control at its end, and no prop moves it.
+held: [types]

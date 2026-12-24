@@ -1,4 +1,4 @@
-// seeds.mts - R375, the seed data of an app (contexts/project/stacks.md PROJECT-STACKS-12). It lives in two levels of `.starcistacks/`, the
+// seeds.mts - R375, the seed data of an app (contexts/project/data/seed-levels.yaml). It lives in two levels of `.starcistacks/`, the
 // shared `seeds/` and `<env>/<stack>/seeds/` of a unit the stack declaration names, each a manifest (`seeds.yaml`, stack-seeds-config.mts) and
 // the folders `sql/`, `data/` and `files/`:
 //   HFS_SEEDS_SHAPE  the one code of R375. Its message names which of these it is:
@@ -144,7 +144,7 @@ function entryFindings(repoRoot: string, level: SeedLevel, entry: SeedEntry, sco
     if (judged && TEST_MARKER.test(path.posix.basename(file))) findings.push(found(HFS_SEEDS_SHAPE, file, `${file} is named as test data in a level a production environment applies`));
     const text = entry.kind === 'files' ? null : readText(repoRoot, file);
     if (text === null) continue;
-    if (entry.kind === 'sql') for (const { line, word } of schemaStatements(text)) findings.push(found(HFS_SEEDS_SHAPE, file, `${file}:${line} runs ${word}, a schema change; seed data is never a migration: the schema change is a migration (BE-PERSISTENCE-1) and a seed only writes rows`, { line }));
+    if (entry.kind === 'sql') for (const { line, word } of schemaStatements(text)) findings.push(found(HFS_SEEDS_SHAPE, file, `${file}:${line} runs ${word}, a schema change; seed data is never a migration: the schema change is a migration (contexts/code/be/migration/change.yaml) and a seed only writes rows`, { line }));
     const marker = judged ? seedLiterals(file, text).find((literal) => TEST_MARKER.test(literal.v)) : undefined;
     if (marker) findings.push(found(HFS_SEEDS_SHAPE, file, `${file}:${marker.line} holds test data (an example.test identity or a uat- or test- prefix) in a level a production environment applies; the one test account of an environment is its test-account entry`, { line: marker.line }));
   }

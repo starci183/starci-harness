@@ -10,7 +10,7 @@ import type { TestContext } from 'node:test';
 import { MEMORY_PLAN_ENV } from '../runtime/scripts/api/node/memory-plan.mjs';
 import { createFakeSession } from '../cache/fake-session.mjs';
 import type { CacheRecord } from '../cache/types.mjs';
-import { cachedLinters, ESLINT_FILES_PER_HEAP_MB, ESLINT_HEAP_ENV, runLinter, type LinterRunner } from '../lint/run.mjs';
+import { cachedLinters, ESLINT_FILES_PER_HEAP_MB, ESLINT_HEAP_ENV, runLinter, type LinterRunner, type LinterSpec } from '../lint/run.mjs';
 
 interface Fixture { root: string; files: Record<string, string[]> }
 interface Call { side: string; files: string[] }
@@ -52,7 +52,7 @@ function fixture(context: TestContext, canon: { crossFileInputs: boolean } = { c
       `import { loadHfs, ${factory} } from '@starci/eslint-canon-${side}';`, 'const hfs = loadHfs(import.meta.url);', `export default [...${factory}({ hfs })];`,
     ].join('\n'));
   }
-  installedPackage(root, '@starci/eslint-grammar-core', "export const coreGrammarConfig = () => [{ files: ['src/**/*.tsx'] }];\nexport const crossFileInputs = [];\n");
+  installedPackage(root, '@starci/eslint-grammar', "export const grammarConfig = () => [{ files: ['src/**/*.tsx'] }];\nexport const crossFileInputs = [];\n");
   return { root, files };
 }
 
@@ -280,28 +280,55 @@ test('the cached lint asks the child of each side for the project graph of the i
   assert.deepEqual(graphRecords.map((record) => [record.path, record.findings.map((entry) => [entry.rule, entry.line, entry.column])]), [['src/backend.ts', [['HFS_DUPLICATE_CODE', 3, 1]]]]);
 });
 
-test('a short room runs a side in more turns of the same small children, never in fewer, bigger ones', async (context) => {
-  const app = fixture(context);
-  // A heap whose share is one file a child: fe's two judged files make two children, whatever the room.
+/** A heap whose share is one file a child, for the length of a test. */
+function oneFileAChild(context: TestContext): void {
   const previous = process.env[ESLINT_HEAP_ENV];
   process.env[ESLINT_HEAP_ENV] = String(Math.ceil(1 / ESLINT_FILES_PER_HEAP_MB));
   context.after(() => { if (previous === undefined) delete process.env[ESLINT_HEAP_ENV]; else process.env[ESLINT_HEAP_ENV] = previous; });
-  const calls: Call[] = [];
-  const inner = linter(calls);
-  let flying = 0, most = 0;
-  const run: LinterRunner = async (spec) => {
-    if (path.basename(spec.cwd) !== 'fe') return inner(spec);
-    flying += 1; most = Math.max(most, flying);
-    try { await new Promise((resolve) => { setTimeout(resolve, 20); }); return await inner(spec); } finally { flying -= 1; }
+}
+
+test('every child of a side is with the runner before the first ends, holding only the paths it will lint, and any order of ending gives the same answer and records', async (context) => {
+  const app = fixture(context);
+  oneFileAChild(context);
+  for (const name of ['a', 'b', 'c']) fs.writeFileSync(path.join(app.root, `fe/src/${name}.ts`), `export const ${name} = 'BAD';`);
+  const pass = async (delay: (at: number) => number) => {
+    const asked: LinterSpec[] = [];
+    const good = linter([]);
+    const run: LinterRunner = async (spec) => {
+      const at = asked.push(spec) - 1;
+      await new Promise((resolve) => { setTimeout(resolve, 20 + delay(at)); });
+      assert.equal(asked.length, 5, 'none waits in the check for another to end');
+      return good(spec);
+    };
+    const session = createFakeSession({ files: treeOf(app.root), records: {}, mode: 'full' });
+    const answer = await cachedLinters({ repoRoot: app.root, app: readRepoDeclaration(loadSlotManifest(), app.root), side: 'fe', run, session });
+    return { asked, answer, records: session.replaced.get('lint/fe') };
   };
+  const forward = await pass((at) => at * 15);
+  const backward = await pass((at) => (4 - at) * 15);
+  assert.ok(forward.asked.every((spec) => spec.list?.length === 1 && spec.texts === undefined), 'a child that waits is a list of paths, never a source text');
+  assert.ok(forward.asked.every((spec) => Buffer.byteLength(JSON.stringify({ ...spec, graph: undefined })) < 4096), 'and next to nothing in memory');
+  assert.equal(forward.answer.eslint.findings.length, 3);
+  assert.deepEqual(backward.answer.eslint.findings, forward.answer.eslint.findings);
+  assert.deepEqual(backward.records, forward.records);
+});
+
+test('a side with a child that was only measured keeps no record and no journal of that child, and is never green', async (context) => {
+  const app = fixture(context);
+  oneFileAChild(context);
   const session = createFakeSession({ files: treeOf(app.root), records: {}, mode: 'full' });
-  const answer = await cachedLinters({ repoRoot: app.root, app: readRepoDeclaration(loadSlotManifest(), app.root), side: 'fe', run, session, parallel: () => 1 });
-  const fe = calls.filter((call) => call.side === 'fe');
-  assert.equal(fe.length, 2, 'two children, one file each');
-  assert.ok(fe.every((call) => call.files.length === 1), 'no child takes more than its share');
-  assert.equal(most, 1, 'a room for one runs them one after the other');
-  assert.deepEqual(answer.eslint.errors, []);
-  assert.equal(answer.eslint.engine.sides['fe']?.files, 2, 'every file is judged');
+  const journal = (part: number): string => path.join(app.root, `journal-${String(part)}`);
+  session.journal = (_folder, _kind, _context, part = 0) => ({ file: journal(part), open() {}, append() {} });
+  const good = linter([]);
+  const run: LinterRunner = async (spec) => {
+    if (spec.stream !== undefined) fs.writeFileSync(spec.stream.file, 'streamed\n');
+    if (spec.list?.[0] === 'src/universal.ts') throw Object.assign(new Error('only measured'), { code: 'HEAVY_MEASURED' });
+    return good(spec);
+  };
+  const answer = await cachedLinters({ repoRoot: app.root, app: readRepoDeclaration(loadSlotManifest(), app.root), side: 'fe', run, session });
+  assert.match(answer.eslint.errors.join(' '), /only measured/u);
+  assert.equal(session.replaced.has('lint/fe'), false);
+  assert.deepEqual([0, 1].map((part) => fs.existsSync(journal(part))), [true, false], 'what the judged child streamed stands');
 });
 
 function installEslint(app: Fixture): void {
@@ -327,7 +354,7 @@ test('a fatal V8 abort bisects only the failed list, preserves journal separatio
     graph.push(spec.graph !== undefined);
     if (requests.length === 1) return runLinter(spec, async () => ({ status: 134, signal: null, stdout: '[]', stderr: fatal }));
     if ((spec.list?.length ?? 0) > 1) return runLinter(spec, async () => {
-      throw Object.assign(new Error('incomplete'), { code: 'CLI_TOOL_INCOMPLETE', abortDiagnostic: fatal });
+      return { status: null, signal: null, stdout: '', stderr: fatal, error: Object.assign(new Error('child capture did not complete (signal)'), { code: 'CLI_TOOL_INCOMPLETE' }) };
     });
     return good(spec);
   };

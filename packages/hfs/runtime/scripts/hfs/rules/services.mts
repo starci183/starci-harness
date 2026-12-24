@@ -91,10 +91,10 @@ function servicePlacementFindings({ repoRoot, files, repo }: { repoRoot: string;
   const findings = [];
   const clientCliManifests = new Set((repo.sides?.be?.apps ?? []).filter((app: Parsed) => app.kind === CLIENT_CLI_KIND && typeof app.name === 'string').map((app: Parsed) => `be/apps/${String(app.name)}/package.json`));
   const gallery = `${galleryParams().dir}/package.json`; // the screenshot gallery is a standalone Vite app, not a service (R395)
-  // a declared documentation site is a standalone docs app with its own manifest (R452, PROJECT-DOCS-1), not a service; an undeclared docs/<x>/package.json stays a finding
+  // a declared documentation site is a standalone docs app with its own manifest (R452, contexts/project/docs/sites.yaml), not a service; an undeclared docs/<x>/package.json stays a finding
   const docsManifests = new Set(((repo.docsSites as readonly DocsSite[] | undefined) ?? []).map((site) => `${siteFolder(site.name)}package.json`));
   for (const file of files) {
-    if (file.startsWith('.starciwork/') || file.startsWith('.starcistacks/') || file.includes('node_modules/')) continue;
+    if (file.startsWith('.starcistacks/') || file.includes('node_modules/')) continue;
     const dockerfile = DOCKERFILE.test(file) && !BE_SERVICE_FILE.test(file) && !/^fe\/apps\/[^/]+\/Dockerfile(?:\.[^/]+)?$/.test(file) && file !== 'Dockerfile';
     if (WORKBENCH_PACKAGE_JSON.test(file)) {
       const problems = workbenchProblems({ repoRoot, file, files });

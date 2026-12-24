@@ -121,7 +121,7 @@ export function runEnvironment(ctx: StackContext, local: LocalConfig, run: Local
     }
   }
   // The environment's ADMIN connection (the database superuser, which only bootstraps and backs up) reaches only a run that lists
-  // `DATABASE_OWNER_URL` in `files`: the whole-database store of a seed-backup (PROJECT-STACKS-13) reads every table past row level security and
+  // `DATABASE_OWNER_URL` in `files`: the whole-database store of a seed-backup (contexts/project/data/backup-database.yaml) reads every table past row level security and
   // restores with session_replication_role, which no role of the four may; the app role is never widened for it.
   if (custody && local.database && run.files.includes(OWNER_URL_KEY)) {
     const owner = databaseUrl(local, custody, 'admin');

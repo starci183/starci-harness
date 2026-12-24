@@ -1,5 +1,5 @@
 // database-cross-schema.mts - R459 DB_CROSS_SCHEMA_REFERENCE and R460 BE_CROSS_DATABASE_SQL: every database an app declares in hfs.json `databases` owns ONE
-// schema and stays splittable into its own service later ("database per service", owner 2026-12-13). A migration of database A never names an object of the
+// schema and stays splittable into its own service later ("database per service"). A migration of database A never names an object of the
 // schema of another declared database B (no foreign key, view, function, trigger or insert across the line), and a back-end module of A never writes B's tables
 // in its SQL. Modules talk through APIs or queue events; splitting one out is then a pg_dump of its schema plus a new URL.
 import { found, readText } from './read.mjs';

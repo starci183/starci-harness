@@ -1,0 +1,6 @@
+ask: "What does an app run in production?"
+answer: >-
+  One stateless kind of instance, as many as needed, on its own PostgreSQL, and one small instance of each backing service it declares. Any replica
+  answers any request; shared state is in PostgreSQL or the declared Redis.
+held: [R212]
+see: [code/be/realtime, release/target/backing]

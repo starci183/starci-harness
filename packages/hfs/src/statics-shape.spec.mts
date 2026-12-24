@@ -34,6 +34,14 @@ test(`HFS_STATICS_FILE_KIND is a file that is neither media nor a prompt sidecar
   assert.deepEqual(run({ 'statics/docs/readme.md': 'x', 'statics/docs/data.json': '{}' }), ['HFS_STATICS_FILE_KIND:error:statics/docs/readme.md', 'HFS_STATICS_FILE_KIND:error:statics/docs/data.json']);
 });
 
+test(`HFS_STATICS_FILE_KIND admits the captions of a film, named <film>.<language>.vtt beside it, and no other .vtt`, () => {
+  const film = { 'statics/video/intro.webm': 4, 'statics/video/intro.mp4': 4, 'statics/site/tour-v2.mp4': 4, 'statics/site/tour-v2.png': 4, 'statics/site/still.png': 4 };
+  const captions = (...files: string[]): string[] => run({ ...film, ...Object.fromEntries(files.map((file) => [file, 'WEBVTT\n'])) });
+  assert.deepEqual(captions('statics/video/intro.vi.vtt', 'statics/video/intro.en.vtt', 'statics/site/tour-v2.pt-BR.vtt', 'statics/site/tour-v2.zh-Hant.vtt'), []);
+  const refused = ['statics/video/intro.vtt', 'statics/video/intro-vi.vtt', 'statics/video/intro.vi.VTT', 'statics/video/intro.captions.vtt', 'statics/video/outro.vi.vtt', 'statics/site/intro.vi.vtt', 'statics/site/still.vi.vtt'];
+  for (const file of refused) assert.deepEqual(captions(file), [`HFS_STATICS_FILE_KIND:error:${file}`]);
+});
+
 test(`HFS_STATICS_KEY is a segment that is not lowercase kebab-case, an upper-case extension or a file outside an area folder`, () => {
   assert.deepEqual(run({ 'statics/Illustrations/empty.png': 1 }), ['HFS_STATICS_KEY:error:statics/Illustrations/empty.png']);
   assert.deepEqual(run({ 'statics/art/My_Image.png': 1 }), ['HFS_STATICS_KEY:error:statics/art/My_Image.png']);

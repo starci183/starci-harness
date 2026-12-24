@@ -1,0 +1,12 @@
+ask: How does a block write?
+answer: >-
+  It calls a domain hook `hooks/<domain>/use<X>Commands.ts` that triggers the `useMutate<X>Swr` wrappers through
+  `useGraphQLWithToast`, returns `undefined` on failure and on success revalidates exactly the reads the write changed
+  (the bound `mutate` of their query hooks, or a key matcher on the shared name and tenant id).
+data: |
+  const saved = await runGraphQL(() => profile.trigger({ name }), { successMessage: t("profileSaved") })
+  if (saved === undefined) return false
+  await Promise.all([refreshAccount(), refreshWorkspaces()])
+  return true
+why: One place per write owns its feedback and the reads it makes stale, so no screen shows old data after a save.
+held: ["swr-data-lifecycle: R50", "no-copy-in-call: R286", "review: a mutation wrapper called straight from a block"]

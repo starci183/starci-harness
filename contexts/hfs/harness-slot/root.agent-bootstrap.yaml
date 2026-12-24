@@ -1,0 +1,9 @@
+ask: What does harness slot root.agent-bootstrap hold?
+data:
+  order: 190
+  path: AGENTS.md
+  presence: required
+  requires:
+    - AGENTS.md
+  holds: the agent bootstrap each agent host reads first; it leads to contexts/index/main.md
+  rule: every-task/needs

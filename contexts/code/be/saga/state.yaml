@@ -1,0 +1,7 @@
+ask: How does the state of a saga run change?
+answer: "Only through `platform/saga`: a transition names the version it read and raises it by one, after its event was claimed in the inbox. The
+  state type has `status` and `version: number`; a consumer passes the `eventId` of the delivery to its command. A step that fails lets the failure
+  reach the runner."
+why: The version stops a late delivery from moving the run twice, so a step that is done is not repeated on a resume.
+held: [ "inbox-dedupe-required: R80", "feature-thin: R203" ]
+see: [ code/be/idempotency/claim, code/be/resilience/after-failure ]

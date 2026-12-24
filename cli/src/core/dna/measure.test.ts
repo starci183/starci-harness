@@ -3,11 +3,11 @@
 import assert from "node:assert/strict"
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join } from "node:path"
+import { join } from "node:path"
 import test from "node:test"
-import { fileURLToPath } from "node:url"
+import { defaultKnowledge } from "../quality/dna.js"
 import { findBrowser } from "./browser.js"
-import { dnaCheckVerb } from "./check.js"
+import { checkDnaVerb } from "./check.js"
 import type { LawRow } from "./check.js"
 
 const browser = ((): string | undefined => {
@@ -18,30 +18,30 @@ const browser = ((): string | undefined => {
     }
 })()
 
-const CONTRACT = [
-    "schema: starci/grammar-contract",
-    "grammars: [core]",
-    "mustKeep:",
-    "  shape: {}",
-    "  common:",
-    "    - id: DNA-COMMON-FIXTURE-SCOPED-COUNT",
-    "      role: tabs",
-    "      law: Each scope holds exactly one indicator.",
-    "      measure: { kind: count, scope: '[data-component=\"Tabs\"]', select: '.tabs__indicator', op: \"=\", value: 1 }",
-    "      owner: fixture",
-    "    - id: DNA-COMMON-FIXTURE-NAMED",
-    "      role: dialog",
-    "      law: A dialog named by a labelled trigger has a name.",
-    "      measure: { kind: a11y, select: 'document [role=\"dialog\"]', metric: name, op: set }",
-    "      owner: fixture",
-    "    - id: DNA-COMMON-FIXTURE-SIZE",
-    "      role: button",
-    "      law: A pressed button is as tall as the layout gives it.",
-    "      measure: { kind: box, select: '[data-component=\"Button\"]', metric: height, op: \"=\", value: 40px }",
-    "      owner: fixture",
-    "  core: []",
-    "",
-].join("\n")
+/** A law file: its name, and its text. */
+type LawFile = readonly [id: string, text: string]
+const law = (id: string, role: string, sentence: string, measure: string): LawFile => [id, `ask: What holds?\nanswer: ${sentence}\ndata:\n  role: ${role}\n  measure: ${measure}\n  owner: fixture\n`]
+
+/** Measures one page against the given laws, each a file of contexts/grammar/law/. */
+const measured = async (laws: readonly LawFile[], page: string): Promise<readonly LawRow[]> => {
+    const folder = mkdtempSync(join(tmpdir(), "starci-dna-measure-"))
+    mkdirSync(join(folder, "grammar", "law"), { recursive: true })
+    mkdirSync(join(folder, "ui", "judge"), { recursive: true })
+    writeFileSync(join(folder, "ui", "judge", "thresholds.yaml"), "ask: Which number?\ndata: {}\n")
+    writeFileSync(join(folder, "grammar", "about.yaml"), "holds: x\nfamilies: [core]\n")
+    for (const [id, text] of laws) writeFileSync(join(folder, "grammar", "law", `${id}.yaml`), text)
+    writeFileSync(join(folder, "index.html"), page)
+    const context = { cwd: folder, tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined, call: () => () => Promise.reject(new Error("this spec calls no command")) }
+    const result = await checkDnaVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: "60", out: undefined, contract: folder, widths: "1280", routes: "index.html" })
+    assert.deepEqual(result.data.problems, [], "every theme of the page was measured")
+    return result.data.laws
+}
+
+const LAWS = [
+    law("DNA-COMMON-FIXTURE-SCOPED-COUNT", "tabs", "Each scope holds exactly one indicator.", "{ kind: count, scope: '[data-component=\"Tabs\"]', select: '.tabs__indicator', op: \"=\", value: 1 }"),
+    law("DNA-COMMON-FIXTURE-NAMED", "dialog", "A dialog named by a labelled trigger has a name.", "{ kind: a11y, select: 'document [role=\"dialog\"]', metric: name, op: set }"),
+    law("DNA-COMMON-FIXTURE-SIZE", "button", "A pressed button is as tall as the layout gives it.", "{ kind: box, select: '[data-component=\"Button\"]', metric: height, op: \"=\", value: 40px }"),
+]
 
 const PAGE = [
     "<!doctype html><html><body>",
@@ -54,29 +54,15 @@ const PAGE = [
     "</div></body></html>",
 ].join("\n")
 
-void test("dna check counts inside the root a scope stands in, names a dialog by its trigger's aria-label and reads the layout size", { skip: browser === undefined }, async () => {
-    const folder = mkdtempSync(join(tmpdir(), "starci-dna-measure-"))
-    mkdirSync(join(folder, "grammars"), { recursive: true })
-    mkdirSync(join(folder, "ui", "proof"), { recursive: true })
-    writeFileSync(join(folder, "ui", "proof", "thresholds.yaml"), "schema: x\n")
-    writeFileSync(join(folder, "grammars", "contract.yaml"), CONTRACT)
-    writeFileSync(join(folder, "index.html"), PAGE)
-    const context = { cwd: folder, tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined }
-    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: join(folder, "grammars", "contract.yaml"), widths: "1280", routes: "index.html" })
-    const data = result.data
-    for (const law of data.laws) assert.equal(law.status, "green", `${law.id}: ${String(law.broken)} of ${String(law.evaluated)} broken`)
-    assert.equal(data.laws.length, 3)
+void test("check dna counts inside the root a scope stands in, names a dialog by its trigger's aria-label and reads the layout size", { skip: browser === undefined }, async () => {
+    const laws = await measured(LAWS, PAGE)
+    for (const row of laws) assert.equal(row.status, "green", `${row.id}: ${String(row.broken)} of ${String(row.evaluated)} broken`)
+    assert.equal(laws.length, 3)
 })
 
-// DNA-COMMON-ONE-PRIMARY-PER-REGION, read from the real contract: one filled primary per region, a nested region counting its own.
-const regionLaw = ((): string => {
-    const lines = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "contexts", "grammars", "contract.yaml"), "utf8").split("\n")
-    const start = lines.findIndex((line) => line.trim() === "- id: DNA-COMMON-ONE-PRIMARY-PER-REGION")
-    const end = lines.findIndex((line, index) => index > start && line.trim().startsWith("- id: "))
-    return lines.slice(start, end).join("\n")
-})()
-
-const REGION_CONTRACT = ["schema: starci/grammar-contract", "grammars: [core]", "mustKeep:", "  shape: {}", "  common:", regionLaw, "  core: []", ""].join("\n")
+// DNA-COMMON-ONE-PRIMARY-PER-REGION, read from the law this harness ships: one filled primary per region, a nested region counting its own.
+const REGION = "DNA-COMMON-ONE-PRIMARY-PER-REGION"
+const REGION_LAW: LawFile = [REGION, readFileSync(join(defaultKnowledge(), "grammar", "law", `${REGION}.yaml`), "utf8")]
 
 const button = (variant: string, label: string): string => `<button data-component="Button" data-grammar-variant="${variant}">${label}</button>`
 
@@ -94,20 +80,8 @@ const REGION_FAILING = [
     "</div></body></html>",
 ].join("\n")
 
-const runRegionLaw = async (page: string): Promise<readonly LawRow[]> => {
-    const folder = mkdtempSync(join(tmpdir(), "starci-dna-region-"))
-    mkdirSync(join(folder, "grammars"), { recursive: true })
-    mkdirSync(join(folder, "ui", "proof"), { recursive: true })
-    writeFileSync(join(folder, "ui", "proof", "thresholds.yaml"), "schema: x\n")
-    writeFileSync(join(folder, "grammars", "contract.yaml"), REGION_CONTRACT)
-    writeFileSync(join(folder, "index.html"), page)
-    const context = { cwd: folder, tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined }
-    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: join(folder, "grammars", "contract.yaml"), widths: "1280", routes: "index.html" })
-    return result.data.laws
-}
-
 void test("one filled primary per region: a card, its nested section and the page head each keep one, border and danger never count", { skip: browser === undefined }, async () => {
-    const laws = await runRegionLaw(REGION_PASSING)
+    const laws = await measured([REGION_LAW], REGION_PASSING)
     assert.equal(laws.length, 1)
     assert.equal(laws[0]?.id, "DNA-COMMON-ONE-PRIMARY-PER-REGION")
     assert.equal(laws[0].evaluated, 6, "the page head, the card and its section are each counted, in both themes")
@@ -115,25 +89,17 @@ void test("one filled primary per region: a card, its nested section and the pag
 })
 
 void test("two filled primaries in one Section fail, naming the region and the fix", { skip: browser === undefined }, async () => {
-    const laws = await runRegionLaw(REGION_FAILING)
-    const law = laws[0]
-    assert.ok(law)
-    assert.equal(law.status, "red")
-    assert.match(law.examples[0]?.path ?? "", /data-component="Section"/)
-    assert.match(law.law, /the fix keeps one primary Button and sets the others to border/)
+    const laws = await measured([REGION_LAW], REGION_FAILING)
+    const row = laws[0]
+    assert.ok(row)
+    assert.equal(row.status, "red")
+    assert.match(row.examples[0]?.path ?? "", /data-component="Section"/)
+    assert.equal(row.owner, "ui/structure/action/primary-count", "the red law sends the reader to the truth that says how to mend it")
 })
 
 // A round-role radius law as a fixture (the shipped ICON-TILE-ROUND law is retired to its self-story): the round role is a share of the box (50%), so a tile is
 // judged by the px its own box gives, whatever the node around it measures; a square tile still fails.
-const tileLaw = [
-    "    - id: DNA-COMMON-ICON-TILE-ROUND",
-    "      role: avatar",
-    "      law: Every IconTile is round, identity tiles and status marks alike.",
-    "      measure: { kind: style, select: '.starci-core-icon-tile', metric: radius, op: \"=\", value: { token: --grammar-radius-round } }",
-    "      owner: fixture",
-].join("\n")
-
-const TILE_CONTRACT = ["schema: starci/grammar-contract", "grammars: [core]", "mustKeep:", "  shape: {}", "  common:", tileLaw, "  core: []", ""].join("\n")
+const TILE_LAW = law("DNA-COMMON-ICON-TILE-ROUND", "avatar", "Every IconTile is round, identity tiles and status marks alike.", "{ kind: style, select: '.starci-core-icon-tile', metric: radius, op: \"=\", value: { token: --grammar-radius-round } }")
 
 const tilePage = (radius: string): string =>
     [
@@ -144,21 +110,9 @@ const tilePage = (radius: string): string =>
         "</span></div></div></body></html>",
     ].join("\n")
 
-const runTileLaw = async (page: string): Promise<readonly LawRow[]> => {
-    const folder = mkdtempSync(join(tmpdir(), "starci-dna-tile-"))
-    mkdirSync(join(folder, "grammars"), { recursive: true })
-    mkdirSync(join(folder, "ui", "proof"), { recursive: true })
-    writeFileSync(join(folder, "ui", "proof", "thresholds.yaml"), "schema: x\n")
-    writeFileSync(join(folder, "grammars", "contract.yaml"), TILE_CONTRACT)
-    writeFileSync(join(folder, "index.html"), page)
-    const context = { cwd: folder, tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined }
-    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: join(folder, "grammars", "contract.yaml"), widths: "1280", routes: "index.html" })
-    return result.data.laws
-}
-
 void test("a round IconTile (50%) in a wide node is green, in px as well as in a share", { skip: browser === undefined }, async () => {
     for (const radius of ["50%", "20px"]) {
-        const laws = await runTileLaw(tilePage(radius))
+        const laws = await measured([TILE_LAW], tilePage(radius))
         assert.equal(laws[0]?.id, "DNA-COMMON-ICON-TILE-ROUND")
         assert.equal(laws[0].evaluated, 2, "both themes are measured")
         assert.equal(laws[0].status, "green", `${radius}: ${String(laws[0].broken)} of ${String(laws[0].evaluated)} broken`)
@@ -167,41 +121,21 @@ void test("a round IconTile (50%) in a wide node is green, in px as well as in a
 
 void test("a square or rounded-rect IconTile still fails the round law", { skip: browser === undefined }, async () => {
     for (const radius of ["0", "8px", "12px"]) {
-        const laws = await runTileLaw(tilePage(radius))
+        const laws = await measured([TILE_LAW], tilePage(radius))
         assert.equal(laws[0]?.status, "red", `${radius} must be red`)
         assert.equal(laws[0].broken, 2)
     }
 })
 
 // A unitless token (the faded opacity) is compared as the number it is, never as a length: a faded frame is green, a frame at full opacity red.
-const fadedLaw = [
-    "    - id: DNA-COMMON-FADED-FIXTURE",
-    "      role: workflow-graph",
-    "      law: A dimmed frame fades to the faded opacity.",
-    "      measure: { kind: style, select: '.frame', metric: opacity, op: \"=\", value: { token: --grammar-opacity-faded } }",
-    "      owner: fixture",
-].join("\n")
-
-const FADED_CONTRACT = ["schema: starci/grammar-contract", "grammars: [core]", "mustKeep:", "  shape: {}", "  common:", fadedLaw, "  core: []", ""].join("\n")
+const FADED_LAW = law("DNA-COMMON-FADED-FIXTURE", "workflow-graph", "A dimmed frame fades to the faded opacity.", "{ kind: style, select: '.frame', metric: opacity, op: \"=\", value: { token: --grammar-opacity-faded } }")
 
 const fadedPage = (opacity: string): string =>
     `<!doctype html><html><body><div data-grammar-family="core" class="grammar-common-root" style="--grammar-opacity-faded:0.45"><div class="frame" style="opacity:${opacity}">x</div></div></body></html>`
 
-const runFadedLaw = async (page: string): Promise<readonly LawRow[]> => {
-    const folder = mkdtempSync(join(tmpdir(), "starci-dna-faded-"))
-    mkdirSync(join(folder, "grammars"), { recursive: true })
-    mkdirSync(join(folder, "ui", "proof"), { recursive: true })
-    writeFileSync(join(folder, "ui", "proof", "thresholds.yaml"), "schema: x\n")
-    writeFileSync(join(folder, "grammars", "contract.yaml"), FADED_CONTRACT)
-    writeFileSync(join(folder, "index.html"), page)
-    const context = { cwd: folder, tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined }
-    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: join(folder, "grammars", "contract.yaml"), widths: "1280", routes: "index.html" })
-    return result.data.laws
-}
-
 void test("a unitless opacity token is measured as its number: faded is green, full opacity is red", { skip: browser === undefined }, async () => {
-    const green = await runFadedLaw(fadedPage("0.45"))
+    const green = await measured([FADED_LAW], fadedPage("0.45"))
     assert.equal(green[0]?.status, "green", `${String(green[0]?.broken)} broken`)
-    const red = await runFadedLaw(fadedPage("1"))
+    const red = await measured([FADED_LAW], fadedPage("1"))
     assert.equal(red[0]?.status, "red")
 })

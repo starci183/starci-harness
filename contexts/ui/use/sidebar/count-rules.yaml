@@ -1,0 +1,5 @@
+ask: How is a count's tone kept consistent?
+answer: 'One tone means one rule of the app: the same fact takes the same tone on every item and bar, and a danger count is work, never emphasis. `badgeLabel` carries
+  its words so tone is never the only signal.'
+held: [review]
+see: [ui/structure/rank/focal-point]

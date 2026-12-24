@@ -1,0 +1,6 @@
+ask: "What does a fresh worktree need before the first commit?"
+answer: "Its hooks, laid down right after `git worktree add`."
+why: >-
+  `git worktree add` leaves out what git ignores, and the folder `core.hooksPath` names is generated. Git then skips every hook without a word, and
+  a commit goes in unjudged.
+held: [WORKTREE_HOOKS_MISSING]

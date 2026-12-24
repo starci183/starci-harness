@@ -1,0 +1,11 @@
+ask: "On which machine do the CI jobs of an app run?"
+answer: "`ci.runner.use` of `.starcistacks/application-stacks.yaml` says it for every managed workflow but `desktop-release.yml`, which builds on the hosted image of each system:"
+rows:
+  - { when: the repository is public, then: "the hosted image, whatever is declared" }
+  - { when: the job of a pull request, then: "the hosted image, so foreign code never runs on a machine the owner keeps" }
+  - { when: "`github`, or nothing declared", then: GitHub's hosted image }
+  - { when: "`self-hosted`", then: "the app's own runner, always" }
+  - { when: "`variable`", then: "the own runner while the repository variable `STARCI_CI_RUNNER` is `self-hosted`, else the hosted one" }
+held: ["`packages/hfs/managed/ci-runner.mts`", "review: a repository that leaves out `ci.github.visibility` is private"]
+paths: [<app>/.starcistacks/application-stacks.yaml]
+see: [release/runner/switch, project/stacks/placement-ci]

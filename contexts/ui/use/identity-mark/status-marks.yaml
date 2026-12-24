@@ -1,0 +1,6 @@
+ask: Which of the two status marks says a state?
+answer: The app passes the state and never picks tone, glyph or motion. Never both as two large circles side by side.
+rows:
+- {when: 'a status word in a row or cell, a legend, a graph edge label, or what trails a tile', then: '`InlineStatus state label meta?`'}
+- {when: what leads the row, then: '`IconTile state`'}
+held: [review]

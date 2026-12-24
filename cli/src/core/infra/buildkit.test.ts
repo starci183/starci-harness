@@ -35,9 +35,9 @@ import { loadVpsPolicy } from "./policy.js"
 import { megabytes } from "./services.js"
 import type { ManagedServer } from "./policy.js"
 
-const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
-const service = loadBuildkit(opsDir)
-const image = buildkitImage(service, opsDir)
+const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
+const service = loadBuildkit(infraDir)
+const image = buildkitImage(service, infraDir)
 const render = renderBuildkit(service, image)
 const PUBLIC = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFake"
 const refused = (code: string) => (error: unknown) => error instanceof Error && "code" in error && (error as { code: string }).code === code
@@ -104,7 +104,7 @@ void test("the guard refuses every unsafe shape of a compose file by name", () =
     assert.throws(() => renderBuildkit(unsafe, image), refused("BUILDKIT_RENDER_UNSAFE"))
     const tcp = { ...service, tomlTemplate: service.tomlTemplate.replace('address = ["unix://{{socket.path}}"]', 'address = ["unix://{{socket.path}}", "tcp://0.0.0.0:1234"]') }
     assert.throws(() => renderBuildkit(tcp, image), refused("BUILDKIT_RENDER_UNSAFE"))
-    assert.throws(() => renderBuildkit({ ...service, composeTemplate: `${service.composeTemplate}\n# {{unknown.token}}` }, image), refused("OPS_INVALID"))
+    assert.throws(() => renderBuildkit({ ...service, composeTemplate: `${service.composeTemplate}\n# {{unknown.token}}` }, image), refused("INFRA_INVALID"))
 })
 
 const shAvailable = spawnSync("sh", ["-c", "exit 0"], { windowsHide: true }).status === 0
@@ -268,7 +268,7 @@ void test("the rendered limits pin 32G of memory and swap, parallelism 4, and fi
     assert.equal(buildkitd.memswap_limit, "32G")
     assert.equal(service.limits.parallelism, 4)
     assert.match(render.toml, /max-parallelism = 4\b/)
-    const capacity = loadVpsPolicy(opsDir).services.capacity
+    const capacity = loadVpsPolicy(infraDir).services.capacity
     const keep = { memoryMb: megabytes(capacity.keepMemory), cpus: capacity.keepCpus, diskMb: megabytes(capacity.keepDisk) }
     // sv-hk-1 as the capacity probe read it on 2026-12-13 (capacityScript over `vps exec`): MemTotal 131242508 kB, MemAvailable 50628672 kB,
     // 56 CPUs, 469510468 kB free under Docker's root. No cache volume is assumed, so the disk check runs too.
@@ -283,8 +283,8 @@ void test("the host-compose registry holds the BuildKit adapter under the placem
     assert.equal(adapter, BUILDKIT_ADAPTER)
     assert.equal(service.project, "buildkit")
     const server = { id: "sv-test" } as ManagedServer
-    const policy = loadVpsPolicy(opsDir)
-    assert.deepEqual(BUILDKIT_ADAPTER.up(policy, server, opsDir).steps.map((entry) => entry.id), ["rootless-preflight", "build-user", "buildctl", "gate", "socket-dir", "files", "up"])
+    const policy = loadVpsPolicy(infraDir)
+    assert.deepEqual(BUILDKIT_ADAPTER.up(policy, server, infraDir).steps.map((entry) => entry.id), ["rootless-preflight", "build-user", "buildctl", "gate", "socket-dir", "files", "up"])
     assert.deepEqual(BUILDKIT_ADAPTER.down(policy, server).steps.map((entry) => entry.id), ["down"])
     const ping = BUILDKIT_ADAPTER.ping(server)
     assert.match(ping, /debug workers/)

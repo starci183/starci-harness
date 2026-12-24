@@ -1,0 +1,5 @@
+ask: What happens when a cutover's until date passes?
+answer: >-
+  `HFS_CUTOVER_EXPIRED`, blocking, and the declaration tolerates nothing. It is judged on every run that selects hfs, outside the cache, since it
+  reads the clock; the date holds through that day (UTC).
+held: ['R450: HFS_CUTOVER_EXPIRED']

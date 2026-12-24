@@ -1,0 +1,2 @@
+holds: "back-end specs: where one lies, how its subject is built, doubles, what it asserts, coverage, the test world"
+slots: [be.cli, be.client-cli, be.tests, be.root-e2e]

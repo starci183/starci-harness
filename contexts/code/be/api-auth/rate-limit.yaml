@@ -1,0 +1,11 @@
+ask: Which rate limit does a door carry?
+answer: The count lives in a store that every replica shares.
+rows:
+  - { when: a sign-in handshake or a signed webhook, then: "`@RateLimit(RateTier.Strict)`" }
+  - when: "`PublicReason.PodBearer`"
+    then: "`@RateLimit(RateTier.Account)`, since one address carries the traffic of a whole workspace; its service counts the callers for each bearer"
+  - { when: "`PublicReason.PublicAsset`", then: "the default for an address, or a stricter one; never `RateTier.Account`" }
+  - { when: every other door, then: the default for an address }
+why: A door without a limit is open to guessing.
+held: [ "auth-door-strict-rate-tier: R42" ]
+see: [ code/be/api-auth/rate-redirect ]

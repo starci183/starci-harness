@@ -1,0 +1,3 @@
+ask: Why does a Badge never look like a button?
+answer: It is a label and not a target, so it takes the vendor chip at its soft emphasis, below the size of any control. Its `muted` tone drops the
+  fill for a quiet marker.

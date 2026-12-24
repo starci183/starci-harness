@@ -1,0 +1,11 @@
+ask: "Which ground and corner does a CaretMenu have?"
+answer: "A CaretMenu stands on the overlay ground at the surface corner."
+data:
+  role: editor-menus
+  measure:
+    kind: style
+    select: '[data-component="CaretMenu"]'
+    checks:
+      - { metric: background-color, op: "=", value: { token: --overlay } }
+      - { metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
+  owner: grammar/role/editor-menus

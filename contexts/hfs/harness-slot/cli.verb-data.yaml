@@ -1,0 +1,7 @@
+ask: What does harness slot cli.verb-data hold?
+data:
+  order: 530
+  path: "cli/src/command/<group>/*.json"
+  presence: optional
+  holds: data a verb group reads and owns (the search evaluation set)
+  rule: update/rule/data

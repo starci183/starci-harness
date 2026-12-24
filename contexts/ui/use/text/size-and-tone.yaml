@@ -1,0 +1,6 @@
+ask: What size and tone does a `Text` take?
+answer: 'Hierarchy is weight and tone, not size: `md` for all UI text, `xs` only for small names (meta, badges, counts, times), `isStrong` for a row''s primary text;
+  reading roles for prose and a lesson''s answers, never console text. A state tone only says a state in words ("Đang bật"), never colours a sentence stating nothing;
+  a live process with its dot is `Badge isDot`.'
+held: [review]
+see: [ui/pick/state/chip.choose.repeat]

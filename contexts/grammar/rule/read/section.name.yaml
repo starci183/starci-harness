@@ -1,0 +1,3 @@
+ask: What names a section?
+answer: Its `title`, both the heading and the name of the landmark; no free heading exists. Where a heading around it already names it, `ariaLabel`
+  takes the title's place and no second heading is drawn.

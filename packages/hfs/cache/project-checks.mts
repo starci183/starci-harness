@@ -1,4 +1,4 @@
-// project-checks.mts - the `checks` step of `starci app check` (R402, PROJECT-LINT-3): the project checks the project's extension manifest declares
+// project-checks.mts - the `checks` step of `starci app check` (R402, contexts/lane/lint/own-rule-engine.yaml): the project checks the project's extension manifest declares
 // (`ext/manifest.json` `checks`, each { id, run, why } with `run` the program path), which the step runs with the Node that runs the
 // check, from the app root, through the heavy governor (a `build` child of the step's parity port), one after another in declaration order. A check
 // is green when it exits 0 and red otherwise: its finding HFS_PROJECT_CHECK_FAILED names the check, its file, its exit and the last lines it
@@ -10,11 +10,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
 import { hashText } from './hash.mjs';
+import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import { judgeChecks, PROJECT_EXT_API, PROJECT_EXT_MANIFEST, PROJECT_EXT_SCHEMA, type ExtCheck } from '../runtime/scripts/lib/project-ext.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import { revisionSha, under, VerdictBook, verdictKey, type VerdictKey } from './check-verdicts.mjs';
 import type { CheckSession } from './types.mjs';
-import type { ParityRun } from './parity-family.mjs';
+import type { CommandRun } from './steps.mjs';
 
 /** The finding of a project check that failed or could not run. */
 export const PROJECT_CHECK_FAILED = 'HFS_PROJECT_CHECK_FAILED';
@@ -57,7 +58,7 @@ function keyOfCheck(session: CheckSession, repoRoot: string, check: ProjectCheck
  * Runs every declared check: its findings (one per red check) and one line per check, `project check <id> (<file>): green|red (exit n)`. With a `session`, a check that declares `reads`
  * takes the verdict recorded for an unchanged key (`green (reused)`) and records the one it ran to its own exit; a refs revision git cannot name (a ref not fetched) runs the check and stores nothing.
  */
-export async function runProjectChecks({ repoRoot, run, env, session, packagesLint = [] }: { repoRoot: string; run: ParityRun; env: NodeJS.ProcessEnv; session?: CheckSession | undefined; packagesLint?: readonly string[] }): Promise<{ findings: CheckFinding[]; lines: string[] }> {
+export async function runProjectChecks({ repoRoot, run, env, session, packagesLint = [] }: { repoRoot: string; run: CommandRun; env: NodeJS.ProcessEnv; session?: CheckSession | undefined; packagesLint?: readonly string[] }): Promise<{ findings: CheckFinding[]; lines: string[] }> {
   const checks = declaredChecks(repoRoot);
   const book = session === undefined ? undefined : new VerdictBook(session, PROJECT_CHECK_STEP, session.decide('hfs').mode === 'diff');
   if (checks.length === 0) {
@@ -77,9 +78,10 @@ export async function runProjectChecks({ repoRoot, run, env, session, packagesLi
   }
 }
 
-async function runChecks(checks: ProjectCheck[], repoRoot: string, run: ParityRun, env: NodeJS.ProcessEnv, session: CheckSession | undefined, book: VerdictBook | undefined, packagesKey: string) {
+async function runChecks(checks: ProjectCheck[], repoRoot: string, run: CommandRun, env: NodeJS.ProcessEnv, session: CheckSession | undefined, book: VerdictBook | undefined, packagesKey: string) {
   const findings: CheckFinding[] = [];
   const lines: string[] = [];
+  const children = childrenInTurn();
   for (const check of checks) {
     if (!fs.statSync(path.join(repoRoot, check.run), { throwIfNoEntry: false })?.isFile()) {
       findings.push({ code: PROJECT_CHECK_FAILED, level: 'error', path: check.run, message: `project check ${check.id} runs ${check.run}, which the app does not hold: restore the file or remove the check from ext/manifest.json checks` });
@@ -100,7 +102,8 @@ async function runChecks(checks: ProjectCheck[], repoRoot: string, run: ParityRu
       }
       continue;
     }
-    const result = await run({ kind: 'build', label: `app check project check ${check.id}`, cwd: repoRoot, argv: [process.execPath, check.run], env });
+    const result = await children.of(() => run({ kind: 'build', label: `app check project check ${check.id}`, cwd: repoRoot, argv: [process.execPath, check.run], env }));
+    if (result === undefined) continue;
     const output = tailOf(`${result.stdout}\n${result.stderr}`);
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
     const green = result.status === 0 && result.error === undefined;
@@ -115,5 +118,6 @@ async function runChecks(checks: ProjectCheck[], repoRoot: string, run: ParityRu
     lines.push(`  project check ${check.id} (${check.run}): red (${exit})`);
   }
   book?.finish();
+  children.end();
   return { findings, lines };
 }

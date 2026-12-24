@@ -1,0 +1,4 @@
+ask: "How do I see what runs, waits and holds a lock?"
+answer: >-
+  In the host store, the newest `.runtime/host-*.sqlite` of the harness's main checkout, read with `sqlite3 -readonly`: `heavy_slots` holds what
+  runs and waits, `lane_locks` the locks, `slot_events` what happened to either. The machine page of the Monitor shows the same.

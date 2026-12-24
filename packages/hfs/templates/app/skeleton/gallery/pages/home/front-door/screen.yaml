@@ -5,7 +5,7 @@ route: /
 area: home
 summary: "The first page of the starter: the sign-in form, the two ways around it, and sign-out once
   signed in. Replace it with the product's own front door and keep this explanation current
-  (PROJECT-GALLERY-5)."
+  (contexts/media/gallery/coupling.yaml)."
 form: The front door is the sign-in form.
 code:
   - features/pages/AppHomePage/component.tsx

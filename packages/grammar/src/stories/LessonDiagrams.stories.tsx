@@ -4,7 +4,7 @@ import { MermaidDiagram } from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
 
 /**
- * LESSON DIAGRAMS ON THE GRAPH CANVAS (0.55.1, owner 2026-11-23: "Chốt"). The author writes Mermaid; Mermaid's parser reads it and the graph ext
+ * LESSON DIAGRAMS ON THE GRAPH CANVAS (0.55.1). The author writes Mermaid; Mermaid's parser reads it and the graph ext
  * draws it on xyflow: the dot grid, pan and zoom (drag, pinch, the arrow keys, + and -), the zoom, fit and reset buttons, the Grammar's nodes,
  * edges, arrowheads and fonts. A flowchart and a state diagram are laid out by ELK; a sequence row by row; any other kind is Mermaid's own drawing
  * as one node of the same canvas. A step marked danger is the faulty one, success the fix, accent a part the change touches. Each story draws
@@ -165,7 +165,7 @@ const Glyph = ({ rings }: { readonly rings: number }) => (
 );
 
 /**
- * Two flows through the same stores (owner 2026-11-24): the read path in `info`, the write path in `accent`, by Mermaid's own edge ids and `class`; a
+ * Two flows through the same stores: the read path in `info`, the write path in `accent`, by Mermaid's own edge ids and `class`; a
  * legend says which is which; the stores carry the app's icons (`R@{ icon: … }`, drawn from `icons`). Every edge is its own line: two edges never leave or
  * enter a node at one point, so no junction dot is drawn and each edge keeps its arrowhead.
  */
@@ -214,7 +214,7 @@ const SHOP_GIAY = `flowchart LR
   click P call note() "Thu tiền; giữ phiên thanh toán trong Redis"`;
 
 /**
- * The shop-giay architecture with the built-in tech logos (owner 2026-11-26, graph v2): the source names its logos only by `R@{ icon: "name" }` and passes
+ * The shop-giay architecture with the built-in tech logos (graph v2): the source names its logos only by `R@{ icon: "name" }` and passes
  * no `icons`. Each logo stands in its own chip, filled with the brand's colour where it keeps 3:1 on the chip and with the node's ink where it does not
  * (Express black on the dark chip). A service shows its port as a muted pill; payments carries the "learner edits here" pencil; the stores are tinted
  * cylinders; calls are solid accent lines and data dashed neutral ones, with the legend chip in the corner because both are there.
@@ -227,7 +227,7 @@ export const TechLogos: Story = {
   ),
 };
 
-// The lesson's system as Essentials draws it (owner 2026-11-26, the canvas): the customer from outside, orders the learner edits, its three calls numbered in
+// The lesson's system as Essentials draws it (the canvas): the customer from outside, orders the learner edits, its three calls numbered in
 // order, every service over its own store, all in the Docker frame. Built the way the app builds it from the lab record (`-.-` a service's own database).
 const SAGA_ROWS = `flowchart LR
   K(["Khách"])
@@ -263,7 +263,7 @@ const SAGA_ROWS = `flowchart LR
   class O edit`;
 
 /**
- * The architecture rows (owner 2026-11-26, the Essentials canvas): a hub calling services, each over its own stores, is drawn by rows instead of ELK. The
+ * The architecture rows (the Essentials canvas): a hub calling services, each over its own stores, is drawn by rows instead of ELK. The
  * customer on top; orders centred, wider, in the accent frame of the node the learner edits, its own database beside it; ONE trunk from orders down to a
  * bar and a drop into each service with the call's number on it (the merge-bar rule); each service over its stores. The legend chip names the third
  * mark. Under 0.8 zoom in its frame (a phone) the same source falls back to ELK.
@@ -282,7 +282,7 @@ export const ArchitectureRows: Story = {
   ),
 };
 
-// The one architecture concept (owner 2026-11-28), all in plain Mermaid so an app changes only its generated text: a node's kind from its logo
+// The one architecture concept, all in plain Mermaid so an app changes only its generated text: a node's kind from its logo
 // (`postgresql` a database, `redis` a cache, `rabbitmq` a queue) or its shape (`([ ])` with no logo the client), its name over its port and tables
 // (`<br>`), the edge kinds from the strokes (`-->` an HTTP call, any link through the queue a message, `-.->` a store link), the briefs from the tooltips.
 const ARCHITECTURE_CONCEPT = `flowchart LR
@@ -320,7 +320,7 @@ const ARCHITECTURE_CONCEPT = `flowchart LR
   click E call note() "Nghe order.paid và gửi email xác nhận cho khách."`;
 
 /**
- * The architecture concept (owner 2026-11-28): Docker's frame dashed with no fill, its logo in colour top left; the Frontend a pill; each service a
+ * The architecture concept: Docker's frame dashed with no fill, its logo in colour top left; the Frontend a pill; each service a
  * rounded box with its framework's logo in colour (Express, NestJS; Express on the inverse plate in the dark theme so it never goes grey), its name and
  * its port as a muted second line; each database an upright cylinder with its tables under its name; Redis a cylinder in its own tint tagged "cache";
  * RabbitMQ a horizontal tube. Calls are solid accent with a filled head and their request (`1 POST /orders`); the event through the queue is dashed with
@@ -388,7 +388,7 @@ export const ArchitectureConceptRows: Story = {
 };
 
 /**
- * Hover focus (owner 2026-11-26): pointing at a step lights it, its neighbours and their edges, and dims the rest; Tab focus does the same, and Enter
+ * Hover focus: pointing at a step lights it, its neighbours and their edges, and dims the rest; Tab focus does the same, and Enter
  * opens the step's description line (its Mermaid tooltip), Escape closes it. Point at payments, or Tab to orders and press Enter, to see it.
  */
 export const HoverFocus: Story = {
@@ -399,7 +399,7 @@ export const HoverFocus: Story = {
   ),
 };
 
-// The lesson's cache-aside read (owner 2026-11-23: "if else mới rẽ nhánh và arrow nối nhau"): the condition is a decision, each answer its own edge, and
+// The lesson's cache-aside read: the condition is a decision, each answer its own edge, and
 // both branches rejoin before "Trả giá".
 const ASIDE_TB = `flowchart TB
   U[Khách mở trang] --> G[GET giá trong Redis]
@@ -422,7 +422,7 @@ export const FlowchartDown: Story = {
   ),
 };
 
-// The four shapes of a flow that is more than one if/else (owner 2026-11-23: "Chốt"): a switch, a parallel, a loop and a foreach. Each is plain Mermaid.
+// The four shapes of a flow that is more than one if/else: a switch, a parallel, a loop and a foreach. Each is plain Mermaid.
 const SWITCH_TB = `flowchart TB
   A[Nhận thanh toán] --> S{Loại?}
   S -->|Thẻ| T[Cổng thẻ]

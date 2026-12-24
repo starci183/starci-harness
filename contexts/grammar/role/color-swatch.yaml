@@ -1,0 +1,9 @@
+ask: "What belongs to ColorSwatch in every family?"
+data:
+  title: ColorSwatch
+  renderers: [ ColorSwatch ]
+  variants:
+    color or token: { chosenBy: "app, by `grammar/rule/read/color-swatch.source`" }
+  states: [ ready, copied, loading ]
+  grammarMayChange: [ nothing ]
+see: [ui/use/color-swatch]

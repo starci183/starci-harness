@@ -2,6 +2,91 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.127 - 2026-12-24
+
+- Removed: the `data-contract` attribute, on every element, and the table it fed: `COMMON_UI_RULE_IDS`, `defineGrammarRuleConformance`, `GrammarRuleConformance`, `coreRuleConformance`, `offsetPopRuleConformance` and `OFFSET_POP_FAMILY_EVIDENCE`. Nothing read them; what a family does differently stands in `contexts/grammar/<family>/why/departures.yaml`.
+  App follow-up: none, no app reads the attribute or an export of the table.
+- Changed: the GROUND decides a tone's token, in every family: on an `x-soft` ground words, numbers and glyphs read `x-soft-foreground`, anywhere else `x`. Field labels' errors and messages, status words (`Text tone`, inline status, trends, diff and graph words), tabs, links, today, "seen" and Offset Pop's accent words are the tone's own colour now. No token value changes; a tone's own colour on a neutral ground is exempt from the contrast thresholds (owner 2026-12-24).
+  `check:tones` refuses the other ground's token; a parent that lays the soft ground is declared in `SOFT_GROUNDS`.
+- Fixed: the same rule in four more places: Core's toast stands on white, so its title and glyph take the tone's own colour; InlineStatus in a toned DataTable row and the diagram cache tag take the soft ink; a linked ERD type takes the tone's own colour on a plain row and the soft ink on a lit or selected one.
+- Fixed: HeroUI's accent-soft ink on white is gone from the calendar's month arrows, and Core's alert glyph and leading mark take the tone's own colour.
+- Fixed: `MessageStatus` of a failed or unknown delivery reads in `--danger` in every family, and its line ends where its bubble ends.
+- Fixed: the "seen" receipt of `MessageStatus` is one mark of two overlapping ticks, not two marks a gap apart.
+- Fixed: a status inside a filled `Badge` reads the badge's ink, not its own tone on the soft ground (1.98:1 before).
+- Fixed: a `Badge` on a border or a wire stands on its surface mask, so its words and glyph read the tone itself, not the soft ink (Core).
+- Fixed: the words of a `Dropzone` under a dragged file or after refusing one read the soft ink on its tint.
+- Fixed: a page body, a page-level state and a chat in a `report` page take the whole height when a phone's bottom bar is hidden, and give it back when the bar is shown, mounted or removed, with no window resize.
+- Fixed: the tooltip of a `BarChart`, `LineChart` or `AreaChart` with one series and no `seriesLabel` shows the value alone, never the data key; several series keep their names.
+- Changed (Offset Pop): danger words, field errors, the failed delivery and its dashes read the plain `--danger`; `--offset-pop-error`, the ink-mixed red, is gone.
+- Fixed: a field or mark in error has one edge in every state, the danger one (Core and Common; Offset Pop keeps its torn ink edge on text fields and gets one red edge on select, date and code boxes). No neutral ring or drop shadow beside it, no vendor outline around a checkbox or radio ring, and focused it is red, never red with the accent. A password, copy, search, number or date frame no longer takes the accent edge when the invalid mark sits on a parent.
+- Fixed: a `Sidebar presentation="drawer"` in an overlay (the `BottomNav` "more" sheet) puts its row words on the title's line (24), the row ground one inline step outside them.
+- Changed: `Form` moves the focus to the first field in error after a submit also when the app validates (`errorMessage`, `isInvalid`, `validationErrors`), once per submit and never while the reader types. No prop.
+  App follow-up: in starci-next remove `focusFirstWrong` (`fe/apps/app/src/hooks/auth/auth.shared.ts`) and its calls in the three auth forms.
+- A field or a `CopyField` inside a notice or an accordion card on the page has the grey fill, never white on white.
+  App follow-up: none.
+- A `Section` filter keeps its filter tabs and a compact `Select` on one row in a reading-width column; the tabs take their own line only on a phone.
+  App follow-up: none.
+- A stacked dialog or drawer footer keeps the order of the wide one, so the commit is the last button (CTA-5).
+  App follow-up: a footer that passes the commit first puts it after its way out.
+- A labelled `Switch` draws its label at 14 and its description at 12 at both kinds.
+  App follow-up: none.
+- A segmented `RadioGroup` is 40 high, as every control.
+  App follow-up: none.
+- New: `RadioOption.logo`, the mark of the thing an option names, drawn before its label. A name in text is a type error.
+  App follow-up: an option that passes `logo` as a name passes the mark as an element.
+- The `TopBar` menu button draws no ring.
+  App follow-up: none.
+- A progress or meter track stays visible on a hovered or current list row.
+  App follow-up: none.
+- `DocsFrame`: the navigation list is flat, and on a narrow screen a `TableOfContents` aside is the contents bar leading the column.
+  App follow-up: none.
+- `DataTable`: all cells of a row stand on one middle line, a wrapping prose cell too.
+  App follow-up: none.
+- `SegmentBar`: every row's track starts and ends at the same place, whatever its words, and the reading drops under the label below 30rem (22rem before).
+  App follow-up: none.
+- New: `SegmentBarSeries.valueLabel`, the series' amount in the legend. Bars over the same parts are rows of one `SegmentBar`, a total among them, with one legend.
+  App follow-up: a page that draws a total bar and a `SegmentBar` over the same parts passes the total as the first row.
+- The sheets are held to `starci-grammar/component-owns-look` (`npm run lint`): a component's look stands only in its own section, and no rule reaches from one component into another. The 42 reaches that stood are gone: a parent publishes where its content stands and the child styles itself. Nothing draws differently. A selector that names one attribute twice carries the weight it had as a descendant rule.
+  App follow-up: none.
+- `WorkspaceShell viewport="flow"`: the compact navigation stands at the foot of the screen under a short page.
+- `Avatar`: initials on the foreground plate turn light with dark letters on a dark page.
+- `Alert` with a row action: the chevron stands halfway down the banner.
+- Rows: a leading mark beside a title and its description is centred on those words in every narrow row, with facts or commands under them.
+  App follow-up: none; an app that set `viewport="fixed"` only to hold the bar down may go back to `flow`.
+- Removed: `size="sm"` of `Button`, `IconButton` and the fields, `PageHeader`'s `header.subTabs` and `Pane`'s `surface`. Nothing drew differently for them: `sm` rendered as `md`, `subTabs` was row 2 of `header.tabs`, `surface` only set the `content` default `full`.
+  App follow-up: drop `size="sm"` from those controls, write `tabs: [views, { kind: "filter", ... }]` for `subTabs`, and `content="full"` for `surface`.
+- Removed: the empty theme hook list, its export `@starci/grammar/theme-hooks.json` and the `check:hooks` script.
+  App follow-up: none unless an app imports the export.
+- A loading `SkeletonPlaceholder` over one button has the button's corner everywhere, as it had in a `ListRow`.
+- Enter in a dialog's one field presses the dialog's primary command.
+- A `Board` stage states its fact on a line of its own under the name, and the first cards of every stage stand level.
+- `PinnedActionBar` `total` draws the amount large in full ink beside its word.
+- A `RadioGroup` tile with a price keeps the option's `description`.
+- `DescriptionList`: a mark and its term are one cell, so the value keeps its column.
+- A wrapped title (headings, `PageHeader`, display type) never leaves one word alone on its last line, and a time never parts from its date in list rows, alerts and facts.
+- `Sidebar`: folded, a group wears the glyph of the open page.
+- `DateField` names its empty segments in Vietnamese.
+- A locked item of a list box or a menu fades and its reason does not; one that is locked on keeps its ink.
+- `StepSequence` facts read one way in every card, `SpecimenCard` centres its artwork in a stretched card, and a `Footer`'s links are touch high on a phone.
+- An `Image` with both a width and a measure obeys the smaller, and an avatar's logo with no plate behind it takes the page's ink.
+- Fixed: a `Popover` leaves the page on Escape and on a press outside, and focus goes back to its trigger. Its scroll fade was an animation that never ends, so the closed panel stayed in the document.
+- Tabs fill a phone's width below 48rem. The names shrink into the room there is, and an Offset Pop strip that folds no longer draws a second line under itself.
+- Logos come from one closed registry (`LogoName`), and `RadioGroup` and `Select` options take a `logo`. A page carries only the logos it names: six are known by name, every other is its own constant (`redisLogo`). A page with one `Button` weighs 2.5 KB gzipped, where it was 27 KB.
+- `Avatar` writes its initials image itself. `@dicebear/core` and `@dicebear/styles` are no longer dependencies, about 33 KB less; the `seed` prop is unchanged.
+- `AvatarData` takes the `mark` that `Avatar` takes: a list row, a tile and a described fact show a provider's logo instead of initials while the picture is missing.
+- A server `Page` with tabs renders, and every public helper and constant can be read on the server.
+- A `bleed` or `panes` page without a header starts at the top: the 32px strip above it stays on `standard` pages only. An app that made up for the strip removes it: a negative top margin, offset or translate, its own zero top padding, a height that adds or takes 32px (`100dvh + 32px`), a sticky or fixed part placed at 32px, and tests or pictures that count it.
+- In a settings row, a pill of choices goes under the words when they would keep less than 10rem beside it, at any screen width. A row that also has a menu keeps its layout.
+- The warning mark carries its glyph, a list row's button loads in its own box, and a step's chips have the height the layout counts.
+- Offset Pop: the finish and the check bar stand under the thumb, the check bar's command is always the primary one, a finished ticket keeps its `note` on the stub, and a talk begins right under its head.
+- An article (`Markdown kind="article"`) that opens with a heading starts at its own edge, with no space above that heading.
+- New stories show the model pages of both families, one app each with real-looking data. Their pictures stand in the harness contexts as teaching material, which the owner approved.
+
+## 0.64.126 - 2026-12-24
+
+- A `Section kind="list"` in the detail of an open `DataTable` row is flat: no card of its own inside the table, its words and the lines between its rows on one edge, and a pressable row keeps the room for its arrow, so the words end before it.
+  App follow-up: none.
+
 ## 0.64.125 - 2026-12-23
 
 - New: `ShareTargets`, the row of services a link is sent to: each mark (a `logo` or a `source` glyph) on one pale round tile with its name below, a link (`href`) or a command (`onPress`), the whole cell the press target.

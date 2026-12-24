@@ -1,0 +1,17 @@
+ask: May the front end serve requests?
+answer: >-
+  No: the browser calls the back end directly. No file carries `"use server"`, and the only route handlers are `app/health/live/route.ts` and the auth callback
+  `app/auth/callback/route.ts`, which does one provider code exchange or one email-link verification (the query's token
+  hash and type) through `modules/auth/server`, computes and validates its redirect with pure helpers of
+  `modules/routes` and `modules/auth`, and does nothing else.
+rows:
+  - { when: "a webhook, a cron job or a public API", then: a back-end feature }
+data: |
+  const origin = requestOrigin(request)
+  const next = callbackNext(request.nextUrl.searchParams.get("next"), origin) ?? AUTH_ROUTES.home
+  const code = request.nextUrl.searchParams.get("code")
+  if (code === null) return NextResponse.redirect(new URL(`${APP_ROUTES.login}?error=missing_code`, origin))
+  const result = await exchangeAuthCode(code)
+  return NextResponse.redirect(new URL(result.success ? next : APP_ROUTES.login, origin))
+why: A Server Action or a route handler is a second back end hidden in the front end, outside the API contract and back-end authorization.
+held: ["no-server-action: R243", "server-action-forbidden: R243"]

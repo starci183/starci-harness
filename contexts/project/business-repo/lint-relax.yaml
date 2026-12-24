@@ -1,0 +1,5 @@
+ask: When may the SDK authoring profile drop a canon rule?
+answer: >-
+  Only with the finding that shows it, the reason the rule's purpose does not hold for SDK code, and a spec in `packages/eslint-canon-be/src/nivoos-profile.spec.ts`. A rule
+  that merely annoys stays.
+held: [review]

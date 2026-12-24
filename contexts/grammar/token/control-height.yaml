@@ -1,0 +1,4 @@
+ask: Which tokens hold the control heights?
+data:
+  setBy: common
+  tokens: [ --grammar-control-height-sm, --grammar-control-height-md, --grammar-control-height-lg ]

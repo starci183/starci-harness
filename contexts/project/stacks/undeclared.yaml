@@ -1,0 +1,5 @@
+ask: May a stack folder or compose file go unused?
+answer: >-
+  No: a folder under `.starcistacks/<env>/` that is neither a declared unit nor a `.gitkeep` placeholder is a defect, and so is a compose file no
+  unit reaches.
+held: [R10]

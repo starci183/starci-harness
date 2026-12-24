@@ -1,0 +1,8 @@
+ask: What lies between HeroUI and an app's screen?
+rows:
+  - { when: "HeroUI", then: "anatomy, behaviour, accessibility, default paint" }
+  - { when: "Common", then: "HeroUI wrapped once, with no colour (`grammar/rule/base/base.common`)" }
+  - { when: "Core", then: "strict parity: a default palette and a few scoped rules" }
+  - { when: "Offset Pop", then: "custom parity: a default palette and sheets of its own" }
+held: [DNA-COMMON-VENDOR-PARITY]
+see: [grammar/rule/base/base.wrap, grammar/rule/heroui/heroui.parity-mode]

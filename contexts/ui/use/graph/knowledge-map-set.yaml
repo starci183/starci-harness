@@ -1,0 +1,11 @@
+ask: How is a `KnowledgeMap` set for its content?
+rows:
+- {when: it is a knowledge base, then: 'the kinds `document`, `fact` and `question`; both defaults for names and lines'}
+- when: it is a roadmap with many `requires` edges
+  then: the kinds `concept` and `pattern`, with `showNames` and `linesOn="focus"`, which draws only the lines of the item in focus
+- when: it is laid out by meaning
+  then: each item's `place`, its embedding projected by the app to two dimensions, so each cluster is a region; `onOpenCluster(id)` makes one pressable
+- {when: a lesson is not open yet, then: '`state: "stale"` with `disabled: true`; `stale` alone is an item out of date'}
+- {when: it stands on a phone, then: 'a least height for the panel, no fixed one'}
+held: [types]
+see: [grammar/rule/ext/knowledge-map.mark]

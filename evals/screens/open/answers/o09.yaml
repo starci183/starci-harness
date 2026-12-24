@@ -1,0 +1,19 @@
+id: o09
+grammar: core
+size: page
+reader: A learner who reads for ten to twenty minutes.
+leads: The lesson's own text.
+parts:
+  - { id: prose, must: "The text at a reading width", use: [Markdown, MarkdownArticle, Sidenotes] }
+  - { id: code, must: "Sample code with its language and a way to copy", use: [CodeBlock, Markdown] }
+  - { id: question, must: "The question at the end, answered and judged in place", use: [GradedChoice, RadioGroup] }
+  - { id: next, must: "The way to the next lesson, after the question", use: [Button, Link, Page] }
+  - { id: place, must: "Where this lesson stands in the course", use: [Page, Breadcrumbs, DocsFrame, TableOfContents, Sidebar, Text] }
+wrong:
+  - The text inside a card (fails prose)
+  - The three things in three tabs, which breaks reading in order (fails the lead)
+  - Code as a picture or in a Terminal, which is a log (fails code)
+  - Two "next" buttons, top and bottom, both filled (fails next)
+decide:
+  - In what order do the parts stand, and is it text, code, question, next?
+  - Is the text free of any frame?

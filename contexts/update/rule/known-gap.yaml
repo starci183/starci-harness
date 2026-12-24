@@ -1,0 +1,5 @@
+ask: What do I do when no gate can hold a rule an app relies on?
+answer: "Say it where the rule lives, in a sentence that opens with \"Known gap\": what the gate reads and what it leaves unread. A text search for these words then lists them all."
+why: A green gate proves only what it checked.
+held: [review]
+see: [lane/lint/fact-to-machine, lane/lint/lint-or-test, update/rule/claim]

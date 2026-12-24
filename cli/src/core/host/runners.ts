@@ -24,18 +24,19 @@ import {
     runnerProbeScript,
     runnerRepoSteps,
     runnerRetireStep,
-    RUNNER_SERVICE,
-    runnerSettings,
     runnerSlots,
 } from "../infra/runner.js"
-import type { GhRunner, RunnerSettings } from "../infra/runner.js"
+import type { GhRunner } from "../infra/runner.js"
 import type { SshSession } from "../infra/ssh.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool, headline } from "../../shared/exec.js"
+import { RUNNER_SERVICE, runnerSettings } from "../infra/app-placement.js"
+import type { RunnerSettings } from "../infra/app-placement.js"
+import { machineSettingCall } from "../services/machines.js"
 
 /**
- * The deployer of `ci.gh-runners` that `host up --host <name>` hands the service to, its rollback and its doctor call (the pure half is
- * core/infra/runner.ts; contexts/harness/managed-vps.md "GitHub Actions runners"). GitHub is read and written through this host's `gh`: the
+ * The deployer of `ci.gh-runners` that `vps up <name>` hands the service to, its rollback and its doctor call (the pure half is
+ * core/infra/runner.ts; contexts/machine/runners/what.yaml). GitHub is read and written through this host's `gh`: the
  * runner list, a registration or remove token per repository (captured, handed to the step on stdin, never printed, logged or stored), and the
  * deletion of a runner whose folder was retired.
  */
@@ -87,7 +88,7 @@ const run = async (reach: RunnerReach, script: string): Promise<string> => {
 export const deployRunners = async (reach: RunnerReach, catalog: HostRoles, machine: Machine, dockerVersion: string, progress: (line: string) => void): Promise<{ readonly ok: boolean; readonly detail: string }> => {
     const { policy, server } = reach
     const settings = settingsOf(policy, catalog, machine)
-    if (settings.repos.length === 0) return { ok: false, detail: `no repository is set: \`starci vps set ${server.id} --setting ${RUNNER_SERVICE}.repos=<owner>/<name>\`` }
+    if (settings.repos.length === 0) return { ok: false, detail: `no repository is set: \`${machineSettingCall(server.id, `settings.${RUNNER_SERVICE}.repos`, "<owner>/<name>")}\`` }
     const probe = readRunnerProbe(await run(reach, runnerProbeScript(policy)))
     const reasons = hostRefusals(policy, server, probe, machine.roles, settings)
     if (reasons.length > 0) return { ok: false, detail: `refused, nothing was changed: ${reasons.join("; ")}` }

@@ -1,0 +1,12 @@
+ask: What of HeroUI's ButtonGroup does every grammar keep?
+data:
+  component: ButtonGroup
+  ships: >-
+    It makes several buttons read as one object: no gap, inner corners squared, borders collapsed. The scale of a press is off because it would break the joined edge.
+  keep:
+    - 'the joined arrangement and its separator'
+    - 'no press scale inside a group'
+    - 'the focused button raised above its neighbours'
+  mayChange:
+    - 'the paint of the separator'
+    - 'the outer edge'

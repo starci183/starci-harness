@@ -11,7 +11,7 @@ type Story = StoryObj
 
 const empty = <G.EmptyNotice message="Nothing here" />
 
-/** Radios and checkboxes draw their own ring when the app field border and shadow are transparent (DNA-COMMON-CHOICE-RING). */
+/** Radios and checkboxes draw their own ring when the app field border and shadow are transparent (contexts/grammar/core/look/choice.mark.yaml). */
 export const ChoiceRingWithoutFieldEdge: Story = {
     render: () => (
         <div style={{ "--field-border": "transparent", "--field-shadow": "none" } as CSSProperties}>
@@ -28,7 +28,7 @@ export const ChoiceRingWithoutFieldEdge: Story = {
 
 const longColumn = Array.from({ length: 24 }, (_, index) => <G.Text key={index}>Line {index + 1} of a long public page</G.Text>)
 
-/** A flow shell inside a bleed Page grows with its content: the fill is a floor, so the canvas reaches the end (DNA-COMMON-PAGE-FILL-GROWS). */
+/** A flow shell inside a bleed Page grows with its content: the fill is a floor, so the canvas reaches the end. */
 export const PageFlowGrows: Story = {
     render: () => (
         <G.Page chrome="bleed" minHeight="none">
@@ -43,7 +43,7 @@ const passages: ReadonlyArray<G.ListRowData> = [
     { id: "p3", title: "Deposit", description: "Ordinal numbering as before", leading: { position: 3 }, action: { label: "Add", press: noop } },
 ]
 
-/** A two-line row keeps its command at the end at a narrow width; "#1" numbering (DNA-COMMON-ROW-ACTION-END). */
+/** A two-line row keeps its command at the end at a narrow width; "#1" numbering. */
 export const RowActionEndAndHashNumber: Story = {
     render: () => (
         <Matrix maxWidth={340}>
@@ -55,7 +55,7 @@ export const RowActionEndAndHashNumber: Story = {
     ),
 }
 
-/** Chevron after the title (at the end of the head), and the quiet disclosure: a muted line, its caret 1em of its words (DNA-COMMON-DISCLOSURE-CHEVRON-END). */
+/** Chevron after the title (at the end of the head), and the quiet disclosure: a muted line, its caret 1em of its words (contexts/grammar/rule/icon/icon.caret.yaml). */
 export const DisclosureChevronAndQuiet: Story = {
     render: () => (
         <Matrix maxWidth={420}>
@@ -108,7 +108,7 @@ export const FiguresInPaneRow: Story = {
     ),
 }
 
-/** The border button is outlined, its words in the default foreground, not the brand accent (DNA-CORE-BUTTON-BORDER-OUTLINE). */
+/** The words of a border button take the default foreground, not the brand accent (contexts/grammar/core/look/button.kind.yaml). */
 export const AlternativeButtonInk: Story = {
     render: () => (
         <div style={{ "--accent-soft-foreground": "rgb(190 24 93)" } as CSSProperties}>
@@ -125,7 +125,7 @@ const facts: ReadonlyArray<G.DescriptionListItem> = [
     { id: "c", term: "Next step", description: "Send the quote today" },
 ]
 
-/** A term stands beside its value in a phone-wide drawer: the list answers its own width (DNA-COMMON-DESCRIPTION-DRAWER-COLUMNS). */
+/** A term stands beside its value in a phone-wide drawer: the list answers its own width. */
 export const DescriptionListInDrawerWidth: Story = {
     render: () => (
         <Matrix maxWidth={308}>
@@ -137,7 +137,7 @@ export const DescriptionListInDrawerWidth: Story = {
 
 const barSteps: ReadonlyArray<G.StepperStep> = [{ id: "a", label: "Profile" }, { id: "b", label: "Channels" }, { id: "c", label: "Agents" }, { id: "d", label: "Done" }]
 
-/** The segmented bar stepper (DNA-COMMON-STEPPER-BAR). */
+/** The segmented bar stepper (contexts/grammar/core/look/progress.step-bar.yaml). */
 export const StepperBar: Story = {
     render: () => (
         <Matrix maxWidth={308}>
@@ -162,7 +162,7 @@ const AlignGrid = ({ align, content }: { readonly align: "end" | "center"; reado
     </div>
 )
 
-/** A short thread stands at the foot of its scroll band, an empty one centres its greeting (DNA-COMMON-PANE-SCROLL-ALIGN, -END). */
+/** A short thread stands at the foot of its scroll band, an empty one centres its greeting. */
 export const ScrollBandAlign: Story = {
     render: () => (
         <Matrix maxWidth={420}>
@@ -172,7 +172,7 @@ export const ScrollBandAlign: Story = {
     ),
 }
 
-/** The accent tone: the brand soft pair for a welcome band (DNA-COMMON-ALERT-TONE-PAIR-ACCENT). */
+/** The accent tone, for a welcome band (contexts/ui/use/toast-alert/toast-alert.choose.tone.yaml). */
 export const AlertAccentTone: Story = {
     render: () => (
         <Matrix maxWidth={460}>
@@ -184,7 +184,7 @@ export const AlertAccentTone: Story = {
     ),
 }
 
-/** Filter tabs in a loading region: labels real, counts as geometry (DNA-COMMON-TABS-FILTER-LOADING-COUNTS). */
+/** Filter tabs in a loading region: labels real, counts as geometry (contexts/ui/use/tabs/use.yaml). */
 export const FilterTabsLoading: Story = {
     render: () => (
         <Matrix maxWidth={360}>
@@ -200,7 +200,7 @@ export const FilterTabsLoading: Story = {
     ),
 }
 
-/** Separate buttons that mean one thing stand in a labelled group; never attached buttons (DNA-COMMON-CLUSTER-GROUP-NAMED). */
+/** Separate buttons that mean one thing stand in a labelled group; never attached buttons (contexts/ui/pick/act/action-group.choose.kind.yaml). */
 export const LabelledActionRow: Story = {
     render: () => (
         <Matrix>
@@ -232,7 +232,7 @@ const seeRows: ReadonlyArray<SeeRow> = [
     { id: "r4", knowledge: "Limited by the agent", customer: "-", agent: "-" },
 ]
 
-/** A compact table in a narrow aside fits its pane and never clips its last column (DNA-COMMON-TABLE-NO-CLIP); the chevron-first disclosure's title follows the chevron. */
+/** A compact table in a narrow aside fits its pane and never clips its last column; the chevron-first disclosure's title follows the chevron. */
 export const CompactTableInAside: Story = {
     render: () => (
         <div style={{ height: "22rem", display: "flex" }}>
@@ -250,7 +250,7 @@ export const CompactTableInAside: Story = {
 
 const agentOptions = [{ id: "all", label: "All agents" }, { id: "care", label: "Care agent" }, { id: "sales", label: "Sales agent" }]
 
-/** There is no compact field step (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE): a field in a list head or toolbar is the one 40 field; hidden label and loading keep the box. */
+/** There is no compact field step (0.64.49, contexts/grammar/token/size.yaml): a field in a list head or toolbar is the one 40 field; hidden label and loading keep the box. */
 export const CompactFields: Story = {
     render: () => (
         <Matrix maxWidth={360}>
@@ -274,7 +274,7 @@ const gapRows: ReadonlyArray<G.ListRowData> = [
     { id: "g2", title: "Opening hours", description: "One command stays at the end", leading: { icon: PlusGlyph }, action: { label: "Add", press: noop }, actionPlacement: "end" },
 ]
 
-/** Text first: with an action and a menu in a 20rem pane the commands stand under the text; one command stays at the end (DNA-COMMON-ROW-TEXT-FIRST). */
+/** Text first: with an action and a menu in a 20rem pane the commands stand under the text; one command stays at the end. */
 export const RowTextFirst: Story = {
     render: () => (
         <div data-story-narrow-rows="true" style={{ maxWidth: "20rem" }}>
@@ -284,7 +284,7 @@ export const RowTextFirst: Story = {
     ),
 }
 
-/** A Select with no placeholder shows no vendor English "Select an item" (DNA-COMMON-SELECT-NO-VENDOR-ENGLISH). */
+/** A Select with no placeholder shows no vendor English "Select an item". */
 export const SelectWithoutPlaceholder: Story = {
     render: () => (
         <Matrix maxWidth={360}>
@@ -296,7 +296,7 @@ export const SelectWithoutPlaceholder: Story = {
     ),
 }
 
-/** A media link keeps the width and height it is given: a 113 x 40 logo stays 113 x 40 (DNA-COMMON-LINK-MEDIA-KEEPS-BOX). */
+/** A media link keeps the width and height it is given: a 113 x 40 logo stays 113 x 40. */
 export const LinkMediaKeepsBox: Story = {
     render: () => (
         <Matrix maxWidth={600}>
@@ -315,7 +315,7 @@ const LinkOn = ({ ground, label }: { readonly ground: string; readonly label: st
     </div>
 )
 
-/** A text link is HeroUI v3's own link on every ground: the foreground, weight 500, no underline until hovered (DNA-CORE-LINK-ACCENT-TEXT). */
+/** A text link is HeroUI v3's own link on every ground: the foreground, weight 500, no underline until hovered (contexts/grammar/core/look/material/type.link.yaml). */
 export const LinkOnEveryGround: Story = {
     render: () => (
         <Matrix maxWidth={420}>
@@ -329,7 +329,7 @@ export const LinkOnEveryGround: Story = {
     ),
 }
 
-/** An empty or no-selection notice stands at the top of its region, not centred in it (DNA-COMMON-EMPTY-NOTICE-TOP). */
+/** An empty or no-selection notice alone in a pane stands in the middle of it (contexts/ui/use/empty-state/empty-state.choose.place.yaml). */
 export const EmptyNoticeAtTop: Story = {
     render: () => (
         <div data-story-empty-top="true" style={{ height: "22rem", display: "flex" }}>
@@ -347,7 +347,7 @@ export const EmptyNoticeAtTop: Story = {
 
 const markerSteps: ReadonlyArray<G.StepperStep> = [{ id: "a", label: "Workspace" }, { id: "b", label: "Channels" }, { id: "c", label: "Agents" }, { id: "d", label: "Done" }]
 
-/** Step markers: the current step a filled accent circle, the others filled neutral circles, no ring (DNA-COMMON-STEPPER-MARKER-FILLS). */
+/** Step markers in each state: current, done, ahead and failed (contexts/grammar/core/look/progress.step.yaml). */
 export const StepperMarkerFills: Story = {
     render: () => (
         <Matrix maxWidth={480}>
@@ -359,7 +359,7 @@ export const StepperMarkerFills: Story = {
     ),
 }
 
-/** The middle title step, 24px: a first-run page title and a welcome card title (DNA-COMMON-HEADING-TITLE-SCALE). */
+/** The middle title step, 24px: a first-run page title and a welcome card title. */
 export const TitleScale: Story = {
     render: () => (
         <Matrix maxWidth={520}>
@@ -375,7 +375,7 @@ export const TitleScale: Story = {
 
 const chipItems: ReadonlyArray<G.TabItem> = [{ id: "all", label: "All", count: 12 }, { id: "wait", label: "To approve", count: 3, isAttention: true }, { id: "done", label: "Done", count: 0 }]
 
-/** Counts as chips: neutral, accent soft on the selected tab, warning soft when it waits (DNA-COMMON-TABS-COUNT-CHIP). */
+/** Counts as chips: on a tab, on the selected tab and on one that waits (contexts/grammar/rule/state/chip.count.yaml). */
 export const TabCountChips: Story = {
     render: () => (
         <Matrix maxWidth={420}>
@@ -409,7 +409,7 @@ export const AppTones: Story = {
     ),
 }
 
-/** A listing tile: mark and name with a byline under it, the description, two muted fact lines, a bold plain price at the foot's start and the one action at its end (DNA-COMMON-TILE-BYLINE, -FIGURE-START). */
+/** A listing tile: mark and name with a byline under it, the description, two muted fact lines, a bold plain price at the foot's start and the one action at its end. */
 export const TileByline: Story = {
     render: () => (
         <Matrix maxWidth={360}>
@@ -421,7 +421,7 @@ export const TileByline: Story = {
     ),
 }
 
-/** A pinned decision bar with a hairline on its top edge (DNA-COMMON-PANE-SECTION-RULE). */
+/** A pinned decision bar with a hairline on its top edge. */
 export const PaneFooterRule: Story = {
     render: () => (
         <div style={{ height: "16rem", display: "flex" }}>

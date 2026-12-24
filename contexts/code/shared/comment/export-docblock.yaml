@@ -1,0 +1,11 @@
+ask: What does the docblock of an export say?
+answer: >-
+  Every export has a `/** */` docblock directly above it whose first sentence says what it owns, promises or refuses
+  (who calls it, what must not happen, why a value can be absent), never its name in other words.
+data: |
+  /** Cache identity of the workbench read; the workspace id is part of every key. */
+  export const QUERY_WORKBENCH_SWR_KEY = "QUERY_WORKBENCH_SWR"
+  /** The only owner of the adjustments table; a correction and its evidence line commit together. */
+  export class AdjustmentsService {
+why: The docblock shows at every call site, and a restated name hides the missing reason.
+held: ["`require-export-jsdoc` (both canons): R89, R91", "`no-restated-name-jsdoc` (back end)", "review: that the sentence says something the name does not"]

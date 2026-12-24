@@ -1,0 +1,11 @@
+ask: What does slot app.gallery-data hold?
+data:
+  order: 410
+  profiles: [app]
+  # The samples a shape is seen with (`media/shape/what-is`): one JSON file each, named by `data` of a record, and the fixtures they share.
+  path: "gallery/data/**"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: []

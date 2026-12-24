@@ -1,6 +1,5 @@
 // stack-declaration.mts - the one reader of a repository's stack declaration (.starcistacks/application-stacks.yaml): where it
-// lives, its bounded read and parse, and the stack block of one service as declared. scripts/gates/starcistacks.mts (the
-// services contract) and scripts/hfs/rules/stacks.mts (the .starcistacks shape, R10) both read it here; this file imports
+// lives, its bounded read and parse, and the stack block of one service as declared. scripts/hfs/rules/stacks.mts (the .starcistacks shape, R10) both read it here; this file imports
 // nothing of the kernel, so the published @starci/hfs bundle carries it without the ledger.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,7 +66,7 @@ export function declaredStack(entry: unknown): DeclaredStack | null {
 /**
  * The gates of a run: every gate `starci app check --gate` selects, and the three steps and checks that run inside another gate or beside the app check and have a
  * mode of their own: `checks` (the project's own ext checks, inside the hfs run), `coverage` (the per-file threshold proof, inside the test run) and `deps`
- * (`starci deps check`, the pre-push pin check).
+ * (the pre-push pin check of `starci app check --push-refs`).
  */
 export const PROFILE_GATES = Object.freeze(['hfs', 'format', 'db', 'secrets', 'wiring', 'types', 'lint', 'test', 'sonar', 'codecov', 'build', 'audit', 'checks', 'coverage', 'deps', 'uiaudit'] as const);
 /** One gate a branch profile names. */
@@ -100,12 +99,12 @@ export function matchesBranch(pattern: string, branch: string): boolean {
 const allowedBy = (allowed: readonly string[], branch: string): boolean => allowed.includes(branch) || (!isBranchPattern(branch) && allowed.some((entry) => isBranchPattern(entry) && matchesBranch(entry, branch)));
 
 /**
- * What policy/loosening.yaml `branchProfiles` allows (the harness CLI hands it in as STARCI_PROFILE_BRANCHES and STARCI_PROFILE_GATES): the branches
+ * What contexts/lane/data/loosening.yaml `branchProfiles` allows (the harness CLI hands it in as STARCI_PROFILE_BRANCHES and STARCI_PROFILE_GATES): the branches
  * that may carry a profile and the polish gates they may lower. A run outside the CLI takes that file's own value.
  */
 export interface ProfilePolicy { branches: readonly string[]; gates: ReadonlySet<ProfileGate> }
 const listEnv = (value: string | undefined): string[] | null => (value === undefined ? null : value.split(',').map((item) => item.trim()).filter(Boolean));
-/** The profile policy in force: the CLI's, else the runtime's policy/loosening.yaml value (branches dev and ui/*, gates lint, sonar, codecov); never a gate outside POLISH_GATES. */
+/** The profile policy in force: the CLI's, else the runtime's contexts/lane/data/loosening.yaml value (branches dev and ui/*, gates lint, sonar, codecov); never a gate outside POLISH_GATES. */
 export function profilePolicy(env: NodeJS.ProcessEnv = process.env): ProfilePolicy {
   const gates = (listEnv(env.STARCI_PROFILE_GATES) ?? [...POLISH_GATES]).filter((gate): gate is ProfileGate => POLISH_GATES.has(gate as ProfileGate));
   return { branches: listEnv(env.STARCI_PROFILE_BRANCHES) ?? ['dev', 'ui/*'], gates: new Set(gates) };
@@ -136,7 +135,7 @@ export function profileFor(profiles: BranchProfiles['profiles'], branch: string)
 }
 
 /**
- * The gates an app never switches off (`gates` of the declaration, PROJECT-LINT-4), whatever the declaration says: the three the harness itself judges, the rules of @starci/hfs.
+ * The gates an app never switches off (`gates` of the declaration, contexts/lane/lint/gates-that-stay.yaml), whatever the declaration says: the three the harness itself judges, the rules of @starci/hfs.
  * `hfs` (structure, slots, stacks, naming, managed-file drift, the bypass markers, the project ext rules), `secrets` (the secret scan and the sealed-secret custody) and `db` (the
  * migration shape, sealing and row-level-security rules). Every other gate is the app's own to run or not.
  */
@@ -148,7 +147,7 @@ export const OPTIONAL_GATES: ReadonlySet<ProfileGate> = Object.freeze(new Set<Pr
  * proof and the Codecov upload read the lcov the unit run writes. Switching a gate off needs every gate that reads it off too (HFS_GATE_DECLARATION_INVALID names the pair).
  */
 export const GATE_READERS: Readonly<Partial<Record<ProfileGate, readonly ProfileGate[]>>> = Object.freeze({ test: ['coverage', 'codecov', 'sonar'], lint: ['sonar'], coverage: ['codecov'] });
-/** The optional gates the policy lets an app switch off (the CLI hands policy/loosening.yaml `optionalGates` in as STARCI_OPTIONAL_GATES); never one outside OPTIONAL_GATES. */
+/** The optional gates the policy lets an app switch off (the CLI hands contexts/lane/data/loosening.yaml `optionalGates` in as STARCI_OPTIONAL_GATES); never one outside OPTIONAL_GATES. */
 export function optionalGatePolicy(env: NodeJS.ProcessEnv = process.env): ReadonlySet<ProfileGate> {
   return new Set((listEnv(env.STARCI_OPTIONAL_GATES) ?? [...OPTIONAL_GATES]).filter((gate): gate is ProfileGate => OPTIONAL_GATES.has(gate as ProfileGate)));
 }
@@ -171,8 +170,8 @@ export function readGateDeclarations(doc: unknown, allowed: ReadonlySet<ProfileG
     const at = `gates.${id}`;
     const known = PROFILE_GATES.find((candidate) => candidate === id);
     if (known === undefined) { problem(at, `${id} is not a gate (${PROFILE_GATES.join(', ')}); the gates an app may switch off are ${[...OPTIONAL_GATES].join(', ')}`); continue; }
-    if (!OPTIONAL_GATES.has(known)) { problem(at, `${id} is never switched off: it blocks in every app (only ${[...OPTIONAL_GATES].join(', ')} may be switched off, PROJECT-LINT-4)`); continue; }
-    if (!allowed.has(known)) { problem(at, `${id} may not be switched off: policy/loosening.yaml optionalGates allows ${[...allowed].join(', ') || 'none'}`); continue; }
+    if (!OPTIONAL_GATES.has(known)) { problem(at, `${id} is never switched off: it blocks in every app (only ${[...OPTIONAL_GATES].join(', ')} may be switched off, contexts/lane/lint/gates-that-stay.yaml)`); continue; }
+    if (!allowed.has(known)) { problem(at, `${id} may not be switched off: contexts/lane/data/loosening.yaml optionalGates allows ${[...allowed].join(', ') || 'none'}`); continue; }
     if (!plain(entry) || Object.keys(entry).some((key) => key !== 'run' && key !== 'reason')) { problem(at, `a switched-off gate is { run: off, reason: "<why>" }`); continue; }
     if (entry['run'] !== 'off') { problem(`${at}.run`, `${id} is declared with run ${JSON.stringify(entry['run'] ?? null)}: a gate that runs is not declared, so the only value is off`); continue; }
     const reason = text(entry['reason']);
@@ -190,7 +189,7 @@ export function readGateDeclarations(doc: unknown, allowed: ReadonlySet<ProfileG
 
 /**
  * The gates the stack declaration of the app at `repoRoot` switches off, each with its reason: the one reader every rule that requires a gate's step in a managed
- * file calls, so a gate declared off is not required where the render (`app sync`) leaves it out, and a gate removed without a declaration is still refused.
+ * file calls, so a gate declared off is not required where the template leaves it out, and a gate removed without a declaration is still refused.
  */
 export function declaredGatesOff(repoRoot: unknown): Partial<Record<ProfileGate, string>> {
   // The one file alone (no folder probe), so a per-file rule that reads it declares exactly that dependency.
@@ -234,7 +233,7 @@ export function readBranchProfiles(doc: unknown, policy: ProfilePolicy = profile
       ? `${branch} is not a branch pattern: a literal first segment, then / and segments where * stands for any characters but / (ui/*)`
       : `${branch} is not a branch name (letters, digits, . _ / -)`);
     else if (pattern && branch.split('/')[0] === 'release') problem(at, `${branch} would cover the release candidates (release/candidate-*), whose run is the release's: a pattern never starts with release/`);
-    else if (!allowedBy(policy.branches, branch)) problem(at, `${branch} may not carry a branch profile: policy/loosening.yaml branchProfiles allows ${policy.branches.join(', ') || 'none'}`);
+    else if (!allowedBy(policy.branches, branch)) problem(at, `${branch} may not carry a branch profile: contexts/lane/data/loosening.yaml branchProfiles allows ${policy.branches.join(', ') || 'none'}`);
     if (!plain(entry) || Object.keys(entry).some((key) => key !== 'gates') || !plain(entry['gates'])) { problem(at, 'a branch profile is { gates: { <gate>: blocking|report|off } }'); continue; }
     const gates: Partial<Record<ProfileGate, GateMode>> = {};
     for (const [gate, mode] of Object.entries(entry['gates'] as Record<string, unknown>)) {
@@ -244,7 +243,7 @@ export function readBranchProfiles(doc: unknown, policy: ProfilePolicy = profile
       if (known === undefined) problem(where, `${gate} is not a gate (${PROFILE_GATES.join(', ')})`);
       else if (chosen === undefined) problem(where, `${String(mode)} is not a gate mode (${GATE_MODES.join(', ')})`);
       else if (chosen !== 'blocking' && !POLISH_GATES.has(known)) problem(where, `${gate} is a safety gate: it blocks on every branch and is never lowered (only ${[...POLISH_GATES].join(', ')} may be)`);
-      else if (chosen !== 'blocking' && !policy.gates.has(known)) problem(where, `${gate} may not be lowered: policy/loosening.yaml branchProfiles allows ${[...policy.gates].join(', ') || 'none'}`);
+      else if (chosen !== 'blocking' && !policy.gates.has(known)) problem(where, `${gate} may not be lowered: contexts/lane/data/loosening.yaml branchProfiles allows ${[...policy.gates].join(', ') || 'none'}`);
       else gates[known] = chosen;
     }
     if (result.problems.length === before) result.profiles[branch] = gates;

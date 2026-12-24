@@ -1,0 +1,8 @@
+ask: What proves that a back end can import a `@starci` package?
+answer: >-
+  A light gate of the harness release: it loads each back-end `@starci` package from its built `dist` through a jest run under `@starci/jest-preset`.
+rows:
+  - { when: a landing, then: "not run: the fast level leaves it out" }
+why: A manifest alone cannot show that a package shipping ES modules is transformable by the app's tests.
+held: [RELEASE_ESM_DIST]
+paths: ["packages/*/package.json"]

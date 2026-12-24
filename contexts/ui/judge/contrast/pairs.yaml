@@ -1,0 +1,10 @@
+ask: Which contrast must the default theme of a family reach?
+answer: Measured on composed pixels in every theme, in forced colours and in every state, in the stories of the package. An app's own colours are judged by no gate.
+rows:
+- {when: text, then: '`contrast.text`; large text `contrast.largeText`'}
+- {when: a soft status pair, then: '`contrast.statusSoft`'}
+- {when: a boundary that is needed, then: '`contrast.nonText`'}
+- {when: a tone's own colour on a neutral ground, then: 'none: there a vivid tone is chosen over the ratio'}
+- {when: the fill of a field against its surface, then: 'recorded, not scored; its focus outline meets `contrast.nonText`'}
+held: [contexts/ui/judge/thresholds.yaml, review]
+see: [grammar/rule/paint/tone.by-ground]

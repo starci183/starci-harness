@@ -1,0 +1,6 @@
+ask: "What must a wrapper keep of the HeroUI component it wraps?"
+answer: "Every wrapper keeps HeroUI's parts, roles, keyboard, focus, props, closed values and defaults."
+data:
+  role: root
+  measure: { kind: source, check: "parity:always" }
+  owner: grammar/rule/heroui/heroui.keep

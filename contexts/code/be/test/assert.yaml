@@ -1,0 +1,10 @@
+ask: What does a test assert?
+answer: "Behaviour in exact values: a result, a refusal code, a stored state; ids from `fakeIds()`, dates from `FakeClock`. Never only that something
+  was called, never `expect.any(String)`."
+rows:
+  - when: names
+    then: 'the outer `describe` is the class, the inner one the method, each `it` an English sentence: `"reads nothing when membership is refused"`'
+  - { when: waiting in an integration spec, then: "`waitFor` with a deadline, never a sleep" }
+why: A count of calls stays green when the result is wrong.
+held: [ "no-call-only-spec: R48", "spec-behavior-assertion: R281", "spec-exact-values: R281", "spec-no-skip: R48", "no-sleep-in-flow: R48" ]
+see: [ code/shared/loosening/no-suppression ]

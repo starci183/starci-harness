@@ -22,7 +22,7 @@ import type { NoChildren } from "../../tier.js"
  * menu button that opens a two-level sheet (the entries, then one menu's destinations). It was the NIVO landing's own region before (an app
  * header with hand-built mega menus whose language globe still wore a ring, because the Grammar ghost look only reached inside a TopBar).
  *
- * Everything that is a control is the one control size, 40 (DNA-COMMON-ONE-CONTROL-SIZE). The header's icon tools are GHOST icon buttons
+ * Everything that is a control is the one control size, 40 (contexts/grammar/token/size.yaml). The header's icon tools are GHOST icon buttons
  * (the bar rule of 0.64.64 extends to `.starci-core-site-header-tools`): an app passes its `IconButton variant="border"` and the header
  * paints no ring. An entry that opens a menu ends in the caret, which points down and turns up while its menu is open.
  */
@@ -349,8 +349,6 @@ const PhoneMenu = ({ entries, primary, secondary, words, navigationLabel }: {
  * it), then the tools, the secondary and the primary at the row's end. An open panel spans the window under the header and dims the page under
  * it; Escape, a press outside, a second press on the entry or a followed destination closes it. Phone: brand, tools, the primary under its
  * short label, and the menu button that opens the sheet. Sticky by default over a blurred ground, 64 tall and 56 once scrolled.
- * Contract: header landmark named by `label`, entries a `<nav>` named by `navigationLabel`; a menu entry is a button with `aria-expanded` and
- * `aria-controls` (A11Y-2 STATE-7); every control 40 (DNA-COMMON-ONE-CONTROL-SIZE); the caret turns, still under reduced motion (MOTION-2).
  */
 export const SiteHeader = ({
     label,
@@ -405,7 +403,6 @@ export const SiteHeader = ({
             className="starci-core-site-header"
             data-component="SiteHeader"
             data-tier="frame"
-            data-contract="A11Y-2 STATE-7"
             data-grammar-site-header-wide-from={wideFrom}
             data-grammar-site-header-position={position}
             data-grammar-site-header-scrolled={isScrolled ? "true" : "false"}

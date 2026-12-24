@@ -1,13 +1,13 @@
-// uiaudit-family.mts - the local UI audit list of `starci app check --env local` (`--gate uiaudit`, contexts/project/gallery.md PROJECT-GALLERY-8): every gallery screen the diff touches since the
-// base that carries no passed audit in its screen.yaml. A UX/UI to-do list, never a gate (owner 2026-11-27): main.mts skips it under `--env prod`. Diff-only by construction: a screen the diff does not touch (its source, or its own audited screen.yaml) is grandfathered and never read, so the
+// uiaudit-family.mts - the local UI audit list of `starci app check --env local` (`--gate uiaudit`, contexts/media/screen-record/touched.yaml): every gallery screen the diff touches since the
+// base that carries no passed audit in its screen.yaml. A UX/UI to-do list, never a gate: main.mts skips it under `--env prod`. Diff-only by construction: a screen the diff does not touch (its source, or its own audited screen.yaml) is grandfathered and never read, so the
 // gate costs the touched screens alone and stores no record (a record per touched screen would only be churn in every lane's committed cache). A screen is touched when
 //   - its route's source changed (the page and the feature folders it imports, the same screen-to-source mapping as the gallery coupling), or
 //   - a file its route's page reaches through imports changed (a shared composite, a hook, a module, a workspace package, an imported catalog: screen-reach.mts, the
 //     app's own TypeScript resolving under the front-end app's tsconfig, bounded and memoised), or
 //   - its screen.yaml changed and already holds an audit (the audit is being edited, so it is judged).
 // The codes (tracker codes of the catalog: info and report-only in `--env local`, never judged in `--env prod`, check-env.mts trackedForEnv): UI_AUDIT_MISSING, _STALE, _SELF_REVIEW, _ROUNDS_FEW, _OPEN, _NEEDS_OWNER, _CONSIDERED_EMPTY, and UI_PLACE_MISSING:
-// a touched screen whose screen.yaml is still schema 1, with no place for its regions (LAYOUT-7), whatever its audit says.
-// The audit codes judge a screen only until its audit first passes (PROJECT-GALLERY-8): the pass is its baseline, and after it drift and later cycles are evidence, never a finding
+// a touched screen whose screen.yaml is still schema 1, with no place for its regions (contexts/ui/structure/fold/part-place.yaml), whatever its audit says.
+// The audit codes judge a screen only until its audit first passes (contexts/media/screen-record/todo-list.yaml): the pass is its baseline, and after it drift and later cycles are evidence, never a finding
 // (screen-yaml.mts judgeAudit). A malformed audit block is HFS_APP_GALLERY_SCREEN_INVALID, judged for every screen by rules/gallery.mts.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -143,7 +143,7 @@ export function uiAuditFindings({ repoRoot, changed, base }: { repoRoot: string;
     if (!changedSet.has(file) && ![...changedSet].some((one) => drawn.some((source) => one === source || one.startsWith(`${source}/`)))) { grandfathered += 1; continue; }
     touched.push(id);
     const { state, detail } = reviewState(doc, shotsOf(path.join(repoRoot, ...path.posix.dirname(file).split('/')), doc));
-    if (state !== 'ok') findings.push(found('UI_REVIEW_DUE', file, `${id} changed: ${detail}. Shoot it and run \`starci shape review ${id}\`; a reviewer that did not build it fills the round (PROJECT-GALLERY-12)`, { local: true }) as CheckFinding);
+    if (state !== 'ok') findings.push(found('UI_REVIEW_DUE', file, `${id} changed: ${detail}. Shoot it and run \`starci test ui-review ${id}\`; a reviewer that did not build it fills the round (contexts/media/shape/review-due.yaml; what a new Grammar version changed: contexts/update/app/take-grammar-version.yaml)`, { local: true }) as CheckFinding);
   }
   return { findings, touched, grandfathered, pending: skipped, capped: [...capped] };
 }

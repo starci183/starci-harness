@@ -1,0 +1,18 @@
+ask: Does this group stand bare or in a surface?
+answer: Ask in this order; the first yes decides. A sidebar, a menu, the options of a popover and the messages of a thread are not judged by it.
+rows:
+- when: it is only read (a title, a paragraph, facts, a note, rows without an action); a row that opens later, as a lesson still to come, counts as one the reader presses
+  then: bare on the ground, told apart by space and at most a hairline
+- {when: 'it is a thing with a face, to recognise and pick, and stands in no card', then: 'one card each, in a drawer or a dialog too'}
+- when: it is a list already inside a surface (a card, a drawer, a dialog, an open fold, the content pane)
+  then: bare, with hairlines only; the component knows its host
+- when: it is a list or an accordion in a pane without a surface of its own, while a pane that has one stands beside it in the same row
+  then: bare, since the surface belongs to that pane; `PaneGrid` decides it, no prop does
+- when: it is such a list with no such pane beside it, at any width
+  then: its own surface, with its title, filters and tabs over it on the ground
+- {when: 'it is a group of rows the reader presses or changes, also where some or all of them do not open yet (`ui/structure/surface/mixed-group`)', then: 'one surface round the group, as tall as its rows, never one per row'}
+- {when: it is a table or key figures, then: 'what its component draws, nothing round it'}
+- {when: 'it is a place to work in (a canvas, a thread, an editor)', then: a pane that fills the height}
+why: A surface says "this is one thing you can act on"; drawn round everything it says nothing.
+held: [starci-grammar/card-is-object, starci-grammar/surface-in-surface, review]
+see: [ui/structure/surface/mixed-group, ui/pick/scan/list-table.choose.surface]

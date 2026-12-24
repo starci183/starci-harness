@@ -1,0 +1,2 @@
+holds: the shared Jenkins of a server with the role ci
+not: the GitHub Actions workflows of an app (release), the runners (machine/runners)

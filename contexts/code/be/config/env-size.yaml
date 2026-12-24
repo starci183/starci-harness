@@ -1,0 +1,4 @@
+ask: How does the env file of an app stay small?
+answer: It names one member for each integration and never its keys; those stand in `<integration>.options.ts` and `<integration>.config.ts`. Its
+  budget is that of the slot.
+held: [ app-file-budget ]

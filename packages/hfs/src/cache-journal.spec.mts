@@ -1,4 +1,4 @@
-// The journal of the app check cache (contexts/project/check-cache.md, "The journal"): what a family judges is appended while it runs, so a run killed at any moment keeps
+// The journal of the app check cache (contexts/lane/app-check/killed-run.yaml): what a family judges is appended while it runs, so a run killed at any moment keeps
 // it, and the next run reads it back like records when its fingerprint and content key still match. A torn last line is dropped, writers never share a file, a run that
 // ends compacts the journal into the committed files byte for byte as a run without one, and CI neither writes nor reads a journal.
 import test from 'node:test';
@@ -200,7 +200,7 @@ function side(t: test.TestContext): { root: string; files: string[]; run: (optio
   session.journaled = (folder, ctx) => journaledRaw(path.join(journalDir, ...folder.split('/')), fp, ctx);
   const lintOne = (file: string): EslintResult => ({ filePath: path.join(root, file), messages: fs.readFileSync(path.join(root, file), 'utf8').includes('BAD') ? [{ ruleId: 'fake/no-bad', message: `BAD in ${file}`, line: 1, column: 1, severity: 2 }] : [] });
   const run: ReturnType<typeof side>['run'] = (options = {}) => lintSide({
-    session, side: 'be', sideRoot: root, scope: files, stylesheets: [], canons: [canon], styleCanon: null, typescript: () => ts, extraKey: '', full: options.full ?? null, write: true,
+    session, side: 'be', sideRoot: root, scope: files, stylesheets: [], canons: [canon], styleCanon: null, typescript: () => ts, generated: [], full: options.full ?? null, write: true,
     eslint: options.eslint ?? (async (list) => ({ results: (list ?? files).map(lintOne), errors: [] })),
     stylelint: null,
   });
@@ -251,7 +251,7 @@ test('a lint journal of another tree is not resumed: an edited file changes the 
   if (journaled !== undefined) edited.journaled = journaled;
   const asked: (readonly string[] | null)[] = [];
   await lintSide({
-    session: edited, side: 'be', sideRoot: world.root, scope: world.files, stylesheets: [], canons: [canon], styleCanon: null, typescript: () => ts, extraKey: '', full: null, write: true,
+    session: edited, side: 'be', sideRoot: world.root, scope: world.files, stylesheets: [], canons: [canon], styleCanon: null, typescript: () => ts, generated: [], full: null, write: true,
     eslint: async (list) => { asked.push(list); return { results: (list ?? world.files).map((file) => ({ filePath: path.join(world.root, file), messages: [] })), errors: [] }; }, stylelint: null,
   });
   assert.equal(asked.flat().length, 6, 'every file is linted again');

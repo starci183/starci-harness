@@ -1,0 +1,4 @@
+ask: Which buttons has an `AlertDialog`?
+answer: A cancel, and a `danger` confirm that names the act. No `primary`.
+held: [review]
+see: [ui/structure/action/destructive, grammar/rule/act/dialog.confirm]

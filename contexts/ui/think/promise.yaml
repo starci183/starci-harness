@@ -1,0 +1,10 @@
+ask: What does a component promise before a word is read?
+rows:
+- {when: a card, then: one object to take in hand}
+- {when: a chip, then: this one is different}
+- {when: a tab, then: 'the same thing, seen another way'}
+- {when: a closed fold, then: you may skip me}
+- {when: a closed picker, then: there are more than I can show}
+why: 'The right component is the one whose promise is true. One named in the request is what the asker hopes for: where its promise is false, say so and draw the
+  other in its place, never both.'
+held: [review]

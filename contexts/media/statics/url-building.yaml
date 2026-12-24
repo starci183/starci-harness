@@ -1,0 +1,8 @@
+ask: How does a front end turn a staticsKey into a URL?
+answer: >-
+  `${base}/${staticsKey}`, the base read once from `NEXT_PUBLIC_STATICS_URL` (the gallery: `VITE_STATICS_URL`) by the front end's env owner module
+  and handed to the Grammar statics provider with the key. The starter's `next.config` derives `images.remotePatterns` from it. Code and data hold
+  keys, never a URL.
+why: The first image of an app adds the exported reader, since an unused export is dead code (`HFS_UNUSED_EXPORT`).
+held: [R49, review]
+paths: ['fe/**']

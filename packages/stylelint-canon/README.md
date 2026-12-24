@@ -3,9 +3,9 @@
 The CSS half of the StarCi lint canon (HFS R61 `FE_STYLE_TOKEN_ONLY`). The TypeScript half is
 `starci-fe/no-raw-brand-value` in `@starci/eslint-canon-fe`; both use one definition of a *raw brand value*
 (`src/lib/brand-value.ts`: a hex colour, a colour function such as `rgb`/`hsl`/`oklch`/`color-mix`, or a `px` length).
-Rule ownership follows `FE-RULE-OWNERSHIP` in `contexts/code/fe/index.yaml`; the selected Grammar's lint package owns its component and token API checks.
+Rule ownership follows `contexts/code/fe/ownership/placement.yaml`; the selected Grammar's lint package owns its component and token API checks.
 
-A repository's `stylelint.config.mjs` is the managed one-liner `starci app sync` renders (and `starci app check` compares, R05/R17):
+A repository's `stylelint.config.mjs` is the managed one-liner (`starci app check` compares it, R05/R17):
 
 ```js
 import { loadAppTokens, starciStylelintConfig } from "@starci/stylelint-canon"
@@ -13,7 +13,7 @@ import { loadAppTokens, starciStylelintConfig } from "@starci/stylelint-canon"
 export default starciStylelintConfig({ appTokens: loadAppTokens(import.meta.url) })
 ```
 
-Peers: `stylelint` (17) and `postcss-value-parser`; exact versions are in `knowledge/stack/pins.yaml`.
+Peers: `stylelint` (17) and `postcss-value-parser`; exact versions are in `contexts/package/stack/pins.yaml`.
 
 ## No rule is off
 
@@ -25,10 +25,10 @@ turns a rule off, downgrades it, omits it, ignores a file or honours inline disa
 
 ## Fragment stylesheets
 
-A `*.fragment.css` file is the app's own CSS of a Grammar `<Fragment reason>` region (`contexts/ui/components/fragment.md`); nothing of it goes into `globals.css`.
+A `*.fragment.css` file is the app's own CSS of a Grammar `<Fragment reason>` region (`contexts/ui/use/fragment/write.yaml`); nothing of it goes into `globals.css`.
 On it the **look rules do not run** (`token-only`, `raw-brand-value`, `no-apply-raw`, `radius-role`, `breakpoint-scale`, `spacing-scale`, `no-class-selector`), and
 the **integrity rules do** (`no-important`, `no-inline-lint-config`, `no-token-redefinition`, `no-grammar-private-token`, `source-resolves`, `no-css-module`), plus
-`starci/fragment-scope`, which keeps the file inside its region by name. `globals.css` keeps its shape (`globals-shape`). The Grammar names it refuses (the `[data-grammar-*]`, `[data-starci-*]`, `[data-slot]` stamps, the `.starci-*`, `.grammar-*`, `.offset-pop-*` classes) and the family token prefixes of the vocabulary are read from the family registry of `@starci/eslint-grammar-common/families`, the one list the Fragment region detection reads too.
+`starci/fragment-scope`, which keeps the file inside its region by name. `globals.css` keeps its shape (`globals-shape`). The Grammar names it refuses (the `[data-grammar-*]`, `[data-starci-*]`, `[data-slot]` stamps, the `.starci-*`, `.grammar-*`, `.offset-pop-*` classes) and the family token prefixes of the vocabulary are read from the family registry of `@starci/eslint-grammar/families`, the one list the Fragment region detection reads too.
 
 ## The law
 
@@ -63,10 +63,10 @@ A brand package may publish tokens of its own beyond HeroUI's and the grammar's,
 prefix in its own `package.json`, the manifest key the canon already uses for a package's declarations:
 
 ```json
-{ "name": "@nivoos/brand", "starci": { "brand": { "prefix": "--nivo-" } } }
+{ "name": "@shop/brand", "starci": { "brand": { "prefix": "--shop-" } } }
 ```
 
-- **The prefix** is a lowercase kebab custom-property prefix that ends in `-` (`--nivo-`) and swallows no name HeroUI or the grammar publishes (`--accent-`,
+- **The prefix** is a lowercase kebab custom-property prefix that ends in `-` (`--shop-`) and swallows no name HeroUI or the grammar publishes (`--accent-`,
   `--info-`, `--grammar-`, `--font-` are refused, and `theme-layer-shape` reports the declaration on the brand file). A package with no `starci.brand` has no palette.
 - **One owner.** Only the declaring package's `modules/brand/brand.css` defines tokens under the prefix (`theme-layer-shape`), in its light and dark blocks (`:root`,
   `.light`, `.dark`, `[data-theme]`, or the dark media query). `palette-owner` refuses the same custom property, or an `@property` of it, in every other stylesheet,
@@ -74,7 +74,7 @@ prefix in its own `package.json`, the manifest key the canon already uses for a 
 - **Colour values.** A palette token holds one colour: a hex, a colour function (`oklch()`, `rgb()`, `hsl()`, `color-mix()`...), a named colour, `transparent`,
   `currentcolor`, or a single `var()` of one HeroUI or palette token with no fallback. A length, a number, a keyword or two values together is refused.
 - **Reading is free.** Any stylesheet may `var()` a palette token: `loadAppTokens` lists the names the declaring brand.css defines, so `token-only` and `no-apply-raw`
-  resolve them and still refuse a mistyped one. TypeScript reads them as `var(--nivo-...)` strings (the eslint canon judges a colour literal, never a token name).
+  resolve them and still refuse a mistyped one. TypeScript reads them as `var(--shop-...)` strings (the eslint canon judges a colour literal, never a token name).
 - **HeroUI and the grammar are unchanged.** Their tokens are set in brand.css on HeroUI's names and refused in every other stylesheet (`no-token-redefinition`); a
   palette never reuses one of them, and no rule here judges a palette's colours, contrast or light and dark pairing.
 
@@ -85,9 +85,8 @@ custom property HeroUI declares (its `variables.css`, snapshotted in `fixtures/h
 lacks, every custom property under `--grammar-`, `--starci-core-` and `--offset-pop-`, the component-local properties
 the grammar declares, and the vendor tokens it reads (`--radius-md`, `--font-mono`). The grammar declares no HeroUI token
 on its root, so the app's values in `brand.css` reach every part. `src/lib/vocabulary.generated.ts` is the committed
-result; `npm run vocabulary` regenerates it from the committed snapshots in `fixtures/`, and `src/vocabulary.spec.ts` fails
-when it is stale or when a grammar root declares a HeroUI token. `npm run vocabulary -- <grammar checkout>/src` first
-refreshes the snapshots.
+result; `npm run vocabulary` regenerates it from the sibling `packages/grammar/src` (every family's `styles.css`, ramps and
+component sheets), and `src/vocabulary.spec.ts` fails when it is stale or when a grammar root declares a HeroUI token.
 
 ## No gate judges an app's colours
 

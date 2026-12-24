@@ -1,4 +1,4 @@
-// app-extension-findings.mts - the one way a project extends the harness's law (PROJECT-LINT-3): its `ext/` folder, judged by `starci app check`
+// app-extension-findings.mts - the one way a project extends the harness's law (contexts/lane/lint/own-rules.yaml): its `ext/` folder, judged by `starci app check`
 // at the app root on every run:
 //   R381 HFS_EXT_INVALID, HFS_EXT_API_MISMATCH   the extension manifest (scripts/lib/project-ext.mts): a refused extension, a rule that throws or
 //                                                answers no path; and the findings of every sound hfs rule, under the rule's own code and
@@ -35,7 +35,7 @@ export function packageSlotFindings({ repoRoot, files = [], all = files, repo, i
   const ext = loadProjectExt(repoRoot);
   const declared = ext.problems.length > 0 ? {} : ext.packages;
   const out = Object.keys(declared).filter((folder) => !folders.includes(folder))
-    .map((folder) => found(PACKAGE_SLOTS_INVALID, PROJECT_EXT_MANIFEST, `${PROJECT_EXT_MANIFEST} packages names ${folder}, which is no root package of this app (a folder of packages/ with a package.json and a src/) (R382, PROJECT-LINT-3)`));
+    .map((folder) => found(PACKAGE_SLOTS_INVALID, PROJECT_EXT_MANIFEST, `${PROJECT_EXT_MANIFEST} packages names ${folder}, which is no root package of this app (a folder of packages/ with a package.json and a src/) (R382, contexts/lane/lint/package-slots.yaml)`));
   for (const folder of folders) {
     const own = tracked.filter((file) => file.startsWith(`${folder}/`)).map((file) => file.slice(folder.length + 1));
     const legacy = `${folder}/${PACKAGE_SLOTS_FILE}`;

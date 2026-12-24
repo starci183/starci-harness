@@ -1,0 +1,4 @@
+ask: Which level does a heading take?
+answer: Its position in the document, which sets its size with it, so tag and size never part. There are at most four.
+why: A fifth means the page is nested deeper than a reader holds.
+held: [starci-grammar/no-raw-structural-element, starci-grammar/no-text-heading (R358)]

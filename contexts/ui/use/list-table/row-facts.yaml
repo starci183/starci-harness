@@ -1,0 +1,13 @@
+ask: Which prop of a row says each fact about it?
+answer: A thing among many holds a detail line (`description`), a status (`badges`), a time (`meta`) and one `border` command (`action`) itself; the Grammar places
+  them at each width and the app moves none with CSS.
+rows:
+- {when: it opens something, then: '`href`, or `onPress` for a drawer; `onFollow` closes its owning popover; no "Xem" button'}
+- {when: 'time, chip and command should line up down the list', then: '`trail="aligned"` on the list'}
+- {when: it is the page on screen in a list that navigates, then: '`isCurrent`, never `state`'}
+- {when: it waits for the reader or leads the list, then: '`edgeTone`, the words still in a badge or `meta`'}
+- {when: it reports an outcome, then: '`verdict`; `edgeTone` wins when both are set'}
+- {when: the person has not read it, then: '`emphasis: "unread"` with `unreadLabel`; reading changes nothing else'}
+- {when: it names an AI agent, then: '`isAgent`'}
+held: [review]
+see: [grammar/rule/scan/list.row-press, grammar/rule/scan/list.selected, grammar/rule/scan/list.description]

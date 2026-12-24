@@ -1,0 +1,11 @@
+ask: What does slot be.tool-config-local hold?
+data:
+  order: 810
+  profiles: [be]
+  path: "{.eslintrc,.eslintrc.*,.eslintignore,eslint.config.js,eslint.config.cjs,eslint.config.ts,eslint.config.mts,eslint.config.cts,.prettierrc.*,prettier.config.*,jest.config.ts,jest.config.mjs,jest.config.cjs,jest.config.json,jest.config.e2e.js}"
+  presence: forbidden
+  tracked: external
+  tier: none
+  tests: none
+  goesTo: "nowhere: a back end has exactly the managed tool configuration (be.tool-config); a change to a rule or a flag is proposed in the .claude runtime"
+  rules: [HFS_TOOL_CONFIG_LOCAL]

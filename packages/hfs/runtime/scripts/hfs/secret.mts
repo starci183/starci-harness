@@ -19,7 +19,7 @@ import {
   initializeSecrets,
   ownerRecipient,
 } from "./secret-init.mjs";
-import { declareKeys, groupMap, migrateMember, printAudit, splitMember } from "./secret-standard.mjs";
+import { declareKeys, groupMap, printAudit, splitMember } from "./secret-standard.mjs";
 import { envelopeOf, validateKey } from "./secret-document.mjs";
 import { type SecretSops, defaultSops } from "./secret-sops.mjs";
 import { fileOf, secretsDirectory, writeSecret } from "./secret-store.mjs";
@@ -38,13 +38,12 @@ export { envelopeOf, formatOf, plaintextOf } from "./secret-document.mjs";
 export { setSecretValues } from "./secret-store.mjs";
 
 /** The actions of `starci app secret`, in usage order. */
-export const SECRET_VERBS = Object.freeze(["init", "set", "get", "unset", "rename", "remove", "materialize", "list", "verify", "recipients", "migrate", "split", "audit", "server-key"]);
+export const SECRET_VERBS = Object.freeze(["init", "set", "get", "unset", "rename", "remove", "materialize", "list", "verify", "recipients", "split", "audit", "server-key"]);
 const VERBS = new Set(SECRET_VERBS);
-const MOVE_VERBS = new Set(["migrate", "split"]);
 /** The flags the parser reads: repeatable lists, single values and booleans (optionsFor refuses each outside the actions that take it). */
 export const SECRET_FLAGS = Object.freeze({
   list: ["--add", "--remove", "--from-file", "--group"],
-  value: ["--cwd", "--env", "--ext", "--generate", "--to", "--group-file"],
+  value: ["--cwd", "--env", "--ext", "--generate", "--group-file"],
   boolean: ["--to-file", "--reveal", "--execute", "--force-nonempty", "--into-existing", "--rotate"],
 });
 const LIST_FLAGS = SECRET_FLAGS.list;
@@ -61,7 +60,6 @@ interface SecretOptions {
   env?: string;
   ext?: string;
   generate?: string;
-  to?: string;
   "group-file"?: string;
   "to-file"?: boolean;
   reveal?: boolean;
@@ -140,7 +138,6 @@ export function secretUsage(verb: string): string {
   if (verb === "rename") return "--env <env> <slug> <OLD> <NEW> [--execute]";
   if (verb === "remove") return "--env <env> <slug> [--execute] [--force-nonempty]";
   if (verb === "recipients") return "--env <env> [--add <age1...|owner>] [--remove <age1...|owner>] [--execute]";
-  if (verb === "migrate") return "--env <env> <slug> [--to <slug>] [--into-existing] [--execute]";
   if (verb === "split") return "--env <env> <slug> [--group KEY=member ...] [--group-file <yaml>] [--into-existing] [--execute]";
   if (verb === "audit") return "[--env <env>]";
   if (verb === "server-key") return "--env <env> [--rotate] [--execute]";
@@ -149,15 +146,14 @@ export function secretUsage(verb: string): string {
 }
 
 function editOptionsFor(verb: string, opts: SecretOptions): void {
-  if (opts.execute !== undefined && !EDIT_VERBS.has(verb) && !MOVE_VERBS.has(verb) && verb !== "server-key" && verb !== "recipients" && verb !== "init")
-    throw new SecretError("--execute is only valid for init --env, unset, rename, remove, recipients, migrate, split and server-key");
+  if (opts.execute !== undefined && !EDIT_VERBS.has(verb) && verb !== "split" && verb !== "server-key" && verb !== "recipients" && verb !== "init")
+    throw new SecretError("--execute is only valid for init --env, unset, rename, remove, recipients, split and server-key");
   if (opts.execute !== undefined && verb === "recipients" && !opts.add && !opts.remove)
     throw new SecretError("--execute is only valid for recipients with --add or --remove");
   if (opts.rotate !== undefined && verb !== "server-key")
     throw new SecretError("--rotate is only valid for server-key");
-  if (opts.to !== undefined && verb !== "migrate") throw new SecretError("--to is only valid for migrate");
   if ((opts.group || opts["group-file"] !== undefined) && verb !== "split") throw new SecretError("--group and --group-file are only valid for split");
-  if (opts["into-existing"] !== undefined && !MOVE_VERBS.has(verb)) throw new SecretError("--into-existing is only valid for migrate and split");
+  if (opts["into-existing"] !== undefined && verb !== "split") throw new SecretError("--into-existing is only valid for split");
   if ((opts.add || opts.remove) && verb !== "recipients") throw new SecretError("--add and --remove are only valid for recipients");
   if (opts["from-file"] && verb !== "set") throw new SecretError("--from-file is only valid for set");
   if (opts["force-nonempty"] !== undefined && verb !== "remove")
@@ -213,7 +209,6 @@ function optionsFor(verb: string, opts: SecretOptions): void {
     rename: [4, 4],
     remove: [2, 2],
     recipients: [1, 1],
-    migrate: [2, 2],
     split: [2, 2],
     audit: [0, 1],
     "server-key": [1, 1],
@@ -342,7 +337,7 @@ export async function secretMain(
   try {
     if (!VERBS.has(verb))
       throw new SecretError(
-        "usage: starci app secret init [--env <dev env> [--execute]] | set --env <env> <slug> <KEY> [KEY ...] | set|unset|list --env <env> --ext <target> [<KEY> ...] | get --env <env> <slug> [KEY] --to-file | unset --env <env> <slug> <KEY> | rename --env <env> <slug> <OLD> <NEW> | remove --env <env> <slug> | materialize --env <env> | list --env <env> | verify --env <env> | recipients --env <env> [--add|--remove ...] [--execute] | migrate --env <env> <slug> [--to <slug>] [--into-existing] | split --env <env> <slug> [--group KEY=member] [--group-file <yaml>] [--into-existing] | audit [--env <env>] | server-key --env <env> [--rotate] [--execute]",
+        "usage: starci app secret init [--env <dev env> [--execute]] | set --env <env> <slug> <KEY> [KEY ...] | set|unset|list --env <env> --ext <target> [<KEY> ...] | get --env <env> <slug> [KEY] --to-file | unset --env <env> <slug> <KEY> | rename --env <env> <slug> <OLD> <NEW> | remove --env <env> <slug> | materialize --env <env> | list --env <env> | verify --env <env> | recipients --env <env> [--add|--remove ...] [--execute] | split --env <env> <slug> [--group KEY=member] [--group-file <yaml>] [--into-existing] | audit [--env <env>] | server-key --env <env> [--rotate] [--execute]",
       );
     const opts = parse(rest);
     optionsFor(verb, opts);
@@ -389,11 +384,11 @@ export async function secretMain(
         directory, environment, slug, names: opts.positional.slice(2),
         execute: opts.execute === true, force: opts["force-nonempty"] === true, sops: open, stdout,
       });
-    if (MOVE_VERBS.has(verb)) {
-      const move = { directory, environment, member: slug, to: opts.to, intoExisting: opts["into-existing"] === true, execute: opts.execute === true, sops: open, stdout };
-      if (verb === "migrate") return migrateMember(move);
-      return splitMember({ ...move, groups: groupMap(opts.group, opts["group-file"] === undefined ? null : path.resolve(cwd, opts["group-file"])) });
-    }
+    if (verb === "split")
+      return splitMember({
+        repoRoot, directory, environment, member: slug, intoExisting: opts["into-existing"] === true, execute: opts.execute === true, sops: open, stdout,
+        groups: groupMap(opts.group, opts["group-file"] === undefined ? null : path.resolve(cwd, opts["group-file"])),
+      });
     const seam = open();
     if (verb === "verify")
       return verifySecrets({ repoRoot, directory, environment, sops: seam, stdout, typescript: undefined });

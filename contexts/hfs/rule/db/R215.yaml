@@ -1,0 +1,8 @@
+ask: What does DB_DEFINER_SAFE require?
+answer: A `security definer` function pins `search_path`, is not executable by the public and interpolates only through `format`, and every storage bucket is private by default with declared limits and a policy.
+data:
+  code: "DB_DEFINER_SAFE"
+  failureCodes: ["DB_DEFINER_SAFE", "DB_STORAGE_POLICY"]
+  enforcers:
+    - {kind: hfs, id: db-privileged-objects, at: scripts/hfs/rules/database.mjs}
+  covers: repo/db-definer-safe

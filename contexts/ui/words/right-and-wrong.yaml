@@ -1,0 +1,13 @@
+ask: What does a business sentence look like in each situation?
+rows:
+- {when: 'a run in the chat, not "Run #48213 · workflow quote.send · 3/5 steps"', then: 'Báo giá cho chị Hoa: chờ bạn duyệt", with "Duyệt và gửi'}
+- {when: 'an error, not "Webhook failed: 401"', then: Không nhận được tin nhắn mới từ Facebook. Hãy kết nối lại trang.}
+- {when: 'a refusal, not "do_not_contact"', then: 'Khách đã yêu cầu không liên hệ, nên trợ lý không gửi tin.'}
+- when: 'a waiting state, not "Pending: node approve_price awaiting human input"'
+  then: '"Chờ bạn duyệt giá cho chị Hoa (từ 09:14)", with the one action'
+- when: the card of an agent, not "12 luồng · 248 lượt chạy · ● Khoẻ"
+  then: 'Sales AI · Đang làm việc", "Tuần này: 42 đơn chốt, 18,4tr doanh thu, 3 khách phàn nàn", "3 báo giá chờ bạn duyệt'
+- {when: 'a notification, not "Cell crm.lead.create succeeded"', then: 'Có khách mới: anh Minh để lại số điện thoại trên Facebook'}
+- when: 'a setting, not "Provider: zalo_oa · Token: Bearer eyJ…"'
+  then: 'Zalo của cửa hàng: đã kết nối (Hoa Mộc Spa)", with "Kết nối lại" and "Ngắt kết nối'
+held: [review]

@@ -1,0 +1,7 @@
+ask: What does FE_NAVBAR_CREATE require?
+answer: Create actions live on the page that owns them, never in the global navbar.
+data:
+  code: "FE_NAVBAR_CREATE"
+  failureCodes: ["FE_NAVBAR_CREATE"]
+  enforcers: []
+  covers: review/fe-navbar-create

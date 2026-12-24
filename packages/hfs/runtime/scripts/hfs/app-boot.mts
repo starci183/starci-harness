@@ -8,7 +8,7 @@
 // parser the stub env does not satisfy) is the warning BE_BOOT_ENTRY_UNJUDGED naming it, since it says nothing of the wiring.
 import fs from 'node:fs';
 import path from 'node:path';
-import { runHeavyNode, type HeavyNodeRun } from '../api/node/run-node.mjs';
+import { childrenInTurn, runHeavyNode, type HeavyNodeRun } from '../api/node/run-node.mjs';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../lib/is-main.mjs';
 import { maskValues } from '../lib/error-tail.mjs';
@@ -120,6 +120,7 @@ export async function appBootAsync({ repoRoot, repo, execute, timeout }: { repoR
   /** Records the state of `entry` from the findings its run added. */
   const settle = (entry: BootEntry, added: readonly WiringFinding[]): void => { states.push({ app: entry.app, state: added.some((item) => item.level === 'error') ? 'red' : added.length > 0 ? 'not judged' : 'green' }); };
   let loaded: Set<string> | null = new Set();
+  const children = childrenInTurn();
   for (const entry of entries) {
     if (!fs.existsSync(path.join(beRoot, entry.module))) {
       findings.push(finding(entry, prefix, BOOT_ENTRY_FAILED, 'error', 'boot module is missing', `${prefix}${entry.module}: the boot entry of the ${entry.app} app names a module file the app does not hold; restore it or fix hfs.json sides.be.apps[].boot.module`));
@@ -131,8 +132,10 @@ export async function appBootAsync({ repoRoot, repo, execute, timeout }: { repoR
     const args = [WORKER, '--worker', JSON.stringify({ repoRoot: beRoot, module: entry.module, export: entry.export, factory: entry.factory, timeout: limit } satisfies WorkerInput)];
     const env = { NODE_ENV: 'test', ...entry.env };
     const run = async () => runHeavyNode(execute, { kind: 'test', label: 'app check boot entry', workers: 1, args, cwd: beRoot, env, timeoutMs: budget, maxBuffer: 1024 * 1024 });
-    let result = await run();
-    if (result?.error?.code === 'ETIMEDOUT') result = await run();
+    let result = await children.of(run);
+    if (result === undefined) continue;
+    if (result?.error?.code === 'ETIMEDOUT') result = await children.of(run);
+    if (result === undefined) continue;
     if (result?.error?.code === 'ETIMEDOUT') {
       findings.push(finding(entry, prefix, BOOT_PROOF_TIMEOUT, 'warning', 'proof worker timed out', `${prefix}${entry.module}: the boot entry check reached no verdict: its worker ran out of its ${Math.round(budget / 1000)} s budget twice (the host is loaded); rerun starci app check when the host is quieter`));
       settle(entry, findings.slice(-1));
@@ -147,6 +150,7 @@ export async function appBootAsync({ repoRoot, repo, execute, timeout }: { repoR
     settle(entry, added);
     loaded = loaded === null || !Array.isArray(answer?.loaded) ? null : new Set([...loaded, ...answer.loaded]);
   }
+  children.end();
   return { ok: findings.every((item) => item.level !== 'error'), status: 'checked', apps: entries.map((entry) => entry.app), findings, loaded: loaded === null ? null : [...loaded].sort(), states };
 }
 

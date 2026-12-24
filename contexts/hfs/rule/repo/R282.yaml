@@ -1,0 +1,9 @@
+ask: What does HFS_ASSET_OVERSIZE require?
+answer: Back-end build assets stay within the `be.assets` slot budget and extension allowlist, and model weights and datasets are never tracked.
+data:
+
+  code: "HFS_ASSET_OVERSIZE"
+  failureCodes: ["HFS_ASSET_OVERSIZE", "HFS_ASSET_KIND"]
+  enforcers:
+    - {kind: hfs, id: assets, at: scripts/hfs/rules/assets.mjs}
+  covers: repo/hfs-asset-oversize

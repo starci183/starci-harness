@@ -1,0 +1,5 @@
+ask: Why does the Grammar not use HeroUI's Toast?
+data:
+  component: Toast
+  ships: >-
+    The Grammar does not use HeroUI's Toast. Its own queue holds the time, what persists and the pause on hover and focus, and draws the Alert.

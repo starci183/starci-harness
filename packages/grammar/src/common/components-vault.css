@@ -155,7 +155,7 @@
     }
 
     /*
-     * The side panel's tabs (0.64.55, owner 2026-12-03): an UNDERLINE tab strip like NoteTabs, never a block. No background, no frame, no radius;
+     * The side panel's tabs (0.64.55): an UNDERLINE tab strip like NoteTabs, never a block. No background, no frame, no radius;
      * the tabs share the strip's width evenly; each is the glyph with its count right beside it (the caption size, never a superscript badge);
      * muted at rest, the foreground on hover, the current one in the accent ink with the accent underline on the strip's line. The strip is as tall
      * as the NoteTabs row (`--grammar-vault-tab-row`, 44) and its bottom hairline is the same line as that row's.
@@ -505,6 +505,7 @@
         background: transparent !important;
         color: var(--muted) !important;
     }
+    /* @grammar-owner: SidePanel */
     .starci-core-side-panel-tab {
         border: 0 !important;
         border-radius: 0 !important;
@@ -532,7 +533,7 @@
         color: var(--accent-soft-foreground) !important;
     }
     .starci-core-ribbon-button[data-tone="danger"] {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
     .starci-core-ribbon-button[data-focus-visible] {
         outline: 2px solid var(--focus) !important;
@@ -569,7 +570,7 @@
     }
     .starci-core-file-tree-row[data-tone="danger"] .starci-core-file-tree-name,
     .starci-core-file-tree-row[data-tone="danger"] .starci-core-file-tree-glyph {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
     .starci-core-file-tree-glyph {
         color: var(--muted) !important;
@@ -678,10 +679,10 @@
         outline-offset: -2px !important;
     }
     .starci-core-status-bar-item[data-tone="danger"] {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
     .starci-core-status-bar-item[data-tone="success"] {
-        color: var(--success-soft-foreground) !important;
+        color: var(--success) !important;
     }
     @media (forced-colors: active) {
         .starci-core-ribbon-button[data-active="true"],

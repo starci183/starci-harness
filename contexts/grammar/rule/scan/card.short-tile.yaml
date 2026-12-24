@@ -1,0 +1,2 @@
+ask: What happens to a tile shorter than its row?
+answer: Its rows keep to the top and never stretch to the row's height.

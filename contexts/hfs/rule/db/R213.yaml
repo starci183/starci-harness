@@ -1,0 +1,8 @@
+ask: What does DB_MIGRATION_SHAPE require?
+answer: "A migration is `db/migrations/<ts14>_<kebab>.sql` with a valid unique stamp sorting after the committed active migrations, parses as PostgreSQL, carries no transaction control (it is applied in one transaction with its history row), and is immutable once on the base. A declared one-time baseline reset (hfs.json `db.baselineReset` = `{ baseline, ruling, date, reason }`, declared by an app that keeps no data worth migrating) makes the one declared baseline file (`-- starci:baseline-reset <ruling>` header) the new base chain while it is not yet on the base branch: the removal of every older active file and of the archive is accepted (R213 immutability, R257 archive immutability); exactly one file may carry the marker, no older active file may stay, and later migrations sort after the baseline. While it is pending the baseline is the base chain concatenated: every active migration of the base follows its own `-- starci:baseline-source <ts14>_<name>.sql` line, whole and unchanged, in stamp order, beside the sources the branch brought (DB_BASELINE_SHAPE otherwise). Once the baseline is on the base branch the declaration is spent and every rule applies to it unchanged; without the declaration nothing changes."
+data:
+  code: "DB_MIGRATION_SHAPE"
+  failureCodes: ["DB_MIGRATION_SHAPE"]
+  enforcers:
+    - {kind: hfs, id: db-migration-shape, at: scripts/hfs/rules/database.mjs}
+  covers: repo/db-migration-shape

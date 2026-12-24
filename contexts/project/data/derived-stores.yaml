@@ -1,0 +1,6 @@
+ask: Which stateful components are never copied?
+answer: >-
+  Those rebuilt from a store (a queue or cache from the outbox, a vector index by its reconcile), declared `derived` in the `data` of `application-stacks.yaml` with `rebuild` and `from`; a
+  copied queue beside a restored database redelivers work already done. One rebuilt from outside (ingress certificates from ACME) declares `rebuild`
+  alone.
+held: [R426]

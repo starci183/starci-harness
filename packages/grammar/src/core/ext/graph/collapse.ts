@@ -3,7 +3,7 @@ import { normalizeStatus } from "./shared/status.js"
 import type { FlowNode, GraphEdge } from "./types.js"
 
 /**
- * Folding a long flow (owner 2026-11-26: a 57-edge flow must stay readable). When a flow has more steps than `above`, every side road the run did not take
+ * Folding a long flow (a 57-edge flow must stay readable). When a flow has more steps than `above`, every side road the run did not take
  * folds behind one pill on the edge that leads into it ("+N steps", the app's words); the spine and every step the run reached stay drawn. Pressing a
  * pill unfolds that road.
  */

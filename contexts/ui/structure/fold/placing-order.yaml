@@ -1,0 +1,6 @@
+ask: In which order is a page placed before any code?
+answer: 'First list every region and action the page has or will have, a redrawn page from its old screen and not from memory. Give each its place. Account for every
+  old one: a new home, or a reason to be gone. Draw from the model page of the same job in the grammar''s layout page. Shoot 1440 and 390, and place again what does
+  not fit.'
+held: ['HFS_APP_GALLERY_REGION_LOST: an old region no new one accounts for']
+see: [ui/structure/fold/first-view, grammar/core/page/place, grammar/offset-pop/page/place]

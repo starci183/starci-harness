@@ -1,0 +1,17 @@
+ask: What does each column of `runs` say?
+rows:
+  - { when: "`id`", then: "16 hex characters; the first 8 may be shown" }
+  - { when: "`project`", then: the ledger id of the repository }
+  - { when: "`cwd`, `lane`, `label`", then: "the folder, the lane when known, the words that name the command, never its arguments" }
+  - { when: "`kind`", then: "`tsc`, `eslint`, `test`, `build`, `appBuild`, `install`, `uat`; of a coordinator `gate`, `land`, `batch`, `check`, `task`" }
+  - { when: "`mode`", then: "`real`; `smoke`, a measurement of a command without a figure; `coordinator`, a verb that calls other runs" }
+  - { when: "`measure_only`", then: "1 for an explicit `--smoke`, which never passes" }
+  - { when: "`parent_id`, `retry_of`", then: "the run that started it; the run it repeats, since a retry is a new row. Either may be gone already" }
+  - { when: "`pid`, `pid_start`, `boot`", then: "the CLI process that writes its end, when that started, when the host booted" }
+  - { when: "`child_pid`, `child_start`", then: "the command itself; null for a coordinator" }
+  - { when: "`reserved_mb`, `figure_source`", then: "the MiB booked and where the number is from: `history`, `partial`, `declared`, `family`, `cap`; 0 and null when it books nothing" }
+  - { when: "`peak_mb`", then: "the measured peak; partial for a smoke stopped at its limit; null when unmeasured" }
+  - { when: "`exit_code`, `reason`", then: "null when it did not exit by itself; why it did not pass, or the proof that it is lost" }
+  - { when: "`log_path`", then: its log; the file may be absent }
+  - { when: "`queued_at`, `started_at`, `ended_at`", then: "UTC, ISO 8601; of a `lost` run the end is when that was seen" }
+held: [cli/src/shared/heavy/ledger.ts]

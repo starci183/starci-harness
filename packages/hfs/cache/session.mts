@@ -1,5 +1,5 @@
 // session.mts - the disk-backed CheckSession of `starci app check`. It decides per family whether a run is full or diff
-// (the rules of contexts/project/check-cache.md "When a run is full"), serves the trusted records of a folder, takes the records a family
+// (the rules of contexts/lane/cache/fresh.yaml), serves the trusted records of a folder, takes the records a family
 // replaces and writes them once on flush: one JSON Lines file per area, byte-stable, only the files whose bytes changed, each by a temp file and a rename.
 // A host run also journals (journal.mts): a family appends what it judges while it runs, `replace` journals the family's whole record set the moment the
 // family finishes, and the next run serves those entries like records when their fingerprint and content key still match, so a killed run loses only
@@ -195,7 +195,14 @@ export function createDiskSession(options: DiskSessionOptions): DiskSession {
     return out;
   };
   /** A file edited while the run read it gets no record: the records that still match the tree. */
-  const settledRecords = (records: readonly CacheRecord[]): CacheRecord[] => records.filter((record) => index.hashOf(record.path) === undefined || hashFile(path.join(root, record.path)) === index.hashOf(record.path));
+  const settledRecords = (records: readonly CacheRecord[]): CacheRecord[] => {
+    const settled = new Map<string, boolean>();
+    return records.filter(({ path: file }) => {
+      let same = settled.get(file);
+      if (same === undefined) settled.set(file, same = index.hashOf(file) === undefined || hashFile(path.join(root, file)) === index.hashOf(file));
+      return same;
+    });
+  };
   /** Journals the whole record set of a folder the moment its family has judged it, atomically: a run killed afterwards still has it. */
   const checkpoint = (folder: string, records: readonly CacheRecord[]): void => {
     const family = familyOfFolder(folder);

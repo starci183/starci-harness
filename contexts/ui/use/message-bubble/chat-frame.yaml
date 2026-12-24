@@ -1,0 +1,9 @@
+ask: What does the app give a `ChatFrame`?
+rows:
+- {when: the header, then: 'a `PaneHeader` (`mark`, `title`, `status`, `description`); in a customer chat the owner row stands beneath it'}
+- when: the thread
+  then: bubbles and day `Divider`s, oldest first, order and grouping the app's; it opens at the newest; `scrollRef` and `label`
+- {when: the footer, then: 'the composer, or the decision actions of a draft (approve and send, edit, ask the agent, do not send)'}
+- {when: a thread with no message, then: '`empty` (an `EmptyNotice`); a first read is `isLoading`'}
+held: [review]
+see: [grammar/rule/talk/chat-frame.zones]

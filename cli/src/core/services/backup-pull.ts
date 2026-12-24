@@ -6,10 +6,11 @@ import { pipeline } from "node:stream/promises"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import type { SettingValue } from "./host-roles.js"
+import { LOCAL, machineSettingCall } from "./machines.js"
 
 /**
- * The service `backup.pull` of ops/host-roles.yaml: copies the newest age-encrypted database dump of each named app from its registry repository
- * to a folder of this machine (contexts/harness/managed-vps.md "Backup copies"). A dump is an OCI artifact tagged with its UTC time; the manifest and the file
+ * The service `backup.pull` of infra/roles.yaml: copies the newest age-encrypted database dump of each named app from its registry repository
+ * to a folder of this machine (contexts/machine/backup/why.yaml). A dump is an OCI artifact tagged with its UTC time; the manifest and the file
  * are held to their sha256 digests before a copy counts, and only a verified copy lets older ones go. The copy stays encrypted: nothing here
  * decrypts, names or asks for the key that opens it.
  */
@@ -72,8 +73,8 @@ const appOf = (entry: string, registry: string, login: string): BackupApp => {
 export const backupSettings = (settings: Readonly<Record<string, SettingValue>>): BackupSettings => {
     const { from, to, keep, registry, login } = settings
     if (!Array.isArray(from) || typeof to !== "string" || typeof keep !== "number" || typeof registry !== "string" || typeof login !== "string") throw invalid("its settings are from, to, keep, registry and login")
-    if (from.length === 0) throw invalid(`no app is named: starci vps set local --setting ${BACKUP_SERVICE}.from=<app>[,<app>]`)
-    if (!isAbsolute(to)) throw invalid(`to is no absolute folder: starci vps set local --setting ${BACKUP_SERVICE}.to=<folder>`)
+    if (from.length === 0) throw invalid(`no app is named: ${machineSettingCall(LOCAL, `settings.${BACKUP_SERVICE}.from`, "<app>")}`)
+    if (!isAbsolute(to)) throw invalid(`to is no absolute folder: ${machineSettingCall(LOCAL, `settings.${BACKUP_SERVICE}.to`, "<folder>")}`)
     if (!Number.isInteger(keep) || keep < 1) throw invalid("keep is a whole number, at least 1")
     const apps = from.map((entry) => appOf(entry, registry, login))
     const twice = apps.find((app, index) => apps.findIndex((other) => other.name === app.name) !== index)

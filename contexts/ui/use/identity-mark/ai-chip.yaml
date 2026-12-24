@@ -1,0 +1,5 @@
+ask: Who places the AI chip?
+answer: The slot that holds the name, by `isAgent` (`ListRow` title, card head, tile, `MessageBubble` sender, `ListBox` item), elsewhere `AgentName`; an app never
+  places a Chip by hand. In a chat message the word after the sender is quiet text, no chip. The display name contains no "AI" ("Trợ lý bán hàng", not "Sales AI").
+held: [review]
+see: [grammar/rule/recognise/avatar.agent]

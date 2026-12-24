@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { fallbackText, messagesOf } from "./catalog.ts"
 
-test("FE-I18N-3: a catalog module is read by its default export, and anything else is refused", () => {
+test("contexts/code/fe/i18n/stack-owner.yaml: a catalog module is read by its default export, and anything else is refused", () => {
     assert.deepEqual(messagesOf({ default: { home: { title: "Home" } } }), { home: { title: "Home" } })
     assert.throws(() => messagesOf({ home: {} }), TypeError)
     assert.throws(() => messagesOf(null), TypeError)

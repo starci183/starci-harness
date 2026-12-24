@@ -1,0 +1,8 @@
+ask: Which state may a component of each tier hold?
+rows:
+  - { when: frame, then: layout or a portal }
+  - { when: composite, then: none beyond a branch's }
+  - { when: branch, then: "`useState` for open, selected, draft" }
+  - { when: leaf, then: none beyond the vendor's }
+  - { when: block, then: the app's hooks }
+held: [review]

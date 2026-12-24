@@ -55,7 +55,7 @@ test('a bound private Docker session pins the accepted SSH port and closes its o
     assert.ok(ssh);
     assert.equal(ssh.args[ssh.args.indexOf('-p') + 1], '22');
     temporaryHome = ssh.options.env.HOME!;
-    assert.match(fs.readFileSync(path.join(temporaryHome, '.ssh/config'), 'utf8'), /\n  Port 22\n/);
+    assert.match(fs.readFileSync(path.join(temporaryHome, '.ssh/config'), 'utf8'), /\n {2}Port 22\n/);
   });
   assert.ok(calls.some(call => call.file === 'ssh' && call.args.includes('exit')));
   assert.equal(fs.existsSync(temporaryHome), false);

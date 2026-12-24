@@ -1,0 +1,6 @@
+ask: Which storage image does a deployed environment run?
+answer: >-
+  The same digest-pinned StarCi MinIO as dev. It never builds a storage or database image: `deploy.images` names neither `db` nor `storage`, and
+  the release and cache verification workflows build only the app's own images and its `images.jobs`. Existing bucket names, volume claims and
+  access controls are preserved.
+held: [R440, STACK_STORAGE_IMAGE_SHAPE]

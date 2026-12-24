@@ -1,0 +1,6 @@
+ask: How does the seed step know an entry was applied?
+answer: >-
+  By receipts in `public.starci_seed_receipts` of the migrated database (scope, id, content hash, referenced members' digest, environment, outcome,
+  time), a table no app migration owns. A `once` entry with a receipt never runs; an `upsert` runs when content or secret changed or its probe says
+  drift; a rerun with nothing changed applies nothing.
+held: [packages/hfs/src/stack-seeds.spec.mts]

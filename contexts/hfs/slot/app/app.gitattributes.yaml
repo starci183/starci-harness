@@ -1,0 +1,11 @@
+ask: What does slot app.gitattributes hold?
+data:
+  order: 70
+  profiles: [app]
+  path: .gitattributes
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: skeleton
+  rules: [HFS_MANAGED_FILE_DRIFT]

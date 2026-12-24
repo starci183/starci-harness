@@ -7,7 +7,7 @@ import { setTimeout as pause } from "node:timers/promises"
 import { captureGitSync } from "../../shared/git.js"
 import { pidAlive, startDetached } from "../../shared/exec.js"
 import { unlinkCheckoutLinks } from "../dependencies/install-cache.js"
-import { openCore, projectDir } from "../state/ledger.js"
+import { openCore, projectDir } from "../../shared/state/ledger.js"
 import { sameRepository, worktreeGc } from "./worktree-gc.js"
 import { processBlockReason } from "./reap.js"
 import { inspectRemnant, preserveCheckout, quarantineRemnant } from "./worktree-preserve.js"
@@ -64,12 +64,11 @@ const linked = (root: string, base: string, name: string): string => {
     return path
 }
 
-void test("a repository collection cannot remove another repository's landed package or retired worktree", async (t) => {
+void test("a repository collection cannot remove another repository's worktree or its retired one", async (t) => {
     const { base, a, b, c } = fixture(t)
     const packageTree = linked(b, base, "package-b")
     const retiredTree = linked(c, join(projectDir(c), "worktrees"), "retired-c")
     const machine = openCore()
-    machine.prepare("INSERT INTO package_handoffs (branch,head,harness,worktree,app,packages,urgent,at) VALUES (?,?,?,?,?,'[]',0,CURRENT_TIMESTAMP)").run("package-b", git(b, "rev-parse", "HEAD"), b, packageTree, a)
     machine.prepare("UPDATE ledgers SET state = 'retired' WHERE repo_root = ?").run(c)
     machine.close()
     assert.deepEqual(await worktreeGc(a, true), [])

@@ -1,0 +1,8 @@
+ask: Which entry of the markdown ext does each job use?
+rows:
+- {when: 'parse, check a text, read the tree types', then: '`.../ext/markdown`'}
+- {when: highlight on a server before rendering, then: '`.../ext/markdown/server` `prepare(source, profile)`'}
+- when: an importer checks a text and prerenders its figures once
+  then: '`validate`, then `.../ext/markdown/prerender` `prerender(text)`; refuse when `isValid` is false, store the diagrams beside the text and pass them as `diagrams`'
+- {when: render in React, then: '`.../ext/markdown/react`'}
+held: [review]

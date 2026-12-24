@@ -1,6 +1,6 @@
 // proves: BE_TEST_TOPOLOGY
 // proves: BE_SPEC_WORLD_MISSING
-// R47 / BE-TEST-12: test infrastructure lives only in src/tests/world/, no test overrides a provider, and every integration or
+// R47 / contexts/code/be/test/no-own-world.yaml: test infrastructure lives only in src/tests/world/, no test overrides a provider, and every integration or
 // e2e spec gets its world from useTestWorld of src/tests/world/use-test-world. Apps carry e2e flows too (useTestWorld({ apps })).
 import test from 'node:test';
 import type { TestContext } from 'node:test';

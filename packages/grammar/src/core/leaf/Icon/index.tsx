@@ -3,11 +3,11 @@ import type { ComponentType, SVGProps } from "react"
 import type { NoChildren } from "../../tier.js"
 
 /**
- * THE ICON ROLES (owner 2026-11-23, the icon table of `src/common/ramps.css`): a glyph is sized by the ROLE of the place it stands in, never by
+ * THE ICON ROLES (the icon table of `src/common/ramps.css`): a glyph is sized by the ROLE of the place it stands in, never by
  * pixels. `text`: 1em of the text beside it, in that text's colour, centred on its line (a caret, a status mark inside a line, a badge glyph, an
- * icon written into a `Text`). `control`: 20 in a 40 control (a button, a menu or select entry, a field, a navigation entry), 16 in a 32 one.
+ * icon written into a `Text`). `control`: 16 beside words (a button's label, a menu or select entry, a field, a navigation entry), 20 alone in an icon button.
  * `row`: 20, the glyph of the 40 tile that leads a list row (`IconTile` size `row`). `head`: 24, the glyph of the 48 tile that leads a page or
- * an empty state (`IconTile` size `head`). Every glyph is outline (Tabler); its stroke is 1.5, buttons included.
+ * an empty state (`IconTile` size `head`). Every glyph is Heroicons 24 outline; its stroke is 1.5, buttons included.
  */
 export type IconUsage = "text" | "control" | "row" | "head"
 /**
@@ -26,7 +26,6 @@ export type IconSourceProps = {
     readonly "data-tier"?: string
     readonly "data-component"?: string
     readonly "data-usage"?: string
-    readonly "data-contract"?: string
 }
 
 /** Function or class SVG glyph selected by the consuming app's icon registry. */
@@ -57,8 +56,8 @@ const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base(
 /**
  * Product-neutral icon carrier; semantic glyph names and libraries remain app authority.
  *
- * The app resolves the glyph and Common owns its usage box. Contract: A11Y-2 (named once when it
- * carries meaning, `aria-hidden` when it does not).
+ * The app resolves the glyph and Common owns its usage box. It is named once when it
+ * carries meaning, `aria-hidden` when it does not.
  */
 export const Icon = ({ source: Source, usage = "control", ariaLabel, isLoading = false }: IconProps) => {
     if (isLoading) {
@@ -74,7 +73,6 @@ export const Icon = ({ source: Source, usage = "control", ariaLabel, isLoading =
             data-tier="leaf"
             data-component="Icon"
             data-usage={usage}
-            data-contract="A11Y-2"
             focusable="false"
             className={ICON_CLASS_NAME}
             {...(ariaLabel === undefined

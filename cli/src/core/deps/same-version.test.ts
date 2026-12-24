@@ -1,4 +1,4 @@
-// Local and prod builds are one version: `deps publish-local` publishes the committed version (refused when npm serves it with other content),
+// Local and prod builds are one version: `starci npm publish-local` publishes the committed version (refused when npm serves it with other content),
 // an install from the local registry satisfies a `~` peer, `--restore` leaves npm's resolved and integrity, and the push gate refuses a lockfile
 // that holds anything else. The install and restore run real npm against an in-process registry on 127.0.0.1 (and npmjs for the restore).
 // Built with the CLI, run by `npm test`.
@@ -13,15 +13,16 @@ import test from "node:test"
 import { captureNpm } from "../../shared/exec.js"
 import { captureGitSync } from "../../shared/git.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
-import { installLocal, installRecordFile, restoreLocal } from "./install-local.js"
-import { judgeLocalRegistry, NPMJS_FLAGS } from "./local-refs.js"
+import { installLocal, restoreLocal } from "../../command/npm/install-local.js"
+import { judgeLocalRegistry, NPMJS_FLAGS } from "../../shared/local-refs.js"
 import { integrityMismatches, judgeLockIntegrity } from "./lock-integrity.js"
 import { installFlags, registryUrl } from "./local-registry.js"
 import { lockedPackages, withoutLocked } from "./lockfile.js"
 import { npmCopy } from "./npm-copy.js"
 import type { NpmCopy } from "./npm-copy.js"
 import { sourceDigest } from "./pack-stamped.js"
-import { judgeVersion, planOne } from "./publish-local.js"
+import { judgeVersion, planOne } from "../../command/npm/publish-local.js"
+import { installRecordFile } from "./dev-local.js"
 
 const refusal = (code: string) => (error: unknown) => error instanceof Error && "code" in error && error.code === code
 
@@ -57,7 +58,7 @@ const harnessCheckout = (t: Cleanup): { root: string; pkg: WorkspacePackage } =>
     assert.equal(captureGitSync(["init", "-q", "-b", "main", root], root).exitCode, 0)
     assert.equal(captureGitSync(["-C", root, "add", "."], root).exitCode, 0)
     assert.equal(captureGitSync(["-C", root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"], root).exitCode, 0)
-    return { root, pkg: { dir, relativeDir: "packages/x", name: "@starci/x", version: "1.2.3", private: false, scripts: {}, requires: {}, peers: {}, fileDependencies: [], dependsOn: [], entries: [], hasTsconfig: false, hasEslintConfig: false, workspaceRoot: false } }
+    return { root, pkg: { dir, relativeDir: "packages/x", name: "@starci/x", version: "1.2.3", private: false, scripts: {}, requires: {}, peers: {}, fileDependencies: [], builtFrom: [], dependsOn: [], entries: [], hasTsconfig: false, hasEslintConfig: false, workspaceRoot: false } }
 }
 
 void test("publish-local plans the committed version, never a -local one, and judges it against npm", async (t) => {
@@ -302,7 +303,7 @@ void test("the push gate refuses a committed lockfile whose harness integrity is
     const serves = npmServes({ "@starci/hfs@6.2.2": "sha512-npm" })
     await judgeLockIntegrity(base, "HEAD", serves)
     commit(lock({ "node_modules/@starci/hfs": { version: "6.2.2", resolved: NPM, integrity: "sha512-built-locally" } }))
-    await assert.rejects(judgeLockIntegrity(base, "HEAD", serves), (error: unknown) => refusal("DEPS_LOCK_INTEGRITY")(error) && error instanceof Error && error.message.includes("deps install-local --restore"))
+    await assert.rejects(judgeLockIntegrity(base, "HEAD", serves), (error: unknown) => refusal("DEPS_LOCK_INTEGRITY")(error) && error instanceof Error && error.message.includes("starci npm install-local --restore"))
     await judgeLockIntegrity(base, "HEAD~1", serves)
     commit(lock({ "node_modules/@starci/hfs": { version: "6.2.2", resolved: LOCAL, integrity: "sha512-npm" } }))
     await assert.rejects(judgeLocalRegistry(base, "HEAD"), refusal("DEPS_LOCAL_REGISTRY_COMMITTED"))

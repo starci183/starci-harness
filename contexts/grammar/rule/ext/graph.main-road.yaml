@@ -1,0 +1,3 @@
+ask: Which road of a flow runs straight?
+answer: The main one, from the start to an end in one column, a decision's main answer straight on. Side roads stand in columns to its right, and parallel
+  branches split evenly round their fork.

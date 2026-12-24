@@ -1,0 +1,3 @@
+ask: What marks a card that is being carried across a Board?
+answer: "`carriedId` hides the live card in its place and keeps its room, while a `BoardCardGhost` draws it again, lifted, outside any column.
+  `boardCardOf(root, id)` finds a card; no class does."

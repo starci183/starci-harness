@@ -69,7 +69,7 @@ export const CountUp = ({ value, locale, format, prefix = "", suffix = "" }: Cou
     const stepped = (amount: number): number => Math.round(amount * 10 ** digits) / 10 ** digits
     const final = `${prefix}${formatter.format(value)}${suffix}`
     return (
-        <span ref={ref} data-component="CountUp" data-tier="branch" data-contract="MOTION-1 MOTION-2 MOTION-3" className="starci-core-count-up" data-grammar-count-state={shown === null ? "done" : "counting"}>
+        <span ref={ref} data-component="CountUp" data-tier="branch" className="starci-core-count-up" data-grammar-count-state={shown === null ? "done" : "counting"}>
             {shown === null ? final : (
                 <>
                     <span aria-hidden="true">{`${prefix}${formatter.format(stepped(shown))}${suffix}`}</span>

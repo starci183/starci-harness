@@ -1,4 +1,4 @@
-// types.mts - the vocabulary of the committed app check cache (contexts/project/check-cache.md). Every family, step and spec of
+// types.mts - the vocabulary of the committed app check cache (contexts/lane/cache/what.yaml). Every family, step and spec of
 // the cache speaks these types; nothing here reads the disk or the network.
 
 /** The format of the records on disk; a cache of another version is replaced, never read. */
@@ -76,7 +76,7 @@ export interface ProgressSink {
   step(family: FamilyId, name: string, total: number): StepProgress;
 }
 
-/** How a family decides to run: the global situation (no cache, `--full`, fingerprint, release) already folded in. */
+/** How a family decides to run: the global situation (no cache, `--fresh`, fingerprint, release) already folded in. */
 export interface FamilyDecision {
   readonly mode: RunMode;
   readonly reason: string;
@@ -107,7 +107,7 @@ export interface JournalSink {
 export interface CheckSession {
   readonly root: string;
   readonly index: ContentIndex;
-  /** Whether the family may read the cache this run, and why not when it may not (no cache, `--full`, fingerprint, release). */
+  /** Whether the family may read the cache this run, and why not when it may not (no cache, `--fresh`, fingerprint, release). */
   decide(family: FamilyId): FamilyDecision;
   /** The trusted records of a folder (`lint/be`, `check/format`, `test-coverage`), unfiltered: the step compares hashes itself. */
   records(folder: string): readonly CacheRecord[];
@@ -133,7 +133,7 @@ export interface CheckSession {
   /**
    * The machine-local records of a folder: verdicts whose key holds what a checkout fetched or built rather than what its commit carries (a remote ref such as
    * `origin/dev` or the merge-base with `origin/main`, untracked build output). They live in the untracked tool cache, never in the committed cache, so two
-   * checkouts of one commit write byte-identical committed records whatever each fetched or built (check-cache.md "Machine-local records"). None when this run
+   * checkouts of one commit write byte-identical committed records whatever each fetched or built (contexts/lane/cache/machine-local.yaml). None when this run
    * writes no cache (CI, a bypass, a local package) or the family's fingerprint parts moved on since they were written.
    */
   localRecords?(folder: string): readonly CacheRecord[];

@@ -1,5 +1,5 @@
-// sops-recipients.mts - R451: every app's sealed members follow the one recipient policy (owner, 2026-11-21, model B; contexts/project/stacks.md
-// PROJECT-STACKS-5; the policy is knowledge/hfs/sops-recipients.yaml, owned by ops/vps/recipients.yaml of the harness repository). Public halves only:
+// sops-recipients.mts - R451: every app's sealed members follow the one recipient policy (model B; contexts/project/secrets/recipients.yaml;
+// the policy is knowledge/hfs/sops-recipients.yaml, its one owner). Public halves only:
 // the rule reads `.sops.yaml` and the cleartext `sops.age` recipients of each member, never a value and never a key.
 //   HFS_SOPS_RECIPIENTS            the rule sops uses for an environment's members does not name exactly the environment's set: dev holds the harness
 //                                  recipient alone; staging and production hold the key of the VPS they deploy to plus that server's backup, and never
@@ -52,10 +52,10 @@ function fixOf(policy: RecipientPolicy, expected: ExpectedRecipients, actual: re
   if (isHarnessEnvironment(policy, expected.env)) {
     const add = expected.recipients.filter((recipient) => !actual.includes(recipient)).map((recipient) => ` --add ${recipient}`).join('');
     const remove = actual.filter((recipient) => !expected.recipients.includes(recipient)).map((recipient) => ` --remove ${recipient}`).join('');
-    return `set the ${expected.env} rule to \`age: ${wanted}\` (\`starci app secret recipients --env ${expected.env}${add}${remove} --execute\`), then seal each member again with an identity that opens it (\`starci app secret migrate --env ${expected.env} <member> --execute\`)`;
+    return `set the ${expected.env} rule to \`age: ${wanted}\` (\`starci app secret recipients --env ${expected.env}${add}${remove} --execute\`), then seal each member again with the command \`starci app secret audit --env ${expected.env}\` prints for it`;
   }
   const target = expected.unresolved.length ? `the server key plus the server's backup (${expected.unresolved.join('; ')})` : `\`age: ${wanted}\``;
-  return `set the ${expected.env} rule to ${target} and reseal its members ON the server with the server key (sops rotate, a new data key, no plaintext on disk; a value a dev-side key ever opened is rotated, not only resealed; PROJECT-STACKS-5 "Moving an environment to the recipient policy"); this machine holds the public halves only`;
+  return `set the ${expected.env} rule to ${target} and reseal its members ON the server with the server key (sops rotate, a new data key, no plaintext on disk; a value a dev-side key ever opened is rotated, not only resealed; contexts/project/secrets/recipients.yaml "Moving an environment to the recipient policy"); this machine holds the public halves only`;
 }
 
 /** The environments to judge: the ones the stack declares and every one that tracks a sealed member. */
@@ -81,7 +81,7 @@ export function sopsRecipientFindings({ rules, stackDoc, members, policy, app = 
   const expectedByEnv = new Map(environments.map((env) => [env, expectedRecipients(policy, env, serverRecipientOf(stackDoc, env), app)]));
   for (const env of environments) {
     const expected = expectedByEnv.get(env) as ExpectedRecipients;
-    if (expected.unresolved.length) findings.push(judged(found(SOPS_RECIPIENT_UNDECLARED, STACK_FILE, `${env} cannot be sealed to its recipient set (${expected.tokens.join(' + ')}): ${expected.unresolved.join('; ')} (R451, PROJECT-STACKS-5)`, { env }), expected.server));
+    if (expected.unresolved.length) findings.push(judged(found(SOPS_RECIPIENT_UNDECLARED, STACK_FILE, `${env} cannot be sealed to its recipient set (${expected.tokens.join(' + ')}): ${expected.unresolved.join('; ')} (R451, contexts/project/secrets/recipients.yaml)`, { env }), expected.server));
     const at = firstRuleFor(rules, memberProbe(env));
     if (at < 0) {
       findings.push(judged(found(SOPS_RECIPIENTS, SOPS_FILE, `no rule of .sops.yaml reaches the members of ${env}: ${fixOf(policy, expected, [])} (R451)`, { env }), expected.server));
@@ -92,12 +92,12 @@ export function sopsRecipientFindings({ rules, stackDoc, members, policy, app = 
     const missing = expected.recipients.filter((recipient) => !actual.includes(recipient));
     if (off.length === 0 && missing.length === 0) continue;
     const what = [...missing.map((recipient) => `it lacks ${short(recipient)} (${recipientKind(policy, recipient).kind})`), ...off].join('; ');
-    findings.push(judged(found(SOPS_RECIPIENTS, SOPS_FILE, `the rule sops uses for ${env} (creation_rules[${String(at)}]) names ${actual.map(short).join(', ') || 'no recipient'}: ${what}. Fix: ${fixOf(policy, expected, actual)} (R451, PROJECT-STACKS-5)`, { env }), expected.server));
+    findings.push(judged(found(SOPS_RECIPIENTS, SOPS_FILE, `the rule sops uses for ${env} (creation_rules[${String(at)}]) names ${actual.map(short).join(', ') || 'no recipient'}: ${what}. Fix: ${fixOf(policy, expected, actual)} (R451, contexts/project/secrets/recipients.yaml)`, { env }), expected.server));
   }
   const catchAll = firstRuleFor(rules, memberProbe(UNDECLARED_PROBE_ENV));
   if (catchAll >= 0) {
     const names = ruleRecipients(rules[catchAll] as CreationRule);
-    findings.push(judged(found(SOPS_CATCH_ALL, SOPS_FILE, `creation_rules[${String(catchAll)}] reaches the members of any environment without a rule of its own (sealed to ${names.map(short).join(', ') || 'no recipient'}), so a new environment would be sealed to it: remove it and keep one rule per environment, dev to the harness recipient and every deployed environment to its server key plus the server's backup (R451, PROJECT-STACKS-5)`), null));
+    findings.push(judged(found(SOPS_CATCH_ALL, SOPS_FILE, `creation_rules[${String(catchAll)}] reaches the members of any environment without a rule of its own (sealed to ${names.map(short).join(', ') || 'no recipient'}), so a new environment would be sealed to it: remove it and keep one rule per environment, dev to the harness recipient and every deployed environment to its server key plus the server's backup (R451, contexts/project/secrets/recipients.yaml)`), null));
   }
   for (const member of members) {
     const env = MEMBER.exec(member.file)?.[1];

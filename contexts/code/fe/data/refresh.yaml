@@ -1,0 +1,12 @@
+ask: How does a screen refresh a status that changes on the server?
+answer: By exactly one door for each resource, never both, an interval or a push. In doubt the interval, which needs no connection that stays open.
+rows:
+  - when: "a person did something, or is in a conversation, and waits before the screen for what comes of it (a message in an open conversation, a run or an upload under way, a payment being confirmed)"
+    then: "a push: `code/fe/realtime/door`, `code/fe/realtime/push-to-cache`"
+  - when: "the data only must not stay old, something new may arrive, nobody waits for it, and one interval late harms nobody (a list that is only open, a count, a dashboard)"
+    then: "an SWR `refreshInterval`; for data that settles, the function form, which returns `0` once it has"
+  - { when: the function form must restart for newer data, then: "the app's `SWRConfig` lists `pollingRestart` of `@starci/next-data` (`viewerSwrConfig` adds it)" }
+  - { when: an app wants a middleware of its own, then: never }
+why: SWR alone never schedules a chain again once it answered `0`.
+held: ["no-hand-rolled-polling: R65", "review: an app's own SWR middleware (R244)", "review: which door, in a change that touches the read"]
+see: [code/fe/realtime/door, code/fe/realtime/push-to-cache]

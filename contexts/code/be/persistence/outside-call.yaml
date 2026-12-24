@@ -1,0 +1,8 @@
+ask: May a transaction call something outside the database?
+answer: "No: nothing from `integrations/**`, no `HttpClient`, no publisher."
+rows:
+  - { when: the answer is needed now, then: "commit first, then call with what the transaction returned" }
+  - { when: it can happen later, then: enqueue the call in the transaction }
+  - { when: it must see only committed data, then: "`AfterCommit.run(manager, task)` of `platform/database`" }
+why: Held across such a call, a transaction commits a half or rolls back a success it cannot undo.
+held: [ "no-external-call-in-transaction: R82" ]

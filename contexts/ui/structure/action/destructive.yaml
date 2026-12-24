@@ -1,0 +1,5 @@
+ask: How does a destructive act stand?
+answer: >-
+  In danger, at the entry and at the confirm. The entry is a `variant="danger"` button or the danger entry of a menu; which of the two, `menu.choose.placement` says. The confirm is an
+  `AlertDialog` with no primary, and focus starts on its `border` cancel. A button with a destructive verb and a `border` look is a defect.
+held: [starci-grammar/destructive-menu-entry-needs-danger-tone, review]

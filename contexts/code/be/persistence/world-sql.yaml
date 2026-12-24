@@ -1,0 +1,6 @@
+ask: When may the test world hold SQL text?
+answer: "Only for what neither an entity nor a listed function can say: a probe of a privilege or of row-level security, a look into the catalog, cron
+  or triggers, a table of a pgmq queue, a probe of a lock or a failure. It is `sql`-tagged with numbered parameters. Everything else goes as in the
+  product, and seeded rows come from builders. A database function made for a test never enters the main database."
+held: [ "no-raw-sql: R334", "sql-returning: R181" ]
+see: [ code/be/test/assert, code/be/persistence/world-returning ]

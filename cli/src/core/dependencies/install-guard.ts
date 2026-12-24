@@ -3,7 +3,7 @@ import { basename, isAbsolute, join, relative, resolve } from "node:path"
 import { captureGitSync } from "../../shared/git.js"
 
 /**
- * The install guard (contexts/harness/host.md "Dependencies through a link"): a package manager command that writes a `node_modules`
+ * The install guard (contexts/machine/computer/linked-install.yaml): a package manager command that writes a `node_modules`
  * never runs through a link. npm, pnpm and yarn rewrite the folder they install into, and through a junction or a symlink that folder is
  * another checkout's install or the harness install cache: an `npm ci` there empties the install every other checkout linked to it. The
  * guard reads a whole shell command line, every command of it (chained with `&&`, `||`, `;` or `|`, sent to the background with `&` or

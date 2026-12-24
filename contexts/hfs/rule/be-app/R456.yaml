@@ -1,0 +1,8 @@
+ask: What does BE_KIND_TRANSPORT require?
+answer: A feature's `transport/<protocol>/` folder holds a protocol its kind accepts, as the transport slots of the manifest declare (api graphql, http and message; realtime sse, websocket and graphql; webhooks http; jobs queue; reactors and saga message).
+data:
+  code: "BE_KIND_TRANSPORT"
+  failureCodes: ["BE_KIND_TRANSPORT"]
+  enforcers:
+    - {kind: hfs, id: kind-transport, at: scripts/hfs/rules/kinds.mjs}
+  covers: repo/be-kind-transport

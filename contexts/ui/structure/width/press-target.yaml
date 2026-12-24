@@ -1,0 +1,5 @@
+ask: How large is the area a finger or a pointer can press?
+answer: 'At least `target.coarse` on touch or a narrow viewport and `target.fine` with a mouse, for every target: chips, options, segments, calendar days, the glyphs
+  inside a field. It may be larger than the drawn box.'
+held: [ui/judge/accessibility/targets]
+see: [grammar/token/target]

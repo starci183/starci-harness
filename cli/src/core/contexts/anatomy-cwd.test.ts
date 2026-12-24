@@ -3,24 +3,24 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
-import { BEGIN_MARKER, END_MARKER } from "./anatomy-render.js"
 import { contextsAnatomyVerb, harnessRootOf, regenerateContexts } from "./anatomy.js"
 import type { VerbContext } from "../../shared/verb.js"
+import { putHfs } from "../../shared/hfs-fixture.js"
 
 const put = (root: string, path: string, content: string): void => {
     mkdirSync(dirname(join(root, path)), { recursive: true })
     writeFileSync(join(root, path), content)
 }
 
-/** A minimal harness checkout: the slot catalog, the rule catalog, the ops marker and an anatomy.md holding a stale generated block. */
+/** A minimal harness checkout: the slot catalog, the rule catalog, the marks of a checkout and a stale index page. */
 const harness = (): string => {
     const root = mkdtempSync(join(tmpdir(), "anatomy-cwd-"))
-    put(root, "ops/checks.yaml", "checks: []\n")
-    put(root, "contexts/hfs/slots.yaml", "slots: []\n")
-    put(root, "contexts/hfs/rules.yaml", "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n")
-    mkdirSync(join(root, "contexts/code/be"), { recursive: true })
-    mkdirSync(join(root, "contexts/code/fe"), { recursive: true })
-    put(root, "contexts/project/anatomy.md", `# Anatomy\n\n${BEGIN_MARKER}\nstale\n${END_MARKER}\n`)
+    put(root, "cli/package.json", "{}")
+    put(root, "hfs.json", '{ "kind": "runtime" }')
+    putHfs(root, { rules: "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n" })
+    put(root, "contexts/ui/about.yaml", "holds: what a screen holds\n")
+    put(root, "contexts/ui/order.yaml", "ask: What stands first?\nanswer: The title.\n")
+    put(root, "contexts/index/part/gone.md", "a page of a domain that is gone\n")
     return root
 }
 
@@ -31,10 +31,8 @@ void test("contexts anatomy --execute writes into the harness of --cwd, never in
     try {
         const result = await contextsAnatomyVerb.run(contextAt(root), { execute: true } as never)
         assert.equal(result.exitCode ?? 0, 0)
-        const anatomy = readFileSync(join(root, "contexts/project/anatomy.md"), "utf8")
-        assert.ok(!anatomy.includes("stale"), "the stale block of the --cwd tree was regenerated")
-        assert.ok(existsSync(join(root, "contexts/project/index.md")), "the contexts index was written into --cwd")
-        assert.ok(readFileSync(join(root, "contexts/project/index.md"), "utf8").includes("anatomy.md"))
+        assert.match(readFileSync(join(root, "contexts/index/part/ui.md"), "utf8"), /- What stands first\? `contexts\/ui\/order\.yaml`/)
+        assert.ok(!existsSync(join(root, "contexts/index/part/gone.md")), "a page the generator does not write any more is deleted")
         assert.ok(!(result as { message: string }).message.includes("starci-harness"), "no path of another checkout")
     } finally {
         rmSync(root, { recursive: true, force: true })
@@ -46,11 +44,28 @@ void test("harnessRootOf finds the harness above a sub folder and regenerateCont
     try {
         mkdirSync(join(root, "contexts", "project", "deeper"), { recursive: true })
         assert.equal(harnessRootOf(join(root, "contexts", "project", "deeper")), root)
-        assert.deepEqual(regenerateContexts(join(root, "contexts")).sort((left, right) => left.localeCompare(right)), ["contexts/project/anatomy-be.md", "contexts/project/anatomy-fe.md", "contexts/project/anatomy.md", "contexts/project/index.md"])
+        assert.deepEqual(regenerateContexts(join(root, "contexts")).sort((left, right) => left.localeCompare(right)), ["contexts/index/main.md", "contexts/index/part/gone.md", "contexts/index/part/hfs.md", "contexts/index/part/ui.md"])
         assert.deepEqual(regenerateContexts(join(root, "contexts")), [], "a second run changes nothing")
-        // Stale again: only the index drifts (a new page changes its listing), and only it is reported.
-        put(root, "contexts/harness/extra.md", "# Extra\n\nA new page.\n")
-        assert.deepEqual(regenerateContexts(join(root, "contexts")), ["contexts/project/index.md"])
+        // Stale again: only the page that drifted is reported.
+        put(root, "contexts/index/part/ui.md", "stale\n")
+        assert.deepEqual(regenerateContexts(join(root, "contexts")), ["contexts/index/part/ui.md"])
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
+})
+
+void test("contexts anatomy without --execute is red while a generated page is stale or missing, and --only judges one folder without them", async () => {
+    const root = harness()
+    try {
+        const check = (only?: string): ReturnType<typeof contextsAnatomyVerb.run> => contextsAnatomyVerb.run(contextAt(root), { only } as never)
+        const drifted = await check()
+        assert.equal(drifted.exitCode, 1)
+        assert.match(drifted.message, /index[\\/]main\.md differs/)
+        assert.match(drifted.message, /gone\.md differs/)
+        assert.equal((await check("contexts/ui/")).exitCode, 0)
+        put(root, "contexts/ui/state/wait.yaml", "ask: What waits?\n")
+        assert.match((await check("ui/state")).message, /ui\/state\/wait\.yaml answers nothing/)
+        assert.equal((await check("code")).exitCode, 0)
     } finally {
         rmSync(root, { recursive: true, force: true })
     }

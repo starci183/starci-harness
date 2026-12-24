@@ -1,0 +1,11 @@
+ask: Where is the connection to a database declared?
+answer: In `platform/database`, once for each database `hfs.json` names; no other file declares one or calls the injectors of the framework.
+rows:
+  - { when: its name, then: the union `DatabaseName` in `database.type.ts` }
+  - { when: its settings, then: "`parseDatabaseConfig(env, name)` in `database.config.ts`, from its `<NAME>_DB_*` keys only" }
+  - { when: its injector, then: '`InjectEntityManagerOf("<name>")` in `database.decorators.ts`' }
+  - when: it is opened
+    then: 'at the root of the app: `DatabaseModule.register({ connections: [{ ...parseDatabaseConfig(env, "<name>"), entities: <NAME>_ENTITIES }] })`'
+why: A second pool on one database, or an injector named after a feature, splits transactions and hides which database a service asks.
+held: [ "one-connection-per-database: R84", "connection-map: R84" ]
+see: [ code/be/database/names, code/be/persistence/registry ]

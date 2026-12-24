@@ -1,0 +1,8 @@
+ask: What does HFS_MONO_FE_WORKSPACE require?
+answer: Every front-end app and package is a private npm workspace with its declared name and exactly the standard scripts.
+data:
+  code: "HFS_MONO_FE_WORKSPACE"
+  failureCodes: ["HFS_MONO_FE_WORKSPACE"]
+  enforcers:
+    - {kind: hfs, id: monorepo, at: scripts/hfs/rules/monorepo.mjs}
+  covers: repo/hfs-mono-fe-workspace

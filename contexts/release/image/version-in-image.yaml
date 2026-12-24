@@ -1,0 +1,10 @@
+ask: "From where does an app know its own version when it shows it?"
+answer: >-
+  From a variable of its own that the deploy sets, `<APP>_VERSION`, such as `NIVO_VERSION`; never from the root `package.json` in the image: the release
+  number is no part of the key, so a reused image holds the old one. The harness sets no such variable, and an app without one declares it first.
+do:
+  - "The chart declares it in the environment of every process that shows or reports the version, never in a value file: the image tag of the release (`image.tag`, or the chart's `appVersion` when that is empty), without its `v` and without a digest."
+  - "The capability that shows it reads it as an optional key in its `<c>.config.ts` (`code/be/config/capability`). Only where nothing is deployed, as on a dev stack, does the root `package.json` answer instead."
+held: [review]
+paths: ["<app>/charts/**"]
+see: [release/image/reuse]

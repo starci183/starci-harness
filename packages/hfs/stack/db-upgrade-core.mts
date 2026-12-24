@@ -1,4 +1,4 @@
-// db-upgrade-core.mts - the Postgres major upgrade both kinds of environment run (`starci app stack db-upgrade`, PROJECT-STACKS-19): a dump and restore
+// db-upgrade-core.mts - the Postgres major upgrade both kinds of environment run (`starci app stack db-upgrade`, contexts/project/data/postgres-major.yaml): a dump and restore
 // from an old volume into a new one, in throwaway containers with no network, the old volume mounted read-only and measured before and after.
 //   work copy   the old volume is copied (cp -a, read-only source) into a throwaway work volume: the old-major server starts on the copy, never on the
 //               old volume, so the old bytes cannot change (the old volume's files, bytes, content and metadata digests are equal before and after)
@@ -25,7 +25,7 @@ import { helper, measureVolume, volumeEmpty, volumeExists } from './volume.mjs';
 import type { VolumeMeasure } from './volume.mjs';
 
 /**
- * The Docker Official postgres images of the majors before the managed db image's (contexts/stack/pins.yaml `postgres-16`, `postgres-16-alpine`): the
+ * The Docker Official postgres images of the majors before the managed db image's (contexts/package/stack/pins.yaml `postgres-16`, `postgres-16-alpine`): the
  * old-major server of an upgrade when the image the database last ran is gone or is already the new major. A data directory owned by uid 70 was made by an
  * alpine image, one owned by uid 999 by a Debian one; the same family reads it.
  */

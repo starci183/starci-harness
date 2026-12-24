@@ -55,8 +55,8 @@ type GrammarParameters = {
 
 /**
  * The vendor components the DNA gate compares a wrapper with (`value: { vendor: { component, props, metric } }` in
- * contexts/grammars/contract.yaml): HeroUI's own Button and soft Chip at every step, rendered inside the root so they resolve the
- * same tokens, hidden and inert. `starci dna check` finds them by `data-dna-vendor` and `data-dna-props` and never measures them.
+ * a law of contexts/grammar/law/): HeroUI's own Button and soft Chip at every step, rendered inside the root so they resolve the
+ * same tokens, hidden and inert. `starci check dna` finds them by `data-dna-vendor` and `data-dna-props` and never measures them.
  */
 const VENDOR_STEPS = ['sm', 'md', 'lg'] as const;
 const VendorReferences = () => (

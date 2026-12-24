@@ -1,0 +1,15 @@
+ask: What is a job that the platform starts and removes?
+answer: >-
+  A command of the ops cli, never a new app, `bin` or worker entry point: a Kubernetes `Job` or `CronJob`, a Swarm job service, or a child process a
+  worker starts for one unit of work. Call it a job, never "a pod that runs once".
+rows:
+  - { when: entry, then: "`command: [node, be/dist/apps/cli/src/main.js]`, `args: [<group>, <command>, ...]`; the same line runs on a developer's machine" }
+  - { when: inputs, then: "options with an env fallback (`--build-id` / `BUILD_ID`); no mounted file the chart does not declare" }
+  - { when: result, then: "exit `0`, or a documented non-zero code per failure class; progress on stdout, errors on stderr; no queue, no callback" }
+  - { when: untrusted input, then: "only the modules and env it needs: no database, queue or long-lived credential; inputs and outputs are short-lived signed URLs" }
+  - { when: "several modes (in-process for dev, Job, Swarm)", then: "one command; a mode is a launcher adapter behind one port" }
+  - { when: owner, then: "a durable queue job of the core that names the platform job from its own id, so a redelivery joins it" }
+  - { when: periodic, then: "a `CronJob` running a command (`queues prune`), not a timer inside the api" }
+  - { when: image, then: "the cli image; a command needing a toolchain uses the same `dist` plus it, non-root, pinned by digest" }
+why: One entry gives one place to find, run by hand and audit; a process with no port and no credential has nothing to steal.
+held: [review, R148, R150]

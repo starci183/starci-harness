@@ -1,0 +1,9 @@
+ask: What must the message catalogs hold?
+answer: >-
+  `modules/i18n/messages/<locale>.json` with one top-level namespace per feature: a catalog for every locale `defineI18n`
+  declares and no other, the same keys in each, every key the source reads present and every unread key deleted.
+rows:
+  - { when: a key is built at run time or read through a handed-in translator, then: "declared with its reason in `fe/i18n-dynamic-keys.yaml`" }
+  - { when: "a declared locale has no catalog, or a catalog has no declared locale", then: "`FE_I18N_LOCALE_MISSING`: informs in `--env local`, blocks in `--env prod`" }
+why: A missing key shows in production as raw key text, and an unread key is copy nobody maintains.
+held: ["`i18n-catalog` and `i18n-locale-catalog`: R60", "`i18n-keys`: R106", "`unused-symbol`: R280"]

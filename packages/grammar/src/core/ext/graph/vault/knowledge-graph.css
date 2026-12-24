@@ -143,6 +143,7 @@
         border: 0 !important;
         background: transparent !important;
     }
+    /* @grammar-owner: KnowledgeGraph */
     .starci-knowledge-graph-node {
         border: var(--grammar-hairline) solid var(--_knowledge-graph-edge) !important;
         border-radius: var(--grammar-radius-surface) !important;

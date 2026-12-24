@@ -1,0 +1,2 @@
+ask: "What if a gate starts while the same lane's gate still runs?"
+answer: "The older one is cancelled with its process tree and its lock, and says `superseded by <sha>`: only the newest tree is judged."

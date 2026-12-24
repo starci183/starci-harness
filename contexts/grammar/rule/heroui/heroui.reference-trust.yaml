@@ -1,0 +1,5 @@
+ask: When is the measured reference of HeroUI not to be trusted?
+rows:
+  - { when: "its version is not the pin", then: "it is rebuilt before anything reads it" }
+  - { when: "a part is measured with no paint", then: "the generator is at fault; no finding on a component everybody uses is a warning, not a pass" }
+held: [DNA-COMMON-VENDOR-PARITY]

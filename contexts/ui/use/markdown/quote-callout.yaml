@@ -1,0 +1,9 @@
+ask: What becomes of a quote opening with `[!warning] Title` in core `Markdown`?
+answer: The static callout (`Alert kind="callout"`) in the kind's tone, titled with the kind when no title is written; the raw marker never reaches a reader (a note
+  being edited shows it only while it holds focus).
+rows:
+- {when: 'tip, hint, success', then: success tone}
+- {when: 'warning, caution, question', then: warning tone}
+- {when: 'danger, error', then: danger tone}
+- {when: 'quote, example', then: neutral; anything else is a note}
+held: [types]

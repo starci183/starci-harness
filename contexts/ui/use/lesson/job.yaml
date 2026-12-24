@@ -1,0 +1,13 @@
+ask: What are the lesson parts for?
+answer: 'Teaching on one page: the code a lesson is about, a question answered until right, terms explained beside the prose, and moving through a long part.'
+held: [stories Content/Lesson page parts (0.55.1)]
+see:
+- ui/pick/read/lesson.choose.code
+- ui/pick/read/lesson.choose.question
+- ui/pick/read/lesson.choose.terms
+- ui/pick/read/lesson.choose.outline
+- ui/structure/width/overflow
+- ui/state/disclosure
+- ui/state/loading-and-failed
+- ui/judge/focus/visible
+- ui/judge/accessibility/icon-name

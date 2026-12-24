@@ -1,0 +1,7 @@
+ask: Which files does the author list, in order of preference?
+answer: The first the browser can play is loaded.
+rows:
+- {row: clip, when: a short recording, then: '`video/webm` then `video/mp4`, the lighter first'}
+- {row: long, when: long or adapting to the connection, then: 'an HLS playlist, then an MP4 as last resort'}
+- {row: dash, when: the media exists only as MPEG-DASH, then: 'that source, then a file when one exists'}
+held: [review]

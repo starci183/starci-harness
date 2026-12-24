@@ -1,0 +1,21 @@
+ask: What does the door of a webhook do?
+answer: Its first statement verifies the delivery; then it makes exactly one call of a domain intake with the raw body and the proof headers. No
+  branch, loop, `try`, parse or bus. It is one `@Controller` with one `@Post`, and at most one `@Get` for a challenge, which answers only what its
+  verifier returns; each carries `SignedWebhook` and the strict rate limit.
+data: |
+  /** Answers 200 with the provider's acknowledgement; a repeated delivery gets the same answer without being applied. */
+  @Post()
+  @HttpCode(HttpStatus.OK)
+  @Public({ reason: PublicReason.SignedWebhook })
+  @RateLimit(RateTier.Strict)
+  async receive(
+      @Req() request: RawBodyRequest<Request>,
+      @Headers("authorization") authorization: string | undefined,
+  ): Promise<typeof PROVIDER_ACK> {
+      this.settlement.verifyDelivery(authorization)
+      await this.settlement.acceptDelivery({ authorization, rawBody: request.rawBody })
+      return PROVIDER_ACK
+  }
+why: The signature is the sign-in of a public door; as the first statement no path passes it by.
+held: [ "webhook-shape: R182", "webhook-verify-first: R183", "feature-thin: R203", "auth-door-strict-rate-tier: R42" ]
+see: [ code/be/webhooks/verifier, code/be/webhooks/door-answer ]

@@ -1,12 +1,13 @@
 import { existsSync, lstatSync, readdirSync, readlinkSync, realpathSync, rmdirSync, statSync, unlinkSync } from "node:fs"
+import type { Dirent } from "node:fs"
 import { basename, isAbsolute, join, relative, resolve } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { captureGit, samePath } from "../../shared/git.js"
-import { releaseRemoveLock, takeRemoveLock } from "./remove-lock.js"
+import { releaseRemoveLock, removeLockOf, takeRemoveLock } from "./remove-lock.js"
 import { missedTurn, worktreeGit } from "./worktree-turn.js"
 
 /**
- * Safe worktree removal (`starci lane remove`, contexts/authority/README.md "Worktrees"). Git, robocopy and `rmdir /S` follow the
+ * Safe worktree removal (`starci lane remove`, contexts/lane/worktree/remove.yaml). Git, robocopy and `rmdir /S` follow the
  * directory junctions npm makes for workspace links and the install cache, so a recursive removal of a worktree that still holds
  * one empties the folder the junction names (2026-11-20: another lane's node_modules and 2533 tracked files). This module is the one
  * way to remove a lane worktree: it finds every link without entering one, unlinks each link itself, checks that no link remains and
@@ -163,6 +164,66 @@ export const deleteTree = (root: string): number => {
     return count + 1
 }
 
+/** What one worktree borrows from another: a link of an install or a build, and what it names. */
+export interface BorrowedLink {
+    readonly worktree: string
+    /** The link, relative to its worktree, slash-separated. */
+    readonly relative: string
+    readonly target: string
+}
+
+/** The entries of a package a lane links to another worktree's instead of making its own. */
+const BORROWED = new Set(["node_modules", "dist"])
+
+const entriesOf = (folder: string): Dirent[] => {
+    try {
+        return readdirSync(folder, { withFileTypes: true })
+    } catch {
+        return []
+    }
+}
+
+/**
+ * The linked `node_modules` and `dist` of the root and of each package folder of a worktree. Packages lie one or two folders deep (`cli`, `packages/x`), or
+ * three below an `apps` or `packages` of a side (`fe/apps/web`); nothing deeper is read, and no link is entered.
+ */
+const borrowedIn = (worktree: string): string[] => {
+    const read = (folder: string, depth: number): string[] => {
+        const entries = entriesOf(folder)
+        const links = entries.filter((entry) => BORROWED.has(entry.name) && entry.isSymbolicLink()).map((entry) => join(folder, entry.name))
+        if (depth > 2 || (depth === 2 && !["apps", "packages"].includes(basename(folder)))) return links
+        const inside = entries.filter((entry) => entry.isDirectory() && !entry.name.startsWith(".") && !BORROWED.has(entry.name))
+        return [...links, ...inside.flatMap((entry) => read(join(folder, entry.name), depth + 1))]
+    }
+    return read(worktree, 0)
+}
+
+/**
+ * The live links of the other worktrees of the repository that lead into `worktree`, directly or through another link: its removal would leave each of them
+ * dead, and their lane without an install. A dead link loses nothing, and a worktree that is being removed itself needs nothing any more.
+ */
+export const borrowersOf = (worktree: string, entries: readonly WorktreeEntry[]): BorrowedLink[] => {
+    const own = existsSync(worktree) ? realOf(worktree) : worktree
+    return entries
+        .filter((entry) => !samePath(entry.path, worktree) && removeLockOf(entry.path) === undefined)
+        .flatMap((entry) => borrowedIn(entry.path).flatMap((path) => {
+            if (!existsSync(path)) return []
+            const target = resolve(join(path, ".."), readlinkSync(path))
+            return within(worktree, target) || within(own, realOf(path)) ? [{ worktree: entry.path, relative: slashed(relative(entry.path, path)), target }] : []
+        }))
+}
+
+/** The code of a removal refused because another worktree still uses this one. */
+export const WORKTREE_BORROWED = "WORKTREE_BORROWED"
+
+const refuseBorrowed = (worktree: string, entries: readonly WorktreeEntry[]): void => {
+    const borrowers = borrowersOf(worktree, entries)
+    if (borrowers.length === 0) return
+    const lanes = [...new Set(borrowers.map((link) => link.worktree))]
+    const named = lanes.map((lane) => `${lane} (${borrowers.filter((link) => link.worktree === lane).map((link) => link.relative).join(", ")})`)
+    throw new Refusal(WORKTREE_BORROWED, `${String(lanes.length)} other worktree(s) link into ${worktree}: ${named.join("; ")}. Install there first (unlink the link itself, then npm ci), or remove them first`)
+}
+
 /** The plan of a removal, read from the tree and changing nothing. */
 export interface RemovePlan {
     readonly worktree: string
@@ -172,11 +233,15 @@ export interface RemovePlan {
     readonly links: readonly FoundLink[]
 }
 
-/** Judges a removal: the worktree resolved, its tracked changes, every link in it. Refused when a tracked change stands and `discard` is not given. */
+/**
+ * Judges a removal: the worktree resolved, its tracked changes, every link in it. Refused when a tracked change stands and `discard` is not given, and when
+ * another worktree links into it, whatever is given.
+ */
 export const planRemoval = async (given: string, caller: string, discard: boolean): Promise<RemovePlan> => {
     const { entry, main } = await resolveWorktree(given, caller)
     const dirty = await trackedChanges(entry.path)
     if (dirty.length > 0 && !discard) throw new Refusal("WORKTREE_DIRTY", `${entry.path} has ${String(dirty.length)} tracked change(s) that removal would discard; commit them, or pass --discard to throw them away:\n${dirty.slice(0, 10).join("\n")}`)
+    refuseBorrowed(entry.path, await listWorktrees(main.path))
     return { worktree: entry.path, main: main.path, branch: entry.branch, dirty, links: findLinks(entry.path) }
 }
 
@@ -196,6 +261,8 @@ export interface Removed {
 export const removeWorktree = async (plan: RemovePlan, lane: string, say: (line: string) => void): Promise<Removed> => {
     const lock = takeRemoveLock(plan.worktree, lane)
     try {
+        // Read again under the lock: a lane may have linked into the worktree since the plan.
+        refuseBorrowed(plan.worktree, await listWorktrees(plan.main))
         // The links are listed again under the lock: an install that ran before it may have made more since the plan.
         const links = findLinks(plan.worktree)
         say(`unlinking ${String(links.length)} link(s), links only`)

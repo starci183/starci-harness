@@ -1,4 +1,4 @@
-// The pin data hfs ships (runtime/knowledge/hfs/canon-pins.yaml) is what `app sync` renders into an app's package.json files: gallery/package.json's
+// The pin data hfs ships (runtime/knowledge/hfs/canon-pins.yaml) is what the managed templates render into an app's package.json files: gallery/package.json's
 // @starci/gallery, the Grammar, the canons. A publish copy of hfs carries the batch's versions in it by the rule of its manifest pins, so hfs
 // 6.17.9-dev.1 renders the gallery 0.1.21-dev.1 published beside it instead of the committed 0.1.20. The committed file is never written.
 import assert from "node:assert/strict"
@@ -10,8 +10,8 @@ import test from "node:test"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { gunzipSync, gzipSync } from "node:zlib"
 import type { WorkspacePackage } from "../../shared/workspace.js"
-import { devClosure, devDataEdit, devNodes } from "./publish-dev.js"
-import { pinRows } from "./publish-local.js"
+import { devClosure, devDataEdit, devNodes } from "../../command/npm/publish-dev.js"
+import { pinRows } from "../../command/npm/publish-local.js"
 import { dataPins, pinDataEdit, pinDataRows, pinnedData } from "./publish-pins.js"
 import { withManifest } from "./tarball.js"
 
@@ -97,7 +97,7 @@ void test("the hfs copy of a batch of hfs, gallery and Grammar renders gallery/p
         writeFileSync(join(runtime, "knowledge", "hfs", "canon-pins.yaml"), shipped)
         const hfsRoot = dirname(createRequire(import.meta.url).resolve("@starci/hfs/package.json"))
         const pinsModule = (await import(pathToFileURL(join(hfsRoot, "runtime", "scripts", "hfs", "canon-pins.mjs")).href)) as HfsRuntime
-        const syncModule = (await import(pathToFileURL(join(hfsRoot, "sync", "index.mjs")).href)) as HfsSync
+        const syncModule = (await import(pathToFileURL(join(hfsRoot, "managed", "index.mjs")).href)) as HfsSync
         const template = readFileSync(join(hfsRoot, "templates", "app", "gallery", "gallery", "package.json"), "utf8")
         const rendered = syncModule.render(template, { project: "app", galleryPort: "3550", galleryVite: "6.3.5", galleryPackage: pinsModule.bundledPins(runtime)["@starci/gallery"]?.version ?? "" })
         const manifest = JSON.parse(rendered) as { devDependencies: Record<string, string> }
@@ -124,10 +124,10 @@ const nextPatch = (version: string | undefined): string => {
 const pkgAt = (root: string, dir: string, manifest: { readonly name: string; readonly version: string }): WorkspacePackage => {
     mkdirSync(join(root, dir), { recursive: true })
     writeFileSync(join(root, dir, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`)
-    return { dir: join(root, dir), relativeDir: dir, name: manifest.name, version: manifest.version, private: false, scripts: {}, requires: {}, peers: {}, fileDependencies: [], dependsOn: [], entries: [], hasTsconfig: false, hasEslintConfig: false, workspaceRoot: false }
+    return { dir: join(root, dir), relativeDir: dir, name: manifest.name, version: manifest.version, private: false, scripts: {}, requires: {}, peers: {}, fileDependencies: [], builtFrom: [], dependsOn: [], entries: [], hasTsconfig: false, hasEslintConfig: false, workspaceRoot: false }
 }
 
-void test("a gallery change republishes hfs on the dev line, and deps publish-local reports the pin data rows its hfs copy moves", async () => {
+void test("a gallery change republishes hfs on the dev line, and starci npm publish-local reports the pin data rows its hfs copy moves", async () => {
     const root = mkdtempSync(join(tmpdir(), "starci-pin-data-tree-"))
     try {
         const hfs = pkgAt(root, "packages/hfs", { name: "@starci/hfs", version: "6.17.8" })

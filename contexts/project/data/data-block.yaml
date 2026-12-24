@@ -1,0 +1,6 @@
+ask: How is the data block of application-stacks.yaml declared?
+data:
+  stores: "{id, kind, level, component, adapter: {module, command}}"
+  derived: "{component, from?, rebuild}"
+  sets: "{id, purpose, stores, environments, to: [{driver, repository}]}; standard: commit, force; backup: everyMinutes, maxAgeMinutes"
+held: ['R427: DATA_SET_INVALID', 'R426: DATA_STORE_INVALID']

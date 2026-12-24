@@ -16,7 +16,7 @@ void test("cache-verify.yml triggers on lint-rule version bumps on dev and main"
     assert.match(workflow, /packages\/eslint-\*\/package\.json/u)
     assert.match(workflow, /packages\/stylelint-\*\/package\.json/u)
     assert.match(workflow, /packages\/hfs\/runtime\/knowledge\/hfs\/canon-pins\.yaml/u)
-    assert.match(workflow, /contexts\/stack\/pins\.yaml/u)
+    assert.match(workflow, /contexts\/package\/stack\/pins\.yaml/u)
 })
 
 void test("markers.ts preserves the non-zero --max-warnings warning-budget check while allowing --max-warnings=0", () => {

@@ -1,0 +1,7 @@
+ask: What holds for the commands that still lie in cli/src/core?
+answer: "They move out in one lane, by 2027-01-31. Every file there is named in the slot `never.cli-core`, every command that breaks a rule of the structure in `harness/cli/structure-exceptions`; a name that breaks
+  nothing any more is red too."
+never:
+  - a name added to a list to make a check pass; the file or command goes where it belongs
+  - "an import of `core/` from `shared/`; a command may import it"
+held: [starci check shape, cli/src/command/check/registry.test.ts]

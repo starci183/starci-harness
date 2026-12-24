@@ -1,0 +1,8 @@
+ask: What does a publish run put on npm, and in which order?
+do:
+  - "Every public package whose version npm lacks, a dependency before the one that needs it. One whose job or gate is red is held, and so is each that depends on it."
+  - "The commit that follows them for the CLI, when the pins moved (`harness/publish/cli-follow`)."
+  - "The CLI, once its packed copy was installed from npm in an empty folder and starts there."
+  - "Main goes back into dev, so that dev's `ci` and the next train run."
+answer: "A prerelease goes to the tag its version names (`1.0.0-alpha.1` to `alpha`), a plain version to `latest`. A run started again publishes only what is still missing."
+held: [cli/src/core/release/, .github/scripts/publish-gate.mts]

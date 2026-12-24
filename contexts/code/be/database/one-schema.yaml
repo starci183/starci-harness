@@ -1,0 +1,13 @@
+ask: What may one database know of another?
+answer: "Nothing but a plain id. Each owns exactly one schema and can be moved to a server of its own: a dump of its schema, a restore and a new
+  `<N>_DB_URL`."
+rows:
+  - { when: data of the other is needed, then: "ask its module through its API, or react to its event into a local copy" }
+  - { when: a migration, then: "no foreign key, view, function, trigger, insert or type that names the schema of another" }
+  - { when: back-end code, then: no table of another schema in a statement }
+  - { when: a small function such as `set_updated_at()`, then: "written once for each module, in its own schema" }
+  - when: only a database declared in `public`
+    then: writes `public.`; there the migrate role of any other has no right, and its deploy fails
+why: A foreign key or a join across schemas would turn that move into a rewrite.
+held: [ "db-cross-schema: R459", "be-cross-database-sql: R460, only in a folder that carries the name of a database", "db-public-schema: R458" ]
+see: [ code/be/persistence/context, code/be/database/shared-schemas ]

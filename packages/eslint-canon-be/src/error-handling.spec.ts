@@ -228,7 +228,7 @@ test("errors/<c>.error.ts holds one code enum, one Record<Code, ErrorKind> table
     })
 })
 
-test("a throw that escapes a catch rethrows the caught value or carries it as cause (R108, BE-ERROR-4)", () => {
+test("a throw that escapes a catch rethrows the caught value or carries it as cause (R108, contexts/code/be/error/catch.yaml)", () => {
     const DECLS = `declare class PlanError extends Error { constructor(input: { code: string; cause?: unknown }) }
 declare function a(): void
 declare function wrap(e: unknown): Error

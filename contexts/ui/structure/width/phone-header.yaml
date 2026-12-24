@@ -1,0 +1,5 @@
+ask: What happens to a header that is too wide for a phone?
+answer: The entries that do not fit move whole into the menu of `TopBar fit`, links first, then the quiet actions, the primary last; none is wrapped, scrolled or
+  cut. A site header is `TopBar fit`, or `SiteHeader` when an entry opens a panel of links, never a row built by hand.
+held: [review]
+see: [ui/pick/go/sidebar.choose.places, ui/structure/shell/bar-end]

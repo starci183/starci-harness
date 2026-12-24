@@ -1,0 +1,4 @@
+ask: May a command only read?
+answer: "No. A command changes, runs or checks something; reading you do yourself. A check says `effect: \"read\"` and `judges: true`, and something red makes it exit 1. `version` and `explain` stay, since
+  nothing else can answer for the CLI."
+held: [cli/src/command/check/registry.test.ts, "review: that `judges: true` is true"]

@@ -1,0 +1,15 @@
+ask: What does a command or a query carry?
+answer: It extends `Command<R>` or `Query<R>` of `@nestjs/cqrs` and holds only `readonly params`, a type of `platform/cqrs`. `R` is a view or a
+  contract of the domain, never a row, an entity or a DTO.
+data: |
+  /** Asks for one order of a workspace the caller belongs to. */
+  export class GetOrderQuery extends Query<OrderViewLookup> {
+      constructor(readonly params: ExecuteParams<GetOrderRequest>) {
+          super()
+      }
+  }
+rows:
+  - { when: the caller is signed in, then: "`ExecuteParams<Request>`: `{ request, principal }`" }
+  - { when: the operation is public, then: "`PublicExecuteParams<Request>`: `{ request }`" }
+why: The bus types `execute` by the result of the message, and a principal that cannot be absent removes a whole class of authorization bugs.
+held: [ "message-carries-params-only: R87", "message-typed-result: R87", "execute-params-shape: R87", readonly-boundary, "no-entity-in-contract: R37" ]

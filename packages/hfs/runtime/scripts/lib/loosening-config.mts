@@ -157,7 +157,7 @@ function walkCodecov(node: unknown, found: CodecovFound, path: string[] = []): v
   if (node === null || typeof node !== 'object') return;
   for (const [key, value] of Object.entries(node)) {
     if ((key === 'target' || key === 'threshold') && (typeof value !== 'object' || value === null)) {
-      // `target: auto` of the project status is the canon's ratchet (owner 2026-11-25): never below the base commit. Anywhere else it holds nothing.
+      // `target: auto` of the project status is the canon's ratchet: never below the base commit. Anywhere else it holds nothing.
       const auto = key === 'target' && String(value).trim() === 'auto';
       if (auto && path.at(-2) === 'project' && path.includes('status')) continue;
       const number = auto ? 0 : percentOf(value);

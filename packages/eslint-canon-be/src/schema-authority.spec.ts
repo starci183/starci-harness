@@ -1,6 +1,6 @@
 import test from "node:test"
 import { at, typedTester } from "../fixtures/typed/tester.ts"
-import { migrationDownReversible, noEntityInContract, noRuntimeSchema } from "./schema-authority.ts"
+import { noEntityInContract, noRuntimeSchema } from "./schema-authority.ts"
 
 const tester = typedTester()
 const SERVICE = at("src/modules/domain/order/order.service.ts")
@@ -37,14 +37,14 @@ const ds = mock<DataSource>({ manager: undefined })` },
             // a write outside a lifecycle hook is a handler's business, and a save on a value that is not typeorm's manager is not a row write
             { filename: SERVICE, code: `${TYPEORM}${EM}export class Svc { constructor(private readonly manager: EntityManager) {} async place(): Promise<void> { await this.manager.save({}) } }` },
             { filename: SERVICE, code: `export class Store { save(): void {} }\nexport class Boot { constructor(private readonly store: Store) {} onModuleInit(): void { this.store.save() } }` },
-            // DDL is written in migrations, whatever the case of the keywords
-            { filename: MIGRATION, code: "await queryRunner.query('CREATE TABLE plan (id uuid primary key)')" },
-            { filename: MIGRATION, code: "await queryRunner.query(`ALTER TABLE plan ADD COLUMN x int`)" },
-            { filename: MIGRATION, code: "await queryRunner.query('create index plan_x on plan (x)')" },
             // reads and prose are not DDL
             { filename: SERVICE, code: "const sql = 'SELECT 1'\nconst note = 'create a table of contents'" },
         ],
         invalid: [
+            // DDL is written in db/migrations/<connection>/*.sql, never in a file of the back end, whatever the case of the keywords
+            { filename: MIGRATION, code: "await queryRunner.query('CREATE TABLE plan (id uuid primary key)')", errors: [{ messageId: "ddl" }] },
+            { filename: MIGRATION, code: "await queryRunner.query(`ALTER TABLE plan ADD COLUMN x int`)", errors: [{ messageId: "ddl" }] },
+            { filename: MIGRATION, code: "await queryRunner.query('create index plan_x on plan (x)')", errors: [{ messageId: "ddl" }] },
             // literal false is required in every options object
             { filename: SERVICE, code: `${TYPEORM}const ds = new DataSource({ type: "postgres" })`, errors: [{ messageId: "synchronizeMissing" }] },
             { filename: SERVICE, code: `${TYPEORM}const module = TypeOrmModule.forRoot({ type: "postgres" })`, errors: [{ messageId: "synchronizeMissing" }] },
@@ -151,26 +151,6 @@ test("an ORM entity never appears in a boundary type", () => {
             { filename: ENTITY_FILE, code: 'import { IsString } from "class-validator"\nexport class Row {}', errors: [{ messageId: "entityImport" }] },
             // specs are not exempt
             { filename: at("src/features/api/checkout/transport/graphql/get-order.resolver.spec.ts"), code: `${ENTITY}class R { get(): Promise<OrderEntity> { return Promise.resolve(new OrderEntity()) } }`, errors: [{ messageId: "entity" }] },
-        ],
-    })
-})
-
-test("R74: a migration declares a down() that reverses its up()", () => {
-    tester.run("migration-down-reversible", migrationDownReversible, {
-        valid: [
-            {
-                filename: MIGRATION,
-                code: "export class CreatePlan1 { async up(queryRunner) { await queryRunner.query('CREATE TABLE plan (id int)') } async down(queryRunner) { await queryRunner.query('DROP TABLE plan') } }",
-            },
-            // not a migration: no up()
-            { filename: MIGRATION, code: "export class Helper { run() {} }" },
-            // outside the migrations folder
-            { filename: SERVICE, code: "export class Plan { async up() {} }" },
-        ],
-        invalid: [
-            { filename: MIGRATION, code: "export class CreatePlan1 { async up(q) { await q.query('CREATE TABLE plan (id int)') } }", errors: [{ messageId: "missing" }] },
-            { filename: MIGRATION, code: "export class CreatePlan1 { async up(q) { await q.query('x') } async down() {} }", errors: [{ messageId: "empty" }] },
-            { filename: MIGRATION, code: "export class CreatePlan1 { async up(q) { await q.query('x') } async down() { throw new Error('irreversible') } }", errors: [{ messageId: "throws" }] },
         ],
     })
 })

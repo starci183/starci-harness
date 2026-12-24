@@ -42,7 +42,7 @@ const scratchState = (t: { after: (fn: () => void) => void }, settings: Record<s
     return base
 }
 
-const contextAt = (cwd: string): VerbContext => ({ cwd, tree: "none", treeRoot: undefined, verbs: [], json: false, progress: () => undefined })
+const contextAt = (cwd: string): VerbContext => ({ cwd, tree: "none", treeRoot: undefined, verbs: [], json: false, progress: () => undefined, call: () => () => Promise.reject(new Error("this spec calls no command")) })
 
 const flags = { lanes: undefined, ungated: false, push: true, land: true, keep: false, into: undefined, prefix: undefined, wait: undefined, dir: undefined, profile: undefined }
 
@@ -136,7 +136,7 @@ const badFileGate = (gated: string[]): BatchGate => (group) => {
     return Promise.resolve(existsSync(join(group.worktree, "bad.txt")) ? { verdict: "red", detail: "red: BAD" } : { verdict: "green", detail: "green" })
 }
 
-const settings = { enabled: true, maxLanes: 10, maxParallelGates: 2 }
+const settings = { enabled: true, maxLanes: 10 }
 
 void test("a batch of three ready lanes, one of them bad: the two good lanes land on dev with one merge commit each and one version step, the bad one is reported and not landed", async (t) => {
     const changelog = (bullet: string): string => `# Changelog\n\n## 1.0.1\n\n- ${bullet}\n\n## 1.0.0\n\n- first\n`
@@ -146,7 +146,8 @@ void test("a batch of three ready lanes, one of them bad: the two good lanes lan
         c: { "bad.txt": "this lane fails its gate in any batch\n" },
     })
     const gated: string[] = []
-    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+    const said: string[] = []
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: (line) => { said.push(line) } }, {
         gate: badFileGate(gated),
         land,
         cleanup: () => Promise.resolve({ removed: false, line: "kept: --keep given" }),
@@ -162,8 +163,10 @@ void test("a batch of three ready lanes, one of them bad: the two good lanes lan
         const own = merges.find((sha) => gitIn(origin, "rev-parse", `${sha}^2`) === lane?.head)
         assert.ok(own !== undefined, `lane ${name} has its own merge commit, revertible with git revert -m 1`)
         assert.match(gitIn(origin, "log", "-1", "--format=%B", own), new RegExp(`Landed-lane: ${name} [0-9a-f]{40}`, "u"))
-        const status = JSON.parse(readFileSync(join(landPaths(dir).status, `${name}.json`), "utf8")) as { state: string; sha: string; laneSha: string }
+        const status = JSON.parse(readFileSync(join(landPaths(dir).status, `${name}.json`), "utf8")) as { state: string; sha: string; laneSha: string; changes: { files: { file: string }[] } }
         assert.deepEqual([status.state, status.sha, status.laneSha], ["landed", own, lane?.head])
+        assert.deepEqual(status.changes.files.map(({ file }) => file).filter((file) => file.endsWith(".txt")), [`${name}.txt`], "each lane's status lists what that lane changed, not the batch")
+        assert.ok(said.some((line) => line.startsWith(`${name}: `) && line.endsWith(`${name}.txt`)), "and the batch says it")
     }
     assert.equal(captureGitSync(["merge-base", "--is-ancestor", ordered[2]?.head ?? "", dev], origin).exitCode, 1, "the bad lane is not on dev")
     assert.equal(existsSync(join(landPaths(dir).status, "c.json")), false)
@@ -466,4 +469,18 @@ void test("--ungated never collects a lane with an uncommitted tracked change", 
     assert.deepEqual(chosen.map((lane) => lane.lane), ["a"])
     assert.deepEqual(skipped, [{ lane: "b", reason: "tracked changes are not committed" }])
     assert.deepEqual(selectLanes(await readCandidates(main, dir, "dev"), { only: ["b"], max: 10, ungated: true }).chosen, [], "not even when --lanes names it")
+})
+
+void test("a batch whose tree installs from the local registry lands with one commit on top that says [skip ci]; the lanes keep their own merge commits", async (t) => {
+    const lock = `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved: "http://127.0.0.1:4873/@starci/hfs/-/hfs-6.2.2.tgz" } } }, null, 2)}\n`
+    const { origin, main, dir, start, ordered, land } = await readyLanes(t, { a: { "a.txt": "a\n" }, b: { "package-lock.json": lock } })
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+        gate: badFileGate([]),
+        land,
+        cleanup: () => Promise.resolve({ removed: false, line: "kept: --keep given" }),
+    })
+    assert.deepEqual(data.lanes.map((lane) => `${lane.lane} ${lane.outcome}`), ["a landed", "b landed"])
+    assert.match(gitIn(origin, "log", "-1", "--format=%B", "dev"), /^batch-1: no CI\n\n\[skip ci\] package-lock\.json: /u)
+    assert.equal(gitIn(origin, "rev-parse", "dev^{tree}"), gitIn(origin, "rev-parse", "dev^^{tree}"), "it changes no file")
+    assert.equal(gitIn(origin, "rev-list", "--merges", "--count", `${start}..dev`), "2")
 })

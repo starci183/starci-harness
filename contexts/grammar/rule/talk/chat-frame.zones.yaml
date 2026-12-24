@@ -1,0 +1,4 @@
+ask: What does a ChatFrame hold on every host?
+answer: A header, the thread and a footer on one ground; the thread is the only part that scrolls. The host is a `Pane content="chat"`, a `Drawer`
+  body or a page section.
+see: [ message-bubble.choose.thread ]

@@ -1,0 +1,6 @@
+ask: May a section of screen.yaml disappear?
+answer: >-
+  Not unaccounted: a changed schema 2 file keeps every section id of its base version, as an `id` or in a `was` (a section already `omitted` may
+  drop). Otherwise `HFS_APP_GALLERY_REGION_LOST` names the actions it held and blocks; with no base nothing is judged. Design status stays in
+  `design.json`.
+held: [HFS_APP_GALLERY_REGION_LOST]

@@ -13,14 +13,14 @@ body:
     id: proposal
     attributes:
       label: Proposal
-      description: The change you want. Name the problem and the root cause; a new check needs the conditions of CONTRIBUTING.md CONTRIB-10.
+      description: The change you want. Name the problem and the root cause; a new check needs the conditions of contexts/update/rule/new-check.yaml.
     validations:
       required: true
   - type: textarea
     id: owner
     attributes:
       label: Where it lives
-      description: The file that owns the concept today (CONTRIBUTING.md, CONTRIB-4), if you know it.
+      description: The file that owns the concept today (contexts/harness/repository/fact-owner.yaml), if you know it.
   - type: textarea
     id: alternatives
     attributes:

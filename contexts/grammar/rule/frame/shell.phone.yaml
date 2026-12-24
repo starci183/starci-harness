@@ -1,0 +1,6 @@
+ask: What carries the navigation on a phone?
+rows:
+  - { when: "some places are opened every day", then: "the `BottomNav` in `compactNavigation`, the only bottom bar there is; the places that do not fit go behind its \"more\"" }
+  - { when: otherwise, then: the drawer }
+held: [ DNA-COMMON-NO-BOTTOM-TABS ]
+see: [ ui/use/bottom-nav/places ]

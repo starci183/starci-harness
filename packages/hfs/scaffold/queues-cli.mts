@@ -1,11 +1,11 @@
-// `cli queues resume [--job <id>]` of an app (BE-RESILIENCE-2): the operator's resume of parked jobs. The cli process has no Redis,
+// `cli queues resume [--job <id>]` of an app (contexts/code/be/jobs/hand-back.yaml): the operator's resume of parked jobs. The cli process has no Redis,
 // so the command asks the running app through the outbox (ParkedJobResumeRequestsService writes one row on the sweep queue) and the app's
 // sweep resumes. It is rendered once both halves exist: by `add job` when the cli app is there, by `add cli` when platform/jobs is.
 import fs from 'node:fs';
 import path from 'node:path';
 import { addModuleImport } from './add-compose.mjs';
 import { ScaffoldError } from './service.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 import { databaseOf } from './migrations-dir.mjs';
 
 const GROUP = 'be/src/features/cli/queues';

@@ -1,0 +1,5 @@
+ask: Is a choice between peers a row of buttons?
+answer: 'Never, and no commit stands among them. Each meaning has its component: views and filters, a mode or a period, one of a few names, one of many, a date and
+  a time. The Grammar draws no group of attached buttons; separate `Button`s or a `DropdownMenu` carry actions.'
+held: [review]
+see: [ui/pick/go/tabs.choose.role, ui/pick/choose/select.choose.role, grammar/rule/act/control.attached]

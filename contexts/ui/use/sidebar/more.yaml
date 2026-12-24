@@ -1,0 +1,4 @@
+ask: What does the "more" item count?
+answer: At rest it carries the sum of the counts behind it in the most urgent tone. While the current page is behind it, it wears that page's name, count, tone and
+  `badgeLabel` (none when the page has none), and the others are in its menu.
+held: [stories Navigation/Sidebar more (0.64.49)]

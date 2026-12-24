@@ -1,0 +1,4 @@
+ask: Where is the data of the host stack?
+answer: "In named volumes, `starci-sonarqube-*` and `starci-local-registry-storage`, which outlive their containers. Never `docker compose down -v` or `docker volume rm` on them without the owner's yes."
+held: [review]
+see: [every-task/public-action]

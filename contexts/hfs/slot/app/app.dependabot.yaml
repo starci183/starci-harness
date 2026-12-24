@@ -1,0 +1,11 @@
+ask: What does slot app.dependabot hold?
+data:
+  order: 440
+  profiles: [app]
+  path: .github/dependabot.yml
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: skeleton
+  rules: [HFS_MANAGED_FILE_DRIFT, HFS_DEPENDABOT_MISSING]

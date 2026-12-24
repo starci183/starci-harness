@@ -1,0 +1,4 @@
+ask: May production storage be an external S3 endpoint?
+answer: Not for a project that meets the storage condition (`media/statics/storage-condition`).
+see: [media/statics/storage-condition]
+held: [review]

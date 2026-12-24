@@ -9,7 +9,7 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { readMachines } from "../services/machines.js"
-import { loadPolicy, locatePolicy } from "./policy.js"
+import { loadPolicy } from "./policy.js"
 import { harnessHomeOf, hostAgeIdentity, lookupSecret, mainCheckoutOf, secretEnvFiles, secretEnvIn, secretHome } from "./secret-env.js"
 
 const FIXTURE_KEY = `AGE-SECRET-KEY-1${"Q".repeat(58)}`
@@ -21,25 +21,25 @@ const put = (root: string, text: string): void => {
     writeFileSync(secretEnvIn(root), text)
 }
 
-/** A host with a harness home at `<root>/.claude` and an app below it whose installed CLI points STARCI_POLICY_DIR at its own policy/. */
+/** Makes `root` a harness checkout: what isHarnessCheckout asks for. */
+const harnessAt = (root: string): void => {
+    mkdirSync(join(root, "cli"), { recursive: true })
+    writeFileSync(join(root, "cli", "package.json"), "{}")
+    writeFileSync(join(root, "hfs.json"), '{ "kind": "runtime" }')
+}
+
+/** A host with a harness home at `<root>/.claude` and an app below it; `installed` is the root of the CLI the app installed. */
 const host = (t: { after: (fn: () => void) => void }): { readonly root: string; readonly home: string; readonly installed: string; readonly app: string } => {
-    const policy = locatePolicy()
     const root = isolatedHostFixture("starci-age-home-")
     const home = join(root, ".claude")
-    mkdirSync(join(home, "cli"), { recursive: true })
-    mkdirSync(join(home, "ops"), { recursive: true })
-    writeFileSync(join(home, "ops", "checks.yaml"), "schema: fixture\n")
-    cpSync(policy, join(home, "policy"), { recursive: true })
+    harnessAt(home)
     const app = join(root, "lanes", "app")
     const installed = join(app, "node_modules", "starci-harness")
-    cpSync(policy, join(installed, "policy"), { recursive: true })
-    const saved = { policy: process.env.STARCI_POLICY_DIR, age: process.env.SOPS_AGE_KEY }
-    process.env.STARCI_POLICY_DIR = join(installed, "policy")
+    mkdirSync(installed, { recursive: true })
+    const saved = process.env.SOPS_AGE_KEY
     delete process.env.SOPS_AGE_KEY
     t.after(() => {
-        if (saved.policy === undefined) delete process.env.STARCI_POLICY_DIR
-        else process.env.STARCI_POLICY_DIR = saved.policy
-        if (saved.age !== undefined) process.env.SOPS_AGE_KEY = saved.age
+        if (saved !== undefined) process.env.SOPS_AGE_KEY = saved
         rmSync(root, { recursive: true, force: true })
     })
     return { root, home, installed, app }
@@ -48,9 +48,9 @@ const host = (t: { after: (fn: () => void) => void }): { readonly root: string; 
 void test("an app's installed CLI looks for the age identity in its own secret.env, then the harness home's", (t) => {
     const { home, installed, app } = host(t)
     assert.equal(harnessHomeOf(app), home)
-    assert.deepEqual(secretEnvFiles(app), [secretEnvIn(installed), secretEnvIn(home)])
+    assert.deepEqual(secretEnvFiles(app, installed), [secretEnvIn(installed), secretEnvIn(home)])
     put(home, `# host secrets\nSOPS_AGE_KEY=${FIXTURE_KEY}\n`)
-    const identity = hostAgeIdentity(app)
+    const identity = hostAgeIdentity(app, installed)
     assert.equal(identity.label, `${secretEnvIn(installed)}, then ${secretEnvIn(home)}`)
     assert.ok(identity.read() === FIXTURE_KEY, "the harness home's SOPS_AGE_KEY is the identity")
     assert.equal(identity.label, secretEnvIn(home))
@@ -61,11 +61,11 @@ void test("the CLI's own secret.env wins over the harness home's, and the enviro
     const { home, installed, app } = host(t)
     put(home, `SOPS_AGE_KEY=${FIXTURE_KEY}\n`)
     put(installed, `SOPS_AGE_KEY=${OWN_KEY}\n`)
-    const own = hostAgeIdentity(app)
+    const own = hostAgeIdentity(app, installed)
     assert.ok(own.read() === OWN_KEY)
     assert.equal(own.label, secretEnvIn(installed))
     process.env.SOPS_AGE_KEY = FIXTURE_KEY
-    const fromEnv = hostAgeIdentity(app)
+    const fromEnv = hostAgeIdentity(app, installed)
     assert.ok(fromEnv.read() === FIXTURE_KEY)
     assert.equal(fromEnv.label, "the environment")
     delete process.env.SOPS_AGE_KEY
@@ -76,47 +76,40 @@ void test("with no harness home and no secret.env the host reads nothing, and a 
     const outside = join(root, "elsewhere")
     mkdirSync(outside)
     rmSync(home, { recursive: true, force: true })
-    const nothing = hostAgeIdentity(outside)
-    assert.deepEqual(secretEnvFiles(outside), [secretEnvIn(installed)])
+    const nothing = hostAgeIdentity(outside, installed)
+    assert.deepEqual(secretEnvFiles(outside, installed), [secretEnvIn(installed)])
     assert.ok(nothing.read() === undefined, "An isolated checkout must not return an identity")
     assert.equal(nothing.label, secretEnvIn(installed))
     // a CLI run from the harness checkout itself: its own secret.env is the home's
-    process.env.STARCI_POLICY_DIR = join(installed, "policy")
-    mkdirSync(join(installed, "cli"), { recursive: true })
-    mkdirSync(join(installed, "ops"), { recursive: true })
-    writeFileSync(join(installed, "ops", "checks.yaml"), "schema: fixture\n")
-    assert.deepEqual(secretEnvFiles(installed), [secretEnvIn(installed)])
+    harnessAt(installed)
+    assert.deepEqual(secretEnvFiles(installed, installed), [secretEnvIn(installed)])
 })
 
 void test("a lane-built CLI in a linked worktree finds the owner's secret.env in the main checkout of its repository, wherever it runs", (t) => {
     const { root, home, installed } = host(t)
     rmSync(home, { recursive: true, force: true })
     const main = join(root, "main")
-    mkdirSync(join(main, "cli"), { recursive: true })
-    mkdirSync(join(main, "ops"), { recursive: true })
-    writeFileSync(join(main, "ops", "checks.yaml"), "schema: fixture\n")
-    cpSync(locatePolicy(), join(main, "policy"), { recursive: true })
+    harnessAt(main)
     // the files git keeps for a linked worktree: <main>/.git/worktrees/lane/commondir and <lane>/.git
     const admin = join(main, ".git", "worktrees", "lane")
     mkdirSync(admin, { recursive: true })
     writeFileSync(join(admin, "commondir"), "../..\n")
     const lane = join(root, "lanes", "lane")
-    cpSync(locatePolicy(), join(lane, "policy"), { recursive: true })
+    mkdirSync(lane, { recursive: true })
     writeFileSync(join(lane, ".git"), `gitdir: ${admin}\n`)
-    process.env.STARCI_POLICY_DIR = join(lane, "policy")
     const outside = join(root, "elsewhere")
     mkdirSync(outside)
     assert.equal(mainCheckoutOf(lane), main)
     assert.equal(mainCheckoutOf(main), undefined, "a main checkout has a .git folder, not a worktree file")
     assert.equal(mainCheckoutOf(installed), undefined, "a folder outside git has none")
-    assert.deepEqual(secretEnvFiles(outside), [secretEnvIn(lane), secretEnvIn(main)])
+    assert.deepEqual(secretEnvFiles(outside, lane), [secretEnvIn(lane), secretEnvIn(main)])
     put(main, `SOPS_AGE_KEY=${FIXTURE_KEY}\n`)
-    const identity = hostAgeIdentity(outside)
+    const identity = hostAgeIdentity(outside, lane)
     assert.ok(identity.read() === FIXTURE_KEY, "the main checkout's SOPS_AGE_KEY is the identity")
     assert.equal(identity.label, secretEnvIn(main))
     // a worktree whose main checkout is not a harness checkout adds nothing
-    rmSync(join(main, "ops"), { recursive: true, force: true })
-    assert.deepEqual(secretEnvFiles(outside), [secretEnvIn(lane)])
+    rmSync(join(main, "hfs.json"))
+    assert.deepEqual(secretEnvFiles(outside, lane), [secretEnvIn(lane)])
 })
 
 void test("every host secret is read like the age identity: an installed CLI run below the harness home reads the home's secret.env", (t) => {
@@ -126,14 +119,13 @@ void test("every host secret is read like the age identity: an installed CLI run
     t.after(() => {
         if (saved.token !== undefined) process.env.TELEGRAM_BOT_TOKEN = saved.token
     })
-    mkdirSync(app, { recursive: true })
     process.chdir(app)
     try {
-        assert.equal(lookupSecret("TELEGRAM_BOT_TOKEN"), undefined)
+        assert.equal(lookupSecret("TELEGRAM_BOT_TOKEN", installed), undefined)
         put(home, "TELEGRAM_BOT_TOKEN=fixture-from-home\n")
-        assert.deepEqual(lookupSecret("TELEGRAM_BOT_TOKEN"), { value: "fixture-from-home", source: "secret.env" })
+        assert.deepEqual(lookupSecret("TELEGRAM_BOT_TOKEN", installed), { value: "fixture-from-home", source: "secret.env" })
         put(installed, "TELEGRAM_BOT_TOKEN=fixture-own\n")
-        assert.equal(lookupSecret("TELEGRAM_BOT_TOKEN")?.value, "fixture-own", "the CLI's own secret.env wins")
+        assert.equal(lookupSecret("TELEGRAM_BOT_TOKEN", installed)?.value, "fixture-own", "the CLI's own secret.env wins")
     } finally {
         // back out of the fixture before its folder is removed (Windows refuses to remove the working folder)
         process.chdir(saved.cwd)
@@ -145,7 +137,7 @@ void test("the host secret file lives in .config/ alone: a secret.env at the har
     assert.equal(secretEnvIn(home), join(home, ".config", "secret.env"))
     writeFileSync(join(home, "secret.env"), `SOPS_AGE_KEY=${FIXTURE_KEY}\n`)
     writeFileSync(join(installed, "secret.env"), `SOPS_AGE_KEY=${OWN_KEY}\n`)
-    assert.ok(hostAgeIdentity(app).read() === undefined, "the old root path is no fallback")
+    assert.ok(hostAgeIdentity(app, installed).read() === undefined, "the old root path is no fallback")
     assert.match(secretHome("TELEGRAM_BOT_TOKEN"), /\.config\/secret\.env \(see \.config\.example\/secret\.env\.example\)/u)
 })
 

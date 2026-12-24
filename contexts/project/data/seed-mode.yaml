@@ -1,0 +1,7 @@
+ask: When is a seed entry applied again?
+rows:
+  - { when: "`once`", then: "a single time" }
+  - { when: "`upsert` (default for an expensive seed)", then: "when its content hash changes, or its `probe` (an app command, non-zero on drift) finds drift the hash cannot see" }
+  - { when: "`always`", then: "every run, for an idempotent cheap command answering `unchanged` or `restored` on its last line" }
+why: A files entry takes neither `always` nor a probe; a probe belongs to an upsert entry only.
+held: ['R375: HFS_SEEDS_SHAPE']

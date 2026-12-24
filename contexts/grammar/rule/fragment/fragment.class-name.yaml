@@ -1,0 +1,3 @@
+ask: What does a class name of a Fragment region say?
+answer: What the element is, never how it looks. The block's `classNames.ts` exports the name and the sheet holds the paint, so a restyle edits one file.
+held: [review]

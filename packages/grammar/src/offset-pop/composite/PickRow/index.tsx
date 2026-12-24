@@ -48,7 +48,7 @@ const LABELS: PickRowLabels = { empty: "Not chosen", done: "Done", close: "Close
 /**
  * COMPOSITE - `PickRow` (Offset Pop, in place of Select and ComboBox): the row is one key that shows what is chosen; pressing it opens every
  * choice as a latch key in a bottom sheet, so nothing hides in a small popover. A choice takes effect at once; the sheet stays until the
- * reader closes it, so the arrow keys can move through the choices. Contract: A11Y-1 A11Y-2.
+ * reader closes it, so the arrow keys can move through the choices.
  */
 const PickRowInner = ({ label, options, value, onValueChange, isDisabled = false, isLoading = false, labels }: PickRowProps) => {
     const words = { ...LABELS, ...labels }
@@ -57,7 +57,6 @@ const PickRowInner = ({ label, options, value, onValueChange, isDisabled = false
         <HeroButton
             data-tier="composite"
             data-component="PickRow"
-            data-contract="A11Y-1 A11Y-2"
             data-loading={isLoading ? "true" : "false"}
             className="starci-offset-pick-row"
             variant="tertiary"

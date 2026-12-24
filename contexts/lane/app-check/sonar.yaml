@@ -1,0 +1,6 @@
+ask: "Does a local check change the project on the Sonar server?"
+answer: >-
+  Never the main analysis: the scan goes to a branch `local/<user>`, or to the derived project `<projectKey>-local` where the server has no
+  branches. It runs only in a whole run whose other gates are green, and a failed scan or gate is red. The coverage and duplication the run prints
+  without the server are a prediction and pass or fail nothing.
+held: [CI_PARITY_SONAR_SCAN_FAILED, CI_PARITY_SONAR_GATE_FAILED]

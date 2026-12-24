@@ -63,9 +63,7 @@ const STARCI_FAMILIES: Readonly<Record<string, readonly FamilyId[]>> = {
   hfs: HFS_RUN,
   'eslint-canon-be': ['lint', 'sonar'],
   'eslint-canon-fe': ['lint', 'sonar'],
-  'eslint-grammar-common': ['lint', 'sonar'],
-  'eslint-grammar-core': ['lint', 'sonar'],
-  'eslint-grammar-offset-pop': ['lint', 'sonar'],
+  'eslint-grammar': ['lint', 'sonar'],
   'stylelint-canon': ['lint', 'sonar'],
   'prettier-config': ['format'],
   tsconfig: ['types', 'lint', 'test', 'sonar'],
@@ -136,7 +134,7 @@ export interface FingerprintInput {
   readonly nodeVersion?: string | undefined;
 }
 
-type LockEntry = { version?: string; integrity?: string; link?: boolean; resolved?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; optionalDependencies?: Record<string, string> };
+export type LockEntry = { version?: string; integrity?: string; link?: boolean; resolved?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; optionalDependencies?: Record<string, string> };
 
 const sorted = (parts: FingerprintPart[]): FingerprintPart[] => [...parts].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
@@ -187,7 +185,7 @@ export function workspaceMemberOf(entry: LockEntry | undefined, lock: Readonly<R
 /** Why an installed `@starci` package has no portable fingerprint (linked, copied, or resolved from a registry on this machine), or null when it is a published install. */
 export function localReasonOf(name: string, entry: LockEntry | undefined, linked: boolean, source?: string): string | null {
   if (source !== undefined && !linked) return null;
-  if (resolvedOnThisMachine(entry?.resolved)) return `@starci/${name} is installed from a registry on this machine and carries no source digest (starci deps install-local)`;
+  if (resolvedOnThisMachine(entry?.resolved)) return `@starci/${name} is installed from a registry on this machine and carries no source digest (starci npm install-local)`;
   if (linked || entry?.integrity === undefined) return `@starci/${name} is linked or copied from a local folder (no recorded integrity)`;
   return null;
 }

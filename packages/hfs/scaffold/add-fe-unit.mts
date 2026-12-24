@@ -1,7 +1,7 @@
 // starci app add <block|frame|composite|branch|leaf> <name> - one front-end unit, already in the shape-slot pattern.
 //
-// The bodies are templates/fe/units/<tier>/; this module only fills them and places them (contexts/code/fe function.md
-// FE-FUNCTION-2..4 and FE-FUNCTION-7, README.md FE-ERROR-1).
+// The bodies are templates/fe/units/<tier>/; this module only fills them and places them (contexts/code/fe/function,
+// contexts/code/fe/status/region.yaml).
 //
 //   starci app add block handoff-block                                  HandoffBlock: one read folded into a DataSlot, no shape
 //   starci app add block handoff-block --shapes prepared,sent,returned  plus HANDOFF_BLOCK_SHAPES, HandoffBlockShape and an exhaustive switch
@@ -10,7 +10,7 @@
 // A block reads `useQuery<Read>Swr` of hooks/swr (`--read`, default: the block name without its `Block` suffix; `add table --fe`
 // writes that hook). A block with shapes takes its shape from the read's `status` (the placeholder's own while the read loads), so
 // the read names its shape in that field. The first block of an app also writes the app's one copy of the status owners
-// (FE-ERROR-1): DataSlot and SlotLabels in modules/types, slotOfSwr/slotOfReads/mapSlot/loadingSlot in hooks/slot/slot.shared.ts (and useSlotOfReads),
+// (contexts/code/fe/status/slot-view-home.yaml): DataSlot and SlotLabels in modules/types, slotOfSwr/slotOfReads/mapSlot/loadingSlot in hooks/slot/slot.shared.ts (and useSlotOfReads),
 // useSlotLabels, the SlotView composite and the shared `status` namespace of every catalog. Nothing that exists is overwritten.
 // A frame, composite, branch or leaf, SlotView among them, is vocabulary that knows no feature: in a front end of two or more apps with
 // the shared ui package (slot fe.package.ui) it lives in that package and its barrel, DataSlot and SlotLabels are declared beside
@@ -61,7 +61,7 @@ const UNITS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 
 /** The nouns this module answers, and the components layer each one writes into. */
 export const FE_UNIT_LAYERS = Object.freeze({ block: 'blocks', frame: 'frames', composite: 'composites', branch: 'branches', leaf: 'leaves' });
 
-/** The shared status copy of FE-ERROR-1, by catalog locale; any other locale takes the English sentences. */
+/** The shared status copy of contexts/code/fe/status/region.yaml, by catalog locale; any other locale takes the English sentences. */
 const STATUS_COPY: Readonly<Record<string, StatusCopy>> & { readonly en: StatusCopy } = Object.freeze({
   en: { forbidden: 'You do not have access to this.', error: 'This could not be loaded.', retry: 'Try again' },
   vi: { forbidden: 'Bạn không có quyền xem phần này.', error: 'Không tải được phần này.', retry: 'Thử lại' },
@@ -89,7 +89,7 @@ export function declarationOf(repoRoot: string): FeDeclaration {
 }
 
 /** The one product app the unit belongs to: `--app`, else the only product Next app of hfs.json. */
-export function appOf(declaration: FeDeclaration, requested?: string | undefined): string {
+export function appOf(declaration: FeDeclaration, requested?: string  ): string {
   const apps = coreFeApps(declaration.sides?.fe?.apps ?? []);
   if (requested !== undefined) {
     if (!apps.some((entry: { name: string }) => entry.name === requested)) throw new ScaffoldError('HFS_ADD_NO_FRONT_END', `${requested} is not a product Next app of hfs.json`);
@@ -150,7 +150,7 @@ export function exportFrom(created: string[], repoRoot: string, relative: string
   if (!created.includes(relative)) created.push(relative);
 }
 
-/** The app's one copy of the FE-ERROR-1 owners, written by the first block that needs them; SlotView is shared vocabulary. */
+/** The app's one copy of the contexts/code/fe/status/slot-view-home.yaml owners, written by the first block that needs them; SlotView is shared vocabulary. */
 function ensureSlotOwners(created: string[], { repoRoot, appBase, ui }: Place): void {
   const types = fill('slot/data-slot.ts.tpl', {});
   if (ui === null) {
@@ -201,7 +201,7 @@ function addCatalogKeys(created: string[], place: Place, { nameCamel, title, sha
   }));
 }
 
-/** The pure half's shape inventory, union and exhaustive switch (FE-FUNCTION-7): one case per member, in the given order. */
+/** The pure half's shape inventory, union and exhaustive switch (contexts/code/fe/function/shape-members.yaml): one case per member, in the given order. */
 function shapeParts({ Name, NAME_UPPER, shapes }: { Name: string, NAME_UPPER: string, shapes: readonly string[] }): Record<string, string> {
   const cases = shapes.map((shape) => [
     `        case "${shape}":`,

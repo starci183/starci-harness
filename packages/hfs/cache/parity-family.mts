@@ -29,7 +29,8 @@ import { lockClosure, lockClosureOf, readsContext } from './package-closure.mjs'
 import { RecordSet, localRecordsOf, replaceLocalRecords } from './records.mjs';
 import { toolCacheDir } from './run-log.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
-import type { HeavyAdmission } from '../runtime/scripts/api/node/run-node.mjs';
+import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
+import type { CommandRun } from './steps.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, JsonValue } from './types.mjs';
 
 /** The rendered workflow the families read. */
@@ -46,9 +47,6 @@ export interface ParityStep {
   readonly run: string;
   readonly env: Readonly<Record<string, string>>;
 }
-
-/** A command the families run: the governor's heavy command port when the CLI gives one (`stackIo.heavy`), else a plain child. */
-export type ParityRun = (request: { readonly kind: 'build' | 'install'; readonly label: string; readonly cwd: string; readonly argv: readonly string[]; readonly env: NodeJS.ProcessEnv; readonly onAdmit?: ((admitted: HeavyAdmission) => void) | undefined }) => Promise<{ readonly status: number | null; readonly stdout: string; readonly stderr: string; readonly error?: Error | undefined; readonly peakMb?: number | undefined }>;
 
 /** The build job's database step (`npm run db:lint`, and `app db drift` for an app with an entity list): the migrations applied to a scratch database and checked against the entity manifest. */
 export const DATABASE_STEP = 'database migration checks';
@@ -232,10 +230,11 @@ const settled = (result: { readonly status: number | null; readonly error?: Erro
  * takes the recorded verdict; one that ran to its own exit records it, with the finding's message short of the output's last lines (they vary by run).
  */
 export async function runParityFamilies(session: CheckSession, { repoRoot, families, env, run, steps = parityStepsFor(repoRoot) }: {
-  repoRoot: string; families: ReadonlySet<ParityStep['family']>; env: NodeJS.ProcessEnv; run: ParityRun; steps?: readonly ParityStep[];
+  repoRoot: string; families: ReadonlySet<ParityStep['family']>; env: NodeJS.ProcessEnv; run: CommandRun; steps?: readonly ParityStep[];
 }): Promise<{ findings: CheckFinding[]; reports: FamilyReport[] }> {
   const findings: CheckFinding[] = [];
   const reports: FamilyReport[] = [];
+  const children = childrenInTurn();
   for (const family of ['audit', 'build'] as const) {
     if (!families.has(family)) continue;
     const mine = steps.filter((step) => step.family === family);
@@ -262,7 +261,8 @@ export async function runParityFamilies(session: CheckSession, { repoRoot, famil
         continue;
       }
       const stepEnv = { ...env, ...step.env, ...(family === 'build' ? buildCacheEnv(repoRoot, env) : {}) };
-      const result = await run({ kind: family === 'build' ? 'build' : 'install', label: `app check ${family} ${step.name}`, cwd: repoRoot, argv: shellArgv(step.run, process.platform, env), env: stepEnv });
+      const result = await children.of(() => run({ kind: family === 'build' ? 'build' : 'install', label: `app check ${family} ${step.name}`, cwd: repoRoot, argv: shellArgv(step.run, process.platform, env), env: stepEnv }));
+      if (result === undefined) continue;
       if (step.name === DATABASE_STEP && result.status === 2 && result.error === undefined && `${result.stdout}${result.stderr}`.includes(NEEDS_DATABASE)) {
         findings.push({ code: DATABASE_SKIPPED, level: 'warning', engine: family, path: CI_WORKFLOW, message: `${CI_WORKFLOW} ${step.job} / ${step.name} (${step.run}) was not run here: it applies the migrations to a scratch database and needs Docker (or an empty database named by --db-url-env), which this host lacks; CI runs it, and it is the step that finds BE_ENTITY_SCHEMA_DRIFT` });
         progress.tick(index + 1, reused, index + 1 - reused);
@@ -295,5 +295,6 @@ export async function runParityFamilies(session: CheckSession, { repoRoot, famil
     session.report(report);
     reports.push(report);
   }
+  children.end();
   return { findings, reports };
 }

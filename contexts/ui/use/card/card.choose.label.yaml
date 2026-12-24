@@ -1,0 +1,15 @@
+ask: Where does the name of a card go?
+rows:
+- row: section
+  when: it heads a section (`body`)
+  then: '`label`, with `fact` its one fact, `labelEnd` the action and `note` the line under the card'
+- {row: tile, when: it is one peer in a grid, then: '`name` and `mark`; no label, fact, `labelEnd` or `ariaLabel` title'}
+- {row: docked, when: the region is docked in a layout, then: it is no card but a `Pane`}
+held: [R354 (section), types (tile), R366 (tile), R345 to R349 (docked)]
+see:
+- grammar/rule/scan/card.name-place
+- ui/pick/scan/card.choose.role
+- ui/structure/collection/card-object
+- ui/structure/collection/owner-by-kind
+- ui/state/surface-reaction
+- ui/state/loading-and-failed

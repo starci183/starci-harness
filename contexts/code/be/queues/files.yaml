@@ -1,0 +1,9 @@
+ask: Which files does a queue have?
+answer: "`modules/queues/<queue>/`, with its module files and `index.ts`, and:"
+rows:
+  - when: "`<queue>.contracts.ts`"
+    then: the name `<QUEUE>_QUEUE`, the enum `<Queue>Job`, and for each job a documented `<Job>Payload` of ids only with its guard `is<Job>Payload`
+  - { when: "`<queue>.jobs.ts`", then: the `defineJob` of each job }
+  - { when: "`<queue>.queue.ts`", then: the producer }
+  - { when: "`<queue>.decorators.ts`", then: "`Inject<Queue>Queue`" }
+held: [ "queue-producer-shape: R154" ]

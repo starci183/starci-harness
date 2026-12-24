@@ -29,7 +29,7 @@ const restore = ({ dir, snapshot }: DockerRuleFixture): string => {
   for (const [relative, expected] of snapshot) {
     const target = path.join(dir, ...relative.split('/'));
     let actual: Buffer | null = null;
-    try { actual = fs.readFileSync(target); } catch {}
+    try { actual = fs.readFileSync(target); } catch { /* not written yet */ }
     if (actual?.equals(expected)) continue;
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, expected);

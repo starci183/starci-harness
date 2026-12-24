@@ -1,0 +1,2 @@
+ask: How does a step bar look?
+answer: In `kind="bar"` the current segment is ink, a failed one danger, a paused one warning.

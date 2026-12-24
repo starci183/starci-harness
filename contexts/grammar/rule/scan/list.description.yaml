@@ -1,0 +1,6 @@
+ask: When is a row's description cut?
+rows:
+  - when: the row is scanned (a static row)
+    then: after two lines, three on a phone
+  - when: the row is a setting, or an option in a `ListBox`
+    then: "never: it is read before the choice; a `ListBox` cuts only by `descriptionLines`"

@@ -32,7 +32,7 @@
     /*
      * The cluster column, then one column per step (their count set on the grid, `--starci-knowledge-lanes-steps`), sharing the width above their least
      * one: a step column is never narrower than its longest word (`min-content`, names break only between words), so a page as wide as a laptop's
-     * holds the nine steps of a course's roadmap without cutting a word; narrower than that, the frame scrolls sideways (owner 2026-11-29: the
+     * holds the nine steps of a course's roadmap without cutting a word; narrower than that, the frame scrolls sideways (the
      * 7.5rem floor cut "Connection" and "Latency" in two at 1440px). The grid is the wires' frame of reference.
      */
     .starci-knowledge-lanes-grid {
@@ -341,7 +341,7 @@
         border-radius: var(--grammar-radius-surface) !important;
         box-shadow: var(--grammar-shadow-popover) !important;
     }
-    /* With nothing picked it is a hint, not a card: muted words on the ground (a raised box reads as a field, LAYOUT-8). */
+    /* With nothing picked it is a hint, not a card: muted words on the ground (a raised box reads as a field, contexts/ui/structure/surface/bare-or-surface.yaml). */
     .starci-knowledge-lanes-detail[data-empty="true"] {
         position: static !important;
         padding-inline: 0 !important;

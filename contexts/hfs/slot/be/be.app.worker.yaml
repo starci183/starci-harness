@@ -1,0 +1,16 @@
+ask: What does slot be.app.worker hold?
+data:
+  order: 1040
+  profiles: [be]
+  path: "apps/<app>/src/"
+  appKind: worker # composes transport/message modules and job processors only (an api app may compose them too: a worker app is for separate scaling)
+  presence: opt-in
+  tracked: tracked
+  tier: app
+  owner: true
+  requires: [main.ts, app.module.ts, "<app>.env.ts"]
+  allows: [main.ts, app.module.ts, "<app>.env.ts", "<app>.options.ts", "compose/<area>.ts"]
+  tests: none # app boot is proven by the wiring gate (R272)
+  coverage: none
+  budget: {app.module.ts: 250, main.ts: 80, "<app>.env.ts": 150, "<app>.options.ts": 200, "compose/<area>.ts": 120}
+  rules: [BE_APP_COMPOSITION_ONLY, BE_APP_OPTIONS_COMPOSITION, BE_APP_COMPOSITION_BUDGET, BE_BACKGROUND_UNOWNED, BE_CONTEXT_OWNER, BE_APP_ENV_REQUIRED]

@@ -1,0 +1,5 @@
+ask: In which order is a shape composed?
+answer: >-
+  Name the shape and its one outcome, read the reference if there is one, take the idioms in the shape's order, check each component and prop against the installed package, and
+  compose the rest from what Common means.
+held: [review]

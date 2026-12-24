@@ -1,0 +1,8 @@
+ask: What does BE_JOB_SHAPE require?
+answer: Job processors and steps exist only in their job folder, a processor extending `FencedProcessor` and a step implementing `JobStep`.
+data:
+  code: "BE_JOB_SHAPE"
+  failureCodes: ["BE_JOB_SHAPE"]
+  enforcers:
+    - {kind: eslint-be, id: job-shape}
+  covers: code/be-job-shape

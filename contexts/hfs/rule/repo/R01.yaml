@@ -1,0 +1,13 @@
+ask: What does HFS_SLOT_UNDECLARED require?
+answer: Every tracked path matches exactly one slot.
+data:
+  code: "HFS_SLOT_UNDECLARED"
+  failureCodes: ["HFS_SLOT_UNDECLARED", "HFS_SLOT_AMBIGUOUS", "HFS_SLOT_NOT_ENABLED", "HFS_FORBIDDEN_PRESENT", "HFS_TRACKED_MUST_BE_IGNORED", "HFS_ROOT_ENTRY_FORBIDDEN", "HFS_ROOT_MARKDOWN_FORBIDDEN", "HFS_ROOT_SRC_FORBIDDEN_FE", "HFS_SRC_LAYOUT_INVALID", "HFS_MODULE_TIER_INVALID", "HFS_WORK_IN_FE", "HFS_STACKS_IN_SIDE"]
+  enforcers:
+    - {kind: hfs, id: slot-undeclared, at: scripts/hfs/check.mjs}
+    - {kind: eslint-be, id: slot-undeclared}
+    - {kind: eslint-fe, id: slot-undeclared}
+    - {kind: machine, id: repository-tree-layout, at: scripts/hfs/architecture/hfs.mjs}
+    - {kind: runtime, id: runtime-tree, at: scripts/hfs/runtime-check.mjs}
+  covers: split/hfs-slot-undeclared
+  split: hfs judges every tracked path against the slots; on a TypeScript source file the finding is the lint's slot-undeclared and app check drops its own copy (architecture/surface.mts LINT_ENFORCERS).

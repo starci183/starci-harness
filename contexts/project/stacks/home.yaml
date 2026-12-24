@@ -1,0 +1,7 @@
+ask: Where does an app say how it runs?
+answer: >-
+  In `.starcistacks/` at the app root and nowhere else: which stacks exist in which environments, what each starts, how traffic enters, where its
+  secrets are sealed, what CI and quality services read and how an operator brings it up and down. The harness owns the shape (what may exist, what
+  each unit declares, the operations and safety rules); the project owns the values (stacks, components, images, ports, hosts, secret names, commands).
+held: [R10]
+paths: ['.starcistacks/**']

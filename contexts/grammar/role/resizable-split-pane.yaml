@@ -1,0 +1,8 @@
+ask: "What belongs to Resizable split pane in every family?"
+data:
+  title: Resizable split pane
+  renderers: [ ResizableSplitPane ]
+  states: [ rest, dragging, separator focused ]
+  grammarMayChange: [ "the separator, its accent and its focus ring, through tokens" ]
+held: [ starci-grammar/tier-props ]
+see: [ui/use/pane-grid]

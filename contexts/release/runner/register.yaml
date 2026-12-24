@@ -1,0 +1,7 @@
+ask: "How does an app get runners of its own?"
+answer: They live on a managed server as its service `ci.gh-runners`.
+do:
+  - Put them on the server (`machine/runners/up`); the owner does it or says yes to it.
+  - Move the jobs over (`release/runner/switch`).
+never: ["a registration token printed, stored or put on a command line"]
+see: [machine/runners/up, release/runner/switch, release/runner/choose]

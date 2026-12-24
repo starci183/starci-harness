@@ -1,0 +1,5 @@
+ask: What is a `Quote` for?
+answer: Words taken from a source (a note, a chat line, a template) set apart from their pane, card or drawer without becoming a surface. The name is a role, never
+  a product feature.
+held: [review]
+see: [ui/pick/read/quote.choose.words, grammar/rule/read/quote.look, ui/state/loading-and-failed]

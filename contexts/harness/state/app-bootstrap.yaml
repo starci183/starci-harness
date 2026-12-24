@@ -1,0 +1,9 @@
+ask: What does an app write in its AGENTS.md about the harness?
+do:
+  - "\"Before planning or editing, read `<harness>/AGENTS.md` whole and take its steps in order. They begin with `<harness>/contexts/index/main.md`, and before the first edit every line of a guideline has its row in the plan.\" The file says that `<harness>` is the checkout of starci-harness on this computer; it is tracked, so it holds no path of one computer."
+  - "\"Run the harness as `node <harness>/cli/dist/main.js`, or `starci` when linked. With no checkout on this machine run `npx starci-harness <verb>` with STARCI_LOCAL_ROOT set, and read the contexts in the
+    folder of that package.\""
+  - "\"Harness state lives under `<harness>/.runtime` or STARCI_LOCAL_ROOT, never in this repository; `.starcistacks/` here is product content only: the stacks and the Work.\""
+never:
+  - "a `CLAUDE.md` or `CLAUDE.local.md` at the root of the app: Claude Code then reads that file and leaves `AGENTS.md` out. A `CLAUDE.md` or `.claude/CLAUDE.md` in a folder above does the same"
+held: [HFS_ROOT_ENTRY_MISSING, HFS_ROOT_MARKDOWN_FORBIDDEN, review]

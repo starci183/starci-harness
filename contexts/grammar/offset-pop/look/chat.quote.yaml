@@ -1,0 +1,2 @@
+ask: How is a message that is answered or quoted drawn?
+answer: A `ReplyStrip`, and a `Quote` in the thread, wear the ink outline.

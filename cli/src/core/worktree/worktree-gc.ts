@@ -1,17 +1,16 @@
 import { existsSync, readdirSync, realpathSync, statSync } from "node:fs"
 import { join, relative, resolve, sep } from "node:path"
-import { git, gitCommonDir, isAncestor, mainCheckout, samePath } from "../../shared/git.js"
+import { git, gitCommonDir, mainCheckout, samePath } from "../../shared/git.js"
 import { Refusal } from "../../shared/errors.js"
-import { pruneVerifyWorktrees } from "../testing/clean-verify.js"
 import { removeWorktreeFolder } from "../landing/land.js"
-import { openExistingLedger, openCore, projectDir } from "../state/ledger.js"
+import { openExistingLedger, openCore, projectDir } from "../../shared/state/ledger.js"
 import { inOrder } from "../../shared/sequential.js"
 import { busyDue, busyRecordOf, clearBusy, recordBusy, recordWorktreeEvent } from "./worktree-busy.js"
 import { listProcesses } from "../../shared/process-table.js"
 import { processBlockReason } from "./reap.js"
 import { inspectRemnant, preserveCheckout, quarantineRemnant } from "./worktree-preserve.js"
 
-export type WorktreeKind = "package" | "orphan"
+export type WorktreeKind = "orphan"
 
 /** One worktree the collector judged: whose it is, why it is due (or why it stays), and what a gc did to it. */
 export interface GcEntry {
@@ -92,27 +91,6 @@ const remnantsUnder = (repo: string, listed: readonly Listed[], now = false): Co
         .map((path) => ({ path, kind: "orphan", owner: null, due: true, reason: "git no longer lists it: a removal stopped half way", preserved: null, removed: false, detail: "", remnant: true }))
 }
 
-/** The package edit worktrees of this Git repository whose handed-off head is on main. */
-const landedPackages = async (root: string): Promise<GcEntry[]> => {
-    const machine = openCore()
-    let rows: Record<string, unknown>[]
-    try {
-        rows = machine.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'package_handoffs'").get() === undefined ? [] : machine.prepare("SELECT branch, head, harness, worktree FROM package_handoffs").all()
-    } finally {
-        machine.close()
-    }
-    const found = await inOrder(rows, async (row): Promise<GcEntry | undefined> => {
-        const harness = String(row.harness)
-        const worktree = String(row.worktree)
-        if (!existsSync(worktree) || !(await sameRepository(root, harness)) || !(await sameRepository(root, worktree))) return undefined
-        const branch = await git(worktree, ["branch", "--show-current"])
-        if (branch !== String(row.branch) || (await git(worktree, ["rev-parse", "HEAD"])) !== String(row.head)) return undefined
-        const landed = await isAncestor(harness, String(row.head), "main")
-        return { path: worktree, kind: "package", owner: String(row.branch), due: landed, reason: landed ? `${String(row.branch)} is on main` : `${String(row.branch)} is not landed yet`, preserved: null, removed: false, detail: "" }
-    })
-    return found.filter((entry): entry is GcEntry => entry !== undefined)
-}
-
 /** Explicit paths are an exclusive selection; caller identifies the directory invoking the verb. */
 export interface GcSelection {
     readonly paths?: readonly string[]
@@ -138,8 +116,8 @@ const liveReason = (actual: string, processes: Awaited<ReturnType<typeof listPro
     (typeof processes === "string" ? "process inventory unavailable; liveness cannot be proved" : processBlockReason(actual, processes))
 
 /** One explicitly selected path: blocked when it is protected or live, else due with its owner's judgement or as a project remnant. */
-const selectOne = async (requested: string, found: { readonly root: string; readonly listed: readonly Listed[]; readonly known: readonly Collected[]; readonly selection: GcSelection; readonly main: string; readonly callers: readonly string[]; readonly processes: Awaited<ReturnType<typeof listProcesses>> }): Promise<Collected> => {
-    const { root, listed, known, selection, main, callers, processes } = found
+const selectOne = async (requested: string, found: { readonly root: string; readonly listed: readonly Listed[]; readonly selection: GcSelection; readonly main: string; readonly callers: readonly string[]; readonly processes: Awaited<ReturnType<typeof listProcesses>> }): Promise<Collected> => {
+    const { root, listed, selection, main, callers, processes } = found
     const path = resolve(selection.caller ?? process.cwd(), requested)
     const base: Collected = { path, kind: "orphan", owner: null, due: false, reason: "", preserved: null, removed: false, detail: "" }
     const blocked = (reason: string): Collected => ({ ...base, reason, blocked: true })
@@ -150,19 +128,17 @@ const selectOne = async (requested: string, found: { readonly root: string; read
     const entry = listed.find((one) => existsSync(one.path) && samePath(canonical(one.path), actual))
     const unprovable = await provenanceGap(root, path, actual, entry)
     if (unprovable !== undefined) return blocked(unprovable)
-    const owner = entry === undefined ? undefined : known.find((one) => samePath(one.path, entry.path))
-    if (owner !== undefined && !owner.due) return blocked(owner.reason)
     const held = liveReason(actual, processes)
     if (held !== undefined) return blocked(held)
-    return { ...base, ...owner, path: entry?.path ?? path, due: true, reason: entry === undefined ? "explicitly selected project remnant; quarantine all bytes and unlink dependency links without deleting" : "explicitly selected linked worktree; preserve its work and references before removal", ...(entry === undefined ? { remnant: true } : {}) }
+    return { ...base, path: entry?.path ?? path, due: true, reason: entry === undefined ? "explicitly selected project remnant; quarantine all bytes and unlink dependency links without deleting" : "explicitly selected linked worktree; preserve its work and references before removal", ...(entry === undefined ? { remnant: true } : {}) }
 }
 
-const selectedPaths = async (root: string, listed: readonly Listed[], known: readonly Collected[], selection: GcSelection): Promise<Collected[]> => {
+const selectedPaths = async (root: string, listed: readonly Listed[], selection: GcSelection): Promise<Collected[]> => {
     const main = canonical(await mainCheckout(root))
     const callers = [canonical(process.cwd()), canonical(selection.caller ?? process.cwd())]
     const processes = await listProcesses(true)
     return inOrder([...new Set(selection.paths ?? [])], async (requested): Promise<Collected> => {
-        return selectOne(requested, { root, listed, known, selection, main, callers, processes })
+        return selectOne(requested, { root, listed, selection, main, callers, processes })
     })
 }
 
@@ -177,11 +153,11 @@ const busyOf = (root: string, path: string): ReturnType<typeof busyRecordOf> => 
 }
 
 /** An explicitly selected project remnant: every byte quarantined (re-judged first), recorded as a gc event. */
-const quarantineSelected = async (root: string, found: { readonly collected: Collected; readonly entry: GcEntry; readonly selection: GcSelection }): Promise<GcEntry> => {
-    const { collected, entry, selection } = found
+const quarantineSelected = async (root: string, found: { readonly entry: GcEntry; readonly selection: GcSelection }): Promise<GcEntry> => {
+    const { entry, selection } = found
     const custody = await quarantineRemnant(root, entry.path, async () => {
-        const fresh = (await selectedPaths(root, await listWorktrees(root), [collected], { paths: [entry.path], caller: selection.caller ?? process.cwd() }))[0]
-        if (fresh === undefined || fresh.blocked === true || !fresh.due) throw new Refusal("WORKTREE_GC_BLOCKED", fresh?.reason ?? "selected remnant scope cannot be proved; nothing moved")
+        const fresh = (await selectedPaths(root, await listWorktrees(root), { paths: [entry.path], caller: selection.caller ?? process.cwd() }))[0]
+        if (fresh === undefined || fresh.blocked === true || !fresh.due) throw new Refusal("LANE_GC_BLOCKED", fresh?.reason ?? "selected remnant scope cannot be proved; nothing moved")
     })
     const result = { ...entry, preserved: custody.directory, removed: custody.removed, quarantine: custody.quarantine, detail: custody.detail }
     const db = openExistingLedger(root)
@@ -195,7 +171,7 @@ const quarantineSelected = async (root: string, found: { readonly collected: Col
 
 /** The selected path as it stands now, when it became blocked since it was judged; undefined while it still may go. */
 const blockedNow = async (root: string, collected: Collected, selection: GcSelection): Promise<GcEntry | undefined> => {
-    const [fresh] = await selectedPaths(root, await listWorktrees(root), [collected], { paths: [collected.path], caller: selection.caller ?? process.cwd() })
+    const [fresh] = await selectedPaths(root, await listWorktrees(root), { paths: [collected.path], caller: selection.caller ?? process.cwd() })
     if (fresh === undefined || fresh.remnant !== collected.remnant) return { ...reported(collected), blocked: true, due: false, reason: "worktree registration changed" }
     return fresh.blocked === true ? reported(fresh) : undefined
 }
@@ -220,7 +196,7 @@ const collect = async (root: string, collected: Collected, selection: GcSelectio
     if (blocked !== undefined) return blocked
     if (collected.remnant === true) {
         if (!selection.paths?.length) throw new Refusal("WORKTREE_PRESERVE_UNSAFE", "existing folder lacks Git metadata; select it explicitly for quarantine")
-        return quarantineSelected(root, { collected, entry, selection })
+        return quarantineSelected(root, { entry, selection })
     }
     const snapshot = await preserveCheckout(root, entry.path)
     if (snapshot === null) return { ...entry, blocked: true, detail: "checkout disappeared before preservation" }
@@ -260,17 +236,14 @@ const stateCheckouts = (root: string, listed: readonly Listed[]): GcEntry[] => {
 export const retireWorktrees = async (root: string): Promise<GcEntry[]> =>
     inOrder(stateCheckouts(root, await listWorktrees(root)), async (entry) => collect(root, entry, {}, false))
 
-/** An explicit selection is exclusive. Automatic collection is limited to landed packages and retired state checkouts. */
+/** An explicit selection is exclusive. Automatic collection is limited to the state checkouts of a retired project and to remnants. */
 export const worktreeGc = async (root: string, dryRun: boolean, now = false, selection: GcSelection = {}): Promise<GcEntry[]> => {
     const listed = await listWorktrees(root)
-    const packages = await landedPackages(root)
     const explicit = (selection.paths?.length ?? 0) > 0
     const judged = explicit
-        ? await selectedPaths(root, listed, packages, selection)
-        : [...packages, ...(retired(root) ? stateCheckouts(root, listed) : []), ...remnantsUnder(root, listed, now)]
+        ? await selectedPaths(root, listed, selection)
+        : [...(retired(root) ? stateCheckouts(root, listed) : []), ...remnantsUnder(root, listed, now)]
     if (dryRun || (explicit && judged.some((entry) => entry.blocked === true))) return judged.map(reported)
     const done = await inOrder(judged, async (entry) => collect(root, entry, selection, now))
-    if (explicit) return done
-    const verify = (await pruneVerifyWorktrees(root, true)).map((path): GcEntry => ({ path, kind: "orphan", owner: null, due: true, reason: "a clean-verify checkout whose verifier is gone", preserved: null, removed: true, detail: "pruned" }))
-    return [...done, ...verify]
+    return done
 }

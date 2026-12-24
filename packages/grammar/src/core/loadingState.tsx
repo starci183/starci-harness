@@ -7,11 +7,12 @@ import { usePageStateFill } from "./fillMeasure.js"
 import { Button } from "./leaf/Button/index.js"
 import { IconTile } from "./leaf/IconTile/index.js"
 import type { IconSource } from "./leaf/Icon/index.js"
-import { TablerCloudOff, TablerFileUnknown, TablerLock, TablerWifiOff } from "./leaf/Icon/tabler.js"
+import { HeroCloudSlash, HeroDocumentQuestionMark, HeroLockClosed, HeroSignalSlash } from "./leaf/Icon/heroicons.js"
 import { Text } from "./leaf/Text/index.js"
+import { Stand } from "./standingContext.js"
 
 /**
- * The four states of a region, and who owns them (contexts/ui/loading.md).
+ * The four states of a region, and who owns them (contexts/ui/state/read-states.yaml).
  *
  * - **loading**: a first read with no data. The component draws its ready structure as geometry. A refresh that already has
  *   data is not loading: the content stays still.
@@ -34,10 +35,10 @@ import { Text } from "./leaf/Text/index.js"
 export type ErrorReason = "failed" | "offline" | "forbidden" | "missing"
 
 const REASON_MARKS: Readonly<Record<ErrorReason, { readonly source: IconSource; readonly isFailure: boolean }>> = {
-    failed: { source: TablerCloudOff, isFailure: true },
-    offline: { source: TablerWifiOff, isFailure: true },
-    forbidden: { source: TablerLock, isFailure: false },
-    missing: { source: TablerFileUnknown, isFailure: false },
+    failed: { source: HeroCloudSlash, isFailure: true },
+    offline: { source: HeroSignalSlash, isFailure: true },
+    forbidden: { source: HeroLockClosed, isFailure: false },
+    missing: { source: HeroDocumentQuestionMark, isFailure: false },
 }
 
 const watchConnection = (notify: () => void): (() => void) => {
@@ -86,7 +87,7 @@ export const RETRY_VARIANT = "border" as const
 
 /**
  * How many placeholder rows a list draws when it was given no row to measure. The Grammar's choice; an app never passes a
- * count. A block that gives same-shape placeholder rows (FE-ERROR-1) sets both the count and the shape of the skeleton.
+ * count. A block that gives same-shape placeholder rows (contexts/ui/state/placeholder.yaml) sets both the count and the shape of the skeleton.
  */
 export const LOADING_ROWS = 3
 
@@ -116,17 +117,18 @@ export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
             ref={fillRef}
             role="alert"
             className="starci-core-empty-notice"
-            data-contract="GAP-3 PADDING-4"
             data-grammar-error="true"
             data-grammar-error-layout={layout}
             data-grammar-error-reason={reason}
             data-grammar-empty-mark="glyph"
             {...(error.scope === "page" ? { "data-grammar-empty-scope": "page" } : {})}
         >
-            {mark.isFailure
-                ? <IconTile state="error" source={mark.source} size={isNotice ? "head" : "row"} />
-                : <IconTile source={mark.source} tone="neutral" size={isNotice ? "head" : "row"} />}
-            <div className="starci-core-notice-copy" data-contract="GAP-1">
+            <Stand slot="error-mark">
+                {mark.isFailure
+                    ? <IconTile state="error" source={mark.source} size={isNotice ? "head" : "row"} />
+                    : <IconTile source={mark.source} tone="neutral" size={isNotice ? "head" : "row"} />}
+            </Stand>
+            <div className="starci-core-notice-copy">
                 <Text role={!isNotice ? "label.item" : error.scope === "page" ? "title.page" : "title.section"}>{error.message}</Text>
                 {error.description === undefined ? null : <Text role="body" tone="muted">{error.description}</Text>}
             </div>

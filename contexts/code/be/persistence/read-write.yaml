@@ -1,0 +1,15 @@
+ask: How is a table read and written?
+answer: Through its entity on the injected `EntityManager`; TypeScript holds no SQL text outside the test world, and `<name>.rows.ts` exists nowhere.
+  A `.sql.ts` stands only in `platform/database` (the query tag, not a query) and in `be/src/tests/world/`, never in a `persistence/` folder. A
+  service maps entities to its contracts, with no `<Name>Row` interface.
+rows:
+  - when: an entity cannot express it, or the application role has no grant on the table
+    then: "a database function: `code/be/persistence/db-function`"
+  - when: one table
+    then: "`find`, `findOne`, `count`, `exists`, `insert`, `save`, `update`, `delete`, `upsert`, `increment`, a pessimistic `lock`"
+  - when: a join, an aggregate, `SKIP LOCKED`, an operator of jsonb or vectors
+    then: '`createQueryBuilder(Entity, "alias")` with named parameters; never a table name'
+  - { when: "the file reads objects of `@starci/nivoos-sdk` with `.query({ where, sort, limit })`", then: "fine, that is no SQL" }
+why: One boundary for data can be parsed and checked for ownership, and nothing is ever glued into a statement.
+held: [ "no-raw-sql: R334", "no-interpolated-sql: R68" ]
+see: [ code/be/persistence/returning, code/be/persistence/world-sql ]

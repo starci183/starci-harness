@@ -1,4 +1,4 @@
-// The peer line of a local publish (CONTRIB-20; contexts/authority/packages.md "The local registry"): a published version no sibling release can install beside is refused, a published range
+// The peer line of a local publish (contexts/package/registry/peer-line.yaml): a published version no sibling release can install beside is refused, a published range
 // that excludes the newest line the local registry lists is warned. The registry's listing is read from a packument served in process.
 // Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
@@ -10,7 +10,7 @@ import { judgePeerLine, newestRelease } from "./peer-line.js"
 import type { ListedLine } from "./peer-line.js"
 
 const HFS = "@starci/hfs"
-const CORE = "@starci/eslint-grammar-core"
+const CORE = "@starci/eslint-grammar"
 const BE = "@starci/eslint-canon-be"
 const FE = "@starci/eslint-canon-fe"
 
@@ -21,7 +21,7 @@ const registry = (listing: Readonly<Record<string, ListedLine>>) => (name: strin
 void test("an hfs minor that no Grammar lint release peers is refused, naming the sibling and the fix", () => {
     const verdict = judgePeerLine([{ package: HFS, version: "6.8.3", peers: {} }], PEERERS, registry({ [CORE]: { "0.37.36": { [HFS]: "~6.7.0" }, "0.37.38": { [HFS]: "~6.7.0" } }, [BE]: { "3.23.1": { [HFS]: "~6.8.0" } } }))
     assert.equal(verdict.refused.length, 1)
-    assert.match(verdict.refused[0] ?? "", /^@starci\/hfs@6\.8\.3: no release of @starci\/eslint-grammar-core .*the newest, @starci\/eslint-grammar-core@0\.37\.38, peers @starci\/hfs ~6\.7\.0.*raise @starci\/eslint-grammar-core's peer range/u)
+    assert.match(verdict.refused[0] ?? "", /^@starci\/hfs@6\.8\.3: no release of @starci\/eslint-grammar .*the newest, @starci\/eslint-grammar@0\.37\.38, peers @starci\/hfs ~6\.7\.0.*raise @starci\/eslint-grammar's peer range/u)
 })
 
 void test("the same hfs is clean once a Grammar lint release of its line is listed or published with it", () => {
@@ -48,13 +48,13 @@ void test("a sibling published with hfs whose range excludes it is refused even 
         registry({ [CORE]: { "0.37.37": { [HFS]: "~6.8.0" } } }),
     )
     assert.equal(verdict.refused.length, 1)
-    assert.match(verdict.refused[0] ?? "", /@starci\/eslint-grammar-core@0\.37\.39, published with it, peers @starci\/hfs ~6\.7\.0, which excludes it/u)
+    assert.match(verdict.refused[0] ?? "", /@starci\/eslint-grammar@0\.37\.39, published with it, peers @starci\/hfs ~6\.7\.0, which excludes it/u)
 })
 
 void test("a Grammar lint cut on an older hfs minor is warned with the newest hfs release the registry lists", () => {
     const verdict = judgePeerLine([{ package: CORE, version: "0.37.38", peers: { [HFS]: "~6.7.0", [FE]: "~9.16.0", eslint: ">=9" } }], PEERERS, registry({ [HFS]: { "6.7.1": {}, "6.8.4": {}, "5.2.1-rootpkgs.1": {} }, [FE]: { "9.16.15": { [HFS]: "~6.8.0" } } }))
     assert.deepEqual(verdict.refused, [])
-    assert.deepEqual(verdict.warned, ["@starci/eslint-grammar-core@0.37.38 peers @starci/hfs ~6.7.0, which excludes @starci/hfs@6.8.4, the newest the local registry lists: an app on that line cannot install it; cut it on the newest line too"])
+    assert.deepEqual(verdict.warned, ["@starci/eslint-grammar@0.37.38 peers @starci/hfs ~6.7.0, which excludes @starci/hfs@6.8.4, the newest the local registry lists: an app on that line cannot install it; cut it on the newest line too"])
 })
 
 void test("a sibling the registry does not list, and a peer outside the workspace, are left alone", () => {
@@ -69,7 +69,7 @@ void test("the newest release ignores a pre-release and orders by number, not te
 
 void test("the registry's listing is read from its packument: each version with its peer ranges, undefined on a 404", async (context) => {
     const server = createServer((request, response) => {
-        if (request.url === "/@starci%2feslint-grammar-core") {
+        if (request.url === "/@starci%2feslint-grammar") {
             response.writeHead(200, { "content-type": "application/json" })
             response.end(JSON.stringify({ name: CORE, versions: { "0.37.38": { version: "0.37.38", peerDependencies: { [HFS]: "~6.7.0" } }, "0.37.2": { version: "0.37.2" } } }))
             return

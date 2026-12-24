@@ -1,0 +1,6 @@
+ask: How does a command write settings.yaml?
+answer: "Through `editSettings`: it sets the one key it owns inside the document, so every other key, comment and order stays."
+never:
+  - "write the file again from a parsed object"
+  - "the folder of a published CLI as the place of settings"
+held: ["`editSettings` in cli/src/core/services/machines.ts"]

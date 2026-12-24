@@ -97,6 +97,24 @@ test(`HFS_DOC_PATH_MISSING@current paths, relative links, directories, URLs and 
   assert.deepEqual(docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_PATH_MISSING'), []);
 });
 
+test(`HFS_DOC_PATH_MISSING@a harness truth is no path of an app; a link to one, and a repository with contexts/ of its own, are still judged`, (t) => {
+  const text = 'The verbs (`contexts/project/dev-stack/dev-verbs.yaml`, contexts/media/gallery/app.yaml), a truth in contexts/ (or in contexts/media/).';
+  assert.deepEqual(docFreshFindings(fixture(t, { ...manifests, 'README.md': text })), []);
+  const linked = docFreshFindings(fixture(t, { ...manifests, 'README.md': '[verbs](contexts/project/dev-stack/dev-verbs.yaml)' }));
+  assert.deepEqual(linked.map((finding) => finding.code), ['HFS_DOC_PATH_MISSING']);
+  const own = docFreshFindings(fixture(t, { ...manifests, 'contexts/media/gallery/app.yaml': 'ask: x', 'README.md': text }));
+  assert.deepEqual(own.map((finding) => finding.reference), ['contexts/project/dev-stack/dev-verbs.yaml']);
+});
+
+test(`HFS_DOC_PATH_MISSING@a path in running text ends before its bracket, quote, comma or full stop; brackets of its own stay`, (t) => {
+  const kept = { ...manifests, 'docs/guide.md': '# Guide', 'fe/app/(shop)/[id]/page.tsx': 'x' };
+  const around = ['(docs/guide.md)', '(see docs/guide.md).', '[docs/guide.md]', '"docs/guide.md"', "'docs/guide.md',", 'docs/guide.md, then', 'docs/guide.md.', 'fe/app/(shop)/[id]/page.tsx.', '(fe/app/(shop)/[id])', '(fe/app/(shop))'];
+  for (const text of around) assert.deepEqual(docFreshFindings(fixture(t, { ...kept, 'README.md': text })), [], text);
+  for (const text of ['(docs/gone.md)', '[docs/gone.md].', '"docs/gone.md"', 'docs/gone.md,', 'docs/gone.md.']) {
+    assert.deepEqual(docFreshFindings(fixture(t, { ...kept, 'README.md': text })).map((finding) => finding.reference), ['docs/gone.md'], text);
+  }
+});
+
 test(`HFS_DOC_PATH_MISSING@environment API expressions pass while file citations remain checked`, (t) => {
   const context = fixture(t, { ...manifests,
     'README.md': 'Read values through `process.env` or `import.meta.env`. Load `missing.env` and [file](process.env).',
@@ -135,17 +153,17 @@ test(`HFS_DOC_COMMAND_UNKNOWN@nearest scripts, cd, npm prefix and catalog app ve
 });
 
 test(`HFS_DOC_COMMAND_UNKNOWN@the app verbs are the live CLI registry's (gen-catalog.mjs), not a retired runtime's`, (t) => {
-  const context = fixture(t, { ...manifests, 'README.md': 'Run `starci app sync --execute`.\n```sh\nstarci app missing-verb\n```' });
+  const context = fixture(t, { ...manifests, 'README.md': 'Run `starci app check --staged`.\n```sh\nstarci app missing-verb\n```' });
   const hits = docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_COMMAND_UNKNOWN');
   assert.deepEqual(hits.map((finding) => finding.message.replace(/^.*: unknown verb /, '').replace(/;.*$/, '')), ['"app missing-verb"']);
-  for (const retired of ['git', 'worker', 'gate', 'docker', 'npm', 'runtime', 'machine', 'work']) assert.equal(CATALOG.groups[retired], undefined, `starci ${retired} is no verb group of the CLI`);
+  for (const retired of ['git', 'worker', 'gate', 'runtime', 'machine', 'work']) assert.equal(CATALOG.groups[retired], undefined, `starci ${retired} is no verb group of the CLI`);
   assert.ok(CATALOG.groups['explain']!.self, 'a one-word verb is its group\'s self');
 });
 
 // the doc check of an app judges `starci app` commands only (doc-fresh.mts commandFindings); the resolver it shares judges every group
-test(`HFS_DOC_COMMAND_UNKNOWN@a group that is also a verb (starci check, starci check lint) resolves both`, () => {
+test(`HFS_DOC_COMMAND_UNKNOWN@a group that is also a verb (starci check, starci check secrets) resolves both`, () => {
   assert.ok(CATALOG.groups['check']!.self, 'starci check is the check group\'s self');
-  const text = 'Run `starci check --release`, `starci check --level dev`, `starci check lint --base origin/dev`, `starci explain lanes` and `starci check missing-verb`.';
+  const text = 'Run `starci check --release`, `starci check --base origin/dev`, `starci check secrets --base origin/dev`, `starci explain lanes` and `starci check missing-verb`.';
   // the generated catalog is deeply readonly; the resolver reads a plain copy of it, as doc-fresh.mts hands it the parsed catalog
   const commands: CommandCatalog = JSON.parse(JSON.stringify(CATALOG));
   const issues = extractCommands(text).map((occurrence) => checkCommand(occurrence, commands, { strictProse: true }));

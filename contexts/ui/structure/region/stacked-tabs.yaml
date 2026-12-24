@@ -1,0 +1,5 @@
+ask: May two rows of tabs stand over one another?
+answer: 'Not two of the same level and weight. A filter under page tabs is another level and looks it: row 2 of `Page header.tabs`. A lower strip that opens other
+  views becomes a panel inside the tab.'
+held: [review]
+see: [ui/use/tabs/tabs.choose.placement]

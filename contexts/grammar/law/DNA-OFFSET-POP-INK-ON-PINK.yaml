@@ -1,0 +1,15 @@
+ask: "Which colour does text take on a pink fill of Offset Pop?"
+answer: "Text on a pink fill is ink, `--accent-foreground`, in the light and the dark theme alike."
+data:
+  role: button
+  measure:
+    kind: style
+    select: '*:not(:empty, [data-slot="switch-control"])'
+    where: { metric: background-color, op: "=", value: { token: --accent } }
+    metric: color
+    op: "="
+    value: { token: --accent-foreground }
+  owner: grammar/offset-pop/why/pink
+why: >-
+  White or cream on this pink cannot be read, so the ink does not flip with the theme. An element without words of its own, a bar or a rule, is not
+  measured.

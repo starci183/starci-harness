@@ -1,0 +1,11 @@
+ask: "Which inset does a spotlight card take?"
+answer: "A spotlight card takes the open inset by itself."
+data:
+  role: card
+  measure:
+    kind: style
+    select: '.starci-core-surface[data-grammar-surface-kind="spotlight"] > .starci-core-surface-content'
+    checks:
+      - { metric: padding-top, op: "=", value: { token: --grammar-inset-open } }
+      - { metric: padding-left, op: "=", value: { token: --grammar-inset-open } }
+  owner: grammar/role/card

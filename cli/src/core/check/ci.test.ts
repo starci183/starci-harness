@@ -1,4 +1,4 @@
-// The verdict `starci check ci` and the require-ci gate read for a commit: the `ci` runs of the commit and the `publish` runs that publish it
+// The verdict the require-ci gate reads for a commit: the `ci` runs of the commit and the `publish` runs that publish it
 // (publish.yml starts on workflow_run, so GitHub files its run under main's head and only its run-name, `publish <sha>`, names the commit).
 // Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"

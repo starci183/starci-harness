@@ -1,0 +1,8 @@
+ask: What does DB_MIGRATION_PUBLIC_SCHEMA require?
+answer: A migration of a database declared in a schema other than `public` creates or alters nothing in schema `public` (the migrate role owns only the module schema and PostgreSQL 15+ gives no CREATE on public); it writes the module schema.
+data:
+  code: "DB_MIGRATION_PUBLIC_SCHEMA"
+  failureCodes: ["DB_MIGRATION_PUBLIC_SCHEMA"]
+  enforcers:
+    - {kind: hfs, id: db-public-schema, at: scripts/hfs/rules/database-public-schema.mjs}
+  covers: repo/db-migration-public-schema

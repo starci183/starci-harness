@@ -1,0 +1,5 @@
+ask: What does each kind of `SurfaceCard` look like?
+rows:
+  - { when: "`body`, `tile`", then: "an object to read: the surface in the ink outline, no shadow" }
+  - { when: "`spotlight`", then: the same on the recessed ground }
+see: [card.choose.role, ui/structure/collection/card-object]

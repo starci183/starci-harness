@@ -5,7 +5,7 @@ import os from "node:os"
 import path from "node:path"
 import { test } from "node:test"
 import { loadGallery } from "./load.ts"
-import { readShapes, shapeShot } from "./shape.ts"
+import { readShapes, shapeShot, shapeStatus } from "./shape.ts"
 import { discoverShapes, overlayState, shapeJobs, withMargin } from "./shooter/shapes.ts"
 
 const RECORD = `schema: 1
@@ -98,7 +98,7 @@ shapes:
   waiting: { title: Chờ, has: [qr], loading: true }
   closed: { title: Đóng, has: [closed], at: /orders/DH2, data: null }
 considered: [{ option: Thẻ, chosen: false, why: khó so }]
-review: { builder: m1, reviewer: m2, rounds: [{ n: 1, at: x, shots: {}, findings: [{ shape: waiting, law: LAYOUT-7, says: mất nút, verdict: kept, why: đủ }] }] }
+review: { builder: m1, reviewer: m2, rounds: [{ n: 1, at: x, shots: {}, findings: [{ shape: waiting, law: contexts/ui/structure/fold/part-place.yaml, says: mất nút, verdict: kept, why: đủ }] }] }
 `)
     write("gallery/data/checkout/order.json", JSON.stringify({ params: { code: "DH1" }, mock: { $fixture: "order" } }))
     write("gallery/data/fixtures/order.json", JSON.stringify({ Order: 1 }))
@@ -109,4 +109,25 @@ review: { builder: m1, reviewer: m2, rounds: [{ n: 1, at: x, shots: {}, findings
     assert.deepEqual([doc.review?.rounds, doc.review?.isWaiting, doc.review?.findings[0]?.why, doc.considered[0]?.option], [1, false, "đủ", "Thẻ"])
     const jobs = shapeJobs(root, docs, [])
     assert.deepEqual(jobs.map((job) => [job.screen.route, job.entry.path, job.entry.params, job.entry.mock]), [["/orders/[code]", undefined, { code: "DH1" }, { Order: 1 }], ["/orders/DH2", "/orders/DH2", undefined, undefined]])
+})
+
+test("a review reads as hfs `reviewState` reads it: only the reviewer's pass on these pictures is reviewed", () => {
+    const THINK = { saw: "a", job: "b", beauty: "c", better: "d" }
+    const open = { shape: "main", says: "x", verdict: "open" }
+    const status = (last: Record<string, unknown>, more: Record<string, unknown> = {}, before = 0): string => {
+        const rounds = [...Array.from({ length: before }, () => ({ think: THINK, findings: [open], verdict: "fix" })), { shots: { "main.390": "s" }, ...last }]
+        const doc = readShapes("blocks", "Order", { schema: 2, kind: "block", title: "t", source: "x", at: "/", parts: { qr: { title: "q" } }, shapes: { main: { title: "m", has: ["qr"], widths: [390] } }, review: { builder: "a", reviewer: "b", rounds, ...more } })
+        assert.ok(doc)
+        return shapeStatus(doc.review, { "main.390": "s" }, ["main.390"])
+    }
+    assert.equal(status({ think: { ...THINK, beauty: null }, findings: [], verdict: "pass" }), "waiting", "a line is missing")
+    assert.equal(status({ think: THINK, findings: [], verdict: null }), "waiting", "the last word is missing")
+    assert.equal(status({ think: THINK, findings: null, verdict: null }), "waiting")
+    assert.equal(status({ think: THINK, findings: [open], verdict: "pass" }), "open")
+    assert.equal(status({ think: THINK, findings: [{ ...open, verdict: "fixed" }], verdict: "fix" }), "waiting", "answered, and nobody looked again")
+    assert.equal(status({ think: THINK, findings: [], verdict: "owner" }), "owner")
+    assert.equal(status({ think: THINK, findings: [open], verdict: "fix" }, {}, 3), "owner", "open after round four")
+    assert.equal(status({ think: THINK, findings: [], verdict: "pass" }, { earlier: ["2026-12-01 round 1, main: x (open)"] }, 1), "reviewed", "closed rounds hold nothing up")
+    assert.equal(status({ think: THINK, findings: [], verdict: "pass", shots: {} }), "stale", "a picture no round judged")
+    assert.equal(status({ findings: [] }), "stale", "a review from before the reviewer wrote what it saw")
 })

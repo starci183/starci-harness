@@ -47,7 +47,7 @@ export function describeSchema(sql: string): { objects: SchemaObject[]; blobRefs
 }
 function rollbackSchema(db: SqlDb, error: unknown): never {
   try { db.exec('ROLLBACK'); }
-  catch (rollbackError) { throw new AggregateError([error, rollbackError], 'machine schema failed and rollback failed', { cause: error }); }
+  catch (rollbackError) { throw new AggregateError([error, rollbackError], 'machine schema failed and rollback failed', { cause: rollbackError }); }
   throw error;
 }
 

@@ -1,0 +1,6 @@
+ask: What proves the fence of a job?
+answer: "Integration specs titled `fenced-job/<scenario>: ...` for each scenario of `ruleParams.be.patternScenarios`, with the real runner and real
+  Postgres through `useTestWorld`."
+why: Only an old worker that wakes after its job was given away shows that the fence holds.
+held: [ "proof-lane: R155" ]
+see: [ code/be/test/assert ]

@@ -1,0 +1,6 @@
+ask: How is JSON from outside parsed?
+answer: "`JSON.parse` stands in a `try` in its own function, or a guarded reader such as `parseJsonText` of `platform/primitives` does it; it fails as
+  the error of the owner, with the cause."
+why: Without a guard, hostile input becomes a crash.
+held: [ "json-parse-needs-guard: R76" ]
+see: [ code/be/error/catch ]

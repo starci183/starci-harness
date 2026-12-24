@@ -1,0 +1,8 @@
+ask: Which failures does typed linting refuse on both sides?
+answer: >-
+  Every promise is awaited, returned or handled; no promise where a void callback is expected; a `switch` over a union
+  names every member; nothing flows out of an `any`; no deprecated API; no object turned into text by accident; an
+  `async` function awaits.
+why: These are the failures the compiler accepts and production finds; with typed linting a rule asks what a value is, not what it is called.
+held: ["`no-floating-promises`, `no-misused-promises`, `switch-exhaustiveness-check`, the `no-unsafe-*` family, `no-deprecated`, `no-base-to-string`, `require-await` (typescript-eslint, at error in both canons)",
+  "the Sonar way block of each canon"]

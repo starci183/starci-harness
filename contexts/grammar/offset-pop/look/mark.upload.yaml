@@ -1,0 +1,8 @@
+ask: How does a zone for files look?
+rows:
+  - { when: the `Dropzone` extension, then: "no paint of the family, only the 1px dashed frame of Common" }
+  - { when: files over it, then: "the frame solid pink on `--accent-soft`, with a hard shadow" }
+  - { when: failed or refused, then: a danger frame }
+  - { when: the picture is in, then: a solid ink frame }
+  - { when: empty, then: a 2px dashed ink frame on the surface }
+see: [upload.choose.role]

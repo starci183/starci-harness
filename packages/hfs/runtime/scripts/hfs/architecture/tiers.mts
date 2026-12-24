@@ -7,7 +7,7 @@ import type { ArchitectureViolation, GraphEdge, HfsGraph } from './hfs-graph.mjs
 import { registryListImport, registrySlot } from './entity-registry.mjs';
 
 /**
- * HFS checks 1 and 2 (knowledge/hfs/slots.yaml `tiers`):
+ * HFS checks 1 and 2 (contexts/hfs/slot `tiers`):
  *   1. the tier direction matrix: every import, re-export and type-only import between two owners must go from a tier to
  *      a tier its `mayImport` lists (BE_TIER_DIRECTION / FE_TIER_DIRECTION); a backend feature importing another feature
  *      is the one direction with its own code (BE_FEATURE_IMPORTS_FEATURE, R28), never BE_TIER_DIRECTION, and a feature of one trigger

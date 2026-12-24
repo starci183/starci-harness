@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { captureGitSync, git, nulPaths, samePath } from "../../shared/git.js"
 import { unlinkInstallLinks } from "../dependencies/install-cache.js"
-import { findLedgerId, now, openCore, projectDir, projectsRoot } from "../state/ledger.js"
+import { findLedgerId, now, openCore, projectDir, projectsRoot } from "../../shared/state/ledger.js"
 
 // These are reproducible installs and compiler/test caches, never custody or runtime state.
 const CACHE_FOLDERS = new Set(["node_modules", ".next", ".turbo", "coverage", "storybook-static"])

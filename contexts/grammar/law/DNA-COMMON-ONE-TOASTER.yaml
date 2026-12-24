@@ -1,0 +1,6 @@
+ask: "How many Toasters may one document hold?"
+answer: "A document holds at most one Toaster."
+data:
+  role: alert
+  measure: { kind: count, select: 'document [data-component="Toaster"]', op: "<=", value: 1 }
+  owner: grammar/rule/root/root.toaster

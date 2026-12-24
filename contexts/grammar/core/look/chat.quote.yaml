@@ -1,0 +1,2 @@
+ask: How is a message that is answered or quoted drawn?
+answer: A `ReplyStrip` stands on `--fill` with its tone bar; inside a card message its ground is by `grammar/core/look/material/ground.nested`.

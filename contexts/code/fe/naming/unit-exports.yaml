@@ -1,0 +1,8 @@
+ask: What does a unit folder export?
+answer: >-
+  A folder `X` exports `X` from `index.tsx` and, when split, `XBase` from `component.tsx`; only `X` leaves the folder. A
+  route file's local component is named after its slot (`Page`, `Layout`, `Template`, `Loading`, `ErrorBoundary`,
+  `GlobalError`, `NotFound`).
+why: The path predicts the name, and `Base` marks the pure half (`code/fe/function/split-unit`).
+held: ["export-matches-folder: R91", "route-slot-fixed-name: R91", "no-runtime-namespace: R91", "base-import-pair: R92"]
+see: [code/fe/function/split-unit]

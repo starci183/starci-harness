@@ -1,0 +1,11 @@
+ask: When does a connected block take `children`?
+answer: >-
+  Only as the one-level root that owns the route's Page under `ui/pick/read/page-header.choose.head`: a mounted page or segment
+  layout composes that sole connected root.
+rows:
+  - { when: the connected half, then: "nests its `children` between the tags of its own Base (`<XBase props={...}>{props.children}</XBase>`), never `children={props.children}` (Sonar S6748, `react/no-children-prop`)" }
+  - { when: the Base, then: "returns the selected Grammar's Page and draws the content in its body; a segment's Page carries its link tabs" }
+  - { when: "a block wraps them in a composite of its own", then: "refused: a second owner of the body (`tier-children`)" }
+  - { when: "a region places `props.children` in a Pane (a `PaneGrid` frame, a composite around the children)", then: "a pure region host: no data, no slot, it lives in `components/frames`" }
+held: ["tier-children: R92", "R325"]
+see: [code/fe/architecture/world-owner, ui/pick/read/page-header.choose.head]

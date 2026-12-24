@@ -45,8 +45,9 @@ export interface SealRequest {
 export interface SecretSops {
   identity: AgeIdentitySource;
   requireIdentity: (file: string) => void;
+  requireOpens: (file: string) => void;
   decrypt: (file: string, format: string) => Record<string, string>;
-  /** The whole decrypted YAML document of a sealed target file (nested mappings), in memory only; a target file may nest its keys (PROJECT-STACKS-5, `--ext`). */
+  /** The whole decrypted YAML document of a sealed target file (nested mappings), in memory only; a target file may nest its keys (contexts/project/secrets/outside-stack.yaml, `--ext`). */
   decryptTree?: (file: string) => unknown;
   decryptBinary: (file: string) => string;
   updateKeys: (file: string) => void;
@@ -253,6 +254,14 @@ export function defaultSops(
   return {
     identity,
     requireIdentity,
+    /** Proof that the selected identity opens the member: decrypted in memory and dropped, nothing returned or printed. */
+    requireOpens(file: string): void {
+      const envelope = envelopeOf(fs.readFileSync(file, "utf8"));
+      const classic = envelope.format === "json" && envelope.keys.length === 1 && envelope.keys[0] === "data";
+      const type = classic ? "binary" : envelope.format;
+      const result = sopsDecrypt(binary, ["decrypt", "--input-type", type, "--output-type", type, file], { env: selectedEnv, cwd: repoRoot, invocation });
+      if (result.status !== 0) throw refuse(`open ${path.basename(file)}; is the age identity a recipient of it?`, result, file, type);
+    },
     /**
      * The KEY map of a member. A YAML or JSON member decrypts to JSON, so every value comes back byte for byte (a multi-line
      * key, a trailing newline, a carriage return); a legacy dotenv member decrypts to dotenv, whose LF is escaped.

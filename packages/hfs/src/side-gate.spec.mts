@@ -1,4 +1,4 @@
-// The app verbs that work on one side refuse a project that does not declare it (PROJECT-1, runtime/scripts/hfs/side-gate.mts): SIDE_NOT_DECLARED,
+// The app verbs that work on one side refuse a project that does not declare it (contexts/project/shape/missing-side.yaml, runtime/scripts/hfs/side-gate.mts): SIDE_NOT_DECLARED,
 // exit 2, before any folder is read or written. One case per family: the back-end verbs (emit, db, world, add of a back-end noun), the
 // front-end verbs (add of a front-end unit, stack build-args, a table with --fe) and `check --side`.
 import { test } from 'node:test';
@@ -20,11 +20,11 @@ function project(t: TestContext, sides: Record<string, unknown>): string {
   return root;
 }
 
-async function refused(root: string, argv: string[], side: string): Promise<void> {
+async function refused(root: string, argv: string[], side: string, shown = `app ${argv.slice(0, 2).join(' ')}`): Promise<void> {
   let err = '';
   const code = await main([...argv, '--cwd', root], { harness: HARNESS, stderr: (text: string) => { err += text; }, stdout: () => {} });
   assert.equal(code, 2, argv.join(' '));
-  assert.match(err, new RegExp(`^SIDE_NOT_DECLARED: starci app ${argv.slice(0, 2).join(' ').replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}.* works on the ${side} side, which hfs\\.json does not declare`, 'u'), argv.join(' '));
+  assert.match(err, new RegExp(`^SIDE_NOT_DECLARED: starci ${shown.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}.* works on the ${side} side, which hfs\\.json does not declare`, 'u'), argv.join(' '));
   assert.deepEqual(fs.readdirSync(root), ['hfs.json'], `${argv.join(' ')} writes nothing`);
 }
 
@@ -35,7 +35,7 @@ test('the back-end verbs refuse a project without be', async (t) => {
   const root = project(t, FE_ONLY);
   await refused(root, ['emit'], 'be');
   await refused(root, ['db', 'migrate'], 'be');
-  await refused(root, ['world', 'up'], 'be');
+  await refused(root, ['world', 'up'], 'be', 'test world up');
   await refused(root, ['add', 'api', 'orders'], 'be');
   await refused(root, ['add', 'cli', 'report'], 'be');
   await refused(root, ['check', '--side', 'be'], 'be');

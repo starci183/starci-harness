@@ -1,0 +1,13 @@
+ask: "Who commits the records a run wrote?"
+rows:
+  - { when: a lane of an app, then: "its landing, with the code" }
+  - { when: a lane of the harness, then: "its gate, after every finished run, a red one too, and before its push" }
+  - { when: a release, then: "the cut, before it judges" }
+  - { when: any other push of an app, then: "the push through the harness, which runs the check, commits what it wrote as a commit of its own and pushes" }
+why: >-
+  A hook cannot add a commit to the push under way, so a plain `git push` with a cold cache is refused and costs a second one. A push of `dev` or a
+  lane branch needs no warm cache.
+held:
+  - "HFS_CHECK_CACHE_UNWARMED, an error only in the hook of a push that runs the full level"
+  - "HFS_PUSH_DIRTY_TREE: work outside the cache is not committed"
+see: [lane/land/landing, release/train/cut]

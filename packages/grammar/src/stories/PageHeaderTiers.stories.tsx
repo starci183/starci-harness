@@ -5,7 +5,7 @@ import * as G from '../common/index.js';
 import { BellGlyph } from './fixtures.js';
 
 /**
- * THE HEADER TIERS (owner 2026-12-02): the sticky page header and where tabs stand by what they switch. Every word is NIVO's.
+ * THE HEADER TIERS: the sticky page header and where tabs stand by what they switch. Every word is NIVO's.
  * - `StickyNoTabs`: scroll the frame; the band stays, and its bottom hairline shows only once rows pass under it.
  * - `OneRow`: `tabs: [views]`, flush on the band's one line, edge to edge.
  * - `TwoRows` / `TwoRowsPhone` / `TwoRowsDark`: `tabs: [views, filter]`: compact filter tabs, `end` dropdowns, chips and "Xoá lọc", one closing hairline;

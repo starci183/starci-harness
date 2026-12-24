@@ -15,9 +15,17 @@ import {
 } from "./playback.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { Slider, type SliderValue } from "../../leaf/Slider/index.js"
-import { HeroExclamationTriangle, HeroNoSymbol } from "../../leaf/Icon/heroicons.js"
-import { HeroCaptions, HeroPause, HeroPlay, HeroSpeakerWave, HeroSpeakerXMark } from "./glyphs.js"
+import {
+    HeroChatBubbleBottomCenterText,
+    HeroExclamationTriangle,
+    HeroNoSymbol,
+    HeroPause,
+    HeroPlay,
+    HeroSpeakerWave,
+    HeroSpeakerXMark,
+} from "../../leaf/Icon/heroicons.js"
 import type { NoChildren } from "../../tier.js"
+import { formatVideoTime } from "./time.js"
 
 export type { VideoPlayback, VideoSource, VideoSourceType, VideoSupport } from "./playback.js"
 export { pickVideoSource, playbackOf } from "./playback.js"
@@ -120,21 +128,6 @@ const DEFAULT_LABELS = {
 /** Distance before the viewport at which a lazy video attaches its stream. */
 const ATTACH_MARGIN_PX = 200
 const ATTACH_MARGIN = `${ATTACH_MARGIN_PX}px`
-
-/** Formats a time in seconds as `m:ss` (or `h:mm:ss` when at least one hour). */
-export const formatVideoTime = (seconds: number): string => {
-    if (!Number.isFinite(seconds) || seconds < 0) return "0:00"
-    const total = Math.floor(seconds)
-    const hours = Math.floor(total / 3600)
-    const minutes = Math.floor((total % 3600) / 60)
-    const secs = total % 60
-    const paddedSecs = secs < 10 ? `0${String(secs)}` : String(secs)
-    if (hours > 0) {
-        const paddedMins = minutes < 10 ? `0${String(minutes)}` : String(minutes)
-        return `${String(hours)}:${paddedMins}:${paddedSecs}`
-    }
-    return `${String(minutes)}:${paddedSecs}`
-}
 
 const chapterProgressOf = (
     chapters: readonly VideoChapter[],
@@ -348,7 +341,6 @@ const VideoInner = ({
             className="starci-core-video-root"
             data-component="Video"
             data-tier="branch"
-            data-contract="A11Y-1 A11Y-2 STATE-1 STATE-2 MOTION-1 MOTION-2"
             data-grammar-video-ratio={ratio}
             data-grammar-video-status={status}
             data-grammar-video-controls={showControls ? "true" : "false"}
@@ -413,7 +405,6 @@ const VideoInner = ({
                         animationType="shimmer"
                         aria-hidden="true"
                         className="starci-core-skeleton starci-core-video-skeleton"
-                        data-contract="STATE-2 MOTION-2"
                     />
                 ) : null}
                 {failed ? (
@@ -464,7 +455,7 @@ const VideoInner = ({
                     />
                     {hasTracks ? (
                         <IconButton
-                            source={HeroCaptions}
+                            source={HeroChatBubbleBottomCenterText}
                             label={captionsEnabled ? words.captionsOff : words.captionsOn}
                             variant="link"
                             isActive={captionsEnabled}

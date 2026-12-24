@@ -1,0 +1,4 @@
+ask: What are the words of a status?
+answer: Those of the authority that settled it, with a capital first. A dot without text has them as its `aria-label` and in its tooltip.
+held: [R322]
+see: ['ui/pick/state/chip.choose.repeat:no-room']

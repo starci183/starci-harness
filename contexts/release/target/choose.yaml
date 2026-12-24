@@ -1,0 +1,6 @@
+ask: "Does a unit deploy to Swarm or to k3s?"
+answer: >-
+  Its `runtime` and `deploy.kind` in `application-stacks.yaml` say it, both the same. Two of them in one environment are two stacks, such as `prod/saas` on Swarm and
+  `prod/control` on k3s.
+held: ["R294: STACKS_K3S_KIND_MISMATCH"]
+see: [project/stacks/unit-kinds, release/target/k3s-declare]

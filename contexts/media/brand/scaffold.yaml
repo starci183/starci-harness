@@ -1,0 +1,6 @@
+ask: Who owns the brand folder after it is written?
+answer: >-
+  The app. The starter is written once with a new app, with the project name filled, `TODO(brand)` where the app decides, an empty
+  `references/` and one example shot; no template renders it and no check compares it. The managed `.gitignore` re-includes it
+  (`!.starcistacks/brand/**`), and an app that predates the folder copies the starter once.
+held: [review]

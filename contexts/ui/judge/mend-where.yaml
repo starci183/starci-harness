@@ -1,0 +1,8 @@
+ask: Where is a finding mended?
+answer: 'Where `root` says, once: findings with one fault are written with the same words, so that they are counted and mended together.'
+rows:
+- {when: '`page`', then: 'the page, together with the `why` that led there'}
+- {when: '`grammar` or `law`', then: 'the component or the rule, by the one who holds it'}
+- {when: '`sample`', then: the data of `gallery/data`}
+- {when: it comes back in `better` on many screens, then: 'an example in `ui/think`, or a lint when it is certain and can be measured'}
+see: [grammar/rule/change/finding.choose.root]

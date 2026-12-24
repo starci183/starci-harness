@@ -1,0 +1,9 @@
+ask: Which logicRoles parameters do the be rules read?
+data:
+  # R204 HFS_COVERAGE_SCOPE_DRIFT. THE roles that carry logic: a file `<name>.<role>.ts` of one of these roles
+  # inside a slot whose `coverage` is required is measured at its coverage tier and the per-file floor (`code/be/test/coverage`) (the three
+  # generated consumers: jest thresholds, sonar.coverage.exclusions, codecov.yml). A role that is not listed here (module, module-definition,
+  # options, config, command, query, contracts, port, event, queue, entity, sql, rows, messages, log-events, error, decorators, cache-keys,
+  # projection-entity, connection, and every file with no role: index.ts, main.ts, migrations) is declaration or composition and is never measured.
+  # A unit spec beside such a file (`<name>.<role>.spec.ts`) is legal but not required: the file owes its coverage bar, not a spec of its own.
+  logicRoles: [service, schema, policy, projection, guard, mapper, client, adapter, filter, interceptor, processor, step, saga, saga-step, compensation, consumer, webhook]

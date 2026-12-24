@@ -1,0 +1,8 @@
+ask: How is an architecture flowchart written?
+answer: In plain Mermaid; what a line carries is read from its ends.
+rows:
+- {when: a port, then: 'at the end of the service''s label, `O[orders :4001]`'}
+- {when: the learner edits here, then: '`class O edit`, said to a screen reader by `labels.edit`'}
+- {when: an icon, then: '`R@{ icon: "redis" }`, on a subgraph too; `icons` adds a name or overrides one, and a name nobody has draws nothing'}
+- {when: a description, then: '`click O call note() "Takes the order"`, which pressing the step opens'}
+see: [grammar/rule/ext/diagram.edge-kind, ui/use/identity-mark/logo-names]

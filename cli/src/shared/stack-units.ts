@@ -1,4 +1,4 @@
-// The two axes of an app's .starcistacks (contexts/project/stacks.md PROJECT-STACKS-1), as the CLI reads them: the ENVIRONMENT (dev | staging | prod)
+// The two axes of an app's .starcistacks (contexts/project/stacks/home.yaml), as the CLI reads them: the ENVIRONMENT (dev | staging | prod)
 // and the STACK (what runs), one deployable unit being `<env>/<stack>`. The same semantics as packages/hfs/runtime/scripts/lib/stack-units.mts, which
 // the CLI does not import; the declaration and the folder `.starcistacks/<env>/<stack>/` are keyed by the unit id, and the names that carry no slash
 // (a GitHub Environment, a CI job, a file suffix) use its slug `<env>-<stack>`.

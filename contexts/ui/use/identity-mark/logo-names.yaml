@@ -1,0 +1,16 @@
+ask: How is a logo asked for?
+answer: By name or exported constant when the Grammar holds it (files under `packages/grammar/src/core/`), else as the owner's own file in `src` or a node. A name
+  belongs to its own set (`zalo` is a channel, not a diagram icon).
+rows:
+- {when: identity providers, then: '`leaf/BrandMark/index.tsx`, asked for by `SocialSignIn` or `Button startBrand`, never placed by hand'}
+- when: channels
+  then: '`logos/channelLogos.ts` (`CHANNEL_LOGOS`; `email` is the Grammar''s envelope, no brand), asked for by `Avatar channel` and the badge on a person'
+- when: technologies
+  then: '`logos/techLogos.ts` with aliases in `ext/graph/diagram/techIcons.tsx`, asked for by a `MermaidDiagram` node''s icon'
+- when: options
+  then: '`logos/coreLogos.ts`, or any channel or technology by its exported constant (`logo: redisLogo`), asked for by the `logo` of a `RadioGroup` or `Select` option'
+- when: an avatar given as data (a row's `leading`, a tile's `mark`, a `DescriptionList` `lead`)
+  then: '`mark: { logo: <BrandMark name={facebookLogo} /> }`, or the owner''s file as `src`'
+- {when: a `ShareTargets` target, then: the app passes the logo itself; it takes no name}
+held: [review]
+see: [ui/pick/recognise/identity-mark.choose.logo]

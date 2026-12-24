@@ -1,4 +1,4 @@
-// types-family.mts - the `--types` family of the app check cache (contexts/project/check-cache.md, "Which step reuses what"): each workspace's `tsc --noEmit` through the
+// types-family.mts - the `--types` family of the app check cache (contexts/lane/cache/what-is-reused.yaml): each workspace's `tsc --noEmit` through the
 // app's own TypeScript, one program at a time. A program's key is the sha256 of everything the program reads: the hash of each tracked path it covers (`absent` for one the
 // work tree lost), the entries staged for it and the untracked files its TypeScript reads (generated code); its record adds every other file `tsc` listed it read
 // (`--listFiles`): each installed package by its lockfile digest (the TypeScript lib files, the `@types` and every package whose declarations the program loads) and
@@ -12,12 +12,13 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import type * as TypeScript from 'typescript';
 import { buildArtifacts } from '../runtime/scripts/hfs/program-artifacts.mjs';
-import { completedNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { allChildren, completedNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { CACHE_DIR } from './types.mjs';
 import { combineHashes, hashFile } from './hash.mjs';
 import { recordLine, sortFindings } from './jsonl.mjs';
 import { keyWithReads, readsContext, readsJson, readsOfData, readsOfPaths, sessionReadsContext } from './package-closure.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, Finding } from './types.mjs';
+import { slash } from '../runtime/scripts/lib/path-key.mjs';
 
 /** The folder of the session that holds the records of this family. */
 export const TYPES_FOLDER = 'check/types';
@@ -51,9 +52,6 @@ export interface TscOutcome {
   readonly files: readonly string[];
 }
 
-/** The heap cap of one `tsc` child, MB, which the CLI hands over from the governor's `caps.tsc` (`hfsLimitsEnv`): the room at the start of the types step holds floor(room / cap) of them together. */
-export const TSC_HEAP_ENV = 'STARCI_TSC_HEAP_MB';
-
 export interface TypesFamilyOptions {
   readonly session: CheckSession;
   readonly programs: readonly TypesProgram[];
@@ -62,8 +60,6 @@ export interface TypesFamilyOptions {
   /** The untracked tool cache of slot `app.tool-cache` (`<STARCI_CACHE_HOME>/<repo>/app-check`). */
   readonly toolCacheDir: string;
   readonly inputsOf?: (program: TypesProgram) => ProgramInputs;
-  /** How many programs run `tsc` together, asked once when the family starts, from the room then (given the programs to run); absent, every program at once. */
-  readonly concurrency?: (programs: number) => number;
   /** Programs that must not run now, because a package they read through its build output failed to build (built-packages.mts): reported incomplete, nothing of theirs stored. */
   readonly blocked?: ReadonlySet<string>;
 }
@@ -144,23 +140,9 @@ export function parseTscOutput(output: string, appRoot: string, fallbackPath: st
 
 const identity = (finding: Finding): string => `${finding.path}\0${finding.rule}\0${finding.message}`;
 
-/** A gate that lets `size` tasks run at once and the rest wait their turn, in order. */
-function limiter(size: number): <T>(task: () => Promise<T> | T) => Promise<T> {
-  let active = 0;
-  const waiting: (() => void)[] = [];
-  return async (task) => {
-    if (active < size) active += 1;
-    else await new Promise<void>((resolve) => { waiting.push(resolve); });
-    try { return await task(); } finally {
-      const next = waiting.shift();
-      if (next === undefined) active -= 1; else next();
-    }
-  };
-}
-
 /**
  * Runs the type check of every program against the cache. A program whose key is unchanged takes its recorded diagnostics; a changed one runs in full (all of them
- * under `--full`). A run that produced no diagnostics and failed (tsc itself could not complete) stores nothing, and so does a program whose files changed while it ran.
+ * under `--fresh`). A run that produced no diagnostics and failed (tsc itself could not complete) stores nothing, and so does a program whose files changed while it ran.
  */
 export async function runTypesFamily(options: TypesFamilyOptions): Promise<TypesFamilyResult> {
   const { session, programs, run, toolCacheDir } = options;
@@ -180,17 +162,16 @@ export async function runTypesFamily(options: TypesFamilyOptions): Promise<Types
   let finished = 0;
   const context = sessionReadsContext(session);
   const onDisk = readsContext(session.root, () => undefined);
-  // Every program whose key changed runs, as many together as `concurrency` gives at this start, each tsc a child the governor admits on its own; the answers are folded in program order.
-  const together = Math.max(1, Math.floor(options.concurrency?.(programs.length) ?? programs.length));
-  const gate = limiter(together);
-  const judged = await Promise.all(programs.map(async (program) => {
+  // Every program whose key changed is handed to the runner at once, each tsc a child of its own: the CLI's pool decides how many run together. A program that
+  // waits holds its key and its arguments, never a compiled program. The answers are folded in program order, whatever order the children ended in.
+  const judged = await allChildren(programs.map((program) => async () => {
     const inputs = options.inputsOf?.(program) ?? {};
     const key = programKey(program, session, inputs);
     if (options.blocked?.has(program.name) === true) return { program, before: undefined, current: [] as Finding[], record: undefined, state: 'incomplete' as const };
     const before = previous.get(program.name);
     const held = before === undefined ? null : readsOfData(before.data);
     if (decision.mode === 'diff' && before !== undefined && held !== null && before.hash === keyWithReads(key, held, context)) return { program, before, current: before.findings, record: before as CacheRecord | undefined, state: 'reused' as const };
-    const outcome = await gate(() => run(program, tsBuildInfoPath(toolCacheDir, session.root, program), decision.mode === 'full'));
+    const outcome = await run(program, tsBuildInfoPath(toolCacheDir, session.root, program), decision.mode === 'full');
     const current = parseTscOutput(outcome.output, session.root, program.tsconfig);
     const reads = readsOfPaths(session.root, outcome.files, (file) => file === program.tsconfig || readsOf(program).some((prefix) => within(file, prefix)));
     let record: CacheRecord | undefined;
@@ -242,7 +223,7 @@ const TSC_LAUNCH = fileURLToPath(new URL('./tsc-launch.mjs', import.meta.url));
 export function programArtifacts(typescriptModule: string, tsconfig: string): string[] {
   try {
     const ts = createRequire(import.meta.url)(typescriptModule) as typeof TypeScript;
-    const read = ts.readConfigFile(tsconfig, ts.sys.readFile);
+    const read = ts.readConfigFile(slash(tsconfig), ts.sys.readFile);
     if (read.error !== undefined) return [];
     const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, path.dirname(tsconfig), undefined, tsconfig);
     return [...buildArtifacts(path.dirname(tsconfig), parsed.fileNames)].sort();
@@ -271,7 +252,7 @@ export function createTscRunner({ appRoot, typescriptFrom, execute }: { appRoot:
     const launch = hidden.length > 0 ? [TSC_LAUNCH, typescriptModule, hiddenFile] : [tsc];
     const result = completedNode(await runHeavyNode(execute, {
       kind: 'tsc', cacheMode: !full && fs.existsSync(buildInfo) ? 'cache' : 'no-cache', label: `app check types tsc ${program.name}`, args: [...launch, '-p', posix(path.relative(appRoot, path.resolve(appRoot, program.tsconfig))), '--noEmit', '--incremental', '--tsBuildInfoFile', buildInfo, '--pretty', 'false', '--listFiles'],
-      cwd: appRoot, maxBuffer: 256 * 1024 * 1024,
+      cwd: appRoot, workloadDir: folder, maxBuffer: 256 * 1024 * 1024,
     }), 'tsc');
     return { status: result.status ?? 1, ...splitListedFiles(`${result.stdout}${result.stderr}`) };
   };

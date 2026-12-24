@@ -1,0 +1,9 @@
+ask: How may the contract of an event change?
+answer: It only adds. `events.json` is compared with `events.pin.json`, which is renewed only when the contract is published.
+rows:
+  - { when: a published event, then: "keeps its stream, version, fields, types and what is optional" }
+  - { when: a new field, then: optional }
+  - { when: a new event, then: free }
+  - { when: anything that breaks, then: "a new event `<event>.v2` beside the old one, which stays until its consumers have moved" }
+why: Events already on their way and consumers released at another time cannot change in one commit.
+held: [ "contract-compat: R177" ]

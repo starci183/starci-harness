@@ -5,7 +5,7 @@ import { captureGitSync, nulPaths } from "../../shared/git.js"
 import { EXACT_VERSION } from "./dev-local.js"
 
 /**
- * The sibling pins of a publish copy: one implementation for `deps publish-local` (real versions) and `deps publish-dev` (dev builds). A package
+ * The sibling pins of a publish copy: one implementation for `starci npm publish-local` (real versions) and `starci npm publish-dev` (dev builds). A package
  * published together with siblings it pins gets those pins rewritten in the copy it publishes (the tarball's manifest, never a committed file) to
  * the versions of that same batch, as publish.yml's cli-follow does on npm. Without it a local publish of one batch shipped starci-harness requiring
  * @starci/hfs 6.17.7 while the batch published hfs 6.17.8, and every app run warned HFS_CLI_HFS_SKEW. A sibling outside the batch whose exact pin the
@@ -83,7 +83,7 @@ export const copyPins = (manifest: Readonly<Record<string, unknown>>, batch: Rea
 
 /**
  * The basename of the pin data a package ships for what it renders: hfs's `runtime/knowledge/hfs/canon-pins.yaml` (schema starci/canon-pins),
- * whose `version` of each row is what `app sync` and the scaffold write into an app's package.json files (gallery/package.json's @starci/gallery,
+ * whose `version` of each row is what the managed templates and the scaffold put into an app's package.json files (gallery/package.json's @starci/gallery,
  * the Grammar, the canons, the jest preset). A publish copy carries the batch's versions in it as in its manifest, so a dev build of hfs renders
  * the dev builds published beside it.
  */

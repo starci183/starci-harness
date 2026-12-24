@@ -1,0 +1,5 @@
+ask: How is a standard's adapter kept deterministic?
+answer: >-
+  The driver orders sets and keys and writes canonical JSON, `renderStandard` fixes `takenAt` to the epoch and `source.environment` to `standard`;
+  the adapter brings no clock, random id or file-system order (sort `readdirSync`). A repeated key or a set mixing records and blobs is refused.
+held: [packages/seed/src/git/standard.spec.ts]

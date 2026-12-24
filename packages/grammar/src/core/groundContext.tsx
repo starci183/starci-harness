@@ -3,13 +3,13 @@
 import { createContext, useContext, type ReactNode } from "react"
 
 /**
- * The host surface a `Button`, `IconButton`, or `Label` sits inside (A10-02 & A11-04, contributing.md Law 7).
+ * The host surface a `Button`, `IconButton`, or `Label` sits inside (A10-02 & A11-04, contexts/grammar/rule/change/look.home).
  * Parents provide this context; children read it, stamp their own `data-grammar-*` attribute, and style
  * themselves in their own CSS section so no parent stylesheet reaches into them.
  */
 export type GroundHost =
     | { readonly kind: "toast" }
-    | { readonly kind: "alert"; readonly isLoading?: boolean }
+    | { readonly kind: "alert"; readonly isLoading?: boolean; readonly tone?: string }
     | { readonly kind: "band" }
     | { readonly kind: "key"; readonly keyKind: "primary" | "danger" | "plain"; readonly layout: "rows" | "list" }
     | { readonly kind: "tinted" }

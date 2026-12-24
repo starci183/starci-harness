@@ -11,6 +11,8 @@ import { Heading } from "../../leaf/Heading/index.js"
 import { OverlayCountContext } from "../../overlayCountContext.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
+import { keepUnit } from "../../textMeasure.js"
+import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import type { ListRowData } from "../../surfaceCardData.js"
 import { FilterRow } from "../Section/index.js"
 
@@ -30,6 +32,8 @@ export type BoardColumn = {
     readonly title: string
     /** How many items the stage holds, beside the title. Leave it out while it is unknown: it is never `0`. */
     readonly count?: number
+    /** What the stage's items come to ("1.740.000 ₫"), on its own line under the name, so a long name and a long amount never share a line. A stage without one keeps the line empty beside a stage that has one. */
+    readonly fact?: string
     /** The items, drawn as rows. A row with `onPress` opens its item by pressing anywhere on it. */
     readonly items: readonly ListRowData[]
     /** What the column shows when it has no items. Required: every column answers for its empty state. */
@@ -61,13 +65,6 @@ export type BoardDropAnswer =
     | { readonly kind: "allow" }
     | { readonly kind: "refuse"; readonly reason: string }
     | { readonly kind: "needsData"; readonly data: string }
-
-/** The answer that lets a card in. */
-export const boardAllow: BoardDropAnswer = { kind: "allow" }
-/** The answer that refuses a card, with the reason in the app's words. */
-export const boardRefuse = (reason: string): BoardDropAnswer => ({ kind: "refuse", reason })
-/** The answer that asks the app to collect `data` (its own name for what is missing: "booking", "lost-reason") before the card moves. */
-export const boardNeedsData = (data: string): BoardDropAnswer => ({ kind: "needsData", data })
 
 /**
  * A drop place after the last stage, drawn as a wide band under the board only while a card is being dragged (a lead that was lost, an item to archive). It is not a column: it keeps
@@ -191,10 +188,12 @@ type StageProps = {
     readonly carriedId: string | undefined
     /** The filter row above already says this lone stage's name and count: the head is not drawn, the name stays the column's accessible name. */
     readonly isNamedAbove: boolean
+    /** Some stage of the board states a fact: every head keeps the line, so the first cards stand level. */
+    readonly hasFacts: boolean
 }
 
 /** One stage: the tinted column with its head, its refusal note and its cards (or its empty state), and a drop place while cards move. */
-const BoardStage = ({ column, rows, isLoading, state, refusal, place, carriedId, isNamedAbove }: StageProps) => {
+const BoardStage = ({ column, rows, isLoading, state, refusal, place, carriedId, isNamedAbove, hasFacts }: StageProps) => {
     const { ref, dropProps } = useBoardDrop(column.id, place)
     const slot = state === undefined || state === "refused" ? null : (
         <li className="starci-core-board-slot" data-grammar-board-slot={state} aria-hidden="true">
@@ -213,14 +212,15 @@ const BoardStage = ({ column, rows, isLoading, state, refusal, place, carriedId,
             {...(place === null ? {} : { tabIndex: -1 })}
             {...dropProps}
         >
-            {isNamedAbove ? null : <div className="starci-core-board-column-head" data-contract="GAP-2">
+            {isNamedAbove ? null : <div className="starci-core-board-column-head">
                 <Heading level={3} isLoading={isLoading}>{column.title}</Heading>
                 {column.count === undefined || isLoading ? null : <OverlayCountContext.Provider value="board"><span data-grammar-board-count="true"><Badge kind="count" tone="neutral">{String(column.count)}</Badge></span></OverlayCountContext.Provider>}
             </div>}
+            {!hasFacts ? null : <p className="starci-core-board-column-fact" data-grammar-board-fact="true">{isLoading ? <SkeletonPlaceholder>{column.fact ?? "\u00a0"}</SkeletonPlaceholder> : keepUnit(column.fact ?? "\u00a0")}</p>}
             {refusal === undefined ? null : <p className="starci-core-board-refusal" data-grammar-board-refusal="true">{refusal}</p>}
-            {rows.length === 0 && slot === null ? <div className="starci-core-board-cards" data-contract="GAP-2"><div className="starci-core-board-empty">{column.empty}</div></div> : (
+            {rows.length === 0 && slot === null ? <div className="starci-core-board-cards"><div className="starci-core-board-empty">{column.empty}</div></div> : (
                 <BoardCardContext.Provider value="card">
-                    <ul className="starci-core-board-cards" role="list" aria-label={column.title} data-contract="GAP-2">
+                    <ul className="starci-core-board-cards" role="list" aria-label={column.title}>
                         {slot}
                         {rows.map((row) => <ListRow key={row.id} row={row} {...(carriedId !== undefined && row.id === carriedId ? { isCarried: true } : {})} />)}
                     </ul>
@@ -474,7 +474,7 @@ export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextL
                 className="starci-core-board"
                 {...(isLoading ? { "aria-busy": true } : {})}
             >
-                <div className="starci-core-board-columns" {...(lone === undefined ? {} : { "data-grammar-board-lone": "true" })} data-contract="GAP-3">
+                <div className="starci-core-board-columns" {...(lone === undefined ? {} : { "data-grammar-board-lone": "true" })}>
                     {shown.map((column, index) => (
                         <BoardStage
                             key={column.id}
@@ -486,6 +486,7 @@ export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextL
                             place={place}
                             carriedId={carriedId}
                             isNamedAbove={isNamedAbove}
+                            hasFacts={columns.some((stage) => stage.fact !== undefined)}
                         />
                     ))}
                 </div>

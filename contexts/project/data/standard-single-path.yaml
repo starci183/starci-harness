@@ -1,0 +1,5 @@
+ask: How does a standard reach an app?
+answer: >-
+  Only through the seed step at the commit `data.sets` of `application-stacks.yaml` pins. No app clones, pulls or fetches a `-seed-standard` repository, runs a content-sync
+  command or reads a variable naming one.
+held: [R435, review]

@@ -1,0 +1,12 @@
+ask: "Which files of `.starcistacks` are the product's Work?"
+rows:
+  - { when: "`concepts/`", then: "what the owner ruled, one page a topic, with its catalog `README.md`" }
+  - { when: "`master-plan.yaml`", then: what the project decided and why }
+  - { when: "`brand/`", then: how the app looks and sounds }
+  - { when: "`writing/`", then: how the app's agents write its content; only in an app that writes content }
+why: >-
+  It is product content and is committed with the app. The state of the harness never lies there, and the name and sides of the project stand in
+  `hfs.json` alone.
+held: [R10, contexts/hfs/slot]
+paths: [<app>/.starcistacks/**]
+see: [media/brand, project/stacks, harness/state]

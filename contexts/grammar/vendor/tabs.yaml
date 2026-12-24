@@ -1,0 +1,21 @@
+ask: What does the Grammar keep and change of HeroUI's Tabs?
+data:
+  component: Tabs
+  ships: >-
+    `primary` is a soft track with a segment that slides under the selected tab, `secondary` a line with a thin indicator. The bar comes out at the height of a button, so it needs no size prop.
+  keep:
+    - 'the two names, `primary` and `secondary`; the family draws each'
+    - 'the required Indicator'
+    - 'panels owned by their tabs'
+    - 'the roving keyboard'
+  mayChange:
+    - 'the paint of track, indicator and label'
+  wrappers:
+    - file: core/branch/Tabs/index.tsx
+      wraps: [ Tabs ]
+      overrides:
+        - kind: slot
+          target: ".tabs__list"
+          reason: "a row of underlined tabs starts at the content edge (grammar/rule/space/space.edge)"
+        - { kind: slot, target: ".tabs__tab", reason: "a tab has the size of body copy and the row step as padding" }
+        - { kind: slot, target: ".tabs__indicator", reason: "underline tab indicator lies flush on the separator hairline" }

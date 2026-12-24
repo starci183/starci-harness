@@ -1,0 +1,3 @@
+ask: "Which values may a build of an image take?"
+answer: "Public ones: they stand in its provenance for everybody. A secret comes in through a BuildKit secret mount and is baked into nothing."
+see: [project/web-image/web-runtime-config]

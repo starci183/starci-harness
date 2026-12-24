@@ -1,0 +1,16 @@
+ask: How is a command written in code?
+data:
+  lang: ts
+  code: |
+    @SubCommand({ name: "run", description: "Apply the pending migrations" })
+    export class MigrateRunCli extends CommandRunner {
+        constructor(private readonly migrations: MigrationRunnerService) {
+            super()
+        }
+
+        async run(): Promise<void> {
+            await this.migrations.run()
+        }
+    }
+held: [R149]
+see: [code/be/cli/command]

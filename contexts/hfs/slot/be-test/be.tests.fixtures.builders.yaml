@@ -1,0 +1,13 @@
+ask: What does slot be.tests.fixtures.builders hold?
+data:
+  order: 1580
+  profiles: [be]
+  path: "src/tests/fixtures/builders/*.builder.ts"
+  presence: optional
+  tracked: tracked
+  tier: fixtures
+  tests: none
+  coverage: none
+  why: >-
+    the ONLY home of test data builders, one <area>.builder.ts per area, shared by every spec of that area: pure object builders (commissionRow(overrides), accrueInput(overrides)) for unit specs and persisting builders (orderBuilder(world.db.primary).pending().build(overrides)) for integration and e2e; arrange only, constraints on, deterministic defaults. A .builder.ts anywhere else, and a *.repository.ts, *.fixture.ts or *.factory.ts anywhere, is a BE_SOURCE_FORM finding
+  rules: [BE_SOURCE_FORM]

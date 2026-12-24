@@ -56,7 +56,7 @@ test("R72: the Function type, eval and new Function are refused everywhere, spec
   }) })
 })
 
-test("TYPE-3: a destructured parameter takes a named type", () => {
+test("contexts/code/be/typing/shape.yaml: a destructured parameter takes a named type", () => {
   assert.doesNotThrow(() => { tester.run("no-inline-param-type", noInlineParamType, {
     valid: [
       "export const grantXp = ({ userId, amount }: GrantXpParams) => null",
@@ -78,7 +78,7 @@ test("TYPE-3: a destructured parameter takes a named type", () => {
   }) })
 })
 
-test("TYPE-3 (law 4, extended): every inline object type takes a named type, not only the destructured parameter", () => {
+test("contexts/code/be/typing/shape.yaml: every inline object type takes a named type, not only the destructured parameter", () => {
   assert.doesNotThrow(() => { tester.run("no-inline-object-type", noInlineObjectType, {
     valid: [
       // position 1, parameter: already named
@@ -181,7 +181,7 @@ test("TYPE-3 (law 4, extended): every inline object type takes a named type, not
   }) })
 })
 
-test("TYPE-4: an enum keeps its runtime object", () => {
+test("contexts/code/be/typing/enum.yaml: an enum keeps its runtime object", () => {
   assert.doesNotThrow(() => { tester.run("no-const-enum", noConstEnum, {
     valid: [
       "export enum Verdict { Pass, Fail }",

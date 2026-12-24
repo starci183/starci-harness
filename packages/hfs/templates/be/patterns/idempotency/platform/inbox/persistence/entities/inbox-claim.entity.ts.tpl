@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryColumn } from "typeorm"
 
-@Entity("inbox_claims")
+@Entity("inbox")
 /** One row per event a consumer or webhook has claimed: the pair (source, event id) is unique. */
 export class InboxClaimEntity {
     /** The consumer queue or webhook the event arrived through. */

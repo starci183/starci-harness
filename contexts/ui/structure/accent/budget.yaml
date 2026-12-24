@@ -1,0 +1,4 @@
+ask: How much accent may a page hold?
+answer: About nine tenths of the content is neutral; accent fills, soft grounds and accent words stay under `budgets.accentArea`. The count of strongest treatments
+  is the same in every state and at every width.
+held: [budgets.accentArea, ui/judge/taste/colour]

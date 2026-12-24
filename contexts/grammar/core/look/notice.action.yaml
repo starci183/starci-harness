@@ -1,0 +1,6 @@
+ask: How are the buttons of an `Alert` drawn?
+rows:
+  - { when: "the way out of a negative alert, its `action`", then: "the solid primary, never danger: it destroys nothing" }
+  - { when: "another, in the open or on a card", then: a grey `--default` pill }
+  - { when: "another, in an overlay", then: a white `--surface` pill }
+see: [ui/structure/action/primary-count]

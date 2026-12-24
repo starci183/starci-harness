@@ -1,0 +1,58 @@
+when: "you write back-end code or its tests, a package of the app that both sides use, a script of the app or its browser journey"
+paths:
+  - "<app>/be/**/*.{ts,mts}"
+  - "<app>/be/{src,contracts}/**"
+  - "<app>/be/*.yaml"
+  - "<app>/packages/**/*.{ts,mts}"
+  - "<app>/packages/*/{seed,static,catalog,workbench}/**"
+  - "<app>/packages/*/src/**/*.{md,json}"
+  - "<app>/{browser,scripts}/**"
+after: [package, stack, design, data]
+guideline:
+  - { know: "how an operation is declared: what is sent, what comes back, how its contract is published", where: code/be/transport, missing: stop, cli: starci app emit }
+  - { know: "what a command, a query and its handler do", where: code/be/api, missing: stop }
+  - { know: "who may call it, whose rows they may touch, and how that is declared", where: code/be/api-auth, missing: stop }
+  - { know: "which module holds the rule, and what runs in the call or later", where: code/be/domain, missing: stop }
+  - { know: "how data is read and written, and which module may write it", where: code/be/persistence, missing: stop }
+  - { know: "how a failure is named, thrown and shown to the caller; a text the server writes itself, as a message or a mail, also takes `code/be/messages`", where: code/be/error, missing: stop }
+  - { know: "what code does for a failure, a second run and two at once, and for work that runs later, on a clock, or is pushed to a client; its rows name the folder that says how (`queues`, `jobs`, `event-bus`, `realtime`), and that is opened too",
+      where: code/be/mechanism, missing: stop }
+  - { know: "which file each part lies in. A file under `packages/` also takes `project/package`, and one of a package that `hfs.json` names under `sides.nivoos` also `project/business-repo`",
+      where: hfs, missing: stop, cli: "starci app slot <path>" }
+  - { know: "how any line of code is written: types, names, imports, comments, layout", where: code/shared, missing: stop }
+  - { know: "what proves it, and when a spec with real containers is run", where: code/be/test, missing: stop, cli: starci app check }
+steps:
+  - do: "a table, its entity and the seed files of an environment belong to the flow `data`; that part goes first"
+  - do: read the code of the operation as it works today, from its door (the resolver or controller a request comes in by) to its table, and the specs beside it
+  - do: "a new api feature, webhook, queue, job or cli group: `starci app add <kind> <name>` lays its files down and registers them; an api, a webhook and a cli group also name the
+      domain service they call, `--service <Class>=<its module>`, such as `OrdersService=@modules/domain/orders`. The files of a reactor, a saga, a projection or a realtime channel you
+      write yourself. The first of its kind in the app is also declared in `hfs.json` (`code/be/folder/feature`), by the flow `stack`, and brings the integration specs the `proof` of its
+      folder names, as `code/be/queues/proof`"
+  - do: "a door open to anybody takes one reason of a closed list (`code/be/api-auth/public-reason`); none fits: ask the owner for a new one before you write the door, and never borrow
+      another. A link for somebody without an account is one of the two of `code/be/api-auth/private-link`"
+  - do: "a stored file is removed, by itself or with its row: read first how its key is made and which tables hold it. While another row names the same object it stays; after the last
+      one a job removes it, never a call in the transaction (`code/be/persistence/object-remove`)"
+  - do: "an outside provider: read its documentation as it is today before you design, and note the source and the date (`project/work/integration-research`). Every key it needs is
+      declared in `application-stacks.yaml` for each unit that calls it, also one `KEYS.md` names already, so the flow `stack` belongs to the same stage; the value is the owner's, and
+      the plan holds the line for it, `starci app secret set --env <unit> <member> <KEY>`"
+  - do: "a field or an operation that is published goes, gets another name or becomes required: find out who calls it first, since that decides whether the old form goes in this very
+      release or keeps working (`code/be/transport/evolve`); the report names what an open tab loses. What goes with it when it is taken away: `every-task/take-away`"
+  - do: "a fault: write the spec that shows it first, and see it red for exactly that cause"
+  - do: write the rule in its domain service, then the command or query, then the door
+  - do: "a concept of the app (`.starcistacks/concepts/`) that is no longer true or whole once the change stands is edited in the same commit, by `flows/docs`: which ones, and what the
+      plan says of them, stands in `project/concept/change`"
+  - do: "write the spec of every changed file that owes one, and run the specs that reach the changed files, never the whole suite, in `be/`: `starci npm exec -- jest --selectProjects
+      unit --findRelatedTests <files>`"
+  - do: "format, lint and typecheck what you touched, never the whole app: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app, then in `be/` `starci npm
+      exec -- eslint <files>` and `starci npm exec -- tsc --noEmit -p tsconfig.json`; for a file of `packages/` the last two in the root of the app, with `-p packages/<name>`. Types have
+      no form for single files, so it is the `tsconfig.json` they belong to. You edited one of the app's own packages: whoever imports it sees that only once it is built, which the
+      commit hook and the gate do; what is red only for that, they judge"
+  - do: "it has to be seen before it lands: `starci npm run build:be --kind build`, then, with the environment and the port of its own that `lane/stack/api-before-landing` names, `starci
+      lane lock stack -- node <the built main.js of the api>`, and only as long as you look"
+  - run: starci app emit
+  - do: "the contract files it wrote belong to the change. Only that command writes them, as `code/shared/scripts/generated-code` says: it cannot run here, they stay as they are, and the
+      report says the contract is not emitted; a caller of a changed operation is mended in the same worktree, by its own flow"
+  - do: "only when the task asks for a world suite, one with real containers: `starci test integration --spec <file>`, `starci test e2e --spec <file>`, `starci test contract`, or `starci
+      test live <spec>` against a real provider. When you will run integration or e2e specs many times, bring their world up once before the first run, `starci test world up` (`starci
+      test world status` says whether it stands), and take it down after the last, before the hook's `end`: `starci test world down`. It refuses while another run holds it: leave it up then,
+      never `--force`"

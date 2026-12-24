@@ -1,0 +1,11 @@
+ask: "Which component draws the progress of an active Wizard?"
+answer: "An active Wizard draws a Stepper as its progress."
+data:
+  role: wizard
+  measure:
+    kind: attr
+    select: '[data-component="Wizard"][data-grammar-wizard-state="active"] [data-component="Stepper"]'
+    metric: data-component
+    op: "="
+    value: Stepper
+  owner: grammar/rule/go/wizard.progress

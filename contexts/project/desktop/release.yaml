@@ -1,0 +1,8 @@
+ask: How is a desktop release built?
+do:
+  - "Push a `v<version>` tag (or dispatch the workflow for an existing tag); the release is `desktop-release.yml`, never a laptop."
+  - "`verify`: the tag equals `v` plus the `version` of `package.json`."
+  - "`build`: one job per declared target on a GitHub runner (macOS universal, Windows, Ubuntu 22.04), Tauri CLI at `TAURI_CLI_VERSION` (`desktop-side.mts`), `tauri-action` pinned by commit, uploading to a draft release with `latest.json` when an updater is declared."
+  - "`publish`: opens the draft only when every system built."
+why: The manifest never names a build that is missing.
+held: ["desktop-release.yml"]

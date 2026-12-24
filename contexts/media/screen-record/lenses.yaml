@@ -1,0 +1,13 @@
+ask: What does each audit lens of a screen ask?
+answer: Seven core lenses and three content lenses; an auditor agent other than the builder judges the shots through them.
+rows:
+  - { when: "order", then: "what the user needs first comes first" }
+  - { when: "layout", then: "grouping, hierarchy, the place of each region and the Grammar rules, read on the full-resolution crops of first viewport and header: control height 40 everywhere (`starci-grammar/one-control-size`), no wrapped label, overflow goes to the menu (`TopBar fit`, `ui/structure/width/phone-controls`)" }
+  - { when: "actionable", then: "every value shows how to change it" }
+  - { when: "live", then: "running, done, waiting and failed are visible with icon and motion" }
+  - { when: "words", then: "no mixed English or raw ids, one term per concept" }
+  - { when: "states", then: "empty, loading, error and no-permission at 1440 and 390" }
+  - { when: "truth", then: "the data is real or marked `cần API`" }
+  - { when: "business", then: "which owner question each region answers; no run counts, trigger kinds, provider keys, raw codes or step chains on a summary" }
+  - { when: "hand-composed", then: "a known situation (`ui/pick/about`) built from primitives instead of its Grammar component" }
+  - { when: "tech-leak", then: "the audience rule of `ui/words/audience`: no raw code, engine text, internal id or jargon outside a collapsed Chi tiết kỹ thuật" }

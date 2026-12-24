@@ -1,0 +1,6 @@
+ask: What does the check of a machine cover?
+answer: >-
+  One real call per running service, image and config drift as findings, and for
+  every served model the same text embedded on each machine serving it, else `HOST_EMBED_MISMATCH` (below `minCosine` of the catalog, mixed vectors
+  would corrupt search). It lists each served model's endpoints in the order a router tries them, and changes nothing.
+held: [HOST_EMBED_MISMATCH]

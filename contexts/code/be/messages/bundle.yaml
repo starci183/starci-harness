@@ -1,0 +1,12 @@
+ask: Where does text a person reads live in the back end?
+answer: "In `messages/<owner>.messages.ts` of its owner, as `<OWNER>_MESSAGES: MessageBundle`: one map for each supported locale, all with the same
+  keys, `errors.<CODE>` for each error code, and `{{name}}` for a value. The app composes every bundle into `I18nModule.register({ bundles })`."
+data: |
+  /** Display text of the orders codes and notices. */
+  export const ORDERS_MESSAGES: MessageBundle = {
+      en: { "errors.ORDERS_NOT_SHIPPABLE": "The order cannot be shipped or has already been shipped." },
+      vi: { "errors.ORDERS_NOT_SHIPPABLE": "<the same text in the second locale>" },
+  }
+why: A literal in source can be neither translated nor found by the key a test asserts on, and it drifts when one call site is edited.
+held: [ "user-copy-through-catalog: R78", "no-non-ascii-source: R89", "text-integrity: R311" ]
+see: [ code/be/comment/other-language, code/shared/comment/english-source ]

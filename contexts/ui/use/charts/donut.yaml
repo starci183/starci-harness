@@ -1,0 +1,5 @@
+ask: What does a donut need beside its parts?
+answer: '`centerFigure` (a total or "68%") with `centerCaption`, and `otherLabel`, the app''s "Khác", for the smallest parts that fold together past `maxSegments`
+  (2 to 6). `formatShare` receives whole percents that add up to 100.'
+held: [types]
+see: [grammar/rule/measure/chart.donut]

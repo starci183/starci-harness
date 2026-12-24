@@ -6,7 +6,7 @@ import { Refusal } from "../../shared/errors.js"
 import { meetsPin } from "../release/pin-range.js"
 
 /** The stack pins, the one owner of every shared dependency's version, relative to the repository root. */
-export const STACK_PINS = "contexts/stack/pins.yaml"
+export const STACK_PINS = "contexts/package/stack/pins.yaml"
 
 /** The CLI's manifest and lockfile, relative to the repository root. */
 const CLI_MANIFEST = "cli/package.json"
@@ -48,7 +48,7 @@ const readParsed = <T>(root: string, path: string, schema: z.ZodType<T>, parseTe
 }
 
 /**
- * Every place the CLI of the repository at `root` takes a @starci package at another version than contexts/stack/pins.yaml
+ * Every place the CLI of the repository at `root` takes a @starci package at another version than contexts/package/stack/pins.yaml
  * pins: a requirement of cli/package.json (any dependency field) and each copy cli/package-lock.json resolves. Empty when they
  * agree. The CLI runs the packages its lockfile installs, so a pin raised without the CLI's requirement and lockfile leaves
  * every CLI verb on the old package.
@@ -58,7 +58,7 @@ export const cliPinSkews = (root: string): PinSkew[] => {
     const manifest = readParsed(root, CLI_MANIFEST, manifestSchema, JSON.parse)
     const lock = readParsed(root, CLI_LOCK, lockSchema, JSON.parse)
     const skew = (name: string, where: string, found: string): PinSkew[] => {
-        // A ranged pin (the Grammar family, contexts/grammars/contributing.md "Patch or minor") is met by any patch inside it; every other pin is exact.
+        // A ranged pin (the Grammar family, contexts/update/grammar/release.yaml) is met by any patch inside it; every other pin is exact.
         const expected = pins[name]?.range ?? pins[name]?.version
         return expected !== undefined && meetsPin(expected, found) ? [] : [{ code: CLI_PIN_SKEW, package: name, where, expected, found }]
     }

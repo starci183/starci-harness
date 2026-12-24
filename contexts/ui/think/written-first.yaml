@@ -1,0 +1,4 @@
+ask: Where do the answers go?
+answer: Each, in one line, into `gallery/shapes/pages/<Name>/shape.yaml`, before any code. What cannot be written in a line is not decided yet.
+held: [review]
+see: [ui/think/example]

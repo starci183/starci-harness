@@ -1,0 +1,5 @@
+ask: On which port is the gallery served?
+answer: >-
+  The app's base port plus 50 (`ruleParams.gallery.portOffset` of `contexts/hfs/slot`), so `local.basePort` 3100 serves it on 3150. The
+  dev stack starts it only when it is named (`lane/stack/on-demand`), while its one-time install runs with the stack; an environment that
+  declares its own process `gallery` keeps that one. It binds IPv4 loopback (`127.0.0.1`), the address the dev tunnel reaches.

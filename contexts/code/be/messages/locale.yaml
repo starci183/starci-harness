@@ -1,0 +1,12 @@
+ask: In which language is a text answered?
+answer: In the language of the person who reads it, never of the operator who acts.
+rows:
+  - when: in a request
+    then: "`RequestLocale.of(acceptLanguage)`, through an `@AcceptedLocale()` argument or the error filter; the default locale when the header names none
+      that is supported"
+  - when: the app has no `@AcceptedLocale()` yet
+    then: "it is written with its first use in `platform/i18n/i18n.decorators.ts`, by `createParamDecorator`: it reads the `Accept-Language` header of the
+      request and answers a `Locale` by the same policy as `RequestLocale`"
+  - { when: in a job or a notification, then: "the stored locale of the recipient, carried in the payload and passed explicitly" }
+why: The language is a fact about the reader, so two jobs cannot answer one person in two languages.
+held: [ "user-copy-through-catalog: R78", "review: which locale is passed" ]

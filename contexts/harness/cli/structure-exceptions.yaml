@@ -1,0 +1,16 @@
+ask: Which commands break the structure of the CLI today, by rule and until when?
+answer: >-
+  Those below, no other. A command that breaks a rule and is not named is red, and so are a name that breaks its rule no more and every name past `until`: the list only shrinks. The
+  files of `cli/src/core` are listed the same way in the slot `never.cli-core`.
+data:
+  until: "2027-01-31"
+  owner: the move of cli/src/core
+  exceptions:
+    - rule: contexts/harness/cli/tool-or-orchestrator.yaml
+      why: one command that does the work of several; it becomes an orchestrator (app check first, the others after nivoos v0.0.47)
+      commands: [app check, app release, lane batch, lane gate]
+    - rule: contexts/harness/cli/reading.yaml
+      why: only reads, but who still calls it decides whether it goes
+      commands: [app artifact, app slot, release affected]
+held: [cli/src/command/check/registry.test.ts]
+see: [harness/cli/old-core]

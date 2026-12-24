@@ -1,4 +1,4 @@
-// project-ext.mts - a project's extension folder (PROJECT-LINT-3, R381): `ext/` at the app root, the one place a project adds its own laws to the
+// project-ext.mts - a project's extension folder (contexts/lane/lint/own-rules.yaml, R381): `ext/` at the app root, the one place a project adds its own laws to the
 // harness's gates. One rules subfolder per engine, and one manifest that declares everything the folder holds:
 //   ext/manifest.json   { schema: 'starci/project-ext', api: <the extension API it targets>, rules?: [<rule>, ...], checks?: [<check>, ...],
 //                         packages?: {<folder>: <slots>}, secretTargets?: [<target>, ...] }
@@ -11,7 +11,7 @@
 //   hfs    '<file>'                                  a file of ext/rules/hfs/; `starci app check` runs it over the tracked files `appliesTo` matches
 //   lint   { tool: 'eslint', file: '<file>' }        a file of ext/rules/eslint/; loaded for the files `appliesTo` matches in the config that owns them
 // Every secret target is { id, why, root, environments: {<env>/<stack>: <file>}, recipients, under?, depth? }: a sealed file outside the stack's members that
-// `starci app secret set|unset|list --env <env> --ext <id>` writes (PROJECT-STACKS-5, R429); the harness resolves it here and knows nothing of its content.
+// `starci app secret set|unset|list --env <env> --ext <id>` writes (contexts/project/secrets/outside-stack.yaml, R429); the harness resolves it here and knows nothing of its content.
 // Every check is { id, run, why, reads?, refs? }: a kebab-case id, `run` the file `ext/rules/project/<id>.mts`, what it guards, and optionally what it reads (tracked files or folders) and the git revisions `<ref>:<path>` it compares the tree with, which scope and cache its verdict (cache/project-checks.mts runs it).
 // An extension only adds: a rule or manifest with any other key (an `off`, `overrides` or `disable`), a code the harness already reports, an id or a
 // code declared twice, a declared file that is not there and a manifest of another API version refuse the whole extension (HFS_EXT_INVALID,
@@ -242,7 +242,7 @@ function judgeRule(appRoot: string, entry: unknown, at: number): { rule?: ExtRul
 /** A path a check reads: app-relative posix, no leading slash, no `..`, no glob. */
 const READ_PATH = /^(?!\/)(?!(?:.*\/)?\.\.(?:\/|$))[^*?\\\u0000]+$/u;
 /** A revision a check compares with: `<ref>:<path>`. */
-const REVISION = /^[A-Za-z0-9._\/-]+:[^*?\\\u0000]+$/u;
+const REVISION = /^[A-Za-z0-9._/-]+:[^*?\\\u0000]+$/u;
 /** True when `value` is absent or a non-empty list of unique strings that all match `pattern`. */
 const optionalList = (value: unknown, pattern: RegExp): boolean => value === undefined || (Array.isArray(value) && value.length > 0 && new Set(value).size === value.length && value.every((item) => typeof item === 'string' && pattern.test(item)));
 
@@ -397,7 +397,7 @@ export function extEslintConfigs(start: string, scope: ExtScope): { files: strin
   const appRoot = appRootOf(start);
   if (appRoot === null || !hasProjectExt(appRoot)) return [];
   const ext = loadProjectExt(appRoot);
-  if (ext.problems.length > 0) throw new Error(`${ext.problems[0]?.code ?? PROJECT_EXT_INVALID}: ${PROJECT_EXT_MANIFEST} ${ext.problems.map((problem) => problem.message).join('; ')} (PROJECT-LINT-3)`);
+  if (ext.problems.length > 0) throw new Error(`${ext.problems[0]?.code ?? PROJECT_EXT_INVALID}: ${PROJECT_EXT_MANIFEST} ${ext.problems.map((problem) => problem.message).join('; ')} (contexts/lane/lint/own-rules.yaml)`);
   const base = path.relative(appRoot, path.resolve(start)).split(path.sep).join('/');
   const prefix = scope === 'packages' ? 'packages/' : `${base === '' ? scope : base}/`;
   const strip = scope === 'packages' ? base === '' ? '' : `${base}/` : prefix;
@@ -418,7 +418,7 @@ export interface ExtCheckFinding { code: string; level: ExtSeverity; path: strin
  */
 export function projectExtFindings({ repoRoot, files, reserved, read }: { repoRoot: string; files: readonly string[]; reserved: ReadonlySet<string>; read: (file: string) => string | null }): ExtCheckFinding[] {
   const ext = loadProjectExt(repoRoot, reserved);
-  const invalid = (message: string, code = PROJECT_EXT_INVALID): ExtCheckFinding => ({ code, level: 'error', path: PROJECT_EXT_MANIFEST, message: `${PROJECT_EXT_MANIFEST} ${message} (R381, PROJECT-LINT-3)`, always: true });
+  const invalid = (message: string, code = PROJECT_EXT_INVALID): ExtCheckFinding => ({ code, level: 'error', path: PROJECT_EXT_MANIFEST, message: `${PROJECT_EXT_MANIFEST} ${message} (R381, contexts/lane/lint/own-rules.yaml)`, always: true });
   if (ext.problems.length > 0) return ext.problems.map((problem) => invalid(problem.message, problem.code));
   const out: ExtCheckFinding[] = [];
   for (const rule of ext.rules) {

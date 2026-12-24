@@ -12,7 +12,8 @@ import type { Finding, Parsed } from './rule-types.mjs';
 
 const CODE = 'HFS_STACKS_SHAPE';
 const DECLARATION = '.starcistacks/application-stacks.yaml';
-const HOST_CRON_PATH = /^(?:\.github\/workflows|deploy|scripts|\.starcistacks)\//;
+// The Work beside the stacks (concepts, writing, the Master Plan) is prose no machine runs, so it may name what it forbids.
+const HOST_CRON_PATH = /^(?:\.github\/workflows|deploy|scripts|\.starcistacks(?!\/(?:concepts\/|writing\/|master-plan\.yaml$)))\//;
 const HOST_CRON = /\bcrontab\s+(?:-l\b|-(?=\s|[;|&)]|$))|(?:\/etc\/)?\bcron\.d(?:\/|\b)|@reboot\b/i;
 const mapping = (value: Parsed) => plain(value) ? value : {};
 /** The units of `environments:` (keys `<env>/<stack>`); a key that is no unit id is the one-level layout, refused by the shape rule, and judged by nothing here. */
@@ -102,7 +103,7 @@ function deliveryEnvironmentFindings({ doc, environments, deployments }: { doc: 
     findings.push(found(CODE, DECLARATION, `${DECLARATION}: a Swarm delivery declares backing.db with provider: postgres and component: db (its db service)`));
   for (const [environment, spec] of Object.entries<Parsed>(environments)) {
     if (!Array.isArray(spec?.composeFiles) || !spec.composeFiles.length) continue;
-    // The dev kind (PROJECT-STACKS-3): docker-compose sources under infra/compose/ with the local block `starci app stack up` runs; judged by R372.
+    // The dev kind (contexts/project/stacks/unit-kinds.yaml): docker-compose sources under infra/compose/ with the local block `starci app stack up` runs; judged by R372.
     if (spec.runtime === 'docker-compose' && spec.local !== undefined && spec.composeFiles.every((file: string) => typeof file === 'string' && file.startsWith('infra/compose/'))) continue;
     if (spec.runtime !== 'docker-swarm' || spec.composeFiles.some((file: string) => typeof file !== 'string' || !file.startsWith('infra/swarm/')))
       findings.push(found(CODE, DECLARATION, `${DECLARATION}: environments.${environment} delivery uses runtime: docker-swarm and infra/swarm sources`));

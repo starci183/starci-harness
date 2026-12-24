@@ -1,5 +1,5 @@
 /**
- * The Mermaid text of a lesson as the graph ext draws it (owner 2026-11-23: every diagram on the graph canvas): Mermaid is the parser only, and this file
+ * The Mermaid text of a lesson as the graph ext draws it (every diagram on the graph canvas): Mermaid is the parser only, and this file
  * turns the database its parser fills into plain data the canvas lays out. A flowchart and a state diagram become a graph (nodes, containers, edges) for
  * ELK; a sequence diagram becomes its participants and its rows in the order written (messages, notes and the rows that open, divide and close a block).
  * Every function here is pure over the parser's database, so the specs read the same mapping the browser draws.
@@ -17,7 +17,7 @@ export const MERMAID_TONES: readonly MermaidTone[] = ["danger", "success", "acce
 export type DiagramShape = "box" | "round" | "stadium" | "diamond" | "circle" | "cylinder" | "tube" | "start" | "end" | "bar" | "note" | "container"
 
 /**
- * What a node of an architecture drawing is (owner 2026-11-28, the one concept of every architecture diagram), each kind one shape: a `client` (the
+ * What a node of an architecture drawing is (the one concept of every architecture diagram), each kind one shape: a `client` (the
  * caller from outside, a frontend) a pill; a `service` a rounded box with its framework's logo; a `database` an upright cylinder; a `cache` a cylinder
  * too, in its own tint and with a "cache" tag; a `queue` (a message broker) a horizontal tube. See `archKindOf` for how the source says it.
  */
@@ -301,7 +301,7 @@ export const flowchartGraph = (db: FlowchartDb, tones?: Readonly<Record<string, 
 }
 
 /**
- * What a flowchart's edge carries (owner 2026-11-28, three kinds, each with its arrowhead):
+ * What a flowchart's edge carries (three kinds, each with its arrowhead):
  *
  * - `call`, an HTTP request (a plain or thick link, and a loop's back edge, which returns along the flow): a solid line in the accent, a filled arrowhead,
  *   its words the request (`1 POST /emails`: its order, method and path);
@@ -346,7 +346,7 @@ export const neighbourhood = (graph: DiagramGraph, id: string): { readonly nodes
 
 /**
  * The boxes of a flowchart that branch without a decision: an ordinary node (not a `{…}` decision, not a subgraph) with two or more labelled edges out.
- * A branch is an if/else (owner 2026-11-23: "if else mới rẽ nhánh"), so it comes out of a decision whose words ask the condition (`{Price in the cache?}`),
+ * A branch is an if/else, so it comes out of a decision whose words ask the condition (`{Price in the cache?}`),
  * one labelled edge per answer; edges that are always all taken carry no words, which go in the nodes. The renderer never invents the question: a
  * development build warns with these ids, and the author writes the decision.
  */

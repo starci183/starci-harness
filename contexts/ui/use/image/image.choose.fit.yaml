@@ -1,0 +1,5 @@
+ask: How does a picture fill its box?
+rows:
+- {row: crop, when: 'it may lose its edges, as a photo may', then: '`cover` (the default)'}
+- {row: whole, when: 'nothing may be cut: a logo, a screenshot, a diagram', then: '`contain`'}
+held: [review]

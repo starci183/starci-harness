@@ -1,0 +1,14 @@
+ask: "How many primary buttons may one card, section or page head hold?"
+answer: "A region (card, section, pane section, overlay, page head) holds at most one primary Button of its own; a nested region counts for itself."
+data:
+  role: button
+  measure:
+    kind: count
+    scope: ':is([data-component="SurfaceCard"], [data-component="Section"], [data-component="PaneSection"], [data-component="Dialog"],
+      [data-component="AlertDialog"], [data-component="Drawer"], [data-component="PageHeader"]):not([inert] *, [data-story-catalog] *)'
+    select: ':scope [data-component="Button"][data-grammar-variant="primary"]:not(:scope :is([data-component="SurfaceCard"], [data-component="Section"],
+      [data-component="PaneSection"], [data-component="Dialog"], [data-component="AlertDialog"], [data-component="Drawer"],
+      [data-component="PageHeader"]) *, [inert] *)'
+    op: "<="
+    value: 1
+  owner: ui/structure/action/primary-count

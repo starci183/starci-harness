@@ -2,7 +2,8 @@
 
 import { Line, LineChart as RechartsLineChart, ResponsiveContainer } from "recharts"
 import { cartesianParts, type ChartAxisProps } from "./Axes.js"
-import { DEFAULT_CHART_HEIGHT, INITIAL_WIDTH } from "./BarChart.js"
+import { INITIAL_WIDTH } from "./BarChart.js"
+import { DEFAULT_CHART_HEIGHT } from "./bars.js"
 import { ChartFrame, readY, type ChartBaseProps, type ChartRow } from "./shared.js"
 import { chartToneColor, type ChartTone } from "./tokens.js"
 import type { NoChildren } from "../../tier.js"
@@ -21,7 +22,7 @@ export const LineChart = <Row extends ChartRow>({ data, xKey, yKey, tone = "acce
         <ChartFrame component="LineChart" ariaLabel={ariaLabel} emptyLabel={emptyLabel} isLoading={isLoading} isEmpty={data.length === 0} height={height}>
             <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: INITIAL_WIDTH, height }}>
                 <RechartsLineChart data={[...data]}>
-                    {cartesianParts(axes, xKey, yKey, undefined, data.map((row) => readY(row, yKey)))}
+                    {cartesianParts(axes, xKey, undefined, data.map((row) => readY(row, yKey)))}
                     <Line dataKey={(row: Row) => readY(row, yKey)} stroke={color} strokeWidth={2} dot={false} activeDot={{ r: 4, fill: color, stroke: "var(--surface)" }} isAnimationActive={false} type="monotone" />
                 </RechartsLineChart>
             </ResponsiveContainer>

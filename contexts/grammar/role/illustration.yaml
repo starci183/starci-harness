@@ -1,0 +1,11 @@
+ask: "What belongs to Illustration in every family?"
+data:
+  title: Illustration
+  renderers: [ Illustration ]
+  variants:
+    ratio: { chosenBy: "app, by `illustration.choose.ratio`" }
+    fit: { chosenBy: app }
+    meaning: { chosenBy: "app, by `illustration.choose.meaning`" }
+  states: [ loading, loaded, failed ]
+  grammarMayChange: [ "the corner, from the theme" ]
+see: [ui/use/illustration]

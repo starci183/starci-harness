@@ -1,0 +1,11 @@
+ask: Which type does each layer speak?
+answer: Its own; a mapper turns one into the next (`toOrderView(row)`).
+rows:
+  - { when: a door, then: DTO classes in `transport/<protocol>/dto/` }
+  - { when: the application, then: interfaces `<Action>Request` }
+  - { when: a service, then: the types and views of `<capability>.contracts.ts` }
+  - { when: persistence, then: entities }
+  - { when: "an entity, a row or an answer of an SDK", then: "never the result of a message, a DTO or what a resolver returns" }
+why: The three change at different times; a row that leaks makes an API change out of a renamed column.
+held: [ "no-entity-in-contract: R37", "review: a row at a door" ]
+see: [ code/be/naming/type, code/be/domain/answer ]

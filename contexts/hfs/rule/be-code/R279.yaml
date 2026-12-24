@@ -1,0 +1,9 @@
+ask: What does BE_THIRD_PARTY_OWNER require?
+answer: A third-party SDK outside the library allowlists is imported only by its one `integrations/<provider>` capability; a workspace package of the app itself (a folder its root `workspaces` name) is first-party source, no SDK, and what it imports is judged over its own files. `socket.io-client` is a test library.
+data:
+
+  code: "BE_THIRD_PARTY_OWNER"
+  failureCodes: ["BE_THIRD_PARTY_OWNER"]
+  enforcers:
+    - {kind: eslint-be, id: third-party-import-owner}
+  covers: code/be-third-party-owner

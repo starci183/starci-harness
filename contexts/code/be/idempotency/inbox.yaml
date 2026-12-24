@@ -1,0 +1,5 @@
+ask: Who owns the table of claims?
+answer: "`platform/inbox`, and no capability makes a second one. It is keyed by `(source, event_id)`, created by a migration of the app, and written
+  by a database function that skips a conflict: `true` for a new pair, `false` for a repeat, without aborting the caller's transaction."
+why: One owner keeps "claimed at most once" in one place, and the insert holds when two deliveries come at once.
+held: [ "inbox-dedupe-required: R80", "schema-owner: R35" ]

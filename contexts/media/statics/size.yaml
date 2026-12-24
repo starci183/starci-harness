@@ -1,0 +1,6 @@
+ask: How large may the statics be?
+answer: >-
+  One file has the warning and error sizes of R438. The whole folder stays under 256 MiB, what `storage-init` can stage in its memory-backed
+  `/tmp`; no check judges the total.
+held: [R438]
+paths: ['statics/**']

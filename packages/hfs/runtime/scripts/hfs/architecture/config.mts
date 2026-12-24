@@ -168,7 +168,7 @@ function admitWorkspace(root: string, directories: Set<string>, queue: string[],
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
-    if (strict) throw new Error(message.startsWith(label) ? message : `${label} must resolve to a regular package.json inside the repository.`);
+    if (strict) throw new Error(message.startsWith(label) ? message : `${label} must resolve to a regular package.json inside the repository.`, { cause: error });
     return;
   }
   const relative = slash(path.relative(root, absolute));
@@ -334,7 +334,7 @@ function assertFrontendRolesDisjoint(root: string, frontend: Record<FrontendRole
   }
 }
 
-const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git', 'dist', '.next', '.turbo', 'coverage', 'test-results', '.starciwork', '.starcistacks']);
+const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git', 'dist', '.next', '.turbo', 'coverage', 'test-results', '.starcistacks']);
 
 function directoriesUnder(root: string, relative: string, depth: number): string[] {
   const out: string[] = [];
@@ -409,7 +409,7 @@ function derivedGrammar(root: string, packageRoot: string, workspaces: string[],
 }
 
 /**
- * Resolve the layout contract from hfs.json and the slot manifest (knowledge/hfs/slots.yaml). A repository carries only hfs.json. Owners, roots and the tier of every path come from slots; the contract
+ * Resolve the layout contract from hfs.json and the slot manifest (contexts/hfs/slot). A repository carries only hfs.json. Owners, roots and the tier of every path come from slots; the contract
  * has no ignore, waiver or baseline field.
  */
 export function loadArchitectureConfig(repositoryRoot: string, { hfs }: { hfs?: ArchitectureConfig['hfs'] | undefined } = {}): ArchitectureConfig {

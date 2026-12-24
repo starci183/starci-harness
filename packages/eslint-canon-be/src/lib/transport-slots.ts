@@ -33,7 +33,7 @@ export const isHttpServingApp = (app: { readonly kind: string; readonly transpor
     app.kind === "api" || (app.kind === "server" && Array.isArray(app.transports) && app.transports.some((transport) => HTTP_TRANSPORTS.includes(transport)))
 
 /**
- * True for a back end whose HTTP-serving apps (`api`, or `server` declaring `http`/`graphql`) all declare `contract: "rest"` (hfs.json, BE-TRANSPORT-1):
+ * True for a back end whose HTTP-serving apps (`api`, or `server` declaring `http`/`graphql`) all declare `contract: "rest"` (hfs.json, contexts/code/be/transport/contract-kind.yaml):
  * its controllers are its default doors, so the rules that ask a REST route for GraphQL's evidence (a door reason, a declared operation table) do not judge it.
  */
 export const servesRest = (apps: ReadonlyArray<{ readonly kind: string; readonly contract?: string; readonly transports?: readonly string[] }>): boolean => {

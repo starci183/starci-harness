@@ -1,0 +1,12 @@
+ask: What does the Grammar keep and change of HeroUI's Link?
+data:
+  component: Link
+  keep:
+    - 'what makes it an anchor'
+  mayChange:
+    - 'colour, underline'
+  wrappers:
+    - { file: core/frame/Section/FigureCells.tsx, wraps: [ Link ] }
+    - file: core/leaf/Link/index.tsx
+      wraps: [ Link ]
+      overrides: [ { kind: style, target: "Link.Root:color", reason: "the current navigation link paints its exclusive mark" } ]

@@ -1,0 +1,8 @@
+ask: Where does the refresh token live, and what happens when it is used twice?
+answer: Only in a cookie the package sets, `httpOnly` and `Secure`; each use replaces it.
+rows:
+  - when: the old one comes again within a short time
+    then: "another tab was as fast: an access token is answered and nothing is replaced"
+  - { when: an older one comes again, then: the session ends }
+  - { when: sign-in fails, then: only failures count against the limit }
+held: [ "refresh-token-cookie-only: R330", "review: the package's specs hold the replacement" ]

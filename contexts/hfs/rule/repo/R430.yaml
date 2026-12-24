@@ -1,0 +1,9 @@
+ask: What does HFS_GATE_DECLARATION_INVALID require?
+answer: "An app's `gates` block (.starcistacks/application-stacks.yaml, `lane/lint/gate-off`) switches off, for the whole app and every branch, any gate but the three that are the harness's own rules: `hfs`, `secrets` and `db` are never switched off, whatever the declaration says; every other id (lint, format, sonar, codecov, test, coverage, types, build, audit, wiring, checks, deps) may be, each as `{ run: off, reason }` with a mandatory reason and only where contexts/lane/data/loosening.yaml optionalGates lists it; an id that is no gate, a gate that is never switchable, a missing reason, a `run` other than off and a switched-off gate whose reader stays on (test needs coverage, codecov and sonar; lint needs sonar; coverage needs codecov) are HFS_GATE_DECLARATION_INVALID, and a refused block switches nothing off. One reader (readGateDeclarations, folded by activeProfile) serves the app check in both envs, the managed hooks, the release gate (whose build rows always run) and the rendered CI, and every one reports an off gate as `off (declared: <reason>)`, never as passed."
+data:
+  code: "HFS_GATE_DECLARATION_INVALID"
+  failureCodes: ["HFS_GATE_DECLARATION_INVALID"]
+  enforcers:
+    - {kind: hfs, id: gate-declaration, at: scripts/lib/stack-declaration.mjs}
+    - {kind: hfs, id: stacks-shape, at: scripts/hfs/rules/stacks.mjs}
+  covers: repo/hfs-gate-declaration-invalid

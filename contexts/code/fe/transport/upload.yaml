@@ -1,0 +1,7 @@
+ask: How does the front end upload a file?
+answer: >-
+  A mutation returns an authorized presigned request; the client PUTs the bytes with the signed headers through
+  `modules/api/rest` (no bearer, cookie or credential on the storage request), then calls the completion mutation, and the
+  back end verifies what storage holds.
+why: Media stays out of the front end and the API process, and the client's type and size checks are feedback only.
+held: ["review"]

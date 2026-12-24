@@ -1,0 +1,5 @@
+ask: May an app unit run its own Prometheus or Grafana?
+answer: >-
+  No: a Swarm unit wanting metrics, logs, probes, traces or profiles declares `monitoring` in `application-stacks.yaml` and the server's one shared stack keeps them
+  (`machine/monitoring/opt-in`). Without the block it renders byte for byte as before.
+held: [HFS_STACKS_SHAPE, STACKS_DEPLOY_CONFIG_INVALID]

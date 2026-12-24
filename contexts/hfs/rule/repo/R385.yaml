@@ -1,0 +1,8 @@
+ask: What does HFS_SCRIPT_ONE_OFF require?
+answer: "`scripts/` holds the app's standing tooling; a one-off codemod or fix script is agent output and is never committed."
+data:
+  code: "HFS_SCRIPT_ONE_OFF"
+  failureCodes: ["HFS_SCRIPT_ONE_OFF"]
+  enforcers:
+    - {kind: hfs, id: script-one-off, status: planned}
+  covers: repo/hfs-script-one-off

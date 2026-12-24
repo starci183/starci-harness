@@ -1,0 +1,5 @@
+ask: How does a clean checkout get its generated code?
+answer: >-
+  `prepare` and `up` run the setup commands of `local.setup` (install, then codegen), the same a task contract carries in `context.setup`, since
+  generated code is never committed (`code/shared/scripts/generated-code`).
+held: [review]

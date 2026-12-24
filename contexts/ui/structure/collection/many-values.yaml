@@ -1,0 +1,3 @@
+ask: How does a reader enter several values of one kind?
+answer: One field per row, each with its own remove action, and an "add another" command. Never one text area with a value per line.
+held: [review]

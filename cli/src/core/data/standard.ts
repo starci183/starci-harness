@@ -3,11 +3,11 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { basename, dirname, join, resolve } from "node:path"
 import { EXIT_USAGE, Refusal } from "../../shared/errors.js"
 import { captureGitSync } from "../../shared/git.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { cliPackageName, packageVersion } from "../version.js"
 
 /**
- * `starci data standard init [--adapter]`: makes the folder a seed-standard copy repository (contexts/project/stacks.md PROJECT-STACKS-13)
+ * `starci app data-standard init [--adapter]`: makes the folder a seed-standard copy repository (contexts/project/data/seed-copies.yaml)
  * that cannot exist without its guard: `.gitattributes` (`* -text`, as the git driver of @starci/seed writes it), an empty plain
  * `manifest.json` (`starci/data-manifest`, exactly what the driver renders for no entry), the commit hook `.githooks/pre-commit` and the CI
  * workflow `.github/workflows/seed-standard.yml`, each running `starci app check --staged` (R400; R434), with `core.hooksPath` set to
@@ -16,8 +16,8 @@ import { cliPackageName, packageVersion } from "../version.js"
  * A file that exists is kept, never overwritten, and listed; `--force` rewrites the managed files.
  */
 
-/** The @starci/seed an adapter pins: the version whose git entry exports `renderStandard` and `runStandardAdapter` (contexts/stack/pins.yaml). */
-export const SEED_PIN = "0.3.4"
+/** The @starci/seed an adapter pins: the version whose git entry exports `renderStandard` and `runStandardAdapter` (contexts/package/stack/pins.yaml). */
+export const SEED_PIN = "0.3.5"
 /** The commit hook and workflow paths R434 checks for, and the guard each runs. */
 export const STANDARD_HOOK = ".githooks/pre-commit"
 export const STANDARD_WORKFLOW = ".github/workflows/seed-standard.yml"
@@ -48,7 +48,7 @@ export const emptyManifest = (name: string, project: string): string =>
     )}\n`
 
 const HOOK = `#!/bin/sh
-# The commit hook of a seed-standard copy repository, written by \`starci data standard init\`: the data guard of R400 and, with an
+# The commit hook of a seed-standard copy repository, written by \`starci app data-standard init\`: the data guard of R400 and, with an
 # adapter/, the drift check of R434 (the adapter re-run over raw/ as the index holds it). It fails closed: no starci, no commit.
 if [ -x adapter/node_modules/.bin/starci ]; then
   exec adapter/node_modules/.bin/${STANDARD_GUARD}
@@ -56,7 +56,7 @@ fi
 exec ${STANDARD_GUARD}
 `
 
-const workflow = (cli: string, version: string): string => `# The CI of a seed-standard copy repository, written by \`starci data standard init\`: the same guard as the commit hook (R400, R434),
+const workflow = (cli: string, version: string): string => `# The CI of a seed-standard copy repository, written by \`starci app data-standard init\`: the same guard as the commit hook (R400, R434),
 # over the commit as pushed, so a commit made without the hook is judged too.
 name: seed-standard
 on:
@@ -194,7 +194,7 @@ export const standardFiles = (name: string, project: string, adapter: boolean, c
 export function initStandard(root: string, options: { readonly adapter: boolean; readonly force: boolean; readonly name?: string | undefined }): StandardInitData {
     // `name` names the repository when the folder does not (a repository converted in place during its rename); it is validated, never the folder.
     const name = options.name ?? basename(root)
-    if (!NAME.test(name)) throw new Refusal("DATA_COPY_NAME", `${name} is no seed-standard name: a standard's repository is <name>-seed-standard, lowercase kebab (PROJECT-STACKS-13)${options.name === undefined ? "; a folder named otherwise takes --name <name>-seed-standard" : ""}`)
+    if (!NAME.test(name)) throw new Refusal("DATA_COPY_NAME", `${name} is no seed-standard name: a standard's repository is <name>-seed-standard, lowercase kebab (contexts/project/data/copy-repository-name.yaml)${options.name === undefined ? "; a folder named otherwise takes --name <name>-seed-standard" : ""}`)
     if (existsSync(join(root, "hfs.json"))) throw new Refusal("DATA_IN_CODE", `${root} holds hfs.json: a code project is never a copy repository (R400); init a standard in its own repository`)
     const project = name.slice(0, -"-seed-standard".length)
     const written: string[] = []
@@ -214,14 +214,14 @@ export function initStandard(root: string, options: { readonly adapter: boolean;
     return { root, name, adapter: options.adapter, written, kept, hooksPath }
 }
 
-/** `starci data standard init`: scaffolds a seed-standard copy repository with its guard, and with `--adapter` its raw/ and adapter/. */
-export const dataStandardVerb = defineVerb({
-    path: ["data", "standard"],
+/** `starci app data-standard init`: scaffolds a seed-standard copy repository with its guard, and with `--adapter` its raw/ and adapter/. */
+export const appDataStandardVerb = defineVerb({
+    path: ["app", "data-standard"],
     summary:
         "init a seed-standard copy repository (the folder, named <name>-seed-standard, or any folder with --name <name>-seed-standard): .gitattributes, an empty plain manifest.json, the commit hook .githooks/pre-commit (core.hooksPath set) and the CI workflow .github/workflows/seed-standard.yml, both running starci app check --staged (R400, R434); --adapter adds raw/README.md and an adapter/ (main.ts, a convert.ts stub, package.json pinning @starci/seed, tsconfig.json) whose output over raw/ the hook and CI compare byte for byte with the committed layout (HFS_DATA_ADAPTER_DRIFT); an existing file is kept unless --force",
     effect: "local-write",
-    roles: WRITERS,
-    schema: "starci/data-standard",
+    roles: EVERYONE,
+    schema: "starci/app-data-standard",
     flags: {
         action: { kind: "string", summary: "init", required: true, positional: true },
         dir: { kind: "string", summary: "the standard's repository folder (default: the working directory)" },
@@ -230,7 +230,7 @@ export const dataStandardVerb = defineVerb({
         name: { kind: "string", summary: "the repository's name, <name>-seed-standard, when the folder is named otherwise (a repository converted in place during its rename); validated instead of the folder" },
     },
     run: (context, flags) => {
-        if (flags.action !== "init") return Promise.reject(new Refusal("CLI_USAGE", `starci data standard ${flags.action}: the one action is init`, EXIT_USAGE))
+        if (flags.action !== "init") return Promise.reject(new Refusal("CLI_USAGE", `starci app data-standard ${flags.action}: the one action is init`, EXIT_USAGE))
         const data = initStandard(resolve(context.cwd, flags.dir ?? "."), { adapter: flags.adapter, force: flags.force, name: flags.name })
         const next = data.adapter ? `; next: npm install --prefix adapter, commit adapter/package-lock.json, author raw/, run node adapter/main.ts` : ""
         const kept = data.kept.length === 0 ? "" : `; kept ${data.kept.join(", ")} (--force rewrites them)`

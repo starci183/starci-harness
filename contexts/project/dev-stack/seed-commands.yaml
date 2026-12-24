@@ -1,0 +1,5 @@
+ask: How often does a declared seed command run?
+rows:
+  - { when: "`mode: always`", then: "on every `up`, right after `db migrate`, before the seed levels and seed-standard loader, whose doors write into the tables it creates" }
+  - { when: otherwise, then: "once per set of volumes: a receipt holds their names and creation times, so a wiped stack seeds again" }
+held: [R372]

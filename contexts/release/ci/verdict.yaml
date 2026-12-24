@@ -1,0 +1,4 @@
+ask: "Which check does branch protection ask for?"
+answer: >-
+  `verdict`, alone. It is green only when every required job and the images are, or when `plan` reused a green run; a skipped job never counts as
+  green.

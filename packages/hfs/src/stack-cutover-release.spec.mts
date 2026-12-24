@@ -1,4 +1,4 @@
-// A release tag run and a unit pending its cutover (PROJECT-STACKS-20, R450): the plan job of ci.yml asks `starci app stack cutover` at run time, the unit is
+// A release tag run and a unit pending its cutover (contexts/project/cutover/cutover-release.yaml, R450): the plan job of ci.yml asks `starci app stack cutover` at run time, the unit is
 // not contacted, the images still build and the verdict accepts that one skipped preflight and no other. The run is played here as GitHub plays it: the verb
 // over a declaration, the `if` of each job over the plan's outputs, the verdict script under bash with the results of the jobs.
 // proves: HFS_CUTOVER_EXPIRED HFS_CUTOVER_DECLARATION_INVALID CI_STANDARD
@@ -11,8 +11,8 @@ import path from 'node:path';
 import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci-standard.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
 import { stackMain } from '../stack/cli.mjs';
-import { renderTargets } from '../sync/index.mjs';
-import type { DeclaredStack, DeployEnvironment } from '../sync/stack-images.mjs';
+import { renderTargets } from '../managed/index.mjs';
+import type { DeclaredStack, DeployEnvironment } from '../managed/stack-images.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 

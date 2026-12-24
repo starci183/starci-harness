@@ -29,7 +29,7 @@ const SPECIFIERS: [string, string][] = [
   ['@starci/hfs/runtime/scripts/hfs/example-secrets.mjs', 'runtime/scripts/hfs/example-secrets.mjs'],
   ['@starci/hfs/runtime/scripts/guards/release-push-gate.mjs', 'runtime/scripts/guards/release-push-gate.mjs'],
   ['@starci/hfs/runtime/engine/yaml.mjs', 'runtime/engine/yaml.mjs'],
-  ['@starci/hfs/runtime/knowledge/hfs/slots.yaml', 'runtime/knowledge/hfs/slots.yaml'],
+  ['@starci/hfs/runtime/knowledge/hfs/slots.json', 'runtime/knowledge/hfs/slots.json'],
   ['@starci/hfs/runtime/knowledge/hfs/design-truths.yaml', 'runtime/knowledge/hfs/design-truths.yaml'],
 ];
 
@@ -39,12 +39,13 @@ test('every public specifier resolves through the exports map', () => {
   }
 });
 
-// Normal pack lifecycles rebuild HFS's collocated .mjs files. Build a private copy so workers in other spec processes never
+// Normal pack lifecycles rebuild HFS's collocated .mjs files and bundle contexts/hfs. Build a private copy of both so workers in other spec processes never
 // import a file while prepack is rewriting it, and the pack walk never meets another spec's temporary fixture directory.
 function packDryRun(t: TestContext): string {
   const parent = fs.realpathSync(os.tmpdir());
   const scratch = fs.mkdtempSync(path.join(parent, 'starci-hfs-pack-'));
-  const install = path.join(scratch, 'node_modules');
+  const pkg = path.join(scratch, 'packages', 'hfs');
+  const install = path.join(pkg, 'node_modules');
   t.after(() => {
     assert.equal(path.dirname(scratch), parent);
     assert.ok(path.basename(scratch).startsWith('starci-hfs-pack-'));
@@ -55,14 +56,15 @@ function packDryRun(t: TestContext): string {
     }
     fs.rmSync(scratch, { recursive: true, force: true });
   });
-  const sources = execFileSync('git', ['ls-files', '-z', '--', '.'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
+  const repository = path.resolve(ROOT, '..', '..');
+  const sources = execFileSync('git', ['ls-files', '-z', '--', 'packages/hfs', 'contexts/hfs', 'contexts/code/fe/folder'], { cwd: repository, encoding: 'utf8' }).split('\0').filter(Boolean);
   for (const source of sources) {
     const target = path.join(scratch, source);
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.copyFileSync(path.join(ROOT, source), target);
+    fs.copyFileSync(path.join(repository, source), target);
   }
   fs.symlinkSync(fs.realpathSync(path.join(ROOT, 'node_modules')), install, 'junction');
-  return execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: scratch, encoding: 'utf8', shell: process.platform === 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
+  return execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: pkg, encoding: 'utf8', shell: process.platform === 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 test('the packed tarball ships every specifier\'s file and no .mts source without rebuilding live workers', t => {

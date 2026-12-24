@@ -1,0 +1,2 @@
+holds: tiers, route owners, apps and packages, no API
+slots: [fe.app, fe.route, fe.route.callback, fe.source-root-pinned]

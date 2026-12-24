@@ -1,0 +1,29 @@
+when: "you change the harness: a command, a rule, a check, a flow or hook, a truth of `contexts/`, a setting, a package, a workflow, what is put on a machine"
+paths: ["cli/**", "packages/**", "infra/**", "charts/**", "images/**", ".github/**", ".config.example/**", "contexts/**", "flows/**", "hooks/**", "skills/**", AGENTS.md]
+guideline:
+  - { know: "what each kind of change asks for; a change is often two or three kinds at once", where: update/harness, missing: stop }
+  - { know: "the laws every change keeps: proof, one home, no old form, what waits for the owner", where: update/rule, missing: stop, cli: starci check loosening }
+  - { know: "which file owns that fact or that capability today, and what each folder holds", where: harness/repository, missing: stop, cli: starci check shape }
+steps:
+  - do: "search the whole tree for what you change, by every spelling: importers, specs, truths, flows, hooks, skills, workflows, templates. Search the apps too, and edit nothing there"
+  - do: "a row of `update/rule/owner-question` holds, as a new check, another structure of the CLI or a removal without a replacement: ask before you build it"
+  - do: "write the spec that fails, see it fail, then change the one place that owns the behaviour. Run that one spec again: in a package `starci npm exec -- node --test --import <file>
+      <spec>`, `--test` first and each `--import` its `test` script has, in `cli/` first `starci npm run build`, then the same on `dist/<file>.test.js`"
+  - do: "typecheck and lint what you touched, in the folder of its `package.json`: `starci npm exec -- tsc --noEmit`, `starci npm exec -- eslint <files>`"
+  - do: "a truth or a flow: change the file that answers the question; a new question gets a new file, and a job that needs it gets a line in the `guideline` of its flow"
+  - do: "stand in the worktree: the checks below judge the tree you stand in, unless a line says otherwise. What you changed in the CLI itself only counts in its own build, `node
+      <worktree>/cli/dist/main.js` after `starci npm run build` in `cli/`"
+  - run: starci contexts anatomy --execute    # judges contexts/, flows/ and hooks/, and writes contexts/index/
+  - run: starci contexts anchor --cwd <worktree>      # without --cwd it judges the checkout of the CLI, not yours
+  - do: "a changed rule or check: judge a clean copy of each app's `dev` with it, `node <worktree>/cli/dist/main.js app check` there, and write nothing into the app. The commit message
+      says which codes turn red and how often"
+  - do: "to try a package in an app: `starci npm publish-local --execute` here, then the flow `package` in a worktree of that app"
+  - do: "a package changed: the last commit raises it, `package.json` with its lockfile, a `## <version>` section in its CHANGELOG that ends with `App follow-up:` and the edit or `none`,
+      and its rows in `contexts/package/stack/pins.yaml` and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`. Then `starci check pins`"
+  - do: "a truth, a flow, a hook or a skill changed: the CLI ships it, so the last commit raises `cli/package.json` with its lockfile and the root CHANGELOG. For a rule or a slot, or
+      `contexts/code/fe/folder/framework-pinned.yaml`, raise `@starci/hfs` too, as a changed package. The gate refuses a number another lane took and names the next free one"
+  - do: "a package npm does not know by name: once, before its first train, `npm stage publish --access public` in an empty folder whose `package.json` has that name and version 0.0.1.
+      Leave it unapproved: npm keeps the name with a `0.0.0-stage` of its own, and CI publishes the version in the repository"
+  - do: "something was renamed or removed: search the tree for the old name again; the empty result, or why a hit stays, goes into the report"
+  - do: "a key of the settings: the code lands first; `starci host config set <key> <value>` writes it once every copy of the CLI on this computer knows it"
+  - do: "landing applies nothing to a machine: a file of `infra/` or the pin of an image is put there by the flow `computer` or `server`; name in the report what still has to be"

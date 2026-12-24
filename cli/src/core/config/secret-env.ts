@@ -1,16 +1,20 @@
-import { existsSync, readFileSync, statSync } from "node:fs"
+import { readFileSync, statSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { Refusal } from "../../shared/errors.js"
-import { loadPolicy, locatePolicy } from "./policy.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
+import { loadPolicy, locateContexts } from "./policy.js"
 
 /**
  * The host secret file of a harness root: `.config/secret.env`, beside settings.yaml in the root's private, git-ignored `.config/`
- * (contexts/harness/host.md "Host settings"). The one place; no other path is read. `.config.example/secret.env.example` names its keys.
+ * (contexts/machine/settings/files.yaml). The one place; no other path is read. `.config.example/secret.env.example` names its keys.
  */
 export const secretEnvIn = (root: string): string => join(root, ".config", "secret.env")
 
-/** This CLI's own host secret file: secretEnvIn of the harness root (the folder that holds policy/). */
-export const secretEnvPath = (): string => secretEnvIn(dirname(locatePolicy()))
+/** The root this CLI runs from: the checkout or the installed package, the folder that holds contexts/. */
+const cliRoot = (): string => dirname(locateContexts())
+
+/** The host secret file of this CLI: secretEnvIn of its root `root`. */
+export const secretEnvPath = (root: string = cliRoot()): string => secretEnvIn(root)
 
 /** Where a secret was found: the process environment wins over secret.env. */
 export type SecretSource = "environment" | "secret.env"
@@ -57,15 +61,15 @@ const fileValue = (key: string, file: string = secretEnvPath()): string | undefi
  * The one reader of host secrets: `key` from the process environment, else from the first secret.env of secretEnvFiles(cwd) that
  * sets it (this CLI's own, then the harness home's of the working folder, so an installed CLI run from D:/.claude reads
  * D:/.claude/.config/secret.env as SOPS_AGE_KEY is found), or undefined when
- * neither sets it (an empty value is unset). Only the keys policy/security.yaml `secretKeys` lists are read; any other is
+ * neither sets it (an empty value is unset). Only the keys contexts/lane/data/security.yaml `secretKeys` lists are read; any other is
  * refused SECRET_KEY_UNLISTED before a file is opened. No other key of the file is kept, and no message carries a value.
  */
-export const lookupSecret = (key: string): Secret | undefined => {
+export const lookupSecret = (key: string, root: string = cliRoot()): Secret | undefined => {
     const listed = loadPolicy().security.secretKeys
-    if (!listed.includes(key)) throw new Refusal("SECRET_KEY_UNLISTED", `${key} is not a secret key the harness reads; policy/security.yaml secretKeys lists ${listed.join(", ")}`)
+    if (!listed.includes(key)) throw new Refusal("SECRET_KEY_UNLISTED", `${key} is not a secret key the harness reads; contexts/lane/data/security.yaml secretKeys lists ${listed.join(", ")}`)
     const fromEnv = (process.env[key] ?? "").trim()
     if (fromEnv !== "") return { value: fromEnv, source: "environment" }
-    for (const file of secretEnvFiles(process.cwd())) {
+    for (const file of secretEnvFiles(process.cwd(), root)) {
         const fromFile = (fileValue(key, file) ?? "").trim()
         if (fromFile !== "") return { value: fromFile, source: "secret.env" }
     }
@@ -77,10 +81,6 @@ export const secretHome = (key: string): string => `set ${key} in the harness .c
 
 /** The host key that holds the age identity apps' sealed members open with. */
 const AGE_IDENTITY_KEY = "SOPS_AGE_KEY"
-
-/** True when `dir` is a harness checkout: the folder that holds cli/, ops/checks.yaml and policy/quality.yaml. */
-const isHarnessCheckout = (dir: string): boolean =>
-    existsSync(join(dir, "cli")) && existsSync(join(dir, "ops", "checks.yaml")) && existsSync(join(dir, "policy", "quality.yaml"))
 
 /**
  * The harness home of a folder: the nearest ancestor of `from` (itself included) that is a harness checkout, or whose `.claude`
@@ -130,9 +130,9 @@ export const mainCheckoutOf = (worktree: string): string | undefined => {
  * `<lanes>/<lane>` finds the owner's `<harness>/.config/secret.env`), each only when it is a harness checkout and another file than one
  * already listed. Only paths are resolved; no file is opened.
  */
-export const secretEnvFiles = (cwd: string): string[] => {
-    const own = secretEnvPath()
-    const main = mainCheckoutOf(dirname(locatePolicy()))
+export const secretEnvFiles = (cwd: string, root: string = cliRoot()): string[] => {
+    const own = secretEnvPath(root)
+    const main = mainCheckoutOf(root)
     const homes = [harnessHomeOf(cwd), main !== undefined && isHarnessCheckout(main) ? main : undefined]
     const files = [own]
     for (const home of homes) {
@@ -146,17 +146,17 @@ export const secretEnvFiles = (cwd: string): string[] => {
  * The host's SOPS_AGE_KEY as @starci/hfs's last age identity source (after the environment and the app's own `.claude/secret.env`):
  * the process environment, else the first of secretEnvFiles(`cwd`) that sets it. Its label names the files it looks in, and once
  * read the one that held the key; the value is read only when nothing before it selects an identity, is never put in a label,
- * and is handed to the sops child alone. SOPS_AGE_KEY is listed in policy/security.yaml `secretKeys` (lookupSecret's guard).
+ * and is handed to the sops child alone. SOPS_AGE_KEY is listed in contexts/lane/data/security.yaml `secretKeys` (lookupSecret's guard).
  */
-export const hostAgeIdentity = (cwd: string = process.cwd()): { readonly label: string; readonly read: () => string | undefined } => {
-    const files = secretEnvFiles(cwd)
+export const hostAgeIdentity = (cwd: string = process.cwd(), root: string = cliRoot()): { readonly label: string; readonly read: () => string | undefined } => {
+    const files = secretEnvFiles(cwd, root)
     let holder: string | undefined
     return {
         get label() {
             return holder ?? files.join(", then ")
         },
         read: () => {
-            const fromEnv = lookupSecret(AGE_IDENTITY_KEY)
+            const fromEnv = lookupSecret(AGE_IDENTITY_KEY, root)
             if (fromEnv?.source === "environment") {
                 holder = "the environment"
                 return fromEnv.value

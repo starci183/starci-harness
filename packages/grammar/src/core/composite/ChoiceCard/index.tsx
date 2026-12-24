@@ -1,7 +1,9 @@
 "use client"
 
 import { useRef, useState, type KeyboardEvent } from "react"
+import { HeroCheck } from "../../leaf/Icon/heroicons.js"
 import type { NoChildren } from "../../tier.js"
+import { choiceCardCellsOf, choiceCardMoveOf } from "./cells.js"
 
 /** One answer of a `ChoiceCard`: what is sent (`value`), the words on the cell, a short muted fact after them, and whether choosing it cannot be undone. */
 export type ChoiceCardOption = {
@@ -36,55 +38,8 @@ export type ChoiceCardProps = NoChildren & {
     readonly id?: string
 }
 
-/** The most characters a cell may hold (label, middle dot and hint) and still share its row with another. */
-export const CHOICE_CARD_SHORT_MAX = 18
-
 /** One cell of the grid: an option (by its index) or the `other` cell, its row, its column (0 or 1) and whether it fills the row. */
 export type ChoiceCardCell = { readonly kind: "option"; readonly index: number; readonly row: number; readonly col: number; readonly isFull: boolean } | { readonly kind: "other"; readonly row: number; readonly col: 0; readonly isFull: true }
-
-const wordsOf = (option: ChoiceCardOption): string => (option.hint === undefined || option.hint === "" ? option.label : `${option.label} · ${option.hint}`)
-
-/**
- * The grid of a card: options in order, a long one (more than `CHOICE_CARD_SHORT_MAX` characters with its hint) alone on its row, two short neighbours on
- * one row, a short one with no short neighbour alone; then the `other` cell on the last row. Exported so the layout is one rule an app can read.
- */
-export const choiceCardCellsOf = (options: ReadonlyArray<ChoiceCardOption>, hasOther: boolean): ReadonlyArray<ChoiceCardCell> => {
-    const cells: ChoiceCardCell[] = []
-    const isShort = (option: ChoiceCardOption | undefined): boolean => option !== undefined && wordsOf(option).length <= CHOICE_CARD_SHORT_MAX
-    let row = 0
-    for (let index = 0; index < options.length; index += 1) {
-        if (isShort(options[index]) && isShort(options[index + 1])) {
-            cells.push({ kind: "option", index, row, col: 0, isFull: false }, { kind: "option", index: index + 1, row, col: 1, isFull: false })
-            index += 1
-        } else cells.push({ kind: "option", index, row, col: 0, isFull: true })
-        row += 1
-    }
-    if (hasOther) cells.push({ kind: "other", row, col: 0, isFull: true })
-    return cells
-}
-
-/** The cell an arrow key moves to from `at`: left and right walk the cells in order, up and down the row above or below (the nearest column), Home and End the ends. */
-export const choiceCardMoveOf = (cells: ReadonlyArray<ChoiceCardCell>, at: number, key: string): number => {
-    const here = cells[at]
-    if (here === undefined) return at
-    if (key === "ArrowRight") return Math.min(at + 1, cells.length - 1)
-    if (key === "ArrowLeft") return Math.max(at - 1, 0)
-    if (key === "Home") return 0
-    if (key === "End") return cells.length - 1
-    if (key !== "ArrowDown" && key !== "ArrowUp") return at
-    const target = here.row + (key === "ArrowDown" ? 1 : -1)
-    const inRow = cells.map((cell, index) => ({ cell, index })).filter((entry) => entry.cell.row === target)
-    if (inRow.length === 0) return at
-    const same = inRow.find((entry) => entry.cell.col === here.col) ?? inRow[0]
-    return same === undefined ? at : same.index
-}
-
-/** The check of the chosen cell, at 1em of its words. */
-const CheckGlyph = () => (
-    <svg aria-hidden="true" className="starci-core-choice-card-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4.5 10.5 8.5 14.5 15.5 6" />
-    </svg>
-)
 
 /**
  * COMPOSITE - `ChoiceCard`: a question with its answers as ONE card (Telegram's inline keyboard, the iOS alert), the body of `MessageBubble content="card"`:
@@ -94,7 +49,6 @@ const CheckGlyph = () => (
  * answer is the danger ink only (a cell, never a danger button) and asks once more before it is chosen.
  * Keyboard: one cell is in the tab order; the arrow keys move within the grid (left and right in order, up and down by row), Home and End to the ends, Enter
  * and Space press; Escape takes back a confirmation. Each answer cell carries `aria-pressed` (true on the chosen one).
- * Contract: A11Y-2 (the check is decorative; the cell's words name it), FOCUS-1 (a visible focus ring on the cell).
  */
 export const ChoiceCard = ({ question, options, other, chosen = null, pending = null, isDisabled = false, onChoose, labels, id }: ChoiceCardProps) => {
     const cells = choiceCardCellsOf(options, other !== undefined)
@@ -129,7 +83,6 @@ export const ChoiceCard = ({ question, options, other, chosen = null, pending = 
             className="starci-core-choice-card"
             data-component="ChoiceCard"
             data-tier="composite"
-            data-contract="A11Y-2 FOCUS-1"
             {...(id === undefined ? {} : { id })}
             {...(isClosed ? { "data-closed": "true" } : {})}
         >
@@ -180,7 +133,7 @@ export const ChoiceCard = ({ question, options, other, chosen = null, pending = 
                             {...(isConfirming ? { "data-confirming": "true" } : {})}
                             onClick={() => press(option)}
                         >
-                            {isChosen ? <CheckGlyph /> : null}
+                            {isChosen ? <HeroCheck aria-hidden="true" className="starci-core-choice-card-check" /> : null}
                             {/* one line of words that wraps as text: the label, then its hint, centred together (never a column of its own) */}
                             <span className="starci-core-choice-card-words">
                                 <span className="starci-core-choice-card-label">{isConfirming && labels !== undefined ? labels.confirm(option.label) : option.label}</span>

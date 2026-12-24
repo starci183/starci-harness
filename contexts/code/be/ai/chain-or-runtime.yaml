@@ -1,0 +1,10 @@
+ask: Does a task run as a chain in code or in the agent runtime?
+rows:
+  - when: "code can list its steps: classify, extract, draft, summarise to a schema, embed, even with two model calls"
+    then: a chain of `integrations/ai`, called by the domain service that owns the data
+  - { when: its answer is grounded in the app's knowledge, then: "the same, with a retriever the caller scopes" }
+  - { when: "its next step depends on what a tool answered: an open conversation", then: "the agent runtime, outside the app" }
+  - { when: "a loop of an agent in code, or a runtime that writes business data itself", then: never }
+why: A chain is typed, bounded and testable like any service call; an agent loop is not, so it runs where every tool call is checked and recorded.
+held: [ "infra-import-owner: R90, no `langchain` or `@langchain/langgraph`; review: the choice" ]
+see: [ code/be/ai/chain, code/be/ai/retriever, code/be/ai/runtime ]

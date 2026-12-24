@@ -1,0 +1,15 @@
+ask: What does slot app.desktop-config hold?
+data:
+  order: 520
+  profiles: [app]
+  # The managed files of the desktop app a project declares under hfs.json `sides.desktop` (desktop-side.mts): the Tauri config, the Cargo manifest, the Rust of the
+  # shell and the page Tauri bundles beside it, all rendered from the declaration (managed/desktop.mts) and held by HFS_MANAGED_FILE_DRIFT. A project that
+  # declares no desktop app renders none of them.
+  path: "desktop/{frontend/index.html,src-tauri/Cargo.toml,src-tauri/build.rs,src-tauri/tauri.conf.json,src-tauri/src/main.rs,src-tauri/src/lib.rs}"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: desktop-config
+  managedWhenSides: [desktop]
+  rules: [HFS_MANAGED_FILE_DRIFT]

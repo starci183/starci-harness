@@ -1,0 +1,4 @@
+ask: "What may an integration branch be?"
+answer: >-
+  Any branch that is neither `main` nor a `lane/` branch. It is made on origin before the first landing: `git push origin
+  origin/dev:refs/heads/<branch>`.

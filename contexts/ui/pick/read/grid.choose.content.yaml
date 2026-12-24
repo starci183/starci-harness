@@ -1,0 +1,57 @@
+ask: Several things stand side by side. What are they to each other?
+look: [whether they are of one kind, whether one of them leads, whether they are days]
+rows:
+  - row: week
+    when: seven days in a row, each holding its events or appointments, with no hour axis
+    use: Grid
+    how: "`kind=\"week\"` with `label` and all seven days, the empty ones too"
+    not: { ScheduleGrid: "right when hours, weeks or people are the second axis", DataTable: "a day with no entry disappears" }
+    story: compositions-renderers--grid-week
+    see: data-views.choose.view:schedule
+    check: "type: `label` required; a development error unless seven days"
+  - row: week-summary
+    when: seven days in a row, each saying only its totals
+    use: Grid
+    how: "`kind=\"week-summary\"` with `label` and all seven days"
+    not: { BarChart: "right when the shape of the week is the question, not each day's totals" }
+    story: compositions-renderers--grid-week-summary
+    check: "type: `label` required; a development error unless seven days"
+  - row: form
+    when: fields to fill in that share a line
+    use: Grid
+    how: "`kind=\"form\"`: labels, controls and messages share their rows; `gap=\"row\"` inside one repeated row; how many: text-field.choose.columns"
+    not: { Cluster: "one field's error pushes its neighbour out of line" }
+    story: forms-form-grid--control-line
+  - row: cards
+    when: cards of one kind, each recognised and opened by itself
+    use: Grid
+    how: "`kind=\"cards\"`; `columns` caps a row; `size=\"tile\"` with `gap=\"inline\"` keeps small tiles two to a row on a phone"
+    not: { DataTable: "right when a fact is compared across them" }
+    story: frames-cards-lists-and-marks-0-64-33--cards-grid-pinned-actions
+    see: card.choose.role
+  - row: main-rail
+    when: one main part and a smaller one that supports it (an outline, a filter, the credit left)
+    use: Grid
+    how: "`kind=\"main-rail\"` with `primary` and `rail`; `isDivided` when the two are separate subjects"
+    not: { PaneGrid: "each column scrolls alone at full height, so the page no longer reads as one text" }
+    story: compositions-renderers--grid-main-rail
+  - row: featured
+    when: three parts, the middle one the focus between two of equal weight
+    use: Grid
+    how: "`kind=\"featured\"` with `leading`, `featured`, `trailing`"
+    story: frames-grid-relations--central-focus
+    check: "type: three named slots, no children"
+  - row: pair
+    when: two parts read or compared as one thing
+    use: Grid
+    how: "`kind=\"pair\"` with `leading`, `trailing`; `relation=\"narrative-media\"` for site copy beside a wider demo"
+    not: { MediaRow: "right for one picture beside its words inside a card, a pane or a message" }
+    story: frames-grid-relations--reading-pair
+    check: "type: two named slots, no children"
+  - row: sections
+    when: parts with separate tasks, each under its own heading
+    use: Grid
+    how: "`kind=\"sections\"` of `Section`s; an app's report page stacks them in one column instead, so the eye goes one way (`ui/structure/region/page-frame`)"
+    not: { SurfaceCard: "a card promises one object, a part of the page is none" }
+    story: frames-grid-relations--working-sections
+    check: lint layout-two-axis

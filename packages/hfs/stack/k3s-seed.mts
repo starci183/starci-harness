@@ -1,4 +1,4 @@
-// k3s-seed.mts - the seed step of a k3s environment (contexts/project/stacks.md PROJECT-STACKS-12, -13; `deploy.k3s.seed`), the same step a Swarm deploy runs:
+// k3s-seed.mts - the seed step of a k3s environment (contexts/project/data/seed-k3s.yaml, contexts/project/data/seed-levels.yaml; `deploy.k3s.seed`), the same step a Swarm deploy runs:
 //   deploy    after `helm upgrade` succeeded and before the checks, so a data command is the new release's; a seed that fails is a failed check of the deploy
 //   seed      `starci app stack seed --env <env>/<stack> [--execute]`: the step alone, on a release already installed; the dry run reads the receipts and plans
 // What an environment loads is read where the verb runs (the pinned standard through git, with the credential that machine already has) and streamed to the

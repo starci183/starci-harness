@@ -1,0 +1,9 @@
+ask: What does harness slot cache.check hold?
+data:
+
+  # --- the committed check cache of the harness itself
+  order: 290
+  path: ".cache/check/{build,types,declarations,lint,test}/*.jsonl"
+  presence: optional
+  holds: the harness check cache, one green verdict per CI node (a package or the CLI) and step under its content key, written by the checks of the harness and committed by the gate of a lane; reused by the lane gate, the full gate and CI's plan, proved nightly by cache-verify.yml
+  rule: contexts/lane/cache/

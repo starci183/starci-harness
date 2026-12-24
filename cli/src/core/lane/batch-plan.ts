@@ -77,32 +77,15 @@ export interface Isolated<L> {
     readonly unjudged: { readonly lanes: readonly L[]; readonly detail: string }[]
 }
 
-/** A limiter that runs at most `limit` tasks at once. */
-const limiter = (limit: number): (<T>(task: () => Promise<T>) => Promise<T>) => {
-    let running = 0
-    const waiting: (() => void)[] = []
-    return async <T>(task: () => Promise<T>): Promise<T> => {
-        if (running >= limit) await new Promise<void>((resume) => waiting.push(resume))
-        running += 1
-        try {
-            return await task()
-        } finally {
-            running -= 1
-            waiting.shift()?.()
-        }
-    }
-}
-
 /**
- * The merge-queue search: gate the whole group; green lands whole; red splits in two halves (the first the larger) gated side by side, at most `limit`
- * gates at once, until each red is one lane. A red parent whose halves are both green is red only together: the first half stays green and the second is
+ * The merge-queue search: gate the whole group; green lands whole; red splits in two halves (the first the larger) gated side by side,
+ * until each red is one lane. A red parent whose halves are both green is red only together: the first half stays green and the second is
  * held for the next batch, so a combination known red never lands. A gate with no verdict is never split and never blames a lane. `gate` is handed the
  * group and its path. No check is skipped: every group that lands passed its own gate.
  */
-export const isolate = async <L>(lanes: readonly L[], gate: (lanes: readonly L[], path: string) => Promise<GroupGate>, limit: number): Promise<Isolated<L>> => {
-    const run = limiter(Math.max(1, limit))
+export const isolate = async <L>(lanes: readonly L[], gate: (lanes: readonly L[], path: string) => Promise<GroupGate>): Promise<Isolated<L>> => {
     const visit = async (group: readonly L[], path: string): Promise<Isolated<L>> => {
-        const result = await run(() => gate(group, path))
+        const result = await gate(group, path)
         if (result.verdict === "green") return { green: [{ lanes: group, path }], red: [], held: [], unjudged: [] }
         if (result.verdict === "unjudged") return { green: [], red: [], held: [], unjudged: [{ lanes: group, detail: result.detail }] }
         if (group.length === 1) return { green: [], red: group.map((lane) => ({ lane, detail: result.detail })), held: [], unjudged: [] }

@@ -1,0 +1,7 @@
+ask: "What belongs to CompositionPlayer in every family?"
+data:
+  title: CompositionPlayer
+  renderers: [ CompositionPlayer ]
+  states: [ paused, playing, still under reduced motion ]
+  grammarMayChange: [ "nothing: the composition paints itself" ]
+see: [ui/use/video]

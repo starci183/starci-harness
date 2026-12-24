@@ -1,11 +1,11 @@
-// loosening-state.mts - the state-based loosening check: does the tree, as it stands, hold a gate weaker than the canon says? (R236.)
+// loosening-state.mts - the state-based loosening check: does the tree, as it stands, hold a gate weaker than the canon says? (R303.)
 // The history of the tree is never read: a deleted file, a re-pointed row or reworded text
 // cannot be a loosening, and a loosening that stands cannot be hidden by when it was written. The check is red on
 //   bypass          an inline disable, a type-check escape, a Sonar or coverage ignore, a skipped or focused test, a failure swallowed in a script,
 //                   a hook or a workflow, a warning budget, a pass-with-no-tests flag, a hook skipped (scripts/lib/bypass-markers.mjs);
 //   list-extra      an entry of an ignore or exclude list (codecov, sonar, jest, eslint, stylelint, tsconfig, a *ignore file) that the canon does not
 //                   derive and the design-truths manifest does not allow FOR THAT FILE;
-//   threshold       a coverage target or jest threshold below the canon's per-file floor (knowledge/sonar-gate.yaml, owner 2026-11-25), a threshold
+//   threshold       a coverage target or jest threshold below the canon's per-file floor (knowledge/sonar-gate.yaml), a threshold
 //                   above 0, a gate limit looser than the manifest's;
 //   setting         a switch that relaxes a gate (`require_ci_to_pass: false`, `informational: true`, `passWithNoTests`, `requireCi: false`) that the
 //                   manifest does not allow;
@@ -16,7 +16,7 @@
 //   exception-file  an allowlist, approval, waiver, suppression or baseline file that the manifest does not list, or one with more entries than it allows;
 //   pin             a pinned file (the manifest, the fixtures of this checker, the vendored YAML) whose digest differs from its pin;
 //   fixture-misuse  code other than a package spec that imports the fixtures of this checker.
-// Every legitimate exception lives in knowledge/hfs/design-truths.yaml, each citing the rule it rests on (`cite: {rule: <rule id>}`). The manifest,
+// Every legitimate exception lives in knowledge/hfs/design-truths.yaml, each citing the rule it rests on (`cite: {rule: <rule>}`). The manifest,
 // the fixtures and the vendored copy are pinned by digest in knowledge/hfs/design-truths.pins.yaml: an edit is red until the same commit records its
 // new digest there, so it shows in review. The library is pure: the caller hands the tracked files, a reader, the canon's derivations and the pins.
 import { bypassFileKind, bypassesIn } from './bypass-markers.mjs';
@@ -75,10 +75,10 @@ const MANIFEST = 'knowledge/hfs/design-truths.yaml';
 const LISTS = new Set<string>(Object.values(LIST));
 const RELAXING: Readonly<Record<string, string>> = Object.freeze({ require_ci_to_pass: 'false', informational: 'true', passWithNoTests: 'true', requireCi: 'false', if_ci_failed: 'success', status: 'off', 'sonar.qualitygate.wait': 'false', 'yaml-alias': 'true' });
 
-/** A rule id: an hfs rule (R236) or a heading id of the contexts (SHARED-LOOSENING-2). */
-const RULE_ID = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$/;
-/** True for the one citation form, `cite: {rule: <rule id>}`, and nothing beside the rule. */
-const citesRule = (cite: TruthsDocument): boolean => cite !== null && typeof cite === 'object' && Object.keys(cite).length === 1 && typeof cite.rule === 'string' && RULE_ID.test(cite.rule) && /\d/.test(cite.rule);
+/** What a citation names: an hfs rule (R303) or the file of a truth (contexts/code/shared/loosening/wrong-rule.yaml). */
+const RULE_NAME = /^(?:R\d+|contexts(?:\/[a-z0-9][a-z0-9.-]*)+\.yaml)$/;
+/** True for the one citation form, `cite: {rule: <rule>}`, and nothing beside the rule. */
+const citesRule = (cite: TruthsDocument): boolean => cite !== null && typeof cite === 'object' && Object.keys(cite).length === 1 && typeof cite.rule === 'string' && RULE_NAME.test(cite.rule);
 /** The file globs an allowance names: one string or a list of them. */
 function globsOf(value: unknown): string[] {
   const globs: string[] = [];
@@ -207,7 +207,7 @@ function boundOf(table: Record<string, number> | undefined, path: readonly strin
 /**
  * The gate limits of the file the manifest names (the Sonar gate): a floor lowered or a ceiling raised against the manifest's numbers. A number is
  * known by its key path in the block YAML (the keys of the lines above it, by indentation), so one key name carries its own bound in each place
- * (the coverage tiers, owner 2026-11-25: `tiers.A.lines` 85, `tiers.C.lines` 60; `newCode.coverage.minPercent` 80, `overall.coverage.minPercent` 50).
+ * (the coverage tiers: `tiers.A.lines` 85, `tiers.C.lines` 60; `newCode.coverage.minPercent` 80, `overall.coverage.minPercent` 50).
  */
 function limitFindings(file: string, text: string, limits: TruthsDocument): LooseningFinding[] {
   const found: LooseningFinding[] = [];

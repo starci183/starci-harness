@@ -1,0 +1,9 @@
+ask: Where does a piece of state or a setting lie?
+rows:
+  - { when: "policy, catalogs and templates all installations share", then: "tracked: `infra/`, `contexts/lane/data/`, `.config.example/`" }
+  - { when: "a setting of this installation, or a sealed envelope", then: "`.config/`, ignored by git: `settings.yaml`, `heavy.yaml`, `lanes.yaml`, `vps/<id>.yaml`, `vps/servers/`" }
+  - { when: "state that may be thrown away: ledgers, caches, locks, logs", then: "`.runtime/`, ignored by git, never a private setting" }
+  - { when: "the state of an app's stack", then: "the same kind of base, never inside a package: `packages/hfs/runtime/engine/runtime-root.mts`" }
+  - { when: "the product's concepts, plan and brand", then: "`.starcistacks/` of the app, committed with it; the harness writes no state there, and never ignores or strips it" }
+  - { when: a lane, then: outside the repository }
+held: ["cli/src/shared/state/ledger.ts: every path", review]

@@ -1,0 +1,2 @@
+holds: an api feature, commands and queries, handlers, the bus, proof of an operation
+slots: [be.feature, be.feature.application, be.app.api]

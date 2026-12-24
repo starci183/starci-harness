@@ -1,0 +1,6 @@
+ask: "What does a job build before it reads code?"
+answer: >-
+  The app's root packages, with `npm run build:modules`: imports resolve into their `dist`, and a check that finds none reads every import as
+  nothing.
+held: [the managed `ci.yml`]
+see: [project/package/build]

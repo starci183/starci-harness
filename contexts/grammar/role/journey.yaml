@@ -1,0 +1,10 @@
+ask: "What belongs to Journey in every family?"
+data:
+  title: Journey
+  renderers: [ Journey ]
+  variants:
+    kind: { chosenBy: "app, from where the flow stands: a screen or a section, or inside a card or above a form" }
+    tone: { chosenBy: "app, plain on a view about money" }
+  states: [ complete, current, running, upcoming, locked, failed, paused, loading ]
+  grammarMayChange: [ offset-pop only ]
+see: [grammar/offset-pop/part]

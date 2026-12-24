@@ -1,0 +1,4 @@
+ask: How is code of the harness written?
+answer: "4 spaces, no semicolons, double quotes, LF, a one-line JSDoc on every export, a comment only where it carries a rule. The strict type-checked lint takes no inline exception."
+held: ["the lint of `cli/`: `strictTypeChecked` and `stylisticTypeChecked` with `noInlineConfig`", ".gitattributes: the line endings", review]
+see: [every-task/loosening]

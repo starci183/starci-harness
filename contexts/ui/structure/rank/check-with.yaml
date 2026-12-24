@@ -1,0 +1,8 @@
+ask: What else do I check when I change one thing of a look?
+rows:
+- {when: the size of a control, then: 'its corner, its glyph, the rank of its label and the other controls of the row'}
+- {when: the face of a surface, then: 'the foreground that goes with it, the contrast on composed pixels, the controls in it'}
+- {when: the `actions` band of a card, then: 'the count of separators, its padding, its hairline'}
+- {when: the gap of a region, then: 'its role against its parent and children, the inset of its box'}
+- {when: the width of a region, then: 'whether it can shrink, who scrolls, where its text is cut'}
+held: [review]

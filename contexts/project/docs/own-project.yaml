@@ -1,0 +1,6 @@
+ask: Is a documentation site an npm workspace of the app?
+answer: >-
+  No: it has its own `package.json` and `package-lock.json` with a `dev` and a `build` script (`HFS_DOCS_SITE_STACK` otherwise), and is installed,
+  served and built from its own folder, through the harness. A workspace entry for `docs/*` is `HFS_MONO_WORKSPACES`.
+held: [R143, R452]
+paths: ["<app>/docs/**"]

@@ -1,0 +1,10 @@
+ask: What does a route file do?
+answer: >-
+  It turns framework inputs (awaited `params`, `searchParams`) into atoms and mounts exactly one owner of
+  `features/pages`; every owner is mounted by some route.
+rows:
+  - { when: "`error.tsx`", then: "mounts its `*ErrorPage`" }
+  - { when: "`loading.tsx`", then: "mounts its `*LoadingPage`" }
+  - { when: "`layout.tsx`", then: "mounts its `features/layouts` owner" }
+why: One visual responsibility per route keeps the route tree a table of contents; an unmounted owner is dead code.
+held: ["route-files-thin: R54", "route-adapter: R54", "owner-reachable: R57", "route-tree-holds-routes-only: R91"]

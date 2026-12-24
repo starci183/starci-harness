@@ -1,0 +1,5 @@
+ask: What does a table with sentences in its cells do on a phone?
+rows:
+  - { when: "each record is read on its own", then: "`DataTable phone=\"cards\"`, with `isMultiline` on the columns of prose" }
+  - { when: "the columns must be compared", then: "`phone=\"table\"` with a `scrollHint`; it scrolls sideways" }
+held: [review]

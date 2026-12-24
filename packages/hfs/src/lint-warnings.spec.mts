@@ -1,9 +1,9 @@
-// A lint warning is report-only (owner 2026-11-25, PROJECT-LINT-6): the style rules of the canon ship at `warn`, so the check cache replays a recorded finding
+// A lint warning is report-only (contexts/lane/lint/rule-level.yaml): the style rules of the canon ship at `warn`, so the check cache replays a recorded finding
 // at the level its rule has in the canon installed now, and the Sonar import, whose gate fails on any imported issue, carries the errors only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { canonSeverity, toEslint, type CanonDeclarations } from '../cache/lint-family.mjs';
-import { linterReport } from '../report/sonar.mjs';
+import { linterReport } from '../lint/sonar.mjs';
 
 const canon = (levels?: Record<string, 'error' | 'warn'>): CanonDeclarations => ({ name: 'fixture', crossFileInputs: [], graphRules: false, projectGraph: null, ...(levels === undefined ? {} : { levels }) });
 

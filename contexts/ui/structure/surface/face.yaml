@@ -1,0 +1,15 @@
+ask: Which face does a region or a box take?
+answer: The first row that is true; a surface and its foreground always go together.
+rows:
+- row: surface-1
+  when: a layout container whose children own their faces, a page, a pane, a rail, a scroll region
+  then: none, it shows its parent's
+- {row: surface-2, when: one bounded object, then: 'the surface face, painted by the Grammar'}
+- row: surface-3
+  when: a neutral recessed box inside a region (a quote, inline code), a hover or pressed fill, the lane of a board column
+  then: the secondary surface; never the ground of another region
+- {row: surface-4, when: a band the product raises on purpose, then: the soft accent; it still says in words why}
+- {row: surface-5, when: a band whose outcome authority has settled, then: the soft success; before that the secondary surface}
+- {row: surface-6, when: a decorative slab with no copy and no control, then: the full accent}
+held: [review]
+see: [grammar/rule/paint/tone.by-ground, grammar/rule/theme/theme.soft-ramp]

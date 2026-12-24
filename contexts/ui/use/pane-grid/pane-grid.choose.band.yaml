@@ -1,0 +1,15 @@
+ask: Which `PaneSection` is a band of a pane?
+rows:
+- row: head
+  when: a title or identity row in a shared grid row
+  then: '`PaneSection align="center"` with a `PaneHeader` (`back` where a phone shows the pane alone, `headingLevel={1}` on the subject''s pane), ONE primary in `actions`,
+    further text commands `secondary`'
+- {row: fixed, when: 'a search, filter row, meter, composer or hint', then: 'one `PaneSection` per band, its children spaced by `gap`'}
+- row: list
+  when: a list or table taking the rest and scrolling
+  then: '`PaneSection grow` with the `ListBox`, or `scroll` when the band owns it'
+- {row: chat, when: the pane is one conversation, then: 'no section: `Pane content="chat"` with one `ChatFrame`'}
+- {row: chips, when: one row of chips or tabs scrolling to both edges, then: '`PaneSection bleed="inline"`'}
+- {row: stack, when: blocks under one heading in a side pane, then: '`PaneSection gap="section"`'}
+- {row: nested, when: the pane is only another grid, then: 'no section: one `PaneGrid`'}
+held: [starci-grammar/pane-children, starci-grammar/pane-children (nested)]

@@ -1,0 +1,9 @@
+ask: How does a dev object store get a public link?
+answer: >-
+  Declare it in `application-stacks.yaml` (`local.services[]` with `kind: object-store`, or the `component` of a `data.stores[]` of kind `storage`) and give the app's tunnel one
+  more host under `local.tunnel: {name, routes: [{name, host, port}]}`, naming the store's S3 port. No route reaches the admin console.
+rows:
+  - { when: "the environment publishes something", then: "every rule of the object store applies" }
+  - { when: "it publishes nothing (no tunnel, no public https origin)", then: "loopback links stay; nothing outside the machine follows one" }
+held: ['R428: STORAGE_PUBLIC_ROUTE_CONSOLE', 'R372: STACKS_LOCAL_CONFIG_INVALID']
+see: [project/ingress/object-store-upload]

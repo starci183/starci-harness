@@ -1,8 +1,9 @@
 // proves: HFS_GATE_DECLARATION_INVALID
 // proves: HFS_GATE_DECLARATION_INVALID
-// The gates an app switches off for the whole app (`gates` of .starcistacks/application-stacks.yaml, PROJECT-LINT-4): the reader refuses hfs, secrets and db, an id that is
+// The gates an app switches off for the whole app (`gates` of .starcistacks/application-stacks.yaml, contexts/lane/lint/gate-off.yaml): the reader refuses hfs, secrets and db, an id that is
 // no gate, a missing reason and a gate whose reader stays on; the one reader (activeProfile) folds the declaration into every gate's mode on every branch, the default branch
 // included; the managed hooks, the rendered CI and the release gate follow it, and every one reports an off gate as `off (declared: <reason>)`.
+import { nativeOrchestrate } from './fixtures/orchestrate.mts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -17,12 +18,12 @@ import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci-standard.mjs
 import { pipelineFindings } from '../runtime/scripts/hfs/rules/pipeline.mjs';
 import { supplyChainFindings } from '../runtime/scripts/hfs/rules/supply-chain.mjs';
 import { ciCustodyFindings } from '../runtime/scripts/hfs/rules/ci-custody.mjs';
-import { judge as hygieneJudge } from '../sync/hygiene.mjs';
+import { judge as hygieneJudge } from '../managed/hygiene.mjs';
 import { spawnSync } from 'node:child_process';
-import { ciWorkflowCommands, offStep, verifyShards } from '../sync/ci-commands.mjs';
+import { ciWorkflowCommands, offStep, verifyShards } from '../managed/ci-commands.mjs';
 import { offRows } from '../release/gate.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
-import { renderTargets } from '../sync/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 import { push, ref, repository, ZERO } from './helpers/pre-push-fixture.mjs';
@@ -44,7 +45,7 @@ function app(t: import('node:test').TestContext, gates: string): string {
   return root;
 }
 
-test('the closed set: hfs, secrets and db are never switchable, every other gate is (the UI audit is a local helper since 2026-11-27, switchable and never blocking)', () => {
+test('the closed set: hfs, secrets and db are never switchable, every other gate is (the UI audit is a local helper, switchable and never blocking)', () => {
   assert.deepEqual([...HFS_GATES].sort(), ['db', 'hfs', 'secrets']);
   assert.deepEqual([...OPTIONAL_GATES].sort(), PROFILE_GATES.filter((gate) => !HFS_GATES.has(gate)).sort());
   assert.deepEqual([...OPTIONAL_GATES].sort(), ['audit', 'build', 'checks', 'codecov', 'coverage', 'deps', 'format', 'lint', 'sonar', 'test', 'types', 'uiaudit', 'wiring']);
@@ -72,7 +73,7 @@ test('HFS_GATE_DECLARATION_INVALID: the reader keeps a sound declaration and ref
   assert.match(readGateDeclarations(doc(off('test'))).problems.map((problem) => problem.message).join('\n'), /test is switched off but coverage, codecov, sonar read its output/u);
   assert.match(readGateDeclarations(doc(off('lint'))).problems[0]?.message ?? '', /sonar reads its output/u);
   assert.deepEqual(readGateDeclarations(doc(off('lint', 'sonar'))).problems, []);
-  assert.match(readGateDeclarations(doc(off('format')), new Set(['lint'] as const)).problems[0]?.message ?? '', /format may not be switched off: policy\/loosening\.yaml optionalGates allows lint/u);
+  assert.match(readGateDeclarations(doc(off('format')), new Set(['lint'] as const)).problems[0]?.message ?? '', /format may not be switched off: contexts\/lane\/data\/loosening\.yaml optionalGates allows lint/u);
 });
 
 test('HFS_GATE_DECLARATION_INVALID: the app check names a refused declaration as an error finding and accepts a sound one', (t) => {
@@ -100,7 +101,7 @@ test('one reader: a declared gate is off on every branch, the default branch and
   const refused = activeProfile(app(t, '  hfs: { run: off, reason: "x" }\n  lint: { run: off, reason: "x" }'), {});
   assert.deepEqual([refused.declaredOff, refused.modes.lint], [{}, 'blocking']);
   const none = activeProfile(app(t, ''), {});
-  // every gate blocks but the UI audit, which only ever reports (owner 2026-11-27)
+  // every gate blocks but the UI audit, which only ever reports
   assert.deepEqual([none.declaredOff, ...PROFILE_GATES.filter((gate) => gate !== 'uiaudit').map((gate) => none.modes[gate])].flat().filter((mode) => mode !== 'blocking' && typeof mode === 'string'), []);
   assert.equal(none.modes.uiaudit, 'report');
   assert.deepEqual(profileNotices(none), []);
@@ -110,7 +111,7 @@ test('app check --profile lists an off gate as off (declared: <reason>); one --g
   const root = app(t, ALL_OFF);
   const run = async (argv: string[]): Promise<string> => {
     let stdout = '';
-    await main(['check', ...argv], { cwd: root, env: { PATH: process.env.PATH }, stdout: (text: string) => { stdout += text; }, stderr: () => undefined });
+    await main(['check', ...argv], { orchestrate: nativeOrchestrate, cwd: root, env: { PATH: process.env.PATH }, stdout: (text: string) => { stdout += text; }, stderr: () => undefined });
     return stdout;
   };
   assert.equal(await run(['--profile', '--gate', 'lint']), 'off\n');
@@ -119,7 +120,7 @@ test('app check --profile lists an off gate as off (declared: <reason>); one --g
   assert.equal(await run(['--profile', '--gate', 'hfs']), 'blocking\n');
   const listing = await run(['--profile']);
   assert.match(listing, new RegExp(`  lint off \\(declared: ${REASON}\\)\\n`, 'u'));
-  assert.match(listing, /  hfs blocking\n/u);
+  assert.match(listing, / {2}hfs blocking\n/u);
   assert.equal(await run(['--profile', '--gate', 'nope']).catch(() => 'refused'), '', 'an unknown gate is a usage error');
 });
 
@@ -170,7 +171,7 @@ test('the release gate drops the rows of a declared-off gate and names them, but
   assert.equal(offRows(app(t, ''), {}).dropped.size, 0, 'nothing declared: every row runs');
 });
 
-test('the pre-push hook skips deps check for an app that declares it off, and always runs it on a push of main', (t) => {
+test('the pre-push hook hands the refs to a deps gate that is skipped for an app that declares it off, and always runs on a push of main', (t) => {
   const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-push', import.meta.url), 'utf8').split('\n').slice(1).join('\n');
   const on = repository(t, hook, { depsExit: 1 });
   assert.equal(push(on, [ref('refs/heads/dev', on.head, ZERO)]).status, 1, 'the pin check blocks while the gate runs');

@@ -1,0 +1,12 @@
+ask: "Does a ScrollStage draw its step dots on a phone?"
+answer: "On a phone a ScrollStage draws no step dots."
+data:
+  role: motion
+  measure:
+    kind: style
+    context: { viewport: 390x844 }
+    select: '[data-component="ScrollStage"] .starci-core-scroll-stage-dots'
+    metric: display
+    op: "="
+    value: none
+  owner: grammar/rule/motion/motion.pieces

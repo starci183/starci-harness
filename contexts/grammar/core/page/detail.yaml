@@ -1,0 +1,14 @@
+ask: What does a page that decides about one person hold?
+answer: The decision leads, the file follows.
+data:
+  title: Detail
+  job: decide about one thing
+  pictures:
+    - { file: detail.webp }
+  code: [packages/grammar/src/stories/pages/core/detail.tsx]
+  regions:
+    - region: the quote that waits
+      place: "`open`, `urgent`"
+      why: the sum, how it was made and the exact words the customer will get stand together, so nobody opens a second page to approve
+    - { region: "next visit, doctor, allergy", place: "`setting`", why: "read on every visit, changed now and then" }
+    - { region: "visits, payments, photos", place: "`accordion`", why: the closed row already answers }

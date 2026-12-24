@@ -1,0 +1,7 @@
+ask: When does an icon stand in a tile?
+rows:
+- {when: 'it stands alone as the mark of a row, a card, an empty state or a graph step', then: an `IconTile`}
+- {when: 'it stands in a line of text: a status beside a label, a search field, a link arrow, meta', then: 'a plain icon, no tile'}
+- {when: it is a brand's mark, then: 'a logo, in the shape its owner drew'}
+held: [starci-grammar/outline-icons-only]
+see: [grammar/rule/icon/icon.filled, grammar/rule/size/tile.size, ui/pick/recognise/identity-mark.choose.logo]

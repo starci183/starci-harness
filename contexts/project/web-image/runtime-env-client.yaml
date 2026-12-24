@@ -1,0 +1,6 @@
+ask: How does the browser read runtime public config?
+answer: >-
+  The server renders an allowlist of `NEXT_PUBLIC_*` keys into `window.__ENV` and the client reads them through `createPublicEnv` of
+  `@starci/next-data` (`packages/next-data/README.md`); the root layout renders per request. A non-public name is refused and a secret stays a
+  grant. An app moves each `process.env.NEXT_PUBLIC_*` read to `publicEnv(key)` first.
+held: [review]

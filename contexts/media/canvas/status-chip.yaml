@@ -1,0 +1,9 @@
+ask: What does the status chip of a drawn screen say?
+answer: "The status `design.json` holds for that screen, in these words."
+rows:
+  - { when: "`drafted`", then: "`Bản vẽ, chờ duyệt`" }
+  - { when: "`approved`", then: "`Đã duyệt`" }
+  - { when: "`built`", then: "`Đã code`" }
+  - { when: "`matches`", then: "`Khớp gallery`" }
+held: [review]
+see: [media/canvas/lifecycle]

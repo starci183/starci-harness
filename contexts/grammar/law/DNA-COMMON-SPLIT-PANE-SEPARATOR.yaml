@@ -1,0 +1,9 @@
+ask: "What is the handle of a split pane to a screen reader and to the pointer?"
+answer: "The handle of a split pane is an ARIA separator with a resize cursor."
+data:
+  role: resizable-split-pane
+  measure:
+    kind: style
+    select: '[data-component="ResizableSplitPane"] [role="separator"]'
+    checks: [ { metric: cursor, op: "=", value: col-resize } ]
+  owner: grammar/rule/frame/split-pane.keys

@@ -6,7 +6,7 @@ import { endAll } from "../worktree/reap.js"
 import { captureTool, pidAlive } from "../../shared/exec.js"
 
 /**
- * The dev stack processes of a checkout, stopped before `dev sync` installs: on Windows a process that loaded a file of `node_modules` (a
+ * The dev stack processes of a checkout, stopped before `lane pull` installs: on Windows a process that loaded a file of `node_modules` (a
  * `.node` addon such as lightningcss) makes npm fail with EPERM halfway through, so the processes the stack's local state records are
  * ended first, with their children, and seen gone. They are read through the app's own pinned CLI (`starci --json app stack status`),
  * the one that knows where its environment keeps its state, and left recorded: `app stack restart` then finds them gone and starts them again.

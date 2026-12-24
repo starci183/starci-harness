@@ -1,0 +1,8 @@
+ask: How do the app's statics reach a deployed bucket?
+answer: >-
+  In a `static-assets` job image of `images.jobs` in `application-stacks.yaml` (`FROM` the pinned `mc`, `COPY statics/`), which mirrors through S3, keeps customer objects and
+  limits public reads to the configured prefix.
+rows:
+  - { when: "on k3s", then: "a bounded provisioning Job runs the image; the chart pins the backing images by digest and manages storage" }
+  - { when: "on Swarm", then: "the `storage-init` job runs it (`deploy.mode: replicated-job`, `deploy.images.storage-init: {app: static-assets}`, a bounded `on-failure` restart); the deploy converges once the job of the current spec completed (`stack/converge.mts`), so unchanged statics run nothing" }
+held: [R440]

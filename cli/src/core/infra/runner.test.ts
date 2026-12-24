@@ -1,4 +1,4 @@
-// The GitHub Actions runners of a machine (the service ci.gh-runners, contexts/harness/managed-vps.md "GitHub Actions runners") without a server:
+// The GitHub Actions runners of a machine (the service ci.gh-runners, contexts/machine/runners/what.yaml) without a server:
 // the service and its settings in the role catalog, the policy's pins, the judge that refuses a box before any change, the caps beside the role
 // app-host, the plan steps (the runner's user never in the host's docker group, rootless Docker, the slice caps, the disk image, a token only as
 // a named step secret) and the readers of the observation and of GitHub's list. Built with the CLI, run by `npm test`.
@@ -30,20 +30,19 @@ import {
     runnerFinalSteps,
     runnerRepoSteps,
     runnerRetireStep,
-    RUNNER_SERVICE,
-    runnerSettings,
     runnerSlots,
     runnerUnitFile,
 } from "./runner.js"
 import type { RunnerProbe } from "./runner.js"
+import { RUNNER_SERVICE, runnerSettings } from "./app-placement.js"
 
-const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
-const policy = loadVpsPolicy(opsDir)
-const catalog = loadHostRoles(opsDir)
-const exampleFile = join(opsDir, "vps", "server.example.yaml")
+const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
+const policy = loadVpsPolicy(infraDir)
+const catalog = loadHostRoles(infraDir)
+const exampleFile = join(infraDir, "..", ".config.example", "vps", "server.example.yaml")
 const example = parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>
-const debianBox = parseServer(policy, { ...example, id: "example", os: "ubuntu" }, join(opsDir, "vps", "example.yaml"), join(opsDir, "vps"))
-const rhelBox = parseServer(policy, { ...example, id: "example", os: "almalinux" }, join(opsDir, "vps", "example.yaml"), join(opsDir, "vps"))
+const debianBox = parseServer(policy, { ...example, id: "example", os: "ubuntu" }, join(infraDir, "vps", "example.yaml"), join(infraDir, "vps"))
+const rhelBox = parseServer(policy, { ...example, id: "example", os: "almalinux" }, join(infraDir, "vps", "example.yaml"), join(infraDir, "vps"))
 const placement = placementOf(catalog, RUNNER_SERVICE, "remote")
 const probeText = ["os.id=almalinux", "arch=x86_64", "systemd=yes", "cgroup=cgroup2fs", "userns.max=63000", "userns.clone=1", "userns.apparmor=0", "docker.server=29.9.3", "stacks=", "clean.panels=", "clean.listeners=0.0.0.0:443", "mem.totalKb=67108864", "cpu.count=16", "disk.availKb=419430400", "image.bytes=0", "user.docker=no"].join("\n")
 const settings = runnerSettings(policy.runner, { repos: ["acme/shop"], count: 6, labels: ["starci"] })
@@ -140,7 +139,7 @@ void test("the pinned downloads name their version and a sha256; the runner's fo
     )
 })
 
-void test("a machine's settings override the catalog's defaults by type; --setting reads the default's type and drops back without a value", () => {
+void test("a machine's settings override the catalog's defaults by type; a value is read as the default's type, and none drops back to it", () => {
     let own = applySetting(catalog, {}, "ci.gh-runners.repos=acme/shop, acme/api")
     own = applySetting(catalog, own, "ci.gh-runners.count=4")
     assert.deepEqual(own, { "ci.gh-runners": { repos: ["acme/shop", "acme/api"], count: 4 } })
@@ -183,7 +182,7 @@ void test("the box refuses what rootless Docker or the runner cannot stand on, a
     assert.match(reasons({ usernsMax: 0 }), /user namespaces are off .* the owner decides/)
     assert.match(reasons({ usernsApparmor: 1 }), /apparmor_restrict_unprivileged_userns .* nothing was changed/)
     assert.match(reasons({ docker: "" }), /vps bootstrap .* --execute/)
-    assert.equal(reasons({ panels: ["directadmin"] }), "", "a control panel on the box is not the runners' concern (owner 2026-12-12)")
+    assert.equal(reasons({ panels: ["directadmin"] }), "", "a control panel on the box is not the runners' concern")
     assert.match(reasons({ imageDirFreeMb: 100 * 1024 }), /disk image needs 130G/)
     assert.equal(reasons({ imageDirFreeMb: 30 * 1024, imageMb: 130 * 1024 }), "", "an image already at its size needs no more disk")
 })
@@ -263,7 +262,7 @@ void test("the observation judges the service: running, topped up, retired, or u
     assert.deepEqual([...retiredFolders(slots, extra)], [["https://github.com/acme/old", ["actions-runner-acme-old-1"]]])
     const unset = judgeRunners("s", placement, runnerSettings(policy.runner, { repos: [], count: 6, labels: ["starci"] }), [], readRunnerObservation(""), "box-1")
     assert.equal(unset.state, "unsupported")
-    assert.match(unset.evidence, /starci vps set box-1 --setting ci\.gh-runners\.repos=<owner>\/<name>/)
+    assert.match(unset.evidence, /starci host config set settings\.machines\.box-1\.settings\.ci\.gh-runners\.repos <owner>\/<name>/)
     assert.equal(repoOfUrl("https://github.com/acme/shop"), "acme/shop")
     assert.equal(repoOfUrl("https://example.com/acme/shop"), undefined)
 })

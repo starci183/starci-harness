@@ -1,0 +1,4 @@
+ask: How is the palette opened?
+answer: By `useCommandPaletteShortcut(onTrigger)`, registered once in the shell, which takes Ctrl K and Command K, and by pressing the bar's search control (an `IconButton`,
+  or a `Button` with a `Kbd`). An app binds that shortcut nowhere itself; any other chord is `useHotkey`.
+held: [review]

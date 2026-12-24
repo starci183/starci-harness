@@ -1,0 +1,11 @@
+ask: Which change of a screen is drawn before it is coded?
+answer: One that leaves something to choose in how the screen looks, however small it is and whoever makes it, a person or an agent.
+rows:
+  - { when: "an element is new or gone, or a state is new", then: "drawn first: the states it touches (`media/canvas/states`)" }
+  - { when: "an element has another order, component, size or colour, or its state looks different", then: "drawn first, the same way" }
+  - { when: "a label, a button, a heading, a cell or a text of one line takes more lines than before, something is cut, or the main action leaves the first view, as a button `Lưu` that becomes `Lưu và gửi cho khách` and wraps at 390", then: "drawn first, the same way" }
+  - { when: "a word or a value is another of about the same length, or a running text that already wraps gets longer or shorter, as one more sentence in a help text", then: "no drawing, since there is nothing to choose; a frame that shows it is changed in the commit of the code, and the screen is looked at in 390 afterwards (`media/ui-change/look-on-dev`)" }
+  - { when: "nothing a reader sees is different (a rename, a refactor, a type fix)", then: "no drawing" }
+never: ["to call an element new before the frames of the page at every width and their notes were searched for it: the plan names the frame it was found in, or what was searched"]
+held: [review]
+see: [media/ui-change/order, media/ui-change/look-on-dev, media/canvas/compose]

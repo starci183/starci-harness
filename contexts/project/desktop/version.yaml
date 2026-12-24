@@ -1,0 +1,5 @@
+ask: Which version number does the desktop app carry?
+answer: >-
+  The web app's: `tauri.conf.json` reads `"version"` from the root `package.json`, so installer, updater manifest and web app share one number, and
+  the release tag is `v<that version>`; the workflow refuses any other.
+held: ["desktop-release.yml: verify job"]

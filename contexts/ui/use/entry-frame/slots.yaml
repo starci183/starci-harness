@@ -1,0 +1,8 @@
+ask: What goes into the slots of an `EntryFrame`?
+rows:
+- {when: '`children`', then: 'the form or its outcome; it keeps its own loading and failure, and every slot stays in place while they change'}
+- {when: '`identity`', then: what a phone shows in place of the artwork}
+- {when: '`tools`', then: the control of language or theme}
+- {when: '`footer`', then: the legal navigation}
+- {when: '`artwork`', then: 'the app''s asset, an `Image` cropped to the slot'}
+held: [types]

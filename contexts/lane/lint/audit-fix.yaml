@@ -1,0 +1,4 @@
+ask: "What counts as a fix of a vulnerable package?"
+answer: >-
+  A fix npm offers without a major update, or a major update of the vulnerable package itself. A major update of another package, such as an older
+  major of its parent, does not count and does not end the exception.

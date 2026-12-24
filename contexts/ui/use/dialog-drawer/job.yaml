@@ -1,0 +1,12 @@
+ask: What is the view while an overlay is open?
+answer: 'The overlay, which holds a task above the page: the page behind is inert, and the overlay has its own one commit.'
+held: [types]
+see:
+- ui/pick/act/dialog-drawer.choose.role
+- ui/pick/go/bottom-nav.choose.compact
+- ui/pick/go/command-palette.choose.search
+- ui/structure/action/primary-count
+- ui/structure/action/group-order
+- ui/judge/focus/modal
+- ui/judge/ux/steps
+- ui/judge/ux/dead-end

@@ -29,7 +29,7 @@ test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("FE-CLIENT-1: the directive sits only at an interaction boundary", () => {
+test("contexts/code/fe/boundaries/client-files.yaml: the directive sits only at an interaction boundary", () => {
   assert.doesNotThrow(() => {
   slots.run("use-client-only-at-boundary", useClientOnlyAtBoundary, {
     valid: [
@@ -100,7 +100,7 @@ test("FE-CLIENT-1: the directive sits only at an interaction boundary", () => {
   })
 })
 
-test("FE-CLIENT-2: a client component imports nothing that exists only on the server", () => {
+test("contexts/code/fe/boundaries/client-files.yaml: a client component imports nothing that exists only on the server", () => {
   assert.doesNotThrow(() => {
   const CLIENT = at("apps/web/src/components/blocks/Feed/index.tsx")
   slots.run("client-no-server-import", clientNoServerImport, {
@@ -133,7 +133,7 @@ test("FE-CLIENT-2: a client component imports nothing that exists only on the se
   })
 })
 
-test("FE-CLIENT-2c: the front end holds no Server Action", () => {
+test("contexts/code/fe/architecture/no-api.yaml: the front end holds no Server Action", () => {
   assert.doesNotThrow(() => {
   slots.run("no-server-action", noServerAction, {
     valid: [
@@ -156,7 +156,7 @@ test("FE-CLIENT-2c: the front end holds no Server Action", () => {
   })
 })
 
-test("FE-CLIENT-3: web storage is touched only inside modules", () => {
+test("contexts/code/fe/data/browser-storage.yaml: web storage is touched only inside modules", () => {
   assert.doesNotThrow(() => {
   slots.run("web-storage-only-in-modules", webStorageOnlyInModules, {
     valid: [
@@ -176,7 +176,7 @@ test("FE-CLIENT-3: web storage is touched only inside modules", () => {
   })
 })
 
-test("FE-CLIENT-4: raw HTML only on a script", () => {
+test("contexts/hfs/rule/fe/R55.yaml: raw HTML only on a script", () => {
   assert.doesNotThrow(() => {
   slots.run("no-dangerous-html", noDangerousHtml, {
     valid: [
@@ -193,7 +193,7 @@ test("FE-CLIENT-4: raw HTML only on a script", () => {
   })
 })
 
-// -- FE-CLIENT-2b: the server marker -----------------------------------------------------------------
+// -- contexts/code/fe/boundaries/client-files.yaml: the server marker ------------------------------
 
 const typed = typedTester()
 const MODULE = at("apps/web/src/modules/kernel/read-things.ts")
@@ -201,7 +201,7 @@ const HOOK = at("apps/web/src/hooks/item/useItem.ts")
 const FEATURE = at("apps/web/src/features/pages/home/index.tsx")
 const MARKED = 'import "server-only"\n'
 
-test("FE-CLIENT-2b: a module that uses the server marks itself server-only", () => {
+test("contexts/code/fe/boundaries/client-files.yaml: a module that uses the server marks itself server-only", () => {
   assert.doesNotThrow(() => {
   typed.run("server-module-marks-server-only", serverModuleMarksServerOnly, {
     valid: [
@@ -271,7 +271,7 @@ const SESSION = [
   "",
 ].join("\n")
 
-test("FE-CLIENT-5: a written cookie states httpOnly and is secure and same-site", () => {
+test("contexts/code/fe/boundaries/cookie.yaml: a written cookie states httpOnly and is secure and same-site", () => {
   assert.doesNotThrow(() => {
   cookieTester.run("response-cookie-attributes", responseCookieAttributes, {
     valid: [

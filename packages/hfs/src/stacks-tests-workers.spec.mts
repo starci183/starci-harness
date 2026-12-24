@@ -1,6 +1,6 @@
 // proves: HFS_STACKS_SHAPE
 // proves: HFS_STACKS_SHAPE
-// `tests: { integration: { workers }, e2e: { workers } }` of application-stacks.yaml sizes the world slots of a run (contexts/code/be/test.md BE-TEST-17).
+// `tests: { integration: { workers }, e2e: { workers } }` of application-stacks.yaml sizes the world slots of a run (contexts/code/be/test/slots.yaml).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkApplicationStacks } from '../runtime/scripts/hfs/stacks-gate.mjs';

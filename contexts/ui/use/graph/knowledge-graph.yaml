@@ -1,0 +1,6 @@
+ask: What draws the notes of a vault and their links?
+answer: '`KnowledgeGraph`, each box placed and sized by the server. It applies filters, groups, labels and arrows itself from `settings` and `onSettingsChange`; node
+  size and forces it only reports, and the app answers with a new layout. `compact` is the small local graph of a side panel, `onOpen(node)` a click or Enter. `GraphView`
+  draws the same at radii the app gives, for apps that still use it.'
+held: [types]
+see: [grammar/rule/ext/knowledge-graph.place]

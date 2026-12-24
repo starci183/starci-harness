@@ -1,4 +1,4 @@
-// data-sets.mts - R427: every copy is written through a driver (contexts/project/stacks.md PROJECT-STACKS-14), over `data.sets[]` of
+// data-sets.mts - R427: every copy is written through a driver (contexts/project/data/data-block.yaml), over `data.sets[]` of
 // .starcistacks/application-stacks.yaml:
 //   DATA_SET_INVALID    the code of R427 but DATA_COPY_NAME; its message names which of these it is:
 //     - a set with no id (or a twin), a purpose outside {seed-standard, seed-backup}, no or an unknown store, no or an
@@ -38,7 +38,7 @@ export const repositoryName = (repository: string): string => repository.replace
 /** The `short` an environment declares: lowercase kebab, at most 12 characters. */
 const SHORT_NAME = /^[a-z][a-z0-9-]{0,11}$/u;
 
-/** The `<env>` of a unit's backup repository: its declared `short`, else its slug `<env>-<stack>` (a repository name carries no slash; PROJECT-STACKS-13). */
+/** The `<env>` of a unit's backup repository: its declared `short`, else its slug `<env>-<stack>` (a repository name carries no slash; contexts/project/data/copy-repository-name.yaml). */
 export function environmentLabel(environments: unknown, env: string): string {
   const declared = plain(environments) && plain(environments[env]) ? environments[env].short : undefined;
   return typeof declared === 'string' && declared !== '' ? declared : unitSlug(env);
@@ -75,7 +75,7 @@ export function dataSetFindings(doc: Parsed, extensionChecks: ReadonlySet<string
   const data = plain(doc) ? doc.data : undefined;
   if (!plain(data) || data.sets === undefined) return [];
   const findings: Finding[] = [];
-  const at = (code: string, where: string, message: string, extra: Record<string, unknown> = {}) => findings.push(found(code, STACK_FILE, `data.${where}: ${message} (PROJECT-STACKS-14)`, extra));
+  const at = (code: string, where: string, message: string, extra: Record<string, unknown> = {}) => findings.push(found(code, STACK_FILE, `data.${where}: ${message} (contexts/project/data/store-adapters.yaml)`, extra));
   const stores = new Set(list(data.stores).flatMap((store: Parsed) => (plain(store) && present(store.id) ? [store.id] : [])));
   const environments = new Set(Object.keys(mapping(doc.environments)).filter(isUnitId));
   const ids = new Set<string>();
@@ -130,11 +130,11 @@ export function backupLoadedFindings(all: readonly string[], source: (file: stri
     let doc: Parsed;
     try { doc = parseYaml(source(manifest) ?? ''); } catch { continue; }
     for (const entry of list(plain(doc) ? doc.entries : undefined)) {
-      if (BACKUP_REPOSITORY.test(JSON.stringify(entry ?? null))) findings.push(found('DATA_SET_INVALID', manifest, `${manifest} has an entry that names a -seed-backup repository: a backup is read only by an explicit sync into the same environment, never by a bring-up (PROJECT-STACKS-13)`, { entry: plain(entry) ? entry.id : undefined }));
+      if (BACKUP_REPOSITORY.test(JSON.stringify(entry ?? null))) findings.push(found('DATA_SET_INVALID', manifest, `${manifest} has an entry that names a -seed-backup repository: a backup is read only by an explicit sync into the same environment, never by a bring-up (contexts/project/data/sync-rule.yaml)`, { entry: plain(entry) ? entry.id : undefined }));
       const target = plain(entry) && present(entry.path) ? `${level}${entry.path.replace(/^\.?\//u, '').replace(/\/+$/u, '')}` : null;
       if (target === null) continue;
       for (const file of all.filter((name) => name === target || name.startsWith(`${target}/`))) {
-        if (BACKUP_REPOSITORY.test(source(file) ?? '')) findings.push(found('DATA_SET_INVALID', file, `${file}, loaded by an entry of ${manifest}, names a -seed-backup repository: a backup is read only by an explicit sync into the same environment, never by a bring-up (PROJECT-STACKS-13)`, { entry: plain(entry) ? entry.id : undefined }));
+        if (BACKUP_REPOSITORY.test(source(file) ?? '')) findings.push(found('DATA_SET_INVALID', file, `${file}, loaded by an entry of ${manifest}, names a -seed-backup repository: a backup is read only by an explicit sync into the same environment, never by a bring-up (contexts/project/data/sync-rule.yaml)`, { entry: plain(entry) ? entry.id : undefined }));
       }
     }
   }

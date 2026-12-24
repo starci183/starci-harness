@@ -1,0 +1,5 @@
+ask: Who writes the table of a projection?
+answer: "Only `<name>.projection.ts`, beside its entity `<name>.projection-entity.ts`: no domain service, handler, reactor, job or other projection.
+  Both the table and its registration lie in `modules/projections/<name>/persistence/`."
+why: With one writer it can always be rebuilt from its sources; a second one makes it a source of truth that a replay destroys.
+held: [ "projection-write-owner: R161", "sql-owner: R86" ]

@@ -1,0 +1,5 @@
+ask: How is a bar that measures drawn?
+rows:
+  - { when: "`Progress`", then: "an ink tube with a light along the top of its fill; with `steps`, beads, dashed ahead; unmeasured, a running striped belt" }
+  - { when: "`Meter`, `ProportionBar`, `SegmentBar`, `FunnelChart`", then: "in an ink outline, one step thicker than Common's bar so that the fill is still seen inside it; a `Meter` in segments has none" }
+see: [grammar/rule/measure/bar.one-track, state.choose.progress]

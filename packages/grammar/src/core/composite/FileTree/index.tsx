@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 import { DropdownMenu, type DropdownMenuEntry } from "../../branch/DropdownMenu/index.js"
 import { Icon } from "../../leaf/Icon/index.js"
-import { TablerChevronDown, TablerDatabase, TablerFileText, TablerFolder } from "../../leaf/Icon/tabler.js"
+import { HeroChevronDown, HeroCircleStack, HeroDocumentText, HeroFolder } from "../../leaf/Icon/heroicons.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { useIsLoading, useRegionOwnsBusy } from "../../regionScope.js"
 import { RowMore } from "../../RowMore.js"
@@ -55,7 +55,7 @@ const DRAG_TYPE = "application/x-starci-file-tree"
 const LONG_PRESS_MS = 500
 const OPEN_ON_HOVER_MS = 700
 
-const KIND_GLYPH = { folder: TablerFolder, note: TablerFileText, record: TablerDatabase } as const
+const KIND_GLYPH = { folder: HeroFolder, note: HeroDocumentText, record: HeroCircleStack } as const
 
 /** Every node with its depth and parent, in the tree's order. */
 const walkAll = (nodes: readonly FileTreeNode[], depth = 0, parentId: string | null = null, rows: Row[] = []): Row[] => {
@@ -134,7 +134,6 @@ const RenameField = ({ node, label, onRename, onCancel }: { readonly node: FileT
  *
  * A tree for assistive technology: one row in the tab order, the arrows move (Right opens a folder or enters it, Left closes it or goes to
  * its folder), Home and End jump, Enter opens. The expanded folders are controlled (`expandedIds`) or kept by the tree (`defaultExpandedIds`).
- * Contract: A11Y-2, FOCUS-1, STATE-3, STATE-8, DNA-COMMON-DISCLOSURE-CHEVRON-END.
  */
 export const FileTree = (props: FileTreeProps) => {
     const { nodes, label, selectedId, expandedIds, defaultExpandedIds, onExpandedChange, onOpen, onMove, menuFor, onMenuAction, renamingId, onRename, onRenameCancel, moveLabel, menuLabel = "More", renameLabel = "Name", empty } = props
@@ -318,7 +317,7 @@ export const FileTree = (props: FileTreeProps) => {
     if (nodes.length === 0) return <div className="starci-core-file-tree" data-tier="composite" data-component="FileTree" data-empty="true">{empty}</div>
 
     return (
-        <div ref={tree} className="starci-core-file-tree" role="tree" aria-label={label} data-tier="composite" data-component="FileTree" data-contract="A11Y-2 FOCUS-1 STATE-3 STATE-8" data-dragging={dragId === null ? "false" : "true"}>
+        <div ref={tree} className="starci-core-file-tree" role="tree" aria-label={label} data-tier="composite" data-component="FileTree" data-dragging={dragId === null ? "false" : "true"}>
             {rows.map((row, index) => {
                 const { node, depth } = row
                 const isFolder = node.kind === "folder"
@@ -410,7 +409,7 @@ export const FileTree = (props: FileTreeProps) => {
                         )}
                         {isFolder ? (
                             <span className="starci-core-file-tree-caret" data-open={isOpen ? "true" : "false"} aria-hidden="true">
-                                <Icon source={TablerChevronDown} usage="text" />
+                                <Icon source={HeroChevronDown} usage="text" />
                             </span>
                         ) : null}
                     </div>

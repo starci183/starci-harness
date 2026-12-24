@@ -1,0 +1,31 @@
+ask: How does the reader answer in the chat?
+look: [is work running, is the set of answers closed, may the reader write]
+rows:
+  - row: stop
+    when: work is running that the reader may stop
+    use: ReplyTray
+    how: "`mode=\"stop\"`, its `label` says what runs; the steps are a `Journey` in the thread"
+    not: { Button: "in the thread it scrolls away while the work goes on" }
+    story: offset-pop-replytray--stop
+    check: "type: `onStop` and `label` required"
+  - row: choices
+    when: a question with a closed set of answers
+    use: ReplyTray
+    how: "`mode=\"choices\"`; a tried wrong one keeps its place with `isWrong`"
+    not: { RadioGroup: "it waits for a second press to be sent" }
+    story: offset-pop-replytray--choices
+    check: "type: `choices` and `onChoose` required"
+  - row: replies
+    when: a few likely lines the reader may say
+    use: ReplyTray
+    how: "`mode=\"replies\"`, with `onCompose` when the reader may write"
+    not: { TagGroup: "its pills are values to remove, not words to say" }
+    story: offset-pop-replytray--replies
+    check: "type: `replies` and `onReply` required"
+  - row: compose
+    when: free talk
+    use: ReplyTray
+    how: "`mode=\"compose\"`; Enter sends; `onSuggestions` leads back to the ready lines"
+    not: { Textarea: "a field alone has no way back to the ready lines" }
+    story: offset-pop-replytray--compose
+    check: "type: `onSend` required"

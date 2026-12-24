@@ -1,0 +1,23 @@
+ask: What does each field of a measure take?
+answer: >-
+  A measure names the owner of its value (a token read at gate time, a threshold key, a vendor reference) and writes a literal only where the contract
+  fixes it (the control heights 40 and 48).
+data:
+  select: "a CSS selector evaluated inside .grammar-common-root[data-grammar-family=\"<id>\"]; `document ` prefix means the whole document"
+  scope: "optional ancestor selector grouping matches (uniform, count, seams)"
+  target: "optional: painted-box measures the painted box resolved from each match instead of the match itself"
+  checks: "instead of metric, op and value: a list of { metric, op, value }, every one must hold"
+  metric: "one name or a list; every listed metric is held to the same op and value; against a list-valued ref the lists pair element-wise"
+  op: "= != < <= > >= set (resolves to a non-empty value) matches (a pattern or another value)"
+  value: >-
+    a literal with its unit; or { token: --name } resolved on the match through a probe so colours compare as computed
+    rgb; or { threshold: <key path in ../ui/proof/thresholds.yaml> }; or { vendor: { component, props, metric } }, the
+    HeroUI component rendered in the same root with $data-size standing for the match's data-size; or
+    { self: <metric>, times: n }; or { count: <selector>, offset: n } (count only); or { rows: n } (seams: the row count
+    plus n); or { oneOf: [values] }; or { before: true } (interaction:
+    the same metric before `act`); or { fixture: <fact> } that the gate's fixture declares
+  where: "optional filter on matches: { metric, op, value }"
+  context: "widths [w, …] (a STATIC law judged at those widths in px besides the run's own: the phone laws name 320, 360 and 390), pointer coarse|fine, viewport WxH, theme light|dark, forcedColors active, reducedMotion reduce, state hover|pressed|focus-visible; default light, fine pointer, 1280x800"
+  tolerance: "box and relation, default 0.5px"
+  cases: "a list of { select, metric?, value } sharing every other field"
+  coverage: "an entry with zero matches is not exercised: the gate reports it per id from its fixture and never passes it"

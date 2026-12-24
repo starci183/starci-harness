@@ -1,0 +1,5 @@
+ask: In which order do the parts of a field stand?
+answer: Label, control, description, error, HeroUI's order. Label and control stay adjacent so a row of fields can align on its controls.
+rows:
+  - { when: "a group of options (`RadioGroup`, `CheckboxGroup`, `Fieldset`)", then: its description before the options it explains }
+held: [ DNA-COMMON-FIELD-NAME-IS-LABEL, starci-grammar/field-label ]

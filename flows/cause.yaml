@@ -1,0 +1,24 @@
+when: something is wrong in an app or on a server, and nobody knows yet which part it comes from
+guideline:
+  - { know: "what should happen instead: the business rule the person expected", where: every-task, missing: stop }
+  - { know: "where logs, measurements and data of a running app are read, and which of them you may open", where: every-task, missing: stop }
+  - { know: "which change landed last, and what its CI said", where: lane/land, missing: leave }
+  - { know: "which version runs in an environment, and what its last deploys did", where: release/deploy, missing: leave }
+  - { know: "what the server and its apps are watched with, and who can open it", where: machine/monitoring, missing: leave }
+steps:
+  - do: "this stage only reads: no worktree, no edit, no restart, no row changed. When a fault hurts people now, say so to the owner at once, with the last version that worked; going
+      back is a stage of its own with the flow `release`"
+  - do: "see the fault yourself, in the environment, on the screen, with the account and the input of the person who met it. Write down what happens and what should happen. It does not
+      show: ask for the exact route, account and time before you go on"
+  - do: "find the last good state: when did it still work, and what came between? `git log origin/dev` with `<lanes>/_land-status/<lane>.json` for the landings, `starci app stack status
+      --env <env>/<stack>` for the release that runs, and changes of settings or data"
+  - do: "halve the way until one part is left, and decide each half by something you saw, never by what is likely. What did the screen send, and what came back? The answer is right: the
+      front end. It is wrong: is the row in the database right? Right: the code that reads it. Wrong: whoever wrote it. Nothing answers: the process, the server or the way to it"
+  - do: "read the log at that very time: on this computer `starci app stack logs --env <dev unit> --service <name>`; where it lies elsewhere says `contexts/every-task/see-running.yaml`"
+  - do: "it shows only in the browser (it jumps, flickers, asks twice): `starci test look --env <dev unit> --paths <route>` gives still pictures; for what happens over time write a short
+      Playwright script that prints each request, console line and change with its time, and run it by `starci test uat <script.mjs> --forward <port>`
+      (`contexts/lane/check/browser-walk.yaml`). It only looks, and it goes when you are done"
+  - do: "name the cause with its proof: file and line, row, log line or commit. It is the cause when it explains everything you saw, and when the fault goes away without it: another
+      input, another account, the version before"
+  - do: "do not mend it here. Report as `every-task/finding` says, and name the place and the flow it belongs to; the next stage takes that flow, and in a back end begins with a spec that is red for exactly this cause"
+  - do: "no cause found: report what is ruled out and by what, what is still possible, and the one reading that would decide it, with who can make it"

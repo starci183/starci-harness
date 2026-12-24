@@ -1,0 +1,4 @@
+ask: May one route run several operations?
+answer: "No: each operation is its own typed field or route. No body of type `unknown`, no generic `execute` field, no `switch (input.operation)`."
+held: [ no-untyped-body ]
+see: [ code/be/api/operations ]

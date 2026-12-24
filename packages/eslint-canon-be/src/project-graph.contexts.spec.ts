@@ -27,7 +27,6 @@ const injectorFiles = {
     [`${DATABASE}/database.config.ts`]: "export const parseDatabaseConfig = () => ({ url: process.env.IDENTITY_DB_URL, schema: process.env.IDENTITY_DB_SCHEMA, order: process.env.ORDER_DB_URL, billing: process.env.BILLING_DB_URL });\n",
 }
 const entity = (klass: string, table: string) => `import { Column, Entity, PrimaryColumn } from 'typeorm';\n@Entity("${table}")\nexport class ${klass} {\n  @PrimaryColumn({ name: 'id', type: 'uuid' }) id!: string;\n}\n`
-const migration = (klass: string, sqlText: string) => `import { MigrationInterface, QueryRunner } from 'typeorm';\nexport class ${klass} implements MigrationInterface {\n  name = "${klass}";\n  async up(queryRunner: QueryRunner): Promise<void> { await queryRunner.query(\`${sqlText}\`); }\n  async down(queryRunner: QueryRunner): Promise<void> { await queryRunner.query('SELECT 1'); }\n}\n`
 /** A capability with one entity and its `<c>Entities` list in persistence/entities/index.ts, exported from its index. */
 const capability = (tier: string, name: string, table: string, extraIndex = "") => {
     const root = `src/modules/${tier}/${name}`
@@ -147,19 +146,6 @@ test("context-coupling: an entity relation never crosses a context", (t) => {
     f.tester.run("context-coupling", ruleNamed(rules, "context-coupling"), {
         valid: ok(f, files, [`${DOMAIN}/identity/persistence/entities/identity.entity.ts`, `${DOMAIN}/cart/persistence/entities/cart.entity.ts`]),
         invalid: [...bad(f, files, [[`${DOMAIN}/order/persistence/entities/order.entity.ts`, ["@ManyToOne(() => UserEntity)", /ManyToOne relation in src\/modules\/domain\/order \(context order\) targets an entity of src\/modules\/domain\/identity \(context identity\)/]]])],
-    })
-})
-
-test("context-coupling: a migration foreign key never references a table of another context", (t) => {
-    const files = {
-        [`${DOMAIN}/order/persistence/migrations/1790000000000-create-order.ts`]: migration("CreateOrder1790000000000", "CREATE TABLE orders (id uuid PRIMARY KEY, buyer_id uuid REFERENCES users (id), cart_id uuid REFERENCES carts (id))"),
-        [`${DOMAIN}/billing/persistence/migrations/1790000000000-create-billing.ts`]: migration("CreateBilling1790000000000", "CREATE TABLE records (id uuid PRIMARY KEY, order_id uuid)"),
-        [`${DOMAIN}/cart/persistence/migrations/1790000000000-create-cart.ts`]: migration("CreateCart1790000000000", "CREATE TABLE carts (id uuid PRIMARY KEY, order_id uuid REFERENCES orders (id))"),
-    }
-    const f = repo(t, files)
-    f.tester.run("context-coupling", ruleNamed(rules, "context-coupling"), {
-        valid: ok(f, files, [`${DOMAIN}/billing/persistence/migrations/1790000000000-create-billing.ts`, `${DOMAIN}/cart/persistence/migrations/1790000000000-create-cart.ts`]),
-        invalid: [...bad(f, files, [[`${DOMAIN}/order/persistence/migrations/1790000000000-create-order.ts`, ["CREATE TABLE orders", /references table users of src\/modules\/domain\/identity \(context identity\), but this migration belongs to context order/]]])],
     })
 })
 

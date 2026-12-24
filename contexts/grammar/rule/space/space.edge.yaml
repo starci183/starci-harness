@@ -1,0 +1,5 @@
+ask: Where do the boxes of one container start?
+answer: >-
+  All at one content edge: a search field, the first tab, a selected row, a chip. The words inside a box keep the box's own padding.
+why: The container decides the inline side and the item its block side, which is the density of a band.
+held: [review]

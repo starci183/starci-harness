@@ -5,11 +5,12 @@ import type { CSSProperties, ReactNode } from "react"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import { useFramedGround } from "../../framedGroundContext.js"
 import type { NoChildren } from "../../tier.js"
+import { useStanding } from "../../standingContext.js"
 
 /**
  * `text` lines of copy, `rect` media of an aspect, `circle` a round mark (an avatar). The box shapes take the exact box of what they stand for (0.53.0,
- * StarCi Next GRAMMAR-GAPS #16; owner, 2026-11-21: `isLoading ? <Skeleton /> : <Real />`, HeroUI's Skeleton as shipped, sized only by width, height and radius):
- * `box` any box (`width`, `height`, `radius`), `field` a 40px field, `button` a Button (`size` sm 32 / md 40), `switch` a Switch track (`kind` compact 32x18 /
+ * StarCi Next GRAMMAR-GAPS #16: `isLoading ? <Skeleton /> : <Real />`, HeroUI's Skeleton as shipped, sized only by width, height and radius):
+ * `box` any box (`width`, `height`, `radius`), `field` a 40px field, `button` a Button (`md` 40; the deprecated `sm` is the same), `switch` a Switch track (`kind` compact 32x18 /
  * toggle 72x40). Every shape is the same fill and shimmer, with no border or ring.
  */
 export type SkeletonShape = "text" | "rect" | "circle" | "box" | "field" | "button" | "switch"
@@ -24,7 +25,7 @@ export type SkeletonProps = NoChildren & {
     readonly lines?: number
     /** `rect` only: the aspect the resolved media or surface will take. */
     readonly ratio?: SkeletonRatio
-    /** `circle`: a round mark (an avatar), `md` 40 (default) or `sm` 24. `button`: the Button size it stands for, `sm` 32 or `md` 40 (default `md`). */
+    /** `circle`: a round mark (an avatar), `md` 40 (default) or `sm` 24. `button`: the Button size it stands for, `md` 40 (default); the deprecated `sm` is the same. */
     readonly size?: SkeletonSize
     /** `box`, `field`, `button`: the width, a CSS length (`8rem`, `60%`). `box` and `field` default to the full width, `button` to 6rem. */
     readonly width?: string
@@ -47,7 +48,13 @@ const clampLines = (lines: number) => Math.min(12, Math.max(1, Math.floor(Number
  */
 export const Skeleton = ({ shape = "text", lines = 1, ratio = "landscape", size = "md", width, height, radius, kind = "compact" }: SkeletonProps) => {
     const { onAccent } = useOutgoingBubble()
-    const accentAttr = onAccent ? { "data-grammar-on-accent": "true" } : {}
+    const { bubble, slot } = useStanding()
+    // What the bone stands in, then the reader's own accent face.
+    const accentAttr = {
+        ...(onAccent ? { "data-grammar-on-accent": "true" } : {}),
+        ...(bubble?.isSkeleton === true ? { "data-grammar-bubble-bone": bubble.side } : {}),
+        ...(slot === "row-action-skeleton" ? { "data-grammar-slot": slot } : {}),
+    }
     if (shape === "box" || shape === "field" || shape === "button" || shape === "switch") {
         // the geometry of the named shapes is the stylesheet's (ramps.css); a caller's width and height ride on custom properties, never a literal here
         const sized = {
@@ -64,7 +71,6 @@ export const Skeleton = ({ shape = "text", lines = 1, ratio = "landscape", size 
                 {...(shape === "button" ? { "data-size": size === "sm" ? "sm" : "md" } : {})}
                 {...(shape === "switch" ? { "data-kind": kind } : {})}
                 aria-hidden="true"
-                data-contract="STATE-2 MOTION-2"
                 className="starci-core-skeleton"
                 {...accentAttr}
                 style={sized as CSSProperties}
@@ -80,7 +86,6 @@ export const Skeleton = ({ shape = "text", lines = 1, ratio = "landscape", size 
                 data-shape="text"
                 data-lines={count}
                 aria-hidden="true"
-                data-contract="STATE-2"
                 className="starci-core-skeleton-group"
             >
                 {Array.from({ length: count }, (_, index) => (
@@ -89,7 +94,6 @@ export const Skeleton = ({ shape = "text", lines = 1, ratio = "landscape", size 
                         animationType="shimmer"
                         className="starci-core-skeleton"
                         {...accentAttr}
-                        data-contract="MOTION-2"
                         data-grammar-skeleton-line={index === count - 1 && count > 1 ? "last" : "line"}
                     />
                 ))}
@@ -105,7 +109,6 @@ export const Skeleton = ({ shape = "text", lines = 1, ratio = "landscape", size 
             data-shape={shape}
             {...(shape === "rect" ? { "data-ratio": ratio } : { "data-size": size })}
             aria-hidden="true"
-            data-contract="STATE-2 MOTION-2"
             className="starci-core-skeleton"
             {...accentAttr}
         />
@@ -124,7 +127,7 @@ export const SkeletonPlaceholder = ({ children, shape = "text" }: { readonly chi
     const framedGround = useFramedGround()
     const Element = shape === "region" ? "div" : "span"
     return (
-        <Element aria-hidden="true" inert className={PLACEHOLDER_CLASS_NAME} data-shape={shape} {...(framedGround === null ? {} : { "data-grammar-in-framed-ground": framedGround })} data-contract="STATE-2 MOTION-2">
+        <Element aria-hidden="true" inert className={PLACEHOLDER_CLASS_NAME} data-shape={shape} {...(framedGround === null ? {} : { "data-grammar-in-framed-ground": framedGround })}>
             {children}
         </Element>
     )

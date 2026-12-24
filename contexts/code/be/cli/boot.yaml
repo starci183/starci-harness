@@ -1,0 +1,8 @@
+ask: How does a cli app boot?
+do:
+  - "`main.ts` reads the environment once and calls `CommandFactory.run(AppModule.register(...), { logger: createNestLogger(logger), errorHandler })`."
+  - "`app.module.ts` composes the platform modules the commands need and the root module of the commands."
+never:
+  - turn the logger off, since a provider the root does not compose then ends every command silently
+  - create an HTTP app or listen, since a process that never listens cannot become an unguarded door
+held: [R148, R272]

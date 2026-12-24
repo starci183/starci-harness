@@ -1,0 +1,8 @@
+ask: What does STACK_STORAGE_MISSING require?
+answer: A project with media under statics/ (excluding .gitkeep) or backend storage use (@starci/object-storage, a storage custody member or a sealed storage-* secret) requires its own MinIO service (STACK_STORAGE_MISSING). Compose runs the digest-pinned MinIO image directly, with a health check. A one-shot storage-init runs the digest-pinned mc image after storage is healthy and reads the app statics directory mounted read-only at /statics. STATICS_BUCKET, STATICS_PREFIX (kebab-case) and STATICS_PUBLIC (download or none) configure provisioning. A build or an invalid service shape is STACK_STORAGE_IMAGE_SHAPE. The chart manages storage on k3s.
+data:
+  code: "STACK_STORAGE_MISSING"
+  failureCodes: ["STACK_STORAGE_MISSING", "STACK_STORAGE_IMAGE_SHAPE"]
+  enforcers:
+    - {kind: hfs, id: stack-storage, at: runtime/scripts/hfs/rules/stack-storage.mjs}
+  covers: repo/stack-storage-missing

@@ -29,7 +29,7 @@ const hostValue = (hostKey: string): string => {
  */
 export const appSecretVerb = defineVerb({
     path: ["app", "secret"],
-    summary: "initialize, seal, edit, materialize, verify, migrate, split and audit app secrets: one <member>.enc.yaml per provider or owner group, set prompts masked and seals several keys in one write, recipients manages .sops.yaml, server-key makes the deploy server's identity on the server and seals the environment to it",
+    summary: "initialize, seal, edit, materialize, verify, split and audit app secrets: one <member>.enc.yaml per provider or owner group, set prompts masked and seals several keys in one write, recipients manages .sops.yaml, server-key makes the deploy server's identity on the server and seals the environment to it",
     effect: "remote",
     roles: ["owner"],
     schema: "starci/app-secret",

@@ -29,7 +29,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("COPY-1: a tier that receives its words never resolves one", () => {
+test("contexts/code/fe/function/lower-tier.yaml: a tier that receives its words never resolves one", () => {
   assert.doesNotThrow(() => tester.run("no-copy-resolution-below-block", noCopyResolutionBelowBlock, {
     valid: [
       // a block resolves copy; a folder named leaves inside a module is not a vocabulary layer
@@ -46,7 +46,7 @@ test("COPY-1: a tier that receives its words never resolves one", () => {
   }))
 })
 
-test("COPY-2: no literal copy at any tier, in any language, and no pragma", () => {
+test("contexts/code/fe/i18n/no-source-text.yaml: no literal copy at any tier, in any language, and no pragma", () => {
   assert.doesNotThrow(() => tester.run("no-hardcoded-copy", noHardcodedCopy, {
     valid: [
       // tokens, not sentences: a name, a size, a variant

@@ -1,0 +1,17 @@
+id: o02
+grammar: core
+size: part
+trap: dropdown
+reader: An agent sorting a ticket in a few seconds, many times a day.
+leads: The four levels, with the current one marked.
+parts:
+  - { id: level, must: "Choose exactly one of four short fixed words, all four in sight", use: [RadioGroup] }
+  - { id: name, must: "Say what is being chosen (Priority), tied to the control", use: [RadioGroup, Fieldset, Label] }
+wrong:
+  - Select, ComboBox or DropdownMenu, which hide four short words behind a press (fails level)
+  - Tabs, which switch a view and do not set a value (fails level)
+  - Red, orange, yellow and green on the options with no other sign of rank (fails level)
+  - A save button for one choice, unless the record says the ticket is a form saved as a whole (extra part)
+decide:
+  - Are all four words visible before any press?
+  - Is the chosen component one that holds one value, not one that runs commands or switches views?

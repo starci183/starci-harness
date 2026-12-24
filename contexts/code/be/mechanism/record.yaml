@@ -1,0 +1,4 @@
+ask: What does a design say about its mechanisms?
+answer: 'For each scenario: the question that applied, the mechanism chosen, the simpler one refused and why, and the behaviour that proves it. "Not
+  applicable", with its reason, is an answer. The name of a pattern in a class or a design is no evidence that it holds.'
+held: [ review ]

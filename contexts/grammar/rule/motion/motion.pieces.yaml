@@ -1,0 +1,15 @@
+ask: How does each moving piece move?
+rows:
+  - when: "`Reveal`"
+    then: a region, or its children in turn, rises as it enters the screen; without, it is there
+  - when: "`Marquee`"
+    then: an endless strip that stops under the pointer and while focus is inside; without, one wrapped run
+  - when: "`CountUp`"
+    then: counts to its value the first time it is seen; the value is the text from the first byte, and the moving figure is hidden from a screen reader
+  - when: "`StickyStory`"
+    then: a pinned stage shows the panel of the step in the middle of the screen; on a phone and without motion each step carries its panel under its words
+  - when: "`ScrollStage`"
+    then: a stage pinned under the header while the page scrolls through its steps, with a step indicator on a wide screen; without, a plain flow
+  - when: "`LayerStack`"
+    then: the slabs of a system open apart and one slides out while the others fade; without, spread, unfaded and still
+see: [ grammar/rule/motion/motion.static-first, grammar/token/motion ]

@@ -1,7 +1,7 @@
 /**
  * The one flat config of a StarCi front end.
  *
- * A repository's `eslint.config.mjs` is managed by `starci app sync` (R05/R16/R17). Its template composes this universal
+ * A repository's `eslint.config.mjs` is managed by its template (R05/R16/R17). Its template composes this universal
  * factory with the explicitly selected Grammar family's factory, passing the same HFS view to both.
  *
  * The factory owns everything else: which files are linted (the source of every app and every workspace package), typed linting on the source (`parserOptions.projectService`, so a rule asks what a node IS rather than what
@@ -18,7 +18,7 @@ import { eslintPlugin } from "./eslint-boundary.ts"
 import { isHfsView } from "./hfs.ts"
 import { feParserOptions } from "./parser-options.ts"
 import type { Rules } from "./rule.ts"
-import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES, PACKAGE_SPEC_FILES, SOURCE_FILES, TEST_SCOPE_BLOCK, linterOptions, scopeToPackages } from "@starci/eslint-grammar-common/lib/config-scope.mjs"
+import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES, PACKAGE_SPEC_FILES, SOURCE_FILES, TEST_SCOPE_BLOCK, linterOptions, scopeToPackages } from "@starci/eslint-grammar/lib/config-scope.mjs"
 
 export { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES, PACKAGE_SPEC_FILES, SOURCE_FILES, TEST_SCOPE_BLOCK, linterOptions, scopeToPackages }
 

@@ -34,12 +34,6 @@ export type ChartBaseProps<Row extends ChartRow> = ChartFormatters & {
 export const asText = (value: string | number): string => String(value)
 export const asNumberText = (value: number): string => String(value)
 
-/** The x value of a row as it reads on an axis. */
-export const readX = <Row extends ChartRow>(row: Row, key: keyof Row & string): string | number => {
-    const value: unknown = Reflect.get(row, key)
-    return typeof value === "number" ? value : String(value ?? "")
-}
-
 /** The y number of a row (0 when the cell is not a finite number, so a gap never breaks the scale). */
 export const readY = <Row extends ChartRow>(row: Row, key: keyof Row & string): number => {
     const value: unknown = Reflect.get(row, key)
@@ -113,9 +107,9 @@ export type ChartTooltipProps = {
     readonly payload?: readonly TooltipPayload[]
     readonly formatX: (value: string | number) => string
     readonly formatY: (value: number) => string
-    /** The series name shown beside its value, from props. */
-    readonly seriesLabel: string
-    /** With several series (an `AreaChart` with `series`), the name of each payload row in order; the first falls back to `seriesLabel`. */
+    /** The app's name of a single series, shown before its value. Left out, the value stands alone. */
+    readonly seriesLabel?: string
+    /** With several series (an `AreaChart` with `series`), the name of each payload row in order. */
     readonly seriesLabels?: readonly string[]
 }
 
@@ -132,7 +126,7 @@ export const CHART_TOOLTIP_STYLE: CSSProperties = {
 
 const STRONG_STYLE = { fontWeight: "var(--grammar-weight-semibold)" } as const
 
-/** The tooltip: the x value muted, then one line per series, `name: value`. */
+/** The tooltip: the x value muted, then one line per series, `name: value`, or the value alone for a series without a name. */
 export const ChartTooltip = ({ active, label, payload, formatX, formatY, seriesLabel, seriesLabels }: ChartTooltipProps) => {
     if (active !== true || payload === undefined || payload.length === 0) return null
     const x = typeof label === "number" || typeof label === "string" ? formatX(label) : ""
@@ -142,10 +136,10 @@ export const ChartTooltip = ({ active, label, payload, formatX, formatY, seriesL
             {payload.map((entry, index) => {
                 const raw = entry.value
                 const y = typeof raw === "number" ? formatY(raw) : String(raw ?? "")
-                const name = seriesLabels?.[index] ?? (index === 0 ? seriesLabel : "")
+                const name = seriesLabels?.[index] ?? (index === 0 ? seriesLabel : undefined)
                 return (
-                    <div key={`${index}-${name}`}>
-                        {name}: <strong style={STRONG_STYLE}>{y}</strong>
+                    <div key={index}>
+                        {name === undefined ? null : `${name}: `}<strong style={STRONG_STYLE}>{y}</strong>
                     </div>
                 )
             })}
@@ -161,7 +155,7 @@ export type ChartLegendItem = {
     readonly share?: string
 }
 
-/** A legend row's amount and share keep one line ("21 triệu", never "21" over "triệu"); only the label wraps (owner 2026-12-07). */
+/** A legend row's amount and share keep one line ("21 triệu", never "21" over "triệu"); only the label wraps. */
 const LEGEND_FIGURE_STYLE: CSSProperties = { flex: "none", whiteSpace: "nowrap" }
 /** The share column is as wide as "100%" and ends flush, so every row's amount and share stand in one straight column. */
 const LEGEND_SHARE_STYLE: CSSProperties = { ...LEGEND_FIGURE_STYLE, minInlineSize: "4ch", textAlign: "end" }

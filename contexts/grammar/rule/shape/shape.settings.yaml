@@ -1,0 +1,9 @@
+ask: How do settings or a profile stand, as a form or as values?
+rows:
+  - when: each value holds by itself
+    then: "no form: a page of values, each changed alone and at once, as the family's page of settings shows"
+  - when: "they are filled in together, or are true only together"
+    then: "one `Form` with a `Fieldset` for each named group and one commit after the last. Short fields that pair stand in a `Grid kind=\"form\"`, a value the product holds is a `CopyField`"
+why: A switch applies at once, a checkbox goes with the form.
+held: [review]
+see: [grammar/core/page/settings, grammar/offset-pop/page/settings, ui/structure/fold/part-place]

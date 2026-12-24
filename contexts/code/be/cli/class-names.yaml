@@ -1,0 +1,5 @@
+ask: May two commands of one cli app share a class name?
+answer: >-
+  No. A group is `<Group>Cli` and its `run` sub-command `<Group>RunCli`: nest-commander matches a sub-command by class name, so two `RunCli` classes
+  make `cli b run` run the action of `cli a run`.
+held: [R149]

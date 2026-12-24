@@ -1,0 +1,8 @@
+ask: What does BE_JSON_PARSE_UNGUARDED require?
+answer: "`JSON.parse` sits inside a `try` in its own function and fails as a typed outcome."
+data:
+  code: "BE_JSON_PARSE_UNGUARDED"
+  failureCodes: ["BE_JSON_PARSE_UNGUARDED"]
+  enforcers:
+    - {kind: eslint-be, id: json-parse-needs-guard}
+  covers: code/be-json-parse-unguarded

@@ -1,0 +1,5 @@
+ask: What does an `IconTile` stand on?
+rows:
+  - { when: alone, then: Common's plates }
+  - { when: in the marker of a step, then: "no plate: the marker is its disc" }
+  - { when: in a `StateMark`, then: solid mint in the ink outline }

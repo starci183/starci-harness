@@ -1,0 +1,13 @@
+ask: What does FE_SWR_DEFAULT_ARRAY require?
+answer: "A loading state is drawn from the page's own reads: a read folded to [] also returns its isLoading, a slot never takes another slot's loading or error, a background refresh never drives a loading flag, a placeholder is not the ready data emptied, and an app draws no skeleton by hand: the Grammar components draw their loading structure from `isLoading`; a value printed by a Text or Heading in a loading region takes that `isLoading`, so a placeholder is never read as data."
+data:
+  code: "FE_SWR_DEFAULT_ARRAY"
+  failureCodes: ["FE_SWR_DEFAULT_ARRAY", "FE_FOREIGN_SLOT_STATUS", "FE_VALIDATING_AS_LOADING", "FE_PLACEHOLDER_OBJECT", "FE_HAND_SKELETON", "FE_PLACEHOLDER_AS_DATA"]
+  enforcers:
+    - {kind: eslint-fe, id: no-swr-default-array}
+    - {kind: eslint-fe, id: no-foreign-slot-status}
+    - {kind: eslint-fe, id: no-validating-as-loading}
+    - {kind: eslint-fe, id: no-placeholder-object}
+    - {kind: eslint-fe, id: no-hand-skeleton}
+    - {kind: eslint-fe, id: no-placeholder-as-data}
+  covers: code/fe-swr-default-array

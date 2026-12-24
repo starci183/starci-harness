@@ -1,4 +1,4 @@
-// distribution-checks.mts - the distribution step of `starci app check` (R453, contexts/project/edition.md "Infrastructure the project runs", owner decision 2026-12-10):
+// distribution-checks.mts - the distribution step of `starci app check` (R453, contexts/release/target/distribution.yaml):
 // an app may carry a self-hosted distribution at its root, `charts/<chart>/` (Helm 3), `deploy/k3s/*.sh` (the install script) and `terraform/` (a root module is any folder
 // that tracks .tf files). It runs inside the `checks` step, beside the project checks (cache/project-checks.mts), wherever the hfs gate runs, and only when the app tracks one of them:
 //   chart       `helm lint <chart>` and `helm template <chart> | kubeconform -strict` (the render goes to a temp file, since the governed port has no stdin), once per
@@ -21,8 +21,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
+import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
-import type { ParityRun } from './parity-family.mjs';
+import type { CommandRun } from './steps.mjs';
 import { isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
 
 /** The findings of the family. */
@@ -170,7 +171,7 @@ export function driftOf({ chart, rendered, stacks, keys }: { chart: string; rend
   const findings: CheckFinding[] = [];
   for (const name of [...use.env].sort()) {
     if (names.has(name) || (name.endsWith('_FILE') && names.has(name.slice(0, -5)))) continue;
-    findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${chart} renders the env var ${name}, which neither ${APPLICATION_STACKS} nor the key roster of one of its environments (${ROSTERS}) declares: map the chart to the declared names, or declare it there first (R453, edition.md "Infrastructure the project runs")` });
+    findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${chart} renders the env var ${name}, which neither ${APPLICATION_STACKS} nor the key roster of one of its environments (${ROSTERS}) declares: map the chart to the declared names, or declare it there first (R453, production.md "Infrastructure the project runs")` });
   }
   if (images.size > 0) for (const image of [...use.images].sort()) {
     if (images.has(imageName(image))) continue;
@@ -180,7 +181,7 @@ export function driftOf({ chart, rendered, stacks, keys }: { chart: string; rend
 }
 
 /** The ports the family needs: the governed run, the host's PATH and the files the drift reads. */
-export interface DistributionPorts { readonly repoRoot: string; readonly tracked: readonly string[]; readonly run: ParityRun; readonly env: NodeJS.ProcessEnv; readonly which?: (tool: string, env: NodeJS.ProcessEnv) => string | null; readonly platform?: NodeJS.Platform }
+export interface DistributionPorts { readonly repoRoot: string; readonly tracked: readonly string[]; readonly run: CommandRun; readonly env: NodeJS.ProcessEnv; readonly which?: (tool: string, env: NodeJS.ProcessEnv) => string | null; readonly platform?: NodeJS.Platform }
 
 /** Runs the family: its findings and one line per check. An app that tracks no distribution gets none of either. */
 export async function runDistributionChecks(ports: DistributionPorts): Promise<{ findings: CheckFinding[]; lines: string[] }> {
@@ -203,8 +204,10 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
     return false;
   };
   /** One tool command: green on exit 0, HFS_DIST_CHECK_FAILED with the exit and the last lines otherwise; the result, for a caller that reads stdout. */
+  const children = childrenInTurn();
   const exec = async (label: string, cwd: string, argv: readonly string[], file: string, kind: 'build' | 'install' = 'build') => {
-    const result = await run({ kind, label: `app check distribution ${label}`, cwd, argv, env });
+    const result = await children.of(() => run({ kind, label: `app check distribution ${label}`, cwd, argv, env }));
+    if (result === undefined) return { green: false, stdout: '' };
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
     const green = result.status === 0 && result.error === undefined;
     if (green) lines.push(`  distribution ${label}: green`);
@@ -233,7 +236,8 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
     }
     const folder = path.join(copy, chart);
     const label = `helm dependency build ${chart}`;
-    const result = await run({ kind: 'install', label: `app check distribution ${label}`, cwd: folder, argv: ['helm', 'dependency', 'build', '.'], env });
+    const result = await children.of(() => run({ kind: 'install', label: `app check distribution ${label}`, cwd: folder, argv: ['helm', 'dependency', 'build', '.'], env }));
+    if (result === undefined) return null;
     if (result.status === 0 && result.error === undefined) { lines.push(`  distribution ${label}: green`); return folder; }
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
     const output = tailOf(`${result.stdout}\n${result.stderr}`);
@@ -292,5 +296,6 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
   if (found.scripts.length > 0 && have('shellcheck', `shellcheck of ${found.scripts.join(', ')}`, found.scripts[0] as string)) {
     await exec('shellcheck deploy/k3s', repoRoot, ['shellcheck', '-x', ...found.scripts], found.scripts[0] as string);
   }
+  children.end();
   return { findings, lines };
 }

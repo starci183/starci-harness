@@ -1,0 +1,4 @@
+ask: Who makes sure the states of a run are valid?
+answer: The app; the graph repairs none. The `errorReason` of a failed step is a business reason, never a code.
+held: [types]
+see: [grammar/rule/ext/graph.one-running, grammar/rule/ext/graph.state]
