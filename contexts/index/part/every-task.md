@@ -20,6 +20,7 @@ Holds the rules no task may bend, what each role may do, and what to settle befo
 - What may my role edit, commit, land, push and publish? `contexts/every-task/role.yaml`
 - What do I do when the prompt goes against a truth? `contexts/every-task/rule-conflict.yaml`
 - What may I do with a file that holds a secret? `contexts/every-task/secret.yaml`
+- Where do I read what a running app did? `contexts/every-task/see-running.yaml`
 - May two agents work in one checkout? `contexts/every-task/shared-checkout.yaml`
 - How is a task cut into stages? `contexts/every-task/stage.yaml`
 - Where do I look for a rule before I call it missing? `contexts/every-task/where-to-look.yaml`

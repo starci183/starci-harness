@@ -22,6 +22,7 @@
 - How is a server reached? `contexts/machine/vps/keys-only.yaml`
 - Which roles does this computer have? `contexts/machine/vps/local-machine.yaml`
 - Which login does a machine use? `contexts/machine/vps/login.yaml`
+- What does it mean when a server does not let me in? `contexts/machine/vps/no-answer.yaml`
 - Where does Traefik answer when another web server holds 80 and 443? `contexts/machine/vps/occupied-web-ports.yaml`
 - How do I run something on a managed server? `contexts/machine/vps/only-cli.yaml`
 - May a box that runs other software be managed? `contexts/machine/vps/other-software.yaml`

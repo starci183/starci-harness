@@ -5,7 +5,9 @@
 - How does the Master Plan differ from the concepts? `contexts/project/plan/beside-concepts.yaml`
 - What if a change contradicts the Master Plan? `contexts/project/plan/contradiction.yaml`
 - What may `enforcedBy` of a Master Plan rule name? `contexts/project/plan/enforced-by.yaml`
+- What does the comment at the head of a Master Plan say? `contexts/project/plan/head-comment.yaml`
 - What does one layer of a Master Plan hold? `contexts/project/plan/layer-fields.yaml`
 - Which layers of the Master Plan does a task read? `contexts/project/plan/layers-to-read.yaml`
 - Which layers does a Master Plan have? `contexts/project/plan/layers.yaml`
+- What of an app that has no Master Plan? `contexts/project/plan/missing.yaml`
 - What does the Master Plan of a project hold? `contexts/project/plan/what-it-holds.yaml`

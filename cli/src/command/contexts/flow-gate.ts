@@ -1,4 +1,5 @@
 import { join, posix } from "node:path"
+import { fits, fixedPart, isOpen } from "../../shared/flow-tree.js"
 import type { Flow, FlowTree, Step } from "../../shared/flow-tree.js"
 import type { TruthTree } from "../../shared/truth-tree.js"
 import { spellingOf } from "../../shared/verb.js"
@@ -127,12 +128,19 @@ const commandFindings = (knowledge: string, tree: TruthTree, { flows, opens, clo
     return [...[...inFlows, ...ofTheCli].flatMap((call) => callFindings(call, known)), ...spokenFindings(knowledge, tree, known), ...unnamed]
 }
 
+/** Whether a `where` leads to a truth; its domain is never left to the task. */
+const holds = (tree: TruthTree, where: string): boolean => fixedPart(where) !== "" && tree.truths.some(({ file }) => fits(where, file))
+
 /** The needs of a flow no truth can answer, and the flows it names that are not there. */
 const nameFindings = (tree: TruthTree, flow: Flow, names: ReadonlySet<string>): TruthFinding[] =>
     [
         ...flow.guideline
-            .filter(({ where }) => !tree.truths.some((truth) => truth.file.startsWith(`${where}/`)))
-            .map(({ know, where }) => `looks for "${know}" in ${where}, which holds no truth: name a domain or a folder of one`),
+            .filter(({ where }) => !holds(tree, where))
+            .map(({ know, where }) =>
+                isOpen(where) && holds(tree, fixedPart(where))
+                    ? `looks for "${know}" in ${where}, and nothing in ${fixedPart(where)} fits: name a folder its folders have`
+                    : `looks for "${know}" in ${fixedPart(where) || where}, which holds no truth: name a domain or a folder of one`,
+            ),
         ...flow.after.filter((one) => one === flow.name || !names.has(one)).map((one) => `stands after ${one}, which is no other flow`),
     ].map((detail) => finding("flow", beside(flow.file), detail))
 

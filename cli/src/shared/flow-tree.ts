@@ -14,8 +14,20 @@ import { readForm, readText, wordList, words, yamlUnder } from "./yaml-form.js"
  * A flow names no hook: the `when` of a hook decides that it runs. A start and an end hook of one name are a pair, so the end has no `when` of its own.
  */
 
-/** One thing to know, the smallest folder of contexts/ that answers it, what a missing answer does (`stop` the job, or `leave` that part and say so), and the command that does or checks it. */
+/** One thing to know, the smallest folder of contexts/ that answers it (`grammar/<family>/look` where the task picks which one), what a missing answer does (`stop` the job, or `leave` that part and say so), and the command that does or checks it. */
 const need = z.strictObject({ know: words, where: words, missing: z.enum(["stop", "leave"]), cli: words.optional() })
+
+/** A name the task fills in: `<family>`. */
+const OPEN_NAME = /<[^<>/]+>/g
+/** Whether a `where` leaves a name to the task, so the reader takes one of the folders it fits and not all. */
+export const isOpen = (where: string): boolean => where.search(OPEN_NAME) >= 0
+/** The folder of a `where` above the first name the task fills in; the whole of one without. */
+export const fixedPart = (where: string): string => (isOpen(where) ? where.slice(0, where.search(OPEN_NAME)).replace(/\/[^/]*$/, "") : where)
+/** Whether a truth lies where a `where` points; the last name the task fills in may be a truth itself. */
+export const fits = (where: string, file: string): boolean => {
+    const pattern = where.split(OPEN_NAME).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[^/]+")
+    return new RegExp(`^${pattern}(?:/${where.endsWith(">") ? "|\\.yaml$" : ""})`).test(file)
+}
 
 /** One step: something to do, or a command with the flags that decide what it does. */
 const step = z.union([z.strictObject({ do: words }), z.strictObject({ run: words })])

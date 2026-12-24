@@ -1,4 +1,5 @@
 import { posix } from "node:path"
+import { isOpen } from "../../shared/flow-tree.js"
 import type { FlowTree } from "../../shared/flow-tree.js"
 import type { Truth, TruthTree } from "../../shared/truth-tree.js"
 import type { TruthFinding } from "./truth-gate.js"
@@ -102,7 +103,15 @@ const domainsOf = (tree: TruthTree): string[] => [...new Set(tree.truths.map((tr
 /** main.md is short enough to read whole, so it has no blank line. */
 const mainPage = (tree: TruthTree, flows: FlowTree): IndexPage => {
     const link = (domain: string): string => `[${domain}](part/${domain}.md)`
-    const jobs = flows.flows.map(({ name, file, when, guideline }) => `- When ${when}: [${name}](../../${file}), then ${[...new Set(guideline.map(({ where }) => domainOf(where)))].map(link).join(", ")}`)
+    const jobs = flows.flows.map(({ name, file, when, guideline }) => {
+        const places = [...new Set(guideline.map(({ where }) => where))]
+        // a name the task fills in is said, so nobody reads every folder beside the one it picks
+        const read = [...new Set(places.map(domainOf))].map((domain) => {
+            const open = places.filter((where) => domainOf(where) === domain && isOpen(where))
+            return `${link(domain)}${open.length === 0 ? "" : ` (${open.map((one) => `\`${one}\``).join(", ")}: one of them, not all)`}`
+        })
+        return `- When ${when}: [${name}](../../${file}), then ${read.join(", ")}`
+    })
     const both = flows.opens.map(({ name, file, when }) => `[${name}](../../${file}), then [its end](../../hooks/end/${name}.yaml), when ${when}`)
     const ends = flows.closes.flatMap(({ name, file, when }) => (when === undefined ? [] : [`[${name}](../../${file}) when ${when}`]))
     const hooks = [["Begins and ends a stage", both] as const, ["Only ends one", ends] as const].filter(([, held]) => held.length > 0).map(([does, held]) => `- ${does}: ${held.join("; ")}`)
