@@ -30,9 +30,23 @@
         gap: var(--grammar-row-gap);
     }
 
-    /* Below 64rem the outline would follow the text it leads through: it says nothing there. */
+    /*
+     * Below 64rem an outline in the aside is the contents bar (TableOfContents draws it): the aside leads the column and sticks under the
+     * site header. A grid item sticks only inside its own area, so the collapsed column is a flex column.
+     */
     @container grammar-docs (max-width: 63.99rem) {
-        .starci-core-docs-frame-aside:has(> [data-component="TableOfContents"]:only-child) { display: none; }
+        .starci-core-docs-frame-grid:has(> .starci-core-docs-frame-aside [data-grammar-toc-collapses="true"]) {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .starci-core-docs-frame-aside:has([data-grammar-toc-collapses="true"]) {
+            position: sticky;
+            inset-block-start: var(--starci-core-rail-offset, var(--starci-core-band-offset));
+            z-index: 1;
+            order: -1;
+        }
     }
 
     @container grammar-docs (min-width: 64rem) {
