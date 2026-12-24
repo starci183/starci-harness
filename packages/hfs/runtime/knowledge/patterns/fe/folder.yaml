@@ -1,4 +1,0 @@
-# The files Next.js loads only from a source root (the directory that holds app/), as scripts/hfs/architecture/framework-pinned.mts reads them.
-# The same list with its reason is contexts/code/fe/folder/framework-pinned.yaml.
-frameworkPinnedRootFiles: [middleware.ts, middleware.js, middleware.mjs, proxy.ts, proxy.js, proxy.mjs, instrumentation.ts, instrumentation.js,
-  instrumentation.mjs, instrumentation-client.ts, instrumentation-client.js, instrumentation-client.mjs, next-env.d.ts]

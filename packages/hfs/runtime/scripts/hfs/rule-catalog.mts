@@ -11,16 +11,16 @@ import { fail } from './slot-errors.mjs';
 
 /** The bundle the build of @starci/hfs writes from contexts/hfs (scripts/bundle-catalog.mts). */
 const HFS_RULES_FILE = 'knowledge/hfs/rules.json';
-const ENFORCER_FAMILIES = Object.freeze(['eslint-be', 'eslint-fe', 'eslint-grammar', 'stylelint', 'machine', 'hfs', 'work-validate', 'sonar', 'runtime']);
+const ENFORCER_FAMILIES = Object.freeze(['eslint-be', 'eslint-fe', 'grammar-lint', 'eslint-grammar', 'stylelint', 'machine', 'hfs', 'work-validate', 'sonar', 'runtime']);
 const FINDING_CODE = /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/;
 const ENFORCER_ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
-const FILE_ENFORCERS = new Set(['machine', 'hfs', 'work-validate', 'sonar', 'runtime']);
+const FILE_ENFORCERS = new Set(['grammar-lint', 'machine', 'hfs', 'work-validate', 'sonar', 'runtime']);
 /**
  * The enforcer kinds that run only inside the StarCi runtime repository (`starci runtime check`, `starci work`): no published package carries
  * them, so no package spec can hold them (the runtime has no specs of its own; the package clean-test and the
  * scaffold e2e are its tests), and no example app is a product they judge. A rule is runtime-judged when every enforcer it has is of these kinds.
  */
-export const RUNTIME_ONLY_ENFORCERS = Object.freeze(['work-validate', 'runtime']);
+export const RUNTIME_ONLY_ENFORCERS = Object.freeze(['grammar-lint', 'work-validate', 'runtime']);
 const RULE_KEYS = new Set(['id', 'code', 'law', 'failureCodes', 'enforcers', 'covers', 'split']);
 const ENFORCER_KEYS = new Set(['kind', 'id', 'status', 'at']);
 
