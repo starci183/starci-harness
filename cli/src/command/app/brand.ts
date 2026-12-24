@@ -1,5 +1,5 @@
 import { defineVerb, WRITERS } from "../../shared/verb.js"
-import { FORWARDED, runHfs } from "./hfs.js"
+import { FORWARDED, runHfs } from "../../core/app/hfs.js"
 
 /** `starci brand draw <shot>`: the one way a project's pictures are drawn (PROJECT-BRAND-6). */
 export const brandDrawVerb = defineVerb({

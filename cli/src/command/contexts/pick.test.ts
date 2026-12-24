@@ -5,13 +5,13 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import type { VerbContext } from "../../shared/verb.js"
 import { runtimeRoot } from "../../shared/state/ledger.js"
-import { regenerateContexts } from "./anatomy.js"
-import { BEGIN_MARKER, END_MARKER } from "./anatomy-render.js"
+import { regenerateContexts } from "../../core/contexts/anatomy.js"
+import { BEGIN_MARKER, END_MARKER } from "../../core/contexts/anatomy-render.js"
 import { pickFaults, readPicks } from "./pick-files.js"
 import { pickIndexes } from "./pick-index.js"
-import { contextsPickVerb } from "./pick-verb.js"
-import { familyChoices } from "./pick.js"
-import { chunksOf, corpusFiles } from "./search-corpus.js"
+import { contextsPickVerb } from "./pick.js"
+import { familyChoices } from "./pick-choices.js"
+import { chunksOf, corpusFiles } from "../../core/contexts/search-corpus.js"
 
 const CHOICE = `id: select.choose.role
 ask: How is a value picked?

@@ -8,7 +8,7 @@ import { judgeAnatomy } from "./anatomy-gate.js"
 import type { Gap, GateVerdict, PlannedRule } from "./anatomy-gate.js"
 import { BEGIN_PREFIX, END_MARKER, SLICE_SIDES, renderAnatomy, renderSlice, sliceFile, spliceAnatomy } from "./anatomy-render.js"
 import { INDEX_FILE, renderIndex } from "./index-render.js"
-import { pickIndexes } from "./pick-index.js"
+import { pickIndexes } from "../../command/contexts/pick-index.js"
 import { SECTIONED_DOCS } from "./sectioned-docs.js"
 import { renderSections } from "./sections-render.js"
 

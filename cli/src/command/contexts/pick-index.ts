@@ -1,7 +1,7 @@
 import { NO_COMPONENT, readPicks } from "./pick-files.js"
 import type { PickTree } from "./pick-files.js"
-import { familyChoices } from "./pick.js"
-import type { FamilyChoice } from "./pick.js"
+import { familyChoices } from "./pick-choices.js"
+import type { FamilyChoice } from "./pick-choices.js"
 
 /** The index of one family's choices, relative to contexts/. */
 export const pickIndexFile = (family: string): string => `grammars/${family}/pick.md`

@@ -108,7 +108,7 @@ slots:
             add.ts, alerts.test.ts, alerts.ts, artifact.ts, audit.ts, check.ts, ci.ts, coverage.ts, data.ts, db-job.test.ts, db.ts, desktop.ts,
             emit.ts, fast-check.test.ts, fast-check.ts, hfs-command-runner.test.ts, hfs-modules.d.ts, hfs.ts, info.ts, input-bounds.ts,
             master-plan.ts, push.test.ts, push.ts, release-auto.test.ts, release-auto.ts, release.ts, scaffold.ts, secret.ts, shape.ts, skew.test.ts,
-            skew.ts, slot.ts, stack.ts, stacks.ts, ui-audit.ts, world.ts
+            skew.ts, slot.ts, stack.ts, ui-audit.ts, world.ts
           ]
       - path: cli/src/core/check/
         until: "2027-01-31"

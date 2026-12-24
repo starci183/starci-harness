@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
-import { choiceIds, isDottedId } from "./anchors-parse.js"
+import { choiceIds, isDottedId } from "../../core/contexts/anchors-parse.js"
 
 /**
  * The pick files, which lead a request for a screen to the component that answers it: `contexts/ui/pick/<job>/<name>.yaml` owns one choice

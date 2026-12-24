@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import { ruleIdsIn } from "../../shared/rule-paths.js"
 import { SLICE_SIDES, sliceFile } from "./anatomy-render.js"
-import { isPickIndex } from "./pick-index.js"
+import { isPickIndex } from "../../command/contexts/pick-index.js"
 import { SECTIONED_DOCS } from "./sectioned-docs.js"
 
 /** The index's place under contexts/: beside the project map, linking every other file of the tree. */

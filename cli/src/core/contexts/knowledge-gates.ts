@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, posix, relative } from "node:path"
 import { parse } from "yaml"
 import { parseHeading, slug } from "./anchors-parse.js"
-import { pickFaults } from "./pick-files.js"
+import { pickFaults } from "../../command/contexts/pick-files.js"
 
 /** One finding of a knowledge gate: what is wrong, where. */
 export interface KnowledgeFinding {
