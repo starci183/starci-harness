@@ -70,10 +70,21 @@ ${output.slice(-6000)}`));
 /** A registry connection that dropped mid-install: the network's fault, never the templates', so the install is tried again. */
 const TRANSIENT_NETWORK = /ECONNRESET|ETIMEDOUT|ECONNREFUSED|EAI_AGAIN|ENOTFOUND|socket hang up|network read/;
 
-/** `npm install` in a folder, awaited; a transient registry network error is retried up to three attempts, any other failure is final. */
-async function install(cwd: string, args: readonly string[]): Promise<void> {
+/** The optional packages npm could not download and left out: it exits 0 and says so only in its log, and a build then lacks its native binding. */
+const droppedOptionals = (logs: string): string[] => fs.readdirSync(logs)
+  .flatMap((file) => [...fs.readFileSync(path.join(logs, file), 'utf8').matchAll(/reify failed optional dependency (.+)/gu)].map((match) => path.basename(match[1] ?? '')));
+
+/** `npm install` in a folder, awaited; a transient registry network error or a dropped optional package is retried up to three attempts, any other failure is final. */
+async function install(t: TestContext, cwd: string, args: readonly string[]): Promise<void> {
   for (let attempt = 1; ; attempt += 1) {
-    try { await runNode(cwd, npmCli(), [...args, '--fetch-retries=5']); return; } catch (error) {
+    const logs = mkdtemp(t, `starci-scaffold-npm-`);
+    try {
+      await runNode(cwd, npmCli(), [...args, '--fetch-retries=5', `--logs-dir=${logs}`]);
+      const dropped = droppedOptionals(logs);
+      if (dropped.length === 0) return;
+      assert.ok(attempt < 3, `npm could not download ${dropped.join(', ')}`);
+      for (const written of ['node_modules', 'package-lock.json']) fs.rmSync(path.join(cwd, written), { recursive: true, force: true });
+    } catch (error) {
       if (attempt >= 3 || !(error instanceof Error) || !TRANSIENT_NETWORK.test(error.message)) throw error;
     }
   }
@@ -128,7 +139,7 @@ async function checkApp(t: TestContext): Promise<void> {
   const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, `starci-scaffold-types--`), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init });
   linkSiblings(root);
   const started = Date.now();
-  await install(root, ['install', '--no-audit', '--no-fund', '--ignore-scripts', '--install-links=true', '--prefer-offline']);
+  await install(t, root, ['install', '--no-audit', '--no-fund', '--ignore-scripts', '--install-links=true', '--prefer-offline']);
   t.diagnostic(`npm install ${((Date.now() - started) / 1000).toFixed(0)}s`);
   /** One chain of checks, its wall time reported; a failure is kept with the chain's title so every failing chain is reported. */
   const chain = async (title: string, check: () => Promise<void>): Promise<string | null> => {

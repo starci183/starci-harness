@@ -165,11 +165,13 @@ void test("the peak of a docker client is never its figure, and one read from ou
 void test("a coordinator books nothing and never waits, has a row its children name, and a verdict of not ok is a failed run", async () => {
     const full = steadyMachine({}, { totalMb: 4096 })
     const tight = doorOn(full)
-    const holding = runOn(tight, { kind: "install", label: "holds all", cwd: store.dir, argv: node("setTimeout(() => {}, 2500)") })
+    const letGo = join(store.dir, "let-go")
+    const untilLetGo = `const end = Date.now() + 60000; const timer = setInterval(() => { if (Date.now() > end || require("node:fs").existsSync(${JSON.stringify(letGo)})) clearInterval(timer) }, 20)`
+    const holding = runOn(tight, { kind: "install", label: "holds all", cwd: store.dir, argv: node(untilLetGo) })
     while (!heavySlots(full.rules(), full).some((row) => row.state === "running")) await new Promise((resolve) => setTimeout(resolve, 20))
-    const before = Date.now()
     await Promise.all(Array.from({ length: 9 }, (_, at) => coordinateOn(tight, { kind: "task", label: `lane lock ${String(at)}`, cwd: store.dir }, () => Promise.resolve({ exitCode: 0 }))))
-    assert.ok(Date.now() - before < 2000, "nine of them went by a full pool")
+    assert.equal(must(rowsOf("holds all")[0]).state, "running", "nine of them went by a full pool")
+    writeFileSync(letGo, "")
     await holding
     const answer = await coordinateOn(tight, { kind: "gate", label: "spec gate", cwd: store.dir, lane: "h-spec" }, async () => {
         assert.equal(heavySlots(full.rules(), full).length, 0)
