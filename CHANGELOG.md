@@ -10,7 +10,7 @@ Earlier history is in git.
 - Breaking: `test uat --out` is gone, and with it `uat-evidence/`, the receipts and the blobs of a walk; the verb says where the folder of the run lies.
 - Breaking: `test uat --env` names the unit (`<env>/<stack>`, default `dev`), as in every other verb; the variables of the shell are handed over by `--pass-env <NAME,...>`. A walk of `prod` is refused (`UAT_PROD_REFUSED`).
 - Changed: `test look` signs in at a dev unit only (`ACCOUNT_DEV_ONLY`), and refuses with `CUSTODY_KEY_MISSING` and `CUSTODY_UNREADABLE` where it said `LOOK_SECRET_MISSING` and `LOOK_SECRET_UNREADABLE`.
-  App follow-up: none for the commands, no app names them; the line of `.gitignore` is in the changelog of `@starci/hfs`. An app that wants to be walked writes its journeys.
+  App follow-up: no app calls `starci test uat` or names a `LOOK_SECRET_*` code (read on the dev and main of miamia, nivoos and starci-next-app), so the changed flags and codes ask nothing. In `gallery/look.json` the key under `envs` is the unit: nivoos writes `dev/self-hosted` and starci-next-app `dev/app` where both say `dev`; until then `test look` refuses there and `test uat` opens no sealed account. nivoos has two dev stacks, so it always names one with `--env dev/self-hosted`. starci-next-app: `.starcistacks/dev/app/runtime/env/KEYS.md` says that `SEED_MEMBER_PASSWORD` is for `starci test look` only; `test uat` reads it too, once a journey names it. An app that wants to be walked writes its journeys. The line of `.gitignore` is in the changelog of `@starci/hfs`.
 
 ## 1.0.41 - 2026-12-25
 
