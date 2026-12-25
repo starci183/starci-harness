@@ -65,7 +65,7 @@
     }
 
     /* @grammar-owner: Button */
-    /* HeroUI's `px-4`. The height stays 40 everywhere (contexts/grammar/token/size.yaml). */
+    /* HeroUI's `px-4`. The height is the one control size (contexts/grammar/token/size.yaml). */
     .grammar-common-root[data-grammar-family="core"] .starci-core-button:is([data-size="md"], [data-size="control"], [data-size="lg"]):not([data-grammar-in-key]) {
         padding-inline: var(--grammar-inset-card) !important;
     }

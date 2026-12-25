@@ -7,7 +7,7 @@ import { BellGlyph, Matrix, SettingsGlyph, State, familyScope, noop } from "./fi
 
 /**
  * ONE CONTROL SIZE (0.64.49: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay lệch hàng; button cũng
- * thế, k có button nhỏ hơn"). Every control stands at the field height, 40, side by side: the fields, every Select appearance, the three Button looks,
+ * thế, k có button nhỏ hơn"). Every control stands at the field height (40 on a desk, 44 on a phone), side by side: the fields, every Select appearance, the three Button looks,
  * the icon-only and ghost row buttons, the add chip, the trigger rows and the press targets.
  * Then the rows that hold them: a toolbar, a section head, a list row, a nav item. Proof is this story; the truth is contexts/grammar/token/size.yaml.
  */
@@ -30,7 +30,7 @@ const FAQ: ReadonlyArray<G.AccordionItem> = [{ id: "billing", title: "Tính phí
 
 const LABELS = { copyLabel: "Sao chép", copiedLabel: "Đã chép", copyErrorLabel: "Không chép được" } as const
 
-/** The row a story measures: every child centred on one line, so a control taller or shorter than 40 shows at once. */
+/** The row a story measures: every child centred on one line, so a control taller or shorter than the others shows at once. */
 const Row = ({ name, children }: { readonly name: string; readonly children: ReactNode }) => (
     <div data-story-one-size={name} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem" }}>{children}</div>
 )
@@ -39,7 +39,7 @@ const Controls = () => {
     const [open, setOpen] = useState(false)
     return (
         <Matrix>
-            <State label="Fields: Input, SearchField, NumberField, ComboBox, DateField, TimeField, CopyField (40)" direction="column">
+            <State label="Fields: Input, SearchField, NumberField, ComboBox, DateField, TimeField, CopyField" direction="column">
                 <Row name="fields">
                     <G.Input id="one-size-name" name="name" label="Tên" isLabelHidden placeholder="Tên" />
                     <G.SearchField label="Tìm" isLabelHidden placeholder="Tìm" clearLabel="Xoá" />
@@ -50,7 +50,7 @@ const Controls = () => {
                     <G.CopyField label="Webhook" value="https://example.com/hooks/26465cdf" {...LABELS} />
                 </Row>
             </State>
-            <State label="Select in every appearance: field, pill, compact (40, compact is a look)" direction="column">
+            <State label="Select in every appearance: field, pill, compact (compact is a look)" direction="column">
                 <Row name="selects">
                     <G.Select label="Gói" isLabelHidden options={PLAN} defaultValue="starter" />
                     <G.Select label="Gói" isLabelHidden appearance="pill" prefix="Gói:" options={PLAN} defaultValue="starter" />
@@ -68,7 +68,7 @@ const Controls = () => {
                     <G.TagGroup label="Cách bắt đầu" items={[]} onAdd={noop} addLabel="Thêm cách bắt đầu" />
                 </Row>
             </State>
-            <State label="Press targets: RowExpander, interactive Avatar md and sm, compact Switch (40 targets)" direction="column">
+            <State label="Press targets: RowExpander, interactive Avatar md and sm, compact Switch" direction="column">
                 <Row name="targets">
                     <G.RowExpander isExpanded={open} label="Xem chi tiết" onExpandedChange={setOpen} />
                     <G.Avatar name="Alex Morgan" onPress={() => undefined} />
@@ -76,7 +76,7 @@ const Controls = () => {
                     <G.Switch label="Bật" isLabelHidden kind="compact" />
                 </Row>
             </State>
-            <State label="Trigger rows: Accordion, Disclosure, quiet Disclosure (40)" direction="column">
+            <State label="Trigger rows: Accordion, Disclosure, quiet Disclosure" direction="column">
                 <div data-story-one-size="triggers" style={{ display: "grid", gap: "0.5rem", inlineSize: "min(100%, 28rem)" }}>
                     <G.Accordion label="Câu hỏi" items={FAQ} />
                     <G.Disclosure title="Nâng cao" body="Phần gấp lại." />
@@ -88,7 +88,7 @@ const Controls = () => {
 }
 
 /** Every control at the one size, side by side, light and dark. */
-export const EveryControlAtForty: Story = {
+export const EveryControlAtOneSize: Story = {
     parameters: { grammar: { catalog: true } },
     render: (_, { globals }) => (
         <G.GrammarRoot {...familyScope(globals)}>
@@ -116,17 +116,17 @@ const ROWS = [
     { id: "b", title: "Email", description: "Nhận thư của khách" },
 ]
 
-/** Density: the rows that hold a control still fit it, each at least 40 tall (a toolbar, a section head, a list row's action). */
+/** Density: the rows that hold a control still fit it, each at least as tall as the control (a toolbar, a section head, a list row's action). */
 export const RowsThatHoldAControl: Story = {
     render: (_, { globals }) => (
         <G.GrammarRoot {...familyScope(globals)}>
             <Matrix>
-                <State label="Toolbar: tabs, search, a compact Select and a command on one 40 row" direction="column">
+                <State label="Toolbar: tabs, search, a compact Select and a command on one row" direction="column">
                     <div data-story-one-size="toolbar" style={{ inlineSize: "min(100%, 56rem)" }}>
                         <ToolbarRow />
                     </div>
                 </State>
-                <State label="Section head (40) with its border Button" direction="column">
+                <State label="Section head with its border Button" direction="column">
                     <div data-story-one-size="section-head" style={{ inlineSize: "min(100%, 40rem)" }}>
                         <G.Section kind="list" title="Kênh đã gắn" count={2} items={ROWS} empty={<G.EmptyNotice message="Chưa có kênh" />} action={<G.Button variant="border" onPress={noop}>Gắn thêm</G.Button>} />
                     </div>
@@ -137,17 +137,17 @@ export const RowsThatHoldAControl: Story = {
 }
 
 /**
- * THE FOUR LOOKS (0.64.51; corrected 0.64.53): `primary`, `border`, `danger` and `link` side by side at the one 40 box, as a Button and as an IconButton;
+ * THE FOUR LOOKS (0.64.51; corrected 0.64.53): `primary`, `border`, `danger` and `link` side by side at the one box, as a Button and as an IconButton;
  * `link` paints nothing in any state: clear at rest, its content 0.6 on hover and press, the accent ink when active, 0.3 when disabled, the focus ring kept.
  * Then WHERE `link` goes (only a TIGHT spot) beside where it never goes (page header actions, a dialog footer, an empty state's call,
  * a row action a person must take now: `border` or `primary`).
  */
-export const FourLooksAtForty: Story = {
+export const FourLooksAtOneSize: Story = {
     parameters: { grammar: { catalog: true } },
     render: (_, { globals }) => (
         <G.GrammarRoot {...familyScope(globals)}>
             <Matrix>
-                <State label="Button: primary, border, danger, link (40)" direction="column">
+                <State label="Button: primary, border, danger, link" direction="column">
                     <Row name="looks-button">
                         <G.Button variant="primary" onPress={noop}>Lưu</G.Button>
                         <G.Button variant="border" onPress={noop}>Huỷ</G.Button>
@@ -155,7 +155,7 @@ export const FourLooksAtForty: Story = {
                         <G.Button variant="link" onPress={noop}>Để sau</G.Button>
                     </Row>
                 </State>
-                <State label="IconButton: primary, border, danger, link, link active, the row ... (40)" direction="column">
+                <State label="IconButton: primary, border, danger, link, link active, the row ..." direction="column">
                     <Row name="looks-icon">
                         <G.IconButton variant="primary" source={BellGlyph} label="Thông báo" />
                         <G.IconButton variant="border" source={BellGlyph} label="Thông báo" />

@@ -3,7 +3,7 @@ import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
 /**
- * 0.37.25: a `Section` head's one end-of-row thing is a `Link variant="head"` (the label then a sliding arrow), an info `IconButton`, or a text `Button variant="border"` (the one control size, 40) with no
+ * 0.37.25: a `Section` head's one end-of-row thing is a `Link variant="head"` (the label then a sliding arrow), an info `IconButton`, or a text `Button variant="border"` (the one control size) with no
  * icon ("Add provider" at the end of "Connected providers  2"). The Button stands on the label's line; the head is still one row with one action.
  */
 const meta: Meta = { title: 'Surfaces/Section head action (0.37.25)', parameters: { grammar: { bleed: false } } };

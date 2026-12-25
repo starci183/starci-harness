@@ -608,7 +608,7 @@ const MapView = (props: MapProps): ReactElement => {
 /**
  * The knowledge map of an app: topic clusters, a bubble for each item sized by its weight, a line from each item to the one it came from and one for each
  * link between two items (every pair drawn once, an arrowhead at each end a directed link points at, so it also draws a learning roadmap). A `disabled` item
- * is muted and never opened. A bordered dot-grid panel with 40px zoom buttons (in, out, fit) and a legend; hover shows a bubble's name card, a
+ * is muted and never opened. A bordered dot-grid panel with zoom buttons (in, out, fit) and a legend; hover shows a bubble's name card, a
  * click calls `onOpen(id)`. `showNames` writes each bubble's name under it (the layout keeps the room); `linesOn: "focus"` draws only the lines of the
  * bubble pointed at, focused or tapped, and dims the rest (a finger's first tap focuses, the second opens), so a roadmap of many links stays readable. It opens fitted, never under the readable floor; on a phone the clusters stand two across, top-down. A finger drags it, pinches it
  * and double-taps it. The layout is seeded: the same clusters and items always stand in the same

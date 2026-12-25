@@ -5,8 +5,14 @@ Earlier history is in git.
 ## 1.0.39 - 2026-12-25
 
 - Changed: the truths of the shape record say what `@starci/hfs` 6.18.87 judges: one form, `purpose`, `component` and `pick` required, and a record for every page, layout and overlay that draws (`contexts/media/shape`), with its pin. App follow-up: in the changelog of that package.
+## 1.0.36 - 2026-12-25
+
+- Changed: the truths of the Grammar say that a control is 40 tall on a desk and 44 on a phone (`contexts/grammar/token/size`), with the pins of the packages that draw and check it: `@starci/grammar` 0.64.128, `@starci/eslint-grammar` 0.64.19, `@starci/eslint-canon-fe` 9.22.29, `@starci/gallery` 0.1.74, `@starci/hfs` 6.18.85. App follow-up: none here; the entry of `@starci/grammar` names the edits.
+- Fixed: `contexts/grammar/token/control-height` named three tokens that no sheet sets; it names the two that hold the height. `token/spacing` named three more, the item of a menu was said to be 36 at every width and a row of a `ListBox` as tall as one (`vendor/dropdown`, `vendor/list-box`), and `ui/judge/accessibility/targets` says now what a day of an open month is on a phone 320 wide.
 
 ## 1.0.35 - 2026-12-25
+
+- Changed: the CLI requires @starci/hfs@6.18.84, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
 
 - Fixed: `lane gate --push` said only that `app push` had failed: under `--json` the lines of the push, the findings of its hook among them, were dropped. The gate names the finding and keeps the output of the push (`contexts/lane/land/refused.yaml`). App follow-up: none.
 - Fixed: a command that a git hook started took the folder it stood in for the root of the repository, because git exports `GIT_DIR` to a hook; the reminder to arm the hooks then named a subfolder. A git call of the CLI names its repository by its folder alone. App follow-up: none.

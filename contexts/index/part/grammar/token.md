@@ -5,7 +5,7 @@
 - How loud does each look of a Button ask? `contexts/grammar/token/button-variant.yaml`
 - Which colour pair does the Grammar add to HeroUI's? `contexts/grammar/token/colour-extension.yaml`
 - Which colour tokens does every component read? `contexts/grammar/token/colour.yaml`
-- Which tokens hold the control heights? `contexts/grammar/token/control-height.yaml`
+- Which tokens hold the control height? `contexts/grammar/token/control-height.yaml`
 - Which corner roles does a component choose from? `contexts/grammar/token/corner.yaml`
 - Which token lifts a surface? `contexts/grammar/token/elevation.yaml`
 - Which tokens time and measure the marketing motion? `contexts/grammar/token/motion.yaml`

@@ -42,9 +42,9 @@ export type TextareaMentions = {
 }
 
 /**
- * The send action of a chat composer: its own control-height (40px) commit Button beside the box, 12px (the row gap) after it,
+ * The send action of a chat composer: its own control-height commit Button beside the box, 12px (the row gap) after it,
  * bottom-aligned so it stays level with the last line as the box grows. From a wide viewport it shows the send glyph and `label`;
- * on a compact viewport (below 48rem) it is the round 40px icon button with `label` as its accessible name.
+ * on a compact viewport (below 48rem) it is the round icon button with `label` as its accessible name.
  */
 export type TextareaSend = {
     /** The words of the button and its accessible name, e.g. "Send". */
@@ -71,7 +71,7 @@ export type TextareaStartAction = {
     readonly isDisabled?: boolean
 } & ({ readonly glyph: GlyphName; readonly source?: never } | { readonly source: IconSource; readonly glyph?: never })
 
-/** A chat composer (every chat) starts at 1 line, the 40px control height. */
+/** A chat composer (every chat) starts at 1 line, the control height. */
 export const COMPOSER_MIN_ROWS = 1
 /** A chat composer grows with its text up to 6 lines and then scrolls. */
 export const COMPOSER_MAX_ROWS = 6
@@ -85,7 +85,7 @@ export type TextareaProps = NoChildren & FieldControlProps & {
     readonly defaultValue?: string
     /**
      * Initial visible lines (default 4). A chat composer (a Textarea with `onSubmitShortcut`) ignores it: it always starts at
-     * `COMPOSER_MIN_ROWS` line (1, the 40px control height), grows with its text up to `COMPOSER_MAX_ROWS` (6), then scrolls,
+     * `COMPOSER_MIN_ROWS` line (1, the control height), grows with its text up to `COMPOSER_MAX_ROWS` (6), then scrolls,
      * and shrinks back when the text is cleared.
      */
     readonly rows?: number
@@ -115,7 +115,7 @@ export type TextareaProps = NoChildren & FieldControlProps & {
      */
     readonly onSubmitShortcut?: () => void
     /**
-     * Chat composer send action: its own 40px commit Button 12px after the box (the row gap), level with the box's bottom
+     * Chat composer send action: its own commit Button 12px after the box (the row gap), level with the box's bottom
      * (icon only on a compact viewport). Use it with `onSubmitShortcut`; the same `onPress` should run for both.
      */
     readonly send?: TextareaSend
@@ -252,7 +252,7 @@ const TextareaControl = ({
     }
 
     const isComposer = onSubmitShortcut !== undefined
-    // A composer grows with its text: the box takes its content height between the 1-line floor (40px) and the 6-line ceiling.
+    // A composer grows with its text: the box takes its content height between the 1-line floor (the control height) and the 6-line ceiling.
     useEffect(() => {
         if (!isComposer) return
         const control = document.getElementById(controlId)

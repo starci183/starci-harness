@@ -52,7 +52,7 @@ export const why = {
   "control-height": {
     code: "FE_CONTROL_HEIGHT",
     en: "`<file>` picks a larger control size or mixes control sizes in one row.",
-    fix: "Omit size so Grammar draws the one 40px control height; use sm only for every control of an item or dense toolbar row, and lg only for a landing hero call to action.",
+    fix: "Omit size so Grammar draws the one control height, 40 on a desk and 44 on a phone; use lg only for a landing hero call to action.",
   },
   "no-grammar-shim": {
     code: "FE_GRAMMAR_SHIM",

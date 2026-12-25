@@ -119,9 +119,9 @@ const FAQ: ReadonlyArray<G.AccordionItem> = [
   { id: 'price', title: 'Giá bao nhiêu?', content: <G.Text>Xem trang bảng giá.</G.Text> },
 ];
 
-/** The first and third heads are one line (40 each); the second wraps on a phone and grows by its line, 8 above and below. The caret ends each head. */
+/** The first and third heads are one line (one control height each); the second wraps on a phone and grows by its line, 8 above and below. The caret ends each head. */
 export const Accordion375: Story = {
-  name: 'Accordion: a one-line head is 40 (375)',
+  name: 'Accordion: a one-line head is one control height (375)',
   ...at('phone375'),
   render: () => <div style={{ padding: 16 }}><G.Accordion label="Câu hỏi thường gặp" items={FAQ} defaultExpandedIds={['price']} /></div>,
 };

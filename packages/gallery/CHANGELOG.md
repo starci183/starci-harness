@@ -5,6 +5,9 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.1.75 - 2026-12-25
 
 - Removed: the reading of a `shape.yaml` of `schema: 1`, with the export `overlayState` and the fields `screen` and `state` of a shape. A record of another number is not shot and is told that it needs `schema: 2`. App follow-up: none, every record on the apps' dev is schema 2 and no app imports `overlayState`.
+## 0.1.74 - 2026-12-25
+
+- Pins Grammar 0.64.128: on a phone the gallery's own buttons and fields are 44 high. App follow-up: none.
 
 ## 0.1.73 - 2026-12-24
 

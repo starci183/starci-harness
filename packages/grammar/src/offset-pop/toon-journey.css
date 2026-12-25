@@ -61,7 +61,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-head { display: flex; flex-wrap: wrap; align-items: center; align-content: center; column-gap: 0.5rem; align-self: stretch; min-block-size: 3.5rem; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-head > :first-child { flex: 1 1 8rem; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop[data-grammar-step-state="upcoming"] .starci-op-journey-name { color: var(--muted); font-weight: var(--grammar-weight-regular); }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-open { min-inline-size: 0; min-block-size: 2.75rem; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-open { min-inline-size: 0; min-block-size: var(--grammar-touch-size); margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-open .starci-op-journey-name { text-decoration-line: underline; text-decoration-color: var(--accent); text-decoration-thickness: var(--offset-pop-outline-width); text-underline-offset: 0.25em; }
     /* The whole row answers, the stamp included: a passed stop is opened where it stands. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-open::after { position: absolute; inset: 0; border-radius: var(--offset-pop-control-radius); content: ""; }
@@ -87,7 +87,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-tiles { display: flex; gap: 0.25rem; margin: 0; padding: 0; padding-block-start: 2rem; list-style: none; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-segment { position: relative; min-inline-size: 0; flex: 1 1 0; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-press { display: flex; align-items: center; inline-size: 100%; min-block-size: 1.75rem; margin: 0; padding: 0; border: 0; border-radius: var(--grammar-radius-chip); background: none; color: inherit; font: inherit; }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-tiles:has(button) .starci-op-journey-press { min-block-size: 2.75rem; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-tiles:has(button) .starci-op-journey-press { min-block-size: var(--grammar-touch-size); }
     .grammar-common-root[data-grammar-family="offset-pop"] button.starci-op-journey-press { cursor: pointer; }
     .grammar-common-root[data-grammar-family="offset-pop"] button.starci-op-journey-press:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-tile { display: flex; align-items: center; justify-content: center; inline-size: 100%; block-size: 1.25rem; border: var(--offset-pop-outline-width) dashed var(--border); border-radius: var(--grammar-radius-chip); background: var(--surface); font-size: var(--grammar-text-sm); }

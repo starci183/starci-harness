@@ -18,7 +18,7 @@ export interface ViewRect {
     readonly height: number
 }
 
-/** The room kept round the graph at the first view: on the left the 40px zoom buttons (16 + 40 + 16). */
+/** The room kept round the graph at the first view: on the left the zoom buttons. */
 export interface ViewInsets {
     readonly top: number
     readonly right: number

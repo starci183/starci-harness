@@ -22,7 +22,7 @@ const tester = new RuleTester({
   settings: { starci: { hfs: fixtureHfs() } },
 })
 
-test(`navbar controls pass their published 40px size and reject smaller, larger or unknown overrides`, () => {
+test(`navbar controls pass their published control size and reject smaller, larger or unknown overrides`, () => {
   tester.run("navbar-control-size", navbarControlSize, {
     valid: [
       { filename: FILE, code: bar() },

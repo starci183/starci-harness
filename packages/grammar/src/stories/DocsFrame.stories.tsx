@@ -6,7 +6,7 @@ import * as G from '../common/index.js';
  * DOCS FRAME & ASYMMETRIC PAIR GRID (A19-21):
  * - `DocsFrame` arranges a primary article beside an optional leading contents rail and an optional trailing on-this-page aside.
  * - `Grid kind="pair" relation="narrative-media"` pairs narrative copy (5fr) beside a wider media or summary showcase (7fr) from 48rem.
- * - `Link` keeps a >= 44px touch target automatically on coarse pointers (`@media (pointer: coarse)`), with no prop.
+ * - `Link` keeps a >= 44px touch target automatically on a phone (a touch screen, or at most 40rem wide), with no prop.
  */
 const meta: Meta = { title: 'Frames/DocsFrame (A19-21)' };
 export default meta;

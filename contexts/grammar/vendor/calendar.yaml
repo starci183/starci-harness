@@ -12,7 +12,7 @@ data:
       overrides:
         - kind: style
           target: "Calendar.Cell:block-size"
-          reason: "full-width calendar cells scale to Grammar control height"
+          reason: "a day of a full-width month is a circle of 40 at every width, `--grammar-calendar-day-size`; on a phone the room round it is pressed too (grammar/token/target)"
         - kind: style
           target: "Calendar.Cell:background"
           reason: "loading calendar cell paints Grammar surface-secondary skeleton geometry"

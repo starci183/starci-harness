@@ -60,7 +60,7 @@ const FloatingCardPage = () => (
 
 /**
  * The family DNA on one page, light and dark: a floating card (label above the material, the page's commonest card)
- * and the 40px controls (Input, Select, Button) inside it.
+ * and the controls (Input, Select, Button) inside it.
  */
 export const FloatingCard: Story = {
   parameters: { grammar: { bleed: false, catalog: true } },

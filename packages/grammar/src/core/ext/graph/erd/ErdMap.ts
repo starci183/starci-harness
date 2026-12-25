@@ -19,7 +19,7 @@ import { FILE_GLYPHS } from "../../../fileGlyph.js"
 const CORNER = 12
 /** The first view's room round the map: even, so the map stands in the middle of its frame. */
 const OPEN_INSETS = { top: 16, right: 16, bottom: 16, left: 16 } as const
-/** The room when something of the map would stand under the 40px zoom controls at the bottom left: theirs is added at the left. */
+/** The room when something of the map would stand under the zoom controls at the bottom left: theirs is added at the left. */
 const CONTROLS_INSETS = { ...OPEN_INSETS, left: 72 } as const
 /** The least zoom a desktop opens at: the map's smallest words (the caption role, 12px) are drawn at their own size, so a map that does not fit is panned, never shrunk. */
 const LEAST_OPEN = 1

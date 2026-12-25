@@ -1,6 +1,6 @@
 @layer starci-grammar-common {
     /*
-     * MessageActions: the hover rail of a chat message. Three HeroUI ghost icon-only Buttons at the one control size (40, styles.css ONE CONTROL SIZE):
+     * MessageActions: the hover rail of a chat message. Three HeroUI ghost icon-only Buttons at the one control size (styles.css ONE CONTROL SIZE):
      * this sheet adds no colour, radius or hover style to a button, only the rail's place, its fade and the picker.
      *
      * Place: beside the bubble on the side away from the avatar (the end of an incoming bubble, the start of an outgoing one; logical, so RTL mirrors), one

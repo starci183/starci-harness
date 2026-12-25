@@ -20,5 +20,5 @@ data:
         - kind: slot
           target: ".dropdown__popover"
           reason: "dropdown popover binds Grammar overlay corner role and surface elevation"
-        - { kind: slot, target: ".menu-item", reason: "a menu item is as tall as a control (grammar/token/size)" }
+        - { kind: slot, target: ".menu-item", reason: "a menu item is 36 tall on a desk, HeroUI's own height, and as tall as a control on a phone (grammar/token/size)" }
         - { kind: slot, target: "submenu-indicator", reason: "submenu indicator aligns at the end of the menu row" }
