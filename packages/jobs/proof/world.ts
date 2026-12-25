@@ -14,7 +14,8 @@ const run = promisify(execFile)
 const POSTGRES_IMAGE = "postgres:17-alpine"
 const REDIS_IMAGE = "redis:7-alpine"
 const LABEL = "starci-jobs-proof"
-const APP_ROLE = "jobs_app"
+/** The role an app connects as. */
+export const APP_ROLE = "jobs_app"
 const PASSWORD = "proof"
 
 const docker = async (...args: readonly string[]): Promise<string> => (await run("docker", [...args])).stdout.trim()

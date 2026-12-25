@@ -4,12 +4,13 @@ import { Module } from "@nestjs/common"
 import type { DynamicModule, INestApplicationContext } from "@nestjs/common"
 import { NestFactory } from "@nestjs/core"
 import type { EntityManager } from "typeorm"
-import { EFFECTS, FencedProcessor, JOB_CLAIMS, JOB_PROCESSOR_REGISTRY, JOB_STATES, JobsModule, PARKED_JOB_RESUME_REQUESTS, QUEUE_OUTBOX } from "../src/index.ts"
+import { EFFECTS, FencedProcessor, JOB_CLAIMS, JOB_CLOSURE, JOB_PROCESSOR_REGISTRY, JOB_STATES, JobsModule, PARKED_JOB_RESUME_REQUESTS, QUEUE_OUTBOX } from "../src/index.ts"
 import type {
     ClaimedJob,
     Effects,
     FlowAlerts,
     JobClaims,
+    JobClosureService,
     JobDefinition,
     JobProcessorRegistry,
     JobStates,
@@ -146,6 +147,7 @@ export class JobsApp {
     }
 
     get claims(): JobClaims { return this.#running.get(JOB_CLAIMS, { strict: false }) }
+    get closure(): JobClosureService { return this.#running.get(JOB_CLOSURE, { strict: false }) }
     get states(): JobStates { return this.#running.get(JOB_STATES, { strict: false }) }
     get effects(): Effects { return this.#running.get(EFFECTS, { strict: false }) }
     get outbox(): QueueOutbox { return this.#running.get(QUEUE_OUTBOX, { strict: false }) }
