@@ -8,7 +8,7 @@ export const ATTEMPTS = 5
  * How often BullMQ hands out again a job whose worker stopped in the middle: always (contexts/code/be/jobs/start-count.yaml). It counts the stops over the
  * whole life of the job, and past its limit it ends the job in Redis alone: the row would stay `running` and nobody would be told.
  */
-export const MAX_STALLED = Number.MAX_SAFE_INTEGER
+export const MAX_STALLED: number = Number.MAX_SAFE_INTEGER
 
 /** The pause after the first failed delivery; BullMQ doubles it with every further failure. */
 export const BACKOFF_MS = 1000
