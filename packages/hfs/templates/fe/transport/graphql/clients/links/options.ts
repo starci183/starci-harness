@@ -3,7 +3,7 @@ import type { ApolloClient } from "@apollo/client"
 /** How long one operation may run before the timeout link fails it. */
 export const OPERATION_TIMEOUT_MS = 15_000
 
-/** The retry window of a transient network failure: the first delay, the longest delay and the attempts in all. */
+/** The retry window of a query after a transient network failure: the first delay, the longest delay and the attempts in all. */
 export const RETRY_POLICY = { initialDelayMs: 300, maxDelayMs: 3_000, maxAttempts: 3 } as const
 
 /**

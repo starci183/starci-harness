@@ -17,6 +17,14 @@ rows:
     not: { Input: "it looks as if one could edit it", Code: "it prints the secret for everybody behind the reader" }
     story: forms-copy-field--masked
     check: "type: `masked` takes no `value`"
+  - row: secret-lines
+    when: the reader pastes a secret of several lines (a private key)
+    use: Textarea
+    how: "`kind=\"secret\"` with `revealLabel` and `hideLabel`; the app holds the value and empties it once it is sent"
+    not: { Input: "one line, so the line breaks of a key are lost", "Textarea without kind": "it shows the secret to everybody behind the reader" }
+    see: grammar/rule/choose/textarea.secret
+    story: forms-textarea--secret-hidden
+    check: "type: the secret form takes no `name`, no counter and no composer"
   - row: copy
     when: the reader copies a value that is no secret (a link, an id, an account number)
     use: CopyField

@@ -19,3 +19,4 @@
 - Where does "Clear all" stand in a row of active filters? `contexts/grammar/rule/choose/tag-group.clear.yaml`
 - How does a tag move in its group? `contexts/grammar/rule/choose/tag-group.reorder.yaml`
 - What does a `TagGroup` hold? `contexts/grammar/rule/choose/tag-group.values.yaml`
+- Where does a secret pasted into a field exist? `contexts/grammar/rule/choose/textarea.secret.yaml`

@@ -177,14 +177,16 @@
         gap: var(--grammar-row-gap);
     }
 
-    :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"], [data-shape="logos"]) > .starci-core-field-skeleton-choice > [data-part="check"] {
-        display: none;
-    }
+    /* An option of these shapes is one box, its words inside it. */
+    :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"], [data-shape="logos"]) > .starci-core-field-skeleton-choice { display: block !important; }
+    :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"], [data-shape="logos"]) > .starci-core-field-skeleton-choice > :not([data-part="line"]) { display: none; }
+    :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"], [data-shape="logos"]) > .starci-core-field-skeleton-choice > [data-part="line"] { margin-block: 0; }
+    .starci-core-field-skeleton-control[data-shape="swatches"] { padding: var(--grammar-identity-gap); }
 
-    [data-shape="tiles"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 6.5rem; block-size: 8.75rem; }
-    [data-shape="amounts"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 6.5rem; block-size: 4.5rem; }
+    [data-shape="tiles"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 6.5rem; block-size: 9.375rem; }
+    [data-shape="amounts"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 6.5rem; block-size: 4.125rem; }
     [data-shape="logos"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 100%; block-size: 3rem; }
-    [data-shape="swatches"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 2.875rem; block-size: 2.875rem; border-radius: var(--grammar-radius-round); }
+    [data-shape="swatches"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 2.875rem; block-size: 2.875rem; }
 
     /* @grammar-owner: FileDropzone */
     /*

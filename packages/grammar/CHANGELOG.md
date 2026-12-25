@@ -2,6 +2,18 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.132 - 2026-12-25
+
+- Fixed: with the `Toaster` mounted, every page as high as the screen or higher scrolled 23 px past its foot. The hidden region that reads a refusal aloud is HeroUI's `Alert` and kept its padding at the end of the page; what is hidden has none now. App follow-up: none.
+- New: `GradedChoice` takes `isDisabled`: no answer can be taken now, as while the connection is gone. The open answers wait; a pick under grading and the verdicts stay as they are.
+- Look: in a `GradedChoice` a verdict with no reason under it stands on the answer's own line, at its end, so the plate keeps its height and no other answer moves when the question closes. With a reason it stands above the reason, as before. In Offset Pop the torn edge of a wrong answer hangs in the gap and no longer pushes the next one down. Both families.
+  App follow-up: miamia `fe/apps/web` draws an open question of the match with one `GradedChoice` from open to closed, in place of `ChoiceCard` and then `GradedChoice`.
+- Added: `Textarea kind="secret"`, for a secret of several lines the reader pastes (a private key). It is hidden at once behind the eye of a password field: twelve dots whatever the length, and the value nowhere in the page, so it cannot be copied out, read aloud or kept by the browser. A new paste replaces it, deleting empties it. It needs `value`, `onValueChange`, `revealLabel` and `hideLabel`, and takes no `name`. Both families.
+- Added: `PaneHeader back` takes an `href` in place of `onPress`: the arrow is a link then, opened by the app's router, in a new tab too. The look is the same.
+- Changed: a `ListBox` that selects refuses a row with an `href` in its type; it dropped the address without a word. A row with an address is the new type `ListBoxLink`; `ListBoxItem` has none.
+- Fixed: a form control that loads is as high as the same control ready, on a phone and on a desk, in both families, so nothing under it moves when the data comes. A `Textarea` takes the height of its `rows` (4 when the app names none), a composer that of its one line; before, every text area was 88. Also `Checkbox`, `Switch`, `CheckboxGroup` and `RadioGroup` in each of its shapes, `Slider`, `OtpInput`, `Rating`, `TagGroup`, `FileDropzone`, `NumberField` and every field box of Offset Pop. A loading group says its guidance above its options, as the ready one does, and `PressableField`, `Rating` and `TagGroup` no longer draw a line for a name the reader never sees.
+  App follow-up: nivoos `fe/apps/launch` (the wizard's `StepTarget`, `DomainChange`) and `fe/packages/app-ui` (`LaunchVpsRunDrawer`) give the field of the private key `kind="secret"`, `revealLabel` and `hideLabel`, and take its `name` off. A list of links typed `ListBoxItem` is typed `ListBoxLink`; no app has one.
+
 ## 0.64.131 - 2026-12-25
 
 - Fixed: on a phone, and below 1024 wide, a toast covered the composer of a chat and a `PinnedActionBar`. While a page pins such a foot the toasts stand under its top bar; a chat inside a drawer or a dialog counts as that overlay's footer. With only a `BottomNav` at the foot they stand over it, as before.

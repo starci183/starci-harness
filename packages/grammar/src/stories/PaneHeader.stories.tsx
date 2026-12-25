@@ -51,6 +51,9 @@ export const PaneHeaderStates: Story = {
         <Matrix>
             <State label="Ready" direction="column">{row("Alex Morgan")}</State>
             <State label="Loading (same box)" direction="column">{row("Alex Morgan", true)}</State>
+            <State label="The way back is an address: the arrow is a link" direction="column">
+                <G.PaneHeader title="Alex Morgan" headingLevel={1} back={{ label: "Back to the list", href: "#list", placement: "always" }} />
+            </State>
             <State label="Long title" direction="column">{row("Alex Morgan and the whole of the extended family from the south")}</State>
         </Matrix>
     ),

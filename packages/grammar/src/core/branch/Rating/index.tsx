@@ -119,7 +119,7 @@ const RatingControl = ({
  * the radiogroup semantics come from the platform; read-only ratings are one labelled image.
  */
 const RatingRegion = ({ isLoading = false, ...props }: RatingProps) => isLoading
-    ? <FieldSkeletonScope component="Rating" field={props} control={{ kind: "marks", count: props.max ?? 5 }} />
+    ? <FieldSkeletonScope component="Rating" field={{}} control={{ kind: "marks", count: props.max ?? 5 }} />
     : <RatingControl {...props} />
 
 export const Rating = withRegionLoading(RatingRegion)

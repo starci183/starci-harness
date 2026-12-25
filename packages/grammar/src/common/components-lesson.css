@@ -150,6 +150,8 @@
     }
 
     .starci-core-graded-option-main { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); padding-block-start: var(--grammar-identity-gap); }
+    /* With no reason to read, the verdict stands on the answer's own line: the plate is as high before the grade as after it, and no other answer moves. */
+    .starci-core-graded-option-main:not(:has(.starci-core-graded-option-explanation)) { flex-flow: row wrap; align-items: center; justify-content: space-between; }
 
     .starci-core-graded-option-why { display: flex; flex-direction: column; gap: var(--grammar-identity-gap); }
     .starci-core-graded-option-verdict {

@@ -136,7 +136,7 @@ export const radioGroupShapeOf = (options: ReadonlyArray<RadioOption>, appearanc
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const RadioGroupInner = ({ isLoading = false, ...props }: RadioGroupProps) => isLoading
-    ? <FieldSkeletonScope component="RadioGroup" field={props} control={{ kind: "choices", count: props.options.length, shape: radioGroupShapeOf(props.options, props.appearance) }} />
+    ? <FieldSkeletonScope component="RadioGroup" field={props} control={{ kind: "choices", options: props.options.map((option) => ({ label: option.label, sentence: option.disabledReason ?? option.detail ?? option.description })), orientation: props.orientation ?? "vertical", shape: radioGroupShapeOf(props.options, props.appearance) }} />
     : <RadioGroupControl {...props} />
 
 /** A key pressed inside a reveal (a picker, a field) is that content's own: the group's arrow keys never take it. */

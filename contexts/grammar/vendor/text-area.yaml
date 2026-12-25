@@ -29,3 +29,4 @@ data:
         - kind: style
           target: "TextArea.Root:shadow"
           reason: "composer-embedded textarea suppresses inner field shadow so the outer chat box owns elevation"
+    - { file: core/branch/Textarea/SecretTextarea.tsx, wraps: [ TextArea, TextField ] }

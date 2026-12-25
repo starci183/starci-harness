@@ -1272,6 +1272,7 @@
         width: 1px;
         height: 1px;
         margin: -1px;
+        padding: 0;
         overflow: hidden;
         clip: rect(0, 0, 0, 0);
     }
@@ -7457,6 +7458,29 @@
     .starci-core-textarea-box[data-grammar-textarea-start="true"] > .starci-core-textarea-control {
         min-block-size: calc(var(--starci-core-control-min-size) + 0.5rem);
         padding-inline-start: calc(0.25rem + var(--starci-core-control-min-size) + var(--grammar-identity-gap));
+    }
+
+    /*
+     * The eye of a secret (`Textarea kind="secret"`): the in-field action of an `Input`, in the box's top end corner, one control size square, so a finger has
+     * its 44 on a phone (contexts/grammar/token/size.yaml). The words keep clear of it at every line, and a box of one line is as tall as it.
+     */
+    .starci-core-textarea-reveal {
+        position: absolute;
+        z-index: 1;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        display: inline-flex;
+    }
+
+    .starci-core-textarea-reveal .starci-core-field-action > :is(svg, .starci-core-icon) {
+        inline-size: 1.125rem;
+        block-size: 1.125rem;
+    }
+
+    .starci-core-textarea-box[data-grammar-textarea-secret] > .starci-core-textarea-control {
+        min-block-size: var(--starci-core-control-min-size);
+        padding-inline-end: var(--starci-core-control-min-size);
+        overflow-wrap: anywhere;
     }
 
     .starci-core-mention-list {
