@@ -134,14 +134,14 @@ void test("a stack selects its services in declaration order, including an optio
     const monitor = serviceOf(config, "monitor")
     assert.deepEqual(selectServices(config, ["monitor"]), [monitor])
     assert.ok(!selectServices(config, []).includes(monitor))
-    const entry = "{shared-state}/../app/src/host.mjs"
+    const entry = "{shared-state}/../app/src/host.ts"
     assert.deepEqual(monitor.check?.argv, ["{node}", entry, "check"])
     assert.deepEqual(monitor.start, { argv: ["{node}", entry, "run"], detach: true })
     assert.deepEqual(monitor.stop?.argv, ["{node}", entry, "stop"])
     assert.deepEqual(inRequiresOrder(config, [monitor]), [monitor])
     assert.deepEqual(inStopOrder(config, [monitor]), [monitor])
     mkdirSync(join(root, "app", "src"), { recursive: true })
-    writeFileSync(join(root, "app", "src", "host.mjs"), "")
+    writeFileSync(join(root, "app", "src", "host.ts"), "")
     assert.deepEqual(selectServices(config, [], "starci").map((service) => service.id), [...STACK_SERVICES, "monitor"])
     assert.ok(selectServices(config, []).includes(monitor))
 })
