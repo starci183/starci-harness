@@ -40,7 +40,7 @@
     "node": ">=22.13.0"
   },
   "peerDependencies": {
-    "@starci/hfs": "~6.18.0",
+    "@starci/hfs": "~6.18.96-dev.1",
     "eslint": ">=10",
     "typescript": ">=5.9"
   },
