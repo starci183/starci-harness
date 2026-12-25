@@ -7,12 +7,11 @@ import type { RevealedSecret } from "../queue/index.ts"
 import type { JobsStore } from "../schema-version.ts"
 import { isEffectKey } from "./effect-key.ts"
 import type { EffectCall, Effects, JobEffectDeclaration } from "./effects.port.ts"
+import { isNotMade } from "./not-made.ts"
 
 /** What `job_effect_begin` answers: the intent is new, its result is kept, or its outcome was lost. */
 interface BeginRow<T> {
     readonly state: "new" | "settled" | "unknown"
-    /** The number of this try under the key. */
-    readonly tries: number
     readonly result: T
     readonly sealed: string | null
 }
@@ -22,10 +21,7 @@ const KEY_BYTES = 32
 const IV_BYTES = 12
 const TAG_BYTES = 16
 
-/** True when a failure says that it does not know whether the act happened: a timeout after the request had left. */
-const isOutcomeUnknown = (cause: unknown): boolean => typeof cause === "object" && cause !== null && Reflect.get(cause, "outcomeUnknown") === true
-
-/** True when `cause` says that an act of a `person` effect was cut off before its result was known; nothing was acted now. */
+/** True when `cause` says that nobody knows whether an act of a `person` effect was made: its answer was lost, now or on an earlier start. */
 export const isActLostError = (cause: unknown): boolean => cause instanceof JobsError && cause.code === JOBS_ERROR_CODES.EffectOutcomeUnknown
 
 /** Keeps the intent of every outside act on the connection of the jobs, outside the transactions of its caller: a crash between the act and its result leaves the intent, which the declaration settles. */
@@ -49,7 +45,7 @@ export class EffectsService implements Effects {
             const found = effect.settle === "confirm" ? await call.confirm?.() : null
             if (found !== null && found !== undefined) return this.#settle(key, found, call)
         }
-        return this.#act(key, begun?.tries ?? 1, call)
+        return this.#act(key, effect, call)
     }
 
     async settleIn(tx: EntityManager, key: string, result: unknown): Promise<void> {
@@ -64,13 +60,17 @@ export class EffectsService implements Effects {
         if (call.secret === true) this.#sealingKey(key)
     }
 
-    /** A failed act takes back its own intent only: a later try, of the worker that took the job over, may have acted since. */
-    async #act<T>(key: string, tries: number, call: EffectCall<T>): Promise<T> {
+    /**
+     * A failure takes the intent back only when it proves that the act was not made; else the intent stays, and the next start settles it as declared. Where only a person may settle it, no next
+     * start can: the job is told so at once.
+     */
+    async #act<T>(key: string, effect: JobEffectDeclaration, call: EffectCall<T>): Promise<T> {
         let result: T
         try {
             result = await call.act()
         } catch (cause) {
-            if (!isOutcomeUnknown(cause)) await callFunction(this.#store.manager, this.#store.schema, "job_effect_release", [key, tries])
+            if (isNotMade(cause)) await callFunction(this.#store.manager, this.#store.schema, "job_effect_release", [key])
+            else if (effect.settle === "person") throw new JobsError({ code: JOBS_ERROR_CODES.EffectOutcomeUnknown, params: { key }, cause })
             throw cause
         }
         return this.#settle(key, result, call)

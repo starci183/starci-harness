@@ -26,9 +26,10 @@ interface OutboxRow {
     readonly resumeCount: number
 }
 
-const jobOf = (row: OutboxRow): TransportJob => {
+/** The job of a row; one that was resumed is due from now on. */
+const jobOf = (row: OutboxRow, now: Date): TransportJob => {
     const { queue, job, payload, correlationId, workspaceId } = row
-    return { queue, job, payload, correlationId, workspaceId, jobId: outboxDeliveryId(row), dueAt: Math.max(row.notBefore.getTime(), row.createdAt.getTime()) }
+    return { queue, job, payload, correlationId, workspaceId, jobId: outboxDeliveryId(row), dueAt: row.resumeCount > 0 ? now.getTime() : Math.max(row.notBefore.getTime(), row.createdAt.getTime()) }
 }
 
 /**
@@ -83,9 +84,10 @@ export class QueueRelay implements OnApplicationBootstrap, BeforeApplicationShut
     async #handOver(): Promise<number> {
         await this.#transport.answers()
         return this.#manager.transaction(async (tx) => {
-            const rows = await callFunction<OutboxRow>(tx, this.#options.schema, "queue_waiting", [this.#options.relay.batch, this.#host.clock.now()])
+            const now = this.#host.clock.now()
+            const rows = await callFunction<OutboxRow>(tx, this.#options.schema, "queue_waiting", [this.#options.relay.batch, now])
             if (rows.length === 0) return 0
-            const jobs = rows.map(jobOf)
+            const jobs = rows.map((row) => jobOf(row, now))
             // together: Redis writes its file once a second, so the size of a look is what a relay hands over in one
             await Promise.all(jobs.map((job) => this.#transport.ensure(job)))
             await this.#transport.persist(jobs)
@@ -106,7 +108,7 @@ export class QueueRelay implements OnApplicationBootstrap, BeforeApplicationShut
         if (rows.length >= relay.batch) this.#nextFollowAt = 0
         const added: TransportJob[] = []
         await eachInOrder(rows, async (row) => {
-            const job = jobOf(row)
+            const job = jobOf(row, now)
             if ((await this.#transport.ensure(job)) === "added") added.push(job)
         })
         if (added.length > 0) {

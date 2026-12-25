@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common"
 import type { DynamicModule, InjectionToken, Provider } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
+import { ClockWatch } from "./clock-watch.ts"
 import { EffectsService } from "./effects/effects.service.ts"
 import { hostProvider, JOBS_HOST } from "./host.ts"
 import type { JobsHost, JobsHostTokens } from "./host.ts"
@@ -79,6 +80,7 @@ const SHARED_EXPORTS = [QUEUE_OUTBOX, JOB_CLAIMS, JOB_STATES, JOB_PRUNE, JOB_CLO
 
 /** What only a worker has. */
 const workerProviders = (options: JobsWorkerOptions): Provider[] => [
+    { provide: ClockWatch, useFactory: (store: JobsStore, host: JobsHost) => new ClockWatch(store, host), inject: [STORE, JOBS_HOST] },
     { provide: JOB_PROGRESS, useFactory: (store: JobsStore, host: JobsHost) => new JobProgressService(store, host), inject: [STORE, JOBS_HOST] },
     options.alerts === undefined
         ? { provide: FLOW_ALERTS, useFactory: (host: JobsHost) => new LoggedFlowAlerts(host.logger), inject: [JOBS_HOST] }

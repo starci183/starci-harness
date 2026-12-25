@@ -1,5 +1,7 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
+import { createServer } from "node:http"
+import type { AddressInfo } from "node:net"
 import { after, afterEach, before, describe, it } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
 import { actOf, JOBS_LOG_EVENTS, QUEUE_LOG_EVENTS } from "../src/index.ts"
@@ -93,7 +95,8 @@ void describe("the faults a review of the package found, on a real Postgres and 
         const [parked] = await jobRows(first, "mail")
         for (let index = 0; index < 10; index += 1) await mine.resumes.request(parked?.id)
         await until("every request ran in its own database", async () => (await jobRows(first, "platform.jobs.sweep")).filter(({ status }) => status === "done").length >= 10)
-        assert.equal(await statusOf(first, "mail"), "done")
+        // the relay hands the resumed job out after the request that opened it is done
+        await until("the job is done", async () => (await statusOf(first, "mail")) === "done")
         assert.equal(other.alerts.length, 0)
         const answer = await other.claims.claim({ kind: "mail", job: "mail", jobKey: randomUUID(), workspaceId: null, workspaceLimit: null, personOnly: false, correlationId: "proof", payload: {} })
         assert.deepEqual([answer.state, other.logged(JOBS_LOG_EVENTS.DeliveryUnknown)], ["over", true])
@@ -209,7 +212,7 @@ void describe("the faults a review of the package found, on a real Postgres and 
         const sent: string[] = []
         const confirm = (): Promise<string | null> => Promise.resolve(sent[0] ?? null)
         const key = app.claims.effectKey(await claimOf(app, store, "mail"), "send")
-        const slow = app.effects.once(key, effect, { act: async () => { await sleep(1500); throw new Error("refused by the provider") }, confirm }).catch(() => undefined)
+        const slow = app.effects.once(key, effect, { act: async () => { await sleep(1500); throw Object.assign(new Error("refused by the provider"), { status: 422 }) }, confirm }).catch(() => undefined)
         await sleep(600)
         await claimOf(app, store, "mail")
         // the second worker acts and does not come to write the result before the first one fails
@@ -219,6 +222,99 @@ void describe("the faults a review of the package found, on a real Postgres and 
         await app.effects.once(key, effect, { act: () => { sent.push("third"); return Promise.resolve("third") }, confirm })
         await dying
         assert.deepEqual(sent, ["second"])
+    })
+
+    for (const how of ["answers too late", "breaks the connection"] as const) {
+        for (const settle of ["person", "confirm"] as const) {
+            void it(`a provider that took the request and ${how} is asked once, settled by ${settle}, also after the next build`, async () => {
+                const store = await world.store()
+                let sent = 0
+                const provider = createServer((request, response) => {
+                    sent += 1
+                    if (how === "answers too late") setTimeout(() => { response.end("ok") }, 1500).unref()
+                    else request.socket.destroy()
+                })
+                await new Promise<void>((resolve) => { provider.listen(0, "127.0.0.1", resolve) })
+                const url = `http://127.0.0.1:${String((provider.address() as AddressInfo).port)}`
+                const act = async (): Promise<string> => (await fetch(url, { method: "POST", signal: AbortSignal.timeout(400) })).text()
+                const effect = { name: "charge", settle }
+                const input = { prefix: `proof-${randomUUID()}` }
+                const processOf = (build: string): JobsApp => {
+                    const app = appOf(store, { ...input, worker: { build } })
+                    return app.runs(definitionOf("charge", { effects: [effect] }), async (job) => {
+                        await app.effects.once(app.claims.effectKey(job, "pay"), effect, { act, confirm: () => Promise.resolve(sent > 0 ? "ok" : null) })
+                    })
+                }
+                const first = await processOf("build-1").start()
+                await first.write("charge", {})
+                await until("the first build is through with it", async () => ["done", "failed_awaiting_fix"].includes((await statusOf(store, "charge")) ?? ""), 60_000)
+                await stopAll()
+                const second = await processOf("build-2").start()
+                if (settle === "confirm") await until("the read settled it", async () => (await statusOf(store, "charge")) === "done")
+                else {
+                    await sleep(3000)
+                    assert.deepEqual([await statusOf(store, "charge"), second.alerts.length], ["failed_awaiting_fix", 0], "only a person takes it up")
+                }
+                assert.equal(sent, 1)
+                if (settle === "person") {
+                    await second.resumes.request((await jobRows(store, "charge"))[0]?.id)
+                    await until("a person decided to act again", () => sent === 2)
+                }
+                provider.closeAllConnections()
+                provider.close()
+            })
+        }
+    }
+
+    void it("the refusal of a later try does not take back an intent whose first answer was lost", async () => {
+        const store = await world.store()
+        const effect = { name: "send", settle: "confirm" } as const
+        const app = await appOf(store, { queues: { only: ["none"] } }).runs(definitionOf("mail", { effects: [effect] }), () => Promise.resolve()).start()
+        await app.write("mail", {})
+        const sent: string[] = []
+        const confirm = (): Promise<string | null> => Promise.resolve(sent[0] ?? null)
+        const key = app.claims.effectKey(await claimOf(app, store, "mail"), "send")
+        await assert.rejects(app.effects.once(key, effect, { act: () => Promise.reject(new Error("timeout")), confirm }), /timeout/u)
+        await assert.rejects(app.effects.once(key, effect, { act: () => Promise.reject(Object.assign(new Error("too many"), { status: 429 })), confirm }), /too many/u)
+        sent.push("first") // the request of the first try arrives late
+        assert.equal(await app.effects.once(key, effect, { act: () => { sent.push("third"); return Promise.resolve("third") }, confirm }), "first")
+        assert.deepEqual(sent, ["first"])
+    })
+
+    for (const outer of ["withFence", "finish"] as const) {
+        void it(`a fence opened inside ${outer} of the same job joins it, and what fails inside goes back alone`, async () => {
+            const store = await world.store()
+            await store.admin(`create table ${store.schema}.acts (what text); grant select, insert on ${store.schema}.acts to jobs_app`)
+            const app = appOf(store).runs(definitionOf("nested"), async (job) => {
+                const write = { jobId: job.jobId, expectedFencingToken: job.fencingToken }
+                await app.claims[outer](write, async (tx) => {
+                    await tx.query(`insert into ${store.schema}.acts values ('outer')`)
+                    await app.claims.withFence(write, (inner) => inner.query(`insert into ${store.schema}.acts values ('inner')`))
+                    await app.claims.withFence(write, async (inner) => {
+                        await inner.query(`insert into ${store.schema}.acts values ('failed')`)
+                        throw new Error("inner")
+                    }).catch(() => undefined)
+                    await assert.rejects(app.claims.withFence({ ...write, expectedFencingToken: job.fencingToken + 1 }, () => Promise.resolve()), /JOBS_FENCED_OUT/u)
+                })
+            })
+            await app.start()
+            await app.write("nested", {})
+            await until("the job is done", async () => (await statusOf(store, "nested")) === "done", 10_000)
+            assert.deepEqual((await store.admin<{ readonly what: string }>(`select what from ${store.schema}.acts order by what`)).map(({ what }) => what), ["inner", "outer"])
+        })
+    }
+
+    void it("a job the new build resumes in a rollout is not set aside again by a process of the old one", async () => {
+        const store = await world.store()
+        const input = { prefix: `proof-${randomUUID()}`, clock: new ProofClock() }
+        const old = await appOf(store, input).runs(definitionOf("work"), () => Promise.resolve()).start()
+        await old.write("work", {}, { job: "new" })
+        input.clock.pass(ROLLED_OUT)
+        await until("it is set aside", async () => (await statusOf(store, "work")) === "failed_awaiting_fix", 40_000)
+        await until("somebody is told", () => old.alerts.length === 1)
+        const fresh = await appOf(store, { ...input, queues: { only: ["other"] }, worker: { build: "build-2" } }).runs(definitionOf("work", { name: "new" }), () => Promise.resolve()).start()
+        await until("the old process hands it back", () => old.events.some(({ event, fields }) => event === QUEUE_LOG_EVENTS.Deferred && fields?.reason === "no-processor"))
+        assert.deepEqual([old.alerts.length, fresh.alerts.length], [1, 0])
     })
 
     void it("no act is taken for another one", async () => {

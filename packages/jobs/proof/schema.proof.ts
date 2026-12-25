@@ -26,11 +26,11 @@ void describe("the schema version on a real Postgres", () => {
     void it("refuses to start on a database without them, and names the file to add", async () => {
         const store = await world.store({ migrated: false })
         const logged: unknown[] = []
-        const check = new JobsSchemaCheck([store], { clock: { now: () => new Date() }, logger: { info: () => undefined, warn: () => undefined, error: (event, cause) => logged.push([event, cause]) } })
+        const check = new JobsSchemaCheck([store], { logger: { info: () => undefined, warn: () => undefined, error: (event, cause) => logged.push([event, cause]) } })
         const error = await refusalOf(check.onModuleInit())
         assert.equal(error.code, JOBS_ERROR_CODES.SchemaOutdated)
         assert.deepEqual(error.params, { schema: "app_jobs", found: 0, needed: 1, migration: "node_modules/@starci/jobs/migrations/0001_jobs.sql" })
-        assert.match(sentenceOf(error), /the database has none\. Copy into the migrations of this database, in this order: node_modules\/@starci\/jobs\/migrations\/0001_jobs\.sql/u)
+        assert.match(sentenceOf(error), /the database has none this role can call\. Copy into the migrations of this database, in this order: node_modules\/@starci\/jobs\/migrations\/0001_jobs\.sql/u)
         assert.deepEqual(logged, [["jobs.schema.refused", error.cause]])
     })
 

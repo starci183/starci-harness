@@ -12,7 +12,7 @@ const refusedWith = (code: string) => (cause: unknown): boolean => cause instanc
 
 const world = () => {
     const host = new RecordingHost()
-    const database = new RecordingDatabase({ job_effect_begin: () => [{ state: "new", tries: 1, result: null, sealed: null }], job_fence: () => [{}], job_complete: () => [{}] })
+    const database = new RecordingDatabase({ job_effect_begin: () => [{ state: "new", result: null, sealed: null }], job_fence: () => [{}], job_complete: () => [{}] })
     const store = { manager: database.manager, schema: "app_jobs" }
     return { database, claims: new JobClaimService(store, host, { id: "w", leaseMs: 1000 }), effects: new EffectsService(store, host) }
 }

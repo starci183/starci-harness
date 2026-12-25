@@ -5,7 +5,7 @@ answer: "Through `Effects.once(key, effect, call)` of `@starci/jobs`, which `act
 rows:
   - { when: the key, then: "`<jobId>:<effect>[:<part>]`, the same on every retry and resume, never with the fencing token" }
   - { when: the key has a kept result, then: it is answered without acting }
-  - { when: the act throws, then: "the intent is released, unless the failure says its outcome is unknown" }
+  - { when: the act throws, then: "the intent stays, and `code/be/jobs/unknown-outcome` settles it, unless the failure proves that the act was not made" }
   - { when: "the act only creates what may be there already, such as a collection", then: "still an act, `repeatable`" }
 why: The fence of a local row does not fence a remote act; the row written before it turns "did it happen?" into an answer.
 held:

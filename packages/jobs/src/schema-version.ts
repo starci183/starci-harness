@@ -43,7 +43,7 @@ export const JOBS_FUNCTIONS: readonly string[] = [
     "job_unalerted_ticks(timestamptz)",
     "job_effect_begin(varchar, varchar, varchar, timestamptz)",
     "job_effect_settle(varchar, jsonb, text, timestamptz)",
-    "job_effect_release(varchar, integer)",
+    "job_effect_release(varchar)",
     "job_prune_by_kind(timestamptz, integer, jsonb)",
 ]
 
@@ -121,15 +121,12 @@ export interface JobsStore {
     readonly schema: string
 }
 
-/** How far the clock of a process may be from that of its database before it is told of, in milliseconds. */
-const CLOCK_SKEW_MS = 30_000
-
 /** Checks each store before the app starts anything: Nest runs `onModuleInit` before every `onApplicationBootstrap`, in which the relay and the workers start. */
 export class JobsSchemaCheck implements OnModuleInit {
     readonly #stores: readonly JobsStore[]
-    readonly #host: Pick<JobsHost, "clock" | "logger">
+    readonly #host: Pick<JobsHost, "logger">
 
-    constructor(stores: readonly JobsStore[], host: Pick<JobsHost, "clock" | "logger">) {
+    constructor(stores: readonly JobsStore[], host: Pick<JobsHost, "logger">) {
         this.#stores = stores
         this.#host = host
     }
@@ -143,15 +140,6 @@ export class JobsSchemaCheck implements OnModuleInit {
                 this.#host.logger.error(JOBS_LOG_EVENTS.SchemaRefused, cause instanceof JobsError ? cause.cause : cause, { schema: store.schema })
                 throw cause
             }
-            await this.#compareClocks(store)
         }
-    }
-
-    /** A lease is an instant on the clock of whoever gives it. A clock that is wrong is told of and stops nothing: a test sets it on purpose. */
-    async #compareClocks({ manager, schema }: JobsStore): Promise<void> {
-        const [row] = await manager.query<{ readonly at: Date }[]>("select clock_timestamp() as at")
-        const { clock, logger } = this.#host
-        const skewMs = clock.now().getTime() - (row?.at ?? clock.now()).getTime()
-        if (Math.abs(skewMs) > CLOCK_SKEW_MS) logger.error(JOBS_LOG_EVENTS.ClockSkewed, undefined, { schema, skewMs })
     }
 }

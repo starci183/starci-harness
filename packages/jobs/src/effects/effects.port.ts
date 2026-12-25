@@ -18,11 +18,17 @@ export interface EffectCall<T> {
     readonly secret?: boolean
 }
 
+/** What the error of an integration says of the act it failed in: `true` when it was surely not made, `false` when it may have been. */
+export interface ActFailure {
+    readonly notMade: boolean
+}
+
 /** The one door of an act outside the database. */
 export interface Effects {
     /**
      * Commits an intent under `key` (`JobClaims.effectKey`), acts, and keeps the result. A key that has its result answers it without acting. An intent with no result is an act whose outcome
-     * was lost: it is settled as the declaration says. An act that throws takes its intent back, unless its error says `outcomeUnknown: true`.
+     * was lost: it is settled as the declaration says. An act that throws has lost its outcome as well, unless its error proves that the act was not made: `notMade: true` on it or on one of its
+     * causes, a connection that was never opened, or an answer that refuses (4xx, or the refusal of a mail server). Only then the intent is taken back.
      */
     once<T>(key: string, effect: JobEffectDeclaration, call: EffectCall<T>): Promise<T>
     /** Keeps the result of `key` in the transaction of the write that stores it. */

@@ -80,9 +80,10 @@ export class ReceiptProcessor extends FencedProcessor {
 - **A job runs longer than its lease.** The lease is renewed while it runs. If it is lost all the same, every guarded write of that worker answers `JOBS_FENCED_OUT` and changes nothing.
 - **A job never ends.** Its lease is renewed for as long as it runs. After twenty leases, and again after as many more, `jobs.still-running` is an error in the log: how long is too long only the app knows.
 - **A worker dies between an outside act and its result.** The intent is in the ledger. The effect's `settle` says what comes next: `repeatable` acts again under the same key, `confirm` reads whether it happened (`Effects.once` takes the read), `person` sets the job aside until a person decides. For an act that has neither a key nor a read, no package can tell; `person` says so instead of guessing.
+- **The answer of an outside act is lost.** A timeout or a broken connection does not say whether the request was taken, so the intent stays and is settled the same way. It is taken back only when the failure proves that nothing was made: no connection was opened, the other side answered that it refuses (4xx, or a mail server's refusal), or the error says `notMade: true` (`ActFailure`). An error of an integration that wraps the client's keeps it as its `cause`, so that the proof can be read. Two cases are the app's to mark with `notMade: true`: a read or a check of its own that fails inside the act, before the call (better: do it before the act), and an error of its own that says "try again later" after a refusal. A class such as "the mail server cannot be reached" is no proof by itself, for it may stand for a connection that broke after the mail was taken.
 - **A job cannot go on.** It is set aside with the class and the text of its failure, and `FlowAlerts` is told. If the worker dies before that, or the alert fails, the next delivery tells it. A new build takes up what another build set aside, and a sweep every 15 minutes takes up failures that pass, a bounded number of times.
 - **Nobody works a queue.** While its jobs wait, `queue.follow.no-worker` is an error in the log.
-- **Two builds run side by side.** A job without a processor, and the tick of a schedule this process did not register, wait up to 15 minutes for a process that has it. After that the job is set aside, and the schedule, which the app no longer has, is removed from Redis.
+- **Two builds run side by side.** A job without a processor, and the tick of a schedule this process did not register, wait up to 15 minutes for a process that has it. After that the job is set aside; one that is resumed has the 15 minutes again. The schedule is removed from Redis, for the app no longer has it.
 - **The database was restored from a backup.** `JobClosureService.closeSent` ends the rows that were handed over before it and says whose they were; `closeSentInto(process.stdout)` is the same with one line a job, for a command. A person who names one of them for a resume, by the id in that line, has it run again.
 
 ## The database
@@ -91,7 +92,7 @@ SQL does not travel with a package. Each file in `migrations/` becomes one migra
 
 At its start the package reads the version of the schema. It does not start on a database that lacks what it needs (`JOBS_CONFIG_SCHEMA_OUTDATED`, with the files to add, or with the functions the role of the app may not call) or that has moved on without it (`JOBS_CONFIG_SCHEMA_TOO_NEW`). Migrate first, then start the new version.
 
-Leases are instants on the clock of the process that gives them, so the clocks of the workers have to agree. One that is more than 30 seconds from the clock of the database is told of at the start (`jobs.clock.skewed`).
+Leases are instants on the clock of the process that gives them, so the clocks of the workers have to agree. Each worker compares its own with that of the database at the start and every 15 minutes; more than 30 seconds apart is an error in the log (`jobs.clock.skewed`).
 
 ## Its errors
 

@@ -6,15 +6,13 @@ import type { EntityManager } from "typeorm"
 import { RecordingHost } from "../proof/queue-doubles.ts"
 import { functionName } from "./database.ts"
 import { JOBS_ERROR_CODES, JobsError } from "./errors.ts"
-import { JOBS_LOG_EVENTS } from "./jobs/jobs.log-events.ts"
 import { assertJobsSchema, JOBS_FUNCTIONS, JOBS_MIGRATIONS, JOBS_SCHEMA_VERSION, JobsSchemaCheck } from "./schema-version.ts"
 
 const MIGRATIONS = join(import.meta.dirname, "..", "migrations")
 
 /** A database at a version, which lacks the functions `without` names. */
-const databaseAt = (version: { readonly version: number; readonly runs_from: number } | undefined, without: readonly string[] = [], at?: Date): EntityManager => {
+const databaseAt = (version: { readonly version: number; readonly runs_from: number } | undefined, without: readonly string[] = []): EntityManager => {
     const query = (sql: string, [signatures]: readonly unknown[] = []): Promise<unknown[]> => {
-        if (sql.includes("clock_timestamp")) return Promise.resolve(at === undefined ? [] : [{ at }])
         if (sql.includes("jobs_schema_version")) return Promise.resolve(version === undefined ? [] : [version])
         const asked = signatures as string[]
         return Promise.resolve(asked.filter((signature) => version !== undefined && !without.some((name) => signature.includes(`"${name}"`))).map((signature) => ({ signature })))
@@ -34,7 +32,9 @@ test("the version is the number of the newest migration, and every function the 
     assert.deepEqual(JOBS_MIGRATIONS, files)
     assert.equal(Number(files.at(-1)?.slice(0, 4)), JOBS_SCHEMA_VERSION)
     const sql = files.map((file) => readFileSync(join(MIGRATIONS, file), "utf8")).join("\n")
-    for (const signature of JOBS_FUNCTIONS) assert.ok(sql.includes(`function @@schema@@.${signature.split("(", 1)[0] ?? ""}(`), signature)
+    // the parameters too: a function asked for as it was before refuses every start
+    const granted = [...sql.matchAll(/^grant execute on function @@schema@@\.(\w+\([^)]*\)) to @@appRole@@;$/gmu)].map(([, signature]) => signature)
+    assert.deepEqual([...JOBS_FUNCTIONS, "jobs_schema_version()"].sort(), granted.sort())
 })
 
 test("a database at the version the package needs, or ahead of it, is accepted", async () => {
@@ -72,11 +72,4 @@ test("the check names the store it refuses, and passes on what it cannot judge",
 
 test("a name that is no plain identifier never reaches a statement", () => {
     assert.throws(() => functionName('a"; drop', "job_claim"), (cause: unknown) => cause instanceof JobsError && cause.code === JOBS_ERROR_CODES.SchemaNameInvalid)
-})
-
-test("a clock far from that of the database is told of and stops nothing", async () => {
-    const host = new RecordingHost()
-    const version = { version: JOBS_SCHEMA_VERSION, runs_from: 1 }
-    for (const ahead of [0, 20_000, -3_600_000]) await new JobsSchemaCheck([{ manager: databaseAt(version, [], new Date(host.at.getTime() - ahead)), schema: "app_jobs" }], host).onModuleInit()
-    assert.deepEqual(host.lines, [{ level: "error", event: JOBS_LOG_EVENTS.ClockSkewed, fields: { schema: "app_jobs", skewMs: -3_600_000 } }])
 })

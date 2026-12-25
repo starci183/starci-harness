@@ -497,7 +497,7 @@ $$;
 
 -- A resumed job is open again and not handed over yet: the relay hands it out in its turn, as `<id>.r<n>`, so it keeps its place among the jobs of its serial key. The tick of a scheduler has
 -- no row in the queue (`by_relay` is false): the caller hands that one back itself. A person who names a job that was set aside because the outcome of an act was lost has decided to act
--- again: the open intent goes. A new build and the sweep decide no such thing. They also leave alone what is resumed already and waits for its start: the processes of a new build start
+-- again: the open intent goes. A new build and the sweep decide no such thing and leave the job where it is. They also leave alone what is resumed already and waits for its start: the processes of a new build start
 -- together, and each would count one resume more; only a tick that did not reach the broker is taken up once more, after a while.
 -- A person may name a job by its own id or by the id of its row, and also one a restore closed (`queue_close_sent`): it is opened again, for it was the closing that ended it and not the job.
 create or replace function @@schema@@.job_resume(p_id uuid, p_build varchar, p_sweep boolean, p_now timestamptz, p_max integer, p_pause_seconds integer)
@@ -516,7 +516,7 @@ as $$
                                   where q.id = case when j.job_key ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then j.job_key::uuid end and q.ended_at is not null)))
            )
         or (
-            j.status = 'failed_awaiting_fix' and not j.person_only and p_id is null
+            j.status = 'failed_awaiting_fix' and not j.person_only and p_id is null and not starts_with(coalesce(j.error, ''), 'JOBS_EFFECT_OUTCOME_UNKNOWN')
             and (j.starts > 0 or (j.job_key !~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' and j.updated_at <= p_now - interval '10 minutes'))
             and case when p_sweep then (j.failure_class = 'transient' or j.parked_build is distinct from p_build) and j.resume_count < p_max
                                        and j.parked_at <= p_now - make_interval(secs => p_pause_seconds * power(2, j.resume_count))
@@ -568,7 +568,7 @@ $$;
 
 -- The effects ledger: the intent before the act, its result after, its release when the act failed for sure.
 create or replace function @@schema@@.job_effect_begin(p_key varchar, p_effect varchar, p_settle varchar, p_now timestamptz)
-returns table (state varchar, tries integer, result jsonb, sealed text)
+returns table (state varchar, result jsonb, sealed text)
 language plpgsql
 as $$
 #variable_conflict use_column
@@ -577,13 +577,13 @@ declare
 begin
     insert into @@schema@@.job_effects (key, effect, settle, intent_at) values (p_key, p_effect, p_settle, p_now) on conflict (key) do nothing;
     if found then
-        return query select 'new'::varchar, 1, null::jsonb, null::text;
+        return query select 'new'::varchar, null::jsonb, null::text;
         return;
     end if;
     -- a try after a lost one is a try of its own, unless only a person decides it: then nothing acts now
     update @@schema@@.job_effects as e set tries = e.tries + 1 where e.key = p_key and e.settled_at is null and p_settle <> 'person';
     select * into v_row from @@schema@@.job_effects as e where e.key = p_key;
-    return query select (case when v_row.settled_at is null then 'unknown' else 'settled' end)::varchar, v_row.tries, v_row.result, v_row.result_sealed;
+    return query select (case when v_row.settled_at is null then 'unknown' else 'settled' end)::varchar, v_row.result, v_row.result_sealed;
 end;
 $$;
 
@@ -594,11 +594,12 @@ as $$
     update @@schema@@.job_effects set settled_at = p_now, result = p_result, result_sealed = p_sealed where key = p_key
 $$;
 
-create or replace function @@schema@@.job_effect_release(p_key varchar, p_tries integer)
+-- Only the intent of a first try goes: the refusal of a later one says nothing of the request that was lost before it and may still arrive, nor of the try of a worker that took the job over.
+create or replace function @@schema@@.job_effect_release(p_key varchar)
 returns void
 language sql
 as $$
-    delete from @@schema@@.job_effects where key = p_key and tries = p_tries and settled_at is null
+    delete from @@schema@@.job_effects where key = p_key and tries = 1 and settled_at is null
 $$;
 
 -- Only a row whose job is over is deleted.
@@ -676,8 +677,8 @@ revoke all on function @@schema@@.job_effect_begin(varchar, varchar, varchar, ti
 grant execute on function @@schema@@.job_effect_begin(varchar, varchar, varchar, timestamptz) to @@appRole@@;
 revoke all on function @@schema@@.job_effect_settle(varchar, jsonb, text, timestamptz) from public, anon, authenticated;
 grant execute on function @@schema@@.job_effect_settle(varchar, jsonb, text, timestamptz) to @@appRole@@;
-revoke all on function @@schema@@.job_effect_release(varchar, integer) from public, anon, authenticated;
-grant execute on function @@schema@@.job_effect_release(varchar, integer) to @@appRole@@;
+revoke all on function @@schema@@.job_effect_release(varchar) from public, anon, authenticated;
+grant execute on function @@schema@@.job_effect_release(varchar) to @@appRole@@;
 revoke all on function @@schema@@.job_prune_by_kind(timestamptz, integer, jsonb) from public, anon, authenticated;
 grant execute on function @@schema@@.job_prune_by_kind(timestamptz, integer, jsonb) to @@appRole@@;
 

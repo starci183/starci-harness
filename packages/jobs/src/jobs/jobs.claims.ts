@@ -201,8 +201,9 @@ export class JobClaimService implements JobClaims {
         return rows.length === 1
     }
 
+    /** Inside a transaction that holds the fence of this job already it is a savepoint of that one. */
     withFence<T>(job: GuardedWrite, work: FencedWork<T>): Promise<T> {
-        return this.#store.manager.transaction(async (tx) => {
+        return managerInFence(job.jobId, this.#store.manager).transaction(async (tx) => {
             await this.#guarded(tx, "job_fence", job, [])
             return insideFence({ jobId: job.jobId, tx }, () => work(tx))
         })
