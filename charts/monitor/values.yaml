@@ -520,9 +520,10 @@ backup:
   postgresImage: ghcr.io/starci183/postgresql:17.11-starci.2@sha256:237841989904e76ef9bf6929696d7a08563646ba28ec4948d544ac148e086f1e
   s3: {endpoint: "", bucket: "", existingSecret: ""}
   image: {registry: ghcr.io, repository: starci183/mc, tag: RELEASE.2025-08-13T08-35-41Z-starci.2, digest: "sha256:b5973039c37158ff8157fae942f4a5854ca34558c3eed91bac9ca3b66a8d14bd", pullPolicy: IfNotPresent}
+  # The backup pod is made beside every running part, whose CPU limits take 3750m of the quota's 4: more than 250m and it is never created.
   resources:
     requests: {cpu: 20m, memory: 64Mi}
-    limits: {cpu: 500m, memory: 256Mi}
+    limits: {cpu: 250m, memory: 256Mi}
 restore:
   enabled: false
   stamp: ""

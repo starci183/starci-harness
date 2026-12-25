@@ -94,7 +94,9 @@ also keeps the data when a claim is deleted.
 ## Backup and restore
 
 `backup.enabled` runs a nightly CronJob: `pg_dump` of GlitchTip's database and a consistent copy of Grafana's, to the bucket of `backup.s3`.
-Metrics, logs and traces are not backed up. To restore one stamp, stop what writes and apply the Job the chart renders:
+Metrics, logs and traces are not backed up; after a lost volume they start empty, by design. A restore **replaces** GlitchTip's schema (one
+transaction: a dump that does not load leaves the database as it was) and Grafana's database. To restore one stamp, stop what writes, delete an
+earlier `monitor-restore` Job and apply the one the chart renders:
 
 ```console
 kubectl -n monitor scale deploy/monitor-glitchtip deploy/monitor-glitchtip-worker deploy/monitor-grafana --replicas=0
