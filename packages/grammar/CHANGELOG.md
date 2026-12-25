@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## Next (after 1.0.43)
+## 0.64.133 - 2026-12-25
 
 - Changed: a part that asks and then acts waits for how the act ended. `AlertDialog onConfirm`, `ApprovalCard onSave` and `FileTree onRename` answer a promise of `"done"` or `"refused"` (an `async` handler that returns the word), and the type refuses a handler that answers nothing. Only `"done"` closes the question or the edit; after `"refused"` or a rejected promise it stays, with what was typed. Until now a question closed on a press whose act was refused, unless the promise was rejected; a quick edit lost its words; and a tree's name field answered no key any more.
 - Removed: `AlertDialog isConfirmPending`. The confirm is pending while the promise of `onConfirm` runs; the prop did not keep the question open.
