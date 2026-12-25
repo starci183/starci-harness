@@ -9,6 +9,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { RESERVED_STACK_FOLDERS } from '../runtime/scripts/hfs/rules/stacks.mjs';
+import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { withoutGitLocalEnv } from '../runtime/scripts/lib/git.mjs';
 import { LEGACY_WORK_CODE, LEGACY_WORK_DIR } from '../runtime/scripts/lib/legacy-work.mjs';
 
@@ -41,6 +42,12 @@ test(`HFS_STARCIWORK_FORBIDDEN: the retired folder is one error that says where 
   for (const part of ['concepts/', 'brand/', 'master-plan.yaml', '.starcistacks/writing/', 'workspace.yaml', 'hfs.json', '.gitignore', 'contexts/project/work/old-folder.yaml']) assert.ok(said.includes(part), `${part}: ${said}`);
   assert.doesNotMatch(said, /starci app|npm run|--execute/u, 'no command converts an app: its files are edited');
   assert.ok(fs.existsSync(new URL('../../../contexts/project/work/old-folder.yaml', import.meta.url)), 'the truth the message names exists');
+});
+
+test(`HFS_STARCIWORK_FORBIDDEN: its title and meaning name the retired folder, not the folder that replaced it`, () => {
+  const codes = parseYaml(fs.readFileSync(new URL('../runtime/modules/core/failure-codes.yaml', import.meta.url), 'utf8')) as Record<string, Record<string, string>>;
+  const entry = codes[LEGACY_WORK_CODE] ?? {};
+  for (const key of ['title', 'title_vi', 'meaning_vi']) assert.equal(/\.starci\w+/u.exec(entry[key] ?? '')?.[0], LEGACY_WORK_DIR, key);
 });
 
 test(`HFS_STARCIWORK_FORBIDDEN: a folder only on disk is the same one error, and an app without it has none`, (t) => {

@@ -7,6 +7,14 @@ Earlier history is in git.
 - Changed: the truths of the Grammar say that a control is 40 tall on a desk and 44 on a phone (`contexts/grammar/token/size`), with the pins of the packages that draw and check it: `@starci/grammar` 0.64.128, `@starci/eslint-grammar` 0.64.19, `@starci/eslint-canon-fe` 9.22.29, `@starci/gallery` 0.1.74, `@starci/hfs` 6.18.85. App follow-up: none here; the entry of `@starci/grammar` names the edits.
 - Fixed: `contexts/grammar/token/control-height` named three tokens that no sheet sets; it names the two that hold the height. `token/spacing` named three more, the item of a menu was said to be 36 at every width and a row of a `ListBox` as tall as one (`vendor/dropdown`, `vendor/list-box`), and `ui/judge/accessibility/targets` says now what a day of an open month is on a phone 320 wide.
 
+## 1.0.35 - 2026-12-25
+
+- Fixed: `lane gate --push` said only that `app push` had failed: under `--json` the lines of the push, the findings of its hook among them, were dropped. The gate names the finding and keeps the output of the push (`contexts/lane/land/refused.yaml`). App follow-up: none.
+- Fixed: a command that a git hook started took the folder it stood in for the root of the repository, because git exports `GIT_DIR` to a hook; the reminder to arm the hooks then named a subfolder. A git call of the CLI names its repository by its folder alone. App follow-up: none.
+- Fixed: `STATE_FOLDER_NEW` warned about an empty state folder on a host whose pointer leads to the store that is in use. It is said only when nothing leads there (`contexts/harness/state/base.yaml`). App follow-up: none.
+- Fixed: `starci npm ci` deleted the tracked files of a fixture that carries a `node_modules` (`packages/eslint-canon-fe/fixtures/typed`): the install cache took every `node_modules` below the folder for a part of the install, and its clean-up after a failed link removed them. It shares, fills and deletes only the folders the lockfile owns. App follow-up: none.
+- Fixed: `starci npm ci` could hand a package the copy of a sibling folder as another lane held it, built or not, because the lockfile names a copied folder and not its content. Such an install is never shared (`contexts/lane/worktree/install.yaml`). No gate read such a copy: it installs again when the copy has no record of its source. App follow-up: none.
+- Changed: the truths of the fast level, of the push of `main`, of the drift check of a chart and of the command of an image say what `@starci/hfs` 6.18.84 judges, with its pin. App follow-up: in the changelog of that package.
 ## 1.0.34 - 2026-12-25
 
 - Changed: a plan that asks the owner something, or touches money, a right, personal data, safety or a promise, is read once by another agent before anyone acts on it (`contexts/every-task/plan-check.yaml`, step 7 of `AGENTS.md`), and a message to the owner passes a list of its own (`contexts/every-task/owner-message.yaml`).

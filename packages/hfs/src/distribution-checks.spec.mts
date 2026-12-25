@@ -101,6 +101,29 @@ test('a chart with ci values is linted and rendered once per values file', async
   assert.deepEqual(asked.filter((argv) => argv[1] === 'lint').map((argv) => argv.slice(2).join(' ')), ['charts/x -f charts/x/ci/a-values.yaml', 'charts/x -f charts/x/ci/b-values.yaml']);
 });
 
+/** A k3s declaration of two units of one chart, each with values files of its own (paths relative to the unit folder). */
+const K3S_STACKS = `${STACKS}  staging/app:\n    deploy:\n      k3s: {namespace: demo, chart: charts/x, values: [infra/k3s/values.yaml]}\n  prod/shop:\n    deploy:\n      k3s: {namespace: demo, chart: charts/x, values: [infra/k3s/values.yaml, infra/k3s/size.yaml]}\n`;
+
+test('a chart is linted and rendered once per k3s unit with the values the unit declares, beside its ci values', async (t) => {
+  const root = appRoot(t);
+  fs.writeFileSync(path.join(root, '.starcistacks/application-stacks.yaml'), K3S_STACKS);
+  const { run, asked } = fakeRun((argv) => ({ status: 0, stdout: argv[1] === 'template' ? (argv.includes('.starcistacks/prod/shop/infra/k3s/size.yaml') ? RENDERED.replace('PORT', 'SHOP_ONLY') : RENDERED) : '' }));
+  const result = await runDistributionChecks({ repoRoot: root, tracked: ['charts/x/Chart.yaml', 'charts/x/ci/a-values.yaml'], run, env: {}, which: () => '/bin/tool' });
+  assert.deepEqual(asked.filter((argv) => argv[1] === 'lint').map((argv) => argv.slice(2).join(' ')), [
+    'charts/x -f charts/x/ci/a-values.yaml',
+    'charts/x -f .starcistacks/prod/shop/infra/k3s/values.yaml -f .starcistacks/prod/shop/infra/k3s/size.yaml',
+    'charts/x -f .starcistacks/staging/app/infra/k3s/values.yaml',
+  ]);
+  assert.deepEqual(result.findings.map((finding) => finding.code), [DIST_DRIFT], 'a name that only one unit renders is judged');
+  assert.match(result.findings[0]?.message ?? '', /^charts\/x \(prod\/shop\) renders the env var SHOP_ONLY/u);
+});
+
+test('a yaml file in a folder below ci/ is no values file', async (t) => {
+  const { run, asked } = fakeRun((argv) => ({ status: 0, stdout: argv[1] === 'template' ? RENDERED : '' }));
+  await runDistributionChecks({ repoRoot: appRoot(t), tracked: ['charts/x/Chart.yaml', 'charts/x/ci/deploy-access/deployer.yaml'], run, env: {}, which: () => '/bin/tool' });
+  assert.deepEqual(asked.filter((argv) => argv[1] === 'lint').map((argv) => argv.slice(2).join(' ')), ['charts/x']);
+});
+
 test('a tool that exits non-zero is HFS_DIST_CHECK_FAILED with its exit and last lines; a failed terraform init skips the validate', async (t) => {
   const { run, asked } = fakeRun((argv) => (argv[0] === 'shellcheck' ? { status: 1, stdout: 'SC2086: quote this' } : argv[1] === 'init' ? { status: 1, stderr: 'no network' } : { status: 0, stdout: argv[1] === 'template' ? RENDERED : '' }));
   const result = await runDistributionChecks({ repoRoot: appRoot(t), tracked: TRACKED, run, env: {}, which: () => '/bin/tool' });
