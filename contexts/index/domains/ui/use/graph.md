@@ -27,5 +27,5 @@
 - What draws the object types of an app and their relations? `contexts/ui/use/graph/schema-map.yaml`
 - Who makes sure the states of a run are valid? `contexts/ui/use/graph/status.yaml`
 - Where do the commands and the triggers of a step open? `contexts/ui/use/graph/step-commands.yaml`
-- How does a film or a card show a graph? `contexts/ui/use/graph/still-picture.yaml`
+- How does a demo or a card show a graph? `contexts/ui/use/graph/still-picture.yaml`
 - Where is the stylesheet of the graph ext imported? `contexts/ui/use/graph/stylesheet.yaml`

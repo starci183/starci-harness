@@ -1,8 +1,9 @@
 ask: What does the gate check of shape records?
 answer: >-
-  The hfs check `gallery` (R395) reads the work tree of apps that keep `gallery/shapes/`; it reads the record, never the render, so that `parts` is
-  true, that no shape is missing and that a page, layout or overlay has a record at all is held by review.
+  The hfs check `gallery` (R395) reads the work tree of an app with a gallery; it reads the record, never the render, so that `parts` is
+  true and that no shape of a thing is missing is held by review. A `pick` is judged by its form alone, since the app does not carry `contexts/ui`: that the choice and its row exist, and that they are the right ones, is held by review.
 rows:
-  - { when: "a record is not its form, two shapes have the same parts, a shape is a loading or failed read, or a path, sample or screen named does not exist (code of a record written before it apart)", then: "`HFS_APP_GALLERY_SHAPE_INVALID`" }
-  - { when: "a folder of `components/blocks` is in no block record (`source` or `with`)", then: "`HFS_APP_GALLERY_SHAPE_MISSING` (local only)" }
+  - { when: "a record is not its form, two shapes have the same parts, a shape is a loading or failed read, or a path or sample named does not exist (code of a record written before it apart)", then: "`HFS_APP_GALLERY_SHAPE_INVALID`" }
+  - { when: "a record has no `purpose`, or a part drawn here has no `component` or no `pick`, or a `pick` of another form, or `none` without a `why`", then: "`HFS_APP_GALLERY_SHAPE_INVALID`, in every environment" }
+  - { when: "a block, or a page, layout or overlay that draws something of its own, is in no record (`media/shape/what-is-recorded`)", then: "`HFS_APP_GALLERY_SHAPE_MISSING`, in every environment" }
 held: [R395, review]

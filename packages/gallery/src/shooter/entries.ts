@@ -1,6 +1,7 @@
 // Declarative gallery shooter configuration, fixtures, screen state entries, screen discovery, and GraphQL empty-state helper.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
+import { SCREEN_SCHEMA } from "../screen.ts"
 
 export const SHOOT_CONFIG_SCHEMA = "starci/gallery-shoot-config" as const
 
@@ -65,7 +66,9 @@ export interface DiscoveredScreen {
     readonly dir: string
     readonly route?: string
     readonly app?: string
-    /** Whether its screen.yaml records the place of every region (`schema: 2`): only then is a breach of contexts/ui/structure/fold/ a problem, else it is a note. */
+    /** Its screen.yaml is of another schema number than 2: nothing else of it is read, and it is not shot. */
+    readonly outdated?: boolean
+    /** Whether it has a screen.yaml, which records the place of every region: only then is a breach of contexts/ui/structure/fold/ a problem, else it is a note. */
     readonly placed?: boolean
     /** Why the page is a working surface, or a form (contexts/media/screen-record/places.yaml's two exemptions, screen.yaml). */
     readonly workspace?: string
@@ -310,10 +313,11 @@ const readYamlScalar = (text: string, key: string): string | undefined => {
 }
 
 /** Extracts `route` and optional `app` from a screen folder's `screen.yaml` or `explain.md` front matter. */
-export function screenMetaOf(dir: string): { readonly found: boolean } & Pick<DiscoveredScreen, "route" | "app" | "placed" | "workspace" | "form"> {
+export function screenMetaOf(dir: string): { readonly found: boolean } & Pick<DiscoveredScreen, "route" | "app" | "outdated" | "placed" | "workspace" | "form"> {
     const yamlPath = join(dir, "screen.yaml")
     if (existsSync(yamlPath)) {
         const text = readFileSync(yamlPath, "utf8")
+        if (readYamlScalar(text, "schema") !== String(SCREEN_SCHEMA)) return { found: true, outdated: true }
         const route = readYamlScalar(text, "route")
         const app = readYamlScalar(text, "app")
         if (route !== undefined) {
@@ -323,7 +327,7 @@ export function screenMetaOf(dir: string): { readonly found: boolean } & Pick<Di
                 found: true,
                 route,
                 ...(app !== undefined ? { app } : {}),
-                ...(readYamlScalar(text, "schema") === "2" ? { placed: true } : {}),
+                placed: true,
                 ...(workspace !== undefined ? { workspace } : {}),
                 ...(form !== undefined ? { form } : {}),
             }

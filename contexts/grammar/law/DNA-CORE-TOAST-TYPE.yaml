@@ -1,0 +1,9 @@
+ask: "How is the title of a toast set in Core?"
+answer: "In Core a toast's title is UI text in the medium weight."
+data:
+  role: alert
+  measure:
+    kind: style
+    select: '[data-component="Toast"] .starci-core-toast-title'
+    checks: [ { metric: font-size, op: "=", value: { token: --grammar-text-md } }, { metric: font-weight, op: "=", value: 500 } ]
+  owner: grammar/role/alert

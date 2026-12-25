@@ -117,8 +117,14 @@ export const steadyMachine = (rules: Partial<HeavyRules> = {}, over: Partial<Mac
     return machine
 }
 
+/** What a sampler says of one child: its peak, undefined when nothing read it, and how often it was read. */
+export interface Reading {
+    readonly peak: number | undefined
+    readonly samples: number
+}
+
 /** A sampler that has read each child as it says, one reading after another and the last for all that follow: what a loaded host would measure is no question of the spec. */
-export const readAs = (...readings: readonly { readonly peak: number; readonly samples: number }[]): DoorHost["probe"] => {
+export const readAs = (...readings: readonly Reading[]): DoorHost["probe"] => {
     let at = 0
     return () => ({ start: () => undefined, now: () => undefined, work: () => 0, look: () => Promise.resolve(true), finish: () => ({ processes: 1, ...(readings[Math.min(at++, readings.length - 1)] ?? { peak: undefined, samples: 0 }) }) })
 }

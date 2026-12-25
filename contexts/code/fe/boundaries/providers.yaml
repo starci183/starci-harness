@@ -2,7 +2,7 @@ ask: Where do the client providers live?
 answer: >-
   `app/[locale]/providers.tsx` nests them once, and the locale layout renders it around its children: next-intl client,
   redux, the vendor i18n, theme, the grammar root (given the router's `navigate` and `useHref`, `code/fe/i18n/navigation`), the SWR
-  configuration keyed by the viewer, the toast region and the app-wide side effects (`features/layouts/SideEffectsLayout`).
+  configuration keyed by the viewer, the Grammar's `Toaster` and the app-wide side effects (`features/layouts/SideEffectsLayout`).
 rows:
   - { when: the SWR configuration, then: "`viewerCacheKey` and `viewerSwrConfig` of `@starci/next-data`" }
 data: |
@@ -10,8 +10,9 @@ data: |
       <ReduxProvider>
           <GrammarProviders>
               <SWRConfig key={viewerCacheKey(viewerId)} value={viewerSwrConfig(READ_DEFAULTS)}>
-                  {props.children}<ToastProvider /><SideEffectsLayout />
+                  {props.children}<SideEffectsLayout />
               </SWRConfig>
+              <AppToaster />
           </GrammarProviders>
       </ReduxProvider>
   </NextIntlClientProvider>

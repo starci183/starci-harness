@@ -1,4 +1,4 @@
-ask: How does a demo, a film or a design board show a dialog?
+ask: How does a demo or a design board show a dialog?
 answer: With `presentation="inline"`, in a box the app places; never a panel rebuilt from classes of the Grammar.
 held: [review]
 see: [grammar/rule/act/dialog.inline]

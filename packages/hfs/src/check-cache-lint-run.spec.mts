@@ -237,12 +237,11 @@ test('a side whose child does not complete is a tool error of that side, and the
   assert.deepEqual([...out.session.replaced.keys()], ['lint/fe'], 'the failed side records nothing, the judged one does');
 });
 
-test('a hold of the host still ends the lint run: no scope would be admitted', async (context) => {
+test('a refusal of the host's queue still ends the lint run: no scope would be admitted', async (context) => {
   const app = fixture(context);
   withPackages(app);
-  for (const code of ['HOST_HELD', 'HEAVY_DEFERRED']) {
-    await assert.rejects(lint(app, undefined, {}, [], 'diff', failingBe(Object.assign(new Error('held'), { code, exitCode: 75 }))), { code });
-  }
+  const code = 'HEAVY_DEFERRED';
+  await assert.rejects(lint(app, undefined, {}, [], 'diff', failingBe(Object.assign(new Error('deferred'), { code }))), { code });
 });
 
 test('--side packages lints the root packages alone, and a packages child that does not complete is their own tool error', async (context) => {

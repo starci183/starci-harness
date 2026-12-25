@@ -4,7 +4,7 @@
 // run, a build step, the boot proof) is a CLI command it asks for, all it needs at once. How many children run together, and what a waiting row of another check may take first,
 // is the one pool's of the host to decide; the priority only orders the children of this run. The records each step writes stay its family's own folders (one writer each); the
 // fingerprint is taken once before the steps, the flush once after, and what the steps found is folded in the order of this list, whatever order they ended in.
-import { HEAVY_MEASURED, isMeasured, judgedRun, type HeavyNodeRun, type HeavyRunFacts } from '../runtime/scripts/api/node/run-node.mjs';
+import { HEAVY_MEASURED, isDeferred, isMeasured, judgedRun, type HeavyNodeRun, type HeavyRunFacts } from '../runtime/scripts/api/node/run-node.mjs';
 import type { JudgeStep, More, Orchestrate } from '../runtime/scripts/api/node/plan.mjs';
 import { commandRunOf, nodeRunOf, type CommandRun } from './steps.mjs';
 
@@ -212,12 +212,9 @@ export function checkPlan(input: PlanInput): { readonly steps: readonly JudgeSte
   return { steps, ended };
 }
 
-/** The refusals of a host that held a step's child: they end the run before any other failure. */
-const HELD = new Set(['HOST_HELD', 'HEAVY_DEFERRED']);
-
 /**
  * Hands the plan to the orchestrator and gives how each step ran, in graph order. When a step reached no verdict the run has none: once every other step has ended it throws the
- * error of the first of them by priority, a hold of the host before any other, a child that was only measured after every other.
+ * error of the first of them by priority, a refusal of the queue before any other, a child that was only measured after every other.
  */
 export async function runPlan(orchestrate: Orchestrate, input: PlanInput): Promise<StepRun[]> {
   const { steps, ended } = checkPlan(input);
@@ -228,7 +225,7 @@ export async function runPlan(orchestrate: Orchestrate, input: PlanInput): Promi
   const runs = CHECK_GRAPH.flatMap((spec) => ended.get(spec.id) ?? []);
   const priority = new Map(CHECK_GRAPH.map((spec) => [spec.id, spec.priority]));
   const failed = runs.filter((run) => run.status === 'failed').sort((a, b) => (priority.get(b.id) ?? 0) - (priority.get(a.id) ?? 0));
-  const ending = failed.find((run) => HELD.has(String((run.error as { code?: unknown } | undefined)?.code))) ?? failed.find((run) => !isMeasured(run.error)) ?? failed[0];
+  const ending = failed.find((run) => isDeferred(run.error)) ?? failed.find((run) => !isMeasured(run.error)) ?? failed[0];
   if (ending !== undefined) throw ending.error;
   return runs;
 }

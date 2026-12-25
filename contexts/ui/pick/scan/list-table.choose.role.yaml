@@ -51,10 +51,16 @@ rows:
     not: { CheckboxGroup: "it takes an answer, this only tells" }
     story: navigation-data-checklist--included-excluded-and-narrow
     check: lint `starci-grammar/no-hand-built-lookalike`
+  - row: pick-address
+    when: a press opens one item at an address of its own, and the list beside it marks the one that is open
+    use: Section
+    how: "`kind=\"list\"`, every item with its `href`, the open one `isCurrent`"
+    not: { ListBox: "with addresses it selects nothing, so it cannot mark the open one" }
+    story: surfaces-list-row-navigation--current-row
   - row: pick
     when: a press picks one item and its content opens beside the list, or picking it is all a panel is for
     use: ListBox
-    how: "`selectionIndicator=\"none\"`: the fill marks the open one; items with an address take `href`"
+    how: "`selectionIndicator=\"none\"`: the fill marks the open one"
     not: { Select: "it keeps a value of a form and hides the list", Tabs: "a strip holds a few views, not a list of things" }
     story: navigation-data--list-box-no-indicator
   - row: catalog

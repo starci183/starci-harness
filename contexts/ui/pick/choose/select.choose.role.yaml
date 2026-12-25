@@ -7,6 +7,9 @@ rows:
     not: { Select: "it would go on showing the last command as if it were a setting" }
     see: menu.choose.placement
     story: overlays--dropdown-menu
+  - row: bar-language
+    when: the language, in the bar of an app, a site or an entry page
+    see: menu.choose.placement:account
   - row: view
     when: the choice opens another view, narrows a list, or shows one thing another way (a period, a unit, a format), by a few short names all in view
     use: Tabs
@@ -51,10 +54,10 @@ rows:
     not: { Select: "amounts are weighed side by side, not one at a time" }
     story: forms-radiogroup-shapes--amounts
   - row: radio
-    when: one value, and each option needs a sentence before anybody can choose
+    when: one value, and each option needs a sentence before anybody can choose; also plans with one button for them all
     use: RadioGroup
     how: "`description` on each; `disabledReason` where one is closed; `reveal` for a field one option brings; a product's `logo`"
-    not: { Select: "the sentences are hidden until after the press", SurfaceCard: "options in boxes of their own no longer read as one question" }
+    not: { Select: "the sentences are hidden until after the press", SurfaceCard: "options in boxes of their own no longer read as one question; plans with a button each are `card.choose.role:plan`" }
     story: forms-radiogroup-shapes--sentences
     check: lint `starci-grammar/card-is-object`
   - row: words

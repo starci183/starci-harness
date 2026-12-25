@@ -1,6 +1,12 @@
 ask: Something happened or is wrong. Who tells the reader?
-look: [whether the reader just did it, whether it is about a field, whether the thing it concerns was read, whether the act can be undone]
+look: ["whether the reader just did it, and it was refused", whether it is about a field, whether the thing it concerns was read, whether the act can be undone]
 rows:
+  - row: barred
+    when: "the refusal ends the task: nothing the reader types here can change it (too young, closed, already used)"
+    use: EmptyNotice
+    how: "in the place of the whole form: the reason, and the one way on as its action"
+    not: { Alert: "it stands over a form that can no longer be sent", Input: "its error asks for a correction, and none helps" }
+    story: media-empty-state--page-state
   - row: field
     when: what the reader typed in one field is not accepted
     use: Input
@@ -10,8 +16,17 @@ rows:
   - row: not-read
     when: something could not be loaded (a page, a region, a value) and nothing older is on screen
     see: empty-state.choose.cause
+  - row: verdict
+    when: "it is what the page is opened to learn, good or bad, and it stays true (genuine or revoked, paid or not)"
+    use: Alert
+    how: "first under the page's head: `tone` `affirmative` or `negative`, the answer in `title`; what it rests on stands below as facts"
+    not: { Badge: "a side word, and here it is the whole answer", Toast: "it goes away, the answer stands" }
+    story: overlays--alert
+  - row: asks
+    when: the page waits for the reader's yes or for an answer
+    see: action-group.choose.kind
   - row: wrong
-    when: content was read and says a thing is broken, unpaid, blocked or stale, with a cost or a way out
+    when: content was read and says a thing is broken, unpaid, blocked or stale, with a cost or a way out; never the answer to a save or a send
     use: Alert
     how: "one, at the top of what it concerns: `tone` `negative` or `cautionary`, the way out as `action`; two with one cause are one"
     not: { Toast: "the trouble lasts, a toast does not", EmptyNotice: "it says nothing is here, and the content is" }
@@ -27,10 +42,10 @@ rows:
     story: leaves--badge
     see: chip.choose.repeat:progress
   - row: toast
-    when: the reader's own act just ended and no field and no part of the page says how, or it can be undone and the toast holds the way back
+    when: "the reader's act ended and nothing on the page shows it, it can be undone, or a save or send was refused about no one field, in a form too"
     use: Toast
-    how: "one line with the result, at most one action; an error or one with an action stays until closed; app writes go through `modules/toast`"
-    not: { Alert: "it stays after the news is old", AlertDialog: "it stops the reader, and nothing is left to decide" }
+    how: "one line with the result, at most one action; a refusal is told here with the form or dialog still open; an error or one with an action stays until closed; app writes go through `modules/toast`"
+    not: { Alert: "it stays after the news is old, also inside the form that was refused", AlertDialog: "it stops the reader, and nothing is left to decide" }
     story: overlays--toast-success
     see: dialog-drawer.choose.role
     check: R286; the type takes one `action`

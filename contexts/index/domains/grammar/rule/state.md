@@ -10,4 +10,5 @@
 - How does a region that failed read in place? `contexts/grammar/rule/state/region.failed.yaml`
 - What does a narrated StepSequence light? `contexts/grammar/rule/state/step-sequence.current.yaml`
 - How do the steps of a StepSequence relate? `contexts/grammar/rule/state/step-sequence.relation.yaml`
+- How does the keyboard reach a toast? `contexts/grammar/rule/state/toast.keyboard.yaml`
 - Which toast waits for the reader? `contexts/grammar/rule/state/toast.stays.yaml`

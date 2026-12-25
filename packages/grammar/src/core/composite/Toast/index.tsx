@@ -1,12 +1,15 @@
 "use client"
 
 import { Alert as HeroAlert, Spinner as HeroSpinner } from "@heroui/react"
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
+import { useToastRegion } from "react-aria/useToast"
+import { createPortal } from "react-dom"
 import type { PresentationState } from "../../../common/state.js"
 import { GroundScope } from "../../groundContext.js"
 import { Button } from "../../leaf/Button/index.js"
-import { HeroCheckCircle, HeroExclamationTriangle, HeroInformationCircle, HeroXCircle, type HeroGlyph } from "../../leaf/Icon/heroicons.js"
+import { STATUS_GLYPH } from "../../leaf/Icon/statusGlyph.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
+import { useOverlayContainer } from "../../overlayScope.js"
 import type { NoChildren } from "../../tier.js"
 import { toastTimeoutFor } from "./timeout.js"
 
@@ -18,7 +21,7 @@ export type ToastAction = {
 export type ToastOptions = {
     /** One line that says the result ("Đã lưu", "Nhà cung cấp từ chối thao tác này."). */
     readonly title: string
-    /** At most one line under the title: the reason or the next step. Drawn on one line, cut with an ellipsis. */
+    /** Under the title: the reason or the next step, one short sentence. At most two lines, then an ellipsis. */
     readonly description?: string
     /** A quiet fact joined to the description after a middle dot (a duration, a time). */
     readonly meta?: string
@@ -27,7 +30,7 @@ export type ToastOptions = {
      * `neutral` and `unavailable` an info toast; `pending` draws a spinner. `negative` is announced assertively; everything else politely.
      */
     readonly tone?: PresentationState
-    /** At most one action, the bordered button. */
+    /** At most one action, a button under the words. */
     readonly action?: ToastAction
     /**
      * Milliseconds before auto-dismiss; `0` keeps the toast until dismissed. Default: 5000, except an error (`negative`), a `pending` toast
@@ -125,22 +128,9 @@ const groundOf = (tone: PresentationState): "soft" | "surface" => (
     tone === "negative" || tone === "affirmative" || tone === "cautionary" ? "soft" : "surface"
 )
 
-/**
- * THE TOAST MARK: the tone's Heroicons 24 outline glyph at its native size and stroke, bare (no dot, no tile, no plate). A result's mark is its
- * tone's soft foreground, an info toast's the muted colour. Negative is `x-circle`, affirmative `check-circle`, cautionary
- * `exclamation-triangle`, and informative, neutral and unavailable `information-circle`; pending draws the spinner.
- */
-const TOAST_GLYPH: Readonly<Record<Exclude<PresentationState, "pending">, HeroGlyph>> = {
-    negative: HeroXCircle,
-    affirmative: HeroCheckCircle,
-    cautionary: HeroExclamationTriangle,
-    informative: HeroInformationCircle,
-    neutral: HeroInformationCircle,
-    unavailable: HeroInformationCircle,
-}
-
+/** THE TOAST MARK: the tone's `STATUS_GLYPH`, as an `Alert` draws it, bare (no dot, no tile, no plate). */
 const ToastGlyph = ({ tone }: { readonly tone: Exclude<PresentationState, "pending"> }) => {
-    const Glyph = TOAST_GLYPH[tone]
+    const Glyph = STATUS_GLYPH[tone]
     return (
         <span className="starci-core-toast-indicator" aria-hidden="true">
             <Glyph aria-hidden="true" width={24} height={24} className="starci-core-toast-glyph" data-grammar-toast-glyph={tone} />
@@ -157,17 +147,21 @@ export type ToastProps = NoChildren & {
     readonly isPaused?: boolean
 }
 
-/**
- * COMPOSITE - `Toast`: one transient notification, rendered by `Toaster`.
- *
- * Four kinds by tone: an error, a success and a warning stand on the tone's soft pair with a film of its ink as the border; an info toast is the
- * white surface with the muted mark. Anatomy: the bare 24px status glyph, a one-line title, at most one description line, at most one
- * bordered action, the close button. Escape dismisses a focused toast. The timer counts only while not paused, and restarts when the toast is
- * updated. Tone is echoed on `data-grammar-tone`, the ground on `data-grammar-toast-ground`.
- */
+/** The words under the title: the description and the quiet fact, joined. */
 const detailOf = (toast: Pick<ToastOptions, "description" | "meta">): string =>
     [toast.description, toast.meta].filter((part): part is string => part !== undefined && part !== "").join(" · ")
 
+/**
+ * COMPOSITE - `Toast`: one transient notification, rendered by `Toaster`.
+ *
+ * Four kinds by tone: an error, a success and a warning, and an info toast. Anatomy: the status mark, the title with at most two lines of
+ * description under it, the close button, a bare X, at the end; the mark and the X stand level with the first line of the title. At most one action,
+ * under the words, at their start. Escape dismisses a focused toast. The timer counts only while not paused, and restarts when the toast is
+ * updated. Tone is echoed on `data-grammar-tone`, the ground on `data-grammar-toast-ground`.
+ *
+ * It is a non-modal `alertdialog` that can take the focus, as React Aria's `useToast` makes it: `useToastRegion` finds the toasts by that role to move
+ * the focus on when one goes.
+ */
 export const Toast = ({ toast, dismissLabel, onDismiss, isPaused = false }: ToastProps) => {
     const tone = toast.tone ?? "neutral"
     const timeout = toastTimeoutFor(toast)
@@ -197,9 +191,16 @@ export const Toast = ({ toast, dismissLabel, onDismiss, isPaused = false }: Toas
     }
 
     const detail = detailOf(toast)
+    const titleId = useId()
+    const detailId = useId()
 
     return (
         <div
+            role="alertdialog"
+            aria-modal="false"
+            aria-labelledby={titleId}
+            {...(detail === "" ? {} : { "aria-describedby": detailId })}
+            tabIndex={0}
             data-tier="composite"
             data-component="Toast"
             data-grammar-tone={tone}
@@ -215,12 +216,12 @@ export const Toast = ({ toast, dismissLabel, onDismiss, isPaused = false }: Toas
                 </span>
             ) : <ToastGlyph tone={tone} />}
             <div className="starci-core-toast-copy">
-                <p className="starci-core-toast-title">{toast.title}</p>
-                {detail === "" ? null : <p className="starci-core-toast-description">{detail}</p>}
+                <p id={titleId} className="starci-core-toast-title">{toast.title}</p>
+                {detail === "" ? null : <p id={detailId} className="starci-core-toast-description">{detail}</p>}
             </div>
-            {toast.action === undefined ? null : (
-                <span className="starci-core-toast-action" data-grammar-toast-action="true">
-                    <GroundScope value={{ kind: "toast" }}>
+            <GroundScope value={{ kind: "toast" }}>
+                {toast.action === undefined ? null : (
+                    <span className="starci-core-toast-action" data-grammar-toast-action="true">
                         <Button
                             variant="border"
                             onPress={() => {
@@ -230,10 +231,10 @@ export const Toast = ({ toast, dismissLabel, onDismiss, isPaused = false }: Toas
                         >
                             {toast.action.label}
                         </Button>
-                    </GroundScope>
-                </span>
-            )}
-            <IconButton variant="border" label={dismissLabel} onPress={onDismiss} />
+                    </span>
+                )}
+                <IconButton variant="link" label={dismissLabel} onPress={onDismiss} />
+            </GroundScope>
         </div>
     )
 }
@@ -275,6 +276,58 @@ const usePageHidden = () => {
 
 const defaultMoreLabel = (count: number) => `+${count}`
 
+type ToastStackProps = {
+    readonly label: string
+    readonly dismissLabel: string
+    readonly moreLabel: (count: number) => string
+    readonly queue: ToastQueue
+    readonly placement: ToasterPlacement
+    readonly visible: readonly ToastRecord[]
+    readonly collapsed: number
+}
+
+/**
+ * The toasts on the screen, mounted only while there are any. React Aria's `useToastRegion` gives the region its keyboard and its layer: F6 moves into
+ * it, the focus moves on when a toast goes and back to where it was when the last one does, an open modal neither hides it nor closes when it is pressed.
+ */
+const ToastStack = ({ label, dismissLabel, moreLabel, queue, placement, visible, collapsed }: ToastStackProps) => {
+    const ref = useRef<HTMLDivElement>(null)
+    const [isHeld, setHeld] = useState(false)
+    const pageHidden = usePageHidden()
+    const isPaused = isHeld || pageHidden
+    const state = useMemo(() => ({
+        visibleToasts: visible.map((toast) => ({ key: toast.id, content: toast })),
+        add: queue.add,
+        close: queue.dismiss,
+        pauseAll: () => setHeld(true),
+        resumeAll: () => setHeld(false),
+    }), [visible, queue])
+    const { regionProps } = useToastRegion({ "aria-label": label }, state, ref)
+
+    return (
+        <div
+            {...regionProps}
+            ref={ref}
+            data-tier="composite"
+            data-component="Toaster"
+            data-placement={placement}
+            data-paused={isPaused ? "true" : "false"}
+            className="starci-core-toaster"
+        >
+            <ol className="starci-core-toaster-list">
+                {visible.map((toast) => (
+                    <li key={toast.id} className="starci-core-toaster-item">
+                        <Toast toast={toast} dismissLabel={dismissLabel} isPaused={isPaused} onDismiss={() => queue.dismiss(toast.id)} />
+                    </li>
+                ))}
+                {collapsed > 0 ? (
+                    <li className="starci-core-toaster-item starci-core-toaster-more" data-grammar-toaster-more={collapsed}>{moreLabel(collapsed)}</li>
+                ) : null}
+            </ol>
+        </div>
+    )
+}
+
 /** The drawing region of `Toaster`: attaches to the queue and draws only while it is the queue's region. */
 export const ToastRegionView = ({
     label,
@@ -286,17 +339,13 @@ export const ToastRegionView = ({
     rank,
 }: ToasterProps & RegionRank) => {
     const id = useId()
+    const { anchor, container } = useOverlayContainer("Toaster")
     const toasts = useSyncExternalStore(queue.subscribe, queue.getSnapshot, queue.getSnapshot)
     const isDrawing = useSyncExternalStore(queue.subscribe, () => queue.getRegion() === id, () => false)
-    const [isHovered, setIsHovered] = useState(false)
-    const [hasFocus, setHasFocus] = useState(false)
-    const pageHidden = usePageHidden()
     const [polite, setPolite] = useState("")
     const [assertive, setAssertive] = useState("")
     const announced = useRef(new Map<string, number>())
-    const visible = toasts.slice(0, Math.max(1, maxVisible))
-    const collapsed = toasts.length - visible.length
-    const isPaused = isHovered || hasFocus || pageHidden
+    const visible = useMemo(() => toasts.slice(0, Math.max(1, maxVisible)), [toasts, maxVisible])
 
     useEffect(() => queue.attach({ id, rank }), [queue, id, rank])
 
@@ -312,47 +361,33 @@ export const ToastRegionView = ({
         for (const seenId of seen.keys()) if (!toasts.some((toast) => toast.id === seenId)) seen.delete(seenId)
     })
 
-    if (!isDrawing) return null
-
     return (
-        <section
-            data-tier="composite"
-            data-component="Toaster"
-            data-placement={placement}
-            data-paused={isPaused ? "true" : "false"}
-            aria-label={label}
-            className="starci-core-toaster"
-            onPointerEnter={() => setIsHovered(true)}
-            onPointerLeave={() => setIsHovered(false)}
-            onFocus={() => setHasFocus(true)}
-            onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHasFocus(false)
-            }}
-        >
-            <span role="status" aria-live="polite" aria-atomic="true" className="starci-core-visually-hidden" data-grammar-toaster-live="polite">{polite}</span>
-            <HeroAlert role="alert" aria-live="assertive" aria-atomic="true" className="starci-core-visually-hidden" data-grammar-toaster-live="assertive">{assertive}</HeroAlert>
-            <ol className="starci-core-toaster-list">
-                {visible.map((toast) => (
-                    <li key={toast.id} className="starci-core-toaster-item">
-                        <Toast toast={toast} dismissLabel={dismissLabel} isPaused={isPaused} onDismiss={() => queue.dismiss(toast.id)} />
-                    </li>
-                ))}
-                {collapsed > 0 ? (
-                    <li className="starci-core-toaster-item starci-core-toaster-more" data-grammar-toaster-more={collapsed}>{moreLabel(collapsed)}</li>
-                ) : null}
-            </ol>
-        </section>
+        <>
+            {anchor}
+            {isDrawing && container !== null ? createPortal(
+                <>
+                    <span role="status" aria-live="polite" aria-atomic="true" className="starci-core-visually-hidden" data-live-announcer="true" data-grammar-toaster-live="polite">{polite}</span>
+                    <HeroAlert role="alert" aria-live="assertive" aria-atomic="true" className="starci-core-visually-hidden" data-live-announcer="true" data-grammar-toaster-live="assertive">{assertive}</HeroAlert>
+                    {visible.length === 0 ? null : (
+                        <ToastStack label={label} dismissLabel={dismissLabel} moreLabel={moreLabel} queue={queue} placement={placement} visible={visible} collapsed={toasts.length - visible.length} />
+                    )}
+                </>,
+                container,
+            ) : null}
+        </>
     )
 }
 
 /**
  * COMPOSITE - `Toaster`: the fixed notification region that renders a toast queue.
  *
- * Mount it inside the app's `GrammarRoot`: it is rendered in place (no portal), so it is always inside the family scope that mounted it. A
+ * Mount it once inside the app's `GrammarRoot`; wherever that is, it renders into that root, as every overlay does. A
  * queue is drawn by ONE region: when several `Toaster`s attach to the same queue, the first `Toaster` draws and the rest
  * render nothing, so a toast never appears twice. At most `maxVisible` toasts are drawn, newest nearest the screen edge (at the bottom for a
- * bottom placement); the rest collapse into one `moreLabel` row. Bottom end on a desktop, the full-width bottom band on a phone.
- * Announcements go through two persistent, visually hidden live regions (polite `role="status"`, assertive `role="alert"`); the visible toasts
- * are a labelled region of ordinary, keyboard-reachable content.
+ * bottom placement); the rest collapse into one `moreLabel` row. Bottom end on a desktop, the full-width bottom band on a phone; out of the way of the
+ * commands of an open overlay.
+ * Announcements go through two persistent, visually hidden live regions (polite `role="status"`, assertive `role="alert"`). They and the toasts are React
+ * Aria's top layer: with a `Dialog`, an `AlertDialog` or a `Drawer` open they are announced and pressed as ever, and no press on them closes it. F6 moves
+ * into the toasts from anywhere, an open dialog included; Tab goes through them, Escape dismisses the one in focus.
  */
 export const Toaster = (props: ToasterProps) => <ToastRegionView {...props} rank={1} />

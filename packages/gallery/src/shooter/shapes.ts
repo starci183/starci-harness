@@ -2,9 +2,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse as parseYaml } from "yaml"
-import { SHAPE_FILE, SHAPE_KINDS, SHAPES_DIR, readShapes, shapeShot } from "../shape.ts"
+import { SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, SHAPES_DIR, readShapes, shapeShot } from "../shape.ts"
 import type { ShapeDoc, ShapeKind } from "../shape.ts"
-import { dataOf, entryOf, expandFixtures, parseScreenEntry, screenMetaOf } from "./entries.ts"
+import { dataOf } from "./entries.ts"
 import type { DiscoveredScreen, ScreenStateEntry } from "./entries.ts"
 
 /** The room left round a block or an overlay, in pixels. */
@@ -49,22 +49,12 @@ export function discoverShapes(repoRoot: string): { readonly docs: readonly Shap
                 value = undefined
             }
             const doc = readShapes(`${kind}s`, name, value)
-            if (doc === null) problems.push(`${SHAPES_DIR}/${kind}s/${name}/${SHAPE_FILE}: not a record of shapes`)
+            const isOther = typeof value === "object" && value !== null && !Array.isArray(value) && (value as Record<string, unknown>).schema !== SHAPE_SCHEMA
+            if (doc === null) problems.push(`${SHAPES_DIR}/${kind}s/${name}/${SHAPE_FILE}: ${isOther ? `needs schema: ${String(SHAPE_SCHEMA)}` : "not a record of shapes"}`)
             else docs.push(doc)
         }
     }
     return { docs, problems }
-}
-
-/** Lays a shape's own state over the state of the screen it is seen on: mocks, patches and params by key, the rest whole. */
-export function overlayState(base: ScreenStateEntry, own: ScreenStateEntry): ScreenStateEntry {
-    return {
-        ...base,
-        ...own,
-        ...(base.mock === undefined && own.mock === undefined ? {} : { mock: { ...base.mock, ...own.mock } }),
-        ...(base.patch === undefined && own.patch === undefined ? {} : { patch: { ...base.patch, ...own.patch } }),
-        ...(base.params === undefined && own.params === undefined ? {} : { params: { ...base.params, ...own.params } }),
-    }
 }
 
 /** The pictures the filters ask for: `<kind>s/<Name>`, a kind's folder, or `<kind>s/<Name>/<shape>`; no filter is every one. `skeletons` asks for the skeletons in place of the shapes: a check, never a picture of the gallery. */
@@ -74,16 +64,12 @@ export function shapeJobs(repoRoot: string, docs: readonly ShapeDoc[], filters: 
         for (const shape of doc.shapes) {
             const id = `${doc.id}/${shape.id}`
             if (filters.length > 0 && !filters.some((filter) => id === filter || id.startsWith(`${filter}/`))) continue
-            const seen = shape.screen ?? doc.screen
-            const meta: ReturnType<typeof screenMetaOf> = seen === null ? { found: false } : screenMetaOf(join(repoRoot, "gallery", "pages", ...seen.split("/")))
             const sample = shape.data === undefined ? doc.data : shape.data
             const at = shape.at ?? doc.at
-            const base = seen !== null ? entryOf(repoRoot, seen) : sample === null ? {} : dataOf(repoRoot, sample)
             // the address of the record leads; the one of a sample stands in when the record gives the thing's own
-            const address = shape.at === null ? {} : { path: shape.at }
-            const entry = overlayState(base, { ...parseScreenEntry(expandFixtures(repoRoot, shape.state)), ...address })
+            const entry: ScreenStateEntry = { ...(sample === null ? {} : dataOf(repoRoot, sample)), ...(shape.at === null ? {} : { path: shape.at }) }
             const dir = join(repoRoot, "gallery", SHAPES_DIR, ...doc.id.split("/"))
-            const screen: DiscoveredScreen = { id, area: doc.id, screen: shape.id, dir, ...(meta.route === undefined ? (at === null ? {} : { route: at }) : { route: meta.route }), ...(meta.app === undefined ? (doc.app === null ? {} : { app: doc.app }) : { app: meta.app }) }
+            const screen: DiscoveredScreen = { id, area: doc.id, screen: shape.id, dir, ...(at === null ? {} : { route: at }), ...(doc.app === null ? {} : { app: doc.app }) }
             const cut: Cut = { kind: doc.kind, component: doc.component, select: shape.select ?? doc.select }
             const own = { screen, cut, widths: shape.widths }
             if (!skeletons) {

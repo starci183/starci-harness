@@ -155,6 +155,16 @@ export const FirstTabAtTheStart: Story = {
   },
 };
 
+/** A right-to-left strip opens on its first tab at the very start too: no "previous" control stands with nothing before it. */
+export const FirstTabAtTheStartRtl: Story = {
+  render: () => <div dir="rtl" style={{ inlineSize: 320 }}><Strip variant="primary" /></div>,
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector("[role='tab']")).toHaveAttribute('aria-selected', 'true'));
+    await frames(10);
+    await expect(canvasElement.querySelector('.tabs__list-container__scroller')?.scrollLeft).toBe(0);
+  },
+};
+
 const pair: ReadonlyArray<G.TabItem> = [
   { id: 'lessons', label: 'Bài học' },
   { id: 'map', label: 'Bản đồ' },

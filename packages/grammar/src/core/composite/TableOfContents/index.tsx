@@ -49,13 +49,13 @@ export type TableOfContentsProps = NoChildren & TableOfContentsEntries & {
     readonly kind?: "rail" | "bar"
     /** One quiet line under the list (a count such as "Self-check: 1/6 right"). */
     readonly note?: string
-    /** The bar's line over the section in view, given its place and the count ("Chapter 2/9"). Default "2/9". */
+    /** The place in the bar's line over the section in view, after the title, given the place and the count ("Chapter 2/9"). Default "2/9". */
     readonly position?: (index: number, total: number) => string
     /** Optional footer slot under the outline (such as an article share row). */
     readonly footer?: ReactNode
 }
 
-/** The bar's default line over the section in view. */
+/** The default place in the bar's line over the section in view. */
 const POSITION = (index: number, total: number): string => `${String(index)}/${String(total)}`
 
 /** The section reached last: the last whose top has passed the line `offset` px under the top of the viewport, else the first. */
@@ -172,7 +172,8 @@ const TableOfContentsInner = ({ title, items, groups, offset = 0, activeId, onAc
     const current = flatItems[index]
     // A lead that is only the section's own place ("1") is already said by the position ("1/14").
     const ownMeta = current?.meta === undefined || current.meta.trim().replace(/\.$/, "") === String(index + 1) ? "" : current.meta
-    const lead = [position(index + 1, flatItems.length), ownMeta].filter((part) => part !== "").join(" · ")
+    // The outline's own title leads: "2/9" alone reads as the second page of nine.
+    const lead = [title, position(index + 1, flatItems.length), ownMeta].filter((part) => part !== "").join(" · ")
     const barButton = (
         <button type="button" className="starci-core-toc-bar" aria-expanded={isOpen} aria-controls={listId} onClick={() => setOpen((open) => !open)}>
             <span className="starci-core-toc-bar-words">

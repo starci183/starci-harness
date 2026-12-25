@@ -13,11 +13,16 @@ rows:
     not: { DropdownMenu: "a place behind a press is not found" }
     see: [sidebar.choose.places, bottom-nav.choose.compact]
   - row: account
-    when: the signed-in person's own entries (profile, theme, sign out) or the languages, in the app bar
+    when: the signed-in person's own entries (profile, theme, sign out) in the app bar, or the languages in the bar of an app, a site or an entry page
     use: DropdownMenu
     how: "opened by the avatar or an icon button; an on or off setting is a `kind: \"switch\"` entry"
     not: { Popover: "a list of commands needs the menu's keys", Drawer: "a few entries need no sheet" }
     story: overlays--dropdown-menu-switch
+  - row: on-off
+    when: the command also says whether it holds for this thing now (saved, followed, added)
+    use: Button
+    how: "visible; with `aria-pressed` its words stay the same on and off, or without it they name the next act (\"Thêm\", \"Bỏ\"), never both"
+    not: { DropdownMenu: "the state would be hidden with the command" }
   - row: visible
     when: the command of a row, a card or a page that is pressed most
     use: Button

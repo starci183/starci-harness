@@ -1,0 +1,18 @@
+schema: 2
+kind: overlay
+title: Guide
+area: home
+source: fe/apps/web/src/features/overlays/AppGuideOverlay
+at: /
+purpose: A reader opens this from the front door to read in a few lines what the product does.
+parts:
+  guide:
+    title: The guide in a dialog
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
+shapes:
+  open:
+    title: Open
+    has: [guide]
+considered: []
+review: null

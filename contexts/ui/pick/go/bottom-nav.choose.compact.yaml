@@ -1,23 +1,30 @@
 ask: How does the reader reach the app's places on a phone?
-look: [which places a person opens every day, do they all fit under the thumb]
+look: [is the app itself one people open day by day on a phone, how many places it has]
 rows:
+  - row: drawer
+    when: "the app is not opened day by day on a phone, whatever the number of its places: a back office worked at a desk, a service used now and then"
+    use: WorkspaceShell
+    how: "`navigationDrawer` holding `Sidebar presentation=\"drawer\"`; no bar at the foot"
+    not: { BottomNav: "places nobody opens daily take the thumb's room on every page" }
+    story: compositions-app-shell--mobile-drawer
+  - row: pair
+    when: one or two places in all
+    use: Tabs
+    how: "two are link tabs in the page's head; one place needs no navigation"
+    not: { BottomNav: "a bar of one or two is no navigation" }
+    see: tabs.choose.role:panels
+    story: compositions-renderers--page-band-link-tabs
   - row: few
-    when: every place is opened daily and all fit side by side under the thumb
+    when: three to five places in all, also when some of them are opened less often
     use: BottomNav
     how: "the `compactNavigation` of `WorkspaceShell`; it takes 3 to 5 places and shows on a phone only"
     not: { Tabs: "a tab bar switches the views of one page, not the places of an app" }
     story: compositions-bottom-nav-0-46-0--phone
     check: a development error outside 3 to 5 places
   - row: more
-    when: some places are opened daily, and there are more than the bar can hold
+    when: six places or more
     use: BottomNav
-    how: "the daily ones in `items`, the rest in `more`, which opens a sheet; the \"more\" place counts as one of the 5"
+    how: "up to four in `items`, those the app is opened for; the rest in `more`, which opens a sheet; the \"more\" place counts as one of the 5"
     not: { DropdownMenu: "a popover at the foot of a phone covers what it lists" }
     story: compositions-bottom-nav-0-46-0--more-sheet
     check: a development error outside 3 to 5 places
-  - row: drawer
-    when: no place is opened every day, whatever their number
-    use: WorkspaceShell
-    how: "`navigationDrawer` holding `Sidebar presentation=\"drawer\"`; no bar at the foot"
-    not: { BottomNav: "places nobody opens daily take the thumb's room on every page" }
-    story: compositions-app-shell--mobile-drawer

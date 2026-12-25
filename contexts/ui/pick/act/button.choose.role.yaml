@@ -19,6 +19,7 @@ rows:
     use: Link
     how: "`media` (the Image data) and a `label` that names the destination"
     not: { Image: "it has no address", IconButton: "it draws a glyph, not a picture" }
+    see: identity-mark.choose.role:brand
     story: leaves--link-media
     check: "type: `media` and text exclude each other"
   - row: file
@@ -53,6 +54,11 @@ rows:
     see: button.choose.link
     story: leaves--link
     check: lint `starci-grammar/row-title-link`
+  - row: link-alone
+    when: a lone way to another page under a form or a text (a forgotten password, the terms), not one of its buttons
+    use: Link
+    not: { Button: "it weighs as much as the form's own submit" }
+    story: leaves--link
   - row: text-action
     when: the press runs a command, and its words stand in a sentence or among links ("Gửi lại mã")
     use: TextAction

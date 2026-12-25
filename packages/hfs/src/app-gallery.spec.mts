@@ -153,7 +153,7 @@ test('the check shows an existing app the whole text of each gallery file it lac
   assert.deepEqual(rest, []);
   assert.match(edited?.['difference'] as string, /^--- a\/gallery\/package\.json\n[\s\S]*^-.*"dev"[\s\S]*^\+.*--strictPort/mu);
   fs.writeFileSync(at(root, 'gallery', 'package.json'), before);
-  assert.deepEqual([...new Set(codes(findings(root)))], ['HFS_APP_GALLERY_ROUTE_MISSING'], 'the files are the app, never its screens: an app that had no gallery/pages has every route to cover (contexts/media/gallery/route-coverage.yaml)');
+  assert.deepEqual([...new Set(codes(findings(root)))], ['HFS_APP_GALLERY_ROUTE_MISSING', 'HFS_APP_GALLERY_SHAPE_MISSING'], 'the files are the app, never its records: an app that had none has every route to cover (contexts/media/gallery/route-coverage.yaml) and every unit to record (contexts/media/shape/what-is-recorded.yaml)');
 });
 
 test('the dev stack starts the gallery on base + 50 next to web and api, with its install, a readiness row and an origin', (t) => {

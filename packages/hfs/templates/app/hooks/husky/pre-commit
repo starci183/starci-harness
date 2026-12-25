@@ -11,6 +11,7 @@
 # of `app check --staged` follows the test gate. hfs, secrets and db are never off.
 # A merge commit (MERGE_HEAD): lint, the ratchet and prettier take only the staged files that differ from BOTH parents; a file taken unchanged from either side
 # was linted when it landed. The guards of `app check --staged` stay on every staged file.
+# The files go to a tool in batches of 50. The first batch that is red or refused ends the hook: 255 is the one exit after which xargs starts no other batch.
 # staged <--relative=side | --no-relative> <pathspec>...: the staged files the lint and format steps take, NUL-delimited.
 staged() {
   relative=$1; shift
@@ -26,13 +27,13 @@ lint=$(npx --no-install starci app check --profile --gate lint) || exit $?
 if [ "$lint" = blocking ]; then
   # NUL-delimited paths keep filenames intact; bounded batches fit the Windows command line.
   staged --relative=be '*.ts' '*.mts' '*.cts' '*.js' '*.mjs' '*.cjs' |
-    xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ]; then cd be && npx --no-install starci npm exec -- eslint --max-warnings=0 --no-warn-ignored -- "$@"; fi' sh || exit $?
+    xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ]; then cd be && npx --no-install starci npm exec -- eslint --max-warnings=0 --no-warn-ignored -- "$@" || exit 255; fi' sh || exit $?
   staged --relative=fe '*.ts' '*.tsx' '*.mts' '*.cts' '*.js' '*.jsx' '*.mjs' '*.cjs' |
-    xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ]; then if [ -d fe/packages ]; then npx --no-install starci npm exec --kind build -- turbo run build --filter="./fe/packages/*" --output-logs=errors-only || exit $?; fi; cd fe && npx --no-install starci npm exec -- eslint --max-warnings=0 --no-warn-ignored -- "$@"; fi' sh || exit $?
+    xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ]; then if [ -d fe/packages ]; then npx --no-install starci npm exec --kind build -- turbo run build --filter="./fe/packages/*" --output-logs=errors-only || exit 255; fi; cd fe && npx --no-install starci npm exec -- eslint --max-warnings=0 --no-warn-ignored -- "$@" || exit 255; fi' sh || exit $?
   staged --no-relative 'packages/*.ts' 'packages/*.tsx' 'packages/*.mts' 'packages/*.cts' 'packages/*.js' 'packages/*.jsx' 'packages/*.mjs' 'packages/*.cjs' |
-    xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ] && [ -f eslint.config.mjs ]; then npx --no-install starci npm exec --kind build -- turbo run build --filter="./packages/*" --output-logs=errors-only || exit $?; npx --no-install starci npm exec -- eslint --max-warnings=0 --no-warn-ignored -- "$@"; fi' sh || exit $?
+    xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ] && [ -f eslint.config.mjs ]; then npx --no-install starci npm exec --kind build -- turbo run build --filter="./packages/*" --output-logs=errors-only || exit 255; npx --no-install starci npm exec -- eslint --max-warnings=0 --no-warn-ignored -- "$@" || exit 255; fi' sh || exit $?
   staged --relative=fe '*.css' |
-    xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ]; then cd fe && npx --no-install starci npm exec -- stylelint "$@"; fi' sh || exit $?
+    xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ]; then cd fe && npx --no-install starci npm exec -- stylelint "$@" || exit 255; fi' sh || exit $?
 elif [ "$lint" = report ]; then
   npx --no-install starci app check --ratchet || exit $?
 elif [ "$lint" = off ]; then
@@ -43,5 +44,5 @@ if [ "$format" = off ]; then
   echo "format: off by declaration (gates of .starcistacks/application-stacks.yaml; starci app check --profile lists the reason), not run" || exit $?
 else
   staged --no-relative |
-    xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ]; then npx prettier --check --ignore-unknown -- "$@"; fi' sh || exit $?
+    xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ]; then npx prettier --check --ignore-unknown -- "$@" || exit 255; fi' sh || exit $?
 fi || exit $?

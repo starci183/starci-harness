@@ -22,13 +22,13 @@ rows:
     story: page-examples-core--detail
     check: lint `starci-fe/no-commit-in-collection-item`
   - row: pinned
-    when: the page's one decision must stay in reach while it scrolls (a phone's main action, chosen rows, unsaved changes)
+    when: the page scrolls its one decision out of sight (a long form's unsaved changes, chosen rows, a phone's main action)
     use: PinnedActionBar
     how: "one `primary` with `width=\"fill\"`, or `summary` with `dismiss` and `commit`; `visibility=\"always\"` also on a wide screen"
     not: { Alert: "unsaved changes are part of this decision, not news", BottomNav: "it holds places, never a command" }
     story: compositions-renderers--pinned-action-bar-summary
   - row: decision
-    when: the actions end one task and differ in rank (a form, a dialog, a page head)
+    when: the actions end one task, differ in rank and are seen with it (a short form, a dialog, a page head)
     use: Button
     how: "separate buttons: way out, alternative, `primary` last (`ui/structure/action/group-order`), in the same order at every width"
     not: { DropdownMenu: "a way out must be seen" }

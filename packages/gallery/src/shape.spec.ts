@@ -6,25 +6,22 @@ import path from "node:path"
 import { test } from "node:test"
 import { loadGallery } from "./load.ts"
 import { readShapes, shapeShot, shapeStatus } from "./shape.ts"
-import { discoverShapes, overlayState, shapeJobs, withMargin } from "./shooter/shapes.ts"
+import { discoverShapes, shapeJobs, withMargin } from "./shooter/shapes.ts"
 
-const RECORD = `schema: 1
+const RECORD = `schema: 2
 kind: block
 title: Đơn hàng
+area: checkout
 source: fe/apps/web/src/components/blocks/Order
-screen: checkout/order
+at: /checkout/orders/[code]
+data: checkout/order
+parts:
+  qr: { title: mã QR }
+  cancel: { title: nút Huỷ đơn }
+  notice: { title: câu báo }
 shapes:
-  - id: waiting
-    title: Chờ chuyển khoản
-    parts: [mã QR, nút Huỷ đơn]
-    loading: true
-  - id: closed
-    title: Đã đóng
-    parts: [câu báo, nút Chọn gói lại]
-    covers: [hết hạn, đã huỷ]
-    widths: [390]
-    state:
-      patch: { Order: [[data.order.status, expired]] }
+  waiting: { title: Chờ chuyển khoản, has: [qr, cancel], loading: true }
+  closed: { title: Đã đóng, has: [notice], covers: [hết hạn, đã huỷ], widths: [390], data: checkout/order-expired }
 `
 
 function repo(): string {
@@ -36,19 +33,21 @@ function repo(): string {
     write("gallery/shapes/blocks/Order/shape.yaml", RECORD)
     write("gallery/shapes/blocks/Order/waiting.1440.png", "png")
     write("gallery/shapes/blocks/Order/old.1440.png", "png")
-    write("gallery/shapes/overlays/Broken/shape.yaml", "title: x\n")
-    write("gallery/pages/checkout/order/screen.yaml", "schema: 1\nroute: /checkout/orders/[code]\n")
-    write("gallery/screens/checkout/order.state.json", JSON.stringify({ params: { code: "DH1" }, waitFor: "h1", mock: { Order: { data: { order: { status: "paid" } } } } }))
+    write("gallery/shapes/overlays/Broken/shape.yaml", "schema: 2\ntitle: x\n")
+    write("gallery/shapes/overlays/Other/shape.yaml", RECORD.replace("schema: 2", "schema: 1"))
+    write("gallery/data/checkout/order.json", JSON.stringify({ params: { code: "DH1" }, waitFor: "h1", mock: { Order: { data: { order: { status: "paid" } } } } }))
+    write("gallery/data/checkout/order-expired.json", JSON.stringify({ params: { code: "DH2" }, patch: { Order: [["data.order.status", "expired"]] } }))
     return root
 }
 
 test("a record keeps its shapes, their parts and the cases that share them", () => {
-    const doc = readShapes("blocks", "Order", { kind: "block", shapes: [{ id: "a", parts: ["x", ""], widths: [390] }, { id: "a", parts: ["y"] }, { title: "no id" }] })
+    const doc = readShapes("blocks", "Order", { schema: 2, kind: "block", parts: { x: { title: "ô" } }, shapes: { a: { has: ["x", ""], widths: [390] }, b: "no map" } })
     assert.equal(doc?.kind, "block")
     assert.equal(doc.component, "Order")
-    assert.deepEqual(doc.shapes.map((shape) => [shape.id, shape.parts, shape.widths, shape.loading]), [["a", ["x"], ["390"], false]])
-    assert.equal(readShapes("sheets", "Order", { shapes: [{ id: "a" }] }), null)
-    assert.equal(readShapes("blocks", "Order", { shapes: [] }), null)
+    assert.deepEqual(doc.shapes.map((shape) => [shape.id, shape.parts, shape.widths, shape.loading]), [["a", ["ô"], ["390"], false]])
+    assert.equal(readShapes("sheets", "Order", { schema: 2, shapes: { a: {} } }), null)
+    assert.equal(readShapes("blocks", "Order", { schema: 2, shapes: {} }), null)
+    assert.equal(readShapes("blocks", "Order", { schema: 1, shapes: { a: {} } }), null)
 })
 
 test("the gallery lists the things with the pictures it asks for, and no other file", () => {
@@ -56,10 +55,10 @@ test("the gallery lists the things with the pictures it asks for, and no other f
     assert.deepEqual(shapes.map((thing) => [thing.id, thing.shots]), [["blocks/Order", ["waiting.1440.png"]]])
 })
 
-test("a shape is shot on its screen with its own state laid over it; a skeleton is shot only when asked, with every read held", () => {
+test("a shape is shot at its address with its sample; a skeleton is shot only when asked, with every read held", () => {
     const root = repo()
     const found = discoverShapes(root)
-    assert.deepEqual(found.problems, ["shapes/overlays/Broken/shape.yaml: not a record of shapes"])
+    assert.deepEqual(found.problems, ["shapes/overlays/Broken/shape.yaml: not a record of shapes", "shapes/overlays/Other/shape.yaml: needs schema: 2"])
     const jobs = shapeJobs(root, found.docs, [])
     assert.deepEqual(jobs.map((job) => [job.screen.id, job.state, job.widths.join()]), [["blocks/Order/waiting", "loaded", "1440,390"], ["blocks/Order/closed", "loaded", "390"]])
     assert.equal(jobs[0]?.screen.route, "/checkout/orders/[code]")
@@ -71,16 +70,11 @@ test("a shape is shot on its screen with its own state laid over it; a skeleton 
     assert.deepEqual(shapeJobs(root, found.docs, ["blocks"]).length, 2)
 })
 
-test("a shape's mock replaces the screen's by operation, and the rest stays", () => {
-    const merged = overlayState({ path: "/a", mock: { A: 1, B: 1 } }, { mock: { B: 2 } })
-    assert.deepEqual(merged, { path: "/a", mock: { A: 1, B: 2 } })
-})
-
 test("the margin never leaves the page", () => {
     assert.deepEqual(withMargin({ x: 10, y: 100, width: 380, height: 50 }, 390, 844), { x: 0, y: 76, width: 390, height: 98 })
 })
 
-test("a schema 2 record is read by its parts and shot with its samples, and its review is kept", () => {
+test("a record is read by its parts and shot with its samples, and its review is kept", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "starci-shapes-"))
     const write = (file: string, text: string): void => {
         fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true })

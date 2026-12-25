@@ -6,7 +6,7 @@
 //   HFS_APP_GALLERY_FRONT_MATTER       the explain.md front matter lacks `title`, `route` or `area`, or names another area than its folder (a warning);
 //   HFS_APP_GALLERY_SCREEN_FILE        a screen folder holds a file or folder other than 1440.png, 390.png, explain.md and links.json (a state or an agent is its own folder);
 //   HFS_APP_GALLERY_LINKS              a links.json, the flows.json or the routes.json is malformed or names a screen folder or a route that does not exist;
-//   HFS_APP_GALLERY_SCREEN_INVALID     a screen.yaml is not the schema of contexts/media/screen-record/fields.yaml (schema 1, or schema 2 with the place of each region, contexts/ui/structure/fold/part-place.yaml);
+//   HFS_APP_GALLERY_SCREEN_INVALID     a screen.yaml is not the schema of contexts/media/screen-record/fields.yaml (schema 2, with the place of each region, contexts/ui/structure/fold/part-place.yaml);
 //   HFS_APP_GALLERY_REGION_LOST        a changed schema 2 screen.yaml drops a region its base version had (rules/gallery-coupling.mts, which has the base);
 // and the coverage of the front end (contexts/media/gallery/route-coverage.yaml), judged from the explain.md files alone (the shots are local evidence):
 //   HFS_APP_GALLERY_ROUTE_MISSING      a `page.tsx` route of the front end has no screen folder whose explain.md `route` matches it and is not excluded in gallery/routes.json:

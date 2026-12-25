@@ -1,4 +1,4 @@
-when: "the `when` of no other flow fits the task, or the app gets a rule or check of its own"
+when: "the `when` of no other flow fits a task that changes code, data, a server or a design, or the app gets a rule or check of its own"
 paths: ["<app>/ext/{manifest.json,README.md}", "<app>/ext/{rules,hfs,lint,checks}/**"]
 guideline:
   - { know: "how a rule is looked for, and what to do when there is none", where: every-task, missing: stop }

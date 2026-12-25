@@ -2348,7 +2348,7 @@
      * flush with its title: no inline inset. A list inside a pane band keeps the row's 16 inline padding: its divider and hover fill run
      * from the band's edge while the row's text stands 16 in, as on the page.
      */
-    :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer, .starci-core-data-table-detail, .starci-core-docs-frame-navigation) .starci-core-section-list,
+    :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer, .starci-core-data-table-detail, .starci-core-docs-frame-navigation:where([data-grammar-docs-place="beside"])) .starci-core-section-list,
     .starci-core-section-list[data-grammar-list-layout] {
         --_row-inset: var(--grammar-nav-item-padding-block) 0;
         --_row-fill-reach: var(--grammar-inline-gap);
@@ -2600,7 +2600,7 @@
         inline-size: var(--grammar-tile-row-size);
     }
     /* Its number names the title, so over a description it stands on the title's line, never between the two lines. */
-    .starci-core-list-row:has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-leading:is(:has(> .starci-core-icon-tile[data-grammar-step][data-size="item"]), [data-grammar-leading-step="true"]) { align-self: start; }
+    .starci-core-list-row:has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-leading:is(:has(> .starci-core-icon-tile[data-grammar-step][data-size="item"], > .starci-core-leading-number), [data-grammar-leading-step="true"]) { align-self: start; }
 
     /* The label over the value: the caption role, in the pair's ink; never struck through. */
     .starci-core-list-row-diff-label {
@@ -2888,11 +2888,8 @@
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > :is(.starci-core-list-row-leading, .starci-core-list-row-copy) { grid-row: 1; }
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands]:is([data-grammar-trail="true"], [data-grammar-value="true"]) > .starci-core-list-row-leading { grid-row: 1 / span 2; align-self: start; }
 
-        /* A mark beside a title and its description is centred on those words in every row, whatever stands under them. */
-        :not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:not([data-grammar-diff], [data-grammar-diff-skeleton]):has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-leading {
-            grid-row: 1;
-            align-self: center;
-        }
+        /* A mark beside a title and its description stands on the title's line in every row, whatever stands under them: it heads the row, and the marks of one list keep one place. */
+        :not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:not([data-grammar-diff], [data-grammar-diff-skeleton]):has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-leading { align-self: start; }
 
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > :is(.starci-core-list-row-value, .starci-core-list-row-trail) {
             grid-column: var(--_row-copy-line) / -1;
@@ -6019,6 +6016,11 @@
         block-size: var(--starci-core-control-min-size) !important;
         min-block-size: var(--starci-core-control-min-size) !important;
         max-block-size: var(--starci-core-control-min-size) !important;
+    }
+
+    /* The close button of a toast is a bare cross with a finger's room at every width: a toast is aimed at in passing. */
+    .starci-core-icon-button[data-grammar-in-toast] {
+        --starci-core-control-min-size: var(--grammar-touch-size);
     }
 
     /*
