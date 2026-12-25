@@ -142,7 +142,7 @@ describe("stack attach", () => {
         const infra = await stack.attach(request(namespace("shop_aaaaaa"), "run1"))
         assert.deepEqual(
             [...docker.containers.keys()].sort(),
-            [containerName("postgresql", "pgvector/pgvector:pg16"), containerName("redis", "redis:7-alpine"), containerName("toxiproxy", "ghcr.io/shopify/toxiproxy:2.9.0")].sort(),
+            [containerName("postgresql", "pgvector/pgvector:pg16"), serviceContainerName("redis", "redis:7-alpine"), containerName("toxiproxy", "ghcr.io/shopify/toxiproxy:2.9.0")].sort(),
         )
         assert.equal(infra.postgresql?.host, "127.0.0.1")
         assert.equal(infra.postgresql?.proxy, "run1-postgresql")
@@ -227,7 +227,7 @@ describe("stack attach", () => {
         ])
         assert.deepEqual(
             [...docker.containers.keys()].sort(),
-            [containerName("redis", "redis:7-alpine"), containerName("toxiproxy", "ghcr.io/shopify/toxiproxy:2.9.0")].sort(),
+            [serviceContainerName("redis", "redis:7-alpine"), containerName("toxiproxy", "ghcr.io/shopify/toxiproxy:2.9.0")].sort(),
         )
     })
 
@@ -242,6 +242,7 @@ describe("stack attach", () => {
         const second = await stack.attach(kafkaRequest(two, "run1-w2"))
         assert.ok(docker.containers.has(serviceContainerName("kafka", KAFKA_IMAGE)))
         assert.notEqual(serviceContainerName("kafka", KAFKA_IMAGE), containerName("kafka", KAFKA_IMAGE), "a broker of another listener shape is another container")
+        assert.notEqual(serviceContainerName("redis", "redis:7-alpine"), containerName("redis", "redis:7-alpine"), "a Redis started without the append-only file is another container")
         assert.equal(docker.runCount(), 2, "toxiproxy and one broker")
         assert.equal(first.kafka?.listener, 1)
         assert.equal(second.kafka?.listener, 2)

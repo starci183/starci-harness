@@ -56,9 +56,13 @@ export const POSTGRES_LOGICAL_ARGS: ReadonlyArray<string> = ["-c", "wal_level=lo
 /** The Postgres container shape of a logical-replication request: the image plus the arguments, so it never reuses (or alters) the default container. */
 const POSTGRES_LOGICAL_SHAPE = POSTGRES_LOGICAL_ARGS.join(" ")
 
-/** The container name of a service on an image; the Kafka broker's name also carries its listener shape, a logical Postgres its server arguments. */
+/** The server arguments of Redis: the append-only file a deployment keeps, no snapshots. They are part of its container identity, so a server started without the file is never reused. */
+export const REDIS_ARGS: ReadonlyArray<string> = ["--save", "", "--appendonly", "yes", "--appendfsync", "everysec"]
+
+/** The container name of a service on an image; the Redis's name also carries its server arguments, the Kafka broker's name also carries its listener shape, a logical Postgres its server arguments. */
 export const serviceContainerName = (service: string, image: string, logicalReplication = false): string => {
     if (service === "kafka") return containerName(service, `${image}#${KAFKA_SHAPE}`)
+    if (service === "redis") return containerName(service, `${image}#${REDIS_ARGS.join(" ")}`)
     if (service === "postgresql" && logicalReplication) return containerName(service, `${image}#${POSTGRES_LOGICAL_SHAPE}`)
     return containerName(service, image)
 }
