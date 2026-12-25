@@ -2,6 +2,12 @@
 
 Earlier history is in git.
 
+## 1.0.38 - 2026-12-25
+
+- Changed: the choices of `contexts/ui/pick` got the rows that honest records of twelve screens missed. New rows: `identity-mark.choose.role:brand` (the product's own name and logo, the way home), `pane-grid.choose.frame:shell` (the frame of an app or a site), `bottom-nav.choose.compact:pair` (one or two places), `select.choose.role:bar-language`, `card.choose.role:line` (one line with one control). No row was renamed or removed. App follow-up: none.
+- Changed: rows that could both be true exclude each other now: `several` against a whole page that is empty, `pinned` against `decision`, `plan` against `radio`; a bottom bar is chosen by how people use the app and how many places it has, never place by place (`ui/use/bottom-nav/places`, `grammar/rule/frame/shell.phone`). App follow-up: none.
+- Changed: `toast-alert.choose.owner:toast` says outright that a save or send refused about no single field is told by a toast, also with the form or dialog open; `wrong` says that it never answers one. The rule is the one of `ui/use/toast-alert/place`. App follow-up: an `Alert` that tells such a refusal inside a form or dialog becomes a toast.
+
 ## 1.0.35 - 2026-12-25
 
 - Fixed: `lane gate --push` said only that `app push` had failed: under `--json` the lines of the push, the findings of its hook among them, were dropped. The gate names the finding and keeps the output of the push (`contexts/lane/land/refused.yaml`). App follow-up: none.
