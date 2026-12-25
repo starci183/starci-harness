@@ -1,3 +1,5 @@
 ask: What decides the columns of a DocsFrame?
-answer: "Which slots are filled: the contents rail, the article, the aside of this page. Below 64rem they stand in one column in reading order, from
-  there side by side with sticky rails. No caller passes a width."
+answer: "Which slots are filled: the contents rail, the article, the aside of this page. From 64rem they stand side by side with sticky rails. Below it they
+  stand in one column: the list of articles in the surface of a page's list, then the outline of this article as the contents bar, then the
+  article; an aside without an outline stands last. No caller passes a width."
+see: [ ui/structure/surface/bare-or-surface, grammar/law/DNA-COMMON-TOC-COLLAPSED-BAR ]

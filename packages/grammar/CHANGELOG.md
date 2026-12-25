@@ -2,6 +2,27 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.131 - 2026-12-25
+
+- Fixed: on a phone, and below 1024 wide, a toast covered the composer of a chat and a `PinnedActionBar`. While a page pins such a foot the toasts stand under its top bar; a chat inside a drawer or a dialog counts as that overlay's footer. With only a `BottomNav` at the foot they stand over it, as before.
+- Fixed: from 1024 wide a toast covered the composer or the bar that lay under its corner, the send button first of all. The toasts keep their corner and rise above that foot, as high as it is while it grows; a foot in another pane moves them nowhere.
+- Fixed: a toast that said what an open one says was added beside it, so a press that failed three times left three copies. `toastQueue.add` renews the open one: it comes to the front, its time starts again, its action is the new one, and its id is answered. A `pending` toast is never shared.
+- Fixed: a toast with the words of the last one was not read aloud again.
+  App follow-up: none.
+- Look: a toast has its mark, the first line of its title and its close button on one line, level with each other, and its one action under the words, at their start, at every width. The close button is a bare cross, pressed over 44. In Core the title is ink for every tone and only the mark has the tone, as in an `Alert`. In Offset Pop the mark is one ring of 32 with a bare, heavy sign in it (`i`, `!`, a check), with no second circle or triangle, a pending toast has the spinner alone, and the action wears the accent.
+- Look: the mark of an `Alert` and of a toast is 24 at its native stroke, the pending spinner too; both were drawn smaller. An error has the "!" in a circle in both, where the toast had a cross.
+- Look: in Offset Pop an informative, successful or pending `Alert` has the mark of the toast, level with its title.
+- Look: the description of a toast takes two lines before it is cut, where it took one, and a long title wraps, so the reason of a refusal is read on a phone.
+- Look: in a narrow list the mark of a row (a number, an icon, a logo) stands on the title's line whenever a description stands under the title. Since 0.64.127 it stood in the middle of the words, about 12 lower in a tall row. A number stands there on a wide row too. Both families.
+- Look: on a narrow screen the list of articles of a `DocsFrame` stands in the surface of a page's list, so its chosen row no longer runs to 4 from the edge of the screen; beside the article it stays flat. The outline stands between that list and the article it belongs to, where it stood over both.
+- Look: the contents bar of a `TableOfContents` says its title before the place ("Trong bài này · 1/3"), where "1/3" stood alone.
+- Fixed: a toast over an open `Dialog`, `AlertDialog` or `Drawer`, nested ones too, was inert: it was not read aloud, its buttons did not answer, and a press on it closed what was under it. The toaster is React Aria's toast region now, in the root itself: a toast is announced and pressed by mouse, touch and keyboard, F6 moves into the toasts from anywhere, Escape dismisses the one in focus, the focus goes back to where it was, and nothing done on a toast closes an overlay.
+- Fixed: a toast covered the footer of an open overlay: at 1440 the main button of a right `Drawer` and the footer of a tall `Dialog`. While an open overlay has a footer the toasts stand at the top; beside a side `Drawer`, from 1024 wide, they stand at the bottom next to it.
+- Fixed: a scrolling `Tabs` strip brings the selected tab clear of the fade at its edge: it kept 1 clear of a fade of 16. The first tab is shown from the very start of the strip in a right-to-left page too, where a scroll of 1 opened a "previous" control with nothing before it (Offset Pop).
+- Added: `react-aria` is a dependency, the version `react-aria-components` already brings; no app installs anything.
+- Changed: a toast is a `role="alertdialog"` with `aria-modal="false"`, as React Aria makes it, and the region stands on the page only while there are toasts.
+  App follow-up: a test that asks for the role `alertdialog` alone finds a toast too: give it the name of the dialog. Nothing else: no app of the three looks for a toast by its markup.
+
 ## 0.64.128 - 2026-12-25
 
 - Look: on a phone (a touch screen, or at most 40rem wide) the one control height is 44; on a desk it stays 40, to the pixel. It is one token, `--starci-core-control-min-size`, raised once in `ramps.css`, so what stands in one row stays equal. Both families.

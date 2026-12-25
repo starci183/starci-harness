@@ -16,6 +16,8 @@
         --offset-pop-mask-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l6 6L20 6'/%3E%3C/svg%3E");
         --offset-pop-mask-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
         --offset-pop-mask-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+        --offset-pop-mask-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M12 4.2v.1M12 10.4v9.4'/%3E%3C/svg%3E");
+        --offset-pop-mask-bang: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M12 4.2v9.4M12 19.7v.1'/%3E%3C/svg%3E");
         --offset-pop-mask-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v6M12 16.6v.1'/%3E%3C/svg%3E");
         --offset-pop-mask-tear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M0 0H16V1L8 9 0 1Z'/%3E%3C/svg%3E");
         --offset-pop-mask-tear-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M0 1L8 8.5 16 1' fill='none' stroke='black' stroke-width='2.5'/%3E%3C/svg%3E");
@@ -68,6 +70,11 @@
         --_d: var(--offset-pop-wall-main);
         --_face: var(--accent);
         --_wall: color-mix(in srgb, var(--accent) 65%, var(--offset-pop-shadow-ink, var(--foreground)));
+        color: var(--accent-foreground) !important;
+    }
+    /* A toast has one action: it is the accent key, at the plain key's height. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-host-ground="toast"] {
+        --_face: var(--accent);
         color: var(--accent-foreground) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-variant="primary"][data-size="lg"] {

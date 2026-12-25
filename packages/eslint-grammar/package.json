@@ -1,6 +1,6 @@
 {
   "name": "@starci/eslint-grammar",
-  "version": "0.64.19",
+  "version": "0.64.20",
   "description": "ESLint rules of the StarCi Grammar, one package for every family: every renderer, prop and anatomy, the spacing rhythm, the size ladder, the presentation states and the Fragment law. The shared source readers and the Fragment region detection live here, and it depends on neither lint canon.",
   "keywords": [
     "eslint",

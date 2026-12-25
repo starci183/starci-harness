@@ -174,6 +174,12 @@ export const workspaceBuildCachePath = (key: string): string => join(stateBase()
 /** One shared npm install, kept by its key (lockfile, Node and npm versions; shared/packages/install-cache.ts): `<state base>/cache/installs/<key>`. */
 export const installCachePath = (key: string): string => join(stateBase(), "cache", "installs", key)
 
+/**
+ * The runs of one journey of an app (`starci test uat`): `uat/<project>/<journey>/` beside the host store (`corePath`), so a CLI installed in the worktree of a lane writes them
+ * where every other one does and they outlive that worktree.
+ */
+export const walksPath = (project: string, journey: string): string => join(dirname(corePath()), "uat", project, journey)
+
 
 interface Project {
     readonly root: string

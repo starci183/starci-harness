@@ -2,6 +2,40 @@
 
 Earlier history is in git.
 
+## 1.0.42 - 2026-12-25
+
+- Changed: a new app gives its Grammar root the app's router, with `@starci/hfs` 6.18.90 and its pin: a press on a link of a component no longer loads the whole app again. App follow-up: in the changelog of that package.
+- Changed: `contexts/code/fe/i18n/navigation.yaml` says where a single app builds its `navigation` (`modules/routes`, since the proxy loads `modules/i18n`), and that code hands a component the plain path: one with a locale in front gets it twice. App follow-up: none.
+- Changed: `contexts/ui/pick/state/toast-alert.choose.owner.yaml` alone says who tells the reader that something happened or is wrong. Between a toast and an `Alert`, reload the page: what is still true is an `Alert`, what only answered a press is a toast. A refusal that reveals a lasting state makes the page read that state again. Five other truths said parts of this in looser words and now lead there.
+  App follow-up: a refused save or send that stands in an `Alert` becomes a toast when the screen is next touched.
+- Changed: `contexts/code/fe/error/user-words.yaml` alone says which words a toast has: every action has its own line, and the general sentence is only the fallback. App follow-up: in the changelog of `@starci/hfs` 6.18.90.
+- Changed: a toast leaves the pinned foot of a page, and one that repeats an open one renews it, with `@starci/grammar` 0.64.131. App follow-up: none.
+- Added: the flow `uat` (`flows/uat.yaml`): an agent walks the running app in a browser as its user does. A journey is one file, `.starcistacks/uat/<journey>.yaml`, committed with the app (`contexts/project/work/journey.yaml`); what came out of a walk is state, one folder a run beside the host store, `uat/<project>/<journey>/<time>/`, with `result.yaml` and the pictures (`contexts/harness/state/walk.yaml`).
+- Added: `starci test uat --journey <name>` puts the steps of the journey into the result, and drops the older runs of it but for the newest three and those on the commit of a tag.
+- Added: `test uat` opens the password that `gallery/look.json` seals for the seeded account, by the function `test look` uses, when the journey names it and the shell does not set it: for a dev unit only. The value stands in the environment of the container and nowhere else: it is taken out of what the walk prints and of the files it leaves, and the output of a walk that is handed variables does not go to the log of the run.
+- Breaking: `test uat --out` is gone, and with it `uat-evidence/`, the receipts and the blobs of a walk; the verb says where the folder of the run lies.
+- Breaking: `test uat --env` names the unit (`<env>/<stack>`, default `dev`), as in every other verb; the variables of the shell are handed over by `--pass-env <NAME,...>`. A walk of `prod` is refused (`UAT_PROD_REFUSED`).
+- Changed: `test look` signs in at a dev unit only (`ACCOUNT_DEV_ONLY`), and refuses with `CUSTODY_KEY_MISSING` and `CUSTODY_UNREADABLE` where it said `LOOK_SECRET_MISSING` and `LOOK_SECRET_UNREADABLE`.
+  App follow-up: no app calls `starci test uat` or names a `LOOK_SECRET_*` code (read on the dev and main of miamia, nivoos and starci-next-app), so the changed flags and codes ask nothing. In `gallery/look.json` the key under `envs` is the unit: nivoos writes `dev/self-hosted` and starci-next-app `dev/app` where both say `dev`; until then `test look` refuses there and `test uat` opens no sealed account. nivoos has two dev stacks, so it always names one with `--env dev/self-hosted`. starci-next-app: `.starcistacks/dev/app/runtime/env/KEYS.md` says that `SEED_MEMBER_PASSWORD` is for `starci test look` only; `test uat` reads it too, once a journey names it. An app that wants to be walked writes its journeys. The line of `.gitignore` is in the changelog of `@starci/hfs`.
+- Changed: the commit hook of an app ends at the first batch of files that is red or refused, with `@starci/hfs` 6.18.90 and its pin; App follow-up: in the changelog of that package.
+- Removed: `HOST_HELD` from the codes of a step without a verdict (`contexts/lane/app-check/incomplete.yaml`): no command waits against a clock any more, so nothing gives it. App follow-up: none.
+- Fixed: git ignores `node_modules.starci-aside/` and `node_modules.starci-trash/`, which a stopped `starci npm ci` leaves until the next one; `git add` took thousands of files in. App follow-up: in the changelog of `@starci/hfs` 6.18.90.
+- Fixed: `contexts anatomy --execute` ended with exit 0 while a finding was left, so a truth no gate accepts looked done; it exits 1 and says so first. `lane gate`, which runs it before its long steps, stops there and names the finding, not after forty minutes. App follow-up: none.
+- Added: rows in twelve choices of `contexts/ui/pick/`, for what two apps drew and found no row for: a phone bar beside a side column, the head of a pane, a run against a clock, a question with one try, a refusal that ends the task, a verdict, a long value checked whole, signed out, a lone link, a list whose items have addresses, a sign-in asked for by a press, and others.
+- Changed: six rows say more plainly what they hold (`entry`, `system-page`, `not-mine`, `page`, `card`, `short`). No row changed its name or its meaning.
+- Changed: `contexts/code/fe/imports/vendor-owner.yaml` alone says which vendor imports an app may have, `react-aria-components` among them (none), and `contexts/package/stack/fe.yaml` leads there; it said "never" while the owner allows `cn` and `I18nProvider`.
+  App follow-up: starci-next `fe/apps/app` drops its `RouterProvider` of `react-aria-components`; its Grammar root takes the router.
+- Added: `contexts/grammar/rule/icon/icon.size.yaml` says the size of a status mark, 24 at its native stroke, and `DNA-CORE-STATUS-MARK` and `DNA-OFFSET-POP-STATUS-RING` measure it as it is drawn, so no family can shrink it again.
+- Added: `contexts/grammar/rule/scan/list.mark.yaml` says where the leading mark and the number of a row stand: on the line of the title at every width.
+- Changed: `contexts/grammar/rule/frame/docs-frame.tracks.yaml` says how the list and the outline of a documentation page stand on a phone, and `DNA-COMMON-TOC-COLLAPSED-BAR` that the folded outline says its title.
+- Fixed: `contexts/ui/use/pane-grid/docs-frame.yaml` said that the outline is not drawn on a narrow page; it is.
+- Changed: an app has one toast, the Grammar's. `contexts/code/fe/form/toast.yaml` said so while `code/fe/imports/vendor-owner` and the slot `fe.modules.toast` sent the app to HeroUI's; the three say the same now, and that the one `Toaster` stands in the client providers.
+- Changed: `DNA-COMMON-TOAST-TYPE` is `DNA-CORE-TOAST-TYPE`: Offset Pop sets the title of a toast heavy, so the medium weight was never true of it.
+- Added: `contexts/grammar/rule/state/toast.keyboard.yaml` says how the keyboard reaches a toast, over an open dialog too.
+- Changed: `contexts/grammar/rule/root/root.toaster.yaml` says where a toast stands: over a phone's bottom bar, at the top while an open overlay has a footer, beside a side drawer from 1024 wide. What a toast and an alert look like in both families is rewritten to the look of `@starci/grammar` 0.64.131, and `DNA-COMMON-ONE-ACCENT-FILL` leaves the action of a toast out of the accent budget of a view: it lies over the view and goes. The pins follow: gallery 0.1.77, `@starci/eslint-grammar` 0.64.20, `@starci/hfs` 6.18.90. App follow-up: in the entries of `@starci/grammar` and `@starci/hfs`.
+- Added: `flows/grammar.yaml` names the list that `@starci/stylelint-canon` generates from the sheets of the Grammar. App follow-up: none.
+- Changed: the service `monitor` of a host is started, asked and stopped by `app/src/host.ts` (`infra/host/services.yaml`), as the Monitor is written in TypeScript now. App follow-up: none.
+
 ## 1.0.39 - 2026-12-25
 
 - Changed: the CLI requires @starci/hfs@6.18.87, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).

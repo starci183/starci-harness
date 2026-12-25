@@ -7,6 +7,7 @@ import { Tabs as HeroTabs } from "@heroui/react"
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react"
 import { PlainPressable } from "../../PlainPressable.js"
 import { visibleOptionIndexes } from "../../fitIndexes.js"
+import { lengthPx } from "../../lengthPx.js"
 import { DropdownMenu } from "../DropdownMenu/index.js"
 import { HorizontalScrollFrame } from "../../HorizontalScrollFrame.js"
 import {
@@ -655,20 +656,24 @@ const TabsInner = (props: TabsProps) => {
             // wait, so a tab brought only to the scroller's bare edge lay under that fade, its label dissolving beside the next control (Next audit round 6, 390px:
             // "Khi có sự cố" faded out under the arrow). The fade shrinks to 0 as the scroll reaches its end, so a tab clear of a full fade stays clear; a tab wider
             // than the clear box is centred.
-            const fade = Number.parseFloat(getComputedStyle(scroller).getPropertyValue("--scroll-shadow-size")) || 0
+            const fade = lengthPx(scroller, "--scroll-shadow-size")
             const box = clearBox(scroller)
             const inset = Math.max(0, Math.min(fade, (box.width - tab.getBoundingClientRect().width) / 2))
             const start = box.left + inset
             const end = box.right - inset
             const at = tab.getBoundingClientRect()
             const first = frame.querySelector<HTMLElement>("[role='tab']") === tab
-            // The first tab in view a hair past the strip's own inset: back to the very start, else a "previous" control stands there with nothing before it.
-            if (first && scroller.scrollLeft !== 0 && Math.abs(at.left - scroller.getBoundingClientRect().left) <= 1) { scroller.scrollTo({ left: 0, behavior: "instant" }); return }
             const delta = at.left < start ? at.left - start : at.right > end ? at.right - end : 0
+            // The first tab is shown from the very start of the strip, in either reading direction: a scroll of 1 px opens a "previous" control with nothing before it.
+            if (first) {
+                const nudged = Math.abs(at.left - scroller.getBoundingClientRect().left) <= 1
+                if (scroller.scrollLeft !== 0 && (nudged || Math.abs(delta) >= 1)) scroller.scrollTo({ left: 0, behavior: "instant" })
+                return
+            }
             if (Math.abs(delta) < 1) return
             // A strip scrolled on stops at the start of a tab, so what is left of the one before is never a bare count at the edge.
             const starts = [...frame.querySelectorAll<HTMLElement>("[role='tab']")].map((other) => other.getBoundingClientRect().left - start)
-            const whole = delta > 0 && !first ? starts.find((from) => from >= delta && from <= at.left - start) : undefined
+            const whole = delta > 0 ? starts.find((from) => from >= delta && from <= at.left - start) : undefined
             scroller.scrollBy({ left: whole ?? delta, behavior: "instant" })
         }
         reveal()

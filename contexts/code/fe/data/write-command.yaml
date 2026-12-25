@@ -4,7 +4,7 @@ answer: >-
   `useGraphQLWithToast`, returns `undefined` on failure and on success revalidates exactly the reads the write changed
   (the bound `mutate` of their query hooks, or a key matcher on the shared name and tenant id).
 data: |
-  const saved = await runGraphQL(() => profile.trigger({ name }), { successMessage: t("profileSaved") })
+  const saved = await runGraphQL(() => profile.trigger({ name }), { successMessage: t("profileSaved"), errorMessage: t("profileNotSaved") })
   if (saved === undefined) return false
   await Promise.all([refreshAccount(), refreshWorkspaces()])
   return true

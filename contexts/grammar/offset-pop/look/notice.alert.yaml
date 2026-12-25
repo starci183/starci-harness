@@ -3,5 +3,5 @@ answer: "No box and no tinted ground: a tape across the top, then ink words on t
 rows:
   - { when: "`cautionary`", then: "hazard stripes, no icon" }
   - { when: "`negative`", then: "a torn red edge, no icon" }
-  - { when: any other, then: "a dashed line, and the icon in a ring" }
-see: [toast-alert.choose.owner]
+  - { when: any other, then: "a dashed line, and the mark of the family's toast without its fill: one ring with a bare, heavy sign in it, level with the first line of the title; a pending one's spinner is the ring itself" }
+see: [toast-alert.choose.owner, grammar/offset-pop/look/notice.toast]

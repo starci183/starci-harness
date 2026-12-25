@@ -154,8 +154,7 @@
         letter-spacing: var(--grammar-tracking-tight) !important;
     }
     /* @grammar-owner: Button */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-action="confirm"] > [data-component="Button"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-toast-action] [data-component="Button"] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-action="confirm"] > [data-component="Button"] {
         color: var(--accent-foreground) !important;
         background: var(--accent) !important;
     }

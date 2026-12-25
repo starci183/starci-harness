@@ -13,8 +13,8 @@ import { hygieneFindings, judge } from '../managed/hygiene.mjs';
 
 const template = fs.readFileSync(path.join(import.meta.dirname, '..', 'templates', 'app', 'gitignore'), 'utf8').split('\n').filter((line) => !line.includes('{{')).join('\n');
 const ADMITTED = ['master-plan.yaml', 'brand/brand.md', 'brand/index.yaml', 'brand/assets/direction/list.html', 'concepts/README.md', 'concepts/orders.md', 'concepts/index.yaml', 'concepts/orders/index.yaml',
-  'writing/README.md', 'writing/shared/voice.md'].map((file) => `.starcistacks/${file}`);
-const REFUSED = ['concepts/run.log', 'concepts/shot.png', 'writing/draft.json', 'evidence/look/a.png', 'logs/x.md', 'runtime.sqlite'].map((file) => `.starcistacks/${file}`);
+  'writing/README.md', 'writing/shared/voice.md', 'uat/sign-in.yaml'].map((file) => `.starcistacks/${file}`);
+const REFUSED = ['concepts/run.log', 'concepts/shot.png', 'writing/draft.json', 'uat/1-390.png', 'uat/sign-in/result.json', 'evidence/look/a.png', 'logs/x.md', 'runtime.sqlite'].map((file) => `.starcistacks/${file}`);
 
 test('HFS_WORK_AGENT_DATA: the managed .gitignore block admits the Work and the hook refuses agent output beside it', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-work-ignore-'));

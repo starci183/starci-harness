@@ -1,5 +1,5 @@
 ask: "What does a TableOfContents become in a narrow layout?"
-answer: "In a collapsed layout the outline is the contents bar: it sticks, its title is not drawn and its list is folded."
+answer: "In a collapsed layout the outline is the contents bar: it sticks, its list is folded, and its title is said in the bar, before the place, not over it."
 data:
   role: sticky-aside-and-anchor-nav
   measure:

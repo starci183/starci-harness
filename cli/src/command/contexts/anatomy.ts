@@ -134,7 +134,7 @@ const gapsOf = (gate: GateVerdict, only: string | undefined): GateVerdict => {
 /**
  * `starci contexts anatomy`: judges contexts/, flows/ and hooks/ (anatomy-gate.ts) and generates contexts/index/ from the truths and the flows (truth-index.ts). Its dry run (the default) exits
  * 1 when a generated file differs from the generator or the gate finds a gap, and lists the rules judged only by planned enforcers
- * (information, never red); `--execute` rewrites them. Runtime only.
+ * (information, never red); `--execute` rewrites the files and exits 1 when a gap is left, which no writing mends. Runtime only.
  */
 export const contextsAnatomyVerb = defineVerb({
     path: ["contexts", "anatomy"],
@@ -144,7 +144,7 @@ export const contextsAnatomyVerb = defineVerb({
     roles: EVERYONE,
     schema: "starci/contexts-anatomy",
     flags: {
-        execute: { kind: "boolean", summary: "write contexts/index/ (default: a dry run that exits 1 when one differs from the generator or the gate finds a gap)" },
+        execute: { kind: "boolean", summary: "write contexts/index/, then exit 1 when the gate finds a gap (default: a dry run that exits 1 for a gap and for a page that differs from the generator)" },
         only: { kind: "string", summary: "judge one folder of contexts/ (code/be/error), or flows, or hooks: its gaps alone, no generated file" },
     },
     run: (context, flags) => {
@@ -160,7 +160,8 @@ export const contextsAnatomyVerb = defineVerb({
             const wrote = `wrote ${String(files.length)} generated file(s): ${files.map((item) => item.file).join(", ")}`
             return Promise.resolve({
                 data: { file, mode: "write", verdict: "written", dangling, files, gaps: gate.red, planned: gate.planned } satisfies AnatomyData,
-                message: `${files.length === 0 ? "every generated file already matches the generator" : wrote}${gateNote(gate)}`,
+                message: `${gate.red.length === 0 ? "" : `red: ${String(gate.red.length)} completeness gap(s); `}${files.length === 0 ? "every generated file already matches the generator" : wrote}${gateNote(gate)}`,
+                exitCode: gate.red.length === 0 ? 0 : 1,
             })
         }
         const whole = flags.only === undefined ? wholeFiles(knowledge) : []

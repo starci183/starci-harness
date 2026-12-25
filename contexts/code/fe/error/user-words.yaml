@@ -1,12 +1,20 @@
-ask: Which words does a user read for a failure?
-answer: Words of a catalog, the front end's or the back end's; never the raw text of an error.
+ask: Which words does a user read when an act succeeded or failed?
+answer: >-
+  Words of a catalog, the front end's or the back end's; never the raw text of an error. Every action has a line of its own that says what was done or what did not happen, and under a failure why, or what
+  to do next.
 rows:
-  - { when: "the domain's `.shared.ts` maps the error code", then: the sentence of that code }
-  - when: "the toast of a write shows any other code the back end answered with"
+  - { when: the line of a write's toast, then: "its title, by the action's name: \"Your answer was not sent\", \"The profile was saved\". A bare \"Error\", \"Lỗi\", \"Done\" or \"Thành công\" is no line" }
+  - { when: "under it, the domain's `.shared.ts` maps the error code", then: the sentence of that code }
+  - when: "under it, the back end answered with any other code"
     then: "the `message` of that answer: the back end wrote it from its own catalog, in the language of the request (`code/be/error/message`)"
+  - when: "under it, no back end answered (network, timeout, an unknown body)"
+    then: "what to do next; the text of the exception goes to the report, never to the screen"
+  - { when: the action has no line of its own, then: "the general one of the app's catalog: a fallback, never the plan for a new action" }
   - when: "a region or a page shows a failed read"
     then: "the sentence of its reason (`code/fe/status/reason`)"
-  - when: "no back end answered (network, timeout, an unknown body)"
-    then: "the general sentence of the app; the text of the exception goes to the report, never to the screen"
-why: The text of an exception is in no language of the reader and leaks internals; a message chosen by a code is written for them.
+data: |
+  await withToast(() => sending.trigger({ answer }), { errorMessage: t("answerNotSent"), hint: t("checkConnection"), successMessage: t("answerSent") })
+why: >-
+  The text of an exception is in no language of the reader and leaks internals; a message chosen by a code is written for them. "Error" over "Something went wrong" says one thing twice, and not which act failed.
 held: ["review: no lint reads where a rendered sentence came from"]
+see: [ui/words/business-first, code/fe/form/toast]

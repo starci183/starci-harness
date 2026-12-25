@@ -394,6 +394,8 @@
         --starci-core-fill-bottom: 0px;
         /* What a phone's bottom bar takes from the window's foot, its safe area included; a family that gives its bar a size sets it while the bar is drawn. */
         --starci-core-bottom-bar-room: 0px;
+        /* How far the toasts rise above a pinned foot; Toaster writes the measured height on itself. */
+        --starci-core-toaster-lift: 0px;
         --starci-core-pane-b: 0px;
         --starci-core-pane-i: 0px;
         --starci-core-pane-inset-inline: 0px;

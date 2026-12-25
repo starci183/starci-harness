@@ -1,6 +1,7 @@
 ask: Where may a vendor package be imported?
 rows:
-  - { when: "`@heroui/react`", then: "`cn` in a `classNames.ts`; `I18nProvider` and the toast region in `providers.tsx` and `modules/toast` only (the router reaches the grammar through its root, `code/fe/i18n/navigation`)" }
+  - { when: "`@heroui/react`", then: "`cn` in a `classNames.ts`; `I18nProvider` in the provider stack only (`code/fe/boundaries/providers`); its toast nowhere (`code/fe/form/toast`)" }
+  - { when: "`react-aria-components`", then: "nowhere: the router reaches the grammar through its root (`code/fe/i18n/navigation`)" }
   - { when: a glyph set, then: "only `components/leaves/Icon` (`code/fe/ui/glyphs`)" }
   - { when: "an identity SDK (`@supabase/*`, `jose`, `next-auth`, OIDC clients)", then: forbidden }
   - { when: "`@apollo/client`", then: "only `modules/api`" }

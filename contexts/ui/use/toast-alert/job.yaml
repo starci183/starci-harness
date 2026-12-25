@@ -1,5 +1,5 @@
 ask: What reports an outcome or a standing notice?
-answer: A toast or an `Alert`, in the smallest owner that can be corrected or recovered.
+answer: What `ui/pick/state/toast-alert.choose.owner` names for the case, in the smallest owner that can be corrected or recovered.
 held: [review]
 see:
 - ui/pick/state/toast-alert.choose.owner

@@ -22,15 +22,18 @@
     "signOut": {
       "signedIn": "Signed in",
       "submit": "Sign out",
-      "working": "Signing out"
+      "working": "Signing out",
+      "failed": "You are still signed in"
     },
     "toast": {
-      "successTitle": "Done",
-      "errorTitle": "Error",
       "unauthorizedTitle": "Not signed in",
       "unauthorizedDescription": "Sign in to continue.",
-      "defaultSuccess": "The change was saved.",
-      "defaultError": "Something went wrong."
+      "defaultSuccess": "The change was saved",
+      "defaultError": "That did not go through",
+      "defaultHint": "Try again in a few minutes.",
+      "region": "Notifications",
+      "dismiss": "Close the notification",
+      "more": "{count, plural, one {+# more notification} other {+# more notifications}}"
     },
     "loading": {
       "message": "Loading"

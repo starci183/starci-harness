@@ -1,11 +1,11 @@
-ask: How does the outcome of a user-started write reach the user?
+ask: How does code run a write and show its toast?
 answer: >-
   Through `modules/toast` with the toast of `@starci/grammar` and no other library; every write runs through one of its
-  hooks, the region is mounted once by the providers, and `alert()` is never used.
+  hooks, and `alert()` is never used. The one `Toaster` stands in the client providers, inside the Grammar root and outside every layout, so a sign-in or a public page has it too.
 rows:
-  - { when: "`toast.tsx`", then: the grammar toast adapter }
-  - { when: "`api.ts`", then: "the pure runners `runGraphQLWithToast`, `runRestWithToast`, `showGraphQLToast`" }
+  - { when: "whether a toast, the field or an `Alert` tells of it", then: "`ui/pick/state/toast-alert.choose.owner`" }
+  - { when: "`api.ts`", then: "the pure runners `runGraphQLWithToast`, `runRestWithToast`, `showGraphQLToast`; they write to `toastQueue`, and a new try closes the toast of the action's last failure" }
   - { when: "`hooks.ts`", then: "`useGraphQLWithToast` and `useRestWithToast`, which inject the toast namespace's copy" }
 why: One feedback path makes every success and failure visible the same way and keeps its copy in the catalog.
-held: ["no-alert: R286", "no-copy-in-call: R286", "use-client-only-at-boundary: R55"]
-see: [code/fe/error/user-words]
+held: ["vendor-primitive-has-named-owner: R93", "no-alert: R286", "no-copy-in-call: R286", "use-client-only-at-boundary: R55"]
+see: [code/fe/error/user-words, ui/pick/state/toast-alert.choose.owner]

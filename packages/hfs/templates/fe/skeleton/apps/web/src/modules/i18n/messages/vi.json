@@ -22,15 +22,18 @@
     "signOut": {
       "signedIn": "Đã đăng nhập",
       "submit": "Đăng xuất",
-      "working": "Đang đăng xuất"
+      "working": "Đang đăng xuất",
+      "failed": "Chưa đăng xuất được"
     },
     "toast": {
-      "successTitle": "Thành công",
-      "errorTitle": "Lỗi",
       "unauthorizedTitle": "Chưa đăng nhập",
       "unauthorizedDescription": "Hãy đăng nhập để tiếp tục.",
-      "defaultSuccess": "Đã hoàn tất.",
-      "defaultError": "Đã xảy ra lỗi."
+      "defaultSuccess": "Đã hoàn tất",
+      "defaultError": "Chưa thực hiện được",
+      "defaultHint": "Hãy thử lại sau ít phút.",
+      "region": "Thông báo",
+      "dismiss": "Đóng thông báo",
+      "more": "+{count} thông báo"
     },
     "loading": {
       "message": "Đang tải"

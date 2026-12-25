@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.10.5 - 2026-12-25
+
+- Changed: the vocabulary knows the width `63.99rem`, which a sheet of Grammar 0.64.131 uses. App follow-up: none.
+
 ## 2.10.4 - 2026-12-24
 
 - Fixed: its tests install `@starci/hfs` from this repository, not 6.18.5 from npm. App follow-up: none.

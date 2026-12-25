@@ -61,3 +61,4 @@ Holds this repository itself: its CLI, where its state lies, the runs a monitor 
 - Which project does a folder belong to? `contexts/harness/state/project.yaml`
 - How does a private setting change a default? `contexts/harness/state/settings-merge.yaml`
 - Which database file is the one in use? `contexts/harness/state/store.yaml`
+- What does one walk of a journey leave behind, and where? `contexts/harness/state/walk.yaml`

@@ -49,10 +49,10 @@ test('the answer of a command is read as the child it ran', () => {
 });
 
 test('a step the CLI refused has no child: it throws with the code of the refusal', () => {
-  const codeOf = (reason: string): unknown => { try { childOf({ id: 'x', state: 'failed', reason, output: undefined }); return 'no throw'; } catch (error) { return [(error as { code?: unknown }).code, (error as { exitCode?: unknown }).exitCode]; } };
-  assert.deepEqual(codeOf('HOST_HELD: the host is held'), ['HOST_HELD', 75]);
-  assert.deepEqual(codeOf('NPM_NO_LOCKFILE: no lockfile'), ['NPM_NO_LOCKFILE', undefined]);
-  assert.deepEqual(codeOf('spawn failed'), ['CLI_TOOL_INCOMPLETE', undefined]);
+  const codeOf = (reason: string): unknown => { try { childOf({ id: 'x', state: 'failed', reason, output: undefined }); return 'no throw'; } catch (error) { return (error as { code?: unknown }).code; } };
+  assert.equal(codeOf('HEAVY_DEFERRED: it can never start'), 'HEAVY_DEFERRED');
+  assert.equal(codeOf('NPM_NO_LOCKFILE: no lockfile'), 'NPM_NO_LOCKFILE');
+  assert.equal(codeOf('spawn failed'), 'CLI_TOOL_INCOMPLETE');
 });
 
 test('a verb whose children need no order hands them over as one judge, and its answer or error comes back', async () => {

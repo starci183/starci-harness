@@ -1,10 +1,10 @@
 ask: How does a link or redirect get its path?
 answer: >-
-  Links, redirects, `useRouter` and `usePathname` come from the navigation the i18n entry exports
-  (`createI18nNavigation`), and every path is built in `modules/routes` (`<AREA>_ROUTES` objects `as const`,
+  Links, redirects, `useRouter` and `usePathname` come from the app's one `navigation` (`createI18nNavigation`), and every path is built in `modules/routes` (`<AREA>_ROUTES` objects `as const`,
   `<x>Path(...)` and `<x>Href(...)`).
 rows:
-  - { when: app navigation, then: "through the grammar root's `navigate`: the providers pass the router's `push` once, with a `useHref` that adds the locale prefix, so every grammar `href` keeps the locale" }
+  - { when: "where `navigation` is built", then: "in `modules/routes` of a single app, never in `modules/i18n`, which the proxy loads; in the shared i18n package of several apps" }
+  - { when: app navigation, then: "through the grammar root's `navigate`: the providers pass the router's `push` once, with a `useHref` that adds the locale prefix to a path of the app and leaves any other address alone. Code hands a component the plain path: one with a locale in front gets it twice" }
   - { when: "the proxy, which cannot load that barrel", then: "the one place a path is spelled again, with a comment saying so" }
 data: |
   export const AUTH_ROUTES = { login: "/login", signup: "/signup", reset: "/reset-password" } as const

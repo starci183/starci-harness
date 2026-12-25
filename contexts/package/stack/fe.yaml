@@ -111,7 +111,7 @@ data:
       home: [fe.components, fe.feature]
       pattern: code/fe/ui/compose-grammar
       forbids: ['@mantine/core', '@mui/material', '@chakra-ui/react', antd, styled-components, '@emotion/react', '@emotion/styled']
-      why: the grammar over HeroUI and Tailwind; the vendor packages are its required peers, never imported by app code.
+      why: the grammar over HeroUI and Tailwind, whose packages are its required peers; what app code may import of them stands in code/fe/imports/vendor-owner.
     - id: icons
       tier: core
       packages: ['@heroicons/react', '@starci/heroicons']
