@@ -10,7 +10,7 @@ import type { QueueDelivery, QueueHandler, QueueSchedulerDefinition } from "./qu
 import { QUEUE_ERROR_CODES, QueueError } from "./queue.errors.ts"
 import { QUEUE_LOG_EVENTS } from "./queue.log-events.ts"
 import type { QueueRuntimeOptions } from "./queue.options.ts"
-import { ATTEMPTS, BACKOFF_MS, BROKER_TIMEOUT_MS, DRAIN_MS, MAX_STALLED, PERSIST_TIMEOUT_MS, isCorrelationId, isQueueName } from "./queue.policy.ts"
+import { ATTEMPTS, BACKOFF_MS, BROKER_TIMEOUT_MS, DRAIN_MS, MAX_STALLED, PERSIST_TIMEOUT_MS, WRITTEN_KEY_SECONDS, isCorrelationId, isQueueName } from "./queue.policy.ts"
 import type {
     BrokerHolding,
     BullmqConnection,
@@ -20,6 +20,7 @@ import type {
     BullmqWorker,
     QueueFactory,
     QueueTransport,
+    RedisClient,
     TransportJob,
 } from "./queue.transport.ts"
 
@@ -48,6 +49,8 @@ export class BullmqTransport implements QueueTransport, OnModuleInit {
     readonly #queues = new Map<string, BullmqQueue>()
     readonly #workers: BullmqWorker[] = []
     #prefix: Promise<string> | undefined
+    #writer: RedisClient | undefined
+    #closed = false
 
     constructor(options: BullmqTransportOptions, manager: JobsQueryRunner, factory: QueueFactory, host: JobsHost) {
         this.#options = options
@@ -78,19 +81,20 @@ export class BullmqTransport implements QueueTransport, OnModuleInit {
     }
 
     /**
-     * Waits for the append-only file of each queue's connection, then asks for every job: a Redis that restarted meanwhile answers the wait at once on its new connection, and only a job it
-     * read back from the file is still there.
+     * Waits until all that was written before has reached the append-only file, then asks for every job: a Redis that restarted meanwhile answers the wait at once on its new connection, and
+     * only a job it read back from the file is still there.
      */
     persist<Job extends Pick<TransportJob, "queue" | "jobId">>(jobs: readonly Job[]): Promise<readonly Job[]> {
         return this.#inTime(() => this.#persist(jobs))
     }
 
     async #persist<Job extends Pick<TransportJob, "queue" | "jobId">>(jobs: readonly Job[]): Promise<readonly Job[]> {
-        await eachInOrder([...new Set(jobs.map((job) => job.queue))], async (queue) => {
-            const client = await (await this.#queueOf(queue)).getBackend().client
-            const written = sendsCommands(client) && writtenLocally(await client.call("WAITAOF", 1, 0, PERSIST_TIMEOUT_MS))
-            if (!written) throw new QueueError({ code: QUEUE_ERROR_CODES.NotPersisted, params: { queue } })
-        })
+        if (jobs.length === 0) return []
+        const connection = await this.#connection()
+        const writer = this.#ownClient(connection)
+        // the wait is for the last write of the connection that asks, so it writes one of its own behind the jobs
+        await writer.set(`${connection.prefix}:written`, "1", "EX", WRITTEN_KEY_SECONDS)
+        if (!writtenLocally(await writer.call("WAITAOF", 1, 0, PERSIST_TIMEOUT_MS))) throw new QueueError({ code: QUEUE_ERROR_CODES.NotPersisted })
         const states = await Promise.all(jobs.map(async ({ queue, jobId }) => (await this.#queueOf(queue)).getJobState(jobId)))
         return jobs.filter((_, index) => states[index] === "unknown")
     }
@@ -170,12 +174,26 @@ export class BullmqTransport implements QueueTransport, OnModuleInit {
 
     async drain(): Promise<void> {
         if (this.#workers.length === 0) return
-        await this.#atMost(DRAIN_MS, Promise.all(this.#workers.map((worker) => worker.pause())))
+        await this.#atMost(DRAIN_MS, Promise.all(this.#workers.map((worker) => this.#paused(worker))))
     }
 
-    /** A client whose Redis is away never finishes closing; the process ends all the same. */
+    /** BullMQ connects a client of a paused worker again once its last job has ended, also one that was closed meanwhile: that one is cut again. */
+    async #paused(worker: BullmqWorker): Promise<void> {
+        try {
+            await worker.pause()
+        } finally {
+            if (this.#closed) worker.disconnect().catch(() => undefined)
+        }
+    }
+
+    /** A client whose Redis is away never finishes closing, and would try to reach it for as long as the process lives: once the time is over its connection is ended. */
     async close(): Promise<void> {
-        await this.#atMost(DRAIN_MS, Promise.all([...this.#workers.map((worker) => worker.close(true)), ...[...this.#queues.values()].map((queue) => queue.close())]))
+        this.#closed = true
+        this.#writer?.disconnect()
+        const queues = [...this.#queues.values()]
+        const closed = await this.#atMost(DRAIN_MS, Promise.all([...this.#workers.map((worker) => worker.close(true)), ...queues.map((queue) => queue.close())]))
+        // not awaited: the end of a connection that is only being tried again is never told
+        if (closed === undefined) for (const client of [...this.#workers, ...queues]) client.disconnect().catch(() => undefined)
     }
 
     #asked<T>(name: string, ask: (queue: BullmqQueue) => Promise<T>): Promise<T> {
@@ -220,6 +238,15 @@ export class BullmqTransport implements QueueTransport, OnModuleInit {
     async #connection(): Promise<BullmqConnection> {
         const { host, port, db, password } = this.#options.redis
         return { prefix: await this.#keyPrefix(), connection: { host, port, db, ...(password === undefined ? {} : { password: password.reveal() }), maxRetriesPerRequest: null } }
+    }
+
+    /** Redis answers nothing else on a connection that waits for the file: on that of a queue every look would stand behind the wait. */
+    #ownClient(connection: BullmqConnection): RedisClient {
+        if (this.#writer === undefined) {
+            this.#writer = this.#factory.client(connection)
+            this.#writer.on("error", (cause) => { this.#host.logger.error(QUEUE_LOG_EVENTS.QueueFailed, cause, { client: "written" }) })
+        }
+        return this.#writer
     }
 
     async #queueOf(name: string): Promise<BullmqQueue> {

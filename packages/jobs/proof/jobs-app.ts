@@ -45,9 +45,9 @@ export class ProofProcessor extends FencedProcessor {
     readonly queue: string
     readonly job: string
     readonly definition: JobDefinition<object>
-    readonly #work: (job: ClaimedJob) => Promise<void>
+    readonly #work: (job: ClaimedJob, signal: AbortSignal) => Promise<void>
 
-    constructor(definition: JobDefinition<object>, work: (job: ClaimedJob) => Promise<void>) {
+    constructor(definition: JobDefinition<object>, work: (job: ClaimedJob, signal: AbortSignal) => Promise<void>) {
         super()
         this.queue = definition.queue
         this.job = definition.name
@@ -55,8 +55,8 @@ export class ProofProcessor extends FencedProcessor {
         this.#work = work
     }
 
-    process(job: ClaimedJob): Promise<void> {
-        return this.#work(job)
+    process(job: ClaimedJob, signal: AbortSignal): Promise<void> {
+        return this.#work(job, signal)
     }
 }
 
@@ -88,7 +88,7 @@ export class JobsApp {
     }
 
     /** Runs `work` for the jobs of the declaration. */
-    runs(definition: JobDefinition<object>, work: (job: ClaimedJob) => Promise<void>): this {
+    runs(definition: JobDefinition<object>, work: (job: ClaimedJob, signal: AbortSignal) => Promise<void>): this {
         this.#processors.push(new ProofProcessor(definition, work))
         return this
     }

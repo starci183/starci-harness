@@ -12,6 +12,7 @@ import type {
     BullmqWorkerOptions,
     QueueFactory,
     QueueTransport,
+    RedisClient,
     TransportJob,
 } from "../src/queue/queue.transport.ts"
 
@@ -255,6 +256,42 @@ export class RecordingQueue implements BullmqQueue {
         this.#closed.push(`queue ${this.name}`)
         return Promise.resolve()
     }
+
+    disconnect(): Promise<void> {
+        this.#closed.push(`queue ${this.name} cut`)
+        return Promise.resolve()
+    }
+}
+
+/** A client of the package's own that records what it is told. */
+export class RecordingClient implements RedisClient {
+    readonly commands: (string | number)[][] = []
+    readonly errors: ((cause: Error) => void)[] = []
+    /** What the wait for the file answers. */
+    written: () => Promise<unknown> = () => Promise.resolve([1, 0])
+    readonly #closed: string[]
+
+    constructor(closed: string[]) {
+        this.#closed = closed
+    }
+
+    on(_event: "error", listener: (cause: Error) => void): void {
+        this.errors.push(listener)
+    }
+
+    set(...args: (string | number)[]): Promise<void> {
+        this.commands.push(["SET", ...args])
+        return Promise.resolve()
+    }
+
+    call(...command: (string | number)[]): Promise<unknown> {
+        this.commands.push(command)
+        return this.written()
+    }
+
+    disconnect(): void {
+        this.#closed.push("client cut")
+    }
 }
 
 /** A BullMQ worker the spec feeds by hand. */
@@ -285,6 +322,11 @@ export class RecordingWorker {
         this.#closed.push(`worker ${this.name} ${String(force)}`)
         return Promise.resolve()
     }
+
+    disconnect(): Promise<void> {
+        this.#closed.push(`worker ${this.name} cut`)
+        return Promise.reject(new Error("it was never connected"))
+    }
 }
 
 /** Builds recording queues and workers. */
@@ -292,6 +334,13 @@ export class RecordingFactory implements QueueFactory {
     readonly queues: RecordingQueue[] = []
     readonly workers: RecordingWorker[] = []
     readonly closed: string[] = []
+    readonly clients: RecordingClient[] = []
+
+    client(): RecordingClient {
+        const client = new RecordingClient(this.closed)
+        this.clients.push(client)
+        return client
+    }
 
     queue(name: string, options: BullmqConnection): RecordingQueue {
         const queue = new RecordingQueue(name, options, this.closed)

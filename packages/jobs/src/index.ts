@@ -22,13 +22,34 @@ export type { Act } from "./jobs/jobs.acts.ts"
 export type { ClosedJobsReport, JobClosureService, LineOutput } from "./jobs/jobs.closure.ts"
 export { parseJobsConfig, parseJobsQueuesConfig } from "./jobs/jobs.config.ts"
 export type { JobsConfig, JobsEnv, JobsQueuesConfig } from "./jobs/jobs.config.ts"
-export type { ClaimedJob, ClaimParams, ClosedJob, FlowAlert, GuardedWrite, JobState, JobStateRow, LongFlowAlert, ParkedFlowAlert, ParkedJob, ResumeFilter, RunKey } from "./jobs/jobs.contracts.ts"
+export type {
+    AdvanceWrite,
+    ClaimAnswer,
+    ClaimedJob,
+    ClaimParams,
+    ClosedJob,
+    FailWrite,
+    FlowAlert,
+    GuardedWrite,
+    JobPark,
+    JobState,
+    JobStateRow,
+    LongFlowAlert,
+    ParkedFlowAlert,
+    ParkedJob,
+    ParkResult,
+    ParkStanding,
+    ParkWrite,
+    ResumedJob,
+    ResumeFilter,
+    RunKey,
+} from "./jobs/jobs.contracts.ts"
 export { defineJob, defineTickJob } from "./jobs/jobs.definition.ts"
 export type { JobDefinition, JobProgressDeclaration, JobProgressTopic, JobTickPayload } from "./jobs/jobs.definition.ts"
 export { JOB_LADDERS } from "./jobs/jobs.ladders.ts"
 export type { JobLadder, JobLadderName } from "./jobs/jobs.ladders.ts"
 export { JOBS_LOG_EVENTS } from "./jobs/jobs.log-events.ts"
-export type { FencedWork, FlowAlerts, JobClaims, JobProcessorRegistry, JobProgress, JobStates, JobStep } from "./jobs/jobs.port.ts"
+export type { FencedWork, FlowAlerts, JobClaims, JobProcessorRegistry, JobProgress, JobStates, JobStep, ScopedWork } from "./jobs/jobs.port.ts"
 export type { JobPruneCounts, JobPruneService } from "./jobs/jobs.prune.ts"
 export { PARKED_JOBS_SWEEP_JOB, ParkedJobResumerService } from "./jobs/jobs.resume.ts"
 export type { ParkedJobResumeRequestsService } from "./jobs/jobs.resume.ts"

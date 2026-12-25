@@ -25,26 +25,32 @@ void describe("how fast the outbox is handed over, on a real Postgres and Redis"
     before(async () => { world = await startWorld() }, { timeout: 180_000 })
     after(async () => { await world.stop() })
 
-    void it("a job that is written while others come in, ten a second, starts in the time of one look", async (context) => {
+    void it("a job that is written while others come in, ten a second, starts in the time of one look after its commit", async (context) => {
+        const slow: string[] = []
         for (const relay of [{ intervalMs: 50, batch: 50 }, AS_SHIPPED]) {
             const store = await world.store()
-            const waits: number[] = []
+            const committed: number[] = []
+            const started: number[] = []
             const app = appOf(store, relay, { concurrency: 50 }).runs(definitionOf("one"), ({ payload }) => {
-                if ("at" in payload) waits.push(Date.now() - Number(payload.at))
+                if ("n" in payload) started[Number(payload.n)] = Date.now()
                 return Promise.resolve()
             })
             await app.start()
             for (let n = 0; n < 100; n += 1) {
-                await app.write("one", { at: Date.now() })
+                await app.write("one", { n })
+                committed.push(Date.now())
                 await sleep(95)
             }
-            await until("all have started", () => waits.length === 100)
+            await until("all have started", () => started.filter((at) => at > 0).length === 100)
             await app.stop()
-            waits.sort((a, b) => a - b)
-            const [median = 0, slow = 0] = [waits[49], waits[94]]
-            context.diagnostic(`a look every ${String(relay.intervalMs)} ms: from the write to the start p50 ${String(median)} ms, p95 ${String(slow)} ms, longest ${String(waits.at(-1))} ms`)
-            assert.ok(slow < relay.intervalMs + 150, `p95 ${String(slow)} ms`)
+            const waits = committed.map((at, n) => (started[n] ?? Infinity) - at).sort((one, other) => one - other)
+            const [median = Infinity, late = Infinity, worst = Infinity] = [waits[49], waits[94], waits[99]]
+            const told = `a look every ${String(relay.intervalMs)} ms: from the commit to the start median ${String(median)} ms, p95 ${String(late)} ms, worst ${String(worst)} ms`
+            context.diagnostic(told)
+            // the worst one stays under the second that Redis takes to write its file: no job waits for that
+            if (late >= relay.intervalMs + 150 || worst >= 1000) slow.push(told)
         }
+        assert.deepEqual(slow, [])
     })
 
     void it("five thousand waiting rows are handed over at more than five hundred a second", async (context) => {

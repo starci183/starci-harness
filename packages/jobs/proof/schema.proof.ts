@@ -39,7 +39,7 @@ void describe("the schema version on a real Postgres", () => {
         await store.admin("drop function app_jobs.job_heartbeat(uuid, bigint, timestamptz)")
         const error = await refusalOf(assertJobsSchema(store.manager, store.schema))
         assert.equal(error.code, JOBS_ERROR_CODES.SchemaOutdated)
-        assert.match(sentenceOf(error), /lacks "app_jobs"\."job_heartbeat"\(uuid, bigint, timestamptz\)/u)
+        assert.match(sentenceOf(error), /its role cannot call "app_jobs"\."job_heartbeat"\(uuid, bigint, timestamptz\): the migration was copied in part/u)
     })
 
     void it("runs on a newer database whose migration keeps older versions, and refuses one that shut them out", async () => {

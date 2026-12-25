@@ -81,7 +81,7 @@ void describe("the order of jobs, on a real Postgres and Redis", () => {
         await store.admin(`update ${store.schema}.queue set ended_at = now() where id in (select id from ${store.schema}.queue where queue = 'mail' and workspace_id = $1 and sent_at is not null limit 2)`, [busy])
         assert.deepEqual(await hand(), ["mail busy", "mail busy"])
         await store.admin(
-            `insert into ${store.schema}.jobs (kind, job, job_key, workspace_id, status, fencing_token, payload) select queue, job, id::text, workspace_id, 'failed', 1, payload from ${store.schema}.queue where queue = 'mail' and workspace_id = $1 and sent_at is not null and ended_at is null`,
+            `insert into ${store.schema}.jobs (kind, job, job_key, workspace_id, status, fencing_token, payload, created_at, updated_at) select queue, job, id::text, workspace_id, 'failed', 1, payload, created_at, created_at from ${store.schema}.queue where queue = 'mail' and workspace_id = $1 and sent_at is not null and ended_at is null`,
             [busy],
         )
         assert.equal((await hand()).length, 5, "jobs that wait for their next try keep no other from its first")

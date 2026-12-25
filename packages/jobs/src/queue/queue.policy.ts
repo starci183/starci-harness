@@ -25,6 +25,9 @@ export const FOLLOW_EVERY_MS = 10_000
 /** How long the relay waits for Redis to write its jobs to the append-only file; `appendfsync everysec` writes within a second. */
 export const PERSIST_TIMEOUT_MS = 5000
 
+/** How long the key lives that the relay writes before it waits for the file, in seconds. */
+export const WRITTEN_KEY_SECONDS = 60
+
 /** How long one question to Redis may take before the process goes on without its answer: longer than `PERSIST_TIMEOUT_MS`, short enough for a start and a stop while Redis is away. */
 export const BROKER_TIMEOUT_MS = 8000
 

@@ -1,11 +1,15 @@
 import assert from "node:assert/strict"
+import { spawn } from "node:child_process"
 import { randomUUID } from "node:crypto"
+import { once } from "node:events"
 import { createServer } from "node:http"
+import type { Server } from "node:http"
 import type { AddressInfo } from "node:net"
+import { join } from "node:path"
 import { after, afterEach, before, describe, it } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
 import type { EntityManager } from "typeorm"
-import { actOf, JOBS_LOG_EVENTS, QUEUE_LOG_EVENTS } from "../src/index.ts"
+import { actOf, JOBS_ERROR_CODES, JOBS_LOG_EVENTS, JobsError, QUEUE_LOG_EVENTS } from "../src/index.ts"
 import type { ClaimedJob } from "../src/index.ts"
 import { definitionOf } from "./jobs-declarations.ts"
 import { jobRows, JobsApp } from "./jobs-app.ts"
@@ -255,6 +259,77 @@ void describe("the faults a review of the package found, on a real Postgres and 
         await until("the job written meanwhile is done", () => runs === 2)
     })
 
+    for (const [when, work] of [["while Redis is away", "done"], ["in the middle of a job that never ends", "endless"], ["before its job ends", "late"]] as const) {
+        void it(`a process that closes its app ${when} ends by itself`, async () => {
+            const store = await world.store()
+            const wire = await wired(world.redis.port)
+            const { options } = store.manager.connection
+            assert.ok(options.type === "postgres")
+            const url = `postgres://${String(options.username)}:${String(options.password)}@127.0.0.1:${String(options.port)}/${String(options.database)}`
+            const settings = JSON.stringify({ url, schema: store.schema, host: "127.0.0.1", port: wire.port, prefix: `proof-${randomUUID()}`, work })
+            const child = spawn(process.execPath, [join(import.meta.dirname, "jobs-closing.process.ts"), settings], { stdio: ["pipe", "pipe", "inherit"] })
+            try {
+                const gone = once(child, "exit")
+                await once(child.stdout, "data", { signal: AbortSignal.timeout(60_000) })
+                if (work === "done") {
+                    wire.cut()
+                    // its clients have noticed and try again: one closed in the moment of the cut ends with its connection
+                    await sleep(3000)
+                }
+                child.stdin.end()
+                assert.ok(await within(30_000, gone), "it is still there")
+                assert.equal(child.exitCode, 0)
+            } finally {
+                child.kill("SIGKILL")
+            }
+        })
+    }
+
+    for (const end of ["returns", "throws"] as const) {
+        void it(`a handler that wakes up after its process let go and ${end} changes nothing of the job another worker has`, async () => {
+            const store = await world.store()
+            const first = appOf(store, { worker: { leaseMs: 3000 } })
+            let wake = (): void => undefined
+            const woken = new Promise<void>((resolve) => { wake = resolve })
+            const refused: string[] = []
+            const given: { signal?: AbortSignal } = {}
+            first.runs(definitionOf("slow"), async (job, signal) => {
+                given.signal = signal
+                await woken
+                const write = { jobId: job.jobId, expectedFencingToken: job.fencingToken }
+                const late: Readonly<Record<string, () => Promise<unknown>>> = {
+                    step: () => claims.advance({ ...write, step: "late" }),
+                    write: () => claims.withFence(write, (tx) => second.outbox.write(tx, "late", {}, { correlationId: "proof" })),
+                    end: () => claims.finish(write, (tx) => second.outbox.write(tx, "late", {}, { correlationId: "proof" })),
+                }
+                for (const [name, act] of Object.entries(late)) {
+                    await act().catch((cause: unknown) => { if (cause instanceof JobsError && cause.code === JOBS_ERROR_CODES.FencedOut) refused.push(name) })
+                }
+                if (end === "throws") throw new Error("too late")
+            })
+            await first.start()
+            const { claims } = first
+            await first.write("slow", {})
+            await until("the job runs", () => given.signal !== undefined)
+            const second = await appOf(store, { queues: { only: ["none"] } }).start()
+            assert.equal(given.signal?.aborted, false)
+            await first.stop()
+            assert.equal(given.signal.aborted, true, "the handler is told that its process let go")
+            await until("the claim ran out, though the handler still runs", async () => (await store.admin(`select 1 from ${store.schema}.jobs where lease_expires_at < now()`)).length === 1)
+            const taken = await claimOf(second, store, "slow")
+            const rowOf = (): Promise<unknown[]> => store.admin(`select status, current_step, starts, fencing_token, failure_class, parked_at, finished_at from ${store.schema}.jobs where id = $1`, [taken.jobId])
+            const before = await rowOf()
+            wake()
+            await until("the late end is refused", () => first.logged(JOBS_LOG_EVENTS.FencedOut))
+            assert.deepEqual(refused, ["step", "write", "end"])
+            assert.deepEqual(await rowOf(), before)
+            assert.deepEqual([(await jobRows(store, "late")).length, (await store.admin(`select 1 from ${store.schema}.queue where queue = 'late'`)).length], [0, 0])
+            assert.deepEqual([first.alerts, second.alerts], [[], []])
+            await second.claims.complete({ jobId: taken.jobId, expectedFencingToken: taken.fencingToken })
+            assert.equal(await statusOf(store, "slow"), "done")
+        })
+    }
+
     void it("a worker that lost its job takes back its own intent and not that of the next one", async () => {
         const store = await world.store()
         const effect = { name: "send", settle: "confirm" } as const
@@ -286,6 +361,7 @@ void describe("the faults a review of the package found, on a real Postgres and 
                     else request.socket.destroy()
                 })
                 await new Promise<void>((resolve) => { provider.listen(0, "127.0.0.1", resolve) })
+                provider.unref() // a red case ends the run all the same
                 const url = `http://127.0.0.1:${String((provider.address() as AddressInfo).port)}`
                 const act = async (): Promise<string> => (await fetch(url, { method: "POST", signal: AbortSignal.timeout(400) })).text()
                 const effect = { name: "charge", settle }
@@ -299,6 +375,8 @@ void describe("the faults a review of the package found, on a real Postgres and 
                 const first = await processOf("build-1").start()
                 await first.write("charge", {})
                 await until("the first build is through with it", async () => ["done", "failed_awaiting_fix"].includes((await statusOf(store, "charge")) ?? ""), 60_000)
+                // the read settles it on the next try of the ladder; without one it is a person's at once, and never a second request
+                assert.deepEqual([await statusOf(store, "charge"), first.alerts.length, sent], settle === "confirm" ? ["done", 0, 1] : ["failed_awaiting_fix", 1, 1])
                 await stopAll()
                 const second = await processOf("build-2").start()
                 if (settle === "confirm") await until("the read settled it", async () => (await statusOf(store, "charge")) === "done")
@@ -315,6 +393,35 @@ void describe("the faults a review of the package found, on a real Postgres and 
                 provider.close()
             })
         }
+    }
+
+    for (const settle of ["repeatable", "confirm", "person"] as const) {
+        void it(`a provider nobody listens at for a moment is asked again by the ladder, settled by ${settle}, and nobody is bothered`, async () => {
+            const store = await world.store()
+            // a port that is free for certain: it was taken a moment ago
+            const listen = (server: Server, port = 0): Promise<number> => new Promise((resolve) => { server.listen(port, "127.0.0.1", () => { resolve((server.address() as AddressInfo).port) }) })
+            const taken = createServer()
+            const port = await listen(taken)
+            taken.close()
+            let sent = 0
+            const provider = createServer((_, response) => { sent += 1; response.end("ok") })
+            const effect = { name: "charge", settle }
+            const app = appOf(store)
+            await app.runs(definitionOf("charge", { effects: [effect] }), async (job) => {
+                await app.effects.once(app.claims.effectKey(job, "pay"), effect, { act: async () => (await fetch(`http://127.0.0.1:${String(port)}`, { method: "POST" })).text(), confirm: () => Promise.resolve(null) })
+            }).start()
+            await app.write("charge", {})
+            await until("the first start failed", async () => ["failed", "failed_awaiting_fix"].includes((await statusOf(store, "charge")) ?? ""))
+            assert.equal(await statusOf(store, "charge"), "failed", "it waits for its next try")
+            await listen(provider, port)
+            try {
+                await until("the job is done", async () => (await statusOf(store, "charge")) === "done", 60_000)
+                assert.deepEqual([sent, app.alerts.length], [1, 0])
+            } finally {
+                provider.closeAllConnections()
+                provider.close()
+            }
+        })
     }
 
     void it("the refusal of a later try does not take back an intent whose first answer was lost", async () => {

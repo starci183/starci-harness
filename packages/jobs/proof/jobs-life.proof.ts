@@ -126,9 +126,7 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
         assert.deepEqual(second.parked.map(({ jobId, reason }) => ({ jobId, reason })), [{ jobId: parked.id, reason: JOBS_ERROR_CODES.EffectOutcomeUnknown }])
         assert.equal((await actsOf()).length, 1, "it did not act")
 
-        assert.equal((await second.claims.resume({ parkedBefore: "build-2" })).length, 1)
-        await until("a new build does not decide for a person", async () => (await jobRows(store, "mail"))[0]?.resumes === 1 && (await openRows(store)) === 0)
-        assert.equal((await actsOf()).length, 1)
+        assert.equal((await second.claims.resume({ parkedBefore: "build-2" })).length, 0, "a new build does not decide for a person")
 
         await second.resumes.request(parked.id)
         await until("the job is done", async () => (await jobRows(store, "mail"))[0]?.status === "done")
@@ -269,7 +267,8 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
         await until("the old process set it aside", async () => (await jobRows(store, "orders"))[0]?.status === "failed_awaiting_fix" && (await openRows(store)) === 0)
         fixed = true
         clock.pass(301_000)
-        await newer.resumes.request()
+        // the sweep of the new build; one at a person's word may be worked by the older process, which leaves what its own build set aside
+        assert.equal((await newer.claims.resume({ sweep: "build-2" })).length, 1)
         await until("it is done", async () => (await jobRows(store, "orders"))[0]?.status === "done")
         assert.equal((await jobRows(store, "orders"))[0]?.resumes, 1)
     })

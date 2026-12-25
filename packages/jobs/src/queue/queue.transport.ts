@@ -108,6 +108,8 @@ export interface BullmqQueue extends BullmqErrorSource {
     removeJobScheduler(id: string): Promise<unknown>
     getWorkersCount(): Promise<number>
     getJobCounts(...states: string[]): Promise<Record<string, number>>
+    /** Ends its connection without a word to Redis. */
+    disconnect(): Promise<void>
     upsertJobScheduler(id: string, repeat: BullmqRepeat, template: { readonly name: string; readonly data: BullmqJobData; readonly opts: BullmqTickOptions }): Promise<unknown>
     close(): Promise<void>
 }
@@ -129,10 +131,22 @@ export interface BullmqWorker extends BullmqErrorSource {
     pause(): Promise<void>
     /** Closes it; `force` does not wait for running jobs. */
     close(force?: boolean): Promise<void>
+    /** Ends its connections without a word to Redis. */
+    disconnect(): Promise<void>
 }
 
-/** Builds the BullMQ objects. */
+/** A Redis client of the package's own, beside those of BullMQ. */
+export interface RedisClient extends BullmqErrorSource {
+    set(key: string, value: string, unit: "EX", seconds: number): Promise<unknown>
+    call(command: string, ...args: (string | number)[]): Promise<unknown>
+    /** Ends the connection without a word to Redis. */
+    disconnect(): void
+}
+
+/** Builds the clients of Redis. */
 export interface QueueFactory {
+    /** A client of its own. */
+    client(options: BullmqConnection): RedisClient
     /** The queue of that name. */
     queue(name: string, options: BullmqConnection): BullmqQueue
     /** A worker of that queue. */
