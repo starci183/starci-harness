@@ -10,6 +10,7 @@ data:
   # An entry may add `from`, a regex over the path of the file that DECLARES its port's token: the declaration decides, not the import written
   # in the spec. A token declared in another module that ends alike is a different port (`CORRELATION_IDS` of logging is not `IDS` of ids), and
   # the owner's token stays that port however it is re-exported or renamed. A token that cannot be resolved is judged by its spelling.
+  # An entry may add `kit`, the package its double comes from when that is not the kit of the table: a package that brings a port brings its double.
   specDoubles:
     kit: "@starci/jest-preset"
     doubles:
@@ -23,4 +24,5 @@ data:
       - {token: "(?:^|_)CACHE(?:_|$)", double: fakeCache, forms: [call]}
       - {token: "(?:^|_)(?:LOCK|LEASE|FENCE|HOLD)(?:_|$)", double: fakeLock, forms: [call]}
       - {token: "(?:^|_)(?:IDS|ID_GENERATOR|ID_FACTORY)$", from: "/src/modules/platform/ids/", double: fakeIds, forms: [call]}
+      - {token: "(?:^|_)MONITOR$", double: createTestMonitor, kit: "@starci/monitor/testing", forms: [call]}
     fallback: {double: mock, forms: [call, primitive, array]}

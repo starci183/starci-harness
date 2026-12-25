@@ -60,7 +60,7 @@ export class JsonLoggerService implements Logger {
         ids: Ids,
         out: Writable,
         private readonly err: Writable,
-        options: LoggingOptions = {},
+        private readonly options: LoggingOptions = {},
     ) {
         this.rootId = ids.next()
         this.loki =
@@ -110,7 +110,8 @@ export class JsonLoggerService implements Logger {
 
     private write(level: Level, event: string, fields?: LogFields): void {
         const time = this.clock.now().toISOString()
-        const record = { ...stampLogFields(redactLogFields(fields), this.rootId), level, event, time }
+        const stamped = redactLogFields({ ...this.options.fields?.(), ...fields })
+        const record = { ...stampLogFields(stamped, this.rootId), level, event, time }
         this.winston.log({ level, message: event, timestamp: time, labels: { event }, [RECORD]: record })
     }
 
