@@ -608,6 +608,8 @@
      * unavailable, pending) is the white surface with the hairline border and the muted mark. The mark is the bare 24px Heroicon, never a dot.
      * Title 14/20 at 500, at most two description lines 14/20 at 400, the close button level with the title, at most one action under the words.
      * At most three toasts, newest nearest the edge; the rest are one "+N" row. Bottom end on a desktop; the full-width bottom band on a phone.
+     * On a narrow window `useToasterLift` keeps the toasts in the part a keyboard leaves and leaves the band that would lie on the control just pressed, the field in
+     * focus or a field's error for the other one (`data-grammar-toaster-away`).
      */
     .starci-core-toaster {
         --_toaster-beside: 24rem;
@@ -778,6 +780,30 @@
 
         :root:not(:has([data-grammar-overlay-backdrop])):has(.starci-core-pinned-action-bar) .starci-core-toaster > .starci-core-toaster-list {
             flex-direction: column;
+        }
+    }
+
+    /* The control just pressed lies under the band: the other band, above every rule of where a page or an overlay sends the toasts. */
+    @media (max-width: 63.99rem) {
+        /* A phone's keyboard hides the foot of the window and may push its head off: the toasts stay in the part that is seen. */
+        .starci-core-toaster {
+            margin-block: var(--starci-core-toaster-hidden-top) var(--starci-core-toaster-hidden-bottom);
+        }
+
+        :root:root:root:root .starci-core-toaster[data-grammar-toaster-away="top"] {
+            inset-block: max(var(--grammar-page-inset) + var(--_toaster-under), env(safe-area-inset-top)) auto;
+        }
+
+        :root:root:root:root .starci-core-toaster[data-grammar-toaster-away="top"] > .starci-core-toaster-list {
+            flex-direction: column;
+        }
+
+        :root:root:root:root .starci-core-toaster[data-grammar-toaster-away="bottom"] {
+            inset-block: auto max(var(--grammar-page-inset) + var(--starci-core-bottom-bar-room), env(safe-area-inset-bottom));
+        }
+
+        :root:root:root:root .starci-core-toaster[data-grammar-toaster-away="bottom"] > .starci-core-toaster-list {
+            flex-direction: column-reverse;
         }
     }
 

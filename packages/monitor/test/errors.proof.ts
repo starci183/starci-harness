@@ -51,7 +51,7 @@ describe("a real GlitchTip", () => {
         const source = await readFile(new URL("shop.process.ts", import.meta.url), "utf8")
         const line = source.split("\n").findIndex((text) => text.includes("the line of the fault")) + 1
         const stored = JSON.stringify(event.data)
-        assert.match(stored, /app:\/\/\/proof\/shop\.process\.ts/u)
+        assert.match(stored, /app:\/\/\/test\/shop\.process\.ts/u)
         assert.ok(new RegExp(`"line_?no": ?${String(line)}\\b`, "iu").test(stored), `line ${String(line)} is not in ${stored}`)
         assert.ok(stored.includes("no shelf for [email], call [number]"))
         const dump = await tracker.dump()

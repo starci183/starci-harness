@@ -11,6 +11,8 @@ export const BUS_ERROR_CODES = {
     InvalidDedupeKey: "BUS_INVALID_DEDUPE_KEY",
     /** Correlation identifier is empty or blank. */
     InvalidCorrelationId: "BUS_INVALID_CORRELATION_ID",
+    /** Event contract names no consumer, or a blank one. */
+    NoConsumer: "BUS_NO_CONSUMER",
     /** Event payload failed schema parsing. */
     PayloadInvalid: "BUS_PAYLOAD_INVALID",
     /** Module or relay configuration is invalid. */
@@ -25,6 +27,10 @@ export const BUS_ERROR_CODES = {
     TransportClosed: "BUS_TRANSPORT_CLOSED",
     /** Store operation failed. */
     StoreFailed: "BUS_STORE_FAILED",
+    /** The database lacks a migration of this package. */
+    SchemaOutdated: "BUS_CONFIG_SCHEMA_OUTDATED",
+    /** The database is at a version this package can no longer run on. */
+    SchemaTooNew: "BUS_CONFIG_SCHEMA_TOO_NEW",
     /** Operation requires an active database transaction. */
     TransactionRequired: "BUS_TRANSACTION_REQUIRED",
 } as const
@@ -41,6 +47,7 @@ export const BUS_ERROR_KINDS: Readonly<Record<BusErrorCode, BusErrorKind>> = {
     BUS_INVALID_VERSION: "invalid",
     BUS_INVALID_DEDUPE_KEY: "invalid",
     BUS_INVALID_CORRELATION_ID: "invalid",
+    BUS_NO_CONSUMER: "invalid",
     BUS_PAYLOAD_INVALID: "invalid",
     BUS_CONFIG_INVALID: "invalid",
     BUS_TRANSPORT_NOT_CONNECTED: "unavailable",
@@ -48,6 +55,8 @@ export const BUS_ERROR_KINDS: Readonly<Record<BusErrorCode, BusErrorKind>> = {
     BUS_TRANSPORT_SUBSCRIBE_FAILED: "unavailable",
     BUS_TRANSPORT_CLOSED: "unavailable",
     BUS_STORE_FAILED: "unavailable",
+    BUS_CONFIG_SCHEMA_OUTDATED: "invalid",
+    BUS_CONFIG_SCHEMA_TOO_NEW: "invalid",
     BUS_TRANSACTION_REQUIRED: "invalid",
 }
 

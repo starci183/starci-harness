@@ -45,8 +45,8 @@ pins:
     source: packages/next-data/package.json
     why: 'the SWR data helpers of every front end (fe-stack data): pollingRestart, the viewer and tenant key helpers, viewerSwrConfig and the viewer cache; each operation hook stays in the app and the package holds no component.'
   '@starci/grammar':
-    version: 0.64.133
-    range: '~0.64.133'
+    version: 0.64.135
+    range: '~0.64.135'
     group: starci
     install: registry
     side: fe
@@ -174,7 +174,7 @@ pins:
     source: packages/monitor/package.json
     why: 'monitoring from inside an app: metrics with closed labels, errors to a Sentry-compatible tracker and traces (contexts/code/be/monitor/start.yaml, contexts/code/fe/error/tracker.yaml).'
   '@starci/bus':
-    version: 0.1.5
+    version: 0.2.0
     group: starci
     install: registry
     side: be
@@ -188,7 +188,7 @@ pins:
     source: packages/jobs/package.json
     why: 'the background jobs of a back end: the outbox and its relay over BullMQ, the claim and its fence, retries, parking and resuming, and the guard for outside effects; it refuses at its start a database that lacks its migrations. Reached only through platform/jobs (R90); starci app add queue|job declares it together with the Redis.'
   '@starci/hfs':
-    version: 6.18.93
+    version: 6.18.94
     group: starci
     install: registry
     side: both

@@ -14,7 +14,7 @@ import {
     defineEvent,
 } from "./index.ts"
 import type { BusOutboxRow, BusStorePort, MessageBus, MessageConsumer } from "./index.ts"
-import { busTestingModule, createMemoryBus } from "./testing/index.ts"
+import { MemoryOwedEvents, busTestingModule, createMemoryBus } from "./testing/index.ts"
 
 const createStore = (): { readonly store: BusStorePort; readonly rows: BusOutboxRow[] } => {
     const rows: BusOutboxRow[] = []
@@ -23,6 +23,7 @@ const createStore = (): { readonly store: BusStorePort; readonly rows: BusOutbox
     return {
         rows,
         store: {
+            owed: new MemoryOwedEvents(),
             writeOutbox(_tx, row): Promise<void> {
                 rows.push(row)
                 return Promise.resolve()
@@ -47,6 +48,7 @@ const createStore = (): { readonly store: BusStorePort; readonly rows: BusOutbox
 const taskDone = defineEvent({
     topic: "tasks.done",
     version: 1,
+    consumers: ["task-audit"],
     parse: (raw: unknown): { readonly taskId: string } => {
         if (typeof raw !== "object" || raw === null || typeof (raw as { taskId?: unknown }).taskId !== "string") {
             throw new Error("bad task payload")
@@ -81,7 +83,7 @@ describe("BusModule and BusConsumerRegistry", () => {
     it("wires default EventEmitter adapter, OutboxRelayService, and BusConsumerRegistry when outboxOnly is false", async () => {
         const { store } = createStore()
         const moduleRef = await Test.createTestingModule({
-            imports: [BusModule.register({ store, pollIntervalMs: 5_000 })],
+            imports: [BusModule.register({ store, sender: "tasks", pollIntervalMs: 5_000 })],
         }).compile()
 
         await moduleRef.init()
@@ -125,13 +127,14 @@ describe("BusModule and BusConsumerRegistry", () => {
         const customTransport = new EventEmitterTransportAdapter()
 
         const customRef = await Test.createTestingModule({
-            imports: [BusModule.register({ store, adapter: { kind: "custom", transport: customTransport } })],
+            imports: [BusModule.register({ store, sender: "tasks", adapter: { kind: "custom", transport: customTransport } })],
         }).compile()
         assert.equal(customRef.get(BUS_TRANSPORT), customTransport)
         await customRef.close()
 
         const natsDynamic = BusModule.register({
             store,
+            sender: "tasks",
             adapter: { kind: "nats", servers: ["nats://127.0.0.1:4222"], stream: "APP" },
         })
         const transportProvider = natsDynamic.providers?.find(
@@ -140,6 +143,10 @@ describe("BusModule and BusConsumerRegistry", () => {
         assert.ok(transportProvider !== undefined && "useValue" in transportProvider)
         assert.ok(transportProvider.useValue instanceof NatsJetStreamTransportAdapter)
         assert.equal(transportProvider.useValue.stream, "APP")
+    })
+
+    it("refuses a relay without the name of its service", () => {
+        assert.throws(() => BusModule.register({ store: createStore().store }), (error: Error) => error.message === "BUS_CONFIG_INVALID")
     })
 
     it("exposes InjectBus parameter decorator", () => {

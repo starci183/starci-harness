@@ -3,7 +3,7 @@ answer: With `eventBus.publish(event, manager, correlationId)`, only in `modules
   change. It writes the outbox of that connection; the relay of the bus sends it after the commit. No app writes a relay of its own.
 rows:
   - { when: a unit spec, then: the recording fake of `@starci/bus/testing` }
-why: "A change that was rolled back then never sends, and a committed one is sent once the transport is there. Whether every consumer has handled it, the outbox does not know:
-  `code/be/event-bus/outage`."
+why: "A change that was rolled back then never sends, and a committed one is sent once the transport is there, and followed until every consumer has handled it:
+  `code/be/event-bus/follow`."
 held: [ "outbox-write-tx: R152", "infra-import-owner: R90", "no-raw-sql: R334", "db-queue-cron: R258" ]
 see: [ code/be/persistence/follow-up-work, code/be/infra/library-owner ]

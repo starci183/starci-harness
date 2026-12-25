@@ -1,6 +1,9 @@
 import type { OnModuleDestroy, OnModuleInit } from "@nestjs/common"
 import { BUS_ERROR_CODES, BusError } from "./errors.ts"
-import type { BusStorePort, DomainEventEnvelope, MessageTransportAdapter } from "./types.ts"
+import { EventFollower, envelopeOf } from "./event-follower.ts"
+import type { EventFollowerOptions } from "./event-follower.ts"
+import type { OwedHandBack } from "./owed-events.ts"
+import type { BusMetrics, BusStorePort, MessageTransportAdapter, ParkedEvent } from "./types.ts"
 
 /** Default polling interval in milliseconds for `OutboxRelayService`. */
 export const DEFAULT_POLL_INTERVAL_MS = 1_000
@@ -9,9 +12,13 @@ export const DEFAULT_POLL_INTERVAL_MS = 1_000
 export const DEFAULT_BATCH_SIZE = 100
 
 /** Configuration options for `OutboxRelayService`. */
-export interface OutboxRelayOptions {
+export interface OutboxRelayOptions extends Omit<EventFollowerOptions, "onError"> {
+    /** The name of the service whose outbox this is, its own among the services on one transport: the consumers report to it. */
+    readonly sender: string
     readonly pollIntervalMs?: number | undefined
     readonly batchSize?: number | undefined
+    /** Whom to tell how the consumers stand that this outbox owes events. */
+    readonly metrics?: BusMetrics | undefined
     /** Called for every relay pass that failed. */
     readonly onError?: ((error: unknown) => void) | undefined
     /** Called for the first pass that failed after one that worked: once per outage. */
@@ -33,6 +40,9 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     readonly #adapter: MessageTransportAdapter
     readonly #pollIntervalMs: number
     readonly #batchSize: number
+    readonly #sender: string
+    readonly #follower: EventFollower
+    readonly #metrics: BusMetrics | undefined
     readonly #onError: ((error: unknown) => void) | undefined
     readonly #onFailing: ((error: unknown) => void) | undefined
     readonly #onRecovered: (() => void) | undefined
@@ -42,7 +52,7 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     #rerunRequested = false
     #stopped = false
 
-    constructor(store: BusStorePort, adapter: MessageTransportAdapter, options: OutboxRelayOptions = {}) {
+    constructor(store: BusStorePort, adapter: MessageTransportAdapter, options: OutboxRelayOptions) {
         this.#store = store
         this.#adapter = adapter
         this.#pollIntervalMs = assertPositiveInt(options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS, "pollIntervalMs")
@@ -50,15 +60,33 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
         this.#onError = options.onError
         this.#onFailing = options.onFailing
         this.#onRecovered = options.onRecovered
+        if (options.sender.trim().length === 0) throw new BusError(BUS_ERROR_CODES.ConfigInvalid, { params: { field: "sender" } })
+        if (store.owed === undefined) throw new BusError(BUS_ERROR_CODES.ConfigInvalid, { params: { field: "store.owed" } })
+        this.#sender = options.sender
+        this.#metrics = options.metrics
+        this.#follower = new EventFollower(store.owed, adapter, options)
     }
 
     async onModuleInit(): Promise<void> {
         this.#stopped = false
+        await this.#store.owed?.verify()
         await this.#adapter.connect?.()
+        await this.#follower.start(this.#sender)
+        this.#showState()
         this.#timer = setInterval(() => {
             this.nudge()
         }, this.#pollIntervalMs)
         this.#timer.unref()
+    }
+
+    #showState(): void {
+        const { owed } = this.#store
+        if (owed === undefined) return
+        try {
+            this.#metrics?.state(() => owed.state())
+        } catch (error) {
+            this.#onError?.(error)
+        }
     }
 
     async onModuleDestroy(): Promise<void> {
@@ -81,6 +109,18 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
         await this.#adapter.probe?.()
     }
 
+    /** The events that were set aside, by their consumer or because it was never heard, and nobody handed back yet; the oldest first. */
+    async awaitingFix(): Promise<readonly ParkedEvent[]> {
+        return (await this.#store.owed?.parked()) ?? []
+    }
+
+    /** Hands back, at a person's word, what was set aside: one event, for one consumer or each that set it aside, or everything one consumer is owed. Answers how many it were. */
+    async resume(which: Exclude<OwedHandBack, { readonly build: string }>): Promise<number> {
+        const handed = (await this.#store.owed?.handBack(which)) ?? 0
+        this.nudge()
+        return handed
+    }
+
     /** Wakes the relay immediately (typically called after committing a transaction that wrote to the outbox). */
     nudge(): void {
         if (this.#stopped) return
@@ -96,7 +136,7 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
         })
     }
 
-    /** Drains one batch of pending outbox rows, publishes them via the transport adapter, and marks them sent. */
+    /** Drains one batch of pending outbox rows, publishes them via the transport adapter, and marks them sent; then sends again what a consumer is still owed. */
     async drainOnce(): Promise<number> {
         if (this.#inFlight !== null) {
             this.#rerunRequested = true
@@ -117,23 +157,20 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     }
 
     async #executeDrain(): Promise<number> {
+        const sent = await this.#sendPending()
+        await this.#follower.look(this.#batchSize)
+        return sent
+    }
+
+    async #sendPending(): Promise<number> {
         const rows = await this.#store.readPending(this.#batchSize)
         if (rows.length === 0) {
             return 0
         }
 
-        const envelopes: DomainEventEnvelope[] = rows.map((row) => ({
-            id: row.id,
-            topic: row.topic,
-            version: row.version,
-            payload: row.payload,
-            dedupeKey: row.dedupeKey,
-            correlationId: row.correlationId,
-            occurredAt: row.occurredAt,
-        }))
-
+        await this.#follower.open(rows)
         try {
-            await this.#adapter.publishBatch(envelopes)
+            await this.#adapter.publishBatch(rows.map(envelopeOf))
         } catch (error) {
             const confirmedIds = extractPublishedIds(error)
             if (confirmedIds.length > 0) {
