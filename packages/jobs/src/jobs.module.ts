@@ -9,7 +9,7 @@ import { LoggedFlowAlerts } from "./jobs/jobs.alerts.ts"
 import { JobClaimService } from "./jobs/jobs.claims.ts"
 import { JobClosureService } from "./jobs/jobs.closure.ts"
 import type { JobsConfig } from "./jobs/jobs.config.ts"
-import type { FlowAlerts, JobClaims } from "./jobs/jobs.port.ts"
+import type { ClosedJobItems, FlowAlerts, JobClaims } from "./jobs/jobs.port.ts"
 import { JobProgressService } from "./jobs/jobs.progress.ts"
 import { JobPruneService } from "./jobs/jobs.prune.ts"
 import { ParkedJobResumeRequestsService, ParkedJobResumerService, ParkedJobsSweepProcessor } from "./jobs/jobs.resume.ts"
@@ -33,6 +33,8 @@ interface JobsCommonOptions extends QueueStoreOptions {
     readonly effectsSealingKey?: RevealedSecret
     /** How long finished jobs are kept; absent: `DEFAULT_RETENTION`. */
     readonly retention?: JobRetentionPolicy
+    /** The token of the app's `ClosedJobItems`, for the process that closes jobs after a restore; absent: `closeSentInto` refuses. */
+    readonly closedJobs?: InjectionToken
 }
 
 /** A process that writes jobs, reads how they stand, asks for a resume, prunes, and closes after a restore. It touches no Redis. */
@@ -72,7 +74,11 @@ const sharedProviders = (options: JobsModuleOptions, claims: Pick<JobsConfig, "i
     ...storesProviders(options),
     { provide: JOB_CLAIMS, useFactory: (store: JobsStore, host: JobsHost) => new JobClaimService(store, host, claims), inject: [STORE, JOBS_HOST] },
     { provide: JOB_STATES, useFactory: (store: JobsStore) => new JobStatesService(store), inject: [STORE] },
-    { provide: JOB_CLOSURE, useFactory: (store: JobsStore, host: JobsHost) => new JobClosureService(store, host), inject: [STORE, JOBS_HOST] },
+    {
+        provide: JOB_CLOSURE,
+        useFactory: (store: JobsStore, host: JobsHost, items?: ClosedJobItems) => new JobClosureService(store, host, items),
+        inject: [STORE, JOBS_HOST, ...(options.closedJobs === undefined ? [] : [options.closedJobs])],
+    },
     { provide: EFFECTS, useFactory: (store: JobsStore, host: JobsHost) => new EffectsService(store, host, options.effectsSealingKey), inject: [STORE, JOBS_HOST] },
     { provide: PARKED_JOB_RESUME_REQUESTS, useFactory: (store: JobsStore, outbox: QueueOutbox) => new ParkedJobResumeRequestsService(store, outbox), inject: [STORE, QUEUE_OUTBOX] },
 ]

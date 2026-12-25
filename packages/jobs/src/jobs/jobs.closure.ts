@@ -1,8 +1,10 @@
 import type { EntityManager } from "typeorm"
 import { callFunction } from "../database.ts"
+import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import type { JobsHost } from "../host.ts"
 import type { JobsStore } from "../schema-version.ts"
 import type { ClosedJob } from "./jobs.contracts.ts"
+import type { ClosedJobItems } from "./jobs.port.ts"
 
 /** Takes the jobs that are about to be closed, and turns each into something staff see. What it writes with `tx` is one commit with the closing. */
 export type ClosedJobsReport = (jobs: readonly ClosedJob[], tx: EntityManager) => void | Promise<void>
@@ -20,10 +22,12 @@ export interface LineOutput {
 export class JobClosureService {
     readonly #store: JobsStore
     readonly #host: JobsHost
+    readonly #items: ClosedJobItems | undefined
 
-    constructor(store: JobsStore, host: JobsHost) {
+    constructor(store: JobsStore, host: JobsHost, items?: ClosedJobItems) {
         this.#store = store
         this.#host = host
+        this.#items = items
     }
 
     /** Closes every job that was handed over and is not over, and answers how many; `report` runs before the commit, so one that fails closes nothing. */
@@ -35,9 +39,22 @@ export class JobClosureService {
         })
     }
 
-    /** Closes them the same way and writes `closed-job <json>` for each, then `closed-jobs-done <count>` once they are closed. */
+    /**
+     * The same for a command: the app's `ClosedJobItems` tells its staff, and `closed-job <json>` is written for each, then `closed-jobs-done <count>` once they are closed. It refuses, and
+     * closes nothing, while the app names no `closedJobs`: lines on a terminal are nobody's task.
+     */
     async closeSentInto(output: LineOutput): Promise<void> {
-        const count = await this.closeSent((jobs) => { for (const job of jobs) output.write(`closed-job ${JSON.stringify(job)}\n`) })
+        const items = this.#items
+        if (items === undefined) {
+            throw new JobsError({
+                code: JOBS_ERROR_CODES.ClosedJobsUntold,
+                cause: new Error("No job was closed. Name `closedJobs` at JobsModule.register of this process: the token of a provider that implements `ClosedJobItems` and writes something the staff of the app see for each closed job."),
+            })
+        }
+        const count = await this.closeSent(async (jobs, tx) => {
+            await items.write(jobs, tx)
+            for (const job of jobs) output.write(`closed-job ${JSON.stringify(job)}\n`)
+        })
         output.write(`closed-jobs-done ${String(count)}\n`)
     }
 }

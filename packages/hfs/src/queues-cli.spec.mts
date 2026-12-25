@@ -11,7 +11,7 @@ import { init } from '../runtime/scripts/api/git/init.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { addKind } from '../scaffold/add.mjs';
-import { ensureQueuesCli } from '../scaffold/queues-cli.mjs';
+import { CLOSED_JOBS_ITEMS, ensureQueuesCli } from '../scaffold/queues-cli.mjs';
 
 type CodedError = Error & { code?: string };
 const SCAFFOLDED = Date.parse('2026-11-04T00:00:00Z');
@@ -42,6 +42,8 @@ const addJob = (root: string) => {
 const assertRendered = (root: string): void => {
   assert.match(read(root, 'be/src/features/cli/queues/subs/resume.cli.ts'), /@SubCommand\(\{ name: "resume"/);
   assert.match(read(root, 'be/src/features/cli/queues/subs/resume.cli.ts'), /this\.requests\.request\(options\?\.job\)/);
+  // after a restore the staff of the app have to hear of every closed job: the command says where the app names how, and fails until it does
+  assert.match(read(root, 'be/src/features/cli/queues/subs/close-sent.cli.ts'), /JOBS_CONFIG_CLOSED_JOBS[\s\S]*`closedJobs`[\s\S]*closeSentInto\(process\.stdout\)/);
   assert.match(read(root, CLI_MODULE), /QueuesModule\.register\(\{\}\)/);
   const platform = read(root, PLATFORM);
   assert.match(platform, /^import \{ DatabaseModule, entityManagerToken \} from "@modules\/platform\/database"$/m);
@@ -54,7 +56,8 @@ test('add job renders the queues group into an app that has its cli app, and a s
   const root = liteApp(t);
   addCli(root);
   assert.equal(fs.existsSync(path.join(root, 'be', 'src', 'features', 'cli', 'queues')), false, 'no jobs platform yet, no group');
-  const created = addJob(root).created;
+  const { created, notes } = addJob(root);
+  assert.ok(notes?.includes(CLOSED_JOBS_ITEMS), 'the owner hears of the open place at once');
   assert.ok(created.includes('be/src/features/cli/queues/subs/resume.cli.spec.ts'));
   assert.ok(created.includes(PLATFORM));
   assertRendered(root);
@@ -66,7 +69,8 @@ test('add job renders the queues group into an app that has its cli app, and a s
 test('add cli renders the queues group into an app that has its jobs platform, with the cli module-definitions it composes', (t) => {
   const root = liteApp(t);
   addJob(root);
-  const created = addCli(root).created;
+  const { created, notes } = addCli(root);
+  assert.ok(notes?.includes(CLOSED_JOBS_ITEMS));
   assert.ok(created.includes('be/src/features/cli/queues/queues.cli.ts'));
   for (const file of ['be/src/features/cli/cli.module-definition.ts', 'be/src/features/cli/migrate/migrate.module-definition.ts', 'be/src/features/cli/seed/seed.module-definition.ts']) {
     assert.ok(created.includes(file), file);

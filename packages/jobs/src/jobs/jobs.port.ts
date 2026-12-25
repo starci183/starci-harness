@@ -1,7 +1,7 @@
 import type { EntityManager } from "typeorm"
 import type { EffectKey } from "../effects/effect-key.ts"
 import type { FencedProcessor } from "./fenced.processor.ts"
-import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, FailWrite, FlowAlert, GuardedWrite, JobStateRow, ParkedJob, ParkResult, ParkWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
+import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, ClosedJob, FailWrite, FlowAlert, GuardedWrite, JobStateRow, ParkedJob, ParkResult, ParkWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
 
 /** The work of a fenced transaction. */
 export type FencedWork<T> = (tx: EntityManager) => Promise<T>
@@ -84,6 +84,12 @@ export interface FlowAlerts {
      * `resumeCount` are one alert, and of `flow-long` the same `jobId`.
      */
     raise(alert: FlowAlert): Promise<void>
+}
+
+/** How the staff of the app hear of the jobs a restore closed: the app gives it. */
+export interface ClosedJobItems {
+    /** Writes something staff see for each closed job, with `tx`: it is one commit with the closing, and a throw closes nothing. */
+    write(jobs: readonly ClosedJob[], tx: EntityManager): Promise<void>
 }
 
 /** Where a module registers its processor, before the app has started. */

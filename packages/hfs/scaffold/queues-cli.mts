@@ -176,14 +176,17 @@ describe("PruneCli", () => {
 const CLOSE_SENT_CLI = `import { CommandRunner, SubCommand } from "nest-commander"
 import { InjectJobClosure, type JobClosureService } from "@modules/platform/jobs"
 
-@SubCommand({ name: "close-sent", description: "After a database restore, with the app stopped: close the jobs that were handed over before the backup and print what each belonged to" })
-/** \`cli queues close-sent\`: delegates once to the jobs capability's closure service and prints each closed job, then how many there were. */
+@SubCommand({ name: "close-sent", description: "After a database restore, with the app stopped: close the jobs that were handed over before the backup and tell the staff of each" })
+/**
+ * \`cli queues close-sent\`: delegates once to the jobs capability's closure service. What a closed job stood for never happens by itself, so the staff of the app have to hear of each: the command closes nothing
+ * and fails with \`JOBS_CONFIG_CLOSED_JOBS\` until \`JobsModule.register\` in apps/cli/src/compose/platform.ts names \`closedJobs\`, the token of a provider of this app that implements \`ClosedJobItems\` of @starci/jobs.
+ */
 export class CloseSentCli extends CommandRunner {
     constructor(@InjectJobClosure() private readonly closure: JobClosureService) {
         super()
     }
 
-    /** Writes one \`closed-job <json>\` line per job before the closing is committed, then \`closed-jobs-done <count>\`. */
+    /** The items for staff and the closing are one commit; each job is also a \`closed-job <json>\` line, then \`closed-jobs-done <count>\`. */
     async run(): Promise<void> {
         await this.closure.closeSentInto(process.stdout)
     }
@@ -204,7 +207,7 @@ const build = async () => {
 }
 
 describe("CloseSentCli", () => {
-    it("has the closed jobs written to its output once", async () => {
+    it("closes them once, with their lines on its output", async () => {
         const { command, closure } = await build()
 
         await expect(command.run()).resolves.toBeUndefined()
@@ -213,7 +216,7 @@ describe("CloseSentCli", () => {
         expect(closure.closeSentInto).toHaveBeenCalledTimes(1)
     })
 
-    it("fails when the jobs cannot be closed", async () => {
+    it("fails when nothing was closed, also while the app has not said how its staff hear of it", async () => {
         const { command, closure } = await build()
         const away = new Error("the database is away")
         closure.closeSentInto.mockRejectedValue(away)
@@ -258,6 +261,12 @@ const FILES: ReadonlyArray<readonly [string, string]> = [
   [`${GROUP}/subs/close-sent.cli.ts`, CLOSE_SENT_CLI],
   [`${GROUP}/subs/close-sent.cli.spec.ts`, CLOSE_SENT_CLI_SPEC],
 ];
+
+/** What the owner still does once the group is there: only the app knows who its staff are and where they look. */
+export const CLOSED_JOBS_ITEMS = 'name `closedJobs` at JobsModule.register in be/apps/cli/src/compose/platform.ts: the token of a provider that implements ClosedJobItems of @starci/jobs and writes something your staff see for each job a restore closed; until then `cli queues close-sent` closes nothing and fails (contexts/code/be/jobs/hand-back.yaml)';
+
+/** That step, when a noun has just written the group. */
+export const queuesCliNotes = (created: readonly string[]): string[] => created.includes(`${GROUP}/subs/close-sent.cli.ts`) ? [CLOSED_JOBS_ITEMS] : [];
 
 /** The registration the cli app's platform group gains: the jobs capability as a client, which writes the outbox and touches no Redis. */
 const platformImports = ({ name: database, schema }: { readonly name: string; readonly schema: string }): ReadonlyArray<readonly [string, string]> => [

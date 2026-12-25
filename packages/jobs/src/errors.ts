@@ -31,6 +31,8 @@ export const JOBS_ERROR_CODES = {
     EffectOutcomeUnknown: "JOBS_EFFECT_OUTCOME_UNKNOWN",
     /** A secret result needs a sealing key, and the app gave none or a malformed one. */
     EffectSealingKey: "JOBS_CONFIG_SEALING_KEY",
+    /** The jobs of a restored database were to be closed, and the app has not said how its staff hear of them. */
+    ClosedJobsUntold: "JOBS_CONFIG_CLOSED_JOBS",
 } as const
 
 /** One code of `JOBS_ERROR_CODES`. */
@@ -52,6 +54,7 @@ export const JOBS_ERROR_KINDS: Readonly<Record<JobsErrorCode, ErrorKind>> = {
     JOBS_EFFECT_CONFIRM_MISSING: "internal",
     JOBS_EFFECT_OUTCOME_UNKNOWN: "unavailable",
     JOBS_CONFIG_SEALING_KEY: "internal",
+    JOBS_CONFIG_CLOSED_JOBS: "internal",
 }
 
 /** The coded error of the jobs half and of the schema check. */

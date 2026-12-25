@@ -8,6 +8,7 @@ Versioned history starts at beta; earlier history is in git.
 - Changed: a queue keeps the `defineJob` of its jobs in `<queue>.contracts.ts`; `<queue>.jobs.ts` had no allowed suffix. The producer module of a generated queue is `<Queue>ProducerModule`, so that a job and its queue may share a name.
 - Changed: `add queue` and `add job` refuse with `HFS_ADD_JOBS_OWN_PLATFORM` in an app that still has a `platform/queue` of its own: two outboxes on one database would each miss the jobs of the other.
 - Fixed: a generated worker names its options in an interface of its own, and `cli queues` its own decorators, as the lint of the back end asks; what keeps it from starting is logged through a `Logger` (`starci-be/catch-must-account`). The spec of the templates now type-checks and lints what `add job` writes.
+- Changed: `cli queues close-sent`, the step after a restore, closes nothing and fails with `JOBS_CONFIG_CLOSED_JOBS` until the app names `closedJobs` at `JobsModule.register` of its cli: how its staff hear of each closed job. `starci app add` says so when it writes the command.
 - Removed: the slot `be.platform.queue` and the templates of `platform/outbox`.
 - Added: the pin of `@starci/jobs`; `bullmq` is its dependency and no longer one of a new app.
   App follow-up, for nivoos and starci-next: adopt the package in one change of its own, by the changelog of `@starci/jobs`. Until then the copies in the app go on working and stay judged. miamia: none.
