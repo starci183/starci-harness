@@ -1,6 +1,7 @@
 import type { EntityManager } from "typeorm"
 import type { JobsHost, JobsLogFields } from "../src/host.ts"
 import type { QueueHandler, QueueSchedulerDefinition } from "../src/queue/queue.contracts.ts"
+import { QUEUE_ERROR_CODES, QueueError } from "../src/queue/queue.errors.ts"
 import type {
     BrokerHolding,
     BullmqConnection,
@@ -99,6 +100,12 @@ export class RecordingTransport implements QueueTransport {
     holding: BrokerHolding = "held"
     failAdd = false
     failPersist = false
+    /** Settles when Redis has written its file. */
+    writing: Promise<void> = Promise.resolve()
+    /** The ids no broker would take. */
+    readonly refused = new Set<string>()
+    /** The ids the next question finds gone. */
+    readonly lost = new Set<string>()
     failScheduler = false
 
     add(job: TransportJob): Promise<void> {
@@ -108,14 +115,16 @@ export class RecordingTransport implements QueueTransport {
         return Promise.resolve()
     }
 
-    persist(jobs: readonly Pick<TransportJob, "queue" | "jobId">[]): Promise<void> {
-        if (this.failPersist) return Promise.reject(new Error("not persisted"))
+    async persist<Job extends Pick<TransportJob, "queue" | "jobId">>(jobs: readonly Job[]): Promise<readonly Job[]> {
+        if (this.failPersist) throw new Error("not persisted")
         this.steps.push(`persist ${jobs.map((job) => job.jobId).join(",")}`)
-        return Promise.resolve()
+        await this.writing
+        return jobs.filter((job) => this.lost.delete(job.jobId))
     }
 
     ensure(job: TransportJob): Promise<BrokerHolding> {
         if (this.failAdd) return Promise.reject(new Error("broker refused"))
+        if (this.refused.has(job.jobId)) return Promise.reject(new QueueError({ code: QUEUE_ERROR_CODES.NameInvalid, params: { queue: job.queue } }))
         this.steps.push(`ensure ${job.jobId}`)
         this.added.push(job)
         return Promise.resolve(this.holding)

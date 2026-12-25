@@ -45,6 +45,8 @@ void describe("a job on its way, on a real Postgres and Redis", () => {
         const relay = await app({ schedulers }).start()
         for (const n of [1, 2, 3]) await relay.write("orders", { n })
         await sent(3)
+        // Redis has said by then that it wrote them down
+        await sleep(2500)
         await world.loseBroker()
         assert.equal(await world.redis.client.dbsize(), 0)
 
@@ -57,6 +59,23 @@ void describe("a job on its way, on a real Postgres and Redis", () => {
         assert.deepEqual(done.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))), [{ n: 1 }, { n: 2 }, { n: 3 }])
         await until("the schedule is back", () => relay.transport.holdsScheduler({ queue: "sweep", id: "sweep", everyMs: 3_600_000 }))
         assert.ok(relay.events.includes(QUEUE_LOG_EVENTS.SchedulerRestored))
+    })
+
+    void it("a job the broker lost before it wrote its file is handed over again within seconds, on the same clock", async () => {
+        const relay = await app().start()
+        let rounds = 0
+        // now and then the write to the file comes before the loss
+        while (!relay.events.includes(QUEUE_LOG_EVENTS.HandedAgain) && rounds < 10) {
+            rounds += 1
+            await relay.write("orders", { n: rounds })
+            await sent(rounds)
+            await world.loseBroker()
+            await sleep(1500)
+        }
+        assert.ok(relay.events.includes(QUEUE_LOG_EVENTS.HandedAgain), `not in ${String(rounds)} rounds`)
+        const done: unknown[] = []
+        await app().works("orders", (delivery) => { done.push(delivery.payload); return Promise.resolve(undefined) }).start()
+        await until("the last lost job is done", () => done.some((payload) => JSON.stringify(payload) === JSON.stringify({ n: rounds })))
     })
 
     void it("a job delivered a second time while its first run goes on waits for it and does not run again", async () => {
@@ -124,6 +143,24 @@ void describe("a job on its way, on a real Postgres and Redis", () => {
         const closed = await callFunction<{ readonly belongs: object }>(store.manager, store.schema, "queue_close_sent", [clock.now()])
         assert.deepEqual(closed.map((row) => row.belongs).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))), [{ orderId: "resumed" }, { orderId: "sent" }])
         assert.deepEqual(await store.admin("select payload ->> 'orderId' as open from app_jobs.queue where ended_at is null"), [{ open: "waiting" }])
+    })
+
+    void it("a row under a name no queue can have holds up no other row, and neither the second look nor the schedules", async () => {
+        const schedulers = [{ queue: "sweep", id: "sweep", everyMs: 3_600_000 }]
+        const relay = await app({ schedulers }).start()
+        await store.admin("insert into app_jobs.queue (queue, job, payload, created_at, correlation_id, not_before) select 'mail:send', 'mail', '{}', now(), 'proof', now() from generate_series(1, 60)")
+        for (const n of [1, 2, 3]) await relay.write("orders", { n })
+        await sent(63)
+        const refusals = (): number => relay.events.filter((event) => event === QUEUE_LOG_EVENTS.RowRefused).length
+        assert.deepEqual([refusals(), relay.events.includes(QUEUE_LOG_EVENTS.RelayFailed)], [60, false])
+        await sleep(2500)
+        await world.loseBroker()
+        clock.pass(LOST)
+        const done: unknown[] = []
+        await app().works("orders", (delivery) => { done.push(delivery.payload); return Promise.resolve(undefined) }).start()
+        await until("the good ones are done", async () => (await openRows(store)) === 60)
+        await until("the schedule is back", () => relay.transport.holdsScheduler({ queue: "sweep", id: "sweep", everyMs: 3_600_000 }))
+        assert.equal(done.length, 3)
     })
 
     void it("a write that rolls back leaves no job, and one once key is one job", async () => {

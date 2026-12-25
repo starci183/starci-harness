@@ -68,6 +68,7 @@ export interface JobsAppInput {
     readonly clock?: ProofClock
     readonly worker?: Partial<JobsWorkerOptions["worker"]>
     readonly queues?: Partial<JobsWorkerOptions["queues"]>
+    readonly relay?: Partial<JobsWorkerOptions["relay"]>
     readonly workspaceConcurrency?: JobsWorkerOptions["workspaceConcurrency"]
     /** How often raising an alert fails before it works. */
     readonly alertFailures?: number
@@ -93,7 +94,7 @@ export class JobsApp {
 
     /** Starts as an app does; `client` starts one that only writes and asks. */
     async start(mode: "worker" | "client" = "worker"): Promise<this> {
-        const { manager, schema, redis, prefix, clock = new ProofClock(), worker = {}, queues = {}, workspaceConcurrency, alertFailures = 0 } = this.#input
+        const { manager, schema, redis, prefix, clock = new ProofClock(), worker = {}, queues = {}, relay = {}, workspaceConcurrency, alertFailures = 0 } = this.#input
         const logger = {
             info: (event: string, fields?: JobsLogFields): void => { this.events.push({ event, fields }) },
             warn: (event: string, fields?: JobsLogFields): void => { this.events.push({ event, fields }) },
@@ -123,7 +124,7 @@ export class JobsApp {
                   ...common,
                   alerts: ALERTS,
                   redis: { host: redis.host, port: redis.port, db: 0, prefix },
-                  relay: { intervalMs: 50, batch: 50 },
+                  relay: { intervalMs: 50, batch: 50, ...relay },
                   queues: { concurrency: 5, ...queues },
                   worker: { id: `worker-${randomUUID()}`, leaseMs: 60_000, build: "build-1", ...worker },
                   ...(workspaceConcurrency === undefined ? {} : { workspaceConcurrency }),

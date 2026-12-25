@@ -68,14 +68,14 @@ test("a job asked for again is added when the broker lost it, gave it up or hold
     }
 })
 
-test("jobs count as written once the append-only file of each queue took them and each is still held", async () => {
+test("jobs count as written once the append-only file of each queue took them, and those it no longer holds are named", async () => {
     const { factory, transport } = world()
     await transport.add(job)
     await transport.add({ ...job, jobId: "id-2" })
     await transport.add({ ...job, queue: "mail" })
-    await transport.persist([{ queue: "orders", jobId: "id-1" }, { queue: "orders", jobId: "id-2" }, { queue: "mail", jobId: "id-1" }])
+    assert.deepEqual(await transport.persist([{ queue: "orders", jobId: "id-1" }, { queue: "orders", jobId: "id-2" }, { queue: "mail", jobId: "id-1" }]), [])
     assert.deepEqual(factory.queues.map((queue) => queue.commands), [[["WAITAOF", 1, 0, 5000]], [["WAITAOF", 1, 0, 5000]]])
-    await assert.rejects(transport.persist([{ queue: "orders", jobId: "gone" }]), refusedWith(QUEUE_ERROR_CODES.JobLost))
+    assert.deepEqual(await transport.persist([{ queue: "orders", jobId: "id-1" }, { queue: "orders", jobId: "gone" }]), [{ queue: "orders", jobId: "gone" }])
     const queue = factory.queueNamed("orders")
     for (const client of [{}, { call: () => Promise.resolve([0, 0]) }, { call: () => Promise.resolve("OK") }]) {
         queue.client = client

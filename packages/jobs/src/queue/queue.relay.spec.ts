@@ -20,7 +20,7 @@ const world = (answers: Readonly<Record<string, () => unknown[]>> = {}, batch = 
     return { host, database, transport, kept, relay }
 }
 
-test("the waiting rows are added under their row id, written down by Redis, and only then marked as sent", async () => {
+test("the waiting rows are added under their row id and marked as sent, and Redis is asked for its file after that, outside the transaction", async () => {
     const { host, database, transport, relay } = world({ queue_waiting: () => [row(), row("00000000-0000-4000-8000-000000000002", 2)] })
     assert.equal(await relay.relay(), 2)
     assert.deepEqual(database.argsOf("queue_waiting"), [[10, host.at]])
@@ -30,14 +30,68 @@ test("the waiting rows are added under their row id, written down by Redis, and 
     assert.deepEqual(database.transactions, ["committed"])
 })
 
-test("rows the broker refused or Redis did not write down stay waiting", async () => {
-    for (const failure of ["failAdd", "failPersist"] as const) {
-        const { database, transport, relay } = world({ queue_waiting: () => [row()] })
-        transport[failure] = true
-        await assert.rejects(relay.relay())
-        assert.deepEqual(database.argsOf("queue_mark_sent"), [], failure)
-        assert.deepEqual(database.transactions, ["rolled back"], failure)
+test("rows the broker refused stay waiting", async () => {
+    const { database, transport, relay } = world({ queue_waiting: () => [row()] })
+    transport.failAdd = true
+    await assert.rejects(relay.relay())
+    assert.deepEqual(database.argsOf("queue_mark_sent"), [])
+    assert.deepEqual(database.transactions, ["rolled back"])
+})
+
+test("a row that can never be handed over is told of, counts as sent and holds up no other, nor the second look and the schedules", async () => {
+    const other = "00000000-0000-4000-8000-000000000002"
+    const { host, database, transport, kept, relay } = world({ queue_waiting: () => [row(), row(other)], queue_follow: () => [row(), row(other)] })
+    transport.refused.add(ID)
+    assert.equal(await relay.relay(), 3)
+    assert.deepEqual(database.argsOf("queue_mark_sent"), [[[ID, other], host.at]])
+    assert.deepEqual(host.lines.map(({ event, fields }) => [event, fields]), [1, 2].map(() => [QUEUE_LOG_EVENTS.RowRefused, { queue: "orders", jobId: ID }]))
+    assert.deepEqual([transport.steps.filter((step) => step.startsWith("persist")), kept.length], [[`persist ${other}`], 1])
+})
+
+test("a job Redis lost before it wrote it down is handed over again at once, one time", async () => {
+    const answers = [[row()]]
+    const { host, transport, relay } = world({ queue_waiting: () => answers.shift() ?? [] })
+    transport.lost.add(ID)
+    await relay.relay()
+    await turn()
+    assert.deepEqual(transport.steps, [`ensure ${ID}`, `persist ${ID}`, `ensure ${ID}`])
+    assert.deepEqual(host.lines, [{ level: "warn", event: QUEUE_LOG_EVENTS.HandedAgain, fields: { count: 1 } }])
+})
+
+test("while Redis does not say that it wrote the jobs down, each look asks again, until the open rows are asked for", async () => {
+    const answers = [[row()]]
+    const { host, database, transport, relay } = world({ queue_waiting: () => answers.shift() ?? [] })
+    const look = async (): Promise<number> => {
+        await relay.relay()
+        await turn()
+        return host.lines.filter(({ event }) => event === QUEUE_LOG_EVENTS.NotWritten).length
     }
+    transport.failPersist = true
+    assert.deepEqual([await look(), await look()], [1, 2])
+    assert.deepEqual([host.lines[0]?.fields, database.transactions[0]], [{ count: 1 }, "committed"])
+    transport.failPersist = false
+    assert.equal(await look(), 2)
+    assert.equal(transport.steps.at(-1), `persist ${ID}`)
+    answers.push([row()])
+    transport.failPersist = true
+    assert.equal(await look(), 3)
+    host.pass(FOLLOW_AFTER_MS)
+    assert.deepEqual([await look(), await look()], [3, 3])
+})
+
+test("a look does not wait for the file of Redis, and a stop does", async () => {
+    const answers = [[row()], [row("00000000-0000-4000-8000-000000000002")]]
+    const { transport, relay } = world({ queue_waiting: () => answers.shift() ?? [] })
+    let written = (): void => undefined
+    transport.writing = new Promise((resolve) => { written = resolve })
+    assert.deepEqual([await relay.relay(), await relay.relay()], [1, 1])
+    let stopped = false
+    const stopping = relay.beforeApplicationShutdown().then(() => { stopped = true })
+    await turn()
+    assert.equal(stopped, false)
+    written()
+    await stopping
+    assert.deepEqual(transport.steps.filter((step) => step.startsWith("persist")), [`persist ${ID}`, "persist 00000000-0000-4000-8000-000000000002"])
 })
 
 test("an empty outbox adds nothing and marks nothing", async () => {

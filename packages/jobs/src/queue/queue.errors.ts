@@ -11,6 +11,8 @@ export const QUEUE_ERROR_CODES = {
     BrokerSilent: "QUEUE_BROKER_SILENT",
     /** What Redis holds is no envelope of this package. */
     MalformedMessage: "QUEUE_MALFORMED_MESSAGE",
+    /** A name no queue can have: empty, longer than 200 characters, or with a `:`. */
+    NameInvalid: "QUEUE_NAME_INVALID",
     /** A producer gave a request id that is empty, too long or holds unsafe characters. */
     CorrelationInvalid: "QUEUE_CORRELATION_INVALID",
     /** A producer gave an empty job name or a once key without a `:`. */
@@ -26,9 +28,13 @@ export const QUEUE_ERROR_KINDS: Readonly<Record<QueueErrorCode, ErrorKind>> = {
     QUEUE_JOB_LOST: "unavailable",
     QUEUE_BROKER_SILENT: "unavailable",
     QUEUE_MALFORMED_MESSAGE: "internal",
+    QUEUE_NAME_INVALID: "invalid",
     QUEUE_CORRELATION_INVALID: "invalid",
     QUEUE_DEDUPE_KEY_INVALID: "invalid",
 }
 
 /** The coded error of the queue half. */
 export class QueueError extends DomainError<QueueErrorCode> {}
+
+/** True when the job itself can never be given to Redis, however often it is tried. */
+export const isRefusedJob = (cause: unknown): boolean => cause instanceof QueueError && (cause.code === QUEUE_ERROR_CODES.NameInvalid || cause.code === QUEUE_ERROR_CODES.CorrelationInvalid)

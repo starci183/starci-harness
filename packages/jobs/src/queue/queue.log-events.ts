@@ -2,6 +2,10 @@
 export const QUEUE_LOG_EVENTS = {
     /** A look at the outbox failed; the next one tries again. */
     RelayFailed: "queue.relay.failed",
+    /** Redis did not say in time that it wrote down the jobs it took; they are asked for again. It runs without its append-only file, or is away. */
+    NotWritten: "queue.relay.not-written",
+    /** A row can never be handed over: its queue has a name no queue can have, or its request id is not safe. It stays open, holds up no other row, and is told of every two minutes. */
+    RowRefused: "queue.relay.row-refused",
     /** The broker did not have the jobs of open rows to do any more, and they were handed over again; one that is over is told so when it is claimed. */
     HandedAgain: "queue.follow.handed-again",
     /** The end of a job could not be written on its row; the relay finds the row again. */

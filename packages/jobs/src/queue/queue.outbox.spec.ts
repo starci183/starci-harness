@@ -27,10 +27,11 @@ test("a job carries its name, its once key, its due time, its serial key and its
     assert.deepEqual(database.argsOf("queue_write"), [["orders", "ship", "{}", host.at, "req-1", "ship:1", notBefore, "order-1", "w"]])
 })
 
-test("an unsafe request id, a once key without a colon and an empty job name are refused before any statement", async () => {
+test("an unsafe request id, a name no queue can have, a once key without a colon and an empty job name are refused before any statement", async () => {
     const { database, outbox } = writer()
     for (const correlationId of ["", "a b", "x".repeat(129), "line\nbreak"])
         await assert.rejects(outbox.write(database.manager, "orders", {}, { correlationId }), refusedWith(QUEUE_ERROR_CODES.CorrelationInvalid))
+    for (const queue of ["", "mail:send", "x".repeat(201)]) await assert.rejects(outbox.write(database.manager, queue, {}, { correlationId: "r" }), refusedWith(QUEUE_ERROR_CODES.NameInvalid))
     await assert.rejects(outbox.write(database.manager, "orders", {}, { correlationId: "r", dedupeKey: "plain" }), refusedWith(QUEUE_ERROR_CODES.DedupeKeyInvalid))
     await assert.rejects(outbox.write(database.manager, "orders", {}, { correlationId: "r", job: "" }), refusedWith(QUEUE_ERROR_CODES.DedupeKeyInvalid))
     assert.deepEqual(database.calls, [])
