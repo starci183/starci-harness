@@ -3,6 +3,7 @@ rows:
   - { when: "`LANE_GATE_CONFLICT` or `LANE_LAND_CONFLICT`, with the files", then: "merge `origin/dev`, resolve, prepare the worktree again when it brought new pins (`lane/worktree/own-packages`), commit, run the verb again" }
   - { when: "`LANE_LAND_RED`, the merged tree does not compile", then: mend it and run the verb again }
   - { when: "`LANE_GATE_DIRTY` or `LANE_GATE_DIRTY_AFTER`, with the files", then: "commit what belongs to the change; of the rest remove by name only what a command made and makes again, and keep a copy outside the worktree of anything else" }
+  - { when: "`LANE_GATE_PUSH`, the hook of the push refused it", then: "mend the findings its message holds; the file it names has all the hook printed" }
   - { when: "`LANE_GATE_CACHE_DIRTY`", then: "the check records an earlier gate wrote could not be committed: commit them" }
   - when: "`LANE_PUSH_NOT_FAST_FORWARD`, the remote branch holds what `HEAD` lacks, as after a squashed landing"
     then: "`git merge -s ours origin/lane/<lane>`, or go on under a new lane name; never a force push"

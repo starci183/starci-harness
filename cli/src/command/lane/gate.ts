@@ -28,6 +28,7 @@ import { diskWarningLines } from "./disk-warning.js"
 import { assertCleanAfterGate, commitCacheRecords, commitGenerated, settleCacheRecords } from "./lane-generated.js"
 import { findingLines } from "../../shared/release/check-steps.js"
 import { noticesOf } from "../../shared/release/grammar-proof.js"
+import { z } from "zod"
 import { assertLaneFastForward } from "../../shared/lane/lane-fast-forward.js"
 import { cleanupLanded, describeSweep, sweepEarlierLandings } from "./land-cleanup.js"
 import type { LandCleanup, SweptMarker } from "./land-cleanup.js"
@@ -134,6 +135,19 @@ export const redStep = (step: string, code: string, run: Pick<ToolRun, "exitCode
     const coded = lines.filter((line) => CODED.test(line))
     const said = (coded.length > 0 ? coded.slice(0, 5) : lines.slice(-5)).map((line) => line.slice(0, 300)).join(" | ")
     return [...(blockingFindings(run.stdout) ?? []), { code, path: "", message: `${step} exited ${String(run.exitCode)}: ${said === "" ? "it printed nothing" : said}. Its whole output: ${log}` }]
+}
+
+const pushEnvelope = z.object({ data: z.object({ refusal: z.string().optional(), output: z.string().optional() }) })
+
+/** The answer of `app push --json` as plain text: why it refused and what git and the hook printed, out of its envelope; a run that printed no envelope as it is. Pure. */
+export const pushAnswer = <Run extends Pick<ToolRun, "exitCode" | "stdout" | "stderr">>(run: Run): Run => {
+    try {
+        const { refusal, output } = pushEnvelope.parse(JSON.parse(run.stdout)).data
+        const said = [refusal, output].filter((part) => part !== undefined && part !== "").join("\n")
+        return said === "" ? run : { ...run, stdout: said }
+    } catch {
+        return run
+    }
 }
 
 /** Keeps the whole output of a red step in the git folder of the worktree, where it changes no tree and goes with the worktree; the next red step replaces it. */
@@ -353,7 +367,10 @@ export const laneGateVerb = defineVerb({
         let pushed = false
         if (mode === "push") {
             pushed = run.exitCode === 0
-            if (!pushed) findings = redStep(`app push origin HEAD:${branch}`, "LANE_GATE_PUSH", run, await keepOutput(root, run))
+            if (!pushed) {
+                const answer = pushAnswer(run)
+                findings = redStep(`app push origin HEAD:${branch}`, "LANE_GATE_PUSH", answer, await keepOutput(root, answer))
+            }
             verdict = pushed ? "green" : verdictOf(oom, false, findings)
         } else {
             const report = await reportOf(root, "app check --env prod --level dev", run)

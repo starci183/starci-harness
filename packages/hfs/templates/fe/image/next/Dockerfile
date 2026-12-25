@@ -4,9 +4,8 @@
 #   docker build -f fe/apps/{{app}}/Dockerfile -t {{project}}/{{app}}:<tag> .
 #
 # NEXT_PUBLIC_* values are published to every browser by design, so they are the one kind of build argument:
-# add `ARG NEXT_PUBLIC_<NAME>` here and pass it with `--build-arg`. It follows the image canon (knowledge/hfs/docker.md) and
-# diverges from it nowhere. No secret is built in: credentials are mounted at run time and .dockerignore keeps them out of the
-# build context.
+# add `ARG NEXT_PUBLIC_<NAME>` here and pass it with `--build-arg`. The HFS_DOCKER_* rules of the app check
+# judge it. No secret is built in: credentials are mounted at run time and .dockerignore keeps them out of the build context.
 
 FROM {{nodeImage}} AS manifests
 WORKDIR /app

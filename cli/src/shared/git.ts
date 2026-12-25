@@ -10,14 +10,22 @@ import { inOrder } from "./sequential.js"
  */
 const HARNESS_CONFIG = ["-c", "core.quotePath=false", "-c", "core.longpaths=true"] as const
 
+/**
+ * What git exports to a hook to name its own repository. A git call of the harness names its repository by the folder it runs in, so it inherits none of them: with
+ * GIT_DIR set, git takes the folder of the call for the top of the checkout.
+ */
+const REPOSITORY_ENV: ReadonlySet<string> = new Set(["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_PREFIX"])
+
+const gitEnv = (env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(env).filter(([name]) => !REPOSITORY_ENV.has(name)))
+
 /** The one git runner: runs git under HARNESS_CONFIG and returns its exit code and output instead of throwing on a non-zero exit. */
-export const captureGit = (args: readonly string[], cwd: string, options: RunOptions = {}): Promise<ToolRun> => captureTool("git", [...HARNESS_CONFIG, ...args], cwd, options)
+export const captureGit = (args: readonly string[], cwd: string, options: RunOptions = {}): Promise<ToolRun> => captureTool("git", [...HARNESS_CONFIG, ...args], cwd, { ...options, baseEnv: gitEnv(options.baseEnv) })
 
 /** captureGit for code that cannot await (opening the ledger); never throws. */
-export const captureGitSync = (args: readonly string[], cwd: string): ToolRun => captureToolSync("git", [...HARNESS_CONFIG, ...args], cwd)
+export const captureGitSync = (args: readonly string[], cwd: string): ToolRun => captureToolSync("git", [...HARNESS_CONFIG, ...args], cwd, undefined, gitEnv())
 
 /** Runs git in `cwd` and returns its trimmed stdout, refusing when git fails. */
-export const git = async (cwd: string, args: readonly string[]): Promise<string> => (await runTool("git", [...HARNESS_CONFIG, ...args], cwd)).stdout
+export const git = async (cwd: string, args: readonly string[]): Promise<string> => (await runTool("git", [...HARNESS_CONFIG, ...args], cwd, { baseEnv: gitEnv() })).stdout
 
 /** A git run read as a verdict: whether it exited 0, with its trimmed stdout and stderr. The one wrapper of captureGit the verbs share. */
 export const gitOutcome = async (cwd: string, args: readonly string[]): Promise<{ readonly ok: boolean; readonly out: string; readonly err: string }> => {

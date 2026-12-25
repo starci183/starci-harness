@@ -52,6 +52,7 @@ test('a push of main from a dev checkout, and a release tag, are judged as main 
   const repo = fixture(t);
   git(repo.root, 'checkout', '-q', 'dev');
   const tip = commit(repo.root, 'work on dev');
+  git(repo.root, 'push', '-q', repo.origin, 'dev');
   const promoted = push(repo, [ref('refs/heads/main', tip, repo.head)]);
   assert.equal(promoted.status, 0, promoted.stderr);
   assert.match(promoted.stdout, /app check judged branch: main/);
@@ -61,26 +62,37 @@ test('a push of main from a dev checkout, and a release tag, are judged as main 
   assert.match(tagged.stdout, /app check judged branch: main/);
 });
 
-test('BRANCH_MAIN_NOT_ON_DEV: a main commit that dev, local or on origin, does not hold is refused; a missing dev is refused except for the first push of main', t => {
+test('BRANCH_MAIN_NOT_ON_DEV: main moves to a commit the dev of the remote holds, asked at the push; the dev of this checkout decides nothing', t => {
   const repo = fixture(t);
   const ahead = commit(repo.root, 'committed on main directly');
-  const direct = push(repo, [ref('refs/heads/main', ahead, repo.head)]);
+  const main = [ref('refs/heads/main', ahead, repo.head)];
+  const direct = push(repo, main);
   assert.equal(direct.status, 1);
-  assert.match(direct.stderr, /BRANCH_MAIN_NOT_ON_DEV: refs\/heads\/main is closed: the commit is not on dev/);
-  git(repo.root, 'branch', '-f', 'dev');
-  assert.equal(push(repo, [ref('refs/heads/main', ahead, repo.head)]).status, 0, 'local dev holds it, no origin dev is known yet');
-  git(repo.root, 'update-ref', 'refs/remotes/origin/dev', repo.head);
-  const stale = push(repo, [ref('refs/heads/main', ahead, repo.head)]);
-  assert.equal(stale.status, 1);
-  assert.match(stale.stderr, /BRANCH_MAIN_NOT_ON_DEV.*not on origin\/dev/);
+  assert.match(direct.stderr, /BRANCH_MAIN_NOT_ON_DEV: refs\/heads\/main is closed: the commit is not on origin\/dev/);
+  git(repo.root, 'branch', '-f', 'dev', ahead);
   git(repo.root, 'update-ref', 'refs/remotes/origin/dev', ahead);
-  assert.equal(push(repo, [ref('refs/heads/main', ahead, repo.head)]).status, 0);
-  git(repo.root, 'branch', '-D', 'dev');
-  git(repo.root, 'update-ref', '-d', 'refs/remotes/origin/dev');
-  const none = push(repo, [ref('refs/heads/main', ahead, repo.head)]);
+  const local = push(repo, main);
+  assert.equal(local.status, 1, 'a local dev, or an old word of the remote one, does not make it a commit on dev');
+  assert.match(local.stderr, /not on origin\/dev/);
+  git(repo.root, 'push', '-q', repo.origin, `${ahead}:refs/heads/dev`);
+  git(repo.root, 'branch', '-f', 'dev', repo.older);
+  git(repo.root, 'update-ref', 'refs/remotes/origin/dev', repo.older);
+  const stale = push(repo, main);
+  assert.equal(stale.status, 0, `a dev that was not pulled here refuses nothing: ${stale.stderr}`);
+});
+
+test('BRANCH_MAIN_NOT_ON_DEV: a remote with no dev and a remote that cannot be read are refused; main alone into an empty remote is refused', t => {
+  const repo = fixture(t);
+  const main = [ref('refs/heads/main', repo.head, repo.older)];
+  git(repo.root, 'push', '-q', repo.origin, ':refs/heads/dev');
+  const none = push(repo, main);
   assert.equal(none.status, 1);
-  assert.match(none.stderr, /BRANCH_MAIN_NOT_ON_DEV.*there is no dev branch/);
-  const alone = push(repo, [ref('refs/heads/main', ahead)]);
+  assert.match(none.stderr, /BRANCH_MAIN_NOT_ON_DEV.*origin has no dev branch/);
+  git(repo.root, 'remote', 'set-url', 'origin', `${repo.origin}-gone`);
+  const unread = push(repo, main);
+  assert.equal(unread.status, 1);
+  assert.match(unread.stderr, /BRANCH_MAIN_NOT_ON_DEV.*origin\/dev could not be fetched/);
+  const alone = push(repo, [ref('refs/heads/main', repo.head)]);
   assert.equal(alone.status, 1, 'main alone into an empty remote is refused');
   assert.match(alone.stderr, /BRANCH_MAIN_NOT_ON_DEV.*first push into an empty remote pushes main and dev together/);
 });
@@ -102,9 +114,10 @@ test('main and dev pushed together: the dev being pushed is the dev main must be
   const repo = fixture(t);
   const ahead = commit(repo.root, 'one commit for both');
   const both = push(repo, [ref('refs/heads/main', ahead, repo.head), ref('refs/heads/dev', ahead, repo.head)]);
-  assert.equal(both.status, 1, 'local dev still lacks it');
-  git(repo.root, 'branch', '-f', 'dev');
-  assert.equal(push(repo, [ref('refs/heads/main', ahead, repo.head), ref('refs/heads/dev', ahead, repo.head)]).status, 0);
+  assert.equal(both.status, 0, both.stderr);
+  const apart = push(repo, [ref('refs/heads/main', ahead, repo.head), ref('refs/heads/dev', repo.head, repo.older)]);
+  assert.equal(apart.status, 1);
+  assert.match(apart.stderr, /BRANCH_MAIN_NOT_ON_DEV.*not on the dev pushed with it/);
 });
 
 test('BRANCH_MAIN_NOT_CHECKED_OUT: the commit of a main push is the checked-out HEAD, the tree the check judges', t => {

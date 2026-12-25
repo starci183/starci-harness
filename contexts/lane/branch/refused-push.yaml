@@ -1,6 +1,6 @@
 ask: "What does the push hook of an app refuse on `main` and `dev`?"
 rows:
-  - { when: "`main` at a commit that is not on `dev`, local and remote, or not pushed with it", then: "`BRANCH_MAIN_NOT_ON_DEV`" }
+  - { when: "`main` at a commit that is not on the `dev` of the remote or the one pushed with it, or a remote that does not answer", then: "`BRANCH_MAIN_NOT_ON_DEV`" }
   - { when: "`main` at a commit that is not the checked-out `HEAD`, the tree the hook judges", then: "`BRANCH_MAIN_NOT_CHECKED_OUT`" }
   - { when: "`dev` deleted, or pushed where `main` is not its ancestor", then: "`BRANCH_DEV_NOT_ON_MAIN`" }
 held: [R388]
