@@ -10,8 +10,12 @@ import { parse } from "yaml"
 
 const chart = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../charts/monitor")
 
-type App = { readonly fixed?: readonly string[]; readonly machine?: boolean; readonly alertStack?: string }
-type Centre = {
+interface App {
+    readonly fixed?: readonly string[]
+    readonly machine?: boolean
+    readonly alertStack?: string
+}
+interface Centre {
     readonly apps: Readonly<Record<string, App>>
     readonly secret: string
     readonly targets: readonly { readonly url: string; readonly stack?: string }[]
@@ -24,9 +28,9 @@ type Centre = {
     readonly silentBoard: boolean
 }
 
-const yaml = <T>(file: string): T => parse(readFileSync(path.join(chart, file), "utf8")) as T
+const yaml = (file: string): unknown => parse(readFileSync(path.join(chart, file), "utf8"))
 
-type Values = {
+interface Values {
     door?: { apps?: Record<string, App>; existingSecret?: string }
     blackbox?: { targets?: Centre["targets"] }
     bot?: { enabled?: boolean; bots?: { stack: string }[] }
@@ -35,9 +39,9 @@ type Values = {
 
 // Helm's merge: a map merges key by key, a list of the ops values replaces the default one.
 const centre = (): Centre => {
-    const registry = yaml<{ apps: Record<string, App> }>("files/ingest.yaml").apps
-    const defaults = yaml<Values>("values.yaml")
-    const ops = yaml<Values>("values.k3s-ops.yaml")
+    const registry = (yaml("files/ingest.yaml") as { apps: Record<string, App> }).apps
+    const defaults = yaml("values.yaml") as Values
+    const ops = yaml("values.k3s-ops.yaml") as Values
     const apps: Record<string, App> = { ...registry }
     for (const [id, app] of Object.entries(ops.door?.apps ?? {})) apps[id] = { ...apps[id], ...app }
     // The receiver of an alert no bot takes: the root route's, in the chart's Alertmanager config.

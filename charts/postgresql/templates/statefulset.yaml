@@ -141,6 +141,14 @@ spec:
             - log_min_error_statement=panic
             - -c
             - log_parameter_max_length_on_error=0
+            - -c
+            - log_statement=none
+            - -c
+            - log_parameter_max_length=0
+            - -c
+            - log_min_duration_statement=-1
+            - -c
+            - log_min_duration_sample=-1
             {{- if (include "postgresql.v1.primary.mountConfigurationCM" .) }}
             - -c
             - config_file={{ include "postgresql.v1.confDir" . }}/postgresql.conf
