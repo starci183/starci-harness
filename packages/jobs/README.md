@@ -90,7 +90,7 @@ export class ReceiptProcessor extends FencedProcessor {
 
 SQL does not travel with a package. Each file in `migrations/` becomes one migration of the app, with `@@schema@@` and `@@appRole@@` filled in and nothing else changed; it needs no function of the app. Two functions of the copy are the app's to write, `job_workspace_inert` and `job_belongs`; they start with a body that changes nothing.
 
-At its start the package reads the version of the schema. It does not start on a database that lacks what it needs (`JOBS_CONFIG_SCHEMA_OUTDATED`, with the files to add, or with the functions the role of the app may not call) or that has moved on without it (`JOBS_CONFIG_SCHEMA_TOO_NEW`). Migrate first, then start the new version.
+At its start the package reads the version of the schema. It does not start on a database that lacks what it needs (`JOBS_CONFIG_SCHEMA_OUTDATED`, with the files to add, or with the functions the role of the app may not call) or that has moved on without it (`JOBS_CONFIG_SCHEMA_TOO_NEW`). Migrate first, then start the new version. Only a start checks: a migration that shuts older versions out goes in after the last process of them has stopped.
 
 Leases are instants on the clock of the process that gives them, so the clocks of the workers have to agree. Each worker compares its own with that of the database at the start and every 15 minutes; more than 30 seconds apart is an error in the log (`jobs.clock.skewed`).
 
