@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { RecordingDatabase, RecordingHost } from "../../proof/queue-doubles.ts"
+import { RecordingDatabase, RecordingHost } from "../../test/queue-doubles.ts"
 import { QUEUE_ERROR_CODES, QUEUE_ERROR_KINDS, QueueError } from "./queue.errors.ts"
 import { QueueOutboxWriter } from "./queue.outbox.ts"
 

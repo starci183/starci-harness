@@ -243,6 +243,8 @@ export interface ClosedJob {
     readonly workspaceId: string | null
     /** When it was written. */
     readonly createdAt: Date
-    /** The ids of its payload and what the hook `job_belongs` of the app adds. */
+    /** The once key it was written with, or null. */
+    readonly dedupeKey: string | null
+    /** The ids of its payload and what the hook `job_belongs` of the app adds: whose it is, for a person who has to recognise it. */
     readonly belongs: object
 }

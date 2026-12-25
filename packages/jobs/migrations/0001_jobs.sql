@@ -299,16 +299,16 @@ as $$
     update @@schema@@.queue set ended_at = p_now where id = p_id and resume_count = p_resume_count and ended_at is null
 $$;
 
--- After a restore from a backup: ends every open row that was handed over before the backup, so that nothing hands it out by itself, and answers what each one belonged to: the ids of its
+-- After a restore from a backup: ends every open row that was handed over before the backup, so that nothing hands it out by itself, and answers what each one belonged to: its once key, the ids of its
 -- payload and what `job_belongs` adds, never a text. A resumed row counts as handed over although it waits for its turn again: its job started before the backup and may have run on since.
 -- A row that was never handed over stays as it is.
 create or replace function @@schema@@.queue_close_sent(p_now timestamptz)
-returns table (id uuid, queue varchar, job varchar, "workspaceId" uuid, "createdAt" timestamptz, belongs jsonb)
+returns table (id uuid, queue varchar, job varchar, "workspaceId" uuid, "createdAt" timestamptz, "dedupeKey" varchar, belongs jsonb)
 language sql
 as $$
     update @@schema@@.queue as q set ended_at = p_now
      where (q.sent_at is not null or q.resume_count > 0) and q.ended_at is null
-    returning q.id, q.queue, q.job, q.workspace_id, q.created_at,
+    returning q.id, q.queue, q.job, q.workspace_id, q.created_at, q.dedupe_key,
               coalesce((select jsonb_object_agg(e.key, e.value) from jsonb_each(q.payload) as e where e.key ~ '(^i|_i|I)ds?$' and jsonb_typeof(e.value) in ('string', 'number', 'array')), '{}'::jsonb)
               || @@schema@@.job_belongs(q.queue, q.job, q.payload)
 $$;

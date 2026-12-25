@@ -10,6 +10,7 @@ import { ensureQueuesCli } from '../scaffold/queues-cli.mjs';
 import { skeletonOf, starterDeclaration } from '../scaffold/app.mjs';
 import { refuseUntemplatedAdapter, AdapterRefusal } from '../scaffold/scaffold-gate.mjs';
 import { derivePatternFileSlots } from '../scaffold/pattern-file-slots.mjs';
+import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { openHfs } from '../runtime/scripts/hfs/slots.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 
@@ -100,7 +101,7 @@ test('add queue writes the glue of @starci/jobs, its migration, a declared job a
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')).sides.be.backing, ['redis']);
   const dependencies = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).dependencies;
   assert.equal(dependencies.ioredis, '5.0.0');
-  assert.match(String(dependencies['@starci/jobs']), /^\d+\.\d+\.\d+$/);
+  assert.equal(dependencies['@starci/jobs'], bundledPins()['@starci/jobs']!.version, 'exactly the pin of the harness');
   assert.equal(dependencies.bullmq, undefined);
   const logging = fs.readFileSync(path.join(root, 'be', 'src', 'modules', 'platform', 'logging', 'index.ts'), 'utf8');
   assert.match(logging, /export \{ CORRELATION_RUNNER, InjectLogger, LOGGER \} from "\.\/logging\.decorators"/);

@@ -8,11 +8,27 @@ Earlier history is in git.
 - Changed: `starci app add queue`, `add job` and `add worker` write a thin `platform/jobs` on that package, with `@starci/hfs` and `@starci/eslint-canon-be`. App follow-up: in the changelogs of those packages; nivoos and starci-next each adopt the package in one lane, miamia has nothing to do.
 
 ## 1.0.45 - 2026-12-25
+## 1.0.47 - 2026-12-26
+
+- Changed: 1.0.46 and its packages `@starci/bus` 0.2.0 and `@starci/hfs` 6.18.94 were never published: the release train refused bus 0.2.0, which still required the `@starci/nest-kit` of before 1.0.45. Everything under 1.0.46 comes with this version, with `@starci/bus` 0.2.1 (it requires `@starci/nest-kit` 0.2.9), `@starci/hfs` 6.18.95 (its canon pins name that bus) and `@starci/gallery` 0.1.80 (it pins `@starci/grammar` 0.64.135). App follow-up: the one of 1.0.46, with these versions.
+
+## 1.0.46 - 2026-12-25
+
+- Added: `@starci/monitor` 0.1.0, one package for what an app measures, its errors and its traces, with `@starci/hfs` 6.18.94 and `@starci/eslint-canon-be` 3.28.30. App follow-up: in the changelogs of those packages.
+- Breaking: an event on the bus is followed until every consumer its contract names has handled it, and a failed one comes back after a growing pause and is set aside with one alert after its fifth try, with `@starci/bus` 0.2.0 (`contexts/code/be/event-bus/publish.yaml`, `contexts/code/be/event-bus/failure.yaml`). Publishing changes no app: an app takes it in a lane of its own, after its consumers were read for events that arrive late. App follow-up: in the changelog of that package.
+- Fixed: a press on a chat's send leaves the reader in the field, and on a narrow window a toast leaves the control it answers, the field in focus and a field's error uncovered, with `@starci/grammar` 0.64.135 and its pin. App follow-up: none.
+- Fixed: the shared Jenkins starts again; its crumb issuer takes no setting (`contexts/machine/ci/configuration.yaml`). App follow-up: none; the controller takes it at its next apply.
+
+## 1.0.45 - 2026-12-25
+
+- Changed: the CLI requires @starci/hfs@6.18.93, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
 
 - Changed: the database alone counts the starts of a job and ends it, and the outbox follows a job until it ended (`contexts/code/be/jobs/start-count.yaml`, `contexts/code/be/queues/job-end.yaml`), with `@starci/hfs` 6.18.93 and `@starci/eslint-canon-be` 3.28.29 and their pins. App follow-up: in the changelogs of those packages.
 - Fixed: `classifyFailure` calls a database that is away transient in every form, with `@starci/nest-kit` 0.2.9; the Redis of the test world keeps the append-only file, with `@starci/test-world` 2.2.9. App follow-up: in the changelogs of those packages.
 
 ## 1.0.44 - 2026-12-25
+
+- Changed: the CLI requires @starci/hfs@6.18.92, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
 
 - Changed: an act that was refused leaves the question, the edit or the name field open (`contexts/grammar/rule/act/act.outcome.yaml`), and the app keeps a chat's draft (`contexts/code/fe/data/state-owner.yaml`). With `@starci/grammar` 0.64.133. App follow-up: in the changelog of that package.
 - Changed: `contexts/ui/use/text-field/composer.yaml` leaves the part a chat's composer is made of to the app's grammar where that has one of its own; it named a `Textarea` for every chat, against `speech.choose.tray`. App follow-up: none.

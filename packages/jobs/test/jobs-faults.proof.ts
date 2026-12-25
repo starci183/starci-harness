@@ -10,7 +10,7 @@ import { after, afterEach, before, describe, it } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
 import type { EntityManager } from "typeorm"
 import { actOf, JOBS_ERROR_CODES, JOBS_LOG_EVENTS, JobsError, QUEUE_LOG_EVENTS } from "../src/index.ts"
-import type { ClaimedJob } from "../src/index.ts"
+import type { ClaimedJob, ClosedJob, ClosedJobItems } from "../src/index.ts"
 import { LET_GO_TOKENS_MAX } from "../src/jobs/jobs.claims.ts"
 import { JOB_LADDERS } from "../src/jobs/jobs.ladders.ts"
 import { definitionOf } from "./jobs-declarations.ts"
@@ -19,7 +19,7 @@ import type { JobsAppInput } from "./jobs-app.ts"
 import { openRows, ProofClock } from "./queue-app.ts"
 import { throughWire, wireTo } from "./wire.ts"
 import type { Wire } from "./wire.ts"
-import { startWorld, until } from "./world.ts"
+import { APP_ROLE, startWorld, until } from "./world.ts"
 import type { ProofStore, ProofWorld } from "./world.ts"
 
 /** Long enough for the relay to ask for an open row again, on the clock of the proof. */
@@ -616,6 +616,91 @@ void describe("the faults a review of the package found, on a real Postgres and 
         await assert.rejects(app.start(), /JOBS_CONFIG_SCHEMA_OUTDATED|needs|version/u)
         assert.ok(app.events.some(({ cause }) => cause instanceof Error && cause.message.includes("job_heartbeat")))
         apps.clear()
+    })
+
+    void it("a restore closes a job only together with the item the app writes for its staff, and hands over what names it", async () => {
+        const store = await world.store()
+        const app = await appOf(store, { queues: { only: ["none"] } }).start()
+        await store.admin(`create table ${store.schema}.staff_items (job_id uuid, line text); grant select, insert on ${store.schema}.staff_items to ${APP_ROLE}`)
+        // an event says nothing to a person; the app knows whose it is
+        await store.admin(`create or replace function ${store.schema}.job_belongs(p_queue varchar, p_job varchar, p_payload jsonb) returns jsonb language sql stable as $$ select jsonb_build_object('conversationId', 'talk-of-' || (p_payload ->> 'eventId')) $$`)
+        await app.write("events", { eventId: "e-1", text: "a customer's words" }, { dedupeKey: "event:e-1" })
+        await handedOver(store)
+        await app.write("events", { eventId: "e-2" }, { dedupeKey: "event:e-2", notBefore: new Date(Date.now() + 3_600_000) })
+        const staffSee = async (jobs: readonly ClosedJob[], tx: EntityManager): Promise<void> => {
+            for (const job of jobs) await tx.query(`insert into ${store.schema}.staff_items values ($1, $2)`, [job.id, JSON.stringify([job.queue, job.job, job.dedupeKey, job.belongs])])
+        }
+        const itemsOf = async (): Promise<unknown[]> => (await store.admin<{ readonly line: string }>(`select line from ${store.schema}.staff_items`)).map(({ line }) => JSON.parse(line) as unknown)
+        await assert.rejects(app.closure.closeSent(async (jobs, tx) => { await staffSee(jobs, tx); throw new Error("it died before the commit") }), /it died/u)
+        assert.deepEqual([await itemsOf(), (await app.states.byDedupeKey("event:e-1"))?.state], [[], "queued"], "neither the item nor the closing")
+        assert.equal(await app.closure.closeSent(staffSee), 1)
+        assert.deepEqual(await itemsOf(), [["events", "events", "event:e-1", { eventId: "e-1", conversationId: "talk-of-e-1" }]])
+        assert.deepEqual([(await app.states.byDedupeKey("event:e-1"))?.state, (await app.states.byDedupeKey("event:e-2"))?.state], ["closed", "queued"], "what was not handed over runs by itself")
+        assert.equal(await app.closure.closeSent(staffSee), 0, "told once")
+    })
+
+    void describe("the command after a restore, as a client of its own", () => {
+        /** Three jobs that were handed over, a table for the items of the staff, and the worker stopped as the step asks. */
+        const restored = async (): Promise<ProofStore> => {
+            const store = await world.store()
+            await store.admin(`create table ${store.schema}.staff_items (job_id uuid, line text); grant select, insert on ${store.schema}.staff_items to ${APP_ROLE}`)
+            const app = await appOf(store, { queues: { only: ["none"] } }).start()
+            for (const name of ["1", "2", "3"]) await app.write("mail", { orderId: name }, { dedupeKey: `mail:${name}` })
+            await handedOver(store)
+            await app.stop()
+            return store
+        }
+        /** What the command does: a client registration with the provider of the app, in this process, which writes its lines to `lines`. */
+        const command = async (store: ProofStore, lines: string[], closedJobs?: ClosedJobItems): Promise<void> => {
+            const app = await appOf(store, closedJobs === undefined ? {} : { closedJobs }).start("client")
+            await app.closure.closeSentInto({ write: (line) => lines.push(line) }).finally(() => app.stop())
+        }
+        const itemFor = (store: ProofStore, job: ClosedJob, tx: EntityManager): Promise<unknown> => tx.query(`insert into ${store.schema}.staff_items values ($1, $2)`, [job.id, job.dedupeKey])
+        const itemsForAll = (store: ProofStore): ClosedJobItems => ({ write: async (jobs, tx) => { for (const job of jobs) await itemFor(store, job, tx) } })
+        /** Each job with whether it is closed, how many items it has, and whether one transaction wrote both. */
+        const standing = async (store: ProofStore): Promise<unknown[]> =>
+            (await store.admin<{ readonly key: string; readonly closed: boolean; readonly items: number; readonly together: boolean | null }>(
+                `select q.dedupe_key as key, q.ended_at is not null as closed, count(s.job_id)::int as items, bool_and(s.xmin = q.xmin) as together
+                   from ${store.schema}.queue as q left join ${store.schema}.staff_items as s on s.job_id = q.id group by q.id, q.dedupe_key, q.ended_at order by 1`,
+            )).map(({ key, closed, items, together }) => [key, closed, items, together])
+        const open = [["mail:1", false, 0, null], ["mail:2", false, 0, null], ["mail:3", false, 0, null]]
+        const told = [["mail:1", true, 1, true], ["mail:2", true, 1, true], ["mail:3", true, 1, true]]
+
+        void it("fails and closes no job while the app names nobody who tells its staff", async () => {
+            const store = await restored()
+            const lines: string[] = []
+            await assert.rejects(command(store, lines), (error) => error instanceof JobsError && error.code === JOBS_ERROR_CODES.ClosedJobsUntold)
+            assert.deepEqual([await standing(store), lines], [open, []])
+        })
+
+        void it("closes each job in the one transaction that writes its item", async () => {
+            const store = await restored()
+            const lines: string[] = []
+            await command(store, lines, itemsForAll(store))
+            assert.deepEqual(await standing(store), told)
+            assert.deepEqual([lines.filter((line) => line.startsWith("closed-job ")).length, lines.at(-1)], [3, "closed-jobs-done 3\n"])
+        })
+
+        void it("closes none of them when the item of the second fails, and a second run tells of each once", async () => {
+            const store = await restored()
+            const lines: string[] = []
+            let written = 0
+            const failing: ClosedJobItems = {
+                write: async (jobs, tx) => {
+                    for (const job of jobs) {
+                        await itemFor(store, job, tx)
+                        written += 1
+                        if (written === 2) throw new Error("the second item failed")
+                    }
+                },
+            }
+            await assert.rejects(command(store, lines, failing), /the second item failed/u)
+            assert.deepEqual([written, await standing(store), lines], [2, open, []], "all or nothing: the first is open again and has no item")
+            await command(store, lines, itemsForAll(store))
+            assert.deepEqual(await standing(store), told)
+            await command(store, lines, itemsForAll(store))
+            assert.deepEqual([await standing(store), lines.at(-1)], [told, "closed-jobs-done 0\n"], "a third run finds nothing")
+        })
     })
 
     void it("a job a restore closed runs again at a person's word, by its own id and by that of its row", async () => {

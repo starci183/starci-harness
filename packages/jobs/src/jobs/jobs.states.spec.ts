@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { JOB_ID } from "../../proof/jobs-doubles.ts"
-import { RecordingDatabase } from "../../proof/queue-doubles.ts"
+import { JOB_ID } from "../../test/jobs-doubles.ts"
+import { RecordingDatabase } from "../../test/queue-doubles.ts"
 import { JobStatesService } from "./jobs.states.ts"
 
 const createdAt = new Date("2026-01-01T00:00:00.000Z")

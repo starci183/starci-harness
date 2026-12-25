@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 import { BUS_ERROR_CODES, BusError } from "./errors.ts"
-import { assertValidCorrelationId, assertValidDedupeKey, assertValidTopic, assertValidVersion } from "./events.ts"
+import { assertValidConsumers, assertValidCorrelationId, assertValidDedupeKey, assertValidTopic, assertValidVersion } from "./events.ts"
 import type { BusOutboxRow, BusStorePort, MessageBus, TypedDomainEvent } from "./types.ts"
 
 /** Options for `OutboxMessageBus`. */
@@ -27,6 +27,7 @@ export class OutboxMessageBus implements MessageBus {
         }
         const topic = assertValidTopic(event.topic)
         const version = assertValidVersion(event.version)
+        const consumers = assertValidConsumers(topic, event.consumers)
         const dedupeKey = assertValidDedupeKey(event.dedupeKey)
         const validCorrelationId = assertValidCorrelationId(correlationId)
 
@@ -38,6 +39,7 @@ export class OutboxMessageBus implements MessageBus {
             dedupeKey,
             correlationId: validCorrelationId,
             occurredAt: this.#now().toISOString(),
+            consumers,
         }
 
         try {

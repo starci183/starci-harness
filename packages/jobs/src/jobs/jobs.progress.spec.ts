@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { claimedJob, JOB_ID } from "../../proof/jobs-doubles.ts"
-import { RecordingDatabase, RecordingHost } from "../../proof/queue-doubles.ts"
+import { claimedJob, JOB_ID } from "../../test/jobs-doubles.ts"
+import { RecordingDatabase, RecordingHost } from "../../test/queue-doubles.ts"
 import { JobsError } from "../errors.ts"
 import { JobProgressService } from "./jobs.progress.ts"
 

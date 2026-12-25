@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { EntityManager } from "typeorm"
-import { RecordingHost } from "../proof/queue-doubles.ts"
+import { RecordingHost } from "../test/queue-doubles.ts"
 import { ClockWatch } from "./clock-watch.ts"
 import { JOBS_LOG_EVENTS } from "./jobs/jobs.log-events.ts"
 

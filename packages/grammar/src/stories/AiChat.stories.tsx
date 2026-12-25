@@ -174,6 +174,38 @@ export const Live: Story = {
   },
 };
 
+const Sending = () => {
+  const [messages, setMessages] = useState<AiChatMessage[]>(conversation);
+  const [draft, setDraft] = useState('');
+  const [isSending, setSending] = useState(false);
+  const [tries, setTries] = useState(0);
+  const send = (text: string) => {
+    setSending(true);
+    setTimeout(() => {
+      setSending(false);
+      setTries(tries + 1);
+      if (tries === 0) return;
+      setMessages([...messages, { id: `u${messages.length}`, role: 'user', parts: [{ type: 'text', text }] }]);
+      setDraft((now) => (now.trim() === text ? '' : now));
+    }, 700);
+  };
+  return (
+    <AiChatThread
+      messages={messages}
+      isRunning={isSending}
+      draft={draft}
+      onDraftChange={setDraft}
+      onSend={send}
+      labels={labels}
+      header={header}
+      afterMessages={tries === 1 && !isSending ? <Alert tone="negative" title="Chưa gửi được" description="Chữ vẫn còn trong ô. Bấm gửi để thử lại." /> : undefined}
+    />
+  );
+};
+
+/** The words stay while the send runs, and no second send starts. The first send here fails and leaves them; the second arrives and takes away only what was sent. */
+export const SendFails: Story = { render: () => <Frame><Sending /></Frame> };
+
 /** The three slots: the assistant's `sm` mark before its turns, a divider after the last message once the reader approved, the hint in the composer box's foot row. */
 export const Slots: Story = {
   render: () => (

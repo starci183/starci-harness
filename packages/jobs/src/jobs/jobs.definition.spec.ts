@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { definitionOf } from "../../proof/jobs-declarations.ts"
+import { definitionOf } from "../../test/jobs-declarations.ts"
 import { defineTickJob } from "./jobs.definition.ts"
 import { JOB_LADDERS, pauseAfter } from "./jobs.ladders.ts"
 

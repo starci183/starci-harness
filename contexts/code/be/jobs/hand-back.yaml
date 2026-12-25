@@ -9,7 +9,8 @@ rows:
     then: neither a build nor the sweep hands it back
   - { when: a person resumes it, then: "one job, as a new episode with an item of its own; a hand-over that fails is thrown, so the request is tried again and then told, never only logged" }
   - when: a restore closed it (`JobClosureService`)
-    then: "only a person resumes it, by the id the closing told; its once key stays taken, so a second enqueue does not run it again"
+    then: "only a person resumes it, by the id the closing told; its once key stays taken, so a second enqueue does not run it again. What it stood for happens no more by itself, so the app writes an item for its staff
+      from each job `closeSent(report)` hands over, in the transaction of the closing, and `job_belongs` answers whose the job is where the payload does not say it. `cli queues close-sent` takes the item from the provider `closedJobs` names, and closes nothing until there is one"
   - when: an id is made for the broker
     then: "it holds no colon: BullMQ refuses a custom id with one. The tick of a scheduler, whose own id has colons, takes part as `tickDeliveryId` writes it"
 why: "A hand-back the broker refuses leaves the job parked for good, and a stand-in for the broker that takes any id does not show it."

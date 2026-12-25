@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { RecordingDatabase, RecordingHost } from "../../proof/queue-doubles.ts"
+import { RecordingDatabase, RecordingHost } from "../../test/queue-doubles.ts"
 import { JobPruneService } from "./jobs.prune.ts"
 
 const answering = (batches: number[]) => new RecordingDatabase({ job_prune_by_kind: () => [{ queue_rows: "3", job_rows: String(batches.shift() ?? 0), effect_rows: "1" }] })

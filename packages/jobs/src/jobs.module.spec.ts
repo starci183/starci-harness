@@ -4,10 +4,11 @@ import { test } from "node:test"
 import { Global, Module } from "@nestjs/common"
 import type { DynamicModule } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
-import { RecordingFactory } from "../proof/queue-doubles.ts"
+import { RecordingFactory } from "../test/queue-doubles.ts"
 import { DEFAULT_HOST, hostProvider, JOBS_HOST } from "./host.ts"
-import { EFFECTS, FLOW_ALERTS, JOB_CLAIMS, JOB_PROCESSOR_REGISTRY, JOB_PROGRESS, JOB_PRUNE } from "./jobs/jobs.tokens.ts"
+import { EFFECTS, FLOW_ALERTS, JOB_CLAIMS, JOB_CLOSURE, JOB_PROCESSOR_REGISTRY, JOB_PROGRESS, JOB_PRUNE } from "./jobs/jobs.tokens.ts"
 import { LoggedFlowAlerts } from "./jobs/jobs.alerts.ts"
+import type { JobClosureService } from "./jobs/jobs.closure.ts"
 import { JobPruneService } from "./jobs/jobs.prune.ts"
 import { JobsModule } from "./jobs.module.ts"
 import type { JobsWorkerOptions } from "./jobs.module.ts"
@@ -32,7 +33,9 @@ const manager = {
     transaction: (work: (tx: unknown) => Promise<unknown>): Promise<unknown> => work(manager),
 }
 const raised = { raise: (): Promise<void> => Promise.resolve() }
-const database: DynamicModule = { module: DatabaseModule, providers: [{ provide: "MANAGER", useValue: manager }, { provide: "ALERTS", useValue: raised }], exports: ["MANAGER", "ALERTS"] }
+const written: unknown[] = []
+const items = { write: (jobs: unknown): Promise<void> => { written.push(jobs); return Promise.resolve() } }
+const database: DynamicModule = { module: DatabaseModule, providers: [{ provide: "MANAGER", useValue: manager }, { provide: "ALERTS", useValue: raised }, { provide: "ITEMS", useValue: items }], exports: ["MANAGER", "ALERTS", "ITEMS"] }
 
 const WORKER: JobsWorkerOptions = {
     connection: "MANAGER",
@@ -57,6 +60,18 @@ test("a worker has every port, and starts its own sweep on its schedule", async 
 test("the alerts are the app's when it names them", async () => {
     const module = await Test.createTestingModule({ imports: [database, JobsModule.register({ ...WORKER, alerts: "ALERTS", isGlobal: true })] }).overrideProvider(QUEUE_FACTORY).useValue(new RecordingFactory()).compile()
     assert.equal(module.get<object>(FLOW_ALERTS, { strict: false }), raised)
+})
+
+test("the items of closed jobs are written by the app's provider when it names one, and the command refuses when it does not", async () => {
+    const closureOf = async (more: object): Promise<JobClosureService> => {
+        const module = await Test.createTestingModule({ imports: [database, JobsModule.register({ mode: "client", connection: "MANAGER", schema: "app_jobs", ...more })] }).compile()
+        return module.get<JobClosureService>(JOB_CLOSURE, { strict: false })
+    }
+    const lines: string[] = []
+    const output = { write: (line: string) => lines.push(line) }
+    await (await closureOf({ closedJobs: "ITEMS" })).closeSentInto(output)
+    assert.deepEqual([written.length, lines], [1, ["closed-jobs-done 0\n"]])
+    await assert.rejects((await closureOf({})).closeSentInto(output), { code: "JOBS_CONFIG_CLOSED_JOBS" })
 })
 
 test("a client has no worker, no relay and no broker", async () => {

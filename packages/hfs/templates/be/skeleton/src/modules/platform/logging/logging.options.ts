@@ -1,3 +1,5 @@
+import type { LogFields } from "./logging.port"
+
 /** A credential the logging capability hands to its transport and never writes: it serializes as a mask. */
 export interface LokiCredential {
     /** The plain `user:password` pair; called only where the transport is built. */
@@ -34,10 +36,15 @@ export interface LokiOptions {
     readonly maxBuffered?: number
 }
 
+/** Reads the fields every line carries besides its own at the moment it is written; it answers at once and never throws. */
+export type LogFieldsReader = () => LogFields
+
 /** Options of the logging capability. */
 export interface LoggingOptions {
     /** The stream info lines go to: "stdout" (default) for servers, "stderr" for a CLI whose stdout carries only command output. Warn and error always go to stderr. */
     readonly info?: "stdout" | "stderr"
     /** Push every line to Loki as well (`winston-loki`), when the environment declares LOKI_URL. */
     readonly loki?: LokiOptions
+    /** Fields every line carries, read as it is written: `fields: traceFields` of the monitor stamps the trace a line belongs to. The caller's own fields win. */
+    readonly fields?: LogFieldsReader
 }

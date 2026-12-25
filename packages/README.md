@@ -46,6 +46,7 @@ What each one does, its API and its limits are in its own README.
 | [`@starci/auth`](auth/README.md) | sign-in: server module, OIDC, front-end clients and test doubles |
 | [`@starci/bus`](bus/README.md) | event bus with outbox, inbox and EventEmitter or NATS transports |
 | [`@starci/jobs`](jobs/README.md) | background jobs of a back end: outbox, fenced claims, retries, parking, outside acts |
+| [`@starci/monitor`](monitor/README.md) | metrics, errors and traces of an app, and the errors and web vitals of its pages |
 | [`@starci/object-storage`](object-storage/README.md) | S3-compatible object storage |
 | [`@starci/mail`](mail/README.md) | outgoing mail over SMTP |
 | [`@starci/seed`](seed/README.md) | the data standard: standard seed and backup seed |
