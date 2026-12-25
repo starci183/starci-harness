@@ -4656,11 +4656,12 @@ COVERAGE_NEW_CODE_BELOW:
 BRANCH_MAIN_NOT_ON_DEV:
   title: "main moves only to a commit on dev"
   title_vi: "main chỉ được dời tới một commit nằm trên dev"
-  meaning_vi: "Hook pre-push của app đã chặn lần đẩy main: không có nhánh dev, hoặc commit đẩy không nằm trên dev ở máy và trên remote. main là nhánh phát hành: chỉ đi tới một commit đã có trên dev, bằng fast-forward qua starci app release push."
+  meaning_vi: "Hook pre-push của app đã chặn lần đẩy main: remote không có nhánh dev, commit đẩy không nằm trên dev của remote ở lúc đẩy, hoặc remote không trả lời. dev ở máy không quyết định gì. main là nhánh phát hành: chỉ đi tới một commit đã có trên dev, bằng fast-forward qua starci app release push."
   causes_vi:
     - "Vi phạm R388: commit trực tiếp trên main."
     - "dev chưa được đẩy, hoặc dev trên remote chưa chứa commit sắp phát hành."
     - "App chưa có nhánh dev."
+    - "Không hỏi được remote (mất mạng, sai địa chỉ)."
   nextStep_vi: "Đưa công việc vào dev và đẩy dev trước, rồi fast-forward main tới dev (git merge --ff-only dev) và chạy starci app release push. App chưa có dev thì tạo từ main và đẩy lên."
   kind: verb-refusal
 
@@ -4723,9 +4724,9 @@ STACK_DEAD_LETTER_REPEAT:
   kind: check-finding
 
 HFS_STARCIWORK_FORBIDDEN:
-  title: "The retired folder .starcistacks is still in the repository"
-  title_vi: "Kho còn thư mục .starcistacks đã bỏ"
-  meaning_vi: "Kho còn thư mục .starcistacks. Mọi thứ của nó giờ nằm trong .starcistacks/: concepts/, master-plan.yaml và brand/ giữ nguyên tên, prompts/ đổi thành writing/. Không công cụ nào còn đọc thư mục cũ, nên cả thư mục chỉ là một lỗi duy nhất."
+  title: "The retired folder .starciwork is still in the repository"
+  title_vi: "Kho còn thư mục .starciwork đã bỏ"
+  meaning_vi: "Kho còn thư mục .starciwork. Mọi thứ của nó giờ nằm trong .starcistacks/: concepts/, master-plan.yaml và brand/ giữ nguyên tên, prompts/ đổi thành writing/. Không công cụ nào còn đọc thư mục cũ, nên cả thư mục chỉ là một lỗi duy nhất."
   causes_vi:
     - "Ứng dụng chưa được sửa theo cấu trúc mới sau khi nâng @starci/hfs"
     - "Nhánh cũ được gộp vào mang theo tệp trong thư mục cũ, hoặc máy còn sót tệp cục bộ ở đó"

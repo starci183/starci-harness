@@ -1,7 +1,7 @@
 // A merge git stops on uncommitted files is a dirty-tree refusal with the files, not a generic merge abort; a real conflict still names its files.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { gateLines, LANE_CHECK_ARGS, mergeFailure, redStep } from "./gate.js"
+import { gateLines, LANE_CHECK_ARGS, mergeFailure, pushAnswer, redStep } from "./gate.js"
 import type { LaneGate } from "./gate.js"
 
 const OVERWRITE = "error: Your local changes to the following files would be overwritten by merge:\n\t.cache/check/test/packages-a.jsonl\n\t.cache/check/types/packages-a.jsonl\nPlease commit your changes or stash them before you merge.\nAborting"
@@ -38,6 +38,13 @@ void test("a red step names itself, its findings and the log of its whole output
     const report = JSON.stringify({ ok: false, data: { findings: [{ level: "error", code: "LINT", path: "a.ts", message: "no" }] } })
     assert.deepEqual(redStep("app check", "LANE_GATE_UNREAD", { exitCode: 1, stdout: report, stderr: "" }, log).map((finding) => finding.code), ["LINT", "LANE_GATE_UNREAD"])
     assert.equal(redStep("app push", "LANE_GATE_PUSH", { exitCode: 3, stdout: "", stderr: "" }, log)[0]?.message, `app push exited 3: it printed nothing. Its whole output: ${log}`)
+})
+
+void test("a red push says what the hook of the push said, which its envelope carries", () => {
+    const hook = "app check: red\n[ERROR] HFS_DOCKER_ENTRY fe/apps/web/Dockerfile runtime stage does not start its entry\nhusky - pre-push script failed (code 1)"
+    const run = { exitCode: 1, stdout: JSON.stringify({ ok: false, data: { pushed: false, exitCode: 1, commits: [], runs: 0, output: hook } }), stderr: "" }
+    assert.match(redStep("app push", "LANE_GATE_PUSH", pushAnswer(run), "log")[0]?.message ?? "", /^app push exited 1: \[ERROR\] HFS_DOCKER_ENTRY fe\/apps\/web\/Dockerfile runtime stage does not start its entry\. Its whole output: log$/u)
+    assert.deepEqual(pushAnswer({ exitCode: 1, stdout: "no envelope", stderr: "e" }), { exitCode: 1, stdout: "no envelope", stderr: "e" })
 })
 
 void test("a gate says what its lane changes, green or red, and says so when that could not be told", () => {

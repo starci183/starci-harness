@@ -37,6 +37,12 @@ export interface PushPorts {
     readonly say: (line: string) => void
 }
 
+/** The most of a refused push's output its outcome carries. */
+const OUTPUT_TAIL = 65_536
+
+/** What a refused push printed, as its outcome carries it. */
+const printed = (run: PushRun): Pick<PushOutcome, "output"> => ({ output: run.stdout.trim().slice(-OUTPUT_TAIL) })
+
 /** What one `app push` did. */
 export interface PushOutcome {
     readonly pushed: boolean
@@ -45,6 +51,8 @@ export interface PushOutcome {
     readonly commits: readonly string[]
     readonly runs: number
     readonly refusal?: string
+    /** What git and the hook printed of a push that was refused (its end), for a caller that reads only the envelope: the progress lines are silent there. */
+    readonly output?: string
 }
 
 interface Finding {
@@ -172,9 +180,9 @@ export const warmAndPush = (ports: PushPorts, pushArgs: readonly string[], level
         const rejected = gitRejection(first.stdout)
         if (rejected !== undefined) {
             ports.say(`app push: ${rejected}`)
-            return { pushed: false, exitCode: first.exitCode, commits, runs: 0, refusal: rejected }
+            return { pushed: false, exitCode: first.exitCode, commits, runs: 0, refusal: rejected, ...printed(first) }
         }
-        if (!first.stdout.includes(UNWARMED_CODE)) return { pushed: false, exitCode: first.exitCode, commits, runs: 0 }
+        if (!first.stdout.includes(UNWARMED_CODE)) return { pushed: false, exitCode: first.exitCode, commits, runs: 0, ...printed(first) }
         if (!pushesHead(pushArgs, current)) {
             const refusal = `the pre-push hook refused the cache as unwarmed (${UNWARMED_CODE}) and the push does not send the checked-out commit, so a cache commit cannot ride with it: push from the lane (lane gate --push), then land`
             ports.say(`app push: ${refusal}`)
@@ -186,8 +194,9 @@ export const warmAndPush = (ports: PushPorts, pushArgs: readonly string[], level
     if (warm.refusal !== undefined) return { pushed: false, exitCode: warm.exitCode, commits, runs: warm.runs, refusal: warm.refusal }
     ports.say(commits.length === 0 ? "app push: the committed cache is warm; pushing" : `app push: ${String(commits.length)} cache commit(s) made; pushing`)
     const pushed = ports.push(pushArgs)
-    const rejected = pushed.exitCode === 0 ? undefined : gitRejection(pushed.stdout)
-    return { pushed: pushed.exitCode === 0, exitCode: pushed.exitCode, commits, runs: warm.runs, ...(rejected === undefined ? {} : { refusal: rejected }) }
+    if (pushed.exitCode === 0) return { pushed: true, exitCode: 0, commits, runs: warm.runs }
+    const rejected = gitRejection(pushed.stdout)
+    return { pushed: false, exitCode: pushed.exitCode, commits, runs: warm.runs, ...printed(pushed), ...(rejected === undefined ? {} : { refusal: rejected }) }
 }
 
 /** What the release's warm step touches beyond a push: the repository's dev lock, held around the push of the cache commit to dev. */

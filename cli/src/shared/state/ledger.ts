@@ -30,18 +30,21 @@ export const runtimeRootOf = (pkg: string): string => {
 /** The runtime root of the CLI that runs. */
 export const runtimeRoot = (): string => runtimeRootOf(packageRoot)
 
-/** What to say before `<root>/.runtime` is used: undefined when `root` is a harness checkout or the folder already exists. */
-export const newStateNotice = (root: string): string | undefined => {
+/**
+ * What to say before `<root>/.runtime` is used: undefined when `root` is a harness checkout, the folder already exists, or the pointer of the host leads to its store (`pointed`):
+ * the queue, the locks and the figures are then the ones every CLI of the host shares, and only what this copy may throw away is new.
+ */
+export const newStateNotice = (root: string, pointed: string | undefined): string | undefined => {
     const folder = join(root, ".runtime")
-    if (isHarnessCheckout(root) || existsSync(folder)) return undefined
-    return `STATE_FOLDER_NEW: ${root} is not a harness checkout (cli/package.json, and hfs.json of kind runtime), so the harness state starts empty in ${folder}. Expected: the CLI of a harness checkout, or ${LOCAL_ROOT_ENV} naming the state folder.\n`
+    if (isHarnessCheckout(root) || existsSync(folder) || (pointed !== undefined && existsSync(dirname(pointed)))) return undefined
+    return `STATE_FOLDER_NEW: ${root} is not a harness checkout (cli/package.json, and hfs.json of kind runtime), and ${machinePointerPath()} names no store, so the harness state starts empty in ${folder}. Expected: the CLI of a harness checkout, or ${LOCAL_ROOT_ENV} naming the state folder.\n`
 }
 
 let stateNoticed = false
 
 const ownStateBase = (): string => {
     const root = runtimeRoot()
-    const notice = stateNoticed ? undefined : newStateNotice(root)
+    const notice = stateNoticed ? undefined : newStateNotice(root, readPointer())
     if (notice !== undefined) {
         stateNoticed = true
         process.stderr.write(notice)

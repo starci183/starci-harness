@@ -2,8 +2,8 @@
 // release-push-gate.mts - the body of the runtime repository's pre-push hook (scripts/guards/git-hooks.mjs). Git hands the hook one line
 // per ref on stdin: <local ref> <local sha> <remote ref> <remote sha>. The push is light and CI is the critic, so a push of main
 // or of a tag passes when the hook runs clean and the secret scan of the pushed range finds nothing:
-//   refs/heads/main   not deleted, a fast-forward of the remote main, the pushed range passes the secret scan (scripts/guards/push-scan.mts), the pushed commit is on `dev`
-//                     (local and origin: BRANCH_MAIN_NOT_ON_DEV) and is the checked-out HEAD, the commit the `app check` of the hook judges under the full gate
+//   refs/heads/main   not deleted, a fast-forward of the remote main, the pushed range passes the secret scan (scripts/guards/push-scan.mts), the pushed commit is on the `dev`
+//                     the remote holds at that moment (BRANCH_MAIN_NOT_ON_DEV) and is the checked-out HEAD, the commit the `app check` of the hook judges under the full gate
 //                     (BRANCH_MAIN_NOT_CHECKED_OUT); the hook runs that check with STARCI_JUDGED_BRANCH=main, so a dev checkout never lends main its branch profile
 //   refs/heads/dev    not deleted, and `main` (local, origin and a main pushed with it) is an ancestor of the pushed dev (BRANCH_DEV_NOT_ON_MAIN)
 //   refs/tags/v*      not deleted and annotated (its message is the release notes); the release definition is judged by `starci app check --release`, which makes the tag
@@ -11,8 +11,11 @@
 // No release record and no L4 row is asked for. A refusal prints `RIGHTS_PUSH_NOT_RELEASE: <ref> is closed: <why>` per ref and exits 1 (the code keeps its name: the hfs rules and the
 // failure-code catalogue cite it; its meaning is "the pre-push gate refused the push"). There is no switch that opens it and no --no-verify.
 import { catFile } from '../api/git/cat-file.mjs';
+import { fetch } from '../api/git/fetch.mjs';
 import { isAncestor } from '../api/git/is-ancestor.mjs';
+import { lsRemote } from '../api/git/ls-remote.mjs';
 import { revParseQuery } from '../api/git/rev-parse-query.mjs';
+import { gitResultOf } from '../lib/git.mjs';
 import { isMain } from '../lib/is-main.mjs';
 import { invocationDir } from '../lib/roots.mjs';
 import { scanRange, type ScanRangeResult } from './push-scan.mjs';
@@ -36,6 +39,8 @@ const RELEASE_TAG_REF = /^refs\/tags\/v\d/;
 /** git's empty tree: the range base of a first push, so the whole tree is scanned. */
 const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
 const LISTED = 8;
+/** The longest one question to the remote may take. */
+const REMOTE_TIMEOUT_MS = 120_000;
 
 const parseLines = (text: unknown): PushedRef[] => String(text ?? '').split(/\r?\n/).map((line) => line.trim().split(/\s+/)).filter((parts) => parts.length === 4)
   .map((parts) => ({ localRef: parts[0] ?? '', localSha: parts[1] ?? '', remoteRef: parts[2] ?? '', remoteSha: parts[3] ?? '' }));
@@ -50,18 +55,31 @@ const commitOf = (cwd: string, ref: string): string | null => {
 /** What one push carries besides the ref being judged: the remote it goes to and every pushed ref's local commit. */
 interface PushContext { remote: string; pushed: Map<string, string> }
 
-/** The branch `main` is promoted from: the pushed commit is on every dev tip that exists (a dev pushed with it, else the local dev and the remote-tracking dev) and is the checked-out HEAD. */
+/** The `dev` the remote holds at this moment, asked of the remote: its commit, brought here; null when it has no `dev`; an Error when it cannot be read. */
+function remoteDev(cwd: string, remote: string): string | null | Error {
+  const asked = gitResultOf(lsRemote(['--heads', remote, DEV_REF], { cwd, timeout: REMOTE_TIMEOUT_MS }));
+  if (!asked.ok) return new Error(asked.error);
+  if (asked.stdout.trim() === '') return null;
+  const tracking = `refs/remotes/${remote}/dev`;
+  const fetched = gitResultOf(fetch(['--quiet', '--no-tags', remote, `+${DEV_REF}:${tracking}`], { cwd, timeout: REMOTE_TIMEOUT_MS }));
+  return fetched.ok ? commitOf(cwd, tracking) ?? new Error(`${tracking} names no commit`) : new Error(fetched.error);
+}
+
+/**
+ * The branch `main` is promoted from: the pushed commit is on the `dev` pushed with it, else on the `dev` the remote holds now, and is the checked-out HEAD. The `dev` of the
+ * checkout is not asked: it may lack what the remote one holds, or hold what nobody pushed.
+ */
 function mainBranchRefusal(cwd: string, { remoteRef, localSha, remoteSha }: PushedRef, context: PushContext): string | null {
   const pushedDev = context.pushed.get(DEV_REF);
-  const tips: (readonly [string, string | null])[] = pushedDev === undefined
-    ? [['dev', commitOf(cwd, DEV_REF)], [`${context.remote}/dev`, commitOf(cwd, `refs/remotes/${context.remote}/dev`)]]
-    : [['the dev pushed with it', ZERO.test(pushedDev) ? null : pushedDev], ['dev', commitOf(cwd, DEV_REF)]];
-  const present = tips.filter((tip): tip is readonly [string, string] => tip[1] !== null);
   if (ZERO.test(remoteSha)) {
     if (pushedDev === undefined || ZERO.test(pushedDev) || pushedDev !== localSha) return refuse(remoteRef, 'the first push into an empty remote pushes main and dev together, both at the same commit (git push origin main dev); main alone is refused', MAIN_NOT_ON_DEV);
-  } else if (present.length === 0) return refuse(remoteRef, 'there is no dev branch: main moves only to a commit on dev (create dev from main and push it first)', MAIN_NOT_ON_DEV);
-  const off = present.filter(([, tip]) => !isAncestor(cwd, localSha, tip)).map(([name]) => name);
-  if (off.length > 0) return refuse(remoteRef, `the commit is not on ${off.join(' and ')}: main moves only to a commit on dev, locally and on the remote (merge the work into dev and push dev first, then fast-forward main to dev)`, MAIN_NOT_ON_DEV);
+  } else {
+    const name = pushedDev === undefined ? `${context.remote}/dev` : 'the dev pushed with it';
+    const tip = pushedDev === undefined ? remoteDev(cwd, context.remote) : ZERO.test(pushedDev) ? null : pushedDev;
+    if (tip instanceof Error) return refuse(remoteRef, `${name} could not be fetched, so nothing says the commit is on it (${tip.message})`, MAIN_NOT_ON_DEV);
+    if (tip === null) return refuse(remoteRef, `${context.remote} has no dev branch: main moves only to a commit on dev (create dev from main and push it first)`, MAIN_NOT_ON_DEV);
+    if (!isAncestor(cwd, localSha, tip)) return refuse(remoteRef, `the commit is not on ${name}: main moves only to a commit on the dev of the remote (merge the work into dev and push dev first, then fast-forward main to dev)`, MAIN_NOT_ON_DEV);
+  }
   if (commitOf(cwd, 'HEAD') !== localSha) return refuse(remoteRef, 'it is not the checked-out commit: the app check of this hook judges the checked-out tree under the full gate, so check out the commit you push', MAIN_NOT_CHECKED_OUT);
   return null;
 }
