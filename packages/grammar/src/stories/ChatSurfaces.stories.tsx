@@ -174,7 +174,7 @@ export const LoadingThread: Story = {
   ),
 };
 
-/** A thread whose read failed: the band in the place of the messages, its retry the 40px control height at every width. */
+/** A thread whose read failed: the band in the place of the messages, its retry the one control height at every width. */
 export const FailedThread: Story = {
   render: () => (
     <div style={{ blockSize: '18rem' }}>

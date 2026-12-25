@@ -5,8 +5,8 @@ import { attributeOf, grammarName, literalString } from "./lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 
 /**
- * ONE CONTROL SIZE (ONE-CONTROL-SIZE). Every Grammar control has ONE height, the field height 40 (`--starci-core-field-min-height`), wherever
- * it stands: a page head, a toolbar, a form, a card, a drawer, a pane head, a phone. There is no smaller Button, IconButton or field. Since
+ * ONE CONTROL SIZE (ONE-CONTROL-SIZE). Every Grammar control has ONE height, the field height (`--starci-core-field-min-height`: 40 on a desk, 44
+ * on a phone), wherever it stands: a page head, a toolbar, a form, a card, a drawer, a pane head. There is no smaller Button, IconButton or field. Since
  * @starci/grammar 0.64.49 the deprecated `size="sm"` renders exactly as the default; this rule asks the call site to drop it, so no new small
  * control is written. The truth is contexts/grammar/token/size.yaml.
  *
@@ -31,11 +31,11 @@ export const oneControlSize: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
     fixable: "code",
-    docs: { description: "ONE-CONTROL-SIZE: a Grammar control is the one control size (40); a Button, IconButton or field never takes size=\"sm\" or \"xs\"." },
+    docs: { description: "ONE-CONTROL-SIZE: a Grammar control is the one control size (40 on a desk, 44 on a phone); a Button, IconButton or field never takes size=\"sm\" or \"xs\"." },
     schema: [],
     messages: {
       small:
-        "`{{name}} size=\"{{size}}\"` asks for a control below the one control size. Every Grammar control is 40 tall wherever it stands (a page head, a toolbar, a card, a row, a drawer, a phone), and `size=\"{{size}}\"` already renders as the default: drop the attribute.",
+        "`{{name}} size=\"{{size}}\"` asks for a control below the one control size. Every Grammar control has one height wherever it stands (a page head, a toolbar, a card, a row, a drawer), 40 on a desk and 44 on a phone, and `size=\"{{size}}\"` already renders as the default: drop the attribute.",
     },
   },
   create(context) {

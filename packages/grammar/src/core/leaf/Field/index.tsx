@@ -134,10 +134,10 @@ export const StaticFieldError = ({ id, children }: { readonly id: string, readon
 
 /**
  * ONE field size (0.64.49, contexts/grammar/token/size.yaml): every single-line field (Input, Select, ComboBox, SearchField,
- * NumberField) is the one control size, 40, in a form, a toolbar, a list head or a pane head alike.
+ * NumberField) is the one control size, in a form, a toolbar, a list head or a pane head alike.
  */
 export type FieldSizeProps = {
-    /** The one control size, 40 (contexts/grammar/token/size.yaml). */
+    /** The one control size (contexts/grammar/token/size.yaml). */
     readonly size?: "md"
 }
 
@@ -273,7 +273,7 @@ const FieldControl = ({
 
 /** The control part of a loading field: the box it stands for, as HeroUI Skeleton shapes. */
 export type FieldSkeletonControl =
-    /** A 40px field box: an input, a select, a date, a number, a search, a combo box, a copy field, a pressable field. `rows` > 1: a text area of that many lines. */
+    /** A field box of the control size: an input, a select, a date, a number, a search, a combo box, a copy field, a pressable field. `rows` > 1: a text area of that many lines. */
     | { readonly kind: "field"; readonly rows?: number; /** The words the ready box holds, laid out unseen: a box sized by its words (a picker in a toolbar) keeps its width. */ readonly words?: string }
     /** A Switch track at the end of its row: `compact` 32x18 or `toggle` 72x40. */
     | { readonly kind: "switch"; readonly size: "compact" | "toggle" }
@@ -327,7 +327,7 @@ const controlBones = (control: FieldSkeletonControl): ReactNode => {
 
 /**
  * Loading view of a form control (contexts/ui/state/loading-real-parts.yaml). A loading control is `isLoading ? <FieldSkeletonScope … /> : <Control … />`: this draws HeroUI's own Skeleton as shipped,
- * in the field's anatomy, and nothing real. The label, the description and the control are each a Skeleton shape of about their size (a label line, a 40px field box,
+ * in the field's anatomy, and nothing real. The label, the description and the control are each a Skeleton shape of about their size (a label line, a field box,
  * a Switch track at its kind's size, a check box beside a line, choice rows, pills, marks, a slider track, a drop zone), with one fill, no border, no ring and no tone.
  * The parts keep the field's slots (`data-slot="label"`, `data-grammar-field-control`, `data-grammar-field-description`), so a form grid places them as it places a ready
  * field. The root is `inert`; inside a loading region the region carries the one `aria-busy`, a field loading on its own flag carries it itself.

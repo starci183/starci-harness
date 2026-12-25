@@ -2,6 +2,11 @@
 
 Earlier history is in git.
 
+## 1.0.34 - 2026-12-25
+
+- Changed: the truths of the Grammar say that a control is 40 tall on a desk and 44 on a phone (`contexts/grammar/token/size`), with the pins of the packages that draw and check it: `@starci/grammar` 0.64.128, `@starci/eslint-grammar` 0.64.19, `@starci/eslint-canon-fe` 9.22.29, `@starci/hfs` 6.18.84. App follow-up: none here; the entry of `@starci/grammar` names the edits.
+- Fixed: `contexts/grammar/token/control-height` named three tokens that no sheet sets; it names the two that hold the height.
+
 ## 1.0.32 - 2026-12-25
 
 - Changed: the CLI requires @starci/hfs@6.18.82, @starci/seed@0.3.5, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).

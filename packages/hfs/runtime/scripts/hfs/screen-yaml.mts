@@ -46,11 +46,11 @@ export const LENS_MEANING: Readonly<Record<Lens, string>> = Object.freeze({
 /** The lenses a round carries: all ten, or the seven core ones for a round from before the content lenses. */
 export const lensesOf = (lenses: Readonly<Record<string, unknown>> | undefined): readonly Lens[] => (lenses !== undefined && CONTENT_LENSES.some((lens) => lens in lenses) ? LENSES : CORE_LENSES);
 /**
- * The layout lens's explicit checklist (a phone header wrapped a label and drew buttons under 40px because the audit read a scaled-down full-page shot). Each item is
+ * The layout lens's explicit checklist (a phone header wrapped a label and drew buttons under the control height because the audit read a scaled-down full-page shot). Each item is
  * checked on the full-resolution crops at 390 and 1440, never on the shrunk full-page shot, and answered in the layout notes.
  */
 export const LAYOUT_CHECKLIST: readonly string[] = Object.freeze([
-  'control height: every button, field and menu trigger is 40px tall wherever it stands, a list item, a toolbar and a header included (one control size: there is no sm control) - contexts/grammar/token/size.yaml, contexts/ui/structure/width/phone-controls.yaml',
+  'control height: every button, field and menu trigger is 40px tall at 1440 and 44px at 390 wherever it stands, a list item, a toolbar and a header included (one control size: there is no sm control) - contexts/grammar/token/size.yaml, contexts/ui/structure/width/phone-controls.yaml',
   'no wrapped label: every button label, header action and link is on ONE line at 390 - contexts/ui/structure/width/phone-controls.yaml',
   'overflow goes to the menu: a header with more actions than fit moves them into the three-line menu (TopBar fit), it never wraps, scrolls or runs off the edge - contexts/ui/structure/width/phone-header.yaml',
 ]);

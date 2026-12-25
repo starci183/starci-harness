@@ -1,4 +1,4 @@
-/** CONTROL-HEIGHT-1 fixtures prove the single 40px control height independently of a Grammar family. */
+/** CONTROL-HEIGHT-1 fixtures prove the one control height independently of a Grammar family. */
 // proves: FE_CONTROL_HEIGHT
 // proves: FE_CONTROL_HEIGHT
 import assert from "node:assert/strict"

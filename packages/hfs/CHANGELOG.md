@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.84 - 2026-12-25
+
+- Changed: the layout lens of the UI audit and `FE_CONTROL_HEIGHT` ask for controls 40 tall on a desk and 44 on a phone, where they said 40 everywhere. App follow-up: none.
+- Pins Grammar 0.64.128, eslint-grammar 0.64.19 and eslint-canon-fe 9.22.29.
+
 ## 6.18.82 - 2026-12-25
 
 - Fixed: the first commit of a scaffolded app was refused with `BE_UNIT_SPEC_NOT_STAGED` where git could not make it during the scaffold (no `user.name`): `pool-guard.policy.ts` and `log-redaction.policy.ts` came without a unit spec. The skeleton brings both, and the finding names no command that is gone. App follow-up: an app that takes over one of the two files takes its spec with it; nivoos has `pool-guard.policy.ts` without one.

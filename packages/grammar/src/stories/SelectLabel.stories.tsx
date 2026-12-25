@@ -63,7 +63,7 @@ const PLAN_OPTIONS: ReadonlyArray<G.ListOption> = [
   { id: 'business', label: 'Doanh nghiệp có nhiều chi nhánh trên toàn quốc' },
 ];
 
-/** The three appearances of Select beside an Input: every box is 40 on the phone (the vendor's 16px value no longer grows the trigger). */
+/** The three appearances of Select beside an Input: every box is 44 on the phone (the vendor's 16px value no longer grows the trigger). */
 const SelectHeights = () => (
   <div style={{ padding: 16 }}>
     <G.Stack gap="row">
@@ -76,9 +76,9 @@ const SelectHeights = () => (
   </div>
 );
 
-export const Select375: Story = { name: 'Select: the trigger is 40 (375)', ...at('phone375'), render: () => <SelectHeights /> };
+export const Select375: Story = { name: 'Select: the trigger is one control height (375)', ...at('phone375'), render: () => <SelectHeights /> };
 
-export const Select390: Story = { name: 'Select: the trigger is 40 (390)', ...at('phone390'), render: () => <SelectHeights /> };
+export const Select390: Story = { name: 'Select: the trigger is one control height (390)', ...at('phone390'), render: () => <SelectHeights /> };
 
 /** A Select with a glyph at the start of its trigger, in the field, pill and compact appearances; with a prefix the glyph stands before it. */
 export const SelectWithIcon: Story = {

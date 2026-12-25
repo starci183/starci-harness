@@ -2096,11 +2096,11 @@ FE_GROUPED_CHOICE_CONTROL:
 FE_CONTROL_HEIGHT:
   title: "A control picks a larger size or mixes sizes in one row"
   title_vi: "Điều khiển chọn cỡ lớn hơn hoặc trộn nhiều cỡ trong một hàng"
-  meaning_vi: "Điều khiển Grammar tại <file> truyền size lớn hơn chiều cao chuẩn 40px, hoặc đứng cạnh điều khiển khác cỡ trong cùng một hàng."
+  meaning_vi: "Điều khiển Grammar tại <file> truyền size lớn hơn chiều cao chuẩn (40px trên máy bàn, 44px trên điện thoại), hoặc đứng cạnh điều khiển khác cỡ trong cùng một hàng."
   causes_vi:
     - "Truyền size lg hoặc xl cho nút, công tắc, ô nhập ngoài khu hero của trang landing."
     - "Trộn size sm với cỡ mặc định trong cùng một thanh công cụ hoặc hàng."
-  nextStep_vi: "Bỏ size để Grammar vẽ đúng một chiều cao điều khiển 40px (quy định control-height-40)."
+  nextStep_vi: "Bỏ size để Grammar vẽ đúng một chiều cao điều khiển, 40px trên máy bàn và 44px trên điện thoại (`starci-fe/control-height`)."
   kind: check-finding
 
 FE_COOKIE_ATTRIBUTES:

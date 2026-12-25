@@ -312,6 +312,7 @@
         --grammar-layer-stack-float-loop: 6s;
 
         /* GEOMETRY of the parts: sizes, measures and layers that have no HeroUI token. Spacing is in styles.css. */
+        /* The one control height on a desk (contexts/grammar/token/size.yaml); THE PHONE below raises it to `--grammar-touch-size`. */
         --starci-core-control-min-size: 2.5rem;
         /* The compact Switch: a 32x18 track, a 14px thumb, the thumb 2px in from the track on every side. */
         --grammar-switch-compact-width: 2rem;
@@ -344,6 +345,8 @@
         --starci-core-narrow-measure: 66.5rem;
         --starci-core-field-min-height: var(--starci-core-control-min-size);
         --grammar-touch-size: 2.75rem;
+        /* The circle a day of a month is drawn in; the room a finger has round it is the control size (THE TOUCH FLOOR, components-forms.css). */
+        --grammar-calendar-day-size: 2.5rem;
         --starci-core-field-gap: var(--grammar-inline-gap);
         --starci-core-copy-gap: var(--grammar-identity-gap);
         --starci-core-row-gap-compact: var(--grammar-inline-gap);
@@ -401,8 +404,8 @@
         --starci-core-top-bar-z: 40;
         --starci-core-workspace-floating-z: 40;
         --starci-core-geomap-height: 24rem;
-        --avatar-size: var(--starci-core-control-min-size);
-        /* The two round-mark sizes: md 40px (the common size, the control height), sm 24px (the icon size). No 32px round mark exists. */
+        --avatar-size: var(--grammar-avatar-md-size);
+        /* The two round-mark sizes: md 40px (the common size, on a phone too: a mark is no control), sm 24px (the icon size). No 32px round mark exists. */
         --grammar-avatar-md-size: 2.5rem;
         --grammar-avatar-sm-size: 1.5rem;
         /* The edited identity and 56px launcher (`Avatar size="lg"`): 56px (`3.5rem`). */
@@ -413,7 +416,7 @@
         /* The icon of an Avatar mark (a provider or a channel on its brand circle): a share of the avatar's size; a Zalo group tile gets a smaller share. */
         --grammar-avatar-mark-ratio: 0.5;
         --grammar-avatar-tile-mark-ratio: 0.45;
-        /* The message hover rail: the opacity fade, and the reaction picker's emoji (28px) in their cells (the 40px control step) with the small hover grow. */
+        /* The message hover rail: the opacity fade, and the reaction picker's emoji (28px) in their cells (the control size) with the small hover grow. */
         --grammar-message-actions-fade: 120ms;
         /* The room of the whole rail beside a bubble: its three controls, the gaps between them and the gap to the bubble. */
         --grammar-message-actions-room: calc(3 * (var(--starci-core-control-min-size) + var(--grammar-inline-gap)));
@@ -437,7 +440,7 @@
          */
         --grammar-icon-text: 1em;
         --grammar-icon-control: 1rem;
-        /* The glyph of an icon-only 40 button (IconButton md): 20, the one control glyph with no words beside it; the deprecated `sm` draws as `md`. */
+        /* The glyph of an icon-only button (IconButton md): 20, the one control glyph with no words beside it; the deprecated `sm` draws as `md`. */
         --grammar-icon-alone: 1.25rem;
         --grammar-icon-row: 1.25rem;
         --grammar-icon-head: 1.5rem;
@@ -460,6 +463,16 @@
         /* How far a MessageBubble reaches across its row: `standard` (the default) is a reading measure capped at 40rem, `wide` a share of the column for a chat stack. */
         --grammar-bubble-measure-standard: min(40rem, 85%);
         --grammar-bubble-measure-wide: 70%;
+    }
+
+    /*
+     * THE PHONE: a touch screen, or at most 40rem wide (`target.coarse` of contexts/ui/judge/thresholds.yaml). A control is as tall as a finger needs there,
+     * 44 (contexts/grammar/token/size.yaml). Every part of the one control height reads the token, so it is said here once and no component has a number of its own.
+     */
+    @media (pointer: coarse), (max-width: 40rem) {
+        .grammar-common-root {
+            --starci-core-control-min-size: var(--grammar-touch-size);
+        }
     }
 
     /* The reading group's phone step (0.55.1): at most 30rem the lesson's title and prose step down. */

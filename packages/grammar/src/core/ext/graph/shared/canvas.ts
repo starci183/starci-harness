@@ -42,7 +42,7 @@ export const measureLabel: Measure = (text) => {
     return { width: Math.ceil(canvasContext.measureText(text).width) + 20, height: 22 }
 }
 
-/** The inset of the fitted and the first view, and their room on the left for the 40px zoom buttons (16 + 40 + 16). */
+/** The inset of the fitted and the first view, and their room on the left for the zoom buttons (16, a control, 44 at most, and at least 12). */
 const FIT_INSET = 16
 const CONTROLS_ROOM = 72
 const px = (n: number): `${number}px` => `${String(n)}px` as `${number}px`

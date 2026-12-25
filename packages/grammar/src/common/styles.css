@@ -64,7 +64,7 @@
         /* The 16 a row keeps on a side that touches the list's edge (its first row's top, its last row's bottom); a side that touches a divider keeps --grammar-row-gap (12). */
         --grammar-row-inset-edge: var(--grammar-inset-card);
         --grammar-section-gap: 1.5rem;
-        /* A section or card head row holds its command, so it is the one control size (40, contexts/grammar/token/size.yaml, 0.64.49; it was 32 for an sm command). */
+        /* A section or card head row holds its command, so it is the one control size (contexts/grammar/token/size.yaml, 0.64.49). */
         --grammar-section-head-size: var(--starci-core-control-min-size);
         --grammar-region-gap: 2rem;
         /* The tab line step: what stands under an underline tab row (the page header's tabs, a second tab row) starts 16 below its line. */
@@ -93,14 +93,14 @@
         /*
          * THE ONE NAV ITEM (0.64.46; every list row since 0.64.48): every row of a column or a list
          * (a Sidebar entry, a FileTree row, every ListRow of a `Section kind="list"` on any page) is this one box, so no part draws a denser row than the
-         * app's own nav: 40 tall, the one control size on every pointer and width (0.64.49, contexts/grammar/token/size.yaml: a row that holds a control is
+         * app's own nav: the one control size on every pointer and width (0.64.49, contexts/grammar/token/size.yaml: a row that holds a control is
          * at least the control), 8 inline padding, the inline step (8) from its 16 glyph to its 14 words on a 20 line, the md corner. Its row action,
-         * the ghost "..." (`RowMore`), is the one control size too (`--grammar-nav-item-action`, 40), so it fills the row's height and never bulges it.
+         * the ghost "..." (`RowMore`), is the one control size too (`--grammar-nav-item-action`), so it fills the row's height and never bulges it.
          */
         --grammar-nav-item-height: var(--starci-core-control-min-size);
         /*
          * The block padding of a row (0.64.52): 4, so a row of two or more lines keeps 4 against its dividers. A one-line row is still
-         * exactly 40 (its min height), with or without its "...": a 40 row action or control pulls itself back over the padding by the same 4
+         * exactly its min height, with or without its "...": a row action or control pulls itself back over the padding by the same 4
          * (`--grammar-nav-item-action-margin-block`, THE ONE ROW below), so it never lifts the row to 48.
          */
         --grammar-nav-item-padding-block: 0.25rem;
@@ -383,12 +383,12 @@
         flex-wrap: nowrap;
         align-items: center;
         justify-content: space-between;
-        /* A fixed height (0.37.3): the 20px label row and the 40px command (the one control size) both fit, so no head is taller or shorter than another. */
+        /* A fixed height (0.37.3): the 20px label row and the command (the one control size) both fit, so no head is taller or shorter than another. */
         block-size: var(--grammar-section-head-size);
         gap: var(--grammar-inline-gap);
     }
 
-    /* When an eyebrow kicker sits above the title (Q04=B), let the head grow cleanly while keeping the 40px floor. */
+    /* When an eyebrow kicker sits above the title (Q04=B), let the head grow cleanly while keeping the control size as its floor. */
     .starci-core-section-header[data-grammar-section-has-eyebrow="true"] {
         block-size: auto;
         min-block-size: var(--grammar-section-head-size);
@@ -456,7 +456,7 @@
 
     /*
      * Proximity (contexts/ui/structure/space/heading-gap.yaml under contexts/ui/structure/space/space.choose.gap.yaml): a heading alone is as tall as its words, so the row step (12) is all that parts it from what it names while a region step (32)
-     * parts it from what is above; in the fixed 40 box the line's own room made that 20 against 40. A head with a command keeps the box, and so does a head in a
+     * parts it from what is above; in the fixed box the line's own room made that 20 against 40 on a desk. A head with a command keeps the box, and so does a head in a
      * grid, where the sections of two columns start on one line.
      */
     .starci-core-section-header:not(:has(> .starci-core-section-action), .starci-core-grid *, .starci-core-primary-rail-layout *) {
@@ -861,7 +861,7 @@
      * 30rem a toolbar with `collapse` folds its dropdowns, chips and clear behind the one "Lọc" button at the row's end; the tabs stay on the row.
      */
     .starci-core-page-toolbar {
-        /* The level-2 tab's hit row: the one control size (40, contexts/grammar/token/size.yaml), level with the search and the dropdowns on the same row. */
+        /* The level-2 tab's hit row: the one control size (contexts/grammar/token/size.yaml), level with the search and the dropdowns on the same row. */
         --_toolbar-tab-size: var(--starci-core-control-min-size);
         container: starci-core-page-toolbar / inline-size;
         display: flex;
@@ -979,7 +979,7 @@
     }
 
     /*
-     * Level-2 tabs: underline tabs on the one control row (40 high, 8 between labels) with NO line of their own (the strip is hosted): the
+     * Level-2 tabs: underline tabs on the one control row (one control high, 8 between labels) with NO line of their own (the strip is hosted): the
      * selected underline stands alone under its label. The text keeps the one tab size (check:type); the first label stays on the content edge.
      */
     .starci-core-page-toolbar .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__tab {
@@ -1003,7 +1003,7 @@
         /*
          * SEARCH AND THE FILTER ON ONE ROW (0.64.65, h-grammar-mobile-2; NIVO mobile-adoption at 375: the lone "Lọc" landed on a right-aligned
          * row of its own under the search). On a phone the search no longer takes a whole line: it grows into the room the row leaves (a floor
-         * of 8rem keeps a few words readable) and the folded filter button ("Lọc" and its count, a 40 border Button) and the view's commands
+         * of 8rem keeps a few words readable) and the folded filter button ("Lọc" and its count, a border Button) and the view's commands
          * stand after it on the SAME row. Only when the end is wider than the row less that floor does it wrap under the search, at the start.
          * Tabs on the row keep a line of their own above the search, so the strip is never squeezed beside it.
          */
@@ -1251,6 +1251,9 @@
     /* @grammar-owner: HorizontalScrollRegion, MarkdownArticle, WorkspaceShell */
 
     /* OtpInput with a drawn label: the label stacks above the slot strip, which keeps its own scroll. */
+    /* A cell of a code is a field: the one control height. */
+    .starci-core-otp-field .input-otp__slot { block-size: var(--starci-core-field-min-height); }
+
     .starci-core-otp-field {
         display: flex;
         min-width: 0;
@@ -1993,6 +1996,21 @@
         width: max-content;
     }
 
+    /* The track is one control tall: its tabs are that less the 4 above and below them. */
+    .starci-core-tabs-frame[data-grammar-tabs-variant="primary"] .starci-core-tabs .tabs__tab {
+        block-size: calc(var(--starci-core-control-min-size) - 2 * var(--grammar-identity-gap)) !important;
+    }
+
+    /* On a phone a tab is pressed over the whole height of its track. */
+    @media (pointer: coarse), (max-width: 40rem) {
+        .starci-core-tabs-frame[data-grammar-tabs-variant="primary"] .starci-core-tabs .tabs__tab::after {
+            position: absolute;
+            inset-block: calc(-1 * var(--grammar-identity-gap));
+            inset-inline: 0;
+            content: "";
+        }
+    }
+
     .starci-core-tabs-frame[data-grammar-tabs-inset="page"] {
         padding-inline: 1.5rem;
     }
@@ -2500,7 +2518,7 @@
         --_row-track-chevron: ;
 
         /*
-         * THE ONE ROW (0.64.48): at least the nav item's height (40, the one control size since 0.64.49), its content centred in it, 4 of block padding
+         * THE ONE ROW (0.64.48): at least the nav item's height (the one control size), its content centred in it, 4 of block padding
          * (0.64.52); a row with more (a description, badges, a 40 tile) grows and keeps the 4 against its dividers.
          */
         box-sizing: border-box;
@@ -2520,8 +2538,8 @@
     .starci-core-list-row[data-grammar-chevron-only="true"] { --_row-track-chevron: auto; }
 
     /*
-     * A row's 40 actions (the "..." `RowMore`, a command, a row `control`, all in the actions group) take back the row's block padding, so a one-line row
-     * stays exactly 40 (0.64.52); in a taller row they stay centred and the copy keeps its 4 against the dividers.
+     * A row's actions (the "..." `RowMore`, a command, a row `control`, all in the actions group) take back the row's block padding, so a one-line row
+     * stays exactly one control tall (0.64.52); in a taller row they stay centred and the copy keeps its 4 against the dividers.
      */
     .starci-core-list-row > .starci-core-list-row-actions {
         margin-block: var(--grammar-nav-item-action-margin-block);
@@ -2759,7 +2777,7 @@
     .starci-core-list-row-control { display: inline-flex; min-width: 0; align-items: center; }
     /* A Progress in a row control (0.37.21): an intrinsic bar of 7rem that still shrinks in a narrow row, never a collapsed dot. */
     :is(.starci-core-list-row-control, .starci-core-list-row-control > .starci-core-skeleton-placeholder) > [data-component="Progress"] { flex: 0 1 var(--grammar-row-progress-width); inline-size: var(--grammar-row-progress-width); min-inline-size: 3rem; max-inline-size: 100%; }
-    /* The width of the 40 button it stands for. */
+    /* The width of the button it stands for. */
     .starci-core-list-row-skeleton-action { display: block; inline-size: 4rem; block-size: var(--starci-core-control-min-size); }
     /* A command whose words are known loads as its own button, laid out unseen: the same width, so the row wraps as the loaded one does. */
     .starci-core-list-row-skeleton-action[data-grammar-skeleton-command] { display: inline-flex; inline-size: auto; block-size: auto; max-inline-size: 100%; }
@@ -3428,8 +3446,8 @@
     }
 
     .starci-core-workspace-shell-rail :where(button, [role="button"]) {
-        min-inline-size: 44px;
-        min-block-size: 44px;
+        min-inline-size: var(--grammar-touch-size);
+        min-block-size: var(--grammar-touch-size);
     }
 
     @container starci-core-surface (max-width: 28rem) {
@@ -3717,7 +3735,7 @@
      * in a shell with a navigation region, from 48rem where the sidebar stands beside the page, the header's first block (the product mark, then the
      * workspace switcher) starts on the column of the sidebar's item icons (`--grammar-sidebar-icon-inset`), whatever the page gutter is, so the mark and the
      * icons under it are one vertical line. A collapsed icon rail starts it on the rail's own item column (its list inset), where the 40px mark covers the
-     * 40px item buttons. The shell decides this, so an app passes no `startInset` and writes no offset. Below 48rem the sidebar leaves and the page inset stays.
+     * item buttons. The shell decides this, so an app passes no `startInset` and writes no offset. Below 48rem the sidebar leaves and the page inset stays.
      */
     .starci-core-workspace-shell-header { --_workspace-brand-start: var(--grammar-page-inset); }
 
@@ -4048,7 +4066,7 @@
 
     /*
      * BOTTOM NAV (0.46.0). The compact navigation slot of the shell shows below 48rem; a `BottomNav` fills it edge to edge, so the slot gives up its inset. The bar is the
-     * places in one row, each an equal share: a glyph over its one-line name, the control height (the 40 of a bar's controls) with the hit area stretched to the bar's
+     * places in one row, each an equal share: a glyph over its one-line name, the control height with the hit area stretched to the bar's
      * height by a pseudo element, so the box never grows. The bar keeps the device's bottom safe area. The count is the sidebar's, pinned to the glyph's end corner.
      */
     .starci-core-workspace-shell-compact-navigation:has(> .starci-core-bottom-nav) {
@@ -4865,8 +4883,8 @@
     }
 
     .starci-core-pane-drawer-close {
-        width: 2.5rem !important;
-        height: 2.5rem !important;
+        width: var(--starci-core-control-min-size) !important;
+        height: var(--starci-core-control-min-size) !important;
     }
 
     @container starci-core-pane-grid (min-width: 48rem) {
@@ -5212,7 +5230,7 @@
     }
     /*
      * THE NAV ITEM CLASS (0.64.46): `.starci-core-nav-item` puts any row a person moves between in a column on the one nav item box
-     * (`--grammar-nav-item-*`): at least 40 tall, the one control size, the inline step from its 16 glyph to its 14 words on a 20 line, the md corner. The
+     * (`--grammar-nav-item-*`): at least the one control size tall, the inline step from its 16 glyph to its 14 words on a 20 line, the md corner. The
      * Sidebar entry and the FileTree row carry it; a page's own column of items (a providers list, a settings nav) takes it instead of a size of
      * its own. The vendor's list-box item rule comes in a later layer, so the box values are important.
      */
@@ -5228,7 +5246,7 @@
     }
     /*
      * THE ROW'S "..." (0.64.46, `RowMore`): a row's menu trigger is `IconButton variant="link"`
-     * (0.64.51: the link look below draws it), at the one control size (40) in a list row and inside a nav item alike (0.64.49,
+     * (0.64.51: the link look below draws it), at the one control size in a list row and inside a nav item alike (0.64.49,
      * contexts/grammar/token/size.yaml). It shows on the row's hover and on focus inside the row (opacity, never visibility: it stays in the tab order, so
      * Tab reaches it and the focus shows it), stays while its menu is open, and is always drawn where nothing can hover. Its glyph is 16.
      */
@@ -5437,7 +5455,7 @@
      * Select appearance="pill": the trigger is a pill (a picker in a page head), the field tone, no shadow. 0.40.0: the plate hook (THE PLATE HOOK)
      * paints its fill: `--starci-core-plate` (default `--surface-secondary`); its edge stays the field border.
      */
-    /* Select appearance="compact": the pill with no prefix room, for a toolbar, a pane head or a card zone, at the one control size (40, contexts/grammar/token/size.yaml; 0.64.49 folds the toolbar hotfix in: never 32 anywhere). */
+    /* Select appearance="compact": the pill with no prefix room, for a toolbar, a pane head or a card zone, at the one control size (contexts/grammar/token/size.yaml). */
     .starci-core-select[data-grammar-select-appearance="compact"] .starci-core-select-trigger { min-block-size: var(--starci-core-field-min-height); block-size: var(--starci-core-field-min-height); padding-block: 0; }
     /*
      * A pill sizes to its content (0.42.0), in a Cluster, a Stack or a page head alike: the vendor's `fullWidth` stretched the root and the trigger to the row,
@@ -5901,7 +5919,7 @@
      * source wrote (an author rule outranks a presentation attribute). Outline only: no glyph is ever filled.
      */
 
-    /* A labelled control's glyph is 16 (a button's at every size); an icon-only 40 button's is 20; the lg icon button sizes its own. */
+    /* A labelled control's glyph is 16 (a button's at every size); an icon-only button's is 20; the lg icon button sizes its own. */
     .starci-core-button .starci-core-icon {
         width: var(--grammar-icon-control);
         height: var(--grammar-icon-control);
@@ -5989,7 +6007,7 @@
 
     /* --- Icon button: a HeroUI `Button` worn as a circle. --- */
     /*
-     * One control height, 2.5rem (40px, HeroUI's own h-10), is the default of every
+     * One control height (`--starci-core-control-min-size`) is the default of every
      * control, wherever it stands (0.64.49, contexts/grammar/token/size.yaml). `md` and `control` are the same square circle in both
      * axes (the vendor's md:h-9 desktop step is overridden, and a square needs both axes or it collapses into an oval); `lg` (3rem) is the landing hero step, never smaller.
      */
@@ -6005,9 +6023,9 @@
 
     /*
      * ONE CONTROL SIZE (0.64.49; contexts/grammar/token/size.yaml, lint `starci-grammar/one-control-size`). Every control is the field height,
-     * 40 (`--starci-core-field-min-height` = `--starci-core-control-min-size`), wherever it stands: a page head, a toolbar, a form, a card, a drawer,
-     * a pane head, a row, a phone. Select `appearance="compact"` draws the 40 field; the toolbar tabs, the nav item and its "...", the RowExpander and interactive Avatar press targets, the quiet Disclosure and every
-     * trigger row are 40. Only `lg` (48, the landing hero) is another step, and it is larger. The vendor's own icon-only buttons Grammar draws inside a
+     * `--starci-core-field-min-height` = `--starci-core-control-min-size`, 40 on a desk and 44 on a phone, wherever it stands: a page head, a toolbar, a form, a card, a drawer,
+     * a pane head, a row. Select `appearance="compact"` draws the same field; the toolbar tabs, the nav item and its "...", the RowExpander and interactive Avatar press targets, the quiet Disclosure and every
+     * trigger row are that size too. Only `lg` (48, the landing hero) is another step, and it is larger. The vendor's own icon-only buttons Grammar draws inside a
      * part (a chat message's rail, a map's zoom) take the same box here. Not controls, so not bound: a status chip, a count badge, an underline tab's
      * words, an inline icon, an avatar.
      */
@@ -6016,7 +6034,7 @@
      * ghost repainted to paint NOTHING in any state: no background, no border, no shadow, no hover tint. Its content (the glyph, the label) is clear at rest
      * (opacity 1, the foreground ink) and dims to 0.6 on hover and while pressed; the cursor is a pointer; keyboard focus keeps the focus ring; selected
      * (`isActive`, `aria-pressed`, the current tab) is the accent ink at 1; disabled is the content at 0.3 (its `disabledReason` as on every Button).
-     * The opacity is the CONTENT's, so the box never paints; the box is the one control size, 40, like every control.
+     * The opacity is the CONTENT's, so the box never paints; the box is the one control size, like every control.
      */
     /* @grammar-owner: Button, IconButton */
     :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]) {
@@ -6059,7 +6077,7 @@
     }
 
     /*
-     * A full-width action holds the same step as a content-width one (control-height-40): its box is the step on one
+     * A full-width action holds the same step as a content-width one: its box is the step on one
      * line, and only a label that wraps grows it. The vendor drops md to 36px from its md breakpoint (`md:h-9`), so a
      * fill Button left to the vendor was 36px on a desktop form; the floor is the step, the height follows the label.
      */
@@ -6442,7 +6460,7 @@
     /*
      * In-field actions (0.64.64): the reveal eye and the copy action are
      * `IconButton variant="link" part="field-action"` in the InputGroup suffix, inside the field's one box. The suffix is no segment: no
-     * divider, no ground, no padding but a small end inset, so the 40 hit area sits on the field's own edge. The glyph is muted at rest and
+     * divider, no ground, no padding but a small end inset, so the hit area sits on the field's own edge. The glyph is muted at rest and
      * takes the foreground on hover or press (it darkens, it never dims and never paints a ground); keyboard focus shows only the ring,
      * drawn inside the button so the field's box never clips it.
      */
@@ -6455,7 +6473,7 @@
         padding: 0 !important;
     }
 
-    /* CopyField's action is a native button (it carries the copy failure's description): the same 40 box, painting nothing. */
+    /* CopyField's action is a native button (it carries the copy failure's description): the same box, painting nothing. */
     button.starci-core-field-action:not(.starci-core-icon-button) {
         display: inline-flex;
         inline-size: var(--starci-core-control-min-size);
@@ -7376,9 +7394,9 @@
     .starci-core-textarea-box > .starci-core-textarea-control { display: block; }
 
     /*
-     * A chat composer (a Textarea with onSubmitShortcut, 0.52.0): one line at the control height (40px), the box grows with its text up to
+     * A chat composer (a Textarea with onSubmitShortcut, 0.52.0): one line at the control height, the box grows with its text up to
      * 6 lines (set from the content by the component), then scrolls with no bar, and shrinks back when the text is cleared. The block
-     * padding centres one line in the 40px box at any type size (14/20 on a desktop, 16 on a phone).
+     * padding centres one line in the box at any type size (14/20 on a desktop, 16 on a phone).
      */
     .starci-core-textarea-control[data-grammar-composer="true"] {
         min-block-size: var(--starci-core-control-min-size);
@@ -7387,9 +7405,9 @@
     }
 
     /*
-     * The composer row (0.52.0): the box, then the send action as its own 40px commit Button the row gap (12px) after it, level with the
+     * The composer row (0.52.0): the box, then the send action as its own commit Button the row gap (12px) after it, level with the
      * box's bottom so it stays beside the last line as the box grows. From 48rem the Button shows the send glyph and its words; below it is
-     * the round 40px icon button named by the same words.
+     * the round icon button named by the same words.
      */
     .starci-core-textarea-anchor[data-grammar-composer-row="true"] {
         display: flex;
@@ -7412,7 +7430,7 @@
     /*
      * The start action (0.52.0): one nested icon button inside the box at its bottom start, 4px from the edge, the text starting after it. The
      * caret, the selection and the mention list read the textarea alone, so nothing else moves. Since 0.64.49 the button is the one control size
-     * (40, contexts/grammar/token/size.yaml), so a box that holds it is at least 48 (the button and 4 above and below it).
+     * (contexts/grammar/token/size.yaml), so a box that holds it is at least the button and 4 above and below it.
      */
     .starci-core-textarea-start {
         position: absolute;
@@ -11052,8 +11070,8 @@
 }
 
 /*
- * BackToTop (look B): the round 40 way back to the top (the one control size since 0.64.65; it was 44), at the bottom end corner over the page. The ring round it fills in the
- * accent with the page's scroll. ONE ring: the button fills the whole 40 box with no border of its own,
+ * BackToTop (look B): the round way back to the top (the one control size), at the bottom end corner over the page. The ring round it fills in the
+ * accent with the page's scroll. ONE ring: the button fills the whole box with no border of its own,
  * and the ring is drawn over its edge, so the track is the button's border and the fill runs along it. It fades in once the reader is past the
  * first screen.
  */

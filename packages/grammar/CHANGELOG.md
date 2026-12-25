@@ -2,6 +2,17 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.128 - 2026-12-25
+
+- Look: on a phone (a touch screen, or at most 40rem wide) the one control height is 44; on a desk it stays 40, to the pixel. It is one token, `--starci-core-control-min-size`, raised once in `ramps.css`, so what stands in one row stays equal. Both families.
+  44 now, 40 before: `Button`, `IconButton` (44 square), `Input`, `Select`, `ComboBox`, `SearchField`, `NumberField`, the date fields, `CopyField`, `ColorPicker`, `OtpInput`, `PressableField`, a one-line composer; the track of `Tabs` (the strip, the switch and the filter pills) and of a `RadioGroup` with short words; the page numbers of `Pagination` (36 tall before); `Accordion` and `Disclosure` heads, `TextAction`, `ListBox` options, `Sidebar` rows, list rows, the items of a `DropdownMenu` (36 before), `Switch kind="toggle"`, `BackToTop`, `Ribbon`, the close button of a pane drawer, the head row of a `Section`. `size="lg"` stays 48 (52 in Offset Pop). In Offset Pop `Button`, `IconButton`, `Input` and `SearchField` were 44 at every width; its `Select`, `ComboBox` and date fields join them on a phone; its `NumberField` stays taller, with keys of 44.
+- Look: an open month on a phone is seven days of 44 wide, or as wide as the phone allows; a day keeps its circle of 40.
+- Look: rows of chips that can be removed stand 12 apart on a phone, not 8.
+- Fixed: the pressable area is at least 44 on a phone, and the drawing stays, for a day of a month, the cross of a chip, the clear mark of a `SearchField`, the close mark of a note tab, a reaction, the select mark of a `DataTable` row, a `Switch` without a label, a step of a `Stepper`, a short `TextAction`, the swatch of a `ColorPicker`, the trigger of an `Expandable`, the name in a `MediaGrid`, the fold of a `CodeBlock` and a pressed `ReplyStrip`. A day is 39 by 43 on a phone 320 wide: seven of 44 do not fit there.
+- Fixed: the filter pills and the switch of `Tabs` and the fold of its strip are pressed over their whole track on a phone, where 32 of it answered.
+- Fixed: a text `Link` takes its 44 on a narrow screen too, not on a touch screen alone; `TopBar fit` keeps room for the menu button as wide as it is drawn.
+  App follow-up: nivoos drops the phone's `size="lg"` (`base.isNarrow ? "lg" : "md"`) from the buttons of `fe/apps/web/src/components/blocks/BrainImport/component.tsx`, `fe/apps/web/src/components/blocks/BrainReview/component.tsx` and `fe/packages/app-ui/src/composites/BrainReview/component.tsx` with the `size` prop of its `EditDraftPanel`: the default is 44 there now. It closes G20 in `.starcistacks/canvas/GRAMMAR-GAPS.md`. `packages/flower-shop/workbench/sales/src/App.tsx` draws HeroUI's own `Button size="sm"`, which this does not reach: give it the default size and 44 on a phone. Where `.starcistacks/concepts/conventions.md` says the site header's controls are 40, they are 40 on a desk and 44 on a phone (the owner, 2026-12-25). An app that wrote a `height` of 40 beside a control takes `--starci-core-control-min-size`.
+
 ## 0.64.127 - 2026-12-24
 
 - Removed: the `data-contract` attribute, on every element, and the table it fed: `COMMON_UI_RULE_IDS`, `defineGrammarRuleConformance`, `GrammarRuleConformance`, `coreRuleConformance`, `offsetPopRuleConformance` and `OFFSET_POP_FAMILY_EVIDENCE`. Nothing read them; what a family does differently stands in `contexts/grammar/<family>/why/departures.yaml`.

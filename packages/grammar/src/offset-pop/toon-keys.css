@@ -7,7 +7,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] {
         --offset-pop-line: var(--offset-pop-outline-width);
         --offset-pop-line-out: calc(var(--offset-pop-outline-width) * -1);
-        --offset-pop-touch: 2.75rem;
+        --offset-pop-touch: var(--grammar-touch-size);
         --offset-pop-stamp-room: 4rem;
         --offset-pop-dent: inset 0 var(--offset-pop-wall-small) 0 var(--accent-soft);
         --offset-pop-stripes: repeating-linear-gradient(135deg, var(--foreground) 0 5px, var(--danger) 5px 11px);

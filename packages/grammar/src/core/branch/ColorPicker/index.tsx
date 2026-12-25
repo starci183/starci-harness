@@ -55,14 +55,14 @@ const FALLBACK = BRAND_FALLBACK
 const toHex = (color: Color): string => parseBrandHex(color.toString("hex")) ?? FALLBACK
 
 /*
- * Consumer hooks: `starci-core-color-picker` (the root), `starci-core-color-group` (the 40 field box), `starci-core-color-trigger` (the swatch
+ * Consumer hooks: `starci-core-color-picker` (the root), `starci-core-color-group` (the field box), `starci-core-color-trigger` (the swatch
  * button at its start), `starci-core-color-input` (the hex text), `starci-core-color-popover` (the dialog). components-forms.css draws the box
  * with the one single-line field anatomy; the popover, area, slider and swatches stay the vendor's.
  */
 
 /**
  * A colour typed as hex or picked (0.64.56).
- * ONE 40 field (contexts/grammar/token/size.yaml): the current colour as a swatch button at its start and the hex as editable text. The swatch
+ * ONE field of the control size (contexts/grammar/token/size.yaml): the current colour as a swatch button at its start and the hex as editable text. The swatch
  * opens a popover with HeroUI's colour area (saturation and brightness), its hue slider and the app's presets. Built on HeroUI v3's
  * `ColorPicker`, `ColorField`, `ColorArea`, `ColorSlider`, `ColorSwatch` and `ColorSwatchPicker`: the vendor owns parsing, keyboard
  * stepping on the area and the slider, the localized channel names and the dialog's focus trap and return.
@@ -154,5 +154,5 @@ const ColorPickerRegion = ({ isLoading = false, ...props }: ColorPickerProps) =>
     ? <FieldSkeletonScope component="ColorPicker" field={props} control={{ kind: "field" }} />
     : <ColorPickerControl {...props} />
 
-/** A colour typed as hex or picked from HeroUI's area, hue slider and the app's presets, in one 40 field. */
+/** A colour typed as hex or picked from HeroUI's area, hue slider and the app's presets, in one field. */
 export const ColorPicker = withRegionLoading(ColorPickerRegion)
