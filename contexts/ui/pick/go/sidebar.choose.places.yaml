@@ -20,6 +20,13 @@ rows:
     how: "the `navigation` of `WorkspaceShell`; `groups` as data, settings last; collapsed it is an icon rail"
     not: { TopBar: "places that do not fit the line are hidden, and groups cannot be told apart" }
     story: compositions-app-shell--expanded
+  - row: bottom-bar-beside
+    when: a signed-in app of a few places in one flat list, which stand in a bar at the foot of a phone
+    use: Sidebar
+    how: "the `navigation` of `WorkspaceShell` with `navigationVisibility=\"wide\"`; on a phone its `compactNavigation` holds them: bottom-nav.choose.compact:few"
+    not: { TopBar: "its second layer stays on a phone, so every place would stand there twice" }
+    see: bottom-nav.choose.compact
+    story: compositions-bottom-nav-0-46-0--wide
   - row: bar
     when: a signed-in app of a few places in one flat list
     use: TopBar

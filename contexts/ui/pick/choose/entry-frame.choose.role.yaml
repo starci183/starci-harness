@@ -8,7 +8,7 @@ rows:
     see: schema-form.choose.surface
     story: forms-schema-form-and-agent-surfaces--filled
   - row: entry
-    when: the whole page is the way into an app (sign-in, sign-up, enrolment)
+    when: the whole page is a step of the way into an app (sign-in, sign-up, enrolment, a forgotten or new password, a code sent again)
     use: EntryFrame
     how: "`split` with `artwork` and `intro`; without art `layout=\"centred\"`, the form in a card: `card.choose.role:sign-in`"
     not: { WorkspaceShell: "it shows places nobody can open yet", Dialog: "there is no page behind it to come back to" }

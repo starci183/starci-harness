@@ -2,7 +2,7 @@ ask: A page, a region or a value has nothing to show. What stands there, once fo
 look: [why it is missing, whether several parts share that reason, how much is missing]
 rows:
   - row: system-page
-    when: the address does not exist (404) or the server broke the whole page (500)
+    when: "the address does not exist (404), or the whole page broke (500), also a route's `error.tsx` inside the app's frame"
     use: EmptyNotice
     how: "`scope=\"page\"` with `media={{ systemPage, illustration }}`, the only two with art today (offline: `illustration.choose.place`); the app's shared NotFoundNotice and ErrorNotice draw it"
     story: media-empty-state--not-found-page
@@ -12,6 +12,13 @@ rows:
     use: EmptyNotice
     how: "one notice in the place of them all, its reason and its action once, drawn as the row below that fits the reason. A whole page with nothing on it is that row itself"
     not: { Section: "a notice in each: the reader reads one reason three times and looks for three repairs" }
+    story: media-empty-state--page-state
+  - row: signed-out
+    when: what would stand here belongs to an account, and nobody is signed in
+    use: EmptyNotice
+    how: "what the reader will find here, and signing in as its action, which leads back to this page"
+    not: { Alert: "nothing is wrong", Dialog: "it covers the page before the reader has asked for anything" }
+    see: dialog-drawer.choose.role:sign-in
     story: media-empty-state--page-state
   - row: failed-value
     when: one value in a row of settings or facts could not be read, the rest of the list could
@@ -63,7 +70,7 @@ rows:
     story: media-empty-state--page-state
     check: "type: an `illustration` only with `systemPage`"
   - row: not-mine
-    when: the whole page has never held anything, and what fills it comes from someone else or with time (an accountant's invoices)
+    when: the whole page, also one that is a single list, has never held anything, and others or time will fill it (an accountant's invoices)
     use: EmptyNotice
     how: "`scope=\"page\"`: the subject's own icon in `media`, what will stand here and what brings it; no action"
     not: { Button: "it would offer the reader an act that is not theirs" }

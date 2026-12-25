@@ -8,10 +8,19 @@ rows:
     not: { MediaRow: "copy beside a picture, with no page heading to say what this is" }
     story: composites-hero--split-with-media
     check: "type: no `align`; DNA-COMMON-ONE-ACCENT-FILL (on stories only)"
+  - row: pane
+    when: the head of one pane among columns, of a chat, or of a panel beside the page
+    use: PaneHeader
+    how: "`title`, with `mark`, `status`, `description` and `actions` as it needs them; `headingLevel={1}` on the pane the page is about"
+    not: { Section: "its title heads a part that scrolls with the page; a pane's head stays while the pane scrolls" }
+    story: navigation-data-pane-header--pane-header-states
+  - row: outcome
+    when: how a run, a match or a task ended, said before anything else on the page
+    see: toast-alert.choose.owner:finished
   - row: card
     when: the heading is the name of one object that stands on its own card
     use: SurfaceCard
-    how: "its `label` is the heading"
+    how: "its `label` is the heading; when the label says what the card is for (\"Đối thủ\"), the object's own name is a `Heading` inside, one level below"
     not: { Section: "it names a part of the page, not a thing" }
     story: surfaces--needs-approval
     see: card.choose.role
@@ -59,6 +68,12 @@ rows:
     not: { DocsFrame: "right for an article that needs its rails" }
     story: compositions-page-document--no-header
     check: "`packages/grammar/scripts/check-page-document.mts` (the Grammar's own)"
+  - row: run
+    when: "a whole page that is one run against a clock (a match, a test), where nothing else may take the room"
+    use: Page
+    how: "without `header`, its name a `Heading isVisuallyHidden`; first a `Cluster`: `RelativeTime mode=\"countdown\"` and the count, at its end the way out as an `IconButton`"
+    not: { TopBar: "the app's places lead out of a run that cannot be paused" }
+    story: leaves--relative-time-countdown
   - row: no-band
     when: a whole app page with no title, trail, status or tabs to show
     use: Page
@@ -66,7 +81,7 @@ rows:
     story: compositions-renderers--page-without-header
     check: lint route-page-is-one-page
   - row: page
-    when: "any other whole app page: an overview, a list, a detail, settings"
+    when: "any other whole app page: an overview, a list, a detail, settings, or the terms and an offer read inside the app"
     use: Page
     how: "`header` as data, always with `breadcrumbs` (`\"root\"` on the console's root); `measure=\"reading\"` for rows, facts, prose or fields"
     not: { Hero: "it sells; someone at work wants the name and the state" }
