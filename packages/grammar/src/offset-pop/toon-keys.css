@@ -919,6 +919,14 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] :is(.starci-core-graded-option-verdict, .starci-core-graded-option-explanation, .starci-core-graded-option-key) {
         color: var(--warning-foreground) !important;
     }
+    /* the edge the tear takes away is room inside the key: it is as high as the others */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] {
+        padding-block-end: calc(var(--grammar-inset-card) + var(--offset-pop-line)) !important;
+    }
+    /* the tear hangs in the gap between two keys, so the next answer stays where it was */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"]:not(:last-child) {
+        margin-block-end: var(--offset-pop-wall) !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"] {
         --_lift: var(--offset-pop-line);
         background: var(--success) !important;

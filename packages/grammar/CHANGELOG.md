@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## Unreleased
+
+- New: `GradedChoice` takes `isDisabled`: no answer can be taken now, as while the connection is gone. The open answers wait; a pick under grading and the verdicts stay as they are.
+- Look: in a `GradedChoice` a verdict with no reason under it stands on the answer's own line, at its end, so the plate keeps its height and no other answer moves when the question closes. With a reason it stands above the reason, as before. In Offset Pop the torn edge of a wrong answer hangs in the gap and no longer pushes the next one down. Both families.
+  App follow-up: miamia `fe/apps/web` draws an open question of the match with one `GradedChoice` from open to closed, in place of `ChoiceCard` and then `GradedChoice`.
+
 ## 0.64.131 - 2026-12-25
 
 - Fixed: on a phone, and below 1024 wide, a toast covered the composer of a chat and a `PinnedActionBar`. While a page pins such a foot the toasts stand under its top bar; a chat inside a drawer or a dialog counts as that overlay's footer. With only a `BottomNav` at the foot they stand over it, as before.
