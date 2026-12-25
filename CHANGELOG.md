@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## 1.0.44 - 2026-12-25
 
+- Changed: the CLI requires @starci/hfs@6.18.92, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - Changed: an act that was refused leaves the question, the edit or the name field open (`contexts/grammar/rule/act/act.outcome.yaml`), and the app keeps a chat's draft (`contexts/code/fe/data/state-owner.yaml`). With `@starci/grammar` 0.64.133. App follow-up: in the changelog of that package.
 - Changed: `contexts/ui/use/text-field/composer.yaml` leaves the part a chat's composer is made of to the app's grammar where that has one of its own; it named a `Textarea` for every chat, against `speech.choose.tray`. App follow-up: none.
 - Changed: `contexts/ui/structure/shell/phone-bar.yaml` says where language and theme stand in an app with a bottom bar and no drawer: in the account's menu, and for a visitor the language alone beside the sign-in. App follow-up: an app with a `BottomNav`, when its bar is next touched.
