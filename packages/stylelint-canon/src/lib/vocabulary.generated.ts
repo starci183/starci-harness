@@ -165,6 +165,7 @@ export const BREAKPOINTS: readonly string[] = [
   "47.999rem",
   "48rem",
   "56rem",
+  "63.99rem",
   "64rem",
   "80rem",
 ]

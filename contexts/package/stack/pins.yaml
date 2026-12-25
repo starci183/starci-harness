@@ -26,7 +26,7 @@ pins:
   '@starci/eslint-canon-be': {version: 3.28.22, range: '~3.28.22', group: starci, side: be, install: registry, why: "the back-end ESLint canon"}
   '@starci/eslint-canon-fe': {version: 9.22.29, range: '~9.22.29', group: starci, side: fe, install: registry, why: "the universal front-end ESLint canon"}
   '@starci/eslint-grammar': {version: 0.64.20, range: '~0.64.20', group: starci, side: fe, install: registry, why: "the Grammar component API lint, one package for every family: every Grammar API check and the Fragment law, versioned with @starci/grammar"}
-  '@starci/stylelint-canon': {version: 2.10.4, group: starci, side: fe, install: registry, why: "the front-end stylelint canon"}
+  '@starci/stylelint-canon': {version: 2.10.5, group: starci, side: fe, install: registry, why: "the front-end stylelint canon"}
   '@starci/tsconfig': {version: 2.1.4, group: starci, side: both, install: registry}
   '@starci/prettier-config': {version: 1.1.2, group: starci, side: both, install: registry}
   '@starci/jest-preset': {version: 2.13.0, group: starci, side: be, install: registry, why: "the back-end Jest preset; pairs exactly with @starci/test-world"}

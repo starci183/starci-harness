@@ -84,7 +84,7 @@ pins:
     source: packages/eslint-grammar/package.json
     why: 'the StarCi Grammar component API lint, one package for every family (every renderer, prop and anatomy rule and the Fragment law), versioned with @starci/grammar; front ends compose it after the universal FE canon.'
   '@starci/stylelint-canon':
-    version: 2.10.4
+    version: 2.10.5
     group: starci
     install: registry
     side: fe

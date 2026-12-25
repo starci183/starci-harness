@@ -25,9 +25,6 @@ Earlier history is in git.
 - Changed: six rows say more plainly what they hold (`entry`, `system-page`, `not-mine`, `page`, `card`, `short`). No row changed its name or its meaning.
 - Changed: `contexts/code/fe/imports/vendor-owner.yaml` alone says which vendor imports an app may have, `react-aria-components` among them (none), and `contexts/package/stack/fe.yaml` leads there; it said "never" while the owner allows `cn` and `I18nProvider`.
   App follow-up: starci-next `fe/apps/app` drops its `RouterProvider` of `react-aria-components`; its Grammar root takes the router.
-
-## 1.0.40 - 2026-12-25
-
 - Added: `contexts/grammar/rule/icon/icon.size.yaml` says the size of a status mark, 24 at its native stroke, and `DNA-CORE-STATUS-MARK` and `DNA-OFFSET-POP-STATUS-RING` measure it as it is drawn, so no family can shrink it again.
 - Added: `contexts/grammar/rule/scan/list.mark.yaml` says where the leading mark and the number of a row stand: on the line of the title at every width.
 - Changed: `contexts/grammar/rule/frame/docs-frame.tracks.yaml` says how the list and the outline of a documentation page stand on a phone, and `DNA-COMMON-TOC-COLLAPSED-BAR` that the folded outline says its title.
@@ -35,7 +32,7 @@ Earlier history is in git.
 - Changed: an app has one toast, the Grammar's. `contexts/code/fe/form/toast.yaml` said so while `code/fe/imports/vendor-owner` and the slot `fe.modules.toast` sent the app to HeroUI's; the three say the same now, and that the one `Toaster` stands in the client providers.
 - Changed: `DNA-COMMON-TOAST-TYPE` is `DNA-CORE-TOAST-TYPE`: Offset Pop sets the title of a toast heavy, so the medium weight was never true of it.
 - Added: `contexts/grammar/rule/state/toast.keyboard.yaml` says how the keyboard reaches a toast, over an open dialog too.
-- Changed: `contexts/grammar/rule/root/root.toaster.yaml` says where a toast stands: over a phone's bottom bar, at the top while an open overlay has a footer, beside a side drawer from 1024 wide. What a toast and an alert look like in both families is rewritten to the look of `@starci/grammar` 0.64.130, and `DNA-COMMON-ONE-ACCENT-FILL` leaves the action of a toast out of the accent budget of a view: it lies over the view and goes. The pins follow: gallery 0.1.76, `@starci/eslint-grammar` 0.64.20, `@starci/hfs` 6.18.88. App follow-up: in the entries of `@starci/grammar` and `@starci/hfs`.
+- Changed: `contexts/grammar/rule/root/root.toaster.yaml` says where a toast stands: over a phone's bottom bar, at the top while an open overlay has a footer, beside a side drawer from 1024 wide. What a toast and an alert look like in both families is rewritten to the look of `@starci/grammar` 0.64.130, and `DNA-COMMON-ONE-ACCENT-FILL` leaves the action of a toast out of the accent budget of a view: it lies over the view and goes. The pins follow: gallery 0.1.76, `@starci/eslint-grammar` 0.64.20, `@starci/hfs` 6.18.90. App follow-up: in the entries of `@starci/grammar` and `@starci/hfs`.
 - Changed: the service `monitor` of a host is started, asked and stopped by `app/src/host.ts` (`infra/host/services.yaml`), as the Monitor is written in TypeScript now. App follow-up: none.
 
 ## 1.0.39 - 2026-12-25
