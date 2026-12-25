@@ -1,7 +1,7 @@
 ask: Where do an app's own images and videos live?
 answer: >-
   In `statics/` at the app root, beside `fe/` and `be/` (slot `app.statics`: optional, tracked), never inside a side (slot
-  `repo.side-root-forbidden`). It holds media files, their prompt files and the captions of a film, nothing else; they are served from the project's own object store.
+  `repo.side-root-forbidden`). It holds media files, their prompt files and the captions of a video, nothing else; they are served from the project's own object store.
 why: One folder is the one place media is authored, so it can be sized, named and reviewed, and the store has one thing to load.
 held: [R438]
 see: [media/statics/media-beside-code, media/statics/url-building]

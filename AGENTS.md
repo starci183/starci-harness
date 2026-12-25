@@ -1,11 +1,18 @@
 # StarCi harness bootstrap
 
-This checkout, the **harness**, holds how StarCi work is done; what the work is about lies in the repository you were sent to. The prompt, that repository and this checkout are all you start from. Take these nine
-steps in order, for every task. Steps 2 to 6 write the five parts of your plan.
+This checkout, the **harness**, holds how StarCi work is done; what the work is about lies in the repository you were sent to. The prompt, that repository and this checkout are all you start from.
+
+**First: does the task change the code, data, server or design of an app or a package, or this harness?** A change on the owner's computer or on a server is one.
+
+- **No**, as filming or strategy: answer or do it as you would anywhere, by that repository's own instructions if it has any; no index, no plan, no flow, no standard input. So is a question about code.
+  Only what a rule says is answered from its truth, found through the index, and you name that truth.
+- **Yes**: take these nine steps in order. Steps 2 to 6 write the five parts of your plan.
+
+Secrets and public actions are held in both cases (`every-task/secret`, `every-task/public-action`).
 
 1. **Read [contexts/index/main.md](contexts/index/main.md) whole.** It leads each job to its flow and each subject to its domain. It answers nothing itself.
-2. **`prompt`** ([the form of the whole plan](contexts/every-task/needs.yaml)): the words as they stand, and what they ask for. A plain question, or one command on this computer or the dev stack that changes no file, no data
-   and nothing a customer reaches, needs no plan: name in your answer the truth or the flow you went by.
+2. **`prompt`** ([the form of the whole plan](contexts/every-task/needs.yaml)): the words as they stand, and what they ask for. One command on this computer or the dev stack that changes no file, no data and nothing a customer
+   reaches needs no plan: name in your answer the flow you went by.
 3. **`context`**: the business, the repository, the files, how it works today. Go round the repository, its `.starcistacks` and its code until it is clear
    ([where, and when it is clear](contexts/every-task/base-context.yaml)).
 4. **`flows`**: cut the task into stages ([how](contexts/every-task/stage.yaml)) and list the files the first one changes, each with [the flow whose `paths` hold it](contexts/every-task/flow-of-file.yaml): go by the files, not
@@ -27,7 +34,7 @@ steps in order, for every task. Steps 2 to 6 write the five parts of your plan.
 - **Something missing? Look on, never guess**: for a rule the other domains, then a text search of `contexts/`; for the context `.starcistacks`, then the code. No place is left: a missing rule is a fault of the harness and the
   report names it; what only the owner knows or can do is asked, all at once ([how](contexts/every-task/owner-question.yaml)).
 - **The prompt goes against a rule? Stop and ask** whether the rule stays or changes for every place ([how](contexts/every-task/rule-conflict.yaml)).
-- **The hard rules and what your role may do** hold all the time: [contexts/index/part/every-task.md](contexts/index/part/every-task.md).
+- **The hard rules and what your role may do** hold through every step: [contexts/index/part/every-task.md](contexts/index/part/every-task.md).
 - **Commands** stand in `flows/` and `hooks/`, each at its place; `--help` says its flags, and the line of a refusal says what to do. None names one for your step? Change nothing with it.
 - **Another agent works for you?** Give it this checkout's path, the path of the repository and the paths of the rules, never their words.
 
