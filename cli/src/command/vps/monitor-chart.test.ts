@@ -1,8 +1,8 @@
 // What the ops cluster gets (charts/monitor with values.k3s-ops.yaml), read as files, no cluster: nothing may push to the centre and be watched
 // by nobody. A sender with a fixed token needs the Secret that holds it, a first-party app an alert stack and a watched address, and an alert
-// with no bot must read as not delivered.
+// with no bot must read as not delivered and be counted on a board. An app's own rules are handed over per stack (prometheus.appRules).
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
@@ -18,6 +18,10 @@ type Centre = {
     readonly botEnabled: boolean
     readonly botStacks: readonly string[]
     readonly silentReceiver: string
+    /** The stacks an app hands rules over for. */
+    readonly ruleStacks: readonly string[]
+    /** Whether a board counts the alerts nobody was told about. */
+    readonly silentBoard: boolean
 }
 
 const yaml = <T>(file: string): T => parse(readFileSync(path.join(chart, file), "utf8")) as T
@@ -26,6 +30,7 @@ type Values = {
     door?: { apps?: Record<string, App>; existingSecret?: string }
     blackbox?: { targets?: Centre["targets"] }
     bot?: { enabled?: boolean; bots?: { stack: string }[] }
+    prometheus?: { appRules?: Record<string, unknown> }
 }
 
 // Helm's merge: a map merges key by key, a list of the ops values replaces the default one.
@@ -44,6 +49,14 @@ const centre = (): Centre => {
         botEnabled: ops.bot?.enabled ?? defaults.bot?.enabled ?? false,
         botStacks: (ops.bot?.bots ?? defaults.bot?.bots ?? []).map((bot) => bot.stack),
         silentReceiver,
+        // Handed at install: by a values file, or by the README's --set-file command.
+        ruleStacks: [
+            ...new Set([
+                ...Object.keys({ ...defaults.prometheus?.appRules, ...ops.prometheus?.appRules }),
+                ...[...readFileSync(path.join(chart, "README.md"), "utf8").matchAll(/prometheus\.appRules\.([a-z0-9-]+)=/g)].map((found) => found[1] ?? ""),
+            ]),
+        ],
+        silentBoard: readdirSync(path.join(chart, "files/grafana/dashboards")).some((file) => readFileSync(path.join(chart, "files/grafana/dashboards", file), "utf8").includes("no-receiver")),
     }
 }
 
@@ -64,6 +77,9 @@ const unheard = (of: Centre): string[] => {
         if (target.stack === undefined) problems.push(`the watched address ${target.url} names no stack, so its alert has no receiver`)
         else stacks.add(target.stack)
     }
+    for (const stack of of.ruleStacks) if (!stacks.has(stack)) problems.push(`rules are handed over for ${stack}, which no sender and no watched address declares`)
+    for (const stack of of.ruleStacks) stacks.add(stack)
+    if (!of.silentBoard) problems.push("no board counts the alerts nobody was told about")
     if (of.botEnabled) for (const stack of stacks) if (!of.botStacks.includes(stack)) problems.push(`the bot is on and carries no alert of ${stack}`)
     if (of.silentReceiver !== "no-receiver") problems.push(`an alert with no bot goes to "${of.silentReceiver}", which does not read as not delivered`)
     return problems
@@ -81,6 +97,8 @@ void test("a sender without a token, a receiver or a watched address is named", 
         botEnabled: true,
         botStacks: [],
         silentReceiver: "held",
+        ruleStacks: ["web-production"],
+        silentBoard: false,
     }
     assert.deepEqual(unheard(silent), [
         "shop pushes with a fixed token and door.existingSecret names no Secret",
@@ -89,7 +107,10 @@ void test("a sender without a token, a receiver or a watched address is named", 
         "mail pushes and no address of mail-production is watched",
         "host pushes with a fixed token and door.existingSecret names no Secret",
         "the watched address https://example.org/ names no stack, so its alert has no receiver",
+        "rules are handed over for web-production, which no sender and no watched address declares",
+        "no board counts the alerts nobody was told about",
         "the bot is on and carries no alert of mail-production",
+        "the bot is on and carries no alert of web-production",
         'an alert with no bot goes to "held", which does not read as not delivered',
     ])
 })

@@ -52,3 +52,12 @@ void test("the plan writes the files, takes the token on stdin and never holds i
     assert.doesNotMatch(plan.steps.map((step) => step.script).join("\n"), /docker stack deploy/u)
     assert.deepEqual(collectorDesiredFiles(service, rendered).map((file) => file.label), ["collector/compose.yaml", "collector/config.alloy"])
 })
+
+void test("every log line passes the known-fields filter before it leaves", () => {
+    const config = readFileSync(join(infraDir, "vps", "services", "collector", "config.alloy"), "utf8")
+    const sources = config.match(/^loki\.source\.[a-z]+ "[^"]+" \{[\s\S]*?^\}/gm) ?? []
+    assert.equal(sources.length, 2)
+    for (const source of sources) assert.match(source, /forward_to\s+= \[loki\.process\.fields\.receiver\]/)
+    for (const marker of ["Failing row contains", "DETAIL|HINT|CONTEXT|QUERY|STATEMENT", 'list "time" "level" "event"', 'drop_counter_reason = "pii"'])
+        assert.ok(config.includes(marker), marker)
+})
