@@ -1,5 +1,6 @@
 ask: "What does it mean when a step did not complete?"
 answer: >-
-  No verdict, neither green nor red: the process was held back, killed or only measured for its memory. The run cannot be green; run it again, and
-  read the step that names the cause.
-held: [HFS_NODE_INCOMPLETE, HEAVY_DEFERRED, HEAVY_MEASURED]
+  That its family has no verdict. A step that threw or was killed is one error finding, HFS_STEP_FAILED, which names the step and the error; the findings of
+  every other family are printed and stored all the same. Mend what the error names and run the check again. When the queue refused a child or it was only measured for its
+  memory, the whole run has no verdict, neither green nor red: run it again.
+held: [HFS_STEP_FAILED, HFS_NODE_INCOMPLETE, HEAVY_DEFERRED, HEAVY_MEASURED]

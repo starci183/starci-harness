@@ -2,6 +2,15 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.92 - 2026-12-25
+
+- Pins Grammar 0.64.133 and gallery 0.1.79. App follow-up: in the changelog of `@starci/grammar`.
+- Fixed: a step of `app check` that throws is one error finding of its family, `HFS_STEP_FAILED`, which names the step and the error, and the findings of all other families are printed and stored. The run ended with exit 2 and the bare error, and every finding made until then was lost. The four parts of the `checks` step (project checks, nivoos packages, boot entries, distribution) keep theirs in the same way. No report profile lets the finding pass. Only a refusal of the queue, or a child that was only measured, still ends the run without a report.
+  App follow-up: none; such a run now exits 1 with a report, where it exited 2 without one.
+- Removed: the field `next` of the sign-in start in the back-end template (`dto/google-start.request.ts`, `dto/provider-start.request.ts`); `returnTo` is the one field (`@starci/auth` 0.9.4).
+  App follow-up: take both files as the template has them (they are managed copies), with `@starci/auth` 0.9.4 in the same change. A request that still sends `next` is refused by the app's validation.
+- Pins `@starci/auth` 0.9.4.
+
 ## 6.18.91 - 2026-12-25
 
 - Pins Grammar 0.64.132 and gallery 0.1.78.

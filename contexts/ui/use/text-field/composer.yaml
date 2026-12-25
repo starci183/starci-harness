@@ -1,5 +1,6 @@
 ask: How is a chat composer made?
-answer: 'A `Textarea` with `onSubmitShortcut`, in every chat: `send={{ label, onPress, isDisabled, isPending }}` draws send after the box and `startAction` one icon
-  button inside; no `Cluster` or gap around them.'
+answer: 'As the pick of the app''s grammar says where it has a part of its own for it (`grammar/offset-pop/pick/talk/speech.choose.tray`). In every other grammar a `Textarea` with
+  `onSubmitShortcut`: `send={{ label, onPress, isDisabled, isPending }}` draws send after the box and `startAction` one icon
+  button inside; no `Cluster` or gap around them. In each, the app keeps the draft and a press never empties it (`code/fe/data/state-owner`).'
 held: [types]
 see: [code/fe/data/state-owner]

@@ -56,6 +56,8 @@ export const PlainPressableAndAiChat: Story = {
         <AiChatThread
           messages={[]}
           isRunning={false}
+          draft=""
+          onDraftChange={noop}
           onSend={noop}
           labels={labels}
           header={<Text role="title.section">Assistant</Text>}

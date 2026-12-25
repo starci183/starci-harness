@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
+import { Refusal } from "./errors.js"
 import type { TreeKind } from "./verb.js"
 
 /** The part of an hfs.json the CLI reads to pick its verbs. */
@@ -16,7 +17,12 @@ export interface TreeLocation {
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null
 
 const readDeclaration = (file: string): HfsDeclaration => {
-    const parsed: unknown = JSON.parse(readFileSync(file, "utf8"))
+    let parsed: unknown
+    try {
+        parsed = JSON.parse(readFileSync(file, "utf8"))
+    } catch (error) {
+        throw new Refusal("CLI_HFS_JSON_UNREADABLE", `${file} is no JSON (${error instanceof Error ? error.message : String(error)}): the CLI reads the nearest hfs.json above the folder it runs in; repair that file, or remove it when it is no declaration`)
+    }
     if (!isRecord(parsed)) return {}
     return {
         ...(typeof parsed.kind === "string" ? { kind: parsed.kind } : {}),

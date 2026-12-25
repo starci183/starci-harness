@@ -9,6 +9,8 @@
      * the code on the code palette's ground (common/tones-code.css: its own inks, never the brand), numbered in a gutter, the note under it on the surface. Folded, the header is the whole block.
      */
     .starci-core-code-block {
+        /* Holds the labels it hides from sight, so that they do not lengthen a frame outside its scrolling region. */
+        position: relative;
         display: flex;
         min-width: 0;
         flex-direction: column;

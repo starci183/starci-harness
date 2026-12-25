@@ -17,6 +17,7 @@ import { Spinner } from "../core/leaf/Spinner/index.js"
 import { TypingDots } from "../core/leaf/TypingDots/index.js"
 
 export { AlertDialog, type AlertDialogProps } from "../core/frame/AlertDialog/index.js"
+export type { ActOutcome } from "../core/actOutcome.js"
 export { Dialog, type DialogPresentation, type DialogProps, type DialogSize, type OverlayFooter } from "../core/frame/Dialog/index.js"
 export { Drawer, type DrawerPlacement, type DrawerProps } from "../core/frame/Drawer/index.js"
 export {

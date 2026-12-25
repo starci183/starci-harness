@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
+import { useAct, type ActOutcome } from "../../actOutcome.js"
 import { DropdownMenu, type DropdownMenuEntry } from "../../branch/DropdownMenu/index.js"
 import { Icon } from "../../leaf/Icon/index.js"
 import { HeroChevronDown, HeroCircleStack, HeroDocumentText, HeroFolder } from "../../leaf/Icon/heroicons.js"
@@ -32,8 +33,11 @@ export type FileTreeProps = NoChildren & {
     readonly onMenuAction?: (nodeId: string, actionId: string) => void
     /** The node whose name is being edited in place: its row draws a field with the name selected. */
     readonly renamingId?: string | undefined
-    /** The new name: Enter or leaving the field. An unchanged or empty name cancels. */
-    readonly onRename?: (id: string, name: string) => void
+    /**
+     * The new name: Enter or leaving the field. An unchanged or empty name cancels. It answers how the rename ended: after "refused", or a rejected
+     * promise, the field stays with the name that was typed, to be mended or left with Escape; after "done" the app takes `renamingId` away.
+     */
+    readonly onRename?: (id: string, name: string) => Promise<ActOutcome>
     /** Escape in the rename field (or an unchanged name). */
     readonly onRenameCancel?: (id: string) => void
     /** The name of the menu's move entry ("Chuyển tới"): with `onMove`, the menu lists the folders a node can move to, the keyboard way to move. */
@@ -84,9 +88,11 @@ const subtreeIds = (node: FileTreeNode, ids = new Set<string>()): Set<string> =>
 
 const isDropFolder = (node: FileTreeNode): boolean => node.kind === "folder" && node.isDropTarget !== false
 
-const RenameField = ({ node, label, onRename, onCancel }: { readonly node: FileTreeNode; readonly label: string; readonly onRename: (id: string, name: string) => void; readonly onCancel: (id: string) => void }) => {
+const RenameField = ({ node, label, onRename, onCancel }: { readonly node: FileTreeNode; readonly label: string; readonly onRename: (id: string, name: string) => Promise<ActOutcome>; readonly onCancel: (id: string) => void }) => {
     const field = useRef<HTMLInputElement>(null)
     const done = useRef(false)
+    const refusedName = useRef<string | undefined>(undefined)
+    const { isRunning, run } = useAct()
     useEffect(() => {
         const input = field.current
         if (input === null) return
@@ -99,8 +105,16 @@ const RenameField = ({ node, label, onRename, onCancel }: { readonly node: FileT
         if (done.current) return
         done.current = true
         const name = field.current?.value.trim() ?? ""
-        if (commit && name !== "" && name !== node.name) onRename(node.id, name)
-        else onCancel(node.id)
+        if (!commit || name === "" || name === node.name) {
+            onCancel(node.id)
+            return
+        }
+        run(onRename(node.id, name), {
+            onRefused: () => {
+                done.current = false
+                refusedName.current = name
+            },
+        })
     }
     return (
         <input
@@ -108,6 +122,7 @@ const RenameField = ({ node, label, onRename, onCancel }: { readonly node: FileT
             className="starci-core-file-tree-rename"
             aria-label={label}
             defaultValue={node.name}
+            readOnly={isRunning}
             onClick={(event) => event.stopPropagation()}
             onKeyDown={(event) => {
                 event.stopPropagation()
@@ -119,7 +134,8 @@ const RenameField = ({ node, label, onRename, onCancel }: { readonly node: FileT
                     finish(false)
                 }
             }}
-            onBlur={() => finish(true)}
+            // Leaving the field with the name that was just refused does not ask for it again.
+            onBlur={(event) => { if (event.currentTarget.value.trim() !== refusedName.current) finish(true) }}
         />
     )
 }

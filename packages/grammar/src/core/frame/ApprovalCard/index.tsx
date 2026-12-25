@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
+import { useAct, type ActOutcome } from "../../actOutcome.js"
 import { Button } from "../../leaf/Button/index.js"
 import { HeroEllipsisHorizontal } from "../../leaf/Icon/heroicons.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
@@ -30,8 +31,11 @@ export type ApprovalCardProps = NoChildren & {
     readonly value: SchemaFormValue
     /** The paths of the fields the person may fix on the card without opening the full editor; the rest stay words. None: the card has no quick edit. */
     readonly editable?: readonly SchemaFormPath[]
-    /** The edited value, when the person saves the quick edit. The card keeps the draft until then and drops it on cancel. */
-    readonly onSave?: (next: SchemaFormValue) => void
+    /**
+     * Saves the quick edit and answers how it ended: "done" closes the edit; "refused", or a rejected promise, keeps it open with what the person typed.
+     * Save is pending until the answer comes. Cancel drops the draft.
+     */
+    readonly onSave?: (next: SchemaFormValue) => Promise<ActOutcome>
     readonly formLabels: SchemaFormLabels
     readonly labels: ApprovalCardLabels
     readonly marks?: Readonly<Record<SchemaFormPath, SchemaFormMark>>
@@ -61,12 +65,13 @@ export type ApprovalCardProps = NoChildren & {
 export const ApprovalCard = ({ title, meta, schema, value, editable = [], onSave, formLabels, labels, marks, proposals, onProposal, meters, approve, open, menu, note, tone = "warning", isLoading: ownLoading }: ApprovalCardProps) => {
     const isLoading = useIsLoading(ownLoading)
     const [draft, setDraft] = useState<SchemaFormValue | null>(null)
+    const { isRunning: isSaving, run } = useAct()
     const isEditing = draft !== null
     const canEdit = editable.length > 0 && onSave !== undefined
     const actions = (
         <>
             <Button variant="primary" isPending={approve.isPending === true} isDisabled={isEditing} onPress={approve.press}>{approve.label}</Button>
-            {canEdit ? <Button aria-pressed={isEditing} onPress={() => setDraft(isEditing ? null : value)}>{labels.edit}</Button> : null}
+            {canEdit ? <Button aria-pressed={isEditing} isDisabled={isSaving} onPress={() => setDraft(isEditing ? null : value)}>{labels.edit}</Button> : null}
             {open === undefined ? null : <Button variant="border" href={open.href}>{open.label}</Button>}
             {menu === undefined ? null : <DropdownMenu placement="top end" entries={menu.entries} trigger={<IconButton label={menu.label} source={HeroEllipsisHorizontal} variant="border" />} />}
         </>
@@ -85,7 +90,7 @@ export const ApprovalCard = ({ title, meta, schema, value, editable = [], onSave
                     label={title}
                     schema={schema}
                     value={draft ?? value}
-                    onChange={(next) => { if (draft !== null) setDraft(next) }}
+                    onChange={(next) => { if (draft !== null && !isSaving) setDraft(next) }}
                     labels={formLabels}
                     layout="kv"
                     readOnly
@@ -95,10 +100,10 @@ export const ApprovalCard = ({ title, meta, schema, value, editable = [], onSave
                     {...(onProposal === undefined ? {} : { onProposal })}
                     {...(meters === undefined ? {} : { meters })}
                 />
-                {isEditing ? (
+                {isEditing && onSave !== undefined ? (
                     <div className="starci-core-approval-edit">
-                        <Button onPress={() => { onSave?.(draft); setDraft(null) }}>{labels.save}</Button>
-                        <Button variant="border" onPress={() => setDraft(null)}>{labels.cancel}</Button>
+                        <Button isPending={isSaving} onPress={() => run(onSave(draft), { onDone: () => setDraft(null) })}>{labels.save}</Button>
+                        <Button variant="border" isDisabled={isSaving} onPress={() => setDraft(null)}>{labels.cancel}</Button>
                     </div>
                 ) : null}
             </SurfaceCard>

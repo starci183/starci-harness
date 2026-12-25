@@ -1,0 +1,6 @@
+ask: An act was refused. What becomes of the question, the edit or the name field that asked for it?
+answer: |-
+  It stays, with what was typed in it, until the act is done or the person cancels; the app says why in a toast. So the handler of `AlertDialog`, of the
+  quick edit of `ApprovalCard` and of a rename in `FileTree` is `async` and answers `"done"` or `"refused"`; a rejected promise counts as refused.
+held: ['the type of the handler: one that answers nothing does not compile', 'story states-refused-act--refused-act']
+see: [ui/pick/state/toast-alert.choose.owner, ui/use/dialog-drawer/confirm]

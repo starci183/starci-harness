@@ -202,7 +202,7 @@ describe("sign-in providers: the module runs each one", () => {
 
     it("runs the stub provider's round trip end to end through the doors: one definition is the whole extension", async () => {
         const { moduleRef, seen, doors } = await boot({ providers: [stub({ authorizeUrl: "https://stub.test/authorize" })] })
-        const begin = exchange({ query: { next: "/settings" } })
+        const begin = exchange({ query: { returnTo: "/settings" } })
         await doors.beginProvider("stub", begin.exchange)
         const location = new URL(begin.res.headers.get("location") ?? "")
         assert.equal(location.origin + location.pathname, "https://stub.test/authorize")

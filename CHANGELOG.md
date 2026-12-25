@@ -2,6 +2,18 @@
 
 Earlier history is in git.
 
+## 1.0.44 - 2026-12-25
+
+- Changed: an act that was refused leaves the question, the edit or the name field open (`contexts/grammar/rule/act/act.outcome.yaml`), and the app keeps a chat's draft (`contexts/code/fe/data/state-owner.yaml`). With `@starci/grammar` 0.64.133. App follow-up: in the changelog of that package.
+- Changed: `contexts/ui/use/text-field/composer.yaml` leaves the part a chat's composer is made of to the app's grammar where that has one of its own; it named a `Textarea` for every chat, against `speech.choose.tray`. App follow-up: none.
+- Changed: `contexts/ui/structure/shell/phone-bar.yaml` says where language and theme stand in an app with a bottom bar and no drawer: in the account's menu, and for a visitor the language alone beside the sign-in. App follow-up: an app with a `BottomNav`, when its bar is next touched.
+- Changed: `contexts/ui/use/bottom-nav/no-bar.yaml` says which screen goes without the bar: a task to finish or to leave on purpose, on a page with a way out of its own. App follow-up: none.
+- Fixed: `app check` prints and stores what every step found when one of them throws, with `@starci/hfs` below. App follow-up: none.
+- Changed: `contexts/lane/app-check/incomplete.yaml`: a step that threw is one error finding of its family; only a refusal of the queue, or a run that only measured, leaves the whole run without a verdict.
+- Fixed: an `hfs.json` that is no JSON is refused with its path (`CLI_HFS_JSON_UNREADABLE`). The CLI reads the nearest one above the folder it runs in, and said only "Unexpected end of JSON input".
+- Breaking: the `--json` envelope says `"ok": false` when the command's own verdict is red, as its exit code does, and still holds the report in `data`; it said `true` beside an exit code of 2. A refusal is the envelope with a `code`. App follow-up: a script that reads `ok` to tell a refusal reads `code`.
+- Removed: the older query value `next` of a sign-in start, with `@starci/auth` 0.9.4 and `@starci/hfs` 6.18.92; `returnTo` is the one. App follow-up: in the changelog of `@starci/hfs`.
+
 ## 1.0.43 - 2026-12-25
 
 - Changed: the CLI requires @starci/hfs@6.18.91, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).

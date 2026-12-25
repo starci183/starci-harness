@@ -63,8 +63,11 @@ export type AiChatAssistantAvatar = Omit<AvatarGroupItem, "id">
 
 export interface AiChatThreadProps {
     messages: AiChatMessage[]
-    /** An assistant answer is streaming or pending. */
+    /** An assistant answer is streaming or pending: true from the press of send on, so one question is not sent twice. */
     isRunning: boolean
+    /** What the reader has typed, kept by the app. A press never empties it: the app takes the words away once their turn stands in `messages`, and leaves them when the send failed. */
+    draft: string
+    onDraftChange: (draft: string) => void
     onSend: (text: string) => void | Promise<void>
     /** Stops the running answer; without it the composer's action stays a disabled send while an answer runs. */
     onStop?: () => void

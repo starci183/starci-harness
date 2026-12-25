@@ -4,8 +4,9 @@ import { textLength } from "../../textMeasure.js"
 import { AlertDialog as HeroAlertDialog } from "@heroui/react"
 import type { GlyphName } from "../../leaf/Icon/glyphs.js"
 import { inlineGlyph } from "../../leaf/Icon/inline.js"
-import { useEffect, useId, useRef, useState, type ReactNode } from "react"
+import { useEffect, useId, useRef, type ReactNode } from "react"
 import type { PresentationState } from "../../../common/state.js"
+import { useAct, type ActOutcome } from "../../actOutcome.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { overlayOpenProps, resolveTriggerlessOpenProps, useOverlayContainer, vendorStatusFor, type OverlayOpenState } from "../../overlayScope.js"
 import { Button } from "../../leaf/Button/index.js"
@@ -28,13 +29,11 @@ export type AlertDialogProps = OverlayOpenState & {
     readonly confirmLabel: string
     readonly cancelLabel: string
     /**
-     * Runs on confirm. Returning a promise keeps the dialog open and the confirm action pending
-     * until it settles; it closes on success and stays open on rejection so the person can retry.
+     * Runs the act and answers how it ended: "done" closes the question; "refused" keeps it open, with what was typed in it, so the person can try
+     * again or cancel; a rejected promise is a refusal. The confirm is pending until the answer comes. The app says why in a toast.
      */
-    readonly onConfirm: () => void | Promise<unknown>
+    readonly onConfirm: () => Promise<ActOutcome>
     readonly onCancel?: () => void
-    /** App-owned pending state for a confirm whose work is tracked elsewhere. */
-    readonly isConfirmPending?: boolean
     /**
      * The confirm stays disabled until a gate in the body is met (typing the name of what is deleted). Cancel always works.
      */
@@ -59,10 +58,6 @@ const SafeAction = ({ children }: { readonly children: ReactNode }) => {
     return <span ref={ref} data-grammar-overlay-action="cancel">{children}</span>
 }
 
-const isPromiseLike = (value: unknown): value is PromiseLike<unknown> => (
-    typeof value === "object" && value !== null && typeof (value as { then?: unknown }).then === "function"
-)
-
 /**
  * FRAME - `AlertDialog`: an interrupting confirmation (`role="alertdialog"`).
  *
@@ -79,7 +74,6 @@ export const AlertDialog = ({
     cancelLabel,
     onConfirm,
     onCancel,
-    isConfirmPending = false,
     isConfirmDisabled = false,
     trigger,
     isKeyboardDismissDisabled = false,
@@ -87,9 +81,8 @@ export const AlertDialog = ({
 }: AlertDialogProps) => {
     const { anchor, container } = useOverlayContainer("AlertDialog")
     const descriptionId = useId()
-    const [isRunning, setIsRunning] = useState(false)
+    const { isRunning: pending, run } = useAct()
     const confirmedRef = useRef(false)
-    const pending = isConfirmPending || isRunning
     const onOpenChange = (isOpen: boolean) => {
         if (isOpen) confirmedRef.current = false
         else if (confirmedRef.current) confirmedRef.current = false
@@ -119,23 +112,12 @@ export const AlertDialog = ({
                 >
                     {({ close }) => {
                         const confirm = () => {
-                            const result = onConfirm()
-                            if (!isPromiseLike(result)) {
-                                if (!isConfirmPending) {
-                                    confirmedRef.current = true
-                                    close()
-                                }
-                                return
-                            }
-                            setIsRunning(true)
-                            result.then(
-                                () => {
-                                    setIsRunning(false)
+                            run(onConfirm(), {
+                                onDone: () => {
                                     confirmedRef.current = true
                                     close()
                                 },
-                                () => { setIsRunning(false) },
-                            )
+                            })
                         }
                         return (
                             <>
