@@ -33,6 +33,7 @@ Earlier history is in git.
 - Changed: `DNA-COMMON-TOAST-TYPE` is `DNA-CORE-TOAST-TYPE`: Offset Pop sets the title of a toast heavy, so the medium weight was never true of it.
 - Added: `contexts/grammar/rule/state/toast.keyboard.yaml` says how the keyboard reaches a toast, over an open dialog too.
 - Changed: `contexts/grammar/rule/root/root.toaster.yaml` says where a toast stands: over a phone's bottom bar, at the top while an open overlay has a footer, beside a side drawer from 1024 wide. What a toast and an alert look like in both families is rewritten to the look of `@starci/grammar` 0.64.131, and `DNA-COMMON-ONE-ACCENT-FILL` leaves the action of a toast out of the accent budget of a view: it lies over the view and goes. The pins follow: gallery 0.1.77, `@starci/eslint-grammar` 0.64.20, `@starci/hfs` 6.18.90. App follow-up: in the entries of `@starci/grammar` and `@starci/hfs`.
+- Added: `flows/grammar.yaml` names the list that `@starci/stylelint-canon` generates from the sheets of the Grammar. App follow-up: none.
 - Changed: the service `monitor` of a host is started, asked and stopped by `app/src/host.ts` (`infra/host/services.yaml`), as the Monitor is written in TypeScript now. App follow-up: none.
 
 ## 1.0.39 - 2026-12-25
