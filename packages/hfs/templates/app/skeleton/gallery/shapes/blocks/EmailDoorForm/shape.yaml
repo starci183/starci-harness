@@ -1,0 +1,32 @@
+schema: 2
+kind: block
+title: Email door form
+area: auth
+source: fe/apps/web/src/components/blocks/EmailDoorForm
+at: /auth/signup
+purpose: A reader without a session asks for an account, a confirmation or a new password with the email alone, and reads what happens next.
+parts:
+  form:
+    title: The fields of the door and its send button
+    actions: [Send]
+    component: Form
+    pick: "card.choose.role:form"
+  outcome:
+    title: The sentence after the form was sent
+    component: Text
+    pick: none
+    why: No row speaks of one sentence that answers a sent form
+  links:
+    title: The ways to the other doors
+    component: Link
+    pick: "button.choose.role:link"
+shapes:
+  asking:
+    title: Waiting for the reader
+    has: [form, links]
+    loading: false
+  sent:
+    title: Sent
+    has: [outcome, links]
+considered: []
+review: null

@@ -4,6 +4,6 @@ rows:
   - { when: "the store names its allowed origins (`MINIO_API_CORS_ALLOW_ORIGIN`)", then: "it names every origin the app's pages are served from; a new address is added in the same change" }
   - { when: "the store names none", then: "nothing to do: MinIO allows all" }
   - { when: "another server hands out the statics", then: "it answers with `Access-Control-Allow-Origin` for those pages" }
-why: A film with captions is asked for with CORS, so a store that leaves out the origin of the page loses the film too.
+why: A video with captions is asked for with CORS, so a store that leaves out the origin of the page loses the video too.
 held: [review]
 see: [media/statics/public-read, ui/use/video/video.choose.captions]

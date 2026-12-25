@@ -1,4 +1,4 @@
-when: "you make a picture for a project (an illustration, a photo, a social image, also one put together from pictures already drawn), or you change its brand: a colour, the typeface, the mark; a film and its poster belong to `film`"
+when: "you make a picture for a project (an illustration, a photo), or you change its brand: a colour, the typeface, the mark"
 paths: ["<app>/.starcistacks/brand/**", "<app>/statics/**/*.{png,jpg,jpeg,webp,avif,gif,svg,prompt.yaml}", "<app>/{fe,packages}/**/*.{svg,png,ico,webp,ttf,woff2}"]
 after: [design]
 guideline:
@@ -7,7 +7,6 @@ guideline:
   - { know: "which names, numbers and claims may stand on it", where: ui/judge/truth, missing: stop }
   - { know: "where on a screen a picture may stand", where: ui/pick/recognise, missing: leave }
 steps:
-  - do: "the picture is only put together from drawn ones, with words or another crop: the page of `media/brand/one-road` is the whole work. No shot, no drawing, and nothing enters a repository: it goes to the owner as a file, together with the post it is for"
   - do: read the whole brand folder of the app, its shots too, so that the new picture is their sibling
   - do: "the brand changed: its sheet and the base of its pictures say the new one, with the `version` raised (`media/brand/base-fields`), and the tokens of the canvas are made anew
       (`media/brand/canvas-tokens`). Every picture of an older version then takes the steps below, and the screens that show the brand are looked at and reviewed like changed ones

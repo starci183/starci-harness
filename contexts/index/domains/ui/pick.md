@@ -24,7 +24,7 @@
 
 - How does the reader reach the app's places on a phone? `contexts/ui/pick/go/bottom-nav.choose.compact.yaml`
 - What does the reader's search reach? `contexts/ui/pick/go/command-palette.choose.search.yaml`
-- Several parts stand side by side on one page. How does the reader move among them? `contexts/ui/pick/go/pane-grid.choose.frame.yaml`
+- Several parts stand together on one screen. What frames them? `contexts/ui/pick/go/pane-grid.choose.frame.yaml`
 - What carries the places of a whole app or site, on a wide screen? `contexts/ui/pick/go/sidebar.choose.places.yaml`
 - The reader picks one among peers on a page. What does the pick change? `contexts/ui/pick/go/tabs.choose.role.yaml`
 - The task has several parts. Does the reader answer them one at a time? `contexts/ui/pick/go/wizard.choose.role.yaml`

@@ -1,8 +1,0 @@
-ask: Where do the clips, sources and cuts of a film lie?
-rows:
-  - { when: "the product makes films regularly", then: "in a repository of their own, as NIVO does with `nivo-videos`" }
-  - { when: "it is a single film", then: "in the film folder of this computer, `<lanes>/_video` (`lane/worktree/lanes-folder`)" }
-never:
-  - "a film, a clip or the source of one inside the repository of the app; only the script may stand there (`media/film/order`)"
-held: [review]
-see: [media/film/tool]

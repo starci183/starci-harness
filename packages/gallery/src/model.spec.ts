@@ -13,7 +13,7 @@ import { buildModel, devPath, splitState, statusOf } from "./model.ts"
 import { PLACES, readScreen } from "./screen.ts"
 
 const SCREEN = (id: string, route: string, area: string): string =>
-    `schema: 1\nscreen: ${id}\ntitle: ${id}\nroute: ${route}\narea: ${area}\nsummary: Xem khách.\ncode:\n  - features/pages/Page\nsections:\n  - id: header\n    title: Đầu trang\n    shows: Tên trang\n    why: Tên trang\nconsidered:\n  - option: Gộp vào dải đầu\n    chosen: false\n    why: Quá dày\naudit: null\n`
+    `schema: 2\nscreen: ${id}\ntitle: ${id}\nroute: ${route}\narea: ${area}\nsummary: Xem khách.\ncode:\n  - features/pages/Page\nsections:\n  - id: header\n    title: Đầu trang\n    shows: Tên trang\n    why: Tên trang\nconsidered:\n  - option: Gộp vào dải đầu\n    chosen: false\n    why: Quá dày\naudit: null\n`
 
 const FRAGMENT = `<section class="page" id="customers-list" data-pid="customers/list" data-route="/customers" data-title="Khách hàng">
   <div class="row"><div class="frame"><div class="lbl">x · 1440</div><div class="scr w1440 zoom" style="height:900px"><div>shell</div></div></div>
@@ -153,7 +153,7 @@ test("a comparison needs both sides: a screen with only a design or only a shot 
 const LENS_KEYS = ["order", "layout", "actionable", "live", "words", "states", "truth"]
 const round = (n: number, verdict: string): string => `    - n: ${String(n)}\n      at: 2026-11-19T12:00:00Z\n      lenses:\n${LENS_KEYS.map((lens) => `        ${lens}: { verdict: ${verdict}${verdict === "pass" ? "" : ", notes: da sua"} }`).join("\n")}\n`
 const SCREEN_YAML = (audit: string): string =>
-    `schema: 1\nscreen: agents/agent\ntitle: Một agent\nroute: /agents/[key]\narea: agents\nsummary: Trang của một agent.\ncode:\n  - features/pages/AgentProfilePage\nsections:\n  - id: header\n    title: Dải đầu trang\n    shows: Tên agent\n    why: Cần biết agent đang làm gì\n    actions: [Tạm dừng]\n    states:\n      loading: Skeleton\n      empty: null\n    needsApi: [Số liệu hôm nay]\n  - id: body\n    title: Thân\n    why: CHƯA RÕ\nconsidered:\n  - option: Gộp vào dải đầu\n    chosen: false\n    why: Quá dày\n${audit}`
+    `schema: 2\nscreen: agents/agent\ntitle: Một agent\nroute: /agents/[key]\narea: agents\nsummary: Trang của một agent.\ncode:\n  - features/pages/AgentProfilePage\nsections:\n  - id: header\n    title: Dải đầu trang\n    shows: Tên agent\n    why: Cần biết agent đang làm gì\n    actions: [Tạm dừng]\n    states:\n      loading: Skeleton\n      empty: null\n    needsApi: [Số liệu hôm nay]\n  - id: body\n    title: Thân\n    why: CHƯA RÕ\nconsidered:\n  - option: Gộp vào dải đầu\n    chosen: false\n    why: Quá dày\n${audit}`
 
 test("screen.yaml is the description of a screen: sections, options and audit are read", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "starci-gallery-yaml-"))
@@ -189,7 +189,7 @@ test("a screen design.json marks pending shows with its reason instead of being 
     assert.equal(model.counts.notCoded, 2, "a pending screen is not coded, and it is counted")
 })
 
-test("a schema 2 screen.yaml carries the place of each region; a schema 1 one has none", () => {
+test("a screen.yaml carries the place of each region; one of another schema number is not read", () => {
     const doc = readScreen({
         schema: 2,
         workspace: "Bảng việc",
@@ -208,8 +208,7 @@ test("a schema 2 screen.yaml carries the place of each region; a schema 1 one ha
         [null, false, "", "", []],
     ])
     assert.deepEqual([doc.workspace, doc.form], ["Bảng việc", "Trang điền"])
-    const old = readScreen({ schema: 1, sections: [{ id: "header", why: "x" }] })
-    assert.deepEqual([old?.sections[0]?.place, old?.workspace, old?.form], [null, "", ""])
+    for (const schema of [1, 3, undefined]) assert.equal(readScreen({ schema, sections: [{ id: "header", why: "x" }] }), null, String(schema))
 })
 
 test("the places are the gate's own list (packages/hfs/runtime/scripts/hfs/screen-yaml.mts)", () => {

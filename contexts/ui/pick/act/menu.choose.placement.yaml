@@ -13,7 +13,7 @@ rows:
     not: { DropdownMenu: "a place behind a press is not found" }
     see: [sidebar.choose.places, bottom-nav.choose.compact]
   - row: account
-    when: the signed-in person's own entries (profile, theme, sign out) or the languages, in the app bar
+    when: the signed-in person's own entries (profile, theme, sign out) in the app bar, or the languages in the bar of an app, a site or an entry page
     use: DropdownMenu
     how: "opened by the avatar or an icon button; an on or off setting is a `kind: \"switch\"` entry"
     not: { Popover: "a list of commands needs the menu's keys", Drawer: "a few entries need no sheet" }

@@ -1,5 +1,5 @@
 when: "you build or change what a reader sees: a screen, its layout, its states, its words"
-paths: ["<app>/fe/**/*.tsx", "<app>/fe/**/*.css", "<app>/packages/**/*.tsx", "<app>/fe/**/i18n/messages/*.json", "<app>/gallery/**"]
+paths: ["<app>/fe/**/*.tsx", "<app>/fe/**/*.css", "<app>/packages/**/*.tsx", "<app>/fe/**/i18n/messages/*.json", "<app>/gallery/**", "<app>/{statics,fe}/**/*.{mp4,webm,vtt}"]
 after: [review, design, image, package, fe-logic]
 guideline:
   - { know: "what the drawing of this change says, and what its status means; there is none: whether one is owed (`media/ui-change/applies-to`)", where: media/canvas, missing: stop }
@@ -9,6 +9,7 @@ guideline:
   - { know: "what each component of the screen is given, and how it is used", where: ui/use/<component>, missing: stop }
   - { know: "how each component of the screen looks in the app's family, `sides.fe.grammar` in `hfs.json` (`look`); for a new page or its frame, the page it is closest to, with its ground, frame and width (`page`)",
       where: grammar/<family>, missing: stop }
+  - { know: "where a video file the screen plays and its captions lie, and their key", where: media/statics, missing: stop }
   - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: stop }
   - { know: "the words, in the language of the reader", where: ui/words, missing: leave }
   - { know: "where a text lies in code, in which languages, and how a date, a number, money or a countdown is shown", where: code/fe/i18n, missing: stop }
