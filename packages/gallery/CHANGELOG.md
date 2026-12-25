@@ -6,10 +6,6 @@ Versioned history starts at beta; earlier history is in git.
 
 - Pins Grammar 0.64.130. App follow-up: none.
 
-## 0.1.75 - 2026-12-25
-
-- Pins Grammar 0.64.129. App follow-up: none.
-
 ## 0.1.74 - 2026-12-25
 
 - Pins Grammar 0.64.128: on a phone the gallery's own buttons and fields are 44 high. App follow-up: none.

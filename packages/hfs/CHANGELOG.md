@@ -6,10 +6,6 @@ Versioned history starts at beta; earlier history is in git.
 
 - Pins Grammar 0.64.130 and gallery 0.1.76. App follow-up: none.
 
-## 6.18.87 - 2026-12-25
-
-- Pins Grammar 0.64.129 and gallery 0.1.75. App follow-up: none.
-
 ## 6.18.85 - 2026-12-25
 
 - Changed: the layout lens of the UI audit and `FE_CONTROL_HEIGHT` ask for controls 40 tall on a desk and 44 on a phone, where they said 40 everywhere. App follow-up: none.

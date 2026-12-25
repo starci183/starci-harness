@@ -50,11 +50,11 @@ concerns:
     why: hooks/swr/api/{graphql,rest}/{queries,mutations}/use*Swr.ts wrap one operation each; components call hooks only. The polling-restart middleware (pollingRestart), the key helpers, the viewer-keyed config and the viewer cache are @starci/next-data's; an app imports no Middleware or ScopedMutator type of swr and writes none of them.
   - id: toast
     tier: core
-    packages: ['@heroui/react']
+    packages: ['@starci/grammar']
     home: [fe.modules.toast]
     pattern: contexts/code/fe/form/toast.yaml
     forbids: [sonner, react-toastify, react-hot-toast, notistack]
-    why: mutation outcomes are reported by modules/toast (showGraphQLToast, use*WithToast) with next-intl labels.
+    why: mutation outcomes are reported by modules/toast (showGraphQLToast, use*WithToast) on the grammar's toastQueue, with next-intl labels.
   - id: forms
     tier: core
     packages: [react-hook-form, '@hookform/resolvers', zod]

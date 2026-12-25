@@ -3,7 +3,7 @@ data:
   order: 1720
   profiles: [fe]
   # The client providers the root layout mounts once (fe-stack theme/state-global/data): the redux store,
-  # the SWR configuration, the theme (next-themes), the HeroUI toast region and the side-effect components (SwrSideEffects,
+  # the SWR configuration, the theme (next-themes), the Grammar's Toaster and the side-effect components (SwrSideEffects,
   # SocketIoSideEffects). A provider wires state, so it sits at the feature tier, above components.
   path: "apps/<app>/src/components/providers/<name>/"
   presence: optional

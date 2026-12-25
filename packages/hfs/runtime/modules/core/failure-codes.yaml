@@ -4217,7 +4217,7 @@ HFS_REQUIRED_FILE_MISSING:
   title_vi: "Thiếu tệp, thư mục hoặc số lượng tối thiểu bắt buộc theo bảng kê"
   meaning_vi: "Bảng kê HFS đòi một tệp hoặc thư mục phải có trong mỗi phần của kho (gói dùng chung, module frontend, api, i18n, tuyến, layout...), hoặc đòi kho có ít nhất một ứng dụng hay tính năng thuộc loại bắt buộc. Mục đó không tồn tại; khi là số lượng tối thiểu thì báo tại hfs.json. Thiếu nó thì phần liên quan chưa hoạt động đầy đủ hoặc kho chưa phải một sản phẩm hoàn chỉnh."
   causes_vi:
-    - "Tạo thư mục mới nhưng chưa thêm tệp bắt buộc như index.ts, store.ts, toast.tsx hoặc package.json"
+    - "Tạo thư mục mới nhưng chưa thêm tệp bắt buộc như index.ts, store.ts, hooks.ts hoặc package.json"
     - "Tệp có nhưng tên hoặc chỗ đặt khác với bảng kê"
     - "Kho chưa có tính năng hoặc ứng dụng nào của loại bắt buộc"
   nextStep_vi: "Tạo tệp còn thiếu đúng chỗ bảng kê chỉ định; nếu cấu trúc hiện có là chủ ý thì đó là việc sửa bảng kê, do người bảo trì HFS làm, không phải kho tự đổi."
