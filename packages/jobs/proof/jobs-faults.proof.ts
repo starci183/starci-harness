@@ -177,7 +177,7 @@ void describe("the faults a review of the package found, on a real Postgres and 
         await app.write("mail", {})
         for (let resumes = 0; resumes <= 3; resumes += 1) {
             // its next start is the last one of the ladder, so that the proof does not wait for all of them
-            await until("it failed once", async () => (await store.admin(`update ${store.schema}.jobs set starts = 3 where status = 'failed' and starts = 1 returning id`)).length > 0, 30_000)
+            await until("it failed once", async () => (await store.admin(`with failed as (update ${store.schema}.jobs set starts = 3 where status = 'failed' and starts = 1 returning id) select id from failed`)).length > 0, 30_000)
             await until(`it is set aside after ${String(resumes)} resumes`, async () => {
                 const [row] = await jobRows(store, "mail")
                 return row?.status === "failed_awaiting_fix" && row.resumes === resumes
