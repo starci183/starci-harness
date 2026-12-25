@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.90 - 2026-12-25
+
+- Changed: the front-end stack no longer says that app code never imports the vendor packages; it leads to `contexts/code/fe/imports/vendor-owner.yaml`, which says what may be imported and where. No check changed.
+  App follow-up: none.
+
 ## 6.18.88 - 2026-12-25
 
 - Changed: the front-end template takes the toast of the Grammar, where it took HeroUI's against `contexts/code/fe/form/toast.yaml`. HeroUI's toast covered the bottom bar of a phone, was out of reach behind an open dialog and had a look of its own. `modules/toast/api.ts` writes to `toastQueue`, and `AppProviders` mounts the one `Toaster`, so every page has it, a sign-in or a public page too. The slot `fe.modules.toast` holds `index.ts`, `api.ts` and `hooks.ts`; `toast.tsx` is refused.

@@ -14,19 +14,19 @@ rows:
     how: "`fit` with `navigationItems`, `actionItems`, `overflowLabel`: what does not fit moves into its menu"
     not: { Cluster: "a hand-built row of links wraps or is cut on a phone" }
     story: surfaces-top-bar-fit--top-bar-fit-few-actions
+  - row: bottom-bar-beside
+    when: an app whose few places stand in a bar at the foot of a phone, also when its column on a wide screen sets them in groups
+    use: Sidebar
+    how: "the `navigation` of `WorkspaceShell` with `navigationVisibility=\"wide\"`; on a phone its `compactNavigation` holds them: bottom-nav.choose.compact:few"
+    not: { TopBar: "its second layer stays on a phone, so every place would stand there twice" }
+    see: bottom-nav.choose.compact
+    story: compositions-bottom-nav-0-46-0--wide
   - row: sidebar
     when: a signed-in app whose places fall into groups, or are too many for one line
     use: Sidebar
     how: "the `navigation` of `WorkspaceShell`; `groups` as data, settings last; collapsed it is an icon rail"
     not: { TopBar: "places that do not fit the line are hidden, and groups cannot be told apart" }
     story: compositions-app-shell--expanded
-  - row: bottom-bar-beside
-    when: a signed-in app of a few places in one flat list, which stand in a bar at the foot of a phone
-    use: Sidebar
-    how: "the `navigation` of `WorkspaceShell` with `navigationVisibility=\"wide\"`; on a phone its `compactNavigation` holds them: bottom-nav.choose.compact:few"
-    not: { TopBar: "its second layer stays on a phone, so every place would stand there twice" }
-    see: bottom-nav.choose.compact
-    story: compositions-bottom-nav-0-46-0--wide
   - row: bar
     when: a signed-in app of a few places in one flat list
     use: TopBar

@@ -14,9 +14,9 @@ rows:
     not: { Section: "a notice in each: the reader reads one reason three times and looks for three repairs" }
     story: media-empty-state--page-state
   - row: signed-out
-    when: what would stand here belongs to an account, and nobody is signed in
+    when: what would stand here belongs to an account and nobody is signed in; not in a chat whose agent says so itself
     use: EmptyNotice
-    how: "what the reader will find here, and signing in as its action, which leads back to this page"
+    how: "what the reader will find here, and signing in as its action, which leads back to this page; no action where the sign-in form already stands on the page"
     not: { Alert: "nothing is wrong", Dialog: "it covers the page before the reader has asked for anything" }
     see: dialog-drawer.choose.role:sign-in
     story: media-empty-state--page-state

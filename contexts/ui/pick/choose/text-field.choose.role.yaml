@@ -46,6 +46,12 @@ rows:
     use: Input
     how: "one `Input` per value with its remove action, and an \"add another\" command (`ui/structure/collection/list-owner`)"
     not: { Textarea: "one bad line spoils them all and no error can point at it" }
+  - row: long-value
+    when: one value longer than the field on a phone, typed or pasted, which must be checked whole (an id of 36 characters)
+    use: Textarea
+    how: "`rows={2}`; the app takes spaces and line breaks out of the value"
+    not: { Input: "its end is out of sight, so a wrong character is not seen" }
+    story: forms--textarea
   - row: prose
     when: the value may run over several lines (a note, a description, a message, code)
     use: Textarea

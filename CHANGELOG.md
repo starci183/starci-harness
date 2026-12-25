@@ -4,9 +4,10 @@ Earlier history is in git.
 
 ## 1.0.42 - 2026-12-25
 
-- Added: rows in twelve choices of `contexts/ui/pick/`, for what two apps drew and found no row for: a phone bar beside a side column, the head of a pane, a run against a clock, a refusal that ends the task, a verdict, signed out, a lone link, a list whose items have addresses, a sign-in asked for by a press, and others.
+- Added: rows in twelve choices of `contexts/ui/pick/`, for what two apps drew and found no row for: a phone bar beside a side column, the head of a pane, a run against a clock, a question with one try, a refusal that ends the task, a verdict, a long value checked whole, signed out, a lone link, a list whose items have addresses, a sign-in asked for by a press, and others.
 - Changed: six rows say more plainly what they hold (`entry`, `system-page`, `not-mine`, `page`, `card`, `short`). No row changed its name or its meaning.
-  App follow-up: none.
+- Changed: `contexts/code/fe/imports/vendor-owner.yaml` alone says which vendor imports an app may have, `react-aria-components` among them (none), and `contexts/package/stack/fe.yaml` leads there; it said "never" while the owner allows `cn` and `I18nProvider`.
+  App follow-up: starci-next `fe/apps/app` drops its `RouterProvider` of `react-aria-components`; its Grammar root takes the router.
 
 ## 1.0.40 - 2026-12-25
 

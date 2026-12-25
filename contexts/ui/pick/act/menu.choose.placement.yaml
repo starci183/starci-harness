@@ -21,7 +21,7 @@ rows:
   - row: on-off
     when: the command also says whether it holds for this thing now (saved, followed, added)
     use: Button
-    how: "visible, with `aria-pressed`; its words stay the same on and off"
+    how: "visible; with `aria-pressed` its words stay the same on and off, or without it they name the next act (\"Thêm\", \"Bỏ\"), never both"
     not: { DropdownMenu: "the state would be hidden with the command" }
   - row: visible
     when: the command of a row, a card or a page that is pressed most

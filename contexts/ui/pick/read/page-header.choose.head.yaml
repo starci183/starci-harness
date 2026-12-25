@@ -16,6 +16,7 @@ rows:
     story: navigation-data-pane-header--pane-header-states
   - row: outcome
     when: how a run, a match or a task ended, said before anything else on the page
+    how: "when that answer brings the page's level 1 heading itself (a finish screen), the `Page` draws no `header`"
     see: toast-alert.choose.owner:finished
   - row: card
     when: the heading is the name of one object that stands on its own card
@@ -71,7 +72,7 @@ rows:
   - row: run
     when: "a whole page that is one run against a clock (a match, a test), where nothing else may take the room"
     use: Page
-    how: "without `header`, its name a `Heading isVisuallyHidden`; first a `Cluster`: `RelativeTime mode=\"countdown\"` and the count, at its end the way out as an `IconButton`"
+    how: "without `header`, its name a `Heading isVisuallyHidden`; first a `Cluster`: a `RelativeTime` that counts down, the count, at its end one side command at most and last the way out, an `IconButton`"
     not: { TopBar: "the app's places lead out of a run that cannot be paused" }
     story: leaves--relative-time-countdown
   - row: no-band
