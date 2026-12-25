@@ -22,6 +22,11 @@ rows:
     how: "`kind=\"form\"`: labels, controls and messages share their rows; `gap=\"row\"` inside one repeated row; how many: text-field.choose.columns"
     not: { Cluster: "one field's error pushes its neighbour out of line" }
     story: forms-form-grid--control-line
+  - row: versus
+    when: two sides stand against each other with one score between them (two players, two teams)
+    use: Cluster
+    how: "`justify=\"between\" wrap={false}`: a side, the score as `Text role=\"figure\"`, the other side; the names are cut, never the score"
+    not: { Grid: "it gives the score a track as wide as a side" }
   - row: cards
     when: cards of one kind, each recognised and opened by itself
     use: Grid

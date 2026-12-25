@@ -1,6 +1,13 @@
 ask: How does a lesson ask its question?
-look: [picked or typed, one right answer or several, who grades it]
+look: [picked or typed, one right answer or several, who grades it, whether there is a second try]
 rows:
+  - row: one-try
+    when: one pick and no second try, with or without a clock or a rival; the right answer is shown once the question is closed
+    use: GradedChoice
+    how: "`grading=\"server\"`: the pick waits as `pendingId` (`labels.grading` in the app's words); at the close `verdicts` marks the right answer and a wrong pick together. One reason for them all is a `Text` below"
+    not: { ChoiceCard: "it says which answer was taken, never which one was right" }
+    story: content-lesson-page-parts-0-55-1--question-server-graded
+    check: "type: local grading and `verdicts` exclude each other"
   - row: graded
     when: one right answer among a few to pick, each with its reason
     use: GradedChoice

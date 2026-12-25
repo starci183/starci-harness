@@ -1,6 +1,12 @@
 ask: Something happened or is wrong. Who tells the reader?
 look: ["whether the reader just did it, and it was refused", whether it is about a field, whether the thing it concerns was read, whether the act can be undone]
 rows:
+  - row: barred
+    when: "the refusal ends the task: nothing the reader types here can change it (too young, closed, already used)"
+    use: EmptyNotice
+    how: "in the place of the whole form: the reason, and the one way on as its action"
+    not: { Alert: "it stands over a form that can no longer be sent", Input: "its error asks for a correction, and none helps" }
+    story: media-empty-state--page-state
   - row: field
     when: what the reader typed in one field is not accepted
     use: Input
@@ -10,6 +16,15 @@ rows:
   - row: not-read
     when: something could not be loaded (a page, a region, a value) and nothing older is on screen
     see: empty-state.choose.cause
+  - row: verdict
+    when: "it is what the page is opened to learn, good or bad, and it stays true (genuine or revoked, paid or not)"
+    use: Alert
+    how: "first under the page's head: `tone` `affirmative` or `negative`, the answer in `title`; what it rests on stands below as facts"
+    not: { Badge: "a side word, and here it is the whole answer", Toast: "it goes away, the answer stands" }
+    story: overlays--alert
+  - row: asks
+    when: the page waits for the reader's yes or for an answer
+    see: action-group.choose.kind
   - row: wrong
     when: content was read and says a thing is broken, unpaid, blocked or stale, with a cost or a way out; never the answer to a save or a send
     use: Alert

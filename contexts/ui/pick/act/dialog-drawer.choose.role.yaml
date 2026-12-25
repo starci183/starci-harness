@@ -7,6 +7,19 @@ rows:
     how: "`tone=\"negative\"`; the focus starts on `cancelLabel`; `confirmLabel` names the act"
     not: { Dialog: "a press outside closes it, and nothing puts the way out first", Popover: "a stray press would be the answer" }
     story: overlays--alert-dialog
+  - row: far-reaching
+    when: the act can be undone, but many people or things feel it at once (a price for everyone, a message to all customers)
+    use: AlertDialog
+    how: "`tone=\"cautionary\"`; `description` says who or how many it reaches; `confirmLabel` names the act"
+    not: { Toast: "it tells of it when everybody has already felt it" }
+    story: overlays--alert-dialog
+  - row: sign-in
+    when: a press on a page open to all needs an account first, and the reader is to come back to that page
+    use: Dialog
+    how: "the sign-in form alone: `SocialSignIn`, then the fields; the press goes on once it is done. A page that is itself the way in: entry-frame.choose.role:entry"
+    not: { EntryFrame: "it takes the page away that the reader was about to use" }
+    see: entry-frame.choose.role:entry
+    story: overlays--dialog
   - row: none
     when: the press does its whole job at once, with nothing more to read or fill in, and can be undone or loses nothing stored (save, turn on)
     use: none
@@ -32,6 +45,12 @@ rows:
     not: { Drawer: "a large form in a sheet scrolls inside a scroll", Dialog: "one stray press and a long form is lost" }
     see: wizard.choose.role
     story: page-examples-core--form-to-fill
+  - row: own-address
+    when: a thing's details are read at length, sent to somebody or opened again another day
+    use: Page
+    how: "a route of its own; a look that is closed again at once is row `long`"
+    not: { Drawer: "it has no address to send, and going back loses it" }
+    story: page-examples-core--detail
   - row: long
     when: a side task done with the page still in view (a row's details, filters), or too long for a dialog without scrolling
     use: Drawer
@@ -39,7 +58,7 @@ rows:
     not: { Dialog: "it covers what the task refers to", Popover: "too small for a form, and gone at a press outside" }
     story: overlays--drawer
   - row: short
-    when: one short task that needs nothing from the page behind it (rename, invite, one setting)
+    when: one short task that needs nothing from the page behind it (rename, invite, share, one setting)
     use: Dialog
     how: "all its fields seen without scrolling; `footer` holds the way out and one `primary` that names what it does. What must be true together (a message, and whether it is sent) is one editor, one save"
     not: { Drawer: "a whole side for one field", AlertDialog: "it takes a yes or a no, not fields" }

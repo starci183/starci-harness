@@ -56,6 +56,12 @@ rows:
     how: "`wholeAction`, no control inside"
     not: { Button: "it names a command, this shows the thing" }
     story: surfaces-whole-card-action-with-menu--body-card-agent
+  - row: facts
+    when: one object among others on the page, shown by its name, its facts and its figures, with nothing to press
+    use: SurfaceCard
+    how: "`label` is its name, the facts a `DescriptionList` in the body; no `actions`"
+    not: { Section: "the page's own facts stand there, on the ground" }
+    see: section.choose.body:object
   - row: object
     when: one object with free content and its own commands (a message, an approval, a receipt)
     use: SurfaceCard
