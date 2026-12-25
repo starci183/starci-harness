@@ -110,6 +110,21 @@ void test("a run a loaded host read too seldom leaves a first figure with the sm
     assert.deepEqual(runsOf("sparse typecheck").map((row) => [row.mode, row.figure_source, row.reserved_mb]), [["smoke", "cap", 8192], ["real", "partial", 450], ["real", "partial", 450], ["real", "history", 372]])
 })
 
+void test("a run that ended before anything read it leaves a first figure, never its kind's cap for good", async () => {
+    const root = repository("unread")
+    const unread = { peak: undefined, samples: 0 }
+    const run = async (label: string, given: Parameters<typeof steadyMachine>[0], ...seen: Parameters<typeof readAs>): Promise<void> => {
+        const door = doorOn(steadyMachine({ smoke: { ...smoke, maxSeconds: 600 }, shortRun: { mb: 1024, maxMs: 1 }, ...given }), undefined, readAs(...seen))
+        await seen.reduce<Promise<unknown>>((before) => before.then(() => runOn(door, { kind: "appBuild", label, cwd: root, argv: [process.execPath, "-e", ""] })), Promise.resolve())
+    }
+    await run("unread step", { sampleSeconds: 60 }, unread, unread, { peak: 78, samples: 3 })
+    assert.deepEqual(runsOf("unread step").map((row) => [row.figure_source, row.reserved_mb]), [["cap", 12_288], ["partial", 1024], ["partial", 1024]])
+    assert.deepEqual(historyOf(root, "appBuild", "unread step"), { peaks: [78], mb: 94, partial: null }, "the first good reading replaces it")
+    // A run the host answered nothing about for a whole interval is no short run: what it took is unknown, so its cap stands.
+    await run("unread for long", { sampleSeconds: 0.001 }, unread)
+    assert.equal(historyOf(root, "appBuild", "unread for long"), undefined)
+})
+
 void test("a smoke stopped at its limit runs again for real at its peak with the margin, and that run replaces the figure", async () => {
     const root = repository("stopped")
     const label = "stopped typecheck"
