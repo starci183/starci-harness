@@ -38,6 +38,27 @@ const GONE_CONNECTION: ReadonlySet<string> = new Set([
     "Client was closed and is not queryable",
 ])
 
+/**
+ * The codes of a call that failed for a moment, read also in the causes of an error: `fetch` throws a bare `TypeError` and keeps them there. A connection that was refused, broke or took too
+ * long, and a resolver that does not answer now. Not a name that does not exist, a host without a route, a certificate or an address that is wrong: below another error these are defects of
+ * the setup until somebody shows otherwise.
+ */
+const MOMENTARY_CODES: ReadonlySet<string> = new Set([
+    "ECONNREFUSED",
+    "ECONNRESET",
+    "ECONNABORTED",
+    "EPIPE",
+    "ETIMEDOUT",
+    "EAI_AGAIN",
+    "UND_ERR_CONNECT_TIMEOUT",
+    "UND_ERR_HEADERS_TIMEOUT",
+    "UND_ERR_BODY_TIMEOUT",
+    "UND_ERR_SOCKET",
+])
+
+/** How many errors of a chain of causes are read at most. */
+const MAX_CAUSES = 32
+
 /** A domain code that names a missing or invalid configuration or connection of the app. */
 const CONFIG_CODE = /_(?:CONFIG|CONNECTION)_/u
 
@@ -63,11 +84,32 @@ const driverErrorOf = (cause: object): object => {
     return typeof wrapped === "object" && wrapped !== null ? wrapped : cause
 }
 
+/** What an error names as its reasons: its cause, and each try of an `AggregateError`. */
+const reasonsOf = (error: object): readonly unknown[] => {
+    const tries: unknown = Reflect.get(error, "errors")
+    const tried: readonly unknown[] = Array.isArray(tries) ? tries : []
+    return [Reflect.get(error, "cause"), ...tried.slice(0, MAX_CAUSES)]
+}
+
+/** True when the error, or a reason below it, is a call that failed for a moment. What an error of the app or one with a class of its own has below it is its owner's to judge, and is not read. */
+const isMomentary = (cause: object, domainError: DomainErrorBase): boolean => {
+    // a set keeps its order and takes what is added while it is read, and an error that leads back to itself only once
+    const read = new Set<object>([cause])
+    for (const error of read) {
+        if (MOMENTARY_CODES.has(stringField(error, "code") ?? "") || stringField(error, "name") === "TimeoutError") return true
+        for (const reason of reasonsOf(error)) {
+            if (read.size >= MAX_CAUSES) break
+            if (typeof reason === "object" && reason !== null && !(reason instanceof domainError) && !isFailureClass(Reflect.get(reason, "failureClass"))) read.add(reason)
+        }
+    }
+    return false
+}
+
 /**
  * The class of a failure, the one rule every consumer of a back end applies (a job runner, a pgmq consumer, an event runner): a
  * `failureClass` the error carries wins; an error of the app's domain family (an instance of `domainError`) is `config` when its code names a
  * configuration or connection and `input` otherwise; a dropped connection, a timeout, a database that is away or a lock conflict is
- * `transient`, also inside the query error that wraps it;
+ * `transient`, also inside the query error that wraps it, and a call that failed for a moment also as the cause of another error;
  * anything else is `code`, a defect only a fix resolves.
  */
 export const classifyFailure = (cause: unknown, domainError: DomainErrorBase): FailureClass => {
@@ -75,5 +117,5 @@ export const classifyFailure = (cause: unknown, domainError: DomainErrorBase): F
     const own: unknown = Reflect.get(cause, "failureClass")
     if (isFailureClass(own)) return own
     if (cause instanceof domainError) return CONFIG_CODE.test(stringField(cause, "code") ?? "") ? "config" : "input"
-    return isPassing(cause) || isPassing(driverErrorOf(cause)) ? "transient" : "code"
+    return isPassing(cause) || isPassing(driverErrorOf(cause)) || isMomentary(cause, domainError) ? "transient" : "code"
 }
