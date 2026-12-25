@@ -4,6 +4,7 @@ rows:
   - { when: "an app on a server, its state", then: "the status of the unit and the records of its deploys (`release/deploy/records`)" }
   - { when: "an app on a server, its logs and measurements", then: "Grafana, where the stack declares `monitoring` (`machine/monitoring/opt-in`), and GlitchTip for errors when it is on. The owner holds the login: ask for
       the lines of one service at one time" }
+  - { when: "a copy a customer runs on a server of their own", then: "its version is asked, never taken from the repository; its logs are in the monitor only if the copy sends them there, else the customer or the owner sends the lines of that time; its data nobody of us opens. A mend reaches it when that copy is upgraded, not when the release is out: the report says so" }
   - { when: data, then: "through the app first: its screen or operation, with an account you may use. The database of the dev stack may be read directly; that of a server only the role owner opens
       (`machine/vps/who-may-run`)" }
   - { when: "one request, through several services", then: "by its correlation id, where the app has one (`code/be/logging/correlation`)" }

@@ -6,6 +6,7 @@ rows:
   - { when: "`SignedWebhook`", then: a delivery whose signature is verified first }
   - { when: "`CatalogRead`", then: a catalog declared public }
   - { when: "`PodBearer`", then: "a server of the same install, proven by its bearer" }
+  - { when: "`PrivateLink`", then: "a page or a file opened by the secret of its link, or one its owner published (`code/be/api-auth/private-link`)" }
   - { when: "`PublicAsset`", then: static files for anonymous visitors }
   - { when: "none of these fits (a contact form of a stranger)", then: "the door is not opened under another reason: ask for a new one, `update/harness/change-rule`" }
 why: A new reason opens a new kind of door in every app, so it is a change of the canon and not of one app.

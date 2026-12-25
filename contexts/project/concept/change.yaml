@@ -1,7 +1,8 @@
 ask: "Which concepts does a change edit, and how?"
 answer: >-
   Every one that is no longer true or whole once the change stands, in the change that makes it so. It then says what holds now; nothing is appended
-  beside the old sentence. The plan names each page with the sentence that changes.
+  beside the old sentence. The plan names each page with the sentence that changes. Search all concepts for the old rule in its own words and in those of what it
+  stood against, and read the first lines of each: they say what the app is and is not, and a change of what is sold, or for whom, reaches them first.
 rows:
   - { when: "it names a price, a limit, a step, a term or a word that is now another", then: "that sentence is rewritten" }
   - { when: "a setting or a record it describes can now be edited or seen in another place too", then: "it names both places, by the page a reader knows, also when it named none before" }
