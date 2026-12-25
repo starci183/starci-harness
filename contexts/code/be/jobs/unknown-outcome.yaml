@@ -1,5 +1,5 @@
 ask: What happens to an effect whose outcome nobody knows?
-answer: "An intent without a result is settled as the effect declares. An act that threw has one too. Only a `person` act takes its intent back, when its failure proves that nothing was made: `notMade: true` on the error or one of
+answer: "An intent without a result is settled as the effect declares. An act that threw has one too. A `person` and a `repeatable` act take theirs back when the failure proves that nothing was made: `notMade: true` on the error or one of
   its causes, a connection that was never opened, or an answer that refuses (HTTP 4xx but 408, 409 and 425, or the refusal of a mail server)."
 rows:
   - { when: acting again does no harm, then: "`repeatable`: act again under the same key" }

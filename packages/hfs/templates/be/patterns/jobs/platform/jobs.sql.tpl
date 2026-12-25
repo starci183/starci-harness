@@ -177,7 +177,7 @@ $$;
 
 -- The rows to hand over, locked for the caller's transaction; a row another relay holds is skipped. Workspaces take turns: the first waiting row of each goes before the second of any, so
 -- one with ten thousand rows does not keep the others waiting; the jobs of nobody take turns as one more workspace. A look reads a few rows of each workspace and never the whole backlog.
--- Of one queue a workspace has at most about p_room jobs at the broker, and those that wait for their next try beside them, up to ten times as many; the rest waits here. The broker has one line for each queue: a job
+-- Of one queue a workspace has at most about p_room jobs at the broker, and those that wait for their next try or for their alert beside them, up to ten times as many; the rest waits here. The broker has one line for each queue: a job
 -- over the limit of its workspace is refused and comes back a moment later, and thousands of them ask faster than the workers can answer, so the line in front of everybody else would grow.
 -- Relays that look at the same instant may each fill the room once.
 -- Of a serial key one relay at a time hands out, and it looks again under the lock whether the key is free: a row that was written earlier may become visible later, and must not go out
@@ -190,7 +190,7 @@ as $$
 declare
     c_nobody constant uuid := '00000000-0000-0000-0000-000000000000';
     c_relays constant integer := 4; -- how many relays side by side find rows of their own when one workspace has all of them
-    c_retrying constant integer := 10; -- how many times the room a workspace fills at most when its jobs fail and wait for their next try
+    c_retrying constant integer := 10; -- how many times the room a workspace fills at most when its jobs fail and wait for their next try, or for somebody to be told
     v_owner uuid;
     v_queue varchar;
     v_room integer;
@@ -209,7 +209,7 @@ begin
         elsif @@schema@@.job_workspace_inert(v_owner) then
             v_room := 0;
         else
-            select least(p_room - count(*) filter (where not exists (select 1 from @@schema@@.jobs as j where j.job_key = q.id::text and j.status = 'failed')), p_room * c_retrying - count(*))
+            select least(p_room - count(*) filter (where not exists (select 1 from @@schema@@.jobs as j where j.job_key = q.id::text and j.status in ('failed', 'failed_awaiting_fix'))), p_room * c_retrying - count(*))
               into v_room from @@schema@@.queue as q
              where q.workspace_id = v_owner and q.queue = v_queue and q.sent_at is not null and q.ended_at is null;
         end if;
