@@ -10,7 +10,7 @@ rows:
   - when: the job runs longer than its lease
     then: "the runner renews the lease under its token three times in each lease, until the job ends or the claim is another's: a job may take as long as it needs, and `JOBS_LEASE` says only how soon a dead worker is noticed"
   - when: "the claim is another's, or the process closes and the job has not ended after a few seconds"
-    then: "the runner lets go: `signal` of `process(job, signal)` fires and the lease runs out. A handler that ends later changes nothing of the job; give the signal to what takes long, such as a `fetch`"
+    then: "the runner lets go: `signal` of `process(job, signal)` fires, the lease runs out, and the job runs again, however the handler ends after that; give the signal to what takes long, such as a `fetch`"
   - when: the job is parked but nobody was told, because the worker died in between
     then: "`unalerted`: the alert is raised again, and the job is not run"
   - when: the claim itself cannot be written

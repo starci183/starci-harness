@@ -55,7 +55,7 @@ export interface JobStart {
 
 /** A start of a job that ended. */
 export interface JobRun extends JobStart {
-    /** Done; failed and tried again; failed and set aside; or taken over by another worker, which alone can say how the job ends. */
+    /** Done; failed and tried again; failed and set aside; or lost, since another worker has the job or this process stops: only the next one to run it can say how it ends. */
     readonly outcome: "done" | "retried" | "parked" | "lost"
     /** How long it ran; 0 for a job that was set aside without a start. */
     readonly seconds: number

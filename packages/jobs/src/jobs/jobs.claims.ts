@@ -19,6 +19,9 @@ import type { FencedWork, JobClaims, ScopedWork } from "./jobs.port.ts"
 /** The most times the sweep hands one job back by itself; a person and a new build are not bound by it. */
 export const RESUME_SWEEP_MAX = 3
 
+/** From this claim of a job on a stop gives no start back: a job that itself makes its process stop is set aside in the end. */
+export const LET_GO_TOKENS_MAX = 20
+
 /** The rest before the sweep first hands a job back, in seconds; it doubles with every resume. */
 export const RESUME_PAUSE_SECONDS = 300
 
@@ -187,6 +190,10 @@ export class JobClaimService implements JobClaims {
 
     async fail(write: FailWrite): Promise<void> {
         await this.#guarded(this.#store.manager, "job_fail", write, [write.reason, this.#now()])
+    }
+
+    async letGo(write: GuardedWrite): Promise<void> {
+        await this.#call("job_let_go", [write.jobId, write.expectedFencingToken, this.#now(), LET_GO_TOKENS_MAX])
     }
 
     async park(write: ParkWrite): Promise<ParkResult> {

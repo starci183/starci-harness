@@ -37,7 +37,11 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
 
     add(handler: QueueHandler): void {
         const { queue } = handler
-        this.#handlers.set(queue, { queue, handle: (delivery) => this.#host.correlation.run(delivery.correlationId, () => this.#settle(handler, delivery)) })
+        this.#handlers.set(queue, {
+            queue,
+            handle: (delivery) => this.#host.correlation.run(delivery.correlationId, () => this.#settle(handler, delivery)),
+            letGo: async () => { await handler.letGo?.() },
+        })
     }
 
     addScheduler(scheduler: QueueSchedulerDefinition): void {
@@ -81,7 +85,11 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
     /** The running jobs settle in this phase, for the next one takes the database away. */
     async beforeApplicationShutdown(): Promise<void> {
         this.#started = false
-        await this.#transport.drain()
+        try {
+            await this.#transport.drain()
+        } finally {
+            await Promise.all([...this.#handlers.values()].map(async (handler) => { await handler.letGo?.() }))
+        }
     }
 
     async #settle(handler: QueueHandler, delivery: QueueDelivery): Promise<QueueHandling> {

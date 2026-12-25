@@ -50,7 +50,6 @@ export class BullmqTransport implements QueueTransport, OnModuleInit {
     readonly #workers: BullmqWorker[] = []
     #prefix: Promise<string> | undefined
     #writer: RedisClient | undefined
-    #closed = false
 
     constructor(options: BullmqTransportOptions, manager: JobsQueryRunner, factory: QueueFactory, host: JobsHost) {
         this.#options = options
@@ -174,21 +173,11 @@ export class BullmqTransport implements QueueTransport, OnModuleInit {
 
     async drain(): Promise<void> {
         if (this.#workers.length === 0) return
-        await this.#atMost(DRAIN_MS, Promise.all(this.#workers.map((worker) => this.#paused(worker))))
-    }
-
-    /** BullMQ connects a client of a paused worker again once its last job has ended, also one that was closed meanwhile: that one is cut again. */
-    async #paused(worker: BullmqWorker): Promise<void> {
-        try {
-            await worker.pause()
-        } finally {
-            if (this.#closed) worker.disconnect().catch(() => undefined)
-        }
+        await this.#atMost(DRAIN_MS, Promise.all(this.#workers.map((worker) => worker.pause())))
     }
 
     /** A client whose Redis is away never finishes closing, and would try to reach it for as long as the process lives: once the time is over its connection is ended. */
     async close(): Promise<void> {
-        this.#closed = true
         this.#writer?.disconnect()
         const queues = [...this.#queues.values()]
         const closed = await this.#atMost(DRAIN_MS, Promise.all([...this.#workers.map((worker) => worker.close(true)), ...queues.map((queue) => queue.close())]))

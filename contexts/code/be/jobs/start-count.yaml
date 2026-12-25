@@ -4,6 +4,9 @@ answer: "The database alone. The claim counts a start on the job's row before th
 rows:
   - when: the worker stops in the middle of the job
     then: "its lease ends and the delivery comes again, without a limit of the broker: the package gives every worker `maxStalledCount: Number.MAX_SAFE_INTEGER`. The start after the last one of the ladder parks the job without running it"
+  - when: a process stops and lets go of a job that still runs
+    then: "the start is given back in one write under the token, while the database is still there: a deploy is no fault of the job. A write that fails leaves it counted, a kill gives nothing back, and from the
+      twentieth claim of a job a stop gives none back either, so a job that makes its own process stop is parked in the end"
   - when: the claim, the question who holds the job, or the park cannot be written, whatever the reason
     then: "the delivery is put back for some seconds and uses up no try; each wait is the error line `jobs.delivery.waits`. A job the database cannot record has not
       ended, and nobody is told that it has"

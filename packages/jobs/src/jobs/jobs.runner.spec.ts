@@ -195,7 +195,7 @@ test("the claim is renewed every third of its time, after a failed renewal too, 
     await running
 })
 
-test("only the first start of a job that was never resumed is measured, from the time it was due", async () => {
+test("only the first start of a job is measured, from the time it was due", async () => {
     const measured = async (row: object, dueAt: number | null): Promise<unknown> => {
         const { runner, picked } = world({ job_claim: () => [row] })
         runner.add(new SpecProcessor())
@@ -203,11 +203,10 @@ test("only the first start of a job that was never resumed is measured, from the
         return picked
     }
     const now = new RecordingHost().at.getTime()
-    assert.deepEqual(await measured(claimRow(), now - 2500), [["mail", 2.5]])
-    assert.deepEqual(await measured(claimRow(), now + 2500), [["mail", 0]])
-    assert.deepEqual(await measured(claimRow({ starts: 2 }), now), [])
-    assert.deepEqual(await measured(claimRow({ resume_count: 1 }), now), [])
-    assert.deepEqual(await measured(claimRow(), null), [])
+    assert.deepEqual(await measured(claimRow({ fencing_token: "1" }), now - 2500), [["mail", 2.5]])
+    assert.deepEqual(await measured(claimRow({ fencing_token: "1" }), now + 2500), [["mail", 0]])
+    assert.deepEqual(await measured(claimRow({ starts: 1, fencing_token: "2" }), now), [], "a start before it was given back")
+    assert.deepEqual(await measured(claimRow({ fencing_token: "1" }), null), [])
 })
 
 /** A runner whose app reads what runs very long. */
@@ -320,14 +319,16 @@ test("a job that runs on and on is told of after twenty leases, and is a line in
 })
 
 test("a process that closed renews the claim of a job no longer, though its work never ended", async () => {
-    const { runner, host, database, beat, signal } = await endless()
+    const { handlers, host, database, beat, signal } = await endless()
     await beat(1)
     assert.equal(signal()?.aborted, false)
-    runner.onApplicationShutdown()
+    await handlers[0]?.letGo?.()
     assert.ok(isFencedOut(signal()?.reason))
-    assert.equal(host.waits.at(-1)?.cancelled, true)
-    await beat(1)
-    assert.deepEqual([host.waits.length, database.argsOf("job_heartbeat").length], [2, 2], "one that was on its way is the last")
+    const renewals = host.waits.filter(({ delayMs }) => delayMs === 20_000)
+    assert.deepEqual(renewals.map(({ cancelled }) => cancelled).at(-1), true)
+    renewals.at(-1)?.callback()
+    await settle()
+    assert.deepEqual([host.waits.filter(({ delayMs }) => delayMs === 20_000).length, database.argsOf("job_heartbeat").length], [2, 2], "one that was on its way is the last")
 })
 
 test("a handler whose claim went to another worker is told so by its signal, once, and what it ends with is not judged", async () => {
@@ -338,11 +339,66 @@ test("a handler whose claim went to another worker is told so by its signal, onc
     assert.deepEqual([calls().filter((name) => name === "job_park" || name === "job_fail"), alerts], [[], []])
 })
 
+test("what a handler ends with after its process let go is not the end of its job: it may have stopped halfway", async () => {
+    const ends: Readonly<Record<string, () => Promise<void>>> = { returns: () => Promise.resolve(), throws: () => Promise.reject(new Error("Request was aborted.")) }
+    for (const [name, end] of Object.entries(ends)) {
+        const { runner, handlers, alerts, calls, host } = world()
+        runner.add(new SpecProcessor(async (_job, signal) => {
+            await new Promise((resolve) => { signal.addEventListener("abort", resolve) })
+            await end()
+        }))
+        const running = runner.run(DELIVERY)
+        await settle()
+        await handlers[0]?.letGo?.()
+        assert.deepEqual(await running, { afterMs: 5000, reason: "held" }, name)
+        assert.deepEqual([calls(), alerts], [["job_claim", "job_let_go"], []], `${name}: the start is given back, once`)
+        assert.equal(host.waits.at(-1)?.cancelled, true)
+    }
+})
+
+test("a claim that is answered after the process let go starts nothing and is not renewed", async () => {
+    const { runner, handlers, calls, host } = world()
+    let began = false
+    runner.add(new SpecProcessor(() => { began = true; return Promise.resolve() }))
+    const running = runner.run(DELIVERY)
+    await handlers[0]?.letGo?.()
+    assert.deepEqual(await running, { afterMs: 5000, reason: "held" })
+    assert.deepEqual([began, calls()], [false, ["job_claim", "job_let_go"]], "it counted a start as well")
+    assert.ok(host.waits.every(({ cancelled }) => cancelled))
+})
+
+test("a process that has begun to stop sets nothing aside: what failed may have been cut off by the stop", async () => {
+    const { runner, alerts, calls } = world()
+    const failures = [new Error("Request was aborted."), PASSING]
+    runner.add(new SpecProcessor(() => Promise.reject(failures.shift() ?? new Error("a third start"))))
+    runner.onModuleDestroy()
+    assert.deepEqual(await runner.run(DELIVERY), { afterMs: 5000, reason: "held" })
+    assert.deepEqual([calls(), alerts], [["job_claim", "job_let_go"], []])
+    assert.equal((await runner.run(DELIVERY))?.reason, "ladder", "one that passes keeps its ladder")
+})
+
 test("the signal of a job that ended in time never fires", async () => {
-    const { signal, runner, stop } = await endless()
+    const { signal, handlers, calls, stop } = await endless()
     await stop()
-    runner.onApplicationShutdown()
+    await handlers[0]?.letGo?.()
     assert.equal(signal()?.aborted, false)
+    assert.ok(!calls().includes("job_let_go"))
+})
+
+test("a start that cannot be given back stays counted, and a stop waits no longer than two seconds for it", async () => {
+    const away = await endless({ job_let_go: () => { throw new Error("away") } })
+    await away.handlers[0]?.letGo?.()
+    assert.deepEqual(away.events(), [JOBS_LOG_EVENTS.LetGoNotRecorded])
+    assert.equal(away.signal()?.aborted, true)
+    const silent = await endless()
+    silent.database.silent = true
+    const stopped = silent.handlers[0]?.letGo?.()
+    await settle()
+    assert.equal(silent.signal()?.aborted, true, "the handler is told at once")
+    const { delayMs, callback } = silent.host.waits.at(-1) ?? {}
+    assert.equal(delayMs, 2000)
+    callback?.()
+    await stopped
 })
 
 test("a long run that could not be told of is told of later, and its claim is renewed meanwhile", async () => {

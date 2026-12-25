@@ -34,6 +34,7 @@ export const JOBS_FUNCTIONS: readonly string[] = [
     "job_advance(uuid, bigint, varchar, timestamptz)",
     "job_complete(uuid, bigint, timestamptz)",
     "job_fail(uuid, bigint, text, timestamptz)",
+    "job_let_go(uuid, bigint, timestamptz, integer)",
     "job_fence(uuid, bigint)",
     "job_progress(uuid, bigint, jsonb, timestamptz)",
     "job_park(uuid, bigint, varchar, text, varchar, timestamptz, integer)",

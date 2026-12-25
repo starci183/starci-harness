@@ -1,6 +1,6 @@
 /** The events the jobs half logs. */
 export const JOBS_LOG_EVENTS = {
-    /** A write of a worker that lost its claim was refused: a newer worker owns the job, and this one stopped. */
+    /** A worker is through with a job that is no longer its own: a newer worker owns it, or the process stops and has let go of it. */
     FencedOut: "jobs.fenced-out",
     /** A delivery names a job this database has no row of, and was dropped: the row was lost with the last commits of the database, or two apps share a Redis, a prefix and the names of their database. */
     DeliveryUnknown: "jobs.delivery.unknown",
@@ -10,6 +10,8 @@ export const JOBS_LOG_EVENTS = {
     DeliveryWaits: "jobs.delivery.waits",
     /** A failure could not be written on its row; the claim runs out and the job is claimed again. */
     FailureNotRecorded: "jobs.delivery.failure-not-recorded",
+    /** The start of a job this process let go of could not be given back: it stays counted. */
+    LetGoNotRecorded: "jobs.let-go.not-recorded",
     /** A job was set aside: for the sweep, a person or a new build. */
     Parked: "jobs.parked",
     /** The sweep has tried a job again, it was set aside once more, and the machine tries it no more: a person or a new build has to. */

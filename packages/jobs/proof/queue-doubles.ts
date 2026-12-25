@@ -61,6 +61,8 @@ export class RecordingHost implements JobsHost {
 export class RecordingDatabase {
     readonly calls: { readonly name: string; readonly args: readonly unknown[] }[] = []
     readonly transactions: ("committed" | "rolled back")[] = []
+    /** It takes what it is asked and never answers. */
+    silent = false
     readonly #answers: Readonly<Record<string, () => unknown[]>>
     readonly manager: EntityManager
 
@@ -70,7 +72,7 @@ export class RecordingDatabase {
             query: (sql: string, args: readonly unknown[]): Promise<unknown[]> => {
                 const name = /"\."(\w+)"/u.exec(sql)?.[1] ?? sql
                 this.calls.push({ name, args })
-                return Promise.resolve().then(() => this.#answers[name]?.() ?? [])
+                return this.silent ? new Promise(() => undefined) : Promise.resolve().then(() => this.#answers[name]?.() ?? [])
             },
             transaction: async <T>(work: (tx: unknown) => Promise<T>): Promise<T> => {
                 try {

@@ -61,4 +61,6 @@ export interface QueueHandler {
     readonly queue: string
     /** Handles one delivery. */
     handle(delivery: QueueDelivery): Promise<QueueHandling>
+    /** Lets go of what it still works on: the process stops, and the running jobs had their time to settle. The stop waits for it. */
+    letGo?(): Promise<void>
 }

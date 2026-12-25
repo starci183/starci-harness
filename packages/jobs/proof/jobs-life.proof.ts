@@ -9,6 +9,7 @@ import { DataSource } from "typeorm"
 import { actOf, completedIn, JOBS_ERROR_CODES, JOBS_LOG_EVENTS, JobsError } from "../src/index.ts"
 import type { ClaimedJob, ClaimParams } from "../src/index.ts"
 import { FOLLOW_AFTER_MS, FOLLOW_EVERY_MS } from "../src/queue/queue.policy.ts"
+import { JOB_LADDERS } from "../src/jobs/jobs.ladders.ts"
 import { definitionOf } from "./jobs-declarations.ts"
 import { JobsApp, jobRows } from "./jobs-app.ts"
 import type { JobsAppInput } from "./jobs-app.ts"
@@ -38,14 +39,14 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
     }
 
     /** Starts a worker in a process of its own and kills it once it has acted. */
-    const killWhileActing = async (settle: "repeatable" | "person"): Promise<void> => {
+    const killWhileActing = async (settle: "repeatable" | "person", acts = 1): Promise<void> => {
         const { options } = store.manager.connection
         assert.ok(options.type === "postgres")
         const url = `postgres://${String(options.username)}:${String(options.password)}@127.0.0.1:${String(options.port)}/${String(options.database)}`
         const settings = JSON.stringify({ url, schema: store.schema, host: world.redis.host, port: world.redis.port, prefix, settle })
         const child = spawn(process.execPath, [join(import.meta.dirname, "jobs-worker.process.ts"), settings], { stdio: ["ignore", "ignore", "inherit"] })
         children.push(child)
-        await until("the worker has acted", async () => (await actsOf()).length === 1, 60_000)
+        await until("the worker has acted", async () => (await actsOf()).length === acts, 120_000)
         const gone = new Promise((resolve) => child.once("exit", resolve))
         child.kill("SIGKILL")
         await gone
@@ -108,6 +109,18 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
         await until("the job is done", async () => (await openRows(store)) === 0, 90_000)
         assert.deepEqual(attempts, [2], "the start of the dead worker is counted")
         assert.deepEqual((await actsOf()).map(({ worker }) => worker), ["killed", "second"])
+    })
+
+    void it("a job whose every worker is killed is set aside once its starts are used up: a kill gives nothing back", async () => {
+        const writer = await app({ queues: { skip: ["mail"] } }).start()
+        await writer.write("mail", {})
+        const { starts } = JOB_LADDERS.background
+        // about a minute each: BullMQ hands the job of a dead worker out again once its lock ran out
+        for (let start = 1; start <= starts; start += 1) await killWhileActing("repeatable", start)
+        const last = await app().runs(definitionOf("mail"), () => Promise.reject(new Error("it must not start"))).start()
+        await until("the job is set aside", async () => (await jobRows(store, "mail"))[0]?.status === "failed_awaiting_fix", 120_000)
+        assert.deepEqual([(await actsOf()).length, last.parked.length], [starts, 1])
+        assert.match(last.parked[0]?.reason ?? "", /every start ended with its worker/u)
     })
 
     void it("a worker that dies after an act nobody can check: the job is set aside, and acts again only at a person's word", async () => {
