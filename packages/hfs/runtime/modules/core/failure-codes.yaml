@@ -4720,6 +4720,17 @@ HFS_STARCIWORK_FORBIDDEN:
   nextStep_vi: "Tự sửa mã của ứng dụng: chuyển concepts/, brand/, master-plan.yaml sang .starcistacks/ giữ nguyên tên, prompts/ sang .starcistacks/writing/; bỏ workspace.yaml (hfs.json đã có tên dự án và các phía) và .gitignore; sửa mọi chỗ còn trỏ tới thư mục cũ rồi xoá thư mục. Danh sách từng tệp: contexts/project/work/old-folder.yaml."
   kind: check-finding
 
+HFS_STEP_FAILED:
+  title: "A step of the check threw, so its family has no verdict"
+  title_vi: "Một bước của check bị lỗi giữa chừng nên họ kiểm đó không có kết luận"
+  meaning_vi: "Một bước của starci app check (types, lint, hfs, checks, test...) ném lỗi thay vì trả findings: tiến trình con bị dừng, công cụ thiếu, hoặc tệp không đọc được. Bước đó không kết luận gì về mã của app, nên lần chạy đỏ; findings của mọi họ khác vẫn được in và lưu như thường. Thông báo nêu tên bước và nguyên văn lỗi."
+  causes_vi:
+    - "Tiến trình con bị dừng hoặc hết bộ nhớ trước khi trả kết quả."
+    - "Một tệp khai báo mà bước đó đọc không phải JSON hoặc YAML hợp lệ."
+    - "Bước đó có lỗi trong chính @starci/hfs."
+  nextStep_vi: "Đọc lỗi trong thông báo, sửa đúng nguyên nhân nó nêu rồi chạy lại starci app check; phần đã kiểm xong được lấy lại từ cache."
+  kind: check-finding
+
 HFS_TEXT_CORRUPT:
   title: "A Vietnamese message catalog lost its diacritics"
   title_vi: "Danh mục thông điệp tiếng Việt bị mất dấu"

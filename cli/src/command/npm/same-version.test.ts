@@ -171,7 +171,7 @@ const app = async (base: string, manifest: Record<string, unknown>, port: number
     mkdirSync(root, { recursive: true })
     writeFileSync(join(root, "package.json"), `${JSON.stringify({ name: "app", version: "1.0.0", private: true, ...manifest }, null, 2)}\n`)
     assert.equal(captureGitSync(["init", "-q", "-b", "main", root], base).exitCode, 0)
-    const lock = await captureNpm(["install", "--package-lock-only", "--no-audit", "--no-fund", ...installFlags(port, ["starci-harness"])], root)
+    const lock = await captureNpm(["install", "--package-lock-only", "--no-audit", "--no-fund", ...installFlags(port, ["starci-harness"])], root, { timeoutMs: 120_000 })
     assert.equal(lock.exitCode, 0, lock.stderr)
     assert.equal(captureGitSync(["-C", root, "add", "package.json", "package-lock.json"], base).exitCode, 0)
     return root

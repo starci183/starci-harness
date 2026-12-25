@@ -68,7 +68,7 @@ export class AuthFlows {
         })
     }
 
-    /** Sends the browser to the provider's consent screen (the response is the redirect); the optional `next` query value is kept in the state cookie. */
+    /** Sends the browser to the provider's consent screen (the response is the redirect); the optional `returnTo` query value is kept in the state cookie. */
     begin(id: string, exchange: HttpExchange): Promise<void> {
         const provider = this.#providers.get(id)
         if (provider === undefined) return Promise.reject(unavailableOf(id))

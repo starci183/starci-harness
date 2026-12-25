@@ -1,3 +1,4 @@
+// proves: HFS_STEP_FAILED
 import { test } from 'node:test';
 import { nativeOrchestrate } from './fixtures/orchestrate.mts';
 import assert from 'node:assert/strict';
@@ -170,15 +171,35 @@ test('app check --out writes the merged Sonar import of every finding the run pr
   assert.ok(document.issues.some(issue => issue.ruleId === 'starci-grammar/app-shell-frame' && issue.primaryLocation.filePath === 'fe/src/family.tsx'));
 });
 
-test('a refusal or a tool failure prints its code and message alone; only a usage error is followed by the usage', async context => {
+test('a step that threw is one error finding of its family beside what the other steps found, and stderr names it', async context => {
+  const app = fixture(context);
+  const run = async (checkApp: (args: { repoRoot: string }) => unknown, runLinter: LinterRunner) => {
+    let stdout = '', stderr = '';
+    const exit = await main(['check', '--gate', 'lint', '--gate', 'hfs', '--json'], { orchestrate: nativeOrchestrate, cwd: app.root, checkApp, runLinter, stdout: (text) => { stdout += text; }, stderr: (text) => { stderr += text; } });
+    const report = JSON.parse(stdout) as Report & { findings: { code: string; family?: string; step?: string; message?: string }[] };
+    return { exit, stderr, report };
+  };
+  const rules = await run(() => { throw new Error('Unexpected end of JSON input'); }, transport(app, []));
+  assert.equal(rules.exit, 1);
+  assert.equal(rules.report.ok, false);
+  assert.deepEqual(rules.report.findings.map((finding) => finding.code), [familyCode, 'HFS_STEP_FAILED'], 'what the lint found is still told');
+  assert.deepEqual({ ...rules.report.findings[1], why: undefined }, { ...rules.report.findings[1], why: undefined, family: 'hfs', step: 'hfs', level: 'error', message: 'the hfs step reached no verdict: Unexpected end of JSON input' });
+  assert.equal(rules.stderr, 'HFS_STEP_FAILED: the hfs step reached no verdict: Unexpected end of JSON input\n');
+  const drift = { code: 'HFS_MANAGED_FILE_DRIFT', level: 'error', path: 'package.json', message: 'Managed output differs.' };
+  const lint = await run(({ repoRoot }) => cleanCheck(repoRoot, [drift]), async () => { throw Object.assign(new Error('eslint did not complete'), { code: 'HFS_NODE_INCOMPLETE' }); });
+  assert.equal(lint.exit, 1);
+  assert.deepEqual(lint.report.findings.map((finding) => [finding.code, finding.family]), [['HFS_MANAGED_FILE_DRIFT', undefined], ['HFS_STEP_FAILED', 'lint']]);
+});
+
+test('a refusal of the queue prints its code and message alone; only a usage error is followed by the usage', async context => {
   const app = fixture(context);
   const failed = async (checkApp: () => unknown) => {
     let stderr = '';
     const exit = await main(['check', '--gate', 'lint'], { orchestrate: nativeOrchestrate, cwd: app.root, checkApp, runLinter: transport(app, []), stdout: () => undefined, stderr: (text) => { stderr += text; } });
     return { exit, stderr };
   };
-  const tool = await failed(() => { throw new Error('HFS_NODE_INCOMPLETE: eslint did not complete'); });
-  assert.deepEqual(tool, { exit: 2, stderr: 'starci app: HFS_NODE_INCOMPLETE: eslint did not complete\n' });
+  const refused = await failed(() => { throw Object.assign(new Error('HEAVY_DEFERRED: the host has no room'), { code: 'HEAVY_DEFERRED' }); });
+  assert.deepEqual(refused, { exit: 2, stderr: 'starci app: HEAVY_DEFERRED: the host has no room\n' });
   let stderr = '';
   assert.equal(await main(['check', '--nope'], { orchestrate: nativeOrchestrate, cwd: app.root, stdout: () => undefined, stderr: (text) => { stderr += text; } }), 2);
   assert.match(stderr, /^starci app: unknown flag --nope\nstarci app scaffold /);
@@ -215,7 +236,7 @@ test('error-only lint gate (--max-warnings=0, no warn budget): any ESLint warnin
 
 
 for (const code of ['CLI_TOOL_INCOMPLETE', 'HFS_NODE_GOVERNOR_MISSING', 'HEAVY_DEFERRED']) {
-  test(`app check preserves ${code} through a single child catch and settles the sibling child`, async context => {
+  test(`app check tells ${code} of a lint child once the sibling child has settled: the queue's refusal ends the run, any other is the finding of the lint family`, async context => {
     const app = fixture(context);
     const refusal = Object.assign(new Error('execution reached no verdict'), { code });
     const base = transport(app, []);
@@ -231,9 +252,16 @@ for (const code of ['CLI_TOOL_INCOMPLETE', 'HFS_NODE_GOVERNOR_MISSING', 'HEAVY_D
       },
       stdout: text => { stdout += text; }, stderr: () => undefined,
     });
-    assert.equal(exit, 2);
     assert.equal(siblingSettled, true);
-    assert.equal(stdout, '', 'a refused execution is not a completed JSON gate report');
+    if (code === 'HEAVY_DEFERRED') {
+      assert.equal(exit, 2);
+      assert.equal(stdout, '', 'a run the queue refused has no report');
+      return;
+    }
+    assert.equal(exit, 1);
+    const report = JSON.parse(stdout) as { ok: boolean; findings: { code: string; family?: string; message?: string }[] };
+    assert.equal(report.ok, false);
+    assert.deepEqual(report.findings.filter((finding) => finding.code === 'HFS_STEP_FAILED').map((finding) => [finding.family, finding.message]), [['lint', 'the lint step reached no verdict: execution reached no verdict']]);
   });
 }
 

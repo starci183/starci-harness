@@ -4,7 +4,7 @@
 // run, a build step, the boot proof) is a CLI command it asks for, all it needs at once. How many children run together, and what a waiting row of another check may take first,
 // is the one pool's of the host to decide; the priority only orders the children of this run. The records each step writes stay its family's own folders (one writer each); the
 // fingerprint is taken once before the steps, the flush once after, and what the steps found is folded in the order of this list, whatever order they ended in.
-import { HEAVY_MEASURED, isDeferred, isMeasured, judgedRun, type HeavyNodeRun, type HeavyRunFacts } from '../runtime/scripts/api/node/run-node.mjs';
+import { HEAVY_MEASURED, childrenInTurn, isDeferred, isMeasured, judgedRun, type HeavyNodeRun, type HeavyRunFacts } from '../runtime/scripts/api/node/run-node.mjs';
 import type { JudgeStep, More, Orchestrate } from '../runtime/scripts/api/node/plan.mjs';
 import { commandRunOf, nodeRunOf, type CommandRun } from './steps.mjs';
 
@@ -212,9 +212,47 @@ export function checkPlan(input: PlanInput): { readonly steps: readonly JudgeSte
   return { steps, ended };
 }
 
+/** A step that threw, told once: `readers` are the steps that read its answer and ended with its error. */
+export interface BrokenStep {
+  readonly id: StepId;
+  readonly error: unknown;
+  readonly readers: readonly StepId[];
+}
+
+/** The steps that threw, in graph order. A step that ended with the very error of an earlier one only waited for its answer: it is a reader of that step and no broken one. */
+export function brokenSteps(runs: readonly StepRun[]): BrokenStep[] {
+  const byError = new Map<unknown, StepId[]>();
+  for (const run of runs) if (run.status === 'failed') byError.set(run.error, [...(byError.get(run.error) ?? []), run.id]);
+  return [...byError].map(([error, [id, ...readers]]) => ({ id: id as StepId, error, readers }));
+}
+
+/** Whether the host left the run without a verdict: the queue refused a child, or it was only measured. No finding can stand for that. */
+export const endsRun = (error: unknown): boolean => isDeferred(error) || isMeasured(error);
+
+/** What one part of a step answers. */
+interface PartAnswer { readonly findings: readonly unknown[]; readonly lines: readonly string[] }
+
+/** The parts of a step that run one after another. One that throws is kept in `broken` with its name, and the others keep what they found; what the host ends stays with `childrenInTurn`. */
+export function partsInTurn(): { of<R extends PartAnswer>(name: string, part: () => Promise<R>): Promise<R | { findings: never[]; lines: never[] } | undefined>; readonly broken: readonly { readonly name: string; readonly error: unknown }[]; end(): void } {
+  const children = childrenInTurn();
+  const broken: { name: string; error: unknown }[] = [];
+  return {
+    broken,
+    end: () => { children.end(); },
+    of: (name, part) => children.of(async () => {
+      try { return await part(); } catch (error) {
+        if (endsRun(error)) throw error;
+        broken.push({ name, error });
+        return { findings: [], lines: [] };
+      }
+    }),
+  };
+}
+
 /**
- * Hands the plan to the orchestrator and gives how each step ran, in graph order. When a step reached no verdict the run has none: once every other step has ended it throws the
- * error of the first of them by priority, a refusal of the queue before any other, a child that was only measured after every other.
+ * Hands the plan to the orchestrator and gives how each step ran, in graph order, once every one has ended. A step that threw is among them with its error (`brokenSteps`), so
+ * what the others found is still told. Only the host ends the run: when the queue refused a child or one was only measured it throws, a refusal of the queue before any other
+ * error, a child that was only measured after every other.
  */
 export async function runPlan(orchestrate: Orchestrate, input: PlanInput): Promise<StepRun[]> {
   const { steps, ended } = checkPlan(input);
@@ -225,9 +263,8 @@ export async function runPlan(orchestrate: Orchestrate, input: PlanInput): Promi
   const runs = CHECK_GRAPH.flatMap((spec) => ended.get(spec.id) ?? []);
   const priority = new Map(CHECK_GRAPH.map((spec) => [spec.id, spec.priority]));
   const failed = runs.filter((run) => run.status === 'failed').sort((a, b) => (priority.get(b.id) ?? 0) - (priority.get(a.id) ?? 0));
-  const ending = failed.find((run) => isDeferred(run.error)) ?? failed.find((run) => !isMeasured(run.error)) ?? failed[0];
-  if (ending !== undefined) throw ending.error;
-  return runs;
+  if (!failed.some((run) => endsRun(run.error))) return runs;
+  throw (failed.find((run) => isDeferred(run.error)) ?? failed.find((run) => !isMeasured(run.error)) ?? failed[0])?.error;
 }
 
 /** One row of the steps table: what a step took and where its results live. */
