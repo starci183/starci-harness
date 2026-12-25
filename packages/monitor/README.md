@@ -34,6 +34,8 @@ constructor(@InjectMonitor() private readonly monitor: Monitor) {}
 this.monitor.count(ORDERS_PLACED, { outcome: "ok" })
 ```
 
+An app whose lint asks for its own injectors declares `InjectMonitor` itself over the token, as `injector<Monitor>(MONITOR)`; every other app takes the one of the package.
+
 | Option of `register` | Means |
 |---|---|
 | `app`, `env`, `version`, `commit` | who speaks: on the build gauge, on errors and on spans |

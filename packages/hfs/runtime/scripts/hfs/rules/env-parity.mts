@@ -30,6 +30,7 @@ import { memberOfName } from '../../lib/sealed-member.mjs';
 import { secretReferences, seedMemberFile } from '../stack-seeds-config.mjs';
 import { UNIT_PATH_SOURCE, UNIT_SOURCE, unitOfPath } from '../../lib/stack-units.mjs';
 import { found, readText } from './read.mjs';
+import { PACKAGE_ENV_READERS } from './package-env.mjs';
 import { plainEnvFindings } from './env-plain.mjs';
 import type { Finding, Parsed, Ts } from './rule-types.mjs';
 
@@ -196,6 +197,7 @@ function resolvedTemplateRead(reader: Parsed, template: Parsed, call: Parsed) {
 }
 
 function noteReaderCall(reads: Parsed, readers: Parsed, call: Parsed) {
+  if (Object.hasOwn(PACKAGE_ENV_READERS, call.name)) for (const key of PACKAGE_ENV_READERS[call.name]!) noteEnvRead(reads, { key, required: false, shape: null, file: call.file });
   const reader = readers.get(call.name);
   if (!reader) return;
   for (const template of reader.templates) {
