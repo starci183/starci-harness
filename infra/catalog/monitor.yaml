@@ -3,65 +3,6 @@ category: monitor
 title: Metrics, dashboards and alerts
 zone: monitor
 entries:
-  pushgateway:
-    title: Pushgateway
-    why: "where a job that ends pushes its last result: the backup, a build; the rule pack reads them"
-    platforms: [swarm]
-    install:
-      by: stack
-      services:
-        pushgateway:
-          image: {image: prom/pushgateway, pin: host-pushgateway}
-          command: ["--persistence.file=/data/metrics", "--persistence.interval=5m"]
-          volumes: ["data:/data"]
-          limits: {cpus: 0.1, memory: 64m}
-    ui: {service: pushgateway, port: 9091, auth: basic}
-    sso: {mode: proxy}
-    health: {path: /-/ready, note: "pushgateway 1/1"}
-    backup: []
-    monitor: {scrape: {service: pushgateway, port: 9091}, dashboard: deployments, alerts: [BackupLate, BuildFailures]}
-    idle: "always on"
-  postgres-exporter:
-    title: postgres exporter
-    why: "metrics of the shared postgres and any database given to it, in multi-target mode (/probe?target=)"
-    platforms: [swarm]
-    install:
-      by: stack
-      services:
-        exporter:
-          image: {image: quay.io/prometheuscommunity/postgres-exporter, pin: host-postgres-exporter}
-          command: ["--config.file=/run/secrets/exporter.yml"]
-          secrets: {exporter.yml: /run/secrets/exporter.yml}
-          limits: {cpus: 0.1, memory: 64m}
-    secrets:
-      dsn-password: {seal: "the password of a read-only monitoring role (pg_monitor) on the databases it probes", optional: true}
-      exporter.yml: {template: exporter.yml}
-    files:
-      exporter.yml: |
-        auth_modules:
-          monitor:
-            type: userpass
-            userpass: {username: starci_monitor, password: "{{secret:dsn-password}}"}
-            options: {sslmode: disable}
-    health: {note: "exporter 1/1"}
-    backup: []
-    monitor: {scrape: {service: exporter, port: 9187}, dashboard: deployments, alerts: [PostgresDown, PostgresConnectionsNearMax]}
-    idle: "no target until a database grants it pg_monitor"
-  redis-exporter:
-    title: redis exporter
-    why: "metrics of valkey and any redis given to it, in multi-target mode (/scrape?target=)"
-    platforms: [swarm]
-    install:
-      by: stack
-      services:
-        exporter:
-          image: {image: oliver006/redis_exporter, pin: host-redis-exporter}
-          environment: {REDIS_ADDR: ""}
-          limits: {cpus: 0.1, memory: 64m}
-    health: {note: "exporter 1/1"}
-    backup: []
-    monitor: {scrape: {service: exporter, port: 9121}, dashboard: deployments, alerts: [RedisDown, RedisMemoryNearMax]}
-    idle: "no target until one is given"
   kube-state-metrics:
     title: kube-state-metrics
     why: "the state of every Kubernetes object of the ops cluster (pod restarts, ready replicas), read by the agents there"

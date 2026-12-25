@@ -5,9 +5,8 @@ zone: backup
 entries:
   restic:
     title: restic
-    why: "the nightly encrypted backup of every declared backup path of the host (each used entry's volumes and folders) to the owner's bucket; its result goes to the pushgateway"
+    why: "the nightly encrypted backup of every declared backup path of the host (each used entry's volumes and folders) to the owner's bucket; its result is in its log"
     platforms: [swarm]
-    requires: [pushgateway]
     install:
       by: stack
       services:
@@ -28,18 +27,13 @@ entries:
         set -u
         restic snapshots >/dev/null 2>&1 || restic init
         while true; do
-          start=$(date +%s)
-          if restic backup --tag starci /backup && restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune; then
-            printf 'starci_backup_last_success_timestamp_seconds %s\nstarci_backup_duration_seconds %s\n' "$(date +%s)" "$(( $(date +%s) - start ))" | wget -q -O- --post-file=/dev/stdin "http://{{stack:pushgateway}}_pushgateway:9091/metrics/job/backup/instance/{{server}}" >/dev/null 2>&1 || true
-          else
-            printf 'starci_backup_last_failure_timestamp_seconds %s\n' "$(date +%s)" | wget -q -O- --post-file=/dev/stdin "http://{{stack:pushgateway}}_pushgateway:9091/metrics/job/backup/instance/{{server}}" >/dev/null 2>&1 || true
-          fi
+          restic backup --tag starci /backup && restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune || echo "the backup of this run failed" >&2
           restic check --read-data-subset=1% >/dev/null 2>&1 || true
           sleep 86400
         done
-    health: {note: "restic 1/1; the last success under 26 hours old (BackupLate)"}
+    health: {note: "restic 1/1; its log shows no failed run in the last 26 hours"}
     backup: []
-    monitor: {dashboard: deployments, alerts: [BackupLate]}
+    monitor: {dashboard: deployments, alerts: []}
     idle: "the active backup"
   velero:
     title: Velero
