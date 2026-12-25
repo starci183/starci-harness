@@ -7,7 +7,7 @@ export interface GraphQLSuccess<TData> {
 /**
  * A failed operation: the stable code the back end answered (`extensions.code`), how it travels (`extensions.kind`:
  * `unauthenticated` and `forbidden` are the refusals) and the localized message. A transport failure (network, timeout,
- * abort) is `TRANSPORT_FAILED` of kind `unavailable`.
+ * abort) is `TRANSPORT_FAILED` of kind `unavailable`, with an empty message: nobody answered.
  */
 export interface GraphQLFailure {
     readonly success: false

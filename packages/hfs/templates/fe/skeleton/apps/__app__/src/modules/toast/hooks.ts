@@ -5,17 +5,16 @@ import { useCallback, useMemo } from "react"
 import type { GraphQLResponse } from "@/modules/api"
 import { runGraphQLWithToast, type RunWithToastOptions, type ToastMessages } from "./api"
 
-/** The toast labels of the reader's locale (catalog namespace `app.toast`). */
+/** The general toast words of the reader's locale (catalog namespace `app.toast`). */
 const useToastMessages = (): ToastMessages => {
     const t = useTranslations("app.toast")
     return useMemo(
         () => ({
-            successTitle: t("successTitle"),
-            errorTitle: t("errorTitle"),
             unauthorizedTitle: t("unauthorizedTitle"),
             unauthorizedDescription: t("unauthorizedDescription"),
             defaultSuccess: t("defaultSuccess"),
             defaultError: t("defaultError"),
+            defaultHint: t("defaultHint"),
         }),
         [t],
     )

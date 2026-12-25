@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useTransition } from "react"
 import { authClient, type AuthFailure } from "@/modules/auth"
 import { useGraphQLWithToast } from "@/modules/toast"
@@ -22,10 +23,14 @@ export interface SignOut {
  */
 export const useSignOut = (): SignOut => {
     const withToast = useGraphQLWithToast()
+    const t = useTranslations("app.signOut")
     const [pending, startTransition] = useTransition()
     const signOut = (): void =>
         startTransition(async () => {
-            await withToast(async () => responseOf(await authClient.signOut()), { showSuccessToast: false })
+            await withToast(async () => responseOf(await authClient.signOut()), {
+                showSuccessToast: false,
+                errorMessage: t("failed"),
+            })
         })
     return { pending, signOut }
 }

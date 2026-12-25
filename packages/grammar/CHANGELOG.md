@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.131 - 2026-12-25
+
+- Fixed: on a phone, and below 1024 wide, a toast covered the composer of a chat and a `PinnedActionBar`. While a page pins such a foot the toasts stand under its top bar; a chat inside a drawer or a dialog counts as that overlay's footer. With only a `BottomNav` at the foot they stand over it, as before.
+- Fixed: a toast that said what an open one says was added beside it, so a press that failed three times left three copies. `toastQueue.add` renews the open one: it comes to the front, its time starts again, its action is the new one, and its id is answered. A `pending` toast is never shared.
+- Fixed: a toast with the words of the last one was not read aloud again.
+  App follow-up: none.
+
 ## 0.64.130 - 2026-12-25
 
 - Look: a toast has its mark, the first line of its title and its close button on one line, level with each other, and its one action under the words, at their start, at every width. The close button is a bare cross, pressed over 44. In Core the title is ink for every tone and only the mark has the tone, as in an `Alert`. In Offset Pop the mark is one ring of 32 with a bare, heavy sign in it (`i`, `!`, a check), with no second circle or triangle, a pending toast has the spinner alone, and the action wears the accent.

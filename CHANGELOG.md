@@ -8,6 +8,8 @@ Earlier history is in git.
 - Changed: `contexts/code/fe/i18n/navigation.yaml` says where a single app builds its `navigation` (`modules/routes`, since the proxy loads `modules/i18n`), and that code hands a component the plain path: one with a locale in front gets it twice. App follow-up: none.
 - Changed: `contexts/ui/pick/state/toast-alert.choose.owner.yaml` alone says who tells the reader that something happened or is wrong. Between a toast and an `Alert`, reload the page: what is still true is an `Alert`, what only answered a press is a toast. A refusal that reveals a lasting state makes the page read that state again. Five other truths said parts of this in looser words and now lead there.
   App follow-up: a refused save or send that stands in an `Alert` becomes a toast when the screen is next touched.
+- Changed: `contexts/code/fe/error/user-words.yaml` alone says which words a toast has: every action has its own line, and the general sentence is only the fallback. App follow-up: in the changelog of `@starci/hfs` 6.18.90.
+- Changed: a toast leaves the pinned foot of a page, and one that repeats an open one renews it, with `@starci/grammar` 0.64.131. App follow-up: none.
 
 ## 1.0.41 - 2026-12-25
 

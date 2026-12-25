@@ -47,6 +47,23 @@ export const TopEnd: Story = {
     render: () => <ToasterHarness placement="top-end" />,
 }
 
+const SameAgain = () => {
+    const [queue] = useState(() => G.createToastQueue())
+    const refuse = () => queue.add({ title: "Chưa gửi được câu trả lời", description: "Hãy thử lại sau ít phút.", tone: "negative" })
+    return (
+        <G.Cluster gap="inline">
+            <G.Button variant="primary" onPress={refuse}>Gửi câu trả lời</G.Button>
+            <G.Button variant="border" onPress={() => queue.add({ title: "Đang tải ảnh lên", tone: "pending" })}>Tải ảnh lên</G.Button>
+            <G.Toaster label="Thông báo" dismissLabel="Bỏ thông báo" queue={queue} />
+        </G.Cluster>
+    )
+}
+
+/** One press fails again and again: its refusal stays one toast, renewed each time. Two uploads are two acts, so each has its own. */
+export const SameToastAgain: Story = {
+    render: () => <SameAgain />,
+}
+
 const OverOverlay = () => {
     const [queue] = useState(() => {
         const one = G.createToastQueue()

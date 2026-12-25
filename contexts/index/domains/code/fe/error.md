@@ -6,4 +6,4 @@
 - What may a failed call turn into? `contexts/code/fe/error/kept.yaml`
 - What type holds a business failure of a non-GraphQL call, and where is it declared? `contexts/code/fe/error/outcome.yaml`
 - How does an app send its errors to an error tracker? `contexts/code/fe/error/tracker.yaml`
-- Which words does a user read for a failure? `contexts/code/fe/error/user-words.yaml`
+- Which words does a user read when an act succeeded or failed? `contexts/code/fe/error/user-words.yaml`

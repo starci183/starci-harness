@@ -10,17 +10,17 @@ export interface ApolloOutcome<TData> {
     readonly error?: unknown
 }
 
-const transportFailure = (message: string): GraphQLFailure => ({
+/** Nobody answered, so there are no words for the reader: the exception's text is in the report of the error link. */
+const transportFailure = (): GraphQLFailure => ({
     success: false,
     error: TRANSPORT_FAILED,
     kind: "unavailable",
-    message,
+    message: "",
 })
 
 /** The failure of an Apollo error: the first GraphQL error's code, kind and (localized) message, else a transport failure. */
 const failureOf = (error: unknown): GraphQLFailure => {
-    if (!CombinedGraphQLErrors.is(error))
-        return transportFailure(error instanceof Error ? error.message : TRANSPORT_FAILED)
+    if (!CombinedGraphQLErrors.is(error)) return transportFailure()
     const first = error.errors[0]
     const code = first?.extensions?.code
     const kind = first?.extensions?.kind
@@ -28,7 +28,7 @@ const failureOf = (error: unknown): GraphQLFailure => {
         success: false,
         error: typeof code === "string" ? code : TRANSPORT_FAILED,
         kind: typeof kind === "string" ? kind : "internal",
-        message: first?.message ?? TRANSPORT_FAILED,
+        message: first?.message ?? "",
     }
 }
 
@@ -38,6 +38,6 @@ export const graphqlResponseOf = <TData, TValue>(
     pick: (data: TData) => TValue,
 ): GraphQLResponse<TValue> => {
     if (outcome.error !== undefined) return failureOf(outcome.error)
-    if (outcome.data === undefined || outcome.data === null) return transportFailure(TRANSPORT_FAILED)
+    if (outcome.data === undefined || outcome.data === null) return transportFailure()
     return { success: true, data: pick(outcome.data) }
 }
