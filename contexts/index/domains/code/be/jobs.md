@@ -18,6 +18,7 @@
 - What proves the fence of a job? `contexts/code/be/jobs/proof.yaml`
 - How does code resume a parked job? `contexts/code/be/jobs/resume.yaml`
 - Who writes the row of a job? `contexts/code/be/jobs/row.yaml`
+- How does the database get what `@starci/jobs` needs? `contexts/code/be/jobs/schema-version.yaml`
 - Who counts the starts of a job, and who ends it? `contexts/code/be/jobs/start-count.yaml`
 - What does a job step do? `contexts/code/be/jobs/step.yaml`
 - Who builds the page where a person sees stopped work? `contexts/code/be/jobs/stopped-page.yaml`

@@ -6,6 +6,12 @@ import type { ClosedJob } from "./jobs.contracts.ts"
 /** Takes the jobs that are about to be closed. */
 export type ClosedJobsReport = (jobs: readonly ClosedJob[]) => void | Promise<void>
 
+/** Where the lines of a report go, such as `process.stdout`. */
+export interface LineOutput {
+    /** Writes one line, its end included. */
+    write(line: string): unknown
+}
+
 /**
  * The step after a restore from a backup, while the app is still stopped. The restored outbox says "handed over, not over yet" of jobs that may have run since the backup was made: handed out
  * again they could send a customer the same message twice, so they are closed and answered instead, for a person to look at.
@@ -26,5 +32,11 @@ export class JobClosureService {
             await report(jobs)
             return jobs.length
         })
+    }
+
+    /** Closes them the same way and writes `closed-job <json>` for each, then `closed-jobs-done <count>` once they are closed. */
+    async closeSentInto(output: LineOutput): Promise<void> {
+        const count = await this.closeSent((jobs) => { for (const job of jobs) output.write(`closed-job ${JSON.stringify(job)}\n`) })
+        output.write(`closed-jobs-done ${String(count)}\n`)
     }
 }

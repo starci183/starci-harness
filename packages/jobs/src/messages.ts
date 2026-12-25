@@ -1,8 +1,8 @@
-import type { JobsErrorCode, QueueErrorCode } from "@starci/jobs"
-import type { MessageBundle } from "@modules/platform/i18n"
+import type { JobsErrorCode } from "./errors.ts"
+import type { QueueErrorCode } from "./queue/index.ts"
 
-/** One text for every code of the package, so a code a new version adds is missed by the compiler and not by a reader. */
-type JobsTexts = Readonly<Record<`errors.${JobsErrorCode | QueueErrorCode}`, string>>
+/** One text for every code of the package, so the compiler misses a new one. */
+export type JobsTexts = Readonly<Record<`errors.${JobsErrorCode | QueueErrorCode}`, string>>
 
 /** The Vietnamese texts. */
 const vi: JobsTexts = {
@@ -20,10 +20,8 @@ const vi: JobsTexts = {
     "errors.JOBS_EFFECT_CONFIRM_MISSING": "Việc bên ngoài {{key}} thiếu cách đọc lại để biết nó đã xảy ra chưa.",
     "errors.JOBS_EFFECT_OUTCOME_UNKNOWN": "Chưa biết việc bên ngoài {{key}} đã xảy ra chưa; cần một người quyết định.",
     "errors.JOBS_CONFIG_SEALING_KEY": "Thiếu khóa niêm phong kết quả bí mật, hoặc khóa không hợp lệ.",
-    "errors.QUEUE_NOT_PERSISTED":
-        "Redis chưa ghi các tác vụ của {{queue}} vào tệp append-only kịp thời; các dòng outbox vẫn chờ gửi lại.",
-    "errors.QUEUE_JOB_LOST":
-        "Redis không còn giữ tác vụ {{jobId}} vừa thêm vì đã khởi động lại; dòng outbox của nó sẽ được gửi lại.",
+    "errors.QUEUE_NOT_PERSISTED": "Redis chưa ghi các tác vụ của {{queue}} vào tệp append-only kịp thời; các dòng outbox vẫn chờ gửi lại.",
+    "errors.QUEUE_JOB_LOST": "Redis không còn giữ tác vụ {{jobId}} vừa thêm vì đã khởi động lại; dòng outbox của nó sẽ được gửi lại.",
     "errors.QUEUE_MALFORMED_MESSAGE": "Thông điệp đã lưu của hàng đợi {{queue}} không hợp lệ.",
     "errors.QUEUE_CORRELATION_INVALID": "Mã tương quan của thông điệp hàng đợi không hợp lệ.",
     "errors.QUEUE_DEDUPE_KEY_INVALID": "Tên tác vụ hoặc khóa chống trùng của hàng đợi {{queue}} không hợp lệ.",
@@ -39,22 +37,18 @@ const en: JobsTexts = {
     "errors.JOBS_CONFIG_INVALID": "The jobs setting {{key}} is not valid: {{value}}.",
     "errors.JOBS_SCOPE_MISSING": "This write runs only inside a job that is being held.",
     "errors.JOBS_CONFIG_SCHEMA_NAME": "{{schema}}.{{name}} is no valid database name.",
-    "errors.JOBS_CONFIG_SCHEMA_OUTDATED":
-        "The database lacks the migration this version of the jobs needs: {{migration}}.",
+    "errors.JOBS_CONFIG_SCHEMA_OUTDATED": "The database lacks the migration this version of the jobs needs: {{migration}}.",
     "errors.JOBS_CONFIG_SCHEMA_TOO_NEW": "The database is newer than the version of the jobs that runs.",
     "errors.JOBS_EFFECT_KEY_INVALID": "The key of an outside effect is not valid: {{key}}.",
     "errors.JOBS_EFFECT_CONFIRM_MISSING": "The outside effect {{key}} has no read that tells whether it happened.",
-    "errors.JOBS_EFFECT_OUTCOME_UNKNOWN":
-        "Nobody knows yet whether the outside effect {{key}} happened; a person has to decide.",
+    "errors.JOBS_EFFECT_OUTCOME_UNKNOWN": "Nobody knows yet whether the outside effect {{key}} happened; a person has to decide.",
     "errors.JOBS_CONFIG_SEALING_KEY": "The key that seals a secret result is missing or malformed.",
-    "errors.QUEUE_NOT_PERSISTED":
-        "Redis did not write the jobs of {{queue}} to its append-only file in time; their outbox rows stay waiting.",
-    "errors.QUEUE_JOB_LOST":
-        "Redis no longer holds job {{jobId}} it was handed because it restarted; its outbox row is relayed again.",
+    "errors.QUEUE_NOT_PERSISTED": "Redis did not write the jobs of {{queue}} to its append-only file in time; their outbox rows stay waiting.",
+    "errors.QUEUE_JOB_LOST": "Redis no longer holds job {{jobId}} it was handed because it restarted; its outbox row is relayed again.",
     "errors.QUEUE_MALFORMED_MESSAGE": "The stored message of queue {{queue}} is malformed.",
     "errors.QUEUE_CORRELATION_INVALID": "The queue message correlation id is invalid.",
     "errors.QUEUE_DEDUPE_KEY_INVALID": "The job name or the once key of queue {{queue}} is not valid.",
 }
 
-/** Display text of the jobs and queue codes, Vietnamese and English. */
-export const JOBS_MESSAGES: MessageBundle = { vi, en }
+/** What people read for each code of the package, for the message catalog of an app. */
+export const JOBS_MESSAGES: { readonly vi: JobsTexts; readonly en: JobsTexts } = { vi, en }

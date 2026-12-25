@@ -8,7 +8,7 @@
  * and the guarded writes, and nothing else writes it.
  *
  * Everything is found by TYPE ORIGIN (the `JobClaims`, `JobStep`, `ClaimedJob`, `JobProgressTopic`, `defineJob` and `FencedProcessor`
- * declared by `platform/jobs`, the `Effects` port of `platform/effects`, the `RealtimeHub` of `platform/realtime`, the entity class
+ * declared by `platform/jobs`, the `Effects` port of `@starci/jobs`, the `RealtimeHub` of `platform/realtime`, the entity class
  * declared by that owner, typeorm receivers and query builders) and by the slot view (`be.feature.jobs.steps`, `be.feature.jobs`,
  * `be.queues`); the only names read are the contract's own members `once` (with its `act` and `confirm`), `next`, `progress`, `topic`,
  * `jobId` and `expectedFencingToken`.
@@ -157,7 +157,7 @@ const insideJobFunction = (context: Context, node: Node): boolean => {
     return false
 }
 
-/** True for `Effects.once(...)`: a call of `once` on the `Effects` port of `platform/effects`. */
+/** True for `Effects.once(...)`: a call of `once` on the `Effects` port of `@starci/jobs`. */
 const isEffectsOnce = (context: Context, call: TSESTree.CallExpression): boolean =>
     call.callee.type === "MemberExpression"
     && !call.callee.computed
@@ -219,7 +219,7 @@ const insideEffectCall = (context: Context, node: Node): boolean => {
     return false
 }
 
-/** The marker a port declares its outside reads with: `OutsideReads<"member" | ...>` of `platform/effects`. */
+/** The marker a port declares its outside reads with: `OutsideReads<"member" | ...>` of `@starci/jobs`. */
 const OUTSIDE_READS = "OutsideReads"
 
 /** True for the phantom property of `OutsideReads`, judged by where it is declared: the interface `platform/effects` declares. */
@@ -265,10 +265,10 @@ const isDeclaredRead = (context: Context, callee: TSESTree.MemberExpression): bo
 export const jobEffectPiece: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "In a job step, and in a function that takes a `ClaimedJob`, every call on an integration port that its port does not declare an outside read (`OutsideReads` of `platform/effects`) is the `act` or the `confirm` read of an `Effects.once` call of `platform/effects`." },
+        docs: { description: "In a job step, and in a function that takes a `ClaimedJob`, every call on an integration port that its port does not declare an outside read (`OutsideReads` of `@starci/jobs`) is the `act` or the `confirm` read of an `Effects.once` call of `@starci/jobs`." },
         schema: [],
         messages: {
-            outside: "`{{call}}` is an outside call of a job made without the effects piece. An act outside the database (a provider call, a mail, a paid model call, a write to an index) goes through `Effects.once(key, effect, { act, confirm?, ... })` of `platform/effects`: its intent row is committed before the act and its result after, so a crash between them is settled as the effect declares (`repeatable`, `confirm` or `person`) and never acted twice blind. A member that only reads the outside world has no intent to protect: its port declares it in `OutsideReads<\"member\">` of `platform/effects` (the port's interface extends it; a client class with no contract merges an interface of its own name that extends it); an undeclared member is an act.",
+            outside: "`{{call}}` is an outside call of a job made without the effects piece. An act outside the database (a provider call, a mail, a paid model call, a write to an index) goes through `Effects.once(key, effect, { act, confirm?, ... })` of `@starci/jobs`: its intent row is committed before the act and its result after, so a crash between them is settled as the effect declares (`repeatable`, `confirm` or `person`) and never acted twice blind. A member that only reads the outside world has no intent to protect: its port declares it in `OutsideReads<\"member\">` of `@starci/jobs` (the port's interface extends it; a client class with no contract merges an interface of its own name that extends it); an undeclared member is an act.",
         },
     },
     create(context) {
@@ -324,7 +324,7 @@ const propertyValue = (argument: ts.Node | undefined, name: string): ts.Expressi
     return undefined
 }
 
-/** True when a TypeScript call is `defineJob` of `platform/jobs`, judged by the declaration the callee resolves to. */
+/** True when a TypeScript call is `defineJob` of `@starci/jobs`, judged by the declaration the callee resolves to. */
 const isDefineJobCall = (hfs: HfsView, checker: ts.TypeChecker, call: ts.CallExpression): boolean => {
     const target = ts.isPropertyAccessExpression(call.expression) ? call.expression.name : call.expression
     let symbol = checker.getSymbolAtLocation(target)
@@ -389,7 +389,7 @@ export const jobNextDeclared: RuleModule = {
     },
 }
 
-/** True when a type is a function type whose every return is `JobProgressTopic` of `platform/jobs`. */
+/** True when a type is a function type whose every return is `JobProgressTopic` of `@starci/jobs`. */
 const returnsProgressTopic = (checker: ts.TypeChecker, hfs: HfsView, type: ts.Type): boolean => {
     const signatures = type.getCallSignatures()
     return signatures.length > 0 && signatures.every((signature) =>
@@ -401,10 +401,10 @@ const returnsProgressTopic = (checker: ts.TypeChecker, hfs: HfsView, type: ts.Ty
 export const jobProgressShape: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "A `defineJob` `progress.topic` is a function whose declared return type is `JobProgressTopic` of `platform/jobs` (principal first), and a function that takes a `ClaimedJob` never calls the `RealtimeHub`: it reports through `JobProgress`." },
+        docs: { description: "A `defineJob` `progress.topic` is a function whose declared return type is `JobProgressTopic` of `@starci/jobs` (principal first), and a function that takes a `ClaimedJob` never calls the `RealtimeHub`: it reports through `JobProgress`." },
         schema: [],
         messages: {
-            topic: "The `progress.topic` of this job does not return a `JobProgressTopic` of `platform/jobs`. A progress topic is principal first, then the chain root, so a client can only read what its principal owns: build it with a function whose declared return type is `JobProgressTopic`, never an object literal or a string.",
+            topic: "The `progress.topic` of this job does not return a `JobProgressTopic` of `@starci/jobs`. A progress topic is principal first, then the chain root, so a client can only read what its principal owns: build it with a function whose declared return type is `JobProgressTopic`, never an object literal or a string.",
             hub: "`{{call}}` publishes to the realtime hub from a function that takes a `ClaimedJob`. The progress of a job is a view the jobs frame publishes after commit: report step progress through `JobProgress.report(job, done, total, labelKey)`, which stores it on the job row first.",
         },
     },
@@ -445,9 +445,9 @@ export const jobShape: RuleModule = {
         messages: {
             processorPlacement: "`{{name}}` is in a `.processor.ts` file outside `features/jobs/<job>/transport/queue/`. A job processor lives only in the queue transport of its job, so the jobs kind stays one place.",
             processorStem: "The processor of job `{{job}}` is `{{job}}.processor.ts`, but this file is `{{stem}}.processor.ts`.",
-            notFenced: "`{{name}}` is a job processor that does not extend `FencedProcessor` of `platform/jobs`. The base class claims the job with a bumped fencing token and settles it through the guarded writes; a processor without it has no fence.",
+            notFenced: "`{{name}}` is a job processor that does not extend `FencedProcessor` of `@starci/jobs`. The base class claims the job with a bumped fencing token and settles it through the guarded writes; a processor without it has no fence.",
             stepPlacement: "`{{name}}` implements `JobStep` outside `features/jobs/<job>/steps/<step>.step.ts`.",
-            notStep: "`{{name}}` is in a step file but does not implement `JobStep` of `platform/jobs`.",
+            notStep: "`{{name}}` is in a step file but does not implement `JobStep` of `@starci/jobs`.",
         },
     },
     create(context) {

@@ -1,8 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectQueueOutbox, type QueueOutbox } from "@modules/platform/jobs"
-import type { @@Queue@@Payload } from "./@@queue@@.contracts"
-import { @@queueUpper@@_JOB } from "./@@queue@@.jobs"
+import { @@queueUpper@@_JOB, type @@Queue@@Payload } from "./@@queue@@.contracts"
 
 @Injectable()
 /** The typed producer of the @@queue@@ queue. */

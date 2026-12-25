@@ -19,9 +19,9 @@ files:
   - path: src/modules/platform/jobs/jobs.config.ts
     slot: be.platform.jobs
     template: jobs/platform/jobs.config.ts.tpl
-  - path: src/modules/platform/jobs/messages/jobs.messages.ts
-    slot: be.domain.messages
-    template: jobs/platform/jobs.messages.ts.tpl
+  - path: src/modules/platform/jobs/jobs.decorators.ts
+    slot: be.platform.jobs
+    template: jobs/platform/jobs.decorators.ts.tpl
   - path: src/modules/queues/<queue>/index.ts
     slot: be.queues
     template: queues/queue.index.ts.tpl
@@ -40,8 +40,5 @@ files:
   - path: src/modules/queues/<queue>/<queue>.contracts.ts
     slot: be.queues
     template: queues/queue.contracts.ts.tpl
-  - path: src/modules/queues/<queue>/<queue>.jobs.ts
-    slot: be.queues
-    template: queues/queue.jobs.ts.tpl
   - path: src/tests/e2e/<area>/<queue>.e2e-spec.ts
     slot: be.tests.e2e

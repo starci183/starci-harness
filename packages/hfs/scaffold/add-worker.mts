@@ -22,11 +22,10 @@ import { SystemIds } from "@modules/platform/ids"
 import { createJsonLogger, createNestLogger, LoggingLogEvent } from "@modules/platform/logging"
 import { AppModule } from "./app.module"
 import { readWorkerEnv } from "./worker.env"
-import { createWorkerOptions } from "./worker.options"
 
 /** The background worker of the back end: runs queue relays, schedulers and job processors without an HTTP listener. */
 const bootstrap = async (): Promise<void> => {
-    const options = createWorkerOptions(readWorkerEnv(EnvSource.fromProcess()))
+    const options = readWorkerEnv(EnvSource.fromProcess())
     const logger = createJsonLogger(new SystemClockService(), new SystemIds())
     const app = await NestFactory.createApplicationContext(AppModule.register(options), {
         logger: createNestLogger(logger),
@@ -63,38 +62,34 @@ export class AppModule {
 }
 `;
 
-const workerEnv = (database: string, { hasJobs }: { hasJobs: boolean }): string => {
-  const imports = [
-    'import type { EnvSource } from "@modules/platform/config"',
-    'import { parseDatabaseConfig } from "@modules/platform/database"',
-    ...(hasJobs ? ['import { parseJobsOptions } from "@modules/platform/jobs"'] : []),
-    'import { parseLoggingConfig } from "@modules/platform/logging"',
-  ];
-  const fields = [
-    "    /** Where log lines go besides stdout and stderr: Loki when LOKI_URL is declared. */",
-    "    readonly logging: ReturnType<typeof parseLoggingConfig>",
-    "    /** The least-privilege PostgreSQL connection to the app's own database. */",
-    "    readonly database: ReturnType<typeof parseDatabaseConfig>",
-    ...(hasJobs ? [
-      "    /** The declared Redis, the relay, the queues this process works, and who it is: its name, lease and build. */",
-      "    readonly jobs: ReturnType<typeof parseJobsOptions>",
-    ] : []),
-  ];
-  const values = [
-    '    logging: parseLoggingConfig(env, "worker"),',
-    `    database: parseDatabaseConfig(env, ${JSON.stringify(database)}),`,
-    ...(hasJobs ? ["    jobs: parseJobsOptions(env),"] : []),
-  ];
-  return `${imports.join("\n")}\n\n/** The worker environment values required before composition. */\nexport interface WorkerEnv {\n${fields.join("\n")}\n}\n\n/** Reads the worker environment; missing or invalid values fail boot, and secrets use \`_FILE\` first. */\nexport const readWorkerEnv = (env: EnvSource): WorkerEnv => ({\n${values.join("\n")}\n})\n`;
-};
+/** The members of the environment and of the options of the worker: the same values, named once by what is read and once by what is composed. */
+const workerMembers = (hasJobs: boolean): string => `    /** Where log lines go besides stdout and stderr: Loki when LOKI_URL is declared. */
+    readonly logging: ReturnType<typeof parseLoggingConfig>
+    /** The least-privilege PostgreSQL connection to the app's own database. */
+    readonly database: ReturnType<typeof parseDatabaseConfig>
+${hasJobs ? "    /** The declared Redis, the relay, the queues this process works, and who it is: its name, lease and build. */\n    readonly jobs: ReturnType<typeof parseJobsOptions>\n" : ''}`;
 
-const workerOptions = (): string => `import type { WorkerEnv } from "./worker.env"
+const workerEnv = (database: string, { hasJobs }: { hasJobs: boolean }): string => `import type { EnvSource } from "@modules/platform/config"
+import { parseDatabaseConfig } from "@modules/platform/database"
+${hasJobs ? 'import { parseJobsOptions } from "@modules/platform/jobs"\n' : ''}import { parseLoggingConfig } from "@modules/platform/logging"
 
-/** Everything the worker needs to compose its platform and job modules. */
-export type WorkerOptions = WorkerEnv
+/** The worker environment values required before composition. */
+export interface WorkerEnv {
+${workerMembers(hasJobs)}}
 
-/** Builds the worker composition options from its validated environment. */
-export const createWorkerOptions = (env: WorkerEnv): WorkerOptions => env
+/** Reads the worker environment; missing or invalid values fail boot, and secrets use \`_FILE\` first. */
+export const readWorkerEnv = (env: EnvSource): WorkerEnv => ({
+    logging: parseLoggingConfig(env, "worker"),
+    database: parseDatabaseConfig(env, ${JSON.stringify(database)}),
+${hasJobs ? '    jobs: parseJobsOptions(env),\n' : ''}})
+`;
+
+const workerOptions = ({ hasJobs }: { hasJobs: boolean }): string => `import type { parseDatabaseConfig } from "@modules/platform/database"
+${hasJobs ? 'import type { parseJobsOptions } from "@modules/platform/jobs"\n' : ''}import type { parseLoggingConfig } from "@modules/platform/logging"
+
+/** Everything the worker is composed from, parsed by \`worker.env.ts\` and handed to \`AppModule.register\`. */
+export interface WorkerOptions {
+${workerMembers(hasJobs)}}
 `;
 
 const workerComposePlatform = (
@@ -175,7 +170,7 @@ export function ensureWorkerApp({ root, manifest = loadSlotManifest() }: { root:
     ["be/apps/worker/src/main.ts", workerMain()],
     ["be/apps/worker/src/app.module.ts", workerAppModule()],
     ["be/apps/worker/src/worker.env.ts", workerEnv(db.name, { hasJobs })],
-    ["be/apps/worker/src/worker.options.ts", workerOptions()],
+    ["be/apps/worker/src/worker.options.ts", workerOptions({ hasJobs })],
     ["be/apps/worker/src/compose/platform.ts", workerComposePlatform(db, entitiesConst, { hasJobs })],
     ["be/apps/worker/src/compose/jobs.ts", workerComposeJobs()],
   ];

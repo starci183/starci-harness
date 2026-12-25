@@ -4,6 +4,9 @@ pattern: fenced-job
 # Its templates stand on @starci/jobs, as ADAPTED_TOPICS of scaffold/add-queue.mts says; the glue of the package comes with the queue topic.
 adapter: true
 files:
+  - path: src/modules/platform/jobs/job-work.decorators.ts
+    slot: be.platform.jobs
+    template: jobs/platform/job-work.decorators.ts.tpl
   - path: src/features/jobs/<job>/index.ts
     slot: be.feature.jobs
     template: jobs/job.index.ts.tpl

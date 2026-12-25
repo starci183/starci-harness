@@ -8,6 +8,7 @@ import { addModuleImport } from './add-compose.mjs';
 import { ScaffoldError } from './service.mjs';
 import { byCodeUnit } from '../lint/order.mjs';
 import { databaseOf } from './migrations-dir.mjs';
+import { registerPackageExports } from './package-exports.mjs';
 
 const GROUP = 'be/src/features/cli/queues';
 
@@ -62,8 +63,10 @@ import type { QueuesOptions } from "./queues.options"
 export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN, OPTIONS_TYPE } = defineConfigurableModule<QueuesOptions>()
 `;
 
-const QUEUES_OPTIONS = `/** The queues module takes no options yet. */
-export type QueuesOptions = Record<string, never>
+const QUEUES_OPTIONS = `import type { EmptyOptions } from "@starci/common"
+
+/** The queues module takes no options yet. */
+export type QueuesOptions = EmptyOptions
 `;
 
 const RESUME_CLI = `import { CommandRunner, Option, SubCommand } from "nest-commander"
@@ -171,7 +174,7 @@ describe("PruneCli", () => {
 `;
 
 const CLOSE_SENT_CLI = `import { CommandRunner, SubCommand } from "nest-commander"
-import { InjectJobClosure, type ClosedJob, type JobClosureService } from "@modules/platform/jobs"
+import { InjectJobClosure, type JobClosureService } from "@modules/platform/jobs"
 
 @SubCommand({ name: "close-sent", description: "After a database restore, with the app stopped: close the jobs that were handed over before the backup and print what each belonged to" })
 /** \`cli queues close-sent\`: delegates once to the jobs capability's closure service and prints each closed job, then how many there were. */
@@ -182,27 +185,15 @@ export class CloseSentCli extends CommandRunner {
 
     /** Writes one \`closed-job <json>\` line per job before the closing is committed, then \`closed-jobs-done <count>\`. */
     async run(): Promise<void> {
-        const count = await this.closure.closeSent((jobs: ReadonlyArray<ClosedJob>) => {
-            for (const job of jobs) process.stdout.write(\`closed-job \${JSON.stringify(job)}\\n\`)
-        })
-        process.stdout.write(\`closed-jobs-done \${String(count)}\\n\`)
+        await this.closure.closeSentInto(process.stdout)
     }
 }
 `;
 
 const CLOSE_SENT_CLI_SPEC = `import { mock } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
-import { JOB_CLOSURE, type ClosedJob, type JobClosureService } from "@modules/platform/jobs"
+import { JOB_CLOSURE, type JobClosureService } from "@modules/platform/jobs"
 import { CloseSentCli } from "./close-sent.cli"
-
-const closed: ClosedJob = {
-    id: "row-1",
-    queue: "mail",
-    job: "mail.send",
-    workspaceId: null,
-    createdAt: new Date("2026-02-03T04:05:06.000Z"),
-    belongs: { orderId: "order-1" },
-}
 
 const build = async () => {
     const closure = mock<JobClosureService>()
@@ -213,37 +204,48 @@ const build = async () => {
 }
 
 describe("CloseSentCli", () => {
-    afterEach(() => jest.restoreAllMocks())
-
-    it("prints one line for each closed job and then their count", async () => {
+    it("has the closed jobs written to its output once", async () => {
         const { command, closure } = await build()
-        const printed: Array<string> = []
-        jest.spyOn(process.stdout, "write").mockImplementation((chunk) => printed.push(String(chunk)) > 0)
-        closure.closeSent.mockImplementation((report) => {
-            report([closed])
-            return Promise.resolve(1)
-        })
 
         await expect(command.run()).resolves.toBeUndefined()
 
-        expect(printed).toEqual([\`closed-job \${JSON.stringify(closed)}\\n\`, "closed-jobs-done 1\\n"])
-        expect(closure.closeSent).toHaveBeenCalledTimes(1)
+        expect(closure.closeSentInto).toHaveBeenCalledWith(process.stdout)
+        expect(closure.closeSentInto).toHaveBeenCalledTimes(1)
     })
 
-    it("prints no count when the jobs cannot be closed", async () => {
+    it("fails when the jobs cannot be closed", async () => {
         const { command, closure } = await build()
-        const write = jest.spyOn(process.stdout, "write").mockImplementation(() => true)
         const away = new Error("the database is away")
-        closure.closeSent.mockRejectedValue(away)
+        closure.closeSentInto.mockRejectedValue(away)
 
         await expect(command.run()).rejects.toBe(away)
-
-        expect(write).not.toHaveBeenCalled()
     })
 })
 `;
 
+const OPERATION_DECORATORS = `import {
+    JOB_CLOSURE,
+    JOB_PRUNE,
+    PARKED_JOB_RESUME_REQUESTS,
+    type JobClosureService,
+    type JobPruneService,
+    type ParkedJobResumeRequestsService,
+} from "@starci/jobs"
+import { injector, type TypedParameterDecorator } from "@modules/platform/composition"
+
+/** Injects what closes the handed-over jobs after a restore. Parameter type: JobClosureService. */
+export const InjectJobClosure = (): TypedParameterDecorator<JobClosureService> => injector<JobClosureService>(JOB_CLOSURE)
+
+/** Injects the prune of finished jobs. Parameter type: JobPruneService. */
+export const InjectJobPrune = (): TypedParameterDecorator<JobPruneService> => injector<JobPruneService>(JOB_PRUNE)
+
+/** Injects what asks for the resume of parked jobs. Parameter type: ParkedJobResumeRequestsService. */
+export const InjectParkedJobResumeRequests = (): TypedParameterDecorator<ParkedJobResumeRequestsService> =>
+    injector<ParkedJobResumeRequestsService>(PARKED_JOB_RESUME_REQUESTS)
+`;
+
 const FILES: ReadonlyArray<readonly [string, string]> = [
+  ['be/src/modules/platform/jobs/job-operations.decorators.ts', OPERATION_DECORATORS],
   [`${GROUP}/queues.cli.ts`, QUEUES_CLI],
   [`${GROUP}/queues.cli.spec.ts`, QUEUES_CLI_SPEC],
   [`${GROUP}/queues.module.ts`, QUEUES_MODULE],
@@ -315,5 +317,5 @@ export function ensureQueuesCli(root: string): string[] {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, body);
   }
-  return [...FILES.map(([relative]) => relative), registerGroup(root), composeCliPlatform(root)];
+  return [...FILES.map(([relative]) => relative), ...registerPackageExports({ root, generator: 'queues-cli' }), registerGroup(root), composeCliPlatform(root)];
 }

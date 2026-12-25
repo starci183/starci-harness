@@ -14,3 +14,15 @@ test("the closed jobs are reported before the commit, and a report that fails cl
     await assert.rejects(closure.closeSent(() => Promise.reject(new Error("no disk"))), /no disk/u)
     assert.deepEqual(database.transactions, ["committed", "rolled back"])
 })
+
+test("into an output it writes one line for each closed job, then their count, and no count when none could be closed", async () => {
+    const database = new RecordingDatabase({ queue_close_sent: () => [closed] })
+    const closure = new JobClosureService({ manager: database.manager, schema: "app_jobs" }, new RecordingHost())
+    const lines: string[] = []
+    await closure.closeSentInto({ write: (line) => lines.push(line) })
+    assert.deepEqual(lines, [`closed-job ${JSON.stringify(closed)}\n`, "closed-jobs-done 1\n"])
+    const full: string[] = []
+    await assert.rejects(closure.closeSentInto({ write: (line) => { full.push(line); throw new Error("no disk") } }), /no disk/u)
+    assert.equal(full.length, 1)
+    assert.deepEqual(database.transactions, ["committed", "rolled back"])
+})

@@ -87,10 +87,11 @@ test('add queue writes the glue of @starci/jobs, its migration, a declared job a
   fs.writeFileSync(packageFile, JSON.stringify(pkg));
   const result = addKind({ repoRoot: root, noun: 'queue', name: 'send-receipt', now: () => Date.UTC(2026, 9, 24) });
   assert.ok(result.created.includes('be/src/modules/platform/jobs/jobs.module.ts'));
-  assert.ok(result.created.includes('be/src/modules/platform/jobs/messages/jobs.messages.ts'));
+  assert.match(fs.readFileSync(path.join(root, 'be/src/modules/platform/jobs/index.ts'), 'utf8'), /^export \{ InjectQueueOutbox \} from "\.\/jobs\.decorators"$/m);
+  assert.doesNotMatch(fs.readFileSync(path.join(root, 'be/src/modules/platform/jobs/index.ts'), 'utf8'), /FencedProcessor|JOB_PRUNE/, 'what no job uses yet is not handed on');
   assert.equal(result.created.some(file => file.startsWith('be/src/modules/platform/queue/')), false, 'the queue is the package, never a copy');
   assert.ok(result.created.includes('db/migrations/core/20261024000000_jobs.sql'));
-  assert.match(fs.readFileSync(path.join(root, 'be/src/modules/queues/send-receipt/send-receipt.jobs.ts'), 'utf8'), /export const SEND_RECEIPT_JOB: JobDefinition<SendReceiptPayload> = defineJob<SendReceiptPayload>/);
+  assert.match(fs.readFileSync(path.join(root, 'be/src/modules/queues/send-receipt/send-receipt.contracts.ts'), 'utf8'), /export const SEND_RECEIPT_JOB: JobDefinition<SendReceiptPayload> = defineJob<SendReceiptPayload>/);
   assert.match(fs.readFileSync(path.join(root, 'be/src/modules/queues/send-receipt/send-receipt.queue.ts'), 'utf8'), /dedupeKey: SEND_RECEIPT_JOB\.onceKey\(payload\)/);
   assert.equal(result.created.some(file => file.endsWith('.entity.ts')), false, 'the outbox schema is SQL, never a TypeORM entity');
   assert.equal(result.created.some(file => file.startsWith('supabase/') || /pgmq/.test(file)), false);

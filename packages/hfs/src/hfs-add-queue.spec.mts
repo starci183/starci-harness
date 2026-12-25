@@ -166,7 +166,7 @@ test('add job lays the glue of @starci/jobs, scaffolds the worker app and the cl
 
   const jobs = 'be/src/modules/platform/jobs';
   assert.deepEqual(fs.readdirSync(path.join(root, ...jobs.split('/')), { recursive: true }).map((file) => String(file).replaceAll('\\', '/')).sort(),
-    ['index.ts', 'jobs.config.ts', 'jobs.module-definition.ts', 'jobs.module.ts', 'jobs.options.ts', 'messages', 'messages/jobs.messages.ts'], 'the glue, and no part of the machinery');
+    ['index.ts', 'job-operations.decorators.ts', 'job-work.decorators.ts', 'jobs.config.ts', 'jobs.decorators.ts', 'jobs.module-definition.ts', 'jobs.module.ts', 'jobs.options.ts'], 'the glue, and no part of the machinery');
   assert.equal(fs.existsSync(path.join(root, 'be/src/modules/platform/queue')), false);
   assert.match(read(root, `${jobs}/jobs.module.ts`), /PackageJobsModule\.register\(\{ \.\.\.settings, host: HOST, retention: JOB_RETENTION, isGlobal: false \}\)/);
   const migrations = fs.readdirSync(path.join(root, 'db', 'migrations', 'core')).filter((file) => file.endsWith('.sql'));

@@ -103,15 +103,24 @@ const installJobs = (root: string) => {
   for (const part of ['package.json', 'dist']) fs.cpSync(path.join(JOBS, part), path.join(root, 'node_modules', '@starci', 'jobs', part), { recursive: true });
 };
 
-/** Adds one job, its queue, the worker and the cli group the way `starci app add` does; the starter stack gains the worker service the Redis needs. */
+/** Adds one job, its queue, the worker and the cli group the way `starci app add` does, and composes the job as its author does; the starter stack gains the worker service the Redis needs. */
 const addJob = (root: string) => {
   const production = path.join(root, '.starcistacks/prod/app/infra/swarm/stack.yaml');
   const worker = '  worker:\n    image: "demo/worker:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"\n    networks: [app]\n';
   fs.writeFileSync(production, fs.readFileSync(production, 'utf8').replace(/\nnetworks:\n/u, `\n${worker}networks:\n`));
   addKind({ repoRoot: root, noun: 'cli', name: 'migrate' });
-  return [...addKind({ repoRoot: root, noun: 'queue', name: 'receipt' }).created, ...addKind({ repoRoot: root, noun: 'job', name: 'digest' }).created]
+  const { created } = addKind({ repoRoot: root, noun: 'job', name: 'digest' });
+  const composition = path.join(root, 'be/apps/worker/src/compose/jobs.ts');
+  fs.writeFileSync(composition, `import { DigestQueueModule } from "@features/jobs/digest"\n${fs.readFileSync(composition, 'utf8').replace('=> []', '=> [DigestQueueModule.register({})]')}`);
+  return created
     .filter((file) => /^be\/.*\.ts$/u.test(file)).map((file) => file.slice('be/'.length));
 };
+
+/** The worker entry logs a failed start through a logger whose class is winston's, which this fixture installs nowhere: it is type-checked and not linted. */
+const WORKER_MAIN = 'apps/worker/src/main.ts';
+
+/** The producer of a job nobody enqueues yet: its author calls it from a domain service, and until then it is unused. */
+const isUncalledProducer = (finding: string): boolean => /^src\/modules\/queues\/digest\/.* starci-be\/dead-exports /u.test(finding);
 
 /** What the compiler says of the given files, with the lint project's paths. */
 const typeErrors = (be: string, project: string, files: readonly string[]): string[] => {
@@ -173,19 +182,19 @@ test(`the skeleton's platform capabilities pass the starci-be canon`, { timeout:
   // the lint also covers the specs beside the logic files be.integrations.passport declares (`logic`): unit specs held to the canon form.
   const passportSpecs = ['kit'].map((part) => `src/modules/integrations/passport/passport.${part}.spec.ts`);
   const signIn = ['src/modules/domain/identity/**/*.ts', 'src/modules/integrations/passport/{index,passport.config,passport.decorators,passport.kit,passport.kit.spec,passport.options,passport.module,passport.module-definition}.ts', 'src/modules/integrations/passport/errors/*.ts', 'src/tests/fixtures/builders/identity.builder.ts'];
-  const results = await eslint.lintFiles(['src/modules/platform/**/*.ts', SEED_INTEGRATION, TABLE_ENTITY, ...passportSpecs, ...signIn, ...jobFiles]);
+  const results = await eslint.lintFiles(['src/modules/platform/**/*.ts', SEED_INTEGRATION, TABLE_ENTITY, ...passportSpecs, ...signIn, ...jobFiles.filter((file) => file !== WORKER_MAIN)]);
   const linted = results.map((result) => path.relative(be, result.filePath).split(path.sep).join('/'));
   assert.ok(linted.includes('src/modules/platform/http/fetch-http-client.client.ts'), 'the client is linted');
   assert.ok(linted.includes('src/modules/platform/http/fetch-http-client.client.spec.ts'), 'its spec is linted');
   assert.ok(linted.includes('src/modules/integrations/seed/database.adapter.ts') && linted.includes('src/modules/integrations/seed/seed.module.ts'), 'the store adapter and the module that composes it are linted');
   for (const spec of passportSpecs) assert.ok(linted.includes(spec), `${spec} is linted`);
   assert.ok(linted.includes(ENTITY_BASE) && linted.includes(TABLE_ENTITY), 'the entity base and the table entity extending it are linted');
-  for (const file of ['src/modules/platform/jobs/jobs.module.ts', 'src/modules/queues/digest/digest.jobs.ts', 'src/features/jobs/digest/steps/digest.step.ts', 'apps/worker/src/compose/platform.ts', 'src/features/cli/queues/subs/prune.cli.ts']) assert.ok(linted.includes(file), `${file} is linted`);
+  for (const file of ['src/modules/platform/jobs/jobs.module.ts', 'src/modules/queues/digest/digest.contracts.ts', 'src/features/jobs/digest/steps/digest.step.ts', 'apps/worker/src/compose/platform.ts', 'src/features/cli/queues/subs/prune.cli.ts']) assert.ok(linted.includes(file), `${file} is linted`);
   assert.deepEqual(typeErrors(be, project, jobFiles), [], 'what `add job` writes compiles against the package');
   const entity = fs.readFileSync(path.join(be, TABLE_ENTITY), 'utf8');
   assert.match(entity, /extends UuidAbstractEntity \{/u);
   assert.doesNotMatch(entity, /name: "(?:id|created_at|updated_at)"/u, 'the table entity inherits id and its timestamps');
   assert.match(fs.readFileSync(path.join(be, 'src/modules/platform/database/index.ts'), 'utf8'), /^export \{ UuidAbstractEntity \} from "\.\/abstract\.entity"$/mu);
   const findings = results.flatMap((result) => result.messages.map((message) => `${path.relative(be, result.filePath).split(path.sep).join('/')}:${message.line} ${message.ruleId ?? 'parse'} ${message.message}`));
-  assert.deepEqual(findings, []);
+  assert.deepEqual(findings.filter((finding) => !isUncalledProducer(finding)), []);
 });

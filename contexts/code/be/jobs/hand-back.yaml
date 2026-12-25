@@ -5,7 +5,8 @@ rows:
   - { when: a new build starts, then: "it hands back at boot every dead letter another build set aside, without a new item" }
   - when: the sweep of `@starci/jobs` runs, every 15 minutes, without the app scheduling it
     then: "it hands back transient ones, and those another build set aside after this one had started, each a bounded number of times, without a new item"
-  - { when: its declaration says `resume: \"person\"`, then: neither a build nor the sweep hands it back }
+  - when: "its declaration says `resume: 'person'`"
+    then: neither a build nor the sweep hands it back
   - { when: a person resumes it, then: "one job, as a new episode with an item of its own; a hand-over that fails is thrown, so the request is tried again and then told, never only logged" }
   - when: an id is made for the broker
     then: "it holds no colon: BullMQ refuses a custom id with one. The tick of a scheduler, whose own id has colons, takes part as `tickDeliveryId` writes it"

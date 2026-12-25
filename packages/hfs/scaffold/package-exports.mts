@@ -58,6 +58,17 @@ const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.
     { file: "be/src/modules/platform/database/index.ts", source: "./database.decorators", names: ["entityManagerToken"] },
     { file: "be/src/modules/platform/logging/index.ts", source: "./logging.decorators", names: ["CORRELATION_RUNNER"] },
   ],
+  // The jobs platform hands on only what the app uses: a job its frame and its fence, the queues group of the cli the three services it calls.
+  jobs: [
+    { file: "be/src/modules/platform/jobs/index.ts", source: "@starci/jobs", names: ["FencedProcessor"] },
+    { file: "be/src/modules/platform/jobs/index.ts", source: "@starci/jobs", names: ["ClaimedJob", "JobClaims", "JobProcessorRegistry", "JobStep"], type: true },
+    { file: "be/src/modules/platform/jobs/index.ts", source: "./job-work.decorators", names: ["InjectJobClaims", "InjectJobProcessorRegistry"], beforeSource: "./jobs.config" },
+  ],
+  "queues-cli": [
+    { file: "be/src/modules/platform/jobs/index.ts", source: "@starci/jobs", names: ["JOB_CLOSURE", "JOB_PRUNE", "PARKED_JOB_RESUME_REQUESTS"] },
+    { file: "be/src/modules/platform/jobs/index.ts", source: "@starci/jobs", names: ["JobClosureService", "JobPruneService", "ParkedJobResumeRequestsService"], type: true },
+    { file: "be/src/modules/platform/jobs/index.ts", source: "./job-operations.decorators", names: ["InjectJobClosure", "InjectJobPrune", "InjectParkedJobResumeRequests"], beforeSource: "./jobs.config" },
+  ],
   webhook: [
     {
       file: "be/src/modules/platform/database/index.ts",

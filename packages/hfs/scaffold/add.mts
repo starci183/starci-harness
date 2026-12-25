@@ -154,7 +154,7 @@ type KindSpec = AddKindSpec & { readonly wire?: { readonly file: string, readonl
 function writeKind({ repoRoot, noun, name, options, now, manifest, repo, spec: declared, declarationFile, values, forms, beRoot, patterns, planned }: AddContext): AddResult {
   const spec: KindSpec = declared;
   if (noun === 'api' || noun === 'webhook') preflightFeatureComposition({ repoRoot, repo, noun, name });
-  const queue = planQueue({ repoRoot, repo, noun, now });
+  const queue = planQueue({ repoRoot, repo, noun, patterns, now });
   const bootstrapCreated = noun === 'cli' ? ensureCliApp({ root: repoRoot, manifest }) : [];
   for (const file of planned) {
     fs.mkdirSync(path.dirname(file.absolute), { recursive: true });

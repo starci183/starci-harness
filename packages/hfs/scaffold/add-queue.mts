@@ -443,7 +443,7 @@ function stackFiles(repoRoot: string, { project, consumers }: { project: string,
  * Plans the additions of `add queue|job` before any file is written; returns null outside or for another noun. The
  * plan's apply() writes them and returns the app-relative paths it created or changed.
  */
-export function planQueue({ repoRoot, repo, noun, now }: { repoRoot: string, repo: Repo, noun: string, now: () => number }): { apply(): string[] } | null {
+export function planQueue({ repoRoot, repo, noun, patterns, now }: { repoRoot: string, repo: Repo, noun: string, patterns: readonly string[], now: () => number }): { apply(): string[] } | null {
   if (!['queue', 'job'].includes(noun)) return null;
   const beRoot = path.join(repoRoot, 'be');
   if (fs.existsSync(path.join(beRoot, 'src', 'modules', 'platform', 'queue', 'index.ts'))) {
@@ -469,7 +469,7 @@ export function planQueue({ repoRoot, repo, noun, now }: { repoRoot: string, rep
       for (const patch of patches) fs.writeFileSync(patch.file, patch.text);
       retain?.();
       const workerFiles = needsWorker ? ensureWorkerApp({ root: repoRoot }) : [];
-      const exported = registerPackageExports({ root: repoRoot, generator: 'queue' });
+      const exported = ['queue', ...(patterns.includes('fenced-job') ? ['jobs'] : [])].flatMap((generator) => registerPackageExports({ root: repoRoot, generator }));
       const sealed = sealRedisMembers(repoRoot, stack.environments);
       const changed = patches.map((patch) => path.relative(repoRoot, patch.file).split(path.sep).join('/'));
       return [...new Set([...created.map((entry) => entry.relative), ...changed, ...workerFiles, ...exported, ...sealed])];
