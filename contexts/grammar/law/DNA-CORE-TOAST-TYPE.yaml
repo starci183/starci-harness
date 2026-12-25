@@ -1,5 +1,5 @@
-ask: "How is the title of a toast set?"
-answer: "A toast's title is UI text in the medium weight."
+ask: "How is the title of a toast set in Core?"
+answer: "In Core a toast's title is UI text in the medium weight."
 data:
   role: alert
   measure:

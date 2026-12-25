@@ -8,4 +8,4 @@ rows:
   - { when: "it would stand on a heading or beside meta text", then: "no icon; a heading takes the tile beside it" }
   - { when: "it is the status mark of an `Alert` or a toast", then: "24, its own size and stroke; the spinner of a pending one is 24 too" }
 why: Each size is one the glyph is drawn for, so none is scaled. The numbers are "THE ICON TABLE" of `src/common/ramps.css`.
-held: [starci-grammar/no-icon-size-class, DNA-COMMON-STATUS-MARK]
+held: [starci-grammar/no-icon-size-class, DNA-CORE-STATUS-MARK, DNA-OFFSET-POP-STATUS-RING]

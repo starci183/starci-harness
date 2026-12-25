@@ -50,9 +50,7 @@
 - Which ARIA role does a SelectionToolbar have? `contexts/grammar/law/DNA-COMMON-SELECTION-TOOLBAR-ROLE.yaml`
 - What is the handle of a split pane to a screen reader and to the pointer? `contexts/grammar/law/DNA-COMMON-SPLIT-PANE-SEPARATOR.yaml`
 - Which inset does a spotlight card take? `contexts/grammar/law/DNA-COMMON-SPOTLIGHT-CARD-INSET.yaml`
-- How large is the status mark of an Alert or a toast? `contexts/grammar/law/DNA-COMMON-STATUS-MARK.yaml`
 - How does a tentative rung of a TierScale look? `contexts/grammar/law/DNA-COMMON-TIER-SCALE-ORDERED.yaml`
-- How is the title of a toast set? `contexts/grammar/law/DNA-COMMON-TOAST-TYPE.yaml`
 - Is the current link of a TableOfContents underlined? `contexts/grammar/law/DNA-COMMON-TOC-ACTIVE-LOCATION.yaml`
 - What does a TableOfContents become in a narrow layout? `contexts/grammar/law/DNA-COMMON-TOC-COLLAPSED-BAR.yaml`
 - How does a TableOfContents stand beside the text on a wide screen? `contexts/grammar/law/DNA-COMMON-TOC-WIDE-RAIL.yaml`
@@ -66,6 +64,9 @@
 - Which component draws the progress of an active Wizard? `contexts/grammar/law/DNA-COMMON-WIZARD-STEPPER-PRESENT.yaml`
 - Which corner does a Wizard have? `contexts/grammar/law/DNA-COMMON-WIZARD-SURFACE-RADIUS.yaml`
 - By what means may Core change a HeroUI component? `contexts/grammar/law/DNA-CORE-PARITY-STRICT.yaml`
+- How large is the status mark of an Alert or a toast in Core? `contexts/grammar/law/DNA-CORE-STATUS-MARK.yaml`
+- How is the title of a toast set in Core? `contexts/grammar/law/DNA-CORE-TOAST-TYPE.yaml`
 - May a shadow of Offset Pop be blurred? `contexts/grammar/law/DNA-OFFSET-POP-HARD-SHADOWS.yaml`
 - Which colour does text take on a pink fill of Offset Pop? `contexts/grammar/law/DNA-OFFSET-POP-INK-ON-PINK.yaml`
 - How much of HeroUI may Offset Pop change? `contexts/grammar/law/DNA-OFFSET-POP-PARITY-CUSTOM.yaml`
+- How large is the status mark of an Alert or a toast in Offset Pop? `contexts/grammar/law/DNA-OFFSET-POP-STATUS-RING.yaml`

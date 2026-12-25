@@ -1,5 +1,5 @@
-ask: "How large is the status mark of an Alert or a toast?"
-answer: "The status mark of an Alert or a toast is drawn at 24, its own size, in every family that draws the glyph."
+ask: "How large is the status mark of an Alert or a toast in Core?"
+answer: "The status mark of an Alert or a toast is drawn at 24, its own size, in Core."
 data:
   role: alert
   measure:
