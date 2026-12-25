@@ -2,6 +2,12 @@
 
 Earlier history is in git.
 
+## 1.0.38 - 2026-12-25
+
+- Added: `contexts/grammar/rule/scan/list.mark.yaml` says where the leading mark and the number of a row stand: on the line of the title at every width.
+- Changed: `contexts/grammar/rule/frame/docs-frame.tracks.yaml` says how the list and the outline of a documentation page stand on a phone, and `DNA-COMMON-TOC-COLLAPSED-BAR` that the folded outline says its title. The pins follow: `@starci/grammar` 0.64.129, `@starci/gallery` 0.1.75, `@starci/hfs` 6.18.87. App follow-up: none.
+- Fixed: `contexts/ui/use/pane-grid/docs-frame.yaml` said that the outline is not drawn on a narrow page; it is.
+
 ## 1.0.36 - 2026-12-25
 
 - Changed: the truths of the Grammar say that a control is 40 tall on a desk and 44 on a phone (`contexts/grammar/token/size`), with the pins of the packages that draw and check it: `@starci/grammar` 0.64.128, `@starci/eslint-grammar` 0.64.19, `@starci/eslint-canon-fe` 9.22.29, `@starci/gallery` 0.1.74, `@starci/hfs` 6.18.85. App follow-up: none here; the entry of `@starci/grammar` names the edits.
