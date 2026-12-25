@@ -5,7 +5,7 @@ import { BellGlyph, BookGlyph, HomeGlyph } from './fixtures.js';
 
 /**
  * A TOAST AND THE PINNED FOOT OF A PAGE. A chat's composer and a `PinnedActionBar` stand at the foot of a phone's screen, and the reader's next press is there. The toasts leave
- * the foot to them and stand under the top bar; with only a `BottomNav` at the foot they stand over it, as before.
+ * the foot to them and stand under the top bar; in a wide window they keep their corner and rise above the foot that lies under it; with only a `BottomNav` at the foot they stand over it, as before.
  */
 const meta: Meta = { title: 'Overlays/Toast over a pinned foot', parameters: { grammar: { bleed: true } } };
 export default meta;
@@ -54,12 +54,30 @@ const Shell = ({ children, viewport = 'fixed' }: { readonly children: React.Reac
   </>
 );
 
-const Bar = () => <G.PinnedActionBar label="Đặt hàng"><G.Button variant="primary" width="fill" onPress={() => undefined}>Đặt hàng</G.Button></G.PinnedActionBar>;
+const Bar = ({ always = false }: { readonly always?: boolean }) => <G.PinnedActionBar label="Đặt hàng" visibility={always ? 'always' : 'narrow'}><G.Button variant="primary" width="fill" onPress={() => undefined}>Đặt hàng</G.Button></G.PinnedActionBar>;
+
+const Details = () => <G.PaneSection><G.Stack gap="row"><G.Text tone="muted">Khách hàng</G.Text><G.Text role="body">Đã mua 3 lần, lần gần nhất 12/12.</G.Text></G.Stack></G.PaneSection>;
+
+/** The chat and what is known of the customer, side by side from a tablet on; a phone shows the chat. */
+const twoPanes = (order: readonly ['chat', 'info'] | readonly ['info', 'chat']) => (
+  <G.Page chrome="panes">
+    <G.PaneGrid label="Trò chuyện" areas={{ base: ['chat'], medium: [order.join(' ')] }}>
+      <G.Pane area="chat" label="Trò chuyện với Anh Bảy" content="chat"><Chat /></G.Pane>
+      <G.Pane area="info" label="Khách hàng"><Details /></G.Pane>
+    </G.PaneGrid>
+  </G.Page>
+);
 
 const chatPage = <G.Page chrome="panes"><G.PaneGrid label="Trò chuyện" areas={['chat']}><G.Pane area="chat" label="Trò chuyện với Anh Bảy" content="chat"><Chat /></G.Pane></G.PaneGrid></G.Page>;
 
 export const ChatComposer: Story = { render: () => <Shell>{chatPage}</Shell> };
 export const PinnedBar: Story = { render: () => <Shell viewport="flow"><G.Page><Lines /><Bar /></G.Page></Shell> };
+/** The bar stands at every width. */
+export const PinnedBarAlways: Story = { render: () => <Shell viewport="flow"><G.Page><Lines /><Bar always /></G.Page></Shell> };
+/** The composer lies under the toasts' corner in the right pane. */
+export const ChatOnTheRight: Story = { render: () => <Shell>{twoPanes(['info', 'chat'])}</Shell> };
+/** The composer lies in the left pane: the toasts stay at the foot, but for a window so narrow that they reach over it. */
+export const ChatOnTheLeft: Story = { render: () => <Shell>{twoPanes(['chat', 'info'])}</Shell> };
 export const BottomNavAlone: Story = { render: () => <Shell><G.Page><Lines /></G.Page></Shell> };
 export const ChatInADrawer: Story = {
   render: () => <Shell><G.Page><Lines /></G.Page><G.Drawer isOpen onOpenChange={() => undefined} title="Anh Bảy" bodyInset="none"><Chat /></G.Drawer></Shell>,

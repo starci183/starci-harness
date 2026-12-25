@@ -11,6 +11,7 @@ import { STATUS_GLYPH } from "../../leaf/Icon/statusGlyph.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { useOverlayContainer } from "../../overlayScope.js"
 import type { NoChildren } from "../../tier.js"
+import { useToasterLift } from "./lift.js"
 import { toastTimeoutFor } from "./timeout.js"
 
 export type ToastAction = {
@@ -329,6 +330,7 @@ const ToastStack = ({ label, dismissLabel, moreLabel, queue, placement, visible,
         resumeAll: () => setHeld(false),
     }), [visible, queue])
     const { regionProps } = useToastRegion({ "aria-label": label }, state, ref)
+    useToasterLift(ref)
 
     return (
         <div
@@ -411,7 +413,7 @@ export const ToastRegionView = ({
  * queue is drawn by ONE region: when several `Toaster`s attach to the same queue, the first `Toaster` draws and the rest
  * render nothing, so a toast never appears twice. At most `maxVisible` toasts are drawn, newest nearest the screen edge (at the bottom for a
  * bottom placement); the rest collapse into one `moreLabel` row. Bottom end on a desktop, the full-width bottom band on a phone; out of the way of the
- * commands of an open overlay.
+ * commands of an open overlay and of whatever a page pins at its foot.
  * Announcements go through two persistent, visually hidden live regions (polite `role="status"`, assertive `role="alert"`). They and the toasts are React
  * Aria's top layer: with a `Dialog`, an `AlertDialog` or a `Drawer` open they are announced and pressed as ever, and no press on them closes it. F6 moves
  * into the toasts from anywhere, an open dialog included; Tab goes through them, Escape dismisses the one in focus.

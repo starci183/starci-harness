@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.131 - 2026-12-25
 
 - Fixed: on a phone, and below 1024 wide, a toast covered the composer of a chat and a `PinnedActionBar`. While a page pins such a foot the toasts stand under its top bar; a chat inside a drawer or a dialog counts as that overlay's footer. With only a `BottomNav` at the foot they stand over it, as before.
+- Fixed: from 1024 wide a toast covered the composer or the bar that lay under its corner, the send button first of all. The toasts keep their corner and rise above that foot, as high as it is while it grows; a foot in another pane moves them nowhere.
 - Fixed: a toast that said what an open one says was added beside it, so a press that failed three times left three copies. `toastQueue.add` renews the open one: it comes to the front, its time starts again, its action is the new one, and its id is answered. A `pending` toast is never shared.
 - Fixed: a toast with the words of the last one was not read aloud again.
   App follow-up: none.
