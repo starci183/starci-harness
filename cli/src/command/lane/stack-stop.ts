@@ -42,7 +42,7 @@ export const parseStackStatus = (stdout: string): StackProcesses | string => {
         return `it printed no json (${stdout.trim().slice(0, 160) || "nothing"})`
     }
     if (!isRecord(envelope)) return "it printed no json envelope"
-    if (typeof envelope.code === "string") return `${String(envelope.code)}: ${String(envelope.message)}`
+    if (typeof envelope.code === "string") return `${envelope.code}: ${String(envelope.message)}`
     const output = isRecord(envelope.data) ? envelope.data.output : undefined
     const processes = isRecord(output) ? output.processes : undefined
     if (!isRecord(processes)) return "its envelope names no processes"
