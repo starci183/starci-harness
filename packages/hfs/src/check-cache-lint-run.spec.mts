@@ -237,7 +237,7 @@ test('a side whose child does not complete is a tool error of that side, and the
   assert.deepEqual([...out.session.replaced.keys()], ['lint/fe'], 'the failed side records nothing, the judged one does');
 });
 
-test('a refusal of the host's queue still ends the lint run: no scope would be admitted', async (context) => {
+test('a refusal of the queue of the host still ends the lint run: no scope would be admitted', async (context) => {
   const app = fixture(context);
   withPackages(app);
   const code = 'HEAVY_DEFERRED';
