@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import '../core/ext/chat/styles.css';
-import { AiChatThread, type AiChatLabels, type AiChatMessage, type AiChatResultPreview } from '../core/ext/chat/index.js';
+import { AiChatThread, type AiChatLabels, type AiChatMessage, type AiChatResultPreview, type AiChatThreadProps } from '../core/ext/chat/index.js';
 import { Alert } from '../core/composite/Alert/index.js';
 import { Divider } from '../core/leaf/Divider/index.js';
 import { Text } from '../core/leaf/Text/index.js';
@@ -71,6 +71,12 @@ const noop = () => undefined;
 const assistantAvatar = { name: 'Claude' } as const;
 const composerHint = 'Claude · key của cửa hàng';
 
+/** The app's part of the composer: it keeps the draft, and empties it here as soon as the reader's turn stands in the thread. */
+const Chat = ({ onSend, ...props }: Omit<AiChatThreadProps, 'draft' | 'onDraftChange'>) => {
+  const [draft, setDraft] = useState('');
+  return <AiChatThread {...props} draft={draft} onDraftChange={setDraft} onSend={(text) => { setDraft(''); return onSend(text); }} />;
+};
+
 /** The chat fills a phone-or-desktop tall box, as on its page. */
 const Frame = ({ children }: { readonly children: ReactNode }) => (
   <div style={{ blockSize: '100vh', minBlockSize: '40rem' }}>{children}</div>
@@ -79,11 +85,11 @@ const Frame = ({ children }: { readonly children: ReactNode }) => (
 const header = <Text role="title.section">Trợ lý bước “Chào khách mới”</Text>;
 
 export const Empty: Story = {
-  render: () => <Frame><AiChatThread messages={[]} isRunning={false} onSend={noop} labels={labels} header={header} /></Frame>,
+  render: () => <Frame><Chat messages={[]} isRunning={false} onSend={noop} labels={labels} header={header} /></Frame>,
 };
 
 export const Conversation: Story = {
-  render: () => <Frame><AiChatThread messages={conversation} isRunning={false} onSend={noop} onRetry={noop} labels={labels} header={header} /></Frame>,
+  render: () => <Frame><Chat messages={conversation} isRunning={false} onSend={noop} onRetry={noop} labels={labels} header={header} /></Frame>,
 };
 
 const answer = 'Em đang soạn lại tin chào với mã **CHAO10**: lời chào ngắn, xưng em, kèm hạn dùng mã trong 7 ngày để khách dễ nhớ.';
@@ -112,7 +118,7 @@ export const Streaming: Story = {
         ],
       }]),
     ];
-    return <Frame><AiChatThread messages={messages} isRunning onSend={noop} onStop={noop} labels={labels} header={header} /></Frame>;
+    return <Frame><Chat messages={messages} isRunning onSend={noop} onStop={noop} labels={labels} header={header} /></Frame>;
   },
 };
 
@@ -120,26 +126,26 @@ export const Streaming: Story = {
 export const Thinking: Story = {
   render: () => (
     <Frame>
-      <AiChatThread messages={[...conversation, { id: 'u3', role: 'user', parts: [{ type: 'text', text: 'Ghi rõ hạn dùng mã.' }] }]} isRunning onSend={noop} onStop={noop} labels={labels} header={header} />
+      <Chat messages={[...conversation, { id: 'u3', role: 'user', parts: [{ type: 'text', text: 'Ghi rõ hạn dùng mã.' }] }]} isRunning onSend={noop} onStop={noop} labels={labels} header={header} />
     </Frame>
   ),
 };
 
 export const Preview: Story = {
-  render: () => <Frame><AiChatThread messages={conversation} isRunning={false} onSend={noop} onRetry={noop} preview={preview} onApprove={noop} onRevise={noop} labels={labels} header={header} /></Frame>,
+  render: () => <Frame><Chat messages={conversation} isRunning={false} onSend={noop} onRetry={noop} preview={preview} onApprove={noop} onRevise={noop} labels={labels} header={header} /></Frame>,
 };
 
 export const PreviewApproving: Story = {
-  render: () => <Frame><AiChatThread messages={conversation} isRunning={false} onSend={noop} preview={{ ...preview, approving: true }} onApprove={noop} onRevise={noop} labels={labels} header={header} /></Frame>,
+  render: () => <Frame><Chat messages={conversation} isRunning={false} onSend={noop} preview={{ ...preview, approving: true }} onApprove={noop} onRevise={noop} labels={labels} header={header} /></Frame>,
 };
 
 export const PreviewApproved: Story = {
-  render: () => <Frame><AiChatThread messages={conversation} isRunning={false} onSend={noop} preview={{ ...preview, approved: true }} onApprove={noop} onRevise={noop} labels={labels} header={header} disabled /></Frame>,
+  render: () => <Frame><Chat messages={conversation} isRunning={false} onSend={noop} preview={{ ...preview, approved: true }} onApprove={noop} onRevise={noop} labels={labels} header={header} disabled /></Frame>,
 };
 
 /** The session is closed: the composer is read-only and sends nothing. */
 export const Disabled: Story = {
-  render: () => <Frame><AiChatThread messages={conversation} isRunning={false} onSend={noop} labels={labels} header={header} disabled /></Frame>,
+  render: () => <Frame><Chat messages={conversation} isRunning={false} onSend={noop} labels={labels} header={header} disabled /></Frame>,
 };
 
 /** A working chat: the app appends the reader's turn and streams a canned answer, so send, stop and retry go through the runtime. */
@@ -164,7 +170,7 @@ export const Live: Story = {
     };
     const send = (text: string) => stream([...messages, { id: `u${messages.length}`, role: 'user', parts: [{ type: 'text', text }] }]);
     const retry = () => stream(messages.slice(0, -1));
-    return <Frame><AiChatThread messages={messages} isRunning={isRunning} onSend={send} onStop={stop} onRetry={retry} labels={labels} header={header} /></Frame>;
+    return <Frame><Chat messages={messages} isRunning={isRunning} onSend={send} onStop={stop} onRetry={retry} labels={labels} header={header} /></Frame>;
   },
 };
 
@@ -172,7 +178,7 @@ export const Live: Story = {
 export const Slots: Story = {
   render: () => (
     <Frame>
-      <AiChatThread
+      <Chat
         messages={conversation}
         isRunning={false}
         onSend={noop}
@@ -191,7 +197,7 @@ export const Slots: Story = {
 export const SlotsError: Story = {
   render: () => (
     <Frame>
-      <AiChatThread
+      <Chat
         messages={conversation}
         isRunning={false}
         onSend={noop}
@@ -210,7 +216,7 @@ export const SlotsError: Story = {
 export const MessageSource: Story = {
   render: () => (
     <Frame>
-      <AiChatThread
+      <Chat
         messages={[
           ...conversation,
           { id: "u9", role: "user", source: "gõ trong Claude Code", parts: [{ type: "text", text: "Ngắn hơn nữa nhé" }] },
