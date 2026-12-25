@@ -23,10 +23,11 @@ title: Đơn
 area: checkout
 source: ${source}
 at: /orders/[code]
+purpose: Trả đơn.
 parts:
-  qr: {title: Mã QR}
-  cancel: {title: Nút huỷ}
-  closed: {title: Câu báo}
+  qr: {title: Mã QR, component: Section, pick: "list-table.choose.role:list"}
+  cancel: {title: Nút huỷ, component: Section, pick: "list-table.choose.role:list"}
+  closed: {title: Câu báo, component: Section, pick: "list-table.choose.role:list"}
 shapes:
 ${shapes}considered: []
 review: null
@@ -106,10 +107,11 @@ source: fe/apps/web/src/components/blocks/Order
 with: [fe/apps/web/src/components/blocks/OrderQr]
 at: /orders/[code]
 data: checkout/order
+purpose: Trả đơn.
 parts:
-  qr: {title: Mã QR}
-  cancel: {title: Nút huỷ, actions: [Huỷ đơn]}
-  closed: {title: Câu báo}
+  qr: {title: Mã QR, component: Section, pick: "list-table.choose.role:list"}
+  cancel: {title: Nút huỷ, actions: [Huỷ đơn], component: Section, pick: "list-table.choose.role:list"}
+  closed: {title: Câu báo, component: Section, pick: "list-table.choose.role:list"}
 shapes:
   waiting: {title: Chờ, has: [qr, cancel], loading: true}
   closed: {title: Đóng, has: [closed], widths: [390]}
@@ -202,8 +204,9 @@ title: Đơn
 area: checkout
 source: fe/apps/web/src/app/[locale]/orders/[code]/page.tsx
 at: /orders/[code]
+purpose: Xem đơn.
 parts:
-  order: {title: Đơn, place: open, why: Người đọc cần nó}
+  order: {title: Đơn, place: open, why: Người đọc cần nó, component: Section, pick: "list-table.choose.role:list"}
 shapes:
   main: {title: Đơn, has: [order], loading: true}
 considered: []
@@ -224,7 +227,7 @@ review: null
   assert.equal(due().length, 1);
   assert.match(due()[0] ?? '', /blocks\/Order changed: not reviewed yet.*starci test ui-review blocks\/Order/u);
   assert.deepEqual(lost(), []);
-  fs.writeFileSync(path.join(root, FILE), RECORD.replace("  cancel: {title: Nút huỷ, actions: [Huỷ đơn]}\n", '').replace('has: [qr, cancel]', 'has: [qr]'));
+  fs.writeFileSync(path.join(root, FILE), RECORD.replace('  cancel: {title: Nút huỷ, actions: [Huỷ đơn], component: Section, pick: "list-table.choose.role:list"}\n', '').replace('has: [qr, cancel]', 'has: [qr]'));
   assert.equal(lost().length, 1);
   assert.match(lost()[0] ?? '', /the part "cancel".*"Huỷ đơn"/u);
   fs.writeFileSync(path.join(root, FILE), RECORD.replace('  cancel: {title: Nút huỷ,', '  stop: {title: Nút dừng, was: [cancel],').replace('has: [qr, cancel]', 'has: [qr, stop]'));

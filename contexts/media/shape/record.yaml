@@ -1,7 +1,7 @@
 ask: What does shape.yaml hold?
 answer: >-
   `schema: 2`, `kind`, `title`, `area` (gallery group), `source`, `with` (block folders that are only parts of it), `at`, `app`, `data` (sample in
-  `gallery/data/`), `component` or `select` when the folder name does not find it, `purpose` (one sentence), `questions` (one to three), then
+  `gallery/data/`), `component` or `select` when the folder name does not find it, `purpose` (required: one sentence on what it is for and who comes to it, written before the code), `questions` (one to three, optional), then
   `parts`, `shapes`, `considered` (`option`, `chosen`, `why`) and `review` (`null` until the first, which is a stage of its own:
   `media/ui-change/order`).
 data:
@@ -14,9 +14,10 @@ data:
     source: fe/apps/web/src/components/blocks/CheckoutOrder
     at: /checkout/orders/[code]
     data: checkout/order
+    purpose: Người mua chuyển khoản cho một đơn rồi chờ xác nhận, và biết làm gì khi đơn đã đóng.
     parts:
-      transfer: { title: Mã QR và số tài khoản, actions: [Chép số tài khoản] }
-      closed: { title: Câu báo đơn đã đóng, actions: [Chọn gói lại] }
+      transfer: { title: Mã QR và số tài khoản, actions: [Chép số tài khoản], component: CopyField, pick: "text-field.choose.role:copy" }
+      closed: { title: Câu báo đơn đã đóng, actions: [Chọn gói lại], component: Alert, pick: "toast-alert.choose.owner:wrong" }
     shapes:
       waiting: { title: Chờ chuyển khoản, has: [transfer], loading: true }
       closed: { title: Đã đóng, has: [closed], covers: [hết hạn, đã huỷ], data: checkout/order-expired }
