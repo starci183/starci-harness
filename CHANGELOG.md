@@ -2,6 +2,13 @@
 
 Earlier history is in git.
 
+## 1.0.36 - 2026-12-25
+
+- Fixed: `lane gate --push` said only that `app push` had failed: under `--json` the lines of the push, the findings of its hook among them, were dropped. The gate names the finding and keeps the output of the push (`contexts/lane/land/refused.yaml`). App follow-up: none.
+- Fixed: a command that a git hook started took the folder it stood in for the root of the repository, because git exports `GIT_DIR` to a hook; the reminder to arm the hooks then named a subfolder. A git call of the CLI names its repository by its folder alone. App follow-up: none.
+- Fixed: `STATE_FOLDER_NEW` warned about an empty state folder on a host whose pointer leads to the store that is in use. It is said only when nothing leads there (`contexts/harness/state/base.yaml`). App follow-up: none.
+- Changed: the truths of the fast level, of the push of `main`, of the drift check of a chart and of the command of an image say what `@starci/hfs` 6.18.85 judges, with its pin. App follow-up: in the changelog of that package.
+
 ## 1.0.33 - 2026-12-25
 
 - Changed: the CLI requires @starci/hfs@6.18.83, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
