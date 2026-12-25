@@ -4,6 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.132 - 2026-12-25
 
+- Fixed: with the `Toaster` mounted, every page as high as the screen or higher scrolled 23 px past its foot. The hidden region that reads a refusal aloud is HeroUI's `Alert` and kept its padding at the end of the page; what is hidden has none now. App follow-up: none.
 - New: `GradedChoice` takes `isDisabled`: no answer can be taken now, as while the connection is gone. The open answers wait; a pick under grading and the verdicts stay as they are.
 - Look: in a `GradedChoice` a verdict with no reason under it stands on the answer's own line, at its end, so the plate keeps its height and no other answer moves when the question closes. With a reason it stands above the reason, as before. In Offset Pop the torn edge of a wrong answer hangs in the gap and no longer pushes the next one down. Both families.
   App follow-up: miamia `fe/apps/web` draws an open question of the match with one `GradedChoice` from open to closed, in place of `ChoiceCard` and then `GradedChoice`.
