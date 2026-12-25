@@ -8,10 +8,4 @@ export class GoogleStartRequest {
     @IsString()
     @MaxLength(1024)
     returnTo?: string
-
-    /** A path to land on afterwards (the older spelling of returnTo). */
-    @IsOptional()
-    @IsString()
-    @MaxLength(512)
-    next?: string
 }

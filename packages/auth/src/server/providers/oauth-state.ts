@@ -84,11 +84,10 @@ export class OAuthStateClient {
 
     /** The same-site path to land on: the requested return address when it is a path, or an absolute address on the web origin; else the root. */
     #landingOf(req: HttpRequest): string {
-        const { returnTo, next } = req.query ?? {}
-        const wanted = typeof returnTo === "string" ? returnTo : next
-        if (typeof wanted !== "string") return "/"
-        if (!URL.canParse(wanted)) return sameSitePath(wanted, "/")
-        const url = new URL(wanted)
+        const { returnTo } = req.query ?? {}
+        if (typeof returnTo !== "string") return "/"
+        if (!URL.canParse(returnTo)) return sameSitePath(returnTo, "/")
+        const url = new URL(returnTo)
         return url.origin === this.#state.returnOrigin ? sameSitePath(`${url.pathname}${url.search}`, "/") : "/"
     }
 

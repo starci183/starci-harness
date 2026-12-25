@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.9.4 - 2026-12-25
+
+- Removed: a sign-in start reads `returnTo` only; the older query value `next` is ignored and the person lands on the root. What the sign-in hands back (`next` of its completion) is unchanged.
+  App follow-up: send `returnTo` to `/auth/google` and `/auth/github`; nivoos, miamia and starci-next do.
+
 ## 0.9.3 - 2026-12-24
 
 - Changed: the README and a comment name the truth that answers, `contexts/<folder>/<question>.yaml`; what it does is unchanged. App follow-up: none.

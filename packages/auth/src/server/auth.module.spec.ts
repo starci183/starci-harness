@@ -207,7 +207,7 @@ describe("AuthModule wiring and the passport flows", () => {
         const { moduleRef, directory, options, doors } = await boot(true)
         options.accounts.set({ id: "google-user", email: "g@example.test", disabled: false })
 
-        const begin = exchange({ query: { next: "/inbox" } })
+        const begin = exchange({ query: { returnTo: "/inbox" } })
         await doors.beginGoogle(begin.exchange)
         const location = new URL(begin.res.headers.get("location") ?? "")
         assert.equal(location.origin + location.pathname, "https://accounts.google.com/o/oauth2/v2/auth")
