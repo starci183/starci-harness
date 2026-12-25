@@ -1,6 +1,6 @@
 {
   "name": "@starci/hfs",
-  "version": "6.18.85",
+  "version": "6.18.86",
   "description": "The StarCi app command implementation for scaffolding, linting, checking and synchronizing one product repository.",
   "type": "module",
   "license": "MIT",
@@ -18,7 +18,8 @@
   "starci": {
     "builtFrom": [
       "contexts/hfs",
-      "contexts/code/fe/folder/framework-pinned.yaml"
+      "contexts/code/fe/folder/framework-pinned.yaml",
+      "contexts/package/stack/fe.yaml"
     ]
   },
   "exports": {

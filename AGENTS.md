@@ -19,8 +19,8 @@ Secrets and public actions are held in both cases (`every-task/secret`, `every-t
    by the words of the prompt; often it is several flows. None fits: [flex](flows/flex.yaml). Something is wrong and nobody knows where it comes from: the first stage only finds out ([cause](flows/cause.yaml)). Files of a
    repository change: one hook, by the `when` of `hooks/`; none do: no hook. **`small` has no flow**: what it needs of steps 5 to 9 stands in the hook.
 5. **`strict`**: settle the `guideline` of those flows, one line after the other. A line says what to know and in `where` the folder of `contexts/` that answers it, with a name in `<…>` for you to fill in
-   ([what each stands for](contexts/every-task/placeholder.yaml)). Open that folder's page of the index: `code/be/error` has `contexts/index/part/code/be/error.md`, a folder without a page of its own stands in
-   `contexts/index/part/<domain>.md`. Pick the questions there that touch your task, open their yaml files and read each to its last line, several in one call only when nothing of the output is cut; write the
+   ([what each stands for](contexts/every-task/placeholder.yaml)). Open that folder's page of the index: `code/be/error` has `contexts/index/domains/code/be/error.md`, a folder without a page of its own stands in
+   `contexts/index/domains/<domain>.md`. Pick the questions there that touch your task, open their yaml files and read each to its last line, several in one call only when nothing of the output is cut; write the
    row, and only then take the next line. `cli` is the command that does or checks that very thing.
 6. **`zone`**: what you decide yourself in this task, each thing with [what opened it](contexts/every-task/zone.yaml), the guide of `contexts/creative/` you make it by, and [the test](contexts/creative/made-up.yaml) that it is
    created and not made up. That no rule speaks of it opens nothing.
@@ -34,7 +34,7 @@ Secrets and public actions are held in both cases (`every-task/secret`, `every-t
 - **Something missing? Look on, never guess**: for a rule the other domains, then a text search of `contexts/`; for the context `.starcistacks`, then the code. No place is left: a missing rule is a fault of the harness and the
   report names it; what only the owner knows or can do is asked, all at once ([how](contexts/every-task/owner-question.yaml)).
 - **The prompt goes against a rule? Stop and ask** whether the rule stays or changes for every place ([how](contexts/every-task/rule-conflict.yaml)).
-- **The hard rules and what your role may do** hold through every step: [contexts/index/part/every-task.md](contexts/index/part/every-task.md).
+- **The hard rules and what your role may do** hold through every step: [contexts/index/domains/every-task.md](contexts/index/domains/every-task.md).
 - **Commands** stand in `flows/` and `hooks/`, each at its place; `--help` says its flags, and the line of a refusal says what to do. None names one for your step? Change nothing with it.
 - **Another agent works for you?** Give it this checkout's path, the path of the repository and the paths of the rules, never their words.
 

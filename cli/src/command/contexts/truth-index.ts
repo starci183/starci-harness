@@ -5,14 +5,14 @@ import type { Truth, TruthTree } from "../../shared/truth-tree.js"
 import type { TruthFinding } from "./truth-gate.js"
 
 /**
- * contexts/index/, the way to a truth without reading everything: main.md leads a job to its flow and its domains and names the hooks, part/<domain>.md
- * has a line for each folder of a domain, part/<domain>/<folder>.md the question and the path of each truth. All of it is generated from the
+ * contexts/index/, the way to a truth without reading everything: main.md leads a job to its flow and its domains and names the hooks, domains/<domain>.md
+ * has a line for each folder of a domain, domains/<domain>/<folder>.md the question and the path of each truth. All of it is generated from the
  * about.yaml of the folders, the questions, flows/ and hooks/, and none of it says an answer.
  */
 
-/** The most lines of main.md, and the most entries of a part and of the page of a folder, since an agent reads each whole. */
-export const MAX_LINES = { main: 40, part: 60, folder: 80 } as const
-/** A domain with fewer truths than this has them on its part page. */
+/** The most lines of main.md, and the most entries of the page of a domain and of a folder, since an agent reads each whole. */
+export const MAX_LINES = { main: 40, domain: 60, folder: 80 } as const
+/** A domain with fewer truths than this has them on its own page. */
 const SMALL_DOMAIN = 60
 
 const MAIN = "index/main.md"
@@ -28,7 +28,9 @@ export interface IndexPage {
     readonly most: number
 }
 
-const partFile = (domain: string): string => `index/part/${domain}.md`
+const PAGES = "index/domains"
+/** The page of a domain, or of a folder of one. */
+const pageFile = (folder: string): string => `${PAGES}/${folder}.md`
 const domainOf = (path: string): string => path.split("/")[0] ?? ""
 const folderOf = (truth: Truth): string => posix.dirname(truth.file)
 const isUnder = (path: string, folder: string): boolean => path === folder || path.startsWith(`${folder}/`)
@@ -66,9 +68,9 @@ const head = (tree: TruthTree, domain: string): string[] => {
     return [`# ${domain}`, MARKER, ...(said === undefined ? [] : [`Holds ${said.holds}.${said.not === undefined ? "" : ` Not here: ${said.not}.`}`])]
 }
 
-/** The lines of a part, one a page; while they are too many, the folder with the most pages names them all in one line of its own. */
+/** The lines of the page of a domain, one a page of a folder; while they are too many, the folder with the most pages names them all in one line of its own. */
 const pageLines = (tree: TruthTree, domain: string, folders: readonly string[], room: number): string[] => {
-    const link = (folder: string, from: string): string => `[${folder.slice(from.length + 1)}](${posix.relative("index/part", `index/part/${folder}.md`)})`
+    const link = (folder: string, from: string): string => `[${folder.slice(from.length + 1)}](${posix.relative(PAGES, pageFile(folder))})`
     const line = (folder: string): string => `- ${link(folder, domain)}${about(tree, folder)}`
     const groups = new Map<string, readonly string[]>([...new Set(folders.map((folder) => posix.dirname(folder)))].map((parent) => [parent, folders.filter((folder) => posix.dirname(folder) === parent)]))
     const joined = new Set<string>()
@@ -83,17 +85,16 @@ const pageLines = (tree: TruthTree, domain: string, folders: readonly string[], 
     })
 }
 
-/** The part of a domain and the pages of its folders. */
-const partPages = (tree: TruthTree, domain: string): IndexPage[] => {
+/** The page of a domain and those of its folders. */
+const domainPages = (tree: TruthTree, domain: string): IndexPage[] => {
     const truths = tree.truths.filter((truth) => truth.domain === domain)
-    if (truths.length < SMALL_DOMAIN) return [page(partFile(domain), truths.length, MAX_LINES.part, [...head(tree, domain), ...lines(tree, domain, truths)])]
+    if (truths.length < SMALL_DOMAIN) return [page(pageFile(domain), truths.length, MAX_LINES.domain, [...head(tree, domain), ...lines(tree, domain, truths)])]
     const own = truths.filter((truth) => folderOf(truth) === domain)
     const listed = childrenOf(domain, truths).flatMap((folder) => split(folder, truths.filter((truth) => isUnder(truth.file, folder))))
-    const pageOf = (folder: string): string => `index/part/${folder}.md`
-    const shown = pageLines(tree, domain, listed.map((one) => one.folder), MAX_LINES.part - own.length)
+    const shown = pageLines(tree, domain, listed.map((one) => one.folder), MAX_LINES.domain - own.length)
     return [
-        page(partFile(domain), own.length + shown.length, MAX_LINES.part, [...head(tree, domain), ...(own.length === 0 ? [] : [own.map(lineOf).join("\n")]), shown.join("\n")]),
-        ...listed.map((one) => page(pageOf(one.folder), one.truths.length, MAX_LINES.folder, [`# ${one.folder}`, MARKER, ...lines(tree, one.folder, one.truths)])),
+        page(pageFile(domain), own.length + shown.length, MAX_LINES.domain, [...head(tree, domain), ...(own.length === 0 ? [] : [own.map(lineOf).join("\n")]), shown.join("\n")]),
+        ...listed.map((one) => page(pageFile(one.folder), one.truths.length, MAX_LINES.folder, [`# ${one.folder}`, MARKER, ...lines(tree, one.folder, one.truths)])),
     ]
 }
 
@@ -102,7 +103,7 @@ const domainsOf = (tree: TruthTree): string[] => [...new Set(tree.truths.map((tr
 
 /** main.md is short enough to read whole, so it has no blank line. */
 const mainPage = (tree: TruthTree, { flows, hooks }: FlowTree): IndexPage => {
-    const link = (domain: string): string => `[${domain}](part/${domain}.md)`
+    const link = (domain: string): string => `[${domain}](${posix.relative(posix.dirname(MAIN), pageFile(domain))})`
     const jobs = flows.map(({ name, file, when, guideline }) => {
         const places = [...new Set(guideline.map(({ where }) => where))]
         // a name the task fills in is said, so nobody reads every folder beside the one it picks
@@ -122,7 +123,7 @@ const mainPage = (tree: TruthTree, { flows, hooks }: FlowTree): IndexPage => {
 }
 
 /** Every page of contexts/index/, relative to contexts/. */
-export const indexPages = (tree: TruthTree, flows: FlowTree): IndexPage[] => [mainPage(tree, flows), ...domainsOf(tree).flatMap((domain) => partPages(tree, domain))]
+export const indexPages = (tree: TruthTree, flows: FlowTree): IndexPage[] => [mainPage(tree, flows), ...domainsOf(tree).flatMap((domain) => domainPages(tree, domain))]
 
 const finding = (kind: TruthFinding["kind"], file: string, detail: string): TruthFinding => ({ kind, file, detail })
 

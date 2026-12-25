@@ -174,7 +174,7 @@ pins:
     source: packages/bus/package.json
     why: 'the typed event bus of a back end: in-process EventEmitter2 or NATS JetStream, reached only through platform/event-bus or integrations/bus (R90).'
   '@starci/hfs':
-    version: 6.18.85
+    version: 6.18.86
     group: starci
     install: registry
     side: both
@@ -460,7 +460,7 @@ pins:
     group: ui
     side: fe
     why: 'the PostCSS plugin tailwindcss 4 runs through; the reference app declares ^4 and resolves 4.3.3.'
-  # --- front-end stack (knowledge/hfs/fe-stack.yaml)
+  # --- front-end stack (contexts/package/stack/fe.yaml)
   '@apollo/client':
     version: 4.1.6
     group: framework
@@ -636,11 +636,6 @@ pins:
     group: ui
     side: fe
     why: 'An optional peer of the Grammar''s core upload ext (@starci/grammar/core/ext/dropzone, fe-stack upload); an app installs it and imports it only through the ext.'
-  'pdfjs-dist':
-    version: 6.5.438
-    group: ui
-    side: fe
-    why: 'An optional peer of the Grammar''s core PDF ext (@starci/grammar/core/ext/pdf, fe-stack pdf), loaded lazily; an app installs it and imports it only through the ext.'
   '@assistant-ui/react':
     version: 0.15.38
     group: ui

@@ -12,6 +12,12 @@ Earlier history is in git.
 - Changed: `toast-alert.choose.owner:toast` says outright that a save or send refused about no single field is told by a toast, also with the form or dialog open; `wrong` says that it never answers one. The rule is the one of `ui/use/toast-alert/place`. App follow-up: an `Alert` that tells such a refusal inside a form or dialog becomes a toast.
 - Fixed: a passed command that took one to five seconds and ended before anything read its memory left no figure, so it booked the cap of its kind at every run (12 GiB for a build of an app) and made others wait. It is given the 1024 MiB of a short run now, until a run is read. App follow-up: none.
 
+## 1.0.37 - 2026-12-25
+
+- Fixed: `check secrets` stayed green when `contexts/lane/data/security.yaml` missed or misspelt `refusedPaths` or `refusedKeys`: the list counted as empty. Such a file is refused now (`POLICY_INVALID`, which names the key), with and without `--all`. App follow-up: none, an app carries no such file.
+- Changed: `contexts/package/stack/fe.yaml` is the one list of the front-end stack; `@starci/hfs` 6.18.86, with its pin, is built from it. The lint of the Grammar is `opt` in it, since it is installed once at the root of the app, `markdown` no longer names three libraries that only the Grammar installs, and `rich-text` asks for no `extraPackages`. App follow-up: in the changelog of that package.
+- Changed: the pages of the index lie in `contexts/index/domains/`, before in `contexts/index/part/`. `contexts anatomy --execute` deletes a folder of the index it leaves empty, too; the empty folder let a path that names it pass for one that is there. App follow-up: none, an app enters at `contexts/index/main.md`.
+- Changed: a rule that somebody read and took for something else is mended where it was misread, that sentence alone (`contexts/update/harness/mend-miss.yaml`), and the report names a rule that is easily misread (`contexts/every-task/report.yaml`). App follow-up: none.
 ## 1.0.36 - 2026-12-25
 
 - Changed: the truths of the Grammar say that a control is 40 tall on a desk and 44 on a phone (`contexts/grammar/token/size`), with the pins of the packages that draw and check it: `@starci/grammar` 0.64.128, `@starci/eslint-grammar` 0.64.19, `@starci/eslint-canon-fe` 9.22.29, `@starci/gallery` 0.1.74, `@starci/hfs` 6.18.85. App follow-up: none here; the entry of `@starci/grammar` names the edits.
