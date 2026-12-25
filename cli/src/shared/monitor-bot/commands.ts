@@ -60,7 +60,7 @@ export const parseDuration = (text: string): number | null => {
 /** An alert name as Prometheus writes one, or `all`. */
 export const ALERT_NAME = /^(?:all|[A-Za-z_][A-Za-z0-9_]{0,99})$/
 
-/** A service name a chat may type: a swarm service or its short name in the stack. */
+/** A service name a chat may type: the `service` label of its logs. */
 export const SERVICE_NAME = /^[a-z0-9][a-z0-9_.-]{0,99}$/
 
 const isCommand = (name: string): name is CommandName => Object.hasOwn(COMMANDS, name)

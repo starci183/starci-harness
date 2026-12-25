@@ -194,3 +194,36 @@ void test("the content of a package read from a commit is the digest of its clea
     assert.deepEqual(await committedContent(root, "HEAD", "packages/a"), { version: "1.0.0", content: await contentDigest(root, "packages/a") })
     assert.equal(await committedContent(root, "HEAD", "packages/none"), undefined)
 })
+
+/** A lane that raises `a` while the unpublished `b` still requires the number before. */
+const skewed = async (t: { after: (fn: () => void) => void }, requirement: string): Promise<{ root: string; npm: LaneQuestions }> => {
+    const root = scratch(t)
+    const npm = await npmOf(root)
+    commit(root, {
+        "packages/a/package.json": manifest("@s/a", "1.0.1"),
+        "packages/b/package.json": manifest("@s/b", "2.0.1", { dependencies: { "@s/a": requirement } }),
+    })
+    return { root, npm }
+}
+
+void test("a package the next release publishes that requires a sibling at the number before is refused, naming both", async (t) => {
+    const { root, npm } = await skewed(t, "1.0.0")
+    await assert.rejects(gate(root, npm), refusedWith("RELEASE_DEPENDENCY_SKEW", "@s/b@2.0.1 requires @s/a 1.0.0, but packages/a is 1.0.1"))
+})
+
+void test("the same requirement at the sibling's number passes, and so does a same-minor range", async (t) => {
+    for (const requirement of ["1.0.1", "~1.0.0"]) {
+        const { root, npm } = await skewed(t, requirement)
+        await gate(root, npm)
+    }
+})
+
+void test("a published dependent that keeps the number before is not judged", async (t) => {
+    const root = scratch(t)
+    git(root, "switch", "-q", "dev")
+    commit(root, { "packages/b/package.json": manifest("@s/b", "2.0.0", { dependencies: { "@s/a": "1.0.0" } }) })
+    git(root, "switch", "-q", "-C", "lane/x")
+    const npm = await npmOf(root)
+    commit(root, { "packages/a/package.json": manifest("@s/a", "1.0.1") })
+    await gate(root, npm)
+})

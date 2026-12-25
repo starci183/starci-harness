@@ -20,6 +20,20 @@ tests:
           value:
             - postgres
             - -c
+            - log_error_verbosity=terse
+            - -c
+            - log_min_error_statement=panic
+            - -c
+            - log_parameter_max_length_on_error=0
+            - -c
+            - log_statement=none
+            - -c
+            - log_parameter_max_length=0
+            - -c
+            - log_min_duration_statement=-1
+            - -c
+            - log_min_duration_sample=-1
+            - -c
             - config_file=/opt/starci/postgresql/conf/postgresql.conf
             - -c
             - hba_file=/opt/starci/postgresql/conf/pg_hba.conf

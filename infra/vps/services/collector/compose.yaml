@@ -1,0 +1,65 @@
+# Written by `starci vps up` (cli/src/shared/infra/collector.ts); a later edit is overwritten. It publishes no port.
+# Only socket-proxy holds the Docker socket, read-only and GET only; only the two exporters read the host's file system.
+name: {{project}}
+services:
+  socket-proxy:
+    image: {{image.socket-proxy}}
+    restart: unless-stopped
+    environment: {CONTAINERS: "1", SERVICES: "1", TASKS: "1", NODES: "1", NETWORKS: "1", INFO: "1", VERSION: "1", PING: "1", POST: "0", LOG_LEVEL: warning}
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    networks: [socket]
+    dns_search: ["."]
+    cpus: "{{cpus.socket-proxy}}"
+    mem_limit: {{memory.socket-proxy}}
+  node-exporter:
+    image: {{image.node-exporter}}
+    restart: unless-stopped
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker/.+)($$|/)
+    volumes: ["/proc:/host/proc:ro", "/sys:/host/sys:ro", "/:/rootfs:ro"]
+    networks: [internal]
+    dns_search: ["."]
+    cpus: "{{cpus.node-exporter}}"
+    mem_limit: {{memory.node-exporter}}
+  cadvisor:
+    image: {{image.cadvisor}}
+    restart: unless-stopped
+    command:
+      - --docker=tcp://socket-proxy:2375
+      - --docker_only=true
+      - --housekeeping_interval=30s
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.swarm.service.name,com.docker.stack.namespace,com.docker.swarm.task.name,com.docker.compose.project,com.docker.compose.service
+      - --disable_metrics=percpu,sched,tcp,udp,advtcp,disk,hugetlb,referenced_memory,cpu_topology,resctrl,memory_numa,perf_event,process
+    volumes: ["/:/rootfs:ro", "/sys:/sys:ro", "/var/lib/docker/:/var/lib/docker:ro"]
+    networks: [internal, socket]
+    dns_search: ["."]
+    cpus: "{{cpus.cadvisor}}"
+    mem_limit: {{memory.cadvisor}}
+  alloy:
+    image: {{image.alloy}}
+    restart: unless-stopped
+    command: [run, /etc/alloy/config.alloy, --storage.path=/var/lib/alloy/data, --server.http.listen-addr=127.0.0.1:12345, --disable-reporting]
+    environment: {GOMEMLIMIT: 340MiB}
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - ./push-token:/run/secrets/push-token:ro
+      - alloy-data:/var/lib/alloy/data
+    networks:
+      socket: {}
+      internal: {}
+      monitor: {aliases: ["{{alias}}"]}
+      edge: {}
+    dns_search: ["."]
+    cpus: "{{cpus.alloy}}"
+    mem_limit: {{memory.alloy}}
+volumes:
+  alloy-data: {}
+networks:
+  internal: {}
+  socket: {internal: true}
+  monitor: {external: true, name: {{network}}}
+  edge: {external: true, name: {{edge.network}}}

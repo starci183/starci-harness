@@ -7,6 +7,8 @@ import { assertRegistryAnswers } from "../../shared/packages/npm-copy.js"
 import { committedContent, isContent } from "../../shared/packages/packages.js"
 import type { LandProfileName } from "../../shared/lane/land-profile.js"
 import { askTheWorld, planOf, refusedLine } from "../../shared/release/version-questions.js"
+import { meetsPin } from "../../shared/release/pin-range.js"
+import { CLI_DIR } from "../../shared/packages/pack-loads.js"
 import type { PlanRow, PublishQuestions } from "../../shared/release/version-questions.js"
 
 /**
@@ -91,6 +93,47 @@ const remind = async (root: string, others: readonly WorkspacePackage[], ask: La
     }
 }
 
+/** A public package that requires a sibling at a version the sibling's folder no longer holds. */
+interface Skew {
+    readonly pkg: WorkspacePackage
+    readonly name: string
+    readonly spec: string
+    readonly sibling: WorkspacePackage
+}
+
+// The CLI installs its siblings from npm and is moved onto them by the train, so its requirements are not judged before a landing.
+const skewsOf = (publics: readonly WorkspacePackage[]): Skew[] =>
+    publics.filter((pkg) => pkg.relativeDir !== CLI_DIR).flatMap((pkg) =>
+        Object.entries(pkg.requires).flatMap(([name, spec]) => {
+            const sibling = publics.find((other) => other.name === name)
+            return sibling === undefined || meetsPin(spec, sibling.version) ? [] : [{ pkg, name, spec, sibling }]
+        }))
+
+const skewLine = ({ pkg, name, spec, sibling }: Skew): string =>
+    `${pkg.name}@${pkg.version} requires ${name} ${spec}, but ${sibling.relativeDir} is ${sibling.version}; set the requirement to ${sibling.version} and give ${pkg.name} a number that is free`
+
+/**
+ * The release train's RELEASE_DEPENDENCY_SKEW, asked before the landing: a package the next release publishes (npm does not serve its number) requires each
+ * sibling at the version the sibling holds. One the lane changed, on either side, refuses; one dev already held is a reminder.
+ */
+const assertSiblingRequires = async (publics: readonly WorkspacePackage[], changed: ReadonlyMap<string, readonly string[]>, ask: LaneQuestions, say: ((line: string) => void) | undefined): Promise<void> => {
+    const skews = skewsOf(publics)
+    if (skews.length === 0) return
+    const blocked: Skew[] = []
+    try {
+        await ask.reachable()
+        await inOrder(skews, async (skew) => {
+            if ((await ask.served(skew.pkg.name, skew.pkg.version)) !== undefined) return
+            if (changed.has(skew.pkg.name) || changed.has(skew.name)) blocked.push(skew)
+            else say?.(`REMINDER: RELEASE_DEPENDENCY_SKEW ${skewLine(skew)}. This lane changed neither, so it does not block the lane, but it blocks the next release`)
+        })
+    } catch (error) {
+        if (!isUnreachable(error)) throw error
+        throw new Refusal(UNREACHABLE, `the sibling requirements DID NOT get their comparison with npm, so whether ${skews.map(skewLine).join("; ")} stops the next release is unknown: run lane gate again once npm answers (${error.message})`)
+    }
+    if (blocked.length > 0) throw new Refusal("RELEASE_DEPENDENCY_SKEW", `the next release would be refused: ${blocked.map(skewLine).join("; ")}`)
+}
+
 /**
  * Refuses RELEASE_VERSION_NOT_BUMPED for each public package whose content the lane changed against `onto` (the land branch it merged) while its number is already
  * taken: npm serves it with other content, or `onto` holds it. npm unreachable refuses DEPS_REGISTRY_UNREACHABLE for such a package, as the gate's fetch and every
@@ -120,6 +163,7 @@ export const assertLaneVersions = async (given: { readonly root: string; readonl
         if (!isUnreachable(error)) throw error
         throw new Refusal(UNREACHABLE, `the version comparison with npm DID NOT RUN, so whether ${mine.map((pkg) => `${pkg.name}@${pkg.version}`).join(", ")}, changed by this lane, need a new number is unknown: run lane gate again when the registry answers. ${error.message}`)
     }
+    await assertSiblingRequires(publics, changed, questions, say)
     if (say === undefined) return
     say(`version comparison: ${mine.length === 0 ? "the lane changes no published package" : `${mine.map((pkg) => `${pkg.name}@${pkg.version}`).join(", ")} may land`} (${((Date.now() - started) / 1000).toFixed(1)} s)`)
     await remind(root, publics.filter((pkg) => !changed.has(pkg.name)), questions, say)

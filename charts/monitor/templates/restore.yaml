@@ -1,0 +1,58 @@
+{{/* Applied by hand with GlitchTip and Grafana scaled to 0 (README "Backup and restore"). */}}
+{{- if .Values.restore.enabled }}
+{{- if not (and .Values.backup.enabled .Values.restore.stamp) }}{{ fail "monitor: restore.enabled needs backup.enabled and restore.stamp." }}{{ end }}
+{{- $part := dict "ctx" . "part" "backup" }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "common.names.fullname" . }}-restore
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels:
+        {{- include "monitor.labels" $part | nindent 8 }}
+        {{ .Release.Name }}-postgresql-client: "true"
+    spec:
+      restartPolicy: Never
+      {{- include "monitor.podSpec" (dict "ctx" . "uid" 472 "image" .Values.backup.image) | nindent 6 }}
+      initContainers:
+        - name: download
+          {{- include "monitor.backup.mc" . | nindent 10 }}
+          args:
+            - |
+              mc alias set store "$S3_ENDPOINT" "$S3_ACCESS_KEY" "$S3_SECRET_KEY" >/dev/null
+              mc cp --recursive "store/$S3_BUCKET/{{ .Values.restore.stamp }}/" /work/
+        {{- if .Values.glitchtip.enabled }}
+        - name: glitchtip-restore
+          {{- include "monitor.backup.postgres" . | nindent 10 }}
+          {{- /* pg_restore --clean cannot drop the constraints GlitchTip's partitioned tables inherit. The schema is replaced in one
+               transaction, and the SQL is written out first: a dump that cannot be read changes nothing. */}}
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              pg_restore --no-owner --file=/work/restore.sql /work/glitchtip.dump
+              psql --quiet --output=/dev/null --single-transaction --set=ON_ERROR_STOP=1 --command="DROP SCHEMA public CASCADE" --command="CREATE SCHEMA public" --file=/work/restore.sql
+        {{- end }}
+      containers:
+        - name: grafana-restore
+          {{- include "monitor.backup.sqlite" . | nindent 10 }}
+          command: ["python", "-c"]
+          args:
+            - |
+              import os, shutil, sqlite3
+              if os.path.exists("/work/grafana.db"):
+                  assert sqlite3.connect("/work/grafana.db").execute("pragma integrity_check").fetchone()[0] == "ok"
+                  for name in ("grafana.db-wal", "grafana.db-shm", "grafana.db-journal"):
+                      if os.path.exists("/grafana/" + name):
+                          os.remove("/grafana/" + name)
+                  shutil.copyfile("/work/grafana.db", "/grafana/grafana.db")
+                  os.chmod("/grafana/grafana.db", 0o660)
+              print("monitor: restore done")
+      volumes:
+        {{- include "monitor.backup.volumes" . | nindent 8 }}
+{{- end }}

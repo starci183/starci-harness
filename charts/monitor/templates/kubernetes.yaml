@@ -1,0 +1,114 @@
+{{- if and .Values.kubernetes.enabled .Values.prometheus.enabled }}
+{{- $part := dict "ctx" . "part" "kube-state-metrics" }}
+{{- $ns := include "common.names.namespace" . }}
+{{- $prometheus := include "monitor.name" (dict "ctx" . "part" "prometheus") }}
+{{- $ksm := include "monitor.name" $part }}
+{{/* A ClusterRole is named for the namespace too: two releases of the same name never share one. */}}
+{{- $roles := dict
+  $prometheus (list
+    (dict "apiGroups" (list "") "resources" (list "nodes") "verbs" (list "get" "list" "watch"))
+    (dict "apiGroups" (list "") "resources" (list "nodes/metrics") "verbs" (list "get")))
+  $ksm (list
+    (dict "apiGroups" (list "") "resources" (list "nodes" "namespaces" "pods" "persistentvolumeclaims" "persistentvolumes") "verbs" (list "list" "watch"))
+    (dict "apiGroups" (list "apps") "resources" (list "deployments" "statefulsets" "daemonsets" "replicasets") "verbs" (list "list" "watch"))
+    (dict "apiGroups" (list "batch") "resources" (list "jobs" "cronjobs") "verbs" (list "list" "watch"))) }}
+{{- range $account, $rules := $roles }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $account }}
+  namespace: {{ $ns | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ $ns }}-{{ $account }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+rules: {{- toYaml $rules | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ $ns }}-{{ $account }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: {{ $ns }}-{{ $account }}}
+subjects:
+  - {kind: ServiceAccount, name: {{ $account }}, namespace: {{ $ns | quote }}}
+---
+{{- end }}
+{{ include "monitor.service" (merge (dict "ports" (dict "http" 8080)) $part) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $ksm }}
+  namespace: {{ $ns | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: {{- include "monitor.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "monitor.labels" $part | nindent 8 }}
+    spec:
+      {{- include "monitor.podSpec" (dict "ctx" . "uid" 65534 "image" .Values.kubernetes.kubeStateMetrics.image "serviceAccount" $ksm) | nindent 6 }}
+      containers:
+        - name: kube-state-metrics
+          image: {{ include "monitor.image" (dict "ctx" . "image" .Values.kubernetes.kubeStateMetrics.image) }}
+          imagePullPolicy: {{ .Values.kubernetes.kubeStateMetrics.image.pullPolicy }}
+          {{- include "monitor.containerSecurity" . | nindent 10 }}
+          args:
+            - --resources=nodes,namespaces,pods,persistentvolumeclaims,persistentvolumes,deployments,statefulsets,daemonsets,replicasets,jobs,cronjobs
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: telemetry, containerPort: 8081}
+          readinessProbe: {httpGet: {path: /readyz, port: telemetry}, periodSeconds: 10}
+          livenessProbe: {httpGet: {path: /livez, port: http}, periodSeconds: 20, failureThreshold: 4}
+          resources: {{- toYaml .Values.kubernetes.kubeStateMetrics.resources | nindent 12 }}
+{{- if .Values.networkPolicy.enabled }}
+{{- $api := list }}
+{{- range .Values.networkPolicy.apiServer }}{{ $api = append $api (dict "ipBlock" (dict "cidr" .)) }}{{ end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $ksm }}
+  namespace: {{ $ns | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: kube-state-metrics}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: prometheus}
+      ports: [{port: 8080, protocol: TCP}]
+  egress:
+    - to: {{- toYaml $api | nindent 8 }}
+      ports: [{port: 443, protocol: TCP}, {port: 6443, protocol: TCP}]
+---
+# Added to Prometheus' own policy: the API server, the kubelet of each node, and kube-state-metrics.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $prometheus }}-cluster
+  namespace: {{ $ns | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: prometheus}
+  policyTypes: [Egress]
+  egress:
+    - to: {{- toYaml $api | nindent 8 }}
+      ports: [{port: 443, protocol: TCP}, {port: 6443, protocol: TCP}, {port: 10250, protocol: TCP}]
+    - to:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: kube-state-metrics}
+      ports: [{port: 8080, protocol: TCP}]
+{{- end }}
+{{- end }}

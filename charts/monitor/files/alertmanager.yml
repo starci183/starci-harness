@@ -1,0 +1,14 @@
+# Alertmanager's routes. An alert reaches the bot of the app and environment its `stack` label names, a machine alert (no stack label)
+# the machine's bots; everything else, and everything while no bot is configured, goes to `no-receiver`, which sends nothing: read it as not delivered. The chart writes
+# the routes and the receivers below from bot.bots and the door's apps.
+# (A placeholder named in a comment would be filled in there too, and its second line would break this file.)
+route:
+  receiver: no-receiver
+  group_by: [alertname, stack, service]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+__ROUTES__
+receivers:
+  - name: no-receiver
+__RECEIVERS__

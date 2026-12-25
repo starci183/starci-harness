@@ -1,0 +1,66 @@
+{{- if .Values.glitchtip.enabled }}
+{{- $redis := .Values.redis }}
+{{- $domain := .Values.glitchtip.domain | default (printf "https://%s" .Values.door.ingress.hostname) }}
+{{- range $role := list "glitchtip" "glitchtip-worker" }}
+{{- $part := dict "ctx" $ "part" $role }}
+{{- $web := eq $role "glitchtip" }}
+{{- $spec := ternary $.Values.glitchtip.web $.Values.glitchtip.worker $web }}
+{{- $image := include "monitor.image" (dict "ctx" $ "image" $.Values.glitchtip.image) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" $ | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  replicas: {{ $spec.replicaCount }}
+  revisionHistoryLimit: 3
+  {{- /* One replica at a time: a migration never runs beside the old code writing. */}}
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {{- include "monitor.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "monitor.labels" $part | nindent 8 }}
+        {{ include "common.names.fullname" $ }}-glitchtip: "true"
+        {{ $.Release.Name }}-postgresql-client: "true"
+        {{ $.Release.Name }}-redis-client: "true"
+    spec:
+      {{- include "monitor.podSpec" (dict "ctx" $ "uid" 5000 "image" $.Values.glitchtip.image) | nindent 6 }}
+      {{- if $web }}
+      initContainers:
+        - name: migrate
+          image: {{ $image }}
+          imagePullPolicy: {{ $.Values.glitchtip.image.pullPolicy }}
+          {{- include "monitor.containerSecurity" $ | nindent 10 }}
+          command: ["./bin/run-migrate.sh"]
+          env: {{- include "monitor.glitchtip.env" (dict "ctx" $ "domain" $domain) | nindent 12 }}
+          resources: {{- toYaml $spec.resources | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      {{- end }}
+      containers:
+        - name: {{ $role }}
+          image: {{ $image }}
+          imagePullPolicy: {{ $.Values.glitchtip.image.pullPolicy }}
+          {{- include "monitor.containerSecurity" $ | nindent 10 }}
+          command: [{{ ternary "./bin/run-web.sh" "./bin/run-worker.sh" $web | quote }}]
+          env: {{- include "monitor.glitchtip.env" (dict "ctx" $ "domain" $domain) | nindent 12 }}
+          {{- if $web }}
+          ports:
+            - {name: http, containerPort: 8000}
+          startupProbe: {tcpSocket: {port: http}, periodSeconds: 5, failureThreshold: 60}
+          readinessProbe: {httpGet: {path: /_health/, port: http}, periodSeconds: 10, timeoutSeconds: 5}
+          {{- end }}
+          resources: {{- toYaml $spec.resources | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 256Mi}
+{{- end }}
+---
+{{ include "monitor.service" (dict "ctx" . "part" "glitchtip" "ports" (dict "http" 8000)) }}
+{{- end }}

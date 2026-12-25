@@ -110,7 +110,7 @@ pins:
     source: packages/jest-preset/package.json
     why: 'the Jest preset of a back end: the world runner runs the integration and e2e files on the workers the app declares (`tests.<kind>.workers` of .starcistacks/application-stacks.yaml, one when absent; an exclusive spec runs alone after the parallel batch), each in its own process bound to one data slot of the test world (STARCI_TEST_WORLD_SLOT), and skips a file whose inputs (the spec and its import closure, the be source tree, the world declaration, the lockfile, the stack definition, the test-world and preset versions) are unchanged since its last green run, reporting it cached (records in .starcistacks/cache/test/<kind>/); an app has the same sequence and cache on cache-runner.js, and reads test-world state protocol 2 only: it pairs exactly with @starci/test-world, and any other state file is JEST_PRESET_WORLD_PAIR_MISMATCH. The unit run writes the lcov Sonar and Codecov import (services only); the integration, e2e and contract projects run every spec file in a worker process of its own (world-runner.cjs), so a process-global framework registry (@nestjs/graphql type metadata) never leaks between e2e files; it ships the unit kit (mockEntityManager, fakeTransaction, fakeQueryBuilder, queueQueryBuilders, fakeIds, FakeClock, Outcome matchers) and the recordingOutbox claim side.'
   '@starci/test-world':
-    version: 2.2.9
+    version: 2.2.10
     group: starci
     install: registry
     side: be
@@ -124,7 +124,7 @@ pins:
     source: packages/ai-router/package.json
     why: 'the AI pool router of a back end: a NestJS module and a gateway that route chat, stream and embeddings calls across keys, models and providers in the OpenAI and the Anthropic Messages protocols, LangChain clients over it (@starci/ai-router/langchain, whose optional peers are the @langchain pins below), with @starci/ai-router/testing for its specs; @starci/jest-preset compiles it as an ESM-only dependency.'
   '@starci/nest-kit':
-    version: 0.2.9
+    version: 0.2.10
     group: starci
     install: registry
     side: be
@@ -166,15 +166,22 @@ pins:
     side: fe
     source: packages/gallery/package.json
     why: 'the screenshot gallery of an app as one Vite config over the Grammar (contexts/media/gallery/app.yaml): the managed gallery/ is a vite.config.js that calls defineGallery from @starci/gallery/vite, a devDependency of gallery/ only (outside the workspaces); it reads gallery/pages, flows.json and the design canvas and draws each screen with its approved frame, shot, status dot, states and explanation.'
+  '@starci/monitor':
+    version: 0.1.0
+    group: starci
+    install: registry
+    side: both
+    source: packages/monitor/package.json
+    why: 'monitoring from inside an app: metrics with closed labels, errors to a Sentry-compatible tracker and traces (contexts/code/be/monitor/start.yaml, contexts/code/fe/error/tracker.yaml).'
   '@starci/bus':
-    version: 0.2.1
+    version: 0.2.2
     group: starci
     install: registry
     side: be
     source: packages/bus/package.json
     why: 'the typed event bus of a back end: in-process EventEmitter2 or NATS JetStream, reached only through platform/event-bus or integrations/bus (R90).'
   '@starci/hfs':
-    version: 6.18.95
+    version: 6.18.96
     group: starci
     install: registry
     side: both
@@ -646,11 +653,6 @@ pins:
     group: framework
     side: fe
     why: 'the device id of the GraphQL fingerprint link (fe-stack device-id).'
-  '@sentry/nextjs':
-    version: 11.7.0
-    group: framework
-    side: fe
-    why: 'error reporting through sentry.*.config.ts and instrumentation.ts (fe-stack observability); the latest registry version on 2026-10-13.'
   # --- back-end transports the front end calls, and the realtime gateway
   '@nestjs/graphql':
     version: 13.4.5

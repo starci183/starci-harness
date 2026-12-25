@@ -4,6 +4,10 @@ answer: "`classifyFailure(cause, DomainError)` of `@starci/nest-kit` decides it,
 rows:
   - { when: the error carries `failureClass`, then: that class }
   - { when: "a dropped connection, a timeout, a lock conflict", then: "`transient`" }
+  - when: "the client keeps the reason in the `cause` or in the tries of an `AggregateError`, as `fetch` does"
+    then: "`transient` for what passes in a moment: refused, reset, broken, timed out, a resolver that does not answer now (`EAI_AGAIN`)"
+  - { when: "in a cause: a name that does not exist, a host without a route, a wrong certificate or address", then: "`code`: no later try mends it" }
+  - { when: "the connection broke after the request had left", then: "`transient` too: the job runs again, so the act stands behind `code/be/jobs/effect`, and its failure says that the outcome is unknown" }
   - { when: an error of the app whose code names a configuration or a connection, then: "`config`" }
   - { when: any other error of the app, then: "`input`: the data is wrong" }
   - { when: every other failure, then: "`code`" }

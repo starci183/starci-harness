@@ -122,5 +122,22 @@
         "run": "https://github.com/starci183/starci-harness/actions/runs/49076996296"
       }
     }
+  },
+  "monitor-bot": {
+    "kind": "source",
+    "why": "no upstream image holds the Telegram bot of the monitoring centre; it is built from cli/src/shared/monitor-bot on the official Node image",
+    "repository": "https://github.com/starci183/starci-harness",
+    "recipe": "images/monitor-bot/Dockerfile",
+    "workflow": ".github/workflows/images.yml",
+    "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "upstream": {
+      "image": "node:22.20.0-alpine3.21@sha256:f40aebdd0c1959821ab6d72daecafb2cd1d4c9a958e9952c1d71b84d4458f875"
+    },
+    "buildArgs": {
+      "IMAGE_VERSION": "22.20.0-starci.1"
+    }
   }
 }

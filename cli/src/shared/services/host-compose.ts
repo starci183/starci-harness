@@ -2,7 +2,10 @@ import { locateInfra } from "../config/infra.js"
 import { buildkitDesiredFiles, buildkitDoctorScript, buildkitDownPlan, buildkitImage, buildkitUpPlan, loadBuildkit, renderBuildkit } from "../infra/buildkit.js"
 import type { DesiredFile } from "../infra/drift.js"
 import type { ManagedServer, VpsPolicy } from "../infra/policy.js"
-import type { VpsPlan } from "../infra/plan.js"
+import { collectorDesiredFiles, collectorDownPlan, collectorPingScript, collectorUpPlan, loadCollector, renderCollector } from "../infra/collector.js"
+import type { StepSecret, VpsPlan } from "../infra/plan.js"
+import { ownerStore } from "../infra/sealed.js"
+import { Refusal } from "../errors.js"
 
 /**
  * The integration point of a `host-compose` service of infra/roles.yaml (a host-level docker compose project under
@@ -22,6 +25,8 @@ export interface HostComposeAdapter {
     readonly files: (policy: VpsPolicy, server: ManagedServer, infraDir: string) => DesiredFile[]
     /** The doctor's real call, run on the server: its last line is `ok <evidence>` or `fail <why>` (BuildKit: `buildctl debug workers` over the gate). */
     readonly ping: (server: ManagedServer) => string
+    /** The secrets the steps of `up` read, opened from the server's sealed file; absent when they read none. */
+    readonly secrets?: (server: ManagedServer) => Promise<Partial<Record<StepSecret, string>>>
 }
 
 /**
@@ -50,8 +55,29 @@ export const BUILDKIT_ADAPTER: HostComposeAdapter = {
     ping: () => [buildkitDoctorScript(loadBuildkit(locateInfra())), BUILDKIT_VERDICT.trim()].join("\n"),
 }
 
+/** The host collector of the monitoring (`monitor.collector`): the compose project of infra/vps/services/collector. */
+export const COLLECTOR_ADAPTER: HostComposeAdapter = {
+    project: "collector",
+    up: (policy, server, infraDir) => {
+        const service = loadCollector(infraDir)
+        return collectorUpPlan(service, renderCollector(policy, server, service, infraDir), policy.swarm.network, server.id)
+    },
+    files: (policy, server, infraDir) => {
+        const service = loadCollector(infraDir)
+        return collectorDesiredFiles(service, renderCollector(policy, server, service, infraDir))
+    },
+    down: (_policy, server) => collectorDownPlan(loadCollector(locateInfra()), server.id),
+    ping: () => collectorPingScript(loadCollector(locateInfra())),
+    secrets: async (server) => {
+        const { sealed } = loadCollector(locateInfra())
+        const value = (await ownerStore()).open(server.sealedFile)[sealed] ?? ""
+        if (value === "") throw new Refusal("VPS_COLLECTOR_TOKEN", `${server.sealedFile} seals no ${sealed}: the owner seals the token the monitoring centre holds for ${server.id} there`)
+        return { MONITOR_PUSH_TOKEN: value }
+    },
+}
+
 /** The registered host-compose adapters, by project. */
-export const HOST_COMPOSE_ADAPTERS: ReadonlyMap<string, HostComposeAdapter> = new Map<string, HostComposeAdapter>([[BUILDKIT_ADAPTER.project, BUILDKIT_ADAPTER]])
+export const HOST_COMPOSE_ADAPTERS: ReadonlyMap<string, HostComposeAdapter> = new Map<string, HostComposeAdapter>([[BUILDKIT_ADAPTER.project, BUILDKIT_ADAPTER], [COLLECTOR_ADAPTER.project, COLLECTOR_ADAPTER]])
 
 /** The projects that have an adapter. */
 export const hostComposeProjects = (): ReadonlySet<string> => new Set(HOST_COMPOSE_ADAPTERS.keys())

@@ -1,0 +1,60 @@
+{{/* Alloy: the logs and the traces the door let through, and the fill of the machine's disk (local-path holds no volume to its size). */}}
+{{- if .Values.door.enabled }}
+{{- $part := dict "ctx" . "part" "collector" }}
+{{- $config := include "monitor.collector.conf" . }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+data: {{- toYaml (dict "config.alloy" $config) | nindent 2 }}
+---
+{{ include "monitor.service" (merge (dict "ports" (dict "http" 12345 "logs" 3500 "otlp-http" 4318)) $part) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  replicas: {{ .Values.door.replicaCount }}
+  revisionHistoryLimit: 3
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {{- include "monitor.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "monitor.labels" $part | nindent 8 }}
+      annotations:
+        checksum/config: {{ $config | sha256sum }}
+    spec:
+      {{- include "monitor.podSpec" (dict "ctx" . "uid" 473 "image" .Values.door.collector.image) | nindent 6 }}
+      containers:
+        - name: alloy
+          image: {{ include "monitor.image" (dict "ctx" . "image" .Values.door.collector.image) }}
+          imagePullPolicy: {{ .Values.door.collector.image.pullPolicy }}
+          {{- include "monitor.containerSecurity" . | nindent 10 }}
+          args: [run, /etc/alloy/config.alloy, --storage.path=/var/lib/alloy/data, --server.http.listen-addr=0.0.0.0:12345, --disable-reporting]
+          env:
+            - name: GOMEMLIMIT
+              value: {{ include "monitor.gomemlimit" .Values.door.collector.resources.limits.memory | quote }}
+          ports:
+            - {name: http, containerPort: 12345}
+            - {name: logs, containerPort: 3500}
+            - {name: otlp-http, containerPort: 4318}
+          readinessProbe: {httpGet: {path: /-/ready, port: http}, periodSeconds: 10}
+          resources: {{- toYaml .Values.door.collector.resources | nindent 12 }}
+          volumeMounts:
+            - {name: config, mountPath: /etc/alloy, readOnly: true}
+            - {name: data, mountPath: /var/lib/alloy/data}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: config
+          configMap: {name: {{ include "monitor.name" $part }}}
+        - name: data
+          emptyDir: {sizeLimit: 256Mi}
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
+{{- end }}

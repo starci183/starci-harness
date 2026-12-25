@@ -1,5 +1,5 @@
 ask: What does a log line contain?
-answer: "One JSON object for each event, written by Winston inside `platform/logging`: the time of the `Clock`, the correlation id, the fields with
+answer: "One JSON object for each event, written by Winston inside `platform/logging`: the time of the `Clock`, the correlation id, the trace when the app traces (`code/be/monitor/start`), the fields with
   every credential masked (`log-redaction.policy.ts`), and name, message, code and stack of the cause. Information goes to stdout, warnings and errors
   to stderr, always."
 held: [ "infra-import-owner: R90" ]

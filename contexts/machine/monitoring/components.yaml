@@ -1,7 +1,6 @@
-ask: Which components does the monitoring stack have?
+ask: Which parts does the monitoring centre have?
 answer: >-
-  Those of `infra/vps/monitor/components.yaml`, each with its purpose, its `default`, why it is on or off, its pinned image
-  (`contexts/package/stack/pins.yaml`), limits and reservations, `update_config` and `rollback_config`, retention, and the pieces it adds (`scrape`,
-  `alerts`, `datasources`, `dashboards`, `alloy`). A component that is off leaves nothing behind; the plan prints the memory budget of what runs.
-held: ['cli/src/shared/infra/monitor.ts']
-paths: ['infra/vps/monitor/**']
+  Those of `charts/monitor`, each with its `enabled` switch, pinned image, requests and limits, volume and retention in `values.yaml`; what the
+  ops cluster really gets is `values.k3s-ops.yaml`. A store's size is bounded by its retention, since `local-path` holds no volume to its size.
+held: [review]
+paths: ['charts/monitor/**']

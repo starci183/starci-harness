@@ -1,0 +1,14 @@
+# Every datasource; a render keeps the one whose uid is a component that runs.
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://__NAME__-prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData: {timeInterval: 30s}
+  - {name: Alertmanager, uid: alertmanager, type: alertmanager, access: proxy, url: "http://__NAME__-alertmanager:9093", editable: false, jsonData: {implementation: prometheus, handleGrafanaManagedAlerts: false}}
+  - {name: Loki, uid: loki, type: loki, access: proxy, url: "http://__NAME__-loki:3100", editable: false, jsonData: {maxLines: 2000}}
+  - {name: Tempo, uid: tempo, type: tempo, access: proxy, url: "http://__NAME__-tempo:3200", editable: false, jsonData: {tracesToLogsV2: {datasourceUid: loki}, serviceMap: {datasourceUid: prometheus}}}

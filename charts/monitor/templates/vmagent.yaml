@@ -1,0 +1,47 @@
+{{- if and .Values.door.enabled .Values.prometheus.enabled }}
+{{- $part := dict "ctx" . "part" "vmagent" }}
+{{ include "monitor.pvc" (merge (dict "persistence" .Values.door.metrics.persistence) $part) }}
+---
+{{ include "monitor.service" (merge (dict "ports" (dict "http" 8429)) $part) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  replicas: {{ .Values.door.replicaCount }}
+  revisionHistoryLimit: 3
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {{- include "monitor.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "monitor.labels" $part | nindent 8 }}
+    spec:
+      {{- include "monitor.podSpec" (dict "ctx" . "uid" 65534 "image" .Values.door.metrics.image) | nindent 6 }}
+      containers:
+        - name: vmagent
+          image: {{ include "monitor.image" (dict "ctx" . "image" .Values.door.metrics.image) }}
+          imagePullPolicy: {{ .Values.door.metrics.image.pullPolicy }}
+          {{- include "monitor.containerSecurity" . | nindent 10 }}
+          args:
+            - -httpListenAddr=:8429
+            - -remoteWrite.url=http://{{ include "monitor.name" (dict "ctx" . "part" "prometheus") }}:9090/api/v1/write
+            - -remoteWrite.tmpDataPath=/queue
+            - -remoteWrite.maxDiskUsagePerURL={{ .Values.door.metrics.queueSize }}
+            - -memory.allowedPercent=60
+          ports:
+            - {name: http, containerPort: 8429}
+          readinessProbe: {httpGet: {path: /health, port: http}, periodSeconds: 10}
+          resources: {{- toYaml .Values.door.metrics.resources | nindent 12 }}
+          volumeMounts:
+            - {name: queue, mountPath: /queue}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: queue
+          persistentVolumeClaim: {claimName: {{ include "monitor.name" $part }}}
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
+{{- end }}

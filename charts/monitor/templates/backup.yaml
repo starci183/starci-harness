@@ -1,0 +1,60 @@
+{{/* A backup is GlitchTip's database and Grafana's; a stamp is one folder of the bucket. Metrics, logs and traces are not backed up. */}}
+{{- if .Values.backup.enabled }}
+{{- $part := dict "ctx" . "part" "backup" }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            {{- include "monitor.labels" $part | nindent 12 }}
+            {{ .Release.Name }}-postgresql-client: "true"
+        spec:
+          restartPolicy: Never
+          {{- include "monitor.podSpec" (dict "ctx" . "uid" 472 "image" .Values.backup.image) | nindent 10 }}
+          initContainers:
+            {{- if .Values.glitchtip.enabled }}
+            - name: glitchtip-dump
+              {{- include "monitor.backup.postgres" . | nindent 14 }}
+              command: ["/bin/sh", "-ec", "pg_dump --format=custom --no-owner --file=/work/glitchtip.dump"]
+            {{- end }}
+            {{- if .Values.grafana.enabled }}
+            - name: grafana-copy
+              {{- include "monitor.backup.sqlite" . | nindent 14 }}
+              command: ["python", "-c"]
+              args:
+                - |
+                  import sqlite3
+                  source = sqlite3.connect("file:/grafana/grafana.db?mode=ro", uri=True, timeout=60)
+                  copy = sqlite3.connect("/work/grafana.db")
+                  source.backup(copy)
+                  assert copy.execute("pragma integrity_check").fetchone()[0] == "ok"
+                  copy.close()
+            {{- end }}
+          containers:
+            - name: upload
+              {{- include "monitor.backup.mc" . | nindent 14 }}
+              args:
+                - |
+                  mc alias set store "$S3_ENDPOINT" "$S3_ACCESS_KEY" "$S3_SECRET_KEY" >/dev/null
+                  stamp=$(date -u +%Y%m%dT%H%M%SZ)
+                  mc cp --recursive /work/ "store/$S3_BUCKET/$stamp/"
+                  mc ls "store/$S3_BUCKET/$stamp/"
+                  echo "monitor: backup $stamp written"
+                  mc rm --recursive --force --older-than {{ .Values.backup.retentionDays }}d "store/$S3_BUCKET/" || true
+          volumes:
+            {{- include "monitor.backup.volumes" . | nindent 12 }}
+{{- end }}

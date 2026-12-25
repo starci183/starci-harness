@@ -44,7 +44,7 @@ const LIGHT: Readonly<Record<string, string>> = {
     "shared/process-table.ts shell": "asks the OS when processes started",
     "command/lane/worktree-reap.ts taskkill": "ends processes",
     "shared/worktree/worktree.ts process.execPath": "writes the git hooks of a worktree",
-    "command/vps/up-monitor.ts bash": "a shell of the machine it watches, over ssh",
+    "command/vps/up-ci.ts bash": "a shell of the machine it watches, over ssh",
     "command/test/coverage-scope.ts process.execPath": "jest prints its configuration and runs no test",
     "command/lane/docker-janitor.ts \"docker\"": "lists and removes what docker left behind; it frees memory and must run on a full host",
     "shared/services/host.ts tool": "a service of infra/host/services.yaml, asked, started or stopped: the host's own upkeep must run on a full host",

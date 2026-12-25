@@ -1,16 +1,13 @@
 /**
  * The Bot API calls of the monitor bot: long-polled updates (no public webhook), messages in HTML parse mode with inline buttons, edits and
- * callback answers. The token is read from its swarm secret file by the caller and only ever put in the request path; an error names the
+ * callback answers. The token is read from its secret file by the caller and only ever put in the request path; an error names the
  * method, never the URL.
  */
 import type { Fetch } from "./clients.js"
 import { at } from "./json.js"
 
-/** One inline button: its label and the callback it sends (at most 64 bytes). */
-export interface Button {
-    readonly text: string
-    readonly data: string
-}
+/** One inline button: its label, and the callback it sends (at most 64 bytes) or the address it opens. */
+export type Button = { readonly text: string; readonly data: string; readonly url?: undefined } | { readonly text: string; readonly url: string; readonly data?: undefined }
 
 /** Rows of inline buttons. */
 export type Keyboard = readonly (readonly Button[])[]
@@ -26,9 +23,10 @@ export interface Update {
 export const CALLBACK_LIMIT = 64
 
 /** The keyboard as the API takes it; a button whose data passes the limit is refused, not cut. */
-export const replyMarkup = (keyboard: Keyboard): { inline_keyboard: { text: string; callback_data: string }[][] } => ({
+export const replyMarkup = (keyboard: Keyboard): { inline_keyboard: ({ text: string; callback_data: string } | { text: string; url: string })[][] } => ({
     inline_keyboard: keyboard.map((row) =>
         row.map((button) => {
+            if (button.data === undefined) return { text: button.text, url: button.url }
             if (Buffer.byteLength(button.data, "utf8") > CALLBACK_LIMIT) throw new Error(`the callback ${button.data} passes ${String(CALLBACK_LIMIT)} bytes`)
             return { text: button.text, callback_data: button.data }
         }),

@@ -37,7 +37,7 @@ entries:
     sso: {mode: oidc, callback: /user/oauth2/keycloak/callback}
     health: {path: /api/healthz, note: "gitea 1/1; /api/healthz pass"}
     backup: ["volume:data", "volume:config"]
-    monitor: {scrape: {service: gitea, port: 3000}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    monitor: {scrape: {service: gitea, port: 3000}, dashboard: deployments, alerts: [TargetDown]}
     idle: "no mirror until the owner seals a GitHub read token; its admin starci has a password made on the host"
   forgejo:
     title: Forgejo
@@ -68,5 +68,5 @@ entries:
     sso: {mode: oidc, callback: /user/oauth2/keycloak/callback}
     health: {path: /api/healthz, note: "forgejo 1/1; /api/healthz pass"}
     backup: ["volume:data", "volume:config"]
-    monitor: {scrape: {service: forgejo, port: 3000}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    monitor: {scrape: {service: forgejo, port: 3000}, dashboard: deployments, alerts: [TargetDown]}
     idle: "empty: no repository and no user until someone is made with `forgejo admin user create` on the host"

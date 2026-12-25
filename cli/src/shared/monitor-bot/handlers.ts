@@ -1,12 +1,12 @@
 /**
- * The replies of the monitor bot's read commands and of its daily report, from Prometheus, Loki, Alertmanager and the Docker API. Each
+ * The replies of the monitor bot's read commands and of its daily report, from Prometheus, Loki and Alertmanager. Each
  * reply is one screen: a title, a `<pre>` table or two, and buttons for the period and the related commands. An app's reply shows its own
  * services (the scope's stacks) and the machine's summary, never another app's.
  */
-import type { Alertmanager, Docker, Loki, ManagedAlert, Prometheus, Sample } from "./clients.js"
+import type { Alertmanager, Loki, ManagedAlert, Prometheus, Sample } from "./clients.js"
 import { RANGES, helpText } from "./commands.js"
 import type { ChartMetric, Command, Range } from "./commands.js"
-import { alertHistory, chartQuery, edgeQueries, exploreLink, hostQueries, logsQuery, serviceQueries, stepOf, topCpu, topMemory, uptimeShare } from "./queries.js"
+import { alertHistory, chartQuery, requestQueries, exploreLink, hostQueries, logsQuery, serviceQueries, stepOf, topCpu, topMemory, uptimeShare } from "./queries.js"
 import type { Scope } from "./queries.js"
 import { bar, clip, escapeHtml, fitMessage, formatBytes, formatDuration, formatNumber, formatPercent, sparkline, statusOf, table } from "./render.js"
 import type { Keyboard } from "./telegram.js"
@@ -22,12 +22,13 @@ export interface Sources {
     readonly prometheus: Prometheus
     readonly loki: Loki | null
     readonly alertmanager: Alertmanager
-    readonly docker: Docker
     readonly grafana: string | null
     readonly renderer: boolean
     readonly memoryAlertPercent: number
     readonly diskAlertPercent: number
     readonly server: string
+    /** Minutes east of UTC of the times a person reads. */
+    readonly offsetMinutes: number
     /** Epoch milliseconds. */
     readonly now: () => number
 }
@@ -39,11 +40,6 @@ export interface ScopeEnvs extends Scope {
 
 const button = (text: string, command: string): { text: string; data: string } => ({ text, data: `c:${command}` })
 
-const short = (scope: Scope, service: string): string => {
-    const stack = scope.stacks.find((one) => service.startsWith(`${one}_`))
-    return stack === undefined ? service : scope.stacks.length > 1 ? `${stack.slice(stack.lastIndexOf("-") + 1)}/${service.slice(stack.length + 1)}` : service.slice(stack.length + 1)
-}
-
 const title = (emoji: string, text: string, scope: Scope): string => `${emoji} <b>${escapeHtml(text)}</b> · ${escapeHtml(scope.project)}`
 
 const safe = async <T>(read: () => Promise<T>, fallback: T): Promise<T> => {
@@ -53,6 +49,42 @@ const safe = async <T>(read: () => Promise<T>, fallback: T): Promise<T> => {
         return fallback
     }
 }
+
+/** The tag of an image reference, without its digest. */
+const tagOf = (image: string): string => /:([^@:/]+)(?:@|$)/.exec(image)?.[1] ?? "?"
+
+/** One deployment of the scope, as kube-state-metrics tells it. */
+interface Deployment {
+    readonly stack: string
+    readonly name: string
+    readonly wanted: number
+    readonly available: number
+    readonly started: number
+    readonly restarts: number
+    readonly version: string
+}
+
+const deploymentsOf = async (scope: Scope, sources: Sources): Promise<Deployment[]> => {
+    const queries = serviceQueries(scope)
+    const read = (expr: string): Promise<Sample[]> => safe(() => sources.prometheus.query(expr), [] as Sample[])
+    const [wanted, available, started, restarts, images] = await Promise.all([read(queries.wanted), read(queries.available), read(queries.started), read(queries.restarts), read(queries.images)])
+    const id = (sample: Sample): string => `${sample.labels.stack ?? ""}/${sample.labels.deployment ?? ""}`
+    const valueOf = (samples: readonly Sample[], key: string): number => samples.find((sample) => id(sample) === key)?.value ?? Number.NaN
+    return wanted
+        .map((sample) => ({
+            stack: sample.labels.stack ?? "",
+            name: sample.labels.deployment ?? "?",
+            wanted: sample.value,
+            available: valueOf(available, id(sample)),
+            started: valueOf(started, id(sample)),
+            restarts: valueOf(restarts, id(sample)),
+            version: mostCommon(images.filter((image) => id(image) === id(sample)).map((image) => tagOf(image.labels.image ?? ""))) ?? "—",
+        }))
+        .sort((left, right) => left.stack.localeCompare(right.stack) || left.name.localeCompare(right.name))
+}
+
+/** A name among several environments carries its environment: `production/api`. */
+const shown = (scope: Scope, stack: string, name: string): string => (scope.stacks.length > 1 ? `${stack.slice(stack.lastIndexOf("-") + 1)}/${name}` : name)
 
 const nowSeconds = (sources: Sources): number => Math.floor(sources.now() / 1000)
 
@@ -71,20 +103,17 @@ const hostLines = async (sources: Sources): Promise<string[][]> => {
 
 /** /status: the one-screen health of the app's environments and of the machine. */
 export const statusReply = async (scope: ScopeEnvs, sources: Sources): Promise<Reply> => {
-    const services = await safe(() => sources.docker.services(scope.stacks), [])
-    const queries = serviceQueries(scope)
-    const started = await safe(() => sources.prometheus.query(queries.started), [] as Sample[])
+    const deployments = await deploymentsOf(scope, sources)
     const rows = await Promise.all(
         scope.envs.map(async ({ env, stack }) => {
-            const own = services.filter((service) => service.stack === stack)
-            const tags = own.map((service) => /:([^@:/]+)(?:@|$)/.exec(service.image)?.[1] ?? "?")
-            const version = mostCommon(tags) ?? "—"
+            const own = deployments.filter((one) => one.stack === stack)
+            const version = mostCommon(own.map((one) => one.version)) ?? "—"
             const envScope = { project: scope.project, stacks: [stack] }
-            const edge = edgeQueries(envScope, "1h")
+            const edge = requestQueries(envScope, "1h")
             const [errors, p95] = await Promise.all([safe(() => sources.prometheus.scalar(edge.errorRate), Number.NaN), safe(() => sources.prometheus.scalar(edge.p95), Number.NaN)])
-            const starts = started.filter((sample) => sample.labels.service?.startsWith(`${stack}_`) === true).map((sample) => sample.value)
+            const starts = own.map((one) => one.started).filter((value) => Number.isFinite(value))
             const uptime = starts.length === 0 ? Number.NaN : nowSeconds(sources) - Math.max(...starts)
-            const healthy = own.length > 0 && own.every((service) => service.updateState === null || service.updateState === "completed")
+            const healthy = own.length > 0 && own.every((one) => one.available >= one.wanted)
             return [healthy ? "🟢" : own.length === 0 ? "⚪" : "⚠️", env, clip(version, 14), formatDuration(uptime), Number.isFinite(p95) ? `${formatNumber(p95 * 1000)}ms` : "—", formatPercent(errors)]
         }),
     )
@@ -95,7 +124,7 @@ export const statusReply = async (scope: ScopeEnvs, sources: Sources): Promise<R
         `🖥 <b>Máy ${escapeHtml(sources.server)}</b>`,
         table(host, { aligns: ["left", "left", "left", "right"] }),
     ].join("\n")
-    return { html: fitMessage(html), keyboard: [[button("CPU", "/cpu 1h"), button("RAM", "/ram 1h"), button("Disk", "/disk")], [button("Service", "/svc"), button("Cảnh báo", "/alerts"), button("Triển khai", "/deploys")]] }
+    return { html: fitMessage(html), keyboard: [[button("CPU", "/cpu 1h"), button("RAM", "/ram 1h"), button("Disk", "/disk")], [button("Dịch vụ", "/svc"), button("Cảnh báo", "/alerts"), button("Triển khai", "/deploys")]] }
 }
 
 const mostCommon = (values: readonly string[]): string | undefined => {
@@ -114,12 +143,12 @@ export const cpuReply = async (scope: Scope, range: Range, sources: Sources): Pr
     ])
     const values = series[0]?.points.map(([, value]) => value) ?? []
     const peak = values.length === 0 ? Number.NaN : Math.max(...values)
-    const rows = top.map((sample) => [clip(short(scope, sample.labels.service ?? "?"), 22), `${formatNumber(sample.value * 100, 0)}%`])
+    const rows = top.map((sample) => [clip(sample.labels.container ?? "?", 22), `${formatNumber(sample.value * 100, 0)}%`])
     const html = [
         title("🧠", "CPU", scope),
         table([[statusOf(now, 0.75, 0.9), bar(now, 12), formatPercent(now)], ["", sparkline(values), `đỉnh ${formatPercent(peak)}`]], { aligns: ["left", "left", "right"] }),
         `<i>${range} qua · ngưỡng cảnh báo 90% trong 15 phút</i>`,
-        rows.length === 0 ? "<i>Chưa có số liệu CPU của service nào.</i>" : table(rows, { header: ["Service", "CPU (1 core = 100%)"], aligns: ["left", "right"] }),
+        rows.length === 0 ? "<i>Chưa có số liệu CPU của container nào.</i>" : table(rows, { header: ["Container", "CPU (1 lõi = 100%)"], aligns: ["left", "right"] }),
     ].join("\n")
     return { html: fitMessage(html), keyboard: [rangeButtons("cpu", ["1h", "6h", "24h"], range), [button("RAM", "/ram 1h"), button("Biểu đồ", `/chart cpu ${range}`)]] }
 }
@@ -140,7 +169,7 @@ export const ramReply = async (scope: Scope, range: Range, sources: Sources): Pr
         title("💾", "RAM", scope),
         table([[statusOf(fraction, threshold - 0.1, threshold), bar(fraction, 12), formatPercent(fraction)], ["", sparkline(values), `${formatBytes(used)} / ${formatBytes(total)}`]], { aligns: ["left", "left", "right"] }),
         `<i>${range} qua · ngưỡng cảnh báo ${String(sources.memoryAlertPercent)}% trong 10 phút</i>`,
-        top.length === 0 ? "<i>Chưa có số liệu RAM của service nào.</i>" : table(top.map((sample) => [clip(short(scope, sample.labels.service ?? "?"), 22), formatBytes(sample.value)]), { header: ["Service", "RAM"], aligns: ["left", "right"] }),
+        top.length === 0 ? "<i>Chưa có số liệu RAM của container nào.</i>" : table(top.map((sample) => [clip(sample.labels.container ?? "?", 22), formatBytes(sample.value)]), { header: ["Container", "RAM"], aligns: ["left", "right"] }),
     ].join("\n")
     return { html: fitMessage(html), keyboard: [rangeButtons("ram", ["1h", "6h", "24h"], range), [button("CPU", "/cpu 1h"), button("Biểu đồ", `/chart ram ${range}`)]] }
 }
@@ -185,27 +214,17 @@ export const diskReply = async (scope: Scope, sources: Sources): Promise<Reply> 
     return { html: fitMessage(html), keyboard: [[button("Biểu đồ 7 ngày", "/chart disk 7d"), button("Trạng thái", "/status")]] }
 }
 
-/** /svc: each service of the app with its replicas (running of wanted), uptime, restarts over 24h and database connections. */
+/** /svc: each deployment of the app with its pods (available of wanted), uptime, restarts over 24h and database connections. */
 export const svcReply = async (scope: Scope, sources: Sources): Promise<Reply> => {
-    const services = await safe(() => sources.docker.services(scope.stacks), [])
-    const tasks = await safe(() => sources.docker.tasks(services.map((service) => service.name)), [])
-    const queries = serviceQueries(scope)
-    const [started, restarts, connections] = await Promise.all([safe(() => sources.prometheus.query(queries.started), [] as Sample[]), safe(() => sources.prometheus.query(queries.restarts), [] as Sample[]), safe(() => sources.prometheus.query(queries.dbConnections), [] as Sample[])])
-    const valueOf = (samples: readonly Sample[], name: string): number => samples.find((sample) => sample.labels.service === name)?.value ?? Number.NaN
-    const rows = [...services]
-        .sort((left, right) => left.name.localeCompare(right.name))
-        .map((service) => {
-            const running = tasks.filter((task) => task.serviceId === service.id && task.state === "running").length
-            const wanted = service.replicas
-            const ok = wanted === null ? running > 0 : running >= wanted
-            const restarted = valueOf(restarts, service.name)
-            const db = valueOf(connections, service.name)
-            const start = valueOf(started, service.name)
-            return [ok ? (Number.isFinite(restarted) && restarted > 3 ? "⚠️" : "🟢") : "🔴", clip(short(scope, service.name), 18), `${String(running)}/${wanted === null ? "g" : String(wanted)}`, formatDuration(nowSeconds(sources) - start), Number.isFinite(restarted) ? formatNumber(restarted) : "—", Number.isFinite(db) ? formatNumber(db) : ""]
-        })
+    const [deployments, connections] = await Promise.all([deploymentsOf(scope, sources), safe(() => sources.prometheus.query(serviceQueries(scope).dbConnections), [] as Sample[])])
+    const rows = deployments.map((one) => {
+        const db = connections.find((sample) => sample.labels.stack === one.stack && sample.labels.service === one.name)?.value ?? Number.NaN
+        const state = one.available >= one.wanted ? (one.restarts > 3 ? "⚠️" : "🟢") : "🔴"
+        return [state, clip(shown(scope, one.stack, one.name), 18), `${formatNumber(Number.isFinite(one.available) ? one.available : 0)}/${formatNumber(one.wanted)}`, formatDuration(nowSeconds(sources) - one.started), Number.isFinite(one.restarts) ? formatNumber(one.restarts) : "—", Number.isFinite(db) ? formatNumber(db) : ""]
+    })
     const html = [
-        title("🧩", "Service", scope),
-        rows.length === 0 ? "<i>Không thấy service nào của app trên máy này.</i>" : table(rows, { header: ["", "Service", "Rep", "Uptime", "Restart 24h", "DB"], aligns: ["left", "left", "right", "right", "right", "right"] }),
+        title("🧩", "Dịch vụ", scope),
+        rows.length === 0 ? "<i>Chưa có số liệu dịch vụ nào của app.</i>" : table(rows, { header: ["", "Dịch vụ", "Pod", "Đã chạy", "Khởi động lại 24h", "DB"], aligns: ["left", "left", "right", "right", "right", "right"] }),
     ].join("\n")
     return { html: fitMessage(html), keyboard: [[button("Triển khai", "/deploys"), button("Cảnh báo", "/alerts")]] }
 }
@@ -237,7 +256,7 @@ export const inScope = (scope: Scope, labels: Readonly<Record<string, string>>):
     return stack === "" || scope.stacks.includes(stack)
 }
 
-const alertRow = (alert: ManagedAlert, now: number): string[] => [alert.labels.severity === "critical" ? "🔴" : "⚠️", clip(alert.labels.alertname ?? "?", 24), clip(alert.labels.service ?? alert.labels.instance ?? "", 16), formatDuration(now - Date.parse(alert.startsAt) / 1000)]
+const alertRow = (alert: ManagedAlert, now: number): string[] => [alert.labels.severity === "critical" ? "🔴" : "⚠️", clip(alert.annotations.title ?? alert.labels.alertname ?? "?", 30), clip(alert.labels.service ?? alert.labels.deployment ?? alert.labels.instance ?? "", 16), formatDuration(now - Date.parse(alert.startsAt) / 1000)]
 
 /** /alerts: the open alerts of the app (and the host), the silenced ones, and how often each fired over 24h. */
 export const alertsReply = async (scope: Scope, sources: Sources): Promise<Reply> => {
@@ -254,26 +273,23 @@ export const alertsReply = async (scope: Scope, sources: Sources): Promise<Reply
     ]
         .filter((part) => part !== "")
         .join("\n")
-    return { html: fitMessage(html), keyboard: [[button("Trạng thái", "/status"), button("Service", "/svc")]] }
+    return { html: fitMessage(html), keyboard: [[button("Trạng thái", "/status"), button("Dịch vụ", "/svc")]] }
 }
 
-/** /deploys: the latest update of each service of every environment of the app, newest first. */
+/** /deploys: the version each deployment of the app runs and when its newest pod started, newest first. */
 export const deploysReply = async (scope: ScopeEnvs, sources: Sources): Promise<Reply> => {
-    const services = await safe(() => sources.docker.services(scope.stacks), [])
+    const deployments = await deploymentsOf(scope, sources)
     const envOf = (stack: string): string => scope.envs.find((one) => one.stack === stack)?.env ?? stack
-    const rows = [...services]
-        .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))
+    const at = (seconds: number): string => (Number.isFinite(seconds) ? new Date((seconds + sources.offsetMinutes * 60) * 1000).toISOString().slice(0, 16).replace("T", " ") : "—")
+    const rows = [...deployments]
+        .sort((left, right) => (right.started || 0) - (left.started || 0))
         .slice(0, 12)
-        .map((service) => {
-            const tag = /:([^@:/]+)(?:@|$)/.exec(service.image)?.[1] ?? "?"
-            const state = service.updateState === null || service.updateState === "completed" ? "✅" : service.updateState.startsWith("rollback") ? "↩️" : service.updateState === "paused" ? "⏸" : "🔄"
-            return [state, envOf(service.stack), clip(short(scope, service.name), 16), clip(tag, 14), service.updatedAt.slice(0, 16).replace("T", " ")]
-        })
-    const html = [title("🚀", "Triển khai", scope), rows.length === 0 ? "<i>Không thấy service nào của app trên máy này.</i>" : table(rows, { header: ["", "Env", "Service", "Phiên bản", "Lúc (UTC)"] })].join("\n")
-    return { html: fitMessage(html), keyboard: [[button("Service", "/svc"), button("Trạng thái", "/status")]] }
+        .map((one) => [one.available >= one.wanted ? "✅" : "🔄", envOf(one.stack), clip(one.name, 16), clip(one.version, 14), at(one.started)])
+    const html = [title("🚀", "Triển khai", scope), rows.length === 0 ? "<i>Chưa có số liệu dịch vụ nào của app.</i>" : table(rows, { header: ["", "Env", "Dịch vụ", "Phiên bản", "Chạy từ"] })].join("\n")
+    return { html: fitMessage(html), keyboard: [[button("Dịch vụ", "/svc"), button("Trạng thái", "/status")]] }
 }
 
-/** /chart <metric> [range]: Grafana's renderer is not in the stack, so the chart is a text sparkline with its low, high and last values. */
+/** /chart <metric> [range]: Grafana's image renderer is not run, so the chart is a text sparkline with its low, high and last values. */
 export const chartReply = async (scope: Scope, metric: ChartMetric, range: Range, sources: Sources): Promise<Reply> => {
     const seconds = RANGES[range]
     const series = await safe(() => sources.prometheus.range(chartQuery(metric, scope), seconds, stepOf(seconds), nowSeconds(sources)), [])
@@ -282,7 +298,7 @@ export const chartReply = async (scope: Scope, metric: ChartMetric, range: Range
     const html = [
         title("📈", `${label} · ${range}`, scope),
         values.length === 0 ? "<i>Chưa có số liệu.</i>" : table([[sparkline(values, 32)], [`thấp ${formatPercent(Math.min(...values))} · cao ${formatPercent(Math.max(...values))} · hiện ${formatPercent(values.at(-1) ?? Number.NaN)}`]]),
-        sources.renderer ? "" : "<i>Biểu đồ dạng chữ: Grafana image renderer không chạy trong stack giám sát.</i>",
+        sources.renderer ? "" : "<i>Biểu đồ dạng chữ: hệ giám sát không chạy bộ vẽ ảnh của Grafana.</i>",
     ]
         .filter((part) => part !== "")
         .join("\n")
@@ -320,7 +336,7 @@ export const dailyReport = async (scope: ScopeEnvs, day: string, sources: Source
     const rows = await Promise.all(
         scope.envs.map(async ({ env, stack }) => {
             const envScope = { project: scope.project, stacks: [stack] }
-            const edge = edgeQueries(envScope, "24h")
+            const edge = requestQueries(envScope, "24h")
             const [up, errors, p95, requests, fired] = await Promise.all([
                 safe(() => sources.prometheus.scalar(uptimeShare(envScope, "24h")), Number.NaN),
                 safe(() => sources.prometheus.scalar(edge.errorRate), Number.NaN),

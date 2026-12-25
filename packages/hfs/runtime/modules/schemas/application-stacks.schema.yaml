@@ -934,16 +934,16 @@ $defs:
             items: {type: string, minLength: 1}
       monitoring:
         description: >-
-          Optional, docker-swarm only: this environment opts in to the shared monitoring stack of its server (contexts/machine/monitoring/opt-in.yaml).
+          Optional, docker-swarm only: this environment opts in to the monitoring collector of its server (contexts/machine/monitoring/opt-in.yaml).
           Absent, the stack renders exactly as without it. Present, `starci app stack render` puts the scrape labels on each service of
-          `metrics` and of a scraped exporter, adds the exporter sidecars, puts the probe labels on the ingress, sets the trace and profile
-          endpoints, joins those services to the external monitoring `network`, and with `logs` (default true) labels every service of the
+          `metrics` and of a scraped exporter, adds the exporter sidecars, puts the probe labels on the ingress, sets the trace
+          endpoint, joins those services to the external monitoring `network`, and with `logs` (default true) labels every service of the
           stack so the server's log collector keeps its logs, except the `logPush` services, which push their own lines to Loki.
         type: object
         additionalProperties: false
         properties:
           network:
-            description: "The external attachable overlay network the shared Prometheus scrapes on (default starci-monitor, infra/vps/policy.yaml monitor.network)."
+            description: "The external attachable overlay network the collector scrapes on (default starci-monitor, infra/vps/services/collector/service.yaml network)."
             type: string
             pattern: '^[a-z][a-z0-9_-]*$'
           logs:
@@ -951,7 +951,7 @@ $defs:
             type: boolean
           logPush:
             description: >-
-              The services that push their own log lines to the server's Loki through the Winston adapter of platform/logging
+              The services that push their own log lines to the collector through the Winston adapter of platform/logging
               (contexts/code/be/logging/loki.yaml): the render sets LOKI_URL, LOKI_APP, LOKI_ENV and LOKI_SERVICE on each, joins it to the
               monitoring network and leaves it out of `logs`, so its lines reach Loki once.
             type: array
@@ -968,7 +968,7 @@ $defs:
                 port: {type: integer, minimum: 1, maximum: 65535}
                 path: {type: string, pattern: '^/[^\s]*$'}
           probes:
-            description: "The URLs the server's blackbox component probes (uptime, TLS, certificate expiry), at most 10: false for none; absent, https://<host>/ of every ingress host of this environment."
+            description: "The URLs to probe from outside, a value of the monitoring centre's blackbox (uptime, TLS, certificate expiry), at most 10: false for none; absent, https://<host>/ of every ingress host of this environment."
             anyOf:
               - {type: boolean, const: false}
               - {type: array, items: {type: string, pattern: '^https?://\S+$'}}
@@ -998,12 +998,7 @@ $defs:
                     member: {type: string, minLength: 1}
                     key: {type: string, pattern: '^[A-Z][A-Z0-9_]*$'}
           traces:
-            description: "The services that send OpenTelemetry traces to the server's Alloy (Tempo on): true for every metrics service, or a list; the render sets OTEL_EXPORTER_OTLP_ENDPOINT and OTEL_SERVICE_NAME."
-            anyOf:
-              - {type: boolean}
-              - {type: array, items: {type: string, minLength: 1}}
-          profiles:
-            description: "The services that push profiles to the server's Pyroscope: true for every metrics service, or a list; the render sets PYROSCOPE_SERVER_ADDRESS and PYROSCOPE_APPLICATION_NAME."
+            description: "The services that send OpenTelemetry traces to the server's collector: true for every metrics service, or a list; the render sets OTEL_EXPORTER_OTLP_ENDPOINT and OTEL_SERVICE_NAME."
             anyOf:
               - {type: boolean}
               - {type: array, items: {type: string, minLength: 1}}

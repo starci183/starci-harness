@@ -1,18 +1,19 @@
 // monitoring.mts - the optional monitoring opt-in of a Swarm environment (`environments.<env>/<stack>.monitoring` of .starcistacks/application-stacks.yaml,
-// contexts/machine/monitoring/opt-in.yaml): what the shared monitoring stack of the server scrapes, probes, keeps and receives from this stack. Absent, nothing here
+// contexts/machine/monitoring/opt-in.yaml): what the monitoring collector of the server scrapes, keeps and receives from this stack. Absent, nothing here
 // runs and the render is byte for byte what it was. Present, the render (render.mts) adds labels, the external monitoring network, exporter sidecars and the
-// OpenTelemetry / Pyroscope endpoints from what this module returns. Generic: it names services, ports and kinds of backing service, never an app's words.
+// OpenTelemetry endpoint from what this module returns. Generic: it names services, ports and kinds of backing service, never an app's words.
 import { DEPLOY_CONFIG_CODE } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
 import { refusal } from './errors.mjs';
 import type { SecretGrant } from './config.mjs';
 
-/** The network the shared monitoring stack scrapes on when the declaration names none (infra/vps/policy.yaml `monitor.network` of the harness). */
+/** The network the host's collector scrapes on when the declaration names none (infra/vps/services/collector/service.yaml `network` of the harness). */
 export const MONITORING_NETWORK = 'starci-monitor';
-/** Where the shared stack receives OTLP (Alloy, with Tempo on) and profiles (Pyroscope) on that network: `<stack>_<service>` of the harness stack `starci-monitor`. */
-export const OTLP_ENDPOINT = 'http://starci-monitor_alloy:4318';
-export const PYROSCOPE_ENDPOINT = 'http://starci-monitor_pyroscope:4040';
-/** Where a service that pushes its own logs (`logPush`) sends them: the shared stack's Loki, on the monitoring network (infra/vps/monitor/components.yaml loki). */
-export const LOKI_ENDPOINT = 'http://starci-monitor_loki:3100';
+/**
+ * The names the host's collector answers on the monitoring network (infra/vps/services/collector/service.yaml `alias`): OTLP for traces, and
+ * the Loki push path for a service that pushes its own logs (`logPush`). The collector sends both on to the monitoring centre.
+ */
+export const OTLP_ENDPOINT = 'http://starci-collector:4318';
+export const LOKI_ENDPOINT = 'http://starci-collector:3100';
 /** How many probe URLs one environment carries (the shared Prometheus runs one probe job per slot). */
 export const PROBE_SLOTS = 10;
 
@@ -49,9 +50,8 @@ export interface MonitoringOptIn {
   /** The probe URLs and the service that carries their labels (null when there is none). */
   probes: string[];
   probeCarrier: string | null;
-  /** The services that send traces (OTLP) and profiles: `true` is every `metrics` service, a list names them. */
+  /** The services that send traces (OTLP): `true` is every `metrics` service, a list names them. */
   traces: string[];
-  profiles: string[];
   /** The sealed member that holds this environment's own alert bot (ALERTS_TELEGRAM_BOT_TOKEN), or null: its alerts are held. */
   alertsMember: string | null;
   /** The owner's Telegram username (`alerts.telegram.owner`), lower case without its `@`; null exactly when `alertsMember` is. */
@@ -138,7 +138,7 @@ export function monitoringOf(environment: Parsed, context: { services: Set<strin
   if (probes.length > 0 && probeCarrier === null) problems.push('probes need a service to carry their labels: an ingress component, a shared-edge route or a metrics service');
   if (problems.length > 0) throw refusal(DEPLOY_CONFIG_CODE, `environments.${env}.monitoring: ${problems.slice(0, 6).join('; ')}`);
   const instrumented = (Array.isArray(block.metrics) ? block.metrics : []).map((entry: Parsed) => String(entry?.service ?? ''));
-  const telemetry = (flag: 'traces' | 'profiles'): string[] => {
+  const telemetry = (flag: 'traces'): string[] => {
     const value = block[flag];
     if (value === undefined || value === false) return [];
     if (value === true) return instrumented;
@@ -149,7 +149,8 @@ export function monitoringOf(environment: Parsed, context: { services: Set<strin
     problems.push(`${flag} is true, false or a list of services`);
     return [];
   };
-  const traces = telemetry('traces'), profiles = telemetry('profiles');
+  const traces = telemetry('traces');
+  if (block.profiles !== undefined && block.profiles !== false) problems.push('profiles is not taken: the monitoring centre holds no profiler');
   let logPush: string[] = [];
   if (block.logPush !== undefined) {
     if (!Array.isArray(block.logPush)) problems.push('logPush is a list of the services that push their own logs to Loki');
@@ -170,7 +171,7 @@ export function monitoringOf(environment: Parsed, context: { services: Set<strin
     else alertsMember = member;
   }
   if (problems.length > 0) throw refusal(DEPLOY_CONFIG_CODE, `environments.${env}.monitoring: ${problems.slice(0, 6).join('; ')}`);
-  return { network: String(network), logs: block.logs !== false, logPush, metrics, sidecars, probes, probeCarrier, traces, profiles, alertsMember, alertsOwner };
+  return { network: String(network), logs: block.logs !== false, logPush, metrics, sidecars, probes, probeCarrier, traces, alertsMember, alertsOwner };
 }
 
 /** The secret grants of the exporter sidecars: each password key mounted as a file (no `_FILE` pointer; the sidecar's environment names it). */
@@ -185,12 +186,11 @@ export function monitoringDeployLabels(monitoring: MonitoringOptIn, service: str
   return scrape.length + probes.length === 0 ? [] : [...scrape, ...probes, `starci.monitor.stack=${stack}`];
 }
 
-/** The environment a traced, profiled or log-pushing service gets: the OTLP endpoint and service name, the Pyroscope server and application name, the Loki URL and labels. */
+/** The environment a traced or log-pushing service gets: the OTLP endpoint and service name, the Loki URL and labels. */
 export function telemetryEnvironment(monitoring: MonitoringOptIn, service: string, stack: string, env: string): Record<string, string> {
   return {
     ...logPushEnvironment(monitoring, service, stack, env),
     ...(monitoring.traces.includes(service) ? { OTEL_EXPORTER_OTLP_ENDPOINT: OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_PROTOCOL: 'http/protobuf', OTEL_SERVICE_NAME: `${stack}-${service}`, OTEL_RESOURCE_ATTRIBUTES: `deployment.environment=${env}` } : {}),
-    ...(monitoring.profiles.includes(service) ? { PYROSCOPE_SERVER_ADDRESS: PYROSCOPE_ENDPOINT, PYROSCOPE_APPLICATION_NAME: `${stack}.${service}` } : {}),
   };
 }
 
@@ -204,9 +204,9 @@ export function collectsLogs(monitoring: MonitoringOptIn, service: string): bool
   return monitoring.logs && !monitoring.logPush.includes(service);
 }
 
-/** The services that send traces, profiles or their own logs to the shared stack, and so join its network. */
+/** The services that send traces or their own logs to the collector, and so join its network. */
 export function telemetryServices(monitoring: MonitoringOptIn): string[] {
-  return [...new Set([...monitoring.traces, ...monitoring.profiles, ...monitoring.logPush])];
+  return [...new Set([...monitoring.traces, ...monitoring.logPush])];
 }
 
 /**

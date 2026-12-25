@@ -1,0 +1,61 @@
+# Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+# Built on the Bitnami `common` library chart (Copyright Broadcom, Inc., Apache-2.0).
+
+annotations:
+  category: Infrastructure
+  licenses: Apache-2.0
+  images: |
+    - name: prometheus
+      image: docker.io/prom/prometheus:v3.15.1
+    - name: alertmanager
+      image: docker.io/prom/alertmanager:v0.34.2
+    - name: loki
+      image: docker.io/grafana/loki:3.7.9
+    - name: grafana
+      image: docker.io/grafana/grafana:13.3.0
+    - name: tempo
+      image: docker.io/grafana/tempo:2.9.5
+    - name: blackbox-exporter
+      image: docker.io/prom/blackbox-exporter:v0.29.1
+    - name: nginx
+      image: docker.io/library/nginx:1.30.9-alpine
+    - name: vmagent
+      image: docker.io/victoriametrics/vmagent:v1.158.0
+    - name: alloy
+      image: docker.io/grafana/alloy:v1.21.3
+    - name: glitchtip
+      image: docker.io/glitchtip/glitchtip:6.2.6
+    - name: monitor-bot
+      image: ghcr.io/starci183/monitor-bot:22.20.0-starci.1
+    - name: mc
+      image: ghcr.io/starci183/mc:RELEASE.2025-08-13T08-35-41Z-starci.2
+apiVersion: v2
+appVersion: "1.0.0"
+dependencies:
+  - name: common
+    repository: oci://registry-1.docker.io/bitnamicharts
+    tags:
+      - bitnami-common
+    version: 2.x.x
+  - name: postgresql
+    repository: oci://ghcr.io/starci183/charts
+    version: 0.1.0
+    condition: glitchtip.enabled
+  - name: redis
+    repository: oci://ghcr.io/starci183/charts
+    version: 0.1.0
+    condition: glitchtip.enabled
+description: The monitoring centre of StarCi as one release (Prometheus, Alertmanager, Loki, Grafana, Tempo, blackbox, GlitchTip, the ingest door and the monitor bot), each with its own switch. Credentials come only from existing Secrets.
+home: https://github.com/starci183/starci-harness/tree/dev/charts/monitor
+keywords:
+  - monitoring
+  - prometheus
+  - loki
+  - grafana
+  - glitchtip
+maintainers:
+  - name: starci183
+name: monitor
+sources:
+  - https://github.com/starci183/starci-harness
+version: 0.1.0

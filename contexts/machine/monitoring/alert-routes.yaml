@@ -1,6 +1,6 @@
-ask: Which environments does the monitor bot route alerts for?
+ask: Which alerts does a bot get?
 answer: >-
-  The bring-up of the monitoring reads the apps of the server's `projects`, from the registered checkouts or the folders it is given. An environment has a bot ready when its
-  `deploy.remote.serverRecipient` is this server's key, its member holds the token and it names its `owner`. An app's alert goes to its bot, a host
-  alert (no stack label) to one bot of every app, each once, everything else to `held`; with the monitor bot off, the bot is held by name.
-held: ['cli/src/shared/infra/alerts.ts: routableAlerts']
+  Those of the environments listed in the chart's `bot.bots`: an alert goes to the bot of the app its `stack` label names, a machine alert (no
+  stack label) to one bot of every app, everything else to `held`. With the bot off or a bot not listed, the alert is held.
+held: [review]
+paths: ['charts/monitor/templates/alertmanager.yaml']

@@ -7,7 +7,7 @@ import type { FakeDefinition } from "../fakes/framework/contracts"
 import type { WorldWiring } from "./wiring"
 
 /** The infrastructure services the shared stack runs; the keys of `stacks`. */
-export const INFRA_SERVICES = ["postgresql", "redis", "minio", "qdrant", "kafka", "keycloak", "mail", "debezium"] as const
+export const INFRA_SERVICES = ["postgresql", "redis", "minio", "qdrant", "kafka", "keycloak", "mail", "nats", "debezium"] as const
 
 /** One infrastructure service of the shared stack. */
 export type InfraName = (typeof INFRA_SERVICES)[number]
@@ -92,6 +92,12 @@ export interface KafkaStack extends PlainStack {
 export type MailStack = PlainStack
 
 /**
+ * The `stacks` entry of NATS with JetStream: the stack definition's image (compose service `nats`), one container per data slot so a slot's streams and
+ * outages never reach another. It is our own event transport, so it always runs real and is never faked.
+ */
+export type NatsStack = PlainStack
+
+/**
  * The `stacks` entry of Debezium Server: the change-data-capture road of the slot's database (WAL, through a replication slot
  * and a publication of the slot's own) to the slot's Redis DB (a Redis stream per table, or one declared stream). It always runs
  * real (a stack service, R47), pinned by digest like Kafka, one container per data slot. It needs `stacks.postgresql` with
@@ -119,6 +125,7 @@ export interface StacksDeclaration {
     readonly qdrant?: PlainStack | FakedService
     readonly kafka?: KafkaStack | FakedService
     readonly mail?: MailStack
+    readonly nats?: NatsStack
     readonly debezium?: DebeziumStack
     readonly [service: string]: unknown
 }

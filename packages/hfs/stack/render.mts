@@ -196,7 +196,7 @@ function serviceOverride(config: DeployConfig, sealed: LoadedSealed, images: Rec
   return out;
 }
 
-/** Whether any service of the opt-in joins the monitoring network (scraped, probed, an exporter, or sending traces or profiles). */
+/** Whether any service of the opt-in joins the monitoring network (scraped, probed, an exporter, or sending traces). */
 function monitoringReaches(monitoring: MonitoringOptIn): boolean {
   return monitoring.metrics.length > 0 || monitoring.probeCarrier !== null || monitoring.sidecars.length > 0 || telemetryServices(monitoring).length > 0;
 }

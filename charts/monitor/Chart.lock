@@ -1,0 +1,12 @@
+dependencies:
+- name: common
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 2.41.0
+- name: postgresql
+  repository: oci://ghcr.io/starci183/charts
+  version: 0.1.0
+- name: redis
+  repository: oci://ghcr.io/starci183/charts
+  version: 0.1.0
+digest: sha256:80d7be3cc73363b2e47ac66a6cb9ea9c1c2a5f9283948fe53a2627948c4d36ea
+generated: "2026-12-25T20:09:20.2541057+07:00"

@@ -8,7 +8,7 @@ import { EXECUTE, OWNER, planResult } from "./shared.js"
 import { Refusal } from "../../shared/errors.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
-import { localSession } from "./up-monitor.js"
+import { localSession } from "./up-ci.js"
 import { serviceScope } from "./up-services.js"
 
 /** The shared service (infra/vps/services) a name means: its own name, or the role service that runs it. Anything else is not removed by a command. */

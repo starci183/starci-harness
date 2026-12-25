@@ -1,7 +1,9 @@
-# The components of the CI stack of a managed VPS (the role `ci` of infra/roles.yaml), read by cli/src/shared/infra/monitor.ts through
-# cli/src/command/vps/up-ci.ts (`starci vps up`). It is a stack of its own (infra/vps/policy.yaml `ci`: its stack, its network), never a part of the
-# monitoring stack, built by the same machinery: a component here is written exactly as one of infra/vps/monitor/components.yaml (its header
-# names every field and token), and deploys with the same rollout, rollback and digest pins. Its files are this folder's.
+# The components of the CI stack of a managed VPS (the role `ci` of infra/roles.yaml), read by cli/src/shared/infra/ci-stack.ts
+# (`starci vps up`). Each component is one entry and one toggle: its image (a pin of contexts/package/stack/pins.yaml, digests only), its
+# limits and reservations, its own update_config and rollback_config, and its service: the compose service without image, deploy and
+# configs, which the plan adds. Tokens in `{{...}}` are filled by the plan: {{stack}}, {{network}}, {{server}}, {{door.url}}, {{door.secure}},
+# {{retention.<key>}} and {{health.<key>}}. A `$` the container shell must see is written `$$`. `configs` maps a file of this folder to the path
+# it is mounted at; `door` is the name it answers on through the server's door (`vps domain add`), on the local swarm `localPort`.
 schema: starci/vps-ci
 x-rollout:
   stop-first: &stopFirst {parallelism: 1, delay: 10s, order: stop-first, failure_action: rollback, monitor: 30s}

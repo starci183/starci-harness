@@ -1,5 +1,5 @@
 // The host roles without a machine or the network: infra/roles.yaml loads and holds no address, its pins are the deployers' own (the host
-// stack's compose files, the VPS embeddings catalog, the monitoring components), the roles of a machine and their toggles give the right union,
+// stack's compose files, the VPS embeddings catalog, the CI components), the roles of a machine and their toggles give the right union,
 // settings.yaml is written and read back under STARCI_LOCAL_ROOT only, the judgement of a server's Docker adopts and reports drift, the plan
 // never redeploys what runs, the embed parity guard refuses mixed vectors, and an app's hostServices are judged by settings.yaml.
 import assert from "node:assert/strict"
@@ -16,12 +16,13 @@ import { cosine, embedBody, endpointsOf, judgeParity, judgeRemote, machineScope,
 import type { Observed } from "./host-machine.js"
 import { judgeNeeds, readHostNeeds, requireHostServices, serverOfRecipient, targetOf } from "./host-needs.js"
 import { applyRoles, canonicalService, imageRepository, loadHostRoles, machineServices, placementImages, placementOf, roleService, serviceIds } from "./host-roles.js"
-import type { HostRoles, Placement } from "./host-roles.js"
+import type { Placement } from "./host-roles.js"
 import { allMachines, checkPrivate, configDir, importedFields, machineSealedFile, machinesBaseOf, readMachines, editSettings, writeMachine } from "../config/machines.js"
 import type { MachinesRead } from "../config/machines.js"
 import { loadServer, loadVpsPolicy } from "./policy.js"
 import { loadService } from "./services.js"
-import { loadMonitorComponents } from "./monitor.js"
+import { loadCiComponents } from "./ci-stack.js"
+import { hostComposeProjects } from "../services/host-compose.js"
 
 const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
 const catalog = loadHostRoles(infraDir)
@@ -55,7 +56,7 @@ void test("infra/roles.yaml loads: the options of a VPS (app-host on swarm with 
     assert.equal(catalog.roles["app-host"]?.engine, "swarm")
     assert.deepEqual(catalog.roles["app-host"].engines, { swarm: "built", k3s: "declared" })
     assert.deepEqual(Object.keys(catalog.roles.starci?.services ?? {}), ["embed", "buildkit", "sonar", "registry"])
-    assert.deepEqual(Object.keys(catalog.roles.monitor?.services ?? {}), ["prometheus", "grafana", "loki", "alertmanager", "bot", "exporters", "portainer"])
+    assert.deepEqual(Object.keys(catalog.roles.monitor?.services ?? {}), ["collector", "portainer"])
     assert.deepEqual(Object.keys(catalog.roles.ci?.services ?? {}), ["jenkins", "gh-runners"])
     assert.deepEqual(Object.keys(catalog.roles.edge?.services ?? {}), ["traefik"])
     const text = readFileSync(join(infraDir, "roles.yaml"), "utf8")
@@ -91,7 +92,7 @@ void test("starci.embed pins qwen3-embedding:4b at its native 2560 dimensions by
     assert.equal(valueAt({ models: [{ name: "a" }] }, "models.0.name"), "a")
 })
 
-void test("the catalog's pins and limits are the deployers' own: the host stack compose files, the VPS embeddings components, the monitoring components", () => {
+void test("the catalog's pins and limits are the deployers' own: the host stack compose files, the VPS embeddings components, the CI components", () => {
     const composeImages = ["embeddings.yaml", "sonar.yaml", "registry.yaml", "tunnel.yaml"].flatMap((file) => [...readFileSync(join(infraDir, "host", "stack", file), "utf8").matchAll(/^ +image: (\S+)$/gmu)].map((match) => match[1] ?? ""))
     for (const id of ["starci.embed", "starci.sonar", "starci.registry"]) for (const image of placementImages(local(id), infraDir)) assert.ok(composeImages.includes(image), `${id}: ${image} is what infra/host/stack runs`)
     const policy = loadVpsPolicy(infraDir)
@@ -102,16 +103,8 @@ void test("the catalog's pins and limits are the deployers' own: the host stack 
     assert.equal(megabytes(embed.limits?.memory ?? "0M"), Object.values(embeddings.components).reduce((sum, component) => sum + megabytes(component.resources.memory), 0))
     assert.equal(embed.network, embeddings.network)
     assert.equal(embed.endpoint, embeddings.app.url)
-    const components = loadMonitorComponents(policy, infraDir)
-    for (const id of serviceIds(catalog).filter((one) => one.startsWith("monitor."))) {
-        const placement = remote(id)
-        if (placement.via !== "vps-monitor") continue
-        assert.deepEqual(placement.images, placement.components.map((name) => components[name]?.image), id)
-        const memory = placement.components.reduce((sum, name) => sum + megabytes(components[name]?.resources.memory ?? "0M"), 0)
-        assert.equal(megabytes(placement.limits?.memory ?? "0M"), memory, `${id} limits`)
-    }
     // The CI stack's services are its own components file's, under its own stack and its own sealed key.
-    const ciComponents = loadMonitorComponents(policy, infraDir, "ci")
+    const ciComponents = loadCiComponents(policy, infraDir)
     const jenkins = remote("ci.jenkins")
     assert.equal(jenkins.via, "vps-ci")
     assert.deepEqual(jenkins.images, jenkins.components.map((name) => ciComponents[name]?.image))
@@ -130,7 +123,7 @@ void test("the catalog's pins and limits are the deployers' own: the host stack 
 void test("a machine's services are the defaults of its roles plus and minus its toggles; local is starci (sonar, registry, embed) and dev", () => {
     assert.deepEqual(machineServices(catalog, catalog.local), ["starci.embed", "starci.sonar", "starci.registry", "dev.docker"])
     const server = applyRoles(catalog, undefined, "app-host,starci,monitor,edge")
-    assert.deepEqual(machineServices(catalog, server), ["starci.embed", "monitor.prometheus", "monitor.grafana", "monitor.loki", "monitor.alertmanager", "monitor.exporters", "monitor.portainer", "edge.traefik"])
+    assert.deepEqual(machineServices(catalog, server), ["starci.embed", "monitor.collector", "monitor.portainer", "edge.traefik"])
     const toggled = applyRoles(catalog, server, "+starci.sonar,-starci.embed,+starci.buildkit")
     assert.deepEqual(toggled.services, { "starci.sonar": true, "starci.embed": false, "starci.buildkit": true })
     assert.ok(machineServices(catalog, toggled).includes("starci.buildkit"))
@@ -375,18 +368,15 @@ void test("a server's Docker is judged: a stack runs, a service under another na
     assert.equal(traefik.drift.length, 1, "a running image that is not the pin is reported, never changed")
     const portainer = judgeRemote("monitor.portainer", "p", remote("monitor.portainer"), images("monitor.portainer"), seen, new Set())
     assert.equal(portainer.state, "adopted")
-    assert.equal(judgeRemote("monitor.grafana", "g", remote("monitor.grafana"), images("monitor.grafana"), seen, new Set()).state, "missing")
+    assert.equal(judgeRemote("monitor.collector", "g", remote("monitor.collector"), images("monitor.collector"), seen, hostComposeProjects()).state, "missing")
     assert.equal(judgeRemote("starci.buildkit", "b", remote("starci.buildkit"), [], seen, new Set()).state, "unbuilt")
     assert.equal(judgeRemote("starci.buildkit", "b", remote("starci.buildkit"), [], seen, new Set(["buildkit"])).state, "missing", "once its adapter is registered it deploys")
-    const partial = observed("swarm=active\nstack starci-monitor\nsvc starci-monitor_prometheus|1/1|prom/prometheus:x\nsvc starci-monitor_socket-proxy|1/1|x")
-    assert.equal(judgeRemote("monitor.grafana", "g", remote("monitor.grafana"), images("monitor.grafana"), partial, new Set()).state, "partial", "a monitor stack running without a component is never changed by host up")
     assert.equal(imageRepository("docker.io/library/caddy:2@sha256:x"), "caddy")
-    // The CI stack is judged by its own stack: a Jenkins of the monitoring stack's name is no ci.jenkins running, only one found by its image.
+    // The CI stack is judged by its own stack: a Jenkins under another stack's name is no ci.jenkins running, only one found by its image.
     const ci = observed("swarm=active\nstack starci-ci\nsvc starci-ci_jenkins|1/1|jenkins/jenkins:x")
     assert.equal(judgeRemote("ci.jenkins", "j", remote("ci.jenkins"), images("ci.jenkins"), ci, new Set()).state, "running")
-    assert.equal(judgeRemote("ci.jenkins", "j", remote("ci.jenkins"), images("ci.jenkins"), partial, new Set()).state, "missing")
-    assert.equal(judgeRemote("ci.jenkins", "j", remote("ci.jenkins"), images("ci.jenkins"), observed("swarm=active\nsvc starci-monitor_jenkins|1/1|jenkins/jenkins:x"), new Set()).state, "adopted")
-    assert.equal(judgeRemote("monitor.grafana", "g", remote("monitor.grafana"), images("monitor.grafana"), ci, new Set()).state, "missing", "and the CI stack is no monitoring stack")
+    assert.equal(judgeRemote("ci.jenkins", "j", remote("ci.jenkins"), images("ci.jenkins"), observed("swarm=active\nsvc other_jenkins|1/1|jenkins/jenkins:x"), new Set()).state, "adopted")
+    assert.equal(judgeRemote("monitor.collector", "c", remote("monitor.collector"), images("monitor.collector"), ci, hostComposeProjects()).state, "missing", "and the CI stack is no collector")
 })
 
 void test("host up plans keep, adopt, deploy and skip; it never redeploys what runs and names each deploy's rollback", (t) => {
@@ -394,42 +384,35 @@ void test("host up plans keep, adopt, deploy and skip; it never redeploys what r
     registerMachine({ name: "box-1", host: "203.0.113.7", user: "starci-ops", roles: "app-host,starci,monitor,edge,+starci.buildkit,-starci.embed" }, infraDir)
     const scope = machineScope("box-1", infraDir)
     const seen = observed(`swarm=active\nsvc proxy_traefik|1/1|traefik:v3.6.12\nctr portainer|portainer/portainer-ce:2.33.8|`)
-    const states = scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), infraDir), seen, new Set()))
+    const states = scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), infraDir), seen, new Set(["collector"])))
     const plan = planUp(scope, states)
     const byId = Object.fromEntries(plan.map((step) => [step.id, step]))
     assert.equal(byId["edge.traefik"]?.action, "adopt")
     assert.equal(byId["monitor.portainer"]?.action, "adopt")
-    assert.equal(byId["monitor.grafana"]?.action, "deploy")
-    assert.match(byId["monitor.grafana"].rollback ?? "", /docker stack rm starci-monitor/u)
+    assert.equal(byId["monitor.collector"]?.action, "deploy")
+    assert.match(byId["monitor.collector"].rollback ?? "", /compose/u)
     assert.equal(byId["starci.buildkit"]?.action, "skip")
     assert.equal(byId["starci.embed"], undefined, "a service turned off is not planned")
     assert.ok(plan.every((step) => step.action !== "deploy" || step.rollback !== null), "every deploy has a rollback")
 })
 
-void test("host up brings ci up when the machine has the role: its own deployer and its own rollback, the monitoring stack untouched; one up per stack", async (t) => {
+void test("host up brings ci up when the machine has the role: its own deployer and its own rollback, the collector untouched; one up per stack", async (t) => {
     withState(t)
     registerMachine({ name: "box-1", host: "203.0.113.7", user: "starci-ops", roles: "monitor,ci" }, infraDir)
     const scope = machineScope("box-1", infraDir)
     assert.ok(scope.services.includes("ci.jenkins"))
-    // The monitoring stack runs whole; nothing of CI does.
-    const running = scope.services.filter((id) => remote(id).via === "vps-monitor").flatMap((id) => { const placement = remote(id); return placement.via === "vps-monitor" ? placement.components : [] })
-    const seen = observed(["swarm=active", "stack starci-monitor", ...running.map((name) => `svc starci-monitor_${name}|1/1|x`), "ctr portainer|portainer/portainer-ce:2.33.8|"].join("\n"))
+    // The collector runs; nothing of CI does.
+    const seen = observed(["swarm=active", ...placementImages(remote("monitor.collector"), infraDir).map((image, index) => `ctr collector-${String(index)}|${image}|collector`), "ctr portainer|portainer/portainer-ce:2.33.8|"].join("\n"))
     const plan = planUp(scope, scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), infraDir), seen, new Set())))
     const byId = Object.fromEntries(plan.map((step) => [step.id, step]))
     assert.equal(byId["ci.jenkins"]?.action, "deploy")
     assert.match(byId["ci.jenkins"].detail, /the CI stack \(jenkins\)/u)
     assert.match(byId["ci.jenkins"].rollback ?? "", /docker stack rm starci-ci /u)
-    assert.deepEqual(plan.filter((step) => step.id.startsWith("monitor.") && step.action === "deploy"), [], "the monitoring stack is kept")
+    assert.deepEqual(plan.filter((step) => step.id.startsWith("monitor.") && step.action === "deploy"), [], "the collector is kept")
     const deployed: string[] = []
     const outcomes = await runUpPlan(scope, plan, { deploy: (step) => { deployed.push(step.id); return Promise.resolve({ ok: true, detail: "up" }) }, awaitHealthy: () => Promise.resolve({ ok: true, evidence: "200" }), rollback: () => Promise.resolve("removed"), progress: () => undefined }, { rollback: true })
-    assert.deepEqual(deployed, ["ci.jenkins", "ci.gh-runners"], "the CI stack's deployer and the runners' own, nothing of the monitoring stack")
+    assert.deepEqual(deployed, ["ci.jenkins", "ci.gh-runners"], "the CI stack's deployer and the runners' own, nothing of the monitoring")
     assert.equal(outcomes.find((outcome) => outcome.id === "ci.jenkins")?.outcome, "deployed")
-    // A machine with neither stack running: one up for the monitoring stack, one for the CI stack, whatever the number of services.
-    const empty = planUp(scope, scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), infraDir), observed("swarm=active"), new Set())))
-    const ups: string[] = []
-    const all = await runUpPlan(scope, empty, { deploy: (_step, placement) => { ups.push(placement.via); return Promise.resolve({ ok: true, detail: "up" }) }, awaitHealthy: () => Promise.resolve({ ok: true, evidence: "ok" }), rollback: () => Promise.resolve("removed"), progress: () => undefined }, { rollback: true })
-    assert.deepEqual(ups.filter((via) => via === "vps-monitor" || via === "vps-ci"), ["vps-monitor", "vps-ci"])
-    assert.ok(all.filter((outcome) => outcome.id.startsWith("monitor.") && outcome.action === "deploy").every((outcome) => outcome.outcome === "deployed"), "the monitor services share their stack's one outcome")
 })
 
 void test("the endpoints of starci.embed are listed local first, then the servers in settings.yaml order; a machine with it off is left out", (t) => {
@@ -529,19 +512,4 @@ void test("requireHostServices reads no host state for an app that declares no h
     assert.deepEqual(requireHostServices(dir, "prod/app"), [], "nothing declared, nothing read")
     writeFileSync(join(dir, ".starcistacks", "application-stacks.yaml"), stacks({ "prod/app": { hostServices: { machine: "sv-a", needs: { "starci.embed": [] } } } }))
     assert.deepEqual(requireHostServices(dir, "prod/app").map((verdict) => verdict.state), ["unjudged"], "declared, yet unjudgeable on a host with no harness home")
-})
-
-void test("the remote catalog of monitor services covers the default monitoring components exactly once, and no optional one", () => {
-    const policy = loadVpsPolicy(infraDir)
-    const components = loadMonitorComponents(policy, infraDir)
-    const listed = serviceIds(catalog).flatMap((id) => {
-        const placement = placementOf(catalog, id, "remote")
-        return placement?.via === "vps-monitor" ? placement.components : []
-    })
-    // `alert-bots` (the monitor bot) is a default too: on wherever an app has a bot ready
-    const defaults = Object.entries(components).filter(([, component]) => component.default !== false).map(([name]) => name)
-    assert.deepEqual([...listed].sort((a, b) => a.localeCompare(b)), [...defaults].sort((a, b) => a.localeCompare(b)))
-    assert.equal(new Set(listed).size, listed.length)
-    const unused: HostRoles = catalog
-    assert.ok(unused.waitSeconds > 0)
 })

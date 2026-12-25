@@ -1,0 +1,79 @@
+{{- if .Values.loki.enabled }}
+{{- $part := dict "ctx" . "part" "loki" }}
+{{- $text := include "monitor.file" (dict "ctx" . "path" "loki.yaml") | replace "__RETENTION_HOURS__" (toString .Values.loki.retentionHours) }}
+{{- $config := fromYaml $text }}
+{{- $limits := $config.limits_config }}
+{{- $_ := set $limits "ingestion_rate_mb" .Values.loki.ingestionRateMb }}
+{{- $_ := set $limits "ingestion_burst_size_mb" .Values.loki.ingestionBurstMb }}
+{{- if .Values.door.enabled }}
+{{/* The installs carry their clients' own timestamps, and their streams their own retention. */}}
+{{- $streams := list }}
+{{- range $app, $spec := fromYaml (include "monitor.apps" .) }}
+{{- $streams = append $streams (dict "selector" (printf "{%s=~\".+\"}" $spec.label) "priority" 1 "period" (dig "logs" "retention" "720h" $spec)) }}
+{{- end }}
+{{- $_ := set $limits "unordered_writes" true }}
+{{- $_ := set $limits "reject_old_samples" true }}
+{{- $_ := set $limits "reject_old_samples_max_age" "24h" }}
+{{- $_ := set $limits "creation_grace_period" "10m" }}
+{{- $_ := set $limits "retention_stream" $streams }}
+{{- $_ := set $config "ingester" (dict "max_chunk_age" "1h") }}
+{{- end }}
+{{- $data := dict "loki.yaml" (toYaml $config) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+data: {{- toYaml $data | nindent 2 }}
+---
+{{ include "monitor.pvc" (merge (dict "persistence" .Values.loki.persistence) $part) }}
+---
+{{ include "monitor.service" (merge (dict "ports" (dict "http" 3100)) $part) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  replicas: {{ .Values.loki.replicaCount }}
+  revisionHistoryLimit: 3
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {{- include "monitor.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "monitor.labels" $part | nindent 8 }}
+      annotations:
+        checksum/config: {{ toYaml $data | sha256sum }}
+    spec:
+      {{- include "monitor.podSpec" (dict "ctx" . "uid" 10001 "image" .Values.loki.image) | nindent 6 }}
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: loki
+          image: {{ include "monitor.image" (dict "ctx" . "image" .Values.loki.image) }}
+          imagePullPolicy: {{ .Values.loki.image.pullPolicy }}
+          {{- include "monitor.containerSecurity" . | nindent 10 }}
+          args: [-config.file=/etc/loki/loki.yaml]
+          env:
+            - name: GOMEMLIMIT
+              value: {{ include "monitor.gomemlimit" .Values.loki.resources.limits.memory | quote }}
+          ports:
+            - {name: http, containerPort: 3100}
+          startupProbe: {httpGet: {path: /ready, port: http}, periodSeconds: 5, failureThreshold: 60}
+          readinessProbe: {httpGet: {path: /ready, port: http}, periodSeconds: 10}
+          resources: {{- toYaml .Values.loki.resources | nindent 12 }}
+          volumeMounts:
+            - {name: config, mountPath: /etc/loki, readOnly: true}
+            - {name: data, mountPath: /loki}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: config
+          configMap: {name: {{ include "monitor.name" $part }}}
+        - name: data
+          persistentVolumeClaim: {claimName: {{ include "monitor.name" $part }}}
+        - name: tmp
+          emptyDir: {sizeLimit: 128Mi}
+{{- end }}

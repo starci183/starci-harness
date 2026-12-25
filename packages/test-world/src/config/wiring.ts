@@ -94,6 +94,15 @@ export interface WiredKeycloak {
     clientSecret(client: string): string
 }
 
+/** The NATS of the run (the stack definition's image with JetStream, one per data slot). */
+export interface WiredNats {
+    readonly host: string
+    /** The client port, through toxiproxy. */
+    readonly port: number
+    /** `nats://host:port`. */
+    readonly url: string
+}
+
 /** The mail sink of the run (the stack definition's mailpit, one per data slot). */
 export interface WiredMail {
     /** The SMTP host the app sends to (through toxiproxy). */
@@ -178,6 +187,7 @@ export interface WorldWiring<TApp extends string = string, TDb extends string = 
     readonly kafka: WiredKafka
     readonly keycloak: WiredKeycloak
     readonly mail: WiredMail
+    readonly nats: WiredNats
     readonly debezium: WiredDebezium
     /** The fakes by their `fakes` key. */
     readonly fake: Readonly<Record<TFake, WiredFake>>

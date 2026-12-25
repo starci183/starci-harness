@@ -1,0 +1,18 @@
+# The apps whose installs push to the door (door.registryFile). One entry per app is its whole registration.
+#
+# Per app:
+#   verify      the app's verify URL (https), asked once per token and signal, its 200 kept 60s and its 401/403 10s
+#   header      the response header of the verify answer holding the instance id ([A-Za-z0-9_-], 1 to 64 characters)
+#   label       the label every series and stream gets from it; a value the client sent for it is never kept
+#   twins       shared rules that this app's own rules (prometheus.appRules) replace for its fixed instances
+#   alertStack  the `stack` label of the app's instance alerts, the one its bot routes; absent: not delivered (no-receiver), Grafana only
+#   fixed       instance ids whose tokens stand in door.existingSecret (<app>.<instance>) instead of being verified
+#   machine     true for an app that is a machine of our own: its host alerts reach the machine's bots
+#   logs        lines per second per instance after the door (the rest dropped), lineBurst, and the retention of its streams
+schema: starci/monitor-ingest
+apps:
+  nivo:
+    verify: https://license.nivo.vn/monitor/verify
+    header: X-Nivo-Instance
+    label: nivo_instance
+    logs: {lines: 500, lineBurst: 2000, retention: 720h}

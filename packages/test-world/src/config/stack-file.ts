@@ -124,6 +124,7 @@ const KIND_PATTERN: Readonly<Record<InfraName, string>> = {
     kafka: "kafka",
     keycloak: "keycloak",
     mail: "mailpit|mail",
+    nats: "nats",
     debezium: "debezium|debezium-server|cdc",
 }
 

@@ -1,0 +1,29 @@
+# The host collector of the monitoring: what stands on a Docker host and sends what it sees to the one ingest door of the monitoring
+# centre (the Helm chart charts/monitor). A compose project, never a Swarm stack; it keeps no series and no log of its own beyond its
+# send queues. Read by cli/src/shared/infra/collector.ts (`starci vps up`); every file of this folder is rendered with its tokens.
+schema: starci/host-compose-service
+name: collector
+kind: host-compose
+role: monitor
+purpose: "host, container and opted-in app metrics, container logs and traces of one Docker host, pushed to the monitoring centre"
+project: collector
+dir: /opt/starci/services/collector
+# The attachable network the opted-in app services join to be scraped and to push to, and the name the collector answers on there.
+network: starci-monitor
+alias: starci-collector
+# The door of the monitoring centre when the server's file names none (`monitor.door`); its token is the sealed key below.
+door: ingest.monitor.starci.org
+sealed: monitorPushToken
+services:
+  socket-proxy:
+    image: {image: tecnativa/docker-socket-proxy, pin: docker-socket-proxy}
+    limits: {cpus: "0.10", memory: 64M}
+  node-exporter:
+    image: {image: prom/node-exporter, pin: node-exporter}
+    limits: {cpus: "0.10", memory: 64M}
+  cadvisor:
+    image: {image: ghcr.io/google/cadvisor, pin: cadvisor}
+    limits: {cpus: "0.30", memory: 256M}
+  alloy:
+    image: {image: grafana/alloy, pin: alloy}
+    limits: {cpus: "0.50", memory: 384M}

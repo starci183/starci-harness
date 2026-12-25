@@ -22,7 +22,7 @@ entries:
         labels: {type: syslog}
     health: {note: "crowdsec 1/1; `cscli metrics` reads the acquired lines"}
     backup: ["volume:config"]
-    monitor: {scrape: {service: crowdsec, port: 6060}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    monitor: {scrape: {service: crowdsec, port: 6060}, dashboard: deployments, alerts: [TargetDown]}
     idle: "always on; a decision blocks nothing until a bouncer is installed on the host's firewall"
   falco:
     title: Falco
