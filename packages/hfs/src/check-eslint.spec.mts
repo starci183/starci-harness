@@ -176,7 +176,7 @@ test('a step that threw is one error finding of its family beside what the other
   const run = async (checkApp: (args: { repoRoot: string }) => unknown, runLinter: LinterRunner) => {
     let stdout = '', stderr = '';
     const exit = await main(['check', '--gate', 'lint', '--gate', 'hfs', '--json'], { orchestrate: nativeOrchestrate, cwd: app.root, checkApp, runLinter, stdout: (text) => { stdout += text; }, stderr: (text) => { stderr += text; } });
-    const report = JSON.parse(stdout) as Report & { findings: { code: string; family?: string; step?: string; message?: string }[] };
+    const report = JSON.parse(stdout) as Omit<Report, 'findings'> & { findings: { code: string; family?: string; step?: string; message?: string }[] };
     return { exit, stderr, report };
   };
   const rules = await run(() => { throw new Error('Unexpected end of JSON input'); }, transport(app, []));
