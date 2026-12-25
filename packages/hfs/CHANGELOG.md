@@ -2,6 +2,16 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.90 - 2026-12-25
+
+- Changed: the front-end template gives the Grammar root the app's router (`contexts/code/fe/i18n/navigation.yaml`); it had neither `navigate` nor `useHref`, so every press on a link of a component loaded the whole app again. The new `components/providers/RoutedRoot` mounts the root with the new hook `useGrammarRouting` (`hooks/i18n`); `app/[locale]/providers.tsx` nests it, the providers stand around the chrome too, and `modules/routes` builds the `navigation`. The spec that builds a new app reads its English pages: every internal link keeps the language.
+  App follow-up, measured in a running miamia:
+  1. add `hooks/i18n/useGrammarRouting.ts` and `components/providers/RoutedRoot` as the template has them, and `navigation` where the app has none.
+  2. mount the one `GrammarRoot` in the client providers, inside next-intl's, with `navigate` and `useHref`; remove the one in the shell, and let the providers stand around the shell.
+  3. hand components the plain path of `modules/routes`; one with a locale in front gets it twice.
+  miamia `fe/apps/web` and nivoos `fe/apps/admin` need all three; nivoos `fe/apps/web`, `fe/apps/launch` and `fe/apps/landing` pass `navigate` and lack `useHref`; starci-next `fe/apps/app` has the hook and hands it to a `RouterProvider` of its own: the root takes it instead.
+- Removed: `templates/fe/common/app-layout.tsx.partial`, which no template used. App follow-up: none.
+
 ## 6.18.89 - 2026-12-25
 
 - Changed: the managed `.husky/pre-commit` ends at the first batch of 50 files that is red, or whose build or tool was refused. It ran every other batch first and failed only then: a commit of nivoos lost an hour to one refused batch of nine.

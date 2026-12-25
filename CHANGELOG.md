@@ -2,6 +2,13 @@
 
 Earlier history is in git.
 
+## 1.0.42 - 2026-12-25
+
+- Changed: a new app gives its Grammar root the app's router, with `@starci/hfs` 6.18.90 and its pin: a press on a link of a component no longer loads the whole app again. App follow-up: in the changelog of that package.
+- Changed: `contexts/code/fe/i18n/navigation.yaml` says where a single app builds its `navigation` (`modules/routes`, since the proxy loads `modules/i18n`), and that code hands a component the plain path: one with a locale in front gets it twice. App follow-up: none.
+- Changed: `contexts/ui/pick/state/toast-alert.choose.owner.yaml` alone says who tells the reader that something happened or is wrong. Between a toast and an `Alert`, reload the page: what is still true is an `Alert`, what only answered a press is a toast. A refusal that reveals a lasting state makes the page read that state again. Five other truths said parts of this in looser words and now lead there.
+  App follow-up: a refused save or send that stands in an `Alert` becomes a toast when the screen is next touched.
+
 ## 1.0.41 - 2026-12-25
 
 - Changed: the commit hook of an app ends at the first batch of files that is red or refused, with `@starci/hfs` 6.18.89 and its pin; App follow-up: in the changelog of that package.

@@ -1,5 +1,5 @@
 ask: Something happened or is wrong. Who tells the reader?
-look: ["whether the reader just did it, and it was refused", whether it is about a field, whether the thing it concerns was read, whether the act can be undone]
+look: ["whether the reader just did it, and it was refused", whether it is about a field, whether the thing it concerns was read, whether the act can be undone, "between a toast and an Alert, reload the page: still true? yes: an Alert; no: a toast, it only answered a press"]
 rows:
   - row: barred
     when: "the refusal ends the task: nothing the reader types here can change it (too young, closed, already used)"
@@ -26,7 +26,7 @@ rows:
     when: the page waits for the reader's yes or for an answer
     see: action-group.choose.kind
   - row: wrong
-    when: content was read and says a thing is broken, unpaid, blocked or stale, with a cost or a way out; never the answer to a save or a send
+    when: "a reload finds it still true (broken, unpaid, blocked), or the content went stale while open; never the answer to a save or a send"
     use: Alert
     how: "one, at the top of what it concerns: `tone` `negative` or `cautionary`, the way out as `action`; two with one cause are one"
     not: { Toast: "the trouble lasts, a toast does not", EmptyNotice: "it says nothing is here, and the content is" }
@@ -44,7 +44,7 @@ rows:
   - row: toast
     when: "the reader's act ended and nothing on the page shows it, it can be undone, or a save or send was refused about no one field, in a form too"
     use: Toast
-    how: "one line with the result, at most one action; a refusal is told here with the form or dialog still open; an error or one with an action stays until closed; app writes go through `modules/toast`"
+    how: "one line, at most one action; a refused form stays open. Did the refusal reveal a lasting state (the connection has expired)? The page reads that again, so its Alert (row `wrong`) appears too"
     not: { Alert: "it stays after the news is old, also inside the form that was refused", AlertDialog: "it stops the reader, and nothing is left to decide" }
     story: overlays--toast-success
     see: dialog-drawer.choose.role
