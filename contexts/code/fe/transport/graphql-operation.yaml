@@ -3,7 +3,7 @@ answer: >-
   Each operation is one file holding its typed document and one exported async function, run on a client of
   `modules/api/graphql/clients/`, which builds the auth and no-auth Apollo clients from one link chain.
 rows:
-  - { when: the link chain, then: "`links/`: retry, error, timeout, refresh on unauthenticated, access token, tenant header if the app has one, locale, then http with the caller's signal" }
+  - { when: the link chain, then: "`links/`: retry (`code/fe/transport/sent-once`), error, timeout, refresh on unauthenticated, access token, tenant header if the app has one, locale, then http with the caller's signal" }
   - { when: the cache, then: "`fetchPolicy: \"no-cache\"`, so SWR is the only cache" }
 data: |
   const mutation1: Document = gql`
