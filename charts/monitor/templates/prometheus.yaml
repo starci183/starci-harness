@@ -43,6 +43,7 @@
 {{- $groups = append $groups (fromYaml $group) }}
 {{- end }}
 {{- end }}
+{{- $groups = concat $groups (.Values.prometheus.extraRuleGroups | default list) }}
 {{- $files := dict "prometheus.yml" (toYaml $config) "alerts.yml" (toYaml (dict "groups" $groups)) }}
 apiVersion: v1
 kind: ConfigMap

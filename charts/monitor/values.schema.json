@@ -254,6 +254,12 @@
                             "default": "16GB"
                         }
                     }
+                },
+                "extraRuleGroups": {
+                    "type": "array",
+                    "description": "Rule groups of an app, in Prometheus' own form, beside the chart's; their `stack` label sends them to that bot",
+                    "default": [],
+                    "items": {}
                 }
             }
         },

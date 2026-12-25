@@ -149,20 +149,21 @@ helm upgrade monitor . -n monitor -f <values>
 
 ### Prometheus
 
-| Name                                  | Description                                            | Value                                                                     |
-| ------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------- |
-| `prometheus.enabled`                  | Run Prometheus (the metrics store and the alert rules) | `true`                                                                    |
-| `prometheus.replicaCount`             | 0 or 1                                                 | `1`                                                                       |
-| `prometheus.image.registry`           | Image registry                                         | `docker.io`                                                               |
-| `prometheus.image.repository`         | Image repository                                       | `prom/prometheus`                                                         |
-| `prometheus.image.tag`                | Image tag                                              | `v3.15.1`                                                                 |
-| `prometheus.image.digest`             | Image digest                                           | `sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2` |
-| `prometheus.image.pullPolicy`         | Image pull policy                                      | `IfNotPresent`                                                            |
-| `prometheus.resources`                | Requests and limits                                    | `{}`                                                                      |
-| `prometheus.persistence.size`         | Volume of the time series                              | `20Gi`                                                                    |
-| `prometheus.persistence.storageClass` | StorageClass of the volume                             | `""`                                                                      |
-| `prometheus.retention.time`           | How long a series is kept                              | `30d`                                                                     |
-| `prometheus.retention.size`           | The most the blocks may take, the oldest dropped first | `16GB`                                                                    |
+| Name                                  | Description                                                                                                    | Value                                                                     |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `prometheus.enabled`                  | Run Prometheus (the metrics store and the alert rules)                                                         | `true`                                                                    |
+| `prometheus.replicaCount`             | 0 or 1                                                                                                         | `1`                                                                       |
+| `prometheus.image.registry`           | Image registry                                                                                                 | `docker.io`                                                               |
+| `prometheus.image.repository`         | Image repository                                                                                               | `prom/prometheus`                                                         |
+| `prometheus.image.tag`                | Image tag                                                                                                      | `v3.15.1`                                                                 |
+| `prometheus.image.digest`             | Image digest                                                                                                   | `sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2` |
+| `prometheus.image.pullPolicy`         | Image pull policy                                                                                              | `IfNotPresent`                                                            |
+| `prometheus.resources`                | Requests and limits                                                                                            | `{}`                                                                      |
+| `prometheus.persistence.size`         | Volume of the time series                                                                                      | `20Gi`                                                                    |
+| `prometheus.persistence.storageClass` | StorageClass of the volume                                                                                     | `""`                                                                      |
+| `prometheus.retention.time`           | How long a series is kept                                                                                      | `30d`                                                                     |
+| `prometheus.extraRuleGroups`          | Rule groups of an app, in Prometheus' own form, beside the chart's; their `stack` label sends them to that bot | `[]`                                                                      |
+| `prometheus.retention.size`           | The most the blocks may take, the oldest dropped first                                                         | `16GB`                                                                    |
 
 ### Alertmanager
 

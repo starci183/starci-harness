@@ -19,8 +19,20 @@ door:
   existingSecret: monitor-door-tokens
   apps:
     starci: {label: starci_host, fixed: [sv-hk-1], machine: true}
+    # NIVO's own control environments push with sealed tokens (keys nivo.control and nivo.control-staging of monitor-door-tokens); what their series
+    # raise goes to the bot of that stack. Customer installs keep the licence check and are held in Grafana.
+    nivo: {fixed: [control, control-staging], alertStack: nivo-production}
   # TLS ends at the host's edge, which forwards the name to this Traefik over plain HTTP: no TLS Secret here.
   ingress: {enabled: true, hostname: ingest.monitor.starci.org}
+# NIVO ends TLS at its host's edge: its addresses and their certificates are watched from here.
+blackbox:
+  targets:
+    - {url: "https://nivo.vn/health/live", stack: nivo-production}
+    - {url: "https://admin.nivo.vn/health/live", stack: nivo-production}
+    - {url: "https://license.nivo.vn/health/live", stack: nivo-production}
+    - {url: "https://launch.nivo.vn/health/live", stack: nivo-production}
+    - {url: "https://launch-api.nivo.vn/health/live", stack: nivo-production}
+    - {url: "https://minio.nivo.vn/health/live", stack: nivo-production}
 # The image of the bot is published by CI first; record its digest, create its Secret and list its bots, then switch it on.
 bot:
   enabled: false

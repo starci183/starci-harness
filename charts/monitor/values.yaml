@@ -140,6 +140,7 @@ ingress:
 ## @param prometheus.persistence.size Volume of the time series
 ## @param prometheus.persistence.storageClass StorageClass of the volume
 ## @param prometheus.retention.time How long a series is kept
+## @param prometheus.extraRuleGroups Rule groups of an app, in Prometheus' own form, beside the chart's; their `stack` label sends them to that bot
 ## @param prometheus.retention.size The most the blocks may take, the oldest dropped first
 ##
 prometheus:
@@ -150,6 +151,7 @@ prometheus:
     requests: {cpu: 100m, memory: 512Mi}
     limits: {cpu: 500m, memory: 1Gi}
   persistence: {size: 20Gi, storageClass: ""}
+  extraRuleGroups: []
   retention: {time: 30d, size: 16GB}
 
 ## @section Alertmanager
