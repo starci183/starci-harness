@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
@@ -143,6 +143,33 @@ const LateToaster = () => {
   );
 };
 
+/** Three refusals stand before the dialog opens: on a narrow window the newest is drawn and the two others are counted, so its head and its button stay free. */
+const ThreeRefusals = ({ tall = false }: { readonly tall?: boolean }) => {
+  const [queue] = useState(() => G.createToastQueue());
+  const [isOpen, setOpen] = useState(false);
+  useEffect(() => {
+    for (const [title, description] of [
+      ['Chưa thu hồi được mã', 'Chưa kết nối được máy chủ. Hãy thử lại.'],
+      ['Chưa đổi được mật khẩu', 'Vai trò của bạn không làm được việc này.'],
+      ['Chưa tải được tệp', 'Chưa kết nối được máy chủ. Hãy thử lại.'],
+    ] as const) queue.add({ title, description, tone: 'negative' });
+  }, [queue]);
+  return (
+    <>
+      <G.Button variant="primary" onPress={() => setOpen(true)}>Gia hạn</G.Button>
+      <G.Dialog title="Gia hạn gói" description="Gói được ký lại với hạn mới, tính từ hôm nay." closeLabel="Đóng" isOpen={isOpen} onOpenChange={setOpen} footer={<G.Button variant="primary" onPress={noop}>Xác nhận gia hạn</G.Button>}>
+        <G.Stack gap="row">
+          <G.Input id="term" name="term" label="Thời hạn mới (ngày)" />
+          {tall ? Array.from({ length: 30 }, (_, index) => <G.Text key={index} role="body">{`Điều khoản ${String(index + 1)}: hạn mới thay hạn cũ.`}</G.Text>) : null}
+        </G.Stack>
+      </G.Dialog>
+      <G.Toaster label="Thông báo hệ thống" dismissLabel="Bỏ thông báo" moreLabel={(count) => `+${String(count)} thông báo`} queue={queue} />
+    </>
+  );
+};
+
+export const DialogOpenedAfterThreeToasts: Story = { render: () => <ThreeRefusals /> };
+export const TallDialogOpenedAfterThreeToasts: Story = { render: () => <ThreeRefusals tall /> };
 export const DialogWithFooter: Story = { render: () => <InDialog footer /> };
 export const TallDialogWithFooter: Story = { render: () => <InDialog footer tall /> };
 export const DialogWithoutFooter: Story = { render: () => <InDialog footer={false} /> };

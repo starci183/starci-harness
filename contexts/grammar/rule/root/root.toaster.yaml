@@ -7,6 +7,7 @@ rows:
   - { when: "from 1024 wide, a pinned foot lies under the toast's own corner", then: "in its corner, raised above that foot; a foot elsewhere, as in another pane, moves it nowhere" }
   - { when: only a phone's bottom bar is at the foot, then: over the bar }
   - { when: an open overlay has a footer or a composer, then: "at the top; beside a side drawer from 1024 wide" }
+  - { when: "below 1024 wide, an overlay is open and several toasts stand", then: "the newest alone, the others counted and back as it is closed; off the overlay's head and commands" }
 why: >-
   A second one would announce everything twice. An open `Dialog`, `AlertDialog` or `Drawer` makes the page inert, and the answer to what was pressed in it is a toast: so the toaster is
   React Aria's top layer, still announced and pressed, and no press or Escape on a toast closes what is under it.
