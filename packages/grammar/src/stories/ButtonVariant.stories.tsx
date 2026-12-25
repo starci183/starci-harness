@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as G from "../common/index.js"
-import { BellGlyph, Matrix, State, TrashGlyph, familyScope, noop } from "./fixtures.js"
+import { BellGlyph, Matrix, State, TrashGlyph, familyScope } from "./fixtures.js"
 
 const meta: Meta = { title: "Leaves/Button variant" }
 export default meta
@@ -65,7 +65,7 @@ export const EveryVariant: Story = {
 export const DestructiveConfirmation: Story = {
     render: () => (
         <G.AlertDialog title="Delete the stored record?" description="This permanently removes the stored record."
-            cancelLabel="Cancel" confirmLabel="Delete permanently" onConfirm={noop}
+            cancelLabel="Cancel" confirmLabel="Delete permanently" onConfirm={async () => "done"}
             trigger={<G.Button variant="danger">Delete record…</G.Button>} />
     ),
 }

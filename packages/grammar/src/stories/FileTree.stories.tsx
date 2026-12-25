@@ -52,9 +52,10 @@ export const Interactive: Story = {
             if (action === 'rename') setRenaming(id);
           }}
           renamingId={renaming}
-          onRename={(id, name) => {
+          onRename={async (id, name) => {
             setNodes((now) => rename(now, id, name));
             setRenaming(undefined);
+            return 'done';
           }}
           onRenameCancel={() => setRenaming(undefined)}
         />

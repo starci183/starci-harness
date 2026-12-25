@@ -99,9 +99,9 @@ const InAlertDialog = () => {
           cancelLabel="Giữ lại"
           isOpen={isOpen}
           onOpenChange={setOpen}
-          onConfirm={() => {
+          onConfirm={async () => {
             send('refused');
-            return Promise.reject(new Error('refused'));
+            return 'refused';
           }}
         />
       )}

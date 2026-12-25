@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## Next (after 1.0.43)
+
+- Changed: a part that asks and then acts waits for how the act ended. `AlertDialog onConfirm`, `ApprovalCard onSave` and `FileTree onRename` answer a promise of `"done"` or `"refused"` (an `async` handler that returns the word), and the type refuses a handler that answers nothing. Only `"done"` closes the question or the edit; after `"refused"` or a rejected promise it stays, with what was typed. Until now a question closed on a press whose act was refused, unless the promise was rejected; a quick edit lost its words; and a tree's name field answered no key any more.
+- Removed: `AlertDialog isConfirmPending`. The confirm is pending while the promise of `onConfirm` runs; the prop did not keep the question open.
+- Added: the type `ActOutcome`.
+  App follow-up: every `AlertDialog` in every app: `onConfirm` returns `"done"` when the act succeeded and `"refused"` when it did not, and `isConfirmPending` goes; the app says why in a toast. The same for `onSave` of `ApprovalCard` and `onRename` of `FileTree`. nivoos drops its own helper for this in `fe/packages/app-ui`.
+
 ## Next (after 0.64.132)
 
 - Added: `Textarea kind="secret"`, for a secret of several lines the reader pastes (a private key). It is hidden at once behind the eye of a password field: twelve dots whatever the length, and the value nowhere in the page, so it cannot be copied out, read aloud or kept by the browser. A new paste replaces it, deleting empties it. It needs `value`, `onValueChange`, `revealLabel` and `hideLabel`, and takes no `name`. Both families.

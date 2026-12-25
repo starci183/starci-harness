@@ -13,7 +13,6 @@ const meta: Meta = { title: 'Alert dialog over a drawer (0.37.38)', parameters: 
 export default meta;
 type Story = StoryObj;
 
-const noop = () => undefined;
 const PHONE = { viewport: { value: 'phone375', isRotated: false } };
 
 const confirm = (
@@ -23,7 +22,7 @@ const confirm = (
     description="The order and its reminders stop."
     confirmLabel="Cancel order"
     cancelLabel="Keep order"
-    onConfirm={noop}
+    onConfirm={async () => 'done'}
     trigger={<G.Button variant="danger">Cancel order</G.Button>}
   />
 );
