@@ -1,4 +1,4 @@
-// shape-yaml.mts - the one record of the gallery, schema 2 (contexts/media/shape/record.yaml): `gallery/shapes/<kind>s/<Name>/shape.yaml` holds what a block, a page, a
+// shape-yaml.mts - the one record of the gallery (contexts/media/shape/record.yaml): `gallery/shapes/<kind>s/<Name>/shape.yaml` holds what a block, a page, a
 // layout or an overlay is made of (`parts`, each written once), its shapes (which parts each one `has`), the options weighed (`considered`) and the review (`review`: the models that
 // built and reviewed it, and per round the pictures it judged and what it found). Pure functions: the validator, the state of a review, the next round and the brief a reviewer reads,
 // and the parts a new version lost. The harness never calls a model, and a review never refuses anything.
@@ -12,7 +12,7 @@ import { isoInstant, MAX_OPEN, PLACES } from './screen-yaml.mjs';
 export const SHAPE_FILE = 'shape.yaml';
 export const SHAPE_KINDS = Object.freeze(['block', 'page', 'layout', 'overlay'] as const);
 export type ShapeKind = (typeof SHAPE_KINDS)[number];
-/** The schema a record is written in; schema 1 is a record from before the parts were written once. */
+/** The schema a record is written in. */
 export const SHAPE_SCHEMA = 2;
 /** The folder of the sample data a shape names, inside the gallery folder. */
 export const DATA_DIR = 'data';
@@ -203,7 +203,7 @@ export function isPlanned(doc: Record<string, unknown>, world: RecordWorld, hasP
   return !hasPictures && doc['review'] === null && [doc['source'], ...(texts(doc['with']) ? doc['with'] : [])].some((one) => text(one) && !world.exists(one));
 }
 
-/** The problems of a schema 2 record of `kind`; empty when it is well formed. A record that is planned may name code that is not there yet. */
+/** The problems of a record of `kind`; empty when it is well formed. A record that is planned may name code that is not there yet. */
 export function recordProblems(doc: Record<string, unknown>, kind: ShapeKind, world: RecordWorld, hasPictures = true): string[] {
   const problems: string[] = [];
   const planned = isPlanned(doc, world, hasPictures);
@@ -239,7 +239,7 @@ export function recordOf(source: string | null): Record<string, unknown> | null 
   try { const value: unknown = parseYaml(source); return plain(value) ? value : null; } catch { return null; }
 }
 
-/** The parts of `base` a schema 2 `now` no longer accounts for, with the actions they held: neither there by id nor named in the `was` of a part. */
+/** The parts of `base` a `now` no longer accounts for, with the actions they held: neither there by id nor named in the `was` of a part. */
 export function lostParts(base: Record<string, unknown> | null, now: Record<string, unknown> | null): { id: string; actions: string[] }[] {
   if (base?.['schema'] !== SHAPE_SCHEMA || now?.['schema'] !== SHAPE_SCHEMA || !plain(base['parts']) || !plain(now['parts'])) return [];
   const kept = new Set(Object.entries(now['parts']).flatMap(([id, part]) => [id, ...(plain(part) && texts(part['was']) ? part['was'] : [])]));

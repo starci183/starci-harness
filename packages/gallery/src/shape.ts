@@ -7,6 +7,8 @@ import type { Width } from "./explain.ts"
 export const SHAPES_DIR = "shapes"
 /** The record of one thing's shapes. */
 export const SHAPE_FILE = "shape.yaml"
+/** The schema a record is written in; a file of another number is no record. */
+export const SHAPE_SCHEMA = 2
 /** The four kinds of thing that have shapes, in the order the gallery lists them; the folder is the kind with an `s`. */
 export const SHAPE_KINDS = ["block", "page", "layout", "overlay"] as const
 export type ShapeKind = (typeof SHAPE_KINDS)[number]
@@ -22,18 +24,14 @@ export interface Shape {
     readonly loading: boolean
     /** The widths the shape stands at. */
     readonly widths: readonly Width[]
-    /** The gallery screen it is seen on, when it differs from the thing's. */
-    readonly screen: string | null
     readonly select: string | null
-    /** The address it is seen at, when it differs from the thing's (schema 2). */
+    /** The address it is seen at, when it differs from the thing's. */
     readonly at: string | null
-    /** The sample of `gallery/data` it is seen with: undefined for the thing's own, null for none (schema 2). */
+    /** The sample of `gallery/data` it is seen with: undefined for the thing's own, null for none. */
     readonly data: string | null | undefined
-    /** The state laid over the screen's `*.state.json` (schema 1; a schema 2 record names a sample instead). */
-    readonly state: Readonly<Record<string, unknown>>
 }
 
-/** Where a part of a page stands and why (contexts/ui/structure/fold/part-place.yaml, schema 2). */
+/** Where a part of a page stands and why (contexts/ui/structure/fold/part-place.yaml). */
 export interface ShapePart {
     readonly id: string
     readonly title: string
@@ -96,12 +94,11 @@ export interface ShapeDoc {
     /** The name of the React component a block is cut out by. */
     readonly component: string
     readonly select: string | null
-    readonly screen: string | null
     readonly area: string | null
     readonly app: string | null
     readonly at: string | null
     readonly data: string | null
-    /** The parts with their places; empty for a record that gives none (schema 1). */
+    /** The parts with their places. */
     readonly layout: readonly ShapePart[]
     readonly shapes: readonly Shape[]
     /** The options weighed. */
@@ -155,16 +152,10 @@ function readReview(value: unknown): ShapeReview | null {
     }
 }
 
-/** The shapes of a record as a list: schema 1 lists them, schema 2 maps an id to each. */
-function entriesOf(shapes: unknown): readonly unknown[] {
-    if (Array.isArray(shapes)) return shapes as unknown[]
-    return isRecord(shapes) ? Object.entries(shapes).map(([id, shape]) => (isRecord(shape) ? { ...shape, id } : null)) : []
-}
-
-/** Reads one shape.yaml value, schema 1 or 2; null when it is no record of a known kind with at least one shape. */
+/** Reads one shape.yaml value; null when it is no record of this schema, of a known kind, with at least one shape. */
 export function readShapes(folder: string, name: string, value: unknown): ShapeDoc | null {
     const kind = kindOfFolder(folder)
-    if (kind === null || !isRecord(value)) return null
+    if (kind === null || !isRecord(value) || value.schema !== SHAPE_SCHEMA) return null
     const parts = isRecord(value.parts) ? value.parts : {}
     /** The words of a part named by id. */
     const partTitle = (id: string): string => {
@@ -172,23 +163,19 @@ export function readShapes(folder: string, name: string, value: unknown): ShapeD
         return (isRecord(part) ? text(part.title) : null) ?? id
     }
     const shapes: Shape[] = []
-    for (const one of entriesOf(value.shapes)) {
+    for (const [id, one] of Object.entries(isRecord(value.shapes) ? value.shapes : {})) {
         if (!isRecord(one)) continue
-        const id = text(one.id)
-        if (id === null || shapes.some((known) => known.id === id)) continue
         const widths = Array.isArray(one.widths) ? SHOT_WIDTHS.filter((width) => (one.widths as unknown[]).map(String).includes(width)) : SHOT_WIDTHS
         shapes.push({
             id,
             title: text(one.title) ?? id,
-            parts: Array.isArray(one.has) ? list(one.has).map(partTitle) : list(one.parts),
+            parts: list(one.has).map(partTitle),
             covers: list(one.covers),
             loading: one.loading === true,
             widths,
-            screen: text(one.screen),
             select: text(one.select),
             at: text(one.at),
             data: one.data === null ? null : (text(one.data) ?? undefined),
-            state: isRecord(one.state) ? one.state : {},
         })
     }
     if (shapes.length === 0) return null
@@ -201,7 +188,6 @@ export function readShapes(folder: string, name: string, value: unknown): ShapeD
         with: list(value.with),
         component: text(value.component) ?? name,
         select: text(value.select),
-        screen: text(value.screen),
         area: text(value.area),
         app: text(value.app),
         at: text(value.at),
