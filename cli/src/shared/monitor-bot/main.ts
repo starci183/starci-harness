@@ -77,6 +77,19 @@ const poll = async (bot: MonitorBot, client: ReturnType<typeof telegram>, name: 
     }
 }
 
+/** This bot's username, asked until Telegram answers: a bot that starts while it is unreachable must still poll later, or it never learns a chat. */
+const usernameOf = async (client: ReturnType<typeof telegram>, name: string, stopped: () => boolean): Promise<string | null> => {
+    for (let backoff = 1000; !stopped(); backoff = Math.min(backoff * 2, 60_000)) {
+        try {
+            return await client.username()
+        } catch (error: unknown) {
+            log(`${name}: getMe failed, asking again: ${error instanceof Error ? error.message : String(error)}`)
+            await new Promise((resolve) => setTimeout(resolve, backoff))
+        }
+    }
+    return null
+}
+
 /** Starts the service from the config file. */
 export const start = async (config: BotConfig, fetcher: Fetch): Promise<() => void> => {
     const sources: Sources = {
@@ -101,15 +114,17 @@ export const start = async (config: BotConfig, fetcher: Fetch): Promise<() => vo
     const bots: MonitorBot[] = []
     for (const group of groups) {
         const client = telegram(config.telegram, group.token, fetcher)
-        const username = !group.poll ? null : await client.username().catch((error: unknown) => {
-            log(`${group.entries.map((entry) => `${entry.project}/${entry.env}`).join(", ")}: getMe failed: ${error instanceof Error ? error.message : String(error)}`)
-            return null
-        })
-        const bot = createBot(group.entries, { telegram: client, username: username ?? "", sources, id: () => randomBytes(6).toString("base64url"), log, store, queue })
+        const name = group.entries.map((entry) => `${entry.project}/${entry.env}`).join(", ")
+        let username = ""
+        const bot = createBot(group.entries, { telegram: client, get username() { return username }, sources, id: () => randomBytes(6).toString("base64url"), log, store, queue })
         bots.push(bot)
         for (const entry of group.entries) bySlot.set(entry.slot, bot)
-        const name = group.entries.map((entry) => `${entry.project}/${entry.env}`).join(", ")
-        if (group.poll && username !== null) void poll(bot, client, name, () => stopped)
+        // Not awaited: one bot that Telegram does not answer holds up neither the others nor the webhooks.
+        if (group.poll) void usernameOf(client, name, () => stopped).then(async (answered) => {
+            if (answered === null) return
+            username = answered
+            await poll(bot, client, name, () => stopped)
+        })
     }
     const server = createServer((request: IncomingMessage, response: ServerResponse) => {
         const done = (status: number, text: string): void => {

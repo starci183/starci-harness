@@ -3,7 +3,8 @@
 // builders and their scope, the alert-button flow (an offer, an admin's confirmation, the silence's matchers), the resolved message, the
 // daily report's schedule and the code's purity (Node built-ins and this folder only). Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
-import { readdirSync, readFileSync } from "node:fs"
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
@@ -19,7 +20,7 @@ import { accessOf, normalizeUsername, parseAdmins, parseConfig } from "./config.
 import type { BotEntry } from "./config.js"
 import { daysToFull, dailyReport } from "./handlers.js"
 import type { Sources } from "./handlers.js"
-import { groupByToken } from "./main.js"
+import { groupByToken, start } from "./main.js"
 import { exploreLink, hostQueries, logsQuery, requestQueries, stackMatcher, stepOf, topCpu } from "./queries.js"
 import { bar, escapeHtml, fitMessage, formatBytes, formatDuration, formatNumber, formatPercent, sparkline, table } from "./render.js"
 import { everyDay, localDate, nextDaily } from "./schedule.js"
@@ -405,4 +406,35 @@ void test("the learned chats survive a restart; a changed owner drops the old ch
     assert.equal(parseConfig(one({ owner: "starci183" })).state, "/home/node/owner-chats.json")
     assert.throws(() => parseConfig(one({ owner: null })), /owner is no Telegram username/)
     assert.throws(() => parseConfig(one({ owner: "x y" })), /owner is no Telegram username/)
+})
+
+test("a bot whose Telegram is unreachable when it starts still polls once it answers, and holds up no other bot", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "monitor-bot-"))
+    const tokenFile = (name: string): string => {
+        writeFileSync(join(folder, name), name)
+        return join(folder, name)
+    }
+    const polled: string[] = []
+    let refused = 0
+    const answer = (result: unknown): Response => new Response(JSON.stringify({ ok: true, result }))
+    const fetcher = (async (input: unknown) => {
+        const [, token, method] = /\/bot([^/]+)\/(\w+)$/.exec(String(input)) ?? []
+        if (method === "getMe" && token === "silent") return new Promise<Response>(() => {})
+        if (method === "getMe" && refused++ === 0) throw new Error("connect ECONNREFUSED")
+        if (method === "getMe") return answer({ username: "late_bot" })
+        polled.push(token ?? "")
+        return new Promise<Response>(() => {})
+    }) as Fetch
+    const entry = (slot: number, project: string, token: string): BotEntry => ({ slot, project, env: "prod", stack: `${project}-prod`, tokenFile: tokenFile(token), owner: "proofowner", admins: [] })
+    const stop = await start({
+        server: "s", telegram: "http://telegram", prometheus: "http://p", loki: null, alertmanager: "http://a", grafana: null, renderer: false,
+        listen: 0, memoryAlertPercent: 90, diskAlertPercent: 85, reportHour: 8, reportOffsetMinutes: 420, state: null,
+        bots: [entry(0, "first", "silent"), entry(1, "second", "late")],
+    }, fetcher)
+    try {
+        for (let wait = 0; wait < 100 && polled.length === 0; wait++) await new Promise((resolve) => setTimeout(resolve, 50))
+        assert.deepEqual(polled, ["late"])
+    } finally {
+        stop()
+    }
 })
