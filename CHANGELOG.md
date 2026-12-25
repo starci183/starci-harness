@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## 1.0.39 - 2026-12-25
 
+- Changed: the CLI requires @starci/hfs@6.18.87, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - Changed: the truths of the screen record and of the shape record say what `@starci/hfs` 6.18.87 judges: one form of each file (`schema: 2`), `purpose`, `component` and `pick` required, and a record for every page, layout and overlay that draws (`contexts/media/shape`), with its pin. App follow-up: in the changelog of that package.
 ## 1.0.38 - 2026-12-25
 
