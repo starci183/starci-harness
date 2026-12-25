@@ -2,6 +2,17 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.98 - 2026-12-26
+
+- Added: the front-end template says when the back end could not be reached, and offers a retry (`contexts/code/fe/transport/auth-client.yaml`). The managed `modules/auth/client.ts` implements `onUnreachable`; the skeleton's contracts, session slice, session effect, `useRetrySession` and `SignInForm` show how an app uses it.
+- Pins `@starci/auth` 0.9.5, where a back end that cannot be reached no longer reads as signed out. An app that takes it without the steps below shows an empty sign-in page while its back end is away.
+  App follow-up, all in one change with `@starci/auth` 0.9.5:
+  1. take `modules/auth/client.ts` as the template has it (a managed copy).
+  2. add `onUnreachable(listener: (unreachable: boolean) => void): () => void` to `AuthClient` in `modules/auth/contracts.ts`, and implement it in every other client of that interface.
+  3. in the session effect subscribe to it too, and keep the flag beside the session status.
+  4. on every surface that waits for `signed-out` or for the first answer: while the flag is set, say the server could not be reached and offer a retry that calls `refreshAccessToken`; a sign-in form stays on screen.
+  5. where nothing is drawn while the first answer is outstanding: after one second mark the answer late (`sessionLate` of the skeleton) and draw the sign-in form without it.
+
 ## 6.18.96 - 2026-12-26
 
 - Changed: errors and web vitals of a front end go through `@starci/monitor` (`contexts/code/fe/error/tracker.yaml`), a back end measures itself with the same package (`contexts/code/be/monitor/start.yaml`). The pin of `@sentry/nextjs` is gone, and an app that imports it, `@sentry/browser`, `@sentry/react` or `web-vitals` is red.
@@ -19,7 +30,6 @@ Versioned history starts at beta; earlier history is in git.
   App follow-up, for an app that takes `@starci/monitor`: copy the five files (`logging.options.ts`, `json-logger.service.ts`, `correlation.contracts.ts`, `correlation.policy.ts`, `index.ts`) with their specs, for the slot is the app's own.
 - Fixed: `ENV_PLAIN_UNREAD` and `ENV_SEALED_UNREAD` (R248) reported `APP_ENV`, `METRICS_PORT` or `GLITCHTIP_DSN` where the app hands its environment to `parseMonitorConfig` of `@starci/monitor`, which reads them. App follow-up: none.
 - Added: an entry of `ruleParams.be.specDoubles` may name the `kit` its double comes from. `MONITOR` is answered by `createTestMonitor()` of `@starci/monitor/testing`.
-
 ## 6.18.93 - 2026-12-25
 
 - Changed: the database alone counts the starts of a job and ends it (`contexts/code/be/jobs/start-count.yaml`). In the templates of `platform/queue` and `platform/jobs` the row counts `starts`, the worker names no stall limit of its own, and a delivery that cannot write its claim or its park waits and uses up no try. A job whose worker kept dying was given up by the broker and its row stayed `running` for good; a database that was away for five tries lost the job.

@@ -16,7 +16,7 @@ of an external identity provider. Every provider and issuer lives here, so a new
 
 ### When the back end does not answer
 
-Only an answer of the back end signs a person out (401 or 403 on the refresh door). A refused or cut connection, a 429, a 5xx or anything that is neither a grant nor a refusal leaves `status` as it was (`loading` before the first answer) and sets `unreachable` on the snapshot; no event is sent. `renew()` is the way to try again: a grant signs the person in, a 401 signs them out, and listeners that have heard nothing yet then hear it. `useAuthSession()` and `watch` see the field; a `subscribe` listener does not. `user()` answers null meanwhile, so read `unreachable` before treating null as signed out.
+In `createAuthClient` only an answer of the back end signs a person out (401 or 403 on the refresh door). A refused or cut connection, a 429, a 5xx or anything that is neither a grant nor a refusal leaves `status` as it was (`loading` before the first answer) and sets `unreachable` on the snapshot; no event is sent. `renew()` is the way to try again: a grant signs the person in, a 401 signs them out, and listeners that have heard nothing yet then hear it. `useAuthSession()` and `watch` see the field; a `subscribe` listener does not. `user()` answers null meanwhile, so read `unreachable` before treating null as signed out.
 
 The client stops waiting for a refresh after 20 seconds (`refreshTimeoutMs`) and for a session read after 10 (`sessionTimeoutMs`), and the call rejects with a `TimeoutError`, as a refused connection rejects. A slow back end says nothing about the session, and `checkSession` answers `unavailable`. A `fetch` of the app's own passes `init.signal` on.
 

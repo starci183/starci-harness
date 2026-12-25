@@ -18,4 +18,8 @@ export const authClient: AuthClient = {
         listener(undefined)
         return () => undefined
     },
+    onUnreachable: (listener) => {
+        listener(false)
+        return () => undefined
+    },
 }
