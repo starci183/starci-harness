@@ -1,5 +1,5 @@
 -- @starci/jobs, schema version 1: a copy belongs in the migrations of the database that holds the jobs, with its two placeholders filled in, the schema and the role the app connects as.
--- It needs the function @@schema@@.set_updated_at(), the trigger that writes updated_at. A later version is a file of its own with only what changed.
+-- It needs nothing else of the app: every function below writes updated_at itself. A later version is a file of its own with only what changed.
 -- The package reads the version when it starts and refuses a database that lacks it, so a copy is never edited: what an app may write itself are the two hooks below.
 
 -- == part 1: tables ==
@@ -81,8 +81,6 @@ create index jobs_done_idx on @@schema@@.jobs (finished_at) where status = 'done
 
 alter table @@schema@@.jobs enable row level security;
 alter table @@schema@@.jobs force row level security;
-
-create trigger jobs_set_updated_at before update on @@schema@@.jobs for each row execute function @@schema@@.set_updated_at();
 
 create policy jobs_@@appRole@@_select on @@schema@@.jobs for select to @@appRole@@ using (kind is not null);
 create policy jobs_@@appRole@@_insert on @@schema@@.jobs for insert to @@appRole@@ with check (kind is not null);

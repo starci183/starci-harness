@@ -126,8 +126,7 @@ export const startWorld = async (): Promise<ProofWorld> => {
             const database = `proof_${randomBytes(6).toString("hex")}`
             await root.query(`create database ${database}`)
             const owner = await connect(postgres.port, "postgres", database)
-            await owner.query(`create schema ${schema}; grant usage on schema ${schema} to ${APP_ROLE};
-                create function ${schema}.set_updated_at() returns trigger language plpgsql as $$ begin new.updated_at = now(); return new; end $$;`)
+            await owner.query(`create schema ${schema}; grant usage on schema ${schema} to ${APP_ROLE}`)
             if (migrated) await owner.query(await migrationsFor(schema, APP_ROLE))
             const app = await connect(postgres.port, APP_ROLE, database)
             const store: ProofStore = {
