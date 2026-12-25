@@ -2,6 +2,13 @@
 
 Earlier history is in git.
 
+## Unreleased
+
+- Fixed: `app check` prints and stores what every step found when one of them throws, with `@starci/hfs` below. App follow-up: none.
+- Changed: `contexts/lane/app-check/incomplete.yaml`: a step that threw is one error finding of its family; only a refusal of the queue, or a run that only measured, leaves the whole run without a verdict.
+- Fixed: an `hfs.json` that is no JSON is refused with its path (`CLI_HFS_JSON_UNREADABLE`). The CLI reads the nearest one above the folder it runs in, and said only "Unexpected end of JSON input".
+- Breaking: the `--json` envelope says `"ok": false` when the command's own verdict is red, as its exit code does, and still holds the report in `data`; it said `true` beside an exit code of 2. A refusal is the envelope with a `code`. App follow-up: a script that reads `ok` to tell a refusal reads `code`.
+
 ## 1.0.42 - 2026-12-25
 
 - Changed: a new app gives its Grammar root the app's router, with `@starci/hfs` 6.18.90 and its pin: a press on a link of a component no longer loads the whole app again. App follow-up: in the changelog of that package.

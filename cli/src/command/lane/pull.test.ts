@@ -560,7 +560,7 @@ void test("prepareTree runs codegen then build:modules and stops at the first th
 })
 
 void test("the stack's processes are read from the pinned CLI's status envelope, and a stop takes each recorded process with its children only", () => {
-    const envelope = JSON.stringify({ schema: "starci/app-stack", ok: true, data: { verb: "stack", exitCode: 1, output: { verb: "status", ok: false, processes: { web: { pid: 7, startedAt: "2026-11-21T08:00:00.000Z", port: 3000, command: "npm run start" } } } } })
+    const envelope = JSON.stringify({ schema: "starci/app-stack", ok: false, data: { verb: "stack", exitCode: 1, output: { verb: "status", ok: false, processes: { web: { pid: 7, startedAt: "2026-11-21T08:00:00.000Z", port: 3000, command: "npm run start" } } } } })
     assert.deepEqual(parseStackStatus(envelope), { web: { pid: 7, startedAt: "2026-11-21T08:00:00.000Z", command: "npm run start" } })
     assert.equal(parseStackStatus(JSON.stringify({ schema: "starci/refusal", ok: false, code: "STACK_USAGE", message: "no env" })), "STACK_USAGE: no env")
     assert.equal(parseStackStatus("not json"), "it printed no json (not json)")

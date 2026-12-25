@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## Unreleased
+
+- Fixed: a step of `app check` that throws is one error finding of its family, `HFS_STEP_FAILED`, which names the step and the error, and the findings of all other families are printed and stored. The run ended with exit 2 and the bare error, and every finding made until then was lost. The four parts of the `checks` step (project checks, nivoos packages, boot entries, distribution) keep theirs in the same way. No report profile lets the finding pass. Only a refusal of the queue, or a child that was only measured, still ends the run without a report.
+  App follow-up: none; such a run now exits 1 with a report, where it exited 2 without one.
+
 ## 6.18.90 - 2026-12-25
 
 - Pins Grammar 0.64.131, gallery 0.1.77, eslint-grammar 0.64.20 and stylelint-canon 2.10.5.
