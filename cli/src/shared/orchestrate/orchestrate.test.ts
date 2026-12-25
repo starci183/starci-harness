@@ -296,7 +296,9 @@ void test("Ctrl+C ends every child, starts nothing more and leaves no row runnin
             await orchestrateOn(host, steps, { call, label: "interrupted gate", cwd })
             console.log("not refused")
         } catch (error) {
-            await new Promise((next) => setTimeout(next, 500))
+            // Windows drops an ended process when it gets to it; a child nobody ended lives past any limit.
+            const until = Date.now() + 20_000
+            while (!pids.every(gone) && Date.now() < until) await new Promise((next) => setTimeout(next, 50))
             console.log(JSON.stringify({ code: error.code, exitCode: error.exitCode, children: pids.length, gone: pids.every(gone), listeners: process.listenerCount("SIGINT") }))
         }`
     const ran = spawnSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8", timeout: 60_000, env: process.env })
