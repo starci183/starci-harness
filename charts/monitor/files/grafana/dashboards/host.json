@@ -1,6 +1,6 @@
 {
   "uid": "starci-host",
-  "title": "Host overview",
+  "title": "Tổng quan máy chủ",
   "tags": [
     "starci"
   ],
@@ -23,7 +23,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Uptime",
+      "title": "Đã chạy liên tục",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -62,7 +62,7 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Memory available",
+      "title": "Bộ nhớ còn trống",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -101,7 +101,7 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Root disk free",
+      "title": "Ổ gốc còn trống",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -140,7 +140,7 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "Load (5m)",
+      "title": "Tải (5 phút)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -179,7 +179,7 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "CPU busy",
+      "title": "CPU đang bận",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -217,14 +217,14 @@
             "uid": "prometheus"
           },
           "expr": "1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[$__rate_interval]))",
-          "legendFormat": "busy"
+          "legendFormat": "đang bận"
         }
       ]
     },
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Memory",
+      "title": "Bộ nhớ",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -262,7 +262,7 @@
             "uid": "prometheus"
           },
           "expr": "node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes",
-          "legendFormat": "used"
+          "legendFormat": "đã dùng"
         },
         {
           "refId": "B",
@@ -271,14 +271,14 @@
             "uid": "prometheus"
           },
           "expr": "node_memory_MemTotal_bytes",
-          "legendFormat": "total"
+          "legendFormat": "tổng"
         }
       ]
     },
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Disk used",
+      "title": "Ổ đĩa đã dùng",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -323,7 +323,7 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Network",
+      "title": "Mạng",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -361,7 +361,7 @@
             "uid": "prometheus"
           },
           "expr": "rate(node_network_receive_bytes_total{device!~\"lo|veth.*|docker.*|br-.*|cni.*|flannel.*\"}[$__rate_interval])",
-          "legendFormat": "in {{device}}"
+          "legendFormat": "vào {{device}}"
         },
         {
           "refId": "B",
@@ -370,14 +370,14 @@
             "uid": "prometheus"
           },
           "expr": "rate(node_network_transmit_bytes_total{device!~\"lo|veth.*|docker.*|br-.*|cni.*|flannel.*\"}[$__rate_interval])",
-          "legendFormat": "out {{device}}"
+          "legendFormat": "ra {{device}}"
         }
       ]
     },
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Disk IO",
+      "title": "Đọc ghi ổ đĩa",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -415,7 +415,7 @@
             "uid": "prometheus"
           },
           "expr": "rate(node_disk_read_bytes_total[$__rate_interval])",
-          "legendFormat": "read {{device}}"
+          "legendFormat": "đọc {{device}}"
         },
         {
           "refId": "B",
@@ -424,7 +424,7 @@
             "uid": "prometheus"
           },
           "expr": "rate(node_disk_written_bytes_total[$__rate_interval])",
-          "legendFormat": "write {{device}}"
+          "legendFormat": "ghi {{device}}"
         }
       ]
     }

@@ -8,19 +8,22 @@ rules:
     for: 1m
     labels: {severity: warning, app: __APP__, stack: "__ALERT_STACK__"}
     annotations:
-      summary: "__APP__ instance {{ $labels.__LABEL__ }} has pushed no metric for 10 minutes"
-      threshold: no up sample for 10m
+      title: "Bản cài không còn gửi số liệu"
+      summary: "Bản cài __APP__ {{ $labels.__LABEL__ }} không gửi số liệu nào trong 10 phút."
+      threshold: "10 phút không có số liệu"
   - alert: IngestPodCrashLooping
     expr: max by (__LABEL__, namespace, pod) (kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff", __LABEL__!=""}) > 0 or sum by (__LABEL__, namespace, pod) (increase(kube_pod_container_status_restarts_total{__LABEL__!=""}[15m])) > 3
     for: 5m
     labels: {severity: warning, app: __APP__, stack: "__ALERT_STACK__"}
     annotations:
-      summary: "__APP__ instance {{ $labels.__LABEL__ }}: pod {{ $labels.namespace }}/{{ $labels.pod }} is crash-looping"
-      threshold: CrashLoopBackOff or 3 restarts in 15m, for 5m
+      title: "Pod của bản cài khởi động lại liên tục"
+      summary: "Bản cài __APP__ {{ $labels.__LABEL__ }}: pod {{ $labels.namespace }}/{{ $labels.pod }} đang lỗi vòng lặp."
+      threshold: "CrashLoopBackOff hoặc 3 lần khởi động lại trong 15 phút"
   - alert: IngestDiskFull
     expr: max by (__LABEL__, mountpoint) (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs", __LABEL__!=""} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs", __LABEL__!=""}) > 0.85
     for: 10m
     labels: {severity: warning, app: __APP__, stack: "__ALERT_STACK__"}
     annotations:
-      summary: "__APP__ instance {{ $labels.__LABEL__ }}: {{ $labels.mountpoint }} is {{ $value | humanizePercentage }} full"
-      threshold: 85% used for 10m
+      title: "Ổ đĩa của bản cài sắp đầy"
+      summary: "Bản cài __APP__ {{ $labels.__LABEL__ }}: ổ {{ $labels.mountpoint }} đã đầy {{ $value | humanizePercentage }}."
+      threshold: "dùng 85% trong 10 phút"

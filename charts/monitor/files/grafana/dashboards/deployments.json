@@ -1,6 +1,6 @@
 {
   "uid": "starci-deployments",
-  "title": "Deployments and catalog tools",
+  "title": "Triển khai và công cụ",
   "tags": [
     "starci"
   ],
@@ -23,7 +23,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Since the last backup",
+      "title": "Từ lần sao lưu gần nhất",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -63,7 +63,7 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Runners online",
+      "title": "Máy chạy CI đang hoạt động",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -103,7 +103,7 @@
     {
       "id": 4,
       "type": "timeseries",
-      "title": "Catalog targets up",
+      "title": "Công cụ đang trả lời",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -144,7 +144,7 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Memory against limit by stack",
+      "title": "Bộ nhớ so với mức được cấp",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -185,7 +185,7 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Builds by result (6h)",
+      "title": "Kết quả build (6 giờ)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -226,7 +226,7 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "k3s pod restarts (30m)",
+      "title": "Pod khởi động lại (30 phút)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -267,7 +267,7 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Probes failing",
+      "title": "Địa chỉ không truy cập được",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -308,7 +308,7 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Certificates: days left",
+      "title": "Chứng chỉ: số ngày còn lại",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

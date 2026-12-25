@@ -1,8 +1,8 @@
 /**
- * The entry of the monitor-bot container (`node /app/main.js`, infra/vps/monitor/components.yaml `monitor-bot`): reads its config and each
- * app bot's token file, long-polls every distinct bot, serves Alertmanager's webhooks on the stack's internal network (`/alert/<slot>`) and
- * `/healthz`, and posts the daily report. One process serves every app bot of the server. Nothing here is imported by the CLI; the CLI
- * ships this folder's compiled files as swarm configs.
+ * The entry of the monitor-bot container (`node /app/main.js`, charts/monitor `bot`): reads its config and each
+ * app bot's token file, long-polls every distinct bot, serves Alertmanager's webhooks inside the namespace (`/alert/<slot>`) and
+ * `/healthz`, and posts the daily report. One process serves every app bot of the values. Nothing here is imported by the CLI;
+ * images/monitor-bot builds this folder into its own image.
  */
 import { readFileSync } from "node:fs"
 import { createServer } from "node:http"
@@ -12,7 +12,7 @@ import { pathToFileURL } from "node:url"
 import { parsePayload } from "./alerting.js"
 import { createBot } from "./bot.js"
 import type { MonitorBot } from "./bot.js"
-import { alertmanager, docker, loki, noDocker, prometheus } from "./clients.js"
+import { alertmanager, loki, prometheus } from "./clients.js"
 import type { Fetch } from "./clients.js"
 import { parseConfig } from "./config.js"
 import type { BotConfig, BotEntry } from "./config.js"
@@ -83,12 +83,12 @@ export const start = async (config: BotConfig, fetcher: Fetch): Promise<() => vo
         prometheus: prometheus(config.prometheus, fetcher),
         loki: config.loki === null ? null : loki(config.loki, fetcher),
         alertmanager: alertmanager(config.alertmanager, fetcher),
-        docker: config.docker === null ? noDocker : docker(config.docker, fetcher),
         grafana: config.grafana,
         renderer: config.renderer,
         memoryAlertPercent: config.memoryAlertPercent,
         diskAlertPercent: config.diskAlertPercent,
         server: config.server,
+        offsetMinutes: config.reportOffsetMinutes,
         now: () => Date.now(),
     }
     const tokens = new Map(config.bots.map((entry) => [entry.slot, readFileSync(entry.tokenFile, "utf8").trim()]))

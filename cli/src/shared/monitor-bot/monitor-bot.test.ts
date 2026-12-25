@@ -1,4 +1,4 @@
-// The monitor bot of contexts/machine/monitoring/bot-runtime.yaml without Telegram, Prometheus, Loki, Alertmanager or Docker: every one of them is a fake. The
+// The monitor bot of contexts/machine/monitoring/bot-runtime.yaml without Telegram, Prometheus, Loki or Alertmanager: every one of them is a fake. The
 // renderers (table, bar, sparkline, Vietnamese numbers), the command parsing, the owner-only and admin-only refusals, the PromQL and LogQL
 // builders and their scope, the alert-button flow (an offer, an admin's confirmation, the silence's matchers), the resolved message, the
 // daily report's schedule and the code's purity (Node built-ins and this folder only). Built with the CLI, run by `npm test`.
@@ -12,7 +12,7 @@ import type { WebhookPayload } from "./alerting.js"
 import { createBot, scopeOf, silenceMatchers, STALE_MS } from "./bot.js"
 import type { BotDeps } from "./bot.js"
 import { prometheus } from "./clients.js"
-import type { Alertmanager, Docker, Fetch, Matcher, Prometheus, Sample, Series } from "./clients.js"
+import type { Alertmanager, Fetch, Matcher, Prometheus, Sample, Series } from "./clients.js"
 import { commandText, parseCommand, parseDuration } from "./commands.js"
 import type { Command } from "./commands.js"
 import { accessOf, normalizeUsername, parseAdmins, parseConfig } from "./config.js"
@@ -20,7 +20,7 @@ import type { BotEntry } from "./config.js"
 import { daysToFull, dailyReport } from "./handlers.js"
 import type { Sources } from "./handlers.js"
 import { groupByToken } from "./main.js"
-import { edgeQueries, exploreLink, hostQueries, logsQuery, stackMatcher, stepOf, topCpu } from "./queries.js"
+import { exploreLink, hostQueries, logsQuery, requestQueries, stackMatcher, stepOf, topCpu } from "./queries.js"
 import { bar, escapeHtml, fitMessage, formatBytes, formatDuration, formatNumber, formatPercent, sparkline, table } from "./render.js"
 import { everyDay, localDate, nextDaily } from "./schedule.js"
 import type { Keyboard, Telegram, Update } from "./telegram.js"
@@ -110,11 +110,11 @@ void test("only the owner chat is answered; a write needs a listed admin, or the
 })
 
 void test("the config is checked: the admins are parsed, a stack name that is none is refused", () => {
-    const base = { server: "sv-1", telegram: "https://api.telegram.org", prometheus: "http://prometheus:9090", loki: null, alertmanager: "http://alertmanager:9093", docker: "http://socket-proxy:2375", grafana: "https://grafana-sv-1.example", renderer: false, listen: 9095, memoryAlertPercent: 90, diskAlertPercent: 85, reportHour: 8, reportOffsetMinutes: 420 }
+    const base = { server: "sv-1", telegram: "https://api.telegram.org", prometheus: "http://prometheus:9090", loki: null, alertmanager: "http://alertmanager:9093", grafana: "https://grafana-sv-1.example", renderer: false, listen: 9095, memoryAlertPercent: 90, diskAlertPercent: 85, reportHour: 8, reportOffsetMinutes: 420 }
     const config = parseConfig(JSON.stringify({ ...base, bots: [{ slot: 0, project: "nivo", env: "production", stack: "nivo-production", tokenFile: "/run/secrets/alerts_0", owner: "starci183", admins: "5,6" }] }))
     assert.deepEqual(config.bots[0]?.admins, [5, 6])
     assert.equal(config.loki, null)
-    assert.throws(() => parseConfig(JSON.stringify({ ...base, bots: [{ slot: 0, project: "n", env: "p", stack: "N P", tokenFile: "/t", owner: "starci183", admins: "" }] })), /no swarm stack name/)
+    assert.throws(() => parseConfig(JSON.stringify({ ...base, bots: [{ slot: 0, project: "n", env: "p", stack: "N P", tokenFile: "/t", owner: "starci183", admins: "" }] })), /no stack name/)
 })
 
 const scope = { project: "nivo", stacks: ["nivo-staging", "nivo-production"] }
@@ -122,12 +122,11 @@ const scope = { project: "nivo", stacks: ["nivo-staging", "nivo-production"] }
 void test("every app query carries the scope's stacks; LogQL and Explore links are built from checked names only", () => {
     assert.equal(stackMatcher(scope), 'stack=~"nivo-staging|nivo-production"')
     assert.throws(() => stackMatcher({ project: "x", stacks: [] }), /holds no stack/)
-    assert.throws(() => stackMatcher({ project: "x", stacks: ['a"}or{'] }), /no swarm stack name/)
-    assert.equal(topCpu(scope, 3), 'topk(3, sum by (service) (rate(container_cpu_usage_seconds_total{stack=~"nivo-staging|nivo-production"}[5m])))')
-    assert.match(edgeQueries(scope, "1h").errorRate, /service=~"\(nivo-staging\|nivo-production\)\.\*",code=~"5\.\."/)
-    assert.match(edgeQueries(scope, "24h").p95, /^histogram_quantile\(0\.95, /)
-    assert.equal(logsQuery(scope, "api"), '{stack=~"nivo-staging|nivo-production", service=~"nivo-staging_api|nivo-production_api"} |~ "(?i)(error|warn|fatal|panic|exception)"')
-    assert.equal(logsQuery(scope, "nivo-production_api"), '{stack=~"nivo-staging|nivo-production", service=~"nivo-production_api"} |~ "(?i)(error|warn|fatal|panic|exception)"')
+    assert.throws(() => stackMatcher({ project: "x", stacks: ['a"}or{'] }), /no stack name/)
+    assert.equal(topCpu(scope, 3), 'topk(3, sum by (container) (rate(container_cpu_usage_seconds_total{stack=~"nivo-staging|nivo-production",container!=""}[5m])))')
+    assert.match(requestQueries(scope, "1h").errorRate, /stack=~"nivo-staging\|nivo-production",status_code=~"5\.\."/)
+    assert.match(requestQueries(scope, "24h").p95, /^histogram_quantile\(0\.95, /)
+    assert.equal(logsQuery(scope, "api"), '{stack=~"nivo-staging|nivo-production", service=~"api"} |~ "(?i)(error|warn|fatal|panic|exception)"')
     assert.doesNotMatch(hostQueries.cpu, /stack/, "the host summary is the machine's own")
     assert.equal(stepOf(3600), 90)
     assert.equal(stepOf(600), 30)
@@ -204,8 +203,7 @@ const fakeSources = (answers: (expr: string) => Sample[] = () => [], series: Ser
             return Promise.resolve("silence-1")
         },
     }
-    const docker: Docker = { services: () => Promise.resolve([]), tasks: () => Promise.resolve([]) }
-    return { sources: { prometheus: prom, loki: null, alertmanager, docker, grafana: null, renderer: false, memoryAlertPercent: 90, diskAlertPercent: 85, server: "sv-1", now: () => NOW }, silences, queries }
+    return { sources: { prometheus: prom, loki: null, alertmanager, grafana: null, renderer: false, memoryAlertPercent: 90, diskAlertPercent: 85, server: "sv-1", offsetMinutes: 420, now: () => NOW }, silences, queries }
 }
 
 const message = (chat: number, from: number, text: string, date = NOW / 1000): Update => ({ update_id: 1, message: { message_id: 10, date, text, chat: { id: chat, type: chat < 0 ? "group" : "private" }, from: { id: from } } })
@@ -225,7 +223,7 @@ const botWith = (entries: readonly BotEntry[], sources: Sources) => {
 }
 
 void test("a read command answers the owner chat with a <pre> reply and buttons; another chat and a stale backlog get nothing", async () => {
-    const { sources } = fakeSources((expr) => (expr.startsWith("topk") ? [{ labels: { service: "nivo-production_api" }, value: 0.42 }] : [{ labels: {}, value: 0.37 }]), [{ labels: {}, points: [[1, 0.2], [2, 0.5], [3, 0.37]] }])
+    const { sources } = fakeSources((expr) => (expr.startsWith("topk") ? [{ labels: { container: "api" }, value: 0.42 }] : [{ labels: {}, value: 0.37 }]), [{ labels: {}, points: [[1, 0.2], [2, 0.5], [3, 0.37]] }])
     const { bot, telegram } = botWith([entry()], sources)
     await bot.handle(message(7, 7, "/cpu"))
     assert.equal(telegram.sent.length, 0, "another chat is ignored")
@@ -274,21 +272,24 @@ void test("a silence needs an admin and an admin's confirmation, and matches onl
 const payload = (alerts: Record<string, unknown>[], status = "firing"): string => JSON.stringify({ version: "4", status, groupLabels: {}, alerts })
 
 void test("an alert is posted with its value, threshold, duration, cause and buttons; an app alert offers a silence an admin confirms", async () => {
-    const { sources, silences, queries } = fakeSources((expr) => (expr.startsWith("topk(1, sum by (service) (rate(container_cpu") ? [{ labels: { service: "nivo-production_worker" }, value: 0.8 }] : []))
+    const { sources, silences, queries } = fakeSources((expr) => (expr.startsWith("topk(1, sum by (container) (rate(container_cpu") ? [{ labels: { container: "worker" }, value: 0.8 }] : []))
     const { bot, telegram } = botWith([entry()], sources)
-    const host = parsePayload(payload([{ status: "firing", labels: { alertname: "HostCpuBusy", severity: "warning", instance: "node-1" }, annotations: { summary: "node-1 CPU is 93% busy", threshold: "90% for 15m" }, startsAt: "2026-11-21T00:40:00Z", endsAt: "0001-01-01T00:00:00Z" }]))
+    const host = parsePayload(payload([{ status: "firing", labels: { alertname: "HostCpuBusy", severity: "warning", instance: "node-1" }, annotations: { title: "CPU của máy quá tải", summary: "CPU của máy node-1 đang bận 93%.", threshold: "90% trong 15 phút" }, startsAt: "2026-11-21T00:40:00Z", endsAt: "0001-01-01T00:00:00Z" }]))
     await bot.notify(0, host)
     const posted = telegram.sent[0]
-    assert.match(posted?.html ?? "", /^⚠️🔥 <b>HostCpuBusy<\/b> · node-1\nnode-1 CPU is 93% busy\n<i>ngưỡng 90% for 15m · đã 20 phút<\/i>\n🔎 Có thể do: nivo-production_worker \(80% CPU\) trong các service của nivo/)
-    assert.deepEqual(posted?.keyboard?.map((row) => row.map((button) => button.data)), [["c:/cpu 1h", "c:/chart cpu 24h"]], "a host alert offers no silence")
+    assert.equal(posted?.html, "⚠️🔥 <b>Cảnh báo: CPU của máy quá tải</b>\nnode-1\nCPU của máy node-1 đang bận 93%. Đã kéo dài 20 phút, từ 07:40.\n<i>ngưỡng: 90% trong 15 phút · HostCpuBusy</i>\n🔎 Có thể do: worker (80% CPU) trong các dịch vụ của nivo")
+    assert.deepEqual(posted.keyboard?.map((row) => row.map((button) => button.data)), [["c:/chart cpu 24h", "c:/cpu 1h"]], "a host alert offers no silence")
     assert.ok(queries.some((expr) => expr.includes('stack=~"nivo-production"')), "the cause is looked for in the app's own services only")
 
-    const app = parsePayload(payload([{ status: "firing", labels: { alertname: "PostgresDown", severity: "critical", stack: "nivo-production", service: "nivo-production_db-postgres-exporter" }, annotations: { summary: "the postgres of nivo-production does not answer" }, startsAt: "2026-11-21T00:58:00Z", endsAt: "0001-01-01T00:00:00Z" }]))
+    const app = parsePayload(payload([{ status: "firing", labels: { alertname: "PostgresDown", severity: "critical", stack: "nivo-production", service: "db" }, annotations: { title: "Database không trả lời" }, startsAt: "2026-11-21T00:58:00Z", endsAt: "0001-01-01T00:00:00Z" }]))
     await bot.notify(0, app)
     const appPost = telegram.sent[1]
-    assert.match(appPost?.html ?? "", /^🔴🐘 <b>PostgresDown<\/b>/)
+    assert.match(appPost?.html ?? "", /^🔴🐘 <b>Nghiêm trọng: Database không trả lời<\/b>\nnivo, bản thật · db\n/)
     const offer = appPost?.keyboard?.[1]?.[0]
-    assert.equal(offer?.text, "🔕 Im lặng 1 giờ")
+    assert.equal(offer?.text, "🔕 Tắt báo 1 giờ")
+    assert.ok(offer.data !== undefined)
+    const linked = alertMessage(app, { project: "nivo", stacks: ["nivo-production"] }, NOW, () => "q:x", undefined, { grafana: "https://grafana.example/", offsetMinutes: 420 })
+    assert.deepEqual(linked.keyboard[0]?.[0], { text: "Xem biểu đồ", url: "https://grafana.example/d/starci-app?var-stack=nivo-production" })
     await bot.handle(press(42, 42, offer.data))
     const confirm = telegram.sent[2]
     assert.match(confirm?.html ?? "", /Im lặng <b>PostgresDown · nivo-production<\/b> trong 1 giờ/)
@@ -297,7 +298,7 @@ void test("an alert is posted with its value, threshold, duration, cause and but
 
     const resolved = parsePayload(payload([{ status: "resolved", labels: { alertname: "PostgresDown", stack: "nivo-production" }, annotations: {}, startsAt: "2026-11-21T00:58:00Z", endsAt: "2026-11-21T01:00:00Z" }], "resolved"))
     await bot.notify(0, resolved)
-    assert.equal(telegram.sent[3]?.html, "✅ <b>Đã hết: PostgresDown</b> · nivo-production sau 2 phút")
+    assert.equal(telegram.sent[3]?.html, "✅ <b>Đã hết: PostgresDown</b> · nivo, bản thật sau 2 phút")
     assert.deepEqual(telegram.sent[3].keyboard ?? [], [], "a resolved alert has no buttons")
     await assert.rejects(bot.notify(5, resolved), /slot 5 is not this bot's/)
     assert.throws(() => parsePayload('{"alerts":[]}'), /no Alertmanager webhook/)
@@ -308,7 +309,7 @@ void test("one notification groups its alerts and keeps every button within Tele
     const many = parsePayload(payload(Array.from({ length: 10 }, (_unused, index) => ({ status: "firing", labels: { alertname: "ServiceRestarting", stack: "nivo-production", service: `nivo-production_s${String(index)}` }, annotations: {}, startsAt: "2026-11-21T00:00:00Z", endsAt: "" }))))
     const out = alertMessage(many, scope, NOW, () => "q:abcdefgh")
     assert.match(out.html, /… và 2 cảnh báo nữa/)
-    for (const row of out.keyboard) for (const button of row) assert.ok(Buffer.byteLength(button.data) <= 64)
+    for (const row of out.keyboard) for (const button of row) assert.ok(Buffer.byteLength(button.data ?? "") <= 64)
     const payloadOf = (status: "firing" | "resolved"): WebhookPayload => ({ status, groupLabels: {}, alerts: [] })
     assert.equal(alertMessage(payloadOf("firing"), scope, NOW, () => "q:x").html, "")
 })
@@ -375,7 +376,7 @@ void test("an owner username: alerts wait until that user (any case) writes in p
     assert.equal(telegram.sent.length, 0, "another user, or the owner in a group, learns nothing and gets nothing")
     await bot.handle(fromUser(42, "StarCi183", "/start", (NOW - 3_600_000) / 1000))
     assert.match(telegram.sent[0]?.html ?? "", /^✅ Đã kết nối cảnh báo cho <b>nivo production, nivo staging<\/b>/, "a backlog /start still connects")
-    assert.deepEqual(telegram.sent.slice(1, 3).map((sent) => /<b>(A\d)<\/b>/.exec(sent.html)?.[1]), ["A2", "A3"], "the queued alerts follow, oldest first")
+    assert.deepEqual(telegram.sent.slice(1, 3).map((sent) => /<b>Cảnh báo: (A\d)<\/b>/.exec(sent.html)?.[1]), ["A2", "A3"], "the queued alerts follow, oldest first")
     assert.match(telegram.sent[3]?.html ?? "", /1 cảnh báo cũ hơn của nivo\/production đã bị bỏ/)
     assert.ok(telegram.sent.every((sent) => sent.chat === 42))
     assert.deepEqual(bot.chats(), [42])
@@ -398,7 +399,7 @@ void test("the learned chats survive a restart; a changed owner drops the old ch
     assert.deepEqual([...parseStore("not json")], [])
     assert.equal(normalizeUsername("@StarCi183"), "starci183")
     assert.equal(normalizeUsername("@ab"), null)
-    const base = { server: "sv-1", telegram: "https://api.telegram.org", prometheus: "http://p:9090", loki: null, alertmanager: "http://a:9093", docker: "http://d:2375", grafana: null, renderer: false, listen: 9095, memoryAlertPercent: 90, diskAlertPercent: 85, reportHour: 8, reportOffsetMinutes: 420, state: "/home/node/owner-chats.json" }
+    const base = { server: "sv-1", telegram: "https://api.telegram.org", prometheus: "http://p:9090", loki: null, alertmanager: "http://a:9093", grafana: null, renderer: false, listen: 9095, memoryAlertPercent: 90, diskAlertPercent: 85, reportHour: 8, reportOffsetMinutes: 420, state: "/home/node/owner-chats.json" }
     const one = (over: Record<string, unknown>): string => JSON.stringify({ ...base, bots: [{ slot: 0, project: "n", env: "p", stack: "n-p", tokenFile: "/t", admins: "", ...over }] })
     assert.deepEqual(parseConfig(one({ owner: "@StarCi183" })).bots[0]?.owner, "starci183")
     assert.equal(parseConfig(one({ owner: "starci183" })).state, "/home/node/owner-chats.json")

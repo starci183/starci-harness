@@ -10,7 +10,9 @@ groups:
         for: 5m
         labels: {severity: critical}
         annotations:
-          summary: "{{ $labels.job }} target {{ $labels.instance }} {{ $labels.service }} is down"
+          title: "Không đọc được số liệu"
+          summary: "Không lấy được số liệu của {{ $labels.job }} tại {{ $labels.instance }} {{ $labels.service }}."
+          threshold: "mất hơn 5 phút"
   # What Kubernetes says (kube-state-metrics, the kubelet and cAdvisor of a cluster that sends them); silent where no target serves them.
   - name: kubernetes
     rules:
@@ -19,36 +21,59 @@ groups:
         for: 5m
         labels: {severity: warning}
         annotations:
-          summary: "{{ $labels.namespace }}/{{ $labels.pod }} restarted {{ $value | humanize }} times in 30m"
-          threshold: "over 3 restarts in 30m"
+          title: "Pod khởi động lại liên tục"
+          summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} đã khởi động lại {{ $value | humanize }} lần trong 30 phút."
+          threshold: "quá 3 lần trong 30 phút"
       - alert: DeploymentShortOfPods
         expr: kube_deployment_spec_replicas - kube_deployment_status_replicas_available > 0
         for: 10m
         labels: {severity: critical}
         annotations:
-          summary: "{{ $labels.namespace }}/{{ $labels.deployment }} is short of {{ $value }} pod(s)"
-          threshold: "fewer available than wanted for 10m"
+          title: "Thiếu pod đang chạy"
+          summary: "{{ $labels.namespace }}/{{ $labels.deployment }} thiếu {{ $value }} pod so với số cần chạy."
+          threshold: "thiếu pod hơn 10 phút"
       - alert: ContainerMemoryNearLimit
         expr: max by (namespace, pod, container) (container_memory_working_set_bytes{container!=""} / (container_spec_memory_limit_bytes{container!=""} > 0)) > 0.90
         for: 10m
         labels: {severity: warning}
         annotations:
-          summary: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) uses {{ $value | humanizePercentage }} of its memory limit"
-          threshold: "90% of its limit for 10m"
+          title: "Sắp hết bộ nhớ được cấp"
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) đã dùng {{ $value | humanizePercentage }} bộ nhớ được cấp."
+          threshold: "90% trong 10 phút"
       - alert: VolumeFilling
         expr: kubelet_volume_stats_available_bytes / (kubelet_volume_stats_capacity_bytes > 0) < 0.15
         for: 10m
         labels: {severity: warning}
         annotations:
-          summary: "the volume {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} has {{ $value | humanizePercentage }} left"
-          threshold: "under 15% free for 10m"
+          title: "Ổ dữ liệu sắp đầy"
+          summary: "Ổ {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} chỉ còn trống {{ $value | humanizePercentage }}."
+          threshold: "trống dưới 15% trong 10 phút"
       - alert: NodeUnderPressure
         expr: kube_node_status_condition{condition=~"DiskPressure|MemoryPressure|PIDPressure", status="true"} == 1
         for: 5m
         labels: {severity: critical}
         annotations:
-          summary: "{{ $labels.node }} reports {{ $labels.condition }}"
-          threshold: "the kubelet's condition for 5m"
+          title: "Máy của cụm đang quá tải"
+          summary: "Máy {{ $labels.node }} báo {{ $labels.condition }}."
+          threshold: "kéo dài 5 phút"
+  # The containers of a Docker host, as its cAdvisor sends them (job="cadvisor"; Kubernetes' own are above).
+  - name: docker
+    rules:
+      - alert: DockerContainerMemoryNearLimit
+        expr: max by (server, stack, service) (container_memory_working_set_bytes{job="cadvisor"} / (container_spec_memory_limit_bytes{job="cadvisor"} > 0)) > 0.90
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          title: "Container sắp hết bộ nhớ được cấp"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) trên {{ $labels.server }} đã dùng {{ $value | humanizePercentage }} bộ nhớ được cấp."
+          threshold: "90% trong 10 phút"
+      - alert: DockerContainerRestarting
+        expr: max by (server, stack, service) (changes(container_start_time_seconds{job="cadvisor"}[15m])) > 2
+        labels: {severity: warning}
+        annotations:
+          title: "Container khởi động lại liên tục"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) trên {{ $labels.server }} đã khởi động lại {{ $value }} lần trong 15 phút."
+          threshold: "quá 2 lần trong 15 phút"
   - name: postgres
     rules:
       - alert: PostgresDown
@@ -56,20 +81,25 @@ groups:
         for: 2m
         labels: {severity: critical}
         annotations:
-          summary: "the postgres of {{ $labels.stack }} ({{ $labels.service }}) does not answer its exporter"
+          title: "Database không trả lời"
+          summary: "Postgres của {{ $labels.stack }} ({{ $labels.service }}) không trả lời."
+          threshold: "mất hơn 2 phút"
       - alert: PostgresConnectionsNearMax
         expr: sum by (stack, service) (pg_stat_activity_count) / max by (stack, service) (pg_settings_max_connections) > 0.80
         for: 10m
         labels: {severity: warning}
         annotations:
-          summary: "the postgres of {{ $labels.stack }} holds {{ $value | humanizePercentage }} of max_connections"
-          threshold: "80% of max_connections for 10m"
+          title: "Database sắp hết kết nối"
+          summary: "Postgres của {{ $labels.stack }} đang giữ {{ $value | humanizePercentage }} số kết nối tối đa."
+          threshold: "80% trong 10 phút"
       - alert: PostgresSlowQueries
         expr: sum by (stack, service) (rate(pg_stat_statements_seconds_total[10m])) / (sum by (stack, service) (rate(pg_stat_statements_calls_total[10m])) > 0) > 1
         for: 15m
         labels: {severity: warning}
         annotations:
-          summary: "the statements of {{ $labels.stack }} take {{ $value | humanizeDuration }} on average"
+          title: "Câu truy vấn chạy chậm"
+          summary: "Câu truy vấn của {{ $labels.stack }} chạy trung bình {{ $value | humanizeDuration }}."
+          threshold: "trung bình trên 1 giây trong 15 phút"
   - name: redis
     rules:
       - alert: RedisDown
@@ -77,14 +107,17 @@ groups:
         for: 2m
         labels: {severity: critical}
         annotations:
-          summary: "the redis of {{ $labels.stack }} ({{ $labels.service }}) does not answer its exporter"
+          title: "Redis không trả lời"
+          summary: "Redis của {{ $labels.stack }} ({{ $labels.service }}) không trả lời."
+          threshold: "mất hơn 2 phút"
       - alert: RedisMemoryNearMax
         expr: redis_memory_used_bytes / (redis_memory_max_bytes > 0) > 0.90
         for: 10m
         labels: {severity: warning}
         annotations:
-          summary: "the redis of {{ $labels.stack }} uses {{ $value | humanizePercentage }} of its maxmemory"
-          threshold: "90% of maxmemory for 10m"
+          title: "Redis sắp đầy bộ nhớ"
+          summary: "Redis của {{ $labels.stack }} đã dùng {{ $value | humanizePercentage }} bộ nhớ cho phép."
+          threshold: "90% trong 10 phút"
   - name: edge
     rules:
       # Over 2% of the answers of one edge service are 5xx for 5 minutes, once it serves more than 3 requests a minute.
@@ -93,8 +126,9 @@ groups:
         for: 5m
         labels: {severity: critical}
         annotations:
-          summary: "{{ $labels.service }} answers {{ $value | humanizePercentage }} 5xx through the edge"
-          threshold: "2% 5xx for 5m"
+          title: "Cửa vào trả nhiều lỗi 5xx"
+          summary: "{{ $labels.service }} trả lỗi 5xx cho {{ $value | humanizePercentage }} yêu cầu đi qua cửa vào."
+          threshold: "2% trong 5 phút"
   # The series @starci/monitor serves for every app that uses it (packages/monitor). Each rule keeps the labels that route it: stack, service.
   - name: requests
     rules:
@@ -103,48 +137,55 @@ groups:
         for: 5m
         labels: {severity: critical}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}) answers {{ $value | humanizePercentage }} of its requests with a 5xx"
-          threshold: "2% 5xx for 5m"
+          title: "API trả nhiều lỗi 5xx"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) trả lỗi 5xx cho {{ $value | humanizePercentage }} yêu cầu."
+          threshold: "2% trong 5 phút"
       - alert: GraphqlFailureRate
         expr: sum without (instance, slot, node, field, outcome) (rate(starci_graphql_field_duration_seconds_count{outcome="failed"}[5m])) / (sum without (instance, slot, node, field, outcome) (rate(starci_graphql_field_duration_seconds_count[5m])) > 0.05) > 0.02
         for: 5m
         labels: {severity: critical}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}) fails {{ $value | humanizePercentage }} of its GraphQL fields"
-          threshold: "2% failed for 5m"
+          title: "GraphQL lỗi nhiều"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) lỗi {{ $value | humanizePercentage }} số trường GraphQL."
+          threshold: "2% trong 5 phút"
       - alert: HttpSlow
         expr: histogram_quantile(0.95, sum without (instance, slot, node, method, route, status_code) (rate(http_server_request_duration_seconds_bucket[10m]))) > 1 and histogram_quantile(0.95, sum without (instance, slot, node, method, route, status_code) (rate(http_server_request_duration_seconds_bucket[10m]))) > 2 * histogram_quantile(0.95, sum without (instance, slot, node, method, route, status_code) (rate(http_server_request_duration_seconds_bucket[1d] offset 10m)))
         for: 15m
         labels: {severity: warning}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}) answers 95% of its requests within {{ $value | humanizeDuration }}, twice as long as over the last day"
-          threshold: "p95 over 1s and twice that of the last day, for 15m"
+          title: "API chạy chậm"
+          summary: "95% yêu cầu của {{ $labels.stack }} ({{ $labels.service }}) xong trong {{ $value | humanizeDuration }}, chậm gấp đôi ngày qua."
+          threshold: "trên 1 giây và gấp đôi ngày qua, kéo dài 15 phút"
       - alert: GraphqlSlow
         expr: histogram_quantile(0.95, sum without (instance, slot, node, field, outcome) (rate(starci_graphql_field_duration_seconds_bucket[10m]))) > 1 and histogram_quantile(0.95, sum without (instance, slot, node, field, outcome) (rate(starci_graphql_field_duration_seconds_bucket[10m]))) > 2 * histogram_quantile(0.95, sum without (instance, slot, node, field, outcome) (rate(starci_graphql_field_duration_seconds_bucket[1d] offset 10m)))
         for: 15m
         labels: {severity: warning}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}) answers 95% of its GraphQL fields within {{ $value | humanizeDuration }}, twice as long as over the last day"
-          threshold: "p95 over 1s and twice that of the last day, for 15m"
+          title: "GraphQL chạy chậm"
+          summary: "95% trường GraphQL của {{ $labels.stack }} ({{ $labels.service }}) xong trong {{ $value | humanizeDuration }}, chậm gấp đôi ngày qua."
+          threshold: "trên 1 giây và gấp đôi ngày qua, kéo dài 15 phút"
       - alert: ErrorsRising
         expr: sum without (instance, slot, node, source) (increase(starci_errors_total[10m])) > 20
         labels: {severity: warning}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}) met {{ $value | humanize }} unexpected errors in 10 minutes"
-          threshold: "over 20 errors in 10m"
+          title: "Lỗi bất ngờ tăng mạnh"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) gặp {{ $value | humanize }} lỗi bất ngờ trong 10 phút."
+          threshold: "trên 20 lỗi trong 10 phút"
       - alert: DatabaseConnectionsWaiting
         expr: max without (instance, slot, node) (db_client_connection_pending_requests) > 0
         for: 5m
         labels: {severity: warning}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}) has {{ $value }} queries waiting for a connection of {{ $labels.db }}"
-          threshold: "any waiting for 5m"
+          title: "Truy vấn phải chờ kết nối database"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) có {{ $value }} truy vấn đang chờ kết nối tới {{ $labels.db }}."
+          threshold: "có truy vấn chờ hơn 5 phút"
       - alert: MonitorEventsLost
         expr: sum without (instance, slot, node, outcome) (increase(starci_monitor_events_total{outcome=~"failed|dropped"}[15m])) > 10
         labels: {severity: warning}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}) lost {{ $value | humanize }} of its {{ $labels.part }} in 15 minutes: they reach no store"
-          threshold: "over 10 in 15m"
+          title: "Lỗi và dấu vết bị mất"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) làm mất {{ $value | humanize }} {{ $labels.part }} trong 15 phút, không kho nào nhận."
+          threshold: "trên 10 trong 15 phút"
   - name: work
     rules:
       - alert: JobsParked
@@ -152,36 +193,41 @@ groups:
         for: 5m
         labels: {severity: critical}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value }} failed job(s) of {{ $labels.queue }} are set aside"
-          threshold: "any parked job for 5m"
+          title: "Việc nền bị cất riêng"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value }} việc của hàng {{ $labels.queue }} lỗi hết số lần thử và bị cất riêng."
+          threshold: "có việc bị cất hơn 5 phút"
       - alert: JobsWaitingLong
         expr: max without (instance, slot, node) (starci_jobs_oldest_waiting_seconds) > 900
         for: 5m
         labels: {severity: warning}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}): the oldest job of {{ $labels.queue }} has waited {{ $value | humanizeDuration }}"
-          threshold: "15m waiting, for 5m"
+          title: "Việc nền chờ quá lâu"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): việc cũ nhất của hàng {{ $labels.queue }} đã chờ {{ $value | humanizeDuration }}."
+          threshold: "chờ trên 15 phút"
       - alert: OutboxStuck
         expr: max without (instance, slot, node) (starci_outbox_oldest_seconds) > 600
         for: 5m
         labels: {severity: critical}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}): work written for {{ $labels.queue }} has not been handed over for {{ $value | humanizeDuration }}"
-          threshold: "10m undelivered, for 5m"
+          title: "Việc ghi rồi mà chưa được giao"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): việc ghi cho hàng {{ $labels.queue }} chưa được giao đã {{ $value | humanizeDuration }}."
+          threshold: "trên 10 phút"
       - alert: ScheduleMissed
         expr: time() - max without (instance, slot, node) (starci_schedule_last_success_timestamp_seconds) > 2 * max without (instance, slot, node) (starci_schedule_interval_seconds) + 300
         for: 5m
         labels: {severity: critical}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}): the schedule {{ $labels.schedule }} last succeeded {{ $value | humanizeDuration }} ago"
-          threshold: "twice its interval and 5m"
+          title: "Lịch chạy bị lỡ"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): lịch {{ $labels.schedule }} lần thành công gần nhất cách đây {{ $value | humanizeDuration }}."
+          threshold: "quá hai chu kỳ và 5 phút"
       - alert: BusEventsParked
         expr: max without (instance, slot, node) (starci_bus_parked) > 0
         for: 5m
         labels: {severity: critical}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value }} failed event(s) of {{ $labels.consumer }} are set aside"
-          threshold: "any parked event for 5m"
+          title: "Sự kiện bị cất riêng"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value }} sự kiện của {{ $labels.consumer }} lỗi và bị cất riêng."
+          threshold: "có sự kiện bị cất hơn 5 phút"
   - name: outside
     rules:
       - alert: AiErrorRate
@@ -189,27 +235,31 @@ groups:
         for: 10m
         labels: {severity: critical}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value | humanizePercentage }} of its AI calls fail"
-          threshold: "20% failed for 10m"
+          title: "Gọi AI lỗi nhiều"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value | humanizePercentage }} số lần gọi AI bị lỗi."
+          threshold: "20% trong 10 phút"
       - alert: AiKeyDropped
         expr: sum without (instance, slot, node) (increase(starci_ai_provider_keys_dropped_total[15m])) > 0
         labels: {severity: warning}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}) dropped a key of {{ $labels.provider }} ({{ $labels.reason }})"
-          threshold: "any dropped key"
+          title: "Khoá AI bị loại"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) đã loại một khoá của {{ $labels.provider }} ({{ $labels.reason }})."
+          threshold: "có khoá bị loại"
       - alert: MailFailing
         expr: sum without (instance, slot, node, outcome) (increase(starci_mail_sent_total{outcome="failed"}[15m])) / sum without (instance, slot, node, outcome) (increase(starci_mail_sent_total[15m])) > 0.2 and sum without (instance, slot, node, outcome) (increase(starci_mail_sent_total{outcome="failed"}[15m])) > 3
         for: 5m
         labels: {severity: warning}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value | humanizePercentage }} of its mail fails"
-          threshold: "over 3 and 20% failed in 15m"
+          title: "Gửi thư lỗi nhiều"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value | humanizePercentage }} số thư gửi bị lỗi."
+          threshold: "trên 3 thư và 20% trong 15 phút"
       - alert: PaymentsUnmatched
         expr: sum without (instance, slot, node, outcome) (increase(starci_payment_events_total{outcome=~"mismatched|failed"}[15m])) > 0
         labels: {severity: critical}
         annotations:
-          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value | humanize }} payment event(s) mismatched or failed"
-          threshold: "any in 15m"
+          title: "Thanh toán không khớp"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value | humanize }} sự kiện thanh toán không khớp hoặc lỗi."
+          threshold: "có trong 15 phút"
   # The host catalog's rule pack: what a job pushes to the pushgateway when it ends (the backup, a build),
   # the registry's disk, a license, the k3s pods of the ops cluster and its security reports. A rule whose metric nothing pushes stays silent.
   - name: deployments
@@ -220,56 +270,63 @@ groups:
         for: 15m
         labels: {severity: critical}
         annotations:
-          summary: "the last backup of {{ $labels.instance }}{{ $labels.schedule }} succeeded {{ $value | humanizeDuration }} ago"
-          threshold: "26h since the last success"
+          title: "Sao lưu bị trễ"
+          summary: "Bản sao lưu gần nhất của {{ $labels.instance }}{{ $labels.schedule }} cách đây {{ $value | humanizeDuration }}."
+          threshold: "quá 26 giờ"
       # A self-hosted runner of the build platform is offline (pushed by the runner check as starci_runner_online).
       - alert: RunnerDown
         expr: min by (instance, runner) (starci_runner_online) == 0
         for: 10m
         labels: {severity: critical}
         annotations:
-          summary: "runner {{ $labels.runner }} of {{ $labels.instance }} is offline"
-          threshold: "offline for 10m"
+          title: "Máy chạy CI không hoạt động"
+          summary: "Runner {{ $labels.runner }} của {{ $labels.instance }} đang ngoại tuyến."
+          threshold: "ngoại tuyến 10 phút"
       # Builds fail more than they pass over the last 6 hours (pushed per build as starci_build_result_total{result}).
       - alert: BuildFailures
         expr: sum by (instance) (increase(starci_build_result_total{result="failure"}[6h])) > 3 and sum by (instance) (increase(starci_build_result_total{result="failure"}[6h])) > sum by (instance) (increase(starci_build_result_total{result="success"}[6h]))
         for: 5m
         labels: {severity: warning}
         annotations:
-          summary: "{{ $labels.instance }}: {{ $value }} failed builds in 6h, more than passed"
-          threshold: "over 3 failures and more failures than successes in 6h"
+          title: "Build hỏng nhiều"
+          summary: "{{ $labels.instance }}: {{ $value }} lần build hỏng trong 6 giờ, nhiều hơn số thành công."
+          threshold: "hơn 3 lần hỏng trong 6 giờ"
       # The registry's disk is over 85% full (node-exporter of the host the registry's data folder lives on).
       - alert: RegistryFull
         expr: (1 - node_filesystem_avail_bytes{mountpoint=~"/srv.*|/var/lib/registry.*|/data.*"} / node_filesystem_size_bytes) > 0.85
         for: 15m
         labels: {severity: warning}
         annotations:
-          summary: "{{ $labels.mountpoint }} of {{ $labels.instance }} is {{ $value | humanizePercentage }} full"
-          threshold: "85% for 15m"
+          title: "Kho image sắp đầy"
+          summary: "Ổ {{ $labels.mountpoint }} của {{ $labels.instance }} đã đầy {{ $value | humanizePercentage }}."
+          threshold: "85% trong 15 phút"
       # A license expires within 14 days (pushed as starci_license_expiry_timestamp_seconds{product}).
       - alert: LicenseExpiresSoon
         expr: min by (product) (starci_license_expiry_timestamp_seconds) - time() < 14 * 86400
         for: 1h
         labels: {severity: warning}
         annotations:
-          summary: "the {{ $labels.product }} license expires in {{ $value | humanizeDuration }}"
-          threshold: "14 days"
+          title: "Giấy phép sắp hết hạn"
+          summary: "Giấy phép {{ $labels.product }} hết hạn sau {{ $value | humanizeDuration }}."
+          threshold: "còn dưới 14 ngày"
       # Falco saw a critical runtime event (falco's own metrics).
       - alert: FalcoCriticalEvent
         expr: increase(falcosecurity_falco_rules_matches_total{priority=~"0|1|2|Emergency|Alert|Critical"}[10m]) > 0
         for: 1m
         labels: {severity: critical}
         annotations:
-          summary: "falco rule {{ $labels.rule_name }} fired {{ $value }} time(s) on {{ $labels.instance }}"
-          threshold: "any critical event"
+          title: "Cảnh báo an ninh"
+          summary: "Luật Falco {{ $labels.rule_name }} kích hoạt {{ $value }} lần trên {{ $labels.instance }}."
+          threshold: "có sự kiện nghiêm trọng"
       # Trivy found critical vulnerabilities in a workload of the ops cluster.
       - alert: TrivyCriticalVulnerabilities
         expr: sum by (namespace, resource_name) (trivy_image_vulnerabilities{severity="Critical"}) > 0
         for: 1h
         labels: {severity: warning}
         annotations:
-          summary: "{{ $labels.namespace }}/{{ $labels.resource_name }} has {{ $value }} critical vulnerabilities"
-          threshold: "any critical for 1h"
+          title: "Có lỗ hổng nghiêm trọng"
+          summary: "{{ $labels.namespace }}/{{ $labels.resource_name }} có {{ $value }} lỗ hổng mức nghiêm trọng."
+          threshold: "kéo dài 1 giờ"
   # The machine (node-exporter or the collector), and the probes (blackbox).
   - name: host
     rules:
@@ -277,36 +334,57 @@ groups:
         expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < (100 - __MEMORY_PERCENT__) / 100
         for: 10m
         labels: {severity: warning}
-        annotations: {summary: "{{ $labels.instance }} has {{ $value | humanizePercentage }} of its memory available", threshold: "__MEMORY_PERCENT__% used for 10m"}
+        annotations:
+          title: "Máy sắp hết bộ nhớ"
+          summary: "Máy {{ $labels.instance }} chỉ còn {{ $value | humanizePercentage }} bộ nhớ trống."
+          threshold: "dùng quá __MEMORY_PERCENT__% trong 10 phút"
       - alert: HostDiskFull
         expr: node_filesystem_avail_bytes{mountpoint="/rootfs",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/rootfs",fstype!~"tmpfs|overlay"} < (100 - __DISK_PERCENT__) / 100
         for: 10m
         labels: {severity: warning}
-        annotations: {summary: "{{ $labels.instance }} has {{ $value | humanizePercentage }} of its root disk free", threshold: "__DISK_PERCENT__% used for 10m"}
+        annotations:
+          title: "Ổ đĩa của máy sắp đầy"
+          summary: "Máy {{ $labels.instance }} chỉ còn {{ $value | humanizePercentage }} ổ đĩa gốc trống."
+          threshold: "dùng quá __DISK_PERCENT__% trong 10 phút"
       - alert: HostSwapFull
         expr: node_memory_SwapFree_bytes / (node_memory_SwapTotal_bytes > 0) < 0.10
         for: 30m
         labels: {severity: warning}
-        annotations: {summary: "{{ $labels.instance }} has {{ $value | humanizePercentage }} of its swap free", threshold: "90% used for 30m"}
+        annotations:
+          title: "Bộ nhớ swap sắp hết"
+          summary: "Máy {{ $labels.instance }} chỉ còn {{ $value | humanizePercentage }} swap trống."
+          threshold: "dùng 90% trong 30 phút"
       - alert: HostDiskFillsSoon
         expr: predict_linear(node_filesystem_avail_bytes{mountpoint="/rootfs",fstype!~"tmpfs|overlay"}[6h], 86400) < 0
         for: 1h
         labels: {severity: critical}
-        annotations: {summary: "{{ $labels.instance }} fills its root disk within a day at the rate of the last 6 hours", threshold: "full within 24h"}
+        annotations:
+          title: "Ổ đĩa sẽ đầy trong một ngày"
+          summary: "Theo tốc độ 6 giờ qua, máy {{ $labels.instance }} sẽ đầy ổ gốc trong một ngày."
+          threshold: "đầy trong 24 giờ"
       - alert: HostCpuBusy
         expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.90
         for: 15m
         labels: {severity: warning}
-        annotations: {summary: "{{ $labels.instance }} CPU is {{ $value | humanizePercentage }} busy", threshold: "90% for 15m"}
+        annotations:
+          title: "CPU của máy quá tải"
+          summary: "CPU của máy {{ $labels.instance }} đang bận {{ $value | humanizePercentage }}."
+          threshold: "90% trong 15 phút"
   - name: probes
     rules:
       - alert: ProbeFailed
         expr: probe_success == 0
         for: 2m
         labels: {severity: critical}
-        annotations: {summary: "{{ $labels.instance }} does not answer ({{ $labels.stack }})"}
+        annotations:
+          title: "Không truy cập được từ bên ngoài"
+          summary: "{{ $labels.instance }} không trả lời ({{ $labels.stack }})."
+          threshold: "mất hơn 2 phút"
       - alert: CertificateExpiresSoon
         expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 14
         for: 1h
         labels: {severity: warning}
-        annotations: {summary: "the certificate of {{ $labels.instance }} expires in {{ $value | humanize }} days"}
+        annotations:
+          title: "Chứng chỉ sắp hết hạn"
+          summary: "Chứng chỉ của {{ $labels.instance }} hết hạn sau {{ $value | humanize }} ngày."
+          threshold: "còn dưới 14 ngày"

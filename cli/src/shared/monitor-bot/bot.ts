@@ -161,9 +161,9 @@ export const createBot = (entries: readonly BotEntry[], deps: BotDeps): MonitorB
         if (kind !== null) {
             const top = await deps.sources.prometheus.query(kind === "cpu" ? topCpu(scope, 1) : topMemory(scope, 1)).catch(() => [])
             const first = top[0]
-            if (first !== undefined) cause = `${first.labels.service ?? "?"} (${kind === "cpu" ? `${formatNumber(first.value * 100)}% CPU` : formatBytes(first.value)}) trong các service của ${scope.project}`
+            if (first !== undefined) cause = `${first.labels.container ?? "?"} (${kind === "cpu" ? `${formatNumber(first.value * 100)}% CPU` : formatBytes(first.value)}) trong các dịch vụ của ${scope.project}`
         }
-        const message = alertMessage(payload, scope, now(), offer, cause)
+        const message = alertMessage(payload, scope, now(), offer, cause, { grafana: deps.sources.grafana, offsetMinutes: deps.sources.offsetMinutes })
         if (message.html === "") return
         await send(chat, message)
     }

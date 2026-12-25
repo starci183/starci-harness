@@ -1,6 +1,6 @@
 {
   "uid": "__INGEST_APP__-instance",
-  "title": "__INGEST_APP__ instance",
+  "title": "__INGEST_APP__: từng bản cài",
   "description": "One install pushing through the ingest gateway, chosen by its verified instance id; generated per app by the ingest renderer.",
   "tags": [
     "starci",
@@ -19,7 +19,7 @@
     "list": [
       {
         "name": "instance",
-        "label": "instance",
+        "label": "Bản cài",
         "type": "query",
         "datasource": {
           "type": "prometheus",
@@ -44,7 +44,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Targets up",
+      "title": "Nguồn đang trả lời",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -97,7 +97,7 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Targets down",
+      "title": "Nguồn mất kết nối",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -154,7 +154,7 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Pods ready",
+      "title": "Pod sẵn sàng",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -207,7 +207,7 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "Pods not ready",
+      "title": "Pod chưa sẵn sàng",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -264,7 +264,7 @@
     {
       "id": 5,
       "type": "stat",
-      "title": "Pods crash-looping",
+      "title": "Pod lỗi vòng lặp",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -321,7 +321,7 @@
     {
       "id": 6,
       "type": "stat",
-      "title": "Last push",
+      "title": "Lần gửi số liệu gần nhất",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -382,7 +382,7 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "CPU used",
+      "title": "CPU đã dùng",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -429,7 +429,7 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Memory used",
+      "title": "Bộ nhớ đã dùng",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -476,7 +476,7 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Disk used",
+      "title": "Ổ đĩa đã dùng",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -523,7 +523,7 @@
     {
       "id": 10,
       "type": "timeseries",
-      "title": "API latency (p50, p95, p99)",
+      "title": "Thời gian trả lời của API (p50, p95, p99)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -586,7 +586,7 @@
     {
       "id": 11,
       "type": "timeseries",
-      "title": "API error rate (5xx)",
+      "title": "Tỉ lệ lỗi 5xx của API",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -625,14 +625,14 @@
             "uid": "prometheus"
           },
           "expr": "(sum(rate(traefik_service_requests_total{__INGEST_LABEL__=\"$instance\", code=~\"5..\"}[$__rate_interval])) or sum(rate(http_server_request_duration_seconds_count{__INGEST_LABEL__=\"$instance\", http_response_status_code=~\"5..\"}[$__rate_interval]))) / ((sum(rate(traefik_service_requests_total{__INGEST_LABEL__=\"$instance\"}[$__rate_interval])) or sum(rate(http_server_request_duration_seconds_count{__INGEST_LABEL__=\"$instance\"}[$__rate_interval]))) > 0)",
-          "legendFormat": "5xx share"
+          "legendFormat": "tỉ lệ 5xx"
         }
       ]
     },
     {
       "id": 12,
       "type": "logs",
-      "title": "Logs",
+      "title": "Nhật ký",
       "datasource": {
         "type": "loki",
         "uid": "loki"

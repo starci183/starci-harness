@@ -1,6 +1,6 @@
 /**
- * The HTTP clients of the monitor bot: Prometheus, Loki, Alertmanager and the read-only Docker API of the socket proxy, all on the
- * monitoring stack's private networks, and nothing else. Each takes the fetch it calls, so the specs pass a fake one; every call has a
+ * The HTTP clients of the monitor bot: Prometheus, Loki and Alertmanager inside the monitoring namespace, and
+ * nothing else. Each takes the fetch it calls, so the specs pass a fake one; every call has a
  * timeout and an answer that is not the expected shape is an error, never a guess.
  */
 import { asArray, asLabels, asNumber, asString, at } from "./json.js"
@@ -135,65 +135,3 @@ export const alertmanager = (base: string, fetcher: Fetch): Alertmanager => ({
         return id
     },
 })
-
-/** One swarm service as the bot shows it. */
-export interface SwarmService {
-    readonly id: string
-    readonly name: string
-    readonly stack: string
-    readonly image: string
-    readonly replicas: number | null
-    readonly updatedAt: string
-    readonly updateState: string | null
-}
-
-/** One task of a swarm service: the id of its service and its state. */
-export interface SwarmTask {
-    readonly serviceId: string
-    readonly state: string
-}
-
-/** The read-only Docker API through the socket proxy (GET only: it refuses every write). */
-export interface Docker {
-    /** The services of the given stacks. */
-    readonly services: (stacks: readonly string[]) => Promise<SwarmService[]>
-    /** The tasks Swarm wants running of the given services (by name). */
-    readonly tasks: (serviceNames: readonly string[]) => Promise<SwarmTask[]>
-}
-
-/** A Docker client on `base`. */
-export const docker = (base: string, fetcher: Fetch): Docker => ({
-    services: async (stacks) => {
-        // One stack per call: Docker ANDs label filters.
-        const all = await Promise.all(
-            stacks.map(async (stack) => {
-                const body = await call(fetcher, `${base}/services?filters=${encodeURIComponent(JSON.stringify({ label: [`com.docker.stack.namespace=${stack}`] }))}`)
-                if (!Array.isArray(body)) throw new Error("docker answered no service list")
-                return (body as unknown[]).map((service): SwarmService => {
-                    const replicas = at(service, "Spec", "Mode", "Replicated", "Replicas")
-                    const state = at(service, "UpdateStatus", "State")
-                    return {
-                        id: asString(at(service, "ID")),
-                        name: asString(at(service, "Spec", "Name")),
-                        stack,
-                        image: asString(at(service, "Spec", "TaskTemplate", "ContainerSpec", "Image")),
-                        replicas: typeof replicas === "number" ? replicas : null,
-                        updatedAt: asString(at(service, "UpdatedAt"), asString(at(service, "CreatedAt"))),
-                        updateState: typeof state === "string" ? state : null,
-                    }
-                })
-            }),
-        )
-        return all.flat()
-    },
-    tasks: async (serviceNames) => {
-        if (serviceNames.length === 0) return []
-        const filters = encodeURIComponent(JSON.stringify({ service: serviceNames, "desired-state": ["running"] }))
-        const body = await call(fetcher, `${base}/tasks?filters=${filters}`)
-        if (!Array.isArray(body)) throw new Error("docker answered no task list")
-        return (body as unknown[]).map((task) => ({ serviceId: asString(at(task, "ServiceID")), state: asString(at(task, "Status", "State"), "unknown") }))
-    },
-})
-
-/** Where no Docker API is in reach (a centre on Kubernetes): no service and no task, so the service views say none is seen. */
-export const noDocker: Docker = { services: () => Promise.resolve([]), tasks: () => Promise.resolve([]) }
