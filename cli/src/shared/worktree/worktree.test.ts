@@ -106,6 +106,16 @@ void test("a worktree without its hooks folder is told in one line, once per run
     assert.equal(await hooksReminder(worktree, env), undefined, "a command it starts does not say it again")
     assert.equal(await hooksReminder(worktree, { CI: "true" }), undefined)
     assert.equal(await hooksReminder(tmpdir(), {}), undefined, "a folder of no repository is no failure")
+    mkdirSync(join(worktree, "be"))
+    const kept = process.env.GIT_DIR
+    process.env.GIT_DIR = git(worktree, "rev-parse", "--absolute-git-dir").trim()
+    try {
+        const inside = await hooksReminder(join(worktree, "be"), {})
+        assert.equal(inside, line, "git names the checkout, whatever folder the command runs in and whatever repository a hook exported")
+    } finally {
+        if (kept === undefined) delete process.env.GIT_DIR
+        else process.env.GIT_DIR = kept
+    }
     await healWorktreeHooks(worktree, worktree)
     assert.equal(await hooksReminder(worktree, {}), undefined)
 })

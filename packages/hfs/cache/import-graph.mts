@@ -127,21 +127,33 @@ export function packageOf(specifier: string): string {
   return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : (parts[0] as string);
 }
 
-/** The local files `file` (side-relative) imports, resolved with the side's compiler options, and the installed packages it imports. Unresolved imports are neither. */
-export function resolveReferences(host: GraphHost, options: TypeScript.CompilerOptions, file: string, text: string): { imports: string[]; packages: string[] } {
+/** What a module name in `file` (side-relative) resolves to with the side's compiler options, undefined when to nothing. */
+function resolvedModule(host: Omit<GraphHost, 'hashOf'>, options: TypeScript.CompilerOptions, file: string, specifier: string): TypeScript.ResolvedModuleFull | undefined {
   const { ts, sideRoot } = host;
-  const absolute = path.join(sideRoot, file);
-  const { specifiers, paths } = referencesOf(ts, text);
   const moduleHost: TypeScript.ModuleResolutionHost = {
     fileExists: host.fileExists,
     readFile: (name) => host.readText(name) ?? undefined,
     directoryExists: host.directoryExists ?? (() => true),
     getCurrentDirectory: () => sideRoot,
   };
+  return ts.resolveModuleName(specifier, path.join(sideRoot, file), options, moduleHost, resolutionCacheOf(ts, sideRoot, options)).resolvedModule;
+}
+
+/** The file of the side a module name in `file` stands for (both side-relative), or null: a package, a file outside the side, or nothing. */
+export function localTarget(host: Omit<GraphHost, 'hashOf'>, options: TypeScript.CompilerOptions, file: string, specifier: string): string | null {
+  const resolved = resolvedModule(host, options, file, specifier);
+  return resolved === undefined || resolved.isExternalLibraryImport === true ? null : localPath(host.sideRoot, resolved.resolvedFileName);
+}
+
+/** The local files `file` (side-relative) imports, resolved with the side's compiler options, and the installed packages it imports. Unresolved imports are neither. */
+export function resolveReferences(host: GraphHost, options: TypeScript.CompilerOptions, file: string, text: string): { imports: string[]; packages: string[] } {
+  const { ts, sideRoot } = host;
+  const absolute = path.join(sideRoot, file);
+  const { specifiers, paths } = referencesOf(ts, text);
   const found = new Set<string>();
   const packages = new Set<string>();
   for (const specifier of specifiers) {
-    const resolved = ts.resolveModuleName(specifier, absolute, options, moduleHost, resolutionCacheOf(ts, sideRoot, options)).resolvedModule;
+    const resolved = resolvedModule(host, options, file, specifier);
     if (!resolved) continue;
     if (resolved.isExternalLibraryImport === true) {
       if (!specifier.startsWith('.')) packages.add(packageOf(specifier));

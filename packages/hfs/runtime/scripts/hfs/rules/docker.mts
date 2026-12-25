@@ -228,6 +228,17 @@ function nextEntryFindings({ repoRoot, file, parsed, app, project, ts }: { repoR
   return findings;
 }
 
+/** The options of Node that take the next word as their value; one written `--name=value` is a single word. */
+const NODE_VALUE_OPTIONS = new Set(['--import', '--require', '-r', '--loader', '--experimental-loader', '--conditions', '-C']);
+
+/** The file an exec form runs with node: the first word after Node's own options and their values; null when the command is not node. */
+function nodeEntryOf(exec: readonly string[] | null): string | null {
+  if (exec?.[0] !== 'node') return null;
+  let at = 1;
+  while (exec[at]?.startsWith('-') === true) at += NODE_VALUE_OPTIONS.has(exec[at] as string) ? 2 : 1;
+  return exec[at] ?? null;
+}
+
 /** R189: the entry, the port and the health of the runtime. */
 function entryFindings({ repoRoot, file, parsed, side, app, kind, transports, project, ts }: { repoRoot: string; file: string; parsed: Parsed; side: string; app: Parsed; kind: string; transports?: readonly string[]; project: Parsed; ts: Ts | null }) {
   const findings: Finding[] = [];
@@ -235,7 +246,7 @@ function entryFindings({ repoRoot, file, parsed, side, app, kind, transports, pr
   if (runtime?.name !== RUNTIME_STAGE) return findings;
   const entry = side === 'be' ? beEntry(app) : feEntry(app);
   const starts = [...instructionsOf(runtime, 'ENTRYPOINT'), ...instructionsOf(runtime, 'CMD')].map((item) => execForm(item.text));
-  if (!starts.some((exec) => exec?.[0] === 'node' && exec[1] === entry)) findings.push(found(DOCKER_ENTRY, file, `${file} ${RUNTIME_STAGE} stage does not start \`["node", "${entry}"]\` in exec form (CMD or ENTRYPOINT); the app runs its own built entry.`, { expected: entry }));
+  if (!starts.some((exec) => nodeEntryOf(exec) === entry)) findings.push(found(DOCKER_ENTRY, file, `${file} ${RUNTIME_STAGE} stage does not start \`["node", "${entry}"]\` in exec form (CMD or ENTRYPOINT); the app runs its own built entry.`, { expected: entry }));
   const exposes = instructionsOf(runtime, 'EXPOSE').flatMap((item: Parsed) => words(item.text).map((port: Parsed) => port.replace(/\/(tcp|udp)$/i, '')));
   const health = instructionsOf(runtime, 'HEALTHCHECK').map((item: Parsed) => words(item.text));
   const none = health.some((parts: string[]) => parts[0]?.toUpperCase() === 'NONE');

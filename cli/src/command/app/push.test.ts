@@ -168,6 +168,7 @@ void test("a landing refused for any other reason is reported as it was, with no
     assert.deepEqual(log, ["push origin HEAD:lane/x"])
     assert.equal(outcome.pushed, false)
     assert.equal(outcome.exitCode, 1)
+    assert.equal(outcome.output, "[ERROR] DEPS_PIN_UNSERVED x1", "a caller that reads the envelope has what the hook said")
 })
 
 void test("the landing's squash (a push of a sha, not HEAD) refused as unwarmed is refused with a reason, never committed onto the wrong commit", () => {

@@ -299,7 +299,7 @@ const isDirectory = (folder: string): boolean => {
  * What the import graph reads of the disk, remembered for the build: a side's thousands of files probe the same few hundred folders and
  * candidate paths while resolving their imports, and the tree does not change while the graph is built.
  */
-function graphHost(ts: Ts, sideRoot: string, hashOf: (file: string) => string | null): GraphHost {
+export function graphHost(ts: Ts, sideRoot: string, hashOf: (file: string) => string | null): GraphHost {
   const files = new Map<string, boolean>(), folders = new Map<string, boolean>();
   const remembered = (known: Map<string, boolean>, ask: (path: string) => boolean) => (path: string): boolean => {
     let answer = known.get(path);

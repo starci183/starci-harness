@@ -13,9 +13,11 @@ import path from 'node:path';
 import { allChildren, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import { DEV_LEVEL_FAMILIES, FAMILY_COST, FULL_ONLY_FAMILIES, HEAVY_HFS_PARTS } from './gate-cost.mjs';
-import { git } from './git.mjs';
+import { git, gitBytes } from './git.mjs';
 import { createJestEnvironment, type JestEnvironment } from './test-family.mjs';
 import type { FamilyId } from './types.mjs';
+import { takersOf, type ChangedText } from './changed-names.mjs';
+import { graphHost, loadAppTypeScript } from './lint-family.mjs';
 import { PACKAGES, eslintRepository, hasPackagesLint, lintScopeOf, runLinter, type LinterRunner } from '../lint/run.mjs';
 import { appRelativeMessages, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { stylelintFindings } from '../lint/stylelint-findings.mjs';
@@ -38,7 +40,7 @@ const RUN_NAMES: Readonly<Partial<Record<FamilyId, string>>> = {
   db: 'db',
   uiaudit: 'ui-audit list',
   types: 'types (package builds, codegen, tsc)',
-  lint: "the lane's own lint (changed TS/TSX, CSS and Grammar importers)",
+  lint: "the lane's own lint (changed TS/TSX, CSS, importers of a changed signature and of a changed Grammar)",
   test: "the lane's own tests (changed and related unit specs)",
 };
 
@@ -236,6 +238,38 @@ export function laneLintTargets({ repoRoot, tracked, changed, base, changedExpor
   return { eslint: [...code].sort(), stylelint, grammarBumped: bump.bumped, grammarImporters: importers };
 }
 
+/** The texts of `files` (app-relative) at commit `base`: null for one it does not hold. One `git cat-file --batch`, however many files. */
+function textsAt(repoRoot: string, base: string, files: readonly string[]): Map<string, string | null> {
+  const blobs = gitBytes(repoRoot, ['cat-file', '--batch'], files.map((file) => `${base}:${file}\n`).join(''));
+  if (!blobs.ok) throw new Error(`git cannot read the files of ${base}`);
+  const texts = new Map<string, string | null>();
+  let at = 0;
+  for (const file of files) {
+    const end = blobs.stdout.indexOf(0x0a, at);
+    // `<sha> blob <size>` and the bytes, or one line that ends in `missing`
+    const size = /^[0-9a-f]+ blob (\d+)$/u.exec(blobs.stdout.subarray(at, end).toString('utf8'))?.[1];
+    const start = end + 1;
+    texts.set(file, size === undefined ? null : blobs.stdout.subarray(start, start + Number(size)).toString('utf8'));
+    at = size === undefined ? start : start + Number(size) + 1;
+  }
+  return texts;
+}
+
+/** The unchanged and changed files of `sides` that import a name whose declared type is another than at `base` (changed-names.mts), app-relative. */
+function signatureImporters({ repoRoot, tracked, changed, base, sides }: { repoRoot: string; tracked: readonly string[]; changed: readonly string[]; base: string; sides: readonly string[] }): string[] {
+  const code = changed.map(posix).filter(isLintableCode);
+  return sides.flatMap((side) => {
+    const ofSide = (file: string): boolean => file.startsWith(`${side}/`);
+    const mine = code.filter(ofSide);
+    if (mine.length === 0) return [];
+    const sideRoot = path.join(repoRoot, side);
+    const host = graphHost(loadAppTypeScript(sideRoot), sideRoot, () => null);
+    const relative = (file: string): string => file.slice(side.length + 1);
+    const changes = new Map<string, ChangedText>([...textsAt(repoRoot, base, mine)].map(([file, before]) => [relative(file), { before, after: host.readText(path.join(repoRoot, file)) }]));
+    return takersOf(host, tracked.map(posix).filter((file) => ofSide(file) && isLintableCode(file)).map(relative), changes).map((file) => `${side}/${file}`);
+  });
+}
+
 /** The lane's ESLint targets that their side's installed config lints, and an error for each side whose scope cannot be read (the run is then red). */
 async function inLintScope({ repoRoot, files, sides, scopeOf }: {
   repoRoot: string;
@@ -288,8 +322,8 @@ export interface LaneLint {
 }
 
 /**
- * Runs diff-scoped lint for `app check --level dev`: ESLint (`--max-warnings=0`) on changed TS/TSX plus Grammar importers when Grammar is bumped,
- * and stylelint on changed `fe/` CSS. Never lints unchanged files outside the diff + Grammar importer set.
+ * Runs diff-scoped lint for `app check --level dev`: ESLint (`--max-warnings=0`) on changed TS/TSX, the files that import a name whose type the lane changed
+ * against `base`, and Grammar importers when Grammar is bumped; stylelint on changed `fe/` CSS. No other unchanged file is linted.
  */
 export async function runLaneLint({ repoRoot, tracked, changed, base, run, changedExports, readFile, diffOf, scopeOf = lintScopeOf }: {
   repoRoot: string;
@@ -306,11 +340,17 @@ export async function runLaneLint({ repoRoot, tracked, changed, base, run, chang
   const started = Date.now();
   const targets = laneLintTargets({ repoRoot, tracked, changed, base, changedExports, readFile, diffOf });
   const eslint: Omit<Awaited<ReturnType<typeof eslintRepository>>, 'graphs'> = { findings: [], errors: [], raw: [], engine: { sides: {} } };
-  let workspaces = 0, linting = 0;
+  let workspaces = 0, linting = 0, reached = 0;
   if (targets.eslint.length > 0) {
     const app = readRepoDeclaration(loadSlotManifest(), repoRoot);
     const sides = [...declaredAppSides(app), ...(hasPackagesLint(repoRoot) ? [PACKAGES] : [])];
-    const linted = await inLintScope({ repoRoot, files: targets.eslint, sides, scopeOf });
+    const files = new Set(targets.eslint);
+    if (base) {
+      try { for (const file of signatureImporters({ repoRoot, tracked, changed, base, sides })) files.add(file); }
+      catch (error) { eslint.errors.push(`the importers of the changed signatures cannot be read: ${String((error as Error | undefined)?.message ?? error)}`); }
+    }
+    reached = files.size - targets.eslint.length;
+    const linted = await inLintScope({ repoRoot, files: [...files].sort(), sides, scopeOf });
     eslint.errors.push(...linted.errors);
     // One child per workspace: a child holds the TypeScript programs of the tsconfig projects its files open, so a diff across every workspace of a side in
     // one child holds them all in one heap (a typed fe lint of 3,600 files across five apps outgrew an 8 GB heap). The children are handed over together and the
@@ -341,9 +381,10 @@ export async function runLaneLint({ repoRoot, tracked, changed, base, run, chang
   const durationMs = Date.now() - started;
   const styleCount = stylelintFindings(stylelint.results as Parameters<typeof stylelintFindings>[0], repoRoot).length;
   const totalFindings = eslint.findings.length + styleCount;
-  const grammarNote = targets.grammarBumped ? ` (includes ${String(targets.grammarImporters.length)} Grammar importer(s))` : '';
+  const reasons = [...(reached > 0 ? [`${String(reached)} importer(s) of a changed signature`] : []), ...(targets.grammarBumped ? [`${String(targets.grammarImporters.length)} Grammar importer(s)`] : [])];
+  const note = reasons.length === 0 ? '' : ` (includes ${reasons.join(', ')})`;
   const summary = targets.eslint.length === 0 && targets.stylelint.length === 0
     ? `  lane lint: no changed TS/TSX or CSS files (${(durationMs / 1000).toFixed(2)}s)`
-    : `  lane lint: eslint ${String(linting)} file(s)${workspaces > 1 ? ` in ${String(workspaces)} workspace children` : ''}, stylelint ${String(targets.stylelint.length)} file(s)${grammarNote}, ${String(totalFindings)} finding(s) (${(durationMs / 1000).toFixed(2)}s)`;
+    : `  lane lint: eslint ${String(linting)} file(s)${workspaces > 1 ? ` in ${String(workspaces)} workspace children` : ''}, stylelint ${String(targets.stylelint.length)} file(s)${note}, ${String(totalFindings)} finding(s) (${(durationMs / 1000).toFixed(2)}s)`;
   return { targets, eslint, stylelint, durationMs, lines: [summary] };
 }

@@ -8,13 +8,15 @@ import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { main } from './main.mjs';
 import type { FamilyId } from '../cache/types.mjs';
 import { CHECK_LEVELS, checkLevelOf, FAST_FAMILIES, FAST_SKIPPED, detectGrammarBump, fastLevelLine, grammarImporters, laneLintTargets, laneSpecs, runLaneLint, runLaneTests } from '../cache/fast-level.mjs';
 import type { JestEnvironment } from '../cache/test-family.mjs';
-import { push, ref, repository, ZERO } from './helpers/pre-push-fixture.mjs';
+import { git, push, ref, repository, ZERO } from './helpers/pre-push-fixture.mjs';
+import { mkdtemp } from './helpers/tmpdir.mjs';
 import { APP_CHECK_COMMAND } from '../release/gate.mjs';
 
 const PROBE = 'the fast level reached the HFS boundary';
@@ -199,6 +201,40 @@ test('diff-scoped lane lint selects changed TS/TSX, changed CSS, and Grammar imp
   assert.deepEqual(seen[0]?.list, ['apps/web/src/a.tsx', 'apps/web/src/b.tsx', 'apps/web/src/c.tsx']);
   assert.deepEqual(seen[1]?.args, ['apps/web/src/a.fragment.css', '--formatter', 'json']);
   assert.match(lane.lines[0] ?? '', /lane lint: eslint 3 file\(s\), stylelint 1 file\(s\) \(includes 2 Grammar importer\(s\)\), 0 finding\(s\)/u);
+});
+
+test('the lane lint judges the unchanged files that import a signature the lane changed, and says how many', async (t) => {
+  const root = fs.realpathSync(mkdtemp(t, 'hfs-lane-signature-'));
+  const http = 'export function applyHttpSecurity(app: { use(handler: unknown): void }): void { app.use(null); }\n';
+  const files: Record<string, string> = {
+    'hfs.json': JSON.stringify({ hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] } } }),
+    'package.json': '{}',
+    'be/src/platform/http.ts': 'export function applyHttpSecurity(app: any): void { app.use(null); }\n',
+    'be/src/platform/index.ts': "export * from './http';\n",
+    'be/apps/api/src/main.ts': "import { applyHttpSecurity } from '../../../src/platform';\napplyHttpSecurity(JSON.parse('{}'));\n",
+    'be/src/clock.ts': "import { readFileSync } from 'node:fs';\nvoid readFileSync;\n",
+  };
+  for (const [file, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), text);
+  }
+  fs.mkdirSync(path.join(root, 'node_modules'));
+  fs.symlinkSync(path.dirname(createRequire(import.meta.url).resolve('typescript/package.json')), path.join(root, 'node_modules/typescript'), 'junction');
+  git(root, 'init', '-q');
+  git(root, 'add', ...Object.keys(files));
+  git(root, 'commit', '-q', '-m', 'base');
+  fs.writeFileSync(path.join(root, 'be/src/platform/http.ts'), http);
+  const linted: string[] = [];
+  const lane = await runLaneLint({
+    repoRoot: root, tracked: Object.keys(files), changed: ['be/src/platform/http.ts'], base: git(root, 'rev-parse', 'HEAD'), scopeOf: async () => () => true,
+    run: async (spec) => {
+      linted.push(...spec.list ?? []);
+      return { results: (spec.list ?? []).map((file) => ({ filePath: path.join(spec.cwd, file), messages: [] })) };
+    },
+  });
+  assert.deepEqual(lane.eslint.errors, []);
+  assert.deepEqual(linted, ['apps/api/src/main.ts', 'src/platform/http.ts']);
+  assert.match(lane.lines[0] ?? '', /lane lint: eslint 2 file\(s\), stylelint 0 file\(s\) \(includes 1 importer\(s\) of a changed signature\)/u);
 });
 
 test('the lane lint names ESLint only files its config lints, hands one child per workspace over at once, and is red on a scope it cannot read', async (t) => {

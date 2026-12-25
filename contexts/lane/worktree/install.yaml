@@ -1,8 +1,11 @@
 ask: "How does a fresh lane get its `node_modules`?"
 answer: >-
   By links out of the repository's install cache, when lockfiles, manifests, Node and npm are those of an entry, and by `npm ci` when they are not.
+  A lockfile that copies a sibling folder (`file:../seed` with `install-links`) always takes `npm ci`. Only the `node_modules` the lockfile owns is shared,
+  its folder's and its workspace members', never one a fixture tracks.
   `STARCI_SHARED_INSTALL=off` turns the sharing off, `copy` copies instead of linking.
 why: >-
-  The first lane pays for the install, the others take seconds. The app's dev checkout is only ever copied from, since a write through a link would
+  The first lane pays for the install, the others take seconds. The lockfile says nothing of what a copied folder held, so a shared copy could be a
+  sibling another lane had not built. The app's dev checkout is only ever copied from, since a write through a link would
   change a file the running stack serves.
 held: ["`cli/src/shared/packages/shared-install.ts`"]

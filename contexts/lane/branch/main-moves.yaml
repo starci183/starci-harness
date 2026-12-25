@@ -1,6 +1,7 @@
 ask: "How does `main` of an app move?"
 answer: >-
-  Only by a release, and only by fast-forward to a commit that is on `dev`. Nobody commits on it. The full gate runs on it whatever branch is
-  checked out, and the profile of `dev` never applies there.
+  Only by a release, and only by fast-forward to a commit that is on `dev` of the remote: the hook asks the remote at the push, and refuses when it
+  gives no answer. The `dev` of the checkout decides nothing. Nobody commits on `main`. The full gate runs on it whatever branch is checked out, and
+  the profile of `dev` never applies there.
 held: [R388, "the managed pre-push hook, `scripts/guards/release-push-gate.mts`"]
 see: [release/train/app-release, lane/lint/branch-profile]

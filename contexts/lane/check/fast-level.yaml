@@ -1,6 +1,10 @@
 ask: "What does the fast level judge?"
 answer: >-
   Every gate that only reads files (the hfs rules, secrets, format, database, declarations, managed files), the pins, the types with their code
-  generation and package builds, and the unit specs the diff reaches. It names what it leaves out.
-why: The types and the lane's own tests are the two heavy gates whose red breaks `dev` for everybody at once.
-held: ["`packages/hfs/cache/fast-level.mts`"]
+  generation and package builds, the unit specs the diff reaches, and the lint of the changed files and of every file that imports a name whose type
+  the change alters, through re-exports too. It names what it leaves out: a type that reaches a file only through the signature of another file is
+  the full lint's to find.
+why: >-
+  The types and the lane's own tests are the two heavy gates whose red breaks `dev` for everybody at once. A type-aware rule reads the types a file
+  imports, so a changed signature turns a file red that nobody touched, while its types stay green.
+held: ["`packages/hfs/cache/fast-level.mts`", "`packages/hfs/cache/changed-names.mts`"]
