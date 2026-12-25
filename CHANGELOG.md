@@ -40,6 +40,8 @@ Earlier history is in git.
 
 ## 1.0.37 - 2026-12-25
 
+- Changed: the CLI requires @starci/hfs@6.18.86, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - Fixed: `check secrets` stayed green when `contexts/lane/data/security.yaml` missed or misspelt `refusedPaths` or `refusedKeys`: the list counted as empty. Such a file is refused now (`POLICY_INVALID`, which names the key), with and without `--all`. App follow-up: none, an app carries no such file.
 - Changed: `contexts/package/stack/fe.yaml` is the one list of the front-end stack; `@starci/hfs` 6.18.86, with its pin, is built from it. The lint of the Grammar is `opt` in it, since it is installed once at the root of the app, `markdown` no longer names three libraries that only the Grammar installs, and `rich-text` asks for no `extraPackages`. App follow-up: in the changelog of that package.
 - Changed: the pages of the index lie in `contexts/index/domains/`, before in `contexts/index/part/`. `contexts anatomy --execute` deletes a folder of the index it leaves empty, too; the empty folder let a path that names it pass for one that is there. App follow-up: none, an app enters at `contexts/index/main.md`.
