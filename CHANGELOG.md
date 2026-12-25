@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.39 - 2026-12-25
+
+- Changed: the truths of the shape record say what `@starci/hfs` 6.18.87 judges: one form, `purpose`, `component` and `pick` required, and a record for every page, layout and overlay that draws (`contexts/media/shape`), with its pin. App follow-up: in the changelog of that package.
+
 ## 1.0.35 - 2026-12-25
 
 - Fixed: `lane gate --push` said only that `app push` had failed: under `--json` the lines of the push, the findings of its hook among them, were dropped. The gate names the finding and keeps the output of the push (`contexts/lane/land/refused.yaml`). App follow-up: none.

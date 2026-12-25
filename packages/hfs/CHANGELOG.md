@@ -2,6 +2,14 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.87 - 2026-12-25
+
+- Removed: the reading of a `shape.yaml` of `schema: 1`. A record of any other number than 2 is told that it needs `schema: 2`. App follow-up: none, every record on the apps' dev is schema 2.
+- Changed: `HFS_APP_GALLERY_SHAPE_INVALID` requires of every record `purpose`, and of every part drawn there `component` (one name) and `pick` (a choice and its row, a list of them, or `none` with a `why`), in every environment.
+  App follow-up: write them before raising the pin. Read on their dev: nivoos 665 of 665 records (3999 parts), starci-next-app 132 of 132 (921 parts), miamia 25 of 40 (1 without purpose, 11 parts without `component`, 12 with a list in it, 51 without `pick`).
+- Changed: `HFS_APP_GALLERY_SHAPE_MISSING` asks for a record of every page, layout and overlay that draws something, as of every block, in every environment and in an app with no `gallery/shapes` yet. A new app starts with the records of its own units, and no `screen.yaml`.
+  App follow-up: record them or name them under `with`. Read on their dev: nivoos 3 (ConsoleLayout, PublicLayout, ThreadListHostOverlay), starci-next-app none, miamia 8 pages. A unit that `add page`, `add layout` or `add overlay` writes is red until its record is written.
+
 ## 6.18.84 - 2026-12-25
 
 - Changed: `HFS_DIST_DRIFT` and `HFS_DIST_CHECK_FAILED` judge a chart with the values of every k3s unit that installs it (`deploy.k3s.values`), and name the unit; before, a name only a unit sets was never seen. A values file is one that lies directly in the chart's `ci/`; a file in a folder below it is not read as values.

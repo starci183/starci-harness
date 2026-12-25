@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.1.75 - 2026-12-25
+
+- Removed: the reading of a `shape.yaml` of `schema: 1`, with the export `overlayState` and the fields `screen` and `state` of a shape. A record of another number is not shot and is told that it needs `schema: 2`. App follow-up: none, every record on the apps' dev is schema 2 and no app imports `overlayState`.
+
 ## 0.1.73 - 2026-12-24
 
 - Changed: the messages and comments name the truth that answers, `contexts/<folder>/<question>.yaml`. App follow-up: none.
