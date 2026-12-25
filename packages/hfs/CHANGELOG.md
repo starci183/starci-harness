@@ -12,14 +12,19 @@ Versioned history starts at beta; earlier history is in git.
 - Removed: the slot `be.platform.queue` and the templates of `platform/outbox`.
 - Added: the pin of `@starci/jobs`; `bullmq` is its dependency and no longer one of a new app.
   App follow-up, for nivoos and starci-next: adopt the package in one change of its own, by the changelog of `@starci/jobs`. Until then the copies in the app go on working and stay judged. miamia: none.
+- Changed: errors and web vitals of a front end go through `@starci/monitor` (`contexts/code/fe/error/tracker.yaml`), a back end measures itself with the same package (`contexts/code/be/monitor/start.yaml`). The pin of `@sentry/nextjs` is gone, and an app that imports it, `@sentry/browser`, `@sentry/react` or `web-vitals` is red.
+  App follow-up, for a front end that reports errors: call `startBrowserMonitor` in `instrumentation-client.ts` and `startNextMonitor` with `reportRequestError` in `instrumentation.ts`, and delete `sentry.server.config.ts` and `sentry.edge.config.ts`.
+
+## 6.18.95 - 2026-12-26
+
+- Changed: the bundled canon pins name `@starci/gallery` 0.1.80 and `@starci/bus` 0.2.1 (0.2.0 with its requirement on `@starci/nest-kit` 0.2.9; 0.2.0 and `@starci/hfs` 6.18.94 were never published). App follow-up: take this version with everything under 6.18.94 and `@starci/bus` 0.2.1 where bus 0.2.0 is named.
+
 ## 6.18.94 - 2026-12-25
 
 - Added: the logger of the skeleton (`platform/logging`) takes the option `fields`, read for every line as it is written, and reads the running correlation id with `currentCorrelationId` (`correlation.policy.ts`). An app that wires it into the monitor exports it from the entry of `platform/logging`; the skeleton exports nothing no file imports. `LoggingModule.register({ ...options.logging, fields: traceFields })` stamps `traceId` and `spanId` of `@starci/monitor`; the caller's own fields win and the redaction covers both.
   App follow-up, for an app that takes `@starci/monitor`: copy the five files (`logging.options.ts`, `json-logger.service.ts`, `correlation.contracts.ts`, `correlation.policy.ts`, `index.ts`) with their specs, for the slot is the app's own.
 - Fixed: `ENV_PLAIN_UNREAD` and `ENV_SEALED_UNREAD` (R248) reported `APP_ENV`, `METRICS_PORT` or `GLITCHTIP_DSN` where the app hands its environment to `parseMonitorConfig` of `@starci/monitor`, which reads them. App follow-up: none.
 - Added: an entry of `ruleParams.be.specDoubles` may name the `kit` its double comes from. `MONITOR` is answered by `createTestMonitor()` of `@starci/monitor/testing`.
-- Changed: errors and web vitals of a front end go through `@starci/monitor` (`contexts/code/fe/error/tracker.yaml`), a back end measures itself with the same package (`contexts/code/be/monitor/start.yaml`). The pin of `@sentry/nextjs` is gone, and an app that imports it, `@sentry/browser`, `@sentry/react` or `web-vitals` is red.
-  App follow-up, for a front end that reports errors: call `startBrowserMonitor` in `instrumentation-client.ts` and `startNextMonitor` with `reportRequestError` in `instrumentation.ts`, and delete `sentry.server.config.ts` and `sentry.edge.config.ts`.
 
 ## 6.18.93 - 2026-12-25
 

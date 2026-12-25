@@ -8,6 +8,9 @@ Earlier history is in git.
 - Changed: `starci app add queue`, `add job` and `add worker` write a thin `platform/jobs` on that package, with `@starci/hfs` and `@starci/eslint-canon-be`. App follow-up: in the changelogs of those packages; nivoos and starci-next each adopt the package in one lane, miamia has nothing to do.
 
 ## 1.0.45 - 2026-12-25
+## 1.0.47 - 2026-12-26
+
+- Changed: 1.0.46 and its packages `@starci/bus` 0.2.0 and `@starci/hfs` 6.18.94 were never published: the release train refused bus 0.2.0, which still required the `@starci/nest-kit` of before 1.0.45. Everything under 1.0.46 comes with this version, with `@starci/bus` 0.2.1 (it requires `@starci/nest-kit` 0.2.9), `@starci/hfs` 6.18.95 (its canon pins name that bus) and `@starci/gallery` 0.1.80 (it pins `@starci/grammar` 0.64.135). App follow-up: the one of 1.0.46, with these versions.
 
 ## 1.0.46 - 2026-12-25
 
