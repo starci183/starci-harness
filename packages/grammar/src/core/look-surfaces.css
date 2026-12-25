@@ -237,8 +237,7 @@
     /* On a narrow phone the words keep their place beside the glyph. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-content { min-inline-size: min(100%, 9rem) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-title { line-height: var(--grammar-leading-lg) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-indicator { inline-size: 1.5rem !important; block-size: 1.5rem !important; margin-block-start: 0 !important; padding: 0 !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-glyph { inline-size: 1.25rem !important; block-size: 1.25rem !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-indicator { margin-block-start: 0 !important; }
 
     /* The way out of bad news wears the primary fill (danger means the press destroys something). Every other action is a grey `default` pill on white and a white pill on the grey box, never bare text. */
     /* @grammar-owner: Button */
@@ -253,22 +252,24 @@
     .grammar-common-root[data-grammar-family="core"] [data-grammar-alert-main="true"] > .starci-core-button:last-of-type[data-grammar-host-ground="alert"][data-grammar-alert-tone="negative"][data-grammar-alert-tone]:not([data-grammar-variant="danger"], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) { background: var(--accent-hover) !important; }
 
     /* @grammar-owner: Toast */
-    /* HeroUI's toast: white, no edge, overlay shadow; the tone inks the glyph and title only. The close action keeps its end room. */
+    /* HeroUI's toast: white, no edge, overlay shadow. As in an Alert the tone inks the mark alone, the title is ink in every tone. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-toast {
-        column-gap: 0.5rem !important;
-        padding-block: 0.75rem !important;
-        padding-inline-start: var(--grammar-inset-card) !important;
         background-color: var(--surface) !important;
         color: var(--surface-foreground) !important;
     }
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-toast, .starci-core-toaster-more) { box-shadow: var(--overlay-shadow) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-toast[data-grammar-toast-ground="soft"] :is(.starci-core-toast-title, .starci-core-toast-indicator) { color: var(--_overlay-tone) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-toast[data-grammar-toast-ground="soft"] .starci-core-toast-indicator { color: var(--_overlay-tone) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-toast .starci-core-toast-title { color: var(--foreground) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-toast .starci-core-toast-description { color: var(--muted) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-toast .starci-core-toast-indicator { padding: 0.25rem !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-toast .starci-core-toast-glyph { inline-size: 1rem !important; block-size: 1rem !important; }
     @media (forced-colors: none) {
         .grammar-common-root[data-grammar-family="core"] :is(.starci-core-toast, .starci-core-toaster-more) { border-width: 0 !important; }
     }
+
+    /* @grammar-owner: IconButton */
+    /* The cross of a toast is quieter than its words until it is aimed at. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-grammar-in-toast][data-variant="link"] { color: var(--muted) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-grammar-in-toast][data-variant="link"]:is(:hover, [data-hovered="true"], :active, [data-pressed="true"], :focus-visible) { color: var(--foreground) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-grammar-in-toast][data-variant="link"] > * { opacity: 1 !important; }
 
     /* @grammar-owner: PinnedActionBar */
     /* The bar covers what scrolls under it in the ground it stands on, never as a white patch on the grey page. */

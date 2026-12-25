@@ -7,5 +7,5 @@ data:
     kind: { chosenBy: "app: a notice reports, a callout is a standing note of the page" }
     urgency: { chosenBy: "Grammar, from the tone" }
   states: [ persistent, timed, paused under the pointer or focus, loading ]
-  grammarMayChange: [ the paint of a tone, the space round a toast ]
+  grammarMayChange: [ the paint of a tone, the space round a toast, the drawing of its mark ]
 see: [ui/use/toast-alert]

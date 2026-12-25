@@ -6021,6 +6021,11 @@
         max-block-size: var(--starci-core-control-min-size) !important;
     }
 
+    /* The close button of a toast is a bare cross with a finger's room at every width: a toast is aimed at in passing. */
+    .starci-core-icon-button[data-grammar-in-toast] {
+        --starci-core-control-min-size: var(--grammar-touch-size);
+    }
+
     /*
      * ONE CONTROL SIZE (0.64.49; contexts/grammar/token/size.yaml, lint `starci-grammar/one-control-size`). Every control is the field height,
      * `--starci-core-field-min-height` = `--starci-core-control-min-size`, 40 on a desk and 44 on a phone, wherever it stands: a page head, a toolbar, a form, a card, a drawer,

@@ -1,5 +1,5 @@
 ask: What does an `Alert` look like?
-answer: "No tinted ground: the title is ink, the words are muted, and only the bare 20px glyph has the tone, with no tile."
+answer: "No tinted ground: the title is ink, the words are muted, and only the bare 24px glyph has the tone, with no tile."
 rows:
   - { when: in the open, then: a white raised card }
   - { when: "on a white card: `SurfaceCard`, a list or accordion card, a table, a board card", then: "no box, only the glyph and the words" }

@@ -16,7 +16,7 @@ data:
       overrides:
         - kind: style
           target: "Alert.Root:padding"
-          reason: "a toast holds its content at the container inset, its close side one step less"
+          reason: "a toast holds its mark at the card inset; its close button, pressed over 44, is the room on the other sides"
     - file: core/composite/Alert/index.tsx
       wraps: [ Alert, Spinner ]
       overrides:

@@ -333,17 +333,52 @@
         display: none;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert .starci-core-alert-indicator {
-        width: 2rem;
-        height: 2rem;
         margin-block-start: 0;
-        border: var(--offset-pop-outline-width) solid var(--border);
-        border-radius: var(--offset-pop-pill-radius);
+    }
+    /* The title's first line stands in the middle of the ring beside it. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert-indicator + .starci-core-alert-content {
+        padding-block-start: calc((var(--offset-pop-ring-size) - var(--grammar-type-label-item-line)) / 2);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert:is([data-grammar-tone="cautionary"], [data-grammar-tone="negative"]) .starci-core-alert-content {
+        padding-block-start: 0;
+    }
+
+    /* ---------------------------------------------------------------- the status mark of an alert and of a toast */
+    /*
+     * One ring with a bare, heavy sign: the family's own mask in place of the outline glyph, whose circle would be a second ring. The spinner of a pending one is the ring itself.
+     */
+    /* @grammar-owner: Alert, Toast */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-alert, .starci-core-toast) {
+        --offset-pop-ring-size: 2rem;
+        --_status-sign: var(--offset-pop-mask-info);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-alert, .starci-core-toast)[data-grammar-tone="affirmative"] { --_status-sign: var(--offset-pop-mask-check); }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast:is([data-grammar-tone="cautionary"], [data-grammar-tone="negative"]) { --_status-sign: var(--offset-pop-mask-bang); }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-alert .starci-core-alert-indicator, .starci-core-toast .starci-core-toast-indicator) {
+        width: var(--offset-pop-ring-size);
+        height: var(--offset-pop-ring-size);
         align-items: center;
         justify-content: center;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-alert, .starci-core-toast):not([data-grammar-tone="pending"]) > :is(.starci-core-alert-indicator, .starci-core-toast-indicator) {
+        border: var(--offset-pop-outline-width) solid var(--border);
+        border-radius: var(--offset-pop-pill-radius);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-alert, .starci-core-toast) :is(.starci-core-alert-glyph, .starci-core-toast-glyph) {
+        display: none;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-alert, .starci-core-toast):not([data-grammar-tone="pending"], [data-loading="true"]) > :is(.starci-core-alert-indicator, .starci-core-toast-indicator)::before {
+        content: "";
+        width: 1rem;
+        height: 1rem;
+        background: currentColor;
+        mask: var(--_status-sign) no-repeat center / contain;
+        forced-color-adjust: none;
     }
 
     /* ---------------------------------------------------------------- toast: a speech bubble whose tail stands at one fixed place, toward the end */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast {
+        --_toast-mark: var(--offset-pop-ring-size);
         position: relative;
         margin-block-end: var(--grammar-row-gap);
         transform-origin: 85% 100%;
@@ -370,15 +405,6 @@
         inset-block-start: 0;
         transform: translateY(-50%) rotate(-135deg);
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast-indicator {
-        width: 2rem;
-        height: 2rem;
-        align-items: center;
-        justify-content: center;
-        border: var(--offset-pop-outline-width) solid var(--border);
-        border-radius: var(--offset-pop-pill-radius);
-    }
-
     /* ---------------------------------------------------------------- dialog: a tilted ink panel behind straight words */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"]:not([data-size="full"]), [data-component="AlertDialog"]) {
         position: relative;
@@ -543,6 +569,7 @@
 
     /* @grammar-owner: Toast */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast[data-component="Toast"] {
+        padding-block: var(--grammar-inset-nested) !important;
         border-color: var(--border) !important;
         color: var(--surface-foreground) !important;
         background: var(--surface) !important;

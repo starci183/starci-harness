@@ -1,6 +1,6 @@
 ask: What does the app give a toast?
-answer: '`Toaster` is mounted once with the shared `toastQueue`; a one-line title says the result, at most one description line (`meta` joins it), one action that
-  closes it, and `moreLabel(n)` for those not drawn. One act is one toast: a `pending` one is updated in place with `update` or `replace`; timing and placement are
+answer: '`Toaster` is mounted once with the shared `toastQueue`; a one-line title says the result, one short sentence of description gives the reason or the next step (`meta`
+  joins it; cut after two lines), one action that closes it, and `moreLabel(n)` for those not drawn. One act is one toast: a `pending` one is updated in place with `update` or `replace`; timing and placement are
   the Grammar''s.'
 held: [DNA-COMMON-TOAST-TYPE, 'stories Overlays/Toast Error, Toast Success, Toast stack']
 see: [grammar/rule/state/toast.stays, ui/judge/ux/answers-in-time]
