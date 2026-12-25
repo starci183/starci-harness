@@ -49,7 +49,7 @@ entries:
     title: cAdvisor
     why: "every container's CPU and memory against its limit, by stack and service: the budget check of the catalog"
     platforms: [swarm]
-    install: {by: owner-verb, verb: "starci vps up", stack: starci-monitor, service: cadvisor, image: {image: gcr.io/cadvisor/cadvisor, pin: cadvisor}, toggle: "monitor.components.cadvisor"}
+    install: {by: owner-verb, verb: "starci vps up", stack: starci-monitor, service: cadvisor, image: {image: ghcr.io/google/cadvisor, pin: cadvisor}, toggle: "monitor.components.cadvisor"}
     health: {note: "global, one task per node"}
     backup: []
     monitor: {dashboard: services, alerts: [ServiceMemoryNearLimit, ServiceRestarting]}

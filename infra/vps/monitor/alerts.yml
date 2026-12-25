@@ -16,11 +16,18 @@ groups:
   - name: swarm
     rules:
       - alert: ServiceReplicasBelowDesired
-        expr: count by (stack, service) (up{job="swarm-tasks", task_state!="running"}) > 0
+        expr: count by (stack, service) (up{job="swarm-tasks", desired="running", task_state!="running"}) > 0
         for: 5m
         labels: {severity: critical}
         annotations:
           summary: "{{ $labels.service }} has {{ $value }} task(s) Swarm wants running that do not run"
+      # Tasks that failed now and were not in the history 15 minutes ago: a crash loop, also one too fast for the rule above or for cAdvisor.
+      - alert: ServiceRestarting
+        expr: count by (stack, service) (up{job="swarm-tasks", task_state=~"failed|rejected"} unless up{job="swarm-tasks", task_state=~"failed|rejected"} offset 15m) > 2
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.service }} had {{ $value }} task(s) fail in the last 15 minutes"
+          threshold: "3 failed tasks in 15m"
   - name: postgres
     rules:
       - alert: PostgresDown
@@ -67,6 +74,121 @@ groups:
         annotations:
           summary: "{{ $labels.service }} answers {{ $value | humanizePercentage }} 5xx through the edge"
           threshold: "2% 5xx for 5m"
+  # The series @starci/monitor serves for every app that uses it (packages/monitor). Each rule keeps the labels that route it: stack, service.
+  - name: requests
+    rules:
+      - alert: HttpErrorRate
+        expr: sum without (instance, slot, node, method, route, status_code) (rate(http_server_request_duration_seconds_count{status_code=~"5.."}[5m])) / (sum without (instance, slot, node, method, route, status_code) (rate(http_server_request_duration_seconds_count[5m])) > 0.05) > 0.02
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) answers {{ $value | humanizePercentage }} of its requests with a 5xx"
+          threshold: "2% 5xx for 5m"
+      - alert: GraphqlFailureRate
+        expr: sum without (instance, slot, node, field, outcome) (rate(starci_graphql_field_duration_seconds_count{outcome="failed"}[5m])) / (sum without (instance, slot, node, field, outcome) (rate(starci_graphql_field_duration_seconds_count[5m])) > 0.05) > 0.02
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) fails {{ $value | humanizePercentage }} of its GraphQL fields"
+          threshold: "2% failed for 5m"
+      - alert: HttpSlow
+        expr: histogram_quantile(0.95, sum without (instance, slot, node, method, route, status_code) (rate(http_server_request_duration_seconds_bucket[10m]))) > 1 and histogram_quantile(0.95, sum without (instance, slot, node, method, route, status_code) (rate(http_server_request_duration_seconds_bucket[10m]))) > 2 * histogram_quantile(0.95, sum without (instance, slot, node, method, route, status_code) (rate(http_server_request_duration_seconds_bucket[1d] offset 10m)))
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) answers 95% of its requests within {{ $value | humanizeDuration }}, twice as long as over the last day"
+          threshold: "p95 over 1s and twice that of the last day, for 15m"
+      - alert: GraphqlSlow
+        expr: histogram_quantile(0.95, sum without (instance, slot, node, field, outcome) (rate(starci_graphql_field_duration_seconds_bucket[10m]))) > 1 and histogram_quantile(0.95, sum without (instance, slot, node, field, outcome) (rate(starci_graphql_field_duration_seconds_bucket[10m]))) > 2 * histogram_quantile(0.95, sum without (instance, slot, node, field, outcome) (rate(starci_graphql_field_duration_seconds_bucket[1d] offset 10m)))
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) answers 95% of its GraphQL fields within {{ $value | humanizeDuration }}, twice as long as over the last day"
+          threshold: "p95 over 1s and twice that of the last day, for 15m"
+      - alert: ErrorsRising
+        expr: sum without (instance, slot, node, source) (increase(starci_errors_total[10m])) > 20
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) met {{ $value | humanize }} unexpected errors in 10 minutes"
+          threshold: "over 20 errors in 10m"
+      - alert: DatabaseConnectionsWaiting
+        expr: max without (instance, slot, node) (db_client_connection_pending_requests) > 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) has {{ $value }} queries waiting for a connection of {{ $labels.db }}"
+          threshold: "any waiting for 5m"
+      - alert: MonitorEventsLost
+        expr: sum without (instance, slot, node, outcome) (increase(starci_monitor_events_total{outcome=~"failed|dropped"}[15m])) > 10
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) lost {{ $value | humanize }} of its {{ $labels.part }} in 15 minutes: they reach no store"
+          threshold: "over 10 in 15m"
+  - name: work
+    rules:
+      - alert: JobsParked
+        expr: max without (instance, slot, node) (starci_jobs_parked) > 0
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value }} failed job(s) of {{ $labels.queue }} are set aside"
+          threshold: "any parked job for 5m"
+      - alert: JobsWaitingLong
+        expr: max without (instance, slot, node) (starci_jobs_oldest_waiting_seconds) > 900
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): the oldest job of {{ $labels.queue }} has waited {{ $value | humanizeDuration }}"
+          threshold: "15m waiting, for 5m"
+      - alert: OutboxStuck
+        expr: max without (instance, slot, node) (starci_outbox_oldest_seconds) > 600
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): work written for {{ $labels.queue }} has not been handed over for {{ $value | humanizeDuration }}"
+          threshold: "10m undelivered, for 5m"
+      - alert: ScheduleMissed
+        expr: time() - max without (instance, slot, node) (starci_schedule_last_success_timestamp_seconds) > 2 * max without (instance, slot, node) (starci_schedule_interval_seconds) + 300
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): the schedule {{ $labels.schedule }} last succeeded {{ $value | humanizeDuration }} ago"
+          threshold: "twice its interval and 5m"
+      - alert: BusEventsParked
+        expr: max without (instance, slot, node) (starci_bus_parked) > 0
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value }} failed event(s) of {{ $labels.consumer }} are set aside"
+          threshold: "any parked event for 5m"
+  - name: outside
+    rules:
+      - alert: AiErrorRate
+        expr: sum without (instance, slot, node, provider, tier, operation, outcome) (rate(starci_ai_errors_total[10m])) / (sum without (instance, slot, node, provider, tier, operation, outcome) (rate(starci_ai_request_duration_seconds_count[10m])) > 0.01) > 0.2
+        for: 10m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value | humanizePercentage }} of its AI calls fail"
+          threshold: "20% failed for 10m"
+      - alert: AiKeyDropped
+        expr: sum without (instance, slot, node) (increase(starci_ai_provider_keys_dropped_total[15m])) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}) dropped a key of {{ $labels.provider }} ({{ $labels.reason }})"
+          threshold: "any dropped key"
+      - alert: MailFailing
+        expr: sum without (instance, slot, node, outcome) (increase(starci_mail_sent_total{outcome="failed"}[15m])) / sum without (instance, slot, node, outcome) (increase(starci_mail_sent_total[15m])) > 0.2 and sum without (instance, slot, node, outcome) (increase(starci_mail_sent_total{outcome="failed"}[15m])) > 3
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value | humanizePercentage }} of its mail fails"
+          threshold: "over 3 and 20% failed in 15m"
+      - alert: PaymentsUnmatched
+        expr: sum without (instance, slot, node, outcome) (increase(starci_payment_events_total{outcome=~"mismatched|failed"}[15m])) > 0
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): {{ $value | humanize }} payment event(s) mismatched or failed"
+          threshold: "any in 15m"
   # The host catalog's rule pack: what a job pushes to the pushgateway when it ends (the backup, a build),
   # the registry's disk, a license, the k3s pods of the ops cluster and its security reports. A rule whose metric nothing pushes stays silent.
   - name: deployments

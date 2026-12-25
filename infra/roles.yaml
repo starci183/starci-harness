@@ -256,10 +256,10 @@ roles:
             via: vps-monitor
             components: [node-exporter, cadvisor]
             stack: starci-monitor
-            match: [prom/node-exporter, gcr.io/cadvisor/cadvisor]
+            match: [prom/node-exporter, ghcr.io/google/cadvisor]
             images:
               - {image: prom/node-exporter, pin: node-exporter}
-              - {image: gcr.io/cadvisor/cadvisor, pin: cadvisor}
+              - {image: ghcr.io/google/cadvisor, pin: cadvisor}
             limits: {memory: 256M, cpus: "0.40"}
             secrets: []
             network: starci-monitor

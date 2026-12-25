@@ -119,6 +119,25 @@ export const appAlertBots = (root: string, serverRecipient: string | null): { re
     return { bots, lacking, envs }
 }
 
+/**
+ * The environments of a server's apps whose monitoring asks for probes (`monitoring.probes`, or the default of every ingress host), as
+ * `<project>/<env>`: without the blackbox component nobody watches them.
+ */
+export const declaredProbes = (projects: readonly string[], roots: readonly string[], serverRecipient: string | null): string[] => {
+    const found: string[] = []
+    for (const project of projects) {
+        const root = roots.find((candidate) => projectOf(candidate) === project)
+        const file = root === undefined ? null : join(root, ".starcistacks", "application-stacks.yaml")
+        if (file === null || serverRecipient === null || !existsSync(file)) continue
+        for (const [env, value] of Object.entries(recordOf(fieldAt(parse(readFileSync(file, "utf8")), "environments")))) {
+            if (!isUnitId(env) || fieldAt(value, "deploy.remote.serverRecipient") !== serverRecipient || fieldAt(value, "monitoring") === undefined) continue
+            const probes = fieldAt(value, "monitoring.probes")
+            if (Array.isArray(probes) ? probes.length > 0 : probes === undefined && fieldAt(value, "ingress") !== undefined) found.push(`${project}/${env}`)
+        }
+    }
+    return found
+}
+
 /** The public age recipient of a server's own key (packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml `servers.<id>.server`), or null. */
 export const serverRecipientOf = (id: string, infraDir: string): string | null => {
     const file = recipientPolicyFile(infraDir)
@@ -187,16 +206,18 @@ export const adminsPlaceholder = (slot: number): string => `__STARCI_ALERTS_ADMI
 export const BOT_WEBHOOK_PORT = 9095
 
 /**
- * The routes and receivers of Alertmanager: an app's alerts (its stack's label) to its environment's bot; a host alert (no stack label: disk,
+ * The routes and receivers of Alertmanager: what a pushing install's series raise (they carry their app's instance label) is held, but for the
+ * ingest's own `Ingest...` rules, since a customer's install is no app of this server; an app's alerts (its stack's label) to its environment's bot; a host alert (no stack label: disk,
  * memory, a node, the edge) to one bot of every app, each once (continue); everything else, and everything when no bot is ready, to the null
  * receiver `held`. A receiver is a webhook to the bot's slot of the monitor bot, which posts the notification with its buttons. `botHost` is
  * the monitor bot's full swarm name (`<stack>_monitor-bot`): a short name falls through to the host's search domain.
  */
-export const alertRouting = (bots: readonly AlertBot[], botHost: string): { readonly routes: string; readonly receivers: string } => {
+export const alertRouting = (bots: readonly AlertBot[], botHost: string, instanceLabels: readonly string[] = []): { readonly routes: string; readonly receivers: string } => {
     if (bots.length === 0) return { routes: "  # no app on this server has an alert bot ready: every alert is held", receivers: "" }
     const hostBots = bots.filter((bot, slot) => bots.findIndex((other) => other.project === bot.project) === slot).map((bot) => ({ bot }))
     const routes = [
         "  routes:",
+        ...instanceLabels.flatMap((label) => [`    - matchers: ['${label}!=""', 'alertname!~"Ingest.*"']`, "      receiver: held"]),
         ...hostBots.flatMap(({ bot }) => [`    - matchers: ['stack=""']`, `      receiver: ${receiverOf(bot)}`, "      continue: true"]),
         ...bots.flatMap((bot) => [`    - matchers: ['stack="${bot.stack}"']`, `      receiver: ${receiverOf(bot)}`]),
     ]

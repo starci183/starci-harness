@@ -7,7 +7,7 @@
 # Per component: its image (a pin of contexts/package/stack/pins.yaml, digests only), its limits and reservations (so monitoring cannot starve the
 # apps), its own update_config and rollback_config, its retention, and its service: the compose service without image, deploy and
 # configs, which the plan adds. Tokens in `{{...}}` are filled by the plan: {{stack}}, {{network}}, {{server}}, {{door.url}} (the component's https name, or its local address),
-# {{door.secure}}, {{door.<component>.url}}, {{retention.<key>}} of the same component, {{edge.stack}} and {{health.<key>}} (infra/vps/policy.yaml health). A `$` the container shell must see is written `$$` (stack deploy
+# {{door.secure}}, {{door.<component>.url}}, {{retention.<key>}} of the same component, {{edge.host}} and {{health.<key>}} (infra/vps/policy.yaml health). A `$` the container shell must see is written `$$` (stack deploy
 # interpolates the file once). `configs` maps a file of this folder to the path it is mounted at; `scrape`, `alerts`, `datasources` and
 # `alloy` add the component's own Prometheus jobs, alert groups, Grafana datasources and Alloy pipeline, and `dashboards` the Grafana
 # dashboards it feeds, when it runs; `appendCommand` appends flags to another running component's command (ingest-metrics turns on Prometheus's
@@ -29,7 +29,8 @@ components:
     purpose: "the read-only Docker API (GET of services, tasks, nodes, networks, containers, info) Prometheus, Alloy and cAdvisor discover through; nothing else of the stack holds the socket"
     why: "every discovery reads it, and it keeps the socket itself out of every other container"
     image: {image: tecnativa/docker-socket-proxy, pin: docker-socket-proxy}
-    resources: {memory: 32M, cpus: "0.10", reserveMemory: 16M, reserveCpus: "0.02"}
+    # 64M: haproxy holds about 31M once a host's containers are discovered through it.
+    resources: {memory: 64M, cpus: "0.10", reserveMemory: 16M, reserveCpus: "0.02"}
     update: *startFirst
     rollback: *rollbackStartFirst
     retention: {}
@@ -139,8 +140,9 @@ components:
       healthcheck: {test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"], interval: 30s, timeout: 5s, retries: 3, start_period: 60s}
     scrape:
       - {job_name: grafana, dns_sd_configs: [{names: ["tasks.{{stack}}_grafana"], type: A, port: 3000}]}
-    # The host catalog's board: backups, runners, builds, catalog stacks against their limits, k3s restarts.
-    dashboards: [grafana/dashboards/deployments.json]
+    # The host catalog's board (backups, runners, builds, catalog stacks against their limits, k3s restarts) and the board of the series
+    # @starci/monitor serves.
+    dashboards: [grafana/dashboards/deployments.json, grafana/dashboards/app.json]
   node-exporter:
     default: true
     purpose: "the host metrics (CPU, memory, disk, network, load) of every node"
@@ -177,6 +179,16 @@ components:
             for: 10m
             labels: {severity: warning}
             annotations: {summary: "{{ $labels.instance }} has {{ $value | humanizePercentage }} of its root disk free", threshold: "{{health.diskAlertPercent}}% used for 10m"}
+          - alert: HostSwapFull
+            expr: node_memory_SwapFree_bytes / (node_memory_SwapTotal_bytes > 0) < 0.10
+            for: 30m
+            labels: {severity: warning}
+            annotations: {summary: "{{ $labels.instance }} has {{ $value | humanizePercentage }} of its swap free", threshold: "90% used for 30m"}
+          - alert: HostDiskFillsSoon
+            expr: predict_linear(node_filesystem_avail_bytes{mountpoint="/rootfs",fstype!~"tmpfs|overlay"}[6h], 86400) < 0
+            for: 1h
+            labels: {severity: critical}
+            annotations: {summary: "{{ $labels.instance }} fills its root disk within a day at the rate of the last 6 hours", threshold: "full within 24h"}
           - alert: HostCpuBusy
             expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.90
             for: 15m
@@ -187,8 +199,8 @@ components:
     purpose: "the container metrics (CPU, memory against its limit, restarts, network) by stack and service"
     why: "the per-service dashboard and the service alerts read it"
     requires: [prometheus, socket-proxy]
-    image: {image: gcr.io/cadvisor/cadvisor, pin: cadvisor}
-    resources: {memory: 192M, cpus: "0.30", reserveMemory: 64M, reserveCpus: "0.05"}
+    image: {image: ghcr.io/google/cadvisor, pin: cadvisor}
+    resources: {memory: 256M, cpus: "0.30", reserveMemory: 64M, reserveCpus: "0.05"}
     update: *stopFirst
     rollback: *rollbackStopFirst
     retention: {}
@@ -200,7 +212,7 @@ components:
         - --docker_only=true
         - --housekeeping_interval=30s
         - --store_container_labels=false
-        - --whitelisted_container_labels=com.docker.swarm.service.name,com.docker.stack.namespace
+        - --whitelisted_container_labels=com.docker.swarm.service.name,com.docker.stack.namespace,com.docker.swarm.task.name
         - --disable_metrics=percpu,sched,tcp,udp,advtcp,disk,hugetlb,referenced_memory,cpu_topology,resctrl,memory_numa,perf_event,process
       volumes: ["/:/rootfs:ro", "/sys:/sys:ro", "/var/lib/docker/:/var/lib/docker:ro"]
     scrape:
@@ -210,7 +222,9 @@ components:
           - {source_labels: [container_label_com_docker_swarm_service_name], regex: (.+), action: keep}
           - {source_labels: [container_label_com_docker_stack_namespace], target_label: stack}
           - {source_labels: [container_label_com_docker_swarm_service_name], target_label: service}
-          - {regex: container_label_com_docker_(stack_namespace|swarm_service_name)|id|name|image, action: labeldrop}
+          # A task is named <service>.<slot or node>.<task id>: the slot keeps one series for each running copy of a service, across its restarts.
+          - {source_labels: [container_label_com_docker_swarm_task_name], regex: "[^.]+[.]([^.]+)[.].*", target_label: slot}
+          - {regex: container_label_com_docker_(stack_namespace|swarm_service_name|swarm_task_name)|id|name|image, action: labeldrop}
     dashboards: [grafana/dashboards/services.json]
     alerts:
       - name: services
@@ -220,10 +234,6 @@ components:
             for: 10m
             labels: {severity: warning}
             annotations: {summary: "{{ $labels.service }} uses {{ $value | humanizePercentage }} of its memory limit", threshold: "90% of its limit for 10m"}
-          - alert: ServiceRestarting
-            expr: count by (stack, service) (changes(container_start_time_seconds[15m]) > 0) > 3
-            labels: {severity: warning}
-            annotations: {summary: "{{ $labels.service }} started more than 3 new containers in 15 minutes", threshold: "3 restarts in 15m"}
   loki:
     default: true
     purpose: "the log store: one process, filesystem storage, the compactor deleting past the retention; it takes Alloy's pushes on the internal network and the pushes of an app's logPush services (their Winston adapter) on the monitoring network"

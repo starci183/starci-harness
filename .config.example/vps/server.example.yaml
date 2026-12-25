@@ -25,6 +25,7 @@ ingress:
 # Optional: the monitoring components this server turns on or off against their defaults (infra/vps/monitor/components.yaml).
 # monitor:
 #   components: {blackbox: true, tempo: true}
+#   edge: edge-proxy     # only where the edge is not the harness's own stack: the proxy's DNS name on the edge network
 # Optional: choices for the shared services (infra/vps/services/<name>/components.yaml) this server runs with `starci vps up`.
 # A model variant other than the catalog default changes the vector space and forces a full reindex (`up` refuses it without --acknowledge-reindex).
 # services:

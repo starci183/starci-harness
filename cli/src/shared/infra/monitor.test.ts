@@ -10,7 +10,7 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
 import { edgeStackFile } from "./plan.js"
-import { alertBotLines, appAlertBots, heldLine, routableAlerts, serverAlerts } from "./alerts.js"
+import { alertBotLines, alertRouting, appAlertBots, declaredProbes, heldLine, routableAlerts, serverAlerts } from "./alerts.js"
 import type { AlertBot } from "./alerts.js"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -240,3 +240,61 @@ void test("the monitor bot runs by default only where an app has a bot ready; Al
     assert.match(none["monitor-bot/config.json"] ?? "", /"bots": \[\]/, "turned on with no bot it polls nothing")
 })
 
+
+void test("a restart is counted from Swarm's task history, and cAdvisor keeps one series per running copy of a service", () => {
+    const files = render({ target: { kind: "server", server }, alertBots: [] })
+    const jobs = (parse(files["prometheus.yml"] ?? "") as { scrape_configs: Record<string, unknown>[] }).scrape_configs
+    const tasks = jobs.find((job) => job.job_name === "swarm-tasks")
+    assert.match(JSON.stringify(tasks?.relabel_configs), /failed\|rejected/)
+    const restarting = rulesOf(files).find((rule) => rule.alert === "ServiceRestarting")
+    assert.match(restarting?.expr ?? "", /task_state=~"failed\|rejected"\} offset 15m/)
+    assert.match(rulesOf(files).find((rule) => rule.alert === "ServiceReplicasBelowDesired")?.expr ?? "", /desired="running"/)
+    assert.match(files["stack.yml"] ?? "", /com\.docker\.swarm\.task\.name/)
+    assert.match(files["prometheus.yml"] ?? "", /container_label_com_docker_swarm_task_name/)
+})
+
+void test("every alert on the series of @starci/monitor keeps the labels that route it", () => {
+    const rules = rulesOf(render({ target: { kind: "server", server }, alertBots: [] }))
+    for (const name of ["HttpErrorRate", "GraphqlFailureRate", "HttpSlow", "ErrorsRising", "JobsParked", "JobsWaitingLong", "OutboxStuck", "ScheduleMissed", "AiErrorRate", "AiKeyDropped", "MailFailing", "PaymentsUnmatched", "MonitorEventsLost", "HostSwapFull", "HostDiskFillsSoon"]) assert.ok(rules.some((rule) => rule.alert === name), `${name} is a rule`)
+    for (const rule of rules) assert.doesNotMatch(rule.expr, /(?:sum|max) without \([^)]*\b(?:stack|service)\b/, `${rule.alert} drops a routing label`)
+})
+
+void test("a server whose edge is not the edge stack scrapes the name its file gives", () => {
+    const other = { ...server, monitor: { edge: "edge-proxy" } }
+    const jobs = (parse(render({ target: { kind: "server", server: other }, alertBots: [] })["prometheus.yml"] ?? "") as { scrape_configs: Record<string, unknown>[] }).scrape_configs
+    assert.deepEqual(jobs.find((job) => job.job_name === "edge")?.dns_sd_configs, [{ names: ["edge-proxy"], type: "A", port: 8082 }])
+})
+
+void test("what a pushing install's series raise is held before any app's bot is matched; the ingest's own rules go on", () => {
+    const bot: AlertBot = { project: "demo", env: "prod/saas", stack: "demo-prod", file: "f", sealed: "", admins: false, owner: "someone" }
+    const { routes } = alertRouting([bot], "host", ["demo_instance"])
+    assert.ok(routes.indexOf(`demo_instance!=""`) < routes.indexOf(`stack=""`))
+    assert.match(routes, /'alertname!~"Ingest\.\*"'\]\n {6}receiver: held/)
+})
+
+void test("an environment that declares probes is named while nobody watches them", () => {
+    const root = mkdtempSync(join(tmpdir(), "probes-"))
+    try {
+        writeFileSync(join(root, "hfs.json"), JSON.stringify({ project: "demo" }))
+        mkdirSync(join(root, ".starcistacks"))
+        writeFileSync(join(root, ".starcistacks", "application-stacks.yaml"), [
+            "environments:",
+            "  prod/saas:",
+            `    deploy: {remote: {serverRecipient: ${SERVER}}}`,
+            "    monitoring: {probes: [https://demo.example/]}",
+            "  staging/saas:",
+            `    deploy: {remote: {serverRecipient: ${SERVER}}}`,
+            "    monitoring: {probes: false}",
+            "",
+        ].join("\n"))
+        assert.deepEqual(declaredProbes(["demo"], [root], SERVER), ["demo/prod/saas"])
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
+})
+
+void test("the stack file is written for docker's YAML 1.1: a bare no in a command stays a string", () => {
+    const files = render({ target: { kind: "server", server }, alertBots: [] }, { glitchtip: true, "glitchtip-postgres": true, "glitchtip-redis": true, "glitchtip-worker": true })
+    const stack = parse(files["stack.yml"] ?? "", { version: "1.1" }) as { services: Record<string, { command: unknown[] }> }
+    for (const part of stack.services["glitchtip-redis"]?.command ?? []) assert.equal(typeof part, "string")
+})

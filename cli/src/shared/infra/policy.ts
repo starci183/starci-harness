@@ -148,8 +148,9 @@ const serverSchema = z.strictObject({
     // edgeAddress: the address Traefik answers 80/443 on, the target of every edge A/AAAA record; absent, the host (a box with one address).
     ingress: z.strictObject({ mode: ingressMode, edgeAddress: z.string().regex(IP_ADDRESS, "an edge address is an IP address").optional() }).optional(),
     firewall: firewallKind.optional(),
-    // The monitoring components this server turns on or off against their defaults (infra/vps/monitor/components.yaml).
-    monitor: z.strictObject({ components: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), z.boolean()) }).optional(),
+    // The monitoring components this server turns on or off against their defaults (infra/vps/monitor/components.yaml), and, where the edge proxy
+    // is not the edge stack, its DNS name on the edge network.
+    monitor: z.strictObject({ components: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), z.boolean()).optional(), edge: z.string().regex(/^[a-z0-9][a-z0-9_.-]*$/).optional() }).optional(),
     // Choices for the shared services this server runs (infra/vps/services/<name>/components.yaml): component toggles and, by explicit choice only, a model variant.
     services: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), z.strictObject({ components: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), z.boolean()).optional(), model: z.string().regex(/^[a-z0-9][a-z0-9.-]*$/).optional() })).optional(),
 })

@@ -323,7 +323,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         stack: self.stack,
         network: self.network,
         server: serverName,
-        "edge.stack": policy.edge.stack,
+        "edge.host": (target.kind === "server" ? target.server.monitor?.edge : undefined) ?? `tasks.${policy.edge.stack}_proxy`,
         ...Object.fromEntries(Object.entries(policy.health).map(([key, value]) => [`health.${key}`, String(value)])),
         ...doorTokens,
     }
@@ -356,7 +356,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
     // filled on the server from the opened members (alertBotLines). Without it the run holds every bot by name (alerts.ts routableAlerts).
     const bots = facts.alertBots.length > 0
     if (bots && !on("monitor-bot")) throw new Refusal("INFRA_INVALID", "an alert bot needs the monitor bot (routableAlerts holds it)")
-    if (on("alertmanager")) files["alertmanager.yml"] = fill(readText(dir, "alertmanager.yml"), alertRouting(facts.alertBots, `${self.stack}_monitor-bot`), "alertmanager.yml")
+    if (on("alertmanager")) files["alertmanager.yml"] = fill(readText(dir, "alertmanager.yml"), alertRouting(facts.alertBots, `${self.stack}_monitor-bot`, ingest.apps.map((app) => app.label)), "alertmanager.yml")
     if (on("monitor-bot")) {
         Object.assign(files, botCodeFiles())
         files["monitor-bot/package.json"] = `${JSON.stringify({ name: "starci-monitor-bot", private: true, type: "module" })}\n`
@@ -467,7 +467,8 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
               }
             : {}),
     }
-    files["stack.yml"] = `# Written by \`starci vps up\`: the components this server runs, nothing else.\n` + stringify(stack, { lineWidth: 0 })
+    // Docker reads a stack file as YAML 1.1, where a bare `no` or `on` is a boolean: the file is written for that reader.
+    files["stack.yml"] = `# Written by \`starci vps up\`: the components this server runs, nothing else.\n` + stringify(stack, { lineWidth: 0, version: "1.1" })
     return { files, secrets: [...secrets], doors, alertBots: facts.alertBots }
 }
 

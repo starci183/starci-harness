@@ -228,7 +228,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count by (service) (changes(container_start_time_seconds{stack=~\"$stack\", service=~\"$service\"}[15m]) > 0)",
+          "expr": "sum by (service) (changes(container_start_time_seconds{stack=~\"$stack\", service=~\"$service\"}[15m]))",
           "legendFormat": "{{service}}"
         }
       ]

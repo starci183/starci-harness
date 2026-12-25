@@ -2,9 +2,11 @@
 # Its own job and the apps job are here; every other component adds its own job (components.yaml scrape) when it runs. The apps
 # job keeps every app service that opted in (`environments.<env>/<stack>.monitoring` of its
 # .starcistacks/application-stacks.yaml), found by Swarm discovery through the read-only socket proxy and scraped on {{network}}.
-# The swarm-tasks job keeps one series per task Swarm wants running (`up{job="swarm-tasks"}`, labelled by its state): it scrapes only
-# Prometheus's own one-series federate answer and drops every sample, so the task's labels are all it stores; the replicas alert reads it.
-# The edge job scrapes the metrics entrypoint of the server's edge Traefik ({{edge.stack}}) on the edge network, when it runs.
+# The swarm-tasks job keeps one series per task Swarm wants running, and per task in its history that failed or was rejected
+# (`up{job="swarm-tasks"}`, labelled by the state and the desired state): it scrapes only Prometheus's own one-series federate answer and
+# drops every sample, so the task's labels are all it stores; the replicas and restart alerts read it.
+# The edge job scrapes the metrics entrypoint of the server's edge Traefik on the edge network, when it runs: the edge stack's proxy, or
+# the name the server's file gives (`monitor.edge`).
 global:
   scrape_interval: 30s
   scrape_timeout: 10s
@@ -61,9 +63,12 @@ scrape_configs:
         role: tasks
         refresh_interval: 30s
     relabel_configs:
-      - source_labels: [__meta_dockerswarm_task_desired_state]
-        regex: running
+      # A task that dies within seconds is wanted running for less than one scrape: its failed record in the history is what stays.
+      - source_labels: [__meta_dockerswarm_task_desired_state, __meta_dockerswarm_task_state]
+        regex: "running;.*|[^;]*;(failed|rejected)"
         action: keep
+      - source_labels: [__meta_dockerswarm_task_desired_state]
+        target_label: desired
       - source_labels: [__meta_dockerswarm_service_label_com_docker_stack_namespace]
         target_label: stack
       - source_labels: [__meta_dockerswarm_service_name]
@@ -80,6 +85,6 @@ scrape_configs:
         action: drop
   - job_name: edge
     dns_sd_configs:
-      - names: ["tasks.{{edge.stack}}_proxy"]
+      - names: ["{{edge.host}}"]
         type: A
         port: 8082
