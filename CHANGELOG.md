@@ -10,8 +10,16 @@ Earlier history is in git.
 - Changed: the choices of `contexts/ui/pick` got the rows that honest records of twelve screens missed. New rows: `identity-mark.choose.role:brand` (the product's own name and logo, the way home), `pane-grid.choose.frame:shell` (the frame of an app or a site), `bottom-nav.choose.compact:pair` (one or two places), `select.choose.role:bar-language`, `card.choose.role:line` (one line with one control). No row was renamed or removed. App follow-up: none.
 - Changed: rows that could both be true exclude each other now: `several` against a whole page that is empty, `pinned` against `decision`, `plan` against `radio`; a bottom bar is chosen by how people use the app and how many places it has, never place by place (`ui/use/bottom-nav/places`, `grammar/rule/frame/shell.phone`). App follow-up: none.
 - Changed: `toast-alert.choose.owner:toast` says outright that a save or send refused about no single field is told by a toast, also with the form or dialog open; `wrong` says that it never answers one. The rule is the one of `ui/use/toast-alert/place`. App follow-up: an `Alert` that tells such a refusal inside a form or dialog becomes a toast.
+- Fixed: a passed command that took one to five seconds and ended before anything read its memory left no figure, so it booked the cap of its kind at every run (12 GiB for a build of an app) and made others wait. It is given the 1024 MiB of a short run now, until a run is read. App follow-up: none.
+
+## 1.0.36 - 2026-12-25
+
+- Changed: the truths of the Grammar say that a control is 40 tall on a desk and 44 on a phone (`contexts/grammar/token/size`), with the pins of the packages that draw and check it: `@starci/grammar` 0.64.128, `@starci/eslint-grammar` 0.64.19, `@starci/eslint-canon-fe` 9.22.29, `@starci/gallery` 0.1.74, `@starci/hfs` 6.18.85. App follow-up: none here; the entry of `@starci/grammar` names the edits.
+- Fixed: `contexts/grammar/token/control-height` named three tokens that no sheet sets; it names the two that hold the height. `token/spacing` named three more, the item of a menu was said to be 36 at every width and a row of a `ListBox` as tall as one (`vendor/dropdown`, `vendor/list-box`), and `ui/judge/accessibility/targets` says now what a day of an open month is on a phone 320 wide.
 
 ## 1.0.35 - 2026-12-25
+
+- Changed: the CLI requires @starci/hfs@6.18.84, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
 
 - Fixed: `lane gate --push` said only that `app push` had failed: under `--json` the lines of the push, the findings of its hook among them, were dropped. The gate names the finding and keeps the output of the push (`contexts/lane/land/refused.yaml`). App follow-up: none.
 - Fixed: a command that a git hook started took the folder it stood in for the root of the repository, because git exports `GIT_DIR` to a hook; the reminder to arm the hooks then named a subfolder. A git call of the CLI names its repository by its folder alone. App follow-up: none.
@@ -19,6 +27,7 @@ Earlier history is in git.
 - Fixed: `starci npm ci` deleted the tracked files of a fixture that carries a `node_modules` (`packages/eslint-canon-fe/fixtures/typed`): the install cache took every `node_modules` below the folder for a part of the install, and its clean-up after a failed link removed them. It shares, fills and deletes only the folders the lockfile owns. App follow-up: none.
 - Fixed: `starci npm ci` could hand a package the copy of a sibling folder as another lane held it, built or not, because the lockfile names a copied folder and not its content. Such an install is never shared (`contexts/lane/worktree/install.yaml`). No gate read such a copy: it installs again when the copy has no record of its source. App follow-up: none.
 - Changed: the truths of the fast level, of the push of `main`, of the drift check of a chart and of the command of an image say what `@starci/hfs` 6.18.84 judges, with its pin. App follow-up: in the changelog of that package.
+
 ## 1.0.34 - 2026-12-25
 
 - Changed: a plan that asks the owner something, or touches money, a right, personal data, safety or a promise, is read once by another agent before anyone acts on it (`contexts/every-task/plan-check.yaml`, step 7 of `AGENTS.md`), and a message to the owner passes a list of its own (`contexts/every-task/owner-message.yaml`).
@@ -484,6 +493,7 @@ Earlier history is in git.
 ## 1.1.0-alpha.247 - 2026-12-13
 
 - Changed (h-buildkit-memory, owner 2026-12-13): the remote BuildKit's memory limit is 24G, was 8G (`ops/vps/services/buildkit/service.yaml` limits.memory, which renders both `mem_limit` and `memswap_limit`; the `ops/host-roles.yaml` placement limits follow). NIVO's `web` Next.js build (about 6 GB anonymous) was OOM-killed twice by the buildkitd cgroup (exit 137, `memory.events` oom_kill 2) while the 128 GB host had 59 GB free. Parallelism stays 4. A spec pins the rendered limits and that sv-hk-1 fits beside the app reserve (`judgeBuildkitCapacity`, `services.capacity` keepMemory 4G).
+
 ## 1.1.0-alpha.246 - 2026-12-13
 
 - Changed: the CLI requires @starci/hfs@6.17.70, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).

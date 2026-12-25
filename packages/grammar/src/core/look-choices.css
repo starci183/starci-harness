@@ -167,7 +167,7 @@
     }
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-content {
         justify-content: center !important;
-        min-block-size: 2rem !important;
+        min-block-size: calc(var(--starci-core-control-min-size) - 2 * var(--grammar-identity-gap)) !important;
         padding-inline: var(--grammar-inset-open) !important;
         cursor: pointer !important;
     }
@@ -175,6 +175,16 @@
         color: var(--muted) !important;
         font-weight: var(--grammar-weight-medium) !important;
         white-space: nowrap !important;
+    }
+    /* On a phone an option is pressed over the whole height of its track. */
+    @media (pointer: coarse), (max-width: 40rem) {
+        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-content { position: relative; }
+        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-content::before {
+            position: absolute;
+            inset-block: calc(-1 * var(--grammar-identity-gap));
+            inset-inline: 0;
+            content: "";
+        }
     }
     /* On a phone the bar takes the field's width and its words the room of the padding, so each stays on one line. */
     @media (max-width: 47.999rem) {
@@ -213,7 +223,7 @@
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="segments"] .starci-core-field-skeleton-choice > [data-part="line"] {
         inline-size: 6rem !important;
-        block-size: 2rem !important;
+        block-size: calc(var(--starci-core-control-min-size) - 2 * var(--grammar-identity-gap)) !important;
         border-radius: var(--grammar-radius-pill) !important;
     }
 

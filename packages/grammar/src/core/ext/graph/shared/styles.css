@@ -159,7 +159,7 @@
         z-index: 1000;
     }
 
-    /* The zoom of every mode: the core's 40px IconButtons in a column at the canvas's bottom left. */
+    /* The zoom of every mode: the core's IconButtons in a column at the canvas's bottom left. */
     .starci-graph-zoom {
         display: flex;
         flex-direction: column;

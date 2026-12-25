@@ -3,7 +3,7 @@ import * as G from '../common/index.js';
 
 /**
  * A Button with an icon takes HeroUI v3's padding (0.37.5): padding-inline px-4 on both sides, an 8px gap, the vendor's -2px inline margin.
- * Its icon follows the Button's height (the icon size table): 16 beside a label, 20 alone in a 40 button, at every width. The deprecated `sm`
+ * Its icon follows the Button's height (the icon size table): 16 beside a label, 20 alone in an icon button, at every width. The deprecated `sm`
  * draws as `md` and is shown here only to prove it.
  */
 const meta: Meta = { title: 'Controls/Button icon sizes' };

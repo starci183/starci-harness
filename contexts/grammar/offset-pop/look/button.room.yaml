@@ -1,2 +1,3 @@
 ask: How much room do the words of a `Button` have?
-answer: It is at least 44 tall; the words wrap and are never cut.
+answer: "It is at least 44 tall at every width, on a desk too; the words wrap and are never cut."
+see: [grammar/offset-pop/why/departures]

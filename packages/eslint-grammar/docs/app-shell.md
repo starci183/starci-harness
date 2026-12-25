@@ -2,7 +2,7 @@
 
 Owner: contexts/ui/structure/shell/bar-controls.yaml
 
-`navbar-control-size` requires the shared 40px height of each bar control through its published API: `Button` and
+`navbar-control-size` requires the shared control height of each bar control through its published API: `Button` and
 `IconButton` at `md` (their default), `Switch` as `kind="toggle"` (a stated `kind` wins and the Grammar ignores `size` beside it;
 with no `kind`, the toggle unless `size` says `md` or `lg`), every other control at `size="control"`. A `Switch kind="compact"`
 (32x18) is refused in the bar with its own message, whatever `size` it carries. Unknown trailing prop spreads

@@ -25,7 +25,7 @@ export interface Box extends Size {
     readonly y: number
 }
 
-/** The room round the drawing at the first view: the controls row along the bottom (40 + 2 x 8) stays clear of the drawing. */
+/** The room round the drawing at the first view: the controls row along the bottom (a control, 44 at most, and 8 on both sides) stays clear of the drawing. */
 export const INSETS = { top: 16, right: 16, bottom: 64, left: 16 } as const
 
 /** The frame width under which the canvas keeps to the phone's tallest and its phone first view. */

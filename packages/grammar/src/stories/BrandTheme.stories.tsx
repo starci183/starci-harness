@@ -83,7 +83,7 @@ export const NoPick: Story = {
   ),
 };
 
-/** The colour input: a 40 field, swatch plus hex; the swatch opens HeroUI's area, hue slider and the presets. */
+/** The colour input: a field at the one height, swatch plus hex; the swatch opens HeroUI's area, hue slider and the presets. */
 export const ColorPickerField: Story = {
   render: () => {
     const [value, setValue] = useState('#E11D74');

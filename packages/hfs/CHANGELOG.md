@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.85 - 2026-12-25
+
+- Changed: the layout lens of the UI audit and `FE_CONTROL_HEIGHT` ask for controls 40 tall on a desk and 44 on a phone, where they said 40 everywhere. App follow-up: none.
+- Pins Grammar 0.64.128, eslint-grammar 0.64.19 and eslint-canon-fe 9.22.29.
 ## 6.18.84 - 2026-12-25
 
 - Changed: `HFS_DIST_DRIFT` and `HFS_DIST_CHECK_FAILED` judge a chart with the values of every k3s unit that installs it (`deploy.k3s.values`), and name the unit; before, a name only a unit sets was never seen. A values file is one that lies directly in the chart's `ci/`; a file in a folder below it is not read as values.

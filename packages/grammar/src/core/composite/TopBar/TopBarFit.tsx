@@ -32,8 +32,9 @@ type FitItem =
     | { readonly kind: "navigation"; readonly item: TopBarNavigationItem }
     | { readonly kind: "action"; readonly item: TopBarActionItem }
 
-/** The menu trigger is an icon button at the one control height (2.5rem, 40px): its width is reserved before an item is taken out of the row. */
-const TRIGGER_PX = 40
+/** The width of the menu trigger, an icon button as wide as the one control height where the row stands (contexts/grammar/token/size.yaml): it is reserved before an item is taken out of the row. */
+const triggerWidth = (row: HTMLElement): number =>
+    (Number.parseFloat(getComputedStyle(row).getPropertyValue("--starci-core-control-min-size")) || 0) * Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
 
 /** The order items leave the row: navigation first (last entry first), then the quiet actions, the primary action last. */
 const collapseOrder = (items: readonly FitItem[]): readonly string[] => {
@@ -45,10 +46,10 @@ const collapseOrder = (items: readonly FitItem[]): readonly string[] => {
 }
 
 /**
- * Which items stay in a row `available` wide: all of them while they fit; otherwise the menu trigger takes its place and items leave, in collapse order, until the rest and the
+ * Which items stay in a row `available` wide: all of them while they fit; otherwise the menu trigger, `trigger` wide, takes its place and items leave, in collapse order, until the rest and the
  * trigger fit. Pure, so the order and the arithmetic hold at any width.
  */
-export const fitItems = (items: readonly FitItem[], widths: ReadonlyMap<string, number>, available: number, gap: number): ReadonlySet<string> => {
+export const fitItems = (items: readonly FitItem[], widths: ReadonlyMap<string, number>, available: number, gap: number, trigger: number): ReadonlySet<string> => {
     const span = (ids: readonly string[]): number => ids.reduce((sum, id) => sum + (widths.get(id) ?? 0), 0) + gap * Math.max(0, ids.length - 1)
     const all = items.map((entry) => entry.item.id)
     if (span(all) <= available) return new Set()
@@ -56,7 +57,7 @@ export const fitItems = (items: readonly FitItem[], widths: ReadonlyMap<string, 
     for (const id of collapseOrder(items)) {
         hidden.add(id)
         const shown = all.filter((candidate) => !hidden.has(candidate))
-        if (span(shown) + (shown.length === 0 ? 0 : gap) + TRIGGER_PX <= available) break
+        if (span(shown) + (shown.length === 0 ? 0 : gap) + trigger <= available) break
     }
     return hidden
 }
@@ -94,7 +95,7 @@ export const TopBarFitRow = ({ navigationItems = [], actionItems = [], overflowL
                 widths.current.set(element.dataset["grammarTopBarFitItem"] ?? "", element.getBoundingClientRect().width)
             }
             const gap = Number.parseFloat(getComputedStyle(row).columnGap) || 0
-            const next = fitItems(items, widths.current, row.clientWidth, gap)
+            const next = fitItems(items, widths.current, row.clientWidth, gap, triggerWidth(row))
             setFit((current) => {
                 const same = current.signature === signature && current.hidden.size === next.size && [...next].every((id) => current.hidden.has(id))
                 return same ? current : { signature, epoch: current.epoch, hidden: next }

@@ -19,7 +19,7 @@ export type PlainPressableProps = {
     readonly isDisabled?: boolean
     /** The shape of the keyboard focus ring: `circle` for a round mark, `rounded` (default) for a lockup. */
     readonly shape?: PlainPressableShape
-    /** `control`: the press target is the one control size, at least 40 on both axes, its content centred (contexts/grammar/token/size.yaml). */
+    /** `control`: the press target is the one control size at least, on both axes, its content centred (contexts/grammar/token/size.yaml). */
     readonly size?: "control"
 }
 

@@ -110,7 +110,7 @@ const Bar = () => (
   />
 );
 
-/** An adaptive bar is 64 from 48rem and 52 below it; its controls stay 40. */
+/** An adaptive bar is 64 from 48rem and 52 below it; both hold the one control size. */
 export const AdaptiveBar: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => <Bar />,

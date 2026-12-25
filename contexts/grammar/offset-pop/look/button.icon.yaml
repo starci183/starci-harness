@@ -1,4 +1,4 @@
 ask: What does an `IconButton` look like?
 rows:
   - { when: "`isActive`", then: it lies down in its wall and turns yellow }
-  - { when: any, then: "a round key, at least 44 across; `BackToTop` is one too" }
+  - { when: any, then: "a round key, at least 44 across at every width; `BackToTop` is one too" }

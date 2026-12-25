@@ -75,11 +75,9 @@ test('crops: a shot that is not an 8-bit PNG gives a note and no crop, and the b
   assert.match(brief, /x\/1440-first\.png/);
   assert.match(brief, /x\/390-header\.png/);
   for (const item of LAYOUT_CHECKLIST) assert.ok(brief.includes(item), item);
-  assert.match(brief, /control height.*40px/);
+  assert.match(brief, /control height.*40px tall at 1440 and 44px at 390/);
   assert.match(brief, /no wrapped label/);
   assert.match(brief, /overflow goes to the menu/);
-  // buttons stay md 40 / sm 32 with no invisible hit area, so the lens never asks for a 44px tap target
-  assert.doesNotMatch(brief, /44px|tap target/u);
 });
 
 test('crops: a screen folder holding the crops is not stray, any other extra still is', (t) => {

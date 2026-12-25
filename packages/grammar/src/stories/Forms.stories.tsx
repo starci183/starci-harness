@@ -417,7 +417,7 @@ export const Switch: Story = {
         <G.Switch description="Short description." label="Appearance" size="lg" defaultSelected thumbIcon={SettingsGlyph} selectedThumbIcon={StarGlyph} />
         <G.Switch description="Short description." label="Appearance" size="lg" isLoading />
       </State>
-      <State label="Control height (2.5rem, 40px), label hidden but accessible">
+      <State label="The one control height, label hidden but accessible">
         <G.Switch label="Dark mode" isLabelHidden size="control" thumbIcon={SettingsGlyph} selectedThumbIcon={StarGlyph} />
         <G.Avatar name="Alex Morgan" size="md" onPress={() => undefined} />
         <G.IconButton source={SettingsGlyph} label="Settings" />
@@ -858,8 +858,8 @@ const MentionComposer = () => {
 };
 
 /**
- * Mention suggestions and the Enter-to-send shortcut of a chat composer (0.52.0): one line at 40px growing to 6, the attach action inside the
- * box at its start, and Send as its own 40px Button 12px after the box (the round icon button below 48rem).
+ * Mention suggestions and the Enter-to-send shortcut of a chat composer (0.52.0): one line at the control size growing to 6, the attach action inside the
+ * box at its start, and Send as its own Button 12px after the box (the round icon button below 48rem).
  */
 export const TextareaMentions: Story = {
   render: () => <MentionComposer />,
