@@ -2,9 +2,9 @@
 
 Earlier history is in git.
 
-## 1.0.35 - 2026-12-25
+## 1.0.36 - 2026-12-25
 
-- Changed: the truths of the Grammar say that a control is 40 tall on a desk and 44 on a phone (`contexts/grammar/token/size`), with the pins of the packages that draw and check it: `@starci/grammar` 0.64.128, `@starci/eslint-grammar` 0.64.19, `@starci/eslint-canon-fe` 9.22.29, `@starci/gallery` 0.1.74, `@starci/hfs` 6.18.84. App follow-up: none here; the entry of `@starci/grammar` names the edits.
+- Changed: the truths of the Grammar say that a control is 40 tall on a desk and 44 on a phone (`contexts/grammar/token/size`), with the pins of the packages that draw and check it: `@starci/grammar` 0.64.128, `@starci/eslint-grammar` 0.64.19, `@starci/eslint-canon-fe` 9.22.29, `@starci/gallery` 0.1.74, `@starci/hfs` 6.18.85. App follow-up: none here; the entry of `@starci/grammar` names the edits.
 - Fixed: `contexts/grammar/token/control-height` named three tokens that no sheet sets; it names the two that hold the height. `token/spacing` named three more, the item of a menu was said to be 36 at every width and a row of a `ListBox` as tall as one (`vendor/dropdown`, `vendor/list-box`), and `ui/judge/accessibility/targets` says now what a day of an open month is on a phone 320 wide.
 
 ## 1.0.34 - 2026-12-25
