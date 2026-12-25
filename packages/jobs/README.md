@@ -77,13 +77,17 @@ export class ReceiptProcessor extends FencedProcessor {
 - **A job runs longer than its lease.** The lease is renewed while it runs. If it is lost all the same, every guarded write of that worker answers `JOBS_FENCED_OUT` and changes nothing.
 - **A worker dies between an outside act and its result.** The intent is in the ledger. The effect's `settle` says what comes next: `repeatable` acts again under the same key, `confirm` reads whether it happened (`Effects.once` takes the read), `person` sets the job aside until a person decides. For an act that has neither a key nor a read, no package can tell; `person` says so instead of guessing.
 - **A job cannot go on.** It is set aside with the class and the text of its failure, and `FlowAlerts` is told. If the worker dies before that, or the alert fails, the next delivery tells it. A new build takes up what another build set aside, and a sweep every 15 minutes takes up failures that pass, a bounded number of times.
-- **The database was restored from a backup.** `JobClosureService.closeSent` ends the rows that were handed over before it and says whose they were.
+- **The database was restored from a backup.** `JobClosureService.closeSent` ends the rows that were handed over before it and says whose they were; `closeSentInto(process.stdout)` is the same with one line a job, for a command.
 
 ## The database
 
 SQL does not travel with a package. Each file in `migrations/` becomes one migration of the app, with `@@schema@@` and `@@appRole@@` filled in and nothing else changed; it needs the function `set_updated_at()` in the same schema. Two functions of the copy are the app's to write, `job_workspace_inert` and `job_belongs`; they start with a body that changes nothing.
 
 At its start the package reads the version of the schema. It does not start on a database that lacks what it needs (`JOBS_CONFIG_SCHEMA_OUTDATED`, with the files to add) or that has moved on without it (`JOBS_CONFIG_SCHEMA_TOO_NEW`). Migrate first, then start the new version.
+
+## Its errors
+
+`JobsError` and `QueueError` carry a code of `JOBS_ERROR_CODES` or `QUEUE_ERROR_CODES`; `JOBS_ERROR_KINDS` and `QUEUE_ERROR_KINDS` map them for the transport of the app, and `JOBS_MESSAGES` has a text for every code in Vietnamese and English for its message catalog.
 
 ## Proofs
 
