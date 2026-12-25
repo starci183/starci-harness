@@ -18,6 +18,8 @@ export const JOBS_LOG_EVENTS = {
     ResumeFailed: "jobs.resume.failed",
     /** The claim of a running job could not be renewed. */
     HeartbeatFailed: "jobs.heartbeat.failed",
+    /** What the app measures with failed; the job went on. */
+    MetricsFailed: "jobs.metrics.failed",
     /** Finished jobs past their time were deleted. */
     Pruned: "jobs.pruned",
     /** The database lacks what the package needs, and the process does not start. */

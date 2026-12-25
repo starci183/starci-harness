@@ -43,12 +43,70 @@ export interface QueueBacklogEntry {
 /** Reads the backlog when it is asked for, never on the path of a request. */
 export type BacklogRead = () => Promise<readonly QueueBacklogEntry[]>
 
-/** What an app measures of its jobs. */
+/** A start of a job as it begins. */
+export interface JobStart {
+    /** The queue. */
+    readonly queue: string
+    /** The name of the job inside the queue. */
+    readonly job: string
+    /** The id of the request that wrote it. */
+    readonly correlationId: string
+}
+
+/** A start of a job that ended. */
+export interface JobRun extends JobStart {
+    /** Done; failed and tried again; failed and set aside; or taken over by another worker, which alone can say how the job ends. */
+    readonly outcome: "done" | "retried" | "parked" | "lost"
+    /** How long it ran; 0 for a job that was set aside without a start. */
+    readonly seconds: number
+    /** Why it failed. */
+    readonly failureClass?: "transient" | "input" | "code" | "config"
+    /** What it failed with. */
+    readonly cause?: unknown
+}
+
+/** How the jobs of one queue stand in the database. */
+export interface JobsQueueState {
+    /** The queue. */
+    readonly queue: string
+    /** Failed jobs set aside. */
+    readonly parked: number
+    /** Due jobs not yet handed to the broker. */
+    readonly outboxPending: number
+    /** How long the oldest of those is due. */
+    readonly outboxOldestSeconds?: number
+    /** How long the oldest due job waits for its first start, wherever it is. */
+    readonly oldestWaitingSeconds?: number
+}
+
+/** How one schedule stands. */
+export interface JobsScheduleState {
+    /** The id of the scheduler. */
+    readonly schedule: string
+    /** When a tick of it last ended well, among the newest jobs; absent when none of them is one. */
+    readonly lastSuccessAt?: Date
+    /** How often it is due; absent for a cron line. */
+    readonly everySeconds?: number
+}
+
+/** How the jobs of the queues a process works stand in the database. It is the same for every process that works them. */
+export interface JobsState {
+    readonly queues: readonly JobsQueueState[]
+    readonly schedules: readonly JobsScheduleState[]
+}
+
+/** What an app measures of its jobs. A failure of it never reaches a job. */
 export interface JobsMetrics {
     /** A job was started for the first time this many seconds after it was due. */
     pickedUp(queue: string, seconds: number): void
     /** Hands over the read of the backlog of the queues this process works, once, when the workers start. */
     backlog(read: BacklogRead): void
+    /** A start ended. */
+    settled?(run: JobRun): void
+    /** Runs the work of a start, as inside a span of a trace; it answers and throws what the work does. */
+    running?<T>(start: JobStart, work: () => Promise<T>): Promise<T>
+    /** Hands over the read of how the jobs stand in the database, once, when the workers start. */
+    state?(read: () => Promise<JobsState>): void
 }
 
 /** What the app gives the package to work with. */

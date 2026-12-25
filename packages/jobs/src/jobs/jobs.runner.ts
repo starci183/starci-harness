@@ -4,7 +4,7 @@ import { classifyFailure } from "@starci/nest-kit"
 import type { FailureClass } from "@starci/nest-kit"
 import { jobKeyOf } from "../delivery-id.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
-import type { JobsHost } from "../host.ts"
+import type { JobRun, JobsHost, JobStart } from "../host.ts"
 import type { QueueDelivery, QueueHandling, QueueWorkerRegistry } from "../queue/index.ts"
 import type { FencedProcessor } from "./fenced.processor.ts"
 import type { ClaimAnswer, ClaimedJob, GuardedWrite, JobPark } from "./jobs.contracts.ts"
@@ -53,6 +53,8 @@ interface Refusal {
 const isFencedOut = (cause: unknown): boolean => cause instanceof JobsError && cause.code === JOBS_ERROR_CODES.FencedOut
 
 const keyOf = (queue: string, job: string): string => JSON.stringify([queue, job])
+
+const startOf = ({ kind, job, correlationId }: ClaimedJob): JobStart => ({ queue: kind, job, correlationId })
 
 const writeOf = (job: ClaimedJob): GuardedWrite => ({ jobId: job.jobId, expectedFencingToken: job.fencingToken })
 
@@ -106,13 +108,15 @@ export class JobRunnerService implements JobProcessorRegistry {
 
     async #start(processor: FencedProcessor, job: ClaimedJob, ladder: JobLadder): Promise<QueueHandling> {
         const stop = this.#keepClaim(job)
+        const started = this.#host.clock.now().getTime()
         try {
-            await processor.process(job)
+            await this.#runInside(startOf(job), () => processor.process(job))
             await this.#claims.complete(writeOf(job))
+            this.#tell({ ...startOf(job), outcome: "done", seconds: this.#secondsSince(started) })
             return undefined
         } catch (cause) {
             stop()
-            return await this.#settleFailure(job, ladder, cause)
+            return await this.#settleFailure(job, ladder, cause, started)
         } finally {
             stop()
         }
@@ -146,14 +150,58 @@ export class JobRunnerService implements JobProcessorRegistry {
     /** The wait of a job from being due to its first start; a later start and a resume are none. */
     #measure(job: ClaimedJob, delivery: QueueDelivery): void {
         if (job.attempt !== 1 || job.resumeCount !== 0 || delivery.dueAt === null) return
-        this.#host.metrics.pickedUp(delivery.queue, Math.max(0, this.#host.clock.now().getTime() - delivery.dueAt) / 1000)
+        const { dueAt, queue } = delivery
+        this.#guard(() => { this.#host.metrics.pickedUp(queue, this.#secondsSince(dueAt)) })
     }
 
-    async #settleFailure(job: ClaimedJob, ladder: JobLadder, cause: unknown): Promise<QueueHandling> {
-        if (isFencedOut(cause)) return this.#fencedOut(job)
+    #secondsSince(at: number): number {
+        return Math.max(0, this.#host.clock.now().getTime() - at) / 1000
+    }
+
+    /** Runs the work inside what the app measures with; when that fails before the work began, the work runs without it. */
+    async #runInside(start: JobStart, work: () => Promise<void>): Promise<void> {
+        const { metrics } = this.#host
+        if (metrics.running === undefined) {
+            await work()
+            return
+        }
+        const seen = { begun: false }
+        try {
+            await metrics.running(start, () => {
+                seen.begun = true
+                return work()
+            })
+            return
+        } catch (cause) {
+            if (seen.begun) throw cause
+            this.#host.logger.warn(JOBS_LOG_EVENTS.MetricsFailed, { error: failureTextOf(cause) })
+        }
+        await work()
+    }
+
+    #tell(run: JobRun): void {
+        this.#guard(() => { this.#host.metrics.settled?.(run) })
+    }
+
+    /** Calls what the app measures with: a fault of it is a line in the log and nothing to the job. */
+    #guard(measure: () => void): void {
+        try {
+            measure()
+        } catch (cause) {
+            this.#host.logger.warn(JOBS_LOG_EVENTS.MetricsFailed, { error: failureTextOf(cause) })
+        }
+    }
+
+    async #settleFailure(job: ClaimedJob, ladder: JobLadder, cause: unknown, started: number): Promise<QueueHandling> {
+        const seconds = this.#secondsSince(started)
+        if (isFencedOut(cause)) {
+            this.#tell({ ...startOf(job), outcome: "lost", seconds })
+            return this.#fencedOut(job)
+        }
         const failureClass = classifyFailure(cause, DomainError)
         const pauseSeconds = failureClass === "transient" ? pauseAfter(ladder, job.attempt) : null
-        if (pauseSeconds === null) return this.#park(job, failureClass, failureTextOf(cause), cause)
+        if (pauseSeconds === null) return this.#park(job, failureClass, failureTextOf(cause), cause, seconds)
+        this.#tell({ ...startOf(job), outcome: "retried", seconds, failureClass, cause })
         this.#host.logger.error(JOBS_LOG_EVENTS.DeliveryFailed, cause, { jobId: job.jobId, queue: job.kind, job: job.job, attempt: job.attempt })
         await this.#claims.fail({ ...writeOf(job), reason: failureTextOf(cause) }).catch((error: unknown) => {
             // the pause holds all the same, and the next claim finds the row as this start left it: a claim that runs out
@@ -177,12 +225,13 @@ export class JobRunnerService implements JobProcessorRegistry {
         return { afterMs: FENCED_WAIT_MS, reason: "held" }
     }
 
-    async #park(job: ClaimedJob, failureClass: FailureClass, reason: string, cause: unknown = new Error(reason)): Promise<QueueHandling> {
+    async #park(job: ClaimedJob, failureClass: FailureClass, reason: string, cause: unknown = new Error(reason), seconds = 0): Promise<QueueHandling> {
         const { jobId, kind, job: name } = job
         const park: JobPark = { failureClass, reason, build: this.#options.worker.build }
         this.#host.logger.error(JOBS_LOG_EVENTS.Parked, cause, { jobId, queue: kind, job: name, failureClass })
         try {
             const { alertDue } = await this.#claims.park({ ...writeOf(job), ...park })
+            this.#tell({ ...startOf(job), outcome: "parked", seconds, failureClass, cause })
             if (!alertDue) return undefined
         } catch (error) {
             return isFencedOut(error) ? this.#fencedOut(job) : this.#unrecorded(error, { queue: kind, job: name, id: jobId })

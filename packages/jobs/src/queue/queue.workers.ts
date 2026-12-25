@@ -8,6 +8,7 @@ import type { QueueDelivery, QueueHandler, QueueHandling, QueueSchedulerDefiniti
 import { QUEUE_LOG_EVENTS } from "./queue.log-events.ts"
 import type { QueueRuntimeOptions } from "./queue.options.ts"
 import type { QueueRedelivery, QueueWorkerRegistry, RedeliveredJob } from "./queue.port.ts"
+import { QueueStateReader } from "./queue.state.ts"
 import type { QueueTransport } from "./queue.transport.ts"
 
 /** What the workers read of the options. */
@@ -61,7 +62,11 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
         for (const handler of handlers) this.#transport.work(handler, concurrencyByQueue?.[handler.queue] ?? concurrency)
         await eachInOrder(this.#ownSchedulers(), async (scheduler) => { await this.#register(scheduler) })
         this.#started = true
-        this.#host.metrics.backlog(() => this.#transport.backlog(handlers.map(({ queue }) => queue)))
+        const queues = handlers.map(({ queue }) => queue)
+        const { metrics, clock } = this.#host
+        metrics.backlog(() => this.#transport.backlog(queues))
+        const reader = new QueueStateReader(this.#manager, this.#options.schema, clock)
+        metrics.state?.(() => reader.read(queues, this.#ownSchedulers()))
     }
 
     /** The running jobs settle in this phase, for the next one takes the database away. */

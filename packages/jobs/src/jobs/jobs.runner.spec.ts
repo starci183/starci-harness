@@ -4,6 +4,7 @@ import { definitionOf } from "../../proof/jobs-declarations.ts"
 import { claimRow, JOB_ID, SpecProcessor } from "../../proof/jobs-doubles.ts"
 import { RecordingDatabase, RecordingHost } from "../../proof/queue-doubles.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
+import type { JobRun, JobsHost, JobsMetrics, JobStart } from "../host.ts"
 import type { QueueDelivery, QueueHandler } from "../queue/index.ts"
 import { JobClaimService } from "./jobs.claims.ts"
 import type { ParkedFlowAlert } from "./jobs.contracts.ts"
@@ -192,4 +193,45 @@ test("only the first start of a job that was never resumed is measured, from the
     assert.deepEqual(await measured(claimRow({ starts: 2 }), now), [])
     assert.deepEqual(await measured(claimRow({ resume_count: 1 }), now), [])
     assert.deepEqual(await measured(claimRow(), null), [])
+})
+
+const measuring = (metrics: Partial<JobsMetrics>, answers: Readonly<Record<string, () => unknown[]>> = {}, work: () => Promise<void> = () => Promise.resolve()) => {
+    const host = new RecordingHost()
+    const runs: JobRun[] = []
+    const full: JobsHost = { logger: host.logger, clock: host.clock, timer: host.timer, correlation: host.correlation, metrics: { ...host.metrics, settled: (run) => { runs.push(run) }, ...metrics } }
+    const database = new RecordingDatabase({ job_claim: () => [claimRow()], job_complete: () => [{}], job_fail: () => [{}], job_park: () => [{ alert_due: false }], ...answers })
+    const claims = new JobClaimService({ manager: database.manager, schema: "app_jobs" }, full, { id: "worker-1", leaseMs: 60_000 })
+    const queues = { add: (): void => undefined, addScheduler: (): void => undefined }
+    const runner = new JobRunnerService({ worker: { leaseMs: 60_000, build: "b1" } }, claims, queues, { raise: () => Promise.resolve() }, full)
+    runner.add(new SpecProcessor(async () => { host.pass(1500); await work() }))
+    return { host, runs, run: () => runner.run(DELIVERY) }
+}
+
+test("each start that ends is told once: done, tried again, set aside, or lost to another worker", async () => {
+    const outcomes = async (answers: Readonly<Record<string, () => unknown[]>>, work: () => Promise<void>): Promise<readonly JobRun[]> => {
+        const { run, runs } = measuring({}, answers, work)
+        await run()
+        return runs
+    }
+    const start = { queue: "mail", job: "mail", correlationId: "req-1" }
+    const broken = new TypeError("no such field")
+    assert.deepEqual(await outcomes({}, () => Promise.resolve()), [{ ...start, outcome: "done", seconds: 1.5 }])
+    assert.deepEqual(await outcomes({}, () => Promise.reject(PASSING)), [{ ...start, outcome: "retried", seconds: 1.5, failureClass: "transient", cause: PASSING }])
+    assert.deepEqual(await outcomes({}, () => Promise.reject(broken)), [{ ...start, outcome: "parked", seconds: 1.5, failureClass: "code", cause: broken }])
+    assert.deepEqual(await outcomes({ job_complete: () => [] }, () => Promise.resolve()), [{ ...start, outcome: "lost", seconds: 1.5 }])
+})
+
+test("the work runs inside what the app measures with, and a fault of that never reaches the job", async () => {
+    const around: JobStart[] = []
+    const inside = measuring({ running: (start, work) => { around.push(start); return work() } })
+    assert.equal(await inside.run(), undefined)
+    assert.deepEqual(around, [{ queue: "mail", job: "mail", correlationId: "req-1" }])
+    const broken = measuring({ settled: () => { throw new Error("no registry") } })
+    assert.equal(await broken.run(), undefined)
+    assert.deepEqual(broken.host.lines.map(({ event }) => event), [JOBS_LOG_EVENTS.MetricsFailed])
+    let ran = 0
+    const deaf = measuring({ running: () => Promise.reject(new Error("no tracer")) }, {}, () => { ran += 1; return Promise.resolve() })
+    assert.equal(await deaf.run(), undefined)
+    assert.equal(ran, 1)
+    assert.deepEqual(deaf.runs.map(({ outcome }) => outcome), ["done"])
 })

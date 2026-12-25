@@ -1,5 +1,6 @@
 export { JobsModule, JobsPruneModule } from "./jobs.module.ts"
 export type { JobsClientOptions, JobsModuleOptions, JobsPruneOptions, JobsWorkerOptions } from "./jobs.module.ts"
+export type { JobRun, JobsQueueState, JobsScheduleState, JobsState, JobStart } from "./host.ts"
 export type { BacklogRead, JobsClock, JobsCorrelation, JobsHost, JobsHostTokens, JobsLogFields, JobsLogger, JobsMetrics, JobsTimer, QueueBacklogEntry } from "./host.ts"
 export { JOBS_ERROR_CODES, JOBS_ERROR_KINDS, JobsError } from "./errors.ts"
 export type { JobsErrorCode } from "./errors.ts"
