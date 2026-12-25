@@ -20,8 +20,8 @@ steps:
   - do: "to try a package in an app: `starci npm publish-local --execute` here, then the flow `package` in a worktree of that app"
   - do: "a package changed: the last commit raises it, `package.json` with its lockfile, a `## <version>` section in its CHANGELOG that ends with `App follow-up:` and the edit or `none`,
       and its rows in `contexts/package/stack/pins.yaml` and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`. Then `starci check pins`"
-  - do: "a truth, a flow, a hook or a skill changed: the CLI ships it, so the last commit raises `cli/package.json` with its lockfile and the root CHANGELOG. For a rule or a slot, or
-      `contexts/code/fe/folder/framework-pinned.yaml`, raise `@starci/hfs` too, as a changed package. The gate refuses a number another lane took and names the next free one"
+  - do: "a truth, a flow, a hook or a skill changed: the CLI ships it, so the last commit raises `cli/package.json` with its lockfile and the root CHANGELOG. For a truth
+      `starci.builtFrom` of `packages/hfs/package.json` names, raise `@starci/hfs` too, as a changed package. The gate refuses a number another lane took and names the next free one"
   - do: "a package npm does not know by name: once, before its first train, `npm stage publish --access public` in an empty folder whose `package.json` has that name and version 0.0.1.
       Leave it unapproved: npm keeps the name with a `0.0.0-stage` of its own, and CI publishes the version in the repository"
   - do: "something was renamed or removed: search the tree for the old name again; the empty result, or why a hit stays, goes into the report"

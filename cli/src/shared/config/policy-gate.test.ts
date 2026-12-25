@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
+import { parse, stringify } from "yaml"
 import { Refusal } from "../errors.js"
 import { captureGitSync } from "../git.js"
 import { loadPolicy, locateLaneData } from "./policy.js"
@@ -70,3 +71,21 @@ void test("a linked worktree of the runtime repository is the runtime and keeps 
     assert.deepEqual(other.loosening.exceptions, [])
     assert.deepEqual(other.security.exceptions, [])
 })
+
+for (const key of ["refusedPaths", "refusedKeys"]) {
+    for (const [fault, renamed] of [["missing", undefined], ["misspelt", `${key}s`]] as const) {
+        void test(`security.yaml with ${key} ${fault} is refused: a scan without that list would pass what it was to refuse`, () => {
+            const folder = copyOfPolicy()
+            try {
+                const file = join(folder, "security.yaml")
+                const truth = parse(readFileSync(file, "utf8")) as { data: Record<string, unknown> }
+                const { [key]: list, ...rest } = truth.data
+                assert.ok(Array.isArray(list) && list.length > 0, `the shipped security.yaml holds ${key}`)
+                writeFileSync(file, stringify({ ...truth, data: renamed === undefined ? rest : { ...rest, [renamed]: list } }))
+                assert.throws(() => loadPolicy(undefined, folder), (error: unknown) => error instanceof Refusal && error.code === "POLICY_INVALID" && error.message.includes(key))
+            } finally {
+                rmSync(folder, { recursive: true, force: true })
+            }
+        })
+    }
+}
