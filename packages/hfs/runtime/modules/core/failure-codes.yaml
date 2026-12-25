@@ -1142,6 +1142,17 @@ BE_QUEUE_PRODUCER_SHAPE:
   nextStep_vi: "Thêm tham số `tx: EntityManager` vào producer và gọi `outbox.write(tx, ...)`."
   kind: check-finding
 
+BE_WORKER_STALL_LIMIT:
+  title: "A queue worker lets BullMQ end a job"
+  title_vi: "Worker của queue để BullMQ tự kết thúc job"
+  meaning_vi: "Một worker BullMQ của `platform/queue` không ghi `maxStalledCount: MAX_STALLED`, hoặc `MAX_STALLED` là một con số có hạn. Khi worker dừng giữa chừng quá số lần đó, BullMQ kết thúc job chỉ trong Redis: dòng job trong database vẫn `running` và không ai được báo."
+  causes_vi:
+    - "Thiếu `maxStalledCount` trong options của worker, hoặc ghi `ATTEMPTS` hay một con số"
+    - "Một spread đứng sau `maxStalledCount` có thể ghi đè nó"
+    - "`MAX_STALLED` trong `queue.policy.ts` không phải `Number.MAX_SAFE_INTEGER`"
+  nextStep_vi: "Ghi `maxStalledCount: MAX_STALLED` (import từ `./queue.policy`) sau mọi spread, và đặt `export const MAX_STALLED = Number.MAX_SAFE_INTEGER`; số lần chạy của job do `ATTEMPTS` hoặc thang chạy lại quyết định, đếm trên dòng job."
+  kind: check-finding
+
 BE_RAW_INJECT:
   title: "Infrastructure dependency injected without its Inject*() decorator"
   title_vi: "Phụ thuộc hạ tầng không được tiêm qua Inject*()"

@@ -1,7 +1,8 @@
 ask: Where do the limits of a queue stand?
 rows:
   - { when: how often a job is tried, then: "its ladder: `code/be/resilience/ladder`" }
-  - when: the ceiling of the broker above every ladder, and the limits of a workspace
-    then: "`queue.policy.ts` of `platform/queue`"
+  - when: the numbers handed to the broker, and the limits of a workspace
+    then: "`queue.policy.ts` of `platform/queue`; none of them ends a job: `code/be/jobs/start-count`"
   - { when: how long finished jobs stay, then: "`retention.policy.ts`: `code/be/queues/retention`" }
-held: [ review ]
+held: [ "worker-stall-limit: R466, that the broker gets no limit on stopped workers", review ]
+see: [ code/be/jobs/start-count ]

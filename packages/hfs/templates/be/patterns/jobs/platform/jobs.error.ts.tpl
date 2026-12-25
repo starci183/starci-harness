@@ -8,7 +8,7 @@ export enum JobsErrorCode {
     RunKeyInvalid = "JOBS_RUN_KEY_INVALID",
     /** The jobs capability was registered with no connection to hold the job table. */
     ConnectionMissing = "JOBS_CONNECTION_MISSING",
-    /** The worker of the job stopped in the middle of it on every attempt, so the job is not run again. */
+    /** The worker of the job stopped in the middle of it on every start, so the job is not run again. */
     WorkerLost = "JOBS_WORKER_LOST",
 }
 

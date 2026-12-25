@@ -1,0 +1,8 @@
+ask: What does BE_WORKER_STALL_LIMIT require?
+answer: "Every BullMQ worker `platform/queue` starts, by `new Worker(...)` or by the `worker(...)` of its factory, ends its options with `maxStalledCount: MAX_STALLED` from `queue.policy.ts`, and `MAX_STALLED` is `Number.MAX_SAFE_INTEGER`. An option left out, another number, another constant and a spread after it are findings; a factory function `worker` that only hands its options on is not."
+data:
+  code: "BE_WORKER_STALL_LIMIT"
+  failureCodes: ["BE_WORKER_STALL_LIMIT"]
+  enforcers:
+    - {kind: eslint-be, id: worker-stall-limit}
+  covers: code/be-worker-stall-limit

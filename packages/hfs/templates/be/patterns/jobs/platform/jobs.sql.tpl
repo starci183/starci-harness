@@ -8,6 +8,7 @@ create table @@schema@@.jobs (
     status varchar(32) not null,
     current_step varchar(200),
     fencing_token bigint not null,
+    starts integer not null default 0,
     claimed_by varchar(200),
     lease_expires_at timestamptz,
     payload jsonb not null,
@@ -52,26 +53,40 @@ grant select, insert, update on table @@schema@@.jobs to @@appRole@@;
 -- The claim and the guarded writes, called through callDbFunction of platform/database (R334). A claim inserts a new key with
 -- token 1 or claims a failed or expired one again, bumping the token; a done job or a live claim returns no row. Every other
 -- write matches only the token the caller holds, so a worker that lost its claim changes nothing and gets no row back.
+-- A delivery of the outbox runs only while its row is open (contexts/code/be/queues/job-end.yaml): a broker that outlived a restore may still hold a job whose row was ended or is gone. The tick
+-- of a scheduler has no row, and its key is no uuid. A parked job is over until somebody resumes it: a resume sets `starts` to 0 and every claim raises it, so a parked row with no start is a resumed one.
+create function @@schema@@.job_row_over(p_job_key varchar)
+returns boolean
+language sql
+stable
+as $$
+    select p_job_key ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+       and not exists (
+           select 1 from @@schema@@.queue as q
+            where q.id = case when p_job_key ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then p_job_key::uuid end and q.ended_at is null)
+$$;
+
+-- `starts` counts the claims since the job was made or last resumed, before its work runs: a worker that stops in the middle has counted.
 create function @@schema@@.job_claim(p_kind varchar, p_job_key varchar, p_worker varchar, p_lease_end timestamptz, p_payload jsonb, p_now timestamptz)
-returns table (id uuid, kind varchar, fencing_token bigint, current_step varchar, payload jsonb)
+returns table (id uuid, kind varchar, fencing_token bigint, starts integer, current_step varchar, payload jsonb)
 language sql
 as $$
-    insert into @@schema@@.jobs as j (kind, job_key, status, fencing_token, claimed_by, lease_expires_at, payload, created_at, updated_at)
-    values (p_kind, p_job_key, 'running', 1, p_worker, p_lease_end, p_payload, p_now, p_now)
+    insert into @@schema@@.jobs as j (kind, job_key, status, fencing_token, starts, claimed_by, lease_expires_at, payload, created_at, updated_at)
+    select p_kind, p_job_key, 'running', 1, 1, p_worker, p_lease_end, p_payload, p_now, p_now where not @@schema@@.job_row_over(p_job_key)
     on conflict (job_key) do update
-       set fencing_token = j.fencing_token + 1, claimed_by = p_worker, lease_expires_at = p_lease_end, status = 'running', error = null, updated_at = p_now
-     where j.status in ('failed', 'failed_awaiting_fix') or (j.status = 'running' and j.lease_expires_at < p_now)
-    returning j.id, j.kind, j.fencing_token, j.current_step, j.payload
+       set fencing_token = j.fencing_token + 1, starts = j.starts + 1, claimed_by = p_worker, lease_expires_at = p_lease_end, status = 'running', error = null, updated_at = p_now
+     where j.status = 'failed' or (j.status = 'failed_awaiting_fix' and j.starts = 0) or (j.status = 'running' and j.lease_expires_at < p_now)
+    returning j.id, j.kind, j.fencing_token, j.starts, j.current_step, j.payload
 $$;
 
 -- When a delivery that got no claim may come again. A row means the job is not over: another worker holds it and may have died
--- with it, or that worker failed between the refused claim and this question. No row means the job is done or parked.
+-- with it, or that worker failed between the refused claim and this question. No row means the job is over.
 create function @@schema@@.job_held_until(p_job_key varchar)
 returns table (lease_expires_at timestamptz)
 language sql
 stable
 as $$
-    select coalesce(j.lease_expires_at, j.updated_at) from @@schema@@.jobs as j where j.job_key = p_job_key and j.status in ('running', 'failed')
+    select coalesce(j.lease_expires_at, j.updated_at) from @@schema@@.jobs as j where j.job_key = p_job_key and j.status in ('running', 'failed') and not @@schema@@.job_row_over(p_job_key)
 $$;
 
 create function @@schema@@.job_advance(p_id uuid, p_token bigint, p_step varchar, p_now timestamptz)
@@ -101,6 +116,8 @@ as $$
     returning j.id
 $$;
 
+revoke all on function @@schema@@.job_row_over(varchar) from public;
+grant execute on function @@schema@@.job_row_over(varchar) to @@appRole@@;
 revoke all on function @@schema@@.job_claim(varchar, varchar, varchar, timestamptz, jsonb, timestamptz) from public;
 grant execute on function @@schema@@.job_claim(varchar, varchar, varchar, timestamptz, jsonb, timestamptz) to @@appRole@@;
 revoke all on function @@schema@@.job_held_until(varchar) from public;
@@ -115,7 +132,7 @@ grant execute on function @@schema@@.job_fail(uuid, bigint, text, timestamptz) t
 -- Park, resume and list (contexts/code/be/jobs/hand-back.yaml). A failure a retry cannot fix parks the job as failed_awaiting_fix under the build that
 -- ran it; job_park answers whether its one alert is still due. job_resume marks the parked jobs it selects (one by id, those of an
 -- earlier build, or every one for the sweep, which keeps the alert raised) and answers each with its next resume number, so the
--- caller hands it back under `<job_key>:r<n>`; the claim takes a failed_awaiting_fix row again like a failed one.
+-- caller hands it back under `<job_key>.r<n>`, and opens its outbox row again in the same statement: a hand-back that never reached the broker is handed over by the relay.
 create function @@schema@@.job_park(p_id uuid, p_token bigint, p_class varchar, p_reason text, p_build varchar, p_now timestamptz)
 returns table (alert_due boolean)
 language sql
@@ -135,11 +152,18 @@ create function @@schema@@.job_resume(p_id uuid, p_build varchar, p_sweep boolea
 returns table (id uuid, kind varchar, job_key varchar, payload jsonb, resume_count integer)
 language sql
 as $$
-    update @@schema@@.jobs as j
-       set resume_count = j.resume_count + 1, alerted_at = case when p_sweep then j.alerted_at end, updated_at = p_now
-     where j.status = 'failed_awaiting_fix'
-       and (p_sweep or j.id = p_id or (p_build is not null and j.parked_build is distinct from p_build))
-    returning j.id, j.kind, j.job_key, j.payload, j.resume_count
+    with resumed as (
+        update @@schema@@.jobs as j
+           set resume_count = j.resume_count + 1, starts = 0, alerted_at = case when p_sweep then j.alerted_at end, updated_at = p_now
+         where j.status = 'failed_awaiting_fix'
+           and (p_sweep or j.id = p_id or (p_build is not null and j.parked_build is distinct from p_build))
+        returning j.id, j.kind, j.job_key, j.payload, j.resume_count
+    ), reopened as (
+        update @@schema@@.queue as q set ended_at = null, resume_count = r.resume_count, sent_at = p_now
+          from resumed as r
+         where q.id = case when r.job_key ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then r.job_key::uuid end
+    )
+    select r.id, r.kind, r.job_key, r.payload, r.resume_count from resumed as r
 $$;
 
 create function @@schema@@.job_awaiting_fix()
@@ -161,7 +185,7 @@ revoke all on function @@schema@@.job_awaiting_fix() from public;
 grant execute on function @@schema@@.job_awaiting_fix() to @@appRole@@;
 
 create policy jobs_@@appRole@@_delete on @@schema@@.jobs for delete to @@appRole@@ using (status = 'done');
-create policy queue_@@appRole@@_delete on @@schema@@.queue for delete to @@appRole@@ using (sent_at is not null);
+create policy queue_@@appRole@@_delete on @@schema@@.queue for delete to @@appRole@@ using (ended_at is not null);
 grant delete on table @@schema@@.jobs, @@schema@@.queue to @@appRole@@;
 
 -- Kind is the BullMQ queue name. A failed delivery can still be retried or resumed.
@@ -177,15 +201,16 @@ as $$
                (p_policy -> 'days' ->> j.kind)::integer, (p_policy ->> 'defaultDays')::integer))
            and coalesce((p_policy -> 'days' ->> j.kind)::integer, (p_policy ->> 'defaultDays')::integer) >= 1
            and not exists (
-               select 1 from @@schema@@.queue as q where q.id::text = j.job_key
-                and (q.sent_at is null or q.queue <> j.kind)
+               select 1 from @@schema@@.queue as q
+                where q.id = case when j.job_key ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then j.job_key::uuid end
+                  and (q.ended_at is null or q.queue <> j.kind)
            )
          order by j.updated_at, j.id
          limit least(2000, greatest(0, p_batch))
          for update of j skip locked
     ), removed_queue as (
         delete from @@schema@@.queue as q using candidates as c
-         where q.id::text = c.job_key and q.queue = c.kind and q.sent_at is not null
+         where q.id = case when c.job_key ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then c.job_key::uuid end and q.queue = c.kind and q.ended_at is not null
          returning q.id
     ), removed_jobs as (
         delete from @@schema@@.jobs as j using candidates as c

@@ -2,6 +2,18 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## NEXT - 2026-12-25
+
+- Changed: the database alone counts the starts of a job and ends it (`contexts/code/be/jobs/start-count.yaml`). In the templates of `platform/queue` and `platform/jobs` the row counts `starts`, the worker names no stall limit of its own, and a delivery that cannot write its claim or its park waits and uses up no try. A job whose worker kept dying was given up by the broker and its row stayed `running` for good; a database that was away for five tries lost the job.
+- Changed: the outbox follows a job until it ended (`contexts/code/be/queues/job-end.yaml`). A row is open until its job is done or parked; the relay asks the broker for every open row again and hands over what it lost. Added with it: `queue_follow`, `queue_end`, `queue_close_sent`, `job_row_over`, and `cli queues close-sent`, the step after a restore of the database.
+- Fixed: a parked job could not be resumed. Its new delivery had the id `<jobKey>:r<n>`, and BullMQ refuses a custom id with a colon; the refusal was only logged. The id is `<jobKey>.r<n>`, the tick of a scheduler is written without colons, and a resume a person asked for throws when its hand-over fails.
+- Added: R155 asks for four more scenarios of `fenced-job`: `stopped-worker-parks-once`, `database-away-loses-no-job`, `broker-loses-its-data-runs-once`, `resumed-job-runs-again`.
+  App follow-up, for starci-next (nivoos v1.0.0 has it; miamia has no queue):
+  1. take `platform/queue` and `platform/jobs` of the templates, with their specs.
+  2. migrate every schema that holds a `queue` and a `jobs` table to the columns and functions of `queue-outbox.sql.tpl` and `jobs.sql.tpl`; a row whose job is done or parked is set as ended there, every other sent row stays open.
+  3. write one integration spec for each of the four scenarios, on the real broker and database.
+  4. run `cli queues close-sent` in the restore road, before anything starts.
+
 ## 6.18.90 - 2026-12-25
 
 - Pins Grammar 0.64.131, gallery 0.1.77, eslint-grammar 0.64.20 and stylelint-canon 2.10.5.

@@ -1,9 +1,10 @@
 import { Test } from "@nestjs/testing"
-import { mock } from "@starci/jest-preset"
+import { FakeClock, mock, mockEntityManager } from "@starci/jest-preset"
+import { CLOCK } from "@modules/platform/clock"
 import { CORRELATION_RUNNER, LOGGER } from "@modules/platform/logging"
 import type { CorrelationRunner, Logger } from "@modules/platform/logging"
 import type { QueueHandler } from "./queue.contracts"
-import { QUEUE_OPTIONS, QUEUE_TRANSPORT } from "./queue.decorators"
+import { QUEUE_OPTIONS, QUEUE_RELAY_MANAGERS, QUEUE_TRANSPORT } from "./queue.decorators"
 import { QueueLogEvent } from "./queue.log-events"
 import type { QueueOptions } from "./queue.options"
 import type { QueueTransport } from "./queue-transport.port"
@@ -22,9 +23,14 @@ const options: QueueOptions = {
     schedulers: [{ queue: "sweep", id: "sweep-every-minute", everyMs: 60000 }],
 }
 
+const AT = "2026-02-03T04:05:06.000Z"
+const END_ROW = 'SELECT * FROM "public"."queue_end"($1, $2, $3)'
+const ROW = "0197a5c0-7c1e-7000-8000-00000000000a"
+
 const handlerOf = (queue: string): QueueHandler => ({ queue, handle: () => Promise.resolve(undefined) })
 
 const build = async () => {
+    const manager = mockEntityManager({ query: [END_ROW, []] })
     const transport = mock<QueueTransport>()
     transport.upsertScheduler.mockResolvedValue(undefined)
     const logger = mock<Logger>()
@@ -37,9 +43,11 @@ const build = async () => {
             { provide: QUEUE_TRANSPORT, useValue: transport },
             { provide: LOGGER, useValue: logger },
             { provide: CORRELATION_RUNNER, useValue: correlation },
+            { provide: CLOCK, useValue: new FakeClock(AT) },
+            { provide: QUEUE_RELAY_MANAGERS, useValue: [manager] },
         ],
     }).compile()
-    return { workers: moduleRef.get(QueueWorkerService), transport, logger, correlation }
+    return { workers: moduleRef.get(QueueWorkerService), transport, logger, correlation, manager }
 }
 
 describe("QueueWorkerService", () => {
@@ -69,7 +77,7 @@ describe("QueueWorkerService", () => {
             await workers.onApplicationBootstrap()
 
             expect(transport.work).toHaveBeenCalledTimes(1)
-            const delivery = { id: "job-1", queue: "mail", payload: {}, attempt: 1, correlationId: "request-1" }
+            const delivery = { id: "job-1", queue: "mail", payload: {}, correlationId: "request-1" }
             await transport.work.mock.calls[0]?.[0].handle(delivery)
             expect(second.handle).toHaveBeenCalledWith(delivery)
             expect(first.handle).not.toHaveBeenCalled()
@@ -81,7 +89,7 @@ describe("QueueWorkerService", () => {
             handler.handle.mockResolvedValue(undefined)
             workers.add(handler)
             await workers.onApplicationBootstrap()
-            const delivery = { id: "job-1", queue: "mail", payload: {}, attempt: 2, correlationId: "request-1" }
+            const delivery = { id: "job-1", queue: "mail", payload: {}, correlationId: "request-1" }
 
             await transport.work.mock.calls[0]?.[0].handle(delivery)
 
@@ -103,6 +111,73 @@ describe("QueueWorkerService", () => {
     })
 })
 
+describe("QueueWorkerService the end of a job", () => {
+    const delivered = async (id: string, handle: QueueHandler["handle"]) => {
+        const built = await build()
+        built.workers.add({ queue: "mail", handle })
+        await built.workers.onApplicationBootstrap()
+        const run = () => built.transport.work.mock.calls[0]?.[0].handle({ id, queue: "mail", payload: {}, correlationId: "request-1" })
+        return { ...built, run }
+    }
+
+    it("ends the outbox row when the handler returns, under the resume of the delivery", async () => {
+        const first = await delivered(ROW, () => Promise.resolve(undefined))
+        await first.run()
+        expect(first.manager.query).toHaveBeenCalledWith(END_ROW, [ROW, 0, new Date(AT)])
+
+        const resumed = await delivered(`${ROW}.r2`, () => Promise.resolve(undefined))
+        await resumed.run()
+        expect(resumed.manager.query).toHaveBeenCalledWith(END_ROW, [ROW, 2, new Date(AT)])
+    })
+
+    it("leaves the row open when the handler throws or hands the delivery back", async () => {
+        const failure = new Error("the work failed")
+        const thrown = await delivered(ROW, () => Promise.reject(failure))
+        await expect(thrown.run()).rejects.toBe(failure)
+        expect(thrown.manager.query).not.toHaveBeenCalled()
+
+        const deferral = { redeliverAt: new Date(AT) }
+        const deferred = await delivered(ROW, () => Promise.resolve(deferral))
+        await expect(deferred.run()).resolves.toBe(deferral)
+        expect(deferred.manager.query).not.toHaveBeenCalled()
+    })
+
+    it("asks nothing of the outbox for the tick of a scheduler, which has no row", async () => {
+        const tick = await delivered("repeat%3Asweep-every-minute%3A1770091506000", () => Promise.resolve(undefined))
+
+        await tick.run()
+
+        expect(tick.manager.query).not.toHaveBeenCalled()
+    })
+
+    it("does not run the job again because its end could not be written", async () => {
+        const failure = new Error("the database is away")
+        const { run, manager, logger } = await delivered(ROW, () => Promise.resolve(undefined))
+        manager.query.mockRejectedValue(failure)
+
+        await expect(run()).resolves.toBeUndefined()
+
+        expect(logger.error).toHaveBeenCalledWith(QueueLogEvent.EndNotRecorded, failure, { queue: "mail", jobId: ROW })
+    })
+})
+
+describe("QueueWorkerService the schedulers a broker lost", () => {
+    it("registers again only what the broker no longer holds, once the workers have started", async () => {
+        const { workers, transport, logger } = await build()
+        await workers.keepSchedulers()
+        expect(transport.holdsScheduler).not.toHaveBeenCalled()
+
+        await workers.onApplicationBootstrap()
+        transport.holdsScheduler.mockResolvedValueOnce(true).mockResolvedValueOnce(false)
+        await workers.keepSchedulers()
+        expect(transport.upsertScheduler).toHaveBeenCalledTimes(1)
+        await workers.keepSchedulers()
+
+        expect(transport.upsertScheduler).toHaveBeenCalledTimes(2)
+        expect(logger.warn).toHaveBeenCalledWith(QueueLogEvent.SchedulerRestored, { scheduler: "sweep-every-minute" })
+    })
+})
+
 describe("QueueWorkerService redelivery and shutdown", () => {
     describe("redeliver", () => {
         it("adds the parked delivery under its new id and waits until Redis holds it", async () => {
@@ -110,10 +185,10 @@ describe("QueueWorkerService redelivery and shutdown", () => {
             transport.add.mockResolvedValue(undefined)
             transport.persist.mockResolvedValue(undefined)
 
-            await workers.redeliver("mail", "job-1-r1", { orderId: "o-1" }, "req-1")
+            await workers.redeliver("mail", "job-1.r1", { orderId: "o-1" }, "req-1")
 
-            expect(transport.add).toHaveBeenCalledWith("mail", "job-1-r1", { orderId: "o-1" }, "req-1")
-            expect(transport.persist).toHaveBeenCalledWith([{ queue: "mail", jobId: "job-1-r1" }])
+            expect(transport.add).toHaveBeenCalledWith("mail", "job-1.r1", { orderId: "o-1" }, "req-1")
+            expect(transport.persist).toHaveBeenCalledWith([{ queue: "mail", jobId: "job-1.r1" }])
         })
     })
 

@@ -1,4 +1,5 @@
 ask: How is the Redis of the queue run?
-answer: With append-only persistence on a named volume.
+answer: With append-only persistence on a named volume, written every second (`appendfsync everysec`). The relay waits for that write before it marks a row sent, so without the
+  append-only file no row is ever marked. The Redis of the test world runs the same way.
 held: [ review ]
-see: [ code/be/infra/cache ]
+see: [ code/be/infra/cache, code/be/queues/job-end ]

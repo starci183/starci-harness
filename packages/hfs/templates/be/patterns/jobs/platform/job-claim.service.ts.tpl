@@ -35,6 +35,8 @@ interface ClaimedRecord {
     readonly kind: string
     /** The fencing token after the claim. */
     readonly fencing_token: string
+    /** The starts since the job was made or last resumed, this one included. */
+    readonly starts: number
     /** The last recorded step, or null. */
     readonly current_step: string | null
     /** The payload, as the database returns the jsonb value. */
@@ -131,6 +133,7 @@ export class JobClaimService implements JobClaims {
             correlationId: params.correlationId,
             kind: row.kind,
             fencingToken: Number(row.fencing_token),
+            starts: row.starts,
             currentStep: row.current_step,
             payload: row.payload,
         }

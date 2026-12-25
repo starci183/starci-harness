@@ -12,7 +12,7 @@ import type { QueueHandler } from "./queue.contracts"
 import { QUEUE_FACTORY, QUEUE_OPTIONS } from "./queue.decorators"
 import { QueueLogEvent } from "./queue.log-events"
 import type { QueueOptions } from "./queue.options"
-import { ATTEMPTS, BACKOFF_MS } from "./queue.policy"
+import { ATTEMPTS, BACKOFF_MS, MAX_STALLED } from "./queue.policy"
 import type { BullmqCommands, BullmqJob, BullmqQueue, BullmqWorker, QueueFactory } from "./queue-transport.port"
 
 const MINTED_ID = "00000000-0000-4000-8000-000000000001"
@@ -30,10 +30,14 @@ const options: QueueOptions = {
     schedulers: [],
 }
 
+/** What BullMQ itself refuses as a custom id (`Job.validateOptions`): a whole number, and a colon unless it splits the id into three. */
+const refusedId = (id: string | undefined): boolean => id !== undefined && (String(Number.parseInt(id, 10)) === id || (id.includes(":") && id.split(":").length !== 3))
+
 const build = async (redisPassword?: Secret) => {
     const commands = mock<BullmqCommands>()
     const queue = mock<BullmqQueue>()
     queue.getBackend.mockReturnValue({ client: Promise.resolve(commands) })
+    queue.add.mockImplementation((_name, _data, added) => (refusedId(added.jobId) ? Promise.reject(new Error("Custom Id cannot contain :")) : Promise.resolve(undefined)))
     const worker = mock<BullmqWorker>()
     const factory = mock<QueueFactory>()
     const ids = fakeIds()
@@ -100,6 +104,21 @@ describe("BullmqQueueTransportClient jobs and schedulers", () => {
         expect(queue.add.mock.calls.map(([, , options]) => options.jobId)).toEqual(["outbox-1", "outbox-1"])
     })
 
+    it("hands over a resumed job and a resumed tick under ids BullMQ takes", async () => {
+        const { client, queue, factory } = await build()
+        const handler = mock<QueueHandler>({ queue: "orders" })
+        handler.handle.mockResolvedValue(undefined)
+        await client.work(handler, 1)
+        const data = { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: {} }
+        await factory.worker.mock.calls[0]?.[1]({ id: "repeat:sweep:1770091506000", data })
+        const tick = handler.handle.mock.calls[0]?.[0].id ?? ""
+
+        await client.add("orders", "outbox-1.r1", {}, "request-1")
+        await client.add("orders", `${tick}.r1`, {}, "request-1")
+
+        expect(queue.add.mock.calls.map(([, , added]) => added.jobId)).toEqual(["outbox-1.r1", "repeat%3Asweep%3A1770091506000.r1"])
+    })
+
     it("rejects unsafe correlation before writing a new job", async () => {
         const { client, factory } = await build()
 
@@ -163,6 +182,66 @@ describe("BullmqQueueTransportClient jobs and schedulers", () => {
                 opts: { attempts: ATTEMPTS, ...brokerRetention("billing") },
             },
         )
+    })
+})
+
+describe("BullmqQueueTransportClient a job asked for again", () => {
+    const ask = (client: BullmqQueueTransportClient) => client.ensure("orders", "outbox-1", { orderId: "order-1" }, "request-1")
+
+    it.each(["waiting", "delayed", "active", "prioritized", "waiting-children"])("leaves a job the broker still holds as %s alone", async (state) => {
+        const { client, queue } = await build()
+        queue.getJobState.mockResolvedValue(state)
+
+        await expect(ask(client)).resolves.toBe("held")
+
+        expect(queue.remove).not.toHaveBeenCalled()
+        expect(queue.add).not.toHaveBeenCalled()
+    })
+
+    it("adds a job the broker lost, under the same id", async () => {
+        const { client, queue } = await build()
+        queue.getJobState.mockResolvedValue("unknown")
+
+        await expect(ask(client)).resolves.toBe("added")
+
+        expect(queue.remove).not.toHaveBeenCalled()
+        expect(queue.add).toHaveBeenCalledWith(
+            "orders",
+            { schema: BULLMQ_JOB_SCHEMA, kind: "enqueued", payload: { orderId: "order-1" }, correlationId: "request-1" },
+            expect.objectContaining({ jobId: "outbox-1" }),
+        )
+    })
+
+    it("removes a job the broker keeps as failed before it adds it, for the broker ignores an id it holds", async () => {
+        const { client, queue } = await build()
+        queue.getJobState.mockResolvedValue("failed")
+
+        await expect(ask(client)).resolves.toBe("added")
+
+        expect(queue.remove).toHaveBeenCalledWith("outbox-1")
+        expect(queue.remove.mock.invocationCallOrder[0]).toBeLessThan(queue.add.mock.invocationCallOrder[0] ?? 0)
+    })
+
+    it("does not run a job the broker has finished a second time", async () => {
+        const { client, queue } = await build()
+        queue.getJobState.mockResolvedValue("completed")
+
+        await expect(ask(client)).resolves.toBe("finished")
+
+        expect(queue.add).not.toHaveBeenCalled()
+    })
+
+    it.each<[unknown, boolean]>([
+        [undefined, false],
+        [null, false],
+        [{ key: "sweep" }, true],
+    ])("says of a scheduler lookup of %j that it is held: %s", async (found, held) => {
+        const { client, queue } = await build()
+        queue.getJobScheduler.mockResolvedValue(found)
+
+        await expect(client.holdsScheduler({ queue: "sweep", id: "sweep-every-minute", everyMs: 60_000 })).resolves.toBe(held)
+
+        expect(queue.getJobScheduler).toHaveBeenCalledWith("sweep-every-minute")
     })
 })
 
@@ -239,7 +318,7 @@ describe("BullmqQueueTransportClient worker deliveries", () => {
             prefix: "spec.",
             connection: { host: "redis.test", port: 6380, db: 7, maxRetriesPerRequest: null },
             concurrency: 3,
-            maxStalledCount: ATTEMPTS,
+            maxStalledCount: MAX_STALLED,
         })
         const processor = factory.worker.mock.calls[0]?.[1]
         await processor?.(
@@ -251,17 +330,14 @@ describe("BullmqQueueTransportClient worker deliveries", () => {
                     payload: { orderId: "order-1" },
                     correlationId: "request-1",
                 },
-                attemptsMade: 2, stalledCounter: 0,
             }),
         )
         await processor?.({
             data: { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: { orderId: "order-2" } },
-            attemptsMade: 0, stalledCounter: 0,
         } satisfies BullmqJob)
         await processor?.({
             id: "tick-3",
             data: { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: {} },
-            attemptsMade: 1, stalledCounter: 0,
         } satisfies BullmqJob)
 
         expect(handler.handle).toHaveBeenNthCalledWith(1, {
@@ -269,38 +345,48 @@ describe("BullmqQueueTransportClient worker deliveries", () => {
             correlationId: "request-1",
             queue: "orders",
             payload: { orderId: "order-1" },
-            attempt: 3,
         })
         expect(handler.handle).toHaveBeenNthCalledWith(2, {
             id: "",
             correlationId: MINTED_ID,
             queue: "orders",
             payload: { orderId: "order-2" },
-            attempt: 1,
         })
         expect(handler.handle).toHaveBeenNthCalledWith(3, {
             id: "tick-3",
             correlationId: "tick-3",
             queue: "orders",
             payload: {},
-            attempt: 2,
         })
     })
 })
 
-describe("BullmqQueueTransportClient stopped workers", () => {
-    it("counts a delivery that stopped with its worker as an attempt, and passes a deferral on", async () => {
+describe("BullmqQueueTransportClient deferrals and ticks", () => {
+    it("passes the deferral of the handler on to the worker", async () => {
         const { client, factory } = await build()
         const handler = mock<QueueHandler>({ queue: "orders" })
         const deferral = { redeliverAt: new Date("2026-02-03T04:06:06.000Z") }
         handler.handle.mockResolvedValue(deferral)
         await client.work(handler, 3)
-        const processor = factory.worker.mock.calls[0]?.[1]
         const data = { schema: BULLMQ_JOB_SCHEMA, kind: "enqueued", payload: {}, correlationId: "request-1" }
 
-        await expect(processor?.({ id: "job-1", data, attemptsMade: 1, stalledCounter: 2 })).resolves.toBe(deferral)
+        await expect(factory.worker.mock.calls[0]?.[1]({ id: "job-1", data })).resolves.toBe(deferral)
+    })
 
-        expect(handler.handle).toHaveBeenCalledWith(expect.objectContaining({ id: "job-1", attempt: 4 }))
+    it("writes the id of a scheduler tick without a colon, and keeps the id BullMQ gave as its correlation", async () => {
+        const { client, factory } = await build()
+        const handler = mock<QueueHandler>({ queue: "orders" })
+        await client.work(handler, 3)
+        const data = { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: {} }
+
+        await factory.worker.mock.calls[0]?.[1]({ id: "repeat:sweep:1770091506000", data })
+
+        expect(handler.handle).toHaveBeenCalledWith({
+            id: "repeat%3Asweep%3A1770091506000",
+            correlationId: "repeat:sweep:1770091506000",
+            queue: "orders",
+            payload: {},
+        })
     })
 })
 
@@ -313,22 +399,20 @@ describe("BullmqQueueTransportClient stored envelopes", () => {
         const payload = { orderId: "overdue", kind: "expire-order", payload: { reason: "unpaid" } }
         const data = { schema: BULLMQ_JOB_SCHEMA, kind: "enqueued", payload, correlationId: "request-1" }
 
-        await processor?.({ id: "retry-job", data, attemptsMade: 0, stalledCounter: 0 })
-        await processor?.({ id: "retry-job", data, attemptsMade: 1, stalledCounter: 0 })
+        await processor?.({ id: "retry-job", data })
+        await processor?.({ id: "retry-job", data })
 
         expect(handler.handle).toHaveBeenNthCalledWith(1, {
             id: "retry-job",
             queue: "orders",
             payload,
             correlationId: "request-1",
-            attempt: 1,
         })
         expect(handler.handle).toHaveBeenNthCalledWith(2, {
             id: "retry-job",
             queue: "orders",
             payload,
             correlationId: "request-1",
-            attempt: 2,
         })
         expect(ids.issued).toEqual([])
     })
@@ -346,14 +430,13 @@ describe("BullmqQueueTransportClient stored envelopes", () => {
         }
 
         const data = { schema: BULLMQ_JOB_SCHEMA, kind, payload, correlationId: "request-2" }
-        await processor?.({ id: "collision", data, attemptsMade: 0, stalledCounter: 0 })
+        await processor?.({ id: "collision", data })
 
         expect(handler.handle).toHaveBeenCalledWith({
             id: "collision",
             queue: "orders",
             payload,
             correlationId: "request-2",
-            attempt: 1,
         })
         expect(ids.issued).toEqual([])
     })
@@ -366,10 +449,9 @@ describe("BullmqQueueTransportClient correlation roots and marked envelopes", ()
         await client.work(handler, 3)
         const processor = factory.worker.mock.calls[0]?.[1]
 
-        await processor?.({ data: { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: {} }, attemptsMade: 0, stalledCounter: 0 })
+        await processor?.({ data: { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: {} } })
         await processor?.({
             data: { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: {}, correlationId: "upstream-tick" },
-            attemptsMade: 0, stalledCounter: 0,
         })
 
         expect(handler.handle.mock.calls.map(([delivery]) => delivery.correlationId)).toEqual([
@@ -395,7 +477,7 @@ describe("BullmqQueueTransportClient correlation roots and marked envelopes", ()
         await client.work(handler, 3)
         const processor = factory.worker.mock.calls[0]?.[1]
 
-        await expect(processor?.({ id: "stored-job", data, attemptsMade: 0, stalledCounter: 0 })).rejects.toMatchObject({
+        await expect(processor?.({ id: "stored-job", data })).rejects.toMatchObject({
             code: QueueErrorCode.MalformedMessage,
         })
         expect(handler.handle).not.toHaveBeenCalled()

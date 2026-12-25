@@ -4,6 +4,8 @@ export enum JobsLogEvent {
     FencedOut = "jobs.fenced-out",
     /** A delivery met the live claim of another worker, which may be dead, and was put back until that claim ends. */
     Held = "jobs.delivery.held",
+    /** A claim, its question or a park could not be written: the delivery waits in the queue and spends no try. */
+    DeliveryWaits = "jobs.delivery.waits",
     /** A delivery failed and the job was marked failed for BullMQ to retry. */
     DeliveryFailed = "jobs.delivery.failed",
     /** A failed delivery could not even be recorded as failed; the lease will expire and the job will be claimed again. */

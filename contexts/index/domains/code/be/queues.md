@@ -5,6 +5,7 @@
 - Who speaks to the broker of the queue? `contexts/code/be/queues/broker.yaml`
 - What does a message on the queue contain? `contexts/code/be/queues/envelope.yaml`
 - Which files does a queue have? `contexts/code/be/queues/files.yaml`
+- How long does the outbox follow a job? `contexts/code/be/queues/job-end.yaml`
 - Where do the limits of a queue stand? `contexts/code/be/queues/limits.yaml`
 - How is work enqueued? `contexts/code/be/queues/producer.yaml`
 - What proves a queue? `contexts/code/be/queues/proof.yaml`

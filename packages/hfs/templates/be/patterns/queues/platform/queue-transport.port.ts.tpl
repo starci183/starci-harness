@@ -1,10 +1,13 @@
 import type { BULLMQ_JOB_SCHEMA, QueueHandler, QueueHandling, QueueSchedulerDefinition } from "./queue.contracts"
 
+/** What the broker answers for a job asked for again: it still holds it, it has finished it, or it had lost it and was given it again. */
+export type BrokerHolding = "held" | "finished" | "added"
+
 /** A job the relay added: its queue and its id, the outbox row id. */
 export interface QueuedJob {
     /** The queue the job was added to. */
     readonly queue: string
-    /** The job id, which is the outbox row id. */
+    /** The job id: the outbox row id, or a resume's `<id>.r<n>`. */
     readonly jobId: string
 }
 
@@ -17,6 +20,10 @@ export interface QueueTransport {
      * relay marks an outbox row sent only when its job survives a Redis crash.
      */
     persist(jobs: ReadonlyArray<QueuedJob>): Promise<void>
+    /** Adds the job again when the broker lost it or keeps it as failed, and says what the broker held. */
+    ensure(queue: string, jobId: string, payload: object, correlationId: string): Promise<BrokerHolding>
+    /** True while the broker holds the scheduler of the definition's id. */
+    holdsScheduler(scheduler: QueueSchedulerDefinition): Promise<boolean>
     /** Creates or updates a job scheduler by its id. */
     upsertScheduler(scheduler: QueueSchedulerDefinition): Promise<void>
     /** Starts a worker of the queue the handler names that runs it for every job, `concurrency` at a time. */
@@ -53,7 +60,7 @@ export interface BullmqConnection {
 export interface BullmqWorkerOptions extends BullmqConnection {
     /** How many jobs the worker runs at a time. */
     readonly concurrency: number
-    /** How many times BullMQ hands a job out again after its worker died, before it drops the job as failed. */
+    /** How often BullMQ hands a job out again whose worker stopped in the middle; past it the job ends as failed in Redis alone. */
     readonly maxStalledCount: number
 }
 
@@ -130,6 +137,10 @@ export interface BullmqQueue extends BullmqErrorSource {
     add(name: string, payload: BullmqJobData, options: BullmqJobOptions): Promise<unknown>
     /** The state of the job, `unknown` when Redis does not hold it. */
     getJobState(jobId: string): Promise<string>
+    /** Removes the job, whatever its state. */
+    remove(jobId: string): Promise<unknown>
+    /** The scheduler of the id; undefined when Redis does not hold it. */
+    getJobScheduler(id: string): Promise<unknown>
     /** Creates or updates the scheduler by its id. */
     upsertJobScheduler(id: string, repeat: BullmqSchedulerRepeat, template: BullmqJobTemplate): Promise<unknown>
     /** Closes the queue. */
@@ -142,10 +153,6 @@ export interface BullmqJob {
     readonly id?: string
     /** Stored data is untrusted: queued jobs can also carry the raw payload written before envelopes. */
     readonly data: unknown
-    /** How many deliveries failed before this one. */
-    readonly attemptsMade: number
-    /** How many deliveries stopped with their worker before this one. */
-    readonly stalledCounter: number
 }
 
 /** Runs one job; a deferral puts it back until its instant. */

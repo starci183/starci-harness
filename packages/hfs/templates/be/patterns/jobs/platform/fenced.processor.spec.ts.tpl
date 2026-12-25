@@ -7,6 +7,7 @@ const claimedJob: ClaimedJob = {
     correlationId: "request-1",
     kind: "mail",
     fencingToken: 3,
+    starts: 1,
     currentStep: null,
     payload: { messageId: "message-1" },
 }

@@ -1,0 +1,25 @@
+ask: How long does the outbox follow a job?
+answer: "Until the job ended: it is done, or parked and people are told. A row that is only sent stays open. The relay asks the broker again for every row open
+  for longer than two minutes, and hands over again what the broker lost."
+rows:
+  - when: the handler of a delivery returned
+    then: "the worker writes `ended_at` on the row; a deferral or a throw leaves it open. A write that fails is only logged: the relay finds the row again"
+  - { when: the broker still holds the job, then: nothing is added; the row is asked about again later }
+  - { when: "the broker does not know the job, or keeps it as failed", then: "it is handed over again under the same id: `<id>`, or `<id>.r<n>` after a resume" }
+  - when: the broker shows the job as completed and the row is still open
+    then: the end was not written; the row is ended and a warning logged, and the job does not run again
+  - when: a delivery arrives twice, or late
+    then: "the claim refuses it: `held` while a claim lives; over, for an ended row, a row that is gone and a parked job that nobody resumed"
+  - { when: a parked job is resumed, then: the same statement opens its row again }
+  - { when: "rows are pruned, or wait behind an earlier one of their `serialKey`", then: only an ended row is deleted or lets the next one pass }
+  - { when: a scheduler of this process is gone from the broker, then: the relay registers it again }
+  - when: the database is restored from a backup
+    then: "before anything starts, `cli queues close-sent` closes the open rows already sent and names them, and they are not handed out: they may have run since the backup, and a second run
+      could act outside twice"
+why: The broker is a copy. A sent row that is forgotten loses its job when Redis comes back empty, and with the job every later one of its `serialKey`.
+held:
+  [
+    "proof-lane: R155 asks for `fenced-job/broker-loses-its-data-runs-once`",
+    "review: every other row, by the specs of `platform/queue` and `platform/jobs` and by the restore script of the app"
+  ]
+see: [ code/be/jobs/start-count, code/be/jobs/claim, code/be/queues/broker, code/be/queues/retention ]

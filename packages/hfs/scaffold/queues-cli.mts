@@ -1,6 +1,7 @@
 // `cli queues resume [--job <id>]` of an app (contexts/code/be/jobs/hand-back.yaml): the operator's resume of parked jobs. The cli process has no Redis,
 // so the command asks the running app through the outbox (ParkedJobResumeRequestsService writes one row on the sweep queue) and the app's
-// sweep resumes. It is rendered once both halves exist: by `add job` when the cli app is there, by `add cli` when platform/jobs is.
+// sweep resumes. The group also carries `cli queues prune` and `cli queues close-sent` (the step after a database restore). It is rendered once both
+// halves exist: by `add job` when the cli app is there, by `add cli` when platform/jobs is.
 import fs from 'node:fs';
 import path from 'node:path';
 import { addModuleImport } from './add-compose.mjs';
@@ -11,11 +12,12 @@ import { databaseOf } from './migrations-dir.mjs';
 const GROUP = 'be/src/features/cli/queues';
 
 const QUEUES_CLI = `import { Command, CommandRunner } from "nest-commander"
+import { CloseSentCli } from "./subs/close-sent.cli"
 import { PruneCli } from "./subs/prune.cli"
 import { ResumeCli } from "./subs/resume.cli"
 
-@Command({ name: "queues", description: "The queue and job commands", subCommands: [PruneCli, ResumeCli] })
-/** \`cli queues\`: the queues group; its commands are the sub-commands (\`cli queues prune\`, \`cli queues resume\`). */
+@Command({ name: "queues", description: "The queue and job commands", subCommands: [PruneCli, ResumeCli, CloseSentCli] })
+/** \`cli queues\`: the queues group; its commands are the sub-commands (\`cli queues prune\`, \`cli queues resume\`, \`cli queues close-sent\`). */
 export class QueuesCli extends CommandRunner {
     /** Without a sub-command the group shows its help. */
     run(): Promise<void> {
@@ -44,11 +46,12 @@ describe("QueuesCli", () => {
 const QUEUES_MODULE = `import { Module } from "@nestjs/common"
 import { QueuesCli } from "./queues.cli"
 import { ConfigurableModuleClass } from "./queues.module-definition"
+import { CloseSentCli } from "./subs/close-sent.cli"
 import { PruneCli } from "./subs/prune.cli"
 import { ResumeCli } from "./subs/resume.cli"
 
-@Module({ providers: [QueuesCli, PruneCli, ResumeCli] })
-/** The queues group: its command and its sub-commands; the work is the jobs capability's prune and resume requests. */
+@Module({ providers: [QueuesCli, PruneCli, ResumeCli, CloseSentCli] })
+/** The queues group: its command and its sub-commands; the work is the jobs capability's prune, resume requests and closure after a restore. */
 export class QueuesModule extends ConfigurableModuleClass {}
 `;
 
@@ -129,14 +132,14 @@ describe("ResumeCli", () => {
 const PRUNE_CLI = `import { CommandRunner, SubCommand } from "nest-commander"
 import { JobPruneService } from "@modules/platform/jobs"
 
-@SubCommand({ name: "prune", description: "Prune completed jobs and sent outbox rows past their retention window" })
+@SubCommand({ name: "prune", description: "Prune completed jobs and ended outbox rows past their retention window" })
 /** \`cli queues prune\`: delegates once to the jobs capability's prune service. */
 export class PruneCli extends CommandRunner {
     constructor(private readonly pruner: JobPruneService) {
         super()
     }
 
-    /** Prunes expired done jobs and sent queue outbox rows in bounded batches. */
+    /** Prunes expired done jobs and ended queue outbox rows in bounded batches. */
     async run(): Promise<void> {
         await this.pruner.prune()
     }
@@ -167,6 +170,72 @@ describe("PruneCli", () => {
 })
 `;
 
+const CLOSE_SENT_CLI = `import { CommandRunner, SubCommand } from "nest-commander"
+import { JobClosureService, type ClosedJob } from "@modules/platform/jobs"
+
+@SubCommand({ name: "close-sent", description: "After a database restore, with the app stopped: close the jobs that were handed over before the backup and print what each belonged to" })
+/** \`cli queues close-sent\`: delegates once to the jobs capability's closure service and prints each closed job, then how many there were. */
+export class CloseSentCli extends CommandRunner {
+    constructor(private readonly closure: JobClosureService) {
+        super()
+    }
+
+    /** Writes one \`closed-job <json>\` line per job before the closing is committed, then \`closed-jobs-done <count>\`. */
+    async run(): Promise<void> {
+        const count = await this.closure.closeSent((jobs: ReadonlyArray<ClosedJob>) => {
+            for (const job of jobs) process.stdout.write(\`closed-job \${JSON.stringify(job)}\\n\`)
+        })
+        process.stdout.write(\`closed-jobs-done \${String(count)}\\n\`)
+    }
+}
+`;
+
+const CLOSE_SENT_CLI_SPEC = `import { mock } from "@starci/jest-preset"
+import { Test } from "@nestjs/testing"
+import { JobClosureService, type ClosedJob } from "@modules/platform/jobs"
+import { CloseSentCli } from "./close-sent.cli"
+
+const closed: ClosedJob = { id: "row-1", queue: "mail", createdAt: new Date("2026-02-03T04:05:06.000Z"), belongs: { orderId: "order-1" } }
+
+const build = async () => {
+    const closure = mock<JobClosureService>()
+    const moduleRef = await Test.createTestingModule({
+        providers: [CloseSentCli, { provide: JobClosureService, useValue: closure }],
+    }).compile()
+    return { command: moduleRef.get(CloseSentCli), closure }
+}
+
+describe("CloseSentCli", () => {
+    afterEach(() => jest.restoreAllMocks())
+
+    it("prints one line for each closed job and then their count", async () => {
+        const { command, closure } = await build()
+        const printed: Array<string> = []
+        jest.spyOn(process.stdout, "write").mockImplementation((chunk) => printed.push(String(chunk)) > 0)
+        closure.closeSent.mockImplementation((report) => {
+            report([closed])
+            return Promise.resolve(1)
+        })
+
+        await expect(command.run()).resolves.toBeUndefined()
+
+        expect(printed).toEqual([\`closed-job \${JSON.stringify(closed)}\\n\`, "closed-jobs-done 1\\n"])
+        expect(closure.closeSent).toHaveBeenCalledTimes(1)
+    })
+
+    it("prints no count when the jobs cannot be closed", async () => {
+        const { command, closure } = await build()
+        const write = jest.spyOn(process.stdout, "write").mockImplementation(() => true)
+        const away = new Error("the database is away")
+        closure.closeSent.mockRejectedValue(away)
+
+        await expect(command.run()).rejects.toBe(away)
+
+        expect(write).not.toHaveBeenCalled()
+    })
+})
+`;
+
 const FILES: ReadonlyArray<readonly [string, string]> = [
   [`${GROUP}/queues.cli.ts`, QUEUES_CLI],
   [`${GROUP}/queues.cli.spec.ts`, QUEUES_CLI_SPEC],
@@ -177,6 +246,8 @@ const FILES: ReadonlyArray<readonly [string, string]> = [
   [`${GROUP}/subs/prune.cli.spec.ts`, PRUNE_CLI_SPEC],
   [`${GROUP}/subs/resume.cli.ts`, RESUME_CLI],
   [`${GROUP}/subs/resume.cli.spec.ts`, RESUME_CLI_SPEC],
+  [`${GROUP}/subs/close-sent.cli.ts`, CLOSE_SENT_CLI],
+  [`${GROUP}/subs/close-sent.cli.spec.ts`, CLOSE_SENT_CLI_SPEC],
 ];
 
 /** The registrations the cli app's platform group gains: the outbox writer and the jobs capability's resume requests. */

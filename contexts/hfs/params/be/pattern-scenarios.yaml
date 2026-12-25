@@ -1,13 +1,14 @@
 ask: Which patternScenarios parameters do the be rules read?
 data:
   # BE_PATTERN_SPEC_MISSING: a declared pattern (hfs.json sides.be.patterns) is proven on the test world. Each id below needs a test titled
-  # "<pattern>/<id>: ..." in an e2e or integration spec (be/src/tests/e2e, be/src/tests/integration).
+  # "<pattern>/<id>: ..." in an integration spec (be/src/tests/integration/**/*.integration-spec.ts); a title in an e2e spec does not count.
   patternScenarios:
     logging: [correlation-survives-queue]
     event-bus: [atomic-with-transaction, relay-only-after-commit, redelivery-then-dead-letter, duplicate-delivery-is-a-noop]
     queue: [enqueue-atomic-with-transaction, relay-job-id-is-outbox-id, scheduler-fires-once]
     webhooks: [bad-signature-is-refused, replay-is-refused, accepted-delivery-publishes-once]
     realtime: [subscriber-receives-push, foreign-topic-is-isolated, disconnect-releases-subscription, push-crosses-replicas, resume-after-reconnect]
-    fenced-job: [claim-bumps-token, zombie-fenced-out, redispatch-isolated]
+    # stopped-worker-parks-once and database-away-loses-no-job: contexts/code/be/jobs/start-count.yaml; broker-loses-its-data-runs-once: contexts/code/be/queues/job-end.yaml; resumed-job-runs-again: contexts/code/be/jobs/hand-back.yaml
+    fenced-job: [claim-bumps-token, zombie-fenced-out, redispatch-isolated, stopped-worker-parks-once, database-away-loses-no-job, broker-loses-its-data-runs-once, resumed-job-runs-again]
     projection: [recompute-is-idempotent, replay-rebuilds]
     idempotency: [repeat-returns-same-outcome, reused-key-other-body-is-refused]

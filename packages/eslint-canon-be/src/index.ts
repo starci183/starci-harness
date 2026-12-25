@@ -37,6 +37,7 @@ import { recommended as dataAccessRecommended, rules as dataAccessRules } from "
 import { recommended as defaultDenyRecommended, rules as defaultDenyRules } from "./default-deny.ts"
 import { recommended as eventBusRecommended, rules as eventBusRules } from "./event-bus.ts"
 import { recommended as jobsRecommended, rules as jobsRules } from "./jobs.ts"
+import { recommended as queueWorkerRecommended, rules as queueWorkerRules } from "./queue-worker.ts"
 import { recommended as projectionsRecommended, rules as projectionsRules } from "./projections.ts"
 import { recommended as e2eFlowRecommended, rules as e2eFlowRules } from "./e2e-flow.ts"
 import { recommended as errorHandlingRecommended, rules as errorHandlingRules } from "./error-handling.ts"
@@ -124,6 +125,7 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "default-deny", rules: defaultDenyRules, recommended: defaultDenyRecommended },
     { law: "event-bus", rules: eventBusRules, recommended: eventBusRecommended },
     { law: "jobs", rules: jobsRules, recommended: jobsRecommended },
+    { law: "queue-worker", rules: queueWorkerRules, recommended: queueWorkerRecommended },
     { law: "projections", rules: projectionsRules, recommended: projectionsRecommended },
     { law: "e2e-flow", rules: e2eFlowRules, recommended: e2eFlowRecommended },
     { law: "error-handling", rules: errorHandlingRules, recommended: errorHandlingRecommended },

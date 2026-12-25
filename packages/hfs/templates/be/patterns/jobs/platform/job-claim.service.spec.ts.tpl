@@ -3,6 +3,7 @@ import { FakeClock, mockEntityManager } from "@starci/jest-preset"
 import type { MockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
 import { JobsError, JobsErrorCode } from "./errors/jobs.error"
+import { jobKeyOf, resumedDeliveryId } from "./jobs.contracts"
 import type { ClaimedJob } from "./jobs.contracts"
 import { JOBS_MANAGERS, JOBS_OPTIONS } from "./jobs.decorators"
 import { JobClaimService } from "./job-claim.service"
@@ -44,15 +45,15 @@ const buildWithoutConnection = async () => {
     return { claims: moduleRef.get(JobClaimService) }
 }
 
-const claimed: ClaimedJob = { correlationId: "request-1", jobId: "j-1", kind: "mail", fencingToken: 3, currentStep: null, payload: { id: "m-1" } }
+const claimed: ClaimedJob = { correlationId: "request-1", jobId: "j-1", kind: "mail", fencingToken: 3, starts: 2, currentStep: null, payload: { id: "m-1" } }
 
 describe("JobClaimService", () => {
     describe("claim", () => {
-        it("claims the delivery in one statement and returns the job with the bumped token", async () => {
+        it("claims the delivery in one statement and returns the job with the bumped token and its counted starts", async () => {
             const manager = mockEntityManager({
                 query: [
                     CLAIM_JOB,
-                    [{ id: "j-1", kind: "mail", fencing_token: "3", current_step: null, payload: { id: "m-1" } }],
+                    [{ id: "j-1", kind: "mail", fencing_token: "3", starts: 2, current_step: null, payload: { id: "m-1" } }],
                 ],
             })
             const { claims } = await build(manager)
@@ -96,6 +97,16 @@ describe("JobClaimService", () => {
 
             const over = mockEntityManager({ query: [HELD_UNTIL, []] })
             await expect((await build(over)).claims.heldUntil("k-1")).resolves.toBeNull()
+        })
+    })
+
+    describe("delivery ids", () => {
+        it("writes a resume without a colon and reads the job key back from it, once", () => {
+            expect(resumedDeliveryId("k-1", 2)).toBe("k-1.r2")
+            expect(jobKeyOf("k-1.r2")).toBe("k-1")
+            expect(jobKeyOf("k.1")).toBe("k.1")
+            expect(jobKeyOf("k-1")).toBe("k-1")
+            expect(jobKeyOf("repeat%3Asweep%3A1770091506000.r1")).toBe("repeat%3Asweep%3A1770091506000")
         })
     })
 
@@ -194,7 +205,7 @@ describe("JobClaimService", () => {
             const { claims } = await build(manager)
 
             await expect(claims.resume({ jobId: "j-1" })).resolves.toEqual([
-                { jobId: "j-1", kind: "mail", deliveryId: "k-1:r2", payload: { id: "m-1" }, correlationId: "resume:j-1" },
+                { jobId: "j-1", kind: "mail", deliveryId: "k-1.r2", payload: { id: "m-1" }, correlationId: "resume:j-1" },
             ])
             await claims.resume({ parkedBefore: "b-2" })
             await claims.resume({ sweep: true })

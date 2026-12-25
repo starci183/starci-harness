@@ -13,8 +13,9 @@ import {
 } from "./queue.contracts"
 import { QueueLogEvent } from "./queue.log-events"
 import type { QueueOptions } from "./queue.options"
-import { ATTEMPTS, BACKOFF_MS, jobNameOf } from "./queue.policy"
+import { ATTEMPTS, BACKOFF_MS, MAX_STALLED, jobNameOf, tickDeliveryId } from "./queue.policy"
 import type {
+    BrokerHolding,
     BullmqCommands,
     BullmqConnection,
     BullmqJob,
@@ -80,6 +81,26 @@ export class BullmqQueueTransportClient implements QueueTransport {
         })
     }
 
+    /**
+     * Adds the job again when Redis lost it or kept it as failed: a failed job is removed first, for BullMQ ignores an id it still holds. A job Redis finished is not run a second time here:
+     * its handler returned, so it is over, whatever the row says.
+     */
+    async ensure(queue: string, jobId: string, payload: object, correlationId: string): Promise<BrokerHolding> {
+        const held = this.queueOf(queue)
+        const state = await held.getJobState(jobId)
+        if (state === "completed") return "finished"
+        if (state !== "unknown" && state !== "failed") return "held"
+        if (state === "failed") await held.remove(jobId)
+        await this.add(queue, jobId, payload, correlationId)
+        return "added"
+    }
+
+    /** True while Redis holds the scheduler of the definition's id. */
+    async holdsScheduler(scheduler: QueueSchedulerDefinition): Promise<boolean> {
+        const held = await this.queueOf(scheduler.queue).getJobScheduler(scheduler.id)
+        return held !== undefined && held !== null
+    }
+
     /** Creates or updates the scheduler; BullMQ keeps one per id however many replicas call this. */
     async upsertScheduler(scheduler: QueueSchedulerDefinition): Promise<void> {
         const repeat =
@@ -98,8 +119,7 @@ export class BullmqQueueTransportClient implements QueueTransport {
         const worker = this.factory.worker(
             handler.queue,
             async (job) => handler.handle(this.deliveryOf(handler.queue, job)),
-            // The delivery after the last allowed stop still reaches the handler, which parks the job; BullMQ alone would drop it in silence.
-            { ...this.connection(), concurrency, maxStalledCount: ATTEMPTS },
+            { ...this.connection(), concurrency, maxStalledCount: MAX_STALLED },
         )
         worker.on("error", (cause) => this.logger.error(QueueLogEvent.WorkerFailed, cause, { queue: handler.queue }))
         this.workers.push(worker)
@@ -136,11 +156,10 @@ export class BullmqQueueTransportClient implements QueueTransport {
             correlationId = data.correlationId
         }
         return {
-            id: job.id ?? "",
+            id: data.kind === "scheduled" ? tickDeliveryId(job.id ?? "") : (job.id ?? ""),
             queue,
             correlationId: correlationId ?? this.ids.next(),
             payload: data.payload,
-            attempt: job.attemptsMade + job.stalledCounter + 1,
         }
     }
 

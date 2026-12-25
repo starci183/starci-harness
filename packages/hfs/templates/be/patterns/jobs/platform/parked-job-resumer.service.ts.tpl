@@ -38,9 +38,20 @@ export class ParkedJobResumerService implements OnApplicationBootstrap {
         return handed
     }
 
+    /** Resumes the one job somebody asked for. A hand-over that fails is thrown, not only logged: the request then stays open, is tried again and, on its last start, tells the team. */
+    async resumeNamed(jobId: string): Promise<void> {
+        const jobs = await this.claims.resume({ jobId })
+        await eachInOrder(jobs, (job) => this.redeliver(job))
+        if (jobs.length > 0) this.logger.info(JobsLogEvent.Resumed, { count: jobs.length, of: jobs.length })
+    }
+
+    private redeliver(job: ResumedJob): Promise<void> {
+        return this.redelivery.redeliver(job.kind, job.deliveryId, job.payload, job.correlationId)
+    }
+
     private async handBack(job: ResumedJob): Promise<boolean> {
         try {
-            await this.redelivery.redeliver(job.kind, job.deliveryId, job.payload, job.correlationId)
+            await this.redeliver(job)
             return true
         } catch (cause) {
             this.logger.error(JobsLogEvent.ResumeFailed, cause, { jobId: job.jobId })
