@@ -8,9 +8,9 @@ rows:
     story: media-empty-state--not-found-page
     check: "type: an `illustration` only with `systemPage`"
   - row: several
-    when: parts of one page are empty, not ready or not read for ONE reason
+    when: two or more parts of a page are empty, not ready or not read for ONE reason, and other parts still have content
     use: EmptyNotice
-    how: "one notice in the place of them all, its reason and its action once, chosen by the rows below; `scope=\"page\"` when nothing else is left"
+    how: "one notice in the place of them all, its reason and its action once, drawn as the row below that fits the reason. A whole page with nothing on it is that row itself"
     not: { Section: "a notice in each: the reader reads one reason three times and looks for three repairs" }
     story: media-empty-state--page-state
   - row: failed-value

@@ -1,4 +1,4 @@
-ask: How does a demo, a film or a test reach a card of a Board?
+ask: How does a demo or a test reach a card of a Board?
 answer: 'By `boardCardOf(root, id)`, never by a class of the Grammar. A card drawn outside its column is `BoardCardGhost row={row}`, or `boardCardGhostHtml(card)`:
   the app places, scales and moves the box round it, whose width it takes, and the source card is meanwhile the Board''s `carriedId`.'
 held: [review]

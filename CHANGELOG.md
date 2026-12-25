@@ -2,6 +2,16 @@
 
 Earlier history is in git.
 
+## 1.0.38 - 2026-12-25
+
+- Changed: the harness governs coding work only. `AGENTS.md` asks first whether a task changes the code, data, server or design of an app or a package, or this harness; other work needs no index, plan or flow. Secrets and public actions are held in both cases.
+- Breaking: the flow `film`, the truths of `contexts/media/film/` and `contexts/creative/film.yaml` are gone, and the flow `image` no longer makes a social image or puts a picture together for a post.
+- Changed: a video file an app plays (mp4, webm, vtt under `statics/` or `fe/`) belongs to the flow `fe-ui`, and the flow `flex` takes coding work only. App follow-up: none.
+- Changed: the choices of `contexts/ui/pick` got the rows that honest records of twelve screens missed. New rows: `identity-mark.choose.role:brand` (the product's own name and logo, the way home), `pane-grid.choose.frame:shell` (the frame of an app or a site), `bottom-nav.choose.compact:pair` (one or two places), `select.choose.role:bar-language`, `card.choose.role:line` (one line with one control). No row was renamed or removed. App follow-up: none.
+- Changed: rows that could both be true exclude each other now: `several` against a whole page that is empty, `pinned` against `decision`, `plan` against `radio`; a bottom bar is chosen by how people use the app and how many places it has, never place by place (`ui/use/bottom-nav/places`, `grammar/rule/frame/shell.phone`). App follow-up: none.
+- Changed: `toast-alert.choose.owner:toast` says outright that a save or send refused about no single field is told by a toast, also with the form or dialog open; `wrong` says that it never answers one. The rule is the one of `ui/use/toast-alert/place`. App follow-up: an `Alert` that tells such a refusal inside a form or dialog becomes a toast.
+- Fixed: a passed command that took one to five seconds and ended before anything read its memory left no figure, so it booked the cap of its kind at every run (12 GiB for a build of an app) and made others wait. It is given the 1024 MiB of a short run now, until a run is read. App follow-up: none.
+
 ## 1.0.37 - 2026-12-25
 
 - Fixed: `check secrets` stayed green when `contexts/lane/data/security.yaml` missed or misspelt `refusedPaths` or `refusedKeys`: the list counted as empty. Such a file is refused now (`POLICY_INVALID`, which names the key), with and without `--all`. App follow-up: none, an app carries no such file.
@@ -25,6 +35,7 @@ Earlier history is in git.
 - Fixed: `starci npm ci` deleted the tracked files of a fixture that carries a `node_modules` (`packages/eslint-canon-fe/fixtures/typed`): the install cache took every `node_modules` below the folder for a part of the install, and its clean-up after a failed link removed them. It shares, fills and deletes only the folders the lockfile owns. App follow-up: none.
 - Fixed: `starci npm ci` could hand a package the copy of a sibling folder as another lane held it, built or not, because the lockfile names a copied folder and not its content. Such an install is never shared (`contexts/lane/worktree/install.yaml`). No gate read such a copy: it installs again when the copy has no record of its source. App follow-up: none.
 - Changed: the truths of the fast level, of the push of `main`, of the drift check of a chart and of the command of an image say what `@starci/hfs` 6.18.84 judges, with its pin. App follow-up: in the changelog of that package.
+
 ## 1.0.34 - 2026-12-25
 
 - Changed: a plan that asks the owner something, or touches money, a right, personal data, safety or a promise, is read once by another agent before anyone acts on it (`contexts/every-task/plan-check.yaml`, step 7 of `AGENTS.md`), and a message to the owner passes a list of its own (`contexts/every-task/owner-message.yaml`).
@@ -490,6 +501,7 @@ Earlier history is in git.
 ## 1.1.0-alpha.247 - 2026-12-13
 
 - Changed (h-buildkit-memory, owner 2026-12-13): the remote BuildKit's memory limit is 24G, was 8G (`ops/vps/services/buildkit/service.yaml` limits.memory, which renders both `mem_limit` and `memswap_limit`; the `ops/host-roles.yaml` placement limits follow). NIVO's `web` Next.js build (about 6 GB anonymous) was OOM-killed twice by the buildkitd cgroup (exit 137, `memory.events` oom_kill 2) while the 128 GB host had 59 GB free. Parallelism stays 4. A spec pins the rendered limits and that sv-hk-1 fits beside the app reserve (`judgeBuildkitCapacity`, `services.capacity` keepMemory 4G).
+
 ## 1.1.0-alpha.246 - 2026-12-13
 
 - Changed: the CLI requires @starci/hfs@6.17.70, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).

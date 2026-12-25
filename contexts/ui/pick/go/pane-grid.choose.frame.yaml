@@ -1,6 +1,13 @@
-ask: Several parts stand side by side on one page. How does the reader move among them?
-look: [does the page scroll once or each part alone, do the parts touch, may a width be dragged]
+ask: Several parts stand together on one screen. What frames them?
+look: [does it stand round every page or inside one, does the page scroll once or each part alone, do the parts touch, may a width be dragged]
 rows:
+  - row: shell
+    when: "what stands round every page of an app or a site: its bar, its places if it has any, and the page"
+    use: WorkspaceShell
+    how: "`header` is the bar, `navigation` the sidebar, `primary` the page; `viewport=\"fixed\"` for an app. A way in (sign-in, sign-up) has none: entry-frame.choose.role:entry"
+    not: { PaneGrid: "it divides one page, and the bar and the places outlast every page", EntryFrame: "it has no room for places" }
+    see: [sidebar.choose.places, bottom-nav.choose.compact]
+    story: compositions-app-shell--expanded
   - row: resizable
     when: the parts touch, and the reader drags the line between two of them
     use: ResizableSplitPane
