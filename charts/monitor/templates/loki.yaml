@@ -6,7 +6,7 @@
 {{- $_ := set $limits "ingestion_rate_mb" .Values.loki.ingestionRateMb }}
 {{- $_ := set $limits "ingestion_burst_size_mb" .Values.loki.ingestionBurstMb }}
 {{- if .Values.door.enabled }}
-{{/* The installs carry their clients' own timestamps, and their streams their own retention: the same rules as the Swarm render. */}}
+{{/* The installs carry their clients' own timestamps, and their streams their own retention. */}}
 {{- $streams := list }}
 {{- range $app, $spec := fromYaml (include "monitor.apps" .) }}
 {{- $streams = append $streams (dict "selector" (printf "{%s=~\".+\"}" $spec.label) "priority" 1 "period" (dig "logs" "retention" "720h" $spec)) }}

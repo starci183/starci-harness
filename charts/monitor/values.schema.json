@@ -149,6 +149,16 @@
                     "default": [],
                     "items": {}
                 },
+                "apiServer": {
+                    "type": "array",
+                    "description": "CIDRs of the API server and the nodes (ports 443, 6443 and the kubelet's 10250), for `kubernetes.enabled`",
+                    "default": [
+                        "0.0.0.0/0"
+                    ],
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "backupEgress": {
                     "type": "array",
                     "description": "Further egress rules of the backup and restore pods, beyond HTTPS to the outside",
@@ -590,6 +600,51 @@
                     "description": "List of {url, stack}: what is probed, and the stack its alerts carry",
                     "default": [],
                     "items": {}
+                }
+            }
+        },
+        "kubernetes": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Watch the cluster the release runs in",
+                    "default": true
+                },
+                "kubeStateMetrics": {
+                    "type": "object",
+                    "properties": {
+                        "image": {
+                            "type": "object",
+                            "properties": {
+                                "registry": {
+                                    "type": "string",
+                                    "description": "Image registry",
+                                    "default": "registry.k8s.io"
+                                },
+                                "repository": {
+                                    "type": "string",
+                                    "description": "Image repository",
+                                    "default": "kube-state-metrics/kube-state-metrics"
+                                },
+                                "tag": {
+                                    "type": "string",
+                                    "description": "Image tag",
+                                    "default": "v2.19.0"
+                                },
+                                "digest": {
+                                    "type": "string",
+                                    "description": "Image digest",
+                                    "default": "sha256:6b2f0b6f2f86ac5b1aa883a033a8dd55bb96c16d191ec973393bdaadaddac914"
+                                },
+                                "pullPolicy": {
+                                    "type": "string",
+                                    "description": "Image pull policy",
+                                    "default": "IfNotPresent"
+                                }
+                            }
+                        }
+                    }
                 }
             }
         },

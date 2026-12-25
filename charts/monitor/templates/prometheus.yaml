@@ -22,6 +22,14 @@
 {{- $scrape = append $scrape (dict "job_name" (printf "probe-%d" $index) "metrics_path" "/probe" "params" (dict "module" (list $module)) "static_configs" (list (dict "targets" (list $target.url) "labels" $labels)) "relabel_configs" (list (dict "source_labels" (list "__address__") "target_label" "__param_target") (dict "source_labels" (list "__param_target") "target_label" "instance") (dict "target_label" "__address__" "replacement" (printf "%s:9115" (include "monitor.name" (dict "ctx" $ "part" "blackbox")))))) }}
 {{- end }}
 {{- end }}
+{{- if .Values.kubernetes.enabled }}
+{{- $token := "/var/run/secrets/kubernetes.io/serviceaccount" }}
+{{- $scrape = append $scrape (dict "job_name" "kube-state-metrics" "static_configs" (list (dict "targets" (list (printf "%s:8080" (include "monitor.name" (dict "ctx" . "part" "kube-state-metrics"))))))) }}
+{{- range $job, $path := dict "kubelet" "/metrics" "kubelet-containers" "/metrics/cadvisor" }}
+{{- $keep := ternary "kubelet_volume_stats_.*" "container_(cpu_usage_seconds_total|memory_working_set_bytes|spec_memory_limit_bytes|start_time_seconds)" (eq $job "kubelet") }}
+{{- $scrape = append $scrape (dict "job_name" $job "scheme" "https" "metrics_path" $path "authorization" (dict "credentials_file" (printf "%s/token" $token)) "tls_config" (dict "ca_file" (printf "%s/ca.crt" $token)) "kubernetes_sd_configs" (list (dict "role" "node")) "relabel_configs" (list (dict "source_labels" (list "__meta_kubernetes_node_name") "target_label" "node")) "metric_relabel_configs" (list (dict "source_labels" (list "__name__") "regex" $keep "action" "keep"))) }}
+{{- end }}
+{{- end }}
 {{- $config := dict "global" (dict "scrape_interval" "30s" "scrape_timeout" "10s" "evaluation_interval" "30s" "external_labels" (dict "server" .Values.serverName)) "storage" (dict "tsdb" (dict "out_of_order_time_window" "30m")) "rule_files" (list "/etc/prometheus/alerts.yml") "scrape_configs" $scrape }}
 {{- if .Values.alertmanager.enabled }}
 {{- $_ := set $config "alerting" (dict "alertmanagers" (list (dict "static_configs" (list (dict "targets" (list (printf "%s:9093" (include "monitor.name" (dict "ctx" . "part" "alertmanager"))))))))) }}
@@ -66,7 +74,7 @@ spec:
       annotations:
         checksum/config: {{ toYaml $files | sha256sum }}
     spec:
-      {{- include "monitor.podSpec" (dict "ctx" . "uid" 65534 "image" .Values.prometheus.image) | nindent 6 }}
+      {{- include "monitor.podSpec" (dict "ctx" . "uid" 65534 "image" .Values.prometheus.image "serviceAccount" (ternary (include "monitor.name" $part) "" .Values.kubernetes.enabled)) | nindent 6 }}
       terminationGracePeriodSeconds: 60
       containers:
         - name: prometheus

@@ -37,8 +37,8 @@ app.kubernetes.io/component: {{ .part }}
 
 {{/* The pod of a part: restricted by default (no root, no escalation, no capability, seccomp, no API token). */}}
 {{- define "monitor.podSpec" -}}
-serviceAccountName: {{ include "common.names.fullname" .ctx }}
-automountServiceAccountToken: false
+serviceAccountName: {{ .serviceAccount | default (include "common.names.fullname" .ctx) }}
+automountServiceAccountToken: {{ not (empty .serviceAccount) }}
 enableServiceLinks: false
 {{- include "common.images.renderPullSecrets" (dict "images" (list .image) "context" .ctx) | nindent 0 }}
 securityContext:

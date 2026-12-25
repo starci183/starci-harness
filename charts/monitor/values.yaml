@@ -98,6 +98,7 @@ quota:
 ## @param networkPolicy.ingressController.podSelector [object] The pods of the ingress controller
 ## @param networkPolicy.ingressFrom Further peers that may reach the door and Grafana (a test sender, another collector)
 ## @param networkPolicy.botEgress Further egress rules of the bot, beyond HTTPS to the outside
+## @param networkPolicy.apiServer CIDRs of the API server and the nodes (ports 443, 6443 and the kubelet's 10250), for `kubernetes.enabled`
 ## @param networkPolicy.backupEgress Further egress rules of the backup and restore pods, beyond HTTPS to the outside
 ##
 networkPolicy:
@@ -112,6 +113,7 @@ networkPolicy:
   ingressFrom: []
   botEgress: []
   backupEgress: []
+  apiServer: [0.0.0.0/0]
 
 ## @section Ingress
 ## The centre has two public names, the door's and Grafana's; both are off until the names are moved here.
@@ -281,6 +283,27 @@ blackbox:
     requests: {cpu: 10m, memory: 16Mi}
     limits: {cpu: 100m, memory: 64Mi}
   targets: []
+
+## @section The cluster the chart runs in
+## Its pods, deployments, volumes and node, for the alerts and the Services board. The only cluster-wide rights of the release: Prometheus
+## may list nodes and read their kubelet's metrics; kube-state-metrics may list and watch the objects it counts (no Secret, no ConfigMap).
+##
+
+## @param kubernetes.enabled Watch the cluster the release runs in
+## @param kubernetes.kubeStateMetrics.image.registry Image registry
+## @param kubernetes.kubeStateMetrics.image.repository Image repository
+## @param kubernetes.kubeStateMetrics.image.tag Image tag
+## @param kubernetes.kubeStateMetrics.image.digest Image digest
+## @param kubernetes.kubeStateMetrics.image.pullPolicy Image pull policy
+## @param kubernetes.kubeStateMetrics.resources [object] Requests and limits
+##
+kubernetes:
+  enabled: true
+  kubeStateMetrics:
+    image: {registry: registry.k8s.io, repository: kube-state-metrics/kube-state-metrics, tag: v2.19.0, digest: "sha256:6b2f0b6f2f86ac5b1aa883a033a8dd55bb96c16d191ec973393bdaadaddac914", pullPolicy: IfNotPresent}
+    resources:
+      requests: {cpu: 10m, memory: 48Mi}
+      limits: {cpu: 100m, memory: 128Mi}
 
 ## @section The ingest door
 ## One public name for every signal of every app; the Bearer token says who sends.

@@ -57,6 +57,14 @@ A wrong token is 401, a body over the signal's limit 413, a sender over its rate
 Every pod runs as a non-root user with a read-only root file system, no capability, no privilege escalation, the runtime's seccomp profile and
 no service-account token. The chart makes no ClusterRole. The one cluster-wide object is the StorageClass of `retainClass.create`.
 
+## Cluster rights
+
+With `kubernetes.enabled` the release reads the cluster it runs in, and nothing of it can write. `<namespace>-monitor-prometheus`: list
+and watch nodes, get `nodes/metrics` (the kubelet's volume and container figures). `<namespace>-monitor-kube-state-metrics`: list and watch
+nodes, namespaces, pods, volume claims, volumes, deployments, statefulsets, daemonsets, replicasets, jobs and cronjobs; no Secret and no
+ConfigMap. Only these two pods mount a token. A `local-path` volume reports the whole disk as its size, so there the node's disk rule is the
+one that means something.
+
 ## Storage
 
 k3s's `local-path` class holds no volume to its size and deletes the data with its claim. Retention bounds Prometheus (time and size), Loki
@@ -122,14 +130,15 @@ helm upgrade monitor . -n monitor -f <values>
 
 ### Network policies
 
-| Name                                                | Description                                                                          | Value  |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------ | ------ |
-| `networkPolicy.enabled`                             | Deny everything in the namespace but what the parts need                             | `true` |
-| `networkPolicy.ingressController.namespaceSelector` | The namespace of the ingress controller                                              | `{}`   |
-| `networkPolicy.ingressController.podSelector`       | The pods of the ingress controller                                                   | `{}`   |
-| `networkPolicy.ingressFrom`                         | Further peers that may reach the door and Grafana (a test sender, another collector) | `[]`   |
-| `networkPolicy.botEgress`                           | Further egress rules of the bot, beyond HTTPS to the outside                         | `[]`   |
-| `networkPolicy.backupEgress`                        | Further egress rules of the backup and restore pods, beyond HTTPS to the outside     | `[]`   |
+| Name                                                | Description                                                                                               | Value           |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------- |
+| `networkPolicy.enabled`                             | Deny everything in the namespace but what the parts need                                                  | `true`          |
+| `networkPolicy.ingressController.namespaceSelector` | The namespace of the ingress controller                                                                   | `{}`            |
+| `networkPolicy.ingressController.podSelector`       | The pods of the ingress controller                                                                        | `{}`            |
+| `networkPolicy.ingressFrom`                         | Further peers that may reach the door and Grafana (a test sender, another collector)                      | `[]`            |
+| `networkPolicy.botEgress`                           | Further egress rules of the bot, beyond HTTPS to the outside                                              | `[]`            |
+| `networkPolicy.apiServer`                           | CIDRs of the API server and the nodes (ports 443, 6443 and the kubelet's 10250), for `kubernetes.enabled` | `["0.0.0.0/0"]` |
+| `networkPolicy.backupEgress`                        | Further egress rules of the backup and restore pods, beyond HTTPS to the outside                          | `[]`            |
 
 ### Ingress
 
@@ -238,6 +247,18 @@ helm upgrade monitor . -n monitor -f <values>
 | `blackbox.image.pullPolicy` | Image pull policy                                                    | `IfNotPresent`                                                            |
 | `blackbox.resources`        | Requests and limits                                                  | `{}`                                                                      |
 | `blackbox.targets`          | List of {url, stack}: what is probed, and the stack its alerts carry | `[]`                                                                      |
+
+### The cluster the chart runs in
+
+| Name                                           | Description                           | Value                                                                     |
+| ---------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------- |
+| `kubernetes.enabled`                           | Watch the cluster the release runs in | `true`                                                                    |
+| `kubernetes.kubeStateMetrics.image.registry`   | Image registry                        | `registry.k8s.io`                                                         |
+| `kubernetes.kubeStateMetrics.image.repository` | Image repository                      | `kube-state-metrics/kube-state-metrics`                                   |
+| `kubernetes.kubeStateMetrics.image.tag`        | Image tag                             | `v2.19.0`                                                                 |
+| `kubernetes.kubeStateMetrics.image.digest`     | Image digest                          | `sha256:6b2f0b6f2f86ac5b1aa883a033a8dd55bb96c16d191ec973393bdaadaddac914` |
+| `kubernetes.kubeStateMetrics.image.pullPolicy` | Image pull policy                     | `IfNotPresent`                                                            |
+| `kubernetes.kubeStateMetrics.resources`        | Requests and limits                   | `{}`                                                                      |
 
 ### The ingest door
 
