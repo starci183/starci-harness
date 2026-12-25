@@ -4,7 +4,7 @@ Earlier history is in git.
 
 ## 1.0.39 - 2026-12-25
 
-- Changed: the truths of the shape record say what `@starci/hfs` 6.18.87 judges: one form, `purpose`, `component` and `pick` required, and a record for every page, layout and overlay that draws (`contexts/media/shape`), with its pin. App follow-up: in the changelog of that package.
+- Changed: the truths of the screen record and of the shape record say what `@starci/hfs` 6.18.87 judges: one form of each file (`schema: 2`), `purpose`, `component` and `pick` required, and a record for every page, layout and overlay that draws (`contexts/media/shape`), with its pin. App follow-up: in the changelog of that package.
 ## 1.0.36 - 2026-12-25
 
 - Changed: the truths of the Grammar say that a control is 40 tall on a desk and 44 on a phone (`contexts/grammar/token/size`), with the pins of the packages that draw and check it: `@starci/grammar` 0.64.128, `@starci/eslint-grammar` 0.64.19, `@starci/eslint-canon-fe` 9.22.29, `@starci/gallery` 0.1.74, `@starci/hfs` 6.18.85. App follow-up: none here; the entry of `@starci/grammar` names the edits.

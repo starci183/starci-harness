@@ -9,6 +9,8 @@ Versioned history starts at beta; earlier history is in git.
   App follow-up: write them before raising the pin. Read on their dev: nivoos 665 of 665 records (3999 parts), starci-next-app 132 of 132 (921 parts), miamia 25 of 40 (1 without purpose, 11 parts without `component`, 12 with a list in it, 51 without `pick`).
 - Changed: `HFS_APP_GALLERY_SHAPE_MISSING` asks for a record of every page, layout and overlay that draws something, as of every block, in every environment and in an app with no `gallery/shapes` yet. A new app starts with the records of its own units, and no `screen.yaml`.
   App follow-up: record them or name them under `with`. Read on their dev: nivoos 3 (ConsoleLayout, PublicLayout, ThreadListHostOverlay), starci-next-app none, miamia 8 pages. A unit that `add page`, `add layout` or `add overlay` writes is red until its record is written.
+- Removed: the reading of a `screen.yaml` of `schema: 1`, and the code `UI_PLACE_MISSING` that listed such a file. A file of any other number than 2 is `HFS_APP_GALLERY_SCREEN_INVALID` and is told it needs `schema: 2`, with the place of each region.
+  App follow-up: miamia rewrites its 20 files of `schema: 1` before raising the pin; nivoos and starci-next-app keep no `screen.yaml`.
 
 ## 6.18.85 - 2026-12-25
 
