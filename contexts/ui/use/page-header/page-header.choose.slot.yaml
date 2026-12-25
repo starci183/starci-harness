@@ -4,7 +4,7 @@ rows:
 - {row: trail, when: every page of an app console, then: '`breadcrumbs`, the whole trail, or `"root"` on the root page'}
 - {row: identity, when: the page is one subject with a mark, then: '`mark`: a decorative `Avatar`, `IconTile` or provider mark'}
 - row: status
-  when: a state settled about the subject (test mode, disconnected)
+  when: a state settled about the subject (test mode, disconnected), or the one fact the page of its family puts there (`grammar/<family>/page`)
   then: '`status`, one chip at most; what is normal takes none'
 - row: summary
   when: short neutral facts identifying the subject

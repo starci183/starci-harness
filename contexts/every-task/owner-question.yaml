@@ -9,3 +9,4 @@ rows:
   - { when: "a yes or no, a go-ahead, a step with a credential", then: words are enough }
 why: An owner decides faster and more surely on a picture than on its description.
 held: [review]
+see: [every-task/owner-message]

@@ -1,6 +1,8 @@
 ask: "What if a request or the code contradicts a concept?"
 answer: >-
   It is put to the owner with the concept's name and both statements, and the contradicting part waits for the answer. Nobody applies it silently.
-  A request of the owner that itself orders the new rule, and shows they know the old one ("raise the price to ..."), is that answer: the concept is
-  edited to it in the same change (`project/concept/change`). Not so where a law that protects persons stands against it (`every-task/rule-conflict`).
+  A request of the owner that itself orders the new rule ("raise the price to ...") is that answer: the concept is edited to it in the same change
+  (`project/concept/change`), and the report quotes the old sentence. It names the direction but not the content, as a price or who keeps what: only the content is asked.
+  To find that content, go through the concept rule by rule with the new case in hand: each still holds, becomes another by the request, or is left open. What is left open is
+  asked, or is a row of `zone` when `every-task/zone` opens it; none is passed over. Not so where a law that protects persons stands against it (`every-task/rule-conflict`).
 see: [project/concept/change]

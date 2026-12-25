@@ -16,9 +16,11 @@ Holds the rules no task may bend, what each role may do, and what to settle befo
 - What do I do when a check stands in my way? `contexts/every-task/loosening.yaml`
 - May I install a browser or run Docker by hand? `contexts/every-task/machine-actions.yaml`
 - What must I have before I start to make something? `contexts/every-task/needs.yaml`
+- What does a message to the owner have to pass before it is sent? `contexts/every-task/owner-message.yaml`
 - In which form do I ask the owner? `contexts/every-task/owner-question.yaml`
 - What does a reply to the owner say? `contexts/every-task/owner-reply.yaml`
 - What do I put for a name in `<…>` of a flow or a hook? `contexts/every-task/placeholder.yaml`
+- How is a plan checked before it is acted on? `contexts/every-task/plan-check.yaml`
 - Which action waits for the owner's yes? `contexts/every-task/public-action.yaml`
 - How do I close a stage and report it? `contexts/every-task/report.yaml`
 - What may my role edit, commit, land, push and publish? `contexts/every-task/role.yaml`

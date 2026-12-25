@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 6.18.85 - 2026-12-25
+## 6.18.84 - 2026-12-25
 
 - Changed: `HFS_DIST_DRIFT` and `HFS_DIST_CHECK_FAILED` judge a chart with the values of every k3s unit that installs it (`deploy.k3s.values`), and name the unit; before, a name only a unit sets was never seen. A values file is one that lies directly in the chart's `ci/`; a file in a folder below it is not read as values.
   App follow-up: starci-next-app declares `MINIO_IDLE_TIMEOUT` in `KEYS.md` of prod and of staging, in the commit that raises the pin: two findings without it. miamia and nivoos have no new finding.
