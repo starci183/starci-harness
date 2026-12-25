@@ -1,0 +1,12 @@
+ask: What does the event bus need in the database?
+answer: "Each file of `node_modules/@starci/bus/migrations/` becomes one migration of every database whose outbox a relay sends, with `@@schema@@` and `@@appRole@@` filled in and
+  nothing else changed. At its start the relay refuses a database that lacks one (`BUS_CONFIG_SCHEMA_OUTDATED`) and names the file."
+rows:
+  - when: how the app calls it
+    then: "`owed: databaseOwedEvents({ call })` in the store of `integrations/bus`; `call(name, parameters)` runs `select * from <schema>.<name>(...)` on the connection of the outbox"
+  - { when: how the outbox keeps who is owed an event, then: "`consumers` of the row, written and read back with it; a row from before the change answers an empty list and is not followed" }
+  - { when: a process only writes the outbox, then: "it needs no `owed`" }
+  - when: what shows that it fits
+    then: "`verifyOwedEventsContract` of `@starci/bus/testing` against the real database"
+held: [ review ]
+see: [ code/be/event-bus/follow, code/be/event-bus/proof ]

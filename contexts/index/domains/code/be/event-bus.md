@@ -7,10 +7,12 @@
 - What makes an event the same event? `contexts/code/be/event-bus/dedupe-key.yaml`
 - How is an event written? `contexts/code/be/event-bus/event-class.yaml`
 - What happens to an event its consumer cannot handle? `contexts/code/be/event-bus/failure.yaml`
+- Who sees to it that an event reaches every consumer? `contexts/code/be/event-bus/follow.yaml`
 - How does a context keep facts of another context? `contexts/code/be/event-bus/local-copy.yaml`
 - Where do the relay and the consumers of the bus run? `contexts/code/be/event-bus/loop.yaml`
 - What happens to events while NATS is away? `contexts/code/be/event-bus/outage.yaml`
 - What proves the event bus of an app? `contexts/code/be/event-bus/proof.yaml`
 - How is an event published? `contexts/code/be/event-bus/publish.yaml`
 - When and how does a context react to a fact of another? `contexts/code/be/event-bus/reactor.yaml`
+- What does the event bus need in the database? `contexts/code/be/event-bus/schema-version.yaml`
 - Over which transport do events travel? `contexts/code/be/event-bus/transport.yaml`
