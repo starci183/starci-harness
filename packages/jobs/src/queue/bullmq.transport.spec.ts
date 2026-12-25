@@ -68,17 +68,22 @@ test("a job asked for again is added when the broker lost it, gave it up or hold
     }
 })
 
-test("jobs count as written once the append-only file of each queue took them, and those it no longer holds are named", async () => {
+test("jobs count as written once the append-only file took what was written before, asked on a connection no queue uses, and those Redis no longer holds are named", async () => {
     const { factory, transport } = world()
     await transport.add(job)
     await transport.add({ ...job, jobId: "id-2" })
     await transport.add({ ...job, queue: "mail" })
+    assert.deepEqual(await transport.persist([]), [])
+    assert.equal(factory.clients.length, 0)
     assert.deepEqual(await transport.persist([{ queue: "orders", jobId: "id-1" }, { queue: "orders", jobId: "id-2" }, { queue: "mail", jobId: "id-1" }]), [])
-    assert.deepEqual(factory.queues.map((queue) => queue.commands), [[["WAITAOF", 1, 0, 5000]], [["WAITAOF", 1, 0, 5000]]])
+    const [client] = factory.clients
+    assert.ok(client)
+    assert.deepEqual(client.commands, [["SET", "app:shop:app_jobs:written", "1", "EX", 60], ["WAITAOF", 1, 0, 5000]])
+    assert.deepEqual(factory.queues.map((queue) => queue.commands), [[], []])
     assert.deepEqual(await transport.persist([{ queue: "orders", jobId: "id-1" }, { queue: "orders", jobId: "gone" }]), [{ queue: "orders", jobId: "gone" }])
-    const queue = factory.queueNamed("orders")
-    for (const client of [{}, { call: () => Promise.resolve([0, 0]) }, { call: () => Promise.resolve("OK") }]) {
-        queue.client = client
+    assert.equal(factory.clients.length, 1)
+    for (const answer of [[0, 0], "OK"]) {
+        client.written = () => Promise.resolve(answer)
         await assert.rejects(transport.persist([{ queue: "orders", jobId: "id-1" }]), refusedWith(QUEUE_ERROR_CODES.NotPersisted))
     }
 })
@@ -159,8 +164,24 @@ test("a stop waits for the running jobs, but no longer than its limit, and close
     host.waits[1]?.callback()
     await late
     await transport.add(job)
+    await transport.persist([{ queue: "orders", jobId: "id-1" }])
     await transport.close()
-    assert.deepEqual(factory.closed, ["worker orders true", "queue orders"])
+    assert.deepEqual(factory.closed, ["client cut", "worker orders true", "queue orders"])
+})
+
+test("a job that ends after the close leaves no connection: BullMQ connects the client of a paused worker again behind the last job", async () => {
+    const { host, factory, transport, working } = world()
+    const { worker } = await working()
+    let end = (): void => undefined
+    worker.paused = () => new Promise((resolve) => { end = resolve })
+    const drained = transport.drain()
+    host.waits.at(-1)?.callback()
+    await drained
+    await transport.close()
+    assert.deepEqual(factory.closed, ["worker orders true"])
+    end()
+    await turn()
+    assert.deepEqual(factory.closed, ["worker orders true", "worker orders cut"])
 })
 
 test("the keys carry the database and the schema, asked for once, and again after a failure", async () => {
@@ -178,7 +199,7 @@ test("the keys carry the database and the schema, asked for once, and again afte
 })
 
 test("a Redis that does not answer keeps nobody waiting", async () => {
-    const { host, factory, transport } = world()
+    const { host, factory, transport, working } = world()
     await transport.answers()
     await transport.add(job)
     const queue = factory.queueNamed("orders")
@@ -193,11 +214,17 @@ test("a Redis that does not answer keeps nobody waiting", async () => {
         assert.ok(refusedWith(QUEUE_ERROR_CODES.BrokerSilent)(await settled))
     }
     await late(transport.answers())
+    await transport.persist([{ queue: "orders", jobId: "id-1" }])
+    const [client] = factory.clients
+    assert.ok(client)
+    client.written = () => new Promise(() => undefined)
     await late(transport.persist([{ queue: "orders", jobId: "id-1" }]))
+    await working()
     const closing = transport.close()
     await turn()
     host.waits.at(-1)?.callback()
     await closing
+    assert.deepEqual(factory.closed, ["client cut", "worker orders true", "worker orders cut", "queue orders cut"], "what did not close in time is cut off")
     assert.ok(host.waits.slice(0, 3).every(({ cancelled }) => cancelled), "an answer in time takes its timer away")
 })
 

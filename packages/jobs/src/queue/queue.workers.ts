@@ -44,6 +44,10 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
         this.#schedulers.push(scheduler)
     }
 
+    worked(): readonly string[] {
+        return [...this.#handlers.keys()].filter((queue) => this.#works(queue))
+    }
+
     async redeliver(job: RedeliveredJob): Promise<void> {
         const { deliveryId: jobId, ...rest } = job
         await this.#transport.ensure({ ...rest, jobId, dueAt: this.#host.clock.now().getTime() })
@@ -67,7 +71,7 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
         // side by side: while Redis is away each of them is late, and the app starts all the same
         await Promise.all(this.#ownSchedulers().map((scheduler) => this.#register(scheduler)))
         this.#started = true
-        const queues = handlers.map(({ queue }) => queue)
+        const queues = this.worked()
         const { metrics, clock } = this.#host
         metrics.backlog(() => this.#transport.backlog(queues))
         const reader = new QueueStateReader(this.#manager, this.#options.schema, clock)

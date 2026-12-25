@@ -12,6 +12,9 @@ export abstract class FencedProcessor {
     /** The declaration of the job. */
     abstract readonly definition: JobDefinition<object>
 
-    /** Does the work; a throw ends this start, and the runner judges it. */
-    abstract process(job: ClaimedJob): Promise<void>
+    /**
+     * Does the work; a throw ends this start, and the runner judges it. The signal fires when the job is no longer this worker's: another one has claimed it, or the process closes and has
+     * waited long enough. From then on the claim is not renewed, so give the signal to what takes long, such as a `fetch`.
+     */
+    abstract process(job: ClaimedJob, signal: AbortSignal): Promise<void>
 }

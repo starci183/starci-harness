@@ -1,4 +1,5 @@
 import { DelayedError, Queue, Worker } from "bullmq"
+import { Redis } from "ioredis"
 import { waitOf } from "./queue.transport.ts"
 import type { BullmqJob, BullmqProcessor, QueueFactory } from "./queue.transport.ts"
 
@@ -18,8 +19,9 @@ export const runBullmqJob =
         throw new DelayedError()
     }
 
-/** Builds the real BullMQ objects. */
+/** Builds the real clients. */
 export const bullmqFactory: QueueFactory = {
+    client: ({ connection }) => new Redis(connection),
     queue: (name, options) => new Queue<object>(name, options),
     worker: (name, processor, options) => new Worker(name, runBullmqJob(processor), options),
 }

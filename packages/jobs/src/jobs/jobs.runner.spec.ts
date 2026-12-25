@@ -15,6 +15,7 @@ import type { JobRunnerOptions } from "./jobs.runner.ts"
 const DELIVERY: QueueDelivery = { id: `${JOB_ID}.r1`, queue: "mail", job: "mail", workspaceId: "w-1", correlationId: "req-1", payload: { n: 1 }, dueAt: null }
 const PASSING = Object.assign(new Error("the provider is away"), { code: "ECONNRESET" })
 const parkedOf = (alerts: readonly FlowAlert[]): readonly ParkedFlowAlert[] => alerts.filter((alert) => alert.kind !== "flow-long")
+const isFencedOut = (cause: unknown): boolean => cause instanceof JobsError && cause.code === JOBS_ERROR_CODES.FencedOut
 const settle = (): Promise<void> => new Promise((resolve) => { setImmediate(resolve) })
 
 const world = (answers: Readonly<Record<string, () => unknown[]>> = {}, options: Partial<JobRunnerOptions> = {}) => {
@@ -26,7 +27,7 @@ const world = (answers: Readonly<Record<string, () => unknown[]>> = {}, options:
     const alerts: FlowAlert[] = []
     const ears = { deaf: false }
     const handlers: QueueHandler[] = []
-    const queues = { add: (handler: QueueHandler): void => { handlers.push(handler) }, addScheduler: (): void => undefined }
+    const queues = { add: (handler: QueueHandler): void => { handlers.push(handler) }, addScheduler: (): void => undefined, worked: () => handlers.map(({ queue }) => queue) }
     const raise = (alert: FlowAlert): Promise<void> => {
         if (ears.deaf) return Promise.reject(new Error("nobody answers"))
         alerts.push(alert)
@@ -216,7 +217,7 @@ const measuringLong = (longRunning: (read: () => readonly LongRunningJobs[]) => 
     const database = new RecordingDatabase({ job_claim: () => [claimRow()], job_complete: () => [{}], job_heartbeat: () => [{}] })
     const claims = new JobClaimService({ manager: database.manager, schema: "app_jobs" }, full, { id: "worker-1", leaseMs: 60_000 })
     const handlers: QueueHandler[] = []
-    const queues = { add: (handler: QueueHandler): void => { handlers.push(handler) }, addScheduler: (): void => undefined }
+    const queues = { add: (handler: QueueHandler): void => { handlers.push(handler) }, addScheduler: (): void => undefined, worked: () => handlers.map(({ queue }) => queue) }
     const runner = new JobRunnerService({ worker: { leaseMs: 60_000, build: "b1" } }, claims, queues, { raise: () => Promise.resolve() }, full)
     return { host, handlers, runner }
 }
@@ -227,7 +228,7 @@ const measuring = (metrics: Partial<JobsMetrics>, answers: Readonly<Record<strin
     const full: JobsHost = { logger: host.logger, clock: host.clock, timer: host.timer, correlation: host.correlation, metrics: { ...host.metrics, settled: (run) => { runs.push(run) }, ...metrics } }
     const database = new RecordingDatabase({ job_claim: () => [claimRow()], job_complete: () => [{}], job_fail: () => [{}], job_park: () => [{ alert_due: false, given_up: false, told: true }], ...answers })
     const claims = new JobClaimService({ manager: database.manager, schema: "app_jobs" }, full, { id: "worker-1", leaseMs: 60_000 })
-    const queues = { add: (): void => undefined, addScheduler: (): void => undefined }
+    const queues = { add: (): void => undefined, addScheduler: (): void => undefined, worked: () => [] }
     const runner = new JobRunnerService({ worker: { leaseMs: 60_000, build: "b1" } }, claims, queues, { raise: () => Promise.resolve() }, full)
     runner.add(new SpecProcessor(async () => { host.pass(1500); await work() }))
     return { host, runs, run: () => runner.run(DELIVERY) }
@@ -288,7 +289,8 @@ test("a job without a processor waits for a process that has one, and is set asi
 const endless = async (answers: Readonly<Record<string, () => unknown[]>> = {}) => {
     const made = world(answers)
     let end = (): void => undefined
-    made.runner.add(new SpecProcessor(() => new Promise((resolve) => { end = resolve })))
+    let given: AbortSignal | undefined
+    made.runner.add(new SpecProcessor((_job, signal) => new Promise((resolve) => { given = signal; end = resolve })))
     const running = made.runner.run(DELIVERY)
     await settle()
     const beat = async (times: number): Promise<void> => {
@@ -298,7 +300,7 @@ const endless = async (answers: Readonly<Record<string, () => unknown[]>> = {}) 
             await settle()
         }
     }
-    return { ...made, beat, stop: async (): Promise<unknown> => { end(); return running } }
+    return { ...made, beat, signal: () => given, stop: async (): Promise<unknown> => { end(); return running } }
 }
 
 test("a job that runs on and on is told of after twenty leases, and is a line in the log after as many more", async () => {
@@ -317,6 +319,32 @@ test("a job that runs on and on is told of after twenty leases, and is a line in
     assert.equal(await stop(), undefined)
 })
 
+test("a process that closed renews the claim of a job no longer, though its work never ended", async () => {
+    const { runner, host, database, beat, signal } = await endless()
+    await beat(1)
+    assert.equal(signal()?.aborted, false)
+    runner.onApplicationShutdown()
+    assert.ok(isFencedOut(signal()?.reason))
+    assert.equal(host.waits.at(-1)?.cancelled, true)
+    await beat(1)
+    assert.deepEqual([host.waits.length, database.argsOf("job_heartbeat").length], [2, 2], "one that was on its way is the last")
+})
+
+test("a handler whose claim went to another worker is told so by its signal, once, and what it ends with is not judged", async () => {
+    const { signal, alerts, calls, beat, stop } = await endless({ job_heartbeat: () => [], job_complete: () => [] })
+    await beat(1)
+    assert.ok(isFencedOut(signal()?.reason))
+    assert.deepEqual(await stop(), { afterMs: 5000, reason: "held" })
+    assert.deepEqual([calls().filter((name) => name === "job_park" || name === "job_fail"), alerts], [[], []])
+})
+
+test("the signal of a job that ended in time never fires", async () => {
+    const { signal, runner, stop } = await endless()
+    await stop()
+    runner.onApplicationShutdown()
+    assert.equal(signal()?.aborted, false)
+})
+
 test("a long run that could not be told of is told of later, and its claim is renewed meanwhile", async () => {
     const { alerts, ears, events, database, beat, stop } = await endless()
     ears.deaf = true
@@ -330,12 +358,14 @@ test("a long run that could not be told of is told of later, and its claim is re
     await stop()
 })
 
-test("what runs very long in this process is read as the oldest of each kind, and is gone once it ended", async () => {
+test("what runs very long in this process is read as the oldest of each kind, and a queue in which nothing does is there with 0", async () => {
     let read: () => readonly LongRunningJobs[] = () => []
     const { host, runner, handlers } = measuringLong((given) => { read = given })
     const ends: (() => void)[] = []
     runner.add(new SpecProcessor(() => new Promise((resolve) => { ends.push(resolve) })))
     runner.onModuleInit()
+    const none = [{ queue: "mail", seconds: 0 }]
+    assert.deepEqual(read(), none)
     const first = handlers[0]?.handle(DELIVERY)
     await settle()
     const beat = async (): Promise<void> => {
@@ -345,11 +375,11 @@ test("what runs very long in this process is read as the oldest of each kind, an
         await settle()
     }
     for (let beats = 0; beats < 59; beats += 1) await beat()
-    assert.deepEqual(read(), [])
+    assert.deepEqual(read(), none)
     await beat()
     host.pass(5000)
     assert.deepEqual(read(), [{ queue: "mail", job: "mail", seconds: 1205 }])
     ends.forEach((end) => { end() })
     await first
-    assert.deepEqual(read(), [])
+    assert.deepEqual(read(), none)
 })

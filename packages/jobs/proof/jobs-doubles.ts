@@ -42,9 +42,9 @@ export class SpecProcessor extends FencedProcessor {
     readonly queue: string
     readonly job: string
     readonly definition: JobDefinition<object>
-    readonly #work: (job: ClaimedJob) => Promise<void>
+    readonly #work: (job: ClaimedJob, signal: AbortSignal) => Promise<void>
 
-    constructor(work: (job: ClaimedJob) => Promise<void> = () => Promise.resolve(), definition: JobDefinition<object> = definitionOf("mail")) {
+    constructor(work: (job: ClaimedJob, signal: AbortSignal) => Promise<void> = () => Promise.resolve(), definition: JobDefinition<object> = definitionOf("mail")) {
         super()
         this.queue = definition.queue
         this.job = definition.name
@@ -52,7 +52,7 @@ export class SpecProcessor extends FencedProcessor {
         this.#work = work
     }
 
-    process(job: ClaimedJob): Promise<void> {
-        return this.#work(job)
+    process(job: ClaimedJob, signal: AbortSignal): Promise<void> {
+        return this.#work(job, signal)
     }
 }

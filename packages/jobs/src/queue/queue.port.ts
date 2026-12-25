@@ -51,4 +51,6 @@ export interface QueueWorkerRegistry {
     add(handler: QueueHandler): void
     /** Registers a schedule. */
     addScheduler(scheduler: QueueSchedulerDefinition): void
+    /** The queues with a handler that this process works. */
+    worked(): readonly string[]
 }

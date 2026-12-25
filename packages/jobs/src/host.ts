@@ -95,13 +95,13 @@ export interface JobsState {
     readonly schedules: readonly JobsScheduleState[]
 }
 
-/** The jobs of one kind that run very long in this process. */
+/** The jobs of one kind that run very long in this process; without `job`, a queue it works in which none does. */
 export interface LongRunningJobs {
     /** The queue. */
     readonly queue: string
-    /** The job inside the queue. */
-    readonly job: string
-    /** How long the oldest of them has run. */
+    /** The job inside the queue; absent while no job of the queue runs very long. */
+    readonly job?: string | undefined
+    /** How long the oldest of them has run, or 0. */
     readonly seconds: number
 }
 
@@ -117,7 +117,7 @@ export interface JobsMetrics {
     running?<T>(start: JobStart, work: () => Promise<T>): Promise<T>
     /** Hands over the read of how the jobs stand in the database, once, when the workers start. */
     state?(read: () => Promise<JobsState>): void
-    /** Hands over the read of the jobs of this process that have run for twenty of their leases, once, before the workers start; empty while there is none. */
+    /** Hands over the read of the jobs of this process that have run for twenty of their leases, once, before the workers start. It names every queue the process works, so that a queue that is missing is one nobody measures. */
     longRunning?(read: () => readonly LongRunningJobs[]): void
 }
 
