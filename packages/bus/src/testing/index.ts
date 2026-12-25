@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto"
 import { Module } from "@nestjs/common"
 import type { DynamicModule } from "@nestjs/common"
 import { BusConsumerRegistry } from "../consumer-registry.ts"
-import { assertValidCorrelationId, assertValidDedupeKey, assertValidTopic, assertValidVersion } from "../events.ts"
+import { assertValidConsumers, assertValidCorrelationId, assertValidDedupeKey, assertValidTopic, assertValidVersion } from "../events.ts"
 import { BUS } from "../tokens.ts"
 import type {
     DomainEventEnvelope,
@@ -14,6 +14,9 @@ import type {
     MessageTransportAdapter,
     TypedDomainEvent,
 } from "../types.ts"
+
+export { MemoryOwedEvents } from "./memory-owed-events.ts"
+export { verifyOwedEventsContract } from "./owed-events.contract.ts"
 
 /** One event recorded by `MemoryBus`. */
 export interface RecordedBusEvent<TPayload extends object = Record<string, unknown>> {
@@ -32,6 +35,7 @@ export class MemoryBus implements MessageBus {
     publish<TPayload extends object>(event: TypedDomainEvent<TPayload>, tx: unknown, correlationId: string): Promise<void> {
         const topic = assertValidTopic(event.topic)
         const version = assertValidVersion(event.version)
+        assertValidConsumers(topic, event.consumers)
         const dedupeKey = assertValidDedupeKey(event.dedupeKey)
         const validCorrelationId = assertValidCorrelationId(correlationId)
 
@@ -144,6 +148,31 @@ const waitForCondition = async (check: () => boolean, timeoutMs = 1_000): Promis
     }
 }
 
+/** Verifies that a relay hears how each consumer left an event, and that an event sent again reaches one consumer alone. */
+const verifyReports = async (createAdapter: TransportAdapterContractFactory): Promise<void> => {
+    const adapter = await createAdapter()
+    await adapter.connect?.()
+    const reports: string[] = []
+    const handled: string[] = []
+    await adapter.hearReports("contract-sender", ({ eventId, consumer, outcome }) => {
+        reports.push(`${eventId} ${consumer} ${outcome}`)
+        return Promise.resolve()
+    })
+    for (const name of ["contract-report-one", "contract-report-two"]) {
+        await adapter.subscribe("contract.report", name, ({ envelope }) => {
+            handled.push(`${envelope.id} ${name}`)
+            return Promise.resolve()
+        })
+    }
+    await adapter.publishBatch([contractEnvelope("c-report", "contract.report")])
+    await waitForCondition(() => reports.length === 2)
+    assert.deepEqual(reports.sort(), ["c-report contract-report-one handled", "c-report contract-report-two handled"])
+    await adapter.sendAgain({ envelope: contractEnvelope("c-report", "contract.report"), consumer: "contract-report-two", send: 2, resumeCount: 0 })
+    await waitForCondition(() => reports.length === 3)
+    assert.deepEqual([handled.length, handled[2]], [3, "c-report contract-report-two"])
+    await adapter.close?.()
+}
+
 /**
  * Verifies the transport-agnostic zero-message-loss contract against any `MessageTransportAdapter`
  * (EventEmitter, NATS JetStream, Kafka, RabbitMQ, Redis Streams, or custom).
@@ -228,4 +257,7 @@ export const verifyTransportAdapterContract = async (createAdapter: TransportAda
         await registry.onModuleDestroy()
         await adapter.close?.()
     }
+
+    // 4. Reports, and an event sent again to one consumer.
+    await verifyReports(createAdapter)
 }

@@ -2,7 +2,8 @@ ask: How is an event written?
 answer: In `be/src/modules/events/<service>/<event>.event.ts`, one in a file, named after the event (`order.placed` is `order-placed.event.ts`).
 rows:
   - when: what publishes and reads it
-    then: "`defineEvent({ topic, version, parse })` of `platform/event-bus`; `parse` checks every field of the payload"
+    then: "`defineEvent({ topic, version, consumers, parse })` of `platform/event-bus`; `consumers` are the names of all that have to handle it, as they subscribe, and `parse` checks
+      every field of the payload"
   - when: what the contract is held to
     then: "one class beside it with a typed payload and a literal `static readonly eventName` and `version`, equal to the generated entry of the same name
       and version in `be/contracts/<service>/events.json`"

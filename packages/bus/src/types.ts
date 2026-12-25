@@ -1,9 +1,12 @@
 import type { FailureClass } from "@starci/nest-kit"
+import type { OwedEvents } from "./owed-events.ts"
 
 /** A typed domain event ready to be written into the transactional outbox. */
 export interface TypedDomainEvent<TPayload extends object = Record<string, unknown>> {
     readonly topic: string
     readonly version: number
+    /** The consumers its contract names. */
+    readonly consumers: readonly string[]
     readonly payload: TPayload
     readonly dedupeKey: string
 }
@@ -50,9 +53,38 @@ export interface MessageTransportAdapter {
         consumerName: string,
         handler: (delivery: MessageDelivery) => Promise<void>,
     ): Promise<MessageSubscription>
+    /** Makes the consumers of what this relay sends report to it under `sender`, and hands each report to `hear`; one it rejects comes again. */
+    hearReports(sender: string, hear: (report: DeliveryReport) => Promise<void>): Promise<void>
+    /** Sends an event again, to one consumer alone. */
+    sendAgain(event: RepeatedEvent): Promise<void>
 }
 
-/** The one alert of an event that was set aside. */
+/** How a consumer left an event: `parked` when it set it aside and told of it itself, `failed` when somebody else has to say when it gets it again. */
+export type DeliveryOutcome = "handled" | "dropped" | "parked" | "failed"
+
+/** What a consumer reports of an event to the relay that sent it. A report that is lost only makes the event come a second time, which the inbox skips. */
+export interface DeliveryReport {
+    readonly eventId: string
+    readonly consumer: string
+    readonly outcome: DeliveryOutcome
+    /** Why it was set aside or failed. */
+    readonly failureClass?: FailureClass | undefined
+    readonly reason?: string | undefined
+    /** How many times the consumer was handed it back. */
+    readonly resumeCount?: number | undefined
+}
+
+/** An event that is sent again to one consumer. */
+export interface RepeatedEvent {
+    readonly envelope: DomainEventEnvelope
+    readonly consumer: string
+    /** How often it was sent since the consumer was last heard, this one included. */
+    readonly send: number
+    /** How many times it was handed back. */
+    readonly resumeCount: number
+}
+
+/** The one alert of an event a consumer failed on for the last time. */
 export interface ParkedEventAlert {
     readonly kind: "event-parked"
     readonly eventId: string
@@ -74,13 +106,32 @@ export interface ParkedEventAlert {
     readonly action: "resume"
 }
 
+/** The one alert of a consumer that was not heard of any event it is owed: nobody runs it, or its name is not the one it subscribes under. The events that follow raise no other. */
+export interface SilentConsumerAlert {
+    readonly kind: "consumer-silent"
+    readonly consumer: string
+    /** How many events were set aside with this alert. */
+    readonly events: number
+    /** The oldest of them. */
+    readonly eventId: string
+    readonly topic: string
+    readonly correlationId: string
+    /** When the oldest was sent first. */
+    readonly since: Date
+    /** What a person may do once the consumer runs. */
+    readonly action: "resume"
+}
+
+/** What an app is told of. */
+export type EventAlert = ParkedEventAlert | SilentConsumerAlert
+
 /** Whom to tell when an event was set aside: the app gives it. */
 export interface EventAlerts {
     /**
-     * Tells of an event that was set aside. It is called until it has returned once, so a process that dies in between makes it come twice: the same `eventId`, `consumer` and `resumeCount`
+     * Tells of what was set aside. It is called until it has returned once, so a process that dies in between makes it come twice: the same `eventId`, `consumer` and `resumeCount`
      * are one alert, and the second call must do no harm.
      */
-    raise(alert: ParkedEventAlert): Promise<void>
+    raise(alert: EventAlert): Promise<void>
 }
 
 /** An event set aside until somebody, or a new build, hands it back. */
@@ -88,7 +139,8 @@ export interface ParkedEvent {
     readonly eventId: string
     readonly topic: string
     readonly consumer: string
-    readonly failureClass: FailureClass
+    /** Null when the consumer was never heard. */
+    readonly failureClass: FailureClass | null
     /** Why it failed. */
     readonly reason: string
     readonly parkedAt: Date
@@ -107,6 +159,8 @@ export interface BusOutboxRow {
     readonly dedupeKey: string
     readonly correlationId: string
     readonly occurredAt: string
+    /** The consumers that are owed it, kept beside the event; empty for a row an older build wrote, which nobody follows. */
+    readonly consumers: readonly string[]
 }
 
 /** Persistence port implemented by the host application for transactional outbox and inbox storage. */
@@ -116,6 +170,8 @@ export interface BusStorePort {
     markSent(ids: readonly string[]): Promise<void>
     claimInbox(tx: unknown, consumer: string, dedupeKey: string): Promise<boolean>
     withTransaction?<TResult>(work: (tx: unknown) => Promise<TResult>): Promise<TResult>
+    /** Which consumer is owed which event: `databaseOwedEvents` over the migrations of this package. A process that only writes the outbox needs none. */
+    readonly owed?: OwedEvents
 }
 
 /** Configuration for the transport adapter used when `outboxOnly` is false. */
@@ -127,10 +183,6 @@ export type BusAdapterConfig =
         readonly stream?: string
         /** Replaces the default for a transport lost for good, which logs the reason and ends the process; the app must then stop reporting itself ready. */
         readonly onClosed?: (error: Error) => void
-        /** Whom to tell of an event that was set aside; without it the log. */
-        readonly alerts?: EventAlerts
-        /** The build this process runs: an event another build set aside is handed back at the start. Without it every new process counts as another build. */
-        readonly build?: string
     }
     | { readonly kind: "custom"; readonly transport: MessageTransportAdapter }
 
@@ -140,6 +192,12 @@ export interface BusModuleOptions {
     readonly outboxOnly?: boolean
     readonly store: BusStorePort
     readonly adapter?: BusAdapterConfig
+    /** The name of the service whose outbox this is, its own among the services on one transport: the consumers report to it. Needed unless `outboxOnly`. */
+    readonly sender?: string
+    /** Whom to tell of an event that was set aside; without it the log. */
+    readonly alerts?: EventAlerts
+    /** The build this process runs: an event another build set aside is handed back at the start. Without it every new process counts as another build. */
+    readonly build?: string
     readonly pollIntervalMs?: number
     readonly batchSize?: number
 }

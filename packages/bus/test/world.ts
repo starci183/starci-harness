@@ -1,11 +1,13 @@
 import { execFile } from "node:child_process"
+import { readFile } from "node:fs/promises"
 import { createServer } from "node:net"
 import { setTimeout as sleep } from "node:timers/promises"
 import { promisify } from "node:util"
 import { connect } from "nats"
 import { Pool } from "pg"
 import type { PoolClient } from "pg"
-import type { BusOutboxRow, BusStorePort } from "../src/index.ts"
+import { databaseOwedEvents } from "../src/index.ts"
+import type { BusOutboxRow, BusStorePort, OwedEvents } from "../src/index.ts"
 
 const run = promisify(execFile)
 
@@ -13,6 +15,10 @@ const POSTGRES_IMAGE = "postgres:17-alpine"
 const NATS_IMAGE = "nats:2.15.3-alpine"
 const LABEL = "starci-bus-proof"
 const PASSWORD = "proof"
+/** The role an app connects as: it holds what the migration grants, and nothing else. */
+const APP_ROLE = "bus_app"
+const SCHEMA = "bus"
+const MIGRATION = new URL("../migrations/0001_owed_events.sql", import.meta.url)
 
 const docker = async (...args: readonly string[]): Promise<string> => (await run("docker", [...args])).stdout.trim()
 
@@ -71,9 +77,26 @@ const TABLES = `
 /** The outbox and the inbox of an app, in its own database. */
 export class ProofStore implements BusStorePort {
     readonly pool: Pool
+    readonly owed: OwedEvents
+    readonly #app: Pool
 
-    constructor(pool: Pool) {
+    constructor(pool: Pool, app: Pool) {
         this.pool = pool
+        this.#app = app
+        this.owed = databaseOwedEvents({ call: (name, parameters) => this.#call(name, parameters) })
+    }
+
+    /** The consumers that are still owed an event, and whether it was set aside. */
+    async owing(eventId: string): Promise<readonly { readonly consumer: string; readonly sends: number; readonly parked: boolean }[]> {
+        const { rows } = await this.pool.query<{ consumer: string; sends: number; parked: boolean }>(
+            `select consumer, sends, parked_at is not null as parked from ${SCHEMA}.owed_events where event_id = $1 order by consumer`, [eventId])
+        return rows
+    }
+
+    async #call(name: string, parameters: readonly unknown[]): Promise<readonly unknown[]> {
+        const places = parameters.map((_, index) => `$${String(index + 1)}`).join(", ")
+        const { rows } = await this.#app.query<Record<string, unknown>>(`select * from ${SCHEMA}.${name}(${places})`, [...parameters])
+        return rows
     }
 
     async writeOutbox(_tx: unknown, row: BusOutboxRow): Promise<void> {
@@ -153,9 +176,13 @@ export const startWorld = async (): Promise<ProofWorld> => {
     const databaseAnswers = (): Promise<void> => until("Postgres answers", () => answers(() => pool.query("select 1")), 60_000)
     await databaseAnswers()
     await pool.query(TABLES)
+    await pool.query(`create role ${APP_ROLE} login password '${PASSWORD}'; create schema ${SCHEMA}; grant usage on schema ${SCHEMA} to ${APP_ROLE};`)
+    await pool.query((await readFile(MIGRATION, "utf8")).replaceAll("@@schema@@", SCHEMA).replaceAll("@@appRole@@", APP_ROLE))
+    const app = new Pool({ host: "127.0.0.1", port: postgresPort, user: APP_ROLE, password: PASSWORD, database: "postgres", max: 5, connectionTimeoutMillis: 2_000 })
+    app.on("error", () => undefined)
     return {
         server,
-        store: new ProofStore(pool),
+        store: new ProofStore(pool, app),
         database: async (state) => {
             await docker(state, postgres)
             if (state === "start") await databaseAnswers()
@@ -166,6 +193,7 @@ export const startWorld = async (): Promise<ProofWorld> => {
         },
         stop: async () => {
             await pool.end()
+            await app.end()
             await docker("rm", "--force", "--volumes", postgres, nats)
         },
     }

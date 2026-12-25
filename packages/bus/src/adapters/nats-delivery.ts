@@ -3,7 +3,7 @@ import { StringCodec } from "nats"
 import { isRecord } from "@starci/common"
 import type { FailureClass } from "@starci/nest-kit"
 import { BUS_ERROR_CODES, BusError } from "../errors.ts"
-import type { DomainEventEnvelope, EventAlerts, MessageDelivery } from "../types.ts"
+import type { DeliveryReport, DomainEventEnvelope, EventAlerts, MessageDelivery } from "../types.ts"
 import { ledgerKey, parseRecord } from "./delivery-ledger.ts"
 import type { DeliveryLedger, DeliveryRecord, EventPark } from "./delivery-ledger.ts"
 import { failureClassOf, failureTextOf, outagePauseMs, pauseAfter } from "./redelivery.policy.ts"
@@ -28,6 +28,8 @@ export interface NatsMessageLike {
     readonly onlyFor?: string | undefined
     /** How many times the event of a message handed back was handed back, this one included. */
     readonly resumeCount?: number | undefined
+    /** Where the relay that sent it hears how its consumers left it. */
+    readonly reportTo?: string | undefined
     ack(): void
     nak(millis?: number): void
     term(): void
@@ -44,6 +46,8 @@ export interface NatsDeliveryOptions {
     readonly alerts: EventAlerts
     readonly build: string
     readonly onError: ((error: unknown) => void) | undefined
+    /** Sends a report on its way; what becomes of it is not waited for. */
+    readonly report: (reportTo: string, report: DeliveryReport) => void
 }
 
 /** A record and the revision it was read at. */
@@ -115,7 +119,8 @@ export class NatsDelivery {
         const key = ledgerKey(this.#options.durable, envelope.id === "" ? codec.decode(msg.data) : envelope.id)
         const resumeCount = typeof msg.resumeCount === "number" ? msg.resumeCount : 0
         // The count of the server is none of tries: it also counts what a process that stopped still held unread.
-        const again = msg.redelivered === true || resumeCount > 0
+        // One that was sent again to this consumer alone may find the event set aside, or be tried already.
+        const again = msg.redelivered === true || resumeCount > 0 || typeof msg.onlyFor === "string"
         const held = again ? await this.#begin(msg, key, envelope, resumeCount) : null
         if (again && held === null) return
         const outcome = await this.#run(msg, envelope)
@@ -123,6 +128,7 @@ export class NatsDelivery {
             await this.#fail(msg, key, envelope, held, outcome.cause)
             return
         }
+        this.#report(msg.reportTo, { eventId: envelope.id, consumer: this.#options.consumer, outcome: outcome.kind === "dropped" ? "dropped" : "handled" })
         if (held !== null) await (await this.#options.ledger()).remove(key).catch((error: unknown) => { this.#options.onError?.(error) })
     }
 
@@ -138,7 +144,7 @@ export class NatsDelivery {
             ? { ...before.record, tries: before.record.tries + 1, resumeCount: Math.max(before.record.resumeCount, resumeCount) }
             : { ...before.record, tries: 1, outages: 0, resumeCount, parked: null }
         if (record.tries > this.#options.ladder.tries) {
-            await this.#park(msg, key, before, envelope, "code", "every try ended with its process, before the event could settle")
+            await this.#park(msg, key, { ...before, record: { ...before.record, reportTo: msg.reportTo } }, envelope, "code", "every try ended with its process, before the event could settle")
             return null
         }
         return { record, revision: await this.#write(key, record, before.revision) }
@@ -192,7 +198,7 @@ export class NatsDelivery {
         }
         const pause = pauseAfter(this.#options.ladder, record.tries)
         if (pause === null) {
-            await this.#park(msg, key, held, envelope, failureClass, failureTextOf(cause))
+            await this.#park(msg, key, { ...held, record: { ...record, reportTo: msg.reportTo } }, envelope, failureClass, failureTextOf(cause))
             return
         }
         await this.#write(key, { ...record, outages: 0 }, held.revision)
@@ -245,6 +251,12 @@ export class NatsDelivery {
             }
         }
         msg.term()
+        // Said again for every copy that comes: the first report may be lost.
+        this.#report(msg.reportTo ?? record.reportTo, { eventId: envelope.id, consumer: record.consumer, outcome: "parked", failureClass, reason, resumeCount: record.resumeCount })
+    }
+
+    #report(reportTo: string | undefined, report: DeliveryReport): void {
+        if (reportTo !== undefined) this.#options.report(reportTo, report)
     }
 
     async #read(key: string): Promise<Held> {

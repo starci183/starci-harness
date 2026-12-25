@@ -1,6 +1,6 @@
 {
   "name": "@starci/bus",
-  "version": "0.1.6",
+  "version": "0.2.0",
   "description": "Transactional outbox, inbox deduplication, typed domain events, and pluggable EventEmitter2 / NATS JetStream transports for a StarCi NestJS back end.",
   "keywords": [
     "bus",
@@ -41,6 +41,7 @@
   "files": [
     "dist",
     "!dist/**/*.spec.*",
+    "migrations",
     "LICENSE",
     "README.md",
     "CHANGELOG.md"
@@ -56,7 +57,8 @@
     "test": "npm run typecheck && npm run lint && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/**/*.spec.ts\" --test-coverage-lines=90 \"src/**/*.spec.ts\"",
     "prepack": "npm run build",
     "prepublishOnly": "npm test && npm run build",
-    "proof": "node --import ../../.github/scripts/spec-temp.mts --test --test-concurrency=1 \"test/*.proof.ts\""
+    "proof": "node --import ../../.github/scripts/spec-temp.mts --test --test-concurrency=1 \"test/*.proof.ts\"",
+    "proof:long": "node --import ../../.github/scripts/spec-temp.mts --test \"test/*.long.ts\""
   },
   "dependencies": {
     "@starci/common": "1.0.4",

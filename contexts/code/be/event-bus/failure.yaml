@@ -1,17 +1,15 @@
 ask: What happens to an event its consumer cannot handle?
-answer: "Over NATS that consumer gets it again after a pause that grows from one second to ten minutes, and the events behind it go on. After its fifth try it is set
-  aside with one alert, until it is handed back. The consumer only says how it failed; `@starci/bus` judges the rest."
+answer: "That consumer gets it again after a pause that grows from one second to ten minutes, and the events behind it go on. After its fifth try it is set aside with one alert, until it
+  is handed back. The consumer only says how it failed; `@starci/bus` judges the rest, in one process and over NATS alike."
 rows:
   - when: the consumer can never handle it, as when its payload does not parse
     then: "the consumer calls `delivery.nack(false)`, which drops the event for good, and logs its id, its topic and the cause"
   - { when: any other failure, then: "the consumer throws; its transaction takes the claim of the inbox back, so the next delivery does the work" }
   - { when: "the failure passes by itself (`code/be/resilience/failure-class`), as a database that is away", then: it uses up no try and is never set aside }
-  - { when: an event was set aside, then: "a process of another build hands it back at its start, and a person with `NatsJetStreamTransportAdapter.resume`; it reaches that consumer alone" }
+  - { when: an event was set aside, then: "a process of another build hands it back at its start, and a person with `OutboxRelayService.resume`; it reaches that consumer alone" }
   - when: whom to tell
-    then: "`alerts` of the transport (`EventAlerts`), else one line `bus.parked` in the log. The record that sets the event aside also says that nobody was told yet, so a process
+    then: "`alerts` (`EventAlerts`), else one line in the log, `bus.parked` or `bus.silent`. The record that sets the event aside also says that nobody was told yet, so a process
       that dies in between tells it later"
-  - when: one process holds all domains (`EventEmitterTransportAdapter`)
-    then: "there is no limit and no alert: the relay hands the event out again on each round, and those behind it wait"
 why: An event retried at once and for ever costs a try on every round and is never seen; one that is given up in silence is lost.
 held: [ review ]
-see: [ code/be/resilience/failure-class, code/be/event-bus/consumer ]
+see: [ code/be/resilience/failure-class, code/be/event-bus/consumer, code/be/event-bus/follow ]

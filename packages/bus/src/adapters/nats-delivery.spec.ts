@@ -3,7 +3,7 @@ import { describe, it } from "node:test"
 import { Logger } from "@nestjs/common"
 import { DomainError } from "@starci/common"
 import { BUS_ERROR_CODES, BusError } from "../errors.ts"
-import type { MessageDelivery, ParkedEventAlert } from "../types.ts"
+import type { DeliveryReport, EventAlert, MessageDelivery } from "../types.ts"
 import { ledgerKey, ledgerName, MemoryDeliveryLedger, parseRecord } from "./delivery-ledger.ts"
 import type { DeliveryLedger, DeliveryRecord } from "./delivery-ledger.ts"
 import { LoggedEventAlerts } from "./event-alerts.ts"
@@ -18,7 +18,8 @@ const away = (): Error => Object.assign(new Error("connect ECONNREFUSED"), { cod
 /** One consumer over a ledger in memory; `send` hands it a message and answers what became of it. */
 const consumerOf = (handler: (delivery: MessageDelivery) => Promise<void>, options: Partial<NatsDeliveryOptions> = {}) => {
     const ledger = new MemoryDeliveryLedger()
-    const alerts: ParkedEventAlert[] = []
+    const alerts: EventAlert[] = []
+    const reports: { readonly reportTo: string; readonly report: DeliveryReport }[] = []
     const errors: unknown[] = []
     const delivery = new NatsDelivery({
         consumer: "reactor.orders",
@@ -30,9 +31,10 @@ const consumerOf = (handler: (delivery: MessageDelivery) => Promise<void>, optio
         alerts: { raise: (alert) => { alerts.push(alert); return Promise.resolve() } },
         build: "build-1",
         onError: (error) => { errors.push(error) },
+        report: (reportTo, report) => { reports.push({ reportTo, report }) },
         ...options,
     })
-    const send = async (message: Partial<Pick<NatsMessageLike, "redelivered" | "onlyFor" | "resumeCount">> = {}, id = "e1"): Promise<string> => {
+    const send = async (message: Partial<Pick<NatsMessageLike, "redelivered" | "onlyFor" | "resumeCount" | "reportTo">> = {}, id = "e1"): Promise<string> => {
         const said: string[] = []
         const body = { id, topic: "orders.paid", version: 1, payload: { id }, dedupeKey: `paid:${id}`, correlationId: "c", occurredAt: "2026-12-25T00:00:00.000Z" }
         await delivery.take({
@@ -48,7 +50,7 @@ const consumerOf = (handler: (delivery: MessageDelivery) => Promise<void>, optio
         const held = await ledger.read(ledgerKey("reactor-orders", id))
         return held === null ? null : parseRecord(held.text)
     }
-    return { send, record, alerts, errors, ledger }
+    return { send, record, alerts, reports, errors, ledger }
 }
 
 const failing = (cause: unknown) => (): Promise<void> => Promise.reject(cause instanceof Error ? cause : new Error(String(cause)))
@@ -130,7 +132,7 @@ describe("the delivery of an event its consumer fails on", () => {
         }
         assert.equal((await record())?.tries, 5)
         assert.equal(await send(again), "term")
-        assert.deepEqual(alerts.map(({ failureClass, attempt }) => ({ failureClass, attempt })), [{ failureClass: "code", attempt: 5 }])
+        assert.deepEqual(alerts.map((alert) => (alert.kind === "event-parked" ? { failureClass: alert.failureClass, attempt: alert.attempt } : alert.kind)), [{ failureClass: "code", attempt: 5 }])
     })
 
     it("tells again of an event whose alert did not get out, and does not run it", async () => {
@@ -138,7 +140,7 @@ describe("the delivery of an event its consumer fails on", () => {
         const alerts: string[] = []
         const { send, errors } = consumerOf(() => { state.runs += 1; return Promise.reject(new Error("no")) }, {
             ladder: { ...EVENT_LADDER, tries: 1 },
-            alerts: { raise: ({ eventId }) => (state.reachable ? Promise.resolve(void alerts.push(eventId)) : Promise.reject(new Error("the mail is away"))) },
+            alerts: { raise: (alert) => (state.reachable ? Promise.resolve(void alerts.push(alert.kind === "event-parked" ? alert.eventId : alert.kind)) : Promise.reject(new Error("the mail is away"))) },
         })
         assert.match(await send(), /^nak (?:[345]\d{4})$/u)
         assert.match(await send(again), /^nak (?:[345]\d{4})$/u)
@@ -167,7 +169,7 @@ describe("the delivery of an event its consumer fails on", () => {
         const { send, record, alerts } = consumerOf(() => (state.fails ? Promise.reject(new Error("no")) : Promise.resolve()), { ladder: { ...EVENT_LADDER, tries: 1 } })
         await send()
         assert.equal(await send({ onlyFor: "reactor-orders", resumeCount: 1 }), "term")
-        assert.deepEqual(alerts.map(({ resumeCount }) => resumeCount), [0, 1])
+        assert.deepEqual(alerts.map((alert) => (alert.kind === "event-parked" ? alert.resumeCount : alert.kind)), [0, 1])
         assert.equal(await send({ onlyFor: "reactor-orders", resumeCount: 1 }), "term", "a second copy of the same hand-back does not run")
         assert.equal(alerts.length, 2)
         state.fails = false
@@ -176,6 +178,30 @@ describe("the delivery of an event its consumer fails on", () => {
         state.fails = true
         assert.equal(await send({ onlyFor: "reactor-mail", resumeCount: 1 }), "ack")
         assert.equal(await record(), null)
+    })
+})
+
+describe("the report of a consumer", () => {
+    it("says how it left the event, only where a relay asks for it, and says nothing of a try that comes again", async () => {
+        const state: { act: (delivery: MessageDelivery) => Promise<void> } = { act: () => Promise.resolve() }
+        const { send, reports } = consumerOf((delivery) => state.act(delivery), { ladder: { ...EVENT_LADDER, tries: 2 } })
+        await send()
+        assert.equal(reports.length, 0)
+        const reportTo = "SPEC_reports.commerce"
+        await send({ reportTo })
+        state.act = (delivery) => delivery.nack(false)
+        await send({ reportTo }, "e2")
+        state.act = () => Promise.reject(new OrdersError({ code: "ORDERS_MISSING" }))
+        await send({ reportTo }, "e3")
+        assert.equal(reports.length, 2)
+        await send({ redelivered: true, reportTo }, "e3")
+        const word = { eventId: "e3", consumer: "reactor.orders", outcome: "parked", failureClass: "input", reason: "ORDERS_MISSING", resumeCount: 0 }
+        assert.deepEqual(reports, [
+            { eventId: "e1", consumer: "reactor.orders", outcome: "handled" }, { eventId: "e2", consumer: "reactor.orders", outcome: "dropped" }, word,
+        ].map((report) => ({ reportTo, report })))
+        state.act = () => Promise.reject(new Error("it must not run"))
+        assert.equal(await send({ onlyFor: "reactor-orders", reportTo }, "e3"), "term", "one that is sent again finds it set aside")
+        assert.deepEqual(reports.at(-1)?.report, word)
     })
 })
 

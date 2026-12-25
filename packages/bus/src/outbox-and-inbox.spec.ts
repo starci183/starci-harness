@@ -9,6 +9,7 @@ import {
     OutboxRelayService,
     defineEvent,
 } from "./index.ts"
+import { MemoryOwedEvents } from "./testing/index.ts"
 import type { BusOutboxRow, BusStorePort, DomainEventEnvelope, MessageTransportAdapter } from "./index.ts"
 
 const createInMemoryStore = (): {
@@ -41,12 +42,13 @@ const createInMemoryStore = (): {
         },
     }
 
-    return { store, rows, sent, inbox }
+    return { store: { ...store, owed: new MemoryOwedEvents() }, rows, sent, inbox }
 }
 
 const invoiceCreated = defineEvent({
     topic: "billing.invoice.created",
     version: 1,
+    consumers: ["test-consumer"],
     parse: (raw: unknown): { readonly invoiceId: string } => {
         if (typeof raw !== "object" || raw === null || typeof (raw as { invoiceId?: unknown }).invoiceId !== "string") {
             throw new Error("invalid invoice payload")
@@ -76,6 +78,7 @@ describe("OutboxMessageBus and InboxDeduplicator", () => {
             dedupeKey: "inv:inv-1",
             correlationId: "corr-1",
             occurredAt: "2026-01-01T00:00:00.000Z",
+            consumers: ["test-consumer"],
         })
 
         const failingStore: BusStorePort = {
@@ -83,6 +86,11 @@ describe("OutboxMessageBus and InboxDeduplicator", () => {
             writeOutbox: () => Promise.reject(new Error("db down")),
         }
         const failingBus = new OutboxMessageBus(failingStore)
+        await assert.rejects(
+            () => bus.publish({ ...event, consumers: [] }, {}, "corr-1"),
+            (err: unknown) => err instanceof BusError && err.code === BUS_ERROR_CODES.NoConsumer,
+        )
+        assert.equal(rows.length, 1)
         await assert.rejects(
             () => failingBus.publish(event, {}, "corr-1"),
             (err: unknown) => err instanceof BusError && err.code === BUS_ERROR_CODES.StoreFailed,
@@ -168,7 +176,7 @@ describe("OutboxRelayService", () => {
             await delivery.ack()
         })
 
-        const relay = new OutboxRelayService(store, adapter, { pollIntervalMs: 50, batchSize: 10 })
+        const relay = new OutboxRelayService(store, adapter, { sender: "billing", pollIntervalMs: 50, batchSize: 10 })
         await relay.onModuleInit()
 
         assert.equal(await relay.drainOnce(), 0)
@@ -209,9 +217,11 @@ describe("OutboxRelayService", () => {
                 }
             },
             subscribe: () => Promise.resolve({ unsubscribe: () => Promise.resolve() }),
+            hearReports: () => Promise.resolve(),
+            sendAgain: () => Promise.resolve(),
         }
 
-        const relay = new OutboxRelayService(store, slowAdapter, { pollIntervalMs: 5_000 })
+        const relay = new OutboxRelayService(store, slowAdapter, { sender: "billing", pollIntervalMs: 5_000 })
         const firstDrain = relay.drainOnce()
         await new Promise((resolve) => setTimeout(resolve, 5))
 
@@ -231,13 +241,28 @@ describe("OutboxRelayService", () => {
         const adapter = new EventEmitterTransportAdapter()
 
         assert.throws(
-            () => new OutboxRelayService(store, adapter, { pollIntervalMs: 0 }),
+            () => new OutboxRelayService(store, adapter, { sender: "billing", pollIntervalMs: 0 }),
             (err: unknown) => err instanceof BusError && err.code === BUS_ERROR_CODES.ConfigInvalid,
         )
 
         assert.throws(
-            () => new OutboxRelayService(store, adapter, { batchSize: -1 }),
+            () => new OutboxRelayService(store, adapter, { sender: "billing", batchSize: -1 }),
             (err: unknown) => err instanceof BusError && err.code === BUS_ERROR_CODES.ConfigInvalid,
+        )
+
+        assert.throws(
+            () => new OutboxRelayService(store, adapter, { sender: " " }),
+            (err: unknown) => err instanceof BusError && err.params.field === "sender",
+        )
+        const writer: BusStorePort = {
+            writeOutbox: (tx, row) => store.writeOutbox(tx, row),
+            readPending: (limit) => store.readPending(limit),
+            markSent: (ids) => store.markSent(ids),
+            claimInbox: (tx, consumer, dedupeKey) => store.claimInbox(tx, consumer, dedupeKey),
+        }
+        assert.throws(
+            () => new OutboxRelayService(writer, adapter, { sender: "billing" }),
+            (err: unknown) => err instanceof BusError && err.params.field === "store.owed",
         )
 
         const errors: unknown[] = []
@@ -246,6 +271,7 @@ describe("OutboxRelayService", () => {
             readPending: () => Promise.reject(new Error("read failed")),
         }
         const relay = new OutboxRelayService(failingStore, adapter, {
+            sender: "billing",
             onError: (err) => {
                 errors.push(err)
             },
@@ -253,6 +279,24 @@ describe("OutboxRelayService", () => {
         relay.nudge()
         await new Promise((resolve) => setTimeout(resolve, 20))
         assert.equal(errors.length, 1)
+    })
+
+    it("closes what each consumer handled, and leaves open what one failed on, without holding up the batch", async () => {
+        const { store, sent } = createInMemoryStore()
+        const bus = new OutboxMessageBus(store)
+        const adapter = new EventEmitterTransportAdapter()
+        const relay = new OutboxRelayService(store, adapter, { sender: "billing", pollIntervalMs: 60_000 })
+        await relay.onModuleInit()
+        await adapter.subscribe("billing.invoice.created", "test-consumer", (delivery) =>
+            ((delivery.envelope.payload as { invoiceId?: string }).invoiceId === "inv-1" ? Promise.reject(new Error("no")) : Promise.resolve()))
+        await bus.publish(invoiceCreated.create({ invoiceId: "inv-1" }, "inv:1"), {}, "corr-1")
+        await bus.publish(invoiceCreated.create({ invoiceId: "inv-2" }, "inv:2"), {}, "corr-2")
+        assert.equal(await relay.drainOnce(), 2)
+        assert.equal(sent.size, 2)
+        assert.deepEqual((await store.owed?.close())?.map(({ correlationId }) => correlationId), ["corr-1"])
+        assert.deepEqual(await relay.awaitingFix(), [])
+        assert.equal(await relay.resume({ consumer: "test-consumer" }), 0)
+        await relay.onModuleDestroy()
     })
 
     it("marks only the confirmed prefix when a transport batch fails mid-flight", async () => {
@@ -271,7 +315,7 @@ describe("OutboxRelayService", () => {
             await delivery.ack()
         })
 
-        const relay = new OutboxRelayService(store, adapter, { pollIntervalMs: 5_000, batchSize: 10 })
+        const relay = new OutboxRelayService(store, adapter, { sender: "billing", pollIntervalMs: 5_000, batchSize: 10 })
         await assert.rejects(
             () => relay.drainOnce(),
             (err: unknown) => err instanceof BusError && err.code === BUS_ERROR_CODES.TransportPublishFailed,

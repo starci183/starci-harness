@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto"
 import { after, afterEach, before, describe, it } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
 import { InboxDeduplicator, NatsJetStreamTransportAdapter, OutboxRelayService } from "../src/index.ts"
-import type { NatsJetStreamAdapterOptions, ParkedEventAlert } from "../src/index.ts"
+import type { EventAlert, NatsJetStreamAdapterOptions, ParkedEventAlert } from "../src/index.ts"
 import { startWorld, until } from "./world.ts"
 import type { ProofWorld } from "./world.ts"
 
@@ -28,12 +28,12 @@ class ProofProcess {
             servers: [world.server],
             stream,
             ladder: LADDER,
-            alerts: { raise: (alert) => { this.alerts.push(alert); return Promise.resolve() } },
+            alerts: { raise: (alert: EventAlert) => { if (alert.kind === "event-parked") this.alerts.push(alert); return Promise.resolve() } },
             onError: (error) => { this.errors.push(error) },
             onClosed: () => undefined,
             ...options,
         })
-        this.#relay = new OutboxRelayService(world.store, this.adapter, { pollIntervalMs: 100 })
+        this.#relay = new OutboxRelayService(world.store, this.adapter, { sender: "proof", pollIntervalMs: 100 })
     }
 
     async start(topic: string, consumer: string, work: Work): Promise<this> {
@@ -71,8 +71,8 @@ void describe("an event its consumer cannot handle, on a real NATS and Postgres"
         running.push(made)
         return made
     }
-    const publish = async (topic: string, id: string = randomUUID()): Promise<string> => {
-        await world.store.writeOutbox(undefined, { id, topic, version: 1, payload: { id }, dedupeKey: `paid:${id}`, correlationId: "proof", occurredAt: new Date().toISOString() })
+    const publish = async (topic: string, consumer: string, id: string = randomUUID()): Promise<string> => {
+        await world.store.writeOutbox(undefined, { id, topic, version: 1, payload: { id }, dedupeKey: `paid:${id}`, correlationId: "proof", occurredAt: new Date().toISOString(), consumers: [consumer] })
         return id
     }
 
@@ -82,8 +82,8 @@ void describe("an event its consumer cannot handle, on a real NATS and Postgres"
 
     void it("one that always fails is tried five times with growing pauses, set aside, and told once; those behind it go on", async () => {
         const { stream, topic, consumer } = names()
-        const failing = await publish(topic)
-        const fine = await publish(topic)
+        const failing = await publish(topic, consumer)
+        const fine = await publish(topic, consumer)
         const app = await open(stream).start(topic, consumer, (id) => { if (id === failing) throw new Error("no such course") })
         await until("the event behind it is handled", async () => (await world.store.effects(consumer)).includes(fine), 5_000)
         await until("the event is set aside", () => app.alerts.length > 0, 15_000)
@@ -98,7 +98,7 @@ void describe("an event its consumer cannot handle, on a real NATS and Postgres"
 
     void it("one that fails twice and then works has one effect and no alert", async () => {
         const { stream, topic, consumer } = names()
-        const id = await publish(topic)
+        const id = await publish(topic, consumer)
         const app = await open(stream).start(topic, consumer, (_id, attempt) => { if (attempt < 3) throw new Error("not yet") })
         await until("the event is handled", async () => (await world.store.effects(consumer)).length === 1, 10_000)
         await sleep(1_500)
@@ -113,9 +113,9 @@ void describe("an event its consumer cannot handle, on a real NATS and Postgres"
     void it("a database that is away uses up no try and is not asked in a tight loop", async () => {
         const { stream, topic, consumer } = names()
         const app = await open(stream).start(topic, consumer, () => undefined)
-        const first = await publish(topic)
+        const first = await publish(topic, consumer)
         await until("the first event is handled", async () => (await world.store.effects(consumer)).length === 1)
-        const second = await publish(topic)
+        const second = await publish(topic, consumer)
         // the relay hands the event over, then the database goes
         await until("the event is on its way", async () => (await world.store.pool.query("select 1 from outbox where not sent")).rowCount === 0)
         await until("the second event is handled", async () => (await world.store.effects(consumer)).length === 2)
@@ -134,7 +134,7 @@ void describe("an event its consumer cannot handle, on a real NATS and Postgres"
 
     void it("the process that dies between setting aside and the alert: the next one tells it, once, and does not run it again", async () => {
         const { stream, topic, consumer } = names()
-        const id = await publish(topic)
+        const id = await publish(topic, consumer)
         const build = "build-1"
         const dying = open(stream, { build, alerts: { raise: () => new Promise(() => undefined) } })
         await dying.start(topic, consumer, () => { throw new Error("no such course") })
@@ -149,7 +149,7 @@ void describe("an event its consumer cannot handle, on a real NATS and Postgres"
 
     void it("a process of another build hands it back, to that consumer alone", async () => {
         const { stream, topic, consumer } = names()
-        const id = await publish(topic)
+        const id = await publish(topic, consumer)
         const old = await open(stream, { build: "build-1" }).start(topic, consumer, () => { throw new Error("no such course") })
         await until("the event is set aside", () => old.alerts.length === 1, 15_000)
         await old.stop()
@@ -169,7 +169,7 @@ void describe("an event its consumer cannot handle, on a real NATS and Postgres"
 
     void it("a person hands it back, twice in a row, and it has one effect", async () => {
         const { stream, topic, consumer } = names()
-        const id = await publish(topic)
+        const id = await publish(topic, consumer)
         const state = { mended: false }
         const app = await open(stream).start(topic, consumer, () => { if (!state.mended) throw new Error("no such course") })
         await until("the event is set aside", () => app.alerts.length === 1, 15_000)

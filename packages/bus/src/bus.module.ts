@@ -2,12 +2,13 @@ import { Logger, Module } from "@nestjs/common"
 import type { DynamicModule, Provider } from "@nestjs/common"
 import { EventEmitterTransportAdapter } from "./adapters/event-emitter.adapter.ts"
 import { NatsJetStreamTransportAdapter } from "./adapters/nats-jetstream.adapter.ts"
+import { BUS_ERROR_CODES, BusError } from "./errors.ts"
 import { BusConsumerRegistry } from "./consumer-registry.ts"
 import { InboxDeduplicator } from "./inbox-deduplicator.ts"
 import { OutboxMessageBus } from "./outbox-bus.ts"
 import { OutboxRelayService } from "./outbox-relay.service.ts"
 import { BUS, BUS_TRANSPORT } from "./tokens.ts"
-import type { BusAdapterConfig, BusModuleOptions, MessageTransportAdapter } from "./types.ts"
+import type { BusModuleOptions, MessageTransportAdapter } from "./types.ts"
 
 const logger = new Logger("BusModule")
 
@@ -34,19 +35,18 @@ const logRecovered = (): void => {
     logger.log("the outbox relay works again")
 }
 
-const resolveTransportAdapter = (config: BusAdapterConfig | undefined): MessageTransportAdapter => {
-    const selected: BusAdapterConfig = config ?? { kind: "event-emitter" }
+const resolveTransportAdapter = ({ adapter: selected = { kind: "event-emitter" }, alerts, build }: BusModuleOptions): MessageTransportAdapter => {
     switch (selected.kind) {
         case "event-emitter":
-            return new EventEmitterTransportAdapter()
+            return new EventEmitterTransportAdapter({ onError: logTransport })
         case "nats":
             return new NatsJetStreamTransportAdapter({
                 servers: selected.servers,
                 stream: selected.stream,
                 onClosed: selected.onClosed,
                 onError: logTransport,
-                alerts: selected.alerts,
-                build: selected.build,
+                alerts,
+                build,
                 onConnection: logConnection,
             })
         case "custom":
@@ -85,7 +85,9 @@ export class BusModule {
             }
         }
 
-        const transport = resolveTransportAdapter(options.adapter)
+        const { sender } = options
+        if (sender === undefined) throw new BusError(BUS_ERROR_CODES.ConfigInvalid, { params: { field: "sender" } })
+        const transport = resolveTransportAdapter(options)
 
         const transportProvider: Provider = {
             provide: BUS_TRANSPORT,
@@ -96,6 +98,9 @@ export class BusModule {
             provide: OutboxRelayService,
             useFactory: (): OutboxRelayService =>
                 new OutboxRelayService(options.store, transport, {
+                    sender,
+                    alerts: options.alerts,
+                    build: options.build,
                     pollIntervalMs: options.pollIntervalMs,
                     batchSize: options.batchSize,
                     onFailing: logFailing,

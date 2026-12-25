@@ -41,6 +41,8 @@ export interface DeliveryRecord {
     readonly outages: number
     /** How many times the event was handed back. */
     readonly resumeCount: number
+    /** Where the consumer reports how it left the event; none for one of a relay that follows nothing. */
+    readonly reportTo?: string | undefined
     readonly parked: EventPark | null
 }
 

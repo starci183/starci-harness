@@ -1,0 +1,16 @@
+ask: Who sees to it that an event reaches every consumer?
+answer: "The relay of `@starci/bus`. The contract of the event names its consumers; before it sends the event the relay writes one row for each of them, and deletes the row when that
+  consumer has said that it handled the event. One that stays open is sent again to that consumer alone, after 15 minutes, then after longer waits."
+rows:
+  - { when: an event has no consumer yet, then: "nobody publishes it: `defineEvent` and `publish` refuse a contract that names none (`BUS_NO_CONSUMER`)" }
+  - { when: a consumer is new, then: "its name enters `consumers` in the change that brings it; it is owed the events published after that, and none before" }
+  - when: a consumer is not heard after the last wait, about eight hours
+    then: "its events are set aside with one alert for all of them (`consumer-silent`), until a new build of the relay or a person hands them back"
+  - { when: a consumer set the event aside itself, then: "it says so, and the relay sends nothing until it is handed back: `code/be/event-bus/failure`" }
+  - when: the word of a consumer is lost
+    then: "the event comes a second time, the inbox skips it, and the consumer says it again. The words themselves are followed by nobody"
+  - when: the database of the outbox was restored from a backup
+    then: "a command of the app calls `owed.close()` before the relay starts: it closes what was under way when the backup was made, and lists it"
+why: A transport that has an event is no consumer that handled it; without the row an event lost in between is lost for good, and nobody is told.
+held: [ review ]
+see: [ code/be/event-bus/event-class, code/be/event-bus/outage, code/be/event-bus/schema-version ]

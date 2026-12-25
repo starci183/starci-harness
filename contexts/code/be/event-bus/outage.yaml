@@ -2,6 +2,10 @@ ask: What happens to events while NATS is away?
 answer: "Nothing is lost: the bus reconnects without a limit and logs the loss and the return; committed events wait in the outbox, and a consumer
   goes on from its own cursor. What it had not acknowledged comes again, and the inbox skips it."
 rows:
+  - when: NATS comes back without its data, or its stream is made anew
+    then: "the relay sends each event again that a consumer is still owed: `code/be/event-bus/follow`. A process that held a consumer ends (`BUS_TRANSPORT_CLOSED`) and makes the stream anew
+      when it starts again"
+  - { when: an event is sent and nothing is subscribed to it yet, then: "it stays owed, and is sent again until the consumer its contract names has handled it" }
   - { when: a process relays or consumes, then: it adds `OutboxRelayService` (`probe()`) to the probes of its readiness }
   - { when: a process only writes the outbox, then: "it does not: the outage does not stop it" }
   - when: the transport is lost for good (`BUS_TRANSPORT_CLOSED`)

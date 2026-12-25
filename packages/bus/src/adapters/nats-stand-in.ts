@@ -19,11 +19,11 @@ const ACK_WAIT_MS = 5_000
  * over `stop()` and `start()` as a file store does, and records every event it was sent. It is no NATS: `nats-outage.spec.ts` runs the real one.
  */
 export class NatsStandIn {
-    /** The event ids of every publish that reached the server, a repeated one included. */
+    /** The message ids of every publish that reached the server, a repeated one included; a report has none. */
     readonly published: string[] = []
     /** Requests other than a publish or an acknowledgement, by subject. */
     readonly requests: string[] = []
-    readonly #log: { readonly subject: string; readonly data: string; readonly id: string }[] = []
+    readonly #log: { readonly subject: string; readonly header: string; readonly data: string; readonly id: string }[] = []
     readonly #consumers = new Map<string, StandInConsumer>()
     readonly #sockets = new Map<Socket, Map<string, string>>()
     #subjects: string[] | null = null
@@ -94,9 +94,9 @@ export class NatsStandIn {
             return
         }
         const id = /Nats-Msg-Id: *(.+)\r\n/iu.exec(header)?.[1] ?? ""
-        this.published.push(id)
-        const held = this.#log.findIndex((entry) => entry.id === id)
-        if (held === -1) this.#log.push({ subject, data: body, id })
+        if (id !== "") this.published.push(id)
+        const held = id === "" ? -1 : this.#log.findIndex((entry) => entry.id === id)
+        if (held === -1) this.#log.push({ subject, header, data: body, id })
         this.#send(socket, reply, JSON.stringify({ stream: "SPEC", seq: held === -1 ? this.#log.length : held + 1, duplicate: held !== -1 }))
         this.#deliver()
     }
@@ -153,12 +153,15 @@ export class NatsStandIn {
     #hand(consumer: StandInConsumer, sequence: number): boolean {
         const entry = this.#log[sequence - 1]
         const pull = consumer.pull
+        if (entry !== undefined && entry.subject !== consumer.filter) return true
         if (entry === undefined || pull === null || pull.left === 0) return false
         pull.left -= 1
         consumer.unacknowledged.set(sequence, Date.now())
         const at = String(sequence)
         const reply = `$JS.ACK.SPEC.${consumer.name}.1.${at}.${at}.${String(Date.now())}000000.0`
-        pull.socket.write(`MSG ${entry.subject} ${pull.sid} ${reply} ${String(Buffer.byteLength(entry.data))}\r\n${entry.data}\r\n`)
+        const [header, data] = [entry.header === "" ? "NATS/1.0\r\n\r\n" : entry.header, entry.data]
+        const [headerSize, size] = [Buffer.byteLength(header), Buffer.byteLength(header + data)]
+        pull.socket.write(`HMSG ${entry.subject} ${pull.sid} ${reply} ${String(headerSize)} ${String(size)}\r\n${header}${data}\r\n`)
         return true
     }
 
