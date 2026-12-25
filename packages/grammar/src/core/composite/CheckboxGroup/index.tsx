@@ -55,7 +55,7 @@ export type CheckboxGroupProps = NoChildren & FieldControlProps & {
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const CheckboxGroupInner = ({ isLoading = false, ...props }: CheckboxGroupProps) => isLoading
-    ? <FieldSkeletonScope component="CheckboxGroup" field={props} control={{ kind: "choices", count: props.options.length }} />
+    ? <FieldSkeletonScope component="CheckboxGroup" field={props} control={{ kind: "choices", options: props.options.map((option) => ({ label: option.label, sentence: option.description })), orientation: props.orientation ?? "vertical" }} />
     : <CheckboxGroupControl {...props} />
 
 /**

@@ -6,5 +6,6 @@
 - How are the email sign-up and password-recovery doors called? `contexts/code/fe/transport/email-doors.yaml`
 - How is a GraphQL operation called? `contexts/code/fe/transport/graphql-operation.yaml`
 - When does the front end call REST? `contexts/code/fe/transport/rest.yaml`
+- No answer came. May the client send the call again by itself? `contexts/code/fe/transport/sent-once.yaml`
 - How does the front end upload a file? `contexts/code/fe/transport/upload.yaml`
 - Where do the wire types come from? `contexts/code/fe/transport/wire-types.yaml`

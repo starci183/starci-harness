@@ -25,6 +25,12 @@ export type PaneHeaderSecondary = {
     readonly isDisabled?: boolean
 }
 
+/** The way back of a head: to an address, or by a change of the page's state. */
+export type PaneHeaderBack = {
+    readonly label: string
+    readonly placement?: "narrow" | "always"
+} & ({ readonly href: string; readonly onPress?: never } | { readonly onPress: () => void; readonly href?: never })
+
 export type PaneHeaderProps = NoChildren & {
     /** The pane's name: the subject it shows (a list's name, the opened item's name). Text, one line, truncated. */
     readonly title: string
@@ -52,9 +58,10 @@ export type PaneHeaderProps = NoChildren & {
     readonly secondary?: { readonly label: string; readonly items: ReadonlyArray<PaneHeaderSecondary> }
     /**
      * The way back to the list, for a pane the phone shows alone. Drawn only where the pane grid shows one pane at a time
-     * (below 48rem); a wider grid shows the list beside it, so the control is absent there.
+     * (below 48rem); a wider grid shows the list beside it, so the control is absent there. When the list has an address give `href`: the
+     * arrow is then a link, opened by the app's router, and in a new tab on a middle click. `onPress` is for a list that is only state of the page.
      */
-    readonly back?: { readonly label: string; readonly onPress: () => void; readonly placement?: "narrow" | "always" }
+    readonly back?: PaneHeaderBack
     /**
      * Opens the drawer of a pane of the same PaneGrid (`<Pane area="rail" collapse="drawer" trigger="head" ...>`): an icon button at the
      * trailing end, shown only where that pane's area is not arranged (below its collapse width). The grid owns the open state, so a
@@ -113,7 +120,7 @@ export const PaneHeader = ({ title, headingLevel = 2, description, meta, mark, s
         >
             {back === undefined ? null : (
                 <span className="starci-core-pane-header-back" data-grammar-back-placement={back.placement ?? "narrow"}>
-                    <IconButton variant="border" source={HeroArrowLeft} label={back.label} onPress={back.onPress} />
+                    <IconButton variant="border" source={HeroArrowLeft} label={back.label} {...(back.href === undefined ? { onPress: back.onPress } : { href: back.href })} />
                 </span>
             )}
             {mark === undefined ? null : <span className="starci-core-pane-header-mark" aria-hidden={isLoading || undefined}>{isLoading ? <SkeletonPlaceholder shape="block">{mark}</SkeletonPlaceholder> : mark}</span>}

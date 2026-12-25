@@ -45,6 +45,8 @@ type GradedChoiceCommon = NoChildren & {
     /** The keys drawn before the answers, in order. Default A, B, C, ... */
     readonly keys?: readonly string[]
     readonly labels?: Partial<GradedChoiceLabels>
+    /** No answer can be taken now (the connection is gone, the round has not begun): the open ones wait. What was picked and graded stays as it is. */
+    readonly isDisabled?: boolean
 }
 
 /** Local grading: every answer carries `isCorrect` and its explanation; the component grades each pick itself. */
@@ -90,11 +92,11 @@ type OptionState = "open" | "wrong" | "correct" | "spent" | "pending"
  * answer is a large plate with its key. A wrong pick locks that answer in the danger tone with its reason under it, and the learner picks
  * again; the right pick turns success with its reason, and every answer still open dims and locks. Grading is local (`isCorrect` on each
  * answer) or, with `grading="server"`, the server's: the app passes the verdicts it received, so no answer key is in the browser before a
- * pick. Each answer is a real button (a locked one `aria-disabled`, its verdict and reason part of its name): Tab and the arrow keys move
+ * pick. A verdict with no reason stands on the answer's own line, so the plate keeps its height. Each answer is a real button (a locked one `aria-disabled`, its verdict and reason part of its name): Tab and the arrow keys move
  * between them, Enter or Space picks, and the verdict is announced politely.
  */
 const GradedChoiceInner = (props: GradedChoiceProps) => {
-    const { label, options, keys = KEYS, labels } = props
+    const { label, options, keys = KEYS, labels, isDisabled = false } = props
     const words = { ...LABELS, ...labels }
     const isServer = props.grading === "server"
     const verdicts = props.grading === "server" ? props.verdicts : NO_VERDICTS
@@ -122,10 +124,10 @@ const GradedChoiceInner = (props: GradedChoiceProps) => {
             if (verdict?.state === "wrong" || verdict?.state === "correct") return verdict.state
             if (isSolved) return "spent"
             if (pendingId === option.id) return "pending"
-            return pendingId === undefined ? "open" : "spent"
+            return pendingId === undefined && !isDisabled ? "open" : "spent"
         }
         if (picked.includes(option.id)) return option.isCorrect === true ? "correct" : "wrong"
-        return isSolved ? "spent" : "open"
+        return isSolved || isDisabled ? "spent" : "open"
     }
 
     const pick = (option: GradedChoiceOption) => {

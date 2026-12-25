@@ -3,7 +3,7 @@
 import { Autocomplete } from "react-aria-components"
 import { OverlayTriggerStateContext } from "react-aria-components/Dialog"
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { ListBox, type ListBoxItem, type ListBoxSection } from "../../branch/ListBox/index.js"
+import { ListBox, type ListBoxItem, type ListBoxLink, type ListBoxSection } from "../../branch/ListBox/index.js"
 import { Icon } from "../../leaf/Icon/index.js"
 import { Kbd } from "../../leaf/Kbd/index.js"
 import { SearchField } from "../../leaf/SearchField/index.js"
@@ -67,7 +67,9 @@ export type CommandPaletteListProps = OverlayOpenState & {
 
 export type CommandPaletteProps = CommandPaletteSearchProps | CommandPaletteListProps
 
-const toListItem = (item: CommandPaletteItem): ListBoxItem => ({
+type PaletteRow = ListBoxItem | ListBoxLink
+
+const toListItem = (item: CommandPaletteItem): PaletteRow => ({
     id: item.id,
     label: item.label,
     size: "sm",
@@ -78,7 +80,7 @@ const toListItem = (item: CommandPaletteItem): ListBoxItem => ({
     ...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled }),
 })
 
-const toListSection = (group: CommandPaletteGroup): ListBoxSection => ({ id: group.id, label: group.label, items: group.items.map(toListItem) })
+const toListSection = (group: CommandPaletteGroup): ListBoxSection<PaletteRow> => ({ id: group.id, label: group.label, items: group.items.map(toListItem) })
 
 type BodyProps = Omit<CommandPaletteSearchProps, "closeLabel" | "footer" | "items" | "onSelect" | keyof OverlayOpenState>
 
@@ -154,7 +156,7 @@ const ListPalette = ({ items, onSelect, placeholder, label, closeLabel, clearLab
     const icons = useMemo(() => new Map(items.map((item) => [item.id, item.icon] as const)), [items])
     const groups = useMemo(() => commandPaletteMatches(items, query, maxResults), [items, query, maxResults])
     const name = label ?? placeholder
-    const sections: ListBoxSection[] = groups.map((group) => ({
+    const sections: ListBoxSection<PaletteRow>[] = groups.map((group) => ({
         id: group.id,
         label: group.label,
         items: group.items.map((row) => {
@@ -185,8 +187,8 @@ type ListBodyProps = {
     readonly placeholder: string
     readonly clearLabel: string | undefined
     readonly empty: ReactNode
-    readonly sections: ReadonlyArray<ListBoxSection> | undefined
-    readonly items: ReadonlyArray<ListBoxItem> | undefined
+    readonly sections: ReadonlyArray<ListBoxSection<PaletteRow>> | undefined
+    readonly items: ReadonlyArray<PaletteRow> | undefined
     readonly onSelect: (id: string) => void
 }
 

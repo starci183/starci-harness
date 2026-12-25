@@ -13,6 +13,11 @@ Versioned history starts at beta; earlier history is in git.
   2. migrate every schema that holds a `queue` and a `jobs` table to the columns and functions of `queue-outbox.sql.tpl` and `jobs.sql.tpl`; a row whose job is done or parked is set as ended there, every other sent row stays open.
   3. write one integration spec for each of the four scenarios, on the real broker and database.
   4. run `cli queues close-sent` in the restore road, before anything starts.
+## 6.18.91 - 2026-12-25
+
+- Pins Grammar 0.64.132 and gallery 0.1.78.
+- Fixed: the GraphQL clients of the front-end template sent a mutation up to three times when no answer came (the network, a timeout of 15 seconds, a broken gateway), so a slow answer could send a customer the same message again or buy twice. Only a query is asked again now; a mutation, and whatever is neither, is sent once and its failure is told. A call refused because the session is over still goes again once with a fresh token (`contexts/code/fe/transport/sent-once.yaml`).
+  App follow-up: in every front end, `modules/api/graphql/clients/links/retry.ts` as the template has it: `retryIf` answers true for `operation.operationType === OperationTypeNode.QUERY` alone (from `graphql`, a dependency of the app). A button whose write ends without an answer says so and is pressed by the person again; one that charges, sends or creates carries its idempotency key.
 
 ## 6.18.90 - 2026-12-25
 

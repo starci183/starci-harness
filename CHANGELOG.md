@@ -2,6 +2,11 @@
 
 Earlier history is in git.
 
+## 1.0.43 - 2026-12-25
+
+- Fixed: the front-end template's GraphQL clients send a write once, with `@starci/hfs` 6.18.91 and its pin; a slow answer repeated it. `contexts/code/fe/transport/sent-once.yaml` says which call may go again by itself. App follow-up: in the changelog of that package.
+- Added: a secret of several lines has its field, `Textarea kind="secret"` (`contexts/grammar/rule/choose/textarea.secret.yaml`), a head's way back takes an address, and a `GradedChoice` waits while no answer can be taken, with `@starci/grammar` 0.64.132. A form control that loads is as high as the same one ready. App follow-up: in the changelog of that package.
+
 ## 1.0.42 - 2026-12-25
 
 - Changed: a new app gives its Grammar root the app's router, with `@starci/hfs` 6.18.90 and its pin: a press on a link of a component no longer loads the whole app again. App follow-up: in the changelog of that package.

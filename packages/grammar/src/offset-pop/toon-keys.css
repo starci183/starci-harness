@@ -420,12 +420,57 @@
     }
 
     /* a loading field is its ready shape, dashed: the bone draws the line, so the box that holds it draws none */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field-control="true"]:has(> .starci-core-field-skeleton-bone) {
-        border-color: transparent !important;
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton[data-component] > [data-grammar-field-control="true"]:has(> .starci-core-field-skeleton-bone) {
+        --starci-core-skeleton-edge: var(--offset-pop-line);
+        border: 0 !important;
         background: transparent !important;
         box-shadow: none !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton-bone:is([data-part="field"], [data-part="area"], [data-part="check"], [data-part="switch-toggle"], [data-part="switch-compact"]) {
+    /* a typed field is a touch high at every width here, and an amount is written large between its two keys */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="SearchField"]) > [data-grammar-field-control="true"] > .starci-core-field-skeleton-bone[data-part="field"] {
+        block-size: var(--offset-pop-touch) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CopyField"] .starci-core-field-skeleton-bone[data-part="field"] { block-size: calc(var(--starci-core-field-min-height) + 2 * var(--offset-pop-line)) !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-field-skeleton-bone[data-part="field"] {
+        inline-size: calc(6rem + 2 * var(--offset-pop-touch) + 1.5rem) !important;
+        block-size: 3.5rem !important;
+        margin-block-end: var(--offset-pop-wall) !important;
+    }
+    /* A composer's one line, and its send key with the wall under it. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton-bone[data-part="composer-line"] { block-size: calc(var(--starci-core-control-min-size) + var(--offset-pop-line)) !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton-bone[data-part="composer-send"] { block-size: calc(var(--offset-pop-touch) + var(--offset-pop-wall)) !important; }
+    @media (min-width: 40rem) {
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton-bone[data-part="composer-send"] { block-size: calc(var(--offset-pop-touch) + var(--offset-pop-wall-main)) !important; }
+    }
+    /* The stamp and the lever at their own size. */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) .starci-core-field-skeleton-bone[data-part="check"] { inline-size: 2.25rem !important; block-size: 2.25rem !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-field-skeleton[data-row="check"], .starci-core-field-skeleton-choice) {
+        grid-template-rows: minmax(var(--offset-pop-touch), auto) !important;
+        column-gap: 0.75rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton-bone[data-part="switch-toggle"] { block-size: 3.25rem !important; border-radius: var(--grammar-radius-item) !important; }
+    /* Every option of a RadioGroup is a key here, whatever its shape elsewhere. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > .starci-core-field-skeleton-control[data-kind="choices"] { gap: 0.75rem !important; padding: 0 !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-field-skeleton-choice {
+        box-sizing: border-box !important;
+        display: grid !important;
+        flex: 1 1 auto !important;
+        grid-template-rows: 2.5rem !important;
+        margin-block-end: var(--offset-pop-wall) !important;
+        padding: 0.5rem 0.75rem !important;
+        border: var(--offset-pop-line) dashed var(--muted) !important;
+        border-radius: var(--grammar-radius-field) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-field-skeleton-choice > .starci-core-field-skeleton-description { display: block !important; margin-block-end: var(--grammar-identity-gap) !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-shape="swatches"] > .starci-core-field-skeleton-choice { grid-template-rows: 2.875rem !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"], [data-shape="logos"]) > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: var(--grammar-skeleton-line-xs) !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-shape="tiles"] > .starci-core-field-skeleton-choice { grid-template-rows: 9.125rem !important; align-items: end !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-field-skeleton-choice > [data-part="check"] { display: block !important; inline-size: 1.875rem !important; block-size: 1.875rem !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-field-skeleton-choice > [data-part="line"] {
+        block-size: var(--starci-core-skeleton-line) !important;
+        border-radius: var(--grammar-radius-item) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton-bone:is([data-part="field"], [data-part^="composer-"], [data-part="area"], [data-part="check"], [data-part="switch-toggle"], [data-part="switch-compact"]) {
         border: var(--offset-pop-line) dashed var(--muted) !important;
     }
 
@@ -918,6 +963,14 @@
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] :is(.starci-core-graded-option-verdict, .starci-core-graded-option-explanation, .starci-core-graded-option-key) {
         color: var(--warning-foreground) !important;
+    }
+    /* the edge the tear takes away is room inside the key: it is as high as the others */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] {
+        padding-block-end: calc(var(--grammar-inset-card) + var(--offset-pop-line)) !important;
+    }
+    /* the tear hangs in the gap between two keys, so the next answer stays where it was */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"]:not(:last-child) {
+        margin-block-end: var(--offset-pop-wall) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"] {
         --_lift: var(--offset-pop-line);

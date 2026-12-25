@@ -205,14 +205,18 @@
     }
 
     /* The loading box of cards and segments. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="rows"] .starci-core-field-skeleton-choice > [data-part="check"],
-    .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="segments"] .starci-core-field-skeleton-choice > [data-part="check"] {
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control:is([data-shape="rows"], [data-shape="segments"]) .starci-core-field-skeleton-choice { display: block !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control:is([data-shape="rows"], [data-shape="segments"]) .starci-core-field-skeleton-choice > :not([data-part="line"]) {
         display: none !important;
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="rows"] .starci-core-field-skeleton-choice > [data-part="line"] {
         inline-size: 100% !important;
-        block-size: 4.5rem !important;
+        block-size: 3.375rem !important;
+        margin-block: 0 !important;
         border-radius: var(--grammar-radius-item) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="rows"] .starci-core-field-skeleton-choice[data-sentence="true"] > [data-part="line"] {
+        block-size: 4.875rem !important;
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="rows"] .starci-core-field-skeleton-choice {
         inline-size: 100% !important;
@@ -220,8 +224,10 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="segments"] {
         display: flex !important;
         flex-direction: row !important;
+        padding-block: var(--grammar-identity-gap) !important;
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="segments"] .starci-core-field-skeleton-choice > [data-part="line"] {
+        margin-block: 0 !important;
         inline-size: 6rem !important;
         block-size: calc(var(--starci-core-control-min-size) - 2 * var(--grammar-identity-gap)) !important;
         border-radius: var(--grammar-radius-pill) !important;

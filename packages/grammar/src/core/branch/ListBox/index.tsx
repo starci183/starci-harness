@@ -51,33 +51,52 @@ type ListBoxItemFields = {
     readonly isDisabled?: boolean
 }
 
-export type ListBoxItem = ListBoxItemFields & {
-    /**
-     * A destination (0.39.4): the item is a real anchor (`<a role="option">`) that opens `href` through the app's `GrammarRoot` router (client navigation) and in a new tab on a
-     * modifier or middle click, with copy-link, Enter on the focused item and the focus ring; `onAction` runs alongside. An item is either selectable or a link (list law: a
-     * navigation list does not select): `href` applies in a list with `selectionMode="none"`, which is the default when any item has one, and is ignored in a selecting list.
-     */
-    readonly href?: string
-}
+/** A row that is chosen, or that acts through the list's `onAction`. It has no address. */
+export type ListBoxItem = ListBoxItemFields & { readonly href?: never }
+
+/**
+ * A row that goes to an address (0.39.4): a real anchor (`<a role="option">`) that opens `href` through the app's `GrammarRoot` router (client navigation) and in a new tab on a
+ * modifier or middle click, with copy-link, Enter on the focused item and the focus ring; `onAction` runs alongside. A list that selects takes none: a row is chosen or it
+ * leads somewhere, never both.
+ */
+export type ListBoxLink = ListBoxItemFields & { readonly href: string }
 
 /** A named section whose caption and option content share an edge. Item ids are unique across sections. */
-export type ListBoxSection = {
+export type ListBoxSection<Row = ListBoxItem> = {
     readonly id: string
     readonly label: string
-    readonly items: ReadonlyArray<ListBoxItem>
+    readonly items: ReadonlyArray<Row>
 }
 
-type ListBoxContent =
-    | { readonly items: ReadonlyArray<ListBoxItem>; readonly sections?: never }
-    | { readonly items?: never; readonly sections: ReadonlyArray<ListBoxSection> }
+type ListBoxRow = ListBoxItem | ListBoxLink
+
+type ListBoxContent<Row> =
+    | { readonly items: ReadonlyArray<Row>; readonly sections?: never }
+    | { readonly items?: never; readonly sections: ReadonlyArray<ListBoxSection<Row>> }
+
+type ListBoxSelecting = ListBoxContent<ListBoxItem> & {
+    /** `single` is what a list without links does by itself. */
+    readonly selectionMode?: "single" | "multiple"
+    readonly selectedIds?: ReadonlyArray<string>
+    readonly defaultSelectedIds?: ReadonlyArray<string>
+    readonly onSelectionChange?: (ids: ReadonlyArray<string>) => void
+}
+
+type ListBoxActing = ListBoxContent<ListBoxRow> & {
+    /** `none` makes an actionable (not selectable) list; rows then only fire `onAction`, or open their `href`. It is what a list with a link in it does by itself. */
+    readonly selectionMode?: "none"
+    readonly selectedIds?: never
+    readonly defaultSelectedIds?: never
+    readonly onSelectionChange?: never
+}
 
 /**
  * Skeleton rows for a loading list. They sit directly inside the busy listbox (an `aria-busy` listbox may be empty), NOT in
  * `renderEmptyState`: the vendor wraps that in an unnamed `role="option"`, and these rows are `aria-hidden`, so it would be a nameless option.
  */
-const loadingSkeleton = (items: ReadonlyArray<ListBoxItem>, size: ListBoxSize) => (
+const loadingSkeleton = (items: ReadonlyArray<ListBoxRow>, size: ListBoxSize) => (
     <div className="starci-core-list-box-skeleton" data-grammar-list-skeleton="true">
-        {(items.length > 0 ? items : Array.from({ length: LOADING_ROWS }, (_, index): ListBoxItem => ({ id: String(index), label: " ", description: " " }))).map((item) => (
+        {(items.length > 0 ? items : Array.from({ length: LOADING_ROWS }, (_, index): ListBoxRow => ({ id: String(index), label: " ", description: " " }))).map((item) => (
             <div key={item.id} aria-hidden="true" className="starci-core-list-box-skeleton-option" data-grammar-skeleton="true" data-grammar-list-size={item.size ?? size}>
                 {item.leading === undefined ? null : <span data-grammar-list-leading="true"><Skeleton shape="circle" size={item.size ?? size} /></span>}
                 <span data-grammar-list-copy="true">
@@ -90,7 +109,7 @@ const loadingSkeleton = (items: ReadonlyArray<ListBoxItem>, size: ListBoxSize) =
     </div>
 )
 
-export type ListBoxProps = NoChildren & ListBoxContent & {
+export type ListBoxProps = NoChildren & (ListBoxSelecting | ListBoxActing) & {
     /** Names the list, e.g. "Members". */
     readonly label: string
     /** The panel list box shares the field and tabs edge; its content keeps HeroUI's list and item padding. */
@@ -99,11 +118,6 @@ export type ListBoxProps = NoChildren & ListBoxContent & {
     readonly descriptionLines?: ItemDescriptionLines
     /** The leading slot size shared by rows (default md, 40px); a row may override it. */
     readonly size?: ListBoxSize
-    /** `none` makes an actionable (not selectable) list; rows then only fire `onAction`, or open their `href`. Defaults to `none` when an item has an `href`, else `single`. */
-    readonly selectionMode?: "none" | "single" | "multiple"
-    readonly selectedIds?: ReadonlyArray<string>
-    readonly defaultSelectedIds?: ReadonlyArray<string>
-    readonly onSelectionChange?: (ids: ReadonlyArray<string>) => void
     readonly onAction?: (id: string) => void
     /**
      * The vendor selection indicator (the check at the end of a selected row). `check` (default) keeps HeroUI's anatomy; `none`
@@ -149,9 +163,9 @@ export const ListBox = ({
     const nested = useSurfaceNesting()
     const inPane = usePaneContext() !== undefined
     const resolvedInset = inset ?? (nested || inPane ? "panel" : "default")
-    const allItems: ReadonlyArray<ListBoxItem> = sections === undefined ? items : sections.flatMap((section) => section.items)
+    const allItems: ReadonlyArray<ListBoxRow> = sections === undefined ? items : sections.flatMap((section) => section.items)
     const selectionMode = selectionModeProp ?? (allItems.some((item) => item.href !== undefined) ? "none" : "single")
-    const renderLabel = (item: ListBoxItem) => (
+    const renderLabel = (item: ListBoxRow) => (
         <HeroLabel data-grammar-item-label="true">
             {item.labelLeading === undefined ? null : (
                 <><span aria-hidden="true" data-grammar-list-leading="label">{item.labelLeading}</span>{" "}</>
@@ -160,7 +174,7 @@ export const ListBox = ({
         </HeroLabel>
     )
     const inPalette = usePaneHost() === "command-palette"
-    const renderItem = (item: ListBoxItem) => (
+    const renderItem = (item: ListBoxRow) => (
         <HeroListBox.Item
             key={item.id}
             id={item.id}

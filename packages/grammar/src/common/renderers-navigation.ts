@@ -41,7 +41,7 @@ export { diffAfter, diffCode, diffRows, parseUnifiedDiff } from "../core/frame/C
 export { Sidenotes, SidenoteTerm, type SidenoteItem, type SidenotesProps, type SidenoteTermProps } from "../core/frame/Sidenotes/index.js"
 export { GradedChoice, type GradedChoiceLabels, type GradedChoiceLocalProps, type GradedChoiceOption, type GradedChoiceProps, type GradedChoiceServerProps, type GradedChoiceVerdict } from "../core/composite/GradedChoice/index.js"
 export { TableOfContents, type TableOfContentsGroup, type TableOfContentsItem, type TableOfContentsProps } from "../core/composite/TableOfContents/index.js"
-export { ListBox, type ListBoxItem, type ListBoxSection, type ListBoxProps, type ListBoxSize } from "../core/branch/ListBox/index.js"
+export { ListBox, type ListBoxItem, type ListBoxLink, type ListBoxSection, type ListBoxProps, type ListBoxSize } from "../core/branch/ListBox/index.js"
 export type { ItemDescriptionLines } from "../core/collectionItem.js"
 export { IdentityLockup, type IdentityLockupProps } from "../core/composite/IdentityLockup/index.js"
 export { PlainPressable, type PlainPressableProps, type PlainPressableShape } from "../core/PlainPressable.js"
