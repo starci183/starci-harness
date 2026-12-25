@@ -1,0 +1,217 @@
+import { randomInt } from "node:crypto"
+import { DomainError } from "@starci/common"
+import { classifyFailure } from "@starci/nest-kit"
+import type { FailureClass } from "@starci/nest-kit"
+import { jobKeyOf } from "../delivery-id.ts"
+import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
+import type { JobsHost } from "../host.ts"
+import type { QueueDelivery, QueueHandling, QueueWorkerRegistry } from "../queue/index.ts"
+import type { FencedProcessor } from "./fenced.processor.ts"
+import type { ClaimAnswer, ClaimedJob, GuardedWrite } from "./jobs.contracts.ts"
+import { failureTextOf } from "./jobs.failure.ts"
+import { JOB_LADDERS, pauseAfter } from "./jobs.ladders.ts"
+import type { JobLadder } from "./jobs.ladders.ts"
+import { JOBS_LOG_EVENTS } from "./jobs.log-events.ts"
+import type { FlowAlerts, JobClaims, JobProcessorRegistry } from "./jobs.port.ts"
+
+/** The most jobs of one queue a workspace runs at once. */
+export interface WorkspaceConcurrency {
+    /** The limit of a queue `byQueue` does not name. */
+    readonly default: number
+    /** The limits by queue. */
+    readonly byQueue?: Readonly<Record<string, number>>
+}
+
+/** What the runner reads of the options. */
+export interface JobRunnerOptions {
+    /** The build this process runs, kept on a job that was set aside. */
+    readonly build: string
+    /** How long a claim lasts unless it is renewed, in milliseconds. */
+    readonly leaseMs: number
+    /** The most jobs of one queue a workspace runs at once; absent: 4. */
+    readonly workspaceConcurrency?: WorkspaceConcurrency
+}
+
+const DEFAULT_WORKSPACE_CONCURRENCY = 4
+
+/** How long a delivery waits when its claim or its end could not be written, in milliseconds, and the spread that keeps the waiting ones from coming back at once. */
+const UNRECORDED_WAIT_MS = 5000
+const UNRECORDED_SPREAD_MS = 10_000
+
+/** How long a delivery waits whose job a newer worker owns, in milliseconds. */
+const FENCED_WAIT_MS = 5000
+
+/** Why a delivery cannot run in this process. */
+interface Refusal {
+    readonly failureClass: FailureClass
+    readonly reason: string
+}
+
+const isFencedOut = (cause: unknown): boolean => cause instanceof JobsError && cause.code === JOBS_ERROR_CODES.FencedOut
+
+const keyOf = (queue: string, job: string): string => JSON.stringify([queue, job])
+
+const writeOf = (job: ClaimedJob): GuardedWrite => ({ jobId: job.jobId, expectedFencingToken: job.fencingToken })
+
+/**
+ * Runs the jobs, and is the one place that judges a failure. It claims each delivery, calls the processor while it renews the claim, and writes the end. A failure that passes waits for its
+ * next start as the ladder says; any other one, one on the last start, a payload the guard refuses and a job nobody runs are set aside with one alert, so that no job ends in silence. What
+ * could not be written has not ended: the delivery waits and comes again.
+ */
+export class JobRunnerService implements JobProcessorRegistry {
+    readonly #options: JobRunnerOptions
+    readonly #claims: JobClaims
+    readonly #queues: QueueWorkerRegistry
+    readonly #alerts: FlowAlerts
+    readonly #host: JobsHost
+    readonly #processors = new Map<string, FencedProcessor>()
+
+    constructor(options: JobRunnerOptions, claims: JobClaims, queues: QueueWorkerRegistry, alerts: FlowAlerts, host: JobsHost) {
+        this.#options = options
+        this.#claims = claims
+        this.#queues = queues
+        this.#alerts = alerts
+        this.#host = host
+    }
+
+    add(processor: FencedProcessor): void {
+        const { queue, job } = processor
+        if (this.handles(queue, job)) throw new JobsError({ code: JOBS_ERROR_CODES.ProcessorDuplicate, params: { queue, job } })
+        this.#processors.set(keyOf(queue, job), processor)
+        this.#queues.add({ queue, handle: (delivery) => this.run(delivery) })
+    }
+
+    handles(queue: string, job: string): boolean {
+        return this.#processors.has(keyOf(queue, job))
+    }
+
+    /** Runs one delivery. An answer without a deferral says that the job is over: done, or set aside. */
+    async run(delivery: QueueDelivery): Promise<QueueHandling> {
+        const processor = this.#processors.get(keyOf(delivery.queue, delivery.job))
+        const refusal = this.#refusalOf(processor, delivery)
+        const answer = await this.#claim(delivery, processor, refusal)
+        if (answer.state === "over") return undefined
+        if (answer.state === "waits") return answer.deferral
+        const { job } = answer
+        if (processor === undefined || refusal !== undefined) return this.#park(job, refusal?.failureClass ?? "config", refusal?.reason ?? "")
+        this.#measure(job, delivery)
+        const ladder = JOB_LADDERS[processor.definition.ladder]
+        if (job.attempt > ladder.starts) return this.#park(job, "code", "every start ended with its worker, before the job could settle")
+        return this.#start(processor, job, ladder)
+    }
+
+    async #start(processor: FencedProcessor, job: ClaimedJob, ladder: JobLadder): Promise<QueueHandling> {
+        const stop = this.#keepClaim(job)
+        try {
+            await processor.process(job)
+            await this.#claims.complete(writeOf(job))
+            return undefined
+        } catch (cause) {
+            stop()
+            return await this.#settleFailure(job, ladder, cause)
+        } finally {
+            stop()
+        }
+    }
+
+    #refusalOf(processor: FencedProcessor | undefined, delivery: QueueDelivery): Refusal | undefined {
+        if (processor === undefined) return { failureClass: "config", reason: `no processor runs ${delivery.job} of ${delivery.queue}` }
+        if (!processor.definition.guard(delivery.payload)) return { failureClass: "input", reason: `the payload of ${delivery.job} is refused by its guard` }
+        return undefined
+    }
+
+    async #claim(delivery: QueueDelivery, processor: FencedProcessor | undefined, refusal: Refusal | undefined): Promise<ClaimAnswer> {
+        const { queue, job, workspaceId, correlationId, payload, id } = delivery
+        const limit = this.#options.workspaceConcurrency
+        try {
+            return await this.#claims.claim({
+                kind: queue,
+                job,
+                jobKey: jobKeyOf(id),
+                workspaceId,
+                workspaceLimit: workspaceId === null || refusal !== undefined ? null : (limit?.byQueue?.[queue] ?? limit?.default ?? DEFAULT_WORKSPACE_CONCURRENCY),
+                personOnly: processor?.definition.resume === "person",
+                correlationId,
+                payload,
+            })
+        } catch (cause) {
+            return { state: "waits", deferral: this.#unrecorded(cause, { queue, job, id }) }
+        }
+    }
+
+    /** The wait of a job from being due to its first start; a later start and a resume are none. */
+    #measure(job: ClaimedJob, delivery: QueueDelivery): void {
+        if (job.attempt !== 1 || job.resumeCount !== 0 || delivery.dueAt === null) return
+        this.#host.metrics.pickedUp(delivery.queue, Math.max(0, this.#host.clock.now().getTime() - delivery.dueAt) / 1000)
+    }
+
+    async #settleFailure(job: ClaimedJob, ladder: JobLadder, cause: unknown): Promise<QueueHandling> {
+        if (isFencedOut(cause)) return this.#fencedOut(job)
+        const failureClass = classifyFailure(cause, DomainError)
+        const pauseSeconds = failureClass === "transient" ? pauseAfter(ladder, job.attempt) : null
+        if (pauseSeconds === null) return this.#park(job, failureClass, failureTextOf(cause), cause)
+        this.#host.logger.error(JOBS_LOG_EVENTS.DeliveryFailed, cause, { jobId: job.jobId, queue: job.kind, job: job.job, attempt: job.attempt })
+        await this.#claims.fail({ ...writeOf(job), reason: failureTextOf(cause) }).catch((error: unknown) => {
+            // the pause holds all the same, and the next claim finds the row as this start left it: a claim that runs out
+            this.#host.logger.error(JOBS_LOG_EVENTS.FailureNotRecorded, error, { jobId: job.jobId })
+        })
+        return { afterMs: pauseSeconds * 1000, reason: "ladder" }
+    }
+
+    /**
+     * The wait of a delivery whose claim or park could not be written. Only the database ends a job, so it has not ended: it comes back and spends none of the few tries the broker gives a
+     * delivery that throws, whether the database is away or lacks a function. Each wait is an error in the log, for a job that can never be claimed waits without end.
+     */
+    #unrecorded(cause: unknown, fields: Readonly<Record<"queue" | "job" | "id", string>>): NonNullable<QueueHandling> {
+        this.#host.logger.error(JOBS_LOG_EVENTS.DeliveryWaits, cause, fields)
+        return { afterMs: UNRECORDED_WAIT_MS + randomInt(UNRECORDED_SPREAD_MS), reason: "unrecorded" }
+    }
+
+    /** The wait when a newer worker owns the job: this one cannot say that the job is over, and the next claim can. */
+    #fencedOut(job: ClaimedJob): NonNullable<QueueHandling> {
+        this.#host.logger.warn(JOBS_LOG_EVENTS.FencedOut, { jobId: job.jobId })
+        return { afterMs: FENCED_WAIT_MS, reason: "held" }
+    }
+
+    async #park(job: ClaimedJob, failureClass: FailureClass, reason: string, cause: unknown = new Error(reason)): Promise<QueueHandling> {
+        const { jobId, kind, job: name, workspaceId, correlationId, payload, attempt, resumeCount } = job
+        const { build } = this.#options
+        this.#host.logger.error(JOBS_LOG_EVENTS.Parked, cause, { jobId, queue: kind, job: name, failureClass })
+        let alertDue: boolean
+        try {
+            ;({ alertDue } = await this.#claims.park({ ...writeOf(job), failureClass, reason, build }))
+        } catch (error) {
+            return isFencedOut(error) ? this.#fencedOut(job) : this.#unrecorded(error, { queue: kind, job: name, id: jobId })
+        }
+        if (!alertDue) return undefined
+        try {
+            await this.#alerts.raise({
+                kind: "flow-parked", jobId, flowKind: kind, job: name, workspaceId, failureClass, reason, correlationId, payload, attempt, resumeCount, build, action: "resume",
+            })
+        } catch (error) {
+            this.#host.logger.error(JOBS_LOG_EVENTS.AlertFailed, error, { jobId })
+        }
+        return undefined
+    }
+
+    /** Renews the claim every third of its time, so that a job which runs longer than its claim is not claimed a second time. Answers what stops it. */
+    #keepClaim(job: ClaimedJob): () => void {
+        const beat: { cancel: () => void; running: boolean } = { cancel: () => undefined, running: true }
+        const renew = async (): Promise<void> => {
+            try {
+                beat.running = (await this.#claims.heartbeat(writeOf(job))) && beat.running
+            } catch (cause) {
+                this.#host.logger.error(JOBS_LOG_EVENTS.HeartbeatFailed, cause, { jobId: job.jobId })
+            }
+            next()
+        }
+        const next = (): void => {
+            if (beat.running) beat.cancel = this.#host.timer.schedule(() => { void renew() }, Math.max(1, Math.floor(this.#options.leaseMs / 3)))
+        }
+        next()
+        return () => {
+            beat.running = false
+            beat.cancel()
+        }
+    }
+}

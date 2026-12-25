@@ -4,6 +4,7 @@ import { callFunction, functionName } from "./database.ts"
 import type { JobsQueryRunner } from "./database.ts"
 import { JOBS_ERROR_CODES, JobsError } from "./errors.ts"
 import type { JobsLogger } from "./host.ts"
+import { JOBS_LOG_EVENTS } from "./jobs/jobs.log-events.ts"
 
 /** The schema version this package needs: the number of its newest file in `migrations/`. */
 export const JOBS_SCHEMA_VERSION = 1
@@ -133,7 +134,7 @@ export class JobsSchemaCheck implements OnModuleInit {
             try {
                 await assertJobsSchema(store.manager, store.schema)
             } catch (cause) {
-                this.#logger.error("jobs.schema.refused", cause instanceof JobsError ? cause.cause : cause, { schema: store.schema })
+                this.#logger.error(JOBS_LOG_EVENTS.SchemaRefused, cause instanceof JobsError ? cause.cause : cause, { schema: store.schema })
                 throw cause
             }
         }

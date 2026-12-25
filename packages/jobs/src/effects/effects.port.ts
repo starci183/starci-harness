@@ -1,0 +1,38 @@
+import type { EntityManager } from "typeorm"
+
+/** How an act whose outcome was lost (an intent with no result) is settled. */
+export interface JobEffectDeclaration {
+    /** The name of the effect inside its job. */
+    readonly name: string
+    /** `repeatable`: act again under the same key. `confirm`: a read tells whether the act happened. `person`: the job parks, and only a person decides to act again. */
+    readonly settle: "repeatable" | "confirm" | "person"
+}
+
+/** The act, and the read that confirms a lost one. */
+export interface EffectCall<T> {
+    /** Acts outside the database and answers the result. */
+    readonly act: () => Promise<T>
+    /** For `confirm`: answers the result when the act happened, or null when it did not, so it is made. */
+    readonly confirm?: () => Promise<T | null>
+    /** True when the result is a secret: it is kept sealed, never as plain text. */
+    readonly secret?: boolean
+}
+
+/** The one door of an act outside the database. */
+export interface Effects {
+    /**
+     * Commits an intent under `key` (`JobClaims.effectKey`), acts, and keeps the result. A key that has its result answers it without acting. An intent with no result is an act whose outcome
+     * was lost: it is settled as the declaration says. An act that throws takes its intent back, unless its error says `outcomeUnknown: true`.
+     */
+    once<T>(key: string, effect: JobEffectDeclaration, call: EffectCall<T>): Promise<T>
+    /** Keeps the result of `key` in the transaction of the write that stores it. */
+    settleIn(tx: EntityManager, key: string, result: unknown): Promise<void>
+}
+
+/** The key of the phantom member `OutsideReads` carries; never set. */
+declare const OUTSIDE_READS: unique symbol
+
+/** What a port names as its outside READS, which need no intent: `extends OutsideReads<"member" | ...>`; every other member is an act. */
+export interface OutsideReads<Member extends string> {
+    readonly [OUTSIDE_READS]?: Member
+}

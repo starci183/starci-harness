@@ -437,7 +437,7 @@ as $$
     returning j.id
 $$;
 
--- Park, resume and list . job_park answers whether the one alert of the episode is still due. job_resume marks the parked jobs it selects and
+-- Park, resume and list: job_park answers whether the one alert of the episode is still due. job_resume marks the parked jobs it selects and
 -- answers each with its next resume number, so the caller hands it back under `<job_key>.r<n>`; the start count begins again. One job by id is a person's resume (any class, any
 -- job); `parkedBefore` is a new build (every class, except the jobs only a person puts back); the sweep hands back only transient dead letters of the jobs that resume on
 -- their own, at most p_max times each, after a pause that doubles with every resume.
@@ -457,7 +457,8 @@ as $$
 $$;
 
 -- A resumed job is open again and not handed over yet: the relay hands it out in its turn, as `<id>.r<n>`, so it keeps its place among the jobs of its serial key. The tick of a scheduler has
--- no row in the queue (`by_relay` is false): the caller hands that one back itself.
+-- no row in the queue (`by_relay` is false): the caller hands that one back itself. A person who names a job that was set aside because the outcome of an act was lost has decided to act
+-- again: the open intent goes. A new build and the sweep decide no such thing.
 create or replace function @@schema@@.job_resume(p_id uuid, p_build varchar, p_sweep boolean, p_now timestamptz, p_max integer, p_pause_seconds integer)
 returns table (id uuid, kind varchar, job varchar, job_key varchar, payload jsonb, resume_count integer, workspace_id uuid, correlation_id varchar, by_relay boolean)
 language sql
@@ -472,7 +473,10 @@ as $$
             or (p_sweep and j.failure_class = 'transient' and not j.person_only and j.resume_count < p_max
                 and j.parked_at <= p_now - make_interval(secs => p_pause_seconds * power(2, j.resume_count)))
        )
-    returning j.id, j.kind, j.job, j.job_key, j.payload, j.resume_count, j.workspace_id, j.correlation_id
+    returning j.id, j.kind, j.job, j.job_key, j.payload, j.resume_count, j.workspace_id, j.correlation_id, j.error
+    ), decided as (
+        delete from @@schema@@.job_effects as e using resumed as r
+         where r.id = p_id and starts_with(r.error, 'JOBS_EFFECT_OUTCOME_UNKNOWN') and split_part(e.key, ':', 1) = r.id::text and e.settle = 'person' and e.settled_at is null
     ), reopened as (
         update @@schema@@.queue as q set ended_at = null, resume_count = r.resume_count, sent_at = null
           from resumed as r
