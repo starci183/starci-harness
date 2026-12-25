@@ -190,11 +190,11 @@ void test('children that end in any order are answered in list order, and a fail
   ended.length = 0;
   const measured = Object.assign(new Error('measured'), { code: 'HEAVY_MEASURED' });
   const broken = new Error('broken');
-  const held = Object.assign(new Error('held'), { code: 'HOST_HELD', exitCode: 75 });
+  const deferred = Object.assign(new Error('deferred'), { code: 'HEAVY_DEFERRED' });
   const endingOf = (children: (() => Promise<number>)[]): Promise<unknown> => clock.drive(allChildren(children).then(() => undefined, (error: unknown) => error));
   assert.equal(await endingOf([child(0, measured), child(1), child(2, broken)]), broken, 'a failure outranks a child that was only measured');
   assert.deepEqual(ended, [2, 1, 0], 'none is left running');
-  assert.equal(await endingOf([child(0, broken), child(1, held)]), held, 'a hold of the host outranks both');
+  assert.equal(await endingOf([child(0, broken), child(1, deferred)]), deferred, 'a refusal of the queue outranks both');
 });
 
 void test("a child's share is the files its heap holds, never more than the plan's chunk", () => {
@@ -223,7 +223,7 @@ void test('a red step says so with its findings and stops no other; a green one 
 void test('a step that threw ends the run only when every other has ended, and the error is the same whatever order they ended in', async () => {
   const lintError = new Error('eslint did not complete');
   const typesError = new Error('tsc did not complete');
-  const held = Object.assign(new Error('held'), { code: 'HOST_HELD', exitCode: 75 });
+  const deferred = Object.assign(new Error('deferred'), { code: 'HEAVY_DEFERRED' });
   const measured = Object.assign(new Error('measured'), { code: 'HEAVY_MEASURED' });
   const endingOf = async (lint: [number, Error], types: [number, Error]): Promise<unknown> => {
     const clock = fakeClock();
@@ -235,7 +235,7 @@ void test('a step that threw ends the run only when every other has ended, and t
   };
   assert.equal(await endingOf([10, lintError], [20, typesError]), lintError, 'the step of the higher priority');
   assert.equal(await endingOf([20, lintError], [10, typesError]), lintError);
-  assert.equal(await endingOf([10, lintError], [20, held]), held, 'a hold of the host outranks both');
+  assert.equal(await endingOf([10, lintError], [20, deferred]), deferred, 'a refusal of the queue outranks both');
   assert.equal(await endingOf([10, measured], [20, typesError]), typesError, 'a child that was only measured comes last');
 });
 

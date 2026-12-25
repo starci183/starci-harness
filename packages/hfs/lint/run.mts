@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
-import { allChildren, completedNode, isHostHeld, isMeasured, isNodeExecutionRefusal, runHeavyNode, type HeavyNodeResult, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { allChildren, completedNode, isDeferred, isMeasured, isNodeExecutionRefusal, runHeavyNode, type HeavyNodeResult, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { appRelativeMessages, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { NATIVE_ENFORCERS, TS_SOURCE } from '../runtime/scripts/hfs/architecture/surface.mjs';
@@ -439,7 +439,7 @@ export async function eslintRepository({ repoRoot, app = readRepoDeclaration(loa
   const launches = await launchEslint({ app, repoRoot, opts, changed, existing, run, ...(scopes === undefined ? {} : { scopes }), ...(handOutGraph === true ? { handOutGraph } : {}), ...(stream === undefined ? {} : { stream }), ...(part === undefined ? {} : { part }) });
   const settled = await Promise.allSettled(launches.map(launch => Promise.resolve(launch.run ?? null)));
   const rejected = settled.filter((run): run is PromiseRejectedResult => run.status === 'rejected');
-  const failed = rejected.find(run => isHostHeld(run.reason)) ?? rejected[0];
+  const failed = rejected.find(run => isDeferred(run.reason)) ?? rejected[0];
   if (failed !== undefined) throw failed.reason;
   const runs = settled.map(run => run.status === 'fulfilled' ? run.value : null) as (LinterRun | null)[];
   launches.forEach((launch, at) => {
@@ -554,10 +554,10 @@ export interface CachedLinters {
 /**
  * A scope whose linter reached no complete measurement (a child ended by its liveness budget, a capture cut short) is a tool error of that scope, and the
  * next scope still runs: the root packages are judged whatever became of the back end. Nothing of the failed scope is recorded (its records are written
- * only after its child completed). A hold of the host (HOST_HELD, HEAVY_DEFERRED) still ends the run, since no scope would be admitted either.
+ * only after its child completed). A refusal of the host's queue (HEAVY_DEFERRED) still ends the run, since no scope would be admitted either.
  */
 function scopeFailure(error: unknown, scope: string): string {
-  if (!isNodeExecutionRefusal(error) || isHostHeld(error) || (error as { code?: unknown }).code === 'HEAVY_DEFERRED') throw error;
+  if (!isNodeExecutionRefusal(error) || isDeferred(error)) throw error;
   return `eslint did not complete in ${scope}/: ${String((error as Error).message).split('\n')[0]}`;
 }
 
@@ -699,7 +699,7 @@ export async function cachedLinters({ repoRoot, app, side: only, run, session }:
   const packagesRun = (only === undefined || only === PACKAGES) && hasPackagesLint(repoRoot)
     ? eslintRepository({ repoRoot, app, opts: { side: PACKAGES }, run }).then((linted) => ({ linted }), (error: unknown) => ({ error: scopeFailure(error, PACKAGES) }))
     : null;
-  // Both are awaited together, so a hold of the host one of them meets never leaves the other's promise unobserved.
+  // Both are awaited together, so a refusal of the queue one of them meets never leaves the other's promise unobserved.
   const [answers, packaged] = await Promise.all([Promise.all(declaredAppSides(app).filter((candidate: string) => only === undefined || only === candidate).map(lintOne)), packagesRun]);
   for (const answer of answers) {
     const { side, outcome } = answer;

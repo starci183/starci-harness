@@ -59,11 +59,11 @@ export const isMeasured = (error: unknown): boolean => error instanceof Error &&
 /** The CLI admits and captures each actual child, never the composite app command. */
 export type HeavyNodeRun = (request: HeavyNodeRequest) => Promise<HeavyNodeResult>;
 
-/** A real governor hold reached no verdict; transports preserve its CLI exit instead of treating it as linter output. */
-export const isHostHeld = (error: unknown): boolean => error instanceof Error && 'code' in error && error.code === 'HOST_HELD' && 'exitCode' in error && error.exitCode === 75;
+/** Whether the queue of the host refused the child (`HEAVY_DEFERRED`): nothing judged the work, and it ends the run before any other failure. */
+export const isDeferred = (error: unknown): boolean => error instanceof Error && 'code' in error && error.code === 'HEAVY_DEFERRED';
 
 /** Execution infrastructure reached no complete measurement; the contract finder cannot turn it into a cacheable source finding. */
-export const isNodeExecutionRefusal = (error: unknown): boolean => error instanceof Error && 'code' in error && typeof error.code === 'string' && ['HOST_HELD', 'HEAVY_DEFERRED', HEAVY_MEASURED, 'CLI_TOOL_INCOMPLETE', 'CLI_TOOL_MISSING', 'CLI_TOOL_NOT_STARTED', 'HFS_NODE_GOVERNOR_MISSING', 'HFS_NODE_INCOMPLETE'].includes(error.code);
+export const isNodeExecutionRefusal = (error: unknown): boolean => error instanceof Error && 'code' in error && typeof error.code === 'string' && ['HEAVY_DEFERRED', HEAVY_MEASURED, 'CLI_TOOL_INCOMPLETE', 'CLI_TOOL_MISSING', 'CLI_TOOL_NOT_STARTED', 'HFS_NODE_GOVERNOR_MISSING', 'HFS_NODE_INCOMPLETE'].includes(error.code);
 
 /**
  * A child's result, once its run is one to judge: a measured child is refused here, before any caller reads its exit or its output, so it can be neither
@@ -75,8 +75,8 @@ export function judgedRun<R extends HeavyRunFacts>(result: R, label: string): R 
   return result;
 }
 
-/** The error a set of children ends with: a hold of the host first, then the first failure in list order, a child that was only measured last. */
-const endingOf = (errors: readonly unknown[]): unknown => errors.find(isHostHeld) ?? errors.find((error) => !isMeasured(error)) ?? errors[0];
+/** The error a set of children ends with: a refusal of the queue first, then the first failure in list order, a child that was only measured last. */
+const endingOf = (errors: readonly unknown[]): unknown => errors.find(isDeferred) ?? errors.find((error) => !isMeasured(error)) ?? errors[0];
 
 /**
  * Hands every child of a list to the runner at once and waits for all of them: the CLI's pool decides how many run together. The answers come back in list

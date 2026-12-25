@@ -214,10 +214,10 @@ test('error-only lint gate (--max-warnings=0, no warn budget): any ESLint warnin
 });
 
 
-for (const code of ['HOST_HELD', 'CLI_TOOL_INCOMPLETE', 'HFS_NODE_GOVERNOR_MISSING', 'HEAVY_DEFERRED']) {
+for (const code of ['CLI_TOOL_INCOMPLETE', 'HFS_NODE_GOVERNOR_MISSING', 'HEAVY_DEFERRED']) {
   test(`app check preserves ${code} through a single child catch and settles the sibling child`, async context => {
     const app = fixture(context);
-    const refusal = Object.assign(new Error('execution reached no verdict'), { code, exitCode: code === 'HOST_HELD' ? 75 : 2 });
+    const refusal = Object.assign(new Error('execution reached no verdict'), { code });
     const base = transport(app, []);
     let siblingSettled = false;
     let stdout = '';
@@ -231,7 +231,7 @@ for (const code of ['HOST_HELD', 'CLI_TOOL_INCOMPLETE', 'HFS_NODE_GOVERNOR_MISSI
       },
       stdout: text => { stdout += text; }, stderr: () => undefined,
     });
-    assert.equal(exit, code === 'HOST_HELD' ? 75 : 2);
+    assert.equal(exit, 2);
     assert.equal(siblingSettled, true);
     assert.equal(stdout, '', 'a refused execution is not a completed JSON gate report');
   });

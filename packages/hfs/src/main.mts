@@ -101,7 +101,7 @@
 // Every finding names a why code and carries its Vietnamese text. check and slot read the app, never write to it. Exit codes:
 // 0 clean, 1 error findings, 2 a refusal or bad usage.
 import fs from 'node:fs';
-import { childrenInTurn, isHostHeld, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { childrenInTurn, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -1294,7 +1294,6 @@ export async function main(argv: string[], {
     return await dispatchMain(verb as string, given, { cwd: global.cwd, harness, quiet: global.quiet, stderrIsTty, stdout: out, stderr, presets, prettier, lock, run, stackMain, env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, orchestrate, runLinter, checkApp });
   } catch (error) {
     stderr(errorMessage(error));
-    if (isHostHeld(error)) return 75;
     return 2;
   }
 }

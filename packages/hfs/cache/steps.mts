@@ -62,7 +62,7 @@ export function childOf(result: StepResult): HeavyNodeResult {
   const reason = result.reason ?? `the step is ${result.state}`;
   if (!('exitCode' in outcome)) {
     const code = /^([A-Z][A-Z0-9_]+): /u.exec(reason)?.[1] ?? 'CLI_TOOL_INCOMPLETE';
-    throw Object.assign(new Error(`${result.id}: ${reason}`), { code, ...(code === 'HOST_HELD' ? { exitCode: 75 } : {}) });
+    throw Object.assign(new Error(`${result.id}: ${reason}`), { code });
   }
   const status = number(outcome.exitCode) ?? null;
   const late = reason === TIMED_OUT;

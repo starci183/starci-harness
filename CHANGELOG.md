@@ -2,6 +2,11 @@
 
 Earlier history is in git.
 
+## 1.0.41 - 2026-12-25
+
+- Changed: the commit hook of an app ends at the first batch of files that is red or refused, with `@starci/hfs` 6.18.89 and its pin; App follow-up: in the changelog of that package.
+- Removed: `HOST_HELD` from the codes of a step without a verdict (`contexts/lane/app-check/incomplete.yaml`): no command waits against a clock any more, so nothing gives it. App follow-up: none.
+
 ## 1.0.39 - 2026-12-25
 
 - Changed: the truths of the screen record and of the shape record say what `@starci/hfs` 6.18.87 judges: one form of each file (`schema: 2`), `purpose`, `component` and `pick` required, and a record for every page, layout and overlay that draws (`contexts/media/shape`), with its pin. App follow-up: in the changelog of that package.
