@@ -25,7 +25,7 @@ create table @@schema@@.queue (
     constraint queue_dedupe_key_check check (position(':' in dedupe_key) > 0)
 );
 
-create index queue_unsent_idx on @@schema@@.queue (seq) where sent_at is null;
+create index queue_unsent_idx on @@schema@@.queue (coalesce(workspace_id, '00000000-0000-0000-0000-000000000000'::uuid), seq) where sent_at is null and ended_at is null;
 create index queue_serial_idx on @@schema@@.queue (queue, serial_key, seq) where serial_key is not null and ended_at is null;
 create index queue_workspace_idx on @@schema@@.queue (workspace_id) where workspace_id is not null;
 create index queue_open_idx on @@schema@@.queue (sent_at, id) where sent_at is not null and ended_at is null;
@@ -173,30 +173,54 @@ as $$
 $$;
 
 -- The rows to hand over, locked for the caller's transaction; a row another relay holds is skipped. Workspaces take turns: the first waiting row of each goes before the second of any, so
--- one with ten thousand rows does not keep the others waiting. Of a serial key one relay at a time hands out, and it looks again under the lock whether the key is free: a row that was
--- written earlier may become visible later, and must not go out beside the one that overtook it.
+-- one with ten thousand rows does not keep the others waiting; the jobs of nobody take turns as one more workspace. A look reads a few rows of each workspace and never the whole backlog.
+-- Of a serial key one relay at a time hands out, and it looks again under the lock whether the key is free: a row that was written earlier may become visible later, and must not go out
+-- beside the one that overtook it.
 create or replace function @@schema@@.queue_waiting(p_batch integer, p_now timestamptz)
 returns table (id uuid, queue varchar, job varchar, payload jsonb, "correlationId" varchar, "workspaceId" uuid, "notBefore" timestamptz, "createdAt" timestamptz, "resumeCount" integer)
 language plpgsql
 as $$
 #variable_conflict use_column
 declare
+    c_nobody constant uuid := '00000000-0000-0000-0000-000000000000';
+    c_relays constant integer := 4; -- how many relays side by side find rows of their own when one workspace has all of them
+    v_owner uuid;
+    v_owners uuid[] := '{}';
+    v_found uuid[];
     v_ids uuid[];
     v_keys bigint[];
 begin
-    select array_agg(l.id order by l.turn, l.seq) into v_ids
+    select coalesce(q.workspace_id, c_nobody) into v_owner from @@schema@@.queue as q
+     where q.sent_at is null and q.ended_at is null order by coalesce(q.workspace_id, c_nobody) limit 1;
+    while found loop
+        if v_owner = c_nobody or not @@schema@@.job_workspace_inert(v_owner) then
+            v_owners := v_owners || v_owner;
+        end if;
+        select coalesce(q.workspace_id, c_nobody) into v_owner from @@schema@@.queue as q
+         where q.sent_at is null and q.ended_at is null and coalesce(q.workspace_id, c_nobody) > v_owner order by coalesce(q.workspace_id, c_nobody) limit 1;
+    end loop;
+    select array_agg(f.id order by f.turn, f.seq) into v_found
       from (
-        select q.id, q.seq, t.turn
-          from @@schema@@.queue as q
-          join (
-            select w.id, row_number() over (partition by w.workspace_id order by w.seq) as turn
-              from @@schema@@.queue as w
-             where w.sent_at is null and w.ended_at is null and w.not_before <= p_now
-               and (w.workspace_id is null or not @@schema@@.job_workspace_inert(w.workspace_id))
-               and (w.serial_key is null or not @@schema@@.queue_serial_taken(w.id, w.queue, w.serial_key, w.seq))
-          ) as t on t.id = q.id
+        select w.id, w.seq, row_number() over (partition by o.owner order by w.seq) as turn
+          from unnest(v_owners) as o(owner)
+          cross join lateral (
+            select q.id, q.seq
+              from @@schema@@.queue as q
+             where q.sent_at is null and q.ended_at is null and coalesce(q.workspace_id, c_nobody) = o.owner and q.not_before <= p_now
+               and (q.serial_key is null or not @@schema@@.queue_serial_taken(q.id, q.queue, q.serial_key, q.seq))
+             order by q.seq
+             limit p_batch * c_relays
+          ) as w
+         order by turn, w.seq
+         limit p_batch * c_relays
+      ) as f;
+    select array_agg(l.id order by l.place) into v_ids
+      from (
+        select q.id, f.place
+          from unnest(v_found) with ordinality as f(id, place)
+          join @@schema@@.queue as q on q.id = f.id
          where q.sent_at is null and q.ended_at is null
-         order by t.turn, q.seq
+         order by f.place
          limit p_batch
            for update of q skip locked
       ) as l;
