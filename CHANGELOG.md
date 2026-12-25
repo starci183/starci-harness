@@ -2,6 +2,13 @@
 
 Earlier history is in git.
 
+## 1.0.46 - 2026-12-25
+
+- Added: `@starci/monitor` 0.1.0, one package for what an app measures, its errors and its traces, with `@starci/hfs` 6.18.94 and `@starci/eslint-canon-be` 3.28.30. App follow-up: in the changelogs of those packages.
+- Breaking: an event on the bus is followed until every consumer its contract names has handled it, and a failed one comes back after a growing pause and is set aside with one alert after its fifth try, with `@starci/bus` 0.2.0 (`contexts/code/be/event-bus/publish.yaml`, `contexts/code/be/event-bus/failure.yaml`). Publishing changes no app: an app takes it in a lane of its own, after its consumers were read for events that arrive late. App follow-up: in the changelog of that package.
+- Fixed: a press on a chat's send leaves the reader in the field, with `@starci/grammar` 0.64.134. App follow-up: none.
+- Fixed: the shared Jenkins starts again; its crumb issuer takes no setting (`contexts/machine/ci/configuration.yaml`). App follow-up: none; the controller takes it at its next apply.
+
 ## 1.0.45 - 2026-12-25
 
 - Changed: the database alone counts the starts of a job and ends it, and the outbox follows a job until it ended (`contexts/code/be/jobs/start-count.yaml`, `contexts/code/be/queues/job-end.yaml`), with `@starci/hfs` 6.18.93 and `@starci/eslint-canon-be` 3.28.29 and their pins. App follow-up: in the changelogs of those packages.

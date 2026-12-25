@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.134 - 2026-12-25
+
+- Fixed: a press on a chat's send left the focus on the page, so a phone closed its keyboard. `ReplyTray mode="compose"` and `AiChatThread` put the focus back in the field when they send. App follow-up: none.
+
 ## 0.64.133 - 2026-12-25
 
 - Changed: a part that asks and then acts waits for how the act ended. `AlertDialog onConfirm`, `ApprovalCard onSave` and `FileTree onRename` answer a promise of `"done"` or `"refused"` (an `async` handler that returns the word), and the type refuses a handler that answers nothing. Only `"done"` closes the question or the edit; after `"refused"` or a rejected promise it stays, with what was typed. Until now a question closed on a press whose act was refused, unless the promise was rejected; a quick edit lost its words; and a tree's name field answered no key any more.

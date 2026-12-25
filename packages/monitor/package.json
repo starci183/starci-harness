@@ -72,7 +72,7 @@
     "test": "npm run typecheck && npm run lint && node --import ../../.github/scripts/spec-temp.mts --test --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/**/*.spec.ts\" --test-coverage-lines=90 \"src/**/*.spec.ts\"",
     "prepack": "npm run build",
     "prepublishOnly": "npm test && npm run build",
-    "proof": "node --import ../../.github/scripts/spec-temp.mts --test --test-concurrency=1 \"proof/*.proof.ts\""
+    "proof": "node --import ../../.github/scripts/spec-temp.mts --test --test-concurrency=1 \"test/*.proof.ts\""
   },
   "dependencies": {
     "@opentelemetry/api": "1.10.0",
