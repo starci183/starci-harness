@@ -109,3 +109,15 @@ tests:
     asserts:
       - matchRegex: {path: 'data["config.alloy"]', pattern: "Failing row contains"}
       - matchRegex: {path: 'data["config.alloy"]', pattern: 'drop_counter_reason = "row"'}
+  - it: writes the bots' routes once, where the file has its place for them
+    template: templates/alertmanager.yaml
+    documentIndex: 0
+    set:
+      existingSecretCheck.enabled: false
+      bot.enabled: true
+      bot.existingSecret: x
+      bot.image.digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+      bot.bots: [{project: a, env: prod, stack: a-prod, owner: o, tokenKey: k}]
+    asserts:
+      - matchRegex: {path: 'data["alertmanager.yml"]', pattern: "receiver: a-prod"}
+      - notMatchRegex: {path: 'data["alertmanager.yml"]', pattern: "(?m)^#.*routes:"}

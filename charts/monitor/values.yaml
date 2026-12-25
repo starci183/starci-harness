@@ -235,7 +235,8 @@ grafana:
   rootUrl: ""
   resources:
     requests: {cpu: 50m, memory: 192Mi}
-    limits: {cpu: 300m, memory: 384Mi}
+    # a first start runs every database migration: at 300m it took over five minutes, throttled in 304 of 306 periods, and was restarted
+    limits: {cpu: 750m, memory: 384Mi}
   persistence: {size: 1Gi, storageClass: ""}
   ingress: {enabled: false, hostname: "", tlsSecret: ""}
 
