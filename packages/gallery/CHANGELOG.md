@@ -2,13 +2,14 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.1.78 - 2026-12-25
+
+- Pins Grammar 0.64.132. App follow-up: none.
+
 ## 0.1.77 - 2026-12-25
 
 - Pins Grammar 0.64.131. App follow-up: none.
 
-## 0.1.76 - 2026-12-25
-
-- Pins Grammar 0.64.130. App follow-up: none.
 ## 0.1.75 - 2026-12-25
 
 - Removed: the reading of a `shape.yaml` of `schema: 1`, with the export `overlayState` and the fields `screen` and `state` of a shape. A record of another number is not shot and is told that it needs `schema: 2`. App follow-up: none, every record on the apps' dev is schema 2 and no app imports `overlayState`.

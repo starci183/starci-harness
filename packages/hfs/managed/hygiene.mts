@@ -1,4 +1,4 @@
-// starci app check --staged: the guard for the tree an app tracks besides source, the app root's .starcistacks. A file of its Work (concepts/, writing/, or an entry
+// starci app check --staged: the guard for the tree an app tracks besides source, the app root's .starcistacks. A file of its Work (concepts/, writing/, uat/, or an entry
 // that is neither a reserved folder nor an environment) must be product content (the managed .gitignore block admits it, so agent output is refused), and no
 // file there may be a plaintext secret (only *.enc is sealed). It is also the secrets guard of the commit: every staged file, in
 // any tree, is read from the index and judged with the one secret judgement of `starci app check` (scripts/hfs/rules/secrets.mts: a secret by
@@ -54,11 +54,11 @@ const STACKS = '.starcistacks/';
 /** The committed check cache: written by the CLI, judged by what its files hold (secret-records.mts through the secret judgement), never by a `secrets/` folder in its path. */
 const CACHE = '.starcistacks/cache/';
 const GUARDED = (file: string): boolean => file.startsWith(STACKS);
-/** A path the ignore rules guard as Work: concepts/, writing/, a loose file, or a folder that is neither reserved nor an environment (evidence/, logs/, runs/ ...). */
+/** A path the ignore rules guard as Work: concepts/, writing/, uat/, a loose file, or a folder that is neither reserved nor an environment (evidence/, logs/, runs/ ...). */
 function isWorkPath(file: string): boolean {
   if (!file.startsWith(STACKS)) return false;
   const [, top = '', ...rest] = file.split('/');
-  if (rest.length === 0 || top === 'concepts' || top === 'writing') return true;
+  if (rest.length === 0 || top === 'concepts' || top === 'writing' || top === 'uat') return true;
   return !RESERVED_STACK_FOLDERS.has(top) && !(ENVIRONMENT_LEVELS as readonly string[]).includes(top);
 }
 

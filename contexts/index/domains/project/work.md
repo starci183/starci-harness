@@ -4,11 +4,12 @@
 
 - Where does the documentation of one feature go? `contexts/project/work/feature-documents.yaml`
 - What is read before an integration with an outside provider is designed? `contexts/project/work/integration-research.yaml`
+- How is a journey written down that somebody walks in the running app? `contexts/project/work/journey.yaml`
 - What if the research for an integration is missing? `contexts/project/work/missing-research.yaml`
 - How is an app moved off `.starciwork`? `contexts/project/work/old-folder.yaml`
 - Where is what was learned about a provider written down? `contexts/project/work/provider-sources.yaml`
 - What does every task in an app read before any code? `contexts/project/work/read-first.yaml`
-- Are screenshots of the running app part of the Work? `contexts/project/work/screenshots.yaml`
+- Where do the pictures of a running app lie? `contexts/project/work/screenshots.yaml`
 - What does a task's contract say beside the change itself? `contexts/project/work/setup-commands.yaml`
 - Which files of the Work does git keep? `contexts/project/work/tracked.yaml`
 - Which files of `.starcistacks` are the product's Work? `contexts/project/work/tree.yaml`

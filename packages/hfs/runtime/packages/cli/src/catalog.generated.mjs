@@ -624,17 +624,17 @@ export const CATALOG = {
           "json": "flag"
         },
         "uat": {
-          "summary": "run a Playwright ESM script in the pinned Playwright image (contexts/lane/data/uat.yaml), after giving the checkout what a wave gives the checkout it judges, its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, its evidence folder at /evidence; exit 0 is green. The harness keeps a receipt of the run (script digest, image, container, exit, times, every evidence file by digest in its store), the only source a uat-flow check reads observations from, and the pages the walk opened; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED, an environment failure",
+          "summary": "run a Playwright ESM script in the pinned Playwright image (contexts/lane/data/uat.yaml), after giving the checkout its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, whose values are taken out of all it prints and leaves. The run gets a folder of its own in the harness state, at /evidence in the container, and leaves its pictures and result.yaml there (contexts/harness/state/walk.yaml), with --journey every step of it to be judged; older runs of the journey go. Exit 0 is a script that ran through; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED and leaves no run",
           "flags": [
+            {
+              "name": "journey",
+              "type": "string",
+              "summary": "the journey the script walks, by the name of its file in .starcistacks/uat/; the variables of its account are handed over as --pass-env does, and the password gallery/look.json seals for the seeded account of a dev unit is opened when the shell does not set it"
+            },
             {
               "name": "forward",
               "type": "string",
               "summary": "host ports the browser reaches on 127.0.0.1 inside the container (port,port,...)"
-            },
-            {
-              "name": "out",
-              "type": "string",
-              "summary": "the evidence folder, relative to the repository root, created (default uat-evidence/<container>)"
             },
             {
               "name": "timeout",
@@ -648,6 +648,11 @@ export const CATALOG = {
             },
             {
               "name": "env",
+              "type": "string",
+              "summary": "the unit (<env>/<stack>) that is walked; a bare environment holding one stack names it (default dev). The sealed account is opened for a dev unit only, and prod is not walked"
+            },
+            {
+              "name": "pass-env",
               "type": "string",
               "summary": "variables of this process's environment handed to the script by name only (NAME,NAME,...); the values never reach argv or the output"
             }

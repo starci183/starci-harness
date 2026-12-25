@@ -17,6 +17,7 @@ steps:
       large count; in a card, a pane and a row. Stop it when you are done"
   - do: "rewrite its role, the laws it owns and what each family says of it, to what it does now"
   - run: starci npm run test                  # in packages/grammar, and in packages/eslint-grammar when a rule changed
+  - do: "a sheet reads or declares another custom property, or another width: in `packages/stylelint-canon`, `starci npm run vocabulary --kind build`, then `starci npm run test`"
   - do: "a DNA law changed: `starci npm run build-storybook --kind build`, then measure it; `not-exercised` asks for a story"
   - run: starci contexts anatomy --execute
   - do: "try it in the app that reported it, when its dev stack is yours for the task (`lane/stack/may-touch`): `starci npm publish-local --execute` here, `starci lane pull --dir <dev

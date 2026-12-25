@@ -1,0 +1,27 @@
+when: "you walk the running app in a browser as its user does, journey by journey, and write down what was seen: after a change, before a release, or because somebody says \"uat\", \"thử trên trình duyệt\", \"đi thử app\", \"bấm thử như khách\"; or you write or change a journey"
+paths: ["<app>/.starcistacks/uat/**"]
+after: [data, stack, be, fe-logic, fe-ui, docs]
+guideline:
+  - { know: "how a journey is written, and what no journey may do; it says what the concepts of the app say (`project/concept`)", where: project/work, missing: stop }
+  - { know: "whose the running stack is, and what you may do with it", where: lane/stack, missing: stop }
+  - { know: "how a browser is driven here, and how an account reaches it", where: lane/check, missing: stop }
+  - { know: "what a run leaves behind, where, in which words, and what is never kept (`harness/state/walk`)", where: harness/state, missing: stop }
+  - { know: "what counts as proof that a screen is right, and which names, numbers and claims may stand there", where: ui/judge, missing: stop }
+  - { know: "how a fault is written down, and who may do what", where: every-task, missing: stop }
+steps:
+  - do: "choose the journeys: those of `.starcistacks/uat/` that go through a screen, an operation or a record the change reaches; before a release all of them. Name in the plan the ones left out, and why"
+  - do: "a journey is missing, or the app does something else on purpose now: write or correct its file first, from the concepts and the screen, in a worktree with its hook. What the app does by
+      mistake is no reason to change it. A stage that only walks changes no file and has no hook"
+  - do: "see that the stack runs the commit you mean: `starci app stack status --env <dev unit>`, and `starci lane pull-runner --status --dir <dev checkout>` says `synced`. It does not run: the flow
+      `stack`, when it is yours to start"
+  - do: "see that what `before` asks for stands there, with seeded data only. The password of the seeded account of a dev unit is
+      opened by the command itself; every other variable of `account` is set in the shell by whoever holds it. One is missing: ask for it by its name, never for its value in the chat"
+  - do: "write the walk as a script in your scratch folder, never in the app: each step in order, at each width, found by the words a person reads. It takes `<nn>-<width>.png` after each step with a
+      `see`, and goes on after a fault as far as a person could. When a step fails it writes `<nn>-error.txt`; a request in it without header, query or body"
+  - do: "walk it, in the root of the app: `starci test uat <script.mjs> --journey <journey> --forward <port>,<port> --env <dev unit>`, with every port the page itself calls. It makes the folder of the run and says where it lies"
+  - do: "you walk with a browser tool of your own instead: the same steps, widths, pictures and folder, and `result.yaml` written by hand with `receipt: null`"
+  - do: "open every picture yourself, 390 before 1440, and write into `result.yaml` what stands there, the verdict of each step, then `by` and the verdict of the run. A script that ended green has only proved
+      that it ended. A step nobody saw is `skipped`"
+  - do: "each step that failed becomes work: a finding with the picture and what the journey says instead, and a stage of its own with the flow of the place it comes from; nobody knows the place: the flow
+      `cause`. Mend nothing here. Once it is mended and stands on dev, walk the whole journey again"
+  - do: "report for each journey the verdict, the folder of the run, the version and commit, the faults with the stage each became, and what was skipped and why"

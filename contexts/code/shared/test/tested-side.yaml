@@ -4,7 +4,7 @@ answer: >-
   placed by `code/be/test/place`. The front end has no spec file, test folder, runner configuration, test script or test dependency.
 rows:
   - { when: a front-end change, then: "typecheck, lint and the app check, which also runs the checks the project declares in `ext/` (`hfs/rule/repo/R381`); one of those may compare output with expected output (`lane/lint/lint-or-test`)" }
-  - { when: a screen, then: "also UAT and the owner's review, which cover what checks cannot observe" }
+  - { when: a screen, then: "also the walk of its journeys (`project/work/journey`) and the owner's review, which cover what checks cannot observe" }
   - { when: before a push, then: "both sides are typechecked and linted; CI builds and reads the front end by Sonar and runs the back end's unit suite (`lane/`)" }
 held: ["`FE_NO_TESTS`: R97", "`BE_TEST_TOPOLOGY`: R47"]
 see: [code/be/test/place, lane/lint/lint-or-test]

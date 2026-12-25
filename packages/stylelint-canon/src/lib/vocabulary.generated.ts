@@ -51,8 +51,6 @@ export const DECLARED: readonly string[] = [
   "--field-placeholder",
   "--field-radius",
   "--field-shadow",
-  "--fill",
-  "--fill-hover",
   "--focus",
   "--foreground",
   "--info",

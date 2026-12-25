@@ -1,2 +1,8 @@
-ask: "Are screenshots of the running app part of the Work?"
-answer: "No, they are output, in `reports/look/`, which git ignores."
+ask: "Where do the pictures of a running app lie?"
+answer: "Never in `.starcistacks/`; in git only those of the gallery. The first row that holds decides."
+rows:
+  - { when: "the record of a screen in the gallery", then: "in `gallery/`, committed (`media/gallery`)" }
+  - { when: "a journey was walked", then: "in the folder of that run, outside the repository (`harness/state/walk`)" }
+  - { when: "a screen was only looked at", then: "in `reports/look/` of the checkout, which git ignores, with their `index.json`; they go with the worktree, so what is to be seen later is given a folder outside the repository. The report names the folder" }
+held: [review]
+see: [media/ui-change/look-on-dev]

@@ -6,7 +6,7 @@ Versioned history starts at beta; earlier history is in git.
 
 - Changed: `starci-grammar/vendor-primitive-has-named-owner` refuses HeroUI's toast (`toast`, `Toast`, `ToastProvider`, `ToastQueue` and its parts) in every file of an app, imported or handed on, and names the Grammar's: `toastQueue` and the one `Toaster` of `@starci/grammar/common` (`contexts/code/fe/form/toast.yaml`).
 - Changed: `starci-grammar/no-vendor-icon-outside-icon-leaf` no longer lets `modules/toast` import a glyph: the Grammar draws the mark of a toast.
-  App follow-up: an app whose `modules/toast/toast.tsx` or `AppProviders` imports the toast of `@heroui/react` is red until it takes the Grammar's: the edits stand in the entry of `@starci/hfs` 6.18.88. Today that is miamia `fe/apps/web`, nivoos `fe/apps/admin` and `fe/apps/launch`, and `AppProviders` of starci-next `fe/apps/app`.
+  App follow-up: an app whose `modules/toast/toast.tsx` or `AppProviders` imports the toast of `@heroui/react` is red until it takes the Grammar's: the edits stand in the entry of `@starci/hfs` 6.18.90. Today that is miamia `fe/apps/web`, nivoos `fe/apps/admin` and `fe/apps/launch`, and `AppProviders` of starci-next `fe/apps/app`.
 
 ## 0.64.19 - 2026-12-25
 

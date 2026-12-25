@@ -59,7 +59,7 @@ export const markResyncWhole = async (root: string, why: string): Promise<void> 
 }
 
 /** The product's Work beside its stacks (contexts/project/work/tree.yaml) and the design canvas: read by agents, never by a process. */
-const WORK = /^\.starcistacks\/(?:(?:brand|canvas|concepts|writing)\/|master-plan\.yaml$)/
+const WORK = /^\.starcistacks\/(?:(?:brand|canvas|concepts|uat|writing)\/|master-plan\.yaml$)/
 
 /** Files no running process reads: a change of these alone restarts nothing. */
 const INERT = (file: string): boolean => file.endsWith(".md") || WORK.test(file) || file.startsWith(".github/") || file.startsWith("gallery/")

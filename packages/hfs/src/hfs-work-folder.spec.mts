@@ -1,5 +1,5 @@
 // proves: HFS_STARCIWORK_FORBIDDEN, HFS_STACKS_SHAPE
-// The Work of an app lives in .starcistacks/ (concepts/, writing/, brand/, master-plan.yaml), each folder holding what its slot lists; the retired folder
+// The Work of an app lives in .starcistacks/ (concepts/, writing/, uat/, brand/, master-plan.yaml), each folder holding what its slot lists; the retired folder
 // beside it is ONE error that names the command which moves it, tracked or only left on disk.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -70,8 +70,8 @@ test(`HFS_STACKS_SHAPE: the Work in .starcistacks/ holds what its slots list and
   const { put, run } = appOf(t);
   const at = (file: string) => `.starcistacks/${file}`;
   const legal = ['master-plan.yaml', 'brand/brand.md', 'brand/index.yaml', 'brand/assets/direction/list.html', 'concepts/README.md', 'concepts/orders.md',
-    'concepts/index.yaml', 'concepts/orders/index.yaml', 'writing/README.md', 'writing/shared/voice.md', 'writing/items/part-1/rules.md'].map(at);
-  const refused = ['concepts/orders/notes.md', 'concepts/run.log', 'writing/items/data.yaml', 'writing/secrets/x.enc', 'index.yaml'].map(at);
+    'concepts/index.yaml', 'concepts/orders/index.yaml', 'writing/README.md', 'writing/shared/voice.md', 'writing/items/part-1/rules.md', 'uat/sign-in.yaml'].map(at);
+  const refused = ['concepts/orders/notes.md', 'concepts/run.log', 'writing/items/data.yaml', 'writing/secrets/x.enc', 'uat/1-390.png', 'uat/sign-in/result.json', 'index.yaml'].map(at);
   const folders = ['features/orders/index.yaml', 'evidence/look/a.png'].map(at); // one finding a folder
   put(...legal, ...refused, ...folders);
   const named = (files: string[]) => run(files).filter((finding) => finding.code === 'HFS_STACKS_SHAPE' && files.some((file) => file === finding.path || file.startsWith(`${String(finding.path)}/`))).map(({ path: file }) => String(file));
@@ -79,6 +79,6 @@ test(`HFS_STACKS_SHAPE: the Work in .starcistacks/ holds what its slots list and
   assert.deepEqual([...new Set(named([...legal, ...refused, ...folders]))].sort(), [...refused, at('features'), at('evidence')].sort());
 });
 
-test('brand, concepts, writing, canvas, images and seeds can never be an environment', () => {
-  for (const name of ['brand', 'concepts', 'writing', 'canvas', 'images', 'seeds']) assert.ok(RESERVED_STACK_FOLDERS.has(name), name);
+test('brand, concepts, writing, uat, canvas, images and seeds can never be an environment', () => {
+  for (const name of ['brand', 'concepts', 'writing', 'uat', 'canvas', 'images', 'seeds']) assert.ok(RESERVED_STACK_FOLDERS.has(name), name);
 });
