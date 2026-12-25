@@ -237,10 +237,11 @@ data:
       why: the device id link of the Apollo chain.
     - id: observability
       tier: opt
-      packages: ['@sentry/nextjs']
+      packages: ['@starci/monitor']
       home: [fe.source-root-pinned]
-      forbids: [logrocket, bugsnag-js, '@bugsnag/js', '@datadog/browser-rum']
-      why: errors reported from the instrumentation files, settings from modules/config.
+      pattern: code/fe/error/tracker
+      forbids: ['@sentry/nextjs', '@sentry/react', '@sentry/browser', web-vitals, logrocket, bugsnag-js, '@bugsnag/js', '@datadog/browser-rum']
+      why: errors and web vitals through @starci/monitor/browser and /next, called from the instrumentation files, settings from modules/config; the SDK of the tracker adds headers, cookies and addresses by itself, the package sends none.
     - id: lint
       tier: core
       packages: [eslint, prettier, '@starci/eslint-canon-fe', '@starci/prettier-config']

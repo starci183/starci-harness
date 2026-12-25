@@ -166,6 +166,13 @@ pins:
     side: fe
     source: packages/gallery/package.json
     why: 'the screenshot gallery of an app as one Vite config over the Grammar (contexts/media/gallery/app.yaml): the managed gallery/ is a vite.config.js that calls defineGallery from @starci/gallery/vite, a devDependency of gallery/ only (outside the workspaces); it reads gallery/pages, flows.json and the design canvas and draws each screen with its approved frame, shot, status dot, states and explanation.'
+  '@starci/monitor':
+    version: 0.1.0
+    group: starci
+    install: registry
+    side: both
+    source: packages/monitor/package.json
+    why: 'monitoring from inside an app: metrics with closed labels, errors to a Sentry-compatible tracker and traces (contexts/code/be/monitor/start.yaml, contexts/code/fe/error/tracker.yaml).'
   '@starci/bus':
     version: 0.1.5
     group: starci
@@ -653,11 +660,6 @@ pins:
     group: framework
     side: fe
     why: 'the device id of the GraphQL fingerprint link (fe-stack device-id).'
-  '@sentry/nextjs':
-    version: 11.7.0
-    group: framework
-    side: fe
-    why: 'error reporting through sentry.*.config.ts and instrumentation.ts (fe-stack observability); the latest registry version on 2026-10-13.'
   # --- back-end transports the front end calls, and the realtime gateway
   '@nestjs/graphql':
     version: 13.4.5
