@@ -1,5 +1,13 @@
-ask: What is left of the app bar on a phone?
-answer: Identity, search, notifications and account, with a row of the same height below that holds only the named opener of the navigation. The drawer opens from the start edge, holds
-  every group with language and theme, traps focus and closes on a destination, the backdrop or Escape. It has no row of tabs, and the one bottom bar is `BottomNav`.
-held: ['R316: a bottom tab bar made by hand, or a `BottomNav` elsewhere']
-see: [grammar/rule/frame/shell.phone]
+ask: What is left of the app bar on a phone, and where do language and theme go?
+rows:
+  - when: in every app
+    then: "identity, search, notifications and account stay in the bar. It has no row of tabs, and the one bottom bar is `BottomNav`"
+  - when: the navigation is a drawer
+    then: "a row of the same height below the bar holds only the named opener. The drawer opens from the start edge, holds every group with language and theme, traps focus and closes on a
+      destination, the backdrop or Escape"
+  - when: "the navigation is a `BottomNav`, so there is neither drawer nor opener"
+    then: "language and theme are named rows of the menu the account's avatar opens (`ui/pick/act/menu.choose.placement`), above sign-out"
+  - when: "the same, and the visitor is not signed in, so there is no such menu"
+    then: "language alone, as an icon button beside the sign-in; a phone shows no control for the theme then"
+held: ['R316: a bottom tab bar made by hand, or a `BottomNav` elsewhere', review]
+see: [grammar/rule/frame/shell.phone, ui/structure/shell/bar-end]

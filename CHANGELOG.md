@@ -2,6 +2,13 @@
 
 Earlier history is in git.
 
+## Next (after 1.0.43)
+
+- Changed: an act that was refused leaves the question, the edit or the name field open (`contexts/grammar/rule/act/act.outcome.yaml`), and the app keeps a chat's draft (`contexts/code/fe/data/state-owner.yaml`). App follow-up: in the changelog of `@starci/grammar`.
+- Changed: `contexts/ui/use/text-field/composer.yaml` leaves the part a chat's composer is made of to the app's grammar where that has one of its own; it named a `Textarea` for every chat, against `speech.choose.tray`. App follow-up: none.
+- Changed: `contexts/ui/structure/shell/phone-bar.yaml` says where language and theme stand in an app with a bottom bar and no drawer: in the account's menu, and for a visitor the language alone beside the sign-in. App follow-up: an app with a `BottomNav`, when its bar is next touched.
+- Changed: `contexts/ui/use/bottom-nav/no-bar.yaml` says which screen goes without the bar: a task to finish or to leave on purpose, on a page with a way out of its own. App follow-up: none.
+
 ## 1.0.43 - 2026-12-25
 
 - Fixed: the front-end template's GraphQL clients send a write once, with `@starci/hfs` 6.18.91 and its pin; a slow answer repeated it. `contexts/code/fe/transport/sent-once.yaml` says which call may go again by itself. App follow-up: in the changelog of that package.

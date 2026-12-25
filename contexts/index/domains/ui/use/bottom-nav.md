@@ -5,7 +5,7 @@
 - What marks the current place in the bar? `contexts/ui/use/bottom-nav/current.yaml`
 - What may stand in the bar as a place? `contexts/ui/use/bottom-nav/item.yaml`
 - What is a bottom bar for? `contexts/ui/use/bottom-nav/job.yaml`
-- How does one screen go without the bar? `contexts/ui/use/bottom-nav/no-bar.yaml`
+- Which screen goes without the bar, and how? `contexts/ui/use/bottom-nav/no-bar.yaml`
 - How many places stand in the bar? `contexts/ui/use/bottom-nav/places.yaml`
 - What does the page need for the bar to clear a phone's home line? `contexts/ui/use/bottom-nav/safe-area.yaml`
 - How are the places of the sheet given? `contexts/ui/use/bottom-nav/sheet.yaml`
