@@ -19,6 +19,7 @@ export const JOBS_FUNCTIONS: readonly string[] = [
     "job_workspace_inert(uuid)",
     "job_belongs(varchar, varchar, jsonb)",
     "queue_write(varchar, varchar, jsonb, timestamptz, varchar, varchar, timestamptz, varchar, uuid)",
+    "queue_serial_taken(uuid, varchar, varchar, bigint)",
     "queue_waiting(integer, timestamptz)",
     "queue_mark_sent(uuid[], timestamptz)",
     "queue_follow(integer, timestamptz, timestamptz)",

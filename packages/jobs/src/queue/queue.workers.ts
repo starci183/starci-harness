@@ -1,0 +1,103 @@
+import type { BeforeApplicationShutdown, OnApplicationBootstrap } from "@nestjs/common"
+import { eachInOrder } from "@starci/common"
+import type { EntityManager } from "typeorm"
+import { callFunction } from "../database.ts"
+import { outboxDeliveryOf } from "../delivery-id.ts"
+import type { JobsHost } from "../host.ts"
+import type { QueueDelivery, QueueHandler, QueueHandling, QueueSchedulerDefinition } from "./queue.contracts.ts"
+import { QUEUE_LOG_EVENTS } from "./queue.log-events.ts"
+import type { QueueRuntimeOptions } from "./queue.options.ts"
+import type { QueueRedelivery, QueueWorkerRegistry, RedeliveredJob } from "./queue.port.ts"
+import type { QueueTransport } from "./queue.transport.ts"
+
+/** What the workers read of the options. */
+export type QueueWorkersOptions = Pick<QueueRuntimeOptions, "schema" | "concurrency" | "concurrencyByQueue" | "onlyQueues" | "skipQueues" | "schedulers">
+
+/** The consuming side: the handlers and schedules the app registers, one worker a queue once it has started, and the end of a job on its outbox row. */
+export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApplicationBootstrap, BeforeApplicationShutdown {
+    readonly #options: QueueWorkersOptions
+    readonly #manager: EntityManager
+    readonly #transport: QueueTransport
+    readonly #host: JobsHost
+    readonly #handlers = new Map<string, QueueHandler>()
+    readonly #schedulers: QueueSchedulerDefinition[]
+    #started = false
+
+    constructor(options: QueueWorkersOptions, manager: EntityManager, transport: QueueTransport, host: JobsHost) {
+        this.#options = options
+        this.#manager = manager
+        this.#transport = transport
+        this.#host = host
+        this.#schedulers = [...options.schedulers]
+    }
+
+    add(handler: QueueHandler): void {
+        const { queue } = handler
+        this.#handlers.set(queue, { queue, handle: (delivery) => this.#host.correlation.run(delivery.correlationId, () => this.#settle(handler, delivery)) })
+    }
+
+    addScheduler(scheduler: QueueSchedulerDefinition): void {
+        this.#schedulers.push(scheduler)
+    }
+
+    async redeliver(job: RedeliveredJob): Promise<void> {
+        const { deliveryId: jobId, ...rest } = job
+        await this.#transport.add({ ...rest, jobId, dueAt: this.#host.clock.now().getTime() })
+        await this.#transport.persist([{ queue: job.queue, jobId }])
+    }
+
+    /** Registers again each schedule the broker no longer holds: it is written nowhere else, so a broker that lost its data would fire no tick until the next start. */
+    async keepSchedulers(): Promise<void> {
+        if (!this.#started) return
+        await eachInOrder(this.#ownSchedulers(), async (scheduler) => {
+            if (await this.#transport.holdsScheduler(scheduler)) return
+            if (await this.#register(scheduler)) this.#host.logger.warn(QUEUE_LOG_EVENTS.SchedulerRestored, { scheduler: scheduler.id })
+        })
+    }
+
+    async onApplicationBootstrap(): Promise<void> {
+        const { concurrency, concurrencyByQueue } = this.#options
+        const handlers = [...this.#handlers.values()].filter(({ queue }) => this.#works(queue))
+        for (const handler of handlers) this.#transport.work(handler, concurrencyByQueue?.[handler.queue] ?? concurrency)
+        await eachInOrder(this.#ownSchedulers(), async (scheduler) => { await this.#register(scheduler) })
+        this.#started = true
+        this.#host.metrics.backlog(() => this.#transport.backlog(handlers.map(({ queue }) => queue)))
+    }
+
+    /** The running jobs settle in this phase, for the next one takes the database away. */
+    async beforeApplicationShutdown(): Promise<void> {
+        this.#started = false
+        await this.#transport.drain()
+    }
+
+    async #settle(handler: QueueHandler, delivery: QueueDelivery): Promise<QueueHandling> {
+        const handling = await handler.handle(delivery)
+        const row = outboxDeliveryOf(delivery.id)
+        if (handling !== undefined || row === null) return handling
+        await callFunction(this.#manager, this.#options.schema, "queue_end", [row.id, row.resumeCount, this.#host.clock.now()]).catch((cause: unknown) => {
+            // the job is over, so the delivery does not come back for this: the relay asks for the row again and finds it over
+            this.#host.logger.error(QUEUE_LOG_EVENTS.EndNotRecorded, cause, { queue: delivery.queue, jobId: delivery.id })
+        })
+        return undefined
+    }
+
+    /** True when it could be registered; an app starts without a schedule, and the relay tries again. */
+    async #register(scheduler: QueueSchedulerDefinition): Promise<boolean> {
+        try {
+            await this.#transport.upsertScheduler(scheduler)
+            return true
+        } catch (cause) {
+            this.#host.logger.error(QUEUE_LOG_EVENTS.SchedulerFailed, cause, { scheduler: scheduler.id })
+            return false
+        }
+    }
+
+    #ownSchedulers(): readonly QueueSchedulerDefinition[] {
+        return this.#schedulers.filter(({ queue }) => this.#works(queue))
+    }
+
+    #works(queue: string): boolean {
+        const { onlyQueues, skipQueues } = this.#options
+        return onlyQueues === undefined ? skipQueues?.includes(queue) !== true : onlyQueues.includes(queue)
+    }
+}

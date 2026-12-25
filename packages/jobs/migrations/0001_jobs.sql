@@ -5,8 +5,10 @@
 -- == part 1: tables ==
 
 -- == table of the queue ==
+-- `seq` is the order the rows were written in: two writes of one transaction, or of one millisecond, have the same `created_at`.
 create table @@schema@@.queue (
     id uuid primary key default gen_random_uuid(),
+    seq bigint generated always as identity,
     queue varchar(200) not null,
     job varchar(200) not null,
     payload jsonb not null,
@@ -23,8 +25,8 @@ create table @@schema@@.queue (
     constraint queue_dedupe_key_check check (position(':' in dedupe_key) > 0)
 );
 
-create index queue_unsent_idx on @@schema@@.queue (created_at, id) where sent_at is null;
-create index queue_serial_idx on @@schema@@.queue (queue, serial_key, created_at, id) where serial_key is not null;
+create index queue_unsent_idx on @@schema@@.queue (seq) where sent_at is null;
+create index queue_serial_idx on @@schema@@.queue (queue, serial_key, seq) where serial_key is not null and ended_at is null;
 create index queue_workspace_idx on @@schema@@.queue (workspace_id) where workspace_id is not null;
 create index queue_open_idx on @@schema@@.queue (sent_at, id) where sent_at is not null and ended_at is null;
 
@@ -138,10 +140,7 @@ revoke all on function @@schema@@.job_belongs(varchar, varchar, jsonb) from publ
 grant execute on function @@schema@@.job_belongs(varchar, varchar, jsonb) to @@appRole@@;
 
 -- == functions of the queue ==
--- The queue outbox: the write, the relay's locked read of the waiting rows and its mark.
--- The read locks the rows it returns for the caller's transaction and skips rows another relay holds. A row of a serial key waits while an EARLIER row of
--- the same queue and key is unsent, sent but not yet claimed, running or being retried (a parked row does not hold the line); a workspace that is
--- soft-deleted is inert, so its rows wait as they are.
+-- The outbox: the write, the relay's locked read of the rows that wait and its mark, the second look at the open ones, and the end of a row.
 create or replace function @@schema@@.queue_write(
     p_queue varchar, p_job varchar, p_payload jsonb, p_created_at timestamptz, p_correlation_id varchar,
     p_dedupe_key varchar, p_not_before timestamptz, p_serial_key varchar, p_workspace_id uuid
@@ -158,25 +157,68 @@ as $$
     select coalesce((select w.inserted from written as w), false)
 $$;
 
--- An ended row holds no line.
-create or replace function @@schema@@.queue_waiting(p_batch integer, p_now timestamptz)
-returns table (id uuid, queue varchar, job varchar, payload jsonb, "correlationId" varchar, "workspaceId" uuid, "notBefore" timestamptz, "createdAt" timestamptz)
+-- True while another job of the serial key has its turn: one that is out and not over, or an earlier one that still waits. A job is over when it is done, or parked and not resumed.
+create or replace function @@schema@@.queue_serial_taken(p_id uuid, p_queue varchar, p_serial_key varchar, p_seq bigint)
+returns boolean
 language sql
+stable
 as $$
-    select q.id, q.queue, q.job, q.payload, coalesce(q.correlation_id, q.id::text), q.workspace_id, q.not_before, q.created_at
+    select exists (
+        select 1
+          from @@schema@@.queue as o
+          left join @@schema@@.jobs as j on j.job_key = o.id::text
+         where o.queue = p_queue and o.serial_key = p_serial_key and o.id <> p_id and o.ended_at is null
+           and case when o.sent_at is null then o.seq < p_seq
+                    else j.id is null or j.status in ('running', 'failed') or (j.status = 'failed_awaiting_fix' and j.starts = 0) end)
+$$;
+
+-- The rows to hand over, locked for the caller's transaction; a row another relay holds is skipped. Workspaces take turns: the first waiting row of each goes before the second of any, so
+-- one with ten thousand rows does not keep the others waiting. Of a serial key one relay at a time hands out, and it looks again under the lock whether the key is free: a row that was
+-- written earlier may become visible later, and must not go out beside the one that overtook it.
+create or replace function @@schema@@.queue_waiting(p_batch integer, p_now timestamptz)
+returns table (id uuid, queue varchar, job varchar, payload jsonb, "correlationId" varchar, "workspaceId" uuid, "notBefore" timestamptz, "createdAt" timestamptz, "resumeCount" integer)
+language plpgsql
+as $$
+#variable_conflict use_column
+declare
+    v_ids uuid[];
+    v_keys bigint[];
+begin
+    select array_agg(l.id order by l.turn, l.seq) into v_ids
+      from (
+        select q.id, q.seq, t.turn
+          from @@schema@@.queue as q
+          join (
+            select w.id, row_number() over (partition by w.workspace_id order by w.seq) as turn
+              from @@schema@@.queue as w
+             where w.sent_at is null and w.ended_at is null and w.not_before <= p_now
+               and (w.workspace_id is null or not @@schema@@.job_workspace_inert(w.workspace_id))
+               and (w.serial_key is null or not @@schema@@.queue_serial_taken(w.id, w.queue, w.serial_key, w.seq))
+          ) as t on t.id = q.id
+         where q.sent_at is null and q.ended_at is null
+         order by t.turn, q.seq
+         limit p_batch
+           for update of q skip locked
+      ) as l;
+    if v_ids is null then
+        return;
+    end if;
+    select array_agg(k.key) into v_keys
+      from (
+        select distinct hashtextextended('queue:serial:' || q.queue || ':' || q.serial_key, 0) as key
+          from @@schema@@.queue as q
+         where q.id = any(v_ids) and q.serial_key is not null
+      ) as k
+     where pg_try_advisory_xact_lock(k.key);
+    return query
+    select q.id, q.queue, q.job, q.payload, q.correlation_id, q.workspace_id, q.not_before, q.created_at, q.resume_count
       from @@schema@@.queue as q
-     where q.sent_at is null
-       and q.not_before <= p_now
-       and (q.workspace_id is null or not @@schema@@.job_workspace_inert(q.workspace_id))
-       and (q.serial_key is null or not exists (
-            select 1
-              from @@schema@@.queue as p
-              left join @@schema@@.jobs as j on j.job_key = p.id::text
-             where p.queue = q.queue and p.serial_key = q.serial_key and (p.created_at, p.id) < (q.created_at, q.id)
-               and p.ended_at is null and (p.sent_at is null or j.id is null or j.status in ('running', 'failed'))))
-     order by q.created_at, q.id
-     limit p_batch
-       for update of q skip locked
+     where q.id = any(v_ids)
+       and (q.serial_key is null
+            or (hashtextextended('queue:serial:' || q.queue || ':' || q.serial_key, 0) = any(v_keys)
+                and not @@schema@@.queue_serial_taken(q.id, q.queue, q.serial_key, q.seq)))
+     order by array_position(v_ids, q.id);
+end;
 $$;
 
 create or replace function @@schema@@.queue_mark_sent(p_ids uuid[], p_sent_at timestamptz)
@@ -199,7 +241,7 @@ as $$
          order by o.sent_at, o.id
          limit p_batch
            for update skip locked)
-    returning q.id, q.queue, q.job, q.payload, coalesce(q.correlation_id, q.id::text), q.workspace_id, q.not_before, q.created_at, q.resume_count
+    returning q.id, q.queue, q.job, q.payload, q.correlation_id, q.workspace_id, q.not_before, q.created_at, q.resume_count
 $$;
 
 -- The job of the row is over. The resume number keeps a late delivery from before a resume from ending the row the resume opened again.
@@ -211,7 +253,7 @@ as $$
 $$;
 
 -- After a restore from a backup: ends every open row that was handed over before the backup, so that nothing hands it out by itself, and answers what each one belonged to: the ids of its
--- payload, never a text. A row not handed over yet stays as it is.
+-- payload and what `job_belongs` adds, never a text. A row not handed over yet stays as it is.
 create or replace function @@schema@@.queue_close_sent(p_now timestamptz)
 returns table (id uuid, queue varchar, job varchar, "workspaceId" uuid, "createdAt" timestamptz, belongs jsonb)
 language sql
@@ -219,11 +261,14 @@ as $$
     update @@schema@@.queue as q set ended_at = p_now
      where q.sent_at is not null and q.ended_at is null
     returning q.id, q.queue, q.job, q.workspace_id, q.created_at,
-              coalesce((select jsonb_object_agg(e.key, e.value) from jsonb_each(q.payload) as e where e.key ~ 'Ids?$' and jsonb_typeof(e.value) in ('string', 'number', 'array')), '{}'::jsonb)
+              coalesce((select jsonb_object_agg(e.key, e.value) from jsonb_each(q.payload) as e where e.key ~ '(^i|_i|I)ds?$' and jsonb_typeof(e.value) in ('string', 'number', 'array')), '{}'::jsonb)
+              || @@schema@@.job_belongs(q.queue, q.job, q.payload)
 $$;
 
 revoke all on function @@schema@@.queue_write(varchar, varchar, jsonb, timestamptz, varchar, varchar, timestamptz, varchar, uuid) from public, anon, authenticated;
 grant execute on function @@schema@@.queue_write(varchar, varchar, jsonb, timestamptz, varchar, varchar, timestamptz, varchar, uuid) to @@appRole@@;
+revoke all on function @@schema@@.queue_serial_taken(uuid, varchar, varchar, bigint) from public, anon, authenticated;
+grant execute on function @@schema@@.queue_serial_taken(uuid, varchar, varchar, bigint) to @@appRole@@;
 revoke all on function @@schema@@.queue_waiting(integer, timestamptz) from public, anon, authenticated;
 grant execute on function @@schema@@.queue_waiting(integer, timestamptz) to @@appRole@@;
 revoke all on function @@schema@@.queue_mark_sent(uuid[], timestamptz) from public, anon, authenticated;
