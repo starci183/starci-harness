@@ -2,11 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## NEXT, after the one below - 2026-12-25
+## NEXT - 2026-12-25
 
 - Changed: the rules on jobs, outside acts and text for people know the types of `@starci/jobs` as they know those of an app's own `platform/jobs`, `platform/effects` and `platform/queue`: `FencedProcessor`, `JobStep`, `defineJob`, `JobProgressTopic`, `Effects`, `OutsideReads`. Without it an app that adopts the package would lose them in silence. App follow-up: none.
 
-## NEXT - 2026-12-25
 ## 3.28.29 - 2026-12-25
 
 - Added: `worker-stall-limit` (R466, `BE_WORKER_STALL_LIMIT`). A BullMQ `Worker` names `maxStalledCount: Number.MAX_SAFE_INTEGER`, so that only the database ends a job (`contexts/code/be/jobs/start-count.yaml`). A type cannot hold it: BullMQ types the option as an optional number and gives up after one stall by itself.

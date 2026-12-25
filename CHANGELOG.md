@@ -2,6 +2,11 @@
 
 Earlier history is in git.
 
+## NEXT - 2026-12-25
+
+- Added: `@starci/jobs` 0.1.0, the background jobs of a back end as a package: the outbox a relay follows until each job is done, the claim, its lease and fence, the retries, setting a job aside and running it again, the ledger of outside acts. An app keeps its jobs, its tables and whom to tell; the package refuses to start on a database that lacks the migration it needs, and names the file (`contexts/code/be/jobs/schema-version.yaml`).
+- Changed: `starci app add queue`, `add job` and `add worker` write a thin `platform/jobs` on that package, with `@starci/hfs` and `@starci/eslint-canon-be`. App follow-up: in the changelogs of those packages; nivoos and starci-next each adopt the package in one lane, miamia has nothing to do.
+
 ## 1.0.45 - 2026-12-25
 
 - Changed: the database alone counts the starts of a job and ends it, and the outbox follows a job until it ended (`contexts/code/be/jobs/start-count.yaml`, `contexts/code/be/queues/job-end.yaml`), with `@starci/hfs` 6.18.93 and `@starci/eslint-canon-be` 3.28.29 and their pins. App follow-up: in the changelogs of those packages.

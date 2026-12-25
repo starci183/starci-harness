@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { after, before, describe, it } from "node:test"
+import { after, afterEach, before, describe, it } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
 import { actOf, JOBS_LOG_EVENTS, QUEUE_LOG_EVENTS } from "../src/index.ts"
 import type { ClaimedJob } from "../src/index.ts"
@@ -9,6 +9,7 @@ import { jobRows, JobsApp } from "./jobs-app.ts"
 import type { JobsAppInput } from "./jobs-app.ts"
 import { openRows, ProofClock } from "./queue-app.ts"
 import { throughWire, wireTo } from "./wire.ts"
+import type { Wire } from "./wire.ts"
 import { startWorld, until } from "./world.ts"
 import type { ProofStore, ProofWorld } from "./world.ts"
 
@@ -29,6 +30,7 @@ const within = async (ms: number, work: Promise<unknown>): Promise<boolean> => {
 void describe("the faults a review of the package found, on a real Postgres and Redis", () => {
     let world: ProofWorld
     const apps = new Set<JobsApp>()
+    const wires = new Set<Wire>()
     const appOf = (store: ProofStore, input: Partial<JobsAppInput> = {}): JobsApp => {
         const app = new JobsApp({ manager: store.manager, schema: store.schema, redis: world.redis, prefix: `proof-${randomUUID()}`, ...input })
         apps.add(app)
@@ -37,8 +39,17 @@ void describe("the faults a review of the package found, on a real Postgres and 
     const stopAll = async (): Promise<void> => {
         await Promise.all([...apps].map((app) => within(20_000, app.stop())))
         apps.clear()
+        for (const wire of wires) wire.close()
+        wires.clear()
+    }
+    const wired = async (port: number): Promise<Wire> => {
+        const wire = await wireTo(port)
+        wires.add(wire)
+        return wire
     }
     const statusOf = async (store: ProofStore, queue: string): Promise<string | undefined> => (await jobRows(store, queue))[0]?.status
+    /** The relay marks a row once Redis has written it down, which may be after its job began. */
+    const handedOver = (store: ProofStore): Promise<void> => until("the rows are marked as handed over", async () => (await store.admin(`select 1 from ${store.schema}.queue where sent_at is null`)).length === 0)
     const claimOf = async (app: JobsApp, store: ProofStore, queue: string): Promise<ClaimedJob> => {
         const [row] = await store.admin<{ readonly id: string }>(`select id from ${store.schema}.queue where queue = $1`, [queue])
         const answer = await app.claims.claim({ kind: queue, job: queue, jobKey: row?.id ?? "", workspaceId: null, workspaceLimit: null, personOnly: false, correlationId: "proof", payload: {} })
@@ -47,7 +58,9 @@ void describe("the faults a review of the package found, on a real Postgres and 
     }
 
     before(async () => { world = await startWorld() }, { timeout: 180_000 })
-    after(async () => { await stopAll(); await world.stop() }, { timeout: 60_000 })
+    // also after a case that failed: an app or a wire that is left open keeps the process for ever
+    afterEach(stopAll, { timeout: 60_000 })
+    after(async () => { await world.stop() }, { timeout: 60_000 })
 
     for (const [what, unsent] of [["lost its last commits", false], ["went back to before the hand-over", true]] as const) {
         void it(`a database that ${what} while Redis holds the job as finished: the job runs again`, async () => {
@@ -63,7 +76,6 @@ void describe("the faults a review of the package found, on a real Postgres and 
             await until("the job runs again", () => runs === 2, 20_000)
             await until("it is over", async () => (await openRows(store)) === 0)
             assert.equal(app.alerts.length, 0)
-            await stopAll()
         })
     }
 
@@ -85,13 +97,12 @@ void describe("the faults a review of the package found, on a real Postgres and 
         assert.equal(other.alerts.length, 0)
         const answer = await other.claims.claim({ kind: "mail", job: "mail", jobKey: randomUUID(), workspaceId: null, workspaceLimit: null, personOnly: false, correlationId: "proof", payload: {} })
         assert.deepEqual([answer.state, other.logged(JOBS_LOG_EVENTS.DeliveryUnknown)], ["over", true])
-        await stopAll()
     })
 
     void it("a database that goes away in the commit of the last write: the job is done once", async () => {
         const store = await world.store()
         await store.admin(`create table ${store.schema}.acts (job_id uuid); grant select, insert on ${store.schema}.acts to jobs_app`)
-        const wire = await wireTo(Number(Reflect.get(store.manager.connection.options, "port")))
+        const wire = await wired(Number(Reflect.get(store.manager.connection.options, "port")))
         const source = await throughWire(store, wire.port)
         let runs = 0
         const app = appOf(store, { manager: source.manager }).runs(definitionOf("finish"), async (job) => {
@@ -112,7 +123,6 @@ void describe("the faults a review of the package found, on a real Postgres and 
         assert.deepEqual({ runs, acts: acts?.n, alerts: app.alerts.length }, { runs: 1, acts: 1, alerts: 0 })
         await stopAll()
         await source.destroy()
-        wire.close()
     })
 
     void it("a queue nobody works is an error in the log", async () => {
@@ -122,7 +132,6 @@ void describe("the faults a review of the package found, on a real Postgres and 
         await app.write("receipts", {})
         await until("it is told", () => { clock.pass(FOLLOWED); return app.logged(QUEUE_LOG_EVENTS.NoWorker) }, 20_000)
         assert.deepEqual(app.events.find(({ event }) => event === QUEUE_LOG_EVENTS.NoWorker)?.fields, { queue: "receipts" })
-        await stopAll()
     })
 
     void it("a job whose work never ends is an error in the log", async () => {
@@ -131,7 +140,6 @@ void describe("the faults a review of the package found, on a real Postgres and 
         await app.write("hangs", {})
         await until("it is told", () => app.logged(JOBS_LOG_EVENTS.StillRunning), 30_000)
         assert.equal(await statusOf(store, "hangs"), "running")
-        await stopAll()
     })
 
     void it("a guarded write inside the fenced transaction of its job does not wait for itself", async () => {
@@ -144,7 +152,6 @@ void describe("the faults a review of the package found, on a real Postgres and 
         await app.write("inner", {})
         await until("the job is done", async () => (await statusOf(store, "inner")) === "done", 10_000)
         assert.equal((await jobRows(store, "inner"))[0]?.step, "two")
-        await stopAll()
     })
 
     void it("a tick set aside whose alert failed before Redis lost its data is told of by the sweep", async () => {
@@ -158,7 +165,6 @@ void describe("the faults a review of the package found, on a real Postgres and 
         await app.resumes.request()
         await until("somebody is told", async () => (await store.admin(`select 1 from ${store.schema}.jobs where status = 'failed_awaiting_fix' and alerted_at is null`)).length === 0, 30_000)
         assert.ok(app.alerts.length >= 1)
-        await stopAll()
     })
 
     void it("a person's resume runs where every process works only some queues", async () => {
@@ -170,12 +176,11 @@ void describe("the faults a review of the package found, on a real Postgres and 
         broken = false
         await app.resumes.request((await jobRows(store, "a"))[0]?.id)
         await until("it is done", async () => (await statusOf(store, "a")) === "done")
-        await stopAll()
     })
 
     void it("while Redis is away an app starts, holds no transaction and stops; what was written meanwhile is done afterwards", async () => {
         const store = await world.store()
-        const wire = await wireTo(world.redis.port)
+        const wire = await wired(world.redis.port)
         const input = { prefix: `proof-${randomUUID()}`, redis: { ...world.redis, host: "127.0.0.1", port: wire.port } }
         let runs = 0
         const work = (): Promise<void> => { runs += 1; return Promise.resolve() }
@@ -185,16 +190,15 @@ void describe("the faults a review of the package found, on a real Postgres and 
         wire.mend()
         await late.write("x", {})
         await until("it works once Redis is back", () => runs === 1, 40_000)
+        await handedOver(store)
         wire.cut()
         await late.write("x", {})
         await sleep(3000)
         const [held] = await store.admin<{ readonly idle: number }>("select count(*) filter (where state = 'idle in transaction')::int as idle from pg_stat_activity where datname = current_database()")
         assert.equal(held?.idle, 0)
         assert.ok(await within(20_000, late.stop()), "it stops")
-        wire.close()
         await appOf(store, { prefix: input.prefix }).runs(definitionOf("x"), work).start()
         await until("the job written meanwhile is done", () => runs === 2)
-        await stopAll()
     })
 
     void it("a worker that lost its job takes back its own intent and not that of the next one", async () => {
@@ -215,7 +219,6 @@ void describe("the faults a review of the package found, on a real Postgres and 
         await app.effects.once(key, effect, { act: () => { sent.push("third"); return Promise.resolve("third") }, confirm })
         await dying
         assert.deepEqual(sent, ["second"])
-        await stopAll()
     })
 
     void it("no act is taken for another one", async () => {
@@ -228,7 +231,6 @@ void describe("the faults a review of the package found, on a real Postgres and 
         for (const [step, part] of [["remind", "customer-2"], ["remind-customer", "2"], ["notify", "vip:1"], ["notify", "vip.1"], ["notify", "vip%3A1"]] as const)
             await actOf(app.claims, app.effects, job, step, definition, "send")(part, () => { done.push(part); return Promise.resolve(null) })
         assert.equal(done.length, 5)
-        await stopAll()
     })
 
     void it("the processes of a new build that start together count one resume", async () => {
@@ -240,7 +242,6 @@ void describe("the faults a review of the package found, on a real Postgres and 
         await Promise.all(Array.from({ length: 4 }, () => appOf(store, { ...input, worker: { build: "build-2" } }).runs(definitionOf("deploy"), () => Promise.resolve()).start()))
         await until("it is done", async () => (await statusOf(store, "deploy")) === "done", 30_000)
         assert.equal((await jobRows(store, "deploy"))[0]?.resumes, 1)
-        await stopAll()
     })
 
     void it("a schedule the new build no longer has stops, and nobody is told of a fault", async () => {
@@ -257,7 +258,6 @@ void describe("the faults a review of the package found, on a real Postgres and 
         const { client } = world.redis
         await until("Redis has it no more", async () => (await client.zcard(`${prefix}:${store.database}:${store.schema}:daily:repeat`)) === 0)
         assert.equal(fresh.alerts.length, 0)
-        await stopAll()
     })
 
     void it("a job only the new build knows waits for it at a process of the old one", async () => {
@@ -271,7 +271,6 @@ void describe("the faults a review of the package found, on a real Postgres and 
         await old.stop()
         await appOf(store, { prefix, clock, worker: { build: "build-2" } }).runs(definitionOf("work", { name: "new" }), () => Promise.resolve()).start()
         await until("the new one does it", async () => (await statusOf(store, "work")) === "done", 40_000)
-        await stopAll()
     })
 
     void it("a role that may not call a function is refused at the start", async () => {
@@ -290,6 +289,7 @@ void describe("the faults a review of the package found, on a real Postgres and 
         const app = await appOf(store, { ...input, worker: { leaseMs: 60_000 } }).runs(definitionOf("closed"), () => { runs += 1; return runs === 1 ? new Promise(() => undefined) : Promise.resolve() }).start()
         await app.write("closed", {}, { dedupeKey: "closed:1" })
         await until("it runs", () => runs === 1)
+        await handedOver(store)
         await store.admin(`select * from ${store.schema}.queue_close_sent(now())`)
         await app.resumes.request((await jobRows(store, "closed"))[0]?.id)
         await until("it is done", async () => (await app.states.byDedupeKey("closed:1"))?.state === "done")
@@ -297,6 +297,5 @@ void describe("the faults a review of the package found, on a real Postgres and 
         const [row] = await store.admin<{ readonly id: string }>(`select id from ${store.schema}.queue where dedupe_key = 'closed:2'`)
         await app.resumes.request(row?.id)
         await until("the one that never started is done as well", async () => (await app.states.byDedupeKey("closed:2"))?.state === "done")
-        await stopAll()
     })
 })
