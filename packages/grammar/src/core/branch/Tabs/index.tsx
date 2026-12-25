@@ -7,6 +7,7 @@ import { Tabs as HeroTabs } from "@heroui/react"
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react"
 import { PlainPressable } from "../../PlainPressable.js"
 import { visibleOptionIndexes } from "../../fitIndexes.js"
+import { lengthPx } from "../../lengthPx.js"
 import { DropdownMenu } from "../DropdownMenu/index.js"
 import { HorizontalScrollFrame } from "../../HorizontalScrollFrame.js"
 import {
@@ -655,7 +656,7 @@ const TabsInner = (props: TabsProps) => {
             // wait, so a tab brought only to the scroller's bare edge lay under that fade, its label dissolving beside the next control (Next audit round 6, 390px:
             // "Khi có sự cố" faded out under the arrow). The fade shrinks to 0 as the scroll reaches its end, so a tab clear of a full fade stays clear; a tab wider
             // than the clear box is centred.
-            const fade = Number.parseFloat(getComputedStyle(scroller).getPropertyValue("--scroll-shadow-size")) || 0
+            const fade = lengthPx(scroller, "--scroll-shadow-size")
             const box = clearBox(scroller)
             const inset = Math.max(0, Math.min(fade, (box.width - tab.getBoundingClientRect().width) / 2))
             const start = box.left + inset

@@ -1,0 +1,11 @@
+ask: Where does the mark at the head of a row stand?
+rows:
+  - when: the row says a title alone
+    then: in the middle of it
+  - when: "the mark is a number or a step, and a description stands under the title"
+    then: "on the title's line, at every width: it numbers the title"
+  - when: "it is another mark (an icon, a circle, a logo) in a narrow list, on a phone or in a rail, and a description stands under the title"
+    then: "on the title's line, whatever else stands under the words, so the marks of one list keep one place"
+  - when: it is another mark on a wide row
+    then: in the middle of the row
+held: [ stories Surfaces/List row navigation ]

@@ -89,6 +89,27 @@ const selectionStory = (width: string | number, initial: string, scrolling: bool
 
 /** At 390 a strip that scrolls opens on the last tab: the strip scrolls it into view and the underline is under it. */
 export const ScrollingOpensOnLast390: Story = selectionStory(PHONE, 'finished', true, false);
+const LESSON: ReadonlyArray<G.TabItem> = [{ id: 'setup', label: 'Cài đặt' }, { id: 'plan', label: 'Kiến trúc' }, { id: 'normal', label: 'Ca bình thường' }, { id: 'broken', label: 'Ca sự cố' }, { id: 'wrap', label: 'Tổng kết' }];
+const LessonStrip = () => {
+  const [tab, setTab] = useState('normal');
+  return <div style={{ width: PHONE }}><G.Tabs label="Bài" selectedKey={tab} onSelect={setTab} items={LESSON} scrollPreviousLabel="Cuộn sang trái" scrollNextLabel="Cuộn sang phải" /></div>;
+};
+
+/** The selected tab stands clear of the fading edges, not only inside the strip's box: none of its words fade beside a page control. */
+export const SelectedClearOfFades390: Story = {
+  render: () => <LessonStrip />,
+  play: async ({ canvasElement }) => {
+    await waitFor(async () => {
+      const scroller = canvasElement.querySelector('.tabs__list-container__scroller') as HTMLElement;
+      const box = scroller.getBoundingClientRect();
+      const tab = (canvasElement.querySelector("[role='tab'][aria-selected='true']") as HTMLElement).getBoundingClientRect();
+      const fade = 16;
+      const isAtEnd = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 1;
+      await expect(tab.left).toBeGreaterThanOrEqual(box.left + (scroller.scrollLeft <= 1 ? 0 : fade) - 1);
+      await expect(tab.right).toBeLessThanOrEqual(box.right - (isAtEnd ? 0 : fade) + 1);
+    });
+  },
+};
 /** A programmatic change of the selected key moves the underline under the new tab and brings it into view (390, scrolling). */
 export const ScrollingSelectionChange390: Story = selectionStory(PHONE, 'orders', true, true);
 /** The same change in a folding strip (1440 fits, 390 folds). */
