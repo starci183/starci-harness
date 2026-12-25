@@ -31,6 +31,8 @@ export interface SessionSource {
     renew(): Promise<unknown>
     /** Whether a refresh is running. */
     refreshing(): boolean
+    /** Whether the last refresh heard nothing about the session (the client stopped waiting): the first answer is then still to come. */
+    unanswered?(): boolean
 }
 
 /** The snapshot, the listeners and the watchers of one client, shared by every provider's client. */
@@ -82,6 +84,7 @@ export const createSessionStore = <User extends SessionPerson>(source: SessionSo
                 listener("INITIAL_SESSION", source.userId())
             } else {
                 void source.renew().then(() => {
+                    if (source.unanswered?.() === true) return
                     if (!source.announced()) source.announce()
                     if (!source.held()) {
                         set({ status: "signed-out", user: null })

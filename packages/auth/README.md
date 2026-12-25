@@ -7,12 +7,18 @@ of an external identity provider. Every provider and issuer lives here, so a new
 |---|---|
 | `@starci/auth/server` | the NestJS module (`AuthModule.register` / `registerAsync`), the token signer and verifier (EdDSA, multi-key JWKS), rotating sessions, the sign-in budget, the refresh cookie, the passport flows, the sign-in providers (`google`, `github`, `defineProvider`) and the doors that run them, and the API-key strategy (`ApiKeyVerifier`, `issueApiKey`, `registerApiKey`) |
 | `@starci/auth/oidc` | `OidcModule.register` / `registerAsync` (also `createOidc` without Nest): issuer discovery, the provider's JWKS with caching and rotation, the token verifier, `OidcPrincipalVerifier`, role mapping, `OidcClient` (authorization code flow with PKCE, state and nonce), `OidcTokenClient`, `OidcAdminClient`, `OidcBroker`, and the issuer presets (`keycloakIssuer`, `googleIssuer`, `githubActionsIssuer`, `createIssuerVerifier`) |
-| `@starci/auth/client` | `createAuthClient`: access token in memory, one shared refresh, signed out only on 401 or 403 |
+| `@starci/auth/client` | `createAuthClient`: access token in memory, one shared refresh, signed out only on 401 or 403, a time limit on the refresh and the session read |
 | `@starci/auth/client/oidc` | `createOidcClient`: the browser half of a public OIDC client (PKCE redirect, callback, one shared refresh, the token in memory) |
 | `@starci/auth/client/react` | `AuthProvider`, `useAuthSession`, `useAuthClient`, `useWhenSignedIn`, `useCooldown` (context and hooks over the client; no visual) |
 | `@starci/auth/contracts` | door paths, wire codes, claim names and answer shapes both sides read, and the OIDC contract (algorithms, codes, claims, principal) |
 | `@starci/auth/testing` | test keys, a fake clock, in-memory stores, `testAuthOptions`, and `FakeOidcIssuer` (discovery, JWKS, token, revocation and admin endpoints, in memory or on a socket) |
 | `@starci/auth/migrations/*` | the session tables (`identity-sessions.sql`, `identity-refresh-raced-successors.sql`) |
+
+### When the back end does not answer
+
+The client stops waiting for a refresh after 20 seconds (`refreshTimeoutMs`) and for a session read after 10 (`sessionTimeoutMs`), and the call rejects with a `TimeoutError`, as a refused connection rejects. A slow back end says nothing about the session, so this signs nobody out: the snapshot stays `loading` until a later refresh is answered, and `checkSession` answers `unavailable`. A `fetch` of the app's own passes `init.signal` on.
+
+A refresh rotates the token, so a cut one may have succeeded without the browser seeing the new cookie. The client sends it once more at once, also with `retryAttempts: 1`; the back end takes the spent cookie for a racing one within its `reuseGraceMs` (30 seconds) and gives it a successor. When that second send is cut too, the client stops; a try made later than the grace window after an unseen rotation ends the session, as a reload after a lost answer does.
 
 An app reaches the package only through its glue: `integrations/passport` (and `integrations/keycloak` for an external provider) in the back end,
 `modules/auth/client.ts` in the front end (R328, `BE_AUTH_PASSPORT_OWNER`). The lint refuses `passport*`, `jose`, `bcryptjs`, `@nestjs/jwt`

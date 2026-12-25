@@ -1,4 +1,4 @@
-export { createAuthClient } from "./auth-client.ts"
+export { createAuthClient, DEFAULT_REFRESH_TIMEOUT_MS, DEFAULT_SESSION_TIMEOUT_MS } from "./auth-client.ts"
 export type { AuthClient, AuthClientOptions, AuthDoorAnswer, AuthEvent, AuthListener, AuthSnapshot } from "./auth-client.ts"
 export { authFailure, authOk, failureOfStatus, isSignedOutStatus, isTransientStatus, kindOfStatus } from "./outcome.ts"
 export type { StatusCodes } from "./outcome.ts"

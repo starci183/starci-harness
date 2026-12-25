@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.9.5 - 2026-12-25
+
+- Fixed: the browser's refresh and session read, and the server's session check, waited for ever on a back end that accepted the connection and never answered. A refresh now ends after 20 seconds and is sent once more at once, a session read after 10; a cut call rejects like a refused connection and signs nobody out. New: the options `refreshTimeoutMs` and `sessionTimeoutMs`, and `unanswered` on a `SessionSource`.
+  App follow-up: a `fetch` passed to `createAuthClient` hands `init.signal` to the real one; a back end that sets `reuseGraceMs` keeps it at 30 seconds or more.
+
 ## 0.9.4 - 2026-12-25
 
 - Removed: a sign-in start reads `returnTo` only; the older query value `next` is ignored and the person lands on the root. What the sign-in hands back (`next` of its completion) is unchanged.
