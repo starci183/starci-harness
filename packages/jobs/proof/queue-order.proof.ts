@@ -85,6 +85,10 @@ void describe("the order of jobs, on a real Postgres and Redis", () => {
             [busy],
         )
         assert.equal((await hand()).length, 5, "jobs that wait for their next try keep no other from its first")
+        await store.admin(`update ${store.schema}.jobs set status = 'failed_awaiting_fix' where workspace_id = $1`, [busy])
+        assert.deepEqual(await hand(), [], "the five are still open")
+        await store.admin(`update ${store.schema}.queue set ended_at = now() where workspace_id = $1 and queue = 'mail' and sent_at is not null and id::text not in (select job_key from ${store.schema}.jobs)`, [busy])
+        assert.equal((await hand()).length, 5, "nor do those set aside that nobody could be told of yet")
     })
 
     void it("the jobs of one serial key run one at a time in the order they were written, over two processes, and other keys go on beside them", async () => {
