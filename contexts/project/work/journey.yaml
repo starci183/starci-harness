@@ -1,0 +1,34 @@
+ask: How is a journey written down that somebody walks in the running app?
+answer: >-
+  One file a journey, `.starcistacks/uat/<journey>.yaml`, in the words of the person who walks it: what they do and what they see, never a selector, a route or a
+  field name. The sentences are in the language of the app or in Vietnamese; the keys are the ones below, and no other.
+rows:
+  - { when: "`name`", then: "what the person came for, in one line" }
+  - { when: "`who`", then: "who walks it: what they are allowed, and what they have already; or somebody without an account" }
+  - { when: "`account`", then: "the names of the variables that hold the sign-in of that seeded account, never a value; left out when nobody signs in" }
+  - { when: "`before`", then: "what must stand there before the first step: a record, a state, a plan of the account" }
+  - { when: "`steps`", then: "in order, each with `do`, one act, and `see`, what stands on the screen once it is right; `see` is left out where nothing is to be judged" }
+  - { when: "`widths`", then: "only when it is not walked at 390 and 1440" }
+  - { when: "`never`", then: "what this journey must not touch, beside the list below, which holds for every one" }
+data: |
+  name: Change the delivery address of an order
+  who: a buyer with one paid order that is not packed yet
+  account: [SHOP_UAT_EMAIL, SHOP_UAT_PASSWORD]
+  before:
+    - The order stands under "My orders" as paid.
+  steps:
+    - do: Open "My orders" and tap the order.
+      see: The address, and beside it "Change".
+    - do: Tap "Change" and choose the second address.
+    - do: Save.
+      see: The new address in the order, and one line that says it was saved.
+  never:
+    - Cancel the order.
+never:
+  - "a step that sends a message to a real person, pays, or touches production"
+  - "a password, a token, or the data of a real customer: the account and all it shows are seeded"
+  - "what came out of a walk: it is state (`harness/state/walk`)"
+why: A step that names a selector proves the code; a step that names what a person sees proves the screen.
+held: ["UAT_JOURNEY_INVALID, UAT_JOURNEY_UNKNOWN: the keys, when it is walked", HFS_STACKS_SHAPE, "review: the words"]
+paths: [<app>/.starcistacks/uat/**]
+see: [project/work/tree, project/data/seed-kinds, ui/words]

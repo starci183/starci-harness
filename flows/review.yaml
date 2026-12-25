@@ -17,7 +17,7 @@ steps:
       brief to an agent that did not build the screen, and nothing else. `--all --out <folder>` opens one for every record of the gallery that has no settled review: only when the whole
       gallery is reviewed, as after a new version of the Grammar. Of a gallery without shapes it is `starci test ui-audit <area>/<screen> --builder <agent> --auditor <agent> --out
       <brief.md>`. After the fourth round of a screen, `starci test ui-audit-close <area>/<screen> --reason <why>` comes first"
-  - do: "a journey only a walk proves: `starci test uat <script.mjs> --forward <port> --env <NAME>`, with a script that writes nothing the owner has not allowed"
+  - do: "what only shows when somebody goes through several screens is a journey: the flow `uat` walks it"
   - do: "the round passed and its pictures were compared with the frames of the canvas: set the page `matches` in `design.json`. The one who built the page never does"
   - do: "the canvas follows the mend, never the finding: `flows/fe-ui` changes the code, then the frames and the note, and the next round compares its pictures with those"
   - do: "report the findings as `every-task/finding` says; mending them is a stage of its own. A round changed records: say which; those files land with this stage (`every-task/stage`)"

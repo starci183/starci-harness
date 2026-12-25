@@ -4,7 +4,7 @@ rows:
   - { when: "an app's stack runs a copy below `node_modules`", then: "`$XDG_STATE_HOME`, else `~/.local/state`, then `starci-harness/state`, on Windows too" }
   - { when: "it runs through `npx`", then: "set `STARCI_LOCAL_ROOT`, since the package folder is a cache" }
   - { when: the CLI runs from a checkout or an installed package, then: "`.runtime/` of that folder" }
-  - { when: "the store of this host: its queue, locks and figures", then: "one for every CLI, in the folder `core-store` of the user's state folder names; `STATE_FOLDER_NEW` says there is none" }
+  - { when: "the store of this host: its queue, locks and figures, and the walks beside it", then: "one for every CLI, in the folder `core-store` of the user's state folder names; `STATE_FOLDER_NEW` says there is none" }
 never:
   - "`%LOCALAPPDATA%`: a packaged desktop app writes there into a folder of its own, so its agents and the host would see two bases"
 held: [cli/src/shared/state/ledger.ts, packages/hfs/runtime/engine/runtime-root.mts]

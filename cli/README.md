@@ -57,6 +57,7 @@ What a command may do and call is [contexts/harness/cli/](../contexts/harness/cl
   | a unit `<env>/<stack>` of `.starcistacks` (environment dev, staging or prod; a bare environment when it holds one stack) | `--env <env>/<stack>`, required by every effect verb |
   | the variable holding a database URL | `--db-url-env <NAME>` |
   | the app or checkout folder | `--cwd <dir>`; `--project <name\|key>` is a registered project |
+  | a journey of `.starcistacks/uat/` | `--journey <name>` |
   | an output path | `--out <path>`; `--backup-out` is a deploy's second output |
   | a GitHub repository | `--repo <owner/name>` |
   | a git remote | `--remote <name>` |
@@ -260,14 +261,16 @@ start cannot be matched. Every take, release, reclaim and kill is a row of `slot
 
 ### Browser walks (`starci test uat`)
 
-A walk is a plain `.mjs` that does its work at top level and ends; the verb runs it in the pinned Playwright image and keeps a receipt
-([machine actions](../contexts/every-task/machine-actions.yaml)). The script stands in the run folder, outside the app's source; a relative path it
-writes lands in `--out`, one screenshot per screen and state under a stable name. `--forward` names the host ports the browser reaches on
+A walk is a plain `.mjs` that does its work at top level and ends; the verb runs it in the pinned Playwright image
+([machine actions](../contexts/every-task/machine-actions.yaml)). The script stands in a scratch folder, outside the app's source; a relative path it
+writes lands in the folder of the run, `uat/<project>/<journey>/<time>/` beside the host store, where the verb leaves `result.yaml`
+([what a walk leaves behind](../contexts/harness/state/walk.yaml)) and drops the older runs of that journey. `--journey` names the file of
+`.starcistacks/uat/` it walks: its steps stand in the result, and the variables of its account are handed over as `--env` does. `--forward` names the host ports the browser reaches on
 `127.0.0.1`; on a Linux Docker engine the host service listens where the Docker gateway reaches it. `--env A,B` passes variables of the
 calling shell by name only, arguments after `--` are the script's `process.argv`, and `STARCI_UAT_*` names are the harness's own.
 Before the container starts, the checkout gets its install and the workspace packages its app imports, so serve the app from that
-checkout. Refusals: `UAT_SCRIPT_MISSING`, `UAT_OUT_OUTSIDE`, `UAT_PATH_UNMOUNTABLE`, `UAT_ENV_MISSING`, `UAT_APP_SETUP_FAILED`, and
-`UAT_APP_UNSERVED` (every page the walk opened answered 5xx: an environment failure, never a finding).
+checkout. Refusals: `UAT_SCRIPT_MISSING`, `UAT_JOURNEY_UNKNOWN`, `UAT_JOURNEY_INVALID`, `UAT_RUN_EXISTS`, `UAT_PATH_UNMOUNTABLE`, `UAT_ENV_MISSING`, `UAT_APP_SETUP_FAILED`, and
+`UAT_APP_UNSERVED` (every page the walk opened answered 5xx: an environment failure, never a finding; no run is kept).
 
 ### Integration and e2e runs (`starci test integration|e2e`)
 

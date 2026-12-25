@@ -22,11 +22,11 @@ export const BRANCH_PROFILE_INVALID = 'HFS_BRANCH_PROFILE_INVALID';
 export const GATE_DECLARATION_INVALID = 'HFS_GATE_DECLARATION_INVALID';
 const STACKS_SLOT = 'app.starcistacks';
 /** The Work folders whose own slot lists what they hold: a file outside it is agent data or a retired record. */
-const WORK_SLOTS: ReadonlyMap<string, string> = new Map([['concepts', 'app.starcistacks.concepts'], ['writing', 'app.starcistacks.writing']]);
+const WORK_SLOTS: ReadonlyMap<string, string> = new Map([['concepts', 'app.starcistacks.concepts'], ['writing', 'app.starcistacks.writing'], ['uat', 'app.starcistacks.uat']]);
 const HOST_SONAR_ROOT = '.claude/ext/sonar';
 const INSIDE_SECRETS = new RegExp(String.raw`^${UNIT_SOURCE}/secrets/[^/]+\.enc(?:\.yaml)?$`, 'u');
 /** The folders of .starcistacks/ that are no environment, each with what it holds: the one list every stack check reads. */
-export const RESERVED_STACK_FOLDERS: ReadonlyMap<string, string> = new Map([['cache', 'the committed check cache'], ['brand', 'the brand sheet the images are prompted from (contexts/media/brand/sheet.yaml)'], ['concepts', 'the concepts the owner ruled (contexts/project/concept/what-it-holds.yaml)'], ['writing', "how the app's agents write its content (PROJECT-WORK)"], ['canvas', 'the design canvas drawn before code'], ['security', 'the time-boxed audit exceptions (contexts/lane/lint/audit-exception.yaml)'], ['images', 'the image folders of the services the app customises'], ['seeds', 'the shared seed level']]);
+export const RESERVED_STACK_FOLDERS: ReadonlyMap<string, string> = new Map([['cache', 'the committed check cache'], ['brand', 'the brand sheet the images are prompted from (contexts/media/brand/sheet.yaml)'], ['concepts', 'the concepts the owner ruled (contexts/project/concept/what-it-holds.yaml)'], ['writing', "how the app's agents write its content (PROJECT-WORK)"], ['canvas', 'the design canvas drawn before code'], ['uat', 'the journeys a walk of the running app follows (contexts/project/work/journey.yaml)'], ['security', 'the time-boxed audit exceptions (contexts/lane/lint/audit-exception.yaml)'], ['images', 'the image folders of the services the app customises'], ['seeds', 'the shared seed level']]);
 
 /** The anchored expressions of a slot's `allows` entries: `<name>` is one path segment, braces alternate. */
 /** `<env>` is one of the environments (dev, staging, prod); every other `<name>` is one segment. */
@@ -52,7 +52,7 @@ function treeFindings(files: string[], allowed: Parsed, prefix: string) {
   return findings;
 }
 
-/** A file of concepts/ or writing/ its slot does not list: they hold Markdown an agent reads (and an older concept record), never evidence, logs, data or a secret. */
+/** A file of concepts/, writing/ or uat/ its slot does not list: they hold what an agent reads (Markdown, a journey, an older concept record), never evidence, logs, data or a secret. */
 function workFolderFindings(files: string[], resolver: Resolver, prefix: string) {
   return [...WORK_SLOTS].flatMap(([folder, id]) => {
     const slot = resolver.slot(id), root = `${prefix}${folder}/`;

@@ -1,19 +1,18 @@
 import { createHash, randomBytes } from "node:crypto"
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join, relative, resolve } from "node:path"
+import { dirname, join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
-import { parse } from "yaml"
+import { parse, stringify } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../errors.js"
 import { captureTool, headline } from "../exec.js"
 import { asToolRun, run as runHeavy } from "../heavy/index.js"
 import { heavyRules } from "../heavy/host.js"
 import type { ToolRun } from "../exec.js"
-import { stateBase } from "../state/ledger.js"
 import { locateContexts, locateLaneData } from "../config/policy.js"
 import { truthData } from "../truth-data.js"
-import { trimEndChars } from "../trim.js"
+import { WORK_DIR } from "../state/work.js"
 
 const uatSchema = z.object({
     image: z.strictObject({ image: z.string().min(1), pin: z.string().min(1) }),
@@ -21,6 +20,7 @@ const uatSchema = z.object({
     prepareTimeoutMs: z.number().int().positive(),
     shmSize: z.string().regex(/^\d+[bkmg]?$/i),
     tailLines: z.number().int().positive(),
+    keepRuns: z.number().int().positive(),
 })
 
 const pinsSchema = z.object({ images: z.record(z.string(), z.object({ version: z.string().min(1) })) })
@@ -133,18 +133,12 @@ export const dockerServer = async (cwd: string): Promise<string> => {
     return version ?? ""
 }
 
-/** Every file under a folder with its size and mtime, keyed by its forward-slash path relative to the folder. */
-export const fileStamps = (dir: string): Map<string, string> => {
-    const stamps = new Map<string, string>()
-    if (!existsSync(dir)) return stamps
-    for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
-        if (!entry.isFile()) continue
-        const path = join(entry.parentPath, entry.name)
-        const stat = statSync(path)
-        stamps.set(relative(dir, path).replaceAll("\\", "/"), `${String(stat.size)}:${String(stat.mtimeMs)}`)
-    }
-    return stamps
-}
+/** Every file under a folder, as sorted forward-slash paths relative to it. */
+export const filesIn = (dir: string): string[] =>
+    readdirSync(dir, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => relative(dir, join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
+        .sort((left, right) => left.localeCompare(right))
 
 /** The last `count` lines of a tool's output. */
 export const tailOf = (text: string, count: number): string => text.split("\n").slice(-count).join("\n")
@@ -255,148 +249,175 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
     return { exitCode: run.exitCode, timedOut: run.timedOut, stdout: run.stdout, stderr: run.stderr, durationMs, removed }
 }
 
-/** The copy of its receipt `starci test uat` leaves in the run folder, so a settle that digests the folder cites the receipt. */
-export const RECEIPT_FILE = "starci-receipt.json"
+/** The name of a journey: the file `<name>.yaml` of `.starcistacks/uat/`. */
+const JOURNEY_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-/** The sha256 of a file's bytes, hex. */
-export const fileSha256 = (path: string): string => createHash("sha256").update(readFileSync(path)).digest("hex")
+/** A journey as an app writes it down (contexts/project/work/journey.yaml). */
+const journeySchema = z.strictObject({
+    name: z.string().min(1),
+    who: z.string().min(1),
+    account: z.array(z.string().regex(/^[A-Za-z_]\w*$/)).default([]),
+    before: z.array(z.string().min(1)).default([]),
+    steps: z.array(z.strictObject({ do: z.string().min(1), see: z.string().min(1).optional() })).min(1),
+    widths: z.array(z.number().int().min(200).max(4000)).min(1).default([390, 1440]),
+    never: z.array(z.string().min(1)).default([]),
+})
 
-/** Where the harness store keeps the blob of a digest: `<state base>/blobs/sha256/<first two>/<digest>`, outside every repository. */
-export const blobPath = (digest: string): string => join(stateBase(), "blobs", "sha256", digest.slice(0, 2), digest)
+/** A journey of an app. */
+export type Journey = z.infer<typeof journeySchema>
+
+/** Reads the journey `name` of the app at `root`; one that is not there or not of the form is refused. */
+export const readJourney = (root: string, name: string): Journey => {
+    const folder = join(root, WORK_DIR, "uat")
+    const file = join(folder, `${name}.yaml`)
+    if (!JOURNEY_NAME.test(name) || !existsSync(file)) {
+        const there = existsSync(folder) ? readdirSync(folder).filter((each) => each.endsWith(".yaml")).map((each) => each.slice(0, -".yaml".length)) : []
+        throw new Refusal("UAT_JOURNEY_UNKNOWN", `${WORK_DIR}/uat/${name}.yaml is no journey of ${root}; it has ${there.join(", ") || "none"}. Write the journey first (contexts/project/work/journey.yaml)`)
+    }
+    let raw: unknown
+    try {
+        raw = parse(readFileSync(file, "utf8"))
+    } catch (error: unknown) {
+        throw new Refusal("UAT_JOURNEY_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
+    }
+    const parsed = journeySchema.safeParse(raw)
+    if (!parsed.success) throw new Refusal("UAT_JOURNEY_INVALID", `${file} is not a journey (contexts/project/work/journey.yaml): ${z.prettifyError(parsed.error)}`)
+    return parsed.data
+}
+
+/** The file a walk leaves in its folder beside the pictures; its keys are said in contexts/harness/state/walk.yaml. */
+export const RESULT_FILE = "result.yaml"
+
+/** What the harness itself saw of the script it ran; null in the result of a walk made by hand. */
+export interface WalkReceipt {
+    readonly script: string
+    readonly container: string
+    readonly exitCode: number
+    readonly timedOut: boolean
+    /** The pages the walk opened (responses to a browser's document requests, redirects aside) and how many answered 5xx; null when the run printed no tally. */
+    readonly pages: WalkPages | null
+}
+
+/** The facts of a run the result begins with. */
+export interface WalkFacts {
+    readonly project: string
+    /** The file name of the journey, null for a script that walks none. */
+    readonly journey: string | null
+    readonly version: string | null
+    readonly commit: string | null
+    /** Whether the script reached the app through ports of this computer. */
+    readonly forwarded: boolean
+    readonly started: string
+    readonly ended: string
+    readonly receipt: WalkReceipt
+}
+
+/** The number of a step as the files of a run carry it: 01, 02. */
+const stepNumber = (index: number): string => String(index + 1).padStart(2, "0")
 
 /**
- * Copies a file into the content-addressed store under its sha256 (once: a blob already there is the same bytes) and returns
- * the digest, so evidence that cites the digest outlives the git-ignored folder the file came from.
+ * The result of a run as the command can know it: the words of the journey as they stood, each step at each width with its picture when the script took one. What only an eye
+ * can judge is left to the one who walked: `by`, and per step `verdict` (skipped until somebody has looked) and `seen`.
  */
-export const storeBlob = (path: string): string => {
-    const digest = fileSha256(path)
-    const target = blobPath(digest)
-    if (!existsSync(target)) {
-        mkdirSync(dirname(target), { recursive: true })
-        const partial = `${target}.${randomBytes(4).toString("hex")}.partial`
-        copyFileSync(path, partial)
-        renameSync(partial, target)
+export const walkResult = (facts: WalkFacts, journey: Journey | undefined, files: readonly string[]): string => {
+    const { project, version, commit, started, ended, receipt } = facts
+    const steps = (journey?.steps ?? []).map((step, index) => ({
+        do: step.do,
+        ...(step.see === undefined ? {} : { see: step.see }),
+        at: (journey?.widths ?? []).map((width) => {
+            const picture = `${stepNumber(index)}-${String(width)}.png`
+            return { width, verdict: "skipped", seen: null, picture: files.includes(picture) ? picture : null }
+        }),
+    }))
+    const byExit = receipt.exitCode === 0 ? "passed" : "failed"
+    return stringify(
+        {
+            project,
+            journey: facts.journey,
+            version,
+            commit,
+            env: facts.forwarded ? "dev" : null,
+            base: facts.forwarded ? "local" : null,
+            account: journey?.account ?? [],
+            widths: journey?.widths ?? [],
+            by: null,
+            started,
+            ended,
+            verdict: journey === undefined ? byExit : "skipped",
+            steps,
+            receipt,
+        },
+        { lineWidth: 0 },
+    )
+}
+
+/** The name of a run's folder: its start, UTC to the second (command/test/look.ts lookStamp). */
+const RUN_NAME = /^\d{8}T\d{6}Z$/
+
+/**
+ * The runs of one journey a new run drops: all but the newest `keep`, and never one made on the commit of a release. Pure; `released` is asked only of a run that would go.
+ */
+export const runsToDrop = async (names: readonly string[], keep: number, released: (name: string) => Promise<boolean>): Promise<string[]> => {
+    const older = names.filter((name) => RUN_NAME.test(name)).sort((left, right) => right.localeCompare(left)).slice(keep)
+    const kept = await Promise.all(older.map(released))
+    return older.filter((_, index) => kept[index] === false)
+}
+
+const commitSchema = z.object({ commit: z.string().regex(/^[0-9a-f]{40}$/) })
+
+/** The commit a kept run walked, undefined when its result names none. */
+export const commitOfRun = (run: string): string | undefined => {
+    try {
+        const parsed = commitSchema.safeParse(parse(readFileSync(join(run, RESULT_FILE), "utf8")))
+        return parsed.success ? parsed.data.commit : undefined
+    } catch {
+        return undefined
     }
-    return digest
 }
 
-const receiptFileSchema = z.strictObject({
-    path: z.string().min(1),
-    sha256: z.string().regex(/^[0-9a-f]{64}$/),
-    size: z.number().int().min(0),
-    mtimeMs: z.number(),
-    // written: the run created or changed it (its size or mtime differ from before the container started).
-    written: z.boolean(),
-})
-
-/** The harness's own record of one `starci test uat`: what ran, in which image, when, how it ended, and every file of its folder by digest. */
-export const uatReceiptSchema = z.strictObject({
-    schema: z.literal("starci/uat-receipt"),
-    folder: z.string().min(1),
-    script: z.strictObject({ path: z.string().min(1), sha256: z.string().regex(/^[0-9a-f]{64}$/) }),
-    image: z.string().min(1),
-    runImage: z.string().min(1),
-    container: z.string().min(1),
-    exitCode: z.number().int(),
-    timedOut: z.boolean(),
-    startedAt: z.string().min(1),
-    endedAt: z.string().min(1),
-    files: z.array(receiptFileSchema),
-    // The pages the walk opened (responses to a browser's document requests, redirects aside) and how many answered 5xx, as the
-    // container's relay tallied them; absent when the run printed no tally (killed at its deadline, or an older run image).
-    pages: z.strictObject({ opened: z.number().int().min(0), serverErrors: z.number().int().min(0) }).optional(),
-})
-
-/** A uat run receipt. */
-export type UatReceipt = z.infer<typeof uatReceiptSchema>
-
-/** A folder as receipts key it: absolute, forward slashes, case-folded on Windows. */
-const folderKey = (folder: string): string => {
-    const full = resolve(folder).replaceAll("\\", "/")
-    return createHash("sha256")
-        .update(process.platform === "win32" ? full.toLowerCase() : full)
-        .digest("hex")
+/** Makes the folder of a new run; the second run of a journey within one second is refused. */
+export const makeRunFolder = (folder: string): void => {
+    mkdirSync(dirname(folder), { recursive: true })
+    try {
+        mkdirSync(folder)
+    } catch {
+        throw new Refusal("UAT_RUN_EXISTS", `${folder} holds another run of this second; run the command again`)
+    }
 }
 
-/** Where the harness keeps the receipt of the latest run into `folder`: `<state base>/uat/receipts/<folder key>.json`. */
-export const receiptPath = (folder: string): string => join(stateBase(), "uat", "receipts", `${folderKey(folder)}.json`)
-
-/** The files of the run folder after a run, each stored by digest; `before` holds their stamps from before the container started. */
-export const receiptFiles = (folder: string, before: ReadonlyMap<string, string>): UatReceipt["files"] =>
-    [...fileStamps(folder)]
-        .filter(([path]) => path !== RECEIPT_FILE)
-        .sort(([left], [right]) => Number(left > right) - Number(left < right))
-        .map(([path, stamp]) => {
-            const file = join(folder, path)
-            const stat = statSync(file)
-            return { path, sha256: storeBlob(file), size: stat.size, mtimeMs: stat.mtimeMs, written: before.get(path) !== stamp }
-        })
-
-/** Writes the receipt where the harness keeps it and its copy into the run folder (stored as a blob too); returns the receipt's digest. */
-export const writeReceipt = (receipt: UatReceipt): string => {
-    const text = `${JSON.stringify(uatReceiptSchema.parse(receipt), null, 2)}\n`
-    const kept = receiptPath(receipt.folder)
-    mkdirSync(dirname(kept), { recursive: true })
-    writeFileSync(kept, text)
-    const copy = join(receipt.folder, RECEIPT_FILE)
-    writeFileSync(copy, text)
-    return storeBlob(copy)
+/** Writes the result of a run into its folder and returns its path. */
+export const writeResult = (folder: string, text: string): string => {
+    const file = join(folder, RESULT_FILE)
+    writeFileSync(file, text)
+    return file
 }
+
+/** The pages of a run: how many it opened, how many of them answered 5xx. */
+const pagesSchema = z.strictObject({ opened: z.number().int().min(0), serverErrors: z.number().int().min(0) })
+
+/** The pages of a run. */
+export type WalkPages = z.infer<typeof pagesSchema>
 
 /** The line prefix of the page tally the container's relay prints on stderr at exit (shared/testing/uat-preamble.ts). */
 const PAGES_LINE = /^starci-uat-pages (\{.*\})\s*$/
 
 /** The pages a run's stderr tallied (its last tally line), or undefined when it printed none. */
-export const pagesOf = (stderr: string): UatReceipt["pages"] => {
+export const pagesOf = (stderr: string): WalkPages | undefined => {
     const line = stderr.split("\n").map((each) => PAGES_LINE.exec(each)?.[1]).findLast((each): each is string => each !== undefined)
     if (line === undefined) return undefined
     try {
-        const parsed = uatReceiptSchema.shape.pages.safeParse(JSON.parse(line))
+        const parsed = pagesSchema.safeParse(JSON.parse(line))
         return parsed.success ? parsed.data : undefined
     } catch {
         return undefined
     }
 }
 
-/** A run's stderr without the relay's tally lines, which the receipt carries instead. */
+/** A run's stderr without the relay's tally lines, which the result carries instead. */
 export const withoutPages = (stderr: string): string => stderr.split("\n").filter((line) => !PAGES_LINE.test(line)).join("\n")
 
 /** The refusal of a walk where every page the app was asked for answered 5xx: the app was not served, nothing of it was judged. */
 export const UAT_APP_UNSERVED = "UAT_APP_UNSERVED"
 
 /** True when a run opened pages and every one of them answered 5xx: the walk met no app, an environment failure, never a finding. */
-export const appUnserved = (receipt: UatReceipt): boolean => receipt.pages !== undefined && receipt.pages.opened > 0 && receipt.pages.serverErrors === receipt.pages.opened
-
-const underFolder = (folder: string, parent: string): boolean => {
-    const fold = (path: string): string => {
-        const full = trimEndChars(resolve(path).replaceAll("\\", "/"), "/")
-        return process.platform === "win32" ? full.toLowerCase() : full
-    }
-    const child = fold(folder)
-    const above = fold(parent)
-    return child === above || child.startsWith(`${above}/`)
-}
-
-/**
- * The latest walk into a folder under `folders` (a task's checkout joined with its allowPaths) that started at or after `since`,
- * read from the receipts the harness keeps (never the copies in the run folders), when that walk met no app (appUnserved).
- * Undefined when no such walk ran, or the latest one opened a page that answered.
- */
-export const unservedWalk = (folders: readonly string[], since: string): UatReceipt | undefined => {
-    const dir = join(stateBase(), "uat", "receipts")
-    if (!existsSync(dir) || folders.length === 0) return undefined
-    const walks = readdirSync(dir)
-        .filter((name) => name.endsWith(".json"))
-        .flatMap((name) => {
-            try {
-                const parsed = uatReceiptSchema.safeParse(JSON.parse(readFileSync(join(dir, name), "utf8")))
-                return parsed.success ? [parsed.data] : []
-            } catch {
-                return []
-            }
-        })
-        .filter((receipt) => receipt.startedAt >= since && folders.some((folder) => underFolder(receipt.folder, folder)))
-        .sort((left, right) => left.endedAt.localeCompare(right.endedAt))
-    const latest = walks.at(-1)
-    return latest !== undefined && appUnserved(latest) ? latest : undefined
-}
+export const appUnserved = (pages: WalkPages | undefined): boolean => pages !== undefined && pages.opened > 0 && pages.serverErrors === pages.opened

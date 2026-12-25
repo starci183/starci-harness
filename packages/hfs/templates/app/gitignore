@@ -21,6 +21,7 @@ fe/apps/*/AGENTS.md
 !.starcistacks/concepts/**/*.md
 !.starcistacks/concepts/**/index.yaml
 !.starcistacks/writing/**/*.md
+!.starcistacks/uat/*.yaml
 !.starcistacks/security/audit-exceptions.yaml
 !.starcistacks/images/*/Dockerfile
 !.starcistacks/images/*/Dockerfile.dockerignore

@@ -106,8 +106,8 @@ partial tree. `starci app db new|migrate|dump|post-cutover --db-url-env <NAME>` 
 
 The product's Work lives in `.starcistacks/`, beside the stacks: the Master Plan `master-plan.yaml` (R449), `brand/**` (slot `app.starcistacks.brand`),
 `concepts/` (slot `app.starcistacks.concepts`: `README.md`, `<topic>.md`, and the records `index.yaml` and `<name>/index.yaml` of an app that still keeps
-them) and, in an app that writes content, `writing/**/*.md` (slot `app.starcistacks.writing`). The three folder names are reserved, so no environment takes
-one. `hfs.json` names the project and its sides. There is no per-feature Work document (`features/`) and no feature catalog (a root `index.yaml`).
+them), `uat/<journey>.yaml` (slot `app.starcistacks.uat`: what a walk of the running app follows, never what came out of it) and, in an app that writes content,
+`writing/**/*.md` (slot `app.starcistacks.writing`). The four folder names are reserved, so no environment takes one. `hfs.json` names the project and its sides. There is no per-feature Work document (`features/`) and no feature catalog (a root `index.yaml`).
 An app that still has the retired Work folder beside `.starcistacks/` gets one error that says where each part goes; the app is edited by hand, and no
 command converts it.
 
