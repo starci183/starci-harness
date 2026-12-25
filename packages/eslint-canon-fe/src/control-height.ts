@@ -8,7 +8,7 @@ const GRAMMAR_ENTRY = /^@starci\/grammar(?:\/(?:common|core|offset-pop))?$/
 const CONTROLS = new Set(["Button", "IconButton", "Switch", "Input", "SearchField", "Select", "Tabs", "Textarea", "NumberField", "ComboBox"])
 /** A marketing hero call to action on a landing page is the one place the 48px step is allowed. */
 const LANDING_PATH = /[\\/](?:landing|hero|marketing)[\\/]|(?:Landing|Hero)[^\\/]*[\\/]/
-/** The default size and its two spellings: the vendor `md` and Grammar's `control` are the same 40px height. */
+/** The default size and its two spellings: the vendor `md` and Grammar's `control` are the same one control height. */
 const DEFAULT_SIZE = new Set(["md", "control"])
 
 /** The Grammar control a JSX name resolves to; a shadowed or foreign component of the same name is not one. */
@@ -43,8 +43,8 @@ const rowControls = (context: AnyContext, element: TSESTree.JSXElement | TSESTre
 })
 
 const controlHeight = defineRule({
-  meta: { type: "problem", docs: { description: "CONTROL-HEIGHT-1: one 40px control height, no larger step outside a landing hero, no mixed sizes in one row." }, schema: [], messages: {
-    FE_CONTROL_HEIGHT: "FE_CONTROL_HEIGHT: {{detail}} Grammar draws every standalone control at one 40px height; omit size (sm is for a control nested in an item or a dense toolbar, lg only for a landing hero call to action).",
+  meta: { type: "problem", docs: { description: "CONTROL-HEIGHT-1: one control height, no larger step outside a landing hero, no mixed sizes in one row." }, schema: [], messages: {
+    FE_CONTROL_HEIGHT: "FE_CONTROL_HEIGHT: {{detail}} Grammar draws every control at one height, 40 on a desk and 44 on a phone; omit size (lg is only for a landing hero call to action).",
   } },
   create(context) {
     const landing = LANDING_PATH.test(context.filename)

@@ -3,7 +3,7 @@
  * measure: the brand, the entries (wide only), then the end (the ghost tools, the secondary and the primary; on a phone the short primary and
  * the menu button). A mega menu's panel spans the window under the row and dims the page under it. The layout switches at the breakpoint the
  * header names (`data-grammar-site-header-wide-from`: md 48rem, lg 64rem, xl 80rem): below it only the phone parts draw, from it only the
- * wide parts. Every control is the one control size, 40 (contexts/grammar/token/size.yaml).
+ * wide parts. Every control is the one control size (contexts/grammar/token/size.yaml).
  */
 @layer starci-grammar-common {
     /* @grammar-owner: SiteHeader */
@@ -45,7 +45,7 @@
         overflow: hidden;
     }
 
-    /* The entries: one line that never wraps; each a 40 pill, its label on one line. Hidden below the header's breakpoint. */
+    /* The entries: one line that never wraps; each a pill one control tall, its label on one line. Hidden below the header's breakpoint. */
     .starci-core-site-header-nav {
         display: none;
         min-inline-size: 0;

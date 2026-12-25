@@ -60,7 +60,7 @@ export const why: Record<string, WhyEntry> = {
   "one-control-size": {
     code: "FE_ONE_CONTROL_SIZE",
     en: "A Grammar `Button`, `IconButton` or field in `<file>` asks for `size=\"sm\"` or `\"xs\"`, a step below the one control size.",
-    fix: "Mọi control của Grammar cao đúng 40 ở mọi chỗ (page head, toolbar, card, row, drawer, phone): drop the `size` attribute (the fix does it); `size=\"sm\"` already renders as the default. A landing hero may keep `size=\"lg\"`.",
+    fix: "Mọi control của Grammar cao bằng nhau ở mọi chỗ (page head, toolbar, card, row, drawer), 40 trên máy bàn và 44 trên điện thoại: drop the `size` attribute (the fix does it); `size=\"sm\"` already renders as the default. A landing hero may keep `size=\"lg\"`.",
   },
   "card-one-content": {
     code: "FE_CARD_ONE_CONTENT",

@@ -1,4 +1,7 @@
 ask: Can everybody reach and read every control?
 answer: Every target meets `target.coarse` on touch and `target.fine` with a pointer, every required control works by keyboard, every difference survives forced colours,
   and nothing required is cut at zoom, larger text or a narrow width.
+rows:
+  - when: an open month stands on a phone where seven targets of `target.coarse` are wider than its box
+    then: a day is pressed on a seventh of that box, 39 wide and 43 high at 320
 held: ['UAT: measured render']

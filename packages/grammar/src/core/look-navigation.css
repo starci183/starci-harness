@@ -36,11 +36,11 @@
         .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-horizontal-scroll-frame > .starci-horizontal-scroll-next {
             inset-inline-end: 0 !important;
         }
-        /* Every tab 32 high with 16 each side, the first one too (the track, not the label, stands on the content edge). */
+        /* Every tab fills its track, the one control height less the 4 above and below it (32 on a desk, 36 on a phone), with 16 each side, the first one too (the track, not the label, stands on the content edge). */
         .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs .tabs__tab {
             --_tab-padding-start: var(--grammar-inset-card) !important;
-            block-size: 2rem !important;
-            min-height: 2rem !important;
+            block-size: calc(var(--starci-core-control-min-size) - 2 * var(--grammar-identity-gap)) !important;
+            min-height: calc(var(--starci-core-control-min-size) - 2 * var(--grammar-identity-gap)) !important;
             padding-block: 0 !important;
             padding-inline: var(--grammar-inset-card) !important;
             border-radius: var(--grammar-radius-pill) !important;
@@ -96,7 +96,7 @@
             background: var(--fill) !important;
         }
         .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs-more-label {
-            min-height: 2rem !important;
+            min-height: calc(var(--starci-core-control-min-size) - 2 * var(--grammar-identity-gap)) !important;
             padding-inline: 0.5rem !important;
             border-radius: var(--grammar-radius-pill) !important;
         }
@@ -288,8 +288,8 @@
         .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="vertical"] .starci-core-step[data-grammar-step-state="complete"]:not(:last-child)::after { border-inline-start-style: solid !important; }
     }
     /* @grammar-owner: Tabs */
-    /* A 32 tab keeps a 40 touch target: the hit area reaches into the track's padding. */
-    @media (pointer: coarse) {
+    /* On a phone a tab is pressed over the whole height of its track, 44: the hit area reaches into the track's padding. */
+    @media (pointer: coarse), (max-width: 40rem) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__tab::after {
             content: "";
             position: absolute;

@@ -106,7 +106,7 @@ type WithoutSubnavigation = { readonly subnavigation?: undefined; readonly subna
 /**
  * The fitting row, `fit` (0.47.5): the bar's navigation links and action buttons as DATA, on one line that never wraps. What does not fit the row's width moves, in order (navigation first,
  * the quiet actions next, the primary action last), into a menu opened by the three-line trigger at the row's end; the trigger exists only while the menu holds something. A site
- * header of a phone-first product passes these and nothing hand-built: the buttons stay at the 40px control height and a label is never broken over two lines.
+ * header of a phone-first product passes these and nothing hand-built: the buttons stay at the one control height and a label is never broken over two lines.
  */
 export type TopBarFit = {
     readonly navigationItems?: readonly TopBarNavigationItem[]

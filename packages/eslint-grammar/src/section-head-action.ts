@@ -53,7 +53,7 @@ export const sectionHeadAction: Rule.RuleModule = defineRule({
     docs: { description: "SECTION-HEAD-ACTION: a Section's head action is one Link variant=\"head\", one IconButton or one border text Button; never a primary Button, never more than one." },
     schema: [],
     messages: {
-      button: "A `Button` in a `Section` head `action` must be a `border` (the default, or `variant=\"border\"`) at the one control size (no `size`; an outlined pill at the end of the label row); a primary Button spends the view's one CTA, and `size=\"lg\"` breaks the head's 40px row. Navigation can also be a `Link variant=\"head\"`.",
+      button: "A `Button` in a `Section` head `action` must be a `border` (the default, or `variant=\"border\"`) at the one control size (no `size`; an outlined pill at the end of the label row); a primary Button spends the view's one CTA, and `size=\"lg\"` breaks the head's row, which is one control high. Navigation can also be a `Link variant=\"head\"`.",
       icon: "A `Button` in a `Section` head `action` has no icon (`{{prop}}`): the head's border Button is text only.",
       many: "A `Section` head holds at most ONE thing at its end (a `Link variant=\"head\"` or an info `IconButton`); this `action` holds {{count}} commands. Keep the one that navigates and move the rest into the body.",
     },

@@ -21,6 +21,3 @@ data:
     - --grammar-control-padding-inline-sm
     - --grammar-control-padding-inline-md
     - --grammar-control-padding-inline-lg
-    - --grammar-control-padding-glyph-sm
-    - --grammar-control-padding-glyph-md
-    - --grammar-control-padding-glyph-lg

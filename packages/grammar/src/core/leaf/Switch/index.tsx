@@ -16,7 +16,7 @@ import type { NoChildren } from "../../tier.js"
 export type SwitchSize = "md" | "lg" | "control"
 
 /**
- * The two StarCi switches (0.40.1, owner): `toggle` is the standalone 72x40 control (thumb 32), `compact` the 32x18 track with a 14px thumb for a setting in a row or a list.
+ * The two StarCi switches (0.40.1, owner): `toggle` is the standalone control, 72 wide and the control size tall (its thumb 8 less), `compact` the 32x18 track with a 14px thumb for a setting in a row or a list.
  */
 export type SwitchKind = "toggle" | "compact"
 
@@ -34,7 +34,7 @@ export type SwitchProps = NoChildren & Omit<FieldControlProps, "description" | "
     readonly defaultSelected?: boolean
     readonly onSelectedChange?: (isSelected: boolean) => void
     /**
-     * Which StarCi switch (0.40.1, owner). `toggle` (default) is the standalone, prominent switch: a 72x40 track (the IconButton and bar control height) with a 32px round thumb that
+     * Which StarCi switch (0.40.1, owner). `toggle` (default) is the standalone, prominent switch: a track 72 wide and the control size tall (the IconButton and bar control height) with a round thumb 8 less that
      * may carry a glyph, so it lines up with the buttons beside it (the theme switch). `compact` is 32x18 with a 14px thumb inset 2px, for a setting in a settings or list row, a table
      * cell or a toolbar; it draws no thumb glyph (too small), so `thumbIcon` and `selectedThumbIcon` are ignored on it. The track is the accent when on, the focus ring the field ring,
      * disabled 45%, and the thumb travels in 150ms (none under reduced motion), on both kinds.

@@ -2,7 +2,7 @@
 
 Law module: `one-control-size.ts`. Finding code: `FE_ONE_CONTROL_SIZE`. Knowledge: `contexts/grammar/token/size.yaml`.
 
-Every Grammar control has ONE size, the field height 40 (`--starci-core-field-min-height`), wherever it stands: a page head, a toolbar, a form, a card, a drawer, a pane head, a phone, on the same row as other controls or not. The deprecated `size="sm"` renders exactly as the default, so the attribute says nothing; this rule keeps a new small control from being written. The truth is [contexts/grammar/token/size](../../../contexts/grammar/token/size.yaml).
+Every Grammar control has ONE size, the field height (`--starci-core-field-min-height`: 40 on a desk, 44 on a phone), wherever it stands: a page head, a toolbar, a form, a card, a drawer, a pane head, on the same row as other controls or not. The deprecated `size="sm"` renders exactly as the default, so the attribute says nothing; this rule keeps a new small control from being written. The truth is [contexts/grammar/token/size](../../../contexts/grammar/token/size.yaml).
 
 ## `starci-grammar/one-control-size`
 

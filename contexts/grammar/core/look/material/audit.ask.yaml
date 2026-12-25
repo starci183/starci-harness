@@ -1,5 +1,5 @@
 ask: What does an auditor ask in this family?
 rows:
   - { when: a field, then: "is it white on the ground and grey on a surface, never white on white or grey on grey?" }
-  - { when: the controls, then: "is every one 40 high, and does one solid button lead the view?" }
+  - { when: the controls, then: "is every one of the one height of `grammar/token/size`, and does one solid button lead the view?" }
   - { when: the words are covered, then: "does something still lead, or are only white boxes of one weight left?" }

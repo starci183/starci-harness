@@ -87,7 +87,7 @@ const at = (value: keyof typeof VIEWPORTS) => ({
 
 /* ---------------------------------------------------------------- the ghost "more" a bar keeps */
 
-/** A bar's "..." beside the bell: a ghost icon button at 40, never a ring (unchanged, here so the bar stories read as a set). */
+/** A bar's "..." beside the bell: a ghost icon button at the one control size, never a ring (unchanged, here so the bar stories read as a set). */
 export const BarGhostMore375: Story = {
   name: 'TopBar: ghost icon actions (375)',
   ...at('phone375'),

@@ -70,8 +70,8 @@
     .starci-core-link[data-grammar-link-media-size="width"] > .starci-core-image > .starci-core-image-element { block-size: auto; }
     .starci-core-link[data-grammar-link-media-size="height"] > .starci-core-image > .starci-core-image-element { inline-size: auto; }
 
-    /* Touch target floor on coarse pointers (A19-21): keeps text links >= 44px tall on touch devices without altering desktop inline prose. */
-    @media (pointer: coarse) {
+    /* The target of a text link on a phone (A19-21): 44 tall, and inline prose on a desk keeps its line. */
+    @media (pointer: coarse), (max-width: 40rem) {
         .starci-core-link[data-grammar-link-content="text"] {
             display: inline-flex;
             min-block-size: var(--grammar-touch-size);
@@ -221,6 +221,14 @@
     .starci-core-pagination-page,
     .starci-core-pagination-step {
         min-inline-size: var(--starci-core-control-min-size);
+    }
+
+    /* On a phone a page number is as tall as it is wide; the vendor's own height (36) is under a finger. */
+    @media (pointer: coarse), (max-width: 40rem) {
+        .starci-core-pagination-page,
+        .starci-core-pagination-step {
+            min-block-size: var(--starci-core-control-min-size);
+        }
     }
 
     /*
@@ -458,7 +466,7 @@
         min-block-size: calc(3.5rem - 1px);
     }
 
-    /* density="adaptive" (0.46.0): the default bar (64) from 48rem, 52 below it; the controls keep the md 40 and the bar's padding takes the rest. */
+    /* density="adaptive" (0.46.0): the default bar (64) from 48rem, 52 below it; the controls keep the one control size and the bar's padding takes the rest. */
     @media (max-width: 47.999rem) {
         .starci-core-top-bar[data-grammar-top-bar-density="adaptive"] .starci-core-top-bar-main {
             block-size: calc(3.25rem - 1px);
@@ -633,7 +641,7 @@
         align-items: center;
     }
 
-    /* A link in the row is a 40px tap target like the buttons beside it, not the height of its text. */
+    /* A link in the row is as tall a target as the buttons beside it, not the height of its text. */
     .starci-core-top-bar-fit-item > a {
         display: inline-flex;
         min-block-size: var(--starci-core-control-min-size);
@@ -1041,7 +1049,7 @@
     }
 
     /*
-     * `size="control"`: the bare pressable's press target is the one control size (0.64.49, contexts/grammar/token/size.yaml), at least 40 on both axes
+     * `size="control"`: the bare pressable's press target is the one control size (0.64.49, contexts/grammar/token/size.yaml), at least that on both axes
      * with its content centred: an interactive Avatar (a 24 mark too), a RowExpander caret, an account lockup in a bar. It still draws no box.
      */
     [data-component="PlainPressable"][data-grammar-control-size="control"] {
@@ -1212,7 +1220,7 @@
         align-items: center;
     }
 
-    /* Trailing dashed add action of TagGroup (`onAdd` + `addLabel`): empty pill with dashed border at the 40px control size. */
+    /* Trailing dashed add action of TagGroup (`onAdd` + `addLabel`): empty pill with dashed border at the one control size. */
     .starci-core-tag-add {
         --button-bg: transparent;
         --button-bg-hover: var(--surface-secondary);
@@ -1262,6 +1270,11 @@
 
     .starci-core-tag-remove {
         min-inline-size: 1.5rem;
+    }
+
+    /* On a phone two rows of chips stand one control apart, middle to middle, so the room round one chip's cross does not reach the next row's. */
+    @media (pointer: coarse), (max-width: 40rem) {
+        .starci-core-tag-list:has(.starci-core-tag-remove) { row-gap: calc(var(--starci-core-control-min-size) - 2rem); }
     }
 
     /* ---------- DataTable ---------- */
@@ -1620,11 +1633,11 @@
 
     /* A row whose title starts with an avatar or a tile: its facts stand under the words, on their edge, not under the picture. */
     :is(.starci-core-data-table-list-title, .starci-core-data-table-stacked-head):has(.starci-core-cluster > :is([data-grammar-avatar-size="md"], .starci-core-icon-tile):first-child) ~ .starci-core-data-table-list-meta {
-        padding-inline-start: calc(var(--starci-core-control-min-size) + var(--grammar-row-gap));
+        padding-inline-start: calc(var(--grammar-avatar-md-size) + var(--grammar-row-gap));
     }
 
     :is(.starci-core-data-table-list-title, .starci-core-data-table-stacked-head):has(.starci-core-cluster[data-grammar-gap="inline"] > :is([data-grammar-avatar-size="md"], .starci-core-icon-tile):first-child) ~ .starci-core-data-table-list-meta {
-        padding-inline-start: calc(var(--starci-core-control-min-size) + var(--grammar-inline-gap));
+        padding-inline-start: calc(var(--grammar-avatar-md-size) + var(--grammar-inline-gap));
     }
 
     /* A value of the phone list and the column name before it: muted name, the value in the ink of the row. */
@@ -2332,7 +2345,7 @@
         flex: 0 0 auto;
     }
 
-    /* A list option is a pressable row: at least the one control size (40) on every pointer and width (contexts/grammar/token/size.yaml, 0.64.49). */
+    /* A list option is a pressable row: at least the one control size on every pointer and width (contexts/grammar/token/size.yaml, 0.64.49). */
     .starci-core-list-box-item {
         --_list-leading-size: 2.5rem;
         min-block-size: var(--starci-core-control-min-size);
@@ -2461,10 +2474,10 @@
     .starci-core-generic-accordion-title:has(+ .starci-core-generic-accordion-summary) { flex: 0 1 auto; }
     .starci-core-generic-accordion-summary { order: 2; }
     /*
-     * THE ACCORDION HEAD IS 40 (0.64.65, h-grammar-mobile-2; contexts/grammar/token/size.yaml). The vendor trigger is `py-4` (16 above, 16 below) round
-     * a 20 line, so a one-line head stood 52 while every other control is 40. The padding is the half of what the control size leaves round one
-     * 20 line (8 + 24 room for a 20 line or a 24 glyph = 40), so a one-line head is exactly 40 and a head that wraps grows by its lines only, with
-     * the same 8 above and below. A head that leads with a 40 row tile grows to the tile plus that breathing room, as a row does.
+     * THE ACCORDION HEAD IS ONE CONTROL TALL (0.64.65, h-grammar-mobile-2; contexts/grammar/token/size.yaml). The vendor trigger is `py-4` (16 above, 16 below) round
+     * a 20 line, so a one-line head stood 52, taller than every other control. The padding is the half of what the control size leaves round one
+     * 20 line (on a desk 8 + 24 room for a 20 line or a 24 glyph = 40), so a one-line head is exactly one control tall and a head that wraps grows by its lines only, with
+     * the same room above and below. A head that leads with a 40 row tile grows to the tile plus that breathing room, as a row does.
      */
     .starci-core-generic-accordion-trigger {
         box-sizing: border-box;
@@ -2533,7 +2546,7 @@
 
     /*
      * kind="quiet": a small muted line (the secondary text colour, never the link or the accent), its caret the size of its words; its
-     * hit row is the one control size (40, contexts/grammar/token/size.yaml, 0.64.49), so a quiet trigger stands as tall as every other trigger row.
+     * hit row is the one control size (contexts/grammar/token/size.yaml, 0.64.49), so a quiet trigger stands as tall as every other trigger row.
      */
     .starci-core-disclosure[data-grammar-disclosure-kind="quiet"] .starci-core-disclosure-trigger {
         display: inline-flex;
@@ -2542,10 +2555,6 @@
         min-block-size: var(--starci-core-control-min-size);
         justify-content: flex-start;
         gap: var(--grammar-inline-gap);
-    }
-
-    @media (pointer: coarse) {
-        .starci-core-disclosure[data-grammar-disclosure-kind="quiet"] .starci-core-disclosure-trigger { min-block-size: var(--grammar-touch-size); }
     }
 
 
@@ -2830,8 +2839,8 @@
     }
 
     .starci-core-calendar[data-grammar-calendar-width="fill"] .starci-core-calendar-day {
-        inline-size: var(--starci-core-control-min-size);
-        block-size: var(--starci-core-control-min-size);
+        inline-size: var(--grammar-calendar-day-size);
+        block-size: var(--grammar-calendar-day-size);
         flex: none;
     }
     /* @grammar-owner: Calendar */

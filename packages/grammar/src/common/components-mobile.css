@@ -38,7 +38,7 @@
     /* A long unbroken word (a key, an address, a URL) breaks inside a card instead of pushing it past the edge. */
 
     /*
-     * ONE FIELD BOX OF 40 ON A PHONE TOO. Under 40rem the vendor sets the value at 16px (so a phone does not zoom into the field) and its padding
+     * ONE FIELD BOX ON A PHONE. Under 40rem the vendor sets the value at 16px (so a phone does not zoom into the field) and its padding
      * then grew the box to 42. The single-line field is exactly the control size at every width: the padding gives way, the 16px value stays.
      * An Input with an end action is one box (the InputGroup), so the inner input fills it and adds no height of its own.
      */
@@ -69,7 +69,7 @@
     }
 
     /*
-     * SELECT IS 40 ON A PHONE TOO (0.64.65, h-grammar-mobile-2; NIVO mobile-adoption measured a 42 trigger at 375 and 390). The vendor trigger is
+     * SELECT IS ONE CONTROL TALL ON A PHONE TOO (0.64.65, h-grammar-mobile-2; NIVO mobile-adoption measured a trigger 2 too tall at 375 and 390). The vendor trigger is
      * `min-h-9 py-2` around its value, and under 40rem the value is set at 16px (no phone zoom) on a 24 line: 8 + 24 + 8 + the 1px edges = 42. The
      * 0.64.64 fix above reached only Input. The trigger is ONE line (a single choice: the chosen label, a prefix, a glyph, the caret), so its box is
      * exactly the control size at every width and in every appearance (`field`, `pill`, `compact`): the padding gives way, the value centres in

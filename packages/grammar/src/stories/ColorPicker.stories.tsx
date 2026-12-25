@@ -3,7 +3,7 @@ import { useState } from 'react';
 import * as G from '../common/index.js';
 
 /**
- * ColorPicker: single-line 40 px field combining a colour swatch popover trigger and editable hex input,
+ * ColorPicker: single-line field at the one control height combining a colour swatch popover trigger and editable hex input,
  * with curated presets, disabled/invalid states, and skeleton loading.
  */
 const meta: Meta = {

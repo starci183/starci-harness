@@ -23,7 +23,7 @@ import { useStanding } from "../../standingContext.js"
  *     spot: a per-row or per-cell action repeated down a list or table, an action in a narrow frame head (explorer head, side panel tab
  *     strip, pane head), an action inside another control (attach, mic in an input or the composer), one of several same-kind icon actions side by side.
  *     Page header actions, dialog and form footers, an empty state's call to action and a single row action a person must take now are `border` or
- *     `primary` (lint `starci-grammar/link-placement` warns). Same 40 box as every control (contexts/grammar/token/size.yaml).
+ *     `primary` (lint `starci-grammar/link-placement` warns). The same box as every control (contexts/grammar/token/size.yaml).
  *
  * Grammar maps them onto the vendor (HeroUI v3 `buttonVariants`) internally: primary is `primary`, border is `outline`, danger is `danger`, link is `ghost`
  * repainted by Grammar. There is no quiet, tertiary, secondary, solid-ink or soft-danger look, and one primary per view still holds. Text NAVIGATION is a
@@ -32,7 +32,7 @@ import { useStanding } from "../../standingContext.js"
 export type ButtonVariant = "primary" | "border" | "danger" | "link"
 /**
  * ONE control size (0.64.49; contexts/grammar/token/size.yaml): `md` is the one
- * height, 40, wherever the button stands (a page head, a toolbar, a card, a row, a drawer, a phone); `lg` (48) is the landing hero step.
+ * height, 40 on a desk and 44 on a phone, wherever the button stands (a page head, a toolbar, a card, a row, a drawer); `lg` (48) is the landing hero step.
  */
 export type ButtonSize = "md" | "lg"
 export type ButtonType = "button" | "submit" | "reset"
@@ -62,7 +62,7 @@ export type ButtonLook =
 type ButtonBase = {
     /** The visible action label. It remains present while the action is pending. */
     readonly children: string
-    /** `md` (default) is the one control size, 40; `lg` the landing hero step. (contexts/grammar/token/size.yaml). */
+    /** `md` (default) is the one control size; `lg` the landing hero step. (contexts/grammar/token/size.yaml). */
     readonly size?: ButtonSize
     /** Explanatory content after the label (a count, a shortcut). Never an arrow: an arrow is `endArrow` (lint `button-arrow`). */
     readonly endContent?: ReactNode

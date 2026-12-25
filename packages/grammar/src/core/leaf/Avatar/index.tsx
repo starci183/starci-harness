@@ -86,7 +86,7 @@ export type AvatarProps = NoChildren & {
     readonly channelLabel?: string
     /** Live status dot badge at the avatar's top end corner (mirrored in RTL) on a surface ring; `label` describes the avatar/control. */
     readonly status?: AvatarStatus
-    /** When present, the avatar acts as an interactive pressable control (`PlainPressable` circle, 40px control touch target; `name` labels the button). */
+    /** When present, the avatar acts as an interactive pressable control (`PlainPressable` circle, pressed on the one control size; `name` labels the button). */
     readonly onPress?: () => void
     /** Disables the pressable control when `onPress` is provided. */
     readonly isDisabled?: boolean
