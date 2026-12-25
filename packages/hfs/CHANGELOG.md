@@ -4,7 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 6.18.95 - 2026-12-26
 
-- Changed: the bundled canon pins name `@starci/bus` 0.2.1 (0.2.0 with its requirement on `@starci/nest-kit` 0.2.9; 0.2.0 and `@starci/hfs` 6.18.94 were never published). App follow-up: take this version with everything under 6.18.94 and `@starci/bus` 0.2.1 where bus 0.2.0 is named.
+- Changed: the bundled canon pins name `@starci/gallery` 0.1.80 and `@starci/bus` 0.2.1 (0.2.0 with its requirement on `@starci/nest-kit` 0.2.9; 0.2.0 and `@starci/hfs` 6.18.94 were never published). App follow-up: take this version with everything under 6.18.94 and `@starci/bus` 0.2.1 where bus 0.2.0 is named.
 
 ## 6.18.94 - 2026-12-25
 
