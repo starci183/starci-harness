@@ -19,8 +19,8 @@ JobsModule.register({
     connection: entityManagerToken("core"), // the token of an EntityManager
     schema: "public",
     redis: { host: "redis", port: 6379, db: 0, password, prefix: "queue" },
-    relay: { intervalMs: 200, batch: 50 },
-    queues: { concurrency: 5 }, // also `only` or `skip`, lists of queues
+    relay: { intervalMs: 200, batch: 200 }, // Redis writes its file once a second, so about one batch a second
+    queues: { concurrency: 5 }, // also `only` or `skip`, lists of queues; the sweep of parked jobs is worked by every process
     worker: parseJobsConfig(env), // its name, its lease, the build it runs
     host: { logger: LOGGER, clock: CLOCK },
     alerts: OWNER_ALERTS, // left out: a job set aside is a line in the log
@@ -31,6 +31,8 @@ JobsModule.register({ isGlobal: true, mode: "client", connection: entityManagerT
 ```
 
 `JobsPruneModule.register({ stores })` is the prune alone, over several databases.
+
+Every key in Redis starts with the prefix, the name of the database and the schema, so registrations over several databases may share a Redis and a prefix. Only two servers whose databases have the same name and schema need a prefix each.
 
 ## A job
 
@@ -68,22 +70,28 @@ export class ReceiptProcessor extends FencedProcessor {
 }
 ```
 
-`write` also takes `notBefore`, `serialKey` (its jobs run one after the other, in the order they were written) and `workspaceId` (one busy workspace does not hold up the others).
+`write` also takes `notBefore`, `serialKey` (its jobs run one after the other, in the order they were written) and `workspaceId` (one busy workspace does not hold up the others). The order of a serial key is strict: a job of it with a later `notBefore` holds back those written after it.
 
 ## What happens when something fails
 
-- **Redis is away or lost its data.** The rows wait in the outbox. A job that was handed over and is not done is handed over again.
+- **Redis is away or lost its data.** The rows wait in the outbox. A job that was handed over and is not done is handed over again. No question to Redis is waited for longer than 8 seconds, so a process starts and stops without it, and none holds a transaction open meanwhile.
+- **The database lost its last commits, Redis did not.** Whether a job is over is read in the database only. A job Redis calls finished and the database calls open runs again.
 - **A worker dies.** Its lease runs out and another worker starts the job again. The row counts the starts, so a job that kills its worker ends set aside instead of coming back for ever.
 - **A job runs longer than its lease.** The lease is renewed while it runs. If it is lost all the same, every guarded write of that worker answers `JOBS_FENCED_OUT` and changes nothing.
+- **A job never ends.** Its lease is renewed for as long as it runs. After twenty leases, and again after as many more, `jobs.still-running` is an error in the log: how long is too long only the app knows.
 - **A worker dies between an outside act and its result.** The intent is in the ledger. The effect's `settle` says what comes next: `repeatable` acts again under the same key, `confirm` reads whether it happened (`Effects.once` takes the read), `person` sets the job aside until a person decides. For an act that has neither a key nor a read, no package can tell; `person` says so instead of guessing.
 - **A job cannot go on.** It is set aside with the class and the text of its failure, and `FlowAlerts` is told. If the worker dies before that, or the alert fails, the next delivery tells it. A new build takes up what another build set aside, and a sweep every 15 minutes takes up failures that pass, a bounded number of times.
-- **The database was restored from a backup.** `JobClosureService.closeSent` ends the rows that were handed over before it and says whose they were; `closeSentInto(process.stdout)` is the same with one line a job, for a command.
+- **Nobody works a queue.** While its jobs wait, `queue.follow.no-worker` is an error in the log.
+- **Two builds run side by side.** A job without a processor, and the tick of a schedule this process did not register, wait up to 15 minutes for a process that has it. After that the job is set aside, and the schedule, which the app no longer has, is removed from Redis.
+- **The database was restored from a backup.** `JobClosureService.closeSent` ends the rows that were handed over before it and says whose they were; `closeSentInto(process.stdout)` is the same with one line a job, for a command. A person who names one of them for a resume, by the id in that line, has it run again.
 
 ## The database
 
 SQL does not travel with a package. Each file in `migrations/` becomes one migration of the app, with `@@schema@@` and `@@appRole@@` filled in and nothing else changed; it needs no function of the app. Two functions of the copy are the app's to write, `job_workspace_inert` and `job_belongs`; they start with a body that changes nothing.
 
-At its start the package reads the version of the schema. It does not start on a database that lacks what it needs (`JOBS_CONFIG_SCHEMA_OUTDATED`, with the files to add) or that has moved on without it (`JOBS_CONFIG_SCHEMA_TOO_NEW`). Migrate first, then start the new version.
+At its start the package reads the version of the schema. It does not start on a database that lacks what it needs (`JOBS_CONFIG_SCHEMA_OUTDATED`, with the files to add, or with the functions the role of the app may not call) or that has moved on without it (`JOBS_CONFIG_SCHEMA_TOO_NEW`). Migrate first, then start the new version.
+
+Leases are instants on the clock of the process that gives them, so the clocks of the workers have to agree. One that is more than 30 seconds from the clock of the database is told of at the start (`jobs.clock.skewed`).
 
 ## Its errors
 

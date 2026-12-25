@@ -66,7 +66,7 @@ const storeProvider = ({ connection, schema }: QueueStoreOptions, provide: Injec
 const sharedProviders = (options: JobsModuleOptions, claims: Pick<JobsConfig, "id" | "leaseMs">): Provider[] => [
     hostProvider(options.host),
     storeProvider(options),
-    { provide: JobsSchemaCheck, useFactory: (store: JobsStore, host: JobsHost) => new JobsSchemaCheck([store], host.logger), inject: [STORE, JOBS_HOST] },
+    { provide: JobsSchemaCheck, useFactory: (store: JobsStore, host: JobsHost) => new JobsSchemaCheck([store], host), inject: [STORE, JOBS_HOST] },
     { provide: JOB_CLAIMS, useFactory: (store: JobsStore, host: JobsHost) => new JobClaimService(store, host, claims), inject: [STORE, JOBS_HOST] },
     { provide: JOB_STATES, useFactory: (store: JobsStore) => new JobStatesService(store), inject: [STORE] },
     { provide: JOB_PRUNE, useFactory: (store: JobsStore, host: JobsHost) => new JobPruneService([store], host, options.retention), inject: [STORE, JOBS_HOST] },
@@ -144,7 +144,7 @@ export class JobsPruneModule {
             providers: [
                 hostProvider(options.host),
                 ...tokens.map(({ store, token }) => storeProvider(store, token)),
-                { provide: JobsSchemaCheck, useFactory: (host: JobsHost, ...stores: JobsStore[]) => new JobsSchemaCheck(stores, host.logger), inject },
+                { provide: JobsSchemaCheck, useFactory: (host: JobsHost, ...stores: JobsStore[]) => new JobsSchemaCheck(stores, host), inject },
                 { provide: JOB_PRUNE, useFactory: (host: JobsHost, ...stores: JobsStore[]) => new JobPruneService(stores, host, options.retention), inject },
             ],
             exports: [JOB_PRUNE],

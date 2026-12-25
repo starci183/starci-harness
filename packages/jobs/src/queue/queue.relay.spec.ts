@@ -24,7 +24,7 @@ test("the waiting rows are added under their row id, written down by Redis, and 
     const { host, database, transport, relay } = world({ queue_waiting: () => [row(), row("00000000-0000-4000-8000-000000000002", 2)] })
     assert.equal(await relay.relay(), 2)
     assert.deepEqual(database.argsOf("queue_waiting"), [[10, host.at]])
-    assert.deepEqual(transport.steps, [`add ${ID}`, "add 00000000-0000-4000-8000-000000000002.r2", `persist ${ID},00000000-0000-4000-8000-000000000002.r2`])
+    assert.deepEqual(transport.steps, [`ensure ${ID}`, "ensure 00000000-0000-4000-8000-000000000002.r2", `persist ${ID},00000000-0000-4000-8000-000000000002.r2`])
     assert.deepEqual(transport.added[0], { queue: "orders", job: "ship", payload: { n: 1 }, correlationId: "req-1", workspaceId: "w", jobId: ID, dueAt: due.getTime() })
     assert.deepEqual(database.argsOf("queue_mark_sent"), [[[ID, "00000000-0000-4000-8000-000000000002"], host.at]])
     assert.deepEqual(database.transactions, ["committed"])
@@ -57,13 +57,34 @@ test("an open row the broker lost is handed over again under the id of its last 
     assert.deepEqual(database.argsOf("queue_end"), [])
 })
 
-test("an open row whose job the broker finished is ended and not handed over", async () => {
+test("an open row the broker still has to do is left to it, and an open row is never ended here", async () => {
     const { host, database, transport, relay } = world({ queue_follow: () => [row()] })
-    transport.holding = "finished"
     await relay.relay()
-    assert.deepEqual(database.argsOf("queue_end"), [[ID, 0, host.at]])
     assert.deepEqual(transport.steps, [`ensure ${ID}`])
-    assert.equal(host.lines[0]?.event, QUEUE_LOG_EVENTS.EndRecovered)
+    assert.deepEqual([database.argsOf("queue_end"), host.lines], [[], []])
+})
+
+test("a queue nobody works is told of from the second look on, until somebody works it", async () => {
+    const { host, transport, relay } = world({ queue_follow: () => [row(), row("00000000-0000-4000-8000-000000000002")] })
+    const look = async (): Promise<number> => {
+        host.pass(FOLLOW_EVERY_MS)
+        await relay.relay()
+        return host.lines.filter(({ event }) => event === QUEUE_LOG_EVENTS.NoWorker).length
+    }
+    transport.worked = false
+    assert.deepEqual([await look(), await look(), await look()], [0, 1, 2])
+    transport.worked = true
+    assert.equal(await look(), 2)
+    transport.worked = false
+    assert.equal(await look(), 2)
+    assert.deepEqual(host.lines[0]?.fields, { queue: "orders" })
+})
+
+test("while Redis does not answer no transaction is opened", async () => {
+    const { database, transport, relay } = world({ queue_waiting: () => [row()] })
+    transport.silent = true
+    await assert.rejects(relay.relay(), /no answer/u)
+    assert.deepEqual([database.calls, database.transactions], [[], []])
 })
 
 test("the open rows are looked at after a pause, at once behind a whole batch, and the schedules with every look", async () => {
@@ -94,4 +115,12 @@ test("the loop goes on at once after work, pauses on an empty outbox and after a
     assert.equal(transport.steps.includes("close"), false)
     await relay.onApplicationShutdown()
     assert.equal(transport.steps.at(-1), "close")
+})
+
+test("a clock that is set back does not stop the second look for as long", async () => {
+    const { host, database, relay } = world()
+    await relay.relay()
+    host.pass(-3_600_000)
+    await relay.relay()
+    assert.equal(database.argsOf("queue_follow").length, 2)
 })

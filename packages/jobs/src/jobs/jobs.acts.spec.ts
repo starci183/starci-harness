@@ -12,7 +12,7 @@ const refusedWith = (code: string) => (cause: unknown): boolean => cause instanc
 
 const world = () => {
     const host = new RecordingHost()
-    const database = new RecordingDatabase({ job_effect_begin: () => [{ state: "new", result: null, sealed: null }], job_fence: () => [{}], job_complete: () => [{}] })
+    const database = new RecordingDatabase({ job_effect_begin: () => [{ state: "new", tries: 1, result: null, sealed: null }], job_fence: () => [{}], job_complete: () => [{}] })
     const store = { manager: database.manager, schema: "app_jobs" }
     return { database, claims: new JobClaimService(store, host, { id: "w", leaseMs: 1000 }), effects: new EffectsService(store, host) }
 }
@@ -21,7 +21,7 @@ test("an act runs under a key made of its step and part, settled as its declarat
     const { claims, effects, database } = world()
     const act = actOf(claims, effects, claimedJob(), "send", definitionOf("mail", { effects: [{ name: "smtp", settle: "person" }] }), "smtp")
     assert.equal(await act("to:a", () => Promise.resolve("sent")), "sent")
-    assert.deepEqual(database.argsOf("job_effect_begin")[0]?.slice(0, 3), [`${JOB_ID}:send-to.a`, "smtp", "person"])
+    assert.deepEqual(database.argsOf("job_effect_begin")[0]?.slice(0, 3), [`${JOB_ID}:send:to%3Aa`, "smtp", "person"])
 })
 
 test("an effect the job does not declare is refused before anything is acted", () => {

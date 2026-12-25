@@ -2,11 +2,13 @@ import type { BeforeApplicationShutdown, OnApplicationBootstrap } from "@nestjs/
 import { eachInOrder } from "@starci/common"
 import type { EntityManager } from "typeorm"
 import { callFunction } from "../database.ts"
-import { outboxDeliveryOf } from "../delivery-id.ts"
+import { outboxDeliveryOf, tickOf } from "../delivery-id.ts"
+import type { DeliveryTick } from "../delivery-id.ts"
 import type { JobsHost } from "../host.ts"
 import type { QueueDelivery, QueueHandler, QueueHandling, QueueSchedulerDefinition } from "./queue.contracts.ts"
 import { QUEUE_LOG_EVENTS } from "./queue.log-events.ts"
 import type { QueueRuntimeOptions } from "./queue.options.ts"
+import { FOREIGN_TICK_MS, FOREIGN_TICK_WAIT_MS, PARKED_JOBS_SWEEP_QUEUE } from "./queue.policy.ts"
 import type { QueueRedelivery, QueueWorkerRegistry, RedeliveredJob } from "./queue.port.ts"
 import { QueueStateReader } from "./queue.state.ts"
 import type { QueueTransport } from "./queue.transport.ts"
@@ -43,7 +45,7 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
 
     async redeliver(job: RedeliveredJob): Promise<void> {
         const { deliveryId: jobId, ...rest } = job
-        await this.#transport.add({ ...rest, jobId, dueAt: this.#host.clock.now().getTime() })
+        await this.#transport.ensure({ ...rest, jobId, dueAt: this.#host.clock.now().getTime() })
         await this.#transport.persist([{ queue: job.queue, jobId }])
     }
 
@@ -59,8 +61,9 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
     async onApplicationBootstrap(): Promise<void> {
         const { concurrency, concurrencyByQueue } = this.#options.queues
         const handlers = [...this.#handlers.values()].filter(({ queue }) => this.#works(queue))
-        for (const handler of handlers) this.#transport.work(handler, concurrencyByQueue?.[handler.queue] ?? concurrency)
-        await eachInOrder(this.#ownSchedulers(), async (scheduler) => { await this.#register(scheduler) })
+        await eachInOrder(handlers, (handler) => this.#transport.work(handler, concurrencyByQueue?.[handler.queue] ?? concurrency))
+        // side by side: while Redis is away each of them is late, and the app starts all the same
+        await Promise.all(this.#ownSchedulers().map((scheduler) => this.#register(scheduler)))
         this.#started = true
         const queues = handlers.map(({ queue }) => queue)
         const { metrics, clock } = this.#host
@@ -76,20 +79,33 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
     }
 
     async #settle(handler: QueueHandler, delivery: QueueDelivery): Promise<QueueHandling> {
+        const tick = delivery.registered === true ? tickOf(delivery.id) : null
+        if (tick !== null && !this.#ownSchedulers().some(({ id }) => id === tick.schedulerId)) return this.#foreignTick(delivery.queue, tick)
         const handling = await handler.handle(delivery)
         const row = outboxDeliveryOf(delivery.id)
         if (handling !== undefined || row === null) return handling
         await callFunction(this.#manager, this.#options.schema, "queue_end", [row.id, row.resumeCount, this.#host.clock.now()]).catch((cause: unknown) => {
-            // the job is over, so the delivery does not come back for this: the relay asks for the row again and finds it over
+            // the job is over, so the delivery does not come back for this: the relay hands the row over again, and its claim answers that it is over
             this.#host.logger.error(QUEUE_LOG_EVENTS.EndNotRecorded, cause, { queue: delivery.queue, jobId: delivery.id })
         })
+        return undefined
+    }
+
+    /**
+     * The tick of a schedule that a process of the app registered and this one does not have. In a rollout the build that has it takes the tick; when nobody took it for `FOREIGN_TICK_MS`, the schedule was dropped from the app,
+     * and the broker, which keeps it, would fire it for ever.
+     */
+    async #foreignTick(queue: string, { schedulerId, dueAt }: DeliveryTick): Promise<QueueHandling> {
+        if (this.#host.clock.now().getTime() - dueAt < FOREIGN_TICK_MS) return { afterMs: FOREIGN_TICK_WAIT_MS, reason: "foreign-tick" }
+        await this.#transport.dropScheduler(queue, schedulerId)
+        this.#host.logger.warn(QUEUE_LOG_EVENTS.SchedulerDropped, { queue, scheduler: schedulerId })
         return undefined
     }
 
     /** True when it could be registered; an app starts without a schedule, and the relay tries again. */
     async #register(scheduler: QueueSchedulerDefinition): Promise<boolean> {
         try {
-            await this.#transport.upsertScheduler(scheduler)
+            await this.#transport.upsertScheduler(scheduler, true)
             return true
         } catch (cause) {
             this.#host.logger.error(QUEUE_LOG_EVENTS.SchedulerFailed, cause, { scheduler: scheduler.id })
@@ -103,6 +119,7 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
 
     #works(queue: string): boolean {
         const { only, skip } = this.#options.queues
+        if (queue === PARKED_JOBS_SWEEP_QUEUE) return true
         return only === undefined ? skip?.includes(queue) !== true : only.includes(queue)
     }
 }

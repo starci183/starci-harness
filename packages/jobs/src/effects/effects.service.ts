@@ -11,6 +11,8 @@ import type { EffectCall, Effects, JobEffectDeclaration } from "./effects.port.t
 /** What `job_effect_begin` answers: the intent is new, its result is kept, or its outcome was lost. */
 interface BeginRow<T> {
     readonly state: "new" | "settled" | "unknown"
+    /** The number of this try under the key. */
+    readonly tries: number
     readonly result: T
     readonly sealed: string | null
 }
@@ -47,7 +49,7 @@ export class EffectsService implements Effects {
             const found = effect.settle === "confirm" ? await call.confirm?.() : null
             if (found !== null && found !== undefined) return this.#settle(key, found, call)
         }
-        return this.#act(key, call)
+        return this.#act(key, begun?.tries ?? 1, call)
     }
 
     async settleIn(tx: EntityManager, key: string, result: unknown): Promise<void> {
@@ -62,12 +64,13 @@ export class EffectsService implements Effects {
         if (call.secret === true) this.#sealingKey(key)
     }
 
-    async #act<T>(key: string, call: EffectCall<T>): Promise<T> {
+    /** A failed act takes back its own intent only: a later try, of the worker that took the job over, may have acted since. */
+    async #act<T>(key: string, tries: number, call: EffectCall<T>): Promise<T> {
         let result: T
         try {
             result = await call.act()
         } catch (cause) {
-            if (!isOutcomeUnknown(cause)) await callFunction(this.#store.manager, this.#store.schema, "job_effect_release", [key])
+            if (!isOutcomeUnknown(cause)) await callFunction(this.#store.manager, this.#store.schema, "job_effect_release", [key, tries])
             throw cause
         }
         return this.#settle(key, result, call)

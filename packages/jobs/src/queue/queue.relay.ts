@@ -7,7 +7,7 @@ import type { JobsHost } from "../host.ts"
 import { QUEUE_LOG_EVENTS } from "./queue.log-events.ts"
 import type { QueueRuntimeOptions } from "./queue.options.ts"
 import { FOLLOW_AFTER_MS, FOLLOW_EVERY_MS } from "./queue.policy.ts"
-import type { BrokerHolding, QueueTransport, TransportJob } from "./queue.transport.ts"
+import type { QueueTransport, TransportJob } from "./queue.transport.ts"
 import type { QueueWorkers } from "./queue.workers.ts"
 
 /** What the relay reads of the options. */
@@ -34,9 +34,9 @@ const jobOf = (row: OutboxRow): TransportJob => {
 /**
  * Hands the rows of the outbox to the broker and follows each until its job ended.
  *
- * A look reads and locks the rows that wait, adds each under its row id, waits until Redis has written them down, and marks them sent in the same transaction: whatever breaks in between
+ * A look reads and locks the rows that wait, gives the broker each under its row id, waits until Redis has written them down, and marks them sent in the same transaction: whatever breaks in between
  * leaves them waiting, and a job added twice is one job. A sent row is not over. It is open until its job is done or parked, which `QueueWorkers` writes, and the relay asks the broker again
- * for every row open longer than `FOLLOW_AFTER_MS`: the broker is a copy, and what it lost or gave up is handed over again.
+ * for every row open longer than `FOLLOW_AFTER_MS`: the broker is a copy, and what it lost, gave up or holds as finished is handed over again.
  */
 export class QueueRelay implements OnApplicationBootstrap, BeforeApplicationShutdown, OnApplicationShutdown {
     readonly #options: QueueRelayOptions
@@ -44,6 +44,7 @@ export class QueueRelay implements OnApplicationBootstrap, BeforeApplicationShut
     readonly #transport: QueueTransport
     readonly #workers: Pick<QueueWorkers, "keepSchedulers">
     readonly #host: JobsHost
+    readonly #unworked = new Set<string>()
     #nextFollowAt = 0
     #running = false
     #loop: Promise<void> = Promise.resolve()
@@ -78,12 +79,15 @@ export class QueueRelay implements OnApplicationBootstrap, BeforeApplicationShut
         await this.#transport.close()
     }
 
-    #handOver(): Promise<number> {
+    /** Asks Redis first: while it is away no transaction is opened that would hold its rows and its connection until the answer is late. */
+    async #handOver(): Promise<number> {
+        await this.#transport.answers()
         return this.#manager.transaction(async (tx) => {
             const rows = await callFunction<OutboxRow>(tx, this.#options.schema, "queue_waiting", [this.#options.relay.batch, this.#host.clock.now()])
             if (rows.length === 0) return 0
             const jobs = rows.map(jobOf)
-            await eachInOrder(jobs, (job) => this.#transport.add(job))
+            // together: Redis writes its file once a second, so the size of a look is what a relay hands over in one
+            await Promise.all(jobs.map((job) => this.#transport.ensure(job)))
             await this.#transport.persist(jobs)
             await callFunction(tx, this.#options.schema, "queue_mark_sent", [rows.map((row) => row.id), this.#host.clock.now()])
             return rows.length
@@ -92,7 +96,9 @@ export class QueueRelay implements OnApplicationBootstrap, BeforeApplicationShut
 
     async #follow(): Promise<number> {
         const now = this.#host.clock.now()
-        if (now.getTime() < this.#nextFollowAt) return 0
+        const pause = this.#nextFollowAt - now.getTime()
+        // a pause longer than one is a clock that was set back
+        if (pause > 0 && pause <= FOLLOW_EVERY_MS) return 0
         this.#nextFollowAt = now.getTime() + FOLLOW_EVERY_MS
         const { schema, relay } = this.#options
         const rows = await callFunction<OutboxRow>(this.#manager, schema, "queue_follow", [relay.batch, now, new Date(now.getTime() - FOLLOW_AFTER_MS)])
@@ -101,16 +107,19 @@ export class QueueRelay implements OnApplicationBootstrap, BeforeApplicationShut
         const added: TransportJob[] = []
         await eachInOrder(rows, async (row) => {
             const job = jobOf(row)
-            const holding: BrokerHolding = await this.#transport.ensure(job)
-            if (holding === "added") added.push(job)
-            if (holding !== "finished") return
-            await callFunction(this.#manager, schema, "queue_end", [row.id, row.resumeCount, now])
-            this.#host.logger.warn(QUEUE_LOG_EVENTS.EndRecovered, { queue: row.queue, jobId: job.jobId })
+            if ((await this.#transport.ensure(job)) === "added") added.push(job)
         })
         if (added.length > 0) {
             await this.#transport.persist(added)
             this.#host.logger.warn(QUEUE_LOG_EVENTS.HandedAgain, { count: added.length })
         }
+        await eachInOrder([...new Set(rows.map((row) => row.queue))], async (queue) => {
+            const worked = await this.#transport.isWorked(queue)
+            // told from the second time on: right after a start the workers of another process may not be there yet
+            if (!worked && this.#unworked.has(queue)) this.#host.logger.error(QUEUE_LOG_EVENTS.NoWorker, undefined, { queue })
+            if (worked) this.#unworked.delete(queue)
+            else this.#unworked.add(queue)
+        })
         await this.#workers.keepSchedulers()
         return rows.length
     }

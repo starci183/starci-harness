@@ -2,6 +2,7 @@ import { callFunction } from "../database.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import type { JobsHost } from "../host.ts"
 import type { JobsStore } from "../schema-version.ts"
+import { managerInFence } from "./fence.scope.ts"
 import type { ClaimedJob } from "./jobs.contracts.ts"
 import type { JobProgress } from "./jobs.port.ts"
 
@@ -17,7 +18,7 @@ export class JobProgressService implements JobProgress {
 
     async report(job: ClaimedJob, done: number, total: number, labelKey: string): Promise<void> {
         const { jobId, fencingToken: token } = job
-        const rows = await callFunction(this.#store.manager, this.#store.schema, "job_progress", [jobId, token, JSON.stringify({ done, total, labelKey }), this.#host.clock.now()])
+        const rows = await callFunction(managerInFence(jobId, this.#store.manager), this.#store.schema, "job_progress", [jobId, token, JSON.stringify({ done, total, labelKey }), this.#host.clock.now()])
         if (rows.length === 0) throw new JobsError({ code: JOBS_ERROR_CODES.FencedOut, params: { jobId, token } })
     }
 }

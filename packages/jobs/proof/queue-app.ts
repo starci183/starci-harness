@@ -29,7 +29,7 @@ export class ProofClock {
 }
 
 interface Claim {
-    readonly outcome: "claimed" | "done" | "held" | "busy" | "inert"
+    readonly outcome: "claimed" | "done" | "unknown" | "held" | "busy" | "inert"
     readonly id: string
     readonly fencing_token: string
 }
@@ -60,7 +60,7 @@ export class ProofApp {
             relay: { intervalMs: 50, batch: 50 },
             queues: { concurrency: 5, ...queues },
         }
-        this.transport = new BullmqTransport(all, bullmqFactory, host)
+        this.transport = new BullmqTransport(all, store.manager, bullmqFactory, host)
         this.workers = new QueueWorkers(all, store.manager, this.transport, host)
         this.relay = new QueueRelay(all, store.manager, this.transport, this.workers, host)
         this.outbox = new QueueOutboxWriter(all, host)
@@ -79,6 +79,7 @@ export class ProofApp {
 
     async start(): Promise<this> {
         this.#started = true
+        await this.transport.onModuleInit()
         await this.workers.onApplicationBootstrap()
         this.relay.onApplicationBootstrap()
         return this
@@ -106,7 +107,7 @@ export class ProofApp {
             delivery.correlationId,
             false,
         ])
-        if (claim === undefined || claim.outcome === "done") return undefined
+        if (claim === undefined || claim.outcome === "done" || claim.outcome === "unknown") return undefined
         if (claim.outcome !== "claimed") return { afterMs: 100, reason: claim.outcome }
         const end = await work(delivery)
         if (end === "park") await callFunction(manager, schema, "job_park", [claim.id, claim.fencing_token, "input", "proof", "build-1", this.#clock.now()])

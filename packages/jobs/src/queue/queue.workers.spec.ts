@@ -71,7 +71,7 @@ test("the row stays open when the handler throws or hands the delivery back, and
     const worker = await running(() => answers.shift()?.() ?? Promise.resolve(undefined))
     await assert.rejects(worker.handle(delivery(ID)), /boom/u)
     assert.deepEqual(await worker.handle(delivery(ID)), { afterMs: 5, reason: "slot" })
-    await worker.handle(delivery("repeat%3Asweep%3A1"))
+    await worker.handle(delivery("repeat%3Asweep%3A1.r1"))
     assert.deepEqual(database.argsOf("queue_end"), [])
 })
 
@@ -98,10 +98,38 @@ test("the app starts without a schedule it could not register, and gets it back 
     assert.deepEqual(host.lines, [{ level: "warn", event: QUEUE_LOG_EVENTS.SchedulerRestored, fields: { scheduler: "b" } }])
 })
 
+test("a tick of a schedule this process does not have waits for one that has it, and after a while the schedule is dropped", async () => {
+    let ran = 0
+    const { host, transport, running } = world({ schedulers: [every("daily:a", "orders")] })
+    const worker = await running(() => { ran += 1; return Promise.resolve(undefined) })
+    const tick = (id: string): QueueDelivery => ({ ...delivery(encodeURIComponent(`repeat:${id}:${String(host.at.getTime())}`)), registered: true })
+    await worker.handle(tick("daily:a"))
+    assert.equal(ran, 1)
+    const foreign = tick("daily:b")
+    await worker.handle({ ...foreign, registered: false })
+    assert.equal(ran, 2, "a schedule the app keeps itself is no fault")
+    assert.deepEqual(await worker.handle(foreign), { afterMs: 15_000, reason: "foreign-tick" })
+    host.pass(900_000)
+    assert.equal(await worker.handle(foreign), undefined)
+    assert.deepEqual(transport.dropped, ["orders/daily:b"])
+    assert.equal(host.lines.at(-1)?.event, QUEUE_LOG_EVENTS.SchedulerDropped)
+    await worker.handle({ ...foreign, id: `${foreign.id}.r1` })
+    assert.equal(ran, 3, "a tick a person handed back runs")
+})
+
+test("the sweep of parked jobs is worked by every process", async () => {
+    for (const options of [{ only: ["mail"] }, { skip: ["platform.jobs.sweep"] }]) {
+        const { transport, workers } = world({ ...options, schedulers: [every("sweep", "platform.jobs.sweep")] })
+        workers.add(handler("platform.jobs.sweep"))
+        await workers.onApplicationBootstrap()
+        assert.deepEqual([transport.workers.length, transport.schedulers.size], [1, 1])
+    }
+})
+
 test("a tick is handed back under its new id and written down, and a stopping process drains and keeps no schedule", async () => {
     const { host, transport, workers } = world({ schedulers: [every("a", "orders")] })
     await workers.redeliver({ queue: "orders", job: "orders", deliveryId: "tick.r1", payload: {}, correlationId: "req-1", workspaceId: null })
-    assert.deepEqual(transport.steps, ["add tick.r1", "persist tick.r1"])
+    assert.deepEqual(transport.steps, ["ensure tick.r1", "persist tick.r1"])
     assert.equal(transport.added[0]?.dueAt, host.at.getTime())
     await workers.onApplicationBootstrap()
     await workers.beforeApplicationShutdown()

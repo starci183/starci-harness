@@ -10,8 +10,10 @@ import type { EffectKey } from "../effects/effect-key.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import type { JobsHost } from "../host.ts"
 import type { JobsStore } from "../schema-version.ts"
+import { insideFence, managerInFence } from "./fence.scope.ts"
 import { isRunKey } from "./jobs.contracts.ts"
 import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, FailWrite, GuardedWrite, ParkedJob, ParkResult, ParkWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
+import { JOBS_LOG_EVENTS } from "./jobs.log-events.ts"
 import type { FencedWork, JobClaims, ScopedWork } from "./jobs.port.ts"
 
 /** The most times the sweep hands one job back by itself; a person and a new build are not bound by it. */
@@ -33,7 +35,7 @@ const INERT_WAIT_MS = 60_000
 
 /** What `job_claim` answers; a bigint arrives as text. */
 type ClaimRow =
-    | { readonly outcome: "done" | "busy" | "inert" }
+    | { readonly outcome: "done" | "unknown" | "busy" | "inert" }
     | { readonly outcome: "held"; readonly lease_expires_at: Date | null }
     | {
           readonly outcome: "claimed" | "unalerted"
@@ -157,6 +159,9 @@ export class JobClaimService implements JobClaims {
             case undefined:
             case "done":
                 return { state: "over" }
+            case "unknown":
+                this.#host.logger.error(JOBS_LOG_EVENTS.DeliveryUnknown, undefined, { queue: kind, job, jobKey })
+                return { state: "over" }
             case "busy":
                 return { state: "waits", deferral: { afterMs: SLOT_WAIT_MS + randomInt(SLOT_SPREAD_MS), reason: "slot" } }
             case "inert":
@@ -171,10 +176,10 @@ export class JobClaimService implements JobClaims {
     }
 
     async advance(write: AdvanceWrite): Promise<void> {
-        await this.#guarded(this.#store.manager, "job_advance", write, [write.step, this.#now()])
+        await this.#guarded(managerInFence(write.jobId, this.#store.manager), "job_advance", write, [write.step, this.#now()])
     }
 
-    async complete(write: GuardedWrite, tx: EntityManager = this.#store.manager): Promise<void> {
+    async complete(write: GuardedWrite, tx: EntityManager = managerInFence(write.jobId, this.#store.manager)): Promise<void> {
         await this.#guarded(tx, "job_complete", write, [this.#now()])
     }
 
@@ -199,7 +204,7 @@ export class JobClaimService implements JobClaims {
     withFence<T>(job: GuardedWrite, work: FencedWork<T>): Promise<T> {
         return this.#store.manager.transaction(async (tx) => {
             await this.#guarded(tx, "job_fence", job, [])
-            return work(tx)
+            return insideFence({ jobId: job.jobId, tx }, () => work(tx))
         })
     }
 
@@ -238,6 +243,10 @@ export class JobClaimService implements JobClaims {
             RESUME_PAUSE_SECONDS,
         ])
         return rows.map(resumedOf)
+    }
+
+    async unalertedTicks(): Promise<readonly ResumedJob[]> {
+        return (await this.#call<ResumedRow>("job_unalerted_ticks", [this.#now()])).map(resumedOf)
     }
 
     async awaitingFix(): Promise<readonly ParkedJob[]> {

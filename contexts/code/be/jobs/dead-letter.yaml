@@ -4,6 +4,7 @@ answer: "`JobRunnerService` alone judges it, and parks the row (`JobClaims.park`
 rows:
   - { when: a failure that is not transient, then: at once }
   - { when: a payload its guard refuses, then: "at once, as `input`" }
+  - { when: no processor of this process runs it, then: "15 minutes after it was due, as `config`: in a rollout another build may have the processor" }
   - { when: a transient failure on its last start, then: then }
   - { when: a delivery whose counted start is past the ladder, then: "without running: it killed its worker every time" }
   - { when: the park cannot be written, then: "not yet: the delivery is put back, nobody is told, and the next one parks it" }

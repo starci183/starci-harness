@@ -39,6 +39,8 @@ export interface JobClaims {
     finishScoped<T>(work: FencedWork<T>): Promise<T>
     /** Opens the parked jobs the filter names. */
     resume(filter: ResumeFilter): Promise<readonly ResumedJob[]>
+    /** The parked ticks whose alert was never raised, as they are handed to the broker once more; it changes nothing. */
+    unalertedTicks(): Promise<readonly ResumedJob[]>
     /** The parked jobs, oldest first. */
     awaitingFix(): Promise<readonly ParkedJob[]>
     /** The key of one act of this claim. */

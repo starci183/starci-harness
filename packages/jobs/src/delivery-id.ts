@@ -31,3 +31,20 @@ export const jobKeyOf = (deliveryId: string): string => deliveryId.replace(RESUM
  * to the queue under an id made of this one, so the colons are written as `encodeURIComponent` writes them: two ticks never fall together.
  */
 export const tickDeliveryId = (brokerId: string): string => encodeURIComponent(brokerId)
+
+const TICK = /^repeat:(.+):(\d+)$/u
+
+/** The schedule a tick belongs to and when it was due, in epoch milliseconds. */
+export interface DeliveryTick {
+    /** The id of the schedule. */
+    readonly schedulerId: string
+    /** When it was due. */
+    readonly dueAt: number
+}
+
+/** Reads the tick a delivery id names; null for a job of the outbox, and for a tick somebody handed back. */
+export const tickOf = (deliveryId: string): DeliveryTick | null => {
+    if (!deliveryId.startsWith("repeat%3A")) return null
+    const [, schedulerId, dueAt] = TICK.exec(decodeURIComponent(deliveryId)) ?? []
+    return schedulerId === undefined ? null : { schedulerId, dueAt: Number(dueAt) }
+}

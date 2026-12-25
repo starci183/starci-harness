@@ -3,7 +3,7 @@ import type { EntityManager } from "typeorm"
 import { callFunction, functionName } from "./database.ts"
 import type { JobsQueryRunner } from "./database.ts"
 import { JOBS_ERROR_CODES, JobsError } from "./errors.ts"
-import type { JobsLogger } from "./host.ts"
+import type { JobsHost } from "./host.ts"
 import { JOBS_LOG_EVENTS } from "./jobs/jobs.log-events.ts"
 
 /** The schema version this package needs: the number of its newest file in `migrations/`. */
@@ -40,9 +40,10 @@ export const JOBS_FUNCTIONS: readonly string[] = [
     "job_alerted(uuid, integer, timestamptz)",
     "job_resume(uuid, varchar, boolean, timestamptz, integer, integer)",
     "job_awaiting_fix()",
+    "job_unalerted_ticks(timestamptz)",
     "job_effect_begin(varchar, varchar, varchar, timestamptz)",
     "job_effect_settle(varchar, jsonb, text, timestamptz)",
-    "job_effect_release(varchar)",
+    "job_effect_release(varchar, integer)",
     "job_prune_by_kind(timestamptz, integer, jsonb)",
 ]
 
@@ -62,9 +63,10 @@ const refusal = (code: "JOBS_CONFIG_SCHEMA_OUTDATED" | "JOBS_CONFIG_SCHEMA_TOO_N
         cause: new Error(sentence),
     })
 
-const exists = async (manager: JobsQueryRunner, signatures: readonly string[]): Promise<ReadonlySet<string>> => {
+/** The functions this connection can call. One that exists but is not granted to its role would fail at the first job, so it counts as missing. */
+const callable = async (manager: JobsQueryRunner, signatures: readonly string[]): Promise<ReadonlySet<string>> => {
     const rows = await manager.query<{ readonly signature: string }[]>(
-        "select s.signature from unnest($1::text[]) as s(signature) where to_regprocedure(s.signature) is not null",
+        "select s.signature from unnest($1::text[]) as s(signature) where has_function_privilege(to_regprocedure(s.signature), 'execute')",
         [signatures],
     )
     return new Set(rows.map((row) => row.signature))
@@ -80,7 +82,7 @@ const signatureIn = (schema: string, signature: string): string => {
 const versionIn = async (manager: JobsQueryRunner, schema: string): Promise<VersionRow> => {
     const none: VersionRow = { version: 0, runs_from: 0 }
     const signature = signatureIn(schema, "jobs_schema_version()")
-    if (!(await exists(manager, [signature])).has(signature)) return none
+    if (!(await callable(manager, [signature])).has(signature)) return none
     const [row] = await callFunction<VersionRow>(manager, schema, "jobs_schema_version", [])
     return row ?? none
 }
@@ -94,7 +96,7 @@ export const assertJobsSchema = async (manager: JobsQueryRunner, schema: string)
     const needed = String(JOBS_SCHEMA_VERSION)
     if (version < JOBS_SCHEMA_VERSION) {
         throw refusal(JOBS_ERROR_CODES.SchemaOutdated, schema, version,
-            `@starci/jobs needs version ${needed} of its tables and functions in the schema "${schema}", and the database has ${version === 0 ? "none" : `version ${String(version)}`}. ` +
+            `@starci/jobs needs version ${needed} of its tables and functions in the schema "${schema}", and the database has ${version === 0 ? "none this role can call" : `version ${String(version)}`}. ` +
             `Copy into the migrations of this database, in this order: ${migrationsAfter(version)}. Replace @@schema@@ by ${schema} and @@appRole@@ by the role the app connects as, migrate, and start again.`)
     }
     if (JOBS_SCHEMA_VERSION < runsFrom) {
@@ -102,11 +104,11 @@ export const assertJobsSchema = async (manager: JobsQueryRunner, schema: string)
             `The schema "${schema}" is at version ${String(version)} of @starci/jobs, which only a package that needs version ${String(runsFrom)} or later runs on; this one needs ${needed}. Raise @starci/jobs.`)
     }
     const signatures = JOBS_FUNCTIONS.map((signature) => signatureIn(schema, signature))
-    const present = await exists(manager, signatures)
+    const present = await callable(manager, signatures)
     const missing = signatures.filter((signature) => !present.has(signature))
     if (missing.length > 0) {
         throw refusal(JOBS_ERROR_CODES.SchemaOutdated, schema, version,
-            `The schema "${schema}" says it is at version ${String(version)} of @starci/jobs but lacks ${missing.join(", ")}: its migration was copied in part or changed. ` +
+            `The schema "${schema}" says it is at version ${String(version)} of @starci/jobs but its role cannot call ${missing.join(", ")}: the migration was copied in part or changed, or @@appRole@@ in it is another role than the one the app connects as. ` +
             `Compare it with node_modules/@starci/jobs/migrations and add what is missing.`)
     }
 }
@@ -119,14 +121,17 @@ export interface JobsStore {
     readonly schema: string
 }
 
+/** How far the clock of a process may be from that of its database before it is told of, in milliseconds. */
+const CLOCK_SKEW_MS = 30_000
+
 /** Checks each store before the app starts anything: Nest runs `onModuleInit` before every `onApplicationBootstrap`, in which the relay and the workers start. */
 export class JobsSchemaCheck implements OnModuleInit {
     readonly #stores: readonly JobsStore[]
-    readonly #logger: JobsLogger
+    readonly #host: Pick<JobsHost, "clock" | "logger">
 
-    constructor(stores: readonly JobsStore[], logger: JobsLogger) {
+    constructor(stores: readonly JobsStore[], host: Pick<JobsHost, "clock" | "logger">) {
         this.#stores = stores
-        this.#logger = logger
+        this.#host = host
     }
 
     /** Refuses the start when one store lacks what the package needs. */
@@ -135,9 +140,18 @@ export class JobsSchemaCheck implements OnModuleInit {
             try {
                 await assertJobsSchema(store.manager, store.schema)
             } catch (cause) {
-                this.#logger.error(JOBS_LOG_EVENTS.SchemaRefused, cause instanceof JobsError ? cause.cause : cause, { schema: store.schema })
+                this.#host.logger.error(JOBS_LOG_EVENTS.SchemaRefused, cause instanceof JobsError ? cause.cause : cause, { schema: store.schema })
                 throw cause
             }
+            await this.#compareClocks(store)
         }
+    }
+
+    /** A lease is an instant on the clock of whoever gives it. A clock that is wrong is told of and stops nothing: a test sets it on purpose. */
+    async #compareClocks({ manager, schema }: JobsStore): Promise<void> {
+        const [row] = await manager.query<{ readonly at: Date }[]>("select clock_timestamp() as at")
+        const { clock, logger } = this.#host
+        const skewMs = clock.now().getTime() - (row?.at ?? clock.now()).getTime()
+        if (Math.abs(skewMs) > CLOCK_SKEW_MS) logger.error(JOBS_LOG_EVENTS.ClockSkewed, undefined, { schema, skewMs })
     }
 }

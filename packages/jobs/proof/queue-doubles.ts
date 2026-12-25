@@ -115,7 +115,9 @@ export class RecordingTransport implements QueueTransport {
     }
 
     ensure(job: TransportJob): Promise<BrokerHolding> {
+        if (this.failAdd) return Promise.reject(new Error("broker refused"))
         this.steps.push(`ensure ${job.jobId}`)
+        this.added.push(job)
         return Promise.resolve(this.holding)
     }
 
@@ -129,8 +131,26 @@ export class RecordingTransport implements QueueTransport {
         return Promise.resolve(this.schedulers.has(scheduler.id))
     }
 
-    work(handler: QueueHandler, concurrency: number): void {
+    work(handler: QueueHandler, concurrency: number): Promise<void> {
         this.workers.push({ handler, concurrency })
+        return Promise.resolve()
+    }
+
+    readonly dropped: string[] = []
+    worked = true
+    silent = false
+
+    dropScheduler(queue: string, id: string): Promise<void> {
+        this.dropped.push(`${queue}/${id}`)
+        return Promise.resolve()
+    }
+
+    isWorked(): Promise<boolean> {
+        return Promise.resolve(this.worked)
+    }
+
+    answers(): Promise<void> {
+        return this.silent ? Promise.reject(new Error("no answer")) : Promise.resolve()
     }
 
     backlog(queues: readonly string[]): Promise<readonly { readonly queue: string; readonly count: number }[]> {
@@ -199,6 +219,18 @@ export class RecordingQueue implements BullmqQueue {
 
     getJobScheduler(id: string): Promise<unknown> {
         return Promise.resolve(this.upserts.find((upsert) => upsert.id === id))
+    }
+
+    workers = 1
+
+    removeJobScheduler(id: string): Promise<void> {
+        const at = this.upserts.findIndex((upsert) => upsert.id === id)
+        if (at >= 0) this.upserts.splice(at, 1)
+        return Promise.resolve()
+    }
+
+    getWorkersCount(): Promise<number> {
+        return Promise.resolve(this.workers)
     }
 
     getJobCounts(): Promise<Record<string, number>> {

@@ -20,7 +20,7 @@ export const queueWriterProviders = (options: QueueStoreOptions): Provider[] => 
 export const queueRuntimeProviders = (options: QueueRuntimeOptions): Provider[] => [
     ...queueWriterProviders(options),
     { provide: QUEUE_FACTORY, useValue: bullmqFactory },
-    { provide: QUEUE_TRANSPORT, useFactory: (factory: QueueFactory, host: JobsHost) => new BullmqTransport(options, factory, host), inject: [QUEUE_FACTORY, JOBS_HOST] },
+    { provide: QUEUE_TRANSPORT, useFactory: (manager: EntityManager, factory: QueueFactory, host: JobsHost) => new BullmqTransport(options, manager, factory, host), inject: [options.connection, QUEUE_FACTORY, JOBS_HOST] },
     {
         provide: QueueWorkers,
         useFactory: (manager: EntityManager, transport: QueueTransport, host: JobsHost) => new QueueWorkers(options, manager, transport, host),

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { RecordingFactory, RecordingHost } from "../../proof/queue-doubles.ts"
+import { setImmediate as turn } from "node:timers/promises"
+import { RecordingDatabase, RecordingFactory, RecordingHost } from "../../proof/queue-doubles.ts"
 import type { RecordingWorker } from "../../proof/queue-doubles.ts"
 import { BullmqTransport } from "./bullmq.transport.ts"
 import type { BullmqTransportOptions } from "./bullmq.transport.ts"
@@ -16,23 +17,24 @@ const refusedWith = (code: string) => (cause: unknown): boolean => cause instanc
 const world = (options: Partial<BullmqTransportOptions> = {}) => {
     const host = new RecordingHost()
     const factory = new RecordingFactory()
-    const transport = new BullmqTransport({ redis: { host: "redis", port: 6379, db: 2, prefix: "app" }, ...options }, factory, host)
-    const working = (answer: () => Promise<QueueHandling> = () => Promise.resolve(undefined)): { readonly worker: RecordingWorker; readonly deliveries: QueueDelivery[] } => {
+    const database = new RecordingDatabase({ "select current_database() as database": () => [{ database: "shop" }] })
+    const transport = new BullmqTransport({ schema: "app_jobs", redis: { host: "redis", port: 6379, db: 2, prefix: "app" }, ...options }, database.manager, factory, host)
+    const working = async (answer: () => Promise<QueueHandling> = () => Promise.resolve(undefined)): Promise<{ readonly worker: RecordingWorker; readonly deliveries: QueueDelivery[] }> => {
         const deliveries: QueueDelivery[] = []
-        transport.work({ queue: "orders", handle: (delivery) => { deliveries.push(delivery); return answer() } }, 3)
+        await transport.work({ queue: "orders", handle: (delivery) => { deliveries.push(delivery); return answer() } }, 3)
         const worker = factory.workers.at(-1)
         assert.ok(worker)
         return { worker, deliveries }
     }
-    return { host, factory, transport, working }
+    return { host, database, factory, transport, working }
 }
 
 test("queues and workers connect to the Redis of the options, with the password only when there is one", async () => {
     const { factory, transport, working } = world({ redis: { host: "redis", port: 6379, db: 2, prefix: "app", password: { reveal: () => "p" } } })
     await transport.add(job)
     const connection = { host: "redis", port: 6379, db: 2, password: "p", maxRetriesPerRequest: null }
-    assert.deepEqual(factory.queueNamed("orders").options, { prefix: "app", connection })
-    assert.deepEqual(working().worker.options, { prefix: "app", connection, concurrency: 3, maxStalledCount: Number.MAX_SAFE_INTEGER })
+    assert.deepEqual(factory.queueNamed("orders").options, { prefix: "app:shop:app_jobs", connection })
+    assert.deepEqual((await working()).worker.options, { prefix: "app:shop:app_jobs", connection, concurrency: 3, maxStalledCount: Number.MAX_SAFE_INTEGER })
     const open = world()
     await open.transport.add(job)
     assert.equal("password" in open.factory.queueNamed("orders").options.connection, false)
@@ -49,11 +51,11 @@ test("a job is added under its id and name, with the tries and the retention of 
     await assert.rejects(transport.add({ ...job, correlationId: "a b" }), refusedWith(QUEUE_ERROR_CODES.CorrelationInvalid))
 })
 
-test("a job asked for again is added when the broker lost it or gave it up, and left alone when it is held or finished", async () => {
+test("a job asked for again is added when the broker lost it, gave it up or holds it as finished, and left alone while the broker still has it to do", async () => {
     for (const [state, holding, removed, added] of [
         ["unknown", "added", 0, 1],
         ["failed", "added", 1, 1],
-        ["completed", "finished", 0, 0],
+        ["completed", "added", 1, 1],
         ["active", "held", 0, 0],
         ["delayed", "held", 0, 0],
     ] as const) {
@@ -101,7 +103,7 @@ test("a schedule is an interval or a cron in its time zone, and is found again b
 
 test("a stored job becomes the delivery it was written as, and a tick gets its own id, request id and tickId", async () => {
     const { working } = world()
-    const { worker, deliveries } = working()
+    const { worker, deliveries } = await working()
     await worker.run({ id: "id-1", data: { schema: "starci/queue", kind: "enqueued", job: "ship", payload: { n: 1 }, correlationId: "req-1", workspaceId: "w", dueAt: 7 } })
     await worker.run({ id: "id-2", data: { schema: "starci/queue", kind: "enqueued", job: "ship", payload: {}, correlationId: "req-1", workspaceId: null } })
     const tick = { schema: "starci/queue", kind: "scheduled", job: "sweep" }
@@ -111,14 +113,14 @@ test("a stored job becomes the delivery it was written as, and a tick gets its o
     const { id, job: name, workspaceId, payload, dueAt } = deliveries[0] ?? {}
     assert.deepEqual({ id, name, workspaceId, payload, dueAt }, { id: "id-1", name: "ship", workspaceId: "w", payload: { n: 1 }, dueAt: 7 })
     assert.deepEqual([deliveries[1]?.workspaceId, deliveries[1]?.dueAt], [null, null])
-    assert.deepEqual(deliveries[2], { id: "repeat%3Asweep%3A1", queue: "orders", job: "sweep", workspaceId: null, dueAt: null, correlationId: "repeat:sweep:1", payload: { tickId: "repeat:sweep:1", a: 1 } })
+    assert.deepEqual(deliveries[2], { id: "repeat%3Asweep%3A1", queue: "orders", job: "sweep", workspaceId: null, dueAt: null, registered: false, correlationId: "repeat:sweep:1", payload: { tickId: "repeat:sweep:1", a: 1 } })
     assert.deepEqual(deliveries[3]?.payload, { tickId: "own" })
     assert.match(deliveries[4]?.correlationId ?? "", /^[0-9a-f-]{36}$/u)
 })
 
 test("what is no envelope of the package never reaches a handler", async () => {
     const { working } = world()
-    const { worker, deliveries } = working()
+    const { worker, deliveries } = await working()
     const good = { schema: "starci/queue", kind: "enqueued", job: "ship", payload: {}, correlationId: "req-1" }
     for (const data of [null, "x", { ...good, schema: "other" }, { ...good, payload: 1 }, { ...good, job: "" }, { ...good, job: 1 }, { ...good, kind: "other" }, { ...good, correlationId: "a b" }])
         await assert.rejects(worker.run({ id: "id-1", data }), refusedWith(QUEUE_ERROR_CODES.MalformedMessage))
@@ -127,7 +129,7 @@ test("what is no envelope of the package never reaches a handler", async () => {
 
 test("a deferral goes to the worker and to the log, and the errors of the clients go to the log", async () => {
     const { host, factory, transport, working } = world()
-    const { worker } = working(() => Promise.resolve({ afterMs: 250, reason: "slot" }))
+    const { worker } = await working(() => Promise.resolve({ afterMs: 250, reason: "slot" }))
     assert.deepEqual(await worker.run({ id: "id-1", data: { schema: "starci/queue", kind: "enqueued", job: "ship", payload: {}, correlationId: "r" } }), { afterMs: 250, reason: "slot" })
     await transport.add(job)
     for (const listener of [...worker.errors, ...factory.queueNamed("orders").errors]) listener(new Error("down"))
@@ -149,7 +151,7 @@ test("a stop waits for the running jobs, but no longer than its limit, and close
     const { host, factory, transport, working } = world()
     await transport.drain()
     assert.equal(host.waits.length, 0, "a process without a worker waits for nothing")
-    const { worker } = working()
+    const { worker } = await working()
     await transport.drain()
     assert.deepEqual([host.waits[0]?.delayMs, host.waits[0]?.cancelled], [5000, true])
     worker.paused = () => new Promise(() => undefined)
@@ -159,4 +161,54 @@ test("a stop waits for the running jobs, but no longer than its limit, and close
     await transport.add(job)
     await transport.close()
     assert.deepEqual(factory.closed, ["worker orders true", "queue orders"])
+})
+
+test("the keys carry the database and the schema, asked for once, and again after a failure", async () => {
+    let fail = true
+    const database = new RecordingDatabase({ "select current_database() as database": () => { if (fail) throw new Error("away"); return [{ database: "shop" }] } })
+    const factory = new RecordingFactory()
+    const transport = new BullmqTransport({ schema: "core", redis: { host: "redis", port: 1, db: 0, prefix: "app" } }, database.manager, factory, new RecordingHost())
+    await assert.rejects(transport.onModuleInit(), /away/u)
+    fail = false
+    await transport.onModuleInit()
+    await transport.add(job)
+    await transport.add({ ...job, queue: "mail" })
+    assert.deepEqual(factory.queues.map(({ options }) => options.prefix), ["app:shop:core", "app:shop:core"])
+    assert.equal(database.calls.length, 2)
+})
+
+test("a Redis that does not answer keeps nobody waiting", async () => {
+    const { host, factory, transport } = world()
+    await transport.answers()
+    await transport.add(job)
+    const queue = factory.queueNamed("orders")
+    await transport.answers()
+    assert.deepEqual(queue.commands.at(-1), ["PING"])
+    queue.client = { call: () => new Promise(() => undefined) }
+    queue.close = () => new Promise(() => undefined)
+    const late = async (work: Promise<unknown>): Promise<void> => {
+        const settled = work.then(() => undefined, (cause: unknown) => cause)
+        await turn()
+        host.waits.filter(({ cancelled }) => !cancelled).at(-1)?.callback()
+        assert.ok(refusedWith(QUEUE_ERROR_CODES.BrokerSilent)(await settled))
+    }
+    await late(transport.answers())
+    await late(transport.persist([{ queue: "orders", jobId: "id-1" }]))
+    const closing = transport.close()
+    await turn()
+    host.waits.at(-1)?.callback()
+    await closing
+    assert.ok(host.waits.slice(0, 3).every(({ cancelled }) => cancelled), "an answer in time takes its timer away")
+})
+
+test("a dropped schedule is gone, and a queue is worked while somebody works it", async () => {
+    const { factory, transport } = world()
+    const scheduler = { queue: "orders", id: "daily", everyMs: 1000 }
+    await transport.upsertScheduler(scheduler)
+    assert.equal(await transport.holdsScheduler(scheduler), true)
+    await transport.dropScheduler("orders", "daily")
+    assert.equal(await transport.holdsScheduler(scheduler), false)
+    assert.equal(await transport.isWorked("orders"), true)
+    factory.queueNamed("orders").workers = 0
+    assert.equal(await transport.isWorked("orders"), false)
 })

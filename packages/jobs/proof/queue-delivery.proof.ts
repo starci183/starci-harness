@@ -84,7 +84,7 @@ void describe("a job on its way, on a real Postgres and Redis", () => {
         await world.loseBroker()
         const [jobId = ""] = seen
         await worker.transport.add({ queue: "orders", job: "orders", jobId, payload: {}, correlationId: "proof", workspaceId: null, dueAt: 0 })
-        await until("the broker has worked it off", async () => (await worker.transport.ensure({ queue: "orders", job: "orders", jobId, payload: {}, correlationId: "proof", workspaceId: null, dueAt: 0 })) === "finished")
+        await until("the broker has worked it off", async () => (await world.redis.client.zcard(`${prefix}:${store.database}:${store.schema}:orders:completed`)) === 1)
         assert.deepEqual(seen, [jobId])
     })
 

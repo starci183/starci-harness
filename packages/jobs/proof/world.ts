@@ -58,6 +58,8 @@ export interface ProofStore {
     readonly manager: EntityManager
     /** The schema. */
     readonly schema: string
+    /** The name of the database. */
+    readonly database: string
     /** Runs a statement as the owner of the database: what only a migration or an operator does. */
     admin<Row>(sql: string, parameters?: unknown[]): Promise<Row[]>
     /** Closes the connections of the store. */
@@ -130,6 +132,7 @@ export const startWorld = async (): Promise<ProofWorld> => {
             if (migrated) await owner.query(await migrationsFor(schema, APP_ROLE))
             const app = await connect(postgres.port, APP_ROLE, database)
             const store: ProofStore = {
+                database,
                 manager: app.manager,
                 schema,
                 admin: (sql, parameters) => owner.query(sql, parameters),

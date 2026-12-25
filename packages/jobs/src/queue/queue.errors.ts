@@ -7,6 +7,8 @@ export const QUEUE_ERROR_CODES = {
     NotPersisted: "QUEUE_NOT_PERSISTED",
     /** Redis no longer holds a job it was just given: it restarted before the job reached its append-only file. */
     JobLost: "QUEUE_JOB_LOST",
+    /** Redis did not answer in time: it is away, or the network to it is. */
+    BrokerSilent: "QUEUE_BROKER_SILENT",
     /** What Redis holds is no envelope of this package. */
     MalformedMessage: "QUEUE_MALFORMED_MESSAGE",
     /** A producer gave a request id that is empty, too long or holds unsafe characters. */
@@ -22,6 +24,7 @@ export type QueueErrorCode = (typeof QUEUE_ERROR_CODES)[keyof typeof QUEUE_ERROR
 export const QUEUE_ERROR_KINDS: Readonly<Record<QueueErrorCode, ErrorKind>> = {
     QUEUE_NOT_PERSISTED: "unavailable",
     QUEUE_JOB_LOST: "unavailable",
+    QUEUE_BROKER_SILENT: "unavailable",
     QUEUE_MALFORMED_MESSAGE: "internal",
     QUEUE_CORRELATION_INVALID: "invalid",
     QUEUE_DEDUPE_KEY_INVALID: "invalid",

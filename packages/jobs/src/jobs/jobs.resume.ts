@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto"
 import type { OnApplicationBootstrap, OnModuleInit } from "@nestjs/common"
 import { eachInOrder } from "@starci/common"
 import type { JobsHost } from "../host.ts"
+import { PARKED_JOBS_SWEEP_QUEUE } from "../queue/index.ts"
 import type { QueueOutbox, QueueRedelivery, QueueWorkerRegistry } from "../queue/index.ts"
 import type { JobsStore } from "../schema-version.ts"
 import { FencedProcessor } from "./fenced.processor.ts"
@@ -10,9 +11,6 @@ import { defineJob } from "./jobs.definition.ts"
 import type { JobDefinition } from "./jobs.definition.ts"
 import { JOBS_LOG_EVENTS } from "./jobs.log-events.ts"
 import type { JobClaims, JobProcessorRegistry } from "./jobs.port.ts"
-
-/** The queue of the sweep of parked jobs. */
-export const PARKED_JOBS_SWEEP_QUEUE = "platform.jobs.sweep"
 
 /** The job of the sweep. */
 export const PARKED_JOBS_SWEEP_JOB = "parked-jobs-sweep"
@@ -38,8 +36,12 @@ export class ParkedJobResumerService implements OnApplicationBootstrap {
         await this.resume({ parkedBefore: this.#build })
     }
 
-    /** Hands back what the sweep of this build may take. */
-    sweep(): Promise<number> {
+    /**
+     * Hands back what the sweep of this build may take. Before that it gives the broker again each parked tick nobody was told of: the delivery that would raise the alert has no outbox row to
+     * be followed by, and a broker that lost its data lost it for good.
+     */
+    async sweep(): Promise<number> {
+        await eachInOrder(await this.#claims.unalertedTicks(), (tick) => this.#redeliver(tick))
         return this.resume({ sweep: this.#build })
     }
 

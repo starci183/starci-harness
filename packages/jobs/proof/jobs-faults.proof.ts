@@ -1,0 +1,302 @@
+import assert from "node:assert/strict"
+import { randomUUID } from "node:crypto"
+import { after, before, describe, it } from "node:test"
+import { setTimeout as sleep } from "node:timers/promises"
+import { actOf, JOBS_LOG_EVENTS, QUEUE_LOG_EVENTS } from "../src/index.ts"
+import type { ClaimedJob } from "../src/index.ts"
+import { definitionOf } from "./jobs-declarations.ts"
+import { jobRows, JobsApp } from "./jobs-app.ts"
+import type { JobsAppInput } from "./jobs-app.ts"
+import { openRows, ProofClock } from "./queue-app.ts"
+import { throughWire, wireTo } from "./wire.ts"
+import { startWorld, until } from "./world.ts"
+import type { ProofStore, ProofWorld } from "./world.ts"
+
+/** Long enough for the relay to ask for an open row again, on the clock of the proof. */
+const FOLLOWED = 130_000
+/** A quarter of an hour, after which a rollout counts as over. */
+const ROLLED_OUT = 900_000
+
+/** True when the promise settles in time. */
+const within = async (ms: number, work: Promise<unknown>): Promise<boolean> => {
+    const abort = new AbortController()
+    const late = sleep(ms, false, { signal: abort.signal }).catch(() => false)
+    const answer = await Promise.race([work.then(() => true, () => true), late])
+    abort.abort()
+    return answer
+}
+
+void describe("the faults a review of the package found, on a real Postgres and Redis", () => {
+    let world: ProofWorld
+    const apps = new Set<JobsApp>()
+    const appOf = (store: ProofStore, input: Partial<JobsAppInput> = {}): JobsApp => {
+        const app = new JobsApp({ manager: store.manager, schema: store.schema, redis: world.redis, prefix: `proof-${randomUUID()}`, ...input })
+        apps.add(app)
+        return app
+    }
+    const stopAll = async (): Promise<void> => {
+        await Promise.all([...apps].map((app) => within(20_000, app.stop())))
+        apps.clear()
+    }
+    const statusOf = async (store: ProofStore, queue: string): Promise<string | undefined> => (await jobRows(store, queue))[0]?.status
+    const claimOf = async (app: JobsApp, store: ProofStore, queue: string): Promise<ClaimedJob> => {
+        const [row] = await store.admin<{ readonly id: string }>(`select id from ${store.schema}.queue where queue = $1`, [queue])
+        const answer = await app.claims.claim({ kind: queue, job: queue, jobKey: row?.id ?? "", workspaceId: null, workspaceLimit: null, personOnly: false, correlationId: "proof", payload: {} })
+        assert.ok(answer.state === "claimed")
+        return answer.job
+    }
+
+    before(async () => { world = await startWorld() }, { timeout: 180_000 })
+    after(async () => { await stopAll(); await world.stop() }, { timeout: 60_000 })
+
+    for (const [what, unsent] of [["lost its last commits", false], ["went back to before the hand-over", true]] as const) {
+        void it(`a database that ${what} while Redis holds the job as finished: the job runs again`, async () => {
+            const store = await world.store()
+            const clock = new ProofClock()
+            let runs = 0
+            const app = await appOf(store, { clock }).runs(definitionOf("mail"), () => { runs += 1; return Promise.resolve() }).start()
+            await app.write("mail", {})
+            await until("the first run is over", async () => (await openRows(store)) === 0)
+            await store.admin(`delete from ${store.schema}.jobs`)
+            await store.admin(`update ${store.schema}.queue set ended_at = null, sent_at = ${unsent ? "null" : "sent_at"}`)
+            clock.pass(FOLLOWED)
+            await until("the job runs again", () => runs === 2, 20_000)
+            await until("it is over", async () => (await openRows(store)) === 0)
+            assert.equal(app.alerts.length, 0)
+            await stopAll()
+        })
+    }
+
+    void it("two databases on one Redis under one prefix keep their jobs apart, and a delivery of nobody's is told of", async () => {
+        const [first, second] = [await world.store(), await world.store()]
+        const prefix = `proof-${randomUUID()}`
+        const clock = new ProofClock()
+        let broken = true
+        const work = (): Promise<void> => (broken ? Promise.reject(new TypeError("broken")) : Promise.resolve())
+        const mine = await appOf(first, { prefix, clock }).runs(definitionOf("mail"), work).start()
+        const other = await appOf(second, { prefix, clock }).runs(definitionOf("mail"), work).start()
+        await mine.write("mail", {})
+        await until("the job is set aside", async () => (await statusOf(first, "mail")) === "failed_awaiting_fix")
+        broken = false
+        const [parked] = await jobRows(first, "mail")
+        for (let index = 0; index < 10; index += 1) await mine.resumes.request(parked?.id)
+        await until("every request ran in its own database", async () => (await jobRows(first, "platform.jobs.sweep")).filter(({ status }) => status === "done").length >= 10)
+        assert.equal(await statusOf(first, "mail"), "done")
+        assert.equal(other.alerts.length, 0)
+        const answer = await other.claims.claim({ kind: "mail", job: "mail", jobKey: randomUUID(), workspaceId: null, workspaceLimit: null, personOnly: false, correlationId: "proof", payload: {} })
+        assert.deepEqual([answer.state, other.logged(JOBS_LOG_EVENTS.DeliveryUnknown)], ["over", true])
+        await stopAll()
+    })
+
+    void it("a database that goes away in the commit of the last write: the job is done once", async () => {
+        const store = await world.store()
+        await store.admin(`create table ${store.schema}.acts (job_id uuid); grant select, insert on ${store.schema}.acts to jobs_app`)
+        const wire = await wireTo(Number(Reflect.get(store.manager.connection.options, "port")))
+        const source = await throughWire(store, wire.port)
+        let runs = 0
+        const app = appOf(store, { manager: source.manager }).runs(definitionOf("finish"), async (job) => {
+            runs += 1
+            await app.claims.finish({ jobId: job.jobId, expectedFencingToken: job.fencingToken }, async (tx) => {
+                await tx.query(`insert into ${store.schema}.acts (job_id) values ($1)`, [job.jobId])
+                wire.swallowAnswer = (chunk) => {
+                    if (!chunk.includes("COMMIT")) return false
+                    wire.swallowAnswer = undefined
+                    return true
+                }
+            })
+        })
+        await app.start()
+        await app.write("finish", {})
+        await until("its row has ended", async () => (await openRows(store)) === 0, 60_000)
+        const [acts] = await store.admin<{ readonly n: number }>(`select count(*)::int as n from ${store.schema}.acts`)
+        assert.deepEqual({ runs, acts: acts?.n, alerts: app.alerts.length }, { runs: 1, acts: 1, alerts: 0 })
+        await stopAll()
+        await source.destroy()
+        wire.close()
+    })
+
+    void it("a queue nobody works is an error in the log", async () => {
+        const store = await world.store()
+        const clock = new ProofClock()
+        const app = await appOf(store, { clock }).runs(definitionOf("receipt"), () => Promise.resolve()).start()
+        await app.write("receipts", {})
+        await until("it is told", () => { clock.pass(FOLLOWED); return app.logged(QUEUE_LOG_EVENTS.NoWorker) }, 20_000)
+        assert.deepEqual(app.events.find(({ event }) => event === QUEUE_LOG_EVENTS.NoWorker)?.fields, { queue: "receipts" })
+        await stopAll()
+    })
+
+    void it("a job whose work never ends is an error in the log", async () => {
+        const store = await world.store()
+        const app = await appOf(store, { worker: { leaseMs: 300 } }).runs(definitionOf("hangs"), () => new Promise(() => undefined)).start()
+        await app.write("hangs", {})
+        await until("it is told", () => app.logged(JOBS_LOG_EVENTS.StillRunning), 30_000)
+        assert.equal(await statusOf(store, "hangs"), "running")
+        await stopAll()
+    })
+
+    void it("a guarded write inside the fenced transaction of its job does not wait for itself", async () => {
+        const store = await world.store()
+        const app = appOf(store).runs(definitionOf("inner"), async (job) => {
+            const write = { jobId: job.jobId, expectedFencingToken: job.fencingToken }
+            await app.claims.withFence(write, () => app.claims.advance({ ...write, step: "two" }))
+        })
+        await app.start()
+        await app.write("inner", {})
+        await until("the job is done", async () => (await statusOf(store, "inner")) === "done", 10_000)
+        assert.equal((await jobRows(store, "inner"))[0]?.step, "two")
+        await stopAll()
+    })
+
+    void it("a tick set aside whose alert failed before Redis lost its data is told of by the sweep", async () => {
+        const store = await world.store()
+        const clock = new ProofClock()
+        const schedulers = [{ queue: "tick", id: "once", everyMs: 3_600_000 }]
+        const app = await appOf(store, { clock, alertFailures: 1, queues: { schedulers } }).runs(definitionOf("tick"), () => Promise.reject(new TypeError("broken"))).start()
+        await until("the alert failed", () => app.logged(JOBS_LOG_EVENTS.AlertFailed), 30_000)
+        await world.loseBroker()
+        clock.pass(ROLLED_OUT)
+        await app.resumes.request()
+        await until("somebody is told", async () => (await store.admin(`select 1 from ${store.schema}.jobs where status = 'failed_awaiting_fix' and alerted_at is null`)).length === 0, 30_000)
+        assert.ok(app.alerts.length >= 1)
+        await stopAll()
+    })
+
+    void it("a person's resume runs where every process works only some queues", async () => {
+        const store = await world.store()
+        let broken = true
+        const app = await appOf(store, { queues: { only: ["a"] } }).runs(definitionOf("a"), () => (broken ? Promise.reject(new TypeError("broken")) : Promise.resolve())).start()
+        await app.write("a", {})
+        await until("the job is set aside", async () => (await statusOf(store, "a")) === "failed_awaiting_fix")
+        broken = false
+        await app.resumes.request((await jobRows(store, "a"))[0]?.id)
+        await until("it is done", async () => (await statusOf(store, "a")) === "done")
+        await stopAll()
+    })
+
+    void it("while Redis is away an app starts, holds no transaction and stops; what was written meanwhile is done afterwards", async () => {
+        const store = await world.store()
+        const wire = await wireTo(world.redis.port)
+        const input = { prefix: `proof-${randomUUID()}`, redis: { ...world.redis, host: "127.0.0.1", port: wire.port } }
+        let runs = 0
+        const work = (): Promise<void> => { runs += 1; return Promise.resolve() }
+        wire.cut()
+        const late = appOf(store, input).runs(definitionOf("x"), work)
+        assert.ok(await within(20_000, late.start()), "it is up")
+        wire.mend()
+        await late.write("x", {})
+        await until("it works once Redis is back", () => runs === 1, 40_000)
+        wire.cut()
+        await late.write("x", {})
+        await sleep(3000)
+        const [held] = await store.admin<{ readonly idle: number }>("select count(*) filter (where state = 'idle in transaction')::int as idle from pg_stat_activity where datname = current_database()")
+        assert.equal(held?.idle, 0)
+        assert.ok(await within(20_000, late.stop()), "it stops")
+        wire.close()
+        await appOf(store, { prefix: input.prefix }).runs(definitionOf("x"), work).start()
+        await until("the job written meanwhile is done", () => runs === 2)
+        await stopAll()
+    })
+
+    void it("a worker that lost its job takes back its own intent and not that of the next one", async () => {
+        const store = await world.store()
+        const effect = { name: "send", settle: "confirm" } as const
+        const app = await appOf(store, { queues: { only: ["none"] }, worker: { leaseMs: 300 } }).runs(definitionOf("mail", { effects: [effect] }), () => Promise.resolve()).start()
+        await app.write("mail", {})
+        const sent: string[] = []
+        const confirm = (): Promise<string | null> => Promise.resolve(sent[0] ?? null)
+        const key = app.claims.effectKey(await claimOf(app, store, "mail"), "send")
+        const slow = app.effects.once(key, effect, { act: async () => { await sleep(1500); throw new Error("refused by the provider") }, confirm }).catch(() => undefined)
+        await sleep(600)
+        await claimOf(app, store, "mail")
+        // the second worker acts and does not come to write the result before the first one fails
+        const dying = app.effects.once(key, effect, { act: async () => { sent.push("second"); await sleep(3000); return "second" }, confirm })
+        await slow
+        await claimOf(app, store, "mail")
+        await app.effects.once(key, effect, { act: () => { sent.push("third"); return Promise.resolve("third") }, confirm })
+        await dying
+        assert.deepEqual(sent, ["second"])
+        await stopAll()
+    })
+
+    void it("no act is taken for another one", async () => {
+        const store = await world.store()
+        const definition = definitionOf("two", { effects: [{ name: "send", settle: "repeatable" }] })
+        const app = await appOf(store, { queues: { only: ["none"] } }).runs(definition, () => Promise.resolve()).start()
+        await app.write("two", {})
+        const job = await claimOf(app, store, "two")
+        const done: string[] = []
+        for (const [step, part] of [["remind", "customer-2"], ["remind-customer", "2"], ["notify", "vip:1"], ["notify", "vip.1"], ["notify", "vip%3A1"]] as const)
+            await actOf(app.claims, app.effects, job, step, definition, "send")(part, () => { done.push(part); return Promise.resolve(null) })
+        assert.equal(done.length, 5)
+        await stopAll()
+    })
+
+    void it("the processes of a new build that start together count one resume", async () => {
+        const store = await world.store()
+        const input = { prefix: `proof-${randomUUID()}`, clock: new ProofClock() }
+        await appOf(store, input).runs(definitionOf("deploy"), () => Promise.reject(new TypeError("broken"))).start().then((old) => old.write("deploy", {}))
+        await until("the job is set aside", async () => (await statusOf(store, "deploy")) === "failed_awaiting_fix")
+        await stopAll()
+        await Promise.all(Array.from({ length: 4 }, () => appOf(store, { ...input, worker: { build: "build-2" } }).runs(definitionOf("deploy"), () => Promise.resolve()).start()))
+        await until("it is done", async () => (await statusOf(store, "deploy")) === "done", 30_000)
+        assert.equal((await jobRows(store, "deploy"))[0]?.resumes, 1)
+        await stopAll()
+    })
+
+    void it("a schedule the new build no longer has stops, and nobody is told of a fault", async () => {
+        const store = await world.store()
+        const prefix = `proof-${randomUUID()}`
+        const clock = new ProofClock()
+        const old = await appOf(store, { prefix, queues: { schedulers: [{ queue: "daily", job: "old-report", id: "old-report", everyMs: 1000 }] } }).runs(definitionOf("daily", { name: "old-report" }), () => Promise.resolve()).start()
+        await until("it has fired", async () => (await jobRows(store, "daily")).length > 0)
+        await old.stop()
+        const fresh = await appOf(store, { prefix, clock, worker: { build: "build-2" } }).runs(definitionOf("daily"), () => Promise.resolve()).start()
+        await until("a tick waits for the old build", () => fresh.logged(QUEUE_LOG_EVENTS.Deferred))
+        clock.pass(ROLLED_OUT)
+        await until("the schedule is dropped", () => fresh.logged(QUEUE_LOG_EVENTS.SchedulerDropped), 30_000)
+        const { client } = world.redis
+        await until("Redis has it no more", async () => (await client.zcard(`${prefix}:${store.database}:${store.schema}:daily:repeat`)) === 0)
+        assert.equal(fresh.alerts.length, 0)
+        await stopAll()
+    })
+
+    void it("a job only the new build knows waits for it at a process of the old one", async () => {
+        const store = await world.store()
+        const prefix = `proof-${randomUUID()}`
+        const clock = new ProofClock()
+        const old = await appOf(store, { prefix, clock }).runs(definitionOf("work"), () => Promise.resolve()).start()
+        await old.write("work", {}, { job: "new", notBefore: clock.now() })
+        await until("the old process hands it back", () => old.events.some(({ event, fields }) => event === QUEUE_LOG_EVENTS.Deferred && fields?.reason === "no-processor"))
+        assert.deepEqual([old.alerts.length, (await jobRows(store, "work")).length], [0, 0])
+        await old.stop()
+        await appOf(store, { prefix, clock, worker: { build: "build-2" } }).runs(definitionOf("work", { name: "new" }), () => Promise.resolve()).start()
+        await until("the new one does it", async () => (await statusOf(store, "work")) === "done", 40_000)
+        await stopAll()
+    })
+
+    void it("a role that may not call a function is refused at the start", async () => {
+        const store = await world.store()
+        await store.admin(`revoke execute on function ${store.schema}.job_heartbeat(uuid, bigint, timestamptz) from jobs_app`)
+        const app = appOf(store).runs(definitionOf("grant"), () => Promise.resolve())
+        await assert.rejects(app.start(), /JOBS_CONFIG_SCHEMA_OUTDATED|needs|version/u)
+        assert.ok(app.events.some(({ cause }) => cause instanceof Error && cause.message.includes("job_heartbeat")))
+        apps.clear()
+    })
+
+    void it("a job a restore closed runs again at a person's word, by its own id and by that of its row", async () => {
+        const store = await world.store()
+        const input = { prefix: `proof-${randomUUID()}` }
+        let runs = 0
+        const app = await appOf(store, { ...input, worker: { leaseMs: 60_000 } }).runs(definitionOf("closed"), () => { runs += 1; return runs === 1 ? new Promise(() => undefined) : Promise.resolve() }).start()
+        await app.write("closed", {}, { dedupeKey: "closed:1" })
+        await until("it runs", () => runs === 1)
+        await store.admin(`select * from ${store.schema}.queue_close_sent(now())`)
+        await app.resumes.request((await jobRows(store, "closed"))[0]?.id)
+        await until("it is done", async () => (await app.states.byDedupeKey("closed:1"))?.state === "done")
+        await store.admin(`insert into ${store.schema}.queue (queue, job, payload, created_at, correlation_id, not_before, sent_at, ended_at, dedupe_key) values ('closed', 'closed', '{}', now(), 'proof', now(), now(), now(), 'closed:2')`)
+        const [row] = await store.admin<{ readonly id: string }>(`select id from ${store.schema}.queue where dedupe_key = 'closed:2'`)
+        await app.resumes.request(row?.id)
+        await until("the one that never started is done as well", async () => (await app.states.byDedupeKey("closed:2"))?.state === "done")
+        await stopAll()
+    })
+})

@@ -247,3 +247,36 @@ test("a measure that breaks after the work was done does not run it again, and o
     await hiding.run()
     assert.deepEqual(hiding.runs.map(({ outcome }) => outcome), ["parked"])
 })
+
+test("a job without a processor waits for a process that has one, and is set aside when none came", async () => {
+    const { host, runner, alerts, calls } = world()
+    const young = { ...DELIVERY, dueAt: host.at.getTime() }
+    assert.deepEqual(await runner.run(young), { afterMs: 15_000, reason: "no-processor" })
+    assert.deepEqual(calls(), [])
+    host.pass(900_000)
+    assert.equal(await runner.run(young), undefined)
+    assert.equal(alerts.length, 1)
+})
+
+test("a job that runs on and on is told of after twenty leases, and again after as many more", async () => {
+    const { host, runner, events } = world()
+    let end = (): void => undefined
+    runner.add(new SpecProcessor(() => new Promise((resolve) => { end = resolve })))
+    const running = runner.run(DELIVERY)
+    await settle()
+    const beat = async (times: number): Promise<void> => {
+        for (let index = 0; index < times; index += 1) {
+            host.pass(20_000)
+            host.waits.at(-1)?.callback()
+            await settle()
+        }
+    }
+    await beat(59)
+    assert.deepEqual(events(), [])
+    await beat(1)
+    assert.deepEqual(host.lines, [{ level: "error", event: JOBS_LOG_EVENTS.StillRunning, fields: { jobId: JOB_ID, queue: "mail", job: "mail", seconds: 1200 } }])
+    await beat(60)
+    assert.equal(events().length, 2)
+    end()
+    assert.equal(await running, undefined)
+})

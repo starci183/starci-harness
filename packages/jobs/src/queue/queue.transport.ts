@@ -19,8 +19,8 @@ export interface TransportJob {
     readonly dueAt: number
 }
 
-/** What the broker held of a job it was asked for again: it still has it, it has finished it, or it had lost it or given it up and was given it once more. */
-export type BrokerHolding = "held" | "finished" | "added"
+/** What the broker held of a job it was asked for: it still has it to do, or it did not and was given it. */
+export type BrokerHolding = "held" | "added"
 
 /** The broker as the queue half sees it. */
 export interface QueueTransport {
@@ -28,14 +28,20 @@ export interface QueueTransport {
     add(job: TransportJob): Promise<void>
     /** Resolves once Redis has written the jobs to its append-only file and still holds each of them; throws otherwise. */
     persist(jobs: readonly Pick<TransportJob, "queue" | "jobId">[]): Promise<void>
-    /** Adds the job again when the broker lost it or keeps it as failed. */
+    /** Adds the job unless the broker still has it to do: also one it lost, gave up or holds as finished. */
     ensure(job: TransportJob): Promise<BrokerHolding>
-    /** Creates or updates a schedule by its id. */
-    upsertScheduler(scheduler: QueueSchedulerDefinition): Promise<void>
+    /** Creates or updates a schedule by its id; `registered` for one every process of the app registers at its start. */
+    upsertScheduler(scheduler: QueueSchedulerDefinition, registered?: boolean): Promise<void>
     /** True while the broker holds the schedule. */
     holdsScheduler(scheduler: QueueSchedulerDefinition): Promise<boolean>
+    /** Removes a schedule; one that is gone changes nothing. */
+    dropScheduler(queue: string, id: string): Promise<void>
+    /** True while some process works the queue. */
+    isWorked(queue: string): Promise<boolean>
+    /** Resolves when Redis answers; throws when it does not in time. */
+    answers(): Promise<void>
     /** Starts a worker of the handler's queue. */
-    work(handler: QueueHandler, concurrency: number): void
+    work(handler: QueueHandler, concurrency: number): Promise<void>
     /** The jobs waiting or delayed in each of the queues. */
     backlog(queues: readonly string[]): Promise<readonly QueueBacklogEntry[]>
     /** Takes no more work and gives the running deliveries a bounded time to settle. */
@@ -81,7 +87,7 @@ export interface BullmqJobOptions extends BullmqTickOptions {
 /** What Redis holds of a job. */
 export type BullmqJobData = { readonly schema: typeof QUEUE_ENVELOPE; readonly job: string; readonly payload: object } & (
     | { readonly kind: "enqueued"; readonly correlationId: string; readonly workspaceId: string | null; readonly dueAt: number }
-    | { readonly kind: "scheduled" }
+    | { readonly kind: "scheduled"; readonly registered?: true }
 )
 
 /** A client whose errors go to the log of the app. */
@@ -99,6 +105,8 @@ export interface BullmqQueue extends BullmqErrorSource {
     getJobState(jobId: string): Promise<string>
     remove(jobId: string): Promise<unknown>
     getJobScheduler(id: string): Promise<unknown>
+    removeJobScheduler(id: string): Promise<unknown>
+    getWorkersCount(): Promise<number>
     getJobCounts(...states: string[]): Promise<Record<string, number>>
     upsertJobScheduler(id: string, repeat: BullmqRepeat, template: { readonly name: string; readonly data: BullmqJobData; readonly opts: BullmqTickOptions }): Promise<unknown>
     close(): Promise<void>

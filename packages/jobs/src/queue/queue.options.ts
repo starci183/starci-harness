@@ -26,7 +26,7 @@ export interface JobsRedisOptions {
     readonly db: number
     /** The password; absent for a local Redis without one. */
     readonly password?: RevealedSecret
-    /** What every key of BullMQ starts with. */
+    /** What every key of BullMQ starts with; the package adds the name of the database and the schema, so registrations that share a Redis keep apart. */
     readonly prefix: string
 }
 
@@ -44,7 +44,7 @@ export interface JobsQueuesOptions {
     readonly concurrency: number
     /** The same for a queue that differs. */
     readonly concurrencyByQueue?: Readonly<Record<string, number>>
-    /** The queues this process works and no other; absent: every one it has a handler for. */
+    /** The queues this process works and no other, beside the sweep of parked jobs, which every process works; absent: every one it has a handler for. */
     readonly only?: readonly string[]
     /** The queues this process leaves to another; absent: none. */
     readonly skip?: readonly string[]

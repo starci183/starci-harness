@@ -1,10 +1,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import type { EntityManager } from "typeorm"
 import { claimedJob, claimRow, JOB_ID } from "../../proof/jobs-doubles.ts"
 import { RecordingDatabase, RecordingHost } from "../../proof/queue-doubles.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import { JobClaimService, RESUME_PAUSE_SECONDS, RESUME_SWEEP_MAX } from "./jobs.claims.ts"
 import type { ClaimParams } from "./jobs.contracts.ts"
+import { JOBS_LOG_EVENTS } from "./jobs.log-events.ts"
 
 const WRITE = { jobId: JOB_ID, expectedFencingToken: 3 }
 const PARAMS: ClaimParams = { kind: "mail", job: "mail", jobKey: "key", workspaceId: "w-1", workspaceLimit: 4, personOnly: false, correlationId: "req-1", payload: { n: 1 } }
@@ -124,4 +126,25 @@ test("the key of a run changes with every claim, the key of an act never; a part
     assert.equal(claims.effectKey(claimedJob({ fencingToken: 9 }), "pay", "1"), `${JOB_ID}:pay:1`)
     assert.throws(() => claims.runKey(claimedJob(), "a:b"), refusedWith(JOBS_ERROR_CODES.RunKeyInvalid))
     assert.throws(() => claims.effectKey(claimedJob(), "pay", "1:2"), refusedWith(JOBS_ERROR_CODES.RunKeyInvalid))
+})
+
+test("a delivery whose row the database does not have is over, and an error in the log", async () => {
+    const { claims, host } = world({ job_claim: () => [{ outcome: "unknown" }] })
+    assert.deepEqual(await claims.claim(PARAMS), { state: "over" })
+    assert.deepEqual(host.lines.map(({ level, event }) => [level, event]), [["error", JOBS_LOG_EVENTS.DeliveryUnknown]])
+})
+
+test("a guarded write inside the fenced transaction of its job is part of it; that of another job is not", async () => {
+    const tx = new RecordingDatabase({ job_fence: () => [{}], job_advance: () => [{}], job_complete: () => [{}] })
+    const outside = new RecordingDatabase({ job_advance: () => [{}] })
+    const manager = Object.assign(Object.create(null) as object, { query: outside.manager.query.bind(outside.manager), transaction: tx.manager.transaction.bind(tx.manager) })
+    const claims = new JobClaimService({ manager: manager as unknown as EntityManager, schema: "app_jobs" }, new RecordingHost(), { id: "w", leaseMs: 1000 })
+    await claims.withFence(WRITE, async () => {
+        await claims.advance({ ...WRITE, step: "two" })
+        await claims.advance({ ...WRITE, jobId: "other", step: "two" })
+        await claims.complete(WRITE)
+    })
+    await claims.advance({ ...WRITE, step: "three" })
+    assert.deepEqual(tx.calls.map(({ name }) => name), ["job_fence", "job_advance", "job_complete"])
+    assert.equal(outside.calls.length, 2)
 })

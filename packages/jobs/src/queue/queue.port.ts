@@ -41,7 +41,7 @@ export interface RedeliveredJob {
 
 /** Hands back a job that has no outbox row, the tick of a scheduler; one that has a row is handed back by opening the row. */
 export interface QueueRedelivery {
-    /** Resolves once Redis has written the delivery down; an id the broker already holds changes nothing. */
+    /** Resolves once Redis has written the delivery down; an id the broker still has to do changes nothing. */
     redeliver(job: RedeliveredJob): Promise<void>
 }
 

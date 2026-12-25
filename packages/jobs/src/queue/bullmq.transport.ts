@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto"
+import type { OnModuleInit } from "@nestjs/common"
 import { eachInOrder, isRecord } from "@starci/common"
+import type { JobsQueryRunner } from "../database.ts"
 import { tickDeliveryId } from "../delivery-id.ts"
 import type { JobsHost, QueueBacklogEntry } from "../host.ts"
 import { DEFAULT_RETENTION, retentionOf } from "../retention.ts"
@@ -8,7 +10,7 @@ import type { QueueDelivery, QueueHandler, QueueSchedulerDefinition } from "./qu
 import { QUEUE_ERROR_CODES, QueueError } from "./queue.errors.ts"
 import { QUEUE_LOG_EVENTS } from "./queue.log-events.ts"
 import type { QueueRuntimeOptions } from "./queue.options.ts"
-import { ATTEMPTS, BACKOFF_MS, DRAIN_MS, MAX_STALLED, PERSIST_TIMEOUT_MS, isCorrelationId } from "./queue.policy.ts"
+import { ATTEMPTS, BACKOFF_MS, BROKER_TIMEOUT_MS, DRAIN_MS, MAX_STALLED, PERSIST_TIMEOUT_MS, isCorrelationId } from "./queue.policy.ts"
 import type {
     BrokerHolding,
     BullmqConnection,
@@ -22,7 +24,7 @@ import type {
 } from "./queue.transport.ts"
 
 /** What the transport reads of the options. */
-export type BullmqTransportOptions = Pick<QueueRuntimeOptions, "redis" | "retention">
+export type BullmqTransportOptions = Pick<QueueRuntimeOptions, "schema" | "redis" | "retention">
 
 /** A Redis client that sends a raw command. */
 interface RedisCommands {
@@ -34,24 +36,39 @@ const sendsCommands = (client: object): client is RedisCommands => "call" in cli
 /** True for a WAITAOF answer that counts the append-only file of this Redis. */
 const writtenLocally = (answer: unknown): boolean => Array.isArray(answer) && Number(answer[0]) >= 1
 
-/** `QueueTransport` on BullMQ, the only code of the package that speaks to it. */
-export class BullmqTransport implements QueueTransport {
+/**
+ * `QueueTransport` on BullMQ, the only code of the package that speaks to it. Every key starts with the prefix of the app, the name of its database and the schema: two registrations that
+ * share a Redis have queues of the same name (the sweep has one everywhere), and a worker of the one would take the jobs of the other, find no row for them and end them.
+ */
+export class BullmqTransport implements QueueTransport, OnModuleInit {
     readonly #options: BullmqTransportOptions
+    readonly #manager: JobsQueryRunner
     readonly #factory: QueueFactory
     readonly #host: JobsHost
     readonly #queues = new Map<string, BullmqQueue>()
     readonly #workers: BullmqWorker[] = []
+    #prefix: Promise<string> | undefined
 
-    constructor(options: BullmqTransportOptions, factory: QueueFactory, host: JobsHost) {
+    constructor(options: BullmqTransportOptions, manager: JobsQueryRunner, factory: QueueFactory, host: JobsHost) {
         this.#options = options
+        this.#manager = manager
         this.#factory = factory
         this.#host = host
     }
 
-    async add(job: TransportJob): Promise<void> {
+    /** Reads the name of the database before the relay holds a transaction: a pool of one connection could not answer it then. */
+    async onModuleInit(): Promise<void> {
+        await this.#keyPrefix()
+    }
+
+    add(job: TransportJob): Promise<void> {
+        return this.#inTime(() => this.#add(job))
+    }
+
+    async #add(job: TransportJob): Promise<void> {
         if (!isCorrelationId(job.correlationId)) throw new QueueError({ code: QUEUE_ERROR_CODES.CorrelationInvalid })
         const { payload, correlationId, workspaceId, dueAt } = job
-        await this.#queueOf(job.queue).add(
+        await (await this.#queueOf(job.queue)).add(
             job.job,
             { schema: QUEUE_ENVELOPE, kind: "enqueued", job: job.job, payload, correlationId, workspaceId, dueAt },
             { jobId: job.jobId, ...this.#kept(job.queue) },
@@ -62,45 +79,71 @@ export class BullmqTransport implements QueueTransport {
      * Waits for the append-only file of each queue's connection, then asks for every job: a Redis that restarted meanwhile answers the wait at once on its new connection, and only a job it
      * read back from the file is still there.
      */
-    async persist(jobs: readonly Pick<TransportJob, "queue" | "jobId">[]): Promise<void> {
+    persist(jobs: readonly Pick<TransportJob, "queue" | "jobId">[]): Promise<void> {
+        return this.#inTime(() => this.#persist(jobs))
+    }
+
+    async #persist(jobs: readonly Pick<TransportJob, "queue" | "jobId">[]): Promise<void> {
         await eachInOrder([...new Set(jobs.map((job) => job.queue))], async (queue) => {
-            const client = await this.#queueOf(queue).getBackend().client
+            const client = await (await this.#queueOf(queue)).getBackend().client
             const written = sendsCommands(client) && writtenLocally(await client.call("WAITAOF", 1, 0, PERSIST_TIMEOUT_MS))
             if (!written) throw new QueueError({ code: QUEUE_ERROR_CODES.NotPersisted, params: { queue } })
         })
-        await eachInOrder(jobs, async ({ queue, jobId }) => {
-            if ((await this.#queueOf(queue).getJobState(jobId)) === "unknown") throw new QueueError({ code: QUEUE_ERROR_CODES.JobLost, params: { queue, jobId } })
-        })
+        await Promise.all(jobs.map(async ({ queue, jobId }) => {
+            if ((await (await this.#queueOf(queue)).getJobState(jobId)) === "unknown") throw new QueueError({ code: QUEUE_ERROR_CODES.JobLost, params: { queue, jobId } })
+        }))
     }
 
-    /** A failed job is removed first, for BullMQ ignores an id it still holds. A finished one is left: its handler returned, so it is over, whatever the row says. */
-    async ensure(job: TransportJob): Promise<BrokerHolding> {
-        const queue = this.#queueOf(job.queue)
+    /**
+     * BullMQ ignores an id it still holds, so one it gave up or finished is removed first. Finished says only that a handler returned once: whether the job is over stands in the database,
+     * which may have lost its last commits (a failover, a restore). A job that is over is answered so when it is claimed, and does not run again.
+     */
+    ensure(job: TransportJob): Promise<BrokerHolding> {
+        return this.#inTime(() => this.#ensure(job))
+    }
+
+    async #ensure(job: TransportJob): Promise<BrokerHolding> {
+        const queue = await this.#queueOf(job.queue)
         const state = await queue.getJobState(job.jobId)
-        if (state === "completed") return "finished"
-        if (state !== "unknown" && state !== "failed") return "held"
-        if (state === "failed") await queue.remove(job.jobId)
-        await this.add(job)
+        const over = state === "failed" || state === "completed"
+        if (state !== "unknown" && !over) return "held"
+        if (over) await queue.remove(job.jobId)
+        await this.#add(job)
         return "added"
     }
 
-    async upsertScheduler(scheduler: QueueSchedulerDefinition): Promise<void> {
+    async upsertScheduler(scheduler: QueueSchedulerDefinition, registered = false): Promise<void> {
         const job = scheduler.job ?? scheduler.queue
         const repeat = "everyMs" in scheduler ? { every: scheduler.everyMs } : { pattern: scheduler.cron, tz: scheduler.timeZone ?? "UTC" }
-        await this.#queueOf(scheduler.queue).upsertJobScheduler(scheduler.id, repeat, {
-            name: job,
-            data: { schema: QUEUE_ENVELOPE, kind: "scheduled", job, payload: scheduler.payload ?? {} },
-            opts: this.#kept(scheduler.queue),
-        })
+        const template = { name: job, data: { schema: QUEUE_ENVELOPE, kind: "scheduled", ...(registered ? { registered } : {}), job, payload: scheduler.payload ?? {} }, opts: this.#kept(scheduler.queue) } as const
+        await this.#asked(scheduler.queue, (queue) => queue.upsertJobScheduler(scheduler.id, repeat, template))
     }
 
     async holdsScheduler(scheduler: QueueSchedulerDefinition): Promise<boolean> {
-        const held = await this.#queueOf(scheduler.queue).getJobScheduler(scheduler.id)
+        const held = await this.#asked(scheduler.queue, (queue) => queue.getJobScheduler(scheduler.id))
         return held !== undefined && held !== null
     }
 
-    work(handler: QueueHandler, concurrency: number): void {
+    async dropScheduler(queue: string, id: string): Promise<void> {
+        await this.#asked(queue, (held) => held.removeJobScheduler(id))
+    }
+
+    async isWorked(queue: string): Promise<boolean> {
+        return (await this.#asked(queue, (held) => held.getWorkersCount())) > 0
+    }
+
+    async answers(): Promise<void> {
+        const [queue] = this.#queues.values()
+        if (queue === undefined) return
+        await this.#inTime(async () => {
+            const client = await queue.getBackend().client
+            if (sendsCommands(client)) await client.call("PING")
+        })
+    }
+
+    async work(handler: QueueHandler, concurrency: number): Promise<void> {
         const { queue } = handler
+        const connection = await this.#connection()
         const worker = this.#factory.worker(
             queue,
             async (job) => {
@@ -108,7 +151,7 @@ export class BullmqTransport implements QueueTransport {
                 if (deferral !== undefined) this.#host.logger.info(QUEUE_LOG_EVENTS.Deferred, { queue, jobId: job.id ?? "", reason: deferral.reason, afterMs: deferral.afterMs })
                 return deferral
             },
-            { ...this.#connection(), concurrency, maxStalledCount: MAX_STALLED },
+            { ...connection, concurrency, maxStalledCount: MAX_STALLED },
         )
         worker.on("error", (cause) => { this.#host.logger.error(QUEUE_LOG_EVENTS.WorkerFailed, cause, { queue }) })
         this.#workers.push(worker)
@@ -117,7 +160,7 @@ export class BullmqTransport implements QueueTransport {
     async backlog(queues: readonly string[]): Promise<readonly QueueBacklogEntry[]> {
         const entries: QueueBacklogEntry[] = []
         await eachInOrder(queues, async (queue) => {
-            const counts = await this.#queueOf(queue).getJobCounts("waiting", "delayed")
+            const counts = await this.#asked(queue, (held) => held.getJobCounts("waiting", "delayed"))
             entries.push({ queue, count: (counts.waiting ?? 0) + (counts.delayed ?? 0) })
         })
         return entries
@@ -125,18 +168,34 @@ export class BullmqTransport implements QueueTransport {
 
     async drain(): Promise<void> {
         if (this.#workers.length === 0) return
+        await this.#atMost(DRAIN_MS, Promise.all(this.#workers.map((worker) => worker.pause())))
+    }
+
+    /** A client whose Redis is away never finishes closing; the process ends all the same. */
+    async close(): Promise<void> {
+        await this.#atMost(DRAIN_MS, Promise.all([...this.#workers.map((worker) => worker.close(true)), ...[...this.#queues.values()].map((queue) => queue.close())]))
+    }
+
+    #asked<T>(name: string, ask: (queue: BullmqQueue) => Promise<T>): Promise<T> {
+        return this.#inTime(async () => ask(await this.#queueOf(name)))
+    }
+
+    /** Waits for an answer of Redis and no longer than `BROKER_TIMEOUT_MS`: its client queues what it is asked while Redis is away, and would keep the caller, and the transaction it holds, for as long. */
+    async #inTime<T>(ask: () => Promise<T>): Promise<T> {
+        const answer = await this.#atMost(BROKER_TIMEOUT_MS, ask().then((value) => ({ value })))
+        if (answer === undefined) throw new QueueError({ code: QUEUE_ERROR_CODES.BrokerSilent })
+        return answer.value
+    }
+
+    /** What `work` answers, or undefined once the time is over. */
+    async #atMost<T>(ms: number, work: Promise<T>): Promise<T | undefined> {
         let cancel = (): void => undefined
-        const late = new Promise<void>((resolve) => { cancel = this.#host.timer.schedule(resolve, DRAIN_MS) })
+        const late = new Promise<undefined>((resolve) => { cancel = this.#host.timer.schedule(() => { resolve(undefined) }, ms) })
         try {
-            await Promise.race([Promise.all(this.#workers.map((worker) => worker.pause())), late])
+            return await Promise.race([work, late])
         } finally {
             cancel()
         }
-    }
-
-    async close(): Promise<void> {
-        await Promise.all(this.#workers.map((worker) => worker.close(true)))
-        await Promise.all([...this.#queues.values()].map((queue) => queue.close()))
     }
 
     #kept(queue: string): BullmqTickOptions {
@@ -144,15 +203,28 @@ export class BullmqTransport implements QueueTransport {
         return { attempts: ATTEMPTS, backoff: { type: "exponential", delay: BACKOFF_MS }, removeOnComplete: { age: completedSeconds }, removeOnFail: { age: failedSeconds } }
     }
 
-    #connection(): BullmqConnection {
-        const { prefix, host, port, db, password } = this.#options.redis
-        return { prefix, connection: { host, port, db, ...(password === undefined ? {} : { password: password.reveal() }), maxRetriesPerRequest: null } }
+    #keyPrefix(): Promise<string> {
+        const { redis, schema } = this.#options
+        this.#prefix ??= this.#manager.query<{ readonly database: string }[]>("select current_database() as database").then(
+            (rows) => [redis.prefix, ...rows.map((row) => row.database), schema].join(":"),
+            (cause: unknown) => {
+                this.#prefix = undefined
+                throw cause
+            },
+        )
+        return this.#prefix
     }
 
-    #queueOf(name: string): BullmqQueue {
+    async #connection(): Promise<BullmqConnection> {
+        const { host, port, db, password } = this.#options.redis
+        return { prefix: await this.#keyPrefix(), connection: { host, port, db, ...(password === undefined ? {} : { password: password.reveal() }), maxRetriesPerRequest: null } }
+    }
+
+    async #queueOf(name: string): Promise<BullmqQueue> {
+        const connection = await this.#connection()
         const known = this.#queues.get(name)
         if (known !== undefined) return known
-        const created = this.#factory.queue(name, this.#connection())
+        const created = this.#factory.queue(name, connection)
         created.on("error", (cause) => { this.#host.logger.error(QUEUE_LOG_EVENTS.QueueFailed, cause, { queue: name }) })
         this.#queues.set(name, created)
         return created
@@ -164,7 +236,7 @@ const deliveryOf = (queue: string, { id = "", data }: BullmqJob): QueueDelivery 
     if (!isRecord(data) || data.schema !== QUEUE_ENVELOPE || !isRecord(data.payload) || typeof data.job !== "string" || data.job === "") throw malformed(queue)
     const { kind, job, payload, correlationId, workspaceId, dueAt } = data
     if (kind === "scheduled")
-        return { id: tickDeliveryId(id), queue, job, workspaceId: null, dueAt: null, correlationId: isCorrelationId(id) ? id : randomUUID(), payload: { tickId: id, ...payload } }
+        return { id: tickDeliveryId(id), queue, job, workspaceId: null, dueAt: null, registered: data.registered === true, correlationId: isCorrelationId(id) ? id : randomUUID(), payload: { tickId: id, ...payload } }
     if (kind !== "enqueued" || !isCorrelationId(correlationId)) throw malformed(queue)
     return { id, queue, job, workspaceId: typeof workspaceId === "string" ? workspaceId : null, dueAt: typeof dueAt === "number" ? dueAt : null, correlationId, payload }
 }

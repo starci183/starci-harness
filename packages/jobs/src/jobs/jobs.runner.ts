@@ -44,6 +44,15 @@ const FENCED_WAIT_MS = 5000
 const ALERT_WAIT_MS = 30_000
 const ALERT_SPREAD_MS = 30_000
 
+/** How long a job waits for a process that has its processor: in a rollout one of the build before may get it first, and nobody is told of a fault that is none. */
+const UNKNOWN_JOB_MS = 900_000
+
+/** The pause between two looks for such a process, in milliseconds. */
+const UNKNOWN_JOB_WAIT_MS = 15_000
+
+/** After how many renewals of its claim a running job is told of, and again after as many more: twenty leases, twenty minutes with the usual one. */
+const LONG_AFTER_RENEWALS = 60
+
 /** Why a delivery cannot run in this process. */
 interface Refusal {
     readonly failureClass: FailureClass
@@ -93,6 +102,7 @@ export class JobRunnerService implements JobProcessorRegistry {
     /** Runs one delivery. An answer without a deferral says that the job is over: done, or set aside. */
     async run(delivery: QueueDelivery): Promise<QueueHandling> {
         const processor = this.#processors.get(keyOf(delivery.queue, delivery.job))
+        if (processor === undefined && this.#isYoung(delivery)) return { afterMs: UNKNOWN_JOB_WAIT_MS, reason: "no-processor" }
         const refusal = this.#refusalOf(processor, delivery)
         const answer = await this.#claim(delivery, processor, refusal)
         if (answer.state === "over") return undefined
@@ -120,6 +130,10 @@ export class JobRunnerService implements JobProcessorRegistry {
         } finally {
             stop()
         }
+    }
+
+    #isYoung({ dueAt }: QueueDelivery): boolean {
+        return dueAt !== null && this.#host.clock.now().getTime() - dueAt < UNKNOWN_JOB_MS
     }
 
     #refusalOf(processor: FencedProcessor | undefined, delivery: QueueDelivery): Refusal | undefined {
@@ -250,10 +264,14 @@ export class JobRunnerService implements JobProcessorRegistry {
 
     /** Renews the claim every third of its time, so that a job which runs longer than its claim is not claimed a second time. Answers what stops it. */
     #keepClaim(job: ClaimedJob): () => void {
-        const beat: { cancel: () => void; running: boolean } = { cancel: () => undefined, running: true }
+        const started = this.#host.clock.now().getTime()
+        const beat: { cancel: () => void; running: boolean; renewals: number } = { cancel: () => undefined, running: true, renewals: 0 }
         const renew = async (): Promise<void> => {
             try {
                 beat.running = (await this.#claims.heartbeat(writeOf(job))) && beat.running
+                beat.renewals += 1
+                if (beat.running && beat.renewals % LONG_AFTER_RENEWALS === 0)
+                    this.#host.logger.error(JOBS_LOG_EVENTS.StillRunning, undefined, { jobId: job.jobId, queue: job.kind, job: job.job, seconds: this.#secondsSince(started) })
             } catch (cause) {
                 this.#host.logger.error(JOBS_LOG_EVENTS.HeartbeatFailed, cause, { jobId: job.jobId })
             }

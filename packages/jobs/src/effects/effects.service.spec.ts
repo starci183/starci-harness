@@ -10,7 +10,7 @@ const KEY = "job:send"
 const effect = (settle: JobEffectDeclaration["settle"]): JobEffectDeclaration => ({ name: "smtp", settle })
 const refusedWith = (code: string) => (cause: unknown): boolean => cause instanceof JobsError && cause.code === code
 
-const world = (begin: object = { state: "new", result: null, sealed: null }, sealing?: string) => {
+const world = (begin: object = { state: "new", tries: 1, result: null, sealed: null }, sealing?: string) => {
     const host = new RecordingHost()
     const database = new RecordingDatabase({ job_effect_begin: () => [begin] })
     const effects = new EffectsService({ manager: database.manager, schema: "app_jobs" }, host, sealing === undefined ? undefined : { reveal: () => sealing })
@@ -53,6 +53,9 @@ test("an act that failed takes its intent back, unless it does not know whether 
     const failed = world()
     await assert.rejects(failed.effects.once(KEY, effect("person"), { act: () => Promise.reject(new Error("refused")) }), /refused/u)
     assert.deepEqual(failed.calls(), ["job_effect_begin", "job_effect_release"])
+    const later = world({ state: "unknown", tries: 3, result: null, sealed: null })
+    await assert.rejects(later.effects.once(KEY, effect("repeatable"), { act: () => Promise.reject(new Error("refused")) }), /refused/u)
+    assert.deepEqual(later.database.argsOf("job_effect_release"), [[KEY, 3]], "only the intent of this try")
     const unknown = world()
     await assert.rejects(unknown.effects.once(KEY, effect("person"), { act: () => Promise.reject(Object.assign(new Error("timeout"), { outcomeUnknown: true })) }), /timeout/u)
     assert.deepEqual(unknown.calls(), ["job_effect_begin"])

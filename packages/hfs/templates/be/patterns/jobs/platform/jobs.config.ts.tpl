@@ -21,7 +21,7 @@ export const parseJobsOptions = (env: EnvSource): JobsSettings => ({
         ...(env.has("QUEUE_REDIS_PASSWORD") ? { password: env.secret("QUEUE_REDIS_PASSWORD") } : {}),
         prefix: env.optional("QUEUE_PREFIX") ?? "queue",
     },
-    relay: { intervalMs: env.duration("QUEUE_RELAY_INTERVAL", 200), batch: env.int("QUEUE_RELAY_BATCH", 50) },
+    relay: { intervalMs: env.duration("QUEUE_RELAY_INTERVAL", 200), batch: env.int("QUEUE_RELAY_BATCH", 200) },
     queues: { concurrency: env.int("QUEUE_CONCURRENCY", 5), ...parseJobsQueuesConfig(env) },
     worker: parseJobsConfig(env),
 })

@@ -24,7 +24,7 @@ Module({})(DatabaseModule)
 const asked: string[] = []
 /** A connection whose schema is complete and whose functions answer nothing. */
 const manager = {
-    query: (sql: string, [signatures]: readonly unknown[]): Promise<unknown[]> => {
+    query: (sql: string, [signatures]: readonly unknown[] = []): Promise<unknown[]> => {
         asked.push(sql)
         if (sql.includes("to_regprocedure")) return Promise.resolve((signatures as string[]).map((signature) => ({ signature })))
         return Promise.resolve(sql.includes("jobs_schema_version") ? [{ version: 1, runs_from: 1 }] : [])

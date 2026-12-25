@@ -11,9 +11,9 @@ import { ParkedJobResumeRequestsService, ParkedJobResumerService, ParkedJobsSwee
 
 const resumedRow = (byRelay: boolean, id = JOB_ID): object => ({ id, kind: "mail", job: "mail", workspace_id: null, job_key: id, payload: {}, correlation_id: "req-1", resume_count: 1, by_relay: byRelay })
 
-const world = (rows: object[] = [], broken = false) => {
+const world = (rows: object[] = [], broken = false, unalerted: object[] = []) => {
     const host = new RecordingHost()
-    const database = new RecordingDatabase({ job_resume: () => rows })
+    const database = new RecordingDatabase({ job_resume: () => rows, job_unalerted_ticks: () => unalerted })
     const store = { manager: database.manager, schema: "app_jobs" }
     const redelivered: string[] = []
     const redelivery = { redeliver: ({ deliveryId }: { readonly deliveryId: string }): Promise<void> => (broken ? Promise.reject(new Error("no broker")) : Promise.resolve(void redelivered.push(deliveryId))) }
@@ -69,4 +69,12 @@ test("a request is one row in the outbox, for one job or for a sweep", async () 
     assert.deepEqual(written.map(([queue, job]) => [queue, job]), Array.from({ length: 3 }, () => ["platform.jobs.sweep", "parked-jobs-sweep"]))
     assert.deepEqual(written.map((args) => args[2]), [JSON.stringify({ jobId: JOB_ID }), "{}", "{}"])
     assert.deepEqual(database.transactions, ["committed", "committed", "committed"])
+})
+
+test("a sweep gives the broker each parked tick again whose alert was never raised, under an id it has not seen", async () => {
+    const { database, redelivered, resumer, host } = world([], false, [{ ...resumedRow(false, "tick"), resume_count: 0 }, resumedRow(false, "other")])
+    assert.equal(await resumer.sweep(), 0)
+    assert.deepEqual(redelivered, ["tick.r0", "other.r1"])
+    assert.deepEqual(database.calls.map(({ name }) => name), ["job_unalerted_ticks", "job_resume"])
+    assert.deepEqual(host.lines, [])
 })

@@ -40,6 +40,8 @@ export interface QueueDelivery {
     readonly payload: object
     /** When the job became due, in epoch milliseconds; null for a tick. */
     readonly dueAt: number | null
+    /** True for the tick of a schedule the processes of the app register, and not for that of one the app keeps itself, such as one a row of its own has. */
+    readonly registered?: boolean
 }
 
 /** A delivery handed back untouched: it comes again after the wait and costs the job no try. */
