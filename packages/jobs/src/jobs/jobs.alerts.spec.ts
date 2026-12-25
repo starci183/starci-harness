@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { RecordingHost } from "../../proof/queue-doubles.ts"
+import { RecordingHost } from "../../test/queue-doubles.ts"
 import { LoggedFlowAlerts } from "./jobs.alerts.ts"
 import type { FlowAlert } from "./jobs.contracts.ts"
 import { JOBS_LOG_EVENTS } from "./jobs.log-events.ts"

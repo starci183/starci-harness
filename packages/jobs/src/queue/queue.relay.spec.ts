@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { setImmediate as turn } from "node:timers/promises"
 import { test } from "node:test"
-import { RecordingDatabase, RecordingHost, RecordingTransport } from "../../proof/queue-doubles.ts"
+import { RecordingDatabase, RecordingHost, RecordingTransport } from "../../test/queue-doubles.ts"
 import { QUEUE_LOG_EVENTS } from "./queue.log-events.ts"
 import { FOLLOW_AFTER_MS, FOLLOW_EVERY_MS } from "./queue.policy.ts"
 import { QueueRelay } from "./queue.relay.ts"

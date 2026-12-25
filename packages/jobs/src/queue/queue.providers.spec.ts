@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { Test } from "@nestjs/testing"
 import { hostProvider } from "../host.ts"
-import { RecordingDatabase, RecordingFactory } from "../../proof/queue-doubles.ts"
+import { RecordingDatabase, RecordingFactory } from "../../test/queue-doubles.ts"
 import {
     QUEUE_ERROR_CODES,
     QUEUE_FACTORY,

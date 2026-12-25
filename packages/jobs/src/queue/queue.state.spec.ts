@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { RecordingDatabase, RecordingHost, RecordingTransport } from "../../proof/queue-doubles.ts"
+import { RecordingDatabase, RecordingHost, RecordingTransport } from "../../test/queue-doubles.ts"
 import type { JobsState } from "../host.ts"
 import { QueueStateReader } from "./queue.state.ts"
 import { QueueWorkers } from "./queue.workers.ts"

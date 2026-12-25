@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { randomBytes } from "node:crypto"
 import { test } from "node:test"
-import { RecordingDatabase, RecordingHost } from "../../proof/queue-doubles.ts"
+import { RecordingDatabase, RecordingHost } from "../../test/queue-doubles.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import type { JobEffectDeclaration } from "./effects.port.ts"
 import { EffectsService, isActLostError } from "./effects.service.ts"

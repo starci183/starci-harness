@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { RecordingDatabase, RecordingHost } from "../../proof/queue-doubles.ts"
+import { RecordingDatabase, RecordingHost } from "../../test/queue-doubles.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import { JobClosureService } from "./jobs.closure.ts"
 import type { ClosedJob } from "./jobs.contracts.ts"
