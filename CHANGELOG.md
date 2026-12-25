@@ -2,6 +2,11 @@
 
 Earlier history is in git.
 
+## Unreleased
+
+- Added: the chart `charts/monitor` carries the monitoring centre on Kubernetes (Prometheus, Alertmanager, Loki, Grafana, Tempo, blackbox, GlitchTip, the ingest door and the Telegram bot), with the image recipe `images/monitor-bot`. Alerts, boards and the bot's messages are in Vietnamese. App follow-up: none.
+- Changed: the monitor bot reads Kubernetes' series by the `stack` label instead of the Docker API, so a first-party sender puts `stack=<app>-<env>` on what it sends. App follow-up: none.
+
 ## 1.0.43 - 2026-12-25
 
 - Changed: the CLI requires @starci/hfs@6.18.91, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).

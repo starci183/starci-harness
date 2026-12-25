@@ -31,6 +31,12 @@ The chart generates no credential. On a cluster the install stops with one sente
 | `bot.existingSecret` | each `bot.bots[].tokenKey` | the bot with bots |
 | `backup.s3.existingSecret` | `access-key`, `secret-key` | backup |
 
+## The bot
+
+The bot reads an app by the `stack` label of its series and log streams (`bot.bots[].stack`, as `probe-prod`), which the app's collector
+puts on what it sends; its log streams also carry `service`. An alert reaches the bot of its stack, in Vietnamese, with a button to the
+Grafana board (when Grafana has a public name) and one to the related command. Its image is `images/monitor-bot`, published by CI.
+
 ## The door
 
 One name for every signal. Who sends is the `Authorization: Bearer` token: a fixed token of `door.existingSecret`, or the answer of the one
