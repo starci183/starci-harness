@@ -154,6 +154,12 @@ test('HFS_DOCKER_ENTRY: the runtime must start the app entry built from this app
   assert.equal(judged('HFS_DOCKER_ENTRY', BE, replace(cmd, 'CMD node be/dist/apps/core/src/main.js')).length, 1);
   assert.equal(judged('HFS_DOCKER_ENTRY', FE, replace('CMD ["node", "fe/apps/web/server.js"]', 'CMD ["npm", "start"]')).length, 1);
   assert.deepEqual(judged('HFS_DOCKER_ENTRY', BE, replace(cmd, 'ENTRYPOINT ["node", "be/dist/apps/core/src/main.js"]')), []);
+  for (const options of ['"--import", "/app/be/dist/keep-alive.mjs"', '"--import=/app/be/dist/keep-alive.mjs", "--enable-source-maps"', '"-r", "./hook.cjs", "--max-old-space-size=512"']) {
+    assert.deepEqual(judged('HFS_DOCKER_ENTRY', BE, replace(cmd, `CMD ["node", ${options}, "be/dist/apps/core/src/main.js"]`)), [], options);
+    assert.equal(judged('HFS_DOCKER_ENTRY', BE, replace(cmd, `CMD ["node", ${options}, "be/dist/apps/other/src/main.js"]`)).length, 1, options);
+  }
+  assert.equal(judged('HFS_DOCKER_ENTRY', BE, replace(cmd, 'CMD ["node", "--import", "be/dist/apps/core/src/main.js"]')).length, 1, 'the value of an option is not the entry');
+  assert.equal(judged('HFS_DOCKER_ENTRY', BE, replace(cmd, 'CMD ["node", "-e", "0", "be/dist/apps/core/src/main.js"]')).length, 1, 'code given on the line is what runs');
 });
 
 test('HFS_DOCKER_ENTRY: an api or Next app declares its port and carries a HEALTHCHECK', () => {
