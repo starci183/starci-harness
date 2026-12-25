@@ -11,7 +11,7 @@ import { STATUS_GLYPH } from "../../leaf/Icon/statusGlyph.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { useOverlayContainer } from "../../overlayScope.js"
 import type { NoChildren } from "../../tier.js"
-import { useToasterLift } from "./lift.js"
+import { usePressedControl, useToasterLift } from "./lift.js"
 import { toastTimeoutFor } from "./timeout.js"
 
 export type ToastAction = {
@@ -376,6 +376,7 @@ export const ToastRegionView = ({
     const visible = useMemo(() => toasts.slice(0, Math.max(1, maxVisible)), [toasts, maxVisible])
 
     useEffect(() => queue.attach({ id, rank }), [queue, id, rank])
+    usePressedControl()
 
     useEffect(() => {
         if (!isDrawing) return

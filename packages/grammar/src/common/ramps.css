@@ -400,6 +400,8 @@
         --starci-core-bottom-bar-room: 0px;
         /* How far the toasts rise above a pinned foot; Toaster writes the measured height on itself. */
         --starci-core-toaster-lift: 0px;
+        --starci-core-toaster-hidden-top: 0px;
+        --starci-core-toaster-hidden-bottom: 0px;
         --starci-core-pane-b: 0px;
         --starci-core-pane-i: 0px;
         --starci-core-pane-inset-inline: 0px;
