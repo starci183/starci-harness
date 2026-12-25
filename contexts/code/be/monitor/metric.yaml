@@ -1,0 +1,12 @@
+ask: How does a back end count something of its own business?
+answer: "One declaration in `<owner>-metrics.policy.ts` beside the code it measures, `counter`, `gauge` or `histogram` of `@starci/monitor`, named in `metrics` of `MonitorModule.register`, and one line where it
+  happens: `this.monitor.count(ORDERS_PLACED, { outcome: \"ok\" })` after the commit."
+rows:
+  - { when: "the package or `sharedMetrics` has it (sign-ins, mails, payments, webhooks, calls of a model)", then: "take that one; it has the name every app's alarms know" }
+  - { when: "its name", then: "`<app>_<what>_<unit>`: a counter ends in `_total`, a duration in `_seconds`" }
+  - { when: "a label", then: "a closed list of names of the code. Never an id, an e-mail, a number, a name of a person, an address or free text, for each value is a series that stays" }
+  - { when: "a number the database knows", then: "`monitor.read(GAUGE, read)` once at start; the read runs only when the metrics are asked for" }
+  - { when: "a spec", then: "`createTestMonitor()` of `@starci/monitor/testing`, which throws on a value outside the list" }
+why: A label without a list grows with the customers until the store of the metrics falls over, and carries their data out of the app.
+held: ["`MONITOR_METRIC_INVALID`: the start", "spec-infra-double-from-kit: R281", "typecheck", review]
+see: [code/be/monitor/start, code/be/test/double]

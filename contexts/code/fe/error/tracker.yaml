@@ -1,14 +1,21 @@
 ask: How does an app send its errors to an error tracker?
-answer: Only once the owner wants one. Without it the back end's errors stand in its log (`code/be/error/log`) and those of the browser are kept nowhere.
+answer: Through `@starci/monitor`, and only once the owner gave it the address of a project. Without it the back end's errors stand in its log (`code/be/error/log`) and those of the browser are kept nowhere.
 rows:
   - when: which tracker
     then: "GlitchTip, a component of the server's monitoring, off until that server turns it on with what it requires (`machine/monitoring/toggle`)"
-  - when: the front end
-    then: "`@sentry/nextjs` of `package/stack/pins`, imported only by `instrumentation.ts`, `instrumentation-client.ts` and `sentry.*.config.ts` in `src/`; its settings
-      come from `modules/config`. A component never calls it"
+  - when: "the front end: an error nobody caught, and the web vitals"
+    then: "`instrumentation-client.ts` calls `startBrowserMonitor`, `instrumentation.ts` calls `startNextMonitor` and exports `reportRequestError` as `onRequestError`; the
+      settings come from `modules/config`"
+  - when: "the front end: an error the app caught itself"
+    then: "`reportBrowserError(cause, { event })` in `error.tsx`, in `global-error.tsx` and where the transport gives up on a 5xx or gets no answer: React hands
+      a caught error to nobody else. No other component calls it"
   - when: the back end
-    then: "missing: no library is chosen and no place in the code is decided; ask the owner. Its errors stay in the log until then"
-  - when: "the first app that takes it up: who makes the project and holds its address, what of a person may go along with an error, whether a release sends its source maps"
-    then: "missing: ask the owner before the first event is sent"
+    then: "`MonitorModule` with `GLITCHTIP_DSN` sends what a request, a job or an event did not catch; code that catches a fault and goes on calls
+      `monitor.report(cause, { event })`. A refusal is no error and is never sent"
+  - when: what of a person goes along
+    then: "the internal id of the account and nothing else; e-mails and numbers are taken out of a message. A name in a sentence cannot be told from another word, so
+      no message of an error holds one"
+  - when: "who makes the project and holds its address, whether more of a person may go along, whether a release sends its source maps"
+    then: "missing: ask the owner before the first event is sent; until then no source map leaves the build"
 held: [ "`fe-stack-allowlist`: R288", review ]
 see: [ package/stack/fe, every-task/see-running, code/fe/error/hard-stop ]
