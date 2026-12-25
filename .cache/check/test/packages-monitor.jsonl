@@ -1,0 +1,1 @@
+{"data":{"parts":{"format":"harness-check@1","reads":"448ac473691b3861f1f9e65e7313de3f3c0108eaf646ef05c08135eb932c88af","source":"b80239a3967c82410ec05bb35b13d23a2347351777c3a196199604ca41930de7","steps":"1","tool":"node24 npm-"},"verdict":"green"},"findings":[],"hash":"2ee2964793a317b26137c33f794ae94d28739c64944810d70c5a4f02c503ec4d","path":"packages/monitor","step":"test"}
