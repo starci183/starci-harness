@@ -2,6 +2,11 @@
 
 Earlier history is in git.
 
+## 1.0.34 - 2026-12-25
+
+- Changed: a plan that asks the owner something, or touches money, a right, personal data, safety or a promise, is read once by another agent before anyone acts on it (`contexts/every-task/plan-check.yaml`, step 7 of `AGENTS.md`), and a message to the owner passes a list of its own (`contexts/every-task/owner-message.yaml`).
+- Changed: the truths about reading a task (`every-task/`), changing a concept (`project/concept/`), films, pictures, exports and a look at screens nobody has just changed say what ten trial cases in four rounds showed plans to miss. App follow-up: none, no command and no check changes.
+
 ## 1.0.33 - 2026-12-25
 
 - Breaking: `starci doctor` is gone, no alias. `starci host doctor` judges the tools of this computer (Node 24 or newer, git, npm; gh is optional) with its services. App follow-up: none, no app calls it.
