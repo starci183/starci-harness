@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## 1.0.33 - 2026-12-25
 
+- Changed: the CLI requires @starci/hfs@6.18.83, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - Breaking: `starci doctor` is gone, no alias. `starci host doctor` judges the tools of this computer (Node 24 or newer, git, npm; gh is optional) with its services. App follow-up: none, no app calls it.
 - Breaking: `release publish --base` is gone, and with it every judgement of a published number by its commit: the content of the package alone decides. A copy on npm without a content digest refuses its number; every newest version of our packages has one, `@starci/prettier-config` from 1.1.2 on. App follow-up: none.
 - Changed: `cli/src/core` is empty and refused by `starci check shape`. A command lies in its group under `command/`, what several commands need in `shared/`. App follow-up: none, the names of the commands stay.
