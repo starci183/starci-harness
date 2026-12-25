@@ -8,4 +8,4 @@ rows:
   - { when: "an owned one with config or image drift", then: "update; never healthy: `docker service rollback` each Swarm service, a host-compose project stays for inspection" }
   - { when: "one running under another name", then: "adopt: recorded and checked, never redeployed or restarted, its config not compared" }
   - { when: "missing", then: "deploy; never healthy: rolled back (`stack rm`, `compose down`, stop), volumes kept; it stays for inspection when that is asked for" }
-held: [cli/src/core/infra]
+held: [cli/src/shared/infra]

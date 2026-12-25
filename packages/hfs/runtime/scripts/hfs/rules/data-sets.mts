@@ -12,7 +12,7 @@
 //   DATA_COPY_NAME      a git repository (its last path segment, without .git) that does not end -seed-standard for a standard, or for a
 //                       backup does not carry {env} and end -seed-backup-<env> for each of the set's environments (<env> = the unit's declared `short`,
 //                       else its slug <env>-<stack>; a `short` that is not lowercase kebab of at most 12 characters, or two environments with one label).
-//                       It stays its own code because the CLI refuses the same law with it (cli/src/core/data/standard.ts).
+//                       It stays its own code because the CLI refuses the same law with it (cli/src/command/app/data-standard.ts).
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { findStackDeclaration } from '../../lib/stack-declaration.mjs';

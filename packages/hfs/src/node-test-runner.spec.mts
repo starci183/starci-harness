@@ -1,4 +1,5 @@
-// The package's spec run (scripts/node-test.mts) never hangs: a test that outlives the timeout fails at error level, and a spec process held open after its tests passed is ended.
+// The package's spec run (scripts/node-test.mts) never hangs and never loses a result: a test that outlives the timeout fails at error level, a spec process held open after its
+// tests passed is ended, and a file that did not come to its end is red (.github/scripts/spec-end.mts).
 // Before, `node --test` waited for either for ever (managed-prettier.spec.mts held a gate for 50 minutes).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,4 +28,62 @@ test('a spec process held open by a running timer after its tests passed is ende
   const result = run('hang-open-handle.mts');
   assert.equal(result.error, undefined, 'the run ended by itself');
   assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('every result of a file reaches the run, also when a pipe cannot hold them all at once', { timeout: 90_000 }, () => {
+  const result = run('end-many-results.mts');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /the last of them all/u);
+  assert.match(result.stdout, /tests 401\b/u);
+});
+
+test('a file that is not read to its end is red and named: a test after a top-level await would never run', { timeout: 90_000 }, () => {
+  const result = run('end-late-test.mts');
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stdout + result.stderr, /SPEC_ENDED_EARLY .*end-late-test\.mts: .*top-level `await`/u);
+});
+
+test('a file whose code calls process.exit(0) in a test is red and named: the tests after it never ran', { timeout: 90_000 }, () => {
+  const result = run('end-exit-zero.mts');
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stdout + result.stderr, /SPEC_ENDED_EARLY .*end-exit-zero\.mts: .*ended the process with code 0/u);
+});
+
+test('a process that leaves without an `exit` event is judged as well', { timeout: 90_000 }, () => {
+  const result = run('end-no-event.mts');
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stdout + result.stderr, /SPEC_ENDED_EARLY .*end-no-event\.mts: .*ended the process with code 0/u);
+});
+
+test('a process a spec forks and a worker it starts may end as they like: only the spec is judged', { timeout: 90_000 }, () => {
+  const result = run('end-forks.mts');
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /SPEC_/u);
+});
+
+test('a file the run has no word of is red and named, whatever node says of it', { timeout: 90_000 }, () => {
+  const result = run('end-no-word.mts');
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stderr, /SPEC_NOT_ENDED .*end-no-word\.mts/u);
+});
+
+test('a file without a test is red and named; a file whose tests are all skipped is not', { timeout: 90_000 }, () => {
+  const empty = run('end-no-test.mts');
+  assert.equal(empty.status, 1, empty.stdout);
+  assert.match(empty.stdout + empty.stderr, /SPEC_ENDED_EARLY .*end-no-test\.mts: it holds no test/u);
+  const skipped = run('end-all-skipped.mts');
+  assert.equal(skipped.status, 0, skipped.stdout + skipped.stderr);
+});
+
+test('a test that never settles is named by node, not taken for a file without one', { timeout: 90_000 }, () => {
+  const result = run('end-never-settles.mts');
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stdout, /never settles/u);
+  assert.doesNotMatch(result.stdout + result.stderr, /it holds no test/u);
+});
+
+test('a pattern that matches no file is red', { timeout: 90_000 }, () => {
+  const result = run('end-of-nothing-*.mts');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /SPEC_NOT_ENDED: no spec file matches/u);
 });

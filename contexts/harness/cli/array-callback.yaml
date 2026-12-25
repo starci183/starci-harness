@@ -1,0 +1,5 @@
+ask: May a function be passed by its name to an array method in the CLI?
+answer: "Yes, when it takes the value alone: `files.map(slashed)`. One that takes more, by a second parameter, a default or a rest, gets the index and the array there, so
+  the call names what it hands over: `steps.filter((step, index) => comes(step, index))`. A reducer is written in the call."
+why: "Sonar judges `cli/src` on main alone and raises it as a bug (S7727), so one slip costs a whole release."
+held: ["structure/array-callback: `cli/src/command/check/structure-lint.ts`"]

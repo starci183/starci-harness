@@ -4,4 +4,4 @@ rows:
   - { when: "a service on the shared network", then: "`<service>:<port>`" }
   - { when: "a port of the host itself, only on a server behind a tunnel", then: "`<port>`" }
   - { when: "the Swarm UI, or a login by ssh", then: "through the tunnel" }
-held: [cli/src/core/vps/domain.ts]
+held: [cli/src/command/vps/domain.ts]

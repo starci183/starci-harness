@@ -7,7 +7,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
-import { checkVerb } from "../../core/release/gate.js"
+import { checkVerb } from "./check.js"
 import { captureGitSync } from "../../shared/git.js"
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "main.js")

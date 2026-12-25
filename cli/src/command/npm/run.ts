@@ -1,6 +1,7 @@
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { run } from "../../shared/heavy/index.js"
-import { kindFault, scriptKind } from "./kind.js"
+import { kindFault } from "./kind.js"
+import { scriptKind } from "../../shared/packages/script-kind.js"
 import { SHARED, answer, callOf, perform, scriptRequest } from "./request.js"
 import type { NpmCall, NpmResult } from "./request.js"
 

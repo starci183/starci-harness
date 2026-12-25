@@ -5,5 +5,5 @@ data:
   order: 410
   path: infra/roles.yaml
   presence: required
-  holds: the roles a machine can host and the services each turns on, as data cli/src/core/services/host-roles.ts validates
+  holds: the roles a machine can host and the services each turns on, as data cli/src/shared/infra/host-roles.ts validates
   rule: update/rule/data

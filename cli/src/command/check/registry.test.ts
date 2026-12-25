@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 import test from "node:test"
 import { parse } from "yaml"
 import { z } from "zod"
-import { compilePattern, loadShapeManifest } from "../../core/check/shape-manifest.js"
+import { compilePattern, loadShapeManifest } from "./shape-manifest.js"
 import { ALL_VERBS } from "../../registry.js"
 import { spellingOf } from "../../shared/verb.js"
 import type { AnyVerb } from "../../shared/verb.js"
@@ -112,7 +112,7 @@ const outcome = (commands: readonly Command[], listed: Exceptions, today: string
 
 /** Every command of the registry with the file it is imported from, read from the registry's own imports. */
 const registered = async (): Promise<Command[]> => {
-    const files = [...readFileSync(join(DIST, "registry.js"), "utf8").matchAll(/from "\.\/((?:command|core)\/[^"]+)\.js"/g)].map((match) => match[1] ?? "")
+    const files = [...readFileSync(join(DIST, "registry.js"), "utf8").matchAll(/from "\.\/(command\/[^"]+)\.js"/g)].map((match) => match[1] ?? "")
     const owners = new Map<unknown, string>()
     for (const file of files) {
         const module = (await import(pathToFileURL(join(DIST, `${file}.js`)).href)) as Record<string, unknown>
@@ -145,7 +145,7 @@ const red = (commands: readonly Command[], listed: Exceptions = none, today = "2
 void test("contexts/harness/cli/group.yaml: a command sits in the folder of its first word, and that word is a group", () => {
     assert.deepEqual(red([at("command/npm/ci.ts", verbOf(["npm", "ci"])), at("command/check/check.ts", verbOf(["check"])), at("command/version.ts", verbOf(["version"]))]), [])
     assert.match(red([at("command/npm/ci.ts", verbOf(["docker", "build"]))]).join(), /^contexts\/harness\/cli\/group\.yaml: starci docker build: its file lies in command\/npm\/\. Move it to command\/docker\//)
-    assert.match(red([at("core/deps/check.ts", verbOf(["deps", "check"]))]).join(), /^contexts\/harness\/cli\/group\.yaml: starci deps check: "deps" is no command group/)
+    assert.match(red([at("command/deps/check.ts", verbOf(["deps", "check"]))]).join(), /^contexts\/harness\/cli\/group\.yaml: starci deps check: "deps" is no command group/)
     assert.match(red([at("command/lint.ts", verbOf(["lint"]))]).join(), /^contexts\/harness\/cli\/group\.yaml: starci lint: "lint" is no command group/)
 })
 

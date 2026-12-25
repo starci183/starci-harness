@@ -1,5 +1,5 @@
 ask: When do I push main of the harness by hand?
 answer: "Only when CI cannot run the train, and only as Debug, a dry run first. The push refuses a dirty tree, a push that is no fast-forward, and a secret in what it pushes, and judges the
   versions and the ids of the contexts as CI does."
-held: [cli/src/core/release/push.ts, cli/src/core/release/push-gate.ts]
+held: [cli/src/command/release/push.ts, cli/src/command/release/push-gate.ts]
 see: [every-task/role, every-task/public-action]

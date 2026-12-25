@@ -1,6 +1,6 @@
 ask: What do I do when I change a config key, the state database, the heavy queue, a lock or a cache?
 answer: Other copies of the CLI run beside yours at the same time (`update/rule/older-versions`), and you cannot change them.
-paths: [".config.example/**", "cli/src/shared/state/**", "cli/src/shared/heavy/**", "cli/src/core/resources/**", "cli/src/core/config/**", "packages/hfs/cache/**"]
+paths: [".config.example/**", "cli/src/shared/state/**", "cli/src/shared/heavy/**", "cli/src/shared/config/**", "packages/hfs/cache/**"]
 do:
   - part: a setting
     steps:

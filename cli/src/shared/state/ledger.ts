@@ -165,10 +165,10 @@ export const sharedStateBase = (): string => ((process.env[LOCAL_ROOT_ENV] ?? ""
 /** A launcher of a host service's schedule (`starci host install`): `<state base>/host/<service>.cmd`, and the `.vbs` that runs it hidden. */
 export const hostLauncherPath = (service: string, extension: "cmd" | "vbs"): string => join(stateBase(), "host", `${service}.${extension}`)
 
-/** The output of one workspace dependency's build, kept by its content key (core/check/workspace-deps.ts): `<state base>/cache/workspace-builds/<key>`. */
+/** The output of one workspace dependency's build, kept by its content key (command/test/workspace-deps.ts): `<state base>/cache/workspace-builds/<key>`. */
 export const workspaceBuildCachePath = (key: string): string => join(stateBase(), "cache", "workspace-builds", key)
 
-/** One shared npm install, kept by its key (lockfile, Node and npm versions; core/dependencies/install-cache.ts): `<state base>/cache/installs/<key>`. */
+/** One shared npm install, kept by its key (lockfile, Node and npm versions; shared/packages/install-cache.ts): `<state base>/cache/installs/<key>`. */
 export const installCachePath = (key: string): string => join(stateBase(), "cache", "installs", key)
 
 
@@ -297,19 +297,6 @@ const openWith = (file: string, schema: string): DatabaseSync => {
 
 /** Opens (creating it) the host store, or the store at `file`; the caller closes it. */
 export const openCore = (file: string = corePath()): DatabaseSync => openWith(file, HOST_SCHEMA)
-
-/** How many project ledgers the host registry lists, read-only; undefined when there is no store yet. */
-export const ledgerCount = (): number | undefined => {
-    const file = corePath()
-    if (!existsSync(file)) return undefined
-    const db = connect(file, true)
-    try {
-        if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ledgers'").get() === undefined) return undefined
-        return Number(db.prepare("SELECT COUNT(*) AS n FROM ledgers").get()?.n ?? 0)
-    } finally {
-        db.close()
-    }
-}
 
 /** The ledger id the host registry holds for a repository, without creating anything; undefined when it has none. */
 export const findLedgerId = (root: string): string | undefined => {

@@ -22,8 +22,10 @@ const BUILT_LINE = new RegExp(`(?:['"\`(]|run: )npx (?:--[\\w-]+ )*${NAME}`, "g"
 const LISTED = /(?<!path: )\[([^[\]"]*,\s*(?:"--[\w-]+",\s*)*)?"([a-z][\w-]*)",\s*"([a-z][\w-]*)"(?:,\s*"([a-z][\w-]*)")?/g
 /** In code: a step of an orchestrator. */
 const STEP = /\bcommand: "([a-z][\w-]*(?: [a-z][\w-]*)+)"/g
-/** In code: the function of another command, imported from its file. */
-const IMPORTED = /import \{([^}]*)\} from "[^"]*\/command\/([\w-]+)\/([\w-]+)\.js"/g
+/** In code: what a file takes from shared/. */
+const SHARED = /import \{([^}]*)\} from "[^"]*\/shared\/[^"]+\.js"/g
+/** A file of the CLI's commands: its group and its command. */
+const COMMAND_FILE = /\/command\/([\w-]+)\/([\w-]+)\.ts$/
 
 const camel = (word: string): string => word.replace(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase())
 
@@ -41,15 +43,27 @@ const inCode = (text: string, tools: ReadonlySet<string>): string[] => {
         ...[...code.matchAll(STEP)].flatMap((match) => match[1] ?? []),
         // `["npm", "install"]` alone is npm's own command
         ...[...code.matchAll(LISTED)].filter(([, before, first = ""]) => before !== undefined || !tools.has(first)).map(([, , ...words]) => words.join(" ")),
-        ...[...code.matchAll(IMPORTED)].filter(([, names = "", , file = ""]) => names.split(",").some((name) => name.trim() === camel(file))).map(([, , group = "", file = ""]) => `${group} ${file}`),
     ]
+}
+
+const fromShared = (text: string): ReadonlySet<string> => new Set([...text.matchAll(SHARED)].flatMap(([, names = ""]) => names.split(",").map((name) => name.trim())))
+
+/** The commands whose own function, named like the command and kept in shared/, another file of the CLI runs: `publishDev` of `npm publish-dev`. */
+const byFunction = (files: readonly string[]): string[] => {
+    const taken = files.map((file) => ({ file, names: fromShared(readText(file)) }))
+    return taken.flatMap(({ file, names }) => {
+        const [, group = "", command = ""] = COMMAND_FILE.exec(file) ?? []
+        const own = camel(command)
+        return names.has(own) && taken.some((other) => other.file !== file && other.names.has(own)) ? [`${group} ${command}`] : []
+    })
 }
 
 /** What the programs under `root`, the harness, call: the words after `starci`, and each shorter beginning of them, since a command has one to three. */
 export const calledByPrograms = (root: string, tools: ReadonlySet<string>): ReadonlySet<string> => {
     const under = (folder: string, accept: RegExp): string[] => filesUnder(join(root, folder), accept).filter((file) => !file.includes("/dist/"))
     const run = ["packages", ".github", "infra", "charts", "images"].flatMap((folder) => under(folder, /./).filter((file) => RUN_FILE.test(file)))
-    const code = [...under("cli/src", CODE_FILE).filter((file) => !file.endsWith("/registry.ts")), ...under("packages/hfs", CODE_FILE), ...under(".github", CODE_FILE)]
-    const called = [...run.flatMap((file) => inRunFile(readText(file))), ...code.flatMap((file) => inCode(readText(file), tools))]
+    const cli = under("cli/src", CODE_FILE).filter((file) => !file.endsWith("/registry.ts"))
+    const code = [...cli, ...under("packages/hfs", CODE_FILE), ...under(".github", CODE_FILE)]
+    const called = [...run.flatMap((file) => inRunFile(readText(file))), ...code.flatMap((file) => inCode(readText(file), tools)), ...byFunction(cli)]
     return new Set(called.flatMap((one) => one.split(" ").map((_, at, words) => words.slice(0, at + 1).join(" "))))
 }

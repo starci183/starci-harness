@@ -3,4 +3,4 @@ answer: >-
   A key of its own, minted by the harness: the public half is a gated line on the server; the private half goes with host and known hosts into the
   repository's Actions secrets `STARCI_BUILDER_SSH_KEY`, `STARCI_BUILDER_HOST` and `STARCI_BUILDER_KNOWN_HOSTS`, on the stdin of `gh secret set`.
   Taking the key away removes the line and the secrets.
-held: [cli/src/core/vps/build-key.ts]
+held: [cli/src/command/vps/build-key.ts]

@@ -9,10 +9,10 @@ Holds this repository itself: its CLI, where its state lies, the runs a monitor 
 ## cli: where a file of the CLI lies, what a command may do and which command calls which
 
 - May a command rewrite the files of an app? `contexts/harness/cli/app-code.yaml`
+- May a function be passed by its name to an array method in the CLI? `contexts/harness/cli/array-callback.yaml`
 - Which folder does a command lie in? `contexts/harness/cli/group.yaml`
 - How does a command start a typecheck, a lint, a test, a build, an install, a browser or a container build? `contexts/harness/cli/heavy-child.yaml`
 - What may a file of the CLI import? `contexts/harness/cli/imports.yaml`
-- What holds for the commands that still lie in cli/src/core? `contexts/harness/cli/old-core.yaml`
 - May a command or a flag have two names? `contexts/harness/cli/one-name.yaml`
 - May a command only read? `contexts/harness/cli/reading.yaml`
 - How does a command say no? `contexts/harness/cli/refusal.yaml`
