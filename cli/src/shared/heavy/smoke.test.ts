@@ -12,6 +12,7 @@ import { runOn } from "./index.js"
 import type { RunRequest, RunResult } from "./index.js"
 import { firstRun, smokeBar, smokeBookingMb } from "./smoke.js"
 import { doorOn, ownStore, readAs, rulesOf, steadyMachine } from "./virtual-host-fixture.js"
+import type { Reading } from "./virtual-host-fixture.js"
 
 const store = ownStore("starci-smoke-")
 test.after(store.remove)
@@ -113,7 +114,7 @@ void test("a run a loaded host read too seldom leaves a first figure with the sm
 void test("a run that ended before anything read it leaves a first figure, never its kind's cap for good", async () => {
     const root = repository("unread")
     const unread = { peak: undefined, samples: 0 }
-    const run = async (label: string, given: Parameters<typeof steadyMachine>[0], ...seen: Parameters<typeof readAs>): Promise<void> => {
+    const run = async (label: string, given: Parameters<typeof steadyMachine>[0], ...seen: readonly Reading[]): Promise<void> => {
         const door = doorOn(steadyMachine({ smoke: { ...smoke, maxSeconds: 600 }, shortRun: { mb: 1024, maxMs: 1 }, ...given }), undefined, readAs(...seen))
         await seen.reduce<Promise<unknown>>((before) => before.then(() => runOn(door, { kind: "appBuild", label, cwd: root, argv: [process.execPath, "-e", ""] })), Promise.resolve())
     }
