@@ -3,7 +3,7 @@ import { describe, it } from "node:test"
 import { MonitorBus } from "./bus.ts"
 import { QuietLog } from "./host.ts"
 import { MonitorJobs } from "./jobs.ts"
-import type { JobRun, JobsState, LongRunningJobs } from "./jobs.ts"
+import type { JobRun, JobsState } from "./jobs.ts"
 import { BUS_CATALOG, JOBS_CATALOG } from "./metrics/catalog.ts"
 import { MetricsRegistry } from "./metrics/registry.ts"
 import type { ErrorContext, SpanStart, Tracer } from "./ports.ts"
@@ -54,11 +54,11 @@ describe("the jobs", () => {
     })
 
     it("that run very long are one sample a kind, and none while there is none", async () => {
+        const none = world()
+        none.jobs.longRunning(() => [])
+        assert.deepEqual(await none.series("starci_jobs_long_running_seconds"), [])
         const { jobs, series } = world()
-        let long: readonly LongRunningJobs[] = []
-        jobs.longRunning(() => long)
-        assert.deepEqual(await series("starci_jobs_long_running_seconds"), [])
-        long = [{ queue: "mail", job: "receipt", seconds: 1500 }]
+        jobs.longRunning(() => [{ queue: "mail", job: "receipt", seconds: 1500 }])
         assert.deepEqual(await series("starci_jobs_long_running_seconds"), ["starci_jobs_long_running_seconds{queue=\"mail\",job_type=\"receipt\"} 1500"])
     })
 
