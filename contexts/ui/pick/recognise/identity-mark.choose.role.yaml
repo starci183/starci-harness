@@ -1,5 +1,5 @@
 ask: Which mark stands beside a name so the reader tells who or what it is?
-look: [a person, a product, a kind or a number, one or several together, is the mark itself pressed]
+look: ["a person, a product, this app itself, a kind or a number", one or several together, is the mark itself pressed]
 rows:
   - row: outcome
     when: the mark would only say a result or a state
@@ -8,8 +8,15 @@ rows:
     not: { IconTile: "a bare coloured circle says no word" }
     see: chip.choose.repeat
     story: self-badge--tones-and-dots
+  - row: brand
+    when: the app's or site's own name and logo, the same for everybody, at the head of its bar or its entry page
+    use: Link
+    how: "the way home, a real address: `media` is the logo, `label` names it, the name beside it a `Text`; without a logo the name is the Link. In the `brand` of the bar, the `identity` of an EntryFrame"
+    not: { IdentityLockup: "it takes no address, so home cannot be opened in a new tab; it names whose workspace this is" }
+    see: button.choose.role:media-destination
+    story: leaves--link-media
   - row: connections
-    when: a product, a service or a channel, alone or several, with no person among them
+    when: another product, a service or a channel, alone or several, with no person among them
     see: identity-mark.choose.logo
   - row: group
     when: several people or agents shown together, or the mark of a group room

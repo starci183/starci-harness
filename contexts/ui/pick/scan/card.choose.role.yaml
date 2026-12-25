@@ -1,6 +1,13 @@
 ask: Which kind of card is this, if it is one?
 look: [one object or a collection, is there a page around it, is the whole of it one press]
 rows:
+  - row: line
+    when: "one line alone that names a thing or a setting and ends in one control: a way on, a switch, a value to change"
+    use: Section
+    how: "`kind=\"list\" layout=\"settings\"` with one item, the control its `action` or `control`; no `title` that repeats the line, `ariaLabel` instead"
+    not: { SurfaceCard: "a card says one object with content of its own; here there is a line and its control" }
+    see: button.choose.role
+    story: page-examples-core--settings
   - row: collection
     when: rows, a table, facts of a page, figures, folds or a choice, wherever they stand
     use: Section
@@ -24,7 +31,7 @@ rows:
     story: page-examples-core--form-to-fill
     check: lint `starci-grammar/card-is-object`
   - row: plan
-    when: a few plans or options weighed side by side, or a before and an after
+    when: a few plans or options weighed side by side, each with its own button; or a before and an after
     use: SurfaceCard
     how: "in `Grid kind=\"cards\"`, at most one featured (`FeaturedSurface`); the price a `Text role=\"figure\"`, a `CheckList`, one `Button`"
     not: { DataTable: "it compares many facts of many things and gives none a face" }

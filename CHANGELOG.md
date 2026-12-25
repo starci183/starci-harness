@@ -7,6 +7,9 @@ Earlier history is in git.
 - Changed: the harness governs coding work only. `AGENTS.md` asks first whether a task changes the code, data, server or design of an app or a package, or this harness; other work needs no index, plan or flow. Secrets and public actions are held in both cases.
 - Breaking: the flow `film`, the truths of `contexts/media/film/` and `contexts/creative/film.yaml` are gone, and the flow `image` no longer makes a social image or puts a picture together for a post.
 - Changed: a video file an app plays (mp4, webm, vtt under `statics/` or `fe/`) belongs to the flow `fe-ui`, and the flow `flex` takes coding work only. App follow-up: none.
+- Changed: the choices of `contexts/ui/pick` got the rows that honest records of twelve screens missed. New rows: `identity-mark.choose.role:brand` (the product's own name and logo, the way home), `pane-grid.choose.frame:shell` (the frame of an app or a site), `bottom-nav.choose.compact:pair` (one or two places), `select.choose.role:bar-language`, `card.choose.role:line` (one line with one control). No row was renamed or removed. App follow-up: none.
+- Changed: rows that could both be true exclude each other now: `several` against a whole page that is empty, `pinned` against `decision`, `plan` against `radio`; a bottom bar is chosen by how people use the app and how many places it has, never place by place (`ui/use/bottom-nav/places`, `grammar/rule/frame/shell.phone`). App follow-up: none.
+- Changed: `toast-alert.choose.owner:toast` says outright that a save or send refused about no single field is told by a toast, also with the form or dialog open; `wrong` says that it never answers one. The rule is the one of `ui/use/toast-alert/place`. App follow-up: an `Alert` that tells such a refusal inside a form or dialog becomes a toast.
 
 ## 1.0.35 - 2026-12-25
 
