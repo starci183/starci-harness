@@ -1,0 +1,34 @@
+# promtool cases of BackupLate (ci/alerts.test.sh). Time starts at 0: a CronJob created at 0 was installed then.
+rule_files: [rules.yml]
+evaluation_interval: 1m
+tests:
+  - name: a backup that has never succeeded alerts once the install is older than a backup period
+    interval: 1m
+    input_series:
+      - {series: 'kube_cronjob_created{namespace="monitor", cronjob="monitor-backup"}', values: "0x2000"}
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="BackupLate", alertstate="firing", cronjob="monitor-backup"}) or vector(0)
+        eval_time: 27h
+        exp_samples: [{labels: "{}", value: 1}]
+  - name: a backup whose last success is older than a day alerts
+    interval: 1m
+    input_series:
+      - {series: 'kube_cronjob_created{namespace="monitor", cronjob="monitor-backup"}', values: "0x2000"}
+      - {series: 'kube_cronjob_status_last_successful_time{namespace="monitor", cronjob="monitor-backup"}', values: "3600x2000"}
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="BackupLate", alertstate="firing", cronjob="monitor-backup"}) or vector(0)
+        eval_time: 28h
+        exp_samples: [{labels: "{}", value: 1}]
+  - name: a fresh install is silent within its first period, and a backup that just ran is silent
+    interval: 1m
+    input_series:
+      - {series: 'kube_cronjob_created{namespace="monitor", cronjob="monitor-backup"}', values: "0x2000"}
+      - {series: 'kube_cronjob_created{namespace="monitor", cronjob="glitchtip-backup"}', values: "0x2000"}
+      - {series: 'kube_cronjob_status_last_successful_time{namespace="monitor", cronjob="glitchtip-backup"}', values: "_x1440 86400x600"}
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="BackupLate", alertstate="firing"}) or vector(0)
+        eval_time: 20h
+        exp_samples: [{labels: "{}", value: 0}]
+      - expr: count(ALERTS{alertname="BackupLate", alertstate="firing", cronjob="glitchtip-backup"}) or vector(0)
+        eval_time: 30h
+        exp_samples: [{labels: "{}", value: 0}]

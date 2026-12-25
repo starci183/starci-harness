@@ -264,14 +264,15 @@ groups:
   # backups, the registry's disk, a license, the k3s pods of the ops cluster and its security reports. A rule whose metric nothing pushes stays silent.
   - name: deployments
     rules:
-      # The last successful backup of a host is over 26 hours old (velero, a CronJob named *-backup as this chart's, or a job that pushes starci_backup_last_success_timestamp_seconds).
+      # The last successful backup of a host is over 26 hours old (velero, a CronJob named *-backup as this chart's, or a job that pushes starci_backup_last_success_timestamp_seconds),
+      # or a CronJob that old has never succeeded: it then has no success series at all. Cases: ci/alerts.test.sh.
       - alert: BackupLate
-        expr: (time() - max by (instance) (starci_backup_last_success_timestamp_seconds) > 26 * 3600) or (time() - max by (schedule) (velero_backup_last_successful_timestamp) > 26 * 3600) or (time() - max by (namespace, cronjob) (kube_cronjob_status_last_successful_time{cronjob=~".*-backup"}) > 26 * 3600)
+        expr: (time() - max by (instance) (starci_backup_last_success_timestamp_seconds) > 26 * 3600) or (time() - max by (schedule) (velero_backup_last_successful_timestamp) > 26 * 3600) or (time() - max by (namespace, cronjob) (kube_cronjob_status_last_successful_time{cronjob=~".*-backup"}) > 26 * 3600) or (time() - max by (namespace, cronjob) (kube_cronjob_created{cronjob=~".*-backup"}) > 26 * 3600 unless on (namespace, cronjob) kube_cronjob_status_last_successful_time)
         for: 15m
         labels: {severity: critical}
         annotations:
           title: "Sao lưu bị trễ"
-          summary: "Bản sao lưu gần nhất của {{ $labels.instance }}{{ $labels.schedule }}{{ $labels.cronjob }} cách đây {{ $value | humanizeDuration }}."
+          summary: "{{ $labels.instance }}{{ $labels.schedule }}{{ $labels.cronjob }}: không có bản sao lưu nào thành công trong {{ $value | humanizeDuration }} qua."
           threshold: "quá 26 giờ"
       # A self-hosted runner of the build platform is offline (pushed by the runner check as starci_runner_online).
       - alert: RunnerDown
