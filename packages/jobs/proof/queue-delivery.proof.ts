@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
 import { after, afterEach, before, beforeEach, describe, it } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
+import { callFunction } from "../src/database.ts"
 import { QUEUE_LOG_EVENTS } from "../src/queue/queue.log-events.ts"
 import { FOLLOW_AFTER_MS, FOLLOW_EVERY_MS } from "../src/queue/queue.policy.ts"
 import { openRows, ProofApp, ProofClock } from "./queue-app.ts"
@@ -113,6 +114,16 @@ void describe("a job on its way, on a real Postgres and Redis", () => {
         await until("both are over", async () => (await openRows(store)) === 0)
         const [row] = await store.admin<{ readonly early: boolean }>("select sent_at < not_before as early from app_jobs.queue where queue = 'orders'")
         assert.equal(row?.early, false, "a job is not handed over before it is due")
+    })
+
+    void it("a restore closes what was handed over and what was resumed, says what it belonged to, and leaves what never went out", async () => {
+        const writer = app()
+        for (const orderId of ["sent", "resumed", "waiting"]) await writer.write("orders", { orderId, note: "text" })
+        await store.admin("update app_jobs.queue set sent_at = now() where payload ->> 'orderId' = 'sent'")
+        await store.admin("update app_jobs.queue set resume_count = 1 where payload ->> 'orderId' = 'resumed'")
+        const closed = await callFunction<{ readonly belongs: object }>(store.manager, store.schema, "queue_close_sent", [clock.now()])
+        assert.deepEqual(closed.map((row) => row.belongs).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))), [{ orderId: "resumed" }, { orderId: "sent" }])
+        assert.deepEqual(await store.admin("select payload ->> 'orderId' as open from app_jobs.queue where ended_at is null"), [{ open: "waiting" }])
     })
 
     void it("a write that rolls back leaves no job, and one once key is one job", async () => {
