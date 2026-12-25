@@ -29,14 +29,12 @@ export type QueueSchedulerDefinition = QueueSchedulerBase & (
 export interface QueueDelivery {
     /** The upstream correlation id, carried explicitly across the queue. */
     readonly correlationId: string
-    /** The BullMQ job id: the outbox row id of an enqueued job, the tick id of a scheduled one. */
+    /** The BullMQ job id: the outbox row id of an enqueued job (with a `.r<n>` after a resume), the tick id of a scheduled one (`tickDeliveryId`). It holds no colon: BullMQ refuses one. */
     readonly id: string
     /** The queue. */
     readonly queue: string
     /** The payload the producer wrote. */
     readonly payload: object
-    /** How many deliveries were started, this one included; one that stopped with its worker counts like one that failed. */
-    readonly attempt: number
 }
 
 /** A delivery handed back untouched: it comes again at the instant named, and costs the job no attempt. */

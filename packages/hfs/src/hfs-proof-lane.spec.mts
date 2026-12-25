@@ -14,7 +14,7 @@ const SCENARIOS: Record<string, string[]> = {
   queue: ['enqueue-atomic-with-transaction', 'relay-job-id-is-outbox-id', 'scheduler-fires-once'],
   webhooks: ['bad-signature-is-refused', 'replay-is-refused', 'accepted-delivery-publishes-once'],
   realtime: ['subscriber-receives-push', 'foreign-topic-is-isolated', 'disconnect-releases-subscription', 'push-crosses-replicas', 'resume-after-reconnect'],
-  'fenced-job': ['claim-bumps-token', 'zombie-fenced-out', 'redispatch-isolated'],
+  'fenced-job': ['claim-bumps-token', 'zombie-fenced-out', 'redispatch-isolated', 'stopped-worker-parks-once', 'database-away-loses-no-job', 'broker-loses-its-data-runs-once', 'resumed-job-runs-again'],
   projection: ['recompute-is-idempotent', 'replay-rebuilds'],
   saga: ['compensation-on-failure', 'step-order', 'state-version-fences', 'consumer-dedupes'],
   idempotency: ['repeat-returns-same-outcome', 'reused-key-other-body-is-refused'],

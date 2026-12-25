@@ -46,10 +46,12 @@ interface Repo {
 /** The pattern topics whose templates this package carries; `starci app add` refuses the other adapted topics. */
 export const ADAPTED_TOPICS = Object.freeze(['jobs', 'queues']);
 
-/** The prune service of platform/jobs the jobs capability adds beside its tree: bounded retention pruning and its spec. */
+/** The services of platform/jobs the jobs capability adds beside its tree, each with its spec: bounded retention pruning and the closure of handed-over jobs after a restore. */
 export const PRUNE_FILES: ReadonlyArray<readonly [string, string]> = Object.freeze([
   ['be/src/modules/platform/jobs/job-prune.service.ts', 'jobs/platform/job-prune.service.ts.tpl'],
   ['be/src/modules/platform/jobs/job-prune.service.spec.ts', 'jobs/platform/job-prune.service.spec.ts.tpl'],
+  ['be/src/modules/platform/jobs/job-closure.service.ts', 'jobs/platform/job-closure.service.ts.tpl'],
+  ['be/src/modules/platform/jobs/job-closure.service.spec.ts', 'jobs/platform/job-closure.service.spec.ts.tpl'],
 ]);
 
 /** The first queue takes its retention windows from package.json. Further additions keep the installed policy. */

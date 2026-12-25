@@ -27,6 +27,8 @@ export class ParkedJobsSweepProcessor extends FencedProcessor implements OnModul
 
     /** Resumes the job the delivery names, or every parked job. */
     async process(job: ClaimedJob): Promise<void> {
-        await this.resumer.resume(sweepFilter(job.payload))
+        const filter = sweepFilter(job.payload)
+        if ("jobId" in filter) await this.resumer.resumeNamed(filter.jobId)
+        else await this.resumer.resume(filter)
     }
 }

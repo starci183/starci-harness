@@ -10,6 +10,7 @@ import { mailService } from "./mail"
 import { DEBEZIUM_IMAGE, KAFKA_IMAGE, POSTGRES_LOGICAL_ARGS } from "../naming"
 import { prepareRealm } from "./keycloak"
 import { postgresService, truncateStatements } from "./postgresql"
+import { redisService } from "./redis"
 import { s3Request } from "./minio"
 import type { ServiceNet, ServiceTarget } from "./definition"
 
@@ -423,6 +424,12 @@ describe("postgresql logical replication", () => {
         const logical = postgresService.spec("postgres:16", { password: "pw" }, { kafkaListenerPorts: null, logicalReplication: true }).command
         assert.deepEqual(logical, [...base, ...POSTGRES_LOGICAL_ARGS])
         assert.deepEqual(POSTGRES_LOGICAL_ARGS, ["-c", "wal_level=logical", "-c", "max_replication_slots=16", "-c", "max_wal_senders=16"])
+    })
+})
+
+describe("redis service", () => {
+    it("keeps the append-only file, written every second, as a deployment does", () => {
+        assert.deepEqual(redisService.spec("redis:7", {}, { kafkaListenerPorts: null }).command, ["redis-server", "--save", "", "--appendonly", "yes", "--appendfsync", "everysec"])
     })
 })
 

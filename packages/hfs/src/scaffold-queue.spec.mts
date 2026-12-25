@@ -163,7 +163,7 @@ test('add job installs JobPruneService without @nestjs/schedule or job_ticks, an
 
   const jobsModule = fs.readFileSync(path.join(root, 'be/src/modules/platform/jobs/jobs.module.ts'), 'utf8');
   assert.doesNotMatch(jobsModule, /ScheduleModule|JobTickService/);
-  assert.match(jobsModule, /exports: \[JOB_CLAIMS, JobPruneService, ParkedJobResumeRequestsService\]/);
+  assert.match(jobsModule, /exports: \[JOB_CLAIMS, JobPruneService, JobClosureService, ParkedJobResumeRequestsService\]/);
   const jobsIndex = fs.readFileSync(path.join(root, 'be/src/modules/platform/jobs/index.ts'), 'utf8');
   assert.match(jobsIndex, /export \{ JOBS_PRUNE_BATCH, JobPruneService \} from "\.\/job-prune\.service"/);
 
@@ -183,8 +183,15 @@ test('add job installs JobPruneService without @nestjs/schedule or job_ticks, an
 
   assert.ok(result.created.includes('be/src/features/cli/queues/subs/prune.cli.ts'));
   assert.ok(result.created.includes('be/src/features/cli/queues/subs/prune.cli.spec.ts'));
-  assert.match(fs.readFileSync(path.join(root, 'be/src/features/cli/queues/queues.cli.ts'), 'utf8'), /subCommands: \[PruneCli, ResumeCli\]/);
-  assert.match(fs.readFileSync(path.join(root, 'be/src/features/cli/queues/queues.module.ts'), 'utf8'), /providers: \[QueuesCli, PruneCli, ResumeCli\]/);
+  assert.match(fs.readFileSync(path.join(root, 'be/src/features/cli/queues/queues.cli.ts'), 'utf8'), /subCommands: \[PruneCli, ResumeCli, CloseSentCli\]/);
+  assert.match(fs.readFileSync(path.join(root, 'be/src/features/cli/queues/queues.module.ts'), 'utf8'), /providers: \[QueuesCli, PruneCli, ResumeCli, CloseSentCli\]/);
+  // A job is followed until it ended, and a restore has its command to close what was handed over before the backup.
+  assert.ok(result.created.includes('be/src/modules/platform/jobs/job-closure.service.ts'));
+  assert.ok(result.created.includes('be/src/modules/platform/jobs/job-closure.service.spec.ts'));
+  assert.ok(result.created.includes('be/src/features/cli/queues/subs/close-sent.cli.ts'));
+  assert.ok(result.created.includes('be/src/features/cli/queues/subs/close-sent.cli.spec.ts'));
+  assert.match(jobsIndex, /export \{ JobClosureService \} from "\.\/job-closure\.service"/);
+  assert.match(migration, /create function shop\.queue_follow[\s\S]*create function shop\.queue_end[\s\S]*create function shop\.queue_close_sent[\s\S]*create function shop\.job_row_over/);
   assert.deepEqual(ensureQueuesCli(root), []);
 });
 

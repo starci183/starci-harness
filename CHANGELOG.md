@@ -2,6 +2,11 @@
 
 Earlier history is in git.
 
+## 1.0.45 - 2026-12-25
+
+- Changed: the database alone counts the starts of a job and ends it, and the outbox follows a job until it ended (`contexts/code/be/jobs/start-count.yaml`, `contexts/code/be/queues/job-end.yaml`), with `@starci/hfs` 6.18.93 and `@starci/eslint-canon-be` 3.28.29 and their pins. App follow-up: in the changelogs of those packages.
+- Fixed: `classifyFailure` calls a database that is away transient in every form, with `@starci/nest-kit` 0.2.9; the Redis of the test world keeps the append-only file, with `@starci/test-world` 2.2.9. App follow-up: in the changelogs of those packages.
+
 ## 1.0.44 - 2026-12-25
 
 - Changed: the CLI requires @starci/hfs@6.18.92, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).

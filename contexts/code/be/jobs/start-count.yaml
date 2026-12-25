@@ -1,0 +1,21 @@
+ask: Who counts the starts of a job, and who ends it?
+answer: "The database alone. The claim counts a start on the job's row before the work runs, and only the row ends the job: `done`, or parked, with people told
+  once. The broker always hands the job out again; it counts nothing that ends a job, and its own numbers decide nothing."
+rows:
+  - when: the worker stops in the middle of the job
+    then: "its lease ends and the delivery comes again, without a limit of the broker: every worker of `platform/queue` names `maxStalledCount: MAX_STALLED`, which
+      is `Number.MAX_SAFE_INTEGER`. The start after the last one of the ladder parks the job without running it"
+  - when: the claim, the question who holds the job, or the park cannot be written, whatever the reason
+    then: "the delivery is put back for some seconds and uses up no try; each wait is the error line `jobs.delivery.waits`. A job the database cannot record has not
+      ended, and nobody is told that it has"
+  - { when: another worker holds the job, then: the delivery is put back until that claim ends }
+  - { when: a parked job is resumed, then: its starts are counted anew }
+why: With two counters the broker reaches its limit first and ends the job in Redis alone. Its row then stays `running` for good, and nobody is told.
+held:
+  [
+    "worker-stall-limit: R466, the options of every worker and the constant, as they are written",
+    "proof-lane: R155 asks for `fenced-job/stopped-worker-parks-once` and `fenced-job/database-away-loses-no-job`, which show the rest",
+    "job-write-owner: R157",
+    review
+  ]
+see: [ code/be/jobs/claim, code/be/jobs/dead-letter, code/be/resilience/ladder, code/be/queues/job-end ]

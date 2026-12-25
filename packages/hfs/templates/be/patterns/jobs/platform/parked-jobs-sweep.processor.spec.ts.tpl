@@ -12,6 +12,7 @@ const delivery = (payload: object): ClaimedJob => ({
     jobId: "sweep-1",
     kind: PARKED_JOBS_SWEEP_QUEUE,
     fencingToken: 1,
+    starts: 1,
     currentStep: null,
     payload,
 })
@@ -19,6 +20,7 @@ const delivery = (payload: object): ClaimedJob => ({
 const build = async (resumed: number) => {
     const resumer = mock<ParkedJobResumerService>()
     resumer.resume.mockResolvedValue(resumed)
+    resumer.resumeNamed.mockResolvedValue(undefined)
     const registry = mock<JobProcessorRegistry>()
     const moduleRef = await Test.createTestingModule({
         providers: [
@@ -49,6 +51,15 @@ describe("ParkedJobsSweepProcessor", () => {
         await sweep.process(delivery({ jobId: "" }))
         await sweep.process(delivery({ jobId: 7 }))
 
-        expect(resumer.resume.mock.calls).toEqual([[{ jobId: "job-7" }], [{ sweep: true }], [{ sweep: true }]])
+        expect(resumer.resumeNamed.mock.calls).toEqual([["job-7"]])
+        expect(resumer.resume.mock.calls).toEqual([[{ sweep: true }], [{ sweep: true }]])
+    })
+
+    it("fails when the one job it was asked for cannot be handed back", async () => {
+        const { sweep, resumer } = await build(1)
+        const down = new Error("redis down")
+        resumer.resumeNamed.mockRejectedValue(down)
+
+        await expect(sweep.process(delivery({ jobId: "job-7" }))).rejects.toBe(down)
     })
 })

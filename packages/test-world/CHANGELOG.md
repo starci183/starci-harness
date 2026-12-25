@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.2.9 - 2026-12-25
+
+- Changed: the Redis of the test world keeps the append-only file, written every second, as a deployment does (`contexts/code/be/queues/redis.yaml`). It ran with `--appendonly no`, so the relay's wait for the file never held and no app could test it. The arguments are part of the container's name: a shared Redis that still runs without the file is not reused.
+  App follow-up: remove your own switch (`CONFIG SET appendonly yes` in `be/src/tests/world/global-setup.ts` of nivoos and starci-next).
+
 ## 2.2.8 - 2026-12-24
 
 - Changed: the README and the comments name `starci test world up|down|status`.

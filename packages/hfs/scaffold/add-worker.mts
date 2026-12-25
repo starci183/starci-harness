@@ -118,6 +118,7 @@ const workerComposePlatform = (
     ...(hasJobs ? ['import { JobsModule, PARKED_JOBS_SWEEP_QUEUE } from "@modules/platform/jobs"'] : []),
     'import { LoggingModule } from "@modules/platform/logging"',
     ...(hasQueue ? ['import { QueueModule } from "@modules/platform/queue"'] : []),
+    ...(hasJobs ? ['import { RetryModule } from "@modules/platform/retry"'] : []),
     'import type { WorkerOptions } from "../worker.options"',
   ];
   const schedulers = hasJobs
@@ -127,6 +128,7 @@ const workerComposePlatform = (
     "    ClockModule.register({ isGlobal: true }),",
     "    IdsModule.register({ isGlobal: true }),",
     "    LoggingModule.register({ isGlobal: true, ...options.logging }),",
+    ...(hasJobs ? ["    RetryModule.register({ isGlobal: true }),"] : []),
     "    DatabaseModule.register({",
     "        isGlobal: true,",
     `        connections: [{ ...options.database, entities: ${entitiesConst} }],`,

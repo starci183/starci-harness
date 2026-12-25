@@ -35,6 +35,8 @@ interface ClaimedRecord {
     readonly kind: string
     /** The fencing token after the claim. */
     readonly fencing_token: string
+    /** The starts since the job was made or last resumed, this one included. */
+    readonly starts: number
     /** The last recorded step, or null. */
     readonly current_step: string | null
     /** The payload, as the database returns the jsonb value. */
@@ -131,6 +133,7 @@ export class JobClaimService implements JobClaims {
             correlationId: params.correlationId,
             kind: row.kind,
             fencingToken: Number(row.fencing_token),
+            starts: row.starts,
             currentStep: row.current_step,
             payload: row.payload,
         }
@@ -140,6 +143,16 @@ export class JobClaimService implements JobClaims {
     async heldUntil(jobKey: string): Promise<ClaimEnd> {
         const rows = await callDbFunction<HeldRecord>(this.writer(), `${this.location.schema}.job_held_until`, [jobKey])
         return rows[0]?.lease_expires_at ?? null
+    }
+
+    /** Renews the lease of a running job from now; false when a newer worker owns the job or the job is over. */
+    async heartbeat(write: GuardedWrite, leaseMs: number): Promise<boolean> {
+        const rows = await callDbFunction<object>(this.writer(), `${this.location.schema}.job_heartbeat`, [
+            write.jobId,
+            write.expectedFencingToken,
+            new Date(this.clock.now().getTime() + leaseMs),
+        ])
+        return rows.length === 1
     }
 
     /** Records a finished step under the token the caller holds. */

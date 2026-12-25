@@ -13,7 +13,7 @@ import type { JobClaims } from "./jobs.port"
 import { ParkedJobResumerService } from "./parked-job-resumer.service"
 
 const options: JobsOptions = { connection: entityManagerToken("core"), schema: "public", workerId: "w-1", leaseMs: 60000, build: "b-2" }
-const resumed = (jobId: string): ResumedJob => ({ jobId, kind: "mail", deliveryId: `k-${jobId}:r1`, payload: { id: jobId }, correlationId: `resume:${jobId}` })
+const resumed = (jobId: string): ResumedJob => ({ jobId, kind: "mail", deliveryId: `k-${jobId}.r1`, payload: { id: jobId }, correlationId: `resume:${jobId}` })
 
 const build = async () => {
     const claims = mock<JobClaims>()
@@ -49,7 +49,7 @@ describe("ParkedJobResumerService", () => {
 
         await expect(resumer.resume({ sweep: true })).resolves.toBe(2)
 
-        expect(redelivery.redeliver).toHaveBeenCalledWith("mail", "k-j-1:r1", { id: "j-1" }, "resume:j-1")
+        expect(redelivery.redeliver).toHaveBeenCalledWith("mail", "k-j-1.r1", { id: "j-1" }, "resume:j-1")
         expect(logger.info).toHaveBeenCalledWith(JobsLogEvent.Resumed, { count: 2, of: 2 })
     })
 
@@ -62,5 +62,36 @@ describe("ParkedJobResumerService", () => {
         await expect(resumer.resume({ jobId: "j-1" })).resolves.toBe(0)
 
         expect(logger.error).toHaveBeenCalledWith(JobsLogEvent.ResumeFailed, down, { jobId: "j-1" })
+    })
+
+    it("hands back the one job somebody asked for", async () => {
+        const { resumer, claims, redelivery, logger } = await build()
+        claims.resume.mockResolvedValue([resumed("j-1")])
+
+        await resumer.resumeNamed("j-1")
+
+        expect(claims.resume).toHaveBeenCalledWith({ jobId: "j-1" })
+        expect(redelivery.redeliver).toHaveBeenCalledWith("mail", "k-j-1.r1", { id: "j-1" }, "resume:j-1")
+        expect(logger.info).toHaveBeenCalledWith(JobsLogEvent.Resumed, { count: 1, of: 1 })
+    })
+
+    it("throws when the one job somebody asked for cannot be handed back, so the request stays open", async () => {
+        const { resumer, claims, redelivery, logger } = await build()
+        claims.resume.mockResolvedValue([resumed("j-1")])
+        const down = new Error("redis down")
+        redelivery.redeliver.mockRejectedValue(down)
+
+        await expect(resumer.resumeNamed("j-1")).rejects.toBe(down)
+
+        expect(logger.info).not.toHaveBeenCalled()
+    })
+
+    it("does nothing when the job somebody asked for is not parked", async () => {
+        const { resumer, redelivery, logger } = await build()
+
+        await expect(resumer.resumeNamed("j-9")).resolves.toBeUndefined()
+
+        expect(redelivery.redeliver).not.toHaveBeenCalled()
+        expect(logger.info).not.toHaveBeenCalled()
     })
 })

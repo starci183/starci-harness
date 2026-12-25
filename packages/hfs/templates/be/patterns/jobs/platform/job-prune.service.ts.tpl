@@ -36,7 +36,7 @@ export interface JobPruneResult {
 }
 
 @Injectable()
-/** Prunes completed jobs and their sent outbox rows according to `databaseRetention` in bounded batches. */
+/** Prunes completed jobs and their ended outbox rows according to `databaseRetention` in bounded batches. */
 export class JobPruneService {
     constructor(
         @InjectJobsManagers() private readonly managers: ReadonlyArray<EntityManager>,

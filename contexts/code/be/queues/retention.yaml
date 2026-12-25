@@ -7,7 +7,7 @@ rows:
       `doneDays`); after that the policy is what you edit
   - { when: in Redis, then: BullMQ cleans when another job finishes }
   - when: in Postgres
-    then: "`cli queues prune` deletes done rows in bounded batches with their sent outbox rows and settled effects, never work that waits, runs again, is
+    then: "`cli queues prune` deletes done rows in bounded batches with their ended outbox rows and settled effects, never work that waits, runs again, is
       parked or unresolved"
 held: [ "review: `job_prune_by_kind` and its spec" ]
-see: [ code/be/resilience/broker-copy ]
+see: [ code/be/resilience/broker-copy, code/be/queues/job-end ]

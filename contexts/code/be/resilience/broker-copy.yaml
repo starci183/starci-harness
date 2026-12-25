@@ -1,6 +1,6 @@
 ask: How long does BullMQ keep a failed job?
 answer: "The parked row is the durable failure, so the broker's copy is a cache. `removeOnFail` is an object that names `age` or `count` (`{ age:
   <seconds> }`), or `false`; `true` or a bare number deletes the job at once and is refused."
-why: The object keeps Redis bounded under `noeviction`.
+why: The relay asks for a job the broker lost by its open row (`code/be/queues/job-end`), so nothing is lost with the copy. The object keeps Redis bounded under `noeviction`.
 held: [ "flow-failure: R377" ]
-see: [ code/be/queues/retention ]
+see: [ code/be/queues/retention, code/be/queues/job-end ]

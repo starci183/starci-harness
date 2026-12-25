@@ -32,6 +32,7 @@
 - What does BE_JOB_NEXT_DECLARED require? `contexts/hfs/rule/be-data/R403.yaml`
 - What does BE_JOB_PROGRESS_SHAPE require? `contexts/hfs/rule/be-data/R404.yaml`
 - What does BE_CROSS_DATABASE_SQL require? `contexts/hfs/rule/be-data/R460.yaml`
+- What does BE_WORKER_STALL_LIMIT require? `contexts/hfs/rule/be-data/R466.yaml`
 - What does BE_SQL_INTERPOLATED require? `contexts/hfs/rule/be-data/R68.yaml`
 - What does BE_QUERY_UNBOUNDED require? `contexts/hfs/rule/be-data/R69.yaml`
 - What does BE_QUERY_IN_LOOP require? `contexts/hfs/rule/be-data/R77.yaml`

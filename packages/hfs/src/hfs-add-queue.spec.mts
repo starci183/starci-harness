@@ -171,5 +171,14 @@ test('add job installs JobPruneService, scaffolds the worker app and cli queues 
   const hfsAfter = JSON.parse(read(root, 'hfs.json'));
   assert.ok(hfsAfter.sides.be.apps.some((app: { name: string; kind: string }) => app.name === 'worker' && app.kind === 'worker'));
   assert.match(read(root, 'be/src/features/cli/queues/subs/prune.cli.ts'), /@SubCommand\(\{ name: "prune"/);
-  assert.match(read(root, 'be/src/features/cli/queues/queues.cli.ts'), /subCommands: \[PruneCli, ResumeCli\]/);
+  assert.match(read(root, 'be/src/features/cli/queues/queues.cli.ts'), /subCommands: \[PruneCli, ResumeCli, CloseSentCli\]/);
+  // The step after a database restore: the closure service beside the prune, its command, and the SQL that follows a job until it ended.
+  assert.match(read(root, `${jobs}/job-closure.service.ts`), /queue_close_sent/);
+  assert.ok(fs.existsSync(path.join(root, `${jobs}/job-closure.service.spec.ts`)));
+  assert.match(jobsModule, /JobClosureService/);
+  assert.match(read(root, 'be/src/features/cli/queues/subs/close-sent.cli.ts'), /@SubCommand\(\{ name: "close-sent"/);
+  assert.ok(fs.existsSync(path.join(root, 'be/src/features/cli/queues/subs/close-sent.cli.spec.ts')));
+  for (const name of ['queue_follow', 'queue_end', 'queue_close_sent']) {
+    assert.ok(migrations.some((file) => read(root, `db/migrations/core/${file}`).includes(`create function public.${name}(`)), `a migration carries ${name}`);
+  }
 });

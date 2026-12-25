@@ -34,6 +34,12 @@ files:
   - path: src/modules/platform/jobs/job-claim.service.spec.ts
     slot: be.platform.jobs
     template: jobs/platform/job-claim.service.spec.ts.tpl
+  - path: src/modules/platform/jobs/job-closure.service.ts
+    slot: be.platform.jobs
+    template: jobs/platform/job-closure.service.ts.tpl
+  - path: src/modules/platform/jobs/job-closure.service.spec.ts
+    slot: be.platform.jobs
+    template: jobs/platform/job-closure.service.spec.ts.tpl
   - path: src/modules/platform/jobs/job-prune.service.ts
     slot: be.platform.jobs
     template: jobs/platform/job-prune.service.ts.tpl

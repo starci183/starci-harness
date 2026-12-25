@@ -8,13 +8,19 @@ import { QUEUE_OPTIONS, QUEUE_RELAY_MANAGERS, QUEUE_TRANSPORT } from "./queue.de
 import { OutboxLogEvent } from "@modules/platform/outbox"
 import type { QueueOptions } from "./queue.options"
 import { QueueRelayService } from "./queue-relay.service"
+import { QueueWorkerService } from "./queue-worker.service"
+import { QueueLogEvent } from "./queue.log-events"
+import { FOLLOW_AFTER_MS, FOLLOW_EVERY_MS } from "./queue.policy"
 import type { QueueTransport } from "./queue-transport.port"
 
 // The statements callDbFunction of platform/database sends for the relay's functions.
 const SELECT_WAITING_ROWS = 'SELECT * FROM "public"."queue_waiting"($1)'
 const MARK_ROWS_SENT = 'SELECT * FROM "public"."queue_mark_sent"($1, $2)'
+const FOLLOW_ROWS = 'SELECT * FROM "public"."queue_follow"($1, $2, $3)'
+const END_ROW = 'SELECT * FROM "public"."queue_end"($1, $2, $3)'
 
 const AT = "2026-02-03T04:05:06.000Z"
+const OPEN_SINCE = new Date(new Date(AT).getTime() - FOLLOW_AFTER_MS)
 
 const options: QueueOptions = {
     schema: "public",
@@ -34,17 +40,21 @@ const row = (id: string) => ({ id, queue: "mail", payload: { id: `m-${id}` }, co
 const build = async (manager: MockEntityManager) => {
     const transport = mock<QueueTransport>()
     const logger = mock<Logger>()
+    const workers = mock<QueueWorkerService>()
+    workers.keepSchedulers.mockResolvedValue(undefined)
+    const clock = new FakeClock(AT)
     const moduleRef = await Test.createTestingModule({
         providers: [
             QueueRelayService,
             { provide: QUEUE_OPTIONS, useValue: options },
             { provide: QUEUE_RELAY_MANAGERS, useValue: [manager] },
             { provide: QUEUE_TRANSPORT, useValue: transport },
-            { provide: CLOCK, useValue: new FakeClock(AT) },
+            { provide: CLOCK, useValue: clock },
+            { provide: QueueWorkerService, useValue: workers },
             { provide: LOGGER, useValue: logger },
         ],
     }).compile()
-    return { relay: moduleRef.get(QueueRelayService), transport, logger }
+    return { relay: moduleRef.get(QueueRelayService), transport, logger, workers, clock }
 }
 
 describe("QueueRelayService relay", () => {
@@ -54,6 +64,7 @@ describe("QueueRelayService relay", () => {
                 query: [
                     [SELECT_WAITING_ROWS, [row("1"), row("2")]],
                     [MARK_ROWS_SENT, []],
+                    [FOLLOW_ROWS, []],
                 ],
             }),
         )
@@ -89,14 +100,14 @@ describe("QueueRelayService relay", () => {
     })
 
     it("adds nothing and marks nothing when no row waits", async () => {
-        const tx = fakeTransaction(mockEntityManager({ query: [SELECT_WAITING_ROWS, []] }))
+        const tx = fakeTransaction(mockEntityManager({ query: [[SELECT_WAITING_ROWS, []], [FOLLOW_ROWS, []]] }))
         const { relay, transport } = await build(tx.em)
 
         await expect(relay.relay()).resolves.toBe(0)
 
         expect(transport.add).not.toHaveBeenCalled()
         expect(transport.persist).not.toHaveBeenCalled()
-        expect(tx.em.query).toHaveBeenCalledTimes(1)
+        expect(tx.em.query).not.toHaveBeenCalledWith(MARK_ROWS_SENT, expect.anything())
     })
 
     it("leaves the rows unmarked when BullMQ refuses, so the next pass adds them again", async () => {
@@ -112,6 +123,66 @@ describe("QueueRelayService relay", () => {
     })
 })
 
+describe("QueueRelayService the open rows", () => {
+    const open = (id: string, resumeCount = 0) => ({ ...row(id), resumeCount })
+    const following = (rows: ReadonlyArray<object>) =>
+        fakeTransaction(mockEntityManager({ query: [[SELECT_WAITING_ROWS, []], [FOLLOW_ROWS, rows], [END_ROW, []]] }))
+
+    it("hands over again what the broker lost, under the id of its last resume, and waits until it is persisted", async () => {
+        const tx = following([open("1"), open("2", 3)])
+        const { relay, transport, logger } = await build(tx.em)
+        transport.ensure.mockResolvedValueOnce("held").mockResolvedValueOnce("added")
+
+        await expect(relay.relay()).resolves.toBe(2)
+
+        expect(tx.em.query).toHaveBeenCalledWith(FOLLOW_ROWS, [2, new Date(AT), OPEN_SINCE])
+        expect(transport.ensure).toHaveBeenNthCalledWith(1, "mail", "1", { id: "m-1" }, "request-1")
+        expect(transport.ensure).toHaveBeenNthCalledWith(2, "mail", "2.r3", { id: "m-2" }, "request-2")
+        expect(transport.persist).toHaveBeenCalledWith([{ queue: "mail", jobId: "2.r3" }])
+        expect(logger.warn).toHaveBeenCalledWith(QueueLogEvent.HandedAgain, { count: 1 })
+        expect(tx.em.query).not.toHaveBeenCalledWith(END_ROW, expect.anything())
+    })
+
+    it("ends the row of a job the broker has finished and does not hand it over again", async () => {
+        const tx = following([open("1", 2)])
+        const { relay, transport, logger } = await build(tx.em)
+        transport.ensure.mockResolvedValue("finished")
+
+        await relay.relay()
+
+        expect(tx.em.query).toHaveBeenCalledWith(END_ROW, ["1", 2, new Date(AT)])
+        expect(transport.persist).not.toHaveBeenCalled()
+        expect(logger.warn).toHaveBeenCalledWith(QueueLogEvent.EndRecovered, { queue: "mail", jobId: "1" })
+    })
+
+    it("looks again only after its pause, and keeps the schedulers with every look", async () => {
+        const tx = following([open("1")])
+        const { relay, transport, workers, clock } = await build(tx.em)
+        transport.ensure.mockResolvedValue("held")
+        const looks = () => tx.em.query.mock.calls.filter(([statement]) => statement === FOLLOW_ROWS).length
+
+        await relay.relay()
+        await relay.relay()
+        expect(looks()).toBe(1)
+        clock.advance(FOLLOW_EVERY_MS)
+        await relay.relay()
+
+        expect(looks()).toBe(2)
+        expect(workers.keepSchedulers).toHaveBeenCalledTimes(2)
+    })
+
+    it("looks again at once behind a whole batch, for more rows may wait", async () => {
+        const tx = following([open("1"), open("2")])
+        const { relay, transport } = await build(tx.em)
+        transport.ensure.mockResolvedValue("held")
+
+        await relay.relay()
+        await relay.relay()
+
+        expect(tx.em.query.mock.calls.filter(([statement]) => statement === FOLLOW_ROWS)).toHaveLength(2)
+    })
+})
+
 describe("QueueRelayService the loop", () => {
     it("passes again at once after a pass that added rows, pauses on an empty outbox, logs a failed pass and stops on shutdown", async () => {
         const tx = fakeTransaction(
@@ -120,6 +191,7 @@ describe("QueueRelayService the loop", () => {
                     [SELECT_WAITING_ROWS, [row("1")]],
                     [MARK_ROWS_SENT, []],
                     [SELECT_WAITING_ROWS, []],
+                    [FOLLOW_ROWS, []],
                 ],
             }),
         )
