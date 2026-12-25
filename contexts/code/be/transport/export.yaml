@@ -1,10 +1,12 @@
-ask: How are the personal data of a list exported?
+ask: How is a list, or a report of figures, exported?
 answer: "By an operation of its own, never put together in the browser from what a list answered, because each export leaves a trace."
 rows:
+  - { when: "a report of figures that names no person", then: "whoever may see those figures in the app may take them out, by the same check; the trace is owed all the same" }
   - { when: who may, then: "whoever may read that list, by the same check in the domain service (`code/be/api-auth/resource`)" }
   - { when: whether every member may or only some, then: "missing: ask the owner" }
   - { when: which fields, then: "only those the screen shows, masked where it masks them" }
   - { when: how many rows, then: "at most a limit it names, and it says so when there are more (`code/be/persistence/list-bound`)" }
+  - { when: "a cell that begins with `=`, `+`, `-` or `@` and came from a person", then: "a quote before it in a CSV, so that no spreadsheet runs it" }
   - { when: the trace, then: "one audit row for each export: who, with which filter, how many rows; none of the data" }
 why: A file leaves the app and its rights behind, so what went out must be bounded and known.
 held: [ review ]

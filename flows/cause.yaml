@@ -1,6 +1,6 @@
 when: something is wrong in an app or on a server, and nobody knows yet which part it comes from
 guideline:
-  - { know: "what should happen instead: the business rule the person expected", where: every-task, missing: stop }
+  - { know: "what should happen instead: the rule in the concepts of the app (`every-task/base-context`); for a look or a size the truth in `ui/judge`", where: every-task, missing: stop }
   - { know: "where logs, measurements and data of a running app are read, and which of them you may open", where: every-task, missing: stop }
   - { know: "which change landed last, and what its CI said", where: lane/land, missing: leave }
   - { know: "which version runs in an environment, and what its last deploys did", where: release/deploy, missing: leave }
