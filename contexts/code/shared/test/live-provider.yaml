@@ -7,5 +7,5 @@ rows:
   - { when: a run is outside custody, then: "`TEST_WORLD_NOT_DECLARED`" }
 never:
   - "a live spec started with jest or npm itself: an agent runs it only through the harness's run for a live provider, which opens the custody"
-held: ["`cli/src/core/testing/custody.ts`"]
+held: ["`cli/src/command/test/custody.ts`"]
 see: [project/work/missing-research]

@@ -2,4 +2,4 @@ ask: How is a value a server generated for an app sealed without leaving it in t
 answer: >-
   The run-command of `deploy.k3s.commands` encrypts it to the server's own key. The server opens that, and `sops set` writes it into the app's member
   there; only the new ciphertext comes back, and it lands through a lane.
-held: [cli/src/core/vps/seal.ts]
+held: [cli/src/command/vps/seal.ts]

@@ -4,4 +4,4 @@ answer: >-
   Cloudflare Tunnel Edit. It is typed at a masked prompt, verified and sealed into `.config/vps/cloudflare.enc.yaml`.
 never:
   - into secret.env or printed
-held: [cli/src/core/infra/cloudflare.ts]
+held: [cli/src/command/vps/cloudflare.ts]

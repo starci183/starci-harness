@@ -1,4 +1,4 @@
 ask: What stays when a shared service is taken off a server?
 answer: "Its model volume, its network and the secrets of its key, so it serves again as soon as it is brought up. Only its stack goes."
-held: [cli/src/core/infra/services.ts]
+held: [cli/src/shared/infra/services.ts]
 see: [every-task/public-action]

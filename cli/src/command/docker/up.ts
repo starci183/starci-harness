@@ -1,4 +1,4 @@
-import { laneIfAny } from "../../core/lane/holder.js"
+import { laneIfAny } from "../../shared/lane/holder.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { handedOn, outcomeOf } from "../../shared/outcome.js"
 import { dockerUp, dockerPorts } from "./docker.js"

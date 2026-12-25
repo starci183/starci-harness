@@ -6,5 +6,5 @@ rows:
   - { when: "the new number has to be found or weighed first", then: "a lane" }
   - { when: "a line gives the app something it did not do before, as a poll, or a limit where there was none", then: "a lane, since a rule has to be looked up for it" }
   - { when: "the fix needs thought for any other reason", then: "a lane" }
-held: ["the roles owner and coordinator of its verbs, `cli/src/core/hotfix`"]
+held: ["the roles owner and coordinator of its verbs, `cli/src/command/lane/hotfix.ts`"]
 see: [lane/hotfix/limits]

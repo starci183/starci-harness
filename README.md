@@ -32,7 +32,7 @@ Harness state goes to the package's own `.runtime/` unless `STARCI_LOCAL_ROOT` n
 ## Quick start
 
 ```sh
-npx starci-harness doctor                       # host and repository
+npx starci-harness host doctor                  # the tools and services of this machine
 npx starci-harness explain lane                 # lane commands and flags
 ```
 
@@ -64,7 +64,7 @@ An agent starts at [AGENTS.md](AGENTS.md). A task is cut into stages; a stage ha
 ```sh
 cd cli
 npm ci              # installs and builds cli/dist
-node dist/main.js doctor
+node dist/main.js host doctor
 ```
 
 Run the CLI as `node <checkout>/cli/dist/main.js`, or `npm link` inside `cli/` to put `starci` on the PATH. Harness

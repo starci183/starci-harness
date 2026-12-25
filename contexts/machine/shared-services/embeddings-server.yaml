@@ -2,5 +2,5 @@ ask: What runs as the shared embeddings server?
 answer: >-
   ONE per server, CPU only, shared by every opted-in environment: an Ollama model service on the stack's own network, and a Caddy gate. Images,
   CPU and memory limits, rollout and volume are in `infra/vps/services/embeddings/components.yaml`.
-held: ['cli/src/core/infra/services.ts']
+held: ['cli/src/shared/infra/services.ts']
 paths: ['infra/vps/services/embeddings/**']

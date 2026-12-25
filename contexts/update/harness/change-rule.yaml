@@ -18,7 +18,7 @@ never:
   - the name or the business of one app in a rule, an example or a fixture (`update/rule/app-business`)
 held:
   - "ANATOMY_CODE_TWO_RULES, ANATOMY_RULE_NO_DOC, ANATOMY_CATALOG_DRIFT: a code two rules claim, a rule without a page, a catalog that differs from the one hfs ships"
-  - "cli/src/core/check/loosening.ts: an exception"
+  - "cli/src/command/check/loosening.ts: an exception"
   - the check's own spec
   - review
 see: [update/grammar/change-rule, grammar/rule/change/rule.choose.home]

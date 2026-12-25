@@ -6,4 +6,4 @@ rows:
   - { when: "`unsupported`", then: "no placement for this kind of machine" }
   - { when: "`unbuilt`", then: "a host-compose service whose definition is not built" }
   - { when: "`missing`", then: "it does not run" }
-held: [cli/src/core/infra]
+held: [cli/src/shared/infra]

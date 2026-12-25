@@ -1,9 +1,9 @@
 import { basename } from "node:path"
-import { installWorktree, devSyncCheckoutOf } from "../../core/landing/lane-install.js"
-import type { InstallSource } from "../../core/landing/lane-install.js"
-import { lanesRoot } from "../../core/resources/lanes.js"
-import { landIntoForRepo } from "../../core/services/machines.js"
-import { assertNotRemoving } from "../../core/worktree/remove-lock.js"
+import { installWorktree, devSyncCheckoutOf } from "../../shared/lane/lane-install.js"
+import type { InstallSource } from "../../shared/lane/lane-install.js"
+import { lanesRoot } from "../../shared/config/lanes.js"
+import { landIntoForRepo } from "../../shared/config/machines.js"
+import { assertNotRemoving } from "../../shared/worktree/remove-lock.js"
 import { EXIT_TIMEOUT } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { TIMED_OUT } from "../../shared/heavy/index.js"
@@ -63,7 +63,7 @@ export const cleanInstall = async (given: { readonly root: string; readonly lane
     })
 }
 
-/** `starci npm ci`: the clean install of the lockfile, from the shared install cache when it holds one (core/landing/lane-install.ts). */
+/** `starci npm ci`: the clean install of the lockfile, from the shared install cache when it holds one (shared/lane/lane-install.ts). */
 export const npmCiVerb = defineVerb({
     path: ["npm", "ci"],
     summary: "install the lockfile's packages from scratch: from this host's shared install cache when it holds that lockfile, else npm ci; the old node_modules comes back when it fails; a second install of the same folder waits for the first",

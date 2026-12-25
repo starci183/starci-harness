@@ -2,4 +2,4 @@ ask: What can one app's bot see?
 answer: >-
   Its own services and a summary of the machine: every app query carries a matcher on the app's stacks. Its silences match its own stacks only; a
   host alert reaches every app, so no app's bot silences it. It reads Prometheus, Loki, Alertmanager and the Docker API through the socket proxy.
-held: ['cli/src/core/infra/monitor-bot']
+held: ['cli/src/shared/monitor-bot']

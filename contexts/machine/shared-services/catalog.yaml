@@ -1,7 +1,7 @@
 ask: What declares a shared service?
 answer: >-
-  `infra/vps/services/<name>/components.yaml` (schema `starci/vps-service`, read by `cli/src/core/infra/services.ts`): the stack and the network
+  `infra/vps/services/<name>/components.yaml` (schema `starci/vps-service`, read by `cli/src/shared/infra/services.ts`): the stack and the network
   apps join, what an opted-in app gets, the key, the model variants, and each component with its default, needs, pinned image, limits, rollout,
   retention and volumes.
-held: ['cli/src/core/infra/services.ts']
+held: ['cli/src/shared/infra/services.ts']
 paths: ['infra/vps/services/**']

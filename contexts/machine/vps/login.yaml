@@ -3,4 +3,4 @@ rows:
   - { when: "its inventory files are in `.config/vps/servers/`", then: "the login sealed there (`VPS_USER`, `privateKey`, `knownHosts`)" }
   - { when: "another settings.yaml machine", then: "its `user` with the key file `sshKey` names (the path kept, never the key), the host key pinned in `~/.ssh/known_hosts`; generated stack secrets are sealed in `.config/vps/servers/<name>.enc.yaml`" }
   - { when: neither, then: "refused `VPS_LOGIN_MISSING`, naming what is absent" }
-held: [cli/src/core/infra/fleet.ts]
+held: [cli/src/shared/infra/fleet.ts]

@@ -2,4 +2,4 @@ ask: How do the monitoring services name each other?
 answer: >-
   By the full swarm name (`<stack>_<component>`, `tasks.<stack>_<component>`), every service setting `dns_search: ["."]`: a short name the embedded
   DNS does not answer is completed by the host's search domain, whose provider wildcard answers with the server's public IP.
-held: ['cli/src/core/infra/monitor.ts']
+held: ['cli/src/shared/infra/monitor.ts']

@@ -3,4 +3,4 @@ answer: "Through `editSettings`: it sets the one key it owns inside the document
 never:
   - "write the file again from a parsed object"
   - "the folder of a published CLI as the place of settings"
-held: ["`editSettings` in cli/src/core/services/machines.ts"]
+held: ["`editSettings` in cli/src/shared/config/machines.ts"]

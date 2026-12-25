@@ -1,10 +1,12 @@
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, posix } from "node:path"
 import type { Rule } from "eslint"
+import type { Program, Symbol as TypeSymbol, Type } from "typescript"
 
 /**
  * The lint rules of the CLI's structure (contexts/harness/cli/): `structure/imports` holds contexts/harness/cli/imports.yaml, who may name whose files, and
- * `structure/orchestrator` contexts/harness/cli/tool-or-orchestrator.yaml, a command that names steps and does none itself. cli/eslint.config.ts runs them.
+ * `structure/orchestrator` contexts/harness/cli/tool-or-orchestrator.yaml, a command that names steps and does none itself. `structure/array-callback` holds
+ * contexts/harness/cli/array-callback.yaml, a function an array method hands more than it means to take. cli/eslint.config.ts runs them.
  */
 
 /** Any node of the syntax tree, read by its keys: the rules look at TypeScript nodes the ESTree types do not know. */
@@ -51,10 +53,10 @@ const groupOf = (path: string): string | undefined => {
     return name === "" ? undefined : name
 }
 
-/** Why `from` may not name `to`, or undefined when it may. core/ is the old place: closed to new files, and no import in or into it is judged until it is empty. */
+/** Why `from` may not name `to`, or undefined when it may. */
 const importProblem = (from: string, to: string): string | undefined => {
     if (from.startsWith("shared/")) {
-        const other = /^(command|core)\//.exec(to)?.[1] ?? /^(main|registry)\.[a-z]+$/.exec(to)?.[1]
+        const other = /^(command)\//.exec(to)?.[1] ?? /^(main|registry)\.[a-z]+$/.exec(to)?.[1]
         return other === undefined ? undefined : `contexts/harness/cli/imports.yaml: shared/ never imports ${other} (${to}). Take what you need as an argument the caller hands in, or move the shared part into shared/`
     }
     const group = groupOf(from)
@@ -227,5 +229,66 @@ const orchestrator: Rule.RuleModule = {
     },
 }
 
+/** The array methods that hand their callback the index and the array after the value (a reducer gets its total before them). */
+const CALLBACK_METHODS = new Set(["every", "filter", "find", "findIndex", "findLast", "findLastIndex", "flatMap", "forEach", "map", "reduce", "reduceRight", "some"])
+
+/** The functions an argument names: a name or a member, in each branch of a condition. A function written in place or made by a call names its own parameters. */
+const namedFunctions = (argument: unknown): SyntaxNode[] => {
+    if (!isNode(argument)) return []
+    if (argument.type === "ConditionalExpression") return [argument.consequent, argument.alternate].flatMap((branch) => namedFunctions(branch))
+    return argument.type === "Identifier" || argument.type === "MemberExpression" ? [argument] : []
+}
+
+const isRest = (parameter: TypeSymbol | undefined): boolean => {
+    const declared = parameter?.valueDeclaration
+    return declared !== undefined && "dotDotDotToken" in declared && declared.dotDotDotToken !== undefined
+}
+
+/** Whether a function takes more than one value in one of its forms; one whose parameters nobody can tell does as well. */
+const takesMore = (type: Type): boolean => {
+    const forms = (type.isUnion() ? type.types : [type]).map((part) => part.getCallSignatures())
+    return forms.some((signatures) => signatures.length === 0 || signatures.some(({ parameters }) => parameters.length > 1 || isRest(parameters.at(-1))))
+}
+
+/** What the TypeScript parser hands a rule when it lints with types. */
+interface TypedServices {
+    readonly program: Program
+    readonly getTypeAtLocation: (node: SyntaxNode) => Type
+}
+
+const isTyped = (services: object): services is TypedServices => "program" in services && services.program !== null && "getTypeAtLocation" in services
+
+/**
+ * contexts/harness/cli/array-callback.yaml. It judges as Sonar's S7727 does: the receiver is an array and the function passed by its name has a second parameter. A rest parameter,
+ * which takes the index just as well, Sonar lets pass and this rule does not.
+ */
+const arrayCallback: Rule.RuleModule = {
+    meta: { type: "problem", docs: { description: "a function passed by name to an array method takes the value alone" }, schema: [] },
+    create: (context) => {
+        const services = context.sourceCode.parserServices as object
+        if (!isTyped(services)) throw new Error("structure/array-callback needs the types: lint with the projectService of cli/eslint.config.ts")
+        const checker = services.program.getTypeChecker()
+        const typeOf = (node: SyntaxNode): Type => services.getTypeAtLocation(node)
+        const isArray = (node: SyntaxNode): boolean => {
+            const type = checker.getNonNullableType(typeOf(node))
+            const known = checker.getBaseConstraintOfType(type) ?? type
+            return (known.isUnion() ? known.types : [known]).every((part) => checker.isArrayType(part) || checker.isTupleType(part))
+        }
+        return {
+            CallExpression: (call): void => {
+                const { callee } = call as unknown as SyntaxNode
+                if (!isNode(callee) || callee.type !== "MemberExpression" || callee.computed === true || !isNode(callee.object)) return
+                const method = nameOf(callee.property) ?? ""
+                const functions = CALLBACK_METHODS.has(method) ? namedFunctions(call.arguments[0]).filter((node) => takesMore(typeOf(node))) : []
+                if (functions.length === 0 || !isArray(callee.object)) return
+                for (const node of functions) {
+                    const name = context.sourceCode.getText(node as unknown as Rule.Node)
+                    context.report({ node: node as unknown as Rule.Node, message: `contexts/harness/cli/array-callback.yaml: ${method} hands ${name} the index and the array as well, and it has a parameter for them. Name in the call what it is to get, as in .${method}((one) => ${name}(one))` })
+                }
+            },
+        }
+    },
+}
+
 /** The plugin cli/eslint.config.ts loads as `structure`. */
-export const structureLint = { rules: { imports, orchestrator } }
+export const structureLint = { rules: { imports, orchestrator, "array-callback": arrayCallback } }

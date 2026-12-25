@@ -1,4 +1,4 @@
-# The managed-VPS policy, read by cli/src/core/infra/policy.ts (`starci vps add|up|doctor|bootstrap|grant|revoke|domain|cloudflare`).
+# The managed-VPS policy, read by cli/src/shared/infra/policy.ts (`starci vps add|up|doctor|bootstrap|grant|revoke|domain|cloudflare`).
 # The owner's fleet of servers is managed centrally from the harness host; a project's own deploy access to one of them stays
 # in that project (contexts/project/secrets/deploy-transport.yaml `vps` member), handed out by `starci vps grant` (contexts/machine/server.yaml).
 #

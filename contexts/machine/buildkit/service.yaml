@@ -3,4 +3,4 @@ answer: >-
   The folder `infra/vps/services/buildkit/` (`service.yaml`, `compose.yaml`, `buildkitd.toml`), role `starci`, kind `host-compose`, image pinned in
   `contexts/package/stack/pins.yaml` `images.buildkit`, limits under the box's app reserve (`services.capacity`); rollback `docker compose -p buildkit down`,
   cache volume kept.
-held: [cli/src/core/infra/buildkit.ts]
+held: [cli/src/shared/infra/buildkit.ts]

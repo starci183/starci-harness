@@ -7,5 +7,5 @@ rows:
   - { when: "a server's address, and its sealed login", then: "`.config/vps/servers/<id>.yaml` and `<id>.enc.yaml`" }
   - { when: the token of Cloudflare, then: "`.config/vps/cloudflare.enc.yaml`, sealed" }
   - { when: a secret of this computer, then: "`.config/secret.env`; you never open it" }
-held: ["`checkPrivate` in cli/src/core/services/machines.ts refuses to write a setting git would take"]
+held: ["`checkPrivate` in cli/src/shared/config/machines.ts refuses to write a setting git would take"]
 see: [harness/state/settings-merge, every-task/secret]

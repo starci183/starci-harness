@@ -49,10 +49,10 @@ export function closure(start: string, appRoot: string, tracked: ReadonlySet<str
   return [...seen];
 }
 
-/** True when the sources draw an `EmptyNotice` of page scope that carries an illustration. */
+/** An `EmptyNotice` element, closed by itself or with children. */
+const EMPTY_NOTICE = /<(?:[A-Za-z_$][\w$]*\.)?EmptyNotice\b[^]*?(?:\/>|<\/(?:[A-Za-z_$][\w$]*\.)?EmptyNotice>)/gu;
+
+/** True when the sources draw an `EmptyNotice` of page scope. Whether it has a picture says nothing: the notice of a failure draws none. */
 export function drawsPageEmptyState(sources: readonly string[]): boolean {
-  return sources.some((text) => {
-    const element = /<(?:[A-Za-z_$][\w$]*\.)?EmptyNotice\b[^]*?\/>|<(?:[A-Za-z_$][\w$]*\.)?EmptyNotice\b[^]*?<\/(?:[A-Za-z_$][\w$]*\.)?EmptyNotice>/u.exec(text)?.[0];
-    return element !== undefined && /\bscope\s*=\s*["'{]+\s*page\b/u.test(element) && /\billustration\b/u.test(element);
-  });
+  return sources.some((text) => [...text.matchAll(EMPTY_NOTICE)].some(([element]) => /\bscope\s*=\s*["'{]+\s*page\b/u.test(element)));
 }

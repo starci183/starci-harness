@@ -115,7 +115,7 @@ const answeredTwice = (truths: readonly Truth[]): TruthFinding[] => {
 }
 
 const DOMAIN_NAMES = DOMAINS.join("|")
-/** Not the folder contexts/ of the CLI's own code, `core/contexts/` or a relative `./contexts/`. */
+/** Not the folder contexts/ of the CLI's own code, `shared/contexts/` or a relative `./contexts/`. */
 const OWN = "(?<![\\w-]|[^.]/|(?<!\\.)\\./)"
 /** A path that names a truth, a folder of truths, a flow or another file of contexts/, in backticks or with `contexts/` before it. A whole name of it may be left to the task, `<family>`; `release/candidate-<version>` is a branch, and a hook is named with its `.yaml`, since `hooks/` is a folder of a front end too. */
 const NAMED = new RegExp(`\`((?:${DOMAIN_NAMES}|flows)(?:/(?:<[\\w-]+>|[\\w.-]+))+(?::[\\w-]+)?|hooks/[\\w-]+\\.yaml)\`|${OWN}contexts/([\\w./-]*[\\w-])`, "g")

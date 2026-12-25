@@ -6,9 +6,9 @@ import { coordinate } from "./shared/heavy/index.js"
 import { syncBudgets } from "./shared/heavy/figure.js"
 import { connectHeavy, heavyRules } from "./shared/heavy/host.js"
 import type { Kind } from "./shared/heavy/types.js"
-import { readHeavyRules } from "./core/config/runtime-config.js"
-import { assertNotRemoving } from "./core/worktree/remove-lock.js"
-import { prepareAppCheck } from "./core/app/hfs.js"
+import { readHeavyRules } from "./shared/config/runtime-config.js"
+import { assertNotRemoving } from "./shared/worktree/remove-lock.js"
+import { prepareAppCheck } from "./shared/hfs/hfs.js"
 import { resolve } from "node:path"
 import { CommanderError } from "commander"
 import type { Command } from "commander"
@@ -18,7 +18,7 @@ import { printRefusal, printResult } from "./shared/output.js"
 import type { OutputMode } from "./shared/output.js"
 import { assertRole } from "./shared/role.js"
 import { locateTree } from "./shared/tree.js"
-import { hooksReminder } from "./core/worktree/worktree.js"
+import { hooksReminder } from "./shared/worktree/worktree.js"
 import type { AnyVerb, VerbContext } from "./shared/verb.js"
 
 /** The commands a lane's work starts with: each says in one line when the commits of its checkout are not judged. */
@@ -38,7 +38,7 @@ const modeOf = (options: CommandLine["options"]): OutputMode => (options.json ==
 /** The kinds that write node_modules, its links or a build into the worktree they run in. */
 const WRITES: ReadonlySet<Kind> = new Set<Kind>(["install", "build", "appBuild"])
 
-/** Hands the one door for heavy work what shared/ may not import: this host's rules, and the guard of a worktree `lane remove` is unlinking (core/worktree/remove-lock.ts). */
+/** Hands the one door for heavy work what shared/ may not import: this host's rules, and the guard of a worktree `lane remove` is unlinking (shared/worktree/remove-lock.ts). */
 const connectHeavyWork = (silent: boolean): void => {
     connectHeavy({
         rules: () => readHeavyRules(),

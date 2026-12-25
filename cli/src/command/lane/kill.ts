@@ -3,7 +3,7 @@ import { killHeavySlot } from "../../shared/heavy/pool.js"
 import type { HeavyKill } from "../../shared/heavy/pool.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
-import { killLock, tableProbe } from "../../core/resources/locks.js"
+import { killLock, tableProbe } from "../../shared/state/locks.js"
 
 const messageOf = (done: HeavyKill): string => {
     const child = done.childPid === null ? "" : ` child ${String(done.childPid)}`

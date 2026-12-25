@@ -1,5 +1,5 @@
 # The shared embeddings server of a managed VPS: ONE per server, CPU only, shared by every app environment that opts in.
-# Read by cli/src/core/infra/services.ts (`starci vps up|down|doctor|grant <id> --service embeddings`); contexts/machine/shared-services/embeddings-server.yaml.
+# Read by cli/src/shared/infra/services.ts (`starci vps up|down|doctor|grant <id> --service embeddings`); contexts/machine/shared-services/embeddings-server.yaml.
 # It is the on.remote placement of `starci.embed` in infra/roles.yaml: `starci vps up <name> --execute` deploys it on a machine whose
 # roles turn starci.embed on, through `vps up`.
 #
