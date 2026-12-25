@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, readFileSync, readlinkSync, realpathSync, renameSync } from "node:fs"
 import { dirname, isAbsolute, join, relative } from "node:path"
-import { ASIDE_PREFIX, installInputs, packageLinks, removeModules } from "../../shared/packages/install-cache.js"
+import { ASIDE_PREFIX, installHomes, installInputs, packageLinks, removeModules } from "../../shared/packages/install-cache.js"
 import { Refusal } from "../../shared/errors.js"
 
 /**
@@ -27,13 +27,6 @@ export const installRoot = (dir: string): string => {
         if (dirname(at) === at) throw new Refusal("NPM_NO_LOCKFILE", `no package-lock.json in ${dir} or above it: run it in the folder of the package, or name it with --cwd`)
     }
 }
-
-/** The folders the lockfile of `root` installs into: the root and each workspace member, relative to it. */
-const homesOf = (root: string): string[] => [".", ...installInputs(root).filter((path) => path.endsWith("/package.json")).map((path) => dirname(path))]
-
-/** The node_modules folders the lockfile of `root` owns, relative to it, a linked one included: never those of a package with a lockfile of its own. */
-export const ownModules = (root: string): string[] =>
-    homesOf(root).map((home) => (home === "." ? "node_modules" : `${home}/node_modules`)).filter((folder) => lstatSync(join(root, folder), { throwIfNoEntry: false }) !== undefined)
 
 const isLink = (path: string): boolean => lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink() === true
 
@@ -79,7 +72,7 @@ const discardAt = (aside: string): void => {
 /** Finishes what a killed install left in `root`: an old install that never got replaced is put back, one that was replaced is deleted. */
 export const recoverAside = (root: string): boolean => {
     let restored = false
-    for (const home of homesOf(root)) {
+    for (const home of installHomes(root)) {
         const at = join(root, home)
         removeModules(join(at, TRASH))
         if (lstatSync(join(at, ASIDE), { throwIfNoEntry: false }) === undefined) continue

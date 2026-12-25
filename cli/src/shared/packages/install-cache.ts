@@ -39,6 +39,8 @@ export const INSTALL_INPUTS: readonly string[] = ["package-lock.json", "npm-shri
 
 interface Locked {
     readonly version?: unknown
+    readonly resolved?: unknown
+    readonly integrity?: unknown
     readonly link?: unknown
     readonly optional?: unknown
 }
@@ -66,6 +68,26 @@ export const installInputs = (dir: string): string[] => {
         .flatMap((member) => INSTALL_INPUTS.map((name) => (member === "" ? name : `${member}/${name}`)))
         .filter((path) => existsSync(join(dir, path)))
         .sort((left, right) => left.localeCompare(right))
+}
+
+/** The folders the lockfile of `root` installs into: the root and each workspace member, relative to it. */
+export const installHomes = (root: string): string[] => [".", ...installInputs(root).filter((path) => path.endsWith("/package.json")).map((path) => dirname(path))]
+
+/**
+ * The node_modules folders the lockfile of `root` owns, relative to it, a linked one included: the root's and each workspace member's. Any other one (a package's with a lockfile
+ * of its own, a tracked fixture's) is not npm's to write here, so no install shares, fills or deletes it.
+ */
+export const ownModules = (root: string): string[] =>
+    installHomes(root).map((home) => (home === "." ? "node_modules" : `${home}/node_modules`)).filter((folder) => lstatSync(join(root, folder), { throwIfNoEntry: false }) !== undefined)
+
+/**
+ * Why the install of `dir` is this checkout's alone, or undefined when its key names all it holds. A package copied from a folder (`file:../seed` under `install-links=true`)
+ * is what that folder held at that moment, built or not, and the lockfile records its path and version only, with no integrity: another checkout given that install would
+ * run a sibling it never built.
+ */
+export const unshareable = (dir: string): string | undefined => {
+    const copied = Object.values(lockedPackages(lockfileOf(dir))).find((locked) => typeof locked?.resolved === "string" && locked.resolved.startsWith("file:") && locked.link !== true && locked.integrity === undefined)
+    return copied === undefined ? undefined : `its lockfile copies the folder ${String(copied.resolved).slice("file:".length)}, whose content it does not record`
 }
 
 /**
@@ -167,8 +189,8 @@ export const cachedInstall = async (dir: string, options: RunOptions): Promise<C
     assertNotRemoving(dir)
     const key = installKey(dir)
     const entry = installCachePath(key)
-    // A checkout that already holds a node_modules (a tracked one) can take nothing from the cache: npm ci runs over it.
-    if (existsSync(join(dir, "node_modules"))) return freshInstall(dir, entry, key, options)
+    // A checkout that already holds a node_modules (a tracked one) can take nothing from the cache: npm ci runs over it. So does an install the key does not describe.
+    if (existsSync(join(dir, "node_modules")) || unshareable(dir) !== undefined) return freshInstall(dir, entry, key, options)
     return singleFill(dir, entry, key, options, Date.now() + FILL_WAIT_MS, false)
 }
 
@@ -254,6 +276,8 @@ const fromEntry = async (dir: string, entry: string, key: string, options: RunOp
 
 const freshInstall = async (dir: string, entry: string, key: string, options: RunOptions): Promise<CachedInstall> => {
     const run = asToolRun(await runHeavy({ ...options, kind: "install", label: "npm ci", cwd: dir, argv: ["npm", "ci", "--no-audit", "--no-fund"] }))
+    const alone = unshareable(dir)
+    if (alone !== undefined) return { run, key, reused: false, note: `npm ci ran, not cached: ${alone}` }
     if (run.exitCode !== 0 || existsSync(entry)) return { run, key, reused: false, note: `npm ci ran (install cache ${key})` }
     try {
         populate(dir, entry)
@@ -297,7 +321,7 @@ export const ASIDE_PREFIX = "node_modules.starci-"
 const unwalked = (name: string): boolean => name === ".git" || name.startsWith(ASIDE_PREFIX)
 
 /** The node_modules folders of a checkout, relative to it, down to a few levels (a linked one included), never inside one another or inside .git. */
-export const modulesFolders = (root: string, at = root, depth = MODULES_DEPTH): string[] => {
+const modulesFolders = (root: string, at = root, depth = MODULES_DEPTH): string[] => {
     if (depth < 0 || !existsSync(at)) return []
     const found: string[] = []
     for (const entry of readdirSync(at, { withFileTypes: true })) {
@@ -339,7 +363,12 @@ const unlinkFolder = (path: string): void => {
  * checkout afterwards therefore cannot reach the cache, a target's install or any folder a link names.
  */
 export const unlinkInstallLinks = (checkout: string, links: readonly string[] = []): void => {
-    for (const folder of new Set([...links, ...modulesFolders(checkout)])) {
+    unlinkModules(checkout, [...links, ...modulesFolders(checkout)])
+}
+
+/** The same for the named node_modules folders of a checkout alone (relative to it). */
+export const unlinkModules = (checkout: string, folders: readonly string[]): void => {
+    for (const folder of new Set(folders)) {
         const modules = join(checkout, folder)
         const stat = lstatSync(modules, { throwIfNoEntry: false })
         if (stat === undefined) continue

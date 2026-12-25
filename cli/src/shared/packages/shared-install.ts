@@ -3,7 +3,7 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSy
 import { basename, dirname, join, relative, resolve, sep } from "node:path"
 import { Worker } from "node:worker_threads"
 import { captureGitSync } from "../git.js"
-import { INSTALL_INPUTS, installInputs, installKey, installSatisfies, modulesFolders, unlinkInstallLinks } from "./install-cache.js"
+import { INSTALL_INPUTS, installInputs, installKey, installSatisfies, ownModules, unlinkModules, unshareable } from "./install-cache.js"
 import { installHazard } from "./install-guard.js"
 import { placeChunk } from "./place-chunk.js"
 import type { PlacedFile } from "./place-chunk.js"
@@ -24,7 +24,7 @@ import { assertNotRemoving, removeLockOf } from "../worktree/remove-lock.js"
  * - The links npm makes to the checkout's own workspace folders are junctions (symlinks off Windows) re-made to the lane's own folders, never copied from the cache; a
  *   lane removed afterwards loses them through `unlinkInstallLinks` first, as every worktree does (contexts/lane/worktree/remove.yaml).
  *
- * Anything else sends the lane to `npm ci` as before: lockfile or manifest differing, a node_modules already there, a link or a removal lock on the worktree, a member that
+ * Anything else sends the lane to `npm ci` as before: lockfile or manifest differing, a package copied from a sibling folder (unshareable in install-cache.ts), a node_modules already there, a link or a removal lock on the worktree, a member that
  * declares an install script, a hard link that fails (a file is copied instead; a missing source or a failed verification discards the partial result).
  */
 
@@ -193,11 +193,11 @@ const discard = (root: string, folders: readonly string[], links: readonly Recor
             try {
                 unlinkSync(path)
             } catch {
-                // a junction that refuses a file unlink goes with its folder below, after unlinkInstallLinks
+                // a junction that refuses a file unlink goes with its folder below, after unlinkModules
             }
         }
     }
-    unlinkInstallLinks(root, folders)
+    unlinkModules(root, folders)
     for (const folder of folders) rmSync(join(root, folder), { recursive: true, force: true })
 }
 
@@ -223,6 +223,8 @@ const usableSource = (dir: string, key: string): string | undefined => {
     if (isLink(join(dir, "node_modules"))) return "its node_modules is a link"
     if (removeLockOf(dir) !== undefined) return "it is being removed"
     if (installKey(dir) !== key) return "its lockfile or manifests differ"
+    const alone = unshareable(dir)
+    if (alone !== undefined) return alone
     if (installSatisfies(dir) !== true) return "its install does not satisfy its lockfile"
     return undefined
 }
@@ -236,7 +238,7 @@ export const fillEntry = async (cache: string, key: string, source: string): Pro
     if (existsSync(join(entry, ENTRY_FILE))) return undefined
     const reason = usableSource(source, key)
     if (reason !== undefined) throw new Unshareable(reason)
-    const folders = modulesFolders(source)
+    const folders = ownModules(source)
     const staging = `${entry}.tmp-${String(process.pid)}-${randomBytes(4).toString("hex")}`
     const before = readFileSync(join(source, "node_modules", ".package-lock.json"), "utf8")
     try {
@@ -300,6 +302,8 @@ export const sharedInstall = async (root: string, ports: SharedInstallPorts): Pr
     if (hazard !== undefined) return { status: "miss", reason: hazard.message }
     const lifecycle = lifecycleOf(root)
     if (lifecycle.member !== undefined) return { status: "miss", reason: `the workspace member ${lifecycle.member} declares an install script` }
+    const alone = unshareable(root)
+    if (alone !== undefined) return { status: "miss", reason: alone }
     const key = installKey(root)
     const cache = repoCacheDir(ports.lanes, root)
     const entry = entryDir(cache, key)
