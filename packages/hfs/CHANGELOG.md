@@ -2,6 +2,24 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.88 - 2026-12-25
+
+- Changed: the front-end template takes the toast of the Grammar, where it took HeroUI's against `contexts/code/fe/form/toast.yaml`. HeroUI's toast covered the bottom bar of a phone, was out of reach behind an open dialog and had a look of its own. `modules/toast/api.ts` writes to `toastQueue`, and `AppProviders` mounts the one `Toaster`, so every page has it, a sign-in or a public page too. The slot `fe.modules.toast` holds `index.ts`, `api.ts` and `hooks.ts`; `toast.tsx` is refused.
+- Pins Grammar 0.64.130, gallery 0.1.76 and eslint-grammar 0.64.20.
+  App follow-up: miamia `fe/apps/web`, nivoos `fe/apps/admin` and `fe/apps/launch`, starci-next `fe/apps/app`:
+  1. delete `modules/toast/toast.tsx`; in `modules/toast/api.ts` replace `toast.success(title, { description })` by `toastQueue.add({ title, description, tone: "affirmative" })` and `toast.danger(...)` by the same with `tone: "negative"`, with `toastQueue` from `@starci/grammar/common`. `useGraphQLWithToast` and the runners keep their signatures.
+  2. in `components/providers/AppProviders` replace `<ToastProvider />` by the template's `<AppToaster />`, beside the SWR scope and inside the Grammar root, and remove any other `Toaster` of the app, as the one in `features/layouts/AppLayout` of starci-next.
+  3. add `region`, `dismiss` and `more` to `app.toast` in every language, as the template has them.
+## 6.18.87 - 2026-12-25
+
+- Removed: the reading of a `shape.yaml` of `schema: 1`. A record of any other number than 2 is told that it needs `schema: 2`. App follow-up: none, every record on the apps' dev is schema 2.
+- Changed: `HFS_APP_GALLERY_SHAPE_INVALID` requires of every record `purpose`, and of every part drawn there `component` (one name) and `pick` (a choice and its row, a list of them, or `none` with a `why`), in every environment.
+  App follow-up: write them before raising the pin. Read on their dev: nivoos 665 of 665 records (3999 parts), starci-next-app 132 of 132 (921 parts), miamia 25 of 40 (1 without purpose, 11 parts without `component`, 12 with a list in it, 51 without `pick`).
+- Changed: `HFS_APP_GALLERY_SHAPE_MISSING` asks for a record of every page, layout and overlay that draws something, as of every block, in every environment and in an app with no `gallery/shapes` yet. A new app starts with the records of its own units, and no `screen.yaml`.
+  App follow-up: record them or name them under `with`. Read on their dev: nivoos 3 (ConsoleLayout, PublicLayout, ThreadListHostOverlay), starci-next-app none, miamia 8 pages. A unit that `add page`, `add layout` or `add overlay` writes is red until its record is written.
+- Removed: the reading of a `screen.yaml` of `schema: 1`, and the code `UI_PLACE_MISSING` that listed such a file. A file of any other number than 2 is `HFS_APP_GALLERY_SCREEN_INVALID` and is told it needs `schema: 2`, with the place of each region.
+  App follow-up: miamia rewrites its 20 files of `schema: 1` before raising the pin; nivoos and starci-next-app keep no `screen.yaml`.
+
 ## 6.18.86 - 2026-12-25
 
 - Changed: the front-end stack that `FE_STACK_FORBIDDEN`, `FE_STACK_UNLISTED`, `FE_STACK_CORE_MISSING`, the scaffold and the lint read is built from `contexts/package/stack/fe.yaml`; `runtime/knowledge/hfs/fe-stack.yaml` was a second list kept by hand, and differed in six concerns. The file keeps its name in the package. Each message names the truth that teaches the library, where it named a rule that is gone.

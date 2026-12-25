@@ -1,0 +1,17 @@
+ask: What of a front end has to stand in a shape record?
+answer: >-
+  Every block, and each page, layout and overlay that draws something of its own, in every environment, whether the app keeps `gallery/shapes/` yet or not. A record names it in `source`, or under
+  `with` of the thing it is a part of. A thing is a folder of `components/blocks`, `features/pages`, `features/layouts` or `features/overlays` of a front-end app, or a route `page.tsx` or
+  `layout.tsx` that draws. What a file draws is read from its code.
+rows:
+  - { when: "a folder of `components/blocks`", then: "always recorded" }
+  - { when: "it renders nothing: a redirect, `notFound()`, a factory that mounts a layout; or a layout or route file that only passes its content on, through elements of the document
+      (`html`, `head`, `body`, `script`) and elements that are no Grammar component and stand round that content", then: not asked for }
+  - { when: "it has no element of its own and renders one other thing: a route file that draws a page component, a layout owner that draws one block", then: "one thing with it: not asked for itself, and a
+      record that names either records both" }
+  - { when: "it has an element of its own, or renders two things", then: "recorded; in a layout and a route file a Grammar component is always an element of its own" }
+  - { when: "only `error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx` or a route that only calls `notFound()` draws it", then: "not asked for: a failure and a wait are no shape
+      (`media/shape/no-loading-shape`)" }
+  - { when: "a component of a package under `fe/packages`", then: "not asked for by its folder; the block, page or overlay that draws it is" }
+held: [HFS_APP_GALLERY_SHAPE_MISSING]
+see: [media/shape/record, media/shape/shelves, code/fe/folder/tier-folders]

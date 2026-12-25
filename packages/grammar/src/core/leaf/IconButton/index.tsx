@@ -119,6 +119,7 @@ const IconButtonFace = ({
     const standingAttrs = {
         ...(isOnFill === true && isFillRefused !== true ? { "data-grammar-on-fill": "true" } : {}),
         ...(hostGround?.kind === "alert" ? { "data-grammar-in-alert": "true" } : {}),
+        ...(hostGround?.kind === "toast" ? { "data-grammar-in-toast": "true" } : {}),
     }
     const variant = BUTTON_VENDOR_VARIANT[look]
     const source = givenSource ?? (givenGlyph === undefined ? HeroXMark : glyphSource(givenGlyph))

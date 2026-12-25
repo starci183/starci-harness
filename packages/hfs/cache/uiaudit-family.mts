@@ -5,8 +5,7 @@
 //   - a file its route's page reaches through imports changed (a shared composite, a hook, a module, a workspace package, an imported catalog: screen-reach.mts, the
 //     app's own TypeScript resolving under the front-end app's tsconfig, bounded and memoised), or
 //   - its screen.yaml changed and already holds an audit (the audit is being edited, so it is judged).
-// The codes (tracker codes of the catalog: info and report-only in `--env local`, never judged in `--env prod`, check-env.mts trackedForEnv): UI_AUDIT_MISSING, _STALE, _SELF_REVIEW, _ROUNDS_FEW, _OPEN, _NEEDS_OWNER, _CONSIDERED_EMPTY, and UI_PLACE_MISSING:
-// a touched screen whose screen.yaml is still schema 1, with no place for its regions (contexts/ui/structure/fold/part-place.yaml), whatever its audit says.
+// The codes (tracker codes of the catalog: info and report-only in `--env local`, never judged in `--env prod`, check-env.mts trackedForEnv): UI_AUDIT_MISSING, _STALE, _SELF_REVIEW, _ROUNDS_FEW, _OPEN, _NEEDS_OWNER, _CONSIDERED_EMPTY.
 // The audit codes judge a screen only until its audit first passes (contexts/media/screen-record/todo-list.yaml): the pass is its baseline, and after it drift and later cycles are evidence, never a finding
 // (screen-yaml.mts judgeAudit). A malformed audit block is HFS_APP_GALLERY_SCREEN_INVALID, judged for every screen by rules/gallery.mts.
 import fs from 'node:fs';
@@ -20,7 +19,7 @@ import { reviewState, SHAPE_SCHEMA, shotsOf } from '../runtime/scripts/hfs/shape
 import { pendingScreens } from '../runtime/scripts/hfs/rules/gallery-design.mjs';
 import { found, readText } from '../runtime/scripts/hfs/rules/read.mjs';
 import { createSlotResolver, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { judgeAudit, judgePlaces, SCREEN_FILE, screenSource, shotsOnDisk } from '../runtime/scripts/hfs/screen-yaml.mjs';
+import { judgeAudit, SCREEN_FILE, screenSource, shotsOnDisk } from '../runtime/scripts/hfs/screen-yaml.mjs';
 import { makeReport } from './report.mjs';
 import { screenReacher, typescriptOf } from './screen-reach.mjs';
 import { changedSymbols, type SymbolDiff } from './symbol-diff.mjs';
@@ -134,8 +133,7 @@ export function uiAuditFindings({ repoRoot, changed, base }: { repoRoot: string;
     touched.push(id);
     const textChanged = [...changedSet].some((file) => file.startsWith(`${folder}/`) && file !== yamlFile);
     const facts = { id, value: source?.kind === 'yaml' ? source.value : null, disk: shotsOnDisk(repoRoot, folder), unrecorded: (sourceChanged || textChanged) && !yamlChanged, changed: causes };
-    const places = judgePlaces(id, facts.value);
-    for (const finding of [...judgeAudit(facts), ...(places === null ? [] : [places])]) findings.push(found(finding.code, yamlFile, finding.message, { local: true }) as CheckFinding);
+    for (const finding of judgeAudit(facts)) findings.push(found(finding.code, yamlFile, finding.message, { local: true }) as CheckFinding);
   }
   for (const { id, file, doc } of shapeRecords(repoRoot, params)) {
     if (doc?.['schema'] !== SHAPE_SCHEMA) continue;

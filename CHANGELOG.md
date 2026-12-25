@@ -8,6 +8,19 @@ Earlier history is in git.
 - Changed: six rows say more plainly what they hold (`entry`, `system-page`, `not-mine`, `page`, `card`, `short`). No row changed its name or its meaning.
   App follow-up: none.
 
+## 1.0.40 - 2026-12-25
+
+- Added: `contexts/grammar/rule/icon/icon.size.yaml` says the size of a status mark, 24 at its native stroke, and `DNA-CORE-STATUS-MARK` and `DNA-OFFSET-POP-STATUS-RING` measure it as it is drawn, so no family can shrink it again.
+- Added: `contexts/grammar/rule/scan/list.mark.yaml` says where the leading mark and the number of a row stand: on the line of the title at every width.
+- Changed: `contexts/grammar/rule/frame/docs-frame.tracks.yaml` says how the list and the outline of a documentation page stand on a phone, and `DNA-COMMON-TOC-COLLAPSED-BAR` that the folded outline says its title.
+- Fixed: `contexts/ui/use/pane-grid/docs-frame.yaml` said that the outline is not drawn on a narrow page; it is.
+- Changed: an app has one toast, the Grammar's. `contexts/code/fe/form/toast.yaml` said so while `code/fe/imports/vendor-owner` and the slot `fe.modules.toast` sent the app to HeroUI's; the three say the same now, and that the one `Toaster` stands in the client providers.
+- Changed: `DNA-COMMON-TOAST-TYPE` is `DNA-CORE-TOAST-TYPE`: Offset Pop sets the title of a toast heavy, so the medium weight was never true of it.
+- Added: `contexts/grammar/rule/state/toast.keyboard.yaml` says how the keyboard reaches a toast, over an open dialog too.
+- Changed: `contexts/grammar/rule/root/root.toaster.yaml` says where a toast stands: over a phone's bottom bar, at the top while an open overlay has a footer, beside a side drawer from 1024 wide. What a toast and an alert look like in both families is rewritten to the look of `@starci/grammar` 0.64.130, and `DNA-COMMON-ONE-ACCENT-FILL` leaves the action of a toast out of the accent budget of a view: it lies over the view and goes. The pins follow: gallery 0.1.76, `@starci/eslint-grammar` 0.64.20, `@starci/hfs` 6.18.88. App follow-up: in the entries of `@starci/grammar` and `@starci/hfs`.
+## 1.0.39 - 2026-12-25
+
+- Changed: the truths of the screen record and of the shape record say what `@starci/hfs` 6.18.87 judges: one form of each file (`schema: 2`), `purpose`, `component` and `pick` required, and a record for every page, layout and overlay that draws (`contexts/media/shape`), with its pin. App follow-up: in the changelog of that package.
 ## 1.0.38 - 2026-12-25
 
 - Changed: the harness governs coding work only. `AGENTS.md` asks first whether a task changes the code, data, server or design of an app or a package, or this harness; other work needs no index, plan or flow. Secrets and public actions are held in both cases.
@@ -25,6 +38,8 @@ Earlier history is in git.
 - Changed: the pages of the index lie in `contexts/index/domains/`, before in `contexts/index/part/`. `contexts anatomy --execute` deletes a folder of the index it leaves empty, too; the empty folder let a path that names it pass for one that is there. App follow-up: none, an app enters at `contexts/index/main.md`.
 - Changed: a rule that somebody read and took for something else is mended where it was misread, that sentence alone (`contexts/update/harness/mend-miss.yaml`), and the report names a rule that is easily misread (`contexts/every-task/report.yaml`). App follow-up: none.
 ## 1.0.36 - 2026-12-25
+
+- Changed: the CLI requires @starci/hfs@6.18.85, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
 
 - Changed: the truths of the Grammar say that a control is 40 tall on a desk and 44 on a phone (`contexts/grammar/token/size`), with the pins of the packages that draw and check it: `@starci/grammar` 0.64.128, `@starci/eslint-grammar` 0.64.19, `@starci/eslint-canon-fe` 9.22.29, `@starci/gallery` 0.1.74, `@starci/hfs` 6.18.85. App follow-up: none here; the entry of `@starci/grammar` names the edits.
 - Fixed: `contexts/grammar/token/control-height` named three tokens that no sheet sets; it names the two that hold the height. `token/spacing` named three more, the item of a menu was said to be 36 at every width and a row of a `ListBox` as tall as one (`vendor/dropdown`, `vendor/list-box`), and `ui/judge/accessibility/targets` says now what a day of an open month is on a phone 320 wide.

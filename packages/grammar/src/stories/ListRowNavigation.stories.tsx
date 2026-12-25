@@ -72,7 +72,7 @@ const PHONE390 = {
   globals: { viewport: { value: 'phone390', isRotated: false } },
 } as const;
 
-/** A mark beside a title and its description is centred on those words, with or without facts under them. */
+/** A mark beside a title and its description stands on the title's line, with or without facts under them, so the marks of one list keep one place. */
 const MarkedRows = () => (
   <G.SurfaceCard>
     <G.Section
@@ -87,6 +87,23 @@ const MarkedRows = () => (
     />
   </G.SurfaceCard>
 );
+/** Numbered parts: each number stands on its title's line at every width, however many lines the row has; a row with a title alone keeps it in the middle. */
+export const NumberOnTitle: Story = {
+  parameters: { ...PHONE390.parameters },
+  globals: { ...PHONE390.globals },
+  render: () => (
+    <G.Section
+      kind="list"
+      title="Ba bước giao cá"
+      items={[
+        { id: 'a', title: 'Chốt đơn', description: 'Anh Bảy đọc lại đơn DH0123 cho trại Tấn Dũng, rồi chốt số ký và giờ giao trong ngày.', leading: { position: 1 }, meta: { text: 'Đơn DH0123 · 40 kg' }, href: '#a' },
+        { id: 'b', title: 'Bắt cá', description: 'Từ 5 giờ sáng.', leading: { position: 2 }, href: '#b' },
+        { id: 'c', title: 'Giao cá', leading: { position: 3 }, href: '#c' },
+      ]}
+      empty={<G.EmptyNotice message="Chưa có bước nào" />}
+    />
+  ),
+};
 export const MarkOnWordsLight: Story = {
   parameters: { ...PHONE390.parameters },
   globals: { ...PHONE390.globals, grammarTheme: 'light' },

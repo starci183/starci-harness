@@ -1,5 +1,5 @@
+import { toastQueue } from "@starci/grammar/common"
 import type { GraphQLResponse } from "@/modules/api"
-import { toast } from "./toast"
 
 /** The localized labels of the toasts; the use*WithToast hooks resolve them from the catalog. */
 export interface ToastMessages {
@@ -30,14 +30,26 @@ export const showGraphQLToast = <T>(
 ): void => {
     if (response.success) {
         if (options.showSuccessToast !== false)
-            toast.success(messages.successTitle, { description: options.successMessage ?? messages.defaultSuccess })
+            toastQueue.add({
+                title: messages.successTitle,
+                description: options.successMessage ?? messages.defaultSuccess,
+                tone: "affirmative",
+            })
         return
     }
     if (isRefusal(response.kind)) {
-        toast.danger(messages.unauthorizedTitle, { description: messages.unauthorizedDescription })
+        toastQueue.add({
+            title: messages.unauthorizedTitle,
+            description: messages.unauthorizedDescription,
+            tone: "negative",
+        })
         return
     }
-    toast.danger(messages.errorTitle, { description: response.message || messages.defaultError })
+    toastQueue.add({
+        title: messages.errorTitle,
+        description: response.message || messages.defaultError,
+        tone: "negative",
+    })
 }
 
 /** Runs one GraphQL operation and toasts its outcome; answers the response so the caller can branch on it. */

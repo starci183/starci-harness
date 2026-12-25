@@ -8,7 +8,9 @@ import type { Explain, Region } from "./explain.ts"
 export const LENSES = ["order", "layout", "actionable", "live", "words", "states", "truth"] as const
 export type Lens = (typeof LENSES)[number]
 export type Verdict = "pass" | "fixed" | "open"
-/** Where a region of the page stands (schema 2, contexts/media/screen-record/places.yaml). */
+/** The one schema of screen.yaml that is read. */
+export const SCREEN_SCHEMA = 2
+/** Where a region of the page stands (contexts/media/screen-record/places.yaml). */
 export const PLACES = ["frame", "open", "setting", "accordion", "dialog", "drawer", "page", "omitted"] as const
 export type Place = (typeof PLACES)[number]
 export const MIN_ROUNDS = 2
@@ -25,7 +27,7 @@ export interface ScreenSection {
     readonly needsApi: readonly string[]
     readonly law: string
     readonly grammar: string
-    /** null: a schema 1 file, or a place that is none of PLACES. */
+    /** null: a place that is none of PLACES. */
     readonly place: Place | null
     /** What the closed row shows (setting, accordion). */
     readonly answer: string
@@ -88,9 +90,9 @@ function readAudit(value: unknown): ScreenAudit | null {
     return { builder: agent(value.builder), auditor: agent(value.auditor), rounds, escalate: str(value.escalate) === "" ? null : str(value.escalate) }
 }
 
-/** The document of a parsed screen.yaml value; null when it is not a mapping. */
+/** The document of a parsed screen.yaml value; null when it is not a mapping of `schema: 2`. */
 export function readScreen(value: unknown): ScreenDoc | null {
-    if (!plain(value)) return null
+    if (!plain(value) || value.schema !== SCREEN_SCHEMA) return null
     const sections: ScreenSection[] = (Array.isArray(value.sections) ? value.sections : []).filter(plain).map((section) => ({
         id: str(section.id),
         title: str(section.title) || str(section.id),

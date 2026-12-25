@@ -1,10 +1,10 @@
 ask: "What counts toward the accent buttons a view may show?"
-answer: "A view keeps the budget of accent buttons. The page behind an open modal and a story marked as a catalog do not count."
+answer: "A view keeps the budget of accent buttons. The page behind an open modal, the action of a toast, which lies over the view and goes, and a story marked as a catalog do not count."
 data:
   role: button
   measure:
     kind: count
-    select: 'document [data-component="Button"]:not([inert] *, [data-story-state] *, [data-story-catalog] *)'
+    select: 'document [data-component="Button"]:not([data-grammar-host-ground="toast"], [inert] *, [data-story-state] *, [data-story-catalog] *)'
     where: { metric: background-color, op: "=", value: { token: --accent } }
     op: "<="
     value: { threshold: budgets.commitPerView.max }

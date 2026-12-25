@@ -1,6 +1,6 @@
 // shape-cli.mts - `starci test ui-review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`
 // (contexts/media/shape/review-commands.yaml). The harness never calls a model: `review` records the pictures, prepares the next round in shape.yaml and prints the brief
-// a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. A record in an older schema is written again by hand (contexts/media/shape/from-screens.yaml).
+// a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. A record that is not schema 2 gets no round.
 // Exit 0 done, 1 a record could not be prepared, 2 bad usage.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,7 +58,7 @@ function besideOf(cwd: string, records: readonly ShapeRecord[], { id, doc }: Sha
 function prepare(cwd: string, records: readonly ShapeRecord[], record: ShapeRecord, flags: ReadonlyMap<string, string>): { brief: string; note: string } | { error: string } {
   const { id, kind, file, doc } = record;
   if (doc === null) return { error: `${file} is not YAML` };
-  if (doc['schema'] !== SHAPE_SCHEMA) return { error: `${file} is schema ${String(doc['schema'])}: write it again in schema 2 by hand (contexts/media/shape/from-screens.yaml)` };
+  if (doc['schema'] !== SHAPE_SCHEMA) return { error: `${file} needs schema: ${String(SHAPE_SCHEMA)} (contexts/media/shape/record.yaml)` };
   const dir = path.join(cwd, ...path.posix.dirname(file).split('/'));
   const problems = recordProblems(doc, kind, shapeWorld(cwd, galleryParams()), isPictured(dir));
   if (problems.length > 0) return { error: `${file} ${problems.slice(0, 6).join('; ')}` };

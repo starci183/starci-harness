@@ -34,7 +34,7 @@ export {
 } from "./viewport.ts"
 export { MAX_LOOSE_FIELDS, MAX_OPEN_REGIONS, MAX_PRIMARIES, collectFirstView, judgeChips, judgeFirstView } from "./first-view.ts"
 export type { FirstViewExemptions, FirstViewFacts } from "./first-view.ts"
-export { blockBox, discoverShapes, overlayState, shapeJobs, withMargin } from "./shapes.ts"
+export { blockBox, discoverShapes, shapeJobs, withMargin } from "./shapes.ts"
 export type { Box, Cut, ShapeJob } from "./shapes.ts"
 export { applyJsonPatch, arrangeContext, resolveMockDirective } from "./arrange.ts"
 export type { ArrangeOptions } from "./arrange.ts"

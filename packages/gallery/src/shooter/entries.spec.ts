@@ -142,13 +142,13 @@ describe("screen discovery, pathOf, and stateOf", () => {
     test("discovers screens from screen.yaml and explain.md with route and app", () => {
         const root = makeTempRepo()
         try {
-            writeText(root, "gallery/pages/agents/list/screen.yaml", 'title: Agents\nroute: "/workspaces/[workspaceId]/agents"\napp: web\n')
+            writeText(root, "gallery/pages/agents/list/screen.yaml", 'schema: 2\ntitle: Agents\nroute: "/workspaces/[workspaceId]/agents"\napp: web\n')
             writeText(
                 root,
                 "gallery/pages/agents/detail-error/explain.md",
                 "---\ntitle: Detail Error\nroute: /workspaces/:workspaceId/agents/:agentKey\napp: web\n---\nBody\n",
             )
-            writeText(root, "gallery/pages/site/landing-loading/screen.yaml", "title: Landing\nroute: /\napp: landing\n")
+            writeText(root, "gallery/pages/site/landing-loading/screen.yaml", "schema: 2\ntitle: Landing\nroute: /\napp: landing\n")
 
             const screens = discoverScreens(root)
             assert.deepEqual(
@@ -313,7 +313,7 @@ describe("arrange helpers, session guest mode, and CLI arg parsing", () => {
 })
 
 describe("the places of a screen (contexts/media/screen-record/places.yaml)", () => {
-    test("a schema 2 screen is placed and carries its exemptions; a schema 1 screen is not", () => {
+    test("a schema 2 screen is placed and carries its exemptions; a screen.yaml of another number is outdated and nothing else of it is read", () => {
         const root = makeTempRepo()
         try {
             writeText(root, "gallery/pages/a/new/screen.yaml", 'schema: 2\nscreen: a/new\nroute: /new\nform: "Tạo mới là điền"\n')
@@ -321,7 +321,9 @@ describe("the places of a screen (contexts/media/screen-record/places.yaml)", ()
             const [made, old] = discoverScreens(root)
             assert.equal(made?.placed, true)
             assert.equal(made.form, "Tạo mới là điền")
-            assert.equal(old?.placed, undefined)
+            assert.equal(old?.outdated, true)
+            assert.equal(old.route, undefined)
+            assert.equal(old.placed, undefined)
         } finally {
             rmSync(root, { recursive: true, force: true })
         }

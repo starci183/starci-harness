@@ -1,0 +1,11 @@
+ask: "How large is the status mark of an Alert or a toast in Offset Pop?"
+answer: "In Offset Pop the status mark of an Alert or a toast stands in a ring of 32."
+data:
+  role: alert
+  measure:
+    kind: style
+    select: ':is([data-component="Alert"]:not([data-grammar-tone="cautionary"], [data-grammar-tone="negative"]) .starci-core-alert-indicator, [data-component="Toast"] .starci-core-toast-indicator)'
+    checks:
+      - { metric: width, op: "=", value: 32 }
+      - { metric: height, op: "=", value: 32 }
+  owner: grammar/offset-pop/look/notice.toast

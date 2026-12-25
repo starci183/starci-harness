@@ -13,6 +13,7 @@ import {
     HeroMinus,
     HeroPlus,
 } from "../../../leaf/Icon/heroicons.js"
+import { lengthPx } from "../../../lengthPx.js"
 import { useGraphScheme } from "../shared/scheme.js"
 import { PHONE_CONTROLS_ROOM } from "../shared/canvas.js"
 import { isPhoneScreen } from "../shared/phone.js"
@@ -301,11 +302,8 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
         let live = true
         const read = (): void => {
             if (!live || anchor.current === null) return
-            const style = getComputedStyle(anchor.current)
-            const size = style.getPropertyValue("--grammar-text-sm").trim()
-            // A rem size is turned into the canvas's pixels by the root's.
-            const pixels = size.endsWith("rem") ? Number.parseFloat(size) * Number.parseFloat(getComputedStyle(document.documentElement).fontSize) : Number.parseFloat(size)
-            if (pixels > 0) setFont([String(pixels), "px ", style.fontFamily].join(""))
+            const pixels = lengthPx(anchor.current, "--grammar-text-sm")
+            if (pixels > 0) setFont([String(pixels), "px ", getComputedStyle(anchor.current).fontFamily].join(""))
         }
         const fonts = (document as Partial<Pick<Document, "fonts">>).fonts
         if (fonts === undefined) read()

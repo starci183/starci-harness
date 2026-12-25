@@ -1,0 +1,11 @@
+ask: "How large is the status mark of an Alert or a toast in Core?"
+answer: "The status mark of an Alert or a toast is drawn at 24, its own size, in Core."
+data:
+  role: alert
+  measure:
+    kind: style
+    select: ':is([data-component="Alert"] .starci-core-alert-indicator > svg.starci-core-alert-glyph, [data-component="Toast"] .starci-core-toast-indicator > svg.starci-core-toast-glyph)'
+    checks:
+      - { metric: width, op: "=", value: 24 }
+      - { metric: height, op: "=", value: 24 }
+  owner: grammar/rule/icon/icon.size

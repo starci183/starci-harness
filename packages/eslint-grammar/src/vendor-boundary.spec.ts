@@ -10,6 +10,24 @@ test("vendor boundary publishes only ordinary ownership rules", () => {
   assert.deepEqual(Object.keys(recommended).sort(), Object.keys(rules).map((name) => `starci-grammar/${name}`).sort())
 })
 
+test("no file of an app takes a toast of HeroUI", () => {
+  slotTester().run("vendor-primitive-has-named-owner", vendorPrimitiveHasNamedOwner, {
+    valid: [
+      { filename: at("apps/web/src/modules/toast/api.ts"), code: "import { toastQueue } from '@starci/grammar/common'" },
+      { filename: at("apps/web/src/components/providers/AppProviders/index.tsx"), code: "import { Toaster } from '@starci/grammar/common'" },
+      { filename: at("apps/web/src/app/[locale]/providers.tsx"), code: "import { I18nProvider } from '@heroui/react'" },
+    ],
+    invalid: [
+      { filename: at("apps/web/src/modules/toast/toast.ts"), code: "import { toast as heroToast } from '@heroui/react'", errors: [{ messageId: "toast" }] },
+      { filename: at("apps/web/src/components/providers/AppProviders/index.tsx"), code: "import { ToastProvider } from '@heroui/react'", errors: [{ messageId: "toast" }] },
+      { filename: at("apps/web/src/components/leaves/Notice/index.tsx"), code: "import { Toast } from '@heroui/react'", errors: [{ messageId: "toast" }] },
+      { filename: at("apps/web/src/modules/toast/index.ts"), code: "export { toast } from '@heroui/react'", errors: [{ messageId: "toast" }] },
+      // one import, one finding: the toast names the Grammar's part, which is what to do about it
+      { filename: at("apps/web/src/components/blocks/ProjectCard/index.tsx"), code: "import { Card, toast } from '@heroui/react'", errors: [{ messageId: "toast" }] },
+    ],
+  })
+})
+
 test("leaves, branches and colocated classNames modules own the HeroUI primitives", () => {
   const tester = slotTester()
   const HEROUI = "import { Card } from '@heroui/react'"

@@ -51,9 +51,9 @@ const sha = (bytes: string): string => crypto.createHash('sha256').update(bytes)
 const lenses = (verdicts: Partial<Record<(typeof LENSES)[number], string>> = {}): Record<string, unknown> => Object.fromEntries(LENSES.map((lens) => [lens, { verdict: verdicts[lens] ?? 'pass', notes: verdicts[lens] === undefined || verdicts[lens] === 'pass' ? '' : 'noted' }]));
 const round = (n: number, verdicts: Partial<Record<(typeof LENSES)[number], string>> = {}) => ({ n, at: '2026-11-19T12:00:00Z', lenses: lenses(verdicts) });
 const screen = (over: Record<string, unknown> = {}): string => stringifyYaml({
-  schema: 1, screen: 'customers/list', title: 'Khách hàng', route: '/customers', area: 'customers', summary: 'Danh sách khách hàng', code: ['features/pages/CustomersPage'],
+  schema: 2, screen: 'customers/list', title: 'Khách hàng', route: '/customers', area: 'customers', summary: 'Danh sách khách hàng', code: ['features/pages/CustomersPage'],
   shots: { 1440: { file: '1440.png', sha256: sha('a') }, 390: { file: '390.png', sha256: sha('b') } },
-  sections: [{ id: 'header', title: 'Dải đầu', shows: 'Tên', why: 'Cần biết ngay', actions: ['Thêm'], states: { loading: 'Skeleton', empty: null }, needsApi: [] }],
+  sections: [{ id: 'header', place: 'frame', title: 'Dải đầu', shows: 'Tên', why: 'Cần biết ngay', actions: ['Thêm'], states: { loading: 'Skeleton', empty: null }, needsApi: [] }],
   considered: [{ option: 'Bảng', chosen: true, why: 'Quét nhanh' }],
   audit: { builder: { agent: 'lane-a' }, auditor: { agent: 'lane-b' }, rounds: [round(1, { order: 'fixed' }), round(2)], escalate: null }, ...over,
 });
@@ -77,8 +77,8 @@ function app(t: TestContext, yaml: string | null): { root: string; base: string 
 /** An audit whose first cycle has not passed (round 2 still has a lens open): the gate still judges its shots and code. */
 const unpassed = { builder: { agent: 'lane-a' }, auditor: { agent: 'lane-b' }, rounds: [round(1, { order: 'open' }), round(2, { states: 'open' })], escalate: null };
 const touchSource = (root: string): void => write(root, FEATURE, 'export const CustomersPage = () => 1\n');
-/** The audit codes; these fixtures are schema 1, so each touched one is UI_PLACE_MISSING too (screen-places.spec.mts). */
-const codes = (root: string, base: string): string[] => uiAuditFindings({ repoRoot: root, changed: changedSince(root, base), base }).findings.map((finding) => String(finding.code)).filter((code) => code !== 'UI_PLACE_MISSING');
+/** The audit codes. */
+const codes = (root: string, base: string): string[] => uiAuditFindings({ repoRoot: root, changed: changedSince(root, base), base }).findings.map((finding) => String(finding.code));
 const io = (cwd: string) => { const out: string[] = []; const err: string[] = []; return { out, err, io: { cwd, stdout: (text: string) => out.push(text), stderr: (text: string) => err.push(text) } }; };
 
 test(`an unchanged screen is grandfathered, even with no audit`, (t) => {

@@ -18,7 +18,7 @@ import type { FunctionNode, Node, ReaderContext, SourceView } from "./lib/types.
 import { attribute, staticText, tagName } from "./shared/ast.ts"
 import { canonicalPackages } from "./shared/fe-stack.ts"
 import { hfsOf } from "./shared/hfs.ts"
-import { fileOf, inSlot, isComponentFile, isProductSource, kindOfFile, roleOfFile } from "./shared/scope.ts"
+import { fileOf, isComponentFile, isProductSource, kindOfFile, roleOfFile } from "./shared/scope.ts"
 import { why } from "./lib/why.ts"
 
 /** The one module allowed to name a glyph from a library: the entry of the leaf owner named `Icon`. */
@@ -66,11 +66,8 @@ const isEntryOf = (context: ReaderContext, { kind, owner }: { readonly kind: str
   isComponentFile(context) && kindOfFile(context) === kind && roleOfFile(context) === "entry" &&
   hfsOf(context).relative(fileOf(context)).split("/").slice(-2)[0] === owner
 
-/**
- * True when this file owns glyphs: the icon leaf, which owns the meaning-to-glyph map, or the toast module (`fe.modules.toast`),
- * whose region draws the status glyph of each toast and sits in the modules tier, below every component it could ask.
- */
-const isIconLeafFile = (context: ReaderContext): boolean => isEntryOf(context, ICON_LEAF) || inSlot(context, "fe.modules.toast")
+/** True when this file owns glyphs: the icon leaf, which owns the meaning-to-glyph map. */
+const isIconLeafFile = (context: ReaderContext): boolean => isEntryOf(context, ICON_LEAF)
 
 /** True when an import source resolves into a glyph library, subpaths included. */
 const isGlyphImport = (source: unknown): boolean => {
