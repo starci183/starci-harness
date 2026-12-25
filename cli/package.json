@@ -1,6 +1,6 @@
 {
   "name": "starci-harness",
-  "version": "1.0.45",
+  "version": "1.0.46-dev.1",
   "description": "StarCi CLI for project checks, resource-aware builds, worktree management and releases.",
   "keywords": [
     "starci",
