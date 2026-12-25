@@ -25,7 +25,7 @@ pins:
   '@starci/next-i18n': {version: 0.1.4, group: starci, side: fe, install: registry, why: "the next-intl stack of a front end: defineI18n, the locale proxy, the navigation, the request config and the locale read of the [locale] layout; the app keeps its catalogs"}
   '@starci/eslint-canon-be': {version: 3.28.22, range: '~3.28.22', group: starci, side: be, install: registry, why: "the back-end ESLint canon"}
   '@starci/eslint-canon-fe': {version: 9.22.29, range: '~9.22.29', group: starci, side: fe, install: registry, why: "the universal front-end ESLint canon"}
-  '@starci/eslint-grammar': {version: 0.64.19, range: '~0.64.19', group: starci, side: fe, install: registry, why: "the Grammar component API lint, one package for every family: every Grammar API check and the Fragment law, versioned with @starci/grammar"}
+  '@starci/eslint-grammar': {version: 0.64.20, range: '~0.64.20', group: starci, side: fe, install: registry, why: "the Grammar component API lint, one package for every family: every Grammar API check and the Fragment law, versioned with @starci/grammar"}
   '@starci/stylelint-canon': {version: 2.10.4, group: starci, side: fe, install: registry, why: "the front-end stylelint canon"}
   '@starci/tsconfig': {version: 2.1.4, group: starci, side: both, install: registry}
   '@starci/prettier-config': {version: 1.1.2, group: starci, side: both, install: registry}
