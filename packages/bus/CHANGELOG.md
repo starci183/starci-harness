@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 - 2026-12-26
+
+- Require `@starci/nest-kit@0.2.9`. 0.2.0 was never published to npm: take 0.2.1, with everything under 0.2.0. App follow-up: the one of 0.2.0.
+
 ## 0.2.0 - 2026-12-25
 
 - Fixed: an event that NATS had taken and lost again, or that was sent while nothing was subscribed yet, never reached its consumer, and nobody was told. The relay now follows each event until every consumer its contract names has said that it handled it, and sends it again to the one that has not.
@@ -25,7 +29,7 @@
 
 ## 0.1.5 - 2026-12-24
 
-- Require `@starci/nest-kit@0.2.9`.
+- Require `@starci/nest-kit@0.2.8`.
 - New: an outage is visible. `BusModule` logs the loss of the NATS connection, its return, and a relay that starts to fail or works again, once each; before, relay errors went nowhere. An adapter built by hand takes `onConnection`, a relay `onFailing` and `onRecovered`.
 - New: `OutboxRelayService.probe()` for the readiness of a process that relays or consumes: it rejects with `BUS_TRANSPORT_NOT_CONNECTED` during an outage and with `BUS_TRANSPORT_CLOSED` once the transport is lost for good. A custom transport may implement `probe()`.
 - Changed: reconnect attempts back off from 0.5 to 15 seconds instead of one every 2 seconds, and a server that vanished without closing the connection is noticed within a minute instead of several.
