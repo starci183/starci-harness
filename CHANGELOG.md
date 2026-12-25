@@ -6,7 +6,7 @@ Earlier history is in git.
 
 - Added: `@starci/monitor` 0.1.0, one package for what an app measures, its errors and its traces, with `@starci/hfs` 6.18.94 and `@starci/eslint-canon-be` 3.28.30. App follow-up: in the changelogs of those packages.
 - Breaking: an event on the bus is followed until every consumer its contract names has handled it, and a failed one comes back after a growing pause and is set aside with one alert after its fifth try, with `@starci/bus` 0.2.0 (`contexts/code/be/event-bus/publish.yaml`, `contexts/code/be/event-bus/failure.yaml`). Publishing changes no app: an app takes it in a lane of its own, after its consumers were read for events that arrive late. App follow-up: in the changelog of that package.
-- Fixed: a press on a chat's send leaves the reader in the field, with `@starci/grammar` 0.64.134. App follow-up: none.
+- Fixed: a press on a chat's send leaves the reader in the field, and on a narrow window a toast leaves the control it answers, the field in focus and a field's error uncovered, with `@starci/grammar` 0.64.135 and its pin. App follow-up: none.
 - Fixed: the shared Jenkins starts again; its crumb issuer takes no setting (`contexts/machine/ci/configuration.yaml`). App follow-up: none; the controller takes it at its next apply.
 
 ## 1.0.45 - 2026-12-25
@@ -15,6 +15,8 @@ Earlier history is in git.
 - Fixed: `classifyFailure` calls a database that is away transient in every form, with `@starci/nest-kit` 0.2.9; the Redis of the test world keeps the append-only file, with `@starci/test-world` 2.2.9. App follow-up: in the changelogs of those packages.
 
 ## 1.0.44 - 2026-12-25
+
+- Changed: the CLI requires @starci/hfs@6.18.92, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
 
 - Changed: an act that was refused leaves the question, the edit or the name field open (`contexts/grammar/rule/act/act.outcome.yaml`), and the app keeps a chat's draft (`contexts/code/fe/data/state-owner.yaml`). With `@starci/grammar` 0.64.133. App follow-up: in the changelog of that package.
 - Changed: `contexts/ui/use/text-field/composer.yaml` leaves the part a chat's composer is made of to the app's grammar where that has one of its own; it named a `Textarea` for every chat, against `speech.choose.tray`. App follow-up: none.
