@@ -1,4 +1,6 @@
 node_modules/
+# An install that was set aside while npm ran, or is on its way out: the next `starci npm ci` finishes it.
+node_modules.starci-*/
 dist/
 *.tsbuildinfo
 .runtime/

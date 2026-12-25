@@ -6,6 +6,7 @@ Earlier history is in git.
 
 - Changed: the commit hook of an app ends at the first batch of files that is red or refused, with `@starci/hfs` 6.18.89 and its pin; App follow-up: in the changelog of that package.
 - Removed: `HOST_HELD` from the codes of a step without a verdict (`contexts/lane/app-check/incomplete.yaml`): no command waits against a clock any more, so nothing gives it. App follow-up: none.
+- Fixed: git ignores `node_modules.starci-aside/` and `node_modules.starci-trash/`, which a stopped `starci npm ci` leaves until the next one; `git add` took thousands of files in. App follow-up: in the changelog of `@starci/hfs` 6.18.89.
 
 ## 1.0.39 - 2026-12-25
 

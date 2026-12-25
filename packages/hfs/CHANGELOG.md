@@ -6,6 +6,8 @@ Versioned history starts at beta; earlier history is in git.
 
 - Changed: the managed `.husky/pre-commit` ends at the first batch of 50 files that is red, or whose build or tool was refused. It ran every other batch first and failed only then: a commit of nivoos lost an hour to one refused batch of nine.
   App follow-up: write the new template into `.husky/pre-commit` with the raise of the pin; until then `HFS_MANAGED_FILE_DRIFT` is red.
+- Fixed: the managed `.gitignore` names `node_modules.starci-*/`, the old install that a stopped `starci npm ci` leaves until the next one.
+  App follow-up: write the line into `.gitignore` with the raise of the pin; until then `HFS_MANAGED_FILE_DRIFT` is red.
 - Removed: the handling of `HOST_HELD` and its exit 75. The queue of the host has no limit to the wait, so nothing gives that code; `HEAVY_DEFERRED` is the one refusal of the queue, and it ends a check before any other failure. App follow-up: none.
 
 ## 6.18.87 - 2026-12-25
