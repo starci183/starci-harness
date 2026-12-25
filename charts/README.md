@@ -16,6 +16,7 @@ product), which depend on these by OCI ([contexts/release/image/upstream-or-own.
 | `keycloak` | Keycloak on an external PostgreSQL | `quay.io/keycloak/keycloak` as is |
 | `oauth2-proxy` | OAuth2 Proxy, cookie sessions | `quay.io/oauth2-proxy/oauth2-proxy` as is |
 | `rancher` | Rancher in `cattle-system`, one replica | `rancher/rancher` as is |
+| `monitor` | the monitoring centre (Prometheus, Alertmanager, Loki, Grafana, Tempo, blackbox, GlitchTip, the ingest door, the monitor bot) | upstream images; `ghcr.io/starci183/monitor-bot` (source) |
 | `debezium-server` | Debezium Server: Postgres logical replication to Redis streams, used when an app picks the cdc wake option | `quay.io/debezium/server` as is |
 
 Images follow the order of [images/README.md](../images/README.md): upstream as is, a wrap when something must be added, a source

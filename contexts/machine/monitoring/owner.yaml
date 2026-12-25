@@ -1,6 +1,6 @@
 ask: Who runs the monitoring of the apps on a managed server?
 answer: >-
-  The harness: one stack, `starci-monitor`, per server, beside the app stacks. The harness owns the components and
-  their shape; an app owns only which of its services expose what, and an app without a `monitoring` block renders and deploys as before.
+  The harness: one centre for all, and one collector per watched machine. The harness owns their parts and shape; an app owns only which of its
+  services expose what, and an app without a `monitoring` block renders and deploys as before.
 see: [machine/monitoring/opt-in, project/stacks/monitoring-opt-in]
 held: [review]

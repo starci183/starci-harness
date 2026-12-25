@@ -30,7 +30,7 @@ entries:
     sso: {mode: self}
     health: {path: /health/ready, note: "keycloak 1/1 (management port 9000 /health/ready)"}
     backup: ["volume:db"]
-    monitor: {scrape: {service: keycloak, port: 9000}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    monitor: {scrape: {service: keycloak, port: 9000}, dashboard: deployments, alerts: [TargetDown]}
     idle: "the active identity provider"
   authentik:
     title: authentik
@@ -72,7 +72,7 @@ entries:
     sso: {mode: self}
     health: {path: /-/health/ready/, note: "server and worker 1/1; /-/health/ready/ answers 200; the first admin is set at /if/flow/initial-setup/ by the owner"}
     backup: ["volume:db"]
-    monitor: {scrape: {service: server, port: 9300}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    monitor: {scrape: {service: server, port: 9300}, dashboard: deployments, alerts: [TargetDown]}
     idle: "no application or provider configured: nothing signs in through it"
   oauth2-proxy:
     title: oauth2-proxy
@@ -83,6 +83,6 @@ entries:
       note: "one swarm stack named as this addon, one proxy per tool without a login of its own (image pin host-oauth2-proxy), each guarding its hosts by the edge's forward-auth"
     health: {path: /ping, note: "each proxy 1/1; /ping answers 200"}
     backup: []
-    monitor: {dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    monitor: {dashboard: deployments, alerts: [TargetDown]}
     idle: "guards nothing until the host picks keycloak (categories.auth.active) and the owner seals the keycloak admin"
     requires: [keycloak]

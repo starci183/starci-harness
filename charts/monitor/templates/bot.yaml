@@ -1,0 +1,73 @@
+{{- if .Values.bot.enabled }}
+{{- $part := dict "ctx" . "part" "bot" }}
+{{- $bots := list }}
+{{- range $slot, $bot := .Values.bot.bots | default list }}
+{{- $bots = append $bots (dict "slot" $slot "project" $bot.project "env" $bot.env "stack" $bot.stack "tokenFile" (printf "/run/secrets/bot/%s" $bot.tokenKey) "owner" $bot.owner "admins" ($bot.admins | default "")) }}
+{{- end }}
+{{- $config := dict "server" .Values.serverName "telegram" .Values.bot.telegramApi "prometheus" (printf "http://%s:9090" (include "monitor.name" (dict "ctx" . "part" "prometheus"))) "alertmanager" (printf "http://%s:9093" (include "monitor.name" (dict "ctx" . "part" "alertmanager"))) "loki" (ternary (printf "http://%s:3100" (include "monitor.name" (dict "ctx" . "part" "loki"))) nil .Values.loki.enabled) "grafana" (.Values.grafana.rootUrl | default (ternary (printf "https://%s" .Values.grafana.ingress.hostname) nil .Values.grafana.ingress.enabled)) "renderer" nil "listen" 9095 "memoryAlertPercent" (int .Values.health.memoryAlertPercent) "diskAlertPercent" (int .Values.health.diskAlertPercent) "reportHour" (int .Values.bot.report.hour) "reportOffsetMinutes" (int .Values.bot.report.offsetMinutes) "state" "/home/node/owner-chats.json" "bots" $bots }}
+{{- $files := dict "config.json" (toJson $config) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+data: {{- toYaml $files | nindent 2 }}
+---
+{{ include "monitor.pvc" (merge (dict "persistence" .Values.bot.persistence) $part) }}
+---
+{{ include "monitor.service" (merge (dict "ports" (dict "http" 9095)) $part) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  replicas: {{ .Values.bot.replicaCount }}
+  revisionHistoryLimit: 3
+  {{- /* Telegram lets one poller read a bot's updates at a time. */}}
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {{- include "monitor.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "monitor.labels" $part | nindent 8 }}
+      annotations:
+        checksum/config: {{ toYaml $files | sha256sum }}
+    spec:
+      {{- include "monitor.podSpec" (dict "ctx" . "uid" 1000 "image" .Values.bot.image) | nindent 6 }}
+      containers:
+        - name: bot
+          image: {{ include "monitor.image" (dict "ctx" . "image" .Values.bot.image) }}
+          imagePullPolicy: {{ .Values.bot.image.pullPolicy }}
+          {{- include "monitor.containerSecurity" . | nindent 10 }}
+          env:
+            - {name: MONITOR_BOT_CONFIG, value: /app/config.json}
+          ports:
+            - {name: http, containerPort: 9095}
+          readinessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 10}
+          livenessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 30, failureThreshold: 4}
+          resources: {{- toYaml .Values.bot.resources | nindent 12 }}
+          volumeMounts:
+            - {name: config, mountPath: /app/config.json, subPath: config.json, readOnly: true}
+            - {name: state, mountPath: /home/node}
+            - {name: tokens, mountPath: /run/secrets/bot, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: config
+          configMap: {name: {{ include "monitor.name" $part }}}
+        - name: state
+          persistentVolumeClaim: {claimName: {{ include "monitor.name" $part }}}
+        - name: tokens
+          {{- if .Values.bot.bots }}
+          secret:
+            secretName: {{ .Values.bot.existingSecret | quote }}
+            defaultMode: 0440
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: tmp
+          emptyDir: {sizeLimit: 16Mi}
+{{- end }}

@@ -1,0 +1,528 @@
+# Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+# Built on the Bitnami `common` library chart (Copyright Broadcom, Inc., Apache-2.0).
+# Every size is a value: measure the machine before the install and set them (the README has the numbers measured in a local cluster).
+
+## @section Global parameters
+##
+
+## @param global.imageRegistry Global Docker image registry
+## @param global.imagePullSecrets Global Docker registry secret names as an array
+## @param global.defaultStorageClass Global default StorageClass for Persistent Volume(s)
+## @param global.security.allowInsecureImages Allows skipping image verification
+##
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  defaultStorageClass: ""
+  security:
+    allowInsecureImages: false
+
+## @section Common parameters
+##
+
+## @param nameOverride String to partially override common.names.fullname
+## @param fullnameOverride String to fully override common.names.fullname
+## @param namespaceOverride String to fully override common.names.namespace
+## @param commonLabels Labels to add to all deployed objects
+## @param clusterDomain Kubernetes cluster domain
+## @param extraDeploy Array of extra objects to deploy with the release
+## @param nodeSelector Node labels every pod of the chart needs
+##
+nameOverride: ""
+fullnameOverride: ""
+namespaceOverride: ""
+commonLabels: {}
+clusterDomain: cluster.local
+extraDeploy: []
+nodeSelector: {}
+
+## @section Storage
+## k3s's local-path class holds no volume to its size and deletes the data with its claim. Retention bounds each store; the class below
+## keeps the data when a claim goes.
+##
+
+## @param retainClass.create Create a StorageClass that keeps the data of a deleted claim (cluster-scoped, made once at the install)
+## @param retainClass.name Its name; set global.defaultStorageClass to it so every volume uses it
+## @param retainClass.provisioner Its provisioner
+##
+retainClass:
+  create: false
+  name: monitor-retain
+  provisioner: rancher.io/local-path
+
+## @param serverName The `server` label of every series Prometheus sends out, and the name the bot gives the machine
+##
+serverName: monitor
+## @param health.memoryAlertPercent Memory use at which a host alert fires
+## @param health.diskAlertPercent Disk use at which a host alert fires
+##
+health:
+  memoryAlertPercent: 90
+  diskAlertPercent: 85
+## @param existingSecretCheck.enabled Stop the install when a named Secret or key is missing (false only where the release creates them itself)
+##
+existingSecretCheck:
+  enabled: true
+
+## @section Namespace limits
+## The most the whole centre may take from its machine.
+##
+
+## @param quota.enabled Create the ResourceQuota and the LimitRange of the namespace
+## @param quota.hard [object] The ResourceQuota
+## @param quota.containerDefault [object] Limits of a container that declares none
+## @param quota.containerDefaultRequest [object] Requests of a container that declares none
+##
+quota:
+  enabled: true
+  hard:
+    limits.cpu: "4"
+    limits.memory: 6Gi
+    requests.cpu: "2"
+    requests.memory: 3Gi
+    requests.storage: 60Gi
+    persistentvolumeclaims: "12"
+    pods: "24"
+  containerDefault:
+    cpu: 200m
+    memory: 128Mi
+  containerDefaultRequest:
+    cpu: 20m
+    memory: 32Mi
+
+## @section Network policies
+##
+
+## @param networkPolicy.enabled Deny everything in the namespace but what the parts need
+## @param networkPolicy.ingressController.namespaceSelector [object] The namespace of the ingress controller
+## @param networkPolicy.ingressController.podSelector [object] The pods of the ingress controller
+## @param networkPolicy.ingressFrom Further peers that may reach the door and Grafana (a test sender, another collector)
+## @param networkPolicy.botEgress Further egress rules of the bot, beyond HTTPS to the outside
+## @param networkPolicy.apiServer CIDRs of the API server and the nodes (ports 443, 6443 and the kubelet's 10250), for `kubernetes.enabled`
+## @param networkPolicy.backupEgress Further egress rules of the backup and restore pods, beyond HTTPS to the outside
+##
+networkPolicy:
+  enabled: true
+  ingressController:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: kube-system
+    podSelector:
+      matchLabels:
+        app.kubernetes.io/name: traefik
+  ingressFrom: []
+  botEgress: []
+  backupEgress: []
+  apiServer: [0.0.0.0/0]
+
+## @section Ingress
+## The centre has two public names, the door's and Grafana's; both are off until the names are moved here.
+##
+
+## @param ingress.className IngressClass of both names
+## @param ingress.annotations Annotations of both Ingresses
+##
+ingress:
+  className: traefik
+  annotations: {}
+
+## @section Prometheus
+##
+
+## @param prometheus.enabled Run Prometheus (the metrics store and the alert rules)
+## @param prometheus.replicaCount 0 or 1
+## @param prometheus.image.registry Image registry
+## @param prometheus.image.repository Image repository
+## @param prometheus.image.tag Image tag
+## @param prometheus.image.digest Image digest
+## @param prometheus.image.pullPolicy Image pull policy
+## @param prometheus.resources [object] Requests and limits
+## @param prometheus.persistence.size Volume of the time series
+## @param prometheus.persistence.storageClass StorageClass of the volume
+## @param prometheus.retention.time How long a series is kept
+## @param prometheus.appRules [object] An app's own rule files by the stack they alert: `<stack>: {groups: [...]}`, or `--set-file prometheus.appRules.<stack>=<file>`
+## @param prometheus.retention.size The most the blocks may take, the oldest dropped first
+##
+prometheus:
+  enabled: true
+  replicaCount: 1
+  image: {registry: docker.io, repository: prom/prometheus, tag: v3.15.1, digest: "sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2", pullPolicy: IfNotPresent}
+  resources:
+    requests: {cpu: 100m, memory: 512Mi}
+    limits: {cpu: 500m, memory: 1Gi}
+  persistence: {size: 20Gi, storageClass: ""}
+  appRules: {}
+  retention: {time: 30d, size: 16GB}
+
+## @section Alertmanager
+##
+
+## @param alertmanager.enabled Run Alertmanager
+## @param alertmanager.replicaCount 0 or 1
+## @param alertmanager.image.registry Image registry
+## @param alertmanager.image.repository Image repository
+## @param alertmanager.image.tag Image tag
+## @param alertmanager.image.digest Image digest
+## @param alertmanager.image.pullPolicy Image pull policy
+## @param alertmanager.resources [object] Requests and limits
+## @param alertmanager.persistence.size Volume of silences and the notification log
+## @param alertmanager.persistence.storageClass StorageClass of the volume
+## @param alertmanager.retention How long its data is kept
+##
+alertmanager:
+  enabled: true
+  replicaCount: 1
+  image: {registry: docker.io, repository: prom/alertmanager, tag: v0.34.2, digest: "sha256:39d8bb3966c694a124428a3a88fbcffd40bd069129ecd47c059f8a3f17c55f3b", pullPolicy: IfNotPresent}
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {cpu: 100m, memory: 96Mi}
+  persistence: {size: 1Gi, storageClass: ""}
+  retention: 120h
+
+## @section Loki
+##
+
+## @param loki.enabled Run Loki (the log store)
+## @param loki.replicaCount 0 or 1
+## @param loki.image.registry Image registry
+## @param loki.image.repository Image repository
+## @param loki.image.tag Image tag
+## @param loki.image.digest Image digest
+## @param loki.image.pullPolicy Image pull policy
+## @param loki.resources [object] Requests and limits
+## @param loki.persistence.size Volume of chunks and index
+## @param loki.persistence.storageClass StorageClass of the volume
+## @param loki.retentionHours Retention of every stream that is not an app's install (those keep the registry's logs.retention)
+## @param loki.ingestionRateMb The most Loki takes a second, all senders together: it bounds how fast the volume can fill
+## @param loki.ingestionBurstMb The burst above it
+##
+loki:
+  enabled: true
+  replicaCount: 1
+  image: {registry: docker.io, repository: grafana/loki, tag: 3.7.9, digest: "sha256:0db216b630ae1f348a1584c67f3cead8b4c1fc839169a39501db664744158e28", pullPolicy: IfNotPresent}
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: 300m, memory: 768Mi}
+  persistence: {size: 15Gi, storageClass: ""}
+  retentionHours: 168
+  ingestionRateMb: 4
+  ingestionBurstMb: 8
+
+## @section Grafana
+##
+
+## @param grafana.enabled Run Grafana
+## @param grafana.replicaCount 0 or 1
+## @param grafana.image.registry Image registry
+## @param grafana.image.repository Image repository
+## @param grafana.image.tag Image tag
+## @param grafana.image.digest Image digest
+## @param grafana.image.pullPolicy Image pull policy
+## @param grafana.existingSecret Secret with the keys admin-password and secret-key
+## @param grafana.rootUrl The address the browser uses (the public name once it points here)
+## @param grafana.resources [object] Requests and limits
+## @param grafana.persistence.size Volume of its database (users and preferences; boards are files of the chart)
+## @param grafana.persistence.storageClass StorageClass of the volume
+## @param grafana.ingress.enabled Publish Grafana
+## @param grafana.ingress.hostname Its public name
+## @param grafana.ingress.tlsSecret TLS Secret of the name; empty uses the controller's default certificate
+##
+grafana:
+  enabled: true
+  replicaCount: 1
+  image: {registry: docker.io, repository: grafana/grafana, tag: 13.3.0, digest: "sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205", pullPolicy: IfNotPresent}
+  existingSecret: ""
+  rootUrl: ""
+  resources:
+    requests: {cpu: 50m, memory: 192Mi}
+    # a first start runs every database migration: at 300m it took over five minutes, throttled in 304 of 306 periods, and was restarted
+    limits: {cpu: 750m, memory: 384Mi}
+  persistence: {size: 1Gi, storageClass: ""}
+  ingress: {enabled: false, hostname: "", tlsSecret: ""}
+
+## @section Tempo
+##
+
+## @param tempo.enabled Run Tempo (the trace store); with it off the door takes no traces
+## @param tempo.replicaCount 0 or 1
+## @param tempo.image.registry Image registry
+## @param tempo.image.repository Image repository
+## @param tempo.image.tag Image tag
+## @param tempo.image.digest Image digest
+## @param tempo.image.pullPolicy Image pull policy
+## @param tempo.resources [object] Requests and limits
+## @param tempo.persistence.size Volume of the blocks
+## @param tempo.persistence.storageClass StorageClass of the volume
+## @param tempo.retentionHours How long a trace is kept
+##
+tempo:
+  enabled: true
+  replicaCount: 1
+  image: {registry: docker.io, repository: grafana/tempo, tag: 2.9.5, digest: "sha256:785fd6c81d7f26ff0973208cd7093ac6030e13946c288612ff32f02416941d3a", pullPolicy: IfNotPresent}
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {cpu: 200m, memory: 384Mi}
+  persistence: {size: 5Gi, storageClass: ""}
+  retentionHours: 72
+
+## @section Blackbox exporter
+##
+
+## @param blackbox.enabled Run the probes
+## @param blackbox.replicaCount 0 or 1
+## @param blackbox.image.registry Image registry
+## @param blackbox.image.repository Image repository
+## @param blackbox.image.tag Image tag
+## @param blackbox.image.digest Image digest
+## @param blackbox.image.pullPolicy Image pull policy
+## @param blackbox.resources [object] Requests and limits
+## @param blackbox.targets List of {url, stack}: what is probed, and the stack its alerts carry
+##
+blackbox:
+  enabled: true
+  replicaCount: 1
+  image: {registry: docker.io, repository: prom/blackbox-exporter, tag: v0.29.1, digest: "sha256:ea1c7aa3ef3f307cd03e85f34abb604478ccb90b567fc690da0cd9776da76b13", pullPolicy: IfNotPresent}
+  resources:
+    requests: {cpu: 10m, memory: 16Mi}
+    limits: {cpu: 100m, memory: 64Mi}
+  targets: []
+
+## @section The cluster the chart runs in
+## Its pods, deployments, volumes and node, for the alerts and the Services board. The only cluster-wide rights of the release: Prometheus
+## may list nodes and read their kubelet's metrics; kube-state-metrics may list and watch the objects it counts (no Secret, no ConfigMap).
+##
+
+## @param kubernetes.enabled Watch the cluster the release runs in
+## @param kubernetes.kubeStateMetrics.image.registry Image registry
+## @param kubernetes.kubeStateMetrics.image.repository Image repository
+## @param kubernetes.kubeStateMetrics.image.tag Image tag
+## @param kubernetes.kubeStateMetrics.image.digest Image digest
+## @param kubernetes.kubeStateMetrics.image.pullPolicy Image pull policy
+## @param kubernetes.kubeStateMetrics.resources [object] Requests and limits
+##
+kubernetes:
+  enabled: true
+  kubeStateMetrics:
+    image: {registry: registry.k8s.io, repository: kube-state-metrics/kube-state-metrics, tag: v2.19.0, digest: "sha256:6b2f0b6f2f86ac5b1aa883a033a8dd55bb96c16d191ec973393bdaadaddac914", pullPolicy: IfNotPresent}
+    resources:
+      requests: {cpu: 10m, memory: 48Mi}
+      limits: {cpu: 100m, memory: 128Mi}
+
+## @section The ingest door
+## One public name for every signal of every app; the Bearer token says who sends.
+##
+
+## @param door.enabled Run the door and its pipelines
+## @param door.replicaCount 0 or 1
+## @param door.registryFile Start from the app registry of files/ingest.yaml
+## @param door.apps [object] Apps added to or changing the registry: {<app>: {label, alertStack, fixed, verify, header, logs}}
+## @param door.existingSecret Secret with one key <app>.<instance> per fixed instance, its value the push token
+## @param door.limits [object] Per token: request rate, burst and largest body of each signal
+## @param door.addressLimit [object] Per sender address, only for a token no app holds fixed: request rate and burst; and open connections
+## @param door.ingress.enabled Publish the door
+## @param door.ingress.hostname Its public name
+## @param door.ingress.tlsSecret TLS Secret of the name; empty uses the controller's default certificate
+## @param door.image.registry Gateway (nginx) image registry
+## @param door.image.repository Gateway image repository
+## @param door.image.tag Gateway image tag
+## @param door.image.digest Gateway image digest
+## @param door.image.pullPolicy Gateway image pull policy
+## @param door.resources [object] Requests and limits of the gateway
+## @param door.metrics.image.registry vmagent image registry
+## @param door.metrics.image.repository vmagent image repository
+## @param door.metrics.image.tag vmagent image tag
+## @param door.metrics.image.digest vmagent image digest
+## @param door.metrics.image.pullPolicy vmagent image pull policy
+## @param door.metrics.resources [object] Requests and limits of vmagent
+## @param door.metrics.persistence.size Volume of vmagent's queue
+## @param door.metrics.persistence.storageClass StorageClass of the volume
+## @param door.metrics.queueSize The most the queue holds while Prometheus is away, the oldest dropped first
+## @param door.collector.image.registry Alloy image registry
+## @param door.collector.image.repository Alloy image repository
+## @param door.collector.image.tag Alloy image tag
+## @param door.collector.image.digest Alloy image digest
+## @param door.collector.image.pullPolicy Alloy image pull policy
+## @param door.collector.resources [object] Requests and limits of the collector (logs, traces and the watch of the machine's disk)
+##
+door:
+  enabled: true
+  replicaCount: 1
+  registryFile: true
+  apps: {}
+  existingSecret: ""
+  limits:
+    metrics: {rate: 10, burst: 50, body: 4m}
+    logs: {rate: 2, burst: 10, body: 2m}
+    traces: {rate: 10, burst: 50, body: 4m}
+    errors: {rate: 20, burst: 40, body: 1m}
+  addressLimit: {rate: 100, burst: 200, connections: 50}
+  ingress: {enabled: false, hostname: ingest.monitor.starci.org, tlsSecret: ""}
+  image: {registry: docker.io, repository: library/nginx, tag: 1.30.9-alpine, digest: "sha256:f4d899d80aace5e118306956588eb256be0a1bcac97058d98e4788cd1c9082d5", pullPolicy: IfNotPresent}
+  resources:
+    requests: {cpu: 20m, memory: 24Mi}
+    limits: {cpu: 200m, memory: 96Mi}
+  metrics:
+    image: {registry: docker.io, repository: victoriametrics/vmagent, tag: v1.158.0, digest: "sha256:3eeb7e7607687d926a2d70379575e0e087715a61a1d779c5e808ab7ca87c69d3", pullPolicy: IfNotPresent}
+    resources:
+      requests: {cpu: 50m, memory: 64Mi}
+      limits: {cpu: 200m, memory: 192Mi}
+    persistence: {size: 5Gi, storageClass: ""}
+    queueSize: 4GB
+  collector:
+    image: {registry: docker.io, repository: grafana/alloy, tag: v1.21.3, digest: "sha256:8ab871206bd2d8f89277f53abffee5f452a293980788d52f85fa183a87a505a4", pullPolicy: IfNotPresent}
+    resources:
+      requests: {cpu: 50m, memory: 96Mi}
+      limits: {cpu: 300m, memory: 256Mi}
+
+## @section GlitchTip
+## Its PostgreSQL and Redis are the charts of this repository, set under postgresql and redis below.
+##
+
+## @param glitchtip.enabled Run GlitchTip with its database and Redis
+## @param glitchtip.image.registry Image registry
+## @param glitchtip.image.repository Image repository
+## @param glitchtip.image.tag Image tag
+## @param glitchtip.image.digest Image digest
+## @param glitchtip.image.pullPolicy Image pull policy
+## @param glitchtip.existingSecret Secret with the key secret-key (Django's secret key)
+## @param glitchtip.domain The address GlitchTip writes into DSNs; empty takes the door's public name
+## @param glitchtip.retentionDays How long an event is kept
+## @param glitchtip.web.replicaCount 0 or 1
+## @param glitchtip.web.resources [object] Requests and limits of the web process
+## @param glitchtip.worker.replicaCount 0 or 1
+## @param glitchtip.worker.resources [object] Requests and limits of the worker
+##
+glitchtip:
+  enabled: true
+  image: {registry: docker.io, repository: glitchtip/glitchtip, tag: 6.2.6, digest: "sha256:a3d8eb1b36c1e1603d55ab32711ea3dd8115874742a781a57391a62a16e0dff6", pullPolicy: IfNotPresent}
+  existingSecret: ""
+  domain: ""
+  retentionDays: 30
+  web:
+    replicaCount: 1
+    resources:
+      requests: {cpu: 50m, memory: 256Mi}
+      limits: {cpu: 300m, memory: 768Mi}
+  worker:
+    replicaCount: 1
+    resources:
+      requests: {cpu: 50m, memory: 192Mi}
+      limits: {cpu: 200m, memory: 512Mi}
+
+## @section GlitchTip PostgreSQL (charts/postgresql)
+##
+
+## @param postgresql.image.tag Image tag (the pin of the repository)
+## @param postgresql.image.digest Image digest
+## @param postgresql.auth.existingSecret Secret with the keys postgres-password and password
+## @param postgresql.auth.username The role GlitchTip uses
+## @param postgresql.auth.database Its database
+## @param postgresql.primary.persistence.size Volume of the database
+## @param postgresql.primary.resources [object] Requests and limits
+## @param postgresql.primary.networkPolicy.allowExternal Let pods without the client label in
+## @param postgresql.primary.networkPolicy.allowExternalEgress Let the database open connections out
+##
+postgresql:
+  image:
+    tag: 17.11-starci.2
+    digest: "sha256:237841989904e76ef9bf6929696d7a08563646ba28ec4948d544ac148e086f1e"
+  auth:
+    existingSecret: ""
+    username: glitchtip
+    database: glitchtip
+  primary:
+    persistence:
+      size: 8Gi
+    resources:
+      requests: {cpu: 50m, memory: 128Mi}
+      limits: {cpu: 300m, memory: 384Mi}
+    networkPolicy:
+      allowExternal: false
+      allowExternalEgress: false
+
+## @section GlitchTip Redis (charts/redis)
+##
+
+## @param redis.auth.existingSecret Secret with the key redis-password (letters and digits: it stands in a URL)
+## @param redis.persistence.size Volume of its append-only file
+## @param redis.resources [object] Requests and limits
+## @param redis.networkPolicy.allowExternal Let pods without the client label in
+## @param redis.networkPolicy.allowExternalEgress Let Redis open connections out
+##
+redis:
+  auth:
+    existingSecret: ""
+  persistence:
+    size: 1Gi
+  resources:
+    requests: {cpu: 20m, memory: 32Mi}
+    limits: {cpu: 100m, memory: 128Mi}
+  networkPolicy:
+    allowExternal: false
+    allowExternalEgress: false
+
+## @section Monitor bot
+##
+
+## @param bot.enabled Run the Telegram bot of the alerts
+## @param bot.replicaCount 0 or 1
+## @param bot.image.registry Image registry
+## @param bot.image.repository Image repository
+## @param bot.image.tag Image tag
+## @param bot.image.digest Image digest, recorded once CI published the image
+## @param bot.image.pullPolicy Image pull policy
+## @param bot.existingSecret Secret with one key per bot token (bots[].tokenKey)
+## @param bot.telegramApi The Bot API (a stand-in in a test)
+## @param bot.bots List of {project, env, stack, owner, tokenKey, admins}: one entry per environment whose alerts a bot carries
+## @param bot.report.hour Hour of the daily report
+## @param bot.report.offsetMinutes Minutes east of UTC of that hour
+## @param bot.resources [object] Requests and limits
+## @param bot.persistence.size Volume of the learned owner chats
+## @param bot.persistence.storageClass StorageClass of the volume
+##
+bot:
+  enabled: false
+  replicaCount: 1
+  image: {registry: ghcr.io, repository: starci183/monitor-bot, tag: 22.20.0-starci.1, digest: "", pullPolicy: IfNotPresent}
+  existingSecret: ""
+  telegramApi: https://api.telegram.org
+  bots: []
+  report: {hour: 8, offsetMinutes: 420}
+  resources:
+    requests: {cpu: 10m, memory: 48Mi}
+    limits: {cpu: 100m, memory: 128Mi}
+  persistence: {size: 1Gi, storageClass: ""}
+
+## @section Backup and restore
+## A nightly dump of GlitchTip's database and a consistent copy of Grafana's, to a bucket outside the machine.
+##
+
+## @param backup.enabled Run the nightly backup
+## @param backup.schedule Cron schedule
+## @param backup.retentionDays Objects older than this are removed from the bucket
+## @param backup.postgresImage The image of pg_dump and pg_restore: the one the database runs
+## @param backup.s3.endpoint The bucket's S3 endpoint
+## @param backup.s3.bucket The bucket, with an optional path
+## @param backup.s3.existingSecret Secret with the keys access-key and secret-key
+## @param backup.image.registry mc image registry
+## @param backup.image.repository mc image repository
+## @param backup.image.tag mc image tag
+## @param backup.image.digest mc image digest
+## @param backup.image.pullPolicy mc image pull policy
+## @param backup.resources [object] Requests and limits of each step
+## @param restore.enabled Render the restore Job (apply it by hand with the parts it restores scaled to 0; see the README)
+## @param restore.stamp The stamp of the backup to restore, as the bucket names it
+##
+backup:
+  enabled: false
+  schedule: "17 19 * * *"
+  retentionDays: 14
+  postgresImage: ghcr.io/starci183/postgresql:17.11-starci.2@sha256:237841989904e76ef9bf6929696d7a08563646ba28ec4948d544ac148e086f1e
+  s3: {endpoint: "", bucket: "", existingSecret: ""}
+  image: {registry: ghcr.io, repository: starci183/mc, tag: RELEASE.2025-08-13T08-35-41Z-starci.2, digest: "sha256:b5973039c37158ff8157fae942f4a5854ca34558c3eed91bac9ca3b66a8d14bd", pullPolicy: IfNotPresent}
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {cpu: 500m, memory: 256Mi}
+restore:
+  enabled: false
+  stamp: ""

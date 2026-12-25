@@ -2,8 +2,7 @@
  * What `vps up` and `vps restart` change on a machine: they hand one placement to its deployer, roll it back when it never turns healthy, and hold the
  * one-writer lock of the server while they do (command/vps/up.ts, restart.ts). Reading the machine is shared/services/machine.ts.
  */
-import { resolve } from "node:path"
-import { run, stackToggles, stackWanted } from "../../shared/services/machine.js"
+import { run } from "../../shared/services/machine.js"
 import type { Reach } from "../../shared/services/machine.js"
 import { prepareBackup } from "../../shared/services/backup-plan.js"
 import { deployRunners } from "../../shared/services/runners.js"
@@ -26,29 +25,19 @@ import { headline } from "../../shared/exec.js"
 import type { VerbContext, VerbResult } from "../../shared/verb.js"
 import { upCi } from "./up-ci.js"
 import { upEdge } from "./up-edge.js"
-import { stackUp } from "./up-monitor.js"
-import { monitorRunFor } from "../../shared/infra/monitor-desired.js"
 import { serviceScope, upService } from "./up-services.js"
 import type { ServiceFlags } from "./up-services.js"
 import { upUi } from "./up-ui.js"
 
-/** What a run of `vps up --service <name>` adds to a deploy: the shared service's flags and the app checkouts whose alert bots the monitor reads. */
-export interface DeployExtras extends ServiceFlags {
-    readonly apps: readonly string[]
-}
+/** What a run of `vps up --service <name>` adds to a deploy: the shared service's flags. */
+export type DeployExtras = ServiceFlags
 
-export const NO_EXTRAS: DeployExtras = { acknowledgeReindex: false, keyFromHost: undefined, apps: [] }
+export const NO_EXTRAS: DeployExtras = { acknowledgeReindex: false, keyFromHost: undefined }
 
 /** The deployer of a placement that runs on a server from this repository's own definitions; with `execute` false it prints its plan and changes nothing. */
 export const serverDeploy = (scope: MachineScope, reach: Reach, placement: Placement, context: VerbContext, extras: DeployExtras, execute: boolean): Promise<VerbResult<unknown>> | undefined => {
     const id = scope.name
     if (placement.via === "vps-service") return upService(serviceScope(id, placement.name), extras, execute, context.progress)
-    if (placement.via === "vps-monitor") {
-        // The monitor components of every monitor service the machine hosts deploy as one stack, once, rendered and compared as a whole.
-        const toggles = stackToggles(reach.policy, scope.infraDir, stackWanted(scope, "monitor"), "monitor")
-        const apps = extras.apps.map((dir) => resolve(context.cwd, dir))
-        return stackUp(monitorRunFor(scope.infraDir, id, { with: toggles.with, without: toggles.without, apps }, "monitor"), "monitor", execute, context.progress)
-    }
     if (placement.via === "vps-ci") return upCi(scope.infraDir, id, execute, context.progress)
     if (placement.via === "vps-ui") return upUi(id, execute, context.progress)
     if (placement.via === "vps-edge") return upEdge(id, execute, context.progress)
@@ -77,7 +66,8 @@ export const deploy = async (scope: MachineScope, reach: Reach | null, step: UpS
         const adapter = placement.via === "host-compose" ? HOST_COMPOSE_ADAPTERS.get(placement.project) : undefined
         if (adapter === undefined) throw new Refusal("HOST_SERVICE_UNBUILT", `no host-compose adapter for ${step.id}`)
         const plan = adapter.up(reach.policy, reach.server, scope.infraDir)
-        const outcomes = await runSteps(reach.policy, reach.session, plan.steps, {}, context.progress)
+        const secrets = adapter.secrets === undefined ? {} : await adapter.secrets(reach.server)
+        const outcomes = await runSteps(reach.policy, reach.session, plan.steps, secrets, context.progress)
         return { data: {}, message: outcomes.map((outcome) => `${outcome.id}: ${outcome.outcome}`).join(", "), ...(outcomes.some((outcome) => outcome.outcome === "failed") ? { exitCode: 1 } : {}) }
     })()
     return { ok: result.exitCode === undefined || result.exitCode === 0, detail: result.message.split("\n").slice(-3).join(" | ") }

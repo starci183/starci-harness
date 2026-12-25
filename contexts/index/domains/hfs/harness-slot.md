@@ -30,7 +30,6 @@
 - What does harness slot infra.host-stack hold? `contexts/hfs/harness-slot/infra.host-stack.yaml`
 - What does harness slot infra.roles hold? `contexts/hfs/harness-slot/infra.roles.yaml`
 - What does harness slot infra.vps-ci hold? `contexts/hfs/harness-slot/infra.vps-ci.yaml`
-- What does harness slot infra.vps-monitor hold? `contexts/hfs/harness-slot/infra.vps-monitor.yaml`
 - What does harness slot infra.vps-policy hold? `contexts/hfs/harness-slot/infra.vps-policy.yaml`
 - What does harness slot infra.vps-services hold? `contexts/hfs/harness-slot/infra.vps-services.yaml`
 - What does harness slot never.build-output hold? `contexts/hfs/harness-slot/never.build-output.yaml`

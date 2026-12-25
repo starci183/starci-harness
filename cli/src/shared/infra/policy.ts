@@ -10,7 +10,7 @@ import { locateInfra } from "../config/infra.js"
 import { harnessHomeOf } from "../config/secret-env.js"
 
 /**
- * The infra/ folder of the fleet (vps/policy.yaml and the monitor, ci and services folders): STARCI_INFRA_DIR, else the infra/ of the harness
+ * The infra/ folder of the fleet (vps/policy.yaml and the ci and services folders): STARCI_INFRA_DIR, else the infra/ of the harness
  * home of `cwd` (harnessHomeOf: the checkout itself or an ancestor's `.claude`), else the repository's infra/ above a CLI built in a checkout.
  * The copy a published CLI carries beside itself is never it; with none of them it is refused.
  */
@@ -73,8 +73,7 @@ const policySchema = z.strictObject({
     docker: z.strictObject({ pin: z.string().min(1), repository: z.record(family, z.url()) }),
     swarm: z.strictObject({ advertise: z.literal("host"), autolock: z.boolean(), network: z.string().regex(/^[a-z][a-z0-9-]*$/) }),
     edge: z.strictObject({ stack: z.string().regex(/^[a-z][a-z0-9-]*$/), proxy: imageRef, resolver: z.string().regex(/^[a-z][a-z0-9]*$/) }),
-    monitor: z.strictObject({ stack: z.string().regex(/^[a-z][a-z0-9-]*$/), network: z.string().regex(/^[a-z][a-z0-9_-]*$/), components: z.string().regex(/\.yaml$/) }),
-    // The CI stack of a server that hosts the role ci: the same shape as the monitoring stack, built by the same machinery (vps/monitor.ts StackName).
+    // The CI stack of a server that hosts the role ci (cli/src/shared/infra/ci-stack.ts).
     ci: z.strictObject({ stack: z.string().regex(/^[a-z][a-z0-9-]*$/), network: z.string().regex(/^[a-z][a-z0-9_-]*$/), components: z.string().regex(/\.yaml$/) }),
     // The catalog of opt-in shared services (infra/vps/services/<name>/components.yaml) and the room `vps up` always leaves to the apps.
     services: z.strictObject({
@@ -148,8 +147,9 @@ const serverSchema = z.strictObject({
     // edgeAddress: the address Traefik answers 80/443 on, the target of every edge A/AAAA record; absent, the host (a box with one address).
     ingress: z.strictObject({ mode: ingressMode, edgeAddress: z.string().regex(IP_ADDRESS, "an edge address is an IP address").optional() }).optional(),
     firewall: firewallKind.optional(),
-    // The monitoring components this server turns on or off against their defaults (infra/vps/monitor/components.yaml).
-    monitor: z.strictObject({ components: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), z.boolean()) }).optional(),
+    // The host collector of the monitoring (infra/vps/services/collector): the public name of the centre's ingest door when it is not the
+    // collector's own default, and, where the edge proxy is not the edge stack's (infra/vps/policy.yaml `edge`), the name that answers its metrics.
+    monitor: z.strictObject({ door: z.string().regex(/^[a-z0-9][a-z0-9.-]*$/).optional(), edge: z.string().regex(/^[a-z0-9][a-z0-9_.-]*$/).optional() }).optional(),
     // Choices for the shared services this server runs (infra/vps/services/<name>/components.yaml): component toggles and, by explicit choice only, a model variant.
     services: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), z.strictObject({ components: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), z.boolean()).optional(), model: z.string().regex(/^[a-z0-9][a-z0-9.-]*$/).optional() })).optional(),
 })

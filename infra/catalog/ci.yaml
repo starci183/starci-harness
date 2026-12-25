@@ -21,7 +21,7 @@ entries:
     sso: {mode: oidc, callback: /securityRealm/finishLogin}
     health: {path: /login, note: "starci-ci_jenkins 1/1"}
     backup: ["volume:starci-ci_jenkins-home"]
-    monitor: {dashboard: services, alerts: [ServiceReplicasBelowDesired]}
+    monitor: {dashboard: services, alerts: [TargetDown]}
     idle: "running with the jobs it holds; GitHub Actions builds the app images"
   woodpecker:
     title: Woodpecker CI server
@@ -52,7 +52,7 @@ entries:
     doors: [{name: woodpecker-grpc, service: server, port: 9000, scheme: h2c, auth: public}]
     health: {path: /healthz, note: "server 1/1; /healthz answers 200"}
     backup: ["volume:data"]
-    monitor: {scrape: {service: server, port: 9001}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired, BuildFailures]}
+    monitor: {scrape: {service: server, port: 9001}, dashboard: deployments, alerts: [TargetDown, BuildFailures]}
     idle: "no repository activated; pipelines run only for repositories someone enables in its UI"
   woodpecker-agent:
     title: Woodpecker agent
@@ -124,7 +124,7 @@ entries:
     sso: {mode: own, why: "signs in through its git forge only"}
     health: {path: /healthz, note: "server 1/1; /healthz answers 200"}
     backup: ["volume:data"]
-    monitor: {scrape: {service: server, port: 80}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired, BuildFailures]}
+    monitor: {scrape: {service: server, port: 80}, dashboard: deployments, alerts: [TargetDown, BuildFailures]}
     idle: "registration closed and no repository activated"
   drone-runner:
     title: Drone docker runner

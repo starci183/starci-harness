@@ -59,7 +59,7 @@ void test("an adopted, a missing and a non-compose service are refused; a drifte
     const only: MachineScope = { ...one, services: ["starci.buildkit"] }
     assert.throws(() => judgeRestart(only, stateOf("starci.buildkit", "adopted")), refused("HOST_RESTART_ADOPTED"))
     for (const state of ["missing", "partial", "unobserved", "unbuilt"] as const) assert.throws(() => judgeRestart(only, stateOf("starci.buildkit", state)), refused("HOST_RESTART_NOT_RUNNING"), state)
-    assert.throws(() => judgeRestart(one, stateOf("monitor.grafana", "running")), refused("HOST_RESTART_UNSUPPORTED"))
+    assert.throws(() => judgeRestart(one, stateOf("monitor.portainer", "running")), refused("HOST_RESTART_UNSUPPORTED"))
     const drifted = judgeRestart(only, stateOf("starci.buildkit", "running", { configDrift: ["compose.yaml differs"] }))
     assert.equal(drifted.step?.action, "update")
     assert.match(drifted.step.detail, /config drift: compose\.yaml differs.*the buildkit host-compose adapter/u)

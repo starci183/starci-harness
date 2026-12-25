@@ -1,0 +1,6 @@
+ask: What does an app get for the installs that push?
+answer: >-
+  The Grafana board of its instances and the rules `IngestInstanceSilent` (no `up` for 10 minutes), `IngestPodCrashLooping` and `IngestDiskFull`
+  (over 85%), labelled with the app's `alertStack` when it names one, else `ingest-<app>`, which no bot routes.
+held: [review]
+paths: ['charts/monitor/files/alerts-ingest.yml']

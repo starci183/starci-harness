@@ -1,5 +1,5 @@
 ask: When does the daily report go out?
 answer: >-
-  At 08:00 Asia/Ho_Chi_Minh (monitor.ts `BOT_REPORT`), one report per chat per app: uptime, requests, 5xx and p95 at the edge and the alerts of the
-  past 24h per environment, and the machine's CPU, RAM, disk and disk growth.
-held: ['cli/src/shared/infra/monitor.ts']
+  At the hour of the chart's `bot.report` (08:00 Asia/Ho_Chi_Minh), one report per chat per app: uptime, requests, 5xx and p95 at the edge and
+  the alerts of the past 24h per environment, and the machine's CPU, RAM, disk and disk growth.
+held: ['cli/src/shared/monitor-bot']

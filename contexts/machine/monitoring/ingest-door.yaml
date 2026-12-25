@@ -1,6 +1,0 @@
-ask: How is the ingest door opened on a server?
-answer: >-
-  `ingest` (nginx) is the one public door, the edge routing the app's host to `<stack>_ingest:8080` with no guard, since the verify URL is the auth.
-  The host is added as a name of the server, and added again after each bring-up that redeployed the service, since the redeploy writes the labels
-  without the route.
-held: ['cli/src/shared/infra/monitor-ingest.ts']

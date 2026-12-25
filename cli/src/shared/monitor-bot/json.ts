@@ -1,6 +1,6 @@
 /**
  * Reading parsed JSON without trusting it: a path into a value, and the plain types it may hold, each falling back when the value is not
- * that type. Every answer of Prometheus, Loki, Alertmanager, Docker, Telegram and every config the bot reads goes through these.
+ * that type. Every answer of Prometheus, Loki, Alertmanager, Telegram and every config the bot reads goes through these.
  */
 
 /** The value at `path` inside `value`, or undefined when any step is missing or not an object or array. */

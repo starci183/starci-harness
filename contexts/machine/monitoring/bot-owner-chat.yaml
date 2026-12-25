@@ -2,5 +2,6 @@ ask: How does the bot learn the owner's chat?
 answer: >-
   From the first private message of the user whose username matches `owner` (case-insensitive; a backlog counts, Telegram keeps updates 24 hours),
   for every environment of that owner on the bot with no chat yet. Groups and other users teach it nothing. It answers `✅ Đã kết nối cảnh báo cho
-  <app> <env>` and posts the waiting alerts.
+  <app> <env>`. Until it knows the chat, and when Telegram refuses a message, the bot fails Alertmanager's delivery: the alert is sent again and
+  nothing waits in the bot's memory.
 held: ['cli/src/shared/monitor-bot/owners.ts']

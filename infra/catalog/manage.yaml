@@ -25,7 +25,7 @@ entries:
     sso: {mode: oidc, callback: /}
     health: {path: /api/system/status, note: "portainer 1/1 and its agent on every node; /api/system/status answers 200"}
     backup: ["volume:data"]
-    monitor: {dashboard: services, alerts: [ServiceReplicasBelowDesired, ServiceRestarting]}
+    monitor: {dashboard: services, alerts: [TargetDown]}
     idle: "the active management UI; another one beside it reads the same daemons and changes nothing by itself"
   rancher:
     title: Rancher
@@ -87,5 +87,5 @@ entries:
     sso: {mode: proxy}
     health: {path: /healthcheck, note: "dozzle 1/1; /healthcheck answers 200"}
     backup: []
-    monitor: {dashboard: logs, alerts: [ServiceReplicasBelowDesired]}
+    monitor: {dashboard: logs, alerts: [TargetDown]}
     idle: "read-only logs beside the active UI; actions and shells are off"

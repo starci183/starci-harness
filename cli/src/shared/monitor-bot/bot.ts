@@ -1,8 +1,8 @@
 /**
  * One polled bot of the monitor bot service: the app environments that share its token, the updates it answers and the notifications it
  * posts. Only the owner chat of an environment is answered; every other chat is ignored. The owner chat is the private chat of the owner
- * username (`monitoring.alerts.telegram.owner`), learned when they first write to the bot (owners.ts): the bot confirms the connection and posts
- * the alerts that waited for it. A write (a silence) needs
+ * username (`monitoring.alerts.telegram.owner`), learned when they first write to the bot (owners.ts): the bot confirms the connection. Until then
+ * an alert of that environment is refused, so Alertmanager counts it as failed and sends it again: nothing waits in memory. A write (a silence) needs
  * an admin (config.ts accessOf) and a confirmation button pressed by an admin within 5 minutes; the confirmation lives in memory only, so a
  * restart drops it, and updates older than 2 minutes (a backlog after a restart) are skipped, never replayed.
  */
@@ -18,8 +18,8 @@ import type { Reply, ScopeEnvs, Sources } from "./handlers.js"
 import { stackMatcher, topCpu, topMemory } from "./queries.js"
 import { escapeHtml, formatBytes, formatDuration, formatNumber } from "./render.js"
 import type { Telegram, Update } from "./telegram.js"
-import { alertQueue, memoryStore, ownerKey, QUEUE_LIMIT } from "./owners.js"
-import type { AlertQueue, ChatStore } from "./owners.js"
+import { memoryStore, ownerKey } from "./owners.js"
+import type { ChatStore } from "./owners.js"
 
 /** How long a confirmation waits for its button. */
 export const CONFIRM_MS = 300_000
@@ -57,8 +57,6 @@ export interface BotDeps {
     readonly log: (line: string) => void
     /** The learned owner chats, shared by every bot of the process (default: in memory). */
     readonly store?: ChatStore
-    /** The notifications waiting for an owner's chat (default: a bounded queue of this bot). */
-    readonly queue?: AlertQueue
 }
 
 /** The scope of the entries of one chat: the project and the stacks of its environments. */
@@ -84,12 +82,14 @@ export interface MonitorBot {
     readonly chats: () => number[]
     /** Answers one update; an error is logged, never thrown (the poller goes on). */
     readonly handle: (update: Update) => Promise<void>
-    /** Posts one notification of Alertmanager to the slot's chat, with its buttons; throws when Telegram refuses (Alertmanager retries). */
+    /** Posts one notification of Alertmanager to the slot's chat, with its buttons; throws when nobody can be told (no chat yet) or Telegram refuses: Alertmanager counts it and retries. */
     readonly notify: (slot: number, payload: WebhookPayload) => Promise<void>
     /** Posts the daily report to every chat of this bot. */
     readonly report: (day: string) => Promise<void>
+    /** Each entry and whether its owner's chat is known. */
+    readonly known: () => { readonly entry: BotEntry; readonly chat: boolean }[]
     /** The pending confirmations and offers (the specs read them). */
-    readonly state: () => { readonly pending: number; readonly offers: number; readonly queued: number }
+    readonly state: () => { readonly pending: number; readonly offers: number }
 }
 
 /** A bot serving `entries` (one token). */
@@ -97,7 +97,6 @@ export const createBot = (entries: readonly BotEntry[], deps: BotDeps): MonitorB
     const pending = new Map<string, PendingSilence>()
     const offers = new Map<string, Offer>()
     const store = deps.store ?? memoryStore(new Map(), null)
-    const queue = deps.queue ?? alertQueue()
     /** The owner chat of an entry, learned for its owner username, or none yet. */
     const chatOf = (entry: BotEntry): number | null => store.get(ownerKey(entry), entry.owner)
     const chats = (): number[] => [...new Set(entries.map(chatOf).filter((chat): chat is number => chat !== null))]
@@ -161,16 +160,16 @@ export const createBot = (entries: readonly BotEntry[], deps: BotDeps): MonitorB
         if (kind !== null) {
             const top = await deps.sources.prometheus.query(kind === "cpu" ? topCpu(scope, 1) : topMemory(scope, 1)).catch(() => [])
             const first = top[0]
-            if (first !== undefined) cause = `${first.labels.service ?? "?"} (${kind === "cpu" ? `${formatNumber(first.value * 100)}% CPU` : formatBytes(first.value)}) trong các service của ${scope.project}`
+            if (first !== undefined) cause = `${first.labels.container ?? "?"} (${kind === "cpu" ? `${formatNumber(first.value * 100)}% CPU` : formatBytes(first.value)}) trong các dịch vụ của ${scope.project}`
         }
-        const message = alertMessage(payload, scope, now(), offer, cause)
+        const message = alertMessage(payload, scope, now(), offer, cause, { grafana: deps.sources.grafana, offsetMinutes: deps.sources.offsetMinutes })
         if (message.html === "") return
         await send(chat, message)
     }
 
     /**
      * Learns the owner chat from a private message of an owner username, matched case-insensitively, for every entry of that owner whose chat
-     * is not known yet; confirms the connection and posts what waited. Any other sender, a group, or an entry already connected learns nothing.
+     * is not known yet; confirms the connection (what fired meanwhile comes with Alertmanager's next try). Any other sender, a group, or an entry already connected learns nothing.
      * A backlog counts: the owner may press Start before the bot runs (Telegram keeps an update 24 hours).
      */
     const learn = async (message: NonNullable<Update["message"]>): Promise<void> => {
@@ -182,14 +181,6 @@ export const createBot = (entries: readonly BotEntry[], deps: BotDeps): MonitorB
         deps.log(`learned the owner chat of ${waiting.map(ownerKey).join(", ")} from @${username}`)
         const names = waiting.map((entry) => `${escapeHtml(entry.project)} ${escapeHtml(entry.env)}`).join(", ")
         await send(message.chat.id, { html: `✅ Đã kết nối cảnh báo cho <b>${names}</b>.\nTừ giờ cảnh báo của ${waiting.length > 1 ? "các môi trường này" : "môi trường này"} sẽ gửi về đây; /help để xem các lệnh.` })
-        for (const entry of waiting) {
-            const held = queue.take(ownerKey(entry))
-            for (const payload of held.payloads)
-                await post(message.chat.id, payload).catch((error: unknown) => {
-                    deps.log(`a queued alert of ${ownerKey(entry)}: ${error instanceof Error ? error.message : String(error)}`)
-                })
-            if (held.dropped > 0) await send(message.chat.id, { html: `<i>${String(held.dropped)} cảnh báo cũ hơn của ${escapeHtml(ownerKey(entry))} đã bị bỏ khi chờ kết nối (giữ tối đa ${String(QUEUE_LIMIT)}).</i>` })
-        }
     }
 
     const onMessage = async (message: NonNullable<Update["message"]>): Promise<void> => {
@@ -275,17 +266,14 @@ export const createBot = (entries: readonly BotEntry[], deps: BotDeps): MonitorB
             const entry = entries.find((one) => one.slot === slot)
             if (entry === undefined) throw new Error(`slot ${String(slot)} is not this bot's`)
             const chat = chatOf(entry)
-            if (chat === null) {
-                // The owner has not written to the bot yet: the notification waits, accepted, so Alertmanager does not retry it.
-                queue.push(ownerKey(entry), payload)
-                deps.log(`${ownerKey(entry)}: an alert waits for @${entry.owner} to /start the bot (${String(queue.size(ownerKey(entry)))} waiting)`)
-                return
-            }
+            // Refused, not kept: an alert accepted here and held in memory would count as delivered and be lost by a restart.
+            if (chat === null) throw new Error(`${ownerKey(entry)}: the alert is not delivered, @${entry.owner} has not sent /start to the bot yet`)
             await post(chat, payload)
         },
         report: async (day) => {
             for (const chat of chats()) await send(chat, await dailyReport(scopeOf(entriesOf(chat)), day, deps.sources))
         },
-        state: () => ({ pending: pending.size, offers: offers.size, queued: entries.reduce((sum, entry) => sum + queue.size(ownerKey(entry)), 0) }),
+        known: () => entries.map((entry) => ({ entry, chat: chatOf(entry) !== null })),
+        state: () => ({ pending: pending.size, offers: offers.size }),
     }
 }

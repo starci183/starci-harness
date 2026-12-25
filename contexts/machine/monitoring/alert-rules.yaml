@@ -1,7 +1,8 @@
-ask: Which alerts does the stack raise?
+ask: Which alerts does the monitoring raise?
 answer: >-
-  The generic rules of `infra/vps/monitor/alerts.yml` and each component's `alerts`: targets and replicas, restarts, memory, host disk, memory and
-  CPU (thresholds `health.diskAlertPercent` and `memoryAlertPercent` of `infra/vps/policy.yaml`), Postgres, Redis, edge 5xx, and with blackbox
-  probes and certificates. A rule whose metric no target serves stays silent.
-held: ['infra/vps/monitor/alerts.yml']
-paths: ['infra/vps/monitor/**']
+  The rules of `charts/monitor/files/alerts.yml`, and one group per app of the door's registry (`alerts-ingest.yml`): targets, pods restarting,
+  deployments short of pods, container memory, volumes and the node filling, host memory, disk, swap and CPU (thresholds `health.*` of the
+  chart's values), Postgres, Redis, edge 5xx, probes and certificates, and over the series `@starci/monitor` serves: 5xx and failed GraphQL
+  fields, slowness, unexpected errors, jobs, outbox, schedules, events, AI, mail, payments. A rule whose metric no sender serves stays silent.
+held: [review]
+paths: ['charts/monitor/files/alerts*.yml']

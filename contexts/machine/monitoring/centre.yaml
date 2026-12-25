@@ -1,0 +1,7 @@
+ask: Where does the monitoring run?
+answer: >-
+  One centre for every app: the Helm chart `charts/monitor`, one release in the namespace `monitor` of the k3s machine `k3s-ops`, beside Rancher.
+  It holds Prometheus, Alertmanager, Loki, Grafana, Tempo, blackbox, GlitchTip, the ingest door and the monitor bot, each with its own switch.
+  A watched machine runs only a collector that pushes to the door (`machine/monitoring/collector`). There is no other form of it.
+held: [review]
+paths: ['charts/monitor/**']

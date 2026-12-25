@@ -1,6 +1,6 @@
 ask: What is the monitor bot?
 answer: >-
-  One Node process for every app bot of a server: the CLI's `cli/src/shared/monitor-bot`, shipped as swarm configs under `/app` on the pinned
-  image `monitor-bot-node`, Node built-ins only, read-only as uid 1000, stopping first on update since two pollers of one token conflict.
+  One Node process for every app bot, the CLI's `cli/src/shared/monitor-bot`, published by CI as the image `ghcr.io/starci183/monitor-bot` and run
+  by the chart as one pod, replaced rather than rolled since two pollers of one token conflict.
 held: ['cli/src/shared/monitor-bot']
 paths: ['cli/src/shared/monitor-bot/**']

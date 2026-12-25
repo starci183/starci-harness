@@ -4,9 +4,8 @@
 
 - What must the owner give to set up an app's alert bot? `contexts/machine/monitoring/alert-bot-setup.yaml`
 - Which Telegram bot carries an app's alerts? `contexts/machine/monitoring/alert-bot.yaml`
-- Which environments does the monitor bot route alerts for? `contexts/machine/monitoring/alert-routes.yaml`
-- Which alerts does the stack raise? `contexts/machine/monitoring/alert-rules.yaml`
-- Where is an app's bot token opened? `contexts/machine/monitoring/alert-token.yaml`
+- Which alerts does a bot get? `contexts/machine/monitoring/alert-routes.yaml`
+- Which alerts does the monitoring raise? `contexts/machine/monitoring/alert-rules.yaml`
 - What do the fields of a monitoring block mean when left out? `contexts/machine/monitoring/block-defaults.yaml`
 - Whom does the bot answer? `contexts/machine/monitoring/bot-access.yaml`
 - What does an alert message show? `contexts/machine/monitoring/bot-alert-message.yaml`
@@ -19,27 +18,21 @@
 - What is the monitor bot? `contexts/machine/monitoring/bot-runtime.yaml`
 - What can one app's bot see? `contexts/machine/monitoring/bot-scope.yaml`
 - What happens to alerts before the owner's chat is known? `contexts/machine/monitoring/bot-waiting-alerts.yaml`
-- Which components does the monitoring stack have? `contexts/machine/monitoring/components.yaml`
-- When is Consul turned on? `contexts/machine/monitoring/consul.yaml`
-- How does the monitoring stack run on the dev machine? `contexts/machine/monitoring/dev-run.yaml`
-- Where does Prometheus read the edge's metrics? `contexts/machine/monitoring/edge-metrics.yaml`
+- Where does the monitoring run? `contexts/machine/monitoring/centre.yaml`
+- What runs on a watched Docker host? `contexts/machine/monitoring/collector.yaml`
+- Which parts does the monitoring centre have? `contexts/machine/monitoring/components.yaml`
+- Where are the edge's metrics read? `contexts/machine/monitoring/edge-metrics.yaml`
 - How does a postgres or redis exporter run? `contexts/machine/monitoring/exporter-sidecar.yaml`
 - How does the owner reach Grafana? `contexts/machine/monitoring/grafana-door.yaml`
-- How is the Grafana admin password rotated? `contexts/machine/monitoring/grafana-password.yaml`
-- What does the ingest answer a push? `contexts/machine/monitoring/ingest-answers.yaml`
-- What does an install send to the ingest? `contexts/machine/monitoring/ingest-contract.yaml`
-- What does an app get in Grafana and alerting for its installs? `contexts/machine/monitoring/ingest-dashboards.yaml`
-- How is the ingest door opened on a server? `contexts/machine/monitoring/ingest-door.yaml`
-- What happens to a pushed log line? `contexts/machine/monitoring/ingest-log-lines.yaml`
-- How are pushed series kept to their own instance? `contexts/machine/monitoring/ingest-series.yaml`
-- How does the ingest check a push? `contexts/machine/monitoring/ingest-verify.yaml`
-- How do a customer's installs push metrics and logs to the shared monitor? `contexts/machine/monitoring/ingest.yaml`
+- What does an app get for the installs that push? `contexts/machine/monitoring/ingest-alerts.yaml`
+- What does the door answer a push? `contexts/machine/monitoring/ingest-answers.yaml`
+- What does a sender send to the door? `contexts/machine/monitoring/ingest-contract.yaml`
+- How do an app's installs and a machine's collector push to the monitoring centre? `contexts/machine/monitoring/ingest.yaml`
+- How is the monitoring centre installed, upgraded and rolled back? `contexts/machine/monitoring/install.yaml`
 - How do a service's log lines reach Loki? `contexts/machine/monitoring/log-push.yaml`
-- What happens with no alert bot ready? `contexts/machine/monitoring/no-bot.yaml`
+- What happens with no alert bot listed? `contexts/machine/monitoring/no-bot.yaml`
 - How does an app unit opt in to monitoring? `contexts/machine/monitoring/opt-in.yaml`
 - Who runs the monitoring of the apps on a managed server? `contexts/machine/monitoring/owner.yaml`
-- Where are the passwords of the monitoring stack? `contexts/machine/monitoring/passwords.yaml`
 - What does the render do to a scraped service? `contexts/machine/monitoring/scrape-labels.yaml`
-- How do the monitoring services name each other? `contexts/machine/monitoring/service-names.yaml`
-- How does one server turn a monitoring component on or off? `contexts/machine/monitoring/toggle.yaml`
-- What does a traced or profiled service get? `contexts/machine/monitoring/traces.yaml`
+- Where are the secrets of the monitoring centre? `contexts/machine/monitoring/secrets.yaml`
+- What does a traced service get? `contexts/machine/monitoring/traces.yaml`

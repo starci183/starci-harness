@@ -1,5 +1,7 @@
-ask: Where does Prometheus read the edge's metrics?
+ask: Where are the edge's metrics read?
 answer: >-
-  From the edge Traefik's entrypoint `:8082`, published on no port: Prometheus joins the edge network and scrapes `tasks.<edge stack>_proxy:8082`.
-  A running edge picks the entrypoint up the next time the server is brought up.
-held: ['cli/src/shared/infra/monitor.ts']
+  By the host's collector, from the edge Traefik's entrypoint `:8082`, published on no port.
+rows:
+  - { when: "the harness's edge stack runs without the entrypoint", then: "the next bring-up of the server gives it" }
+  - { when: "a proxy the harness did not make runs the edge", then: "whoever runs it adds `--entrypoints.metrics.address=:8082`, `--metrics.prometheus=true` and `--metrics.prometheus.entryPoint=metrics`; a bring-up of the edge stack beside it would fight it for 80 and 443" }
+held: [review]

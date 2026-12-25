@@ -1,0 +1,13 @@
+CHART NAME: {{ .Chart.Name }}
+CHART VERSION: {{ .Chart.Version }}
+
+The centre runs in namespace {{ include "common.names.namespace" . }}.
+{{- if .Values.door.enabled }}
+Door (in the cluster): http://{{ include "monitor.name" (dict "ctx" . "part" "door") }}:8080{{ if .Values.door.ingress.enabled }} and https://{{ .Values.door.ingress.hostname }}{{ end }}
+{{- end }}
+{{- if .Values.grafana.enabled }}
+Grafana: {{ if .Values.grafana.ingress.enabled }}https://{{ .Values.grafana.ingress.hostname }}{{ else }}kubectl -n {{ include "common.names.namespace" . }} port-forward svc/{{ include "monitor.name" (dict "ctx" . "part" "grafana") }} 3000{{ end }} (user admin, password in the Secret {{ .Values.grafana.existingSecret }})
+{{- end }}
+{{- if .Values.glitchtip.enabled }}
+GlitchTip is not published. Make the first user with `kubectl -n {{ include "common.names.namespace" . }} exec -it deploy/{{ include "monitor.name" (dict "ctx" . "part" "glitchtip") }} -- ./manage.py createsuperuser`.
+{{- end }}

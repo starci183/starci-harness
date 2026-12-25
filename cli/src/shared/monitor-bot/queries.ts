@@ -1,13 +1,13 @@
 /**
- * The PromQL and LogQL the monitor bot sends, built from an app's scope: the swarm stacks of its environments on this server. Every app
- * query carries a stack matcher of the scope, so an app's bot never reads another app's series; the host queries read node-exporter, the
- * machine's own series. A stack name is checked against the swarm stack shape before it is quoted into a matcher.
+ * The PromQL and LogQL the monitor bot sends, built from an app's scope: the `stack` label of its environments, which each app's collector puts
+ * on everything it sends (Kubernetes' own series and the logs too). Every app query carries a stack matcher of the scope, so an app's bot never
+ * reads another app's series; the host queries read the machine's own series. A stack name is checked before it is quoted into a matcher.
  */
 
-/** A swarm stack name as `docker stack deploy` takes it. */
+/** A stack label: one app in one environment, as `nivo-production`. */
 export const STACK_NAME = /^[a-z0-9][a-z0-9_-]{0,62}$/
 
-/** The scope of one app bot: its project and the stacks of its environments on this server. */
+/** The scope of one app bot: its project and the stacks of its environments. */
 export interface Scope {
     readonly project: string
     readonly stacks: readonly string[]
@@ -22,7 +22,7 @@ const reEscape = (value: string): string => value.replaceAll(/[.*+?^${}()|[\]\\]
 /** The stack matcher of a scope (`stack=~"a|b"`); refused when the scope holds no stack or a malformed one. */
 export const stackMatcher = (scope: Scope, label = "stack"): string => {
     if (scope.stacks.length === 0) throw new Error(`the scope of ${scope.project} holds no stack`)
-    for (const stack of scope.stacks) if (!STACK_NAME.test(stack)) throw new Error(`${stack} is no swarm stack name`)
+    for (const stack of scope.stacks) if (!STACK_NAME.test(stack)) throw new Error(`${stack} is no stack name`)
     return `${label}=~${quote(scope.stacks.map(reEscape).join("|"))}`
 }
 
@@ -44,30 +44,32 @@ export const hostQueries = {
     uptime: "min(time() - node_boot_time_seconds)",
 } as const
 
-/** The CPU use (in cores) of the scope's services, the top `limit`. */
-export const topCpu = (scope: Scope, limit = 5): string => `topk(${String(limit)}, sum by (service) (rate(container_cpu_usage_seconds_total{${stackMatcher(scope)}}[5m])))`
+/** The CPU use (in cores) of the scope's containers, the top `limit`. */
+export const topCpu = (scope: Scope, limit = 5): string => `topk(${String(limit)}, sum by (container) (rate(container_cpu_usage_seconds_total{${stackMatcher(scope)},container!=""}[5m])))`
 
-/** The working memory of the scope's services, the top `limit`. */
-export const topMemory = (scope: Scope, limit = 5): string => `topk(${String(limit)}, sum by (service) (container_memory_working_set_bytes{${stackMatcher(scope)}}))`
+/** The working memory of the scope's containers, the top `limit`. */
+export const topMemory = (scope: Scope, limit = 5): string => `topk(${String(limit)}, sum by (container) (container_memory_working_set_bytes{${stackMatcher(scope)},container!=""}))`
 
-/** The services of the scope as cAdvisor sees them: their start time (uptime), their restarts over 24h, their working memory. */
-export const serviceQueries = (scope: Scope): { readonly started: string; readonly restarts: string; readonly dbConnections: string; readonly memory: string } => ({
-    started: `max by (service) (container_start_time_seconds{${stackMatcher(scope)}})`,
-    restarts: `sum by (service) (changes(container_start_time_seconds{${stackMatcher(scope)}}[24h]))`,
-    dbConnections: `sum by (service) (pg_stat_activity_count{${stackMatcher(scope)}})`,
-    memory: `sum by (service) (container_memory_working_set_bytes{${stackMatcher(scope)}})`,
+/** A pod's series under the name of its deployment (a pod is `<deployment>-<hash>-<hash>`). */
+const byDeployment = (series: string): string => `label_replace(${series}, "deployment", "$1", "pod", "(.+)-[^-]+-[^-]+")`
+
+/** The deployments of the scope: pods wanted and available, start time of the newest pod, restarts over 24h, images, database connections. */
+export const serviceQueries = (scope: Scope): { readonly wanted: string; readonly available: string; readonly started: string; readonly restarts: string; readonly images: string; readonly dbConnections: string } => ({
+    wanted: `max by (stack, deployment) (kube_deployment_spec_replicas{${stackMatcher(scope)}})`,
+    available: `max by (stack, deployment) (kube_deployment_status_replicas_available{${stackMatcher(scope)}})`,
+    started: `max by (stack, deployment) (${byDeployment(`kube_pod_start_time{${stackMatcher(scope)}}`)})`,
+    restarts: `sum by (stack, deployment) (${byDeployment(`increase(kube_pod_container_status_restarts_total{${stackMatcher(scope)}}[24h])`)})`,
+    images: `count by (stack, deployment, image) (${byDeployment(`kube_pod_container_info{${stackMatcher(scope)}}`)})`,
+    dbConnections: `sum by (stack, service) (pg_stat_activity_count{${stackMatcher(scope)}})`,
 })
 
-/**
- * The edge's view of the scope: the edge Traefik names a swarm service's router after it, so its services are matched by the stack prefix.
- * The 5xx share and the p95 latency over `window` (a PromQL duration).
- */
-export const edgeQueries = (scope: Scope, window: string): { readonly errorRate: string; readonly p95: string; readonly requests: string } => {
-    const services = stackMatcher(scope, "service").replace(/=~"(.*)"$/, (_whole, alternatives: string) => `=~"(${alternatives}).*"`)
+/** The requests of the scope as @starci/monitor counts them: the 5xx share, the p95 latency and the number over `window` (a PromQL duration). */
+export const requestQueries = (scope: Scope, window: string): { readonly errorRate: string; readonly p95: string; readonly requests: string } => {
+    const matcher = stackMatcher(scope)
     return {
-        errorRate: `sum(rate(traefik_service_requests_total{${services},code=~"5.."}[${window}])) / sum(rate(traefik_service_requests_total{${services}}[${window}]))`,
-        p95: `histogram_quantile(0.95, sum by (le) (rate(traefik_service_request_duration_seconds_bucket{${services}}[${window}])))`,
-        requests: `sum(increase(traefik_service_requests_total{${services}}[${window}]))`,
+        errorRate: `sum(rate(http_server_request_duration_seconds_count{${matcher},status_code=~"5.."}[${window}])) / sum(rate(http_server_request_duration_seconds_count{${matcher}}[${window}]))`,
+        p95: `histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{${matcher}}[${window}])))`,
+        requests: `sum(increase(http_server_request_duration_seconds_count{${matcher}}[${window}]))`,
     }
 }
 
@@ -90,21 +92,12 @@ export const chartQuery = (metric: "cpu" | "ram" | "disk" | "5xx", scope: Scope)
         case "disk":
             return hostQueries.disk
         case "5xx":
-            return edgeQueries(scope, "5m").errorRate
+            return requestQueries(scope, "5m").errorRate
     }
 }
 
-/** The swarm services a short or full name may be in the scope: `api` is `<stack>_api` of each stack, a full name must be in one. */
-export const servicesOf = (scope: Scope, name: string): string[] => {
-    const full = scope.stacks.filter((stack) => name.startsWith(`${stack}_`))
-    return full.length > 0 ? [name] : scope.stacks.map((stack) => `${stack}_${name}`)
-}
-
 /** The LogQL of /logs: the errors and warnings of one service of the scope, newest first (the caller asks for 15 lines). */
-export const logsQuery = (scope: Scope, name: string): string => {
-    const services = servicesOf(scope, name)
-    return `{${stackMatcher(scope)}, service=~${quote(services.map(reEscape).join("|"))}} |~ "(?i)(error|warn|fatal|panic|exception)"`
-}
+export const logsQuery = (scope: Scope, name: string): string => `{${stackMatcher(scope)}, service=~${quote(reEscape(name))}} |~ "(?i)(error|warn|fatal|panic|exception)"`
 
 /** The Grafana Explore link of a LogQL query over the last `seconds`, or null without a Grafana door. */
 export const exploreLink = (grafana: string | null, expr: string, seconds: number): string | null => {

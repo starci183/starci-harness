@@ -1,6 +1,0 @@
-ask: What happens to a pushed log line?
-answer: >-
-  `ingest-logs` (Alloy) takes it under the tenant `<app>.<verified id>`, sets `<label>` from the tenant, keeps only that app's tenants, caps each
-  instance's lines per second (`logs.lines`), drops a line still holding an obvious token, e-mail or phone number (a safety net; the install scrubs
-  first) and pushes to Loki, which keeps the app's streams `logs.retention` (720h) and every other 168h.
-held: ['cli/src/shared/infra/monitor-ingest.ts']

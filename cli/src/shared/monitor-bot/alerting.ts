@@ -1,5 +1,5 @@
 /**
- * Alertmanager's notifications as the monitor bot posts them (contexts/machine/monitoring/bot-alert-message.yaml). Alertmanager keeps the routing of contexts/machine/monitoring/alert-routes.yaml
+ * Alertmanager's notifications as the monitor bot posts them, in Vietnamese. Alertmanager keeps the routing
  * (an app's alerts to its environment's receiver, a host alert to one receiver of every app once) and the grouping (one notification per
  * group, repeated at most every repeat_interval); with the bot on, each receiver is a webhook to the bot's slot instead of a telegram_config,
  * so the bot posts the group with its buttons: the related command, the chart, and for an app alert a silence of 1 hour, confirmed by an
@@ -8,7 +8,7 @@
 import { escapeHtml, fitMessage, formatDuration } from "./render.js"
 import { asArray, asLabels, asString, at } from "./json.js"
 import type { Scope } from "./queries.js"
-import type { Keyboard } from "./telegram.js"
+import type { Button, Keyboard } from "./telegram.js"
 
 /** One alert of Alertmanager's webhook payload (version 4). */
 export interface WebhookAlert {
@@ -48,17 +48,22 @@ export const parsePayload = (text: string): WebhookPayload => {
     }
 }
 
-/** What an alert name is about: its emoji, the command that shows it, and the chart that draws it. */
-export const alertTopic = (name: string): { readonly emoji: string; readonly command: string; readonly chart: string | null } => {
-    if (/Cpu/i.test(name)) return { emoji: "🔥", command: "/cpu 1h", chart: "/chart cpu 24h" }
-    if (/Memory/i.test(name) && name.startsWith("Host")) return { emoji: "💾", command: "/ram 1h", chart: "/chart ram 24h" }
-    if (/Disk/i.test(name)) return { emoji: "🗄", command: "/disk", chart: "/chart disk 7d" }
-    if (/Edge|5xx|ErrorRate/i.test(name)) return { emoji: "🌐", command: "/status", chart: "/chart 5xx 24h" }
-    if (/Postgres/i.test(name)) return { emoji: "🐘", command: "/svc", chart: null }
-    if (/Redis/i.test(name)) return { emoji: "🧱", command: "/svc", chart: null }
-    if (/Probe|Certificate/i.test(name)) return { emoji: "📡", command: "/status", chart: null }
-    if (/Service|Replica|Restart|Target/i.test(name)) return { emoji: "🧩", command: "/svc", chart: name.includes("Memory") ? "/chart ram 24h" : null }
-    return { emoji: "🚨", command: "/alerts", chart: null }
+/** What an alert is about: its emoji, the command that shows more of it, the chart command that draws it and the Grafana board that does. */
+export const alertTopic = (labels: Readonly<Record<string, string>>): { readonly emoji: string; readonly command: string; readonly chart: string | null; readonly board: string } => {
+    const name = labels.alertname ?? ""
+    const app = (labels.stack ?? "") !== ""
+    const logs = labels.service === undefined || !/^[\w.-]{1,32}$/.test(labels.service) ? "/svc" : `/logs ${labels.service} 1h`
+    if (name.startsWith("Host")) {
+        if (/Cpu/.test(name)) return { emoji: "🔥", command: "/cpu 1h", chart: "/chart cpu 24h", board: "starci-host" }
+        if (/Disk/.test(name)) return { emoji: "🗄", command: "/disk", chart: "/chart disk 7d", board: "starci-host" }
+        return { emoji: "💾", command: "/ram 1h", chart: "/chart ram 24h", board: "starci-host" }
+    }
+    if (/^(Pod|Deployment|Container|DockerContainer|Volume|Node)/.test(name)) return { emoji: "🧩", command: "/svc", chart: null, board: "starci-services" }
+    if (/Postgres|Database/.test(name)) return { emoji: "🐘", command: "/svc", chart: null, board: "starci-app" }
+    if (/Redis/.test(name)) return { emoji: "🧱", command: "/svc", chart: null, board: "starci-app" }
+    if (/Probe|Certificate/.test(name)) return { emoji: "📡", command: "/status", chart: null, board: "starci-deployments" }
+    if (/ErrorRate|Slow/.test(name)) return { emoji: "🌐", command: logs, chart: "/chart 5xx 24h", board: "starci-app" }
+    return app ? { emoji: "🚨", command: logs, chart: null, board: "starci-app" } : { emoji: "🚨", command: "/alerts", chart: null, board: "starci-deployments" }
 }
 
 /** Whether an app bot may silence an alert: only its own (a stack of its scope); a host alert reaches every app, so no app silences it. */
@@ -69,42 +74,68 @@ export const silenceable = (scope: Scope, labels: Readonly<Record<string, string
 
 const secondsBetween = (from: string, to: number): number => (to - Date.parse(from)) / 1000
 
+/** An environment as a person says it. */
+const ENVS: Readonly<Record<string, string>> = { production: "bản thật", prod: "bản thật", staging: "bản thử", dev: "bản dev" }
+
+/** Where an alert is: the app and its environment (of its stack), else the machine, and the part of it. */
+export const whereOf = (scope: Scope & { readonly envs?: readonly { readonly env: string; readonly stack: string }[] }, labels: Readonly<Record<string, string>>): string => {
+    const stack = labels.stack ?? ""
+    const env = scope.envs?.find((one) => one.stack === stack)?.env
+    const place = env !== undefined ? `${scope.project}, ${ENVS[env] ?? env}` : stack !== "" ? stack : ""
+    const part = labels.service ?? labels.deployment ?? labels.pod ?? labels.instance ?? ""
+    return [place, part].filter((one) => one !== "").join(" · ")
+}
+
+/** The Grafana board of an alert, narrowed to its stack, or null without a Grafana door. */
+const boardLink = (grafana: string | null, labels: Readonly<Record<string, string>>): string | null => {
+    if (grafana === null) return null
+    const stack = labels.stack ?? ""
+    return `${grafana.replace(/\/$/, "")}/d/${alertTopic(labels).board}${stack === "" ? "" : `?var-stack=${encodeURIComponent(stack)}`}`
+}
+
+const clock = (at: string, offsetMinutes: number): string => {
+    const ms = Date.parse(at)
+    return Number.isFinite(ms) ? new Date(ms + offsetMinutes * 60_000).toISOString().slice(11, 16) : "?"
+}
+
 /**
- * The message of one notification: each firing alert with its severity, emoji, summary (its value), threshold and how long it fires, the
- * likely cause when one is given (`cause`, the app's top mover); each resolved one with how long it lasted. `offer` registers a silence
- * offer and returns its button data (the caller keeps the offer); buttons go under the first firing alert's topic.
+ * The message of one notification, in Vietnamese: each firing alert with its severity, what is wrong (the rule's title and summary), where,
+ * since when and for how long, its threshold and rule name, and the likely cause when one is given (`cause`, the app's top mover); each
+ * resolved one with how long it lasted. The buttons under the first firing alert lead to the related command and to the chart, and for an
+ * app alert silence it for 1 hour (`offer` registers the offer and returns its button data).
  */
-export const alertMessage = (payload: WebhookPayload, scope: Scope, nowMs: number, offer: (alert: WebhookAlert) => string, cause?: string): { readonly html: string; readonly keyboard: Keyboard } => {
+export const alertMessage = (payload: WebhookPayload, scope: Scope, nowMs: number, offer: (alert: WebhookAlert) => string, cause?: string, view: { readonly grafana: string | null; readonly offsetMinutes: number } = { grafana: null, offsetMinutes: 420 }): { readonly html: string; readonly keyboard: Keyboard } => {
     const firing = payload.alerts.filter((alert) => alert.status === "firing")
     const resolved = payload.alerts.filter((alert) => alert.status === "resolved")
     const lines: string[] = []
+    const titleOf = (alert: WebhookAlert): string => escapeHtml(alert.annotations.title ?? alert.labels.alertname ?? "Cảnh báo")
     for (const alert of firing.slice(0, 8)) {
-        const name = alert.labels.alertname ?? "Alert"
-        const topic = alertTopic(name)
-        const severity = alert.labels.severity === "critical" ? "🔴" : "⚠️"
-        const where = alert.labels.service ?? alert.labels.instance ?? alert.labels.stack ?? ""
-        lines.push(`${severity}${topic.emoji} <b>${escapeHtml(name)}</b>${where === "" ? "" : ` · ${escapeHtml(where)}`}`)
-        if (alert.annotations.summary !== undefined) lines.push(escapeHtml(alert.annotations.summary))
-        const facts = [alert.annotations.threshold === undefined ? "" : `ngưỡng ${escapeHtml(alert.annotations.threshold)}`, `đã ${formatDuration(secondsBetween(alert.startsAt, nowMs))}`].filter((part) => part !== "")
+        const critical = alert.labels.severity === "critical"
+        const where = whereOf(scope, alert.labels)
+        lines.push(`${critical ? "🔴" : "⚠️"}${alertTopic(alert.labels).emoji} <b>${critical ? "Nghiêm trọng" : "Cảnh báo"}: ${titleOf(alert)}</b>`)
+        if (where !== "") lines.push(escapeHtml(where))
+        const since = `Đã kéo dài ${formatDuration(secondsBetween(alert.startsAt, nowMs))}, từ ${clock(alert.startsAt, view.offsetMinutes)}.`
+        lines.push([alert.annotations.summary === undefined ? "" : escapeHtml(alert.annotations.summary), since].filter((part) => part !== "").join(" "))
+        const facts = [alert.annotations.threshold === undefined ? "" : `ngưỡng: ${escapeHtml(alert.annotations.threshold)}`, escapeHtml(alert.labels.alertname ?? "")].filter((part) => part !== "")
         lines.push(`<i>${facts.join(" · ")}</i>`)
     }
     if (firing.length > 8) lines.push(`<i>… và ${String(firing.length - 8)} cảnh báo nữa (/alerts)</i>`)
     if (cause !== undefined && firing.length > 0) lines.push(`🔎 Có thể do: ${escapeHtml(cause)}`)
     for (const alert of resolved.slice(0, 8)) {
-        const name = alert.labels.alertname ?? "Alert"
-        const where = alert.labels.service ?? alert.labels.instance ?? alert.labels.stack ?? ""
+        const where = whereOf(scope, alert.labels)
         const ended = Date.parse(alert.endsAt)
-        lines.push(`✅ <b>Đã hết: ${escapeHtml(name)}</b>${where === "" ? "" : ` · ${escapeHtml(where)}`} sau ${formatDuration(((Number.isFinite(ended) ? ended : nowMs) - Date.parse(alert.startsAt)) / 1000)}`)
+        lines.push(`✅ <b>Đã hết: ${titleOf(alert)}</b>${where === "" ? "" : ` · ${escapeHtml(where)}`} sau ${formatDuration(((Number.isFinite(ended) ? ended : nowMs) - Date.parse(alert.startsAt)) / 1000)}`)
     }
     if (resolved.length > 8) lines.push(`<i>… và ${String(resolved.length - 8)} cảnh báo đã hết nữa</i>`)
     const first = firing[0]
-    const keyboard: { text: string; data: string }[][] = []
+    const keyboard: Button[][] = []
     if (first !== undefined) {
-        const topic = alertTopic(first.labels.alertname ?? "")
-        const row = [{ text: "Xem chi tiết", data: `c:${topic.command}` }, ...(topic.chart === null ? [] : [{ text: "Biểu đồ", data: `c:${topic.chart}` }])]
-        keyboard.push(row)
+        const topic = alertTopic(first.labels)
+        const link = boardLink(view.grafana, first.labels)
+        const chart: Button[] = link !== null ? [{ text: "Xem biểu đồ", url: link }] : topic.chart === null ? [] : [{ text: "Xem biểu đồ", data: `c:${topic.chart}` }]
+        keyboard.push([...chart, { text: "Xem chi tiết", data: `c:${topic.command}` }])
         const own = firing.find((alert) => silenceable(scope, alert.labels))
-        if (own !== undefined) keyboard.push([{ text: "🔕 Im lặng 1 giờ", data: offer(own) }])
+        if (own !== undefined) keyboard.push([{ text: "🔕 Tắt báo 1 giờ", data: offer(own) }])
     }
     return { html: fitMessage(lines.join("\n")), keyboard }
 }

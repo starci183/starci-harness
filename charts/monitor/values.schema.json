@@ -1,0 +1,1183 @@
+{
+    "title": "Chart Values",
+    "type": "object",
+    "properties": {
+        "global": {
+            "type": "object",
+            "properties": {
+                "imageRegistry": {
+                    "type": "string",
+                    "description": "Global Docker image registry",
+                    "default": ""
+                },
+                "imagePullSecrets": {
+                    "type": "array",
+                    "description": "Global Docker registry secret names as an array",
+                    "default": [],
+                    "items": {}
+                },
+                "defaultStorageClass": {
+                    "type": "string",
+                    "description": "Global default StorageClass for Persistent Volume(s)",
+                    "default": ""
+                },
+                "security": {
+                    "type": "object",
+                    "properties": {
+                        "allowInsecureImages": {
+                            "type": "boolean",
+                            "description": "Allows skipping image verification",
+                            "default": false
+                        }
+                    }
+                }
+            }
+        },
+        "nameOverride": {
+            "type": "string",
+            "description": "String to partially override common.names.fullname",
+            "default": ""
+        },
+        "fullnameOverride": {
+            "type": "string",
+            "description": "String to fully override common.names.fullname",
+            "default": ""
+        },
+        "namespaceOverride": {
+            "type": "string",
+            "description": "String to fully override common.names.namespace",
+            "default": ""
+        },
+        "commonLabels": {
+            "type": "object",
+            "description": "Labels to add to all deployed objects",
+            "default": {}
+        },
+        "clusterDomain": {
+            "type": "string",
+            "description": "Kubernetes cluster domain",
+            "default": "cluster.local"
+        },
+        "extraDeploy": {
+            "type": "array",
+            "description": "Array of extra objects to deploy with the release",
+            "default": [],
+            "items": {}
+        },
+        "nodeSelector": {
+            "type": "object",
+            "description": "Node labels every pod of the chart needs",
+            "default": {}
+        },
+        "retainClass": {
+            "type": "object",
+            "properties": {
+                "create": {
+                    "type": "boolean",
+                    "description": "Create a StorageClass that keeps the data of a deleted claim (cluster-scoped, made once at the install)",
+                    "default": false
+                },
+                "name": {
+                    "type": "string",
+                    "description": "Its name; set global.defaultStorageClass to it so every volume uses it",
+                    "default": "monitor-retain"
+                },
+                "provisioner": {
+                    "type": "string",
+                    "description": "Its provisioner",
+                    "default": "rancher.io/local-path"
+                }
+            }
+        },
+        "serverName": {
+            "type": "string",
+            "description": "The `server` label of every series Prometheus sends out, and the name the bot gives the machine",
+            "default": "monitor"
+        },
+        "health": {
+            "type": "object",
+            "properties": {
+                "memoryAlertPercent": {
+                    "type": "number",
+                    "description": "Memory use at which a host alert fires",
+                    "default": 90
+                },
+                "diskAlertPercent": {
+                    "type": "number",
+                    "description": "Disk use at which a host alert fires",
+                    "default": 85
+                }
+            }
+        },
+        "existingSecretCheck": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Stop the install when a named Secret or key is missing (false only where the release creates them itself)",
+                    "default": true
+                }
+            }
+        },
+        "quota": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Create the ResourceQuota and the LimitRange of the namespace",
+                    "default": true
+                }
+            }
+        },
+        "networkPolicy": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Deny everything in the namespace but what the parts need",
+                    "default": true
+                },
+                "ingressFrom": {
+                    "type": "array",
+                    "description": "Further peers that may reach the door and Grafana (a test sender, another collector)",
+                    "default": [],
+                    "items": {}
+                },
+                "botEgress": {
+                    "type": "array",
+                    "description": "Further egress rules of the bot, beyond HTTPS to the outside",
+                    "default": [],
+                    "items": {}
+                },
+                "apiServer": {
+                    "type": "array",
+                    "description": "CIDRs of the API server and the nodes (ports 443, 6443 and the kubelet's 10250), for `kubernetes.enabled`",
+                    "default": [
+                        "0.0.0.0/0"
+                    ],
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "backupEgress": {
+                    "type": "array",
+                    "description": "Further egress rules of the backup and restore pods, beyond HTTPS to the outside",
+                    "default": [],
+                    "items": {}
+                }
+            }
+        },
+        "ingress": {
+            "type": "object",
+            "properties": {
+                "className": {
+                    "type": "string",
+                    "description": "IngressClass of both names",
+                    "default": "traefik"
+                },
+                "annotations": {
+                    "type": "object",
+                    "description": "Annotations of both Ingresses",
+                    "default": {}
+                }
+            }
+        },
+        "prometheus": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Run Prometheus (the metrics store and the alert rules)",
+                    "default": true
+                },
+                "replicaCount": {
+                    "type": "number",
+                    "description": "0 or 1",
+                    "default": 1
+                },
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "registry": {
+                            "type": "string",
+                            "description": "Image registry",
+                            "default": "docker.io"
+                        },
+                        "repository": {
+                            "type": "string",
+                            "description": "Image repository",
+                            "default": "prom/prometheus"
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": "Image tag",
+                            "default": "v3.15.1"
+                        },
+                        "digest": {
+                            "type": "string",
+                            "description": "Image digest",
+                            "default": "sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2"
+                        },
+                        "pullPolicy": {
+                            "type": "string",
+                            "description": "Image pull policy",
+                            "default": "IfNotPresent"
+                        }
+                    }
+                },
+                "persistence": {
+                    "type": "object",
+                    "properties": {
+                        "size": {
+                            "type": "string",
+                            "description": "Volume of the time series",
+                            "default": "20Gi"
+                        },
+                        "storageClass": {
+                            "type": "string",
+                            "description": "StorageClass of the volume",
+                            "default": ""
+                        }
+                    }
+                },
+                "retention": {
+                    "type": "object",
+                    "properties": {
+                        "time": {
+                            "type": "string",
+                            "description": "How long a series is kept",
+                            "default": "30d"
+                        },
+                        "size": {
+                            "type": "string",
+                            "description": "The most the blocks may take, the oldest dropped first",
+                            "default": "16GB"
+                        }
+                    }
+                }
+            }
+        },
+        "alertmanager": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Run Alertmanager",
+                    "default": true
+                },
+                "replicaCount": {
+                    "type": "number",
+                    "description": "0 or 1",
+                    "default": 1
+                },
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "registry": {
+                            "type": "string",
+                            "description": "Image registry",
+                            "default": "docker.io"
+                        },
+                        "repository": {
+                            "type": "string",
+                            "description": "Image repository",
+                            "default": "prom/alertmanager"
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": "Image tag",
+                            "default": "v0.34.2"
+                        },
+                        "digest": {
+                            "type": "string",
+                            "description": "Image digest",
+                            "default": "sha256:39d8bb3966c694a124428a3a88fbcffd40bd069129ecd47c059f8a3f17c55f3b"
+                        },
+                        "pullPolicy": {
+                            "type": "string",
+                            "description": "Image pull policy",
+                            "default": "IfNotPresent"
+                        }
+                    }
+                },
+                "persistence": {
+                    "type": "object",
+                    "properties": {
+                        "size": {
+                            "type": "string",
+                            "description": "Volume of silences and the notification log",
+                            "default": "1Gi"
+                        },
+                        "storageClass": {
+                            "type": "string",
+                            "description": "StorageClass of the volume",
+                            "default": ""
+                        }
+                    }
+                },
+                "retention": {
+                    "type": "string",
+                    "description": "How long its data is kept",
+                    "default": "120h"
+                }
+            }
+        },
+        "loki": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Run Loki (the log store)",
+                    "default": true
+                },
+                "replicaCount": {
+                    "type": "number",
+                    "description": "0 or 1",
+                    "default": 1
+                },
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "registry": {
+                            "type": "string",
+                            "description": "Image registry",
+                            "default": "docker.io"
+                        },
+                        "repository": {
+                            "type": "string",
+                            "description": "Image repository",
+                            "default": "grafana/loki"
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": "Image tag",
+                            "default": "3.7.9"
+                        },
+                        "digest": {
+                            "type": "string",
+                            "description": "Image digest",
+                            "default": "sha256:0db216b630ae1f348a1584c67f3cead8b4c1fc839169a39501db664744158e28"
+                        },
+                        "pullPolicy": {
+                            "type": "string",
+                            "description": "Image pull policy",
+                            "default": "IfNotPresent"
+                        }
+                    }
+                },
+                "persistence": {
+                    "type": "object",
+                    "properties": {
+                        "size": {
+                            "type": "string",
+                            "description": "Volume of chunks and index",
+                            "default": "15Gi"
+                        },
+                        "storageClass": {
+                            "type": "string",
+                            "description": "StorageClass of the volume",
+                            "default": ""
+                        }
+                    }
+                },
+                "retentionHours": {
+                    "type": "number",
+                    "description": "Retention of every stream that is not an app's install (those keep the registry's logs.retention)",
+                    "default": 168
+                },
+                "ingestionRateMb": {
+                    "type": "number",
+                    "description": "The most Loki takes a second, all senders together: it bounds how fast the volume can fill",
+                    "default": 4
+                },
+                "ingestionBurstMb": {
+                    "type": "number",
+                    "description": "The burst above it",
+                    "default": 8
+                }
+            }
+        },
+        "grafana": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Run Grafana",
+                    "default": true
+                },
+                "replicaCount": {
+                    "type": "number",
+                    "description": "0 or 1",
+                    "default": 1
+                },
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "registry": {
+                            "type": "string",
+                            "description": "Image registry",
+                            "default": "docker.io"
+                        },
+                        "repository": {
+                            "type": "string",
+                            "description": "Image repository",
+                            "default": "grafana/grafana"
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": "Image tag",
+                            "default": "13.3.0"
+                        },
+                        "digest": {
+                            "type": "string",
+                            "description": "Image digest",
+                            "default": "sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205"
+                        },
+                        "pullPolicy": {
+                            "type": "string",
+                            "description": "Image pull policy",
+                            "default": "IfNotPresent"
+                        }
+                    }
+                },
+                "existingSecret": {
+                    "type": "string",
+                    "description": "Secret with the keys admin-password and secret-key",
+                    "default": ""
+                },
+                "rootUrl": {
+                    "type": "string",
+                    "description": "The address the browser uses (the public name once it points here)",
+                    "default": ""
+                },
+                "persistence": {
+                    "type": "object",
+                    "properties": {
+                        "size": {
+                            "type": "string",
+                            "description": "Volume of its database (users and preferences; boards are files of the chart)",
+                            "default": "1Gi"
+                        },
+                        "storageClass": {
+                            "type": "string",
+                            "description": "StorageClass of the volume",
+                            "default": ""
+                        }
+                    }
+                },
+                "ingress": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Publish Grafana",
+                            "default": false
+                        },
+                        "hostname": {
+                            "type": "string",
+                            "description": "Its public name",
+                            "default": ""
+                        },
+                        "tlsSecret": {
+                            "type": "string",
+                            "description": "TLS Secret of the name; empty uses the controller's default certificate",
+                            "default": ""
+                        }
+                    }
+                }
+            }
+        },
+        "tempo": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Run Tempo (the trace store); with it off the door takes no traces",
+                    "default": true
+                },
+                "replicaCount": {
+                    "type": "number",
+                    "description": "0 or 1",
+                    "default": 1
+                },
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "registry": {
+                            "type": "string",
+                            "description": "Image registry",
+                            "default": "docker.io"
+                        },
+                        "repository": {
+                            "type": "string",
+                            "description": "Image repository",
+                            "default": "grafana/tempo"
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": "Image tag",
+                            "default": "2.9.5"
+                        },
+                        "digest": {
+                            "type": "string",
+                            "description": "Image digest",
+                            "default": "sha256:785fd6c81d7f26ff0973208cd7093ac6030e13946c288612ff32f02416941d3a"
+                        },
+                        "pullPolicy": {
+                            "type": "string",
+                            "description": "Image pull policy",
+                            "default": "IfNotPresent"
+                        }
+                    }
+                },
+                "persistence": {
+                    "type": "object",
+                    "properties": {
+                        "size": {
+                            "type": "string",
+                            "description": "Volume of the blocks",
+                            "default": "5Gi"
+                        },
+                        "storageClass": {
+                            "type": "string",
+                            "description": "StorageClass of the volume",
+                            "default": ""
+                        }
+                    }
+                },
+                "retentionHours": {
+                    "type": "number",
+                    "description": "How long a trace is kept",
+                    "default": 72
+                }
+            }
+        },
+        "blackbox": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Run the probes",
+                    "default": true
+                },
+                "replicaCount": {
+                    "type": "number",
+                    "description": "0 or 1",
+                    "default": 1
+                },
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "registry": {
+                            "type": "string",
+                            "description": "Image registry",
+                            "default": "docker.io"
+                        },
+                        "repository": {
+                            "type": "string",
+                            "description": "Image repository",
+                            "default": "prom/blackbox-exporter"
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": "Image tag",
+                            "default": "v0.29.1"
+                        },
+                        "digest": {
+                            "type": "string",
+                            "description": "Image digest",
+                            "default": "sha256:ea1c7aa3ef3f307cd03e85f34abb604478ccb90b567fc690da0cd9776da76b13"
+                        },
+                        "pullPolicy": {
+                            "type": "string",
+                            "description": "Image pull policy",
+                            "default": "IfNotPresent"
+                        }
+                    }
+                },
+                "targets": {
+                    "type": "array",
+                    "description": "List of {url, stack}: what is probed, and the stack its alerts carry",
+                    "default": [],
+                    "items": {}
+                }
+            }
+        },
+        "kubernetes": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Watch the cluster the release runs in",
+                    "default": true
+                },
+                "kubeStateMetrics": {
+                    "type": "object",
+                    "properties": {
+                        "image": {
+                            "type": "object",
+                            "properties": {
+                                "registry": {
+                                    "type": "string",
+                                    "description": "Image registry",
+                                    "default": "registry.k8s.io"
+                                },
+                                "repository": {
+                                    "type": "string",
+                                    "description": "Image repository",
+                                    "default": "kube-state-metrics/kube-state-metrics"
+                                },
+                                "tag": {
+                                    "type": "string",
+                                    "description": "Image tag",
+                                    "default": "v2.19.0"
+                                },
+                                "digest": {
+                                    "type": "string",
+                                    "description": "Image digest",
+                                    "default": "sha256:6b2f0b6f2f86ac5b1aa883a033a8dd55bb96c16d191ec973393bdaadaddac914"
+                                },
+                                "pullPolicy": {
+                                    "type": "string",
+                                    "description": "Image pull policy",
+                                    "default": "IfNotPresent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "door": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Run the door and its pipelines",
+                    "default": true
+                },
+                "replicaCount": {
+                    "type": "number",
+                    "description": "0 or 1",
+                    "default": 1
+                },
+                "registryFile": {
+                    "type": "boolean",
+                    "description": "Start from the app registry of files/ingest.yaml",
+                    "default": true
+                },
+                "existingSecret": {
+                    "type": "string",
+                    "description": "Secret with one key <app>.<instance> per fixed instance, its value the push token",
+                    "default": ""
+                },
+                "ingress": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Publish the door",
+                            "default": false
+                        },
+                        "hostname": {
+                            "type": "string",
+                            "description": "Its public name",
+                            "default": "ingest.monitor.starci.org"
+                        },
+                        "tlsSecret": {
+                            "type": "string",
+                            "description": "TLS Secret of the name; empty uses the controller's default certificate",
+                            "default": ""
+                        }
+                    }
+                },
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "registry": {
+                            "type": "string",
+                            "description": "Gateway (nginx) image registry",
+                            "default": "docker.io"
+                        },
+                        "repository": {
+                            "type": "string",
+                            "description": "Gateway image repository",
+                            "default": "library/nginx"
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": "Gateway image tag",
+                            "default": "1.30.9-alpine"
+                        },
+                        "digest": {
+                            "type": "string",
+                            "description": "Gateway image digest",
+                            "default": "sha256:f4d899d80aace5e118306956588eb256be0a1bcac97058d98e4788cd1c9082d5"
+                        },
+                        "pullPolicy": {
+                            "type": "string",
+                            "description": "Gateway image pull policy",
+                            "default": "IfNotPresent"
+                        }
+                    }
+                },
+                "metrics": {
+                    "type": "object",
+                    "properties": {
+                        "image": {
+                            "type": "object",
+                            "properties": {
+                                "registry": {
+                                    "type": "string",
+                                    "description": "vmagent image registry",
+                                    "default": "docker.io"
+                                },
+                                "repository": {
+                                    "type": "string",
+                                    "description": "vmagent image repository",
+                                    "default": "victoriametrics/vmagent"
+                                },
+                                "tag": {
+                                    "type": "string",
+                                    "description": "vmagent image tag",
+                                    "default": "v1.158.0"
+                                },
+                                "digest": {
+                                    "type": "string",
+                                    "description": "vmagent image digest",
+                                    "default": "sha256:3eeb7e7607687d926a2d70379575e0e087715a61a1d779c5e808ab7ca87c69d3"
+                                },
+                                "pullPolicy": {
+                                    "type": "string",
+                                    "description": "vmagent image pull policy",
+                                    "default": "IfNotPresent"
+                                }
+                            }
+                        },
+                        "persistence": {
+                            "type": "object",
+                            "properties": {
+                                "size": {
+                                    "type": "string",
+                                    "description": "Volume of vmagent's queue",
+                                    "default": "5Gi"
+                                },
+                                "storageClass": {
+                                    "type": "string",
+                                    "description": "StorageClass of the volume",
+                                    "default": ""
+                                }
+                            }
+                        },
+                        "queueSize": {
+                            "type": "string",
+                            "description": "The most the queue holds while Prometheus is away, the oldest dropped first",
+                            "default": "4GB"
+                        }
+                    }
+                },
+                "collector": {
+                    "type": "object",
+                    "properties": {
+                        "image": {
+                            "type": "object",
+                            "properties": {
+                                "registry": {
+                                    "type": "string",
+                                    "description": "Alloy image registry",
+                                    "default": "docker.io"
+                                },
+                                "repository": {
+                                    "type": "string",
+                                    "description": "Alloy image repository",
+                                    "default": "grafana/alloy"
+                                },
+                                "tag": {
+                                    "type": "string",
+                                    "description": "Alloy image tag",
+                                    "default": "v1.21.3"
+                                },
+                                "digest": {
+                                    "type": "string",
+                                    "description": "Alloy image digest",
+                                    "default": "sha256:8ab871206bd2d8f89277f53abffee5f452a293980788d52f85fa183a87a505a4"
+                                },
+                                "pullPolicy": {
+                                    "type": "string",
+                                    "description": "Alloy image pull policy",
+                                    "default": "IfNotPresent"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "glitchtip": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Run GlitchTip with its database and Redis",
+                    "default": true
+                },
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "registry": {
+                            "type": "string",
+                            "description": "Image registry",
+                            "default": "docker.io"
+                        },
+                        "repository": {
+                            "type": "string",
+                            "description": "Image repository",
+                            "default": "glitchtip/glitchtip"
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": "Image tag",
+                            "default": "6.2.6"
+                        },
+                        "digest": {
+                            "type": "string",
+                            "description": "Image digest",
+                            "default": "sha256:a3d8eb1b36c1e1603d55ab32711ea3dd8115874742a781a57391a62a16e0dff6"
+                        },
+                        "pullPolicy": {
+                            "type": "string",
+                            "description": "Image pull policy",
+                            "default": "IfNotPresent"
+                        }
+                    }
+                },
+                "existingSecret": {
+                    "type": "string",
+                    "description": "Secret with the key secret-key (Django's secret key)",
+                    "default": ""
+                },
+                "domain": {
+                    "type": "string",
+                    "description": "The address GlitchTip writes into DSNs; empty takes the door's public name",
+                    "default": ""
+                },
+                "retentionDays": {
+                    "type": "number",
+                    "description": "How long an event is kept",
+                    "default": 30
+                },
+                "web": {
+                    "type": "object",
+                    "properties": {
+                        "replicaCount": {
+                            "type": "number",
+                            "description": "0 or 1",
+                            "default": 1
+                        }
+                    }
+                },
+                "worker": {
+                    "type": "object",
+                    "properties": {
+                        "replicaCount": {
+                            "type": "number",
+                            "description": "0 or 1",
+                            "default": 1
+                        }
+                    }
+                }
+            }
+        },
+        "postgresql": {
+            "type": "object",
+            "properties": {
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "tag": {
+                            "type": "string",
+                            "description": "Image tag (the pin of the repository)",
+                            "default": "17.11-starci.2"
+                        },
+                        "digest": {
+                            "type": "string",
+                            "description": "Image digest",
+                            "default": "sha256:237841989904e76ef9bf6929696d7a08563646ba28ec4948d544ac148e086f1e"
+                        }
+                    }
+                },
+                "auth": {
+                    "type": "object",
+                    "properties": {
+                        "existingSecret": {
+                            "type": "string",
+                            "description": "Secret with the keys postgres-password and password",
+                            "default": ""
+                        },
+                        "username": {
+                            "type": "string",
+                            "description": "The role GlitchTip uses",
+                            "default": "glitchtip"
+                        },
+                        "database": {
+                            "type": "string",
+                            "description": "Its database",
+                            "default": "glitchtip"
+                        }
+                    }
+                },
+                "primary": {
+                    "type": "object",
+                    "properties": {
+                        "persistence": {
+                            "type": "object",
+                            "properties": {
+                                "size": {
+                                    "type": "string",
+                                    "description": "Volume of the database",
+                                    "default": "8Gi"
+                                }
+                            }
+                        },
+                        "networkPolicy": {
+                            "type": "object",
+                            "properties": {
+                                "allowExternal": {
+                                    "type": "boolean",
+                                    "description": "Let pods without the client label in",
+                                    "default": false
+                                },
+                                "allowExternalEgress": {
+                                    "type": "boolean",
+                                    "description": "Let the database open connections out",
+                                    "default": false
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "redis": {
+            "type": "object",
+            "properties": {
+                "auth": {
+                    "type": "object",
+                    "properties": {
+                        "existingSecret": {
+                            "type": "string",
+                            "description": "Secret with the key redis-password (letters and digits: it stands in a URL)",
+                            "default": ""
+                        }
+                    }
+                },
+                "persistence": {
+                    "type": "object",
+                    "properties": {
+                        "size": {
+                            "type": "string",
+                            "description": "Volume of its append-only file",
+                            "default": "1Gi"
+                        }
+                    }
+                },
+                "networkPolicy": {
+                    "type": "object",
+                    "properties": {
+                        "allowExternal": {
+                            "type": "boolean",
+                            "description": "Let pods without the client label in",
+                            "default": false
+                        },
+                        "allowExternalEgress": {
+                            "type": "boolean",
+                            "description": "Let Redis open connections out",
+                            "default": false
+                        }
+                    }
+                }
+            }
+        },
+        "bot": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Run the Telegram bot of the alerts",
+                    "default": false
+                },
+                "replicaCount": {
+                    "type": "number",
+                    "description": "0 or 1",
+                    "default": 1
+                },
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "registry": {
+                            "type": "string",
+                            "description": "Image registry",
+                            "default": "ghcr.io"
+                        },
+                        "repository": {
+                            "type": "string",
+                            "description": "Image repository",
+                            "default": "starci183/monitor-bot"
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": "Image tag",
+                            "default": "22.20.0-starci.1"
+                        },
+                        "digest": {
+                            "type": "string",
+                            "description": "Image digest, recorded once CI published the image",
+                            "default": ""
+                        },
+                        "pullPolicy": {
+                            "type": "string",
+                            "description": "Image pull policy",
+                            "default": "IfNotPresent"
+                        }
+                    }
+                },
+                "existingSecret": {
+                    "type": "string",
+                    "description": "Secret with one key per bot token (bots[].tokenKey)",
+                    "default": ""
+                },
+                "telegramApi": {
+                    "type": "string",
+                    "description": "The Bot API (a stand-in in a test)",
+                    "default": "https://api.telegram.org"
+                },
+                "bots": {
+                    "type": "array",
+                    "description": "List of {project, env, stack, owner, tokenKey, admins}: one entry per environment whose alerts a bot carries",
+                    "default": [],
+                    "items": {}
+                },
+                "report": {
+                    "type": "object",
+                    "properties": {
+                        "hour": {
+                            "type": "number",
+                            "description": "Hour of the daily report",
+                            "default": 8
+                        },
+                        "offsetMinutes": {
+                            "type": "number",
+                            "description": "Minutes east of UTC of that hour",
+                            "default": 420
+                        }
+                    }
+                },
+                "persistence": {
+                    "type": "object",
+                    "properties": {
+                        "size": {
+                            "type": "string",
+                            "description": "Volume of the learned owner chats",
+                            "default": "1Gi"
+                        },
+                        "storageClass": {
+                            "type": "string",
+                            "description": "StorageClass of the volume",
+                            "default": ""
+                        }
+                    }
+                }
+            }
+        },
+        "backup": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Run the nightly backup",
+                    "default": false
+                },
+                "schedule": {
+                    "type": "string",
+                    "description": "Cron schedule",
+                    "default": "17 19 * * *"
+                },
+                "retentionDays": {
+                    "type": "number",
+                    "description": "Objects older than this are removed from the bucket",
+                    "default": 14
+                },
+                "postgresImage": {
+                    "type": "string",
+                    "description": "The image of pg_dump and pg_restore: the one the database runs",
+                    "default": "ghcr.io/starci183/postgresql:17.11-starci.2@sha256:237841989904e76ef9bf6929696d7a08563646ba28ec4948d544ac148e086f1e"
+                },
+                "s3": {
+                    "type": "object",
+                    "properties": {
+                        "endpoint": {
+                            "type": "string",
+                            "description": "The bucket's S3 endpoint",
+                            "default": ""
+                        },
+                        "bucket": {
+                            "type": "string",
+                            "description": "The bucket, with an optional path",
+                            "default": ""
+                        },
+                        "existingSecret": {
+                            "type": "string",
+                            "description": "Secret with the keys access-key and secret-key",
+                            "default": ""
+                        }
+                    }
+                },
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "registry": {
+                            "type": "string",
+                            "description": "mc image registry",
+                            "default": "ghcr.io"
+                        },
+                        "repository": {
+                            "type": "string",
+                            "description": "mc image repository",
+                            "default": "starci183/mc"
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": "mc image tag",
+                            "default": "RELEASE.2025-08-13T08-35-41Z-starci.2"
+                        },
+                        "digest": {
+                            "type": "string",
+                            "description": "mc image digest",
+                            "default": "sha256:b5973039c37158ff8157fae942f4a5854ca34558c3eed91bac9ca3b66a8d14bd"
+                        },
+                        "pullPolicy": {
+                            "type": "string",
+                            "description": "mc image pull policy",
+                            "default": "IfNotPresent"
+                        }
+                    }
+                }
+            }
+        },
+        "restore": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Render the restore Job (apply it by hand with the parts it restores scaled to 0; see the README)",
+                    "default": false
+                },
+                "stamp": {
+                    "type": "string",
+                    "description": "The stamp of the backup to restore, as the bucket names it",
+                    "default": ""
+                }
+            }
+        }
+    }
+}

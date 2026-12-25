@@ -1,0 +1,6 @@
+ask: How is the monitoring centre installed, upgraded and rolled back?
+answer: >-
+  By Helm, as the chart's README says: the namespace and its Secrets first, then `helm upgrade --install monitor
+  oci://ghcr.io/starci183/charts/monitor -n monitor -f values.k3s-ops.yaml --atomic --timeout 10m`; the way back is `helm rollback monitor
+  <revision> -n monitor`. No `starci` command installs it, and doing it on a server takes the owner's word.
+held: [review]
