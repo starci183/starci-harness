@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto"
-import type { OnApplicationShutdown, OnModuleInit } from "@nestjs/common"
+import type { OnModuleDestroy, OnModuleInit } from "@nestjs/common"
 import { DomainError } from "@starci/common"
 import { classifyFailure } from "@starci/nest-kit"
 import type { FailureClass } from "@starci/nest-kit"
@@ -41,6 +41,9 @@ const UNRECORDED_SPREAD_MS = 10_000
 /** How long a delivery waits whose job a newer worker owns, in milliseconds. */
 const FENCED_WAIT_MS = 5000
 
+/** How long a stop waits for the starts it gives back, in milliseconds. */
+const LET_GO_MS = 2000
+
 /** How long the delivery of a parked job waits whose alert could not be raised, in milliseconds, and its spread. */
 const ALERT_WAIT_MS = 30_000
 const ALERT_SPREAD_MS = 30_000
@@ -78,7 +81,7 @@ const writeOf = (job: ClaimedJob): GuardedWrite => ({ jobId: job.jobId, expected
  * next start as the ladder says; any other one, one on the last start, a payload the guard refuses and a job nobody runs are set aside with an alert, and one more when the sweep has given the job up, so that no job ends in silence. What
  * could not be written has not ended: the delivery waits and comes again.
  */
-export class JobRunnerService implements JobProcessorRegistry, OnApplicationShutdown, OnModuleInit {
+export class JobRunnerService implements JobProcessorRegistry, OnModuleInit, OnModuleDestroy {
     readonly #options: JobRunnerOptions
     readonly #claims: JobClaims
     readonly #queues: QueueWorkerRegistry
@@ -88,7 +91,11 @@ export class JobRunnerService implements JobProcessorRegistry, OnApplicationShut
     /** The jobs that have run for twenty of their leases, and since when. */
     readonly #long = new Map<string, { readonly job: ClaimedJob; readonly started: number }>()
     /** Lets go of the claim of each job whose work still runs. */
-    readonly #held = new Set<() => void>()
+    readonly #held = new Set<() => Promise<void>>()
+    /** The process has begun to stop. */
+    #stopping = false
+    /** The running jobs had their time, and this process lets go of all it still has. */
+    #closed = false
 
     constructor(options: JobRunnerOptions, claims: JobClaims, queues: QueueWorkerRegistry, alerts: FlowAlerts, host: JobsHost) {
         this.#options = options
@@ -102,16 +109,33 @@ export class JobRunnerService implements JobProcessorRegistry, OnApplicationShut
         this.#guard(() => { this.#host.metrics.longRunning?.(() => this.#longRunning()) })
     }
 
-    /** The running jobs had their time to settle. One that still works is let go of: its claim runs out and another worker takes the job, and nothing of it holds this process open. */
-    onApplicationShutdown(): void {
-        for (const letGo of this.#held) letGo()
+    /** The first thing Nest calls in a stop, before any part of the app cuts off its own calls. */
+    onModuleDestroy(): void {
+        this.#stopping = true
+    }
+
+    /** The running jobs had their time to settle. One that still works is let go of: its claim runs out and another worker takes the job, and nothing of it holds this process open. A stop is no fault of the job, so its start is given back while the database is still there. */
+    async #letGo(): Promise<void> {
+        this.#closed = true
+        const given = Promise.all([...this.#held].map((letGo) => letGo()))
+        let cancel = (): void => undefined
+        await Promise.race([given, new Promise<void>((resolve) => { cancel = this.#host.timer.schedule(resolve, LET_GO_MS) })])
+        cancel()
+    }
+
+    async #giveBack(job: ClaimedJob): Promise<void> {
+        try {
+            await this.#claims.letGo(writeOf(job))
+        } catch (error) {
+            this.#host.logger.warn(JOBS_LOG_EVENTS.LetGoNotRecorded, { jobId: job.jobId, error: failureTextOf(error) })
+        }
     }
 
     add(processor: FencedProcessor): void {
         const { queue, job } = processor
         if (this.handles(queue, job)) throw new JobsError({ code: JOBS_ERROR_CODES.ProcessorDuplicate, params: { queue, job } })
         this.#processors.set(keyOf(queue, job), processor)
-        this.#queues.add({ queue, handle: (delivery) => this.run(delivery) })
+        this.#queues.add({ queue, handle: (delivery) => this.run(delivery), letGo: () => this.#letGo() })
     }
 
     handles(queue: string, job: string): boolean {
@@ -136,16 +160,19 @@ export class JobRunnerService implements JobProcessorRegistry, OnApplicationShut
     }
 
     async #start(processor: FencedProcessor, job: ClaimedJob, ladder: JobLadder): Promise<QueueHandling> {
-        const { signal, stop } = this.#keepClaim(job)
+        const { signal, stop, giveBack } = this.#keepClaim(job)
         const started = this.#host.clock.now().getTime()
         try {
+            if (signal.aborted) return this.#lost(job, started)
             await this.#runInside(startOf(job), () => processor.process(job, signal))
+            // nobody can tell a job that ended from one that stopped halfway because it was told to
+            if (this.#closed) return this.#lost(job, started)
             await this.#claims.complete(writeOf(job))
             this.#tell({ ...startOf(job), outcome: "done", seconds: this.#secondsSince(started) })
             return undefined
         } catch (cause) {
             stop()
-            return await this.#settleFailure(job, ladder, cause, started)
+            return signal.aborted ? this.#lost(job, started) : await this.#settleFailure(job, ladder, cause, started, giveBack)
         } finally {
             stop()
         }
@@ -180,9 +207,9 @@ export class JobRunnerService implements JobProcessorRegistry, OnApplicationShut
         }
     }
 
-    /** The wait of a job from being due to its first start; a later start and a resume are none. */
+    /** The wait of a job from being due to its first start, which has the first token: a start that was given back counts as the first again. */
     #measure(job: ClaimedJob, delivery: QueueDelivery): void {
-        if (job.attempt !== 1 || job.resumeCount !== 0 || delivery.dueAt === null) return
+        if (job.fencingToken !== 1 || delivery.dueAt === null) return
         const { dueAt, queue } = delivery
         this.#guard(() => { this.#host.metrics.pickedUp(queue, this.#secondsSince(dueAt)) })
     }
@@ -221,14 +248,16 @@ export class JobRunnerService implements JobProcessorRegistry, OnApplicationShut
         }
     }
 
-    async #settleFailure(job: ClaimedJob, ladder: JobLadder, cause: unknown, started: number): Promise<QueueHandling> {
+    async #settleFailure(job: ClaimedJob, ladder: JobLadder, cause: unknown, started: number, giveBack: () => Promise<void>): Promise<QueueHandling> {
         const seconds = this.#secondsSince(started)
-        if (isFencedOut(cause)) {
-            this.#tell({ ...startOf(job), outcome: "lost", seconds })
-            return this.#fencedOut(job)
-        }
+        if (isFencedOut(cause)) return this.#lost(job, started)
         const failureClass = classifyFailure(cause, DomainError)
         const pauseSeconds = failureClass === "transient" ? pauseAfter(ladder, job.attempt) : null
+        // what failed may have been cut off by the stop, and a person need not hear of that: the next start tells
+        if (pauseSeconds === null && this.#stopping) {
+            await giveBack()
+            return this.#lost(job, started)
+        }
         if (pauseSeconds === null) return this.#park(job, failureClass, failureTextOf(cause), cause, seconds)
         this.#tell({ ...startOf(job), outcome: "retried", seconds, failureClass, cause })
         this.#host.logger.error(JOBS_LOG_EVENTS.DeliveryFailed, cause, { jobId: job.jobId, queue: job.kind, job: job.job, attempt: job.attempt })
@@ -248,7 +277,13 @@ export class JobRunnerService implements JobProcessorRegistry, OnApplicationShut
         return { afterMs: UNRECORDED_WAIT_MS + randomInt(UNRECORDED_SPREAD_MS), reason: "unrecorded" }
     }
 
-    /** The wait when a newer worker owns the job: this one cannot say that the job is over, and the next claim can. */
+    /** The end of a start that says nothing of the job. */
+    #lost(job: ClaimedJob, started: number): NonNullable<QueueHandling> {
+        this.#tell({ ...startOf(job), outcome: "lost", seconds: this.#secondsSince(started) })
+        return this.#fencedOut(job)
+    }
+
+    /** The wait when a newer worker owns the job, or this process stops: this one cannot say that the job is over, and the next claim can. */
     #fencedOut(job: ClaimedJob): NonNullable<QueueHandling> {
         this.#host.logger.warn(JOBS_LOG_EVENTS.FencedOut, { jobId: job.jobId })
         return { afterMs: FENCED_WAIT_MS, reason: "held" }
@@ -304,11 +339,11 @@ export class JobRunnerService implements JobProcessorRegistry, OnApplicationShut
         }
     }
 
-    /** Renews the claim every third of its time, so that a job which runs longer than its claim is not claimed a second time. Answers what stops it, and the signal that fires when the claim is lost or let go of. */
-    #keepClaim(job: ClaimedJob): { readonly signal: AbortSignal; readonly stop: () => void } {
+    /** Renews the claim every third of its time, so that a job which runs longer than its claim is not claimed a second time. Answers what stops it, what gives the start back, once, and the signal that fires when the claim is lost or let go of. */
+    #keepClaim(job: ClaimedJob): { readonly signal: AbortSignal; readonly stop: () => void; readonly giveBack: () => Promise<void> } {
         const lost = new AbortController()
         const started = this.#host.clock.now().getTime()
-        const beat: { cancel: () => void; running: boolean; renewals: number; telling: Promise<void> | undefined } = { cancel: () => undefined, running: true, renewals: 0, telling: undefined }
+        const beat: { cancel: () => void; running: boolean; renewals: number; telling: Promise<void> | undefined; back: Promise<void> | undefined } = { cancel: () => undefined, running: true, renewals: 0, telling: undefined, back: undefined }
         const renew = async (): Promise<void> => {
             try {
                 const held = await this.#claims.heartbeat(writeOf(job))
@@ -331,16 +366,26 @@ export class JobRunnerService implements JobProcessorRegistry, OnApplicationShut
         const rest = (): void => {
             beat.running = false
             beat.cancel()
-            this.#held.delete(letGo)
+            this.#held.delete(release)
         }
         const letGo = (): void => {
             rest()
             lost.abort(new JobsError({ code: JOBS_ERROR_CODES.FencedOut, params: { jobId: job.jobId, token: job.fencingToken } }))
         }
-        this.#held.add(letGo)
+        const giveBack = (): Promise<void> => {
+            beat.back ??= this.#giveBack(job)
+            return beat.back
+        }
+        const release = (): Promise<void> => {
+            letGo()
+            return giveBack()
+        }
+        this.#held.add(release)
         next()
+        if (this.#closed) void release()
         return {
             signal: lost.signal,
+            giveBack,
             stop: () => {
                 rest()
                 this.#long.delete(job.jobId)

@@ -4,7 +4,7 @@ import type { EntityManager } from "typeorm"
 import { claimedJob, claimRow, JOB_ID } from "../../proof/jobs-doubles.ts"
 import { RecordingDatabase, RecordingHost } from "../../proof/queue-doubles.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
-import { JobClaimService, RESUME_PAUSE_SECONDS, RESUME_SWEEP_MAX } from "./jobs.claims.ts"
+import { JobClaimService, LET_GO_TOKENS_MAX, RESUME_PAUSE_SECONDS, RESUME_SWEEP_MAX } from "./jobs.claims.ts"
 import type { ClaimParams } from "./jobs.contracts.ts"
 import { JOBS_LOG_EVENTS } from "./jobs.log-events.ts"
 
@@ -61,6 +61,7 @@ test("every write names the token, and is refused when the token is no longer th
     await claims.alerted(JOB_ID, 2)
     assert.equal(await claims.longAlertDue(WRITE), true)
     await claims.longAlerted(JOB_ID)
+    await claims.letGo(WRITE)
     assert.deepEqual(database.calls, [
         { name: "job_advance", args: [JOB_ID, 3, "paid", host.at] },
         { name: "job_complete", args: [JOB_ID, 3, host.at] },
@@ -70,6 +71,7 @@ test("every write names the token, and is refused when the token is no longer th
         { name: "job_alerted", args: [JOB_ID, 2, host.at] },
         { name: "job_long_alert_due", args: [JOB_ID, 3] },
         { name: "job_long_alerted", args: [JOB_ID, host.at] },
+        { name: "job_let_go", args: [JOB_ID, 3, host.at, LET_GO_TOKENS_MAX] },
     ])
     const lost = world().claims
     assert.equal(await lost.longAlertDue(WRITE), false)

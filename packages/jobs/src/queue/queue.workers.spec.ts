@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { setImmediate as turn } from "node:timers/promises"
 import { RecordingDatabase, RecordingHost, RecordingTransport } from "../../proof/queue-doubles.ts"
 import type { QueueDelivery, QueueHandler, QueueHandling } from "./queue.contracts.ts"
 import { QUEUE_LOG_EVENTS } from "./queue.log-events.ts"
@@ -133,8 +134,9 @@ test("a tick is handed back under its new id and written down, and a stopping pr
     assert.deepEqual(transport.steps, ["ensure tick.r1", "persist tick.r1"])
     assert.equal(transport.added[0]?.dueAt, host.at.getTime())
     await workers.onApplicationBootstrap()
+    workers.add({ queue: "long", handle: () => Promise.resolve(undefined), letGo: async () => { await turn(); transport.steps.push("let go") } })
     await workers.beforeApplicationShutdown()
-    assert.equal(transport.steps.at(-1), "drain")
+    assert.deepEqual(transport.steps.slice(-2), ["drain", "let go"])
     transport.schedulers.clear()
     await workers.keepSchedulers()
     assert.equal(transport.schedulers.size, 0)

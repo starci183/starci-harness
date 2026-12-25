@@ -11,6 +11,8 @@ import { setTimeout as sleep } from "node:timers/promises"
 import type { EntityManager } from "typeorm"
 import { actOf, JOBS_ERROR_CODES, JOBS_LOG_EVENTS, JobsError, QUEUE_LOG_EVENTS } from "../src/index.ts"
 import type { ClaimedJob } from "../src/index.ts"
+import { LET_GO_TOKENS_MAX } from "../src/jobs/jobs.claims.ts"
+import { JOB_LADDERS } from "../src/jobs/jobs.ladders.ts"
 import { definitionOf } from "./jobs-declarations.ts"
 import { jobRows, JobsApp } from "./jobs-app.ts"
 import type { JobsAppInput } from "./jobs-app.ts"
@@ -72,7 +74,10 @@ void describe("the faults a review of the package found, on a real Postgres and 
 
     before(async () => { world = await startWorld() }, { timeout: 180_000 })
     // also after a case that failed: an app or a wire that is left open keeps the process for ever
-    afterEach(stopAll, { timeout: 60_000 })
+    afterEach(async () => {
+        await stopAll()
+        await until("no closed app has a connection left", async () => !String(await world.redis.client.call("CLIENT", "LIST")).includes("name=proof-"))
+    }, { timeout: 60_000 })
     after(async () => { await world.stop() }, { timeout: 60_000 })
 
     for (const [what, unsent] of [["lost its last commits", false], ["went back to before the hand-over", true]] as const) {
@@ -259,7 +264,7 @@ void describe("the faults a review of the package found, on a real Postgres and 
         await until("the job written meanwhile is done", () => runs === 2)
     })
 
-    for (const [when, work] of [["while Redis is away", "done"], ["in the middle of a job that never ends", "endless"], ["before its job ends", "late"]] as const) {
+    for (const [when, work] of [["while Redis is away", "done"], ["in the middle of a job that never ends", "endless"], ["and its job ends with it", "obeying"], ["before its job ends", "late"]] as const) {
         void it(`a process that closes its app ${when} ends by itself`, async () => {
             const store = await world.store()
             const wire = await wired(world.redis.port)
@@ -282,6 +287,32 @@ void describe("the faults a review of the package found, on a real Postgres and 
             } finally {
                 child.kill("SIGKILL")
             }
+        })
+    }
+
+    const OBEYING: Readonly<Record<string, (signal: AbortSignal) => Promise<void>>> = {
+        "stops halfway and returns": () => Promise.resolve(),
+        "throws the abort of a library": (signal) => Promise.reject(new Error("Request was aborted.", { cause: signal.reason })),
+    }
+    for (const [name, end] of Object.entries(OBEYING)) {
+        void it(`a handler that obeys the signal of its closing process and ${name}: the next process does the job, and nobody is told`, async () => {
+            const store = await world.store()
+            const input = { prefix: `proof-${randomUUID()}`, worker: { leaseMs: 3000 } }
+            let began = false
+            const first = await appOf(store, input).runs(definitionOf("cut"), async (_job, signal) => {
+                began = true
+                await new Promise((resolve) => { signal.addEventListener("abort", resolve) })
+                await end(signal)
+            }).start()
+            await first.write("cut", {})
+            await until("the job runs", () => began)
+            await first.stop()
+            await until("the handler is through", () => first.logged(JOBS_LOG_EVENTS.FencedOut))
+            assert.equal(await statusOf(store, "cut"), "running", "nobody has ended the job")
+            let whole = 0
+            const second = await appOf(store, input).runs(definitionOf("cut"), () => { whole += 1; return Promise.resolve() }).start()
+            await until("the next process has done it", async () => (await statusOf(store, "cut")) === "done", 120_000)
+            assert.deepEqual([whole, first.alerts, second.alerts], [1, [], []])
         })
     }
 
@@ -329,6 +360,57 @@ void describe("the faults a review of the package found, on a real Postgres and 
             assert.equal(await statusOf(store, "slow"), "done")
         })
     }
+
+    void it("a long job lives through more stops of its process than it has tries, for a stop gives the start back", async () => {
+        const store = await world.store()
+        const input = { prefix: `proof-${randomUUID()}`, worker: { leaseMs: 3000 } }
+        const startsOf = async (): Promise<unknown[]> => (await store.admin<{ readonly status: string; readonly starts: number }>(`select status, starts from ${store.schema}.jobs where kind = 'long'`)).map(({ status, starts }) => [status, starts])
+        const STOPS = 6
+        assert.ok(STOPS > JOB_LADDERS.background.starts)
+        let runs = 0
+        const alerts: unknown[] = []
+        for (let stop = 1; stop <= STOPS; stop += 1) {
+            const app = await appOf(store, input).runs(definitionOf("long"), async (_job, signal) => {
+                runs += 1
+                await new Promise((resolve) => { signal.addEventListener("abort", resolve) })
+            }).start()
+            if (stop === 1) await app.write("long", {})
+            await until("the job runs", () => runs === stop, 60_000)
+            await app.stop()
+            assert.deepEqual(await startsOf(), [["running", 0]], `stop ${String(stop)}`)
+            alerts.push(...app.alerts)
+        }
+        const last = await appOf(store, input).runs(definitionOf("long"), () => { runs += 1; return Promise.resolve() }).start()
+        await until("the job is done", async () => (await statusOf(store, "long")) === "done", 60_000)
+        assert.deepEqual([runs, alerts, last.alerts], [STOPS + 1, [], []])
+    })
+
+    void it("a stop gives a start back for the first claims of a job only, and one set aside after it was let go is no resumed one", async () => {
+        const store = await world.store()
+        const app = await appOf(store, { queues: { only: ["none"] }, worker: { leaseMs: 1 } }).start()
+        await app.write("mail", {})
+        const starts: number[] = []
+        const held: { job?: ClaimedJob } = {}
+        for (let claim = 1; claim <= LET_GO_TOKENS_MAX + 2; claim += 1) {
+            held.job = await claimOf(app, store, "mail")
+            const write = { jobId: held.job.jobId, expectedFencingToken: held.job.fencingToken }
+            await app.claims.letGo(write)
+            // of an older start, which is not the job's any more
+            await app.claims.letGo({ ...write, expectedFencingToken: write.expectedFencingToken - 1 })
+            starts.push(((await store.admin<{ readonly starts: number }>(`select starts from ${store.schema}.jobs where kind = 'mail'`))[0]?.starts) ?? -1)
+            await sleep(5)
+        }
+        assert.deepEqual(starts, [...Array.from({ length: LET_GO_TOKENS_MAX - 1 }, () => 0), 1, 2, 3])
+        await app.write("other", {})
+        const other = await claimOf(app, store, "other")
+        const write = { jobId: other.jobId, expectedFencingToken: other.fencingToken }
+        await app.claims.letGo(write)
+        await app.claims.park({ ...write, failureClass: "transient", reason: "away", build: "an older one" })
+        const [row] = await store.admin<{ readonly id: string }>(`select id from ${store.schema}.queue where queue = 'other'`)
+        const again = await app.claims.claim({ kind: "other", job: "other", jobKey: row?.id ?? "", workspaceId: null, workspaceLimit: null, personOnly: false, correlationId: "proof", payload: {} })
+        assert.equal(again.state, "unalerted", "it is set aside and nobody was told")
+        assert.deepEqual((await app.claims.resume({ parkedBefore: "build-1" })).map(({ jobId }) => jobId), [other.jobId])
+    })
 
     void it("a worker that lost its job takes back its own intent and not that of the next one", async () => {
         const store = await world.store()

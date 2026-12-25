@@ -169,21 +169,6 @@ test("a stop waits for the running jobs, but no longer than its limit, and close
     assert.deepEqual(factory.closed, ["client cut", "worker orders true", "queue orders"])
 })
 
-test("a job that ends after the close leaves no connection: BullMQ connects the client of a paused worker again behind the last job", async () => {
-    const { host, factory, transport, working } = world()
-    const { worker } = await working()
-    let end = (): void => undefined
-    worker.paused = () => new Promise((resolve) => { end = resolve })
-    const drained = transport.drain()
-    host.waits.at(-1)?.callback()
-    await drained
-    await transport.close()
-    assert.deepEqual(factory.closed, ["worker orders true"])
-    end()
-    await turn()
-    assert.deepEqual(factory.closed, ["worker orders true", "worker orders cut"])
-})
-
 test("the keys carry the database and the schema, asked for once, and again after a failure", async () => {
     let fail = true
     const database = new RecordingDatabase({ "select current_database() as database": () => { if (fail) throw new Error("away"); return [{ database: "shop" }] } })

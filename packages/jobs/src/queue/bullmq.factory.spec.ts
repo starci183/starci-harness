@@ -1,7 +1,10 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { DelayedError } from "bullmq"
+import { DelayedError, Worker } from "bullmq"
 import { bullmqFactory, runBullmqJob } from "./bullmq.factory.ts"
+import type { BullmqWorker } from "./queue.transport.ts"
+
+const isReal = (worker: BullmqWorker): worker is Worker<object> => worker instanceof Worker
 
 test("a job that is over completes, and a deferral moves it with the token of its lock and tells BullMQ to leave it", async () => {
     const moves: { readonly at: number; readonly token: string | undefined }[] = []
@@ -24,4 +27,21 @@ test("the real queue and worker are built with the options they are given", asyn
     worker.on("error", () => undefined)
     assert.ok("opts" in queue && "opts" in worker)
     await Promise.allSettled([worker.close(true), queue.close()])
+})
+
+test("a worker that closed connects no more: BullMQ connects the client of a paused worker again behind its last job", async () => {
+    const worker = bullmqFactory.worker("orders", () => Promise.resolve(undefined), { prefix: "app", connection: { host: "127.0.0.1", port: 1, db: 0, maxRetriesPerRequest: null }, concurrency: 1, maxStalledCount: 9 })
+    worker.on("error", () => undefined)
+    assert.ok(isReal(worker))
+    const backend = worker.getBackend()
+    const { blockingConnection } = backend
+    assert.ok(blockingConnection)
+    let connected = 0
+    blockingConnection.reconnect = () => { connected += 1; return Promise.resolve() }
+    await backend.reconnectBlocking()
+    assert.equal(connected, 1)
+    const closed = worker.close(true)
+    await backend.reconnectBlocking()
+    await closed
+    assert.equal(connected, 1)
 })

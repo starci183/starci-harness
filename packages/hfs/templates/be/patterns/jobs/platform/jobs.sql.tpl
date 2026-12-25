@@ -378,7 +378,7 @@ as $$
 $$;
 
 -- A delivery of the outbox runs only while its row is open: a broker that outlived a restore may still hold a job whose row was ended or is gone. The tick of a scheduler has no row and no uuid.
--- A parked job is over until somebody resumes it: a late delivery is answered `done`, or `unalerted` when nobody was told of it yet, because the worker that set it aside died first. A resume sets `starts` to 0 and every claim raises it, so a parked row with no start is a resumed one.
+-- A parked job is over until somebody resumes it: a late delivery is answered `done`, or `unalerted` when nobody was told of it yet, because the worker that set it aside died first. A resume sets `starts` to 0 and every claim raises it, so a parked row with no start is a resumed one; a park writes one at least, for a stop may have given the start back.
 create or replace function @@schema@@.job_claim(
     p_kind varchar, p_job varchar, p_job_key varchar, p_worker varchar, p_lease_end timestamptz, p_payload jsonb, p_now timestamptz,
     p_workspace_id uuid, p_limit integer, p_correlation_id varchar, p_person_only boolean
@@ -478,6 +478,17 @@ as $$
     returning j.id
 $$;
 
+-- Gives a start back that a stopping process has let go of: a deploy is no fault of the job. The claim stays as it is and runs out, for the work may still go on in that process. Only while the job was claimed
+-- less than p_max times: one that itself makes its process stop would come back for ever.
+create or replace function @@schema@@.job_let_go(p_id uuid, p_token bigint, p_now timestamptz, p_max integer)
+returns table (id uuid)
+language sql
+as $$
+    update @@schema@@.jobs as j set starts = greatest(j.starts - 1, 0), updated_at = p_now
+     where j.id = p_id and j.fencing_token = p_token and j.fencing_token < p_max and j.status = 'running'
+    returning j.id
+$$;
+
 -- The fence of a domain write that must not be overtaken: locks the row of the token the caller holds, so a stale worker finds no row.
 create or replace function @@schema@@.job_fence(p_id uuid, p_token bigint)
 returns table (id uuid)
@@ -507,7 +518,7 @@ language sql
 as $$
     update @@schema@@.jobs as j
        set status = 'failed_awaiting_fix', failure_class = p_class, error = p_reason, parked_build = p_build, parked_at = p_now,
-           given_up = j.person_only or p_class <> 'transient' or j.resume_count >= p_max, lease_expires_at = null, finished_at = p_now, updated_at = p_now
+           given_up = j.person_only or p_class <> 'transient' or j.resume_count >= p_max, starts = greatest(j.starts, 1), lease_expires_at = null, finished_at = p_now, updated_at = p_now
      where j.id = p_id and j.fencing_token = p_token and j.status = 'running'
     returning j.alerted_at is null or (j.given_up and not j.told_given_up), j.given_up, j.alerted_at is not null
 $$;
@@ -701,6 +712,8 @@ revoke all on function @@schema@@.job_complete(uuid, bigint, timestamptz) from p
 grant execute on function @@schema@@.job_complete(uuid, bigint, timestamptz) to @@appRole@@;
 revoke all on function @@schema@@.job_fail(uuid, bigint, text, timestamptz) from public, anon, authenticated;
 grant execute on function @@schema@@.job_fail(uuid, bigint, text, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.job_let_go(uuid, bigint, timestamptz, integer) from public, anon, authenticated;
+grant execute on function @@schema@@.job_let_go(uuid, bigint, timestamptz, integer) to @@appRole@@;
 revoke all on function @@schema@@.job_fence(uuid, bigint) from public, anon, authenticated;
 grant execute on function @@schema@@.job_fence(uuid, bigint) to @@appRole@@;
 revoke all on function @@schema@@.job_progress(uuid, bigint, jsonb, timestamptz) from public, anon, authenticated;

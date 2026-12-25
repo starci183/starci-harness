@@ -19,6 +19,8 @@ export interface JobClaims {
     complete(write: GuardedWrite, tx?: EntityManager): Promise<void>
     /** Ends this start; the job waits for the next. */
     fail(write: FailWrite): Promise<void>
+    /** Gives the start of this claim back, when the process stops and lets go of the job; the claim itself runs out. It does nothing to a job that has ended, belongs to a newer token or was claimed twenty times. */
+    letGo(write: GuardedWrite): Promise<void>
     /** Sets the job aside. */
     park(write: ParkWrite): Promise<ParkResult>
     /** Writes that the alert of the job, parked at this resume count, was raised; until then every delivery of it raises it again. */
