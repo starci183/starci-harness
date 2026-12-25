@@ -11,6 +11,14 @@ test('the canon node image is 22.20 on alpine', () => {
   assert.equal(NODE_IMAGE, 'node:22.20.0-alpine3.21');
 });
 
+test('an image template names no page the harness does not hold', () => {
+  const root = new URL('../templates/', import.meta.url);
+  const images = fs.globSync('*/image/*/Dockerfile', { cwd: root });
+  assert.ok(images.length > 0);
+  const pages = images.flatMap((image) => [...fs.readFileSync(new URL(image.replaceAll('\\', '/'), root), 'utf8').matchAll(/(?:knowledge|contexts)\/[\w./-]+/gu)].map(([page]) => ({ image, page })));
+  assert.deepEqual(pages.filter(({ page }) => !fs.existsSync(new URL(page.startsWith('contexts/') ? `../../../${page}` : `../runtime/${page}`, import.meta.url))), []);
+});
+
 for (const template of TEMPLATES) {
   test(`${template}/Dockerfile copies turbo.json in the build stage before build:be`, () => {
     const text = fs.readFileSync(new URL(`../templates/${template}/Dockerfile`, import.meta.url), 'utf8');
