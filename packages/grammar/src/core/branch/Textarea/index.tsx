@@ -16,6 +16,7 @@ import {
     isFieldInvalid,
     vendorFieldProps,
     type FieldControlProps,
+    type FieldSkeletonControl,
 } from "../../leaf/Field/index.js"
 import type { NoChildren } from "../../tier.js"
 import { SecretTextarea } from "./SecretTextarea.js"
@@ -76,6 +77,8 @@ export type TextareaStartAction = {
 export const COMPOSER_MIN_ROWS = 1
 /** A chat composer grows with its text up to 6 lines and then scrolls. */
 export const COMPOSER_MAX_ROWS = 6
+/** The lines of a text area whose app names none. */
+export const DEFAULT_ROWS = 4
 /** The share of `maxLength` from which the `count / max` shows (unless `isCountShown`): 80%, the point where the budget starts to matter. */
 export const COUNT_NEAR_LIMIT = 0.8
 
@@ -191,12 +194,17 @@ export const filterMentionOptions = (options: ReadonlyArray<TextareaMentionOptio
  * a rule on the hook adds to the shared anatomy and never has to replace it.
  */
 
+/** The box a loading text area holds: its own lines, or the one line of a composer, which is higher where it holds a start action or its send. */
+const loadingBoxOf = (props: TextareaProps): FieldSkeletonControl => props.onSubmitShortcut === undefined
+    ? { kind: "field", rows: props.rows ?? DEFAULT_ROWS }
+    : { kind: "field", composer: props.startAction !== undefined ? "start" : props.send !== undefined ? "send" : "line" }
+
 /**
  * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const TextareaInner = ({ isLoading = false, ...props }: TextareaProps) => isLoading
-    ? <FieldSkeletonScope component="Textarea" field={props} control={{ kind: "field", rows: props.rows ?? 3 }} />
+    ? <FieldSkeletonScope component="Textarea" field={props} control={loadingBoxOf(props)} />
     : props.kind === "secret" ? <SecretTextarea {...props} /> : <TextareaControl {...props} />
 
 /** Multi-line text with the shared field anatomy, an optional Enter-to-submit shortcut and optional mention suggestions. */
@@ -209,7 +217,7 @@ const TextareaControl = ({
     placeholder,
     value,
     defaultValue,
-    rows = 4,
+    rows = DEFAULT_ROWS,
     send,
     startAction,
     maxLength,

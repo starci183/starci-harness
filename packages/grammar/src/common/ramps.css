@@ -326,15 +326,19 @@
         --grammar-skeleton-button-width: 6rem;
         --grammar-skeleton-box-height: 1rem;
         /* The loading field's shapes (contexts/ui/state/loading-real-parts.yaml as if/else): a label or description line by its length, a text area, a slider track, a drop zone, a check box, a pill, a mark. */
+        --grammar-skeleton-line-xs: 2.5rem;
         --grammar-skeleton-line-s: 5rem;
         --grammar-skeleton-line-m: 9rem;
         --grammar-skeleton-line-l: 14rem;
-        --grammar-skeleton-area-height: 5.5rem;
+        /* The lines of a loading text area; the element sets its own. */
+        --starci-core-skeleton-rows: 4;
+        /* The edge a family draws round a field, which the box of a loading one is higher by. */
+        --starci-core-skeleton-edge: 0rem;
         --grammar-skeleton-track-height: 0.375rem;
-        --grammar-skeleton-zone-height: 8rem;
-        --grammar-skeleton-check-size: 1.25rem;
+        --grammar-skeleton-zone-height: 7rem;
+        --grammar-skeleton-check-size: 1rem;
         --grammar-skeleton-pill-width: 5rem;
-        --grammar-skeleton-mark-size: 2rem;
+        --grammar-skeleton-mark-size: 1.25rem;
         /* What a Skeleton box shape reads when its caller names no size (the caller's width and height are set on the element itself). */
         --starci-core-skeleton-width: 100%;
         --starci-core-skeleton-height: var(--grammar-skeleton-box-height);

@@ -127,7 +127,7 @@ const tagIdOf = (target: EventTarget | null, root: HTMLElement): string | undefi
  * each move through a live region.
  */
 const TagGroupInner = (props: TagGroupProps) => props.isLoading === true
-    ? <FieldSkeletonScope component="TagGroup" field={props} control={{ kind: "pills", count: props.items.length }} />
+    ? <FieldSkeletonScope component="TagGroup" field={{}} control={{ kind: "pills", count: props.items.length }} />
     : <TagGroupControl {...props} />
 
 const TagGroupControl = ({

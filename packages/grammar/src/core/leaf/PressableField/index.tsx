@@ -65,7 +65,7 @@ const PressableFieldControl = ({ label, placeholder, source, shortcut, isDisable
  * field is one press target - so it carries its own accessible name and no form value.
  */
 const PressableFieldRegion = ({ isLoading = false, ...props }: PressableFieldProps) => isLoading
-    ? <FieldSkeletonScope component="PressableField" field={props} control={{ kind: "field" }} />
+    ? <FieldSkeletonScope component="PressableField" field={{}} control={{ kind: "field" }} />
     : <PressableFieldControl {...props} />
 
 export const PressableField = withRegionLoading(PressableFieldRegion)

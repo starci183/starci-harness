@@ -47,6 +47,18 @@ export const LoadingKeepsTheBox: Story = {
             <Twin name="CheckboxGroup"><G.CheckboxGroup label="Channels" options={choice} /></Twin>
             <Twin name="RadioGroupRows"><G.RadioGroup label="Service" appearance="rows" options={[{ value: "wash", label: "Herbal wash", description: "60 minutes, 250,000" }, { value: "dye", label: "Colour", description: "90 minutes, 450,000" }]} defaultValue="wash" /></Twin>
             <Twin name="CheckboxGroupDescribed"><G.CheckboxGroup label="Extras" options={[{ value: "a", label: "Scalp massage", description: "15 minutes" }, { value: "b", label: "Towel service" }]} /></Twin>
+            <Twin name="TextareaTwoLines" width="20rem"><G.Textarea label="Note" description="Shown to your team." rows={2} /></Twin>
+            <Twin name="TextareaEightLines" width="20rem"><G.Textarea label="Letter" description="Shown to your team." rows={8} /></Twin>
+            <Twin name="TextareaSecret" width="20rem"><G.Textarea kind="secret" label="Private key" rows={6} value="" onValueChange={() => undefined} revealLabel="Show the key" hideLabel="Hide the key" /></Twin>
+            <Twin name="Composer" width="20rem"><G.Textarea label="Message" isLabelHidden onSubmitShortcut={() => undefined} send={{ label: "Send", onPress: () => undefined }} /></Twin>
+            <Twin name="CopyField" width="20rem"><G.CopyField label="Address" value="https://example.com" copyLabel="Copy" copiedLabel="Copied" copyErrorLabel="Copy it by hand" /></Twin>
+            <Twin name="PressableField" width="20rem"><G.PressableField label="Search" placeholder="Search" /></Twin>
+            <Twin name="OtpInput" width="20rem"><G.OtpInput id="otp" name="otp" label="Code" /></Twin>
+            <Twin name="FileDropzone" width="20rem"><G.FileDropzone label="Attachments" description="PNG or PDF" prompt="Drop files here" /></Twin>
+            <Twin name="TagGroup" width="20rem"><G.TagGroup label="Topics" items={[{ id: "a", label: "Design" }, { id: "b", label: "Code" }]} /></Twin>
+            <Twin name="RadioGroupGuided" width="20rem"><G.RadioGroup label="Delivery" description="You can change this later." options={choice} appearance="plain" /></Twin>
+            <Twin name="RadioGroupAmounts" width="20rem"><G.RadioGroup label="Seats" options={[{ value: "a", label: "5", detail: "Small team" }, { value: "b", label: "20", detail: "Office" }]} /></Twin>
+            <Twin name="CheckboxDescribed" width="20rem"><G.Checkbox label="Send a copy" description="To your own address." /></Twin>
             <Twin name="CalendarFill" width="30rem"><G.Calendar label="Date" previousLabel="Previous" nextLabel="Next" width="fill" defaultValue={parseDate("2026-11-05")} /></Twin>
             <Twin name="Badge"><G.Badge tone="success">Paid</G.Badge></Twin>
             <Twin name="Avatar"><G.Avatar name="Alex Morgan" size="sm" /></Twin>

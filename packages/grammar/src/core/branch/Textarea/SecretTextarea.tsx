@@ -5,7 +5,7 @@ import { useId, useRef, useState, type ClipboardEvent, type DragEvent } from "re
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { HeroEye, HeroEyeSlash } from "../../leaf/Icon/heroicons.js"
 import { FieldDescription, FieldErrorText, FieldLabel, vendorFieldProps } from "../../leaf/Field/index.js"
-import type { SecretTextareaProps } from "./index.js"
+import { DEFAULT_ROWS, type SecretTextareaProps } from "./index.js"
 
 const DOT = "•"
 /** What the page holds in place of a hidden value: always this many dots, so not even its length is told. */
@@ -25,7 +25,7 @@ export const SecretTextarea = ({
     id,
     placeholder,
     value,
-    rows = 4,
+    rows = DEFAULT_ROWS,
     revealLabel,
     hideLabel,
     onValueChange,

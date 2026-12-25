@@ -8,7 +8,7 @@ import {
     Skeleton as HeroSkeleton,
 } from "@heroui/react"
 import { FieldErrorContext } from "react-aria-components/FieldError"
-import { useCallback, useId, useState, type ReactNode } from "react"
+import { useCallback, useId, useState, type CSSProperties, type ReactNode } from "react"
 import type { PresentationState } from "../../../common/state.js"
 import type { NoChildren } from "../../tier.js"
 
@@ -273,14 +273,14 @@ const FieldControl = ({
 
 /** The control part of a loading field: the box it stands for, as HeroUI Skeleton shapes. */
 export type FieldSkeletonControl =
-    /** A field box of the control size: an input, a select, a date, a number, a search, a combo box, a copy field, a pressable field. `rows` > 1: a text area of that many lines. */
-    | { readonly kind: "field"; readonly rows?: number; /** The words the ready box holds, laid out unseen: a box sized by its words (a picker in a toolbar) keeps its width. */ readonly words?: string }
+    /** A field box of the control size: an input, a select, a date, a number, a search, a combo box, a copy field, a pressable field. `rows`: a text area of that many lines. */
+    | { readonly kind: "field"; readonly rows?: number; /** A composer: one line that grows, higher where it holds a start action or, in a family whose send key stands taller, its send. */ readonly composer?: "line" | "start" | "send"; /** The words the ready box holds, laid out unseen: a box sized by its words (a picker in a toolbar) keeps its width. */ readonly words?: string }
     /** A Switch track at the end of its row: `compact` 32x18 or `toggle`, 72 wide and the control size tall. */
     | { readonly kind: "switch"; readonly size: "compact" | "toggle" }
     /** A Checkbox: its box beside its label line. */
     | { readonly kind: "check" }
-    /** A list of choices (radio, checkbox group): `count` rows of a mark and a line. */
-    | { readonly kind: "choices"; readonly count: number; /** How a `RadioGroup` draws them, for a family that draws the loading box to match. */ readonly shape?: string }
+    /** A list of choices (radio, checkbox group): per option a mark and a line, and a second line where the option has a sentence. */
+    | { readonly kind: "choices"; readonly options: ReadonlyArray<{ readonly label: unknown; readonly sentence: unknown }>; readonly orientation: "vertical" | "horizontal"; /** How a `RadioGroup` draws them, for a family that draws the loading box to match. */ readonly shape?: string }
     /** A row of chips or buttons (TagGroup): `count` pills. */
     | { readonly kind: "pills"; readonly count: number }
     /** A row of small boxes (Rating stars, OTP cells): `count` of them. */
@@ -290,29 +290,34 @@ export type FieldSkeletonControl =
     /** A drop zone's box; `frame`: the square of a one-image zone. */
     | { readonly kind: "zone"; readonly frame?: boolean }
 
+type SkeletonLength = "xs" | "s" | "m" | "l"
+
 /** The width bucket of a text line skeleton: about the length of the words it stands for. */
-const lengthOf = (text: unknown): "s" | "m" | "l" => {
+const lengthOf = (text: unknown): SkeletonLength => {
     const length = typeof text === "string" ? text.length : 24
-    return length <= 12 ? "s" : length <= 28 ? "m" : "l"
+    return length <= 5 ? "xs" : length <= 12 ? "s" : length <= 28 ? "m" : "l"
 }
 
-const Bone = ({ part, length }: { readonly part: string; readonly length?: "s" | "m" | "l" }) => (
-    <HeroSkeleton animationType="shimmer" className="starci-core-skeleton starci-core-field-skeleton-bone" data-part={part} {...(length === undefined ? {} : { "data-length": length })} />
+const Bone = ({ part, length, rows }: { readonly part: string; readonly length?: SkeletonLength; readonly rows?: number }) => (
+    <HeroSkeleton animationType="shimmer" className="starci-core-skeleton starci-core-field-skeleton-bone" data-part={part} {...(length === undefined ? {} : { "data-length": length })} {...(rows === undefined ? {} : { style: { "--starci-core-skeleton-rows": rows } as CSSProperties })} />
 )
 
 const controlBones = (control: FieldSkeletonControl): ReactNode => {
     switch (control.kind) {
     case "field":
         return control.words === undefined
-            ? <Bone part={control.rows !== undefined && control.rows > 1 ? "area" : "field"} />
+            ? control.rows === undefined ? <Bone part={control.composer === undefined ? "field" : `composer-${control.composer}`} /> : <Bone part="area" rows={control.rows} />
             : <><Bone part="field" /><span className="starci-core-field-skeleton-words">{control.words}</span></>
     case "switch":
         return <Bone part={control.size === "compact" ? "switch-compact" : "switch-toggle"} />
     case "check":
         return <Bone part="check" />
     case "choices":
-        return Array.from({ length: Math.max(1, control.count) }, (_, index) => (
-            <span key={index} className="starci-core-field-skeleton-choice"><Bone part="check" /><Bone part="line" length="m" /></span>
+        return (control.options.length === 0 ? [{ label: undefined, sentence: undefined }] : control.options).map((option, index) => (
+            <span key={index} className="starci-core-field-skeleton-choice" data-sentence={option.sentence != null ? "true" : undefined}>
+                <Bone part="check" /><Bone part="line" length={lengthOf(option.label)} />
+                {option.sentence != null ? <span className="starci-core-field-skeleton-description"><Bone part="line" length={lengthOf(option.sentence)} /></span> : null}
+            </span>
         ))
     case "pills":
         return Array.from({ length: Math.max(1, control.count) }, (_, index) => <Bone key={index} part="pill" />)
@@ -337,9 +342,11 @@ export const FieldSkeletonScope = ({ component, field, control }: { readonly com
     const hasLabel = field.label !== undefined && field.label !== null && field.label !== "" && field.isLabelHidden !== true
     const hasDescription = field.description !== undefined && field.description !== null && field.description !== ""
     const isRow = control.kind === "switch" || control.kind === "check"
+    // A group says its guidance above its options, every other field below its control.
+    const isGuidedFirst = control.kind === "choices"
     const label = hasLabel ? <span className="starci-core-field-skeleton-label" data-slot="label"><Bone part="line" length={lengthOf(field.label)} /></span> : null
     const description = hasDescription ? <span className="starci-core-field-skeleton-description" data-grammar-field-description="true"><Bone part="line" length={lengthOf(field.description)} /></span> : null
-    const box = <div className="starci-core-field-skeleton-control" data-grammar-field-control="true" data-kind={control.kind} {...(control.kind === "choices" && control.shape !== undefined ? { "data-shape": control.shape } : {})}>{controlBones(control)}</div>
+    const box = <div className="starci-core-field-skeleton-control" data-grammar-field-control="true" data-kind={control.kind} {...(control.kind === "choices" && control.shape !== undefined ? { "data-shape": control.shape } : {})} {...(control.kind === "choices" ? { "data-orientation": control.orientation } : {})}>{controlBones(control)}</div>
     return (
         <div
             className="starci-core-field starci-core-field-skeleton"
@@ -348,14 +355,14 @@ export const FieldSkeletonScope = ({ component, field, control }: { readonly com
             data-grammar-field-skeleton="true"
             data-grammar-skeleton="true"
             data-loading="true"
-            data-row={isRow ? "true" : undefined}
+            data-row={isRow ? control.kind : undefined}
             aria-hidden={regionBusy ? "true" : undefined}
             {...(regionBusy ? {} : { "aria-busy": "true" })}
             inert
         >
             {isRow
                 ? <>{control.kind === "check" ? box : null}<span className="starci-core-field-skeleton-text">{label}{description}</span>{control.kind === "switch" ? box : null}</>
-                : <>{label}{box}{description}</>}
+                : isGuidedFirst ? <>{label}{description}{box}</> : <>{label}{box}{description}</>}
         </div>
     )
 }

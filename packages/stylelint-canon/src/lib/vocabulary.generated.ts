@@ -51,6 +51,8 @@ export const DECLARED: readonly string[] = [
   "--field-placeholder",
   "--field-radius",
   "--field-shadow",
+  "--fill",
+  "--fill-hover",
   "--focus",
   "--foreground",
   "--info",
@@ -165,6 +167,7 @@ export const BREAKPOINTS: readonly string[] = [
   "47.999rem",
   "48rem",
   "56rem",
+  "63.99rem",
   "64rem",
   "80rem",
 ]

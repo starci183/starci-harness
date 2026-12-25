@@ -156,10 +156,27 @@
         gap: var(--starci-core-field-gap);
     }
 
-    .starci-core-field-skeleton[data-row="true"] {
+    .starci-core-field-skeleton[data-row="switch"] {
         flex-direction: row !important;
         align-items: center;
+        min-block-size: var(--starci-core-control-min-size);
         gap: var(--grammar-row-gap);
+    }
+
+    /* A box beside its line, the sentence under both, as the ready choice stands. */
+    .starci-core-field-skeleton[data-row="check"],
+    .starci-core-field-skeleton-choice {
+        display: grid !important;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: minmax(1.25rem, auto);
+        align-items: center;
+        gap: var(--grammar-identity-gap) var(--grammar-inline-gap) !important;
+    }
+    .starci-core-field-skeleton[data-row="check"] > .starci-core-field-skeleton-text { display: contents; }
+    :is(.starci-core-field-skeleton[data-row="check"], .starci-core-field-skeleton-choice) .starci-core-field-skeleton-description { grid-column: 1 / -1; padding-inline-start: calc(var(--grammar-inset-card) + var(--grammar-row-gap)); }
+    @media (pointer: coarse), (max-width: 40rem) {
+        .starci-core-field-skeleton[data-row="check"],
+        .starci-core-field-skeleton-choice { grid-template-rows: minmax(var(--starci-core-control-min-size), auto); }
     }
 
     /* The bones stand on the ready label's line and step, so the field is the same height before and after (contexts/ui/state/nothing-jumps.yaml). */
@@ -184,15 +201,20 @@
     }
 
     .starci-core-field-skeleton-control[data-kind="choices"] {
-        flex-direction: column;
+        flex-flow: column nowrap;
         align-items: stretch;
+        gap: 0.75rem;
     }
+    .starci-core-field-skeleton-control[data-kind="choices"][data-orientation="horizontal"] {
+        flex-flow: row wrap;
+        gap: var(--grammar-row-gap);
+    }
+    @media (pointer: coarse), (max-width: 40rem) {
+        .starci-core-field-skeleton-control[data-kind="choices"][data-orientation="horizontal"] { gap: 0 var(--grammar-inset-card); }
+    }
+    .starci-core-field-skeleton:has(> [data-kind="choices"]) > .starci-core-field-skeleton-description { margin-block-end: var(--grammar-inline-gap); }
 
-    .starci-core-field-skeleton-choice {
-        display: flex;
-        align-items: center;
-        gap: var(--grammar-inline-gap);
-    }
+    .starci-core-field-skeleton-choice { font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
 
     .starci-core-field-skeleton-bone {
         flex: none;
@@ -205,6 +227,7 @@
         margin-block: calc((1lh - var(--starci-core-skeleton-line)) / 2);
     }
 
+    .starci-core-field-skeleton-bone[data-part="line"][data-length="xs"] { inline-size: var(--grammar-skeleton-line-xs); }
     .starci-core-field-skeleton-bone[data-part="line"][data-length="s"] { inline-size: var(--grammar-skeleton-line-s); }
     .starci-core-field-skeleton-bone[data-part="line"][data-length="l"] { inline-size: var(--grammar-skeleton-line-l); }
 
@@ -223,7 +246,19 @@
         font-size: var(--grammar-text-sm);
         white-space: nowrap;
     }
-    .starci-core-field-skeleton-bone[data-part="area"] { block-size: var(--grammar-skeleton-area-height); }
+    /* A text area's box: its lines at the type of a field (16 on 24 under 40rem, else 14 on 20), its padding and its edge, never lower than a control. */
+    .starci-core-field-skeleton-bone[data-part="area"] {
+        block-size: max(var(--starci-core-control-min-size), calc(var(--starci-core-skeleton-rows) * 1lh + 1rem + 2 * var(--starci-core-skeleton-edge)));
+        font-size: var(--grammar-text-lg);
+        line-height: var(--grammar-leading-lg);
+    }
+    @media (min-width: 40rem) {
+        .starci-core-field-skeleton-bone[data-part="area"] { font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
+    }
+    .starci-core-field-skeleton-bone[data-part^="composer-"] { inline-size: 100%; block-size: var(--starci-core-field-min-height); }
+    .starci-core-field-skeleton-bone[data-part="composer-start"] { block-size: calc(var(--starci-core-control-min-size) + 0.5rem); }
+    /* The bar stands in the middle of the line its thumb needs. */
+    .starci-core-field-skeleton-control[data-kind="slider"] { min-block-size: 1.25rem; }
     .starci-core-field-skeleton-bone[data-part="slider"] { block-size: var(--grammar-skeleton-track-height); }
     .starci-core-field-skeleton-bone[data-part="zone"] { block-size: var(--grammar-skeleton-zone-height); }
 
@@ -244,12 +279,26 @@
 
     .starci-core-field-skeleton-bone[data-part="pill"] {
         inline-size: var(--grammar-skeleton-pill-width);
-        block-size: var(--grammar-skeleton-button-sm-height);
+        block-size: 2rem;
     }
 
     .starci-core-field-skeleton-bone[data-part="mark"] {
         inline-size: var(--grammar-skeleton-mark-size);
         block-size: var(--grammar-skeleton-mark-size);
+    }
+
+    /* The vendor root is an inline box: on the baseline of a plain block it stood one pixel low, and its loading twin did not. */
+    .starci-core-color-picker { vertical-align: top; }
+
+    /* A star stands in the middle of a square as large as a control. */
+    [data-component="Rating"] > .starci-core-field-skeleton-control { gap: var(--grammar-identity-gap); }
+    [data-component="Rating"] .starci-core-field-skeleton-bone[data-part="mark"] { margin: calc((var(--starci-core-control-min-size) - var(--grammar-skeleton-mark-size)) / 2); }
+
+    /* The cells of a code keep the room their focus ring takes. */
+    [data-component="OtpInput"] > .starci-core-field-skeleton-control { padding-block: var(--grammar-identity-gap); }
+    [data-component="OtpInput"] .starci-core-field-skeleton-bone[data-part="mark"] {
+        inline-size: 2.375rem;
+        block-size: var(--starci-core-control-min-size);
     }
 
     .starci-core-combo-box-group,
@@ -1310,9 +1359,10 @@
     .starci-core-field-skeleton-bone[data-part="line"] {
         border-radius: var(--grammar-radius-item) !important;
     }
+    [data-shape="swatches"] .starci-core-field-skeleton-bone[data-part="line"] { border-radius: var(--grammar-radius-round) !important; }
     .starci-core-field-skeleton-bone[data-part="field"] { border-radius: var(--grammar-radius-field) !important;
     }
-    .starci-core-field-skeleton-bone[data-part="area"] { border-radius: var(--grammar-radius-field) !important;
+    .starci-core-field-skeleton-bone:is([data-part="area"], [data-part^="composer-"]) { border-radius: var(--grammar-radius-field) !important;
     }
     .starci-core-field-skeleton-bone[data-part="slider"] { border-radius: var(--grammar-radius-pill) !important;
     }
