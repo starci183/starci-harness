@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.95 - 2026-12-26
+
+- Changed: the bundled canon pins name `@starci/bus` 0.2.1 (0.2.0 with its requirement on `@starci/nest-kit` 0.2.9; 0.2.0 and `@starci/hfs` 6.18.94 were never published). App follow-up: take this version with everything under 6.18.94 and `@starci/bus` 0.2.1 where bus 0.2.0 is named.
+
 ## 6.18.94 - 2026-12-25
 
 - Added: the logger of the skeleton (`platform/logging`) takes the option `fields`, read for every line as it is written, and reads the running correlation id with `currentCorrelationId` (`correlation.policy.ts`). An app that wires it into the monitor exports it from the entry of `platform/logging`; the skeleton exports nothing no file imports. `LoggingModule.register({ ...options.logging, fields: traceFields })` stamps `traceId` and `spanId` of `@starci/monitor`; the caller's own fields win and the redaction covers both.

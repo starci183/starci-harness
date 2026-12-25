@@ -167,14 +167,14 @@ pins:
     source: packages/gallery/package.json
     why: 'the screenshot gallery of an app as one Vite config over the Grammar (contexts/media/gallery/app.yaml): the managed gallery/ is a vite.config.js that calls defineGallery from @starci/gallery/vite, a devDependency of gallery/ only (outside the workspaces); it reads gallery/pages, flows.json and the design canvas and draws each screen with its approved frame, shot, status dot, states and explanation.'
   '@starci/bus':
-    version: 0.2.0
+    version: 0.2.1
     group: starci
     install: registry
     side: be
     source: packages/bus/package.json
     why: 'the typed event bus of a back end: in-process EventEmitter2 or NATS JetStream, reached only through platform/event-bus or integrations/bus (R90).'
   '@starci/hfs':
-    version: 6.18.94
+    version: 6.18.95
     group: starci
     install: registry
     side: both
