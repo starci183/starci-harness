@@ -58,6 +58,6 @@ void test("every log line passes the known-fields filter before it leaves", () =
     const sources = config.match(/^loki\.source\.[a-z]+ "[^"]+" \{[\s\S]*?^\}/gm) ?? []
     assert.equal(sources.length, 2)
     for (const source of sources) assert.match(source, /forward_to\s+= \[loki\.process\.fields\.receiver\]/)
-    for (const marker of ["Failing row contains", "DETAIL|HINT|CONTEXT|QUERY|STATEMENT", 'list "time" "level" "event"', 'drop_counter_reason = "pii"'])
+    for (const marker of ["Failing row contains", "detail|hint|context|query|statement", 'list "time" "level" "event"', 'drop_counter_reason = "pii"'])
         assert.ok(config.includes(marker), marker)
 })
