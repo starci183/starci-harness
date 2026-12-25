@@ -2,7 +2,8 @@
 // an app may carry a self-hosted distribution at its root, `charts/<chart>/` (Helm 3), `deploy/k3s/*.sh` (the install script) and `terraform/` (a root module is any folder
 // that tracks .tf files). It runs inside the `checks` step, beside the project checks (cache/project-checks.mts), wherever the hfs gate runs, and only when the app tracks one of them:
 //   chart       `helm lint <chart>` and `helm template <chart> | kubeconform -strict` (the render goes to a temp file, since the governed port has no stdin), once per
-//               `charts/<chart>/ci/*.yaml` values file when the chart has some (chart-testing's convention), else with its defaults. A chart whose Chart.yaml
+//               values file directly in `charts/<chart>/ci/` (chart-testing's convention) and once per k3s unit of the declaration that installs the chart, with the
+//               value files of its `deploy.k3s.values` in their order, as the deploy installs it; with neither, once with its defaults. A chart whose Chart.yaml
 //               declares dependencies is judged in a temporary copy of the tracked charts/ tree (so a `file://../<x>` sibling resolves and the working tree is
 //               never written): `helm dependency build` fills its charts/ from the tracked Chart.lock (the pinned versions; the fetched charts/*.tgz are
 //               untracked by convention), then lint and template run on the copy. A failed fetch is HFS_DIST_DEPS_FAILED, told apart as offline (the
@@ -136,6 +137,20 @@ export function rosterFiles(stacks: string): string[] {
   return Object.keys(mappingOf(parsedStacks(stacks)?.environments)).filter(isUnitId).sort().map(KEYS_OF);
 }
 
+/** One render of a chart: the name its lines and findings carry and the value files (paths from the root) it takes, in order. */
+interface ChartRender { readonly name: string; readonly values: readonly string[] }
+
+/** The renders of `chart`: one per values file directly in its ci/ folder, one per k3s unit that installs it with the values that unit declares; its defaults when it has neither. */
+export function chartRenders(chart: string, tracked: readonly string[], stacks: string): ChartRender[] {
+  const ci = tracked.filter((file) => file.startsWith(`${chart}/ci/`) && /^[^/]+\.ya?ml$/u.test(file.slice(chart.length + 4))).map((file) => ({ name: path.posix.basename(file), values: [file] }));
+  const units = Object.entries(mappingOf(parsedStacks(stacks)?.environments)).sort(([a], [b]) => (a < b ? -1 : 1)).flatMap(([unit, environment]) => {
+    const k3s = mappingOf(mappingOf(mappingOf(environment)['deploy'])['k3s']);
+    const values = Array.isArray(k3s['values']) ? k3s['values'].filter((file): file is string => typeof file === 'string') : [];
+    return isUnitId(unit) && k3s['chart'] === chart ? [{ name: unit, values: values.map((file) => `.starcistacks/${unit}/${file}`) }] : [];
+  });
+  return ci.length + units.length === 0 ? [{ name: '', values: [] }] : [...ci, ...units];
+}
+
 /** The env var names the declarations hold: every upper-case name of application-stacks.yaml and of the key rosters of its environments (joined in `keys`). */
 export function declaredNames(stacks: string, keys: string): Set<string> {
   const names = new Set<string>();
@@ -163,19 +178,19 @@ export function declaredImages(stacks: string): Set<string> {
   return images;
 }
 
-/** The drift of one rendered chart: each env var name and each image outside the declarations (a `NAME_FILE` is the file form of a declared NAME). */
-export function driftOf({ chart, rendered, stacks, keys }: { chart: string; rendered: string; stacks: string; keys: string }): CheckFinding[] {
+/** The drift of one rendered chart (`label` names the render when a chart has several): each env var name and each image outside the declarations (a `NAME_FILE` is the file form of a declared NAME). */
+export function driftOf({ chart, label = chart, rendered, stacks, keys }: { chart: string; label?: string; rendered: string; stacks: string; keys: string }): CheckFinding[] {
   const use = renderedUse(rendered);
   const names = declaredNames(stacks, keys);
   const images = declaredImages(stacks);
   const findings: CheckFinding[] = [];
   for (const name of [...use.env].sort()) {
     if (names.has(name) || (name.endsWith('_FILE') && names.has(name.slice(0, -5)))) continue;
-    findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${chart} renders the env var ${name}, which neither ${APPLICATION_STACKS} nor the key roster of one of its environments (${ROSTERS}) declares: map the chart to the declared names, or declare it there first (R453, production.md "Infrastructure the project runs")` });
+    findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${label} renders the env var ${name}, which neither ${APPLICATION_STACKS} nor the key roster of one of its environments (${ROSTERS}) declares: map the chart to the declared names, or declare it there first (R453, contexts/release/target/distribution.yaml)` });
   }
   if (images.size > 0) for (const image of [...use.images].sort()) {
     if (images.has(imageName(image))) continue;
-    findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${chart} renders the image ${image}, whose name ${imageName(image)} is no image ${APPLICATION_STACKS} declares (a component, a deploy image or a job image: ${[...images].sort().join(', ')}): ship the images the stack declares (R453)` });
+    findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${label} renders the image ${image}, whose name ${imageName(image)} is no image ${APPLICATION_STACKS} declares (a component, a deploy image or a job image: ${[...images].sort().join(', ')}): ship the images the stack declares (R453)` });
   }
   return findings;
 }
@@ -254,16 +269,14 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
   };
 
   for (const chart of found.charts) {
-    const valuesFiles = ports.tracked.filter((file) => file.startsWith(`${chart}/ci/`) && /\.ya?ml$/u.test(file));
-    const variants: (string | null)[] = valuesFiles.length === 0 ? [null] : valuesFiles;
     if (!have('helm', `helm lint and helm template of ${chart}`, chart)) continue;
     const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-chart-'));
     try {
       const judged = await judgedChart(chart, scratch);
       if (judged === null) continue;
-      for (const values of variants) {
-        const flags = values === null ? [] : ['-f', judged === chart ? values : path.join(repoRoot, values)];
-        const label = `${chart}${values === null ? '' : ` (${path.posix.basename(values)})`}`;
+      for (const { name, values } of chartRenders(chart, ports.tracked, stacks)) {
+        const flags = values.flatMap((file) => ['-f', judged === chart ? file : path.join(repoRoot, file)]);
+        const label = `${chart}${name === '' ? '' : ` (${name})`}`;
         await exec(`helm lint ${label}`, repoRoot, ['helm', 'lint', judged, ...flags], chart);
         const rendered = await exec(`helm template ${label}`, repoRoot, ['helm', 'template', 'release', judged, ...flags], chart);
         if (!rendered.green) continue;
@@ -277,7 +290,7 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
         }
         if (stacks === '') lines.push(`  distribution drift ${label}: not judged, ${APPLICATION_STACKS} is missing`);
         else {
-          const drift = driftOf({ chart, rendered: rendered.stdout, stacks, keys });
+          const drift = driftOf({ chart, label, rendered: rendered.stdout, stacks, keys });
           findings.push(...drift);
           lines.push(`  distribution drift ${label}: ${drift.length === 0 ? 'green' : `red (${drift.length})`}`);
         }

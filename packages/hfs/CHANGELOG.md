@@ -6,6 +6,14 @@ Versioned history starts at beta; earlier history is in git.
 
 - Changed: the layout lens of the UI audit and `FE_CONTROL_HEIGHT` ask for controls 40 tall on a desk and 44 on a phone, where they said 40 everywhere. App follow-up: none.
 - Pins Grammar 0.64.128, eslint-grammar 0.64.19 and eslint-canon-fe 9.22.29.
+## 6.18.84 - 2026-12-25
+
+- Changed: `HFS_DIST_DRIFT` and `HFS_DIST_CHECK_FAILED` judge a chart with the values of every k3s unit that installs it (`deploy.k3s.values`), and name the unit; before, a name only a unit sets was never seen. A values file is one that lies directly in the chart's `ci/`; a file in a folder below it is not read as values.
+  App follow-up: starci-next-app declares `MINIO_IDLE_TIMEOUT` in `KEYS.md` of prod and of staging, in the commit that raises the pin: two findings without it. miamia and nivoos have no new finding.
+- Changed: the lint of the fast level judges, beside the changed files, every file that imports a name whose type the lane changed, through re-exports too. A signature that broke the type-aware lint of a file nobody touched was found by the CI of `dev`. Over 29 landings of nivoos that is 8 files more at the median and 166 at most. A type that reaches a file only through the signature of another file is still the full lint's to find. App follow-up: none.
+- Fixed: `HFS_DOCKER_ENTRY` took the value of an option of Node (`--import`, `--require`, `--conditions`) for the file the image runs. App follow-up: none.
+- Fixed: the hook of a push of `main` refused with `BRANCH_MAIN_NOT_ON_DEV` when the local `dev` was old. It asks the remote for its `dev`; the local one decides nothing, and a remote that cannot be read refuses the push. App follow-up: none.
+- Fixed: `HFS_STARCIWORK_FORBIDDEN` names the folder `.starciwork`, and the Dockerfiles a new app starts with name the rules that judge them, where both named something that is gone. App follow-up: none; an app keeps the Dockerfiles it has.
 
 ## 6.18.83 - 2026-12-25
 

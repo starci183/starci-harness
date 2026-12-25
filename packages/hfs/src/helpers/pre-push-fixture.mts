@@ -8,7 +8,8 @@ import type { TestContext } from 'node:test';
 import { mkdtemp } from './tmpdir.mjs';
 
 export type RefLine = readonly [name: string, sha: string, name2: string, remote: string];
-export interface PrePushRepository { root: string; hook: string; head: string; older: string }
+/** `origin` is the folder of the bare remote of that name; it holds `dev` at `head` and no other branch. */
+export interface PrePushRepository { root: string; hook: string; head: string; older: string; origin: string }
 
 export const ZERO = '0'.repeat(40);
 export const git = (cwd: string, ...args: string[]): string => {
@@ -33,6 +34,11 @@ export function repository(t: Pick<TestContext, 'after'>, hookText: string, { de
   git(root, 'commit', '-qam', 'second');
   const head = git(root, 'rev-parse', 'HEAD');
   git(root, 'branch', 'dev');
+  const origin = mkdtemp(t, 'hfs-pre-push-origin-');
+  git(origin, 'init', '-q', '--bare');
+  git(root, 'remote', 'add', 'origin', origin);
+  // Pushed to the folder, not to the remote's name: the checkout then has no refs/remotes/origin/dev, as one that never fetched.
+  git(root, 'push', '-q', origin, 'dev');
   const pkg = path.join(root, 'node_modules', '@starci', 'hfs');
   fs.mkdirSync(pkg, { recursive: true });
   fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ type: 'module', exports: { './runtime/scripts/guards/release-push-gate.mjs': './gate.mjs' } }));
@@ -54,7 +60,7 @@ export function repository(t: Pick<TestContext, 'after'>, hookText: string, { de
   ].join('\n'));
   const hook = path.join(root, 'pre-push.sh');
   fs.writeFileSync(hook, hookText);
-  return { root, hook, head, older };
+  return { root, hook, head, older, origin };
 }
 
 /** Execute the generated shell with Git's ref-list input and a bounded child lifetime. */

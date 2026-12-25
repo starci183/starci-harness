@@ -3,8 +3,8 @@
 #
 #   docker build -f be/apps/{{app}}/Dockerfile -t {{project}}/{{app}}:<tag> .
 #
-# It follows the image canon (knowledge/hfs/docker.md) and diverges from it nowhere. No secret is built in: credentials are
-# mounted at run time and .dockerignore keeps them out of the build context.
+# The HFS_DOCKER_* rules of the app check judge it. No secret is built in: credentials are mounted at run time and .dockerignore
+# keeps them out of the build context.
 
 FROM {{nodeImage}} AS manifests
 WORKDIR /app

@@ -1,5 +1,5 @@
 ask: What does HFS_DOCKER_ENTRY require?
-answer: The runtime stage starts the app's built entry in exec form with the port, exposure and HEALTHCHECK its app kind requires; a worker's `main.ts` calls `process.exit(1)` when its start fails.
+answer: The runtime stage starts the app's built entry in exec form (`node`, its own options such as `--import <file>`, then the entry) with the port, exposure and HEALTHCHECK its app kind requires; a worker's `main.ts` calls `process.exit(1)` when its start fails.
 data:
   code: "HFS_DOCKER_ENTRY"
   failureCodes: ["HFS_DOCKER_ENTRY", "BE_WORKER_START_EXIT"]

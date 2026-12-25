@@ -6,7 +6,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { installSatisfies } from "./install-cache.js"
-import { followsBase, lifecycleOf, repoCacheDir, sharedInstall } from "./shared-install.js"
+import { cacheLaneInstall, followsBase, lifecycleOf, repoCacheDir, sharedInstall } from "./shared-install.js"
 import type { SharedInstall } from "./shared-install.js"
 
 const reasonOf = (result: SharedInstall): string => (result.status === "miss" ? result.reason : "")
@@ -163,4 +163,65 @@ void test("a big install is placed over worker threads and every file is a link 
     for (const index of [0, 2099, 4199]) assert.equal(readFileSync(join(given.lane, "node_modules", "big", "d", `f${String(index)}.js`), "utf8"), `${String(index)}\n`)
     assert.ok(statSync(join(given.lane, "node_modules", "big", "d", "f7.js")).nlink >= 2)
     rmSync(given.top, { recursive: true, force: true })
+})
+
+/** A package folder of a repository, its lockfile given, with a finished install and a tracked fixture that carries a node_modules of its own. */
+const packageWithFixture = (top: string, packages: Readonly<Record<string, unknown>>): { readonly pkg: string; readonly lanes: string; readonly fixture: string } => {
+    const repo = join(top, "repo")
+    const pkg = join(repo, "packages", "canon")
+    const lanes = join(top, "lanes")
+    const fixture = join(pkg, "fixtures", "typed", "node_modules", "react", "index.js")
+    mkdirSync(join(fixture, ".."), { recursive: true })
+    mkdirSync(join(pkg, "node_modules", "dep"), { recursive: true })
+    mkdirSync(lanes)
+    writeFileSync(fixture, "tracked\n")
+    writeFileSync(join(pkg, "package.json"), JSON.stringify({ name: "canon" }))
+    writeFileSync(join(pkg, "package-lock.json"), JSON.stringify({ name: "canon", lockfileVersion: 3, packages: { "": { name: "canon" }, ...packages } }))
+    writeFileSync(join(pkg, "node_modules", "dep", "index.js"), "module.exports = 1\n")
+    writeFileSync(join(pkg, "node_modules", ".package-lock.json"), JSON.stringify({ name: "canon", lockfileVersion: 3, packages }))
+    git(repo, "init", "-q", "-b", "dev")
+    return { pkg, lanes, fixture }
+}
+
+void test("a node_modules the lockfile does not own, a tracked fixture's, is neither shared nor deleted by an install", async () => {
+    const top = mkdtempSync(join(tmpdir(), "starci-shared-"))
+    const { pkg, lanes, fixture } = packageWithFixture(top, { "node_modules/dep": { version: "1.2.3" } })
+    const cached = await cacheLaneInstall(pkg, lanes)
+    // The next install of the same folder: its own node_modules is gone, the fixture is where git put it.
+    rmSync(join(pkg, "node_modules"), { recursive: true, force: true })
+    const done = await sharedInstall(pkg, { lanes, say: () => undefined, runScript: () => Promise.resolve(true) })
+    assert.equal(existsSync(fixture), true, `the tracked fixture is gone: ${JSON.stringify(done)}`)
+    assert.equal(readFileSync(fixture, "utf8"), "tracked\n")
+    assert.equal(statSync(fixture).nlink, 1, "the fixture is a name of no cached file")
+    assert.match(cached, /filled from this lane \(2 files\)/, "the cache holds the install and no fixture")
+    assert.equal(done.status, "linked", JSON.stringify(done))
+    // An install that fails half-way takes back what it made, and nothing else.
+    rmSync(join(pkg, "node_modules"), { recursive: true, force: true })
+    writeFileSync(join(pkg, "package.json"), JSON.stringify({ name: "canon", scripts: { prepare: "x" } }))
+    await cacheAgain(pkg, lanes)
+    const failed = await sharedInstall(pkg, { lanes, say: () => undefined, runScript: () => Promise.resolve(false) })
+    assert.match(reasonOf(failed), /npm run prepare failed/)
+    assert.equal(existsSync(join(pkg, "node_modules")), false)
+    assert.equal(readFileSync(fixture, "utf8"), "tracked\n")
+    rmSync(top, { recursive: true, force: true })
+})
+
+/** Installs the one package of packageWithFixture by hand, caches that install under its present inputs, and removes it. */
+const cacheAgain = async (pkg: string, lanes: string): Promise<void> => {
+    mkdirSync(join(pkg, "node_modules", "dep"), { recursive: true })
+    writeFileSync(join(pkg, "node_modules", "dep", "index.js"), "module.exports = 1\n")
+    writeFileSync(join(pkg, "node_modules", ".package-lock.json"), JSON.stringify({ name: "canon", lockfileVersion: 3, packages: { "node_modules/dep": { version: "1.2.3" } } }))
+    await cacheLaneInstall(pkg, lanes)
+    rmSync(join(pkg, "node_modules"), { recursive: true, force: true })
+}
+
+void test("an install that holds a copy of a sibling folder is never shared: the lockfile names the folder and says nothing of what it held", async () => {
+    const top = mkdtempSync(join(tmpdir(), "starci-shared-"))
+    const { pkg, lanes } = packageWithFixture(top, { "node_modules/dep": { version: "1.2.3", resolved: "file:../dep" } })
+    assert.match(await cacheLaneInstall(pkg, lanes), /not filled: .*\.\.\/dep/)
+    rmSync(join(pkg, "node_modules"), { recursive: true, force: true })
+    const done = await sharedInstall(pkg, { lanes, say: () => undefined, runScript: () => Promise.resolve(true) })
+    assert.equal(done.status, "miss", "the copy of a sibling as another checkout had built it")
+    assert.match(reasonOf(done), /\.\.\/dep/)
+    rmSync(top, { recursive: true, force: true })
 })
