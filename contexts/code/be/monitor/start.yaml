@@ -5,7 +5,7 @@ rows:
   - { when: "a setting of it is absent (`METRICS_PORT`, `GLITCHTIP_DSN`, `OTEL_EXPORTER_OTLP_ENDPOINT`)", then: "that part is off, and nothing leaves the process" }
   - { when: "where the metrics are read", then: "on a port of their own, `/metrics`; the start is refused when it is the port of the app" }
   - { when: "a host the app calls", then: "`peers` gives it a name; any other host is `other`" }
-  - { when: "the lines of the log", then: "`fields: traceFields` of the logger puts the trace on each; the correlation id stays the logger's, and the monitor takes it by `correlationId: currentCorrelationId`" }
+  - { when: "the lines of the log", then: "`fields: traceFields` of the logger puts the trace on each; the correlation id stays the logger's, and the monitor takes it by `correlationId: currentCorrelationId`, which the app exports from the entry of `platform/logging` when it wires the monitor" }
   - { when: "a class that measures", then: "`@InjectMonitor()` of `platform/monitoring`, `injector<Monitor>(MONITOR)` over the token of the package; the decorator the package exports is refused, as every one of a library" }
   - { when: "the jobs", then: "`@starci/jobs` takes the token `JOBS_METRICS` as `host.metrics`; a queue of the app's own calls the same port. The events of `@starci/bus` go the same way: `BUS_METRICS` as `metrics`" }
 why: What each app measured by hand had its own names, so no alarm and no board fitted two apps.
