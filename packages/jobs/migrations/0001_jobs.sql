@@ -1,0 +1,571 @@
+-- @starci/jobs, schema version 1. Copy this file into the migrations of the database that holds the jobs, with @@schema@@ replaced by its schema and @@appRole@@ by the role the app connects as.
+-- It needs the function @@schema@@.set_updated_at(), the trigger that writes updated_at. A later version is a file of its own with only what changed.
+-- The package reads the version when it starts and refuses a database that lacks it, so a copy is never edited: what an app may write itself are the two hooks below.
+
+-- == part 1: tables ==
+
+-- == table of the queue ==
+create table @@schema@@.queue (
+    id uuid primary key default gen_random_uuid(),
+    queue varchar(200) not null,
+    job varchar(200) not null,
+    payload jsonb not null,
+    created_at timestamptz not null,
+    sent_at timestamptz,
+    correlation_id varchar(128) not null,
+    dedupe_key varchar(400),
+    not_before timestamptz not null,
+    serial_key varchar(400),
+    workspace_id uuid,
+    ended_at timestamptz,
+    resume_count integer not null default 0,
+    constraint queue_dedupe_key_key unique (dedupe_key),
+    constraint queue_dedupe_key_check check (position(':' in dedupe_key) > 0)
+);
+
+create index queue_unsent_idx on @@schema@@.queue (created_at, id) where sent_at is null;
+create index queue_serial_idx on @@schema@@.queue (queue, serial_key, created_at, id) where serial_key is not null;
+create index queue_workspace_idx on @@schema@@.queue (workspace_id) where workspace_id is not null;
+create index queue_open_idx on @@schema@@.queue (sent_at, id) where sent_at is not null and ended_at is null;
+
+alter table @@schema@@.queue enable row level security;
+alter table @@schema@@.queue force row level security;
+
+create policy queue_@@appRole@@_select on @@schema@@.queue for select to @@appRole@@ using (queue is not null);
+create policy queue_@@appRole@@_insert on @@schema@@.queue for insert to @@appRole@@ with check (queue is not null);
+create policy queue_@@appRole@@_update on @@schema@@.queue for update to @@appRole@@ using (queue is not null) with check (queue is not null);
+create policy queue_@@appRole@@_delete on @@schema@@.queue for delete to @@appRole@@ using (ended_at is not null);
+
+revoke all on table @@schema@@.queue from public, anon, authenticated;
+grant select, insert, update, delete on table @@schema@@.queue to @@appRole@@;
+
+-- == tables of the jobs ==
+-- The fenced jobs: one row per delivery key. A claim bumps the fencing token and every other write of a worker carries the token it holds, so a
+-- worker that lost its claim changes nothing. `starts` counts a start before its work runs, so a crash is a counted start; `job` is the name inside the queue.
+create table @@schema@@.jobs (
+    id uuid primary key default gen_random_uuid(),
+    kind varchar(200) not null,
+    job varchar(200) not null,
+    job_key varchar(200) not null,
+    workspace_id uuid,
+    status varchar(32) not null,
+    current_step varchar(200),
+    fencing_token bigint not null,
+    starts integer not null default 0,
+    claimed_by varchar(200),
+    lease_expires_at timestamptz,
+    payload jsonb not null,
+    correlation_id varchar(128),
+    error text,
+    failure_class varchar(16),
+    parked_build varchar(200),
+    parked_at timestamptz,
+    alerted_at timestamptz,
+    resume_count integer not null default 0,
+    person_only boolean not null default false,
+    progress jsonb,
+    created_at timestamptz not null,
+    updated_at timestamptz not null,
+    finished_at timestamptz,
+    constraint jobs_job_key_key unique (job_key),
+    constraint jobs_status_check check (status in ('running', 'failed', 'failed_awaiting_fix', 'done')),
+    constraint jobs_failure_class_check check (failure_class in ('transient', 'input', 'code', 'config')),
+    constraint jobs_fencing_token_check check (fencing_token >= 1)
+);
+
+create index jobs_running_idx on @@schema@@.jobs (kind, workspace_id) where status = 'running';
+create index jobs_parked_idx on @@schema@@.jobs (parked_at, id) where status = 'failed_awaiting_fix';
+create index jobs_done_idx on @@schema@@.jobs (finished_at) where status = 'done';
+
+alter table @@schema@@.jobs enable row level security;
+alter table @@schema@@.jobs force row level security;
+
+create trigger jobs_set_updated_at before update on @@schema@@.jobs for each row execute function @@schema@@.set_updated_at();
+
+create policy jobs_@@appRole@@_select on @@schema@@.jobs for select to @@appRole@@ using (kind is not null);
+create policy jobs_@@appRole@@_insert on @@schema@@.jobs for insert to @@appRole@@ with check (kind is not null);
+create policy jobs_@@appRole@@_update on @@schema@@.jobs for update to @@appRole@@ using (kind is not null) with check (kind is not null);
+create policy jobs_@@appRole@@_delete on @@schema@@.jobs for delete to @@appRole@@ using (status = 'done');
+
+revoke all on table @@schema@@.jobs from public, anon, authenticated;
+grant select, insert, update, delete on table @@schema@@.jobs to @@appRole@@;
+
+-- The effects ledger: the intent row of an outside act, committed before the act and settled with its result after.
+create table @@schema@@.job_effects (
+    key varchar(400) primary key,
+    effect varchar(200) not null,
+    settle varchar(16) not null,
+    intent_at timestamptz not null,
+    settled_at timestamptz,
+    result jsonb,
+    result_sealed text,
+    constraint job_effects_settle_check check (settle in ('repeatable', 'confirm', 'person'))
+);
+
+alter table @@schema@@.job_effects enable row level security;
+alter table @@schema@@.job_effects force row level security;
+
+create policy job_effects_@@appRole@@_select on @@schema@@.job_effects for select to @@appRole@@ using (key is not null);
+create policy job_effects_@@appRole@@_insert on @@schema@@.job_effects for insert to @@appRole@@ with check (key is not null);
+create policy job_effects_@@appRole@@_update on @@schema@@.job_effects for update to @@appRole@@ using (key is not null) with check (key is not null);
+create policy job_effects_@@appRole@@_delete on @@schema@@.job_effects for delete to @@appRole@@ using (key is not null);
+
+revoke all on table @@schema@@.job_effects from public, anon, authenticated;
+grant select, insert, update, delete on table @@schema@@.job_effects to @@appRole@@;
+
+-- == part 2: functions ==
+
+-- == hooks of the app ==
+-- Two functions the app may replace in a migration of its own with `create or replace`. This file writes each only when the schema has none, and no later version writes them again.
+
+-- True for a workspace whose jobs wait: they are neither handed out nor claimed until it answers false again.
+do $hook$ begin
+    if to_regprocedure('@@schema@@.job_workspace_inert(uuid)') is null then
+        execute $sql$create function @@schema@@.job_workspace_inert(p_workspace_id uuid) returns boolean language sql stable as 'select false'$sql$;
+    end if;
+end $hook$;
+
+-- What a job closed after a restore belonged to, beside the ids of its payload: ids only, never a text.
+do $hook$ begin
+    if to_regprocedure('@@schema@@.job_belongs(varchar, varchar, jsonb)') is null then
+        execute $sql$create function @@schema@@.job_belongs(p_queue varchar, p_job varchar, p_payload jsonb) returns jsonb language sql stable as $body$select '{}'::jsonb$body$$sql$;
+    end if;
+end $hook$;
+
+revoke all on function @@schema@@.job_workspace_inert(uuid) from public, anon, authenticated;
+grant execute on function @@schema@@.job_workspace_inert(uuid) to @@appRole@@;
+revoke all on function @@schema@@.job_belongs(varchar, varchar, jsonb) from public, anon, authenticated;
+grant execute on function @@schema@@.job_belongs(varchar, varchar, jsonb) to @@appRole@@;
+
+-- == functions of the queue ==
+-- The queue outbox: the write, the relay's locked read of the waiting rows and its mark.
+-- The read locks the rows it returns for the caller's transaction and skips rows another relay holds. A row of a serial key waits while an EARLIER row of
+-- the same queue and key is unsent, sent but not yet claimed, running or being retried (a parked row does not hold the line); a workspace that is
+-- soft-deleted is inert, so its rows wait as they are.
+create or replace function @@schema@@.queue_write(
+    p_queue varchar, p_job varchar, p_payload jsonb, p_created_at timestamptz, p_correlation_id varchar,
+    p_dedupe_key varchar, p_not_before timestamptz, p_serial_key varchar, p_workspace_id uuid
+)
+returns table (inserted boolean)
+language sql
+as $$
+    with written as (
+        insert into @@schema@@.queue (queue, job, payload, created_at, correlation_id, dedupe_key, not_before, serial_key, workspace_id)
+        values (p_queue, p_job, p_payload, p_created_at, p_correlation_id, p_dedupe_key, p_not_before, p_serial_key, p_workspace_id)
+        on conflict (dedupe_key) do nothing
+        returning true as inserted
+    )
+    select coalesce((select w.inserted from written as w), false)
+$$;
+
+-- An ended row holds no line.
+create or replace function @@schema@@.queue_waiting(p_batch integer, p_now timestamptz)
+returns table (id uuid, queue varchar, job varchar, payload jsonb, "correlationId" varchar, "workspaceId" uuid, "notBefore" timestamptz, "createdAt" timestamptz)
+language sql
+as $$
+    select q.id, q.queue, q.job, q.payload, coalesce(q.correlation_id, q.id::text), q.workspace_id, q.not_before, q.created_at
+      from @@schema@@.queue as q
+     where q.sent_at is null
+       and q.not_before <= p_now
+       and (q.workspace_id is null or not @@schema@@.job_workspace_inert(q.workspace_id))
+       and (q.serial_key is null or not exists (
+            select 1
+              from @@schema@@.queue as p
+              left join @@schema@@.jobs as j on j.job_key = p.id::text
+             where p.queue = q.queue and p.serial_key = q.serial_key and (p.created_at, p.id) < (q.created_at, q.id)
+               and p.ended_at is null and (p.sent_at is null or j.id is null or j.status in ('running', 'failed'))))
+     order by q.created_at, q.id
+     limit p_batch
+       for update of q skip locked
+$$;
+
+create or replace function @@schema@@.queue_mark_sent(p_ids uuid[], p_sent_at timestamptz)
+returns void
+language sql
+as $$
+    update @@schema@@.queue set sent_at = p_sent_at where id = any(p_ids)
+$$;
+
+-- The rows to ask the broker for again: open, and last handed over before p_sent_before, the longest first. Their time moves on in this one statement, so no lock is held while the broker is
+-- asked, a second relay takes other rows, and each row goes behind those that wait longer.
+create or replace function @@schema@@.queue_follow(p_batch integer, p_now timestamptz, p_sent_before timestamptz)
+returns table (id uuid, queue varchar, job varchar, payload jsonb, "correlationId" varchar, "workspaceId" uuid, "notBefore" timestamptz, "createdAt" timestamptz, "resumeCount" integer)
+language sql
+as $$
+    update @@schema@@.queue as q set sent_at = p_now
+     where q.id in (
+        select o.id from @@schema@@.queue as o
+         where o.sent_at is not null and o.ended_at is null and o.sent_at < p_sent_before
+         order by o.sent_at, o.id
+         limit p_batch
+           for update skip locked)
+    returning q.id, q.queue, q.job, q.payload, coalesce(q.correlation_id, q.id::text), q.workspace_id, q.not_before, q.created_at, q.resume_count
+$$;
+
+-- The job of the row is over. The resume number keeps a late delivery from before a resume from ending the row the resume opened again.
+create or replace function @@schema@@.queue_end(p_id uuid, p_resume_count integer, p_now timestamptz)
+returns void
+language sql
+as $$
+    update @@schema@@.queue set ended_at = p_now where id = p_id and resume_count = p_resume_count and ended_at is null
+$$;
+
+-- After a restore from a backup: ends every open row that was handed over before the backup, so that nothing hands it out by itself, and answers what each one belonged to: the ids of its
+-- payload, never a text. A row not handed over yet stays as it is.
+create or replace function @@schema@@.queue_close_sent(p_now timestamptz)
+returns table (id uuid, queue varchar, job varchar, "workspaceId" uuid, "createdAt" timestamptz, belongs jsonb)
+language sql
+as $$
+    update @@schema@@.queue as q set ended_at = p_now
+     where q.sent_at is not null and q.ended_at is null
+    returning q.id, q.queue, q.job, q.workspace_id, q.created_at,
+              coalesce((select jsonb_object_agg(e.key, e.value) from jsonb_each(q.payload) as e where e.key ~ 'Ids?$' and jsonb_typeof(e.value) in ('string', 'number', 'array')), '{}'::jsonb)
+$$;
+
+revoke all on function @@schema@@.queue_write(varchar, varchar, jsonb, timestamptz, varchar, varchar, timestamptz, varchar, uuid) from public, anon, authenticated;
+grant execute on function @@schema@@.queue_write(varchar, varchar, jsonb, timestamptz, varchar, varchar, timestamptz, varchar, uuid) to @@appRole@@;
+revoke all on function @@schema@@.queue_waiting(integer, timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.queue_waiting(integer, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.queue_mark_sent(uuid[], timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.queue_mark_sent(uuid[], timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.queue_follow(integer, timestamptz, timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.queue_follow(integer, timestamptz, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.queue_end(uuid, integer, timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.queue_end(uuid, integer, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.queue_close_sent(timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.queue_close_sent(timestamptz) to @@appRole@@;
+
+-- == functions of the jobs ==
+-- `closed`: a restore ended the row before its job was over; the job is neither alive nor done.
+create or replace function @@schema@@.job_state(p_dedupe_key varchar)
+returns table (job_id uuid, queue varchar, job varchar, state varchar, lease_expires_at timestamptz, resume_count integer, workspace_id uuid, payload jsonb, created_at timestamptz)
+language sql
+stable
+as $$
+    select coalesce(j.id, q.id), q.queue, q.job,
+           (case when q.ended_at is not null and (j.id is null or j.status in ('running', 'failed')) then 'closed' when j.id is null then 'queued' when j.status = 'running' then 'running' when j.status = 'failed' then 'retrying'
+                 when j.status = 'failed_awaiting_fix' then 'parked' else 'done' end)::varchar,
+           j.lease_expires_at, coalesce(j.resume_count, 0), q.workspace_id, q.payload, q.created_at
+      from @@schema@@.queue as q
+      left join @@schema@@.jobs as j on j.job_key = q.id::text
+     where q.dedupe_key = p_dedupe_key
+$$;
+
+create or replace function @@schema@@.job_state_by_id(p_id uuid)
+returns table (job_id uuid, queue varchar, job varchar, state varchar, lease_expires_at timestamptz, resume_count integer, workspace_id uuid, payload jsonb, created_at timestamptz, dedupe_key varchar)
+language sql
+stable
+as $$
+    select coalesce(j.id, q.id), q.queue, q.job,
+           (case when q.ended_at is not null and (j.id is null or j.status in ('running', 'failed')) then 'closed' when j.id is null then 'queued' when j.status = 'running' then 'running' when j.status = 'failed' then 'retrying'
+                 when j.status = 'failed_awaiting_fix' then 'parked' else 'done' end)::varchar,
+           j.lease_expires_at, coalesce(j.resume_count, 0), q.workspace_id, q.payload, q.created_at, q.dedupe_key
+      from @@schema@@.queue as q
+      left join @@schema@@.jobs as j on j.job_key = q.id::text
+     where q.id = p_id or j.id = p_id
+$$;
+
+create or replace function @@schema@@.jobs_state_for(p_queue varchar, p_field varchar, p_value text, p_include_done boolean)
+returns table (job_id uuid, queue varchar, job varchar, state varchar, lease_expires_at timestamptz, resume_count integer, workspace_id uuid, payload jsonb, created_at timestamptz, dedupe_key varchar)
+language sql
+stable
+as $$
+    select s.job_id, s.queue, s.job, s.state, s.lease_expires_at, s.resume_count, s.workspace_id, s.payload, s.created_at, s.dedupe_key
+      from (
+        select coalesce(j.id, q.id) as job_id, q.queue, q.job,
+               (case when q.ended_at is not null and (j.id is null or j.status in ('running', 'failed')) then 'closed' when j.id is null then 'queued' when j.status = 'running' then 'running' when j.status = 'failed' then 'retrying'
+                     when j.status = 'failed_awaiting_fix' then 'parked' else 'done' end)::varchar as state,
+               j.lease_expires_at, coalesce(j.resume_count, 0) as resume_count, q.workspace_id, q.payload, q.created_at, q.dedupe_key
+          from @@schema@@.queue as q
+          left join @@schema@@.jobs as j on j.job_key = q.id::text
+         where q.queue = p_queue and q.payload ->> p_field = p_value
+      ) as s
+     where p_include_done or s.state <> 'done'
+     order by s.created_at, s.job_id
+$$;
+
+-- A delivery of the outbox runs only while its row is open: a broker that outlived a restore may still hold a job whose row was ended or is gone. The tick of a scheduler has no row and no uuid.
+-- A parked job is over until somebody resumes it: a late delivery is answered `done`. A resume sets `starts` to 0 and every claim raises it, so a parked row with no start is a resumed one.
+create or replace function @@schema@@.job_claim(
+    p_kind varchar, p_job varchar, p_job_key varchar, p_worker varchar, p_lease_end timestamptz, p_payload jsonb, p_now timestamptz,
+    p_workspace_id uuid, p_limit integer, p_correlation_id varchar, p_person_only boolean
+)
+returns table (outcome varchar, id uuid, fencing_token bigint, current_step varchar, payload jsonb, starts integer, resume_count integer, workspace_id uuid, lease_expires_at timestamptz)
+language plpgsql
+as $$
+#variable_conflict use_column
+declare
+    v_row @@schema@@.jobs%rowtype;
+    v_busy integer;
+begin
+    if p_job_key ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+       and not exists (select 1 from @@schema@@.queue as q where q.id = p_job_key::uuid and q.ended_at is null) then
+        return query select 'done'::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz;
+        return;
+    end if;
+    if p_workspace_id is not null then
+        if @@schema@@.job_workspace_inert(p_workspace_id) then
+            return query select 'inert'::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz;
+            return;
+        end if;
+        if p_limit is not null then
+            perform pg_advisory_xact_lock(hashtextextended('jobs:slots:' || p_kind || ':' || p_workspace_id::text, 0));
+            select count(*) into v_busy from @@schema@@.jobs as b
+             where b.kind = p_kind and b.workspace_id = p_workspace_id and b.status = 'running' and b.lease_expires_at >= p_now and b.job_key <> p_job_key;
+            if v_busy >= p_limit then
+                return query select 'busy'::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz;
+                return;
+            end if;
+        end if;
+    end if;
+    insert into @@schema@@.jobs as j (kind, job, job_key, workspace_id, status, fencing_token, starts, claimed_by, lease_expires_at, payload, correlation_id, person_only, created_at, updated_at)
+    values (p_kind, p_job, p_job_key, p_workspace_id, 'running', 1, 1, p_worker, p_lease_end, p_payload, p_correlation_id, p_person_only, p_now, p_now)
+    on conflict (job_key) do update
+       set fencing_token = j.fencing_token + 1, starts = j.starts + 1, claimed_by = p_worker, lease_expires_at = p_lease_end, status = 'running', error = null, updated_at = p_now
+     where j.status = 'failed' or (j.status = 'failed_awaiting_fix' and j.starts = 0) or (j.status = 'running' and j.lease_expires_at < p_now)
+    returning * into v_row;
+    if v_row.id is not null then
+        return query select 'claimed'::varchar, v_row.id, v_row.fencing_token, v_row.current_step, v_row.payload, v_row.starts, v_row.resume_count, v_row.workspace_id, v_row.lease_expires_at;
+        return;
+    end if;
+    select * into v_row from @@schema@@.jobs as j where j.job_key = p_job_key;
+    return query select (case when v_row.status in ('done', 'failed_awaiting_fix') then 'done' else 'held' end)::varchar, v_row.id, v_row.fencing_token, v_row.current_step, v_row.payload, v_row.starts, v_row.resume_count, v_row.workspace_id, v_row.lease_expires_at;
+end;
+$$;
+
+create or replace function @@schema@@.job_heartbeat(p_id uuid, p_token bigint, p_lease_end timestamptz)
+returns table (id uuid)
+language sql
+as $$
+    update @@schema@@.jobs as j set lease_expires_at = p_lease_end
+     where j.id = p_id and j.fencing_token = p_token and j.status = 'running'
+    returning j.id
+$$;
+
+create or replace function @@schema@@.job_advance(p_id uuid, p_token bigint, p_step varchar, p_now timestamptz)
+returns table (id uuid)
+language sql
+as $$
+    update @@schema@@.jobs as j set current_step = p_step, updated_at = p_now
+     where j.id = p_id and j.fencing_token = p_token and j.status = 'running'
+    returning j.id
+$$;
+
+create or replace function @@schema@@.job_complete(p_id uuid, p_token bigint, p_now timestamptz)
+returns table (id uuid)
+language sql
+as $$
+    -- idempotent under the token: a step that completed the job in its own transaction (`finish`) leaves it done at that token, and the runner's own complete then changes nothing
+    with ended as (
+        update @@schema@@.jobs as j set status = 'done', lease_expires_at = null, finished_at = p_now, updated_at = p_now
+         where j.id = p_id and j.fencing_token = p_token and j.status = 'running'
+        returning j.id
+    )
+    select e.id from ended as e
+    union all
+    select j.id from @@schema@@.jobs as j where j.id = p_id and j.fencing_token = p_token and j.status = 'done'
+$$;
+
+create or replace function @@schema@@.job_fail(p_id uuid, p_token bigint, p_reason text, p_now timestamptz)
+returns table (id uuid)
+language sql
+as $$
+    update @@schema@@.jobs as j set status = 'failed', error = p_reason, lease_expires_at = null, updated_at = p_now
+     where j.id = p_id and j.fencing_token = p_token and j.status = 'running'
+    returning j.id
+$$;
+
+-- The fence of a domain write that must not be overtaken: locks the row of the token the caller holds, so a stale worker finds no row.
+create or replace function @@schema@@.job_fence(p_id uuid, p_token bigint)
+returns table (id uuid)
+language sql
+as $$
+    select j.id from @@schema@@.jobs as j where j.id = p_id and j.fencing_token = p_token and j.status = 'running' for update
+$$;
+
+create or replace function @@schema@@.job_progress(p_id uuid, p_token bigint, p_progress jsonb, p_now timestamptz)
+returns table (id uuid)
+language sql
+as $$
+    update @@schema@@.jobs as j set progress = p_progress, updated_at = p_now
+     where j.id = p_id and j.fencing_token = p_token and j.status = 'running'
+    returning j.id
+$$;
+
+-- Park, resume and list . job_park answers whether the one alert of the episode is still due. job_resume marks the parked jobs it selects and
+-- answers each with its next resume number, so the caller hands it back under `<job_key>.r<n>`; the start count begins again. One job by id is a person's resume (any class, any
+-- job); `parkedBefore` is a new build (every class, except the jobs only a person puts back); the sweep hands back only transient dead letters of the jobs that resume on
+-- their own, at most p_max times each, after a pause that doubles with every resume.
+create or replace function @@schema@@.job_park(p_id uuid, p_token bigint, p_class varchar, p_reason text, p_build varchar, p_now timestamptz)
+returns table (alert_due boolean)
+language sql
+as $$
+    with before as (select j.alerted_at from @@schema@@.jobs as j where j.id = p_id),
+    parked as (
+        update @@schema@@.jobs as j
+           set status = 'failed_awaiting_fix', failure_class = p_class, error = p_reason, parked_build = p_build, parked_at = p_now,
+               alerted_at = coalesce(j.alerted_at, p_now), lease_expires_at = null, finished_at = p_now, updated_at = p_now
+         where j.id = p_id and j.fencing_token = p_token and j.status = 'running'
+        returning j.id
+    )
+    select (select b.alerted_at from before as b) is null from parked
+$$;
+
+-- A resumed job is open again and not handed over yet: the relay hands it out in its turn, as `<id>.r<n>`, so it keeps its place among the jobs of its serial key. The tick of a scheduler has
+-- no row in the queue (`by_relay` is false): the caller hands that one back itself.
+create or replace function @@schema@@.job_resume(p_id uuid, p_build varchar, p_sweep boolean, p_now timestamptz, p_max integer, p_pause_seconds integer)
+returns table (id uuid, kind varchar, job varchar, job_key varchar, payload jsonb, resume_count integer, workspace_id uuid, correlation_id varchar, by_relay boolean)
+language sql
+as $$
+    with resumed as (
+    update @@schema@@.jobs as j
+       set resume_count = j.resume_count + 1, starts = 0, finished_at = null, alerted_at = case when p_sweep then j.alerted_at end, updated_at = p_now
+     where j.status = 'failed_awaiting_fix'
+       and (
+            j.id = p_id
+            or (p_build is not null and j.parked_build is distinct from p_build and not j.person_only)
+            or (p_sweep and j.failure_class = 'transient' and not j.person_only and j.resume_count < p_max
+                and j.parked_at <= p_now - make_interval(secs => p_pause_seconds * power(2, j.resume_count)))
+       )
+    returning j.id, j.kind, j.job, j.job_key, j.payload, j.resume_count, j.workspace_id, j.correlation_id
+    ), reopened as (
+        update @@schema@@.queue as q set ended_at = null, resume_count = r.resume_count, sent_at = null
+          from resumed as r
+         where q.id = case when r.job_key ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then r.job_key::uuid end
+        returning q.id
+    )
+    select r.id, r.kind, r.job, r.job_key, r.payload, r.resume_count, r.workspace_id, r.correlation_id, exists (select 1 from reopened as o where o.id::text = r.job_key) from resumed as r
+$$;
+
+create or replace function @@schema@@.job_awaiting_fix()
+returns table (id uuid, kind varchar, job varchar, workspace_id uuid, failure_class varchar, error text, parked_at timestamptz, parked_build varchar, resume_count integer)
+language sql
+stable
+as $$
+    select j.id, j.kind, j.job, j.workspace_id, j.failure_class, coalesce(j.error, ''), j.parked_at, coalesce(j.parked_build, ''), j.resume_count
+      from @@schema@@.jobs as j
+     where j.status = 'failed_awaiting_fix'
+     order by j.parked_at, j.id
+$$;
+
+-- The effects ledger: the intent before the act, its result after, its release when the act failed for sure.
+create or replace function @@schema@@.job_effect_begin(p_key varchar, p_effect varchar, p_settle varchar, p_now timestamptz)
+returns table (state varchar, result jsonb, sealed text)
+language plpgsql
+as $$
+#variable_conflict use_column
+declare
+    v_row @@schema@@.job_effects%rowtype;
+begin
+    insert into @@schema@@.job_effects (key, effect, settle, intent_at) values (p_key, p_effect, p_settle, p_now) on conflict (key) do nothing;
+    if found then
+        return query select 'new'::varchar, null::jsonb, null::text;
+        return;
+    end if;
+    select * into v_row from @@schema@@.job_effects as e where e.key = p_key;
+    return query select (case when v_row.settled_at is null then 'unknown' else 'settled' end)::varchar, v_row.result, v_row.result_sealed;
+end;
+$$;
+
+create or replace function @@schema@@.job_effect_settle(p_key varchar, p_result jsonb, p_sealed text, p_now timestamptz)
+returns void
+language sql
+as $$
+    update @@schema@@.job_effects set settled_at = p_now, result = p_result, result_sealed = p_sealed where key = p_key
+$$;
+
+create or replace function @@schema@@.job_effect_release(p_key varchar)
+returns void
+language sql
+as $$
+    delete from @@schema@@.job_effects where key = p_key and settled_at is null
+$$;
+
+-- Only a row whose job is over is deleted.
+create or replace function @@schema@@.job_prune_by_kind(p_now timestamptz, p_batch integer, p_policy jsonb)
+returns table (queue_rows bigint, job_rows bigint, effect_rows bigint)
+language sql
+as $$
+    with candidates as (
+        select j.id, j.job_key, j.kind
+          from @@schema@@.jobs as j
+         where j.status = 'done'
+           and j.finished_at < p_now - make_interval(days => coalesce(
+               (p_policy -> 'days' ->> j.kind)::integer, (p_policy ->> 'defaultDays')::integer))
+           and coalesce((p_policy -> 'days' ->> j.kind)::integer, (p_policy ->> 'defaultDays')::integer) >= 1
+           and not exists (
+               select 1 from @@schema@@.queue as q
+                where q.id = case when j.job_key ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then j.job_key::uuid end
+                  and (q.ended_at is null or q.queue <> j.kind)
+           )
+           and not exists (
+               select 1 from @@schema@@.job_effects as e
+                where e.settled_at is null and split_part(e.key, ':', 1) = j.id::text
+           )
+         order by j.finished_at, j.id
+         limit least(2000, greatest(0, p_batch))
+         for update of j skip locked
+    ), removed_queue as (
+        delete from @@schema@@.queue as q using candidates as c
+         where q.id = case when c.job_key ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then c.job_key::uuid end and q.queue = c.kind and q.ended_at is not null
+         returning q.id
+    ), removed_effects as (
+        delete from @@schema@@.job_effects as e using candidates as c
+         where split_part(e.key, ':', 1) = c.id::text and e.settled_at is not null
+         returning e.key
+    ), removed_jobs as (
+        delete from @@schema@@.jobs as j using candidates as c
+         where j.id = c.id and j.status = 'done'
+         returning j.id
+    )
+    select (select count(*) from removed_queue), (select count(*) from removed_jobs),
+           (select count(*) from removed_effects);
+$$;
+
+revoke all on function @@schema@@.job_state(varchar) from public, anon, authenticated;
+grant execute on function @@schema@@.job_state(varchar) to @@appRole@@;
+revoke all on function @@schema@@.job_state_by_id(uuid) from public, anon, authenticated;
+grant execute on function @@schema@@.job_state_by_id(uuid) to @@appRole@@;
+revoke all on function @@schema@@.jobs_state_for(varchar, varchar, text, boolean) from public, anon, authenticated;
+grant execute on function @@schema@@.jobs_state_for(varchar, varchar, text, boolean) to @@appRole@@;
+revoke all on function @@schema@@.job_claim(varchar, varchar, varchar, varchar, timestamptz, jsonb, timestamptz, uuid, integer, varchar, boolean) from public, anon, authenticated;
+grant execute on function @@schema@@.job_claim(varchar, varchar, varchar, varchar, timestamptz, jsonb, timestamptz, uuid, integer, varchar, boolean) to @@appRole@@;
+revoke all on function @@schema@@.job_heartbeat(uuid, bigint, timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.job_heartbeat(uuid, bigint, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.job_advance(uuid, bigint, varchar, timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.job_advance(uuid, bigint, varchar, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.job_complete(uuid, bigint, timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.job_complete(uuid, bigint, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.job_fail(uuid, bigint, text, timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.job_fail(uuid, bigint, text, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.job_fence(uuid, bigint) from public, anon, authenticated;
+grant execute on function @@schema@@.job_fence(uuid, bigint) to @@appRole@@;
+revoke all on function @@schema@@.job_progress(uuid, bigint, jsonb, timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.job_progress(uuid, bigint, jsonb, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.job_park(uuid, bigint, varchar, text, varchar, timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.job_park(uuid, bigint, varchar, text, varchar, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.job_resume(uuid, varchar, boolean, timestamptz, integer, integer) from public, anon, authenticated;
+grant execute on function @@schema@@.job_resume(uuid, varchar, boolean, timestamptz, integer, integer) to @@appRole@@;
+revoke all on function @@schema@@.job_awaiting_fix() from public, anon, authenticated;
+grant execute on function @@schema@@.job_awaiting_fix() to @@appRole@@;
+revoke all on function @@schema@@.job_effect_begin(varchar, varchar, varchar, timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.job_effect_begin(varchar, varchar, varchar, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.job_effect_settle(varchar, jsonb, text, timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.job_effect_settle(varchar, jsonb, text, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.job_effect_release(varchar) from public, anon, authenticated;
+grant execute on function @@schema@@.job_effect_release(varchar) to @@appRole@@;
+revoke all on function @@schema@@.job_prune_by_kind(timestamptz, integer, jsonb) from public, anon, authenticated;
+grant execute on function @@schema@@.job_prune_by_kind(timestamptz, integer, jsonb) to @@appRole@@;
+
+-- == version ==
+-- What the package reads when it starts: the version of these functions, and the oldest version the package may need and still run on them.
+create or replace function @@schema@@.jobs_schema_version()
+returns table (version integer, runs_from integer)
+language sql
+immutable
+as $$
+    select 1, 1
+$$;
+
+revoke all on function @@schema@@.jobs_schema_version() from public, anon, authenticated;
+grant execute on function @@schema@@.jobs_schema_version() to @@appRole@@;
