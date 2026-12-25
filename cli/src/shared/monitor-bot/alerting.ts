@@ -54,13 +54,13 @@ export const alertTopic = (labels: Readonly<Record<string, string>>): { readonly
     const app = (labels.stack ?? "") !== ""
     const logs = labels.service === undefined || !/^[\w.-]{1,32}$/.test(labels.service) ? "/svc" : `/logs ${labels.service} 1h`
     if (name.startsWith("Host")) {
-        if (/Cpu/.test(name)) return { emoji: "🔥", command: "/cpu 1h", chart: "/chart cpu 24h", board: "starci-host" }
-        if (/Disk/.test(name)) return { emoji: "🗄", command: "/disk", chart: "/chart disk 7d", board: "starci-host" }
+        if (name.includes("Cpu")) return { emoji: "🔥", command: "/cpu 1h", chart: "/chart cpu 24h", board: "starci-host" }
+        if (name.includes("Disk")) return { emoji: "🗄", command: "/disk", chart: "/chart disk 7d", board: "starci-host" }
         return { emoji: "💾", command: "/ram 1h", chart: "/chart ram 24h", board: "starci-host" }
     }
     if (/^(Pod|Deployment|Container|DockerContainer|Volume|Node)/.test(name)) return { emoji: "🧩", command: "/svc", chart: null, board: "starci-services" }
     if (/Postgres|Database/.test(name)) return { emoji: "🐘", command: "/svc", chart: null, board: "starci-app" }
-    if (/Redis/.test(name)) return { emoji: "🧱", command: "/svc", chart: null, board: "starci-app" }
+    if (name.includes("Redis")) return { emoji: "🧱", command: "/svc", chart: null, board: "starci-app" }
     if (/Probe|Certificate/.test(name)) return { emoji: "📡", command: "/status", chart: null, board: "starci-deployments" }
     if (/ErrorRate|Slow/.test(name)) return { emoji: "🌐", command: logs, chart: "/chart 5xx 24h", board: "starci-app" }
     return app ? { emoji: "🚨", command: logs, chart: null, board: "starci-app" } : { emoji: "🚨", command: "/alerts", chart: null, board: "starci-deployments" }

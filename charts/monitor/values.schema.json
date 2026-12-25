@@ -193,7 +193,11 @@
                 "replicaCount": {
                     "type": "number",
                     "description": "0 or 1",
-                    "default": 1
+                    "default": 1,
+                    "enum": [
+                        0,
+                        1
+                    ]
                 },
                 "image": {
                     "type": "object",
@@ -268,7 +272,11 @@
                 "replicaCount": {
                     "type": "number",
                     "description": "0 or 1",
-                    "default": 1
+                    "default": 1,
+                    "enum": [
+                        0,
+                        1
+                    ]
                 },
                 "image": {
                     "type": "object",
@@ -333,7 +341,11 @@
                 "replicaCount": {
                     "type": "number",
                     "description": "0 or 1",
-                    "default": 1
+                    "default": 1,
+                    "enum": [
+                        0,
+                        1
+                    ]
                 },
                 "image": {
                     "type": "object",
@@ -408,7 +420,11 @@
                 "replicaCount": {
                     "type": "number",
                     "description": "0 or 1",
-                    "default": 1
+                    "default": 1,
+                    "enum": [
+                        0,
+                        1
+                    ]
                 },
                 "image": {
                     "type": "object",
@@ -498,7 +514,11 @@
                 "replicaCount": {
                     "type": "number",
                     "description": "0 or 1",
-                    "default": 1
+                    "default": 1,
+                    "enum": [
+                        0,
+                        1
+                    ]
                 },
                 "image": {
                     "type": "object",
@@ -563,7 +583,11 @@
                 "replicaCount": {
                     "type": "number",
                     "description": "0 or 1",
-                    "default": 1
+                    "default": 1,
+                    "enum": [
+                        0,
+                        1
+                    ]
                 },
                 "image": {
                     "type": "object",
@@ -659,7 +683,11 @@
                 "replicaCount": {
                     "type": "number",
                     "description": "0 or 1",
-                    "default": 1
+                    "default": 1,
+                    "enum": [
+                        0,
+                        1
+                    ]
                 },
                 "registryFile": {
                     "type": "boolean",
@@ -872,7 +900,11 @@
                         "replicaCount": {
                             "type": "number",
                             "description": "0 or 1",
-                            "default": 1
+                            "default": 1,
+                            "enum": [
+                                0,
+                                1
+                            ]
                         }
                     }
                 },
@@ -882,7 +914,11 @@
                         "replicaCount": {
                             "type": "number",
                             "description": "0 or 1",
-                            "default": 1
+                            "default": 1,
+                            "enum": [
+                                0,
+                                1
+                            ]
                         }
                     }
                 }
@@ -1009,7 +1045,11 @@
                 "replicaCount": {
                     "type": "number",
                     "description": "0 or 1",
-                    "default": 1
+                    "default": 1,
+                    "enum": [
+                        0,
+                        1
+                    ]
                 },
                 "image": {
                     "type": "object",

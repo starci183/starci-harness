@@ -416,7 +416,7 @@ void test("the learned chats survive a restart; a changed owner drops the old ch
     assert.throws(() => parseConfig(one({ owner: "x y" })), /owner is no Telegram username/)
 })
 
-test("a bot whose Telegram is unreachable when it starts still polls once it answers, and holds up no other bot", async () => {
+void test("a bot whose Telegram is unreachable when it starts still polls once it answers, and holds up no other bot", async () => {
     const folder = mkdtempSync(join(tmpdir(), "monitor-bot-"))
     const tokenFile = (name: string): string => {
         writeFileSync(join(folder, name), name)
@@ -427,11 +427,11 @@ test("a bot whose Telegram is unreachable when it starts still polls once it ans
     const answer = (result: unknown): Response => new Response(JSON.stringify({ ok: true, result }))
     const fetcher = (async (input: unknown) => {
         const [, token, method] = /\/bot([^/]+)\/(\w+)$/.exec(String(input)) ?? []
-        if (method === "getMe" && token === "silent") return new Promise<Response>(() => {})
+        if (method === "getMe" && token === "silent") return new Promise<Response>(() => undefined)
         if (method === "getMe" && refused++ === 0) throw new Error("connect ECONNREFUSED")
         if (method === "getMe") return answer({ username: "late_bot" })
         polled.push(token ?? "")
-        return new Promise<Response>(() => {})
+        return new Promise<Response>(() => undefined)
     }) as Fetch
     const entry = (slot: number, project: string, token: string): BotEntry => ({ slot, project, env: "prod", stack: `${project}-prod`, tokenFile: tokenFile(token), owner: "proofowner", admins: [] })
     const stop = await start({
@@ -447,10 +447,10 @@ test("a bot whose Telegram is unreachable when it starts still polls once it ans
     }
 })
 
-test("a bot that does not listen or knows no chat is named by its health page and its metrics, which stay 200", async () => {
+void test("a bot that does not listen or knows no chat is named by its health page and its metrics, which stay 200", async () => {
     const folder = mkdtempSync(join(tmpdir(), "monitor-bot-"))
     writeFileSync(join(folder, "token"), "t")
-    const fetcher = (async () => { throw new Error("connect ECONNREFUSED") }) as Fetch
+    const fetcher = (() => Promise.reject(new Error("connect ECONNREFUSED"))) as Fetch
     const port = 39000 + Math.floor(Math.random() * 1000)
     const stop = await start({
         server: "s", telegram: "http://telegram", prometheus: "http://p", loki: null, alertmanager: "http://a", grafana: null, renderer: false,

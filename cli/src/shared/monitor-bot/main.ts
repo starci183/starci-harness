@@ -93,7 +93,7 @@ const usernameOf = async (client: ReturnType<typeof telegram>, name: string, sto
 }
 
 /** Starts the service from the config file. */
-export const start = async (config: BotConfig, fetcher: Fetch): Promise<() => void> => {
+export const start = (config: BotConfig, fetcher: Fetch): Promise<() => void> => {
     const sources: Sources = {
         prometheus: prometheus(config.prometheus, fetcher),
         loki: config.loki === null ? null : loki(config.loki, fetcher),
@@ -184,11 +184,11 @@ export const start = async (config: BotConfig, fetcher: Fetch): Promise<() => vo
         (error) => { log(`daily report: ${error instanceof Error ? error.message : String(error)}`) },
     )
     log(`monitor-bot serves ${String(config.bots.length)} app bot(s) on ${String(groups.length)} token(s); webhooks on :${String(config.listen)}`)
-    return () => {
+    return Promise.resolve(() => {
         stopped = true
         stopReport()
         server.close()
-    }
+    })
 }
 
 /** True when this file is the process's entry (the container), never when the specs import it. */
