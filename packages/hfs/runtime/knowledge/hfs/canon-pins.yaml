@@ -60,8 +60,8 @@ pins:
     source: packages/next-i18n/package.json
     why: 'the next-intl stack of every front end (fe-stack i18n): defineI18n over the locales of the app, the locale-negotiating proxy, the locale-aware navigation, the request config that loads the catalogs of the app and the locale read of the [locale] layout; the app keeps its message catalogs and writes none of the stack.'
   '@starci/eslint-canon-be':
-    version: 3.28.22
-    range: '~3.28.22'
+    version: 3.28.31-dev.1
+    range: '~3.28.31-dev.1'
     group: starci
     install: registry
     side: be
@@ -167,7 +167,7 @@ pins:
     source: packages/gallery/package.json
     why: 'the screenshot gallery of an app as one Vite config over the Grammar (contexts/media/gallery/app.yaml): the managed gallery/ is a vite.config.js that calls defineGallery from @starci/gallery/vite, a devDependency of gallery/ only (outside the workspaces); it reads gallery/pages, flows.json and the design canvas and draws each screen with its approved frame, shot, status dot, states and explanation.'
   '@starci/monitor':
-    version: 0.1.0
+    version: 0.1.1-dev.1
     group: starci
     install: registry
     side: both
@@ -181,14 +181,14 @@ pins:
     source: packages/bus/package.json
     why: 'the typed event bus of a back end: in-process EventEmitter2 or NATS JetStream, reached only through platform/event-bus or integrations/bus (R90).'
   '@starci/jobs':
-    version: 0.1.0
+    version: 0.1.0-dev.3
     group: starci
     install: registry
     side: be
     source: packages/jobs/package.json
     why: 'the background jobs of a back end: the outbox and its relay over BullMQ, the claim and its fence, retries, parking and resuming, and the guard for outside effects; it refuses at its start a database that lacks its migrations. Reached only through platform/jobs (R90); starci app add queue|job declares it together with the Redis.'
   '@starci/hfs':
-    version: 6.18.94
+    version: 6.18.96-dev.1
     group: starci
     install: registry
     side: both

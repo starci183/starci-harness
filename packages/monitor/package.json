@@ -1,6 +1,6 @@
 {
   "name": "@starci/monitor",
-  "version": "0.1.0",
+  "version": "0.1.1-dev.1",
   "description": "Monitoring from inside a StarCi app: Prometheus metrics measured without work of the app and its own metrics with closed labels, errors to a Sentry-compatible tracker, OpenTelemetry traces, and a browser entry for errors and web vitals.",
   "keywords": [
     "monitoring",
