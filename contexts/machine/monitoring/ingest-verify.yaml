@@ -4,4 +4,4 @@ answer: >-
   token and signal (200 for 60s, 401/403 for 10s). Another verify answer falls back on the token's last one, kept 10 minutes unused. Rate and body
   size are capped per token and signal; the client's `Authorization`, `X-Scope-OrgID` and query string never pass.
 why: One signal of an instance may be refused and the other kept.
-held: ['cli/src/core/infra/monitor-ingest.ts']
+held: ['cli/src/shared/infra/monitor-ingest.ts']

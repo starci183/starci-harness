@@ -1,0 +1,10 @@
+ask: What does a message to the owner have to pass before it is sent?
+answer: Each question in it is one only the owner can answer, each fact in it is true, and it says what people will feel.
+do:
+  - "Hold each question against `every-task/zone` first. What it opens you decide yourself and go on; only what it closes is asked."
+  - "Look before you ask: what the project says, or a look at the running app would show, is no question."
+  - "Every fact in the message is held against the place you read it before it is sent; what is only half known is written as not known."
+  - "Say in the same message what you decided that people will feel, a line each with its rule: who wins, what is counted, who is written to, what is no longer there. Nothing to ask is no reason to send nothing: then the message holds these lines alone, before the work begins."
+why: A needless question makes the owner do your reading, and a wrong fact in it makes them decide on what is not so.
+held: [review]
+see: [every-task/owner-question, every-task/zone, every-task/plan-check]

@@ -1,12 +1,12 @@
-// The anchor check (core/contexts/anchors.ts): one place an id, and no link that names nothing.
+// The anchor check (shared/contexts/anchors.ts): one place an id, and no link that names nothing.
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
-import { anchorTable, checkAnchors } from "../../core/contexts/anchors.js"
-import type { AnchorReport } from "../../core/contexts/anchors.js"
-import { readCorpus } from "../../core/contexts/corpus.js"
+import { anchorTable, checkAnchors } from "../../shared/contexts/anchors.js"
+import type { AnchorReport } from "../../shared/contexts/anchors.js"
+import { readCorpus } from "../../shared/contexts/corpus.js"
 
 const judged = (files: Readonly<Record<string, string>>): AnchorReport => {
     const root = mkdtempSync(join(tmpdir(), "anchors-"))

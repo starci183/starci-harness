@@ -34,7 +34,6 @@
 - What does harness slot infra.vps-policy hold? `contexts/hfs/harness-slot/infra.vps-policy.yaml`
 - What does harness slot infra.vps-services hold? `contexts/hfs/harness-slot/infra.vps-services.yaml`
 - What does harness slot never.build-output hold? `contexts/hfs/harness-slot/never.build-output.yaml`
-- What does harness slot never.cli-core hold? `contexts/hfs/harness-slot/never.cli-core.yaml`
 - What does harness slot never.cli-elsewhere hold? `contexts/hfs/harness-slot/never.cli-elsewhere.yaml`
 - What does harness slot never.cli-group hold? `contexts/hfs/harness-slot/never.cli-group.yaml`
 - What does harness slot never.cli-js hold? `contexts/hfs/harness-slot/never.cli-js.yaml`

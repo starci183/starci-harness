@@ -3,4 +3,4 @@ rows:
   - { when: "its `hfs.json` names a `work.root`", then: "the repository that owns that Work" }
   - { when: it lies in a git repository, then: "the one of its git common dir, so every linked worktree shares one ledger, `<main checkout>-<hash>`, made by the first command that writes" }
   - { when: it lies outside git, then: "a project of its own, by its path" }
-held: ["`projectOf` in cli/src/core/state/work.ts"]
+held: ["`projectOf` in cli/src/shared/state/work.ts"]

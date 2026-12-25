@@ -34,7 +34,7 @@ const steps = z.array(z.union([words, z.strictObject({ part: words, steps: wordL
 /** One row as code holds it: `outcome` is what the file calls `then`; `row` is the key it is cited by from outside (`<name>:<row>`). */
 const heldRow = z.strictObject({ row: words.optional(), when: words, outcome: words })
 
-// A row says `then` in the file alone: an object of code with that key could be taken for a promise (core/quality/dna.ts does the same).
+// A row says `then` in the file alone: an object of code with that key could be taken for a promise (command/check/dna.ts does the same).
 const row = z.preprocess((input, context) => {
     if (typeof input !== "object" || input === null || Array.isArray(input)) return input
     if ("outcome" in input) {
@@ -84,7 +84,7 @@ const DATA = {
         states: wordList.optional(),
         grammarMayChange: wordList.optional(),
     }),
-    // the measure is the DNA gate's (core/quality/dna.ts), which reads its fields
+    // the measure is the DNA gate's (command/check/dna-rules.ts), which reads its fields
     law: z.strictObject({ role: z.union([words, wordList]), measure: z.record(z.string(), z.unknown()), owner: words, followUp: words.optional() }),
     token: z.strictObject({ setBy: z.enum(["app", "family", "common"]).optional(), tokens: wordList }),
     vendor: z.strictObject({ component: words.optional(), ships: words.optional(), keep: wordList.optional(), mayChange: wordList.optional(), wrappers: z.array(wrapper).min(1).optional() }),

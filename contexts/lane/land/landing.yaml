@@ -3,4 +3,4 @@ answer: >-
   As one squashed commit with `origin/dev` as its parent, the trailer `Landed-lane: <lane> <sha>` and the check records its gate wrote, pushed as a
   fast-forward under the repository's dev lock, never by force.
 why: "`dev` reads as one line of finished work, and one landing can be found, read and undone as one."
-held: ["`cli/src/core/lane/land-direct.ts`"]
+held: ["`cli/src/command/lane/land-direct.ts`"]

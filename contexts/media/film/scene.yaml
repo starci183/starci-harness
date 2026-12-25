@@ -3,6 +3,8 @@ do:
   - "Open the route once off camera; the first compile of a dev server shows skeletons."
   - Start a real flow off camera and film from the screen the viewer should see.
   - "Record one small clip a scene at 1440×810, with mouse moves, clicks and drags in the event log: `<film>-<scene>.webm`, an extra one `<film>-pl-<feature>.webm`, each with a `.png` still."
+  - "The film goes to a feed or another place outside an app: read what shape and length that place shows on a phone, now, with the address and the date, and record in that shape; what is said also stands as words in the picture, since a feed plays without sound. A wide shape is kept only where the place shows it as large as an upright one."
+  - "Two people act in one scene: one browser session for each, both signed in as people of the demo data."
   - Show every clip to the owner before any voice. A bad clip is shot again.
 never:
   - "a click that writes (approve, post, pay), unless the owner approved that write for that scene"

@@ -7,5 +7,5 @@ rows:
   - { when: "`LANE_PULL_BUILD`, `LANE_PULL_SMOKE`, `LANE_PULL_MIGRATE`", then: "what landed does not install, build or migrate: a lane mends it" }
   - { when: "`LANE_PULL_STOP`, `LANE_PULL_BUSY`, `LANE_PULL_SWAP`", then: "something holds the files; end what holds them, then request again" }
   - { when: "`LANE_PULL_STALLED`", then: a step said nothing for `devSync.stallMinutes`; its log names it }
-held: ["`cli/src/core/dev`"]
+held: ["`cli/src/command/lane/pull.ts`"]
 see: [lane/worktree/move-edit]

@@ -7,4 +7,4 @@ rows:
   - { when: "429", then: "over the rate, retry later" }
   - { when: "503 with `Retry-After: 30`", then: "the verify URL is unreachable or answers otherwise and the token has no cached answer: retry later" }
   - { when: "404", then: "another path or host" }
-held: ['cli/src/core/infra/monitor-ingest.ts']
+held: ['cli/src/shared/infra/monitor-ingest.ts']

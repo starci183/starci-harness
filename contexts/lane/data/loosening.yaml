@@ -1,10 +1,10 @@
-# What makes a check pass without satisfying it. Every marker is detected by the CLI (cli/src/core/check/markers.ts);
+# What makes a check pass without satisfying it. Every marker is detected by the CLI (cli/src/command/check/markers.ts);
 # this file selects the banned ones and lists the exceptions. The gate reads the tree as it stands (tracked plus
 # untracked, never ignored files), not a diff.
 # Exceptions live only in this file, never inline: each names one file, one marker, its
 # kind, the exact text of each line it covers (`match`, the line trimmed; a list for several lines) and the reason. A
 # fixture, template or detector file takes one, and so does any file a rule of contexts/
-# covers, as a `rule` exception naming that rule in `cites` by its path or its id (`exceptionKindProblem` in cli/src/core/config/policy.ts holds
+# covers, as a `rule` exception naming that rule in `cites` by its path or its id (`exceptionKindProblem` in cli/src/shared/config/policy.ts holds
 # the test of each kind; any other file is refused EXCEPTION_KIND_REFUSED, a name contexts/ does not hold
 # EXCEPTION_RULE_UNKNOWN). Any other line of the
 # file stays a finding, and a `match` that covers no finding is EXCEPTION_STALE, so the list cannot accrete.

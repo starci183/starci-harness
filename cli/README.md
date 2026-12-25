@@ -8,33 +8,29 @@ builds nothing), which then copies the runtime's `infra/`,
 `contexts/`, `flows/`, `hooks/`, `skills/`, the harness documents and `LICENSE` into the package (`files` of
 [package.json](package.json)), with the repository's README as the package's own and this file as `cli/README.md`; `postpack` puts this README back and removes the copies. A published CLI therefore carries its data. The checks a change must pass are in
 [CONTRIBUTING.md](../CONTRIBUTING.md); publishing is CI's ([workflows](../contexts/harness/publish/workflows.yaml)). The CLI runs the
-`@starci` packages its lockfile installs, so `check pins` (`core/check/cli-pins.ts`, a CI gate) and `release publish`
-refuse a CLI whose requirement or locked copy of one differs from its pin in `contexts/package/stack/pins.yaml` (`CLI_PIN_SKEW`). `check publish-shape` (`core/release/publish-shape.ts`, a CI and gate check) refuses a publishable package whose `dependencies`/`peerDependencies` hold a `file:`/`link:`/`workspace:` specifier or a private sibling (`RELEASE_PUBLISH_SHAPE`), and `release publish` refuses a run that leaves out a sibling it requires that npm does not serve yet (`RELEASE_SIBLING_NOT_IN_TRAIN`).
+`@starci` packages its lockfile installs, so `check pins` (`shared/check/cli-pins.ts`, a CI gate) and `release publish`
+refuse a CLI whose requirement or locked copy of one differs from its pin in `contexts/package/stack/pins.yaml` (`CLI_PIN_SKEW`). `check publish-shape` (`shared/release/publish-shape.ts`, a CI and gate check) refuses a publishable package whose `dependencies`/`peerDependencies` hold a `file:`/`link:`/`workspace:` specifier or a private sibling (`RELEASE_PUBLISH_SHAPE`), and `release publish` refuses a run that leaves out a sibling it requires that npm does not serve yet (`RELEASE_SIBLING_NOT_IN_TRAIN`).
 
-`check esm-dist` (`core/check/esm-dist.ts`, a light gate of `check --release`, which builds every package first) loads each back-end `@starci` package from its built `dist` through a jest run under `@starci/jest-preset` (RELEASE_ESM_DIST): the proof that a package a back end imports is transformable, which a manifest alone cannot give.
+`check esm-dist` (`command/check/esm-dist.ts`, a light gate of `check --release`, which builds every package first) loads each back-end `@starci` package from its built `dist` through a jest run under `@starci/jest-preset` (RELEASE_ESM_DIST): the proof that a package a back end imports is transformable, which a manifest alone cannot give.
 
 **Which CLI judges an app.** `starci app ...` runs the `@starci/hfs` of the CLI that carries it, so the templates, rules and pins it writes and demands
 are that CLI's version's. An app pins its CLI (`starci-harness` in its `package.json`), and its hooks run that copy (`npx --no-install starci`, `node node_modules/starci-harness/dist/main.js`);
 a PATH copy, another worktree's build or a lane whose `node_modules` is stale is another version, and `sync`, `app check` and the pre-push gate then disagree. When the CLI's version is not the app's
 exact pin, or the `@starci/hfs` it loaded is not the one it requires, `starci app check|sync|audit|coverage|emit|release|ci` refuses with
-`HFS_CLI_HFS_SKEW` (`core/app/skew.ts`), exit 2, and judges nothing; the cure is `npm ci` and `npx --no-install starci <verb>` from the app.
+`HFS_CLI_HFS_SKEW` (`shared/hfs/skew.ts`), exit 2, and judges nothing; the cure is `npm ci` and `npx --no-install starci <verb>` from the app.
 
 ## Source layout
 
-Where a file belongs is [contexts/harness/cli/](../contexts/harness/cli/); `core/` is the old place, being emptied.
+Where a file belongs is [contexts/harness/cli/](../contexts/harness/cli/).
 
 ```text
 src/
   main.ts                 builds the commander program for the tree of the working directory; prints the envelope
-  registry.ts             every verb, core first; which verbs a tree offers
-  shared/                 verb, errors, output, tree, exec, git, role, secrets, workspace
-  core/resources/         the locks of a host, and what is measured of it
-  core/state/             project registry, ledger access and paths
-  core/config/            settings, policy and secret loading
-  core/services/          host services and machine settings
-  core/testing/           suite execution and UAT
-  command/<group>/        a command group: npm and docker
-  core/<group>/<verb>.ts  the other verbs (the harness verbs among them)
+  registry.ts             every verb; which verbs a tree offers
+  command/<word>.ts       a command of one word: explain, version
+  command/<group>/        the commands of one group, directly in it: app, check, contexts, docker, host, lane, npm, release, test, vps
+  shared/*.ts             what every command stands on: verb, errors, output, tree, exec, git, role, secrets, workspace
+  shared/<module>/        what several groups need, one folder per subject: heavy, orchestrate, state, config, infra, services, packages, release, ...
 ```
 
 ## The verb standard
@@ -86,7 +82,7 @@ What a command may do and call is [contexts/harness/cli/](../contexts/harness/cl
   2 is bad usage (an unknown verb or flag included), 3 an effect not armed (a database mutation without its approval), 4 a `--smoke` that measured and judged nothing. `npm` and `docker`
   exit with the child's own code, 124 past `--timeout`, and print the child's output as it comes: their own summary line goes to stderr. A
   refusal is thrown as `Refusal(code, message)`.
-- **The app commands.** `core/app/hfs.ts` runs the `starci app` verbs that `@starci/hfs` implements in-process in the
+- **The app commands.** `shared/hfs/hfs.ts` runs the `starci app` verbs that `@starci/hfs` implements in-process in the
   app's directory. Such a verb is `forward: true` with one `rest` flag: `main.ts` hands it every argument after its path
   as typed, `--help` included, once the CLI's own `--json` and `--cwd` are taken out, and @starci/hfs owns its flags, their
   parsing and its help. The CLI still does what is its own before it forwards: the role and the harness (its version,
@@ -94,7 +90,7 @@ What a command may do and call is [contexts/harness/cli/](../contexts/harness/cl
   the green-CI or urgent-record gate of an executed production `app stack deploy`, the install judgement of an executed
   `app release`, and `app secret set --from-host`, which it takes out and resolves. `runHfs` streams hfs's output in human mode (the verb's message is empty) or, under `--json`, passes `--json` to a verb
   that prints a report and carries it in the envelope; the exit code is hfs's, 3 included (a database mutation not
-  armed). `core/app/input-bounds.ts` is the package export `starci-harness/input-bounds` an app's codegen loads.
+  armed). `command/app/input-bounds.ts` is the package export `starci-harness/input-bounds` an app's codegen loads.
 - **Roles.** A verb lists the roles that may run it. They are enforced when `STARCI_ROLE` names the caller's role: a
   role the verb does not list refuses `ROLE_REFUSED`, a value that is no role is usage (`ROLE_UNKNOWN`), and unset
   means not enforced.
@@ -108,7 +104,7 @@ See [runtime state](../contexts/harness/state/place.yaml) and [worktree safety](
 ### Install cache
 
 A clean checkout skips its own `npm ci` when the shared install exists: `cachedInstall`
-(`core/dependencies/install-cache.ts`) keys an install by its inputs (`installKey`: the path and bytes of the lockfile, manifest and
+(`shared/packages/install-cache.ts`) keys an install by its inputs (`installKey`: the path and bytes of the lockfile, manifest and
 .npmrc of the install folder and of each workspace member its lockfile names), Node's version and npm's
 (`<state base>/cache/installs/<key>`, path in `shared/state/ledger.ts`), so a candidate whose lockfile or any manifest changed is
 never served the base's entry. A miss runs `npm ci` in the checkout, booked in the pool, one fill per key across the
@@ -234,7 +230,7 @@ const results = await orchestrate(
 ### Harness runs and the orphan reaper
 
 A run the harness starts for a caller (`lane lock`, `lane gate`, an install, `test shoot`, `test look`, `app check`) records itself in
-`<lanes>/_runs/<pid>.json` with its launchers, the two processes above it, each with its start (`core/state/runs.ts` `registerRun`). A run whose
+`<lanes>/_runs/<pid>.json` with its launchers, the two processes above it, each with its start (`shared/state/runs.ts` `registerRun`). A run whose
 launcher is gone has nobody to report to: `starci lane reap --execute` stamps when it first saw that, and once the stamp
 is `reap.graceMinutes` (.config.example/lanes.yaml) old it stops the run's whole process tree (the server and browser of a shoot, the app check of a gate) and
 logs it in `<lanes>/_reap.log`. A process the harness did not record is never touched, nor the reaper and its ancestors.
@@ -242,13 +238,13 @@ logs it in `<lanes>/_reap.log`. A process the harness did not record is never to
 
 ### Locks
 
-A lock keeps two commands from doing one thing at once; it counts nothing and limits no number (`core/resources/locks.ts`). There are three, one row each in `lane_locks` of the host store, the same
+A lock keeps two commands from doing one thing at once; it counts nothing and limits no number (`shared/state/locks.ts`). There are three, one row each in `lane_locks` of the host store, the same
 for every folder of the host:
 
 | Lock | Held by | Excludes |
 | --- | --- | --- |
 | `install:<folder>` | `npm ci`, `npm install`, the install of `lane gate`, for the install | two installs in one folder; two worktrees never wait for each other |
-| `gate:<lane>` | `lane gate`, for the check and the push | two gates of one lane: a newer one ends the older (`core/landing/supersede.ts`) |
+| `gate:<lane>` | `lane gate`, for the check and the push | two gates of one lane: a newer one ends the older (`command/lane/supersede.ts`) |
 | `stack` | `starci lane lock stack -- <command>`, for that command | two users of the host's shared stack |
 
 One landing per repository at a time is the dev push's own lock file (`<lanes>/_dev-push*.lock`).
@@ -275,7 +271,7 @@ checkout. Refusals: `UAT_SCRIPT_MISSING`, `UAT_OUT_OUTSIDE`, `UAT_PATH_UNMOUNTAB
 
 ### Integration and e2e runs (`starci test integration|e2e`)
 
-`starci test integration` and `starci test e2e` (`core/test/world.ts`) are a person's run of the world suites, on request only (R12): the app's own
+`starci test integration` and `starci test e2e` (`command/test/suites.ts`) are a person's run of the world suites, on request only (R12): the app's own
 `npm run test:<kind>` (the typecheck of the tests, then jest on that one project), booked in the pool, with the switches the verb puts in the
 child's environment. The suite runs on the world slots the app declares (`tests: { integration: { workers: n }, e2e: { workers: n } }` in `.starcistacks/application-stacks.yaml`, one file at a time when absent), the specs that declare `exclusive: true` alone after the parallel ones, and through the result cache of `@starci/jest-preset`: a spec file whose
 inputs are unchanged since its last green run is skipped and reported `cached`; a new, changed or previously red file runs. `--full` sets
@@ -290,7 +286,7 @@ Before it starts jest the verb asks the preset's `preflight` (`@starci/jest-pres
 A live suite using `useSandbox(...)` reads its declared keys from sealed members under `.starcistacks/<env>/<stack>/secrets`
 in the checkout the suite runs in. The CLI uses the same decryption code as `app secret materialize`
 and the age identity found from the app's main checkout in the order of `contexts/project/secrets/identity-lookup.yaml`, and
-hands them to that test run's child environment alone (`core/testing/custody.ts`): never a file, an argument or a log, and
+hands them to that test run's child environment alone (`command/test/custody.ts`): never a file, an argument or a log, and
 every handed value is scrubbed from the run's output before it becomes evidence. The keys are read from each
 `useSandbox(...)` call's options with the TypeScript compiler (the app's, else the CLI's): a literal array of strings, or
 a `const` holding one in the spec or in a relative module it imports it from (`as const`, a type annotation or
@@ -329,19 +325,19 @@ The work is a function beside each verb (`npmRun`, `npmExec`, `dockerUp`), which
 
 An app pins npm versions of its `@starci` packages in committed files, and the lockfile resolves every one from npm. An unreleased
 package edit reaches an app one way, the npm registry on this machine (`starci npm publish-local`, then `starci npm install-local`), the
-mechanism in the doc comment of `core/deps/packages.ts`; nothing is linked or copied into `node_modules`. Every checkout of the app
+mechanism in the doc comment of `shared/packages/packages.ts`; nothing is linked or copied into `node_modules`. Every checkout of the app
 runs the packages its lockfile names.
 The push gate is
-`judgePush` (`core/deps/push-gate.ts`), run by `app check --push-refs` (the app pre-push hook of
+`judgePush` (`shared/packages/push-gate.ts`), run by `app check --push-refs` (the app pre-push hook of
 `@starci/hfs`), `release promote` and an executed `app release`.
 Use a [worktree of the harness](../hooks/worktree.yaml) for a package fix and the package's own `npm test` for its checks.
 A package build installs only a stale install: one whose npm record (`node_modules/.package-lock.json`, read through a junction too) lacks a package of the lockfile at its locked version (`installSatisfies`), so a worktree that links a cached install builds against it however new its lockfile is. A stale install behind a `node_modules` junction or symlink is refused
-`DEPS_INSTALL_LINKED` before npm changes it (`core/deps/packages.ts`):
+`DEPS_INSTALL_LINKED` before npm changes it (`shared/packages/packages.ts`):
 materialize a private install, or unlink the link itself and install that checkout's lockfile, preserving its shared target; a real
 `node_modules` another worktree of the repository links to is refused `DEPS_INSTALL_SHARED` the same way. Both hazards are the install
-guard's (`core/dependencies/install-guard.ts`, contexts/machine/computer/linked-install.yaml), which `host guard <line>` applies to any shell
+guard's (`shared/packages/install-guard.ts`, contexts/machine/computer/linked-install.yaml), which `host guard <line>` applies to any shell
 command line (every npm, pnpm or yarn command that writes `node_modules`, chained, in the background or wrapped; exit 1 on a deny) and
-`host guard --hook` to a host's pre-tool hook input on stdin, answering its deny decision (`core/host/guard.ts`). For a file edit it names the
+`host guard --hook` to a host's pre-tool hook input on stdin, answering its deny decision (`command/host/guard.ts`). For a file edit it names the
 truths of `contexts/` that hold for the file, each with its question (`shared/truth-paths.ts`).
 
 #### CI verdict and publication
@@ -353,50 +349,50 @@ the version a sibling is pinned at (`RELEASE_PEER_RANGE_EXCLUDES_PIN`), a CLI th
 refused. A new version with the content of the newest is not published (`RELEASE_UNCHANGED_UNDER_NEW_VERSION`, a finding), and
 `PUBLISH_NOT_CONFIRMED` means the registry does not show the version read back yet.
 
-The require-ci gate (`core/check/ci.ts`) reads a commit's verdict from `gh run list --commit <sha>` and from the runs of `publish.yml` named `publish <sha>`
+The require-ci gate (`shared/check/ci.ts`) reads a commit's verdict from `gh run list --commit <sha>` and from the runs of `publish.yml` named `publish <sha>`
 (GitHub files a `workflow_run` run under main's head, not under the commit it publishes, so only that name links it; `publishRunsOf`). The
 verdict is `pending` while any of those runs is not completed, `red` when any concluded in anything but success, skipped or cancelled (a failed `ci`
 and a failed `publish` alike), `cancelled` when the only blemish is a cancelled run (a `ci` superseded by a newer push, a `publish` replaced in its
 queue), `green` otherwise, `none` without a run and `unreadable` when GitHub cannot be asked; only `green` exits 0, so `requireCi` actions never act on
-a commit that was cancelled, still publishing or failed to publish. `release promote` and CI's plan measure from the head of the last `ci` run on main
-whose conclusion is `success` (`ciBase`, the `base` step of ci.yml): a cancelled run never counts, so the next run diffs from the last tested commit and
+a commit that was cancelled, still publishing or failed to publish. CI's plan measures from the head of the last `ci` run on main
+whose conclusion is `success` (the `base` step of ci.yml): a cancelled run never counts, so the next run diffs from the last tested commit and
 `release publish` plans every version not yet on npm, however many runs were cancelled between. `release publish --tarballs <dir>` publishes
 the `npm pack` tarballs a CI job packed after its tests (`name-version.tgz`, stamped with the commit's source digest and `gitHead`, never rebuilt;
 a package without one is packed in place), up to four `npm publish` at a time (`pooled`), and reads them back together; `--execute` accepts a
 commit on the remote main or the one cli-follow commit directly above its tip (`onMainOrFollowsIt`). `release affected` plans nothing for a diff that is a cli-follow
 commit whose CLI version npm serves (`isDoneFollow`).
 
-`release promote` (`core/release/promote.ts`) is the harness's train with no human step, run by `.github/workflows/promote.yml` after a green `ci` of dev
+`release promote` (`command/release/promote.ts`) is the harness's train with no human step, run by `.github/workflows/promote.yml` after a green `ci` of dev
 in a checkout of that run's commit (`--sha`): a dev that moved past it releases nothing (`moved`); a main dev lacks is brought back first through
 `backMergeSettled` (`back-merged`); a dev holding nothing main lacks beyond `.cache` records releases nothing (`even`); else `check --release` on HEAD
 (red refuses `RELEASE_PROMOTE_RED` and pushes nothing), the records it wrote committed as `check: release record for <sha>`, and `pushJudged`
-(`core/release/push.ts`, the push gate) pushes HEAD to main, never forced. HEAD must be dev's tip (`RELEASE_PROMOTE_NOT_AT_DEV`).
+(`command/release/push.ts`, the push gate) pushes HEAD to main, never forced. HEAD must be dev's tip (`RELEASE_PROMOTE_NOT_AT_DEV`).
 Dry until `--execute`. `release back-merge` tries a push dev refused because it moved meanwhile again, `BACK_MERGE_TRIES` times (`backMergeSettled`), and
 publish.yml's back-merge job runs it after every publish run of main that was not cancelled.
 
-`app auto-release` (`core/app/release-auto.ts`) is an app's release with no human step, which `lane ci-watch` runs once the verdict of the dev commit a
-landing pushed is green (`afterGreen` of `core/integration/dev-ci-watch.ts`, `releaseAfterGreen`, said and never thrown; the harness is skipped, it releases
+`app auto-release` (`command/app/auto-release.ts`) is an app's release with no human step, which `lane ci-watch` runs once the verdict of the dev commit a
+landing pushed is green (`afterGreen` of `command/lane/dev-ci-watch.ts`, `releaseAfterGreen`, said and never thrown; the harness is skipped, it releases
 through promote.yml). It fetches origin with its tags and reads dev's `package.json` version and the declaration's `release.tagPrefix` (`releaseTag`):
 a dev that moved past `--sha` releases nothing (`moved`), a version whose tag exists is released already (`released-already`), and another release of
-the app holding `<lanes>/_app-release-<repo>.lock` is `busy`. Else `inAppWorktree` of `core/dev/promote.ts` (a detached worktree at dev's tip, installed
+the app holding `<lanes>/_app-release-<repo>.lock` is `busy`. Else `inAppWorktree` of `command/lane/promote.ts` (a detached worktree at dev's tip, installed
 and prepared as a lane is, under the gate lock of its name, removed after; `lane promote`'s push from a worktree runs in it too) runs the app's own CLI for
 `app check --release --execute`, then `app release push --execute` (`RELEASE_STEPS`). A red step refuses `APP_RELEASE_AUTO_RED` and writes
-`starci/app-release-failure` to `<lanes>/_land-status/_release/<repo>-<sha>.json`, which `core/integration/release-notices.ts` turns into a `release` notice of the
+`starci/app-release-failure` to `<lanes>/_land-status/_release/<repo>-<sha>.json`, which `command/host/release-notices.ts` turns into a `release` notice of the
 owner's channel (`hostReleaseNoticesOf`, keyed by tag and commit). Dry until `--execute`.
 
 #### A local registry
 
 `starci npm publish-local` publishes a package edit to an npm registry on this machine and `starci npm install-local` installs it into an app like npm, with no worktree of the package and no copy (`command/npm/publish-local.ts`, `install-local.ts`, `local-registry.ts`, `lock-integrity.ts`). The registry is a Verdaccio container `starci-local-registry` declared as the compose service of [infra/host/stack/registry.yaml](../infra/host/stack/registry.yaml), a file of the host stack `starci` (image pinned by digest, published on 127.0.0.1:4873 only, its config in `infra/host/stack/registry.config.yaml`), with no login, its storage in the named volume `starci-local-registry-storage`, and npmjs as the uplink, so every package not published locally resolves as usual. The port is fixed. It runs only as the host service `local-registry` of infra/host/services.yaml: `host up local-registry` starts it, `host doctor` judges it, `host down local-registry` stops it (its storage stays), and an executed `starci npm publish-local` calls that same `host up` (`ensureRegistry`) when the registry does not answer, so a registry that answers is left as it is.
 
-`starci npm publish-local` is dry until `--execute`. It publishes the packages the checkout changed since the base of its branch (`branchBase` and `changedFiles` of `shared/git.ts`), or those `--package` names (their build prerequisites are built, not published), building in the order `release affected` gives (a sibling a package installs or builds against first). Each package is published under the version committed in its folder, so the pins, the peer ranges (a canon's `~6.2.0` of `@starci/hfs`) and the check cache keys are the ones the npm build has. The package is packed in its folder (`npm pack`, its lifecycle scripts run there) and its tarball's manifest gets `starciSource`, the digest of the package's tracked source files (`core/deps/pack-stamped.ts`, `packStamped`; a work-tree file that differs from git is named by its bytes), the way `release publish` packs and stamps every package it publishes, so the local build and the npm build of one commit carry one digest and the check cache keys on it ([invalidated-by](../contexts/lane/cache/invalidated-by.yaml)). Two contents never share a version: `judgeVersion` asks npm for the version (`npmCopy` of `core/deps/npm-copy.ts`, pinned to npmjs), publishes one npm does not serve, publishes one npm serves only when npm's `starciSource` equals this source's, and otherwise refuses `PUBLISH_LOCAL_VERSION_TAKEN` (a copy npm serves without a digest cannot be shown equal, so it is refused too), in the plan and again on the source as built. A rebuild of a version the registry lists replaces its copy: `npm unpublish name@version --force`, then the publish. The CLI is published last, and only when its packed copy works: `assertCliLoads` of `core/deps/pack-loads.ts` installs the tarball in an empty folder from that registry, with the siblings its manifest pins there, runs `starci explain` and imports every `@starci` module the CLI loads late, else refuses `CLI_PACK_BROKEN`; `npm publish-dev` and `release publish` ask the same. The plan and the publish judge the peer line (`judgePeerLine` of `core/deps/peer-line.ts`, the registry's packument of every workspace package read by `registryPeerLine`): a published version a workspace sibling peers, when no release of that sibling the registry lists or this run publishes admits it, or a sibling published with it whose range excludes it, is refused `PUBLISH_LOCAL_PEER_ORPHAN` by `--execute` (listed in the plan), since every app on it fails `npm ci` with ERESOLVE; a published range excluding the newest plain release the registry lists of the workspace package it peers prints `warning PUBLISH_LOCAL_PEER_LINE`. A sibling the registry does not list is left alone. The row schema is `starci/npm-publish-local` (`peerLine: { refused, warned }`). The publish carries the dist-tag `local` (which `install-local` reads) and refuses `DEPS_REGISTRY_UNREACHABLE` when npm cannot answer. This is not a release: contexts/harness/publish/workflows.yaml stands, nothing reaches npm.
+`starci npm publish-local` is dry until `--execute`. It publishes the packages the checkout changed since the base of its branch (`branchBase` and `changedFiles` of `shared/git.ts`), or those `--package` names (their build prerequisites are built, not published), building in the order `release affected` gives (a sibling a package installs or builds against first). Each package is published under the version committed in its folder, so the pins, the peer ranges (a canon's `~6.2.0` of `@starci/hfs`) and the check cache keys are the ones the npm build has. The package is packed in its folder (`npm pack`, its lifecycle scripts run there) and its tarball's manifest gets `starciSource`, the digest of the package's tracked source files (`shared/packages/pack-stamped.ts`, `packStamped`; a work-tree file that differs from git is named by its bytes), the way `release publish` packs and stamps every package it publishes, so the local build and the npm build of one commit carry one digest and the check cache keys on it ([invalidated-by](../contexts/lane/cache/invalidated-by.yaml)). Two contents never share a version: `judgeVersion` asks npm for the version (`npmCopy` of `shared/packages/npm-copy.ts`, pinned to npmjs), publishes one npm does not serve, publishes one npm serves only when npm's `starciSource` equals this source's, and otherwise refuses `PUBLISH_LOCAL_VERSION_TAKEN` (a copy npm serves without a digest cannot be shown equal, so it is refused too), in the plan and again on the source as built. A rebuild of a version the registry lists replaces its copy: `npm unpublish name@version --force`, then the publish. The CLI is published last, and only when its packed copy works: `assertCliLoads` of `shared/packages/pack-loads.ts` installs the tarball in an empty folder from that registry, with the siblings its manifest pins there, runs `starci explain` and imports every `@starci` module the CLI loads late, else refuses `CLI_PACK_BROKEN`; `npm publish-dev` and `release publish` ask the same. The plan and the publish judge the peer line (`judgePeerLine` of `command/npm/peer-line.ts`, the registry's packument of every workspace package read by `registryPeerLine`): a published version a workspace sibling peers, when no release of that sibling the registry lists or this run publishes admits it, or a sibling published with it whose range excludes it, is refused `PUBLISH_LOCAL_PEER_ORPHAN` by `--execute` (listed in the plan), since every app on it fails `npm ci` with ERESOLVE; a published range excluding the newest plain release the registry lists of the workspace package it peers prints `warning PUBLISH_LOCAL_PEER_LINE`. A sibling the registry does not list is left alone. The row schema is `starci/npm-publish-local` (`peerLine: { refused, warned }`). The publish carries the dist-tag `local` (which `install-local` reads) and refuses `DEPS_REGISTRY_UNREACHABLE` when npm cannot answer. This is not a release: contexts/harness/publish/workflows.yaml stands, nothing reaches npm.
 
-`starci npm install-local <package>...` is dry until `--execute`. For each named package (`grammar`, `@starci/grammar`, or `starci-harness`, the one unscoped package of the harness, named by the CLI's own manifest; either with `@<version>` the registry lists) it takes the version its `local` dist-tag names (the last publish) and refuses `INSTALL_LOCAL_NONE` when there is none. It raises every requirement of the package in the app's tracked manifests (any dependency field, `overrides` included) to that version, adding an `overrides` entry to the root manifest for a package no manifest requires, drops the package's entries from `package-lock.json` (npm keeps a locked version that satisfies the pin, and with it the other build's resolved URL and integrity; `withoutLocked` of `core/deps/lockfile.ts`), and runs `npm install --prefer-online` per command with `--@starci:registry=http://127.0.0.1:4873/ --replace-registry-host=never` and, when `starci-harness` is among the packages (npm routes an unscoped name only by `--registry`), `--registry=http://127.0.0.1:4873/` too (`installFlags`): the registry is never npm's default, a `resolved` already locked to npmjs stays there, and no `.npmrc` changes. A failed install writes the manifests and the lockfile back, and a package whose lock entry did not resolve from the registry refuses `INSTALL_LOCAL_NOT_RESOLVED` and does the same. `install-local.json` in the untracked tool cache of the checkout (`toolCacheDir` of `@starci/hfs`, slot `app.tool-cache`, beside the check journal; an app holds no `.starcistacks` there) records each package, its version and the specs it replaced.
+`starci npm install-local <package>...` is dry until `--execute`. For each named package (`grammar`, `@starci/grammar`, or `starci-harness`, the one unscoped package of the harness, named by the CLI's own manifest; either with `@<version>` the registry lists) it takes the version its `local` dist-tag names (the last publish) and refuses `INSTALL_LOCAL_NONE` when there is none. It raises every requirement of the package in the app's tracked manifests (any dependency field, `overrides` included) to that version, adding an `overrides` entry to the root manifest for a package no manifest requires, drops the package's entries from `package-lock.json` (npm keeps a locked version that satisfies the pin, and with it the other build's resolved URL and integrity; `withoutLocked` of `shared/packages/lockfile.ts`), and runs `npm install --prefer-online` per command with `--@starci:registry=http://127.0.0.1:4873/ --replace-registry-host=never` and, when `starci-harness` is among the packages (npm routes an unscoped name only by `--registry`), `--registry=http://127.0.0.1:4873/` too (`installFlags`): the registry is never npm's default, a `resolved` already locked to npmjs stays there, and no `.npmrc` changes. A failed install writes the manifests and the lockfile back, and a package whose lock entry did not resolve from the registry refuses `INSTALL_LOCAL_NOT_RESOLVED` and does the same. `install-local.json` in the untracked tool cache of the checkout (`toolCacheDir` of `@starci/hfs`, slot `app.tool-cache`, beside the check journal; an app holds no `.starcistacks` there) records each package, its version and the specs it replaced.
 
-`starci npm install-local --restore` is the one way back to npm's builds: it puts each recorded pin that still holds its version back (an entry it added is removed; a pin changed since is left and named), drops every lockfile entry resolved on this machine, runs `npm install --prefer-online` with `NPMJS_FLAGS` (npmjs named for the registry and for `@starci` on the command), so the lockfile's `resolved` and `integrity` are npm's even for a version the local build shared, refuses `INSTALL_LOCAL_RESTORE_INCOMPLETE` while the lockfile still names the registry or holds a harness package whose integrity is not npm's, and deletes the record. With no record and a lockfile naming the registry it refuses `INSTALL_LOCAL_NO_RECORD`. Nothing local may be committed: `judgePush` runs `judgeLocalRegistry` (`shared/local-refs.ts`) and `judgeLockIntegrity` (`core/deps/lock-integrity.ts`) first. The first refuses `DEPS_LOCAL_REGISTRY_COMMITTED` for a `package-lock.json`, `npm-shrinkwrap.json` or `.npmrc` committed with a loopback registry, including compact lockfiles with several `resolved` URLs on one line and JSON-escaped URLs; the second refuses `DEPS_LOCK_INTEGRITY` for a committed lockfile that holds a `@starci` package or `starci-harness` at a version npm serves with another integrity (a version npm does not serve is judged by the pin gates and the release plan). A committed pin only the registry holds is `DEPS_PIN_UNPUBLISHED`. Every `npm view`, `npm pack` and `npm publish` of the push gate and `release publish` carries `NPMJS_FLAGS` so a registry set in the environment never makes an unpublished pin look installable.
+`starci npm install-local --restore` is the one way back to npm's builds: it puts each recorded pin that still holds its version back (an entry it added is removed; a pin changed since is left and named), drops every lockfile entry resolved on this machine, runs `npm install --prefer-online` with `NPMJS_FLAGS` (npmjs named for the registry and for `@starci` on the command), so the lockfile's `resolved` and `integrity` are npm's even for a version the local build shared, refuses `INSTALL_LOCAL_RESTORE_INCOMPLETE` while the lockfile still names the registry or holds a harness package whose integrity is not npm's, and deletes the record. With no record and a lockfile naming the registry it refuses `INSTALL_LOCAL_NO_RECORD`. Nothing local may be committed: `judgePush` runs `judgeLocalRegistry` (`shared/local-refs.ts`) and `judgeLockIntegrity` (`shared/packages/lock-integrity.ts`) first. The first refuses `DEPS_LOCAL_REGISTRY_COMMITTED` for a `package-lock.json`, `npm-shrinkwrap.json` or `.npmrc` committed with a loopback registry, including compact lockfiles with several `resolved` URLs on one line and JSON-escaped URLs; the second refuses `DEPS_LOCK_INTEGRITY` for a committed lockfile that holds a `@starci` package or `starci-harness` at a version npm serves with another integrity (a version npm does not serve is judged by the pin gates and the release plan). A committed pin only the registry holds is `DEPS_PIN_UNPUBLISHED`. Every `npm view`, `npm pack` and `npm publish` of the push gate and `release publish` carries `NPMJS_FLAGS` so a registry set in the environment never makes an unpublished pin look installable.
 
 ### The host
 
-[infra/host/services.yaml](../infra/host/services.yaml) declares each service, its check, startup and installation procedure. `core/services/host.ts` runs each command
+[infra/host/services.yaml](../infra/host/services.yaml) declares each service, its check, startup and installation procedure. `shared/services/host.ts` runs each command
 without a shell. The owner runs `host install --execute` once: on Windows each schedule is a `StarCi <name>` scheduled task whose
 action is `wscript //B <state base>/host/<service>.vbs`, which runs the `.cmd` beside it with its window hidden (changing
 to the runtime root, setting the service's environment, appending its output to its log, every token quoted), so the
@@ -433,7 +429,7 @@ services register no schedule: Docker's `restart: unless-stopped` brings the con
 `starci host exec --script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>] [--execute]` (`roles: ["owner"]`) is the local-host
 counterpart to `starci vps exec` for host operations no CLI primitive covers (`contexts/machine/computer/no-command-fits.yaml`).
 A dry run prints the detected runtime, the script's sha256, and the script body without running anything; `--execute` enforces
-`install-guard` (`core/dependencies/install-guard.ts`), passes `--stdin-env` values from stdin into the process environment without printing
+`install-guard` (`shared/packages/install-guard.ts`), passes `--stdin-env` values from stdin into the process environment without printing
 them, streams redacted output, and appends an audit record to `.runtime/os-exec.log`.
 
 ### Roles and machines
@@ -445,12 +441,12 @@ See `contexts/machine/vps/install-file.yaml` for the contract and scope.
 
 `starci vps up <name>` and `starci host doctor --host <name>` work on a machine of this host's settings.yaml (`.config/settings.yaml`, never pushed,
 written by `starci vps add` and `starci host config set`; `local` always there) and the union of the services its roles turn on
-([infra/roles.yaml](../infra/roles.yaml): `app-host`, `starci`, `monitor`, `ci`, `edge`, `dev`, `backup`; `cli/src/core/services/host-roles.ts`,
-`machines.ts`, `host-machine.ts`, `core/host/machine.ts`). `host doctor --host` judges each one running, adopted (found by its image under another
+([infra/roles.yaml](../infra/roles.yaml): `app-host`, `starci`, `monitor`, `ci`, `edge`, `dev`, `backup`; `cli/src/shared/infra/host-roles.ts`,
+`machines.ts`, `host-machine.ts`, `shared/services/machine.ts`). `host doctor --host` judges each one running, adopted (found by its image under another
 name), partial, missing, unsupported or unbuilt, with its drift, and lists in `--json` `data.endpoints` every served model's endpoints in
 router order (local first). `vps up` is a dry run that observes the machine; `--execute` adopts (recorded, never redeployed or restarted),
 deploys only what is missing through its deployer (`host up` of infra/host/services.yaml here, its own step on a server, a
-host-compose adapter of `core/services/host-compose.ts`), waits for its health and rolls it back when it never turns healthy (`--no-rollback`
+host-compose adapter of `shared/services/host-compose.ts`), waits for its health and rolls it back when it never turns healthy (`--no-rollback`
 keeps it), under a local lock and a lock on the server (`HOST_BUSY`); no app stack is touched. `doctor [--host <name>]` (default `local`) is a pure read-only service and embedding-parity probe: it makes one real call per running
 service, compares the embed vectors of every machine serving `starci.embed` (`HOST_EMBED_MISMATCH`), and reports config and image drift
 without changing anything. Codes: `HOST_MACHINE_UNKNOWN`,
@@ -464,20 +460,20 @@ environment's `hostServices` (contexts/machine/host-stack/app-needs.yaml) is jud
 
 ### Host secrets
 
-`core/config/secret-env.ts` is the one reader of a credential: `lookupSecret(key)` returns the key from the
+`shared/config/secret-env.ts` is the one reader of a credential: `lookupSecret(key)` returns the key from the
 process environment, else from `.config/secret.env` at the harness root (the folder above contexts/; the private, git-ignored
 `.config/` beside settings.yaml, the one place: a `secret.env` at the root is not read), parsing dotenv lines (`KEY=VALUE`, `export`, quotes, `#` comments) and
 keeping no other key. It reads only the keys [contexts/lane/data/security.yaml](../contexts/lane/data/security.yaml) `secretKeys` lists and refuses any
 other `SECRET_KEY_UNLISTED` before it opens the file; no message, envelope or evidence carries a value. A host service
-(`telegram-bridge`) reads the file itself, so a key `host up` strips from its environment still arrives. A compose service's `start.secrets` name keys the loader hands to that one start (`startEnv` in `core/services/host.ts`).
+(`telegram-bridge`) reads the file itself, so a key `host up` strips from its environment still arrives. A compose service's `start.secrets` name keys the loader hands to that one start (`startEnv` in `shared/services/host.ts`).
 [.config.example/secret.env.example](../.config.example/secret.env.example) names every key the host's `.config/secret.env` holds. A provider key the owner sets once
 for several apps (`OPENROUTER_API_KEY`) reaches each app's sealed custody through `app secret set --env <env> <member> <KEY>
---from-host <HOST_KEY>` (`core/app/secret.ts`): the CLI reads HOST_KEY through the loader and hands the value to @starci/hfs as
+--from-host <HOST_KEY>` (`command/app/secret.ts`): the CLI reads HOST_KEY through the loader and hands the value to @starci/hfs as
 the stdin `set` reads, so no shell, argument, output, error or evidence carries it; an unlisted key is `SECRET_KEY_UNLISTED`,
 a listed one the host lacks `HOST_SECRET_MISSING`, and `--from-host` names exactly one key. Without it, `app secret set --env <env>
 <member> <KEY>...` prompts on a terminal for each key with masked input and reads redirected stdin otherwise (the whole of it
 for one key, one `KEY=value` line per key for several), sealing every key in one write. `SOPS_AGE_KEY` is one of
-`secretKeys`: every `app` verb (`runHfs`) and `core/testing/custody.ts` hand @starci/hfs the loader's reader of it
+`secretKeys`: every `app` verb (`runHfs`) and `command/test/custody.ts` hand @starci/hfs the loader's reader of it
 (`hostAgeIdentity`), read only when neither the environment nor the app's own `.claude/secret.env` selects an identity. It looks in
 this CLI's own `.config/secret.env`, then in the harness home's (`harnessHomeOf` of the verb's directory: the nearest ancestor that is a
 harness checkout or whose `.claude` is one), then in the main checkout of the git repository this CLI is a linked worktree of

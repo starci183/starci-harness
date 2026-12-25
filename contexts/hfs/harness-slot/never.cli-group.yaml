@@ -3,8 +3,8 @@ data:
   order: 80
   path: "cli/src/command/**"
   except:
-    - "cli/src/command/{app,check,contexts,docker,host,lane,npm,os,release,test,vps}/*.{ts,json}"
-    - "cli/src/command/{doctor,explain,version}.ts"
+    - "cli/src/command/{app,check,contexts,docker,host,lane,npm,release,test,vps}/*.{ts,json}"
+    - "cli/src/command/{explain,version}.ts"
   presence: forbidden
   holds: a file of command/ outside the command groups; put the command in the group its first word names, directly in that folder, and what several groups use in shared/. A new group is a change of the structure, the owner's
   rule: harness/cli/group, harness/cli/structure-change

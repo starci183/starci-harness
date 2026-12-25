@@ -233,17 +233,19 @@ void test("a command a program calls needs no flow: a workflow, a hook, a script
         "packages/hfs/templates/app/package.json": '{ "scripts": { "patch": "starci npm patch" } }\n',
         "infra/ops/nightly.sh": "cd /srv && starci-harness npm patch\n",
         "packages/hfs/managed/lines.mts": "export const line = `npx --no-install starci npm patch${extra}`\n",
-        "cli/src/core/lane/a.ts": 'await start([process.execPath, script, "npm", "patch", sha])\n',
-        "cli/src/core/lane/b.ts": 'const step = { id: "x", command: "npm patch", args: [] }\n',
-        "cli/src/core/lane/c.ts": 'import { other, npmPatch, patch } from "../../command/npm/patch.js"\n',
+        "cli/src/command/lane/a.ts": 'await start([process.execPath, script, "npm", "patch", sha])\n',
+        "cli/src/command/lane/b.ts": 'const step = { id: "x", command: "npm patch", args: [] }\n',
     }
     for (const [file, text] of Object.entries(calls)) assert.deepEqual(judged({ [file]: text }, patch), [], file)
+    const own = { "cli/src/command/npm/patch.ts": 'import { patch } from "../../shared/packages/patching.js"\n' }
+    assert.deepEqual(judged({ ...own, "cli/src/command/lane/c.ts": 'import { other, patch } from "../../shared/packages/patching.js"\n' }, patch), [], "another command runs its function")
     const spoken: Files = {
         "packages/hfs/templates/app/github/workflows/ci.yml": "# starci npm patch\n- name: starci npm patch\n- run: echo\n",
         "packages/hfs/managed/lines.mts": "// `npx starci npm patch`\nsay(`run starci npm patch`)\n",
         "packages/hfs/managed/lines.spec.mts": "const line = `npx starci npm patch`\n",
-        "cli/src/core/lane/a.ts": 'run(["npm", "patch"])\nexport const verb = { path: ["npm", "patch"] }\n',
-        "cli/src/core/lane/c.ts": 'import { helper } from "../../command/npm/patch.js"\n',
+        "cli/src/command/lane/a.ts": 'run(["npm", "patch"])\nexport const verb = { path: ["npm", "patch"] }\n',
+        ...own,
+        "cli/src/command/lane/c.ts": 'import { helper } from "../../shared/packages/patching.js"\n',
     }
     for (const [file, text] of Object.entries(spoken)) only({ [file]: text }, "command-unnamed", "flows", /call `starci npm patch` nowhere/, patch)
 })
@@ -254,7 +256,7 @@ void test("a command of three words is named by all three", () => {
     assert.deepEqual(judged(calls, [GATE, set]), [])
     only({ ...calls, ...changed(LAND, "commit the change", "\"`host config set lanes`\"") }, "command-in-truth", LAND, /`host config set`/, [GATE, set])
     only({}, "command-unnamed", "flows", /`starci host config set`/, [GATE, set])
-    assert.deepEqual(judged({ "cli/src/core/a.ts": 'run([cli, "host", "config", "set", key])\n' }, [GATE, set]), [])
+    assert.deepEqual(judged({ "cli/src/shared/a.ts": 'run([cli, "host", "config", "set", key])\n' }, [GATE, set]), [])
 })
 
 void test("a truth names no command, in a field or in a comment, but for harness/cli/", () => {

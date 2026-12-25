@@ -2,4 +2,4 @@ ask: Which dumps does this computer copy, and can it open them?
 answer: >-
   Each app's production dump, age-encrypted on its VM and pushed to a private registry repository on the same physical server; this host keeps its own
   copies. It is never given the key that opens one and no code of the job decrypts or asks for it.
-held: [cli/src/core/services/backup-pull.ts]
+held: [cli/src/shared/services/backup-pull.ts]

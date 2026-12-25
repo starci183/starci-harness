@@ -15,4 +15,4 @@ data:
     addons:
       metrics: {on: swarm, use: monitor, components: [prometheus, grafana], limits: {cpus: 2, memoryGiB: 4}}
       manager: {on: ops, use: rancher, limits: {cpus: 2, memoryGiB: 3}}
-held: [cli/src/core/host-config]
+held: [cli/src/command/vps/catalog.ts]

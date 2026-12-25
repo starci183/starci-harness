@@ -2,4 +2,4 @@ ask: How does the gate get its key on the server?
 answer: >-
   It travels on the step's stdin only and becomes the Swarm secret `starci_embeddings_key_<hash12>`, mounted in the gate alone at
   `/run/secrets/embeddings_api_key`; the entrypoint reads it into Caddy's environment and refuses an empty one. No plan, output or argv holds it.
-held: ['cli/src/core/infra/services.ts']
+held: ['cli/src/shared/infra/services.ts']

@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, readFileSync, readlinkSync, realpathSync, renameSync } from "node:fs"
 import { dirname, isAbsolute, join, relative } from "node:path"
-import { ASIDE_PREFIX, installInputs, packageLinks, removeModules } from "../../core/dependencies/install-cache.js"
+import { ASIDE_PREFIX, installInputs, packageLinks, removeModules } from "../../shared/packages/install-cache.js"
 import { Refusal } from "../../shared/errors.js"
 
 /**

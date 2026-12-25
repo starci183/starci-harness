@@ -1,4 +1,4 @@
-# The host roles: what a machine can host, read by cli/src/core/services/host-roles.ts (`starci vps up` and `host doctor --host <name>`,
+# The host roles: what a machine can host, read by cli/src/shared/infra/host-roles.ts (`starci vps up` and `host doctor --host <name>`,
 # `starci vps add|set ... --roles`; contexts/machine/vps/role-catalog.yaml).
 #
 # A machine lists one or more roles in its entry of the LOCAL settings.yaml (never this repository, which is shared), and `host up` brings
@@ -29,10 +29,10 @@
 #                 vps-ci        the components of infra/vps/ci/components.yaml (`starci vps up`)
 #                 vps-ui        infra/vps/policy.yaml `ui` (`starci vps up`); vps-edge: infra/vps/policy.yaml `edge` (`starci vps up`)
 #                 host-compose  a compose project under /opt/starci/services/<project> rendered from `dir` (infra/<dir>/compose.yaml), with
-#                               its adapter registered in cli/src/core/services/host-compose.ts (BuildKit: lane t190-buildkit)
-#                 gh-runners    the GitHub Actions runners of infra/vps/policy.yaml `runner` (cli/src/core/infra/runner.ts): a user, its disk image,
+#                               its adapter registered in cli/src/shared/services/host-compose.ts (BuildKit: lane t190-buildkit)
+#                 gh-runners    the GitHub Actions runners of infra/vps/policy.yaml `runner` (cli/src/shared/infra/runner.ts): a user, its disk image,
 #                               its rootless Docker and its runner units, registered with a token read here; a Swarm stack cannot hold them
-#                 host-schedule a job `schedule` registers with this machine's own scheduler (cli/src/core/services/host-schedule.ts)
+#                 host-schedule a job `schedule` registers with this machine's own scheduler (cli/src/shared/services/host-schedule.ts)
 #   stack       the Swarm stack or compose project it is found as; `match` the image repositories that find it running under another
 #               name (then it is ADOPTED: recorded and checked, never redeployed or restarted; a drift is reported only).
 #   images      its images: a pin of contexts/package/stack/pins.yaml (digests only) or a ref pinned by digest; specs hold them equal to the
@@ -111,7 +111,7 @@ roles:
         on:
           remote:
             # The definition is infra/vps/services/buildkit (service.yaml, compose.yaml, buildkitd.toml: rootless moby/buildkit by digest, never
-            # privileged, no docker socket); its adapter is BUILDKIT_ADAPTER of cli/src/core/services/host-compose.ts (cli/src/core/infra/buildkit.ts).
+            # privileged, no docker socket); its adapter is BUILDKIT_ADAPTER of cli/src/shared/services/host-compose.ts (cli/src/shared/infra/buildkit.ts).
             kind: host-compose
             via: host-compose
             project: buildkit

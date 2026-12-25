@@ -3,4 +3,4 @@ answer: >-
   The dashboard `<app>-instance` (variable `instance`) and the rules `IngestInstanceSilent` (no `up` for 10 minutes), `IngestPodCrashLooping` and
   `IngestDiskFull` (over 85%), labelled `stack: <alertStack>` when the app names the stack its alert bot routes, else `ingest-<app>`, held
   (Grafana only).
-held: ['cli/src/core/infra/monitor-ingest.ts']
+held: ['cli/src/shared/infra/monitor-ingest.ts']

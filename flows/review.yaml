@@ -1,5 +1,6 @@
 when: you shoot and judge screens that run, and mend no code
 guideline:
+  - { know: "how something that runs is judged before it is changed, and what the list of faults holds", where: every-task, missing: stop }
   - { know: "the order of looking, what counts as a fault, how one is written, and where it is mended", where: ui/judge, missing: stop }
   - { know: "how the app's family, `sides.fe.grammar` in `hfs.json`, draws what stands there", where: grammar/<family>/look, missing: stop, cli: "starci check dna --url <url> --routes <route,...>" }
   - { know: "what is looked for on a screen that runs on dev", where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
@@ -9,7 +10,7 @@ steps:
   - do: list the routes and states to look at, and read nothing yet of why they look as they do
   - do: take their pictures on the running dev stack
   - do: open every picture at full size, 390 before 1440, and write down what you see and each fault with the truth it breaks
-  - do: "only then read what the change added: `changes` in `<lanes>/_land-status/<lane>.json` (`lane/land/status`), and ask `creative/made-up` of each thing a reader meets"
+  - do: "only then read what the change added: `changes` in `<lanes>/_land-status/<lane>.json` (`lane/land/status`; the task looks at what nobody has just changed: there is none), and ask `creative/made-up` of each thing a reader meets"
   - do: "the task asks for a review of the gallery, or the owner has said yes to the screen on dev: take the pictures of its records with `starci test shoot --port <web port> --shapes
       <kind>s/<Name> --local-web <origin>`, of a gallery without shapes with `starci test shoot --port <web port> --screens <area>/<screen>`"
   - do: "open the round for each record the change reaches, one call each: `starci test ui-review <kind>s/<Name> --builder <model> --reviewer <model> --out <brief.md>`, and hand its

@@ -1,6 +1,6 @@
-ask: What is looked for on a changed screen once it runs on dev?
+ask: What is looked for on a screen that runs on dev?
 answer: >-
-  Every screen the change reaches, on the running dev stack with real data (a demo as full as a customer's), at 1440 and 390, in every state the
+  Every screen the change reaches, or the task names when nothing was changed, on the running dev stack with real data (a demo as full as a customer's), at 1440 and 390, in every state the
   data reaches. All of these are looked for.
 rows:
   - { when: "the lenses", then: "tech-leak, truth and business (`media/screen-record/lenses`)" }
@@ -8,6 +8,6 @@ rows:
   - { when: "the words", then: every truncation is deliberate }
   - { when: "something is found", then: "it is fixed, landed, synced and looked at again, until nothing is" }
   - { when: "nothing is found any more", then: "the owner is asked for an OK on it; the pictures and the review of the gallery come only after that (`media/ui-change/order`)" }
-  - { when: "the shots", then: "they and their `index.json` go into the lane's evidence bundle, never into git; `gallery/look.json` says who signs in" }
+  - { when: "the shots", then: "they and their `index.json` go into the lane's evidence bundle, or without a lane into a folder outside the repository that the report names, never into git; `gallery/look.json` says who signs in" }
 why: Green gates and shots of clean demo data prove nothing about the page the owner opens next.
 held: [review]

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.13.0 - 2026-12-25
+
+- Changed: `process.exit`, `process.reallyExit` and `process.abort` throw `JEST_PRESET_PROCESS_ENDED` in a spec of every project, with the file and the test that called. Before, `process.exit(0)` in one spec, or in the code it runs, ended the whole run with code 0 and no report, green even with a red spec beside it. App follow-up: a spec of code that exits puts a mock on the call (`jest.spyOn(process, "exit").mockImplementation(...)`, which replaces the refusal until it is restored) or runs the code in a child process. `process.exitCode` is untouched. Read on their dev, no spec of nivoos, miamia or starci-next-app needs a change.
+
 ## 2.12.9 - 2026-12-24
 
 - Changed: the messages and comments name the truth that answers, `contexts/<folder>/<question>.yaml`. App follow-up: none.

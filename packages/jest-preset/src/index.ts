@@ -527,6 +527,7 @@ function packageUnitProjects(
     displayName: "unit",
     clearMocks: true,
     ...unitRuntime,
+    setupFiles: [NO_EXIT],
     setupFilesAfterEnv: [require.resolve("./matchers.js")],
     testMatch: ["**/*.spec.ts"],
     testPathIgnorePatterns: ["/node_modules/", "/dist/"],
@@ -541,6 +542,9 @@ function packageUnitProjects(
   ]
 }
 
+/** The setup file every project loads before a spec: `process.exit` and its like throw there, since one of them ends the whole run without a word (no-exit.ts). */
+const NO_EXIT: string = require.resolve("./no-exit.js")
+
 /** The whole jest config: projects `unit`, `integration`, `e2e` and `contract`. It takes the coverage scope the managed repository config renders; without it it refuses. */
 function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
   const coverage = coverageOf(options)
@@ -554,6 +558,7 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
     roots: ["<rootDir>/src", "<rootDir>/apps"],
     moduleNameMapper: { ...MODULE_NAME_MAPPER },
     transformIgnorePatterns: transformIgnorePatterns(root),
+    setupFiles: [NO_EXIT],
   }
   const suite = (displayName: string, suffix: string, runner?: string): StarciJestProject => ({
     ...shared,

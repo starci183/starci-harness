@@ -119,6 +119,20 @@ const APP: Record<string, string> = {
     assert.match(findings[0]?.message ?? '', /R447/u);
   });
 
+  test(`FE_STATE_PAGE_NOT_SHARED: a failure's page draws no picture, and boundaries that reach it through different files still share it`, () => {
+    const ERROR = 'export const ErrorNotice = (props) => <EmptyNotice scope="page" isError message={props.title} actionLabel="Retry" onAction={props.onRetry} />\n';
+    const shared = {
+      ...APP,
+      'apps/web/src/components/composites/ErrorNotice/index.tsx': ERROR,
+      'apps/web/src/app/[locale]/pro/error.tsx': route('ProErrorPage', '@/features/pages/ProErrorPage'),
+      'apps/web/src/features/pages/ProErrorPage/index.tsx': route('ErrorNotice', '@/components/composites/ErrorNotice'),
+    };
+    const one = repoOf(shared);
+    assert.deepEqual(statePageFindings({ files: one.files, repoRoot: one.root, repo: fe }), []);
+    const own = repoOf({ ...shared, 'apps/web/src/features/pages/ProErrorPage/index.tsx': ERROR.replace('ErrorNotice', 'ProErrorPage') });
+    assert.deepEqual(statePageFindings({ files: own.files, repoRoot: own.root, repo: fe }).map((f) => [f.code, f.path]), [['FE_STATE_PAGE_NOT_SHARED', 'apps/web/src/app/[locale]/pro/error.tsx']]);
+  });
+
   test(`FE_STATE_PAGE_NOT_SHARED: offline pages of one app share one component, and two apps of a front end share the composites`, () => {
     const offline = repoOf({
       ...APP,

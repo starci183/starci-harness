@@ -3,5 +3,5 @@ data:
   order: 250
   path: [".github/scripts/*.mts", ".github/scripts/tsconfig.json"]
   presence: optional
-  holds: scripts a CI job runs (the publish gate that picks the packages whose own jobs are green) and the preload of every spec run (spec-temp.mts), typechecked by their own tsconfig
+  holds: scripts a CI job runs (the publish gate that picks the packages whose own jobs are green) and the preload of spec runs (spec-temp.mts, with spec-end.mts, which turns a spec file red that did not come to its end), typechecked by their own tsconfig
   rule: harness/publish/order

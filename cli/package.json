@@ -1,6 +1,6 @@
 {
   "name": "starci-harness",
-  "version": "1.0.34",
+  "version": "1.0.35",
   "description": "StarCi CLI for project checks, resource-aware builds, worktree management and releases.",
   "keywords": [
     "starci",
@@ -28,7 +28,7 @@
     "starci-harness": "dist/main.js"
   },
   "exports": {
-    "./input-bounds": "./dist/core/app/input-bounds.js",
+    "./input-bounds": "./dist/command/app/input-bounds.js",
     "./package.json": "./package.json"
   },
   "files": [
@@ -86,7 +86,7 @@
   },
   "dependencies": {
     "@starci/common": "1.0.4",
-    "@starci/hfs": "6.18.82",
+    "@starci/hfs": "6.18.83",
     "@starci/seed": "0.3.5",
     "commander": "15.0.0",
     "yaml": "2.9.1",
@@ -96,6 +96,8 @@
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.2",
     "eslint": "10.17.0",
+    "eslint-plugin-sonarjs": "4.2.1",
+    "eslint-plugin-unicorn": "65.0.0",
     "jiti": "2.7.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.72.0"

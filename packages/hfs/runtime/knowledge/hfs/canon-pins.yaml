@@ -103,7 +103,7 @@ pins:
     side: both
     source: packages/prettier-config/package.json
   '@starci/jest-preset':
-    version: 2.12.9
+    version: 2.13.0
     group: starci
     install: registry
     side: be

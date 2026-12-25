@@ -1,4 +1,4 @@
-# The services a host runs for the harness, read by cli/src/core/services/host.ts (`starci host doctor|up|install|uninstall`).
+# The services a host runs for the harness, read by cli/src/shared/services/host.ts (`starci host doctor|up|install|uninstall`).
 # Arguments run without a shell. {starci} expands to this CLI, {node} to Node, {state} to the state base
 # and {shared-state} to the state base shared by all checkouts on the machine.
 # A check is up when it exits 0 and, with `json`, when the value at `path` of its json output equals `equals` (or, with `includes`, when the

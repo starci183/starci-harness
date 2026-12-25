@@ -1,0 +1,18 @@
+ask: How is a plan checked before it is acted on?
+answer: "A plan that asks the owner something, or touches what weighs (`every-task/zone`): after the last round, and before the message to the owner or the `start` of the hook, by another agent, which wrote no line of it, looks only for what is wrong, and gets the paths of the plan, the repository and this checkout, none of your reasons. Any other: by whoever wrote it, by the same list."
+do:
+  - "Lay the `guideline` of each flow of the plan beside `strict`, line by line: a line without a row is a finding, unless the whole stage waits for the owner (`every-task/needs`)."
+  - "Open each cited place and read what stands above and below it, the comment over a block and the whole row of a table too: does it say what the plan says, and does it say more that changes the plan?"
+  - "List the concept of each folder the plan touches or follows the code through, and for a page those of the frame, the layers, the theme and the type (`every-task/base-context`). One the plan did not open is opened now."
+  - "Search the concepts, the brand and the texts of the app, by the thing, by its opposite and by the mend that comes to mind first, for a sentence that forbids, promises or bounds it and stands in no `limits`. A long concept the plan read in part is read whole."
+  - "Take each row of `zone` and each recommendation: which files does it change, and do they stand in `flows`? Which people feel it, and does the message say so?"
+  - "Take each rule the change touches: still holds, becomes another, or is left open. What is left open stands in `asked` or in `zone`."
+  - "Go through each sentence of the message to the owner: true, at its place in the project? Written down already, or open to the agent? Then it is no question. Decided by the agent, but closed by `every-task/zone`? Then it is one."
+  - "Hand back a list: the sentence of the plan, what is wrong, the place that shows it. Nothing found is said as such. The checker changes nothing in the plan."
+  - "A finding stands on the code or the declaration of the very part the plan speaks of. A sentence of a concept that holds for all is no proof: that part may declare the exception."
+  - "Whoever wrote the plan opens each place and mends the plan, or writes beside the finding why it does not hold. A finding is no truth by itself: before it becomes a question or a sentence to the owner, its place in the code is read."
+  - "The brief names the plan by its full path, and the checker quotes only words that stand in it."
+  - "Once is enough: no second check."
+why: Whoever wrote a plan reads it as they meant it; what they read over the first time they read over again.
+held: [review]
+see: [every-task/needs, every-task/owner-message, every-task/brief, every-task/report]

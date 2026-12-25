@@ -5,6 +5,8 @@ rows:
     then: "in the workspace's zone, for every reader: the session gives it, and it goes as `timeZone` into the formatter and into what decides which day it is. Where a
       reader in another zone could take it for their own time (an appointment, a deadline, a schedule), the zone stands beside it. Account pages and public pages stay in
       the product's"
+  - when: "a figure summed over a month or another period"
+    then: "the period of the concept that owns the figure, so that it equals the same figure elsewhere in the app; no concept says it: the zone above. The page names the period"
   - when: "a day without a time (a birthday, a due day, a date of issue)"
     then: "no time zone touches it: it is kept, sent and compared as `YYYY-MM-DD`, and shown with the formatter given that day in UTC and `timeZone: \"UTC\"`. Read in the zone of the
       product or the reader it jumps to the day before or after"

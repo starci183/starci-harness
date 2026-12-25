@@ -2,10 +2,25 @@
 
 Earlier history is in git.
 
+## 1.0.35 - 2026-12-25
+
+- Changed: the truths of the Grammar say that a control is 40 tall on a desk and 44 on a phone (`contexts/grammar/token/size`), with the pins of the packages that draw and check it: `@starci/grammar` 0.64.128, `@starci/eslint-grammar` 0.64.19, `@starci/eslint-canon-fe` 9.22.29, `@starci/gallery` 0.1.74, `@starci/hfs` 6.18.84. App follow-up: none here; the entry of `@starci/grammar` names the edits.
+- Fixed: `contexts/grammar/token/control-height` named three tokens that no sheet sets; it names the two that hold the height. `token/spacing` named three more, the item of a menu was said to be 36 at every width and a row of a `ListBox` as tall as one (`vendor/dropdown`, `vendor/list-box`), and `ui/judge/accessibility/targets` says now what a day of an open month is on a phone 320 wide.
+
 ## 1.0.34 - 2026-12-25
 
-- Changed: the truths of the Grammar say that a control is 40 tall on a desk and 44 on a phone (`contexts/grammar/token/size`), with the pins of the packages that draw and check it: `@starci/grammar` 0.64.128, `@starci/eslint-grammar` 0.64.19, `@starci/eslint-canon-fe` 9.22.29, `@starci/hfs` 6.18.84. App follow-up: none here; the entry of `@starci/grammar` names the edits.
-- Fixed: `contexts/grammar/token/control-height` named three tokens that no sheet sets; it names the two that hold the height.
+- Changed: a plan that asks the owner something, or touches money, a right, personal data, safety or a promise, is read once by another agent before anyone acts on it (`contexts/every-task/plan-check.yaml`, step 7 of `AGENTS.md`), and a message to the owner passes a list of its own (`contexts/every-task/owner-message.yaml`).
+- Changed: the truths about reading a task (`every-task/`), changing a concept (`project/concept/`), films, pictures, exports and a look at screens nobody has just changed say what ten trial cases in four rounds showed plans to miss. App follow-up: none, no command and no check changes.
+
+## 1.0.33 - 2026-12-25
+
+- Changed: the CLI requires @starci/hfs@6.18.83, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
+- Breaking: `starci doctor` is gone, no alias. `starci host doctor` judges the tools of this computer (Node 24 or newer, git, npm; gh is optional) with its services. App follow-up: none, no app calls it.
+- Breaking: `release publish --base` is gone, and with it every judgement of a published number by its commit: the content of the package alone decides. A copy on npm without a content digest refuses its number; every newest version of our packages has one, `@starci/prettier-config` from 1.1.2 on. App follow-up: none.
+- Changed: `cli/src/core` is empty and refused by `starci check shape`. A command lies in its group under `command/`, what several commands need in `shared/`. App follow-up: none, the names of the commands stay.
+- Changed: the lint of the CLI runs the bug rules of Sonar's default profile (`eslint-plugin-sonarjs`, `eslint-plugin-unicorn`, development only), and `structure/array-callback` refuses a function passed by its name to an array method when it takes more than the value (Sonar S7727). Sonar judges the CLI on main alone, where such a finding costs a release. App follow-up: none.
+- Fixed: a spec run of this repository was green when the process of a spec file was ended with code 0 before its last test, or when the file held no test at all. The file is red and named now, in the CLI and in every package whose specs load `.github/scripts/spec-temp.mts`. App follow-up: none.
 
 ## 1.0.32 - 2026-12-25
 

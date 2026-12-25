@@ -2,4 +2,4 @@ ask: Which software does a runner get?
 answer: >-
   Runner, GitHub CLI and Node as tarballs pinned by version and sha256; git, jq, ssh and the other commands the managed jobs use from the OS packages;
   Docker from the bootstrap of the server, which runs first.
-held: [cli/src/core/infra/runner.ts]
+held: [cli/src/shared/infra/runner.ts]

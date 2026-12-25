@@ -3,12 +3,16 @@ answer: "In the repository itself: the business, which repository and files, and
   the `guideline` of your flows."
 do:
   - "The prompt: what the owner wants, and which words in it you cannot place yet."
-  - "`.starcistacks/application-stacks.yaml` whole: the gates it declares off and why, components, environments, ports, names of secrets, services."
+  - "`.starcistacks/application-stacks.yaml` whole: the gates it declares off and why, components, environments, ports, names of secrets, services, and its comments: they say who runs each unit, us or a customer, and how a change reaches it."
   - "`hfs.json` in the root of the app: its sides, its apps with the `contract` of each api (none written means GraphQL), its databases, and the family of the Grammar it wears (`sides.fe.grammar`)."
   - "`.starcistacks/<env>/<stack>/README.md` of each unit the task touches."
-  - "`.starcistacks/concepts/README.md`, the concept `conventions`, then the concept of every folder the task touches: its terms, data, names and business rules. In a task over several repositories, those of each one. Search the concepts in English and in Vietnamese and open every hit. What all pages share stands in the concept of the frame, whatever folder the task touches: a toast, the navigation, a dialog or another layer, the bell; the task touches one, so open it."
+  - "`.starcistacks/concepts/README.md`, the concept `conventions`, then the concept of every folder the task touches or follows the code through: its terms, data, names and business rules. In a task over several repositories, those of each one. Read each to its last line, a long one in parts: what forbids a thing seldom stands beside what describes it. Search the others in English and in Vietnamese and open every hit. A page is touched: also every concept all pages share, the frame, the layers, the theme and the type."
+  - "A concept says what holds for all, or by default: open the very part the task touches and see whether it declares the exception (a deadline, a way out, an edition) before you say what happens there."
+  - "Two concepts of the app say different things: the code and the younger dated word of the owner say which holds. Build and speak by that one, and name the other as untrue."
+  - "Then the limits: write into `context` each sentence of the project that forbids, promises or bounds what the task touches, with its line. Search for them by the thing, by what is done to it and by whom it reaches, in the concepts, in `.starcistacks/brand/`, and in what the app itself
+    tells its readers: the catalogues of its messages and its legal pages."
   - "`.starcistacks/brand/brand.md`, when a reader sees the result: the name, the voice, the colours by their token (`media/brand/sheet`)."
-  - "The code as `origin/dev` has it after `git fetch`, since a checkout may lie behind: the page, the operation, the data, who calls it. In the harness: the file that owns the behaviour, its spec and its readers."
+  - "The code as `origin/dev` has it after `git fetch`, since a checkout may lie behind: the page, the operation, the data, who calls it. A record is read with all of its fields, and what differs by edition or environment in each of them; what you say the app lacks, name where you searched for it. In the harness: the file that owns the behaviour, its spec and its readers."
   - "It is clear when you can name the repository, the files and the business rules the change rests on, each with the place you read it. Something open sends you round again; when no place is left, `every-task/needs` says what becomes of it."
 never:
   - "work on against a declaration: a gate it has off, a port, component or service it does not declare. Stop and ask the owner with both statements"

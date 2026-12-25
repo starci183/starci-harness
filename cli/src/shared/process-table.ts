@@ -6,7 +6,7 @@ import { listHost } from "./host-reader.js"
 /**
  * The host's process table, read without a shell: each process's pid, parent, image name, working set, command line, the CPU
  * time it used, when it started and, when asked, its working folder. Read by the
- * reap that ends what holds a harness worktree (core/worktree/reap.ts). A read only, never a kill. On Windows the one helper of this process answers
+ * reap that ends what holds a harness worktree (command/lane/worktree-reap.ts). A read only, never a kill. On Windows the one helper of this process answers
  * (shared/host-reader.ts), elsewhere `ps`.
  */
 

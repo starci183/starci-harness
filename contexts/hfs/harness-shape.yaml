@@ -6,4 +6,4 @@ rows:
   - { when: "`SHAPE_MISSING`", then: "a required slot, or one instance of it, has no file" }
   - { when: "`SHAPE_TARGET`", then: "a slot with `enforce: target` is broken and none of its dated exceptions covers the file" }
   - { when: "`SHAPE_EXCEPTION_STALE`, `SHAPE_EXCEPTION_EXPIRED`", then: "the exception covers nothing, or its date has passed: take it out" }
-held: ["cli/src/core/check/shape-scan.ts"]
+held: ["cli/src/command/check/shape-scan.ts"]

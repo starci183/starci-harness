@@ -9,5 +9,5 @@ rows:
   - { when: "the verdict is missing, unreadable, of another commit, or does not explain the red", then: nothing is reused }
 why: >-
   A failing check says nothing about the records beside it, since each key holds all that its check read; a forged one says that any may be wrong.
-held: ["`packages/hfs/release/cache-verify-verdict.mts`", "`trustOf` of `cli/src/core/release/check-cache.ts`"]
+held: ["`packages/hfs/release/cache-verify-verdict.mts`", "`trustOf` of `cli/src/shared/release/check-cache.ts`"]
 see: [lane/cache/clear-red-verify]

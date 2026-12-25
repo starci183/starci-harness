@@ -42,8 +42,10 @@ test('a boundary held by a route group directly under [locale] is a boundary lik
   assert.ok(BOUNDARY.test('apps/web/src/app/global-error.tsx'));
 });
 
-test('drawsPageEmptyState reads the element, not the file: scope page and an illustration must belong to one EmptyNotice', () => {
+test('drawsPageEmptyState reads the element, not the file: the page scope must be its own, a picture is not asked for', () => {
   assert.equal(drawsPageEmptyState([EMPTY]), true);
   assert.equal(drawsPageEmptyState(['<EmptyNotice scope="region" message="m" />', 'const illustration = 1; const scope = "page"']), false);
+  assert.equal(drawsPageEmptyState(['<EmptyNotice scope="page" isError message="m" />']), true);
+  assert.equal(drawsPageEmptyState(['<EmptyNotice message="none" />\n<EmptyNotice scope="page" message="m" />']), true);
   assert.equal(drawsPageEmptyState(['<G.EmptyNotice scope="page" media={{ illustration: { src } }} message="m"></G.EmptyNotice>']), true);
 });

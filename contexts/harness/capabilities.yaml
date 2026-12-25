@@ -8,26 +8,26 @@ data:
     marks: ['ok: run\.exitCode === 0, out: run\.stdout\.trim\(\)']
     owners: [cli/src/shared/git.ts]
     known:
-      cli/src/core/release/back-merge.ts: reads a worktree run of the per-repository worktree turn (worktreeGit) as an outcome; gitOutcome runs git itself and takes no turn
+      cli/src/command/release/back-merge.ts: reads a worktree run of the per-repository worktree turn (worktreeGit) as an outcome; gitOutcome runs git itself and takes no turn
   - id: git-merge-or-abort
     summary: merge a ref, and on a conflict collect the files and abort the merge
     scope: [cli/src]
     marks: ['"merge", "--abort"']
     owners: [cli/src/shared/git.ts]
     known:
-      cli/src/core/release/back-merge.ts: its merge commit carries a message through the spec seam BackMergeGit; mergeOrAbort takes no message yet
+      cli/src/command/release/back-merge.ts: its merge commit carries a message through the spec seam BackMergeGit; mergeOrAbort takes no message yet
   - id: git-worktree-remove
     summary: remove a worktree, its links unlinked first and under the removal lock
     scope: [cli/src]
     marks: ['"worktree", "remove"']
-    owners: [cli/src/core/worktree/worktree-remove.ts, cli/src/core/landing/land.ts]
+    owners: [cli/src/shared/worktree/worktree-remove.ts, cli/src/command/lane/land-checkout.ts]
     known:
-      cli/src/core/release/back-merge.ts: removes its scratch worktree raw; call land.ts removeWorktreeFolder
+      cli/src/command/release/back-merge.ts: removes its scratch worktree raw; call land.ts removeWorktreeFolder
   - id: local-registry-publish
     summary: npm publish of a packed tarball to the local registry, read back before it counts
     scope: [cli/src]
     marks: ['"--tag", LOCAL_TAG']
-    owners: [cli/src/command/npm/publish-local.ts]
+    owners: [cli/src/shared/release/local-publish.ts]
   - id: check-cache-folder
     summary: the path of an app's committed check cache
     scope: [cli/src]
@@ -37,10 +37,10 @@ data:
     summary: a clean install of a checkout's dependencies
     scope: [cli/src]
     marks: ['\["ci", ']
-    owners: [cli/src/command/npm/ci.ts, cli/src/core/dependencies/install-cache.ts, cli/src/core/dependencies/install-guard.ts, cli/src/core/deps/packages.ts]
+    owners: [cli/src/command/npm/ci.ts, cli/src/shared/packages/install-cache.ts, cli/src/shared/packages/install-guard.ts, cli/src/shared/packages/packages.ts]
     known:
-      cli/src/core/landing/lane-install.ts: the lane gate installs with its own npm ci after a shared-install miss; call install-cache.ts cachedInstall
-      cli/src/core/dev/sync.ts: installs in place beside the old node_modules (safe-install); move the in-place mode into install-cache.ts
+      cli/src/shared/lane/lane-install.ts: the lane gate installs with its own npm ci after a shared-install miss; call install-cache.ts cachedInstall
+      cli/src/command/lane/pull.ts: installs in place beside the old node_modules (safe-install); move the in-place mode into install-cache.ts
   - id: app-typecheck
     summary: typechecking an app, which only the check of its own CLI (the types family) does
     scope: [cli/src]

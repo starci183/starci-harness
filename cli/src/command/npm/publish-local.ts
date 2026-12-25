@@ -11,18 +11,19 @@ import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { listPackages } from "../../shared/workspace.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
-import { affectedBy } from "../../core/release/affected.js"
+import { affectedBy } from "../../shared/release/affected.js"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
-import { ensureRegistry, LOCAL_TAG, PORT, registryFlags, registryPeerLine, registryState, registryUrl, registryVersions, writePublishNpmrc } from "../../core/deps/local-registry.js"
-import { npmCopy } from "../../core/deps/npm-copy.js"
-import type { NpmCopy } from "../../core/deps/npm-copy.js"
-import { appBuildOrder, appPackages, declaredPublishes, PUBLISHES_KEY } from "../../core/deps/app-publishes.js"
-import { buildPackage, parseManifest, tail } from "../../core/deps/packages.js"
-import { judgePeerLine } from "../../core/deps/peer-line.js"
-import type { ListedLine, PeerLineVerdict } from "../../core/deps/peer-line.js"
-import { assertCliLoads, CLI_DIR } from "../../core/deps/pack-loads.js"
-import { packStamped, sourceDigest } from "../../core/deps/pack-stamped.js"
-import { copyPins, dataPins, movedDataPins, movedPins, pinDataEdit, pinDataRows, pinDataTexts, pinnedManifest, siblingSpecs } from "../../core/deps/publish-pins.js"
+import { ensureRegistry, PORT, registryFlags, registryPeerLine, registryState, registryUrl, registryVersions, writePublishNpmrc } from "../../shared/packages/local-registry.js"
+import { npmCopy } from "../../shared/packages/npm-copy.js"
+import type { NpmCopy } from "../../shared/packages/npm-copy.js"
+import { appBuildOrder, appPackages, declaredPublishes, PUBLISHES_KEY } from "./app-publishes.js"
+import { buildPackage, parseManifest } from "../../shared/packages/packages.js"
+import { judgePeerLine } from "./peer-line.js"
+import type { ListedLine, PeerLineVerdict } from "./peer-line.js"
+import { assertCliLoads, CLI_DIR } from "../../shared/packages/pack-loads.js"
+import { packStamped, sourceDigest } from "../../shared/packages/pack-stamped.js"
+import { copyPins, dataPins, movedDataPins, movedPins, pinDataEdit, pinDataRows, pinDataTexts, pinnedManifest, siblingSpecs } from "../../shared/packages/publish-pins.js"
+import { stepFailed, publishLocalTarball, globalOrder } from "../../shared/release/local-publish.js"
 
 /** What npm serves of a version this checkout publishes: nothing, or a copy of the same source. */
 type NpmState = "unserved" | "same source"
@@ -58,17 +59,6 @@ interface PublishLocalData {
 }
 
 const shippable = (pkg: WorkspacePackage): boolean => !pkg.private && (pkg.relativeDir.startsWith("packages/") || pkg.relativeDir === CLI_DIR)
-
-/**
- * Every dependency before its dependent, as CI builds them (`release affected` with no base: the build order of each package, a
- * sibling it installs or builds against first), then the CLI.
- */
-export const globalOrder = async (root: string): Promise<string[]> => {
-    const plan = await affectedBy(root, undefined, undefined)
-    return [...new Set([...plan.packages.flatMap((one) => one.build), CLI_DIR])]
-}
-
-const stepFailed = (what: string, run: { readonly stdout: string; readonly stderr: string }): Refusal => new Refusal("PUBLISH_LOCAL_FAILED", `${what} failed:\n${tail(run.stdout, run.stderr)}`)
 
 /**
  * Judges a version against what npm serves of it: a version npm does not serve is free, one it serves with the same source digest is the
@@ -130,18 +120,6 @@ export const pinRows = async (rows: readonly Planned[], all: readonly WorkspaceP
         const dataPinned = new Map(texts.flatMap((text) => [...dataPins(text, batch, tree, served)]))
         return { ...row, pinned, dataPinned, pins: [...movedPins(manifest, pinned, false), ...texts.flatMap((text) => movedDataPins(text, dataPinned))] }
     })
-}
-
-/**
- * The one publish of a packed tarball to the local registry, under the `local` tag, read back before it counts: both
- * `starci npm publish-local` (publishOne) and the dev line (publish-dev.ts) publish through it, so the command and its confirmation live once.
- */
-export const publishLocalTarball = async (given: { readonly tarball: string; readonly dir: string; readonly name: string; readonly version: string; readonly port: number; readonly npmrc: string; readonly scratch: string }): Promise<void> => {
-    const { tarball, dir, name, version, port, npmrc, scratch } = given
-    const published = asToolRun(await runHeavy({ kind: "build", label: `npm publish ${name}@${version}`, cwd: scratch, workloadDir: dir, argv: ["npm", "publish", tarball, "--tag", LOCAL_TAG, "--provenance=false", "--userconfig", npmrc, ...registryFlags(port)], restartable: false }))
-    if (published.exitCode !== 0) throw stepFailed(`npm publish of ${name}@${version} to ${registryUrl(port)}`, published)
-    const view = await captureNpm(["view", `${name}@${version}`, "version", ...registryFlags(port)], scratch)
-    if (view.exitCode !== 0 || view.stdout.trim() !== version) throw new Refusal("PUBLISH_NOT_CONFIRMED", `${name}@${version} is not readable from ${registryUrl(port)} after publishing`)
 }
 
 /** Packs the package folder with its source digest stamped and publishes the tarball to the local registry as it is: the version in git, replacing the copy of that version the registry lists (an unpublish, then the publish). */

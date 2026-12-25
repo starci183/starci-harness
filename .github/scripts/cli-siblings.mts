@@ -1,7 +1,7 @@
 // The packages of this checkout the CLI is installed on (contexts/harness/publish/order.yaml), one line each, a package after every one it needs: "<pack|build> packages/<dir>".
 // Packed and laid over the copy from npm: the siblings the CLI requires and, transitively, those they require at run time, since npm may not serve the version yet.
 // Built before them: every sibling one of those installs as a `file:../<name>` copy, because npm copies the folder as it is, its built dist included.
-// Read by .github/actions/cli-install and by the CLI itself (cli/src/core/deps/packages.ts), so CI and a developer's machine install it in one order. Run at the checkout's root.
+// Read by .github/actions/cli-install and by the CLI itself (cli/src/shared/packages/packages.ts), so CI and a developer's machine install it in one order. Run at the checkout's root.
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 
 interface Manifest {

@@ -7,11 +7,11 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
-import { registerMachine } from "../../core/vps/machines.js"
-import { machineScope } from "../../core/services/host-machine.js"
-import type { MachineScope, ServiceState } from "../../core/services/host-machine.js"
+import { registerMachine } from "../../shared/services/machine-settings.js"
+import { machineScope } from "../../shared/infra/host-machine.js"
+import type { MachineScope, ServiceState } from "../../shared/infra/host-machine.js"
 import { bytesLabel, composeLimits, containersScript, judgeRestart, limitsLine, lineDiff, readContainers, restartTarget, sizeBytes } from "./restart.js"
-import { buildkitImage, loadBuildkit, renderBuildkit } from "../../core/infra/buildkit.js"
+import { buildkitImage, loadBuildkit, renderBuildkit } from "../../shared/infra/buildkit.js"
 
 const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
 const refused = (code: string) => (error: unknown) => error instanceof Error && "code" in error && (error as { code: string }).code === code
