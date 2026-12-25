@@ -269,7 +269,7 @@
     /*
      * ONE SINGLE-LINE FIELD ANATOMY (0.9.8). Input, Select, ComboBox, SearchField, NumberField, DateField, TimeField
      * (and the pickers built on the date group) draw one box: the same radius token, the same minimum height
-     * (`--starci-core-field-min-height`, 2.5rem: the height the loading skeletons already promise), the same border-box
+     * (`--starci-core-field-min-height`: the height the loading skeletons already promise), the same border-box
      * sizing, the same 0.75rem inline padding, and a trigger or chevron 0.5rem from the inline end. The box of a
      * ComboBox is its input group, not the vendor's inner input, so it carries the radius and height too and the input
      * inside inherits the corner (no square right side behind the trigger) and stretches to the group's height.
@@ -426,7 +426,7 @@
         }
     }
 
-    /* Select has the same 2.5rem field height as Input. */
+    /* Select has the same field height as Input. */
     .starci-core-select-trigger {
         min-block-size: var(--starci-core-field-min-height);
         /* The prefix and the value sit on one line, centred in the box (0.37.23): the vendor trigger stretched its spans, so the text rode at the top of a compact pill. */
@@ -695,14 +695,14 @@
         gap: var(--grammar-row-gap);
     }
 
-    /* Where a finger presses, each option is 40 tall around its 20 line: that room is the space between two wrapped lines, and the options stand as far apart along the line. */
+    /* Where a finger presses, each option is one control tall around its 20 line: that room is the space between two wrapped lines, and the options stand as far apart along the line. */
     @media (pointer: coarse), (max-width: 40rem) {
         :is([data-component="CheckboxGroup"], [data-grammar-radio-appearance="plain"])[data-grammar-orientation="horizontal"] > .starci-core-choice-group-options { gap: 0 var(--grammar-inset-card); }
     }
 
     /*
      * --- Switch size "control" ---
-     * HeroUI's `lg` switch scaled to the shared control height (2.5rem, 40px) so a theme switch lines up with the IconButtons and the avatar of a
+     * HeroUI's `lg` switch scaled to the shared control height so a theme switch lines up with the IconButtons and the avatar of a
      * bar. Keyed on the stamps the component emits (`data-grammar-switch-size`, `data-grammar-switch-thumb`), never on vendor class names.
      * The geometry is `!important` because consumers import this sheet on either side of `@heroui/styles`, so layer rank cannot decide
      * against the vendor `.switch--*` size rules. The on position is a margin (as HeroUI's own thumb), the percentage resolving against
@@ -731,7 +731,7 @@
         --_switch-width: var(--grammar-switch-compact-width);
         --_switch-thumb: var(--grammar-switch-compact-thumb);
         --_switch-inset: var(--grammar-switch-compact-inset);
-        /* The compact track is a mark; the switch it stands in is still pressed on the one control size (40, contexts/grammar/token/size.yaml, 0.64.49). */
+        /* The compact track is a mark; the switch it stands in is still pressed on the one control size (contexts/grammar/token/size.yaml, 0.64.49). */
         min-block-size: var(--starci-core-control-min-size);
         align-items: center;
     }
@@ -996,11 +996,11 @@
     }
 
     /*
-     * THE 44px TOUCH FLOOR.
+     * THE TOUCH FLOOR.
      *
      * On a touch pointer or a narrow viewport every pressable part of a form control - the field
      * box, the choice row (label included, it is part of the hit area), each segment, the stepper
-     * and trigger glyph buttons, list options and calendar days - is at least 44px in both axes that
+     * and trigger glyph buttons, list options and calendar days - is at least the control size of a phone (44) in both axes that
      * matter. It is a MINIMUM (`min-*-size`), which the vendor never sets, so no paint changes and no
      * `!important` is owed. The slider thumb keeps its drawn size and grows an invisible hit area.
      */
@@ -1013,46 +1013,155 @@
         .starci-core-choice-content,
         .starci-core-segment,
         .starci-core-list-option,
+        [data-grammar-menu-item],
         .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="range"]), select) {
             min-block-size: var(--starci-core-control-min-size);
+        }
+
+        /* The typed part is as tall as its field, so every point of the field starts the typing. */
+        .starci-core-search-field-input,
+        .starci-core-number-field-input { align-self: stretch; }
+
+        /* The vendor's own columns are 40 wide; the two steps are squares of a control. */
+        .starci-core-number-field-group:has(.starci-core-number-field-step) {
+            grid-template-columns: var(--starci-core-control-min-size) 1fr var(--starci-core-control-min-size) !important;
         }
 
         .starci-core-number-field-step,
         .starci-core-combo-box-trigger,
         .starci-core-date-trigger,
-        .starci-core-calendar-nav,
-        .starci-core-calendar-cell {
+        .starci-core-calendar-nav {
             min-inline-size: var(--starci-core-control-min-size);
             min-block-size: var(--starci-core-control-min-size);
         }
 
-        /* The clear mark keeps its own small look; the finger's room is drawn round it, not as a grey block in the field. */
-        .starci-core-search-field-clear { position: relative; }
-        .starci-core-search-field-clear::before {
+        /*
+         * A day keeps its circle and stands in the middle of a square as large as a control; the invisible square is pressed. Seven of them are the month's
+         * width, or the whole width where a phone has less.
+         */
+        .starci-core-calendar:not([data-grammar-calendar-width="fill"]) {
+            min-inline-size: min(calc(7 * var(--starci-core-control-min-size)), 100vw - 2 * var(--grammar-page-inset) - 2 * var(--grammar-inset));
+        }
+
+        .starci-core-calendar-cell,
+        .starci-core-calendar-day {
+            --_day-room: calc((var(--starci-core-control-min-size) - var(--grammar-calendar-day-size)) / 2);
+            margin-block: var(--_day-room);
+        }
+
+        [data-grammar-calendar="single"] .starci-core-calendar-cell,
+        .starci-core-calendar-day {
+            max-inline-size: var(--grammar-calendar-day-size);
+            max-block-size: var(--grammar-calendar-day-size);
+            margin-inline: auto;
+        }
+
+        /* The band of a range runs through its days, so the room at the sides of a circle is inside the cell. */
+        [data-grammar-calendar="range"] .starci-core-calendar-cell { padding-inline: calc((100% - var(--grammar-calendar-day-size)) / 2); }
+
+        .starci-core-calendar-cell::before,
+        .starci-core-calendar-day::before {
             position: absolute;
-            inset-block-start: 50%;
-            inset-inline-start: 50%;
-            width: var(--starci-core-control-min-size);
-            height: var(--starci-core-control-min-size);
-            translate: -50% -50%;
+            inset: calc(-1 * var(--_day-room));
             content: "";
         }
 
-        /* The thumb's `::after` is its drawn knob, so the finger's room is the `::before`. */
+        [data-grammar-calendar="range"] .starci-core-calendar-cell::before { inset-inline: 0; }
+
+        /*
+         * A part drawn smaller than a finger keeps its own small look; the finger's room is laid round its middle and is not seen. It is the `::before`:
+         * a thumb's `::after` is its knob, a chip's is the vendor's own room. The room takes empty space alone: where a neighbour stands nearer than the
+         * room reaches, the neighbour is moved away or the room ends at it, so the neighbour's own drawing always answers.
+         */
+        .starci-core-search-field-clear,
+        .starci-core-tag-remove,
+        .starci-core-note-tab-close,
+        .starci-core-step-control,
+        .starci-core-text-action,
+        .starci-core-color-trigger,
+        .starci-core-expandable-trigger,
+        .starci-core-media-grid-open,
+        .starci-core-code-block-fold,
+        button.starci-core-reply-strip,
+        .starci-core-tabs-more > button,
+        .starci-core-switch-content { position: relative; }
+
+        .starci-core-search-field-clear::before,
+        .starci-core-tag-remove::before,
+        .starci-core-note-tab-close::before,
+        .starci-core-reaction-pill::before,
+        .starci-core-data-table-list-select::before,
+        .starci-core-step-control::before,
+        .starci-core-text-action::before,
+        .starci-core-color-trigger::before,
+        .starci-core-color-preset::before,
+        .starci-core-expandable-trigger::before,
+        .starci-core-media-grid-open::before,
+        .starci-core-code-block-fold::before,
+        button.starci-core-reply-strip::before,
+        .starci-core-tabs-more > button::before,
+        .starci-core-switch-content::before,
         .starci-core-slider-thumb::before {
             position: absolute;
-            inset-block-start: 50%;
-            inset-inline-start: 50%;
-            width: var(--starci-core-control-min-size);
-            height: var(--starci-core-control-min-size);
-            translate: -50% -50%;
+            inset: min(0px, calc((100% - var(--starci-core-control-min-size)) / 2));
             content: "";
         }
+
+        /* A mark at the end of its field or tab has only the gap behind it, so the rest of its room reaches inward. */
+        .starci-core-search-field-clear::before {
+            inset-inline: calc(100% + var(--grammar-inline-gap) - var(--starci-core-control-min-size)) calc(-1 * var(--grammar-inline-gap));
+        }
+
+        .starci-core-note-tab-close::before {
+            inset-inline: calc(100% + var(--grammar-identity-gap) - var(--starci-core-control-min-size)) calc(-1 * var(--grammar-identity-gap));
+        }
+
+        /* The typed words end where that room begins. */
+        .starci-core-search-field:not([data-empty="true"]) .starci-core-search-field-clear {
+            margin-inline-start: calc(var(--starci-core-control-min-size) - var(--grammar-tile-item-size) - var(--grammar-inline-gap));
+        }
+
+        /* So does the title of a tab: the tab's own gap is a part of the room. */
+        .starci-core-note-tab-end {
+            margin-inline-start: calc(var(--starci-core-control-min-size) - 1.5rem - var(--grammar-identity-gap) - var(--grammar-inline-gap));
+        }
+
+        /* A chip's cross has the chip's own edge and the gap to the next chip behind it, and the chip's words before it. */
+        .starci-core-tag-remove::before {
+            inset-inline: calc(-1 * var(--grammar-identity-gap)) calc(100% + var(--grammar-identity-gap) - var(--starci-core-control-min-size));
+        }
+
+        /* A swatch has the typed value one gap behind it, and the edge of its field before it. */
+        .starci-core-color-trigger::before {
+            inset-inline: calc(100% + var(--grammar-inline-gap) - var(--starci-core-control-min-size)) calc(-1 * var(--grammar-inline-gap));
+        }
+
+        /* A pressed reply strip keeps the author above it and the words under it clear of its room. */
+        button.starci-core-reply-strip { margin-block: calc((var(--starci-core-control-min-size) - 1.5rem) / 2 - var(--grammar-identity-gap)); }
+
+        /* The steps of a bar share its width, so a step's room is as wide as the step. */
+        .starci-core-stepper[data-grammar-stepper-kind="bar"] .starci-core-step-control::before { inset-inline: 0; }
+
+        /* A reaction hangs on the bubble's edge over words or keys, so its room begins at that edge and goes down alone, and the next message stands clear of it. */
+        .starci-core-reaction-pill::before { inset-block: 50% calc(100% - var(--starci-core-control-min-size)); }
+
+        .starci-core-message-bubble[data-grammar-bubble-reactions="true"] > .starci-core-message-bubble-stack,
+        .starci-core-message-bubble[data-grammar-bubble-avatar="true"][data-grammar-bubble-reactions="true"] > .starci-core-message-bubble-avatar {
+            margin-block-end: calc(var(--starci-core-control-min-size) - 1.5rem);
+        }
+
+        /* A file's facts and its source stand under the room of its name. */
+        .starci-core-media-grid-open:not(:last-child) {
+            margin-block-end: calc((var(--starci-core-control-min-size) - var(--grammar-leading-sm)) / 2 - var(--grammar-identity-gap));
+        }
+
+        /* The colours to pick stand apart by the room of each. */
+        .starci-core-color-presets { gap: calc(var(--starci-core-control-min-size) - 2rem); }
     }
 
     /*
      * There is no compact field step (0.64.49, contexts/grammar/token/size.yaml): a single-line field is the one control size,
-     * 40, in a form, a toolbar, a list head or a pane head alike.
+     * in a form, a toolbar, a list head or a pane head alike.
      */
 
     @media (prefers-reduced-motion: reduce) {
@@ -1079,7 +1188,7 @@
     }
 
     /*
-     * ColorPicker (0.64.56): the vendor's ColorInputGroup is 36 tall; it is the one single-line field box here (40, the field corner, full
+     * ColorPicker (0.64.56): the vendor's ColorInputGroup is 36 tall; it is the one single-line field box here (the control size, the field corner, full
      * width, contexts/grammar/token/size.yaml). The swatch button at its start is the swatch alone, at the inline gap from the hex text, its
      * hit area the full field height; the popover is the vendor's, at the width of its colour area.
      */

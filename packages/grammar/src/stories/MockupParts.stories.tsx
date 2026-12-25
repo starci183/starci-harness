@@ -250,7 +250,7 @@ export const CompactTableInAside: Story = {
 
 const agentOptions = [{ id: "all", label: "All agents" }, { id: "care", label: "Care agent" }, { id: "sales", label: "Sales agent" }]
 
-/** There is no compact field step (0.64.49, contexts/grammar/token/size.yaml): a field in a list head or toolbar is the one 40 field; hidden label and loading keep the box. */
+/** There is no compact field step (0.64.49, contexts/grammar/token/size.yaml): a field in a list head or toolbar is the one field; hidden label and loading keep the box. */
 export const CompactFields: Story = {
     render: () => (
         <Matrix maxWidth={360}>
@@ -259,7 +259,7 @@ export const CompactFields: Story = {
                 <G.Select label="Agent for the list" isLabelHidden options={agentOptions} defaultValue="all" />
                 <G.Select label="Agent loading" isLabelHidden options={agentOptions} defaultValue="all" isLoading />
             </State>
-            <State label="The same 40 on SearchField, NumberField, Input and Select" direction="column">
+            <State label="The same height on SearchField, NumberField, Input and Select" direction="column">
                 <G.SearchField label="Search" isLabelHidden placeholder="Search" clearLabel="Clear" />
                 <G.NumberField label="Quantity" isLabelHidden defaultValue={2} />
                 <G.Input id="compact-input" name="compact" label="Name" isLabelHidden placeholder="Name" />

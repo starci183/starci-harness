@@ -1,7 +1,7 @@
 ask: What does each field of a measure take?
 answer: >-
   A measure names the owner of its value (a token read at gate time, a threshold key, a vendor reference) and writes a literal only where the contract
-  fixes it (the control heights 40 and 48).
+  fixes it (the height 48 of the `lg` button).
 data:
   select: "a CSS selector evaluated inside .grammar-common-root[data-grammar-family=\"<id>\"]; `document ` prefix means the whole document"
   scope: "optional ancestor selector grouping matches (uniform, count, seams)"

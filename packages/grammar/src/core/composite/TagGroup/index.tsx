@@ -69,7 +69,7 @@ type TagGroupReorder = {
 
 type TagGroupAdd = {
     /**
-     * Appends one more item to the tag set: draws a dashed trailing add control (plus glyph and `addLabel`, at the 40px control size)
+     * Appends one more item to the tag set: draws a dashed trailing add control (plus glyph and `addLabel`, at the one control size)
      * at the end of the group.
      */
     readonly onAdd: () => void

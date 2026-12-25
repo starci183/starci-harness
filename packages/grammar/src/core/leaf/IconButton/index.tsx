@@ -36,7 +36,7 @@ export type IconButtonProps = NoChildren & {
     /** The look: `border` (default), `link`, `primary` or `danger`, as on `Button`. */
     readonly variant?: ButtonVariant
     /**
-     * `md` (default) is the one control size, 40, wherever the button stands (0.64.49, contexts/grammar/token/size.yaml); `lg` (48) is the landing
+     * `md` (default) is the one control size, wherever the button stands (0.64.49, contexts/grammar/token/size.yaml); `lg` (48) is the landing
      * hero step.
      */
     readonly size?: "md" | "lg"
@@ -59,7 +59,7 @@ export type IconButtonProps = NoChildren & {
     /**
      * Grammar's own parts built on the icon button (0.64.51): `row-more` is a row's "..." (`RowMore`, shown on the row's hover or focus, its glyph 16).
      * An app never passes it: it takes `RowMore` or a `ListRow` / `Section kind="list"` row `menu`. `field-action` (0.64.64) is an action inside a
-     * field's end slot (an Input's reveal eye, its copy): the link look, the 40 hit area on the field's own edge, muted at rest and the foreground on
+     * field's end slot (an Input's reveal eye, its copy): the link look, the hit area on the field's own edge, muted at rest and the foreground on
      * hover or press, no ground in any state, only the keyboard focus ring. An app never passes it either: it sets `revealLabel` or `isCopyable` on `Input`.
      */
     readonly part?: "row-more" | "field-action"

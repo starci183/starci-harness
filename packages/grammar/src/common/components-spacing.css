@@ -86,7 +86,7 @@
         padding-inline-end: var(--grammar-inset-nested);
     }
 
-    /* List option: the nested inset on every side (a one-line row is 8 + 24 + 8 = 40), the avatar a row step from the text. */
+    /* List option: the nested inset on every side (a one-line row is 8 + 24 + 8 = 40 on a desk), the avatar a row step from the text. */
     .starci-core-list-box .starci-core-list-box-item {
         gap: var(--grammar-row-gap);
         padding: var(--grammar-inset-nested);

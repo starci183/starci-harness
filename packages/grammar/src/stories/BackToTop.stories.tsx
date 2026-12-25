@@ -17,11 +17,11 @@ const at = (value: keyof typeof VIEWPORTS) => ({
   globals: { viewport: { value, isRotated: false } },
 });
 
-/* ---------------------------------------------------------------- 2. BackToTop is 40 */
+/* ---------------------------------------------------------------- 2. BackToTop is the one control size */
 
 /** A long page with the button shown at once (`threshold={-1}`: shown from the top, for the shot); its ring fills as the page scrolls. */
 export const BackToTop375: Story = {
-  name: 'BackToTop: the round button is 40 (375)',
+  name: 'BackToTop: the round button is the one control size (375)',
   ...at('phone375'),
   render: () => (
     <div style={{ padding: 16 }}>

@@ -52,9 +52,9 @@ export type SelectProps = NoChildren & FieldControlProps & FieldSizeProps & {
     /** The words in the trigger while nothing is chosen, in the app's language. Omitted: the trigger shows no words (never the vendor's English "Select an item"). */
     readonly placeholder?: string
     /**
-     * `pill`: the trigger is a 40px pill on the field tone (a picker in a page head: "Position: Technician"); `field` (default): the form field;
+     * `pill`: the trigger is a pill on the field tone (a picker in a page head: "Position: Technician"); `field` (default): the form field;
      * `compact`: the pill with no prefix room, for a picker in a toolbar, a pane head or a `Section` filter row. Every appearance is the one control
-     * size, 40 (0.64.49, contexts/grammar/token/size.yaml): `compact` is a look, never a smaller height.
+     * size (0.64.49, contexts/grammar/token/size.yaml): `compact` is a look, never a smaller height.
      */
     readonly appearance?: "field" | "pill" | "compact"
     /** Muted words before the value inside the trigger ("Position:"); the control stays named by `label`. */
@@ -113,7 +113,7 @@ export const ListOptions = ({ options }: { readonly options: ReadonlyArray<Selec
 /*
  * Anatomy and look are HeroUI's own: `Select.Trigger` holding `Select.Value` and `Select.Indicator`, `Select.Popover` holding a
  * `ListBox` of items. The Grammar class names (`starci-core-select`, `-select-trigger`, `-select-indicator`, `-list-popover`,
- * `-list`) are stamps a consumer or family stylesheet selects. Grammar sets the trigger's shared 2.5rem field-height floor to match Input
+ * `-list`) are stamps a consumer or family stylesheet selects. Grammar sets the trigger's shared field-height floor to match Input
  * and the larger touch-target floor on a coarse pointer.
  */
 

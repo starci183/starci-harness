@@ -3,3 +3,7 @@ rows:
   - { when: a border and a shadow are alternatives, then: "it has both, `grammar/offset-pop/why/sticker`" }
   - when: selection, destination, command and focus each look different
     then: one pink, told apart by shape and state, `grammar/offset-pop/why/pink`; an auditor checks each screen where they meet with the colour removed
+  - when: a control is 40 on a desk
+    then: >-
+      its keys, `Input` and `SearchField` are 44 on a desk too, while a `Select`, a `ComboBox` and a date field are 40 there; on a phone all are 44. A
+      `NumberField` is taller at every width: its box holds two keys of 44

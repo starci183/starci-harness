@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.29 - 2026-12-25
+
+- Changed: the message of `control-height` names the one control height, 40 on a desk and 44 on a phone, where it said 40, and no longer offers `sm` as a smaller step: the Grammar draws none. No rule judges anything new. App follow-up: none.
+
 ## 9.22.28 - 2026-12-24
 
 - Changed: the messages and comments name the truth that answers, `contexts/<folder>/<question>.yaml`; no rule judges anything new. App follow-up: none.

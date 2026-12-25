@@ -1,3 +1,3 @@
 ask: How does a text link meet the touch size?
-answer: On a coarse pointer it takes `--grammar-touch-size` of height by itself, with no prop.
+answer: On a phone it takes `--grammar-touch-size` of height by itself, with no prop.
 see: [ grammar/token/target ]

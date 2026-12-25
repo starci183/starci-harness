@@ -80,7 +80,7 @@ export type ErrorData = {
 
 /**
  * THE RETRY (0.48.0): "Try again" has one look everywhere a read failed, in an `ErrorView`, an `EmptyNotice isError` and a negative `Alert`: the `border`
- * (outlined) button, never the destructive red fill, since retrying destroys nothing. It is the `md` step, the 40px control height, at every scope (since this patch;
+ * (outlined) button, never the destructive red fill, since retrying destroys nothing. It is the `md` step, the one control height, at every scope (since this patch;
  * before, a region's retry took the 32px `sm` step), and so is the way back beside it.
  */
 export const RETRY_VARIANT = "border" as const

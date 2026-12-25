@@ -18,8 +18,8 @@ export type BackToTopProps = NoChildren & {
 }
 
 /**
- * The box is the one control size, 40 (contexts/grammar/token/size.yaml, h-grammar-mobile-2: the old 44 box stood taller than every
- * other control on a phone). The svg's viewBox is the same 40, so one user unit is one css pixel.
+ * The side of the svg's viewBox. The sheet draws the box at the one control size (contexts/grammar/token/size.yaml) and the ring scales with it: on a desk one user unit is
+ * one css pixel.
  */
 const BOX = 40
 /** The ring's radius on the 40 box: the 2px stroke is kept inside (40 / 2 - 1). Its circumference drives the progress. */
@@ -56,7 +56,7 @@ const useScrollState = (threshold: number | undefined): { readonly progress: num
 }
 
 /**
- * The floating way back to the top of a long page (look B): a round 40px button (the one control size) at the bottom end corner, the surface fill, an
+ * The floating way back to the top of a long page (look B): a round button (the one control size) at the bottom end corner, the surface fill, an
  * up-arrow glyph (svg), and ONE ring on its edge that is its border and fills in the accent as the reader goes down the page.
  * It shows once the reader is past the first screen and fades in and out; a press scrolls to the top, smoothly unless the reader asked for less
  * motion. Hidden, it leaves the tab order and the accessibility tree. Every colour is a token, so it follows light and dark. Place it once per page.

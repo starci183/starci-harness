@@ -18,7 +18,7 @@ const planOptions = [
     { id: "team", label: "Team" },
 ]
 
-/** One row, every standalone control at its default: all of them draw the one 40px control height. */
+/** One row, every standalone control at its default: all of them draw the one control height (contexts/grammar/token/size.yaml). */
 const ControlRow = () => {
     const [tab, setTab] = useState("all")
     return (
@@ -38,8 +38,8 @@ const ControlRow = () => {
     )
 }
 
-/** The default height of every control in one row, light and dark, each drawn 40px tall. */
-export const OneRowAllAtForty: Story = {
+/** The default height of every control in one row, light and dark, each as tall as the others. */
+export const OneRowAtOneHeight: Story = {
   parameters: { grammar: { catalog: true } },
     render: (_, { globals }) => (
         <Matrix>
@@ -54,11 +54,11 @@ export const OneRowAllAtForty: Story = {
     ),
 }
 
-/** No smaller step (0.64.49, contexts/grammar/token/size.yaml): a control nested in an item stays 40; `lg` (48px) is only the landing hero call to action. */
+/** No smaller step (0.64.49, contexts/grammar/token/size.yaml): a control nested in an item is as tall as any other; `lg` (48px) is only the landing hero call to action. */
 export const NestedAndHeroSteps: Story = {
     render: () => (
         <Matrix>
-            <State label="nested in an item: the one control size, 40">
+            <State label="nested in an item: the one control size">
                 <G.IconButton variant="border" source={BellGlyph} label="Mute" />
                 <G.IconButton variant="border" source={SettingsGlyph} label="Settings" />
                 <G.Button variant="border" onPress={noop}>Details</G.Button>
@@ -71,10 +71,10 @@ export const NestedAndHeroSteps: Story = {
 }
 
 /**
- * `width="fill"` holds the same steps (control-height-40): the submit of a sign-in card at desktop width is 40px, never the
+ * `width="fill"` holds the same steps: the submit of a sign-in card is the one control height at every width, never the
  * vendor's 36px desktop md; lg keeps 48px; only a label that wraps grows the box.
  */
-export const FillWidthAtForty: Story = {
+export const FillWidthAtOneHeight: Story = {
   parameters: { grammar: { catalog: true } },
     render: (_, { globals }) => (
         <G.GrammarRoot {...familyScope(globals)}>

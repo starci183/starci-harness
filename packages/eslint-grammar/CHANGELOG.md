@@ -2,8 +2,9 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## Unreleased
+## 0.64.19 - 2026-12-25
 
+- Changed: the messages of `one-control-size`, `navbar-control-size` and `section-head-action` name the one control height, 40 on a desk and 44 on a phone, where they said 40. No rule judges anything new. App follow-up: none.
 - Fixed: `starci-grammar/gap-proximity` no longer refuses a `Form` or a `Fieldset` directly in a `Section`: that is how a form stands on a page (`card.md`), and the section's 12 is its head to its body, not a gap between fields.
 
 ## 0.64.18 - 2026-12-24
