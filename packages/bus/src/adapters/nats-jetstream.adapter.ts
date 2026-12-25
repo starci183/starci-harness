@@ -7,6 +7,7 @@ import { BUS_ERROR_CODES, BusError } from "../errors.ts"
 import { endProcess } from "../end-process.ts"
 import { assertValidTopic } from "../events.ts"
 import type {
+    BusMetrics,
     DeliveryReport,
     DomainEventEnvelope,
     EventAlerts,
@@ -88,6 +89,8 @@ export interface NatsJetStreamAdapterOptions {
     readonly build?: string | undefined
     /** The tries and pauses of an event a consumer fails on; for a spec, an app keeps `EVENT_LADDER`. */
     readonly ladder?: EventLadder | undefined
+    /** Whom to tell how the deliveries go. */
+    readonly metrics?: BusMetrics | undefined
     /**
      * Called once when the transport can deliver nothing more in this process: the connection closed for good, or a consumer ended, without `close()` or
      * `unsubscribe()`. Without it the adapter logs the reason and ends the process; an app that gives its own must stop reporting itself ready.
@@ -270,6 +273,7 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
     readonly #alerts: EventAlerts
     readonly #build: string
     readonly #ladder: EventLadder
+    readonly #metrics: BusMetrics | undefined
     #ledger: Promise<DeliveryLedger> | null = null
     /** The losses of the connection so far: a request that spans one failed by it, and is made again at the return. */
     #losses = 0
@@ -301,6 +305,7 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
         this.#alerts = options.alerts ?? new LoggedEventAlerts()
         this.#build = options.build ?? randomUUID()
         this.#ladder = options.ladder ?? EVENT_LADDER
+        this.#metrics = options.metrics
     }
 
     /** Configured NATS JetStream stream name. */
@@ -443,6 +448,7 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
             build: this.#build,
             onError: this.#onError,
             report: (reportTo, report) => { this.#report(reportTo, report) },
+            metrics: this.#metrics,
         })
         void this.#pump(sub, (msg) => delivery.take(msg)).then((cause) => {
             // `close()` and `unsubscribe()` take the subscription out before they stop it: one that ends while it is still held ended by itself.

@@ -10,7 +10,7 @@ import {
     defineEvent,
 } from "./index.ts"
 import { MemoryOwedEvents } from "./testing/index.ts"
-import type { BusOutboxRow, BusStorePort, DomainEventEnvelope, MessageTransportAdapter } from "./index.ts"
+import type { BusConsumerState, BusOutboxRow, BusStorePort, DomainEventEnvelope, MessageTransportAdapter } from "./index.ts"
 
 const createInMemoryStore = (): {
     readonly store: BusStorePort
@@ -297,6 +297,28 @@ describe("OutboxRelayService", () => {
         assert.deepEqual(await relay.awaitingFix(), [])
         assert.equal(await relay.resume({ consumer: "test-consumer" }), 0)
         await relay.onModuleDestroy()
+    })
+
+    it("gives the metrics the read of what each consumer is owed, and starts also when they fail", async () => {
+        const { store } = createInMemoryStore()
+        const bus = new OutboxMessageBus(store)
+        const reads: (() => Promise<readonly BusConsumerState[]>)[] = []
+        const settled = (): void => undefined
+        const relay = new OutboxRelayService(store, new EventEmitterTransportAdapter(), { sender: "billing", pollIntervalMs: 60_000, metrics: { settled, state: (read) => { reads.push(read) } } })
+        await relay.onModuleInit()
+        await bus.publish(invoiceCreated.create({ invoiceId: "inv-1" }, "inv:1"), {}, "corr-1")
+        await relay.drainOnce()
+        assert.deepEqual(await Promise.all(reads.map((read) => read())), [[{ consumer: "test-consumer", pending: 1, parked: 0 }]])
+        await relay.onModuleDestroy()
+
+        const errors: unknown[] = []
+        const broken = new Error("no metrics")
+        const other = new OutboxRelayService(store, new EventEmitterTransportAdapter(), {
+            sender: "billing", pollIntervalMs: 60_000, metrics: { settled, state: () => { throw broken } }, onError: (error) => { errors.push(error) },
+        })
+        await other.onModuleInit()
+        assert.deepEqual(errors, [broken])
+        await other.onModuleDestroy()
     })
 
     it("marks only the confirmed prefix when a transport batch fails mid-flight", async () => {

@@ -10,6 +10,7 @@
 - Breaking: `alerts` and `build` are options of `BusModule`, no longer of its NATS adapter config, and `EventAlerts.raise` also gets `consumer-silent`, one alert for a consumer that was not heard for about eight hours.
 - Changed: in one process (`EventEmitterTransportAdapter`) a failed event no longer holds up those behind it. It comes back to the consumer that failed after the same pauses as over NATS, and is set aside with one alert after its fifth try.
 - New: `OutboxRelayService.awaitingFix()` and `resume(...)`; `owed.close()` for a restore from a backup; `MemoryOwedEvents` and `verifyOwedEventsContract` in `@starci/bus/testing`; over NATS a stream `<stream>_reports`.
+- New: `metrics`, a `BusMetrics` that hears how each delivery over NATS ended and reads how many events each consumer is owed or has set aside.
 - App follow-up: add the migration to each database whose outbox is relayed and raise the package in the same change, migrate first; name the `consumers` in every event contract; keep `consumers` in the outbox row; give the store its `owed` and each relay its `sender`. Consumers of an older build report nothing, so raise every service on one NATS together: until then their events come again every 15 minutes and more, which the inbox skips.
 
 ## 0.1.6 - 2026-12-25

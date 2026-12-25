@@ -5,8 +5,11 @@ export { assertValidConsumers, assertValidCorrelationId, assertValidDedupeKey, a
 export type { EventDefinition, EventSpec } from "./events.ts"
 export type {
     BusAdapterConfig,
+    BusConsumerState,
+    BusMetrics,
     BusModuleOptions,
     BusOutboxRow,
+    BusRun,
     BusStorePort,
     DeliveryOutcome,
     DeliveryReport,

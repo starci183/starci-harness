@@ -1,5 +1,5 @@
 import type { ClosedEvent, OwedEvent, OwedEvents, OwedHandBack, OwedPark, UntoldEvent } from "../owed-events.ts"
-import type { DomainEventEnvelope, ParkedEvent } from "../types.ts"
+import type { BusConsumerState, DomainEventEnvelope, ParkedEvent } from "../types.ts"
 
 interface MemoryRow {
     readonly envelope: DomainEventEnvelope
@@ -83,6 +83,15 @@ export class MemoryOwedEvents implements OwedEvents {
     parked(): Promise<readonly ParkedEvent[]> {
         return Promise.resolve([...this.#rows.values()].flatMap(({ envelope, consumer, resumeCount, parked }) =>
             (parked === null ? [] : [{ eventId: envelope.id, topic: envelope.topic, consumer, failureClass: parked.failureClass, reason: parked.reason, parkedAt: parked.at, parkedBuild: parked.build, resumeCount }])))
+    }
+
+    state(): Promise<readonly BusConsumerState[]> {
+        const rows = [...this.#rows.values()]
+        return Promise.resolve([...new Set(rows.map(({ consumer }) => consumer))].sort().map((consumer) => {
+            const own = rows.filter((row) => row.consumer === consumer)
+            const parked = own.filter((row) => row.parked !== null).length
+            return { consumer, pending: own.length - parked, parked }
+        }))
     }
 
     handBack(which: OwedHandBack): Promise<number> {

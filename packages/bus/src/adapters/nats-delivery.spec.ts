@@ -3,7 +3,7 @@ import { describe, it } from "node:test"
 import { Logger } from "@nestjs/common"
 import { DomainError } from "@starci/common"
 import { BUS_ERROR_CODES, BusError } from "../errors.ts"
-import type { DeliveryReport, EventAlert, MessageDelivery } from "../types.ts"
+import type { BusRun, DeliveryReport, EventAlert, MessageDelivery } from "../types.ts"
 import { ledgerKey, ledgerName, MemoryDeliveryLedger, parseRecord } from "./delivery-ledger.ts"
 import type { DeliveryLedger, DeliveryRecord } from "./delivery-ledger.ts"
 import { LoggedEventAlerts } from "./event-alerts.ts"
@@ -74,6 +74,34 @@ describe("the delivery of an event its consumer fails on", () => {
         assert.equal(await send(again), "term", "a copy that comes late ends without a word")
         assert.equal(await send(), "term", "so does a second message of the same event")
         assert.equal(alerts.length, 1)
+    })
+
+    it("tells the metrics once how each delivery ended, with the cause of a failure", async () => {
+        const runs: BusRun[] = []
+        const metrics = { settled: (run: BusRun): void => { runs.push(run) }, state: (): void => undefined }
+        const told = (): readonly unknown[] => runs.splice(0).map(({ event, consumer, outcome, correlationId, cause, seconds }) => {
+            assert.equal(seconds >= 0, true)
+            return [event, consumer, outcome, correlationId, cause]
+        })
+        const wrong = new Error("no")
+        const failed = consumerOf(failing(wrong), { metrics, ladder: { ...EVENT_LADDER, tries: 2 } })
+        await failed.send()
+        await failed.send(again)
+        assert.deepEqual(told(), [["orders.paid", "reactor.orders", "retried", "c", wrong], ["orders.paid", "reactor.orders", "parked", "c", wrong]])
+        await failed.send(again)
+        assert.deepEqual(told(), [], "an event that is set aside already is no delivery")
+        const outage = away()
+        await consumerOf(failing(outage), { metrics }).send()
+        await consumerOf(() => Promise.resolve(), { metrics }).send()
+        await consumerOf((delivery) => delivery.nack(false), { metrics }).send()
+        assert.deepEqual(told().map((run) => (run as unknown[]).slice(2)), [["retried", "c", outage], ["done", "c", undefined], ["dropped", "c", undefined]])
+    })
+
+    it("goes on when the metrics fail", async () => {
+        const broken = new Error("no metrics")
+        const { send, errors } = consumerOf(() => Promise.resolve(), { metrics: { settled: () => { throw broken }, state: () => undefined } })
+        assert.equal(await send(), "ack")
+        assert.deepEqual(errors, [broken])
     })
 
     it("costs the ledger nothing while nothing fails, and forgets an event that worked in the end", async () => {

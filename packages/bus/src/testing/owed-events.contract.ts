@@ -50,6 +50,11 @@ export const verifyOwedEventsContract = async (owed: OwedEvents): Promise<void> 
     await owed.park(second.id, one, silent)
     assert.deepEqual(await untold(), [{ id: second.id, known: true }])
 
+    // What stands for each consumer: here one row under way for the second, and both events of the first set aside.
+    await owed.open([{ envelope: second, consumers: [two] }], past())
+    assert.deepEqual((await owed.state()).filter(({ consumer }) => consumer === one || consumer === two), [{ consumer: one, pending: 0, parked: 2 }, { consumer: two, pending: 1, parked: 0 }])
+    await owed.end(second.id, two)
+
     // The word of the consumer replaces its silence, and needs no alert of the relay.
     await owed.park(second.id, one, { by: "consumer", failureClass: "code", reason: "Error: no", build: "build-1", tries: 0, resumeCount: 2 })
     assert.deepEqual((await owed.parked()).filter(({ eventId }) => eventId === second.id).map(({ failureClass, resumeCount }) => ({ failureClass, resumeCount })), [{ failureClass: "code", resumeCount: 2 }])

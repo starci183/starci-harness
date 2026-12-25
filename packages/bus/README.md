@@ -13,7 +13,7 @@ npm install @starci/bus
 - `BUS` / `InjectBus()` — injection token and parameter decorator for the `MessageBus` port.
 - `defineEvent({ topic, version, consumers, parse })` — defines a versioned, schema-validated event contract that names the consumers owed the event, with `create(payload, dedupeKey)` and `parse(raw)`.
 - `BusError` / `BusErrorCode` / `BUS_ERROR_CODES` — coded domain errors extending `@starci/common`'s `DomainError`.
-- `BusModule.register(options)` — registers the `MessageBus` writer and `InboxDeduplicator`. When `outboxOnly: true`, no relay or transport starts; when `outboxOnly: false` (default), `OutboxRelayService`, `BusConsumerRegistry`, and the configured `MessageTransportAdapter` (`event-emitter`, `nats`, or `custom`) start. A relay needs `sender`, the name of the service, and `store.owed`; `alerts` and `build` are options of the module.
+- `BusModule.register(options)` — registers the `MessageBus` writer and `InboxDeduplicator`. When `outboxOnly: true`, no relay or transport starts; when `outboxOnly: false` (default), `OutboxRelayService`, `BusConsumerRegistry`, and the configured `MessageTransportAdapter` (`event-emitter`, `nats`, or `custom`) start. A relay needs `sender`, the name of the service, and `store.owed`; `alerts`, `build` and `metrics` are options of the module.
 - `databaseOwedEvents({ call })` — who is owed which event, over the functions of `migrations/`; the `owed` of a store.
 - `OutboxRelayService` — drains pending rows from `BusStorePort`, publishes via the transport adapter, marks them sent, and supports immediate post-commit `nudge()` plus bounded timer polling. `probe()` resolves while the transport can send and deliver, else rejects: register it with the readiness of a process that relays or consumes. An `outboxOnly` process has no relay and stays ready. `awaitingFix()` lists what was set aside and `resume({ eventId, consumer? })` or `resume({ consumer })` hands it back.
 - `InboxDeduplicator` — wraps `BusStorePort.claimInbox(tx, consumer, dedupeKey)` for idempotent consumer execution.
@@ -36,6 +36,10 @@ npm install @starci/bus
 3. `consumers` in each `defineEvent`, by the names under which they subscribe, and `sender` for each relay.
 
 `verifyOwedEventsContract(owed)` of `@starci/bus/testing` shows against the real database that the first two fit.
+
+## Metrics
+
+`metrics` of `BusModule`, or of the NATS adapter and the relay an app builds itself, takes a `BusMetrics`. Over NATS `settled` hears in the process of the consumer how each delivery ended (`done`, `retried`, `parked`, `dropped`), in how many seconds and, of a failed one, the cause. `state` gets, once at the start of a relay, the read of how many events each consumer is owed and how many are set aside. What it throws is reported by `onError` and changes no delivery.
 
 ## When a consumer fails
 

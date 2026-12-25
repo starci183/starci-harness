@@ -3,7 +3,7 @@ import { BUS_ERROR_CODES, BusError } from "./errors.ts"
 import { EventFollower, envelopeOf } from "./event-follower.ts"
 import type { EventFollowerOptions } from "./event-follower.ts"
 import type { OwedHandBack } from "./owed-events.ts"
-import type { BusStorePort, MessageTransportAdapter, ParkedEvent } from "./types.ts"
+import type { BusMetrics, BusStorePort, MessageTransportAdapter, ParkedEvent } from "./types.ts"
 
 /** Default polling interval in milliseconds for `OutboxRelayService`. */
 export const DEFAULT_POLL_INTERVAL_MS = 1_000
@@ -17,6 +17,8 @@ export interface OutboxRelayOptions extends Omit<EventFollowerOptions, "onError"
     readonly sender: string
     readonly pollIntervalMs?: number | undefined
     readonly batchSize?: number | undefined
+    /** Whom to tell how the consumers stand that this outbox owes events. */
+    readonly metrics?: BusMetrics | undefined
     /** Called for every relay pass that failed. */
     readonly onError?: ((error: unknown) => void) | undefined
     /** Called for the first pass that failed after one that worked: once per outage. */
@@ -40,6 +42,7 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     readonly #batchSize: number
     readonly #sender: string
     readonly #follower: EventFollower
+    readonly #metrics: BusMetrics | undefined
     readonly #onError: ((error: unknown) => void) | undefined
     readonly #onFailing: ((error: unknown) => void) | undefined
     readonly #onRecovered: (() => void) | undefined
@@ -60,6 +63,7 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
         if (options.sender.trim().length === 0) throw new BusError(BUS_ERROR_CODES.ConfigInvalid, { params: { field: "sender" } })
         if (store.owed === undefined) throw new BusError(BUS_ERROR_CODES.ConfigInvalid, { params: { field: "store.owed" } })
         this.#sender = options.sender
+        this.#metrics = options.metrics
         this.#follower = new EventFollower(store.owed, adapter, options)
     }
 
@@ -68,10 +72,21 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
         await this.#store.owed?.verify()
         await this.#adapter.connect?.()
         await this.#follower.start(this.#sender)
+        this.#showState()
         this.#timer = setInterval(() => {
             this.nudge()
         }, this.#pollIntervalMs)
         this.#timer.unref()
+    }
+
+    #showState(): void {
+        const { owed } = this.#store
+        if (owed === undefined) return
+        try {
+            this.#metrics?.state(() => owed.state())
+        } catch (error) {
+            this.#onError?.(error)
+        }
     }
 
     async onModuleDestroy(): Promise<void> {

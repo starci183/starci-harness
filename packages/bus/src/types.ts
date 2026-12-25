@@ -134,6 +134,36 @@ export interface EventAlerts {
     raise(alert: EventAlert): Promise<void>
 }
 
+/** How one delivery of an event to a consumer ended. */
+export interface BusRun {
+    /** The topic of the event. */
+    readonly event: string
+    readonly consumer: string
+    /** Handled; failed and will come again; set aside; or ended for good by its consumer. */
+    readonly outcome: "done" | "retried" | "parked" | "dropped"
+    readonly seconds: number
+    readonly correlationId?: string | null | undefined
+    /** Why it failed. */
+    readonly cause?: unknown
+}
+
+/** How one consumer stands with the events of this outbox. */
+export interface BusConsumerState {
+    readonly consumer: string
+    /** Sent or about to be, and not handled yet. */
+    readonly pending: number
+    /** Set aside until somebody, or a new build, hands them back. */
+    readonly parked: number
+}
+
+/** Whom to tell how the deliveries go, for the metrics of an app: `@starci/monitor/bus` is one. What it throws is reported and changes no delivery. */
+export interface BusMetrics {
+    /** Called over NATS, in the process of the consumer, once for each delivery that ended. */
+    settled(run: BusRun): void
+    /** Called once when a relay starts, with the read of the consumers its outbox owes events. The read rejects while the database is away. */
+    state(read: () => Promise<readonly BusConsumerState[]>): void
+}
+
 /** An event set aside until somebody, or a new build, hands it back. */
 export interface ParkedEvent {
     readonly eventId: string
@@ -198,6 +228,8 @@ export interface BusModuleOptions {
     readonly alerts?: EventAlerts
     /** The build this process runs: an event another build set aside is handed back at the start. Without it every new process counts as another build. */
     readonly build?: string
+    /** Whom to tell how the deliveries go. */
+    readonly metrics?: BusMetrics
     readonly pollIntervalMs?: number
     readonly batchSize?: number
 }

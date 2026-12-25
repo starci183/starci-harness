@@ -35,7 +35,7 @@ const logRecovered = (): void => {
     logger.log("the outbox relay works again")
 }
 
-const resolveTransportAdapter = ({ adapter: selected = { kind: "event-emitter" }, alerts, build }: BusModuleOptions): MessageTransportAdapter => {
+const resolveTransportAdapter = ({ adapter: selected = { kind: "event-emitter" }, alerts, build, metrics }: BusModuleOptions): MessageTransportAdapter => {
     switch (selected.kind) {
         case "event-emitter":
             return new EventEmitterTransportAdapter({ onError: logTransport })
@@ -47,6 +47,7 @@ const resolveTransportAdapter = ({ adapter: selected = { kind: "event-emitter" }
                 onError: logTransport,
                 alerts,
                 build,
+                metrics,
                 onConnection: logConnection,
             })
         case "custom":
@@ -101,6 +102,7 @@ export class BusModule {
                     sender,
                     alerts: options.alerts,
                     build: options.build,
+                    metrics: options.metrics,
                     pollIntervalMs: options.pollIntervalMs,
                     batchSize: options.batchSize,
                     onFailing: logFailing,

@@ -3,7 +3,7 @@ import { StringCodec } from "nats"
 import { isRecord } from "@starci/common"
 import type { FailureClass } from "@starci/nest-kit"
 import { BUS_ERROR_CODES, BusError } from "../errors.ts"
-import type { DeliveryReport, DomainEventEnvelope, EventAlerts, MessageDelivery } from "../types.ts"
+import type { BusMetrics, BusRun, DeliveryReport, DomainEventEnvelope, EventAlerts, MessageDelivery } from "../types.ts"
 import { ledgerKey, parseRecord } from "./delivery-ledger.ts"
 import type { DeliveryLedger, DeliveryRecord, EventPark } from "./delivery-ledger.ts"
 import { failureClassOf, failureTextOf, outagePauseMs, pauseAfter } from "./redelivery.policy.ts"
@@ -48,6 +48,7 @@ export interface NatsDeliveryOptions {
     readonly onError: ((error: unknown) => void) | undefined
     /** Sends a report on its way; what becomes of it is not waited for. */
     readonly report: (reportTo: string, report: DeliveryReport) => void
+    readonly metrics?: BusMetrics | undefined
 }
 
 /** A record and the revision it was read at. */
@@ -61,6 +62,12 @@ type Outcome =
     | { readonly kind: "done" }
     | { readonly kind: "dropped" }
     | { readonly kind: "failed"; readonly cause: unknown }
+
+/** A failed run: what it failed with and how long it took. */
+interface Failure {
+    readonly cause: unknown
+    readonly seconds: number
+}
 
 /** Reads the envelope of a message; anything that is no record is refused. */
 export const parseEnvelope = (raw: Uint8Array, fallbackTopic: string): DomainEventEnvelope<Record<string, unknown>> => {
@@ -123,11 +130,14 @@ export class NatsDelivery {
         const again = msg.redelivered === true || resumeCount > 0 || typeof msg.onlyFor === "string"
         const held = again ? await this.#begin(msg, key, envelope, resumeCount) : null
         if (again && held === null) return
+        const startedAt = performance.now()
         const outcome = await this.#run(msg, envelope)
+        const seconds = (performance.now() - startedAt) / 1_000
         if (outcome.kind === "failed") {
-            await this.#fail(msg, key, envelope, held, outcome.cause)
+            await this.#fail(msg, key, envelope, held, { cause: outcome.cause, seconds })
             return
         }
+        this.#measure(envelope, { outcome: outcome.kind, seconds })
         this.#report(msg.reportTo, { eventId: envelope.id, consumer: this.#options.consumer, outcome: outcome.kind === "dropped" ? "dropped" : "handled" })
         if (held !== null) await (await this.#options.ledger()).remove(key).catch((error: unknown) => { this.#options.onError?.(error) })
     }
@@ -144,7 +154,8 @@ export class NatsDelivery {
             ? { ...before.record, tries: before.record.tries + 1, resumeCount: Math.max(before.record.resumeCount, resumeCount) }
             : { ...before.record, tries: 1, outages: 0, resumeCount, parked: null }
         if (record.tries > this.#options.ladder.tries) {
-            await this.#park(msg, key, { ...before, record: { ...before.record, reportTo: msg.reportTo } }, envelope, "code", "every try ended with its process, before the event could settle")
+            await this.#park(msg, key, { ...before, record: { ...before.record, reportTo: msg.reportTo } }, envelope, "code",
+                { cause: new Error("every try ended with its process, before the event could settle"), seconds: 0 })
             return null
         }
         return { record, revision: await this.#write(key, record, before.revision) }
@@ -182,7 +193,8 @@ export class NatsDelivery {
         return { kind: "done" }
     }
 
-    async #fail(msg: NatsMessageLike, key: string, envelope: DomainEventEnvelope<Record<string, unknown>>, begun: Held | null, cause: unknown): Promise<void> {
+    async #fail(msg: NatsMessageLike, key: string, envelope: DomainEventEnvelope<Record<string, unknown>>, begun: Held | null, failure: Failure): Promise<void> {
+        const { cause } = failure
         const held = begun ?? (await this.#firstFailure(key))
         if (held.record.parked !== null) {
             await this.#tell(msg, key, held, held.record.parked)
@@ -194,15 +206,17 @@ export class NatsDelivery {
             const outages = record.outages + 1
             await this.#write(key, { ...record, tries: record.tries - 1, outages }, held.revision)
             msg.nak(outagePauseMs(this.#options.ladder, outages))
+            this.#measure(envelope, { outcome: "retried", ...failure })
             return
         }
         const pause = pauseAfter(this.#options.ladder, record.tries)
         if (pause === null) {
-            await this.#park(msg, key, { ...held, record: { ...record, reportTo: msg.reportTo } }, envelope, failureClass, failureTextOf(cause))
+            await this.#park(msg, key, { ...held, record: { ...record, reportTo: msg.reportTo } }, envelope, failureClass, failure)
             return
         }
         await this.#write(key, { ...record, outages: 0 }, held.revision)
         msg.nak(pause)
+        this.#measure(envelope, { outcome: "retried", ...failure })
     }
 
     /** The first delivery of a message is not counted before its work, so its record begins with its failure. A second copy of the event may have a record already. */
@@ -217,11 +231,13 @@ export class NatsDelivery {
         held: Held,
         envelope: DomainEventEnvelope<Record<string, unknown>>,
         failureClass: FailureClass,
-        reason: string,
+        failure: Failure,
     ): Promise<void> {
-        const parked: EventPark = { failureClass, reason, build: this.#options.build, parkedAt: new Date().toISOString(), alertedAt: null, envelope }
+        const parked: EventPark = { failureClass, reason: failureTextOf(failure.cause), build: this.#options.build, parkedAt: new Date().toISOString(), alertedAt: null, envelope }
         const record: DeliveryRecord = { ...held.record, parked }
-        await this.#tell(msg, key, { record, revision: await this.#write(key, record, held.revision) }, parked)
+        const revision = await this.#write(key, record, held.revision)
+        this.#measure(envelope, { outcome: "parked", ...failure })
+        await this.#tell(msg, key, { record, revision }, parked)
     }
 
     /** Raises the alert that is still due, writes that it was raised, and only then ends the message. */
@@ -253,6 +269,15 @@ export class NatsDelivery {
         msg.term()
         // Said again for every copy that comes: the first report may be lost.
         this.#report(msg.reportTo ?? record.reportTo, { eventId: envelope.id, consumer: record.consumer, outcome: "parked", failureClass, reason, resumeCount: record.resumeCount })
+    }
+
+    /** What the metrics do is theirs: a failure of them is reported and changes nothing here. */
+    #measure({ topic, correlationId }: DomainEventEnvelope, run: Pick<BusRun, "outcome" | "seconds" | "cause">): void {
+        try {
+            this.#options.metrics?.settled({ event: topic, consumer: this.#options.consumer, correlationId, ...run })
+        } catch (error) {
+            this.#options.onError?.(error)
+        }
     }
 
     #report(reportTo: string | undefined, report: DeliveryReport): void {

@@ -1,7 +1,7 @@
 import type { FailureClass } from "@starci/nest-kit"
 import { isRecord } from "@starci/common"
 import { BUS_ERROR_CODES, BusError } from "./errors.ts"
-import type { DomainEventEnvelope, ParkedEvent } from "./types.ts"
+import type { BusConsumerState, DomainEventEnvelope, ParkedEvent } from "./types.ts"
 
 /** The schema version this package needs: the number of its newest file in `migrations/`. */
 export const BUS_SCHEMA_VERSION = 1
@@ -80,6 +80,8 @@ export interface OwedEvents {
     untold(heldUntil: Date, limit: number): Promise<readonly UntoldEvent[]>
     told(eventId: string, consumer: string): Promise<void>
     parked(): Promise<readonly ParkedEvent[]>
+    /** How many events each consumer is owed, and how many of its events are set aside; a consumer that is owed none is not named. */
+    state(): Promise<readonly BusConsumerState[]>
     /** Answers how many rows were handed back. */
     handBack(which: OwedHandBack): Promise<number>
     /** Closes every row, or those of one consumer, and lists them: after a restore from a backup, or when a consumer was given up. */
@@ -110,6 +112,12 @@ interface OwedRow {
     readonly failure_class: FailureClass | null
     readonly reason: string | null
     readonly known?: boolean
+}
+
+interface StateRow {
+    readonly consumer: string
+    readonly pending: number
+    readonly parked: number
 }
 
 interface ClosedRow {
@@ -184,6 +192,10 @@ export const databaseOwedEvents = ({ call, now = () => new Date() }: DatabaseOwe
                 eventId: row.event_id, topic: row.envelope.topic, consumer: row.consumer, failureClass: row.failure_class, reason: row.reason ?? "", parkedAt: new Date(row.parked_at ?? 0),
                 parkedBuild: row.parked_build ?? "", resumeCount: row.resume_count,
             }
+        }),
+        state: async () => (await call("owed_events_state", [])).map((raw) => {
+            const { consumer, pending, parked } = raw as StateRow
+            return { consumer, pending, parked }
         }),
         handBack: async (which) => count(await call("owed_events_hand_back", [
             "build" in which ? which.build : null, "eventId" in which ? which.eventId : null, "consumer" in which ? (which.consumer ?? null) : null, now(),

@@ -141,6 +141,18 @@ as $$
     select o.* from @@schema@@.owed_events as o where o.parked_at is not null order by o.parked_at, o.event_id, o.consumer
 $$;
 
+-- How many events each consumer is owed, and how many of its events are set aside.
+create function @@schema@@.owed_events_state()
+returns table (consumer varchar, pending integer, parked integer)
+language sql
+stable
+as $$
+    select o.consumer, count(*) filter (where o.parked_at is null)::integer, count(*) filter (where o.parked_at is not null)::integer
+      from @@schema@@.owed_events as o
+     group by o.consumer
+     order by o.consumer
+$$;
+
 -- Hands back what was set aside, so that the relay sends it at its next look: with `p_build` what another build set aside, else what a person names. An event its consumer set aside is only
 -- asked for by a new build: the consumer hands it back itself, or answers again that it holds it. A person's word reaches the consumer as one more resume.
 create function @@schema@@.owed_events_hand_back(p_build varchar, p_event_id varchar, p_consumer varchar, p_now timestamptz)
@@ -198,6 +210,8 @@ revoke all on function @@schema@@.owed_events_told(varchar, varchar, timestamptz
 grant execute on function @@schema@@.owed_events_told(varchar, varchar, timestamptz) to @@appRole@@;
 revoke all on function @@schema@@.owed_events_parked() from public;
 grant execute on function @@schema@@.owed_events_parked() to @@appRole@@;
+revoke all on function @@schema@@.owed_events_state() from public;
+grant execute on function @@schema@@.owed_events_state() to @@appRole@@;
 revoke all on function @@schema@@.owed_events_hand_back(varchar, varchar, varchar, timestamptz) from public;
 grant execute on function @@schema@@.owed_events_hand_back(varchar, varchar, varchar, timestamptz) to @@appRole@@;
 revoke all on function @@schema@@.owed_events_close(varchar) from public;
