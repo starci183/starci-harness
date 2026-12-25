@@ -4,7 +4,7 @@ import { classifyFailure, type FailureClass } from "@starci/nest-kit"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { DomainError } from "@modules/platform/errors"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
-import { InjectTimer, type CancelTimer, type Timer } from "@modules/platform/retry"
+import { InjectTimer, type Timer } from "@modules/platform/retry"
 import {
     ATTEMPTS,
     InjectQueueWorkerRegistry,
@@ -104,9 +104,9 @@ export class JobRunnerService implements JobProcessorRegistry {
     }
 
     /** Renews the lease while the job runs, so a job longer than its lease is never handed to a second worker; the beats end with the job or with the claim. */
-    private keepClaim(job: ClaimedJob): CancelTimer {
+    private keepClaim(job: ClaimedJob): ReturnType<Timer["schedule"]> {
         let running = true
-        let cancel: CancelTimer | undefined
+        let cancel: ReturnType<Timer["schedule"]> | undefined
         const renew = async (): Promise<void> => {
             const held = await this.claims
                 .heartbeat({ jobId: job.jobId, expectedFencingToken: job.fencingToken }, this.options.leaseMs)
