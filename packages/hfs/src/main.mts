@@ -101,7 +101,7 @@
 // Every finding names a why code and carries its Vietnamese text. check and slot read the app, never write to it. Exit codes:
 // 0 clean, 1 error findings, 2 a refusal or bad usage.
 import fs from 'node:fs';
-import { childrenInTurn, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -151,7 +151,7 @@ import { identityGuardFindings } from '../runtime/scripts/hfs/secret-identity-gu
 import { cutoverDeclarationFindings, cutoverLines, cutoverReports, judgedForCutover, type CutoverReport } from '../runtime/scripts/hfs/check-cutover.mjs';
 import { declaredCutovers, todayOf } from '../runtime/scripts/lib/stack-cutover.mjs';
 import { DEFAULT_FAMILIES, mergeAppPass, runAnalysesStep, runDbStep, runFormatStep, runStructureStep, runWiringStep, type AppPassParts, type AppRunInput } from '../cache/run.mjs';
-import { CHECK_GRAPH, READS_PREPARED, formatStepRows, runPlan, stepRow, type StepBody, type StepId, type StepVerdict } from '../cache/schedule.mjs';
+import { CHECK_GRAPH, READS_PREPARED, brokenSteps, formatStepRows, partsInTurn, runPlan, stepRow, type StepBody, type StepId, type StepVerdict } from '../cache/schedule.mjs';
 import type { Orchestrate } from '../runtime/scripts/api/node/plan.mjs';
 import { asOneStep, orchestratorOf, type CommandRun } from '../cache/steps.mjs';
 import { prepareFindings, prepareInputs, unmadeOf, type Prepared } from '../cache/prepare.mjs';
@@ -597,8 +597,9 @@ async function coverageParity(repoRoot: string, lcov: string): Promise<Dynamic[]
 const STAGED_REFUSES = ['--json', '--fix', '--fresh', '--coverage-from', '--shard', '--side', '--out', '--env', '--level', ...GATE_FLAGS] as const;
 
 /** The family a finding belongs to, for naming it when a verified run disagrees with the cache. */
-function familyOf(finding: { code?: string | null; engine?: string }): FamilyId {
+function familyOf(finding: { code?: string | null; engine?: string; family?: FamilyId }): FamilyId {
   const code = finding.code ?? '';
+  if (finding.family !== undefined) return finding.family;
   if (/^UI_(?:AUDIT|PLACE|REVIEW)_/u.test(code)) return 'uiaudit';
   if (finding.engine === 'build' || finding.engine === 'audit' || finding.engine === 'sonar') return finding.engine;
   if (finding.engine === 'eslint' || finding.engine === 'stylelint') return 'lint';
@@ -628,12 +629,23 @@ async function prepareAlone(io: AppIo, use: CacheUse, run: CommandRun): Promise<
 const linterOf = (io: AppIo, execute: HeavyNodeRun | undefined): LinterRunner => io.runLinter ?? ((spec) => nativeLinter(spec, execute));
 
 /** The family whose report a step's reused and checked counts are, for the steps table; none for a step that reads the results of others. */
+/** A step, or one child of the `checks` step, that threw: it judged nothing, so the run is red and says why. */
+const STEP_FAILED = 'HFS_STEP_FAILED';
+
+/** The one finding of a step that threw. `family` is the family whose verdict is missing; no report profile makes it pass (contexts/lane/app-check/incomplete.yaml). */
+const stepFailed = (step: string, family: FamilyId, error: unknown): Dynamic => ({
+  code: STEP_FAILED, level: 'error', family, step, path: 'hfs.json', message: `the ${step} step reached no verdict: ${error instanceof Error ? error.message : String(error)}`,
+});
+
 const FAMILY_OF_STEP: Partial<Record<StepId, FamilyId>> = { test: 'test', types: 'types', lint: 'lint', wiring: 'wiring', hfs: 'hfs', format: 'format', db: 'db', audit: 'audit', build: 'build', sonar: 'sonar', uiaudit: 'uiaudit' };
+
+/** The family a step that threw leaves without a verdict: its own, or the one its work belongs to. */
+const familyLeftBy = (id: StepId): FamilyId => FAMILY_OF_STEP[id] ?? ({ ratchet: 'lint', coverage: 'test', 'sonar-scan': 'sonar' } as Partial<Record<StepId, FamilyId>>)[id] ?? 'hfs';
 
 /**
  * One run of the selected families against the cache, then the coverage proof on top; returns the result, what it took and the raw linter results.
  * The families are the steps of the plan (cache/schedule.mts) the CLI's orchestrator runs: each starts once the steps it waits for have ended, and every child it needs is a
- * step of its own. A red family never stops another; a step that throws ends the run with its error once the others have ended. The session's fingerprint was taken when it opened and its flush runs once, after every step.
+ * step of its own. A red family never stops another, and neither does a step that throws: it becomes one error finding of its family (stepFailed) beside what the others found. The session's fingerprint was taken when it opened and its flush runs once, after every step.
  */
 async function checkRun({ io, selected: requested, full, use, coverageFrom, side, fix = false, whole = false, env = 'local', level = 'full' }: { io: AppIo; selected: Set<FamilyId>; full: Set<FamilyId> | undefined; use: CacheUse; coverageFrom: string | undefined; side?: string | undefined; fix?: boolean; whole?: boolean; env?: CheckEnv; level?: CheckLevel }): Promise<{ result: Dynamic; seconds: number; raw: LinterRaw }> {
   const { cwd: repoRoot, harness, presets, prettier } = io;
@@ -665,6 +677,12 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   const found = new Map<StepId, Dynamic[]>();
   const said = new Map<StepId, string[]>();
   const ratchetErrors: string[] = [];
+  /** What a step that threw left: a missing verdict, which blocks whatever the branch profile only reports. */
+  const brokenFindings: Dynamic[] = [];
+  const brokenIn = (findings: readonly Dynamic[]): readonly Dynamic[] => {
+    brokenFindings.push(...withWhy([...findings], readWhy(skillRoot, findings.length > 0 ? [STEP_FAILED] : [])));
+    return findings;
+  };
   const parts: AppPassParts = {};
   let seamResult: Dynamic;
   let tests: Awaited<ReturnType<typeof runTestForApp>> | undefined;
@@ -717,21 +735,23 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     // The project checks ext/manifest.json declares (R402) belong to the hfs gate, as the extension's hfs rules do: they run wherever its full form runs, as their own
     // step. They run commands, so they are a heavy step (gate-cost.mts STEP_COST) and the fast level leaves them to the main cut.
     if (selected.has('hfs') && modes.checks !== 'off' && (level !== 'dev' || STEP_COST.checks?.cost === 'static')) reader('checks', async (step) => {
-      const children = childrenInTurn();
-      const checked = await children.of(() => runProjectChecks({ repoRoot, run: step.run, env: io.env, session, packagesLint }));
+      const parts = partsInTurn();
+      const checked = await parts.of('project checks', () => runProjectChecks({ repoRoot, run: step.run, env: io.env, session, packagesLint }));
       // The nivoos packages hfs.json declares (R436) are checked here too, as their own lines and their own code.
-      const nivoos = await children.of(() => runNivoosPackageChecks({ repoRoot, run: step.run, env: io.env, session }));
+      const nivoos = await parts.of('nivoos packages', () => runNivoosPackageChecks({ repoRoot, run: step.run, env: io.env, session }));
       // The boot entries hfs.json declares (R448) are composed here too, so a project with the wiring gate off still has them judged.
-      const boot = await children.of(() => runBootEntryChecks({ repoRoot, session, execute: step.execute }));
+      const boot = await parts.of('boot entries', () => runBootEntryChecks({ repoRoot, session, execute: step.execute }));
       // The self-hosted distribution an app carries at its root (R453: charts/, terraform/, deploy/k3s/) is judged here too, when it tracks one.
-      const distribution = await children.of(() => runDistributionChecks({ repoRoot, tracked: session.index.paths, run: step.run, env: io.env }));
-      children.end();
+      const distribution = await parts.of('distribution', () => runDistributionChecks({ repoRoot, tracked: session.index.paths, run: step.run, env: io.env }));
+      parts.end();
       if (checked === undefined || nivoos === undefined || boot === undefined || distribution === undefined) throw new Error('a child of the checks reached no verdict');
-      const findings = [...checked.findings, ...nivoos.findings, ...boot.findings, ...distribution.findings];
+      const findings: Dynamic[] = [...checked.findings, ...nivoos.findings, ...boot.findings, ...distribution.findings];
       const bootCodes = [BOOT_ENTRY_FAILED, BOOT_ENTRY_UNJUDGED].filter((code) => boot.findings.some((item) => item.code === code));
       found.set('checks', withWhy(findings, readWhy(skillRoot, [...(checked.findings.length > 0 ? [PROJECT_CHECK_FAILED] : []), ...(nivoos.findings.length > 0 ? [NIVOOS_PACKAGE_CHECK] : []), ...[DIST_TOOL_MISSING, DIST_CHECK_FAILED, DIST_DRIFT].filter((code) => distribution.findings.some((item) => item.code === code)), ...bootCodes])));
       said.set('checks', [...checked.lines, ...nivoos.lines, ...distribution.lines, ...boot.lines]);
-      return red(found.get('checks'));
+      const broken = brokenIn(parts.broken.map(({ name, error }) => stepFailed(`checks (${name})`, 'hfs', error)));
+      const { findings: refused } = red(found.get('checks'));
+      return { findings: [...refused, ...broken] };
     });
   }
   let proved: Dynamic;
@@ -871,8 +891,13 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   }
   const runs = await runPlan(orchestratorOf(io.orchestrate), { bodies });
   const linted = eslint as CachedLinters['eslint'] | null;
+  const failed = brokenSteps(runs);
+  brokenIn(failed.map(({ id, error }) => stepFailed(id, familyLeftBy(id), error)));
+  // Said on stderr too: a caller that reads the report by code still tells a run whose heap ran out from one that judged the tree red.
+  for (const finding of brokenFindings) io.stderr(`${STEP_FAILED}: ${String(finding.message)}\n`);
   const extra: Dynamic[] = CHECK_GRAPH.flatMap((spec) => found.get(spec.id) ?? []);
   const lines: string[] = ['test', 'lint', 'checks', 'uiaudit', 'sonar', 'sonar-scan', 'ratchet'].flatMap((id) => said.get(id as StepId) ?? []);
+  for (const { id, readers } of failed) if (readers.length > 0) lines.push(`  not judged: ${readers.join(', ')}; the ${id} step they read reached no verdict`);
   // An app keeps main and dev (contexts/lane/branch/app-branches.yaml): a whole run warns when it has no dev branch.
   const noDev = whole && session !== undefined ? devBranchFinding(repoRoot) : null;
   if (noDev !== null) extra.push(...withWhy([noDev] as Dynamic[], readWhy(skillRoot, [noDev.code])));
@@ -934,7 +959,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   const linterFindings = newCode.length === 0 ? lintedFindings : lintedFindings.filter((finding) => !newCode.includes(finding));
   if (newCode.length > 0) extra.push(...withWhy(newCode.map((finding) => newCodeLintFinding(finding as typeof finding & { path: string }, branchName)) as Dynamic[], readWhy(skillRoot, [LINT_NEW_CODE])));
   // A finding of a family the profile reports is marked `report`: listed and recorded, never part of the verdict.
-  const branchJudged = [...checked.findings, ...extra, ...verdicts, ...linterFindings].map((finding) => (modes[familyOf(finding)] === 'report' && !(found.get('prepare') ?? []).includes(finding) ? { ...finding, report: true } : finding));
+  const branchJudged = [...checked.findings, ...extra, ...verdicts, ...linterFindings].map((finding) => (modes[familyOf(finding)] === 'report' && !(found.get('prepare') ?? []).includes(finding) ? { ...finding, report: true } : finding)).concat(brokenFindings);
   // `--env local` lists the findings only a local-registry loop causes as report-only (check-env.mts); `--env prod` judges them as every other finding.
   const localCodes = localOnlyCodes();
   // A pending cutover reports, for its environment alone, the findings of the codes the catalog marks cutoverTolerant (check-cutover.mts); every other finding still blocks.

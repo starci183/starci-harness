@@ -1,9 +1,9 @@
 // The plan of `app check` (cache/schedule.mts) on a fake pool and a fake clock: what waits for what, steps that wait for nothing run together, what the steps found comes back in
 // graph order whatever order they ended in, a side's ESLint children are asked for at once, the wait for the host is no work of a step, a step with a child that was only measured
-// reaches no verdict, and a red step or one that threw stops no other.
+// reaches no verdict, a red step or one that threw stops no other, and only a refusal of the host ends the run.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CHECK_GRAPH, checkPlan, peakOf, runPlan, stepRow, waitedOf, type Clock, type StepBody, type StepContext, type StepId, type StepRun } from '../cache/schedule.mjs';
+import { brokenSteps, CHECK_GRAPH, checkPlan, partsInTurn, peakOf, runPlan, stepRow, waitedOf, type Clock, type StepBody, type StepContext, type StepId, type StepRun } from '../cache/schedule.mjs';
 import type { PlanStep } from '../runtime/scripts/api/node/plan.mjs';
 import { ESLINT_HEAP_ENV, eslintChildFiles, eslintParts } from '../lint/run.mjs';
 import { MEMORY_PLAN_ENV } from '../runtime/scripts/api/node/memory-plan.mjs';
@@ -197,6 +197,21 @@ void test('children that end in any order are answered in list order, and a fail
   assert.equal(await endingOf([child(0, broken), child(1, deferred)]), deferred, 'a refusal of the queue outranks both');
 });
 
+void test('a part of a step that throws is kept by its name and the parts beside it keep their findings; a refusal of the queue still ends the step', async () => {
+  const parts = partsInTurn();
+  const thrown = new Error('Unexpected end of JSON input');
+  const good = async (): Promise<{ findings: string[]; lines: string[] }> => ({ findings: ['a'], lines: ['said'] });
+  assert.deepEqual(await parts.of('project checks', good), { findings: ['a'], lines: ['said'] });
+  assert.deepEqual(await parts.of('distribution', async () => { throw thrown; }), { findings: [], lines: [] });
+  assert.deepEqual(await parts.of('boot entries', good), { findings: ['a'], lines: ['said'] });
+  assert.deepEqual(parts.broken, [{ name: 'distribution', error: thrown }]);
+  assert.doesNotThrow(() => { parts.end(); });
+  const deferred = Object.assign(new Error('deferred'), { code: 'HEAVY_DEFERRED' });
+  await assert.rejects(parts.of('nivoos packages', async () => { throw deferred; }), (error) => error === deferred);
+  assert.equal(await parts.of('nivoos packages', async () => { throw Object.assign(new Error('measured'), { code: 'HEAVY_MEASURED' }); }), undefined);
+  assert.throws(() => { parts.end(); }, /measured/u);
+});
+
 void test("a child's share is the files its heap holds, never more than the plan's chunk", () => {
   const plan = (lintChunk: number): string => JSON.stringify({ parentMb: 4096, lintChunk });
   assert.equal(eslintChildFiles({ [ESLINT_HEAP_ENV]: '8192', [MEMORY_PLAN_ENV]: plan(600) }), 600, 'the plan chunk at the eslint cap');
@@ -220,21 +235,25 @@ void test('a red step says so with its findings and stops no other; a green one 
   assert.deepEqual([...ended.values()].map((run) => run.status), ['done', 'done', 'done'], 'a red verdict is a verdict');
 });
 
-void test('a step that threw ends the run only when every other has ended, and the error is the same whatever order they ended in', async () => {
+void test('a step that threw stands among the runs with its error; only the host ends the run, once every step has ended, with the same error whatever order they ended in', async () => {
   const lintError = new Error('eslint did not complete');
   const typesError = new Error('tsc did not complete');
   const deferred = Object.assign(new Error('deferred'), { code: 'HEAVY_DEFERRED' });
   const measured = Object.assign(new Error('measured'), { code: 'HEAVY_MEASURED' });
-  const endingOf = async (lint: [number, Error], types: [number, Error]): Promise<unknown> => {
+  const endingOf = async (lint: [number, Error], types: [number, Error]): Promise<StepRun[] | Error> => {
     const clock = fakeClock();
     const pool = fakePool(clock, 10, { build: 9_000 });
     const failing = ([ms, error]: [number, Error]): StepBody => async () => { await clock.sleep(ms); throw error; };
-    const ending = await clock.drive(runPlan(pool.orchestrate, { bodies: bodiesOf({ lint: failing(lint), types: failing(types), build: child('build') }), clock }).then(() => undefined, (error: unknown) => error));
+    const ending = await clock.drive(runPlan(pool.orchestrate, { bodies: bodiesOf({ lint: failing(lint), types: failing(types), build: child('build') }), clock }).catch((error: Error) => error));
     assert.equal(pool.ran.length, 1, 'build, after the failed steps, still ran');
     return ending;
   };
-  assert.equal(await endingOf([10, lintError], [20, typesError]), lintError, 'the step of the higher priority');
-  assert.equal(await endingOf([20, lintError], [10, typesError]), lintError);
+  for (const [lintAt, typesAt] of [[10, 20], [20, 10]] as const) {
+    const runs = await endingOf([lintAt, lintError], [typesAt, typesError]);
+    assert.ok(Array.isArray(runs));
+    assert.deepEqual(brokenSteps(runs).map(({ id, error }) => [id, error]).sort(([a], [b]) => String(a).localeCompare(String(b))), [['lint', lintError], ['types', typesError]]);
+    assert.equal(runs.find((run) => run.id === 'build')?.status, 'done');
+  }
   assert.equal(await endingOf([10, lintError], [20, deferred]), deferred, 'a refusal of the queue outranks both');
   assert.equal(await endingOf([10, measured], [20, typesError]), typesError, 'a child that was only measured comes last');
 });
@@ -246,6 +265,7 @@ void test('a step that reads the answer of another ends with the error of that o
   const { steps, ended } = checkPlan({ bodies, clock });
   await clock.drive(fakePool(clock, 1, {}).orchestrate(steps));
   assert.equal(ended.get('hfs')?.error, broken);
+  assert.deepEqual(brokenSteps([...ended.values()]), [{ id: 'analyses', error: broken, readers: ['hfs'] }], 'told once, with the step that read it');
   assert.equal(ended.get('lint')?.status, 'done');
 });
 

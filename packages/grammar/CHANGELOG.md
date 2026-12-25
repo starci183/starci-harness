@@ -2,6 +2,17 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.133 - 2026-12-25
+
+- Changed: a part that asks and then acts waits for how the act ended. `AlertDialog onConfirm`, `ApprovalCard onSave` and `FileTree onRename` answer a promise of `"done"` or `"refused"` (an `async` handler that returns the word), and the type refuses a handler that answers nothing. Only `"done"` closes the question or the edit; after `"refused"` or a rejected promise it stays, with what was typed. Until now a question closed on a press whose act was refused, unless the promise was rejected; a quick edit lost its words; and a tree's name field answered no key any more.
+- Removed: `AlertDialog isConfirmPending`. The confirm is pending while the promise of `onConfirm` runs; the prop did not keep the question open.
+- Added: the type `ActOutcome`.
+  App follow-up: every `AlertDialog` in every app: `onConfirm` returns `"done"` when the act succeeded and `"refused"` when it did not, and `isConfirmPending` goes; the app says why in a toast. The same for `onSave` of `ApprovalCard` and `onRename` of `FileTree`. nivoos drops its own helper for this in `fe/packages/app-ui`.
+- Changed: a chat's composer no longer keeps the draft. `ReplyTray mode="compose"` takes `value` and `onValueChange`, and `AiChatThread` takes `draft` and `onDraftChange`; all four are required. Until now both emptied the box on the press, so the words of a send that failed were gone. A press empties nothing now: the app takes the words away when the send is answered.
+- Added: `ReplyTray mode="compose"` takes `isPending`: while a send runs the field keeps its words, its key is pending and Enter sends nothing. `isLoading` is for a tray whose content is not known yet, never for a send.
+  App follow-up: miamia `fe/apps/web`, `HoiMiaChat`: keep the draft (`contexts/code/fe/data/state-owner.yaml`) and give it as `value` and `onValueChange`, empty it on the answer of a send that arrived, and give the running send as `isPending`; `isLoading` no longer holds `pendingQuestion` in compose mode. No other app draws either part.
+- Fixed: a `CodeBlock` far down a scrolling region made the frame round that region scrollable too, by the hidden label of its copy action, so a script that brought something into view moved the bars of the app. The block holds its hidden labels now. App follow-up: none.
+
 ## 0.64.132 - 2026-12-25
 
 - Fixed: with the `Toaster` mounted, every page as high as the screen or higher scrolled 23 px past its foot. The hidden region that reads a refusal aloud is HeroUI's `Alert` and kept its padding at the end of the page; what is hidden has none now. App follow-up: none.

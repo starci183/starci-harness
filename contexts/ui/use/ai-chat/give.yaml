@@ -2,6 +2,7 @@ ask: What does the app give an `AiChatThread`?
 rows:
 - when: the conversation
   then: '`messages`, whose parts are markdown text or tool calls, and `isRunning`; a streamed answer is the app growing the last text part'
+- {when: the draft, then: '`draft` and `onDraftChange`; the app empties it once the reader''s turn stands in `messages`, and leaves it when the send failed'}
 - {when: sending, then: '`onSend(text)`; the app appends the reader''s turn and starts the run'}
 - {when: stopping, then: '`onStop`; without it the send action stays disabled while a run goes'}
 - {when: trying again, then: '`onRetry`, shown on the last assistant turn while nothing runs'}

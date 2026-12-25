@@ -8,6 +8,7 @@ const compared = `- **I want pho.** Đúng, nhưng hơi cộc.
 
 export const TalkPage = () => {
   const [isWriting, setIsWriting] = useState(false);
+  const [draft, setDraft] = useState('');
   return (
     <Page chrome="bleed">
       <ChatFrame
@@ -16,7 +17,7 @@ export const TalkPage = () => {
         footer={(
           <Stack gap="row" measure="reading">
             {isWriting
-              ? <ReplyTray mode="compose" placeholder="Hỏi Mia một câu" onSend={noop} onSuggestions={() => { setIsWriting(false); }} labels={{ message: 'Câu hỏi', send: 'Gửi', suggestions: 'Câu gợi ý' }} />
+              ? <ReplyTray mode="compose" placeholder="Hỏi Mia một câu" value={draft} onValueChange={setDraft} onSend={noop} onSuggestions={() => { setIsWriting(false); }} labels={{ message: 'Câu hỏi', send: 'Gửi', suggestions: 'Câu gợi ý' }} />
               : <ReplyTray mode="replies" label="Hỏi tiếp" onReply={noop} onCompose={() => { setIsWriting(true); }} labels={{ compose: 'Tự viết' }} replies={[{ id: 'try', label: 'Cho mình thử một câu', isPrimary: true }, { id: 'say', label: 'Đọc thế nào?' }]} />}
           </Stack>
         )}

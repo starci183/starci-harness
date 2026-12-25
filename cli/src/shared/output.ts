@@ -12,14 +12,14 @@ export const evidenceTail = (...streams: readonly string[]): string =>
 /** How a run reports: one json envelope for agents, one human line otherwise. */
 export type OutputMode = "json" | "human"
 
-/** The json envelope of a successful run. */
-export interface SuccessEnvelope<T> {
+/** The json envelope of a run that answered: `ok` is false when the verb's own verdict is red, as its exit code says, and `data` holds the report either way. */
+export interface AnswerEnvelope<T> {
     readonly schema: string
-    readonly ok: true
+    readonly ok: boolean
     readonly data: T
 }
 
-/** The json envelope of a refused run. */
+/** The json envelope of a refused run: it has a `code` and no `data`. */
 export interface RefusalEnvelope {
     readonly schema: "starci/refusal"
     readonly ok: false
@@ -27,15 +27,17 @@ export interface RefusalEnvelope {
     readonly message: string
 }
 
+/** The envelope of an answer. */
+export const answerEnvelope = <T>(schema: string, result: VerbResult<T>): AnswerEnvelope<T> => ({ schema, ok: (result.exitCode ?? 0) === 0, data: result.data })
+
 const writeLine = (text: string): void => {
     process.stdout.write(`${text}\n`)
 }
 
-/** Prints a successful result in the selected mode; an empty human message prints nothing (a verb whose output already streamed). */
+/** Prints the answer of a verb in the selected mode; an empty human message prints nothing (a verb whose output already streamed). */
 export const printResult = <T>(mode: OutputMode, schema: string, result: VerbResult<T>): void => {
     if (mode === "json") {
-        const envelope: SuccessEnvelope<T> = { schema, ok: true, data: result.data }
-        writeLine(JSON.stringify(envelope, null, 2))
+        writeLine(JSON.stringify(answerEnvelope(schema, result), null, 2))
         return
     }
     if (result.message !== "") writeLine(result.message)

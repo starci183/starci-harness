@@ -168,7 +168,10 @@ const Approval = () => {
         schema={facts}
         value={saved}
         editable={['cta']}
-        onSave={setSaved}
+        onSave={async (next) => {
+          setSaved(next);
+          return 'done';
+        }}
         formLabels={labels}
         labels={{ edit: 'Quick edit', save: 'Save', cancel: 'Cancel' }}
         meters={{ scenes: meter }}

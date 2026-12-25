@@ -41,7 +41,7 @@ export const TiltedPanel: Story = {
 };
 
 export const DestructiveQuestion: Story = {
-  render: () => <G.AlertDialog trigger={<G.Button variant="danger">Xoá khoá đã lưu</G.Button>} title="Xoá khoá đã lưu?" description="Tiến độ 2 bài sẽ mất." confirmLabel="Xoá khoá" cancelLabel="Giữ lại" onConfirm={noop} />,
+  render: () => <G.AlertDialog trigger={<G.Button variant="danger">Xoá khoá đã lưu</G.Button>} title="Xoá khoá đã lưu?" description="Tiến độ 2 bài sẽ mất." confirmLabel="Xoá khoá" cancelLabel="Giữ lại" onConfirm={async () => 'done'} />,
 };
 
 export const TabbedSheet: Story = {

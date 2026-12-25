@@ -40,7 +40,7 @@ const Scene = () => (
       schema={SCHEMA}
       value={{ channel: 'Zalo OA', discount: 'Giảm 10% cho đơn từ 500.000 VND' }}
       editable={['discount']}
-      onSave={() => undefined}
+      onSave={async () => 'done'}
       formLabels={FORM_LABELS}
       labels={{ edit: 'Sửa nhanh', save: 'Lưu', cancel: 'Huỷ' }}
       approve={{ label: 'Phê duyệt', press: () => undefined }}
@@ -101,7 +101,7 @@ export const AgentSurfacesLoading: Story = {
             schema={schema}
             value={{ title: 'Lịch hoạt động dịp lễ', note: 'Gửi qua Zalo OA và email khách hàng thân thiết' }}
             editable={['note']}
-            onSave={() => undefined}
+            onSave={async () => 'done'}
             formLabels={formLabels}
             labels={{ edit: 'Sửa nhanh', save: 'Lưu', cancel: 'Huỷ' }}
             approve={{ label: 'Phê duyệt', press: () => undefined }}
@@ -112,7 +112,7 @@ export const AgentSurfacesLoading: Story = {
             schema={schema}
             value={{ title: 'Lịch hoạt động dịp lễ', note: 'Gửi qua Zalo OA và email khách hàng thân thiết' }}
             editable={['note']}
-            onSave={() => undefined}
+            onSave={async () => 'done'}
             formLabels={formLabels}
             labels={{ edit: 'Sửa nhanh', save: 'Lưu', cancel: 'Huỷ' }}
             approve={{ label: 'Phê duyệt', press: () => undefined }}

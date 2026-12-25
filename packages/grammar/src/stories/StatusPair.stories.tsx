@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
-import { BookGlyph, HomeGlyph, Matrix, State, familyScope, noop } from './fixtures.js';
+import { BookGlyph, HomeGlyph, Matrix, State, familyScope } from './fixtures.js';
 
 /**
  * The status pair rule: content on a tone background wears the pair
@@ -33,7 +33,7 @@ const dialogTone = (tone: 'negative' | 'affirmative' | 'cautionary' | 'informati
       description="The icon tile sits on the tint of the tone, so its glyph wears the tone's soft foreground."
       confirmLabel="Apply"
       cancelLabel="Not now"
-      onConfirm={noop}
+      onConfirm={async () => 'done'}
       trigger={<G.Button variant="border">Open</G.Button>}
     />
   ),

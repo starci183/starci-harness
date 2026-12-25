@@ -60,7 +60,7 @@ const build = (stateCookie?: string) => {
 describe("GoogleStateClient (state and PKCE without a server session)", () => {
     it("keeps the handle, the PKCE verifier and the landing path in a signed httpOnly cookie sent only to the Google door", () => {
         const { begin } = build()
-        const { handle, cookie } = begin({ next: "/inbox?tab=1" })
+        const { handle, cookie } = begin({ returnTo: "/inbox?tab=1" })
         assert.equal(cookie.name, "auth_google_state")
         assert.deepEqual(cookie.options, { httpOnly: true, secure: true, sameSite: "lax", path: GOOGLE_STATE_PATH, maxAge: GOOGLE_STATE_TTL_MS })
         assert.equal(GOOGLE_STATE_PATH, "/auth/google")
@@ -82,11 +82,13 @@ describe("GoogleStateClient (state and PKCE without a server session)", () => {
     it("never lands off the web origin or off the site", () => {
         const { begin, back } = build()
         for (const wanted of ["https://evil.test/steal", "//evil.test", "javascript:alert(1)", "/ok\r\nSet-Cookie: x=1", 7]) {
-            const { handle, cookie } = begin({ next: wanted })
+            const { handle, cookie } = begin({ returnTo: wanted })
             assert.deepEqual(back(handle, `auth_google_state=${cookie.value}`).context, { next: "/" }, String(wanted))
         }
-        const { handle, cookie } = begin({})
-        assert.deepEqual(back(handle, `auth_google_state=${cookie.value}`).context, { next: "/" })
+        for (const nothing of [{}, { next: "/inbox" }]) {
+            const { handle, cookie } = begin(nothing)
+            assert.deepEqual(back(handle, `auth_google_state=${cookie.value}`).context, { next: "/" }, "only returnTo says where to land")
+        }
     })
 
     it("refuses a missing cookie, a state that is not the handle, a tampered cookie and an expired round trip", () => {
@@ -126,7 +128,7 @@ describe("OAuthStateClient (the round trip of any provider)", () => {
         const clock = new FakeClock()
         const tokens = new AuthTokens({ issuer: "i", keys: [testSigningKey(pair)], accessTtlSeconds: 60 })
         const written: { name: string; value: string; options: CookieWrite }[] = []
-        new GoogleStateClient({ tokens, clock, ids: { next: () => "handle-1" }, options }).store({ headers: {}, query: { next: "/inbox" }, res: res(written) }, "verifier-1", undefined, undefined, () => undefined)
+        new GoogleStateClient({ tokens, clock, ids: { next: () => "handle-1" }, options }).store({ headers: {}, query: { returnTo: "/inbox" }, res: res(written) }, "verifier-1", undefined, undefined, () => undefined)
         const body = Buffer.from(JSON.stringify({ w: "handle-1", u: "verifier-1", r: "/inbox", e: clock.now().getTime() + 600_000, p: "google" })).toString("base64url")
         const key = createHmac("sha256", createHash("sha256").update(pair.privateKey, "utf8").digest()).update("passport.google-state").digest()
         const cookie = must(written[0])

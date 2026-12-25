@@ -8,7 +8,6 @@ import {
   SettingsGlyph,
   UploadGlyph,
   UserGlyph,
-  noop,
   familyScope,
   pageLabel,
 } from './fixtures.js';
@@ -98,7 +97,7 @@ const SettingsFormPage = () => {
                   description="This cannot be undone."
                   confirmLabel="Delete account"
                   cancelLabel="Keep account"
-                  onConfirm={noop}
+                  onConfirm={async () => 'done'}
                   trigger={<G.Button variant="border">Delete account</G.Button>}
                 />
               </div>

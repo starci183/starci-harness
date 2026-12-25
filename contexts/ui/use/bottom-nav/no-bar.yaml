@@ -1,3 +1,5 @@
-ask: How does one screen go without the bar?
-answer: It renders nothing into the slot, as an open chat room does.
-held: [story EmptyBarInRoom]
+ask: Which screen goes without the bar, and how?
+answer: One that holds a task the person finishes or leaves on purpose (an open chat room, one exercise, a review session), as long as the page has a way out of its own, such as its breadcrumbs. It
+  renders nothing into the slot.
+why: The bar takes the height the task needs, and one slip of the thumb would leave the work.
+held: [story EmptyBarInRoom, review]
