@@ -1,6 +1,0 @@
-ask: How does one server turn a monitoring component on or off?
-answer: >-
-  In its gitignored `.config/vps/servers/<id>.yaml`: `monitor: {components: {tempo: true, cadvisor: false}}`. The plan refuses a component whose
-  `requires` are off (`VPS_MONITOR_REQUIRES`). Configs and secrets are named by a hash of their content and `docker stack deploy --prune` removes a
-  component turned off. With blackbox off, the bring-up names each environment of its apps that declares probes, since nobody watches them.
-held: [VPS_MONITOR_REQUIRES]

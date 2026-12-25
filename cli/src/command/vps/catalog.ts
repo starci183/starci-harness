@@ -11,7 +11,7 @@ import { locateInfra } from "../../shared/config/infra.js"
  */
 
 /** The 13 categories, in the order the plan prints them. */
-export const CATEGORIES = ["manage", "ci", "cd", "registry", "git", "secrets", "auth", "monitor", "logs", "backup", "data", "security", "status"] as const
+export const CATEGORIES = ["manage", "ci", "cd", "registry", "git", "secrets", "auth", "monitor", "backup", "data", "security", "status"] as const
 export type Category = (typeof CATEGORIES)[number]
 
 const ID = /^[a-z][a-z0-9-]{0,40}$/
@@ -138,7 +138,7 @@ const file = z.strictObject({
     schema: z.literal("starci/host-catalog"),
     category: z.enum(CATEGORIES),
     title: z.string().min(1),
-    /** The label under the host's zone the category's tools live at: its own name, or another category's zone it shares (logs: monitor). */
+    /** The label under the host's zone the category's tools live at: its own name, or another category's zone it shares. */
     zone: z.string().regex(/^[a-z][a-z0-9-]{0,30}$/),
     entries: z.record(z.string().regex(ID), entry),
 })

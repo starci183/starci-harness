@@ -37,7 +37,6 @@
     "!dist/**/*.test.js.map",
     ".config.example/**/*.yaml",
     "infra",
-    "charts/monitor/files",
     "!infra/vps/servers",
     "!infra/vps/*.enc.yaml",
     "contexts",
@@ -54,7 +53,6 @@
     "builtFrom": [
       ".config.example",
       "infra",
-      "charts/monitor/files",
       "contexts",
       "flows",
       "hooks",

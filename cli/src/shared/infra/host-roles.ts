@@ -51,7 +51,6 @@ const common = {
 const placementSchema = z.discriminatedUnion("via", [
     z.strictObject({ ...common, via: z.literal("host-stack"), ids: z.array(z.string().regex(NAME)).min(1) }),
     z.strictObject({ ...common, via: z.literal("vps-service"), name: z.string().regex(NAME) }),
-    z.strictObject({ ...common, via: z.literal("vps-monitor"), components: z.array(z.string().regex(NAME)).min(1) }),
     z.strictObject({ ...common, via: z.literal("vps-ci"), components: z.array(z.string().regex(NAME)).min(1) }),
     z.strictObject({ ...common, via: z.literal("vps-ui") }),
     z.strictObject({ ...common, via: z.literal("vps-edge") }),
@@ -167,8 +166,8 @@ export interface RoleChoice {
     readonly services: Readonly<Record<string, boolean>>
 }
 
-/** The stack a component-stack placement (the monitoring stack, the CI stack) deploys through, or undefined for any other deployer. */
-export const stackKindOf = (placement: Placement): "monitor" | "ci" | undefined => (placement.via === "vps-monitor" ? "monitor" : placement.via === "vps-ci" ? "ci" : undefined)
+/** The stack a component-stack placement (the CI stack) deploys through, or undefined for any other deployer. */
+export const stackKindOf = (placement: Placement): "ci" | undefined => (placement.via === "vps-ci" ? "ci" : undefined)
 
 /**
  * Refuses a choice that names an unknown role or service, or lists no role at all. A toggle settings.yaml still holds for a

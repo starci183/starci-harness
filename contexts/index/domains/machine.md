@@ -14,7 +14,7 @@ Holds servers, shared services, monitoring, this computer and its RAM. Not here:
 - [doors](machine/doors.md): names under the owner's domain for a server: tunnel or edge, the Cloudflare token
 - [host-stack](machine/host-stack.md): what the harness itself runs on this computer: SonarQube, the npm registry, the embedding model, their tunnels, the monitor
 - [memory](machine/memory.md): how heavy commands share the memory of this computer, and what holds one back
-- [monitoring](machine/monitoring.md): what a server and its apps are watched with: metrics, logs, alerts, the bot, the ingest door
+- [monitoring](machine/monitoring.md): what machines and apps are watched with: the monitoring centre, the collectors, the door, alerts, the bot
 - [runners](machine/runners.md): the GitHub Actions runners a server gives an app's CI
 - [settings](machine/settings.md): the private settings of one installation of the harness
 - [shared-services](machine/shared-services.md): a service that the apps of one server share: catalog, capacity, keys, opt-in

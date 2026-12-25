@@ -2,7 +2,7 @@ ask: How does an app send its errors to an error tracker?
 answer: Only once the owner wants one. Without it the back end's errors stand in its log (`code/be/error/log`) and those of the browser are kept nowhere.
 rows:
   - when: which tracker
-    then: "GlitchTip, a component of the server's monitoring, off until that server turns it on with what it requires (`machine/monitoring/toggle`)"
+    then: "GlitchTip, a part of the monitoring centre (`machine/monitoring/components`), reached through the door with the project's DSN"
   - when: the front end
     then: "`@sentry/nextjs` of `package/stack/pins`, imported only by `instrumentation.ts`, `instrumentation-client.ts` and `sentry.*.config.ts` in `src/`; its settings
       come from `modules/config`. A component never calls it"

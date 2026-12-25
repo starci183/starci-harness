@@ -22,10 +22,11 @@ ingress:
   # edgeAddress: 203.0.113.11
 # Optional: csf instead of the OS family's default firewall.
 # firewall: csf
-# Optional: the monitoring components this server turns on or off against their defaults (infra/vps/monitor/components.yaml).
+# Optional: the host collector of the monitoring (infra/vps/services/collector): the centre's public ingest name when it is not the
+# collector's own, and the name that answers the edge proxy's metrics when the edge is not the edge stack.
 # monitor:
-#   components: {blackbox: true, tempo: true}
-#   edge: edge-proxy     # only where the edge is not the harness's own stack: the proxy's DNS name on the edge network
+#   door: ingest.monitor.example.com
+#   edge: edge-traefik
 # Optional: choices for the shared services (infra/vps/services/<name>/components.yaml) this server runs with `starci vps up`.
 # A model variant other than the catalog default changes the vector space and forces a full reindex (`up` refuses it without --acknowledge-reindex).
 # services:

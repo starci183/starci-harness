@@ -17,7 +17,6 @@ dist/
 !*.env.example
 .claude/worktrees/
 cli/infra/
-cli/charts/
 cli/contexts/
 cli/packages/
 cli/skills/

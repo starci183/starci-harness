@@ -1,0 +1,12 @@
+ask: What runs on a watched Docker host?
+answer: >-
+  One compose project `collector`, never a Swarm stack: Alloy, node-exporter, cAdvisor and a read-only Docker socket proxy, no port published.
+  It reads the host, its containers and their logs, scrapes the services that carry the `starci.monitor.scrape` labels and the edge, takes OTLP
+  and pushed log lines on the network `starci-monitor` as `starci-collector`, and pushes everything to the door with the server's token. It is
+  the service `monitor.collector` of the role `monitor` (`infra/vps/services/collector`).
+rows:
+  - { when: "the token `monitorPushToken`", then: "the owner seals it in the server's sealed file, equal to the door's fixed token of that server; without it the step stops (`VPS_COLLECTOR_TOKEN`)" }
+  - { when: "the edge", then: "scraped on its entrypoint `:8082` through the edge network, when the edge serves it" }
+  - { when: "the door is away", then: "the collector retries from its own queue" }
+held: ['cli/src/shared/infra/collector.ts']
+paths: ['infra/vps/services/collector/**']

@@ -101,18 +101,8 @@ edge:
   stack: starci-edge
   proxy: {image: traefik, pin: traefik}
   resolver: cf
-# `vps up`: the one shared monitoring stack of a server (contexts/machine/monitoring/owner.yaml): Prometheus, Alertmanager, Grafana,
-# Loki, Alloy, node-exporter, cAdvisor and a read-only docker-socket-proxy, its files in infra/vps/monitor/. An app environment opts in with
-# `environments.<env>/<stack>.monitoring` of its .starcistacks/application-stacks.yaml: its scraped services join `network` with scrape labels.
-# Grafana answers on grafana-<id>.<domain> through the server's door (`vps domain add <id> grafana-<id> --to <stack>_grafana:3000`);
-# its admin password is made once and sealed in the server's <id>.enc.yaml; alerts go to each app's own Telegram bot (monitoring.alerts), never the harness bot.
-monitor:
-  stack: starci-monitor
-  network: starci-monitor
-  # Every component of the stack, each its own toggle with its image pin, limits, rollout and retention.
-  components: vps/monitor/components.yaml
 # `vps up`: the CI stack of a server that hosts the role `ci` (contexts/machine/ci/stack.yaml): a shared Jenkins, its files in
-# infra/vps/ci/. A stack of its own beside the monitoring stack, built by the same machinery. Jenkins answers on jenkins-<id>.<domain> through the
+# infra/vps/ci/. Jenkins answers on jenkins-<id>.<domain> through the
 # server's door (`vps domain add <id> jenkins-<id> --to <stack>_jenkins:8080`); its admin password is made once and sealed in the server's <id>.enc.yaml.
 ci:
   stack: starci-ci
@@ -152,7 +142,7 @@ grant:
   # The sealed member of the app that receives VPS_HOST, VPS_USER, privateKey and knownHosts (contexts/project/secrets/deploy-transport.yaml, SEALED_SSH_KEYS).
   member: vps
 # Server health. Failed SSH logins: `vps doctor` warns from failedLoginsAlert on, counted over failedLoginsHours. Disk and memory: the thresholds of the
-# monitoring stack's alerts and of its bot.
+# harness's health reads.
 health:
   failedLoginsHours: 24
   failedLoginsAlert: 20

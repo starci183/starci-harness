@@ -5,12 +5,12 @@
 # up the union of the services of its roles. The roles are the options of a VPS, each chosen per machine:
 #   app-host   runs the app stacks, on the engine it names: swarm (built) or k3s (declared)
 #   starci     the harness services: embed, buildkit, sonar, registry
-#   monitor    the monitoring stack (starci-monitor) and the Swarm UI
+#   monitor    the monitoring collector (a compose project; the centre is the chart charts/monitor) and the Swarm UI
 #   ci         the CI stack (starci-ci): a shared Jenkins; and GitHub Actions runners (gh-runners), rootless, beside any other role
 #   edge       the public edge: Traefik on 80 and 443
 #   dev        the owner's workstation tools (the machine `local` only)
 #   backup     copies of the apps' encrypted database dumps, kept off the server they come from (the machine `local` only)
-# Each stack is its own: monitoring and CI never share one, so a machine takes either without the other.
+# Monitoring and CI share nothing, so a machine takes either without the other.
 #
 # This file is GENERIC and pushed: no address, user, port or account id is written here. A machine is a name in settings.yaml.
 #
@@ -25,11 +25,10 @@
 #   via         the deployer `host up --execute` hands a missing service to (the one that existed before the roles):
 #                 host-stack    the services `ids` of infra/host/services.yaml (`starci host up` of this machine, compose up --no-recreate)
 #                 vps-service   infra/vps/services/<name>/components.yaml (`starci vps up`)
-#                 vps-monitor   the components of infra/vps/monitor/components.yaml (`starci vps up`)
 #                 vps-ci        the components of infra/vps/ci/components.yaml (`starci vps up`)
 #                 vps-ui        infra/vps/policy.yaml `ui` (`starci vps up`); vps-edge: infra/vps/policy.yaml `edge` (`starci vps up`)
 #                 host-compose  a compose project under /opt/starci/services/<project> rendered from `dir` (infra/<dir>/compose.yaml), with
-#                               its adapter registered in cli/src/shared/services/host-compose.ts (BuildKit: lane t190-buildkit)
+#                               its adapter registered in cli/src/shared/services/host-compose.ts (BuildKit, the monitoring collector)
 #                 gh-runners    the GitHub Actions runners of infra/vps/policy.yaml `runner` (cli/src/shared/infra/runner.ts): a user, its disk image,
 #                               its rootless Docker and its runner units, registered with a token read here; a Swarm stack cannot hold them
 #                 host-schedule a job `schedule` registers with this machine's own scheduler (cli/src/shared/services/host-schedule.ts)
@@ -161,107 +160,26 @@ roles:
             endpoint: http://127.0.0.1:4873
             probe: {kind: http, url: "http://127.0.0.1:4873/-/ping", status: 200}
   monitor:
-    summary: the monitoring of a server (infra/vps/monitor) and its Swarm UI
+    summary: the monitoring collector of a server (infra/vps/services/collector) and its Swarm UI
     services:
-      prometheus:
-        summary: Prometheus and the read-only docker-socket proxy it scrapes through
+      collector:
+        summary: the collector that pushes the host's, its containers' and its apps' metrics, logs and traces to the monitoring centre (charts/monitor)
         default: true
         on:
           remote:
-            kind: swarm-stack
-            via: vps-monitor
-            components: [socket-proxy, prometheus]
-            stack: starci-monitor
-            match: [prom/prometheus]
-            images:
-              - {image: tecnativa/docker-socket-proxy, pin: docker-socket-proxy}
-              - {image: prom/prometheus, pin: prometheus}
-            limits: {memory: 2080M, cpus: "1.10"}
-            secrets: []
-            network: starci-monitor
-            probe: {kind: http, url: "http://starci-monitor_prometheus:9090/-/ready", status: 200, network: starci-monitor}
-      grafana:
-        summary: Grafana with its provisioned datasources and dashboards
-        default: true
-        on:
-          remote:
-            kind: swarm-stack
-            via: vps-monitor
-            components: [grafana]
-            stack: starci-monitor
-            match: [grafana/grafana]
-            images:
-              - {image: grafana/grafana, pin: grafana}
-            limits: {memory: 256M, cpus: "0.50"}
-            secrets: [monitorGrafanaAdminPassword]
-            network: edge
-            probe: {kind: http, url: "http://starci-monitor_grafana:3000/login", status: 200, network: edge}
-      loki:
-        summary: Loki and the Alloy collector that ships the Swarm logs to it
-        default: true
-        on:
-          remote:
-            kind: swarm-stack
-            via: vps-monitor
-            components: [loki, alloy]
-            stack: starci-monitor
-            match: [grafana/loki]
-            images:
-              - {image: grafana/loki, pin: loki}
-              - {image: grafana/alloy, pin: alloy}
-            limits: {memory: 1280M, cpus: "0.80"}
-            secrets: []
-            network: starci-monitor
-            probe: {kind: replicas}
-      alertmanager:
-        summary: Alertmanager, each app's alerts to that app's own Telegram bot (monitoring.alerts), never the harness bot
-        default: true
-        on:
-          remote:
-            kind: swarm-stack
-            via: vps-monitor
-            components: [alertmanager]
-            stack: starci-monitor
-            match: [prom/alertmanager]
-            images:
-              - {image: prom/alertmanager, pin: alertmanager}
-            limits: {memory: 96M, cpus: "0.10"}
-            secrets: []
-            network: starci-monitor
-            probe: {kind: replicas}
-      bot:
-        summary: the two-way Telegram monitor bot of each app (its own alert bot), commands and alerts with buttons (contexts/machine/monitoring/bot-runtime.yaml)
-        # Off here: `vps up` runs it by itself when an app on the server has an alert bot ready (components.yaml `default: alert-bots`);
-        # +monitor.bot makes host doctor judge it on a machine.
-        default: false
-        on:
-          remote:
-            kind: swarm-stack
-            via: vps-monitor
-            components: [monitor-bot]
-            stack: starci-monitor
+            kind: host-compose
+            via: host-compose
+            project: collector
+            dir: vps/services/collector
+            stack: collector
             match: []
             images:
-              - {image: node, pin: monitor-bot-node}
-            limits: {memory: 96M, cpus: "0.20"}
-            secrets: []
-            network: starci-monitor
-            probe: {kind: replicas}
-      exporters:
-        summary: node-exporter and cAdvisor, the host and container metrics
-        default: true
-        on:
-          remote:
-            kind: swarm-stack
-            via: vps-monitor
-            components: [node-exporter, cadvisor]
-            stack: starci-monitor
-            match: [prom/node-exporter, ghcr.io/google/cadvisor]
-            images:
+              - {image: tecnativa/docker-socket-proxy, pin: docker-socket-proxy}
               - {image: prom/node-exporter, pin: node-exporter}
               - {image: ghcr.io/google/cadvisor, pin: cadvisor}
-            limits: {memory: 256M, cpus: "0.40"}
-            secrets: []
+              - {image: grafana/alloy, pin: alloy}
+            limits: {memory: 768M, cpus: "1.00"}
+            secrets: [monitorPushToken]
             network: starci-monitor
             probe: {kind: replicas}
       portainer:

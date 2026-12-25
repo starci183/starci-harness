@@ -185,7 +185,6 @@ environments:
     #   exporters:
     #     - {kind: postgres, user: monitor, password: {member: db-password, key: DB_MONITOR_PASSWORD}}
     #   traces: false
-    #   profiles: false
     # While the branch carries the next shape and this environment still runs the previous release, declare it pending its cutover
     # (contexts/project/cutover/cutover-pending.yaml): app check reports this environment's not-yet-cut-over findings instead of blocking, and every deploy refuses it
     # (STACK_CUTOVER_PENDING) until the cutover runbook's last step removes the block. reason and until are required; a past until blocks.

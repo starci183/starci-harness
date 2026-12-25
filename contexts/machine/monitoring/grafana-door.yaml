@@ -1,7 +1,6 @@
 ask: How does the owner reach Grafana?
 answer: >-
-  At `https://grafana-<id>.<domain>` (`grafana.door.subdomain` under `ingress.domain` of `infra/vps/policy.yaml`), a door opened
-  once to `starci-monitor_grafana:3000`; an edge server's stack file already carries the labels.
-  Grafana keeps its own login (no anonymous access, sign-up or basic auth) and the owner puts a Cloudflare Access application in front of it (`machine/doors/access`). Consul (`consul-<id>`), Uptime
-  Kuma (`status-<id>`) and GlitchTip (`errors-<id>`) answer the same way when on.
+  Through the chart's Ingress (`grafana.ingress`), off until its name is moved to the ops cluster. Grafana keeps its own login, the password from
+  its Secret; after the first start it is changed with `grafana cli admin reset-admin-password` in the pod. The owner puts a Cloudflare Access
+  application in front of it (`machine/doors/access`).
 held: [review]
