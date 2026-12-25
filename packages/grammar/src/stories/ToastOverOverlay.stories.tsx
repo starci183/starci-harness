@@ -135,7 +135,7 @@ const LateToaster = () => {
   const [isLoaded, setLoaded] = useState(false);
   return (
     <>
-      <G.Drawer title="Khách hàng" closeLabel="Đóng" isOpen onOpenChange={noop} footer={<G.Button variant="primary" onPress={() => { setLoaded(true); queue.add({ title: 'Đã lưu khách hàng', tone: 'affirmative', timeout: 0 }); }}>Lưu khách hàng</G.Button>}>
+      <G.Drawer title="Khách hàng" closeLabel="Đóng" isOpen onOpenChange={noop} footer={<G.Button variant="primary" onPress={() => { setLoaded(true); queue.add({ title: 'Đã lưu khách hàng', meta: `lần ${String(queue.getSnapshot().length + 1)}`, tone: 'affirmative', timeout: 0 }); }}>Lưu khách hàng</G.Button>}>
         <G.Input id="late-name" name="name" label="Tên khách hàng" />
       </G.Drawer>
       <div>{isLoaded ? <G.Toaster label="Thông báo hệ thống" dismissLabel="Bỏ thông báo" queue={queue} /> : null}</div>
