@@ -67,3 +67,53 @@ test("a query error is judged by the driver error it wraps", () => {
     assert.equal(classifyFailure(wrapped(withCode("42883")), SampleError), "code")
     assert.equal(classifyFailure(wrapped(null), SampleError), "code")
 })
+
+/** An error as Node's `fetch` throws it: the outer one says nothing, its cause does. */
+const fetchFailed = (cause: unknown): TypeError => new TypeError("fetch failed", { cause })
+
+test("a call that failed for a moment is transient, though the client keeps the reason in the cause", () => {
+    for (const code of ["ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "EPIPE", "ECONNABORTED", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_BODY_TIMEOUT", "UND_ERR_SOCKET"]) {
+        assert.equal(classifyFailure(fetchFailed(withCode(code)), SampleError), "transient", code)
+        assert.equal(classifyFailure(new Error("the export failed", { cause: fetchFailed(withCode(code)) }), SampleError), "transient", `${code}, two deep`)
+    }
+    assert.equal(classifyFailure(new DOMException("The operation was aborted due to timeout", "TimeoutError"), SampleError), "transient")
+    assert.equal(classifyFailure(new Error("no answer", { cause: new DOMException("late", "TimeoutError") }), SampleError), "transient")
+    assert.equal(classifyFailure(new DOMException("This operation was aborted", "AbortError"), SampleError), "code", "somebody gave up on purpose")
+})
+
+test("a cause that no later try outlives leaves the failure a defect", () => {
+    for (const code of ["ENOTFOUND", "EHOSTUNREACH", "ENETUNREACH", "CERT_HAS_EXPIRED", "DEPTH_ZERO_SELF_SIGNED_CERT", "ERR_TLS_CERT_ALTNAME_INVALID", "ERR_INVALID_URL", "UND_ERR_INVALID_ARG", "40001"]) {
+        assert.equal(classifyFailure(fetchFailed(withCode(code)), SampleError), "code", code)
+    }
+    assert.equal(classifyFailure(fetchFailed(undefined), SampleError), "code")
+    assert.equal(classifyFailure(fetchFailed("ECONNREFUSED"), SampleError), "code", "a text is no error")
+})
+
+test("of a host with several addresses one that failed for a moment is enough", () => {
+    const tried = (...codes: string[]): AggregateError => new AggregateError(codes.map(withCode), "")
+    assert.equal(classifyFailure(fetchFailed(tried("ENETUNREACH", "ECONNREFUSED")), SampleError), "transient")
+    assert.equal(classifyFailure(tried("ENETUNREACH", "ETIMEDOUT"), SampleError), "transient")
+    assert.equal(classifyFailure(fetchFailed(tried("ENETUNREACH", "ENOTFOUND")), SampleError), "code")
+})
+
+test("the word of an owner counts before any cause, on the error and on the way down", () => {
+    const refused = withCode("ECONNREFUSED")
+    assert.equal(classifyFailure(Object.assign(fetchFailed(refused), { failureClass: "input" }), SampleError), "input")
+    assert.equal(classifyFailure(Object.assign(new SampleError("SAMPLE_INPUT_INVALID"), { cause: fetchFailed(refused) }), SampleError), "input")
+    assert.equal(classifyFailure(Object.assign(new SampleError("SAMPLE_CONFIG_MISSING"), { cause: refused }), SampleError), "config")
+    // what lies below an owner's error is that owner's to judge: the class stays what it is without a look at the causes
+    assert.equal(classifyFailure(new Error("outer", { cause: Object.assign(new SampleError("SAMPLE_INPUT_INVALID"), { cause: refused }) }), SampleError), "code")
+    assert.equal(classifyFailure(new Error("outer", { cause: Object.assign(fetchFailed(refused), { failureClass: "input" }) }), SampleError), "code")
+})
+
+test("causes that lead back to themselves, or go on for ever, end", () => {
+    const first = new Error("first")
+    const second = new Error("second", { cause: first })
+    first.cause = second
+    assert.equal(classifyFailure(first, SampleError), "code")
+    const deep = Array.from({ length: 1000 }).reduce<Error>((cause) => new Error("deeper", { cause }), withCode("ECONNREFUSED"))
+    assert.equal(classifyFailure(deep, SampleError), "code")
+    const self = new AggregateError([], "itself")
+    self.errors.push(self, withCode("ECONNRESET"))
+    assert.equal(classifyFailure(self, SampleError), "transient")
+})
