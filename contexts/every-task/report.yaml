@@ -8,7 +8,7 @@ do:
       (`lane/land/status`)."
   - "Say what you made and where it is or runs, what you saw of it working, and what nobody looked at. A run that has not ended is pending and what you could not read is missing, never green."
   - "Say in a line each what you decided yourself; last what only the owner can choose or do, one question each, with a picture when it is about looks (`every-task/owner-question`)."
-  - "A rule was missing, untrue or against another one: `harness: <its file>, <what it should say>`."
+  - "A rule was missing, untrue, against another one or easily misread: `harness: <its file>, <what it should say>`."
   - "It failed or stops halfway: change, push and deploy nothing further, and do what `stopped` of the hook says. Name the step, what it printed, what runs now and the way back, each thing you opened and left open
       with the way to close it, and whose decision is missing."
 never:
