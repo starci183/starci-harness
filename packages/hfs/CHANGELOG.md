@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## NEXT - 2026-12-25
+## 6.18.93 - 2026-12-25
 
 - Changed: the database alone counts the starts of a job and ends it (`contexts/code/be/jobs/start-count.yaml`). In the templates of `platform/queue` and `platform/jobs` the row counts `starts`, the worker names no stall limit of its own, and a delivery that cannot write its claim or its park waits and uses up no try. A job whose worker kept dying was given up by the broker and its row stayed `running` for good; a database that was away for five tries lost the job.
 - Changed: the outbox follows a job until it ended (`contexts/code/be/queues/job-end.yaml`). A row is open until its job is done or parked; the relay asks the broker for every open row again and hands over what it lost. Added with it: `queue_follow`, `queue_end`, `queue_close_sent`, `job_row_over`, and `cli queues close-sent`, the step after a restore of the database.
