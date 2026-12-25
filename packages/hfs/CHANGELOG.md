@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.88 - 2026-12-25
+
+- Pins Grammar 0.64.130 and gallery 0.1.76. App follow-up: none.
+
 ## 6.18.87 - 2026-12-25
 
 - Pins Grammar 0.64.129 and gallery 0.1.75. App follow-up: none.

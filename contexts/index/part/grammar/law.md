@@ -50,6 +50,7 @@
 - Which ARIA role does a SelectionToolbar have? `contexts/grammar/law/DNA-COMMON-SELECTION-TOOLBAR-ROLE.yaml`
 - What is the handle of a split pane to a screen reader and to the pointer? `contexts/grammar/law/DNA-COMMON-SPLIT-PANE-SEPARATOR.yaml`
 - Which inset does a spotlight card take? `contexts/grammar/law/DNA-COMMON-SPOTLIGHT-CARD-INSET.yaml`
+- How large is the status mark of an Alert or a toast? `contexts/grammar/law/DNA-COMMON-STATUS-MARK.yaml`
 - How does a tentative rung of a TierScale look? `contexts/grammar/law/DNA-COMMON-TIER-SCALE-ORDERED.yaml`
 - How is the title of a toast set? `contexts/grammar/law/DNA-COMMON-TOAST-TYPE.yaml`
 - Is the current link of a TableOfContents underlined? `contexts/grammar/law/DNA-COMMON-TOC-ACTIVE-LOCATION.yaml`
