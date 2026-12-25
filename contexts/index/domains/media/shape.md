@@ -15,5 +15,6 @@
 - How is every shape reviewed on its picture? `contexts/media/shape/review.yaml`
 - On which shelf is a shape kept? `contexts/media/shape/shelves.yaml`
 - How are the pictures of a shape taken? `contexts/media/shape/shots.yaml`
+- What of a front end has to stand in a shape record? `contexts/media/shape/what-is-recorded.yaml`
 - What makes two screens one shape or two? `contexts/media/shape/what-is.yaml`
 - Which record of a screen or a part is written when? `contexts/media/shape/when-written.yaml`

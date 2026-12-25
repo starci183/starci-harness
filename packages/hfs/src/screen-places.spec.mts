@@ -1,6 +1,5 @@
 // proves: HFS_APP_GALLERY_SCREEN_INVALID
 // proves: HFS_APP_GALLERY_REGION_LOST
-// proves: UI_PLACE_MISSING
 // Schema 2 of screen.yaml (runtime/scripts/hfs/screen-yaml.mts; contexts/media/screen-record/places.yaml, contexts/ui/structure/fold/part-place.yaml): every region of a page has a place
 // with its reason, and a region the base version had is never dropped in silence (rules/gallery-coupling.mts). Schema 1 stays valid as it stands.
 import { test } from 'node:test';
@@ -16,6 +15,7 @@ import { changedSince, regionLostFindings } from '../runtime/scripts/hfs/rules/g
 import { appGalleryFindings } from '../runtime/scripts/hfs/rules/gallery.mjs';
 import { auditBrief, nextCycle, nextRound, parseScreen, PLACES, SCREEN_SCHEMA, stringifyYaml } from '../runtime/scripts/hfs/screen-yaml.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
+import { recordProblems } from '../runtime/scripts/hfs/shape-yaml.mjs';
 import { uiAuditFindings } from '../cache/uiaudit-family.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { nativeOrchestrate } from './fixtures/orchestrate.mts';
@@ -91,12 +91,14 @@ test('at most four regions are open, unless the page is a workspace; form is a r
   for (const form of ['', true]) refused(open(1), /form is not a text/u, { form });
 });
 
-test('an unknown key of a schema 2 section is refused; schema 1 is judged as before', () => {
+test('an unknown key of a section is refused; a screen.yaml of another schema number is told the one it needs, and nothing else', () => {
   refused([region('header', 'open', { fields: 'six' })], /has the unknown key fields/u);
   const old = [{ id: 'header', title: 'x', why: 'y', anything: 1 }, ...Array.from({ length: 6 }, (_, index) => ({ id: `r${String(index)}`, title: 'x', why: 'y' }))];
-  assert.deepEqual(problems(old, { schema: 1 }), []);
-  refused(old, /unknown key form/u, { schema: 1, form: 'x' });
-  refused(old, /schema is 3, expected 2 \(or 1/u, { schema: 3 });
+  for (const schema of [1, 3, undefined]) {
+    const found = problems(old, { schema, form: 'x' });
+    assert.equal(found.length, 1, found.join('; '));
+    assert.match(found[0] as string, /^needs schema: 2.*contexts\/media\/screen-record\/fields\.yaml/u, String(schema));
+  }
 });
 
 test('a lead page with seven open regions fails; the same page with its regions placed passes', () => {
@@ -126,15 +128,17 @@ test('a broken connection whose consequence is folded fails; open at the top it 
   accepted([region('consequence', 'open', { urgent: true, actions: ['Kết nối lại'] }), ...rest]);
 });
 
-test('the starter screens are schema 2 and valid; ui-audit, ui-audit-close and the brief keep the places', () => {
-  const pages = fileURLToPath(new URL('../templates/app/skeleton/gallery/pages/', import.meta.url));
-  const ids = fs.readdirSync(pages).flatMap((area) => fs.readdirSync(path.join(pages, area)).map((screen) => `${area}/${screen}`));
-  assert.ok(ids.length >= 6);
-  for (const id of ids) {
-    const parsed = parseScreen(fs.readFileSync(path.join(pages, ...id.split('/'), 'screen.yaml'), 'utf8'), id);
-    assert.equal(parsed.value?.['schema'], 2, id);
-    assert.deepEqual([parsed.parseError, ...parsed.doc, ...parsed.audit], [null], id);
+test('the starter records are valid', () => {
+  const shapes = fileURLToPath(new URL('../templates/app/skeleton/gallery/shapes/', import.meta.url));
+  const files = fs.globSync('*/*/shape.yaml', { cwd: shapes });
+  assert.ok(files.length >= 11);
+  for (const file of files) {
+    const doc = parseYaml(fs.readFileSync(path.join(shapes, file), 'utf8')) as Record<string, unknown>;
+    assert.deepEqual(recordProblems(doc, doc['kind'] as 'page', { exists: () => true, data: () => true }), [], file);
   }
+});
+
+test('ui-audit, ui-audit-close and the brief keep the places', () => {
   const value = document([region('failure', 'open', { urgent: true }), region('history', 'accordion', { answer: '5 mốc', was: ['timeline'] }), region('orders', 'page', { to: '/orders' })], { workspace: 'Bảng việc', form: 'Trang điền' });
   const round = nextRound(value, { disk: { 1440: 'a'.repeat(64), 390: 'b'.repeat(64) }, builder: 'a', auditor: 'b', now: '2026-12-22T00:00:00.000Z' }).value;
   const cycled = nextCycle(round, { reason: 'again' });
@@ -147,7 +151,6 @@ test('the starter screens are schema 2 and valid; ui-audit, ui-audit-close and t
   const brief = auditBrief({ id: 'leads/detail', folder: 'f', value, shotPaths: [], laws: [] });
   assert.match(brief, /the layout lens reads every one/u);
   for (const line of ['- workspace: Bảng việc', '- form: Trang điền', '- failure: open, urgent;', '- history: accordion, the closed row shows "5 mốc";', '- orders: page, at /orders;']) assert.ok(brief.includes(line), line);
-  assert.match(auditBrief({ id: 'leads/detail', folder: 'f', value: { ...value, schema: 1 }, shotPaths: [], laws: [] }), /schema 1 and gives no place/u);
 });
 
 const FILE = 'gallery/pages/leads/detail/screen.yaml';
@@ -233,16 +236,13 @@ test('`starci app check` refuses a lost region in both environments, on the lane
   }
 });
 
-test('R395 reports a schema 2 problem as SCREEN_INVALID; UI_PLACE_MISSING lists a touched schema 1 screen alone', (t) => {
+test('R395 reports a schema 2 problem as SCREEN_INVALID, and a schema 1 file as needing schema 2; no other code speaks of places', (t) => {
   const { root, base } = app(t, OLD);
   const invalid = () => appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all: [] }).filter((finding) => finding.code === 'HFS_APP_GALLERY_SCREEN_INVALID');
-  const places = () => uiAuditFindings({ repoRoot: root, changed: changedSince(root, base), base }).findings.filter((finding) => finding.code === 'UI_PLACE_MISSING');
-  assert.deepEqual(invalid(), []);
-  assert.deepEqual(places(), [], 'an untouched screen');
+  assert.equal(invalid().length, 1);
+  assert.match(String(invalid()[0]?.message), /needs schema: 2/u);
   write(root, FEATURE, 'export const LeadPage = () => 1\n');
-  assert.equal(places().length, 1);
-  assert.match(String(places()[0]?.message), /write the place of each region \(contexts\/ui\/structure\/fold\/part-place\.yaml\)/u);
+  assert.deepEqual(uiAuditFindings({ repoRoot: root, changed: changedSince(root, base), base }).findings.map((finding) => finding.code).filter((code) => code === 'UI_PLACE_MISSING'), []);
   write(root, FILE, stringifyYaml(document([region('header', 'frame'), region('timeline', 'accordion')])));
-  assert.deepEqual(places(), []);
   assert.match(String(invalid()[0]?.message), /answer is missing/u);
 });

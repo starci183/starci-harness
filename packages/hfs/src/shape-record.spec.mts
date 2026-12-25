@@ -1,4 +1,4 @@
-// What a gallery record may say beside its parts and shapes (contexts/media/shape/record.yaml): the thinking written before the code, the pick of a part in any words, what a reviewer writes of a round, and what stays of the rounds before. Nothing compares a record with its code.
+// What a gallery record may say beside its parts and shapes (contexts/media/shape/record.yaml): the thinking written before the code, what every record says of it (what it is for, what draws each part and why), what a reviewer writes of a round, and what stays of the rounds before. Nothing compares a record with its code.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,9 +18,10 @@ title: Xài
 area: harness
 source: ${BLOCK}
 at: /use
+purpose: Chọn công cụ trước khi chạy.
 parts:
-  tool: {title: Công cụ}
-  intro: {title: Lời dẫn}
+  tool: {title: Công cụ, component: Select, pick: "select.choose.role:words"}
+  intro: {title: Lời dẫn, component: Text, pick: none, why: Không dòng nào nói về một câu dẫn}
 shapes:
   main: {title: Đủ, has: [tool, intro], loading: false}
 considered: []
@@ -51,10 +52,24 @@ const run = (root: string, ...argv: string[]): { code: number; out: string; err:
 };
 const problems = (yaml: string): string => recordProblems(recordOf(yaml) as Record<string, unknown>, 'block', { exists: () => true, data: () => true }).join('; ');
 
-test('a pick is any text or several, and may be left out', () => {
-  const part = (more: string): string => problems(YAML.replace('{title: Công cụ}', `{title: Công cụ${more}}`));
-  for (const pick of ['', ', pick: "select.choose.role:words"', ', pick: "no-such.choice:gone"', ', pick: "không dòng nào hợp: hai phím có logo"', ', pick: ["a.b:c", "hai phím có logo"]']) assert.equal(part(pick), '', pick);
-  assert.match(part(', pick: [a, 3]'), /parts\.tool\.pick is not a text or a list/u);
+test('every record says what it is for, and every drawn part what draws it and why that one', () => {
+  const tool = 'component: Select, pick: "select.choose.role:words"';
+  const said = (more: string): string => problems(YAML.replace(tool, more));
+  assert.equal(problems(YAML), '');
+  assert.equal(said('component: Select, pick: ["select.choose.role:words", "button.choose.variant:border"]'), '', 'a part of several pieces');
+  assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.\n', '')), /needs purpose.*contexts\/media\/shape\/record\.yaml/u);
+  assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.', 'purpose: [a]')), /needs purpose/u);
+  assert.match(said('pick: "select.choose.role:words"'), /parts\.tool has no component.*contexts\/media\/shape\/parts\.yaml/u);
+  assert.match(said('component: [Select, Button], pick: "select.choose.role:words"'), /parts\.tool\.component is a list: .*one name.*carries its decision.*`pick`.*parts\.yaml/u, 'the one that carries the decision');
+  assert.match(said('component: Select'), /parts\.tool has no pick.*tabs\.choose\.level:region.*`pick: none`.*`why`.*contexts\/ui\/think\/cite-choice\.yaml/u);
+  for (const pick of ['hai phím có logo', '[a.b:c]', '[]', '[none]', '["select.choose.role:words", 3]', '"contexts/ui/pick/choose/select.choose.role:words"']) assert.match(said(`component: Select, pick: ${pick}`), /parts\.tool\.pick is not/u, pick);
+  assert.match(said('component: Select, pick: none'), /parts\.tool\.pick is none with no `why`/u);
+  assert.equal(said('component: Select, pick: none, why: Hai phím có logo'), '');
+});
+
+test('a part that is not drawn here needs neither', () => {
+  const gone = YAML.replace('parts:\n', 'parts:\n  old: {title: Cũ, place: omitted, why: Không ai cần}\n  elsewhere: {title: Nơi khác, place: page, to: /x}\n');
+  assert.equal(problems(gone), '');
 });
 
 /** A whole record as its author writes it before the code: `source` is not there yet. */
@@ -78,7 +93,7 @@ parts:
     place: open
     urgent: true
     actions: [Set the hours]
-    component: [Section, Button, Dialog]
+    component: Dialog
     pick: ["list-table.choose.role:list", "button.choose.role:text", "dialog-drawer.choose.role:short"]
     not: { Alert: "nothing broke; one thing waits for an answer" }
     why: Customers would stand before a closed door. The notice to them is written while setting the hours, so it is no part of its own
@@ -120,13 +135,19 @@ test('a record written before its code is valid and planned; once it has a pictu
   assert.doesNotMatch(run(built, 'review', '--all', '--out', 'briefs', ...MODELS).out, /planned/u);
 });
 
-test('the thinking is read by people: a value of another type breaks no record', () => {
+test('the rest of the thinking stays optional and is read by people: a value of another type breaks no record', () => {
   const page = (from: string, to: string): string => { assert.ok(PLANNED.includes(from), from); return recordProblems(recordOf(PLANNED.replace(from, to)) as Record<string, unknown>, 'page', { exists: () => true, data: () => true }).join('; '); };
-  assert.equal(page('component: [Section, Button, Dialog]', 'component: 3'), '');
   assert.equal(page('leads: holiday }', 'leads: gone }'), '');
   assert.equal(page('not: { Alert: "nothing broke; one thing waits for an answer" }', 'not: soon'), '');
-  assert.equal(page('purpose: The', 'purpose: [a]\nworkspace: The'), '');
+  assert.equal(page('questions: ["Are we open now, and until when?", "Is the next holiday right?"]\n', ''), '');
   assert.match(page('leads: holiday }', 'lead: holiday }'), /unknown keys lead/u, 'a typo is still named');
+});
+
+test('a record written before its code is held to the same', () => {
+  const page = (yaml: string): string => recordProblems(recordOf(yaml) as Record<string, unknown>, 'page', { exists: () => false, data: () => true }, false).join('; ');
+  assert.equal(page(PLANNED), '');
+  assert.match(page(PLANNED.replace(/^purpose: .*\n/mu, '')), /needs purpose/u);
+  assert.match(page(PLANNED.replace('    component: Dialog\n', '')), /parts\.holiday has no component/u);
 });
 
 test('a pick is never held beside the code: the brief suggests nothing', (t) => {

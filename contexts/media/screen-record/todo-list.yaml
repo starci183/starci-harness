@@ -12,5 +12,4 @@ rows:
   - { when: "a lens open in the last round before round 4", then: "`UI_AUDIT_OPEN`" }
   - { when: "open in round 4 of cycle one", then: "`UI_AUDIT_NEEDS_OWNER`" }
   - { when: "`considered` empty", then: "`UI_AUDIT_CONSIDERED_EMPTY`" }
-  - { when: "a touched screen still schema 1", then: "`UI_PLACE_MISSING`" }
 held: ["`packages/hfs/uiaudit`"]

@@ -1,4 +1,4 @@
-// shape-yaml.mts - the one record of the gallery, schema 2 (contexts/media/shape/record.yaml): `gallery/shapes/<kind>s/<Name>/shape.yaml` holds what a block, a page, a
+// shape-yaml.mts - the one record of the gallery (contexts/media/shape/record.yaml): `gallery/shapes/<kind>s/<Name>/shape.yaml` holds what a block, a page, a
 // layout or an overlay is made of (`parts`, each written once), its shapes (which parts each one `has`), the options weighed (`considered`) and the review (`review`: the models that
 // built and reviewed it, and per round the pictures it judged and what it found). Pure functions: the validator, the state of a review, the next round and the brief a reviewer reads,
 // and the parts a new version lost. The harness never calls a model, and a review never refuses anything.
@@ -12,7 +12,7 @@ import { isoInstant, MAX_OPEN, PLACES } from './screen-yaml.mjs';
 export const SHAPE_FILE = 'shape.yaml';
 export const SHAPE_KINDS = Object.freeze(['block', 'page', 'layout', 'overlay'] as const);
 export type ShapeKind = (typeof SHAPE_KINDS)[number];
-/** The schema a record is written in; schema 1 is a record from before the parts were written once. */
+/** The schema a record is written in. */
 export const SHAPE_SCHEMA = 2;
 /** The folder of the sample data a shape names, inside the gallery folder. */
 export const DATA_DIR = 'data';
@@ -36,9 +36,13 @@ const NO_SHAPE = /(?:^|-)(?:loading|skeleton|error|failed|offline|not-found)$/u;
 const AT = /^\/\S*$/u;
 const PICTURE = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:1440|390)$/u;
 const WIDTHS = ['1440', '390'] as const;
+/** A choice as a record names it (contexts/ui/think/cite-choice.yaml). Its form alone is judged: the package carries no `contexts/ui`, so whether the choice and its row exist is read by the reviewer. */
+const CHOICE = /^[a-z0-9-]+\.choose\.[a-z0-9-]+:[a-z0-9-]+$/u;
+/** The `pick` of a part no row fits; its `why` says so. */
+const NO_ROW = 'none';
 /**
- * `component` of a record is a hint that finds its folder; `component` of a part names what draws it, the part's own first. The thinking written before the code (`purpose`, and per part
- * `component` and `not`, per shape `leads`) is read by people: any value is taken, and one of another type counts as not written.
+ * `component` of a record is a hint that finds its folder; `component` of a part names what draws it, the one that carries its decision when it is made of several. `purpose` and, of each
+ * part drawn here, `component` and `pick` are required. The rest of the thinking (`questions`, per part `not`, per shape `leads`) is read by people: any value is taken.
  */
 const RECORD_KEYS = new Set(['schema', 'kind', 'title', 'area', 'source', 'with', 'component', 'select', 'app', 'at', 'data', 'purpose', 'questions', 'workspace', 'form', 'parts', 'shapes', 'considered', 'review']);
 const PART_KEYS = new Set(['title', 'shows', 'why', 'actions', 'place', 'answer', 'to', 'urgent', 'was', 'component', 'pick', 'not']);
@@ -74,6 +78,21 @@ export interface ReviewRound {
 export interface Proposal { picture: string; says: string }
 export interface Review { builder: string; reviewer: string; rounds: ReviewRound[]; escalate?: string; proposals?: Proposal[]; /** One line for each finding of the rounds that were closed when the review started again. */ earlier?: string[] }
 
+/** What draws a part and the choice it was made by; a part that is omitted or moved to another page is not drawn here. */
+function choiceProblems(at: string, part: Record<string, unknown>, kind: ShapeKind): string[] {
+  if (part['place'] === 'omitted' || part['place'] === 'page') return [];
+  const problems: string[] = [];
+  const stands = kind === 'page' ? ', beside why it stands there' : '';
+  if (Array.isArray(part['component'])) problems.push(`${at}.component is a list: write one name, the piece that carries its decision; the choices of the other pieces go in the \`pick\` list (contexts/media/shape/parts.yaml)`);
+  else if (!text(part['component'])) problems.push(`${at} has no component: write the one Grammar component that draws it, such as Select; of several pieces, the one that carries its decision (contexts/media/shape/parts.yaml)`);
+  const pick = part['pick'];
+  if (pick === undefined) problems.push(`${at} has no pick: write the choice and row it was made by, such as tabs.choose.level:region, or a list of them; where no row fits write \`pick: ${NO_ROW}\` and say so in its \`why\`${stands} (contexts/ui/think/cite-choice.yaml, contexts/media/shape/parts.yaml)`);
+  else if (pick === NO_ROW) {
+    if (!text(part['why'])) problems.push(`${at}.pick is ${NO_ROW} with no \`why\`: say there why no row fits${stands} (contexts/media/shape/parts.yaml)`);
+  } else if (!(texts(pick) ? pick : [pick]).every((one) => typeof one === 'string' && CHOICE.test(one))) problems.push(`${at}.pick is not a choice and its row, such as tabs.choose.level:region, a list of them, or ${NO_ROW} with a \`why\` (contexts/ui/think/cite-choice.yaml)`);
+  return problems;
+}
+
 /** The problems of one part; a page says where each part stands and why (contexts/ui/structure/fold/part-place.yaml). */
 function partProblems(id: string, value: unknown, kind: ShapeKind): string[] {
   if (!KEBAB.test(id)) return [`parts.${id} is not kebab case`];
@@ -87,7 +106,7 @@ function partProblems(id: string, value: unknown, kind: ShapeKind): string[] {
   if (value['actions'] !== undefined && !texts(value['actions'])) problems.push(`${at}.actions is not a list of the words on its controls`);
   if (value['urgent'] !== undefined && typeof value['urgent'] !== 'boolean') problems.push(`${at}.urgent is not true or false`);
   if (value['was'] !== undefined && !(texts(value['was']) && value['was'].every((old) => KEBAB.test(old)))) problems.push(`${at}.was is not a list of the ids of the parts it replaces`);
-  if (value['pick'] !== undefined && !text(value['pick']) && !texts(value['pick'])) problems.push(`${at}.pick is not a text or a list of texts, such as select.choose.role:words`);
+  problems.push(...choiceProblems(at, value, kind));
   const place = value['place'];
   const isPlaced = typeof place === 'string' && (PLACES as readonly string[]).includes(place);
   if (place !== undefined && !isPlaced) problems.push(`${at}.place is ${JSON.stringify(place)}: write one of ${PLACES.join(', ')} (contexts/ui/structure/fold/part-place.yaml)`);
@@ -203,7 +222,7 @@ export function isPlanned(doc: Record<string, unknown>, world: RecordWorld, hasP
   return !hasPictures && doc['review'] === null && [doc['source'], ...(texts(doc['with']) ? doc['with'] : [])].some((one) => text(one) && !world.exists(one));
 }
 
-/** The problems of a schema 2 record of `kind`; empty when it is well formed. A record that is planned may name code that is not there yet. */
+/** The problems of a record of `kind`; empty when it is well formed. A record that is planned may name code that is not there yet. */
 export function recordProblems(doc: Record<string, unknown>, kind: ShapeKind, world: RecordWorld, hasPictures = true): string[] {
   const problems: string[] = [];
   const planned = isPlanned(doc, world, hasPictures);
@@ -211,6 +230,7 @@ export function recordProblems(doc: Record<string, unknown>, kind: ShapeKind, wo
   if (extra !== '') problems.push(`has unknown keys ${extra}`);
   if (doc['kind'] !== kind) problems.push(`needs kind: ${kind}, the kind of its folder`);
   if (!text(doc['title'])) problems.push('needs a title');
+  if (!text(doc['purpose'])) problems.push('needs purpose: one sentence on what it is for and who comes to it, written before the code (contexts/media/shape/record.yaml)');
   if (!text(doc['area']) || !KEBAB.test(doc['area'])) problems.push('needs area, the part of the product it belongs to, in kebab case');
   if (!text(doc['source']) || (!planned && !world.exists(doc['source']))) problems.push(`needs source, the folder or file that draws it${text(doc['source']) ? ` (${doc['source']} does not exist)` : ''}`);
   if (doc['with'] !== undefined && !texts(doc['with'])) problems.push('with is not a list of the folders drawn as parts of it');
@@ -239,7 +259,7 @@ export function recordOf(source: string | null): Record<string, unknown> | null 
   try { const value: unknown = parseYaml(source); return plain(value) ? value : null; } catch { return null; }
 }
 
-/** The parts of `base` a schema 2 `now` no longer accounts for, with the actions they held: neither there by id nor named in the `was` of a part. */
+/** The parts of `base` a `now` no longer accounts for, with the actions they held: neither there by id nor named in the `was` of a part. */
 export function lostParts(base: Record<string, unknown> | null, now: Record<string, unknown> | null): { id: string; actions: string[] }[] {
   if (base?.['schema'] !== SHAPE_SCHEMA || now?.['schema'] !== SHAPE_SCHEMA || !plain(base['parts']) || !plain(now['parts'])) return [];
   const kept = new Set(Object.entries(now['parts']).flatMap(([id, part]) => [id, ...(plain(part) && texts(part['was']) ? part['was'] : [])]));

@@ -14,10 +14,8 @@ import { parseYaml, stringifyYaml } from '../../engine/yaml.mjs';
 import { EXPLAIN_FIELDS, hasOptionsSection, parseExplain, SHOT_WIDTHS, UNCLEAR_VALUE, type ExplainRegion, type Explanation } from './gallery-explain.mjs';
 
 export const SCREEN_FILE = 'screen.yaml';
-/** The schema a new screen.yaml is written in: every section names its place on the page (contexts/ui/structure/fold/part-place.yaml). */
+/** The one schema of screen.yaml: every section names its place on the page (contexts/ui/structure/fold/part-place.yaml). */
 export const SCREEN_SCHEMA = 2;
-/** The schema from before the places: still valid as it stands. */
-export const LEGACY_SCREEN_SCHEMA = 1;
 /** Where a region of the page stands (schema 2, contexts/ui/structure/fold/part-place.yaml): `frame` is the shell and the page's title block, `setting` a row with its value, `page` its own page or tab, `omitted` no longer drawn. */
 export const PLACES = ['frame', 'open', 'setting', 'accordion', 'dialog', 'drawer', 'page', 'omitted'] as const;
 export type Place = (typeof PLACES)[number];
@@ -201,7 +199,7 @@ export interface LostRegion { id: string; actions: string[] }
 
 /**
  * The regions of `base` a schema 2 `value` lost (HFS_APP_GALLERY_REGION_LOST): neither present by id nor named in the `was` of a section. A region the base already omitted may be
- * dropped. Empty while the new version is schema 1.
+ * dropped. A file of another schema number is judged by HFS_APP_GALLERY_SCREEN_INVALID alone.
  */
 export function lostRegions(base: Record<string, unknown> | null, value: Record<string, unknown> | null): LostRegion[] {
   if (base === null || value === null || value['schema'] !== SCREEN_SCHEMA) return [];
@@ -215,9 +213,8 @@ export function lostRegions(base: Record<string, unknown> | null, value: Record<
 /** The problems of the document outside the audit block (HFS_APP_GALLERY_SCREEN_INVALID). `id` is `<area>/<screen>` of the folder. */
 export function docProblems(value: unknown, id: string): string[] {
   if (!plain(value)) return ['is not a mapping'];
+  if (value['schema'] !== SCREEN_SCHEMA) return [`needs schema: ${String(SCREEN_SCHEMA)}, with the place of each region (contexts/media/screen-record/fields.yaml, contexts/media/screen-record/places.yaml)`];
   const problems: string[] = [];
-  const placed = value['schema'] === SCREEN_SCHEMA;
-  if (!placed && value['schema'] !== LEGACY_SCREEN_SCHEMA) problems.push(`schema is ${JSON.stringify(value['schema'])}, expected ${SCREEN_SCHEMA} (or ${LEGACY_SCREEN_SCHEMA}, a file from before the places)`);
   if (value['screen'] !== id) problems.push(`screen is ${JSON.stringify(value['screen'])}, the folder is ${id}`);
   const [area = ''] = id.split('/');
   for (const key of ['title', 'route', 'summary'] as const) if (!text(value[key])) problems.push(`${key} is missing`);
@@ -251,10 +248,10 @@ export function docProblems(value: unknown, id: string): string[] {
       for (const key of ['actions', 'needsApi'] as const) if (section[key] !== undefined && !strings(section[key])) problems.push(`${at}.${key} is not a list of texts`);
       const states = section['states'];
       if (states !== undefined && (!plain(states) || Object.values(states).some((state) => state !== null && typeof state !== 'string'))) problems.push(`${at}.states maps a state to a text or null`);
-      if (placed) problems.push(...placeProblems(section, typeof sid === 'string' ? `${at} (${sid})` : at));
+      problems.push(...placeProblems(section, typeof sid === 'string' ? `${at} (${sid})` : at));
     });
   }
-  if (placed) problems.push(...budgetProblems(value, Array.isArray(sections) ? sections : []));
+  problems.push(...budgetProblems(value, Array.isArray(sections) ? sections : []));
   const considered = value['considered'];
   if (!Array.isArray(considered)) problems.push('considered is not a list');
   else considered.forEach((entry, index) => { if (!plain(entry) || !text(entry['option']) || typeof entry['chosen'] !== 'boolean' || typeof entry['why'] !== 'string') problems.push(`considered[${index}] needs option, chosen (true or false) and why`); });
@@ -262,7 +259,7 @@ export function docProblems(value: unknown, id: string): string[] {
   if ('app' in value && !text(value['app'])) problems.push('app is not a front-end app name (the app that serves the route; omit it when one app does)');
   // the owner's questions the screen answers (contexts/ui/words/business-first.yaml, t195): two or three plain sentences, read by the business lens
   if ('questions' in value && !(strings(value['questions']) && (value['questions'] as string[]).length >= 2 && (value['questions'] as string[]).length <= 3 && (value['questions'] as string[]).every((question) => text(question)))) problems.push('questions is the 2 or 3 owner questions the screen answers, each a text (contexts/ui/words/business-first.yaml)');
-  const known = new Set(['schema', 'screen', 'title', 'route', 'app', 'area', 'summary', 'questions', 'code', 'shots', 'sections', 'considered', 'audit', ...(placed ? ['workspace', 'form'] : [])]);
+  const known = new Set(['schema', 'screen', 'title', 'route', 'app', 'area', 'summary', 'questions', 'code', 'shots', 'sections', 'considered', 'audit', 'workspace', 'form']);
   const unknown = Object.keys(value).filter((key) => !known.has(key));
   if (unknown.length > 0) problems.push(`has the unknown key${unknown.length === 1 ? '' : 's'} ${unknown.join(', ')}`);
   return problems;
@@ -301,15 +298,6 @@ export const AUDIT_CODES = Object.freeze({
   missing: 'UI_AUDIT_MISSING', stale: 'UI_AUDIT_STALE', self: 'UI_AUDIT_SELF_REVIEW', few: 'UI_AUDIT_ROUNDS_FEW',
   open: 'UI_AUDIT_OPEN', owner: 'UI_AUDIT_NEEDS_OWNER', considered: 'UI_AUDIT_CONSIDERED_EMPTY',
 });
-
-/** The tracker code of a touched screen whose screen.yaml has no places yet. */
-export const PLACE_MISSING = 'UI_PLACE_MISSING';
-
-/** The to-do of one touched screen still in schema 1: its regions have no place (contexts/ui/structure/fold/part-place.yaml). Null for a schema 2 file, and for a screen with no readable screen.yaml. */
-export function judgePlaces(id: string, value: Record<string, unknown> | null): AuditFinding | null {
-  if (value === null || value['schema'] !== LEGACY_SCREEN_SCHEMA) return null;
-  return { code: PLACE_MISSING, message: `the screen ${id} changed and its screen.yaml is schema ${LEGACY_SCREEN_SCHEMA}: write the place of each region (contexts/ui/structure/fold/part-place.yaml) and set schema: ${SCREEN_SCHEMA} (contexts/media/screen-record/fields.yaml)` };
-}
 
 const norm = (agent: unknown): string => String(agent ?? '').trim().toLowerCase();
 
@@ -458,9 +446,8 @@ export function nextCycle(read: Record<string, unknown>, { reason }: { reason: s
   return { value: next, note: `cycle of ${rounds.length} round${rounds.length === 1 ? '' : 's'} closed into considered; run \`starci test ui-audit\` for round 1 of the new cycle` };
 }
 
-/** One line per region with its place, for the layout lens; a schema 1 screen has none to read. */
+/** One line per region with its place, for the layout lens. */
 function placeLines(value: Record<string, unknown>): string[] {
-  if (value['schema'] !== SCREEN_SCHEMA) return ['This screen.yaml is schema 1 and gives no place: say in the layout notes where each region should stand (frame, open, setting, accordion, dialog, drawer, page, omitted).'];
   const sections = Array.isArray(value['sections']) ? (value['sections'] as unknown[]).filter(plain) : [];
   return [
     ...(['workspace', 'form'] as const).filter((key) => text(value[key])).map((key) => `- ${key}: ${String(value[key])}`),

@@ -2,6 +2,7 @@
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { arrangeContext } from "./arrange.ts"
+import { SCREEN_SCHEMA } from "../screen.ts"
 import { discoverScreens, entryAt, entryOf, loadShootConfig, pathOf, stateOf } from "./entries.ts"
 import type { DiscoveredScreen, ScreenStateEntry, ShootAction } from "./entries.ts"
 import type { PlaywrightBrowser, PlaywrightPage } from "./playwright-types.ts"
@@ -283,9 +284,13 @@ interface Job {
     readonly widths?: readonly string[]
 }
 
-const wantedScreens = (repoRoot: string, filters: readonly string[]): readonly Job[] =>
+const wantedScreens = (repoRoot: string, filters: readonly string[], problems: string[]): readonly Job[] =>
     discoverScreens(repoRoot)
         .filter((screen) => filters.length === 0 || filters.some((filter) => screen.id === filter || screen.area === filter))
+        .filter((screen) => {
+            if (screen.outdated === true) problems.push(`${screen.id}: its screen.yaml needs schema: ${String(SCREEN_SCHEMA)}`)
+            return screen.outdated !== true
+        })
         .map((screen) => {
             const entry = entryOf(repoRoot, screen.id)
             return { screen, entry, state: stateOf(screen, entry), fileOf: (width) => join(screen.dir, `${String(width)}.png`) }
@@ -334,7 +339,7 @@ export async function runGalleryShooter(options: RunGalleryShooterOptions): Prom
 
     const filters = options.filters ?? []
     const problems: string[] = []
-    const wanted = options.shapes === true ? wantedShapes(options.repoRoot, filters, problems, options.skeletons === true) : wantedScreens(options.repoRoot, filters)
+    const wanted = options.shapes === true ? wantedShapes(options.repoRoot, filters, problems, options.skeletons === true) : wantedScreens(options.repoRoot, filters, problems)
     if (wanted.length === 0) {
         throw new Error(`no ${options.shapes === true ? "shape" : "screen"} matches ${filters.length > 0 ? filters.join(", ") : `(all gallery/${options.shapes === true ? "shapes" : "pages"})`}`)
     }
