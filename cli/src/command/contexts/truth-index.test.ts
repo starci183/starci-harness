@@ -49,30 +49,30 @@ const faults = (files: Files): string[] => inTree(files, (tree, flows) => judgeI
 
 void test("main.md leads a job to its flow and its domains, names the hooks with their case, and says what a domain is not", () => {
     const main = pagesOf({}).get("index/main.md") ?? ""
-    assert.match(main, /## By job\n- When you write a server: \[back-end\]\(\.\.\/\.\.\/flows\/back-end\.yaml\), then \[code\]\(part\/code\.md\), \[ui\]\(part\/ui\.md\)\n## Hooks\n- One of them opens and closes a stage that changes files: \[worktree\]\(\.\.\/\.\.\/hooks\/worktree\.yaml\) when files change\n## By domain\n/)
-    assert.match(main, /- \[ui\]\(part\/ui\.md\): what a screen holds\. Not: how a component looks \(grammar\)/)
+    assert.match(main, /## By job\n- When you write a server: \[back-end\]\(\.\.\/\.\.\/flows\/back-end\.yaml\), then \[code\]\(domains\/code\.md\), \[ui\]\(domains\/ui\.md\)\n## Hooks\n- One of them opens and closes a stage that changes files: \[worktree\]\(\.\.\/\.\.\/hooks\/worktree\.yaml\) when files change\n## By domain\n/)
+    assert.match(main, /- \[ui\]\(domains\/ui\.md\): what a screen holds\. Not: how a component looks \(grammar\)/)
 })
 
 void test("a job that leaves a name to the task reads one folder of the domain, and main.md says so", () => {
     const flow = GREEN[`${BESIDE}/flows/back-end.yaml`] ?? ""
     const main = pagesOf({ [`${BESIDE}/flows/back-end.yaml`]: flow.replace("where: code/be/error", "where: code/be/<concern>") }).get("index/main.md") ?? ""
-    assert.match(main, /then \[code\]\(part\/code\.md\) \(`code\/be\/<concern>`: one of them, not all\), \[ui\]\(part\/ui\.md\)\n/)
+    assert.match(main, /then \[code\]\(domains\/code\.md\) \(`code\/be\/<concern>`: one of them, not all\), \[ui\]\(domains\/ui\.md\)\n/)
 })
 
-void test("a small domain lists its truths on its part, a large one its folders, and no page gives an answer", () => {
+void test("a small domain lists its truths on its page, a large one its folders, and no page gives an answer", () => {
     const pages = pagesOf({})
-    assert.deepEqual([...pages.keys()], ["index/main.md", "index/part/ui.md", "index/part/code.md", "index/part/code/be/data.md", "index/part/code/be/error.md"])
-    assert.match(pages.get("index/part/ui.md") ?? "", /## state: what a region shows while it waits\n\n- Does a wait keep its size\? `contexts\/ui\/state\/wait\.yaml`/)
-    assert.match(pages.get("index/part/code.md") ?? "", /- \[be\/error\]\(code\/be\/error\.md\): what is thrown/)
-    assert.match(pages.get("index/part/code/be/error.md") ?? "", /- Is 3 an error\? `contexts\/code\/be\/error\/e3\.yaml`/)
+    assert.deepEqual([...pages.keys()], ["index/main.md", "index/domains/ui.md", "index/domains/code.md", "index/domains/code/be/data.md", "index/domains/code/be/error.md"])
+    assert.match(pages.get("index/domains/ui.md") ?? "", /## state: what a region shows while it waits\n\n- Does a wait keep its size\? `contexts\/ui\/state\/wait\.yaml`/)
+    assert.match(pages.get("index/domains/code.md") ?? "", /- \[be\/error\]\(code\/be\/error\.md\): what is thrown/)
+    assert.match(pages.get("index/domains/code/be/error.md") ?? "", /- Is 3 an error\? `contexts\/code\/be\/error\/e3\.yaml`/)
     assert.ok([...pages.values()].every((text) => !text.includes("Yes.")))
 })
 
-void test("a part with too many folders names the folders of one parent on one line", () => {
+void test("a domain with too many folders names the folders of one parent on one line", () => {
     const topics = (parent: string, count: number): Files => Object.fromEntries(Array.from({ length: count }, (_, at) => [0, 1].map((one) => [`code/${parent}/t${String(at)}/${String(one)}.yaml`, truth(`Is ${parent} ${String(at)} ${String(one)}?`)] as const)).flat())
-    const part = pagesOf({ "code/fe/about.yaml": "holds: the client\n", ...topics("fe", 70) }).get("index/part/code.md") ?? ""
-    assert.match(part, /^- fe: the client: \[t0\]\(code\/fe\/t0\.md\), \[t1\]/m)
-    assert.match(part, /^- \[be\/error\]/m)
+    const domain = pagesOf({ "code/fe/about.yaml": "holds: the client\n", ...topics("fe", 70) }).get("index/domains/code.md") ?? ""
+    assert.match(domain, /^- fe: the client: \[t0\]\(code\/fe\/t0\.md\), \[t1\]/m)
+    assert.match(domain, /^- \[be\/error\]/m)
 })
 
 void test("a tree every folder of which says what it holds has a way in", () => {
@@ -84,9 +84,9 @@ void test("a folder without its about.yaml is refused, the domain too", () => {
     assert.match(faults({ "code/about.yaml": "" }).join("\n"), /^index code\/about\.yaml is not there/)
 })
 
-void test("a page too long to read whole is refused: main.md, a part, a folder", () => {
+void test("a page too long to read whole is refused: main.md, a domain, a folder", () => {
     const many = (count: number, make: (at: string) => readonly [string, string]): Files => Object.fromEntries(Array.from({ length: count }, (_, at) => make(String(at))))
     assert.match(faults(many(40, (at) => [`${BESIDE}/flows/j${at}.yaml`, `when: you do ${at}\nguideline:\n  - { know: a, where: ui, missing: stop }\nsteps: [{ do: it }]\n`])).join("\n"), /^index index\/main\.md has \d+ lines and may have 40/)
-    assert.match(faults(many(61, (at) => [`ui/r${at}.yaml`, truth(`Is ${at} right?`)])).join("\n"), /^index index\/part\/ui\.md has 62 lines and may have 60/)
-    assert.match(faults(many(81, (at) => [`ui/state/r${at}.yaml`, truth(`Is ${at} right?`)])).join("\n"), /^index index\/part\/ui\/state\.md has 82 lines and may have 80/)
+    assert.match(faults(many(61, (at) => [`ui/r${at}.yaml`, truth(`Is ${at} right?`)])).join("\n"), /^index index\/domains\/ui\.md has 62 lines and may have 60/)
+    assert.match(faults(many(81, (at) => [`ui/state/r${at}.yaml`, truth(`Is ${at} right?`)])).join("\n"), /^index index\/domains\/ui\/state\.md has 82 lines and may have 80/)
 })

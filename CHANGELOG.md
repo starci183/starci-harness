@@ -13,7 +13,15 @@ Earlier history is in git.
 - Added: `contexts/grammar/rule/state/toast.keyboard.yaml` says how the keyboard reaches a toast, over an open dialog too.
 - Changed: `contexts/grammar/rule/root/root.toaster.yaml` says where a toast stands: over a phone's bottom bar, at the top while an open overlay has a footer, beside a side drawer from 1024 wide. What a toast and an alert look like in both families is rewritten to the look of `@starci/grammar` 0.64.130, and `DNA-COMMON-ONE-ACCENT-FILL` leaves the action of a toast out of the accent budget of a view: it lies over the view and goes. The pins follow: gallery 0.1.76, `@starci/eslint-grammar` 0.64.20, `@starci/hfs` 6.18.88. App follow-up: in the entries of `@starci/grammar` and `@starci/hfs`.
 
+## 1.0.37 - 2026-12-25
+
+- Fixed: `check secrets` stayed green when `contexts/lane/data/security.yaml` missed or misspelt `refusedPaths` or `refusedKeys`: the list counted as empty. Such a file is refused now (`POLICY_INVALID`, which names the key), with and without `--all`. App follow-up: none, an app carries no such file.
+- Changed: `contexts/package/stack/fe.yaml` is the one list of the front-end stack; `@starci/hfs` 6.18.86, with its pin, is built from it. The lint of the Grammar is `opt` in it, since it is installed once at the root of the app, `markdown` no longer names three libraries that only the Grammar installs, and `rich-text` asks for no `extraPackages`. App follow-up: in the changelog of that package.
+- Changed: the pages of the index lie in `contexts/index/domains/`, before in `contexts/index/part/`. `contexts anatomy --execute` deletes a folder of the index it leaves empty, too; the empty folder let a path that names it pass for one that is there. App follow-up: none, an app enters at `contexts/index/main.md`.
+- Changed: a rule that somebody read and took for something else is mended where it was misread, that sentence alone (`contexts/update/harness/mend-miss.yaml`), and the report names a rule that is easily misread (`contexts/every-task/report.yaml`). App follow-up: none.
 ## 1.0.36 - 2026-12-25
+
+- Changed: the CLI requires @starci/hfs@6.18.85, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
 
 - Changed: the truths of the Grammar say that a control is 40 tall on a desk and 44 on a phone (`contexts/grammar/token/size`), with the pins of the packages that draw and check it: `@starci/grammar` 0.64.128, `@starci/eslint-grammar` 0.64.19, `@starci/eslint-canon-fe` 9.22.29, `@starci/gallery` 0.1.74, `@starci/hfs` 6.18.85. App follow-up: none here; the entry of `@starci/grammar` names the edits.
 - Fixed: `contexts/grammar/token/control-height` named three tokens that no sheet sets; it names the two that hold the height. `token/spacing` named three more, the item of a menu was said to be 36 at every width and a row of a `ListBox` as tall as one (`vendor/dropdown`, `vendor/list-box`), and `ui/judge/accessibility/targets` says now what a day of an open month is on a phone 320 wide.

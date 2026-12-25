@@ -4,6 +4,9 @@ do:
   - part: nobody opened it
     steps:
       - Give the truth `paths`, so that the edit hook names it to whoever edits those files.
+  - part: somebody read it and took it for something else
+    steps:
+      - "Rewrite that sentence in its file: one thing a sentence, plain words, and a short example where it can be read in two ways. Only what was misread; the other truths wait for their turn."
   - part: nobody asked for it
     steps:
       - "Add a `know` to the `guideline` of the flow, with the place that answers it (`update/harness/write-flow`)."

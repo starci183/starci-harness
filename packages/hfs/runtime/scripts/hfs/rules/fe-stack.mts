@@ -1,5 +1,5 @@
 // fe-stack.mts - FE_STACK_FORBIDDEN: a front end depends only on the canonical library of each front-end concern
-// (one front end for every app). The catalog knowledge/hfs/fe-stack.yaml lists, per concern, the canonical packages and the alternatives
+// (one front end for every app). contexts/package/stack/fe.yaml, bundled by the build of @starci/hfs, lists, per concern, the canonical packages and the alternatives
 // it `forbids`; a manifest that declares a forbidden package is a finding naming the concern and its canonical packages.
 //   - the fe side: every package.json of the side (the apps' and the packages' manifests), every dependency section;
 //   - the app root: the one package.json carries both sides, so a forbidden package there is a finding unless the back end owns it
@@ -58,7 +58,7 @@ function manifestFindings(repoRoot: string, rel: string, skip: Parsed) {
       const entry = forbiddingPackage(name);
       if (!entry || skip.has(name)) continue;
       const canonical = entry.canonical.length ? entry.canonical.join(', ') : 'the canonical library of the concern';
-      findings.push(found(FE_STACK_FORBIDDEN, rel, `${rel} ${section} declares ${name}, which the front-end stack forbids for the ${entry.concern} concern (knowledge/hfs/fe-stack.yaml); use ${canonical} and delete ${name}. ${entry.why}`, { section, dependency: name, concern: entry.concern }));
+      findings.push(found(FE_STACK_FORBIDDEN, rel, `${rel} ${section} declares ${name}, which the front-end stack forbids for the ${entry.concern} concern (contexts/package/stack/fe.yaml); use ${canonical} and delete ${name}. ${entry.why}`, { section, dependency: name, concern: entry.concern }));
     }
   }
   return findings;
@@ -103,7 +103,7 @@ function unlistedFindings(rel: string, pkg: Parsed, allowed: Parsed, extras: Par
   const findings = [];
   for (const section of DEPENDENCY_SECTIONS) for (const name of Object.keys(pkg?.[section] ?? {})) {
     if (allowed.has(name) || extras.has(name) || workspaces.has(name) || forbiddingPackage(name)) continue;
-    findings.push(found(FE_STACK_UNLISTED, rel, `${rel} ${section} declares ${name}, absent from knowledge/hfs/fe-stack.yaml; add a canonical concern or declare sides.fe.extraPackages with its name and a nonempty reason in hfs.json`, { section, dependency: name }));
+    findings.push(found(FE_STACK_UNLISTED, rel, `${rel} ${section} declares ${name}, absent from contexts/package/stack/fe.yaml; add a canonical concern or declare sides.fe.extraPackages with its name and a nonempty reason in hfs.json`, { section, dependency: name }));
   }
   return findings;
 }
@@ -126,7 +126,7 @@ export function feStackAllowlistFindings({ repoRoot, files, all = files, repo, i
     const installed = dependenciesOf(packages.get(rel));
     for (const [name, entry] of core) {
       if (installed.has(name) || (entry.rootTool && rootTools.has(name))) continue;
-      findings.push(found(FE_STACK_CORE_MISSING, rel, `${rel} lacks core package ${name} for ${entry.concern} in knowledge/hfs/fe-stack.yaml; declare it ${entry.rootTool ? 'in the app root devDependencies or this workspace' : 'in this product workspace'}`, { dependency: name, concern: entry.concern }));
+      findings.push(found(FE_STACK_CORE_MISSING, rel, `${rel} lacks core package ${name} for ${entry.concern} in contexts/package/stack/fe.yaml; declare it ${entry.rootTool ? 'in the app root devDependencies or this workspace' : 'in this product workspace'}`, { dependency: name, concern: entry.concern }));
     }
   }
   return findings;

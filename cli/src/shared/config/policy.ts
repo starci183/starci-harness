@@ -150,10 +150,11 @@ const securitySchema = z.object({
     sopsEnvelopes: z.object({ default: envelopeMode, profiles: z.record(z.string(), envelopeMode).optional() }),
     neverRead: z.array(z.string().min(1)),
     secretKeys: z.array(z.string().regex(/^[A-Z_][A-Z0-9_]*$/)),
+    // Both lists of refusals are stated: a missing or misspelt one would let the scan pass what it was to refuse.
     // Paths refused whatever they hold, beside the built-in path rules (a glob, and the tracked files it does not cover).
-    refusedPaths: z.array(z.object({ name: z.string().regex(/^[a-z][a-z0-9-]*$/), glob: z.string().min(1), unless: z.array(z.string().min(1)).default([]) })).default([]),
+    refusedPaths: z.array(z.object({ name: z.string().regex(/^[a-z][a-z0-9-]*$/), glob: z.string().min(1), unless: z.array(z.string().min(1)).default([]) })),
     // Key names refused anywhere, a sealed envelope included (its keys are plaintext): a regex source matched as a whole key name, any case.
-    refusedKeys: z.array(z.object({ name: z.string().regex(/^[a-z][a-z0-9-]*$/), pattern: z.string().min(1) })).default([]),
+    refusedKeys: z.array(z.object({ name: z.string().regex(/^[a-z][a-z0-9-]*$/), pattern: z.string().min(1) })),
     exceptions: z.array(securityException),
 })
 
