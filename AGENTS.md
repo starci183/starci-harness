@@ -4,9 +4,8 @@ This checkout, the **harness**, holds how StarCi work is done; what the work is 
 
 **First: does the task change the code, data, server or design of an app or a package, or this harness?** A change on the owner's computer or on a server is one.
 
-- **No**, as filming or strategy: answer or do it as you would anywhere, by that repository's own instructions if it has any; no index, no plan, no flow, no standard input. So is a question about code.
+- **No**: answer or do it as you would anywhere, by that repository's own instructions if it has any; no index, no plan, no flow, no standard input. So is a question about code.
   Only what a rule says is answered from its truth, found through the index, and you name that truth.
-  Filming is done in the repository `starci-videos` (a film about NIVO in `nivo-videos`), by the `AGENTS.md` there: go there and leave this harness aside.
 - **Yes**: take these nine steps in order. Steps 2 to 6 write the five parts of your plan.
 
 Secrets and public actions are held in both cases (`every-task/secret`, `every-task/public-action`).
