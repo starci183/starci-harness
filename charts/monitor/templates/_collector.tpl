@@ -46,6 +46,11 @@ loki.process "{{ $app }}" {
     max_distinct_labels = 10000
     drop                = true
   }
+  // a database writes whole rows beside an error (PostgreSQL DETAIL, the statement and its parameters): names and addresses, never stored
+  stage.drop {
+    expression          = `(DETAIL|HINT|CONTEXT|QUERY|STATEMENT):|Failing row contains|params:`
+    drop_counter_reason = "row"
+  }
   stage.drop {
     expression          = `{{ $pii }}`
     drop_counter_reason = "pii"

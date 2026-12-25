@@ -101,3 +101,11 @@ tests:
     template: templates/prometheus.yaml
     asserts:
       - failedTemplate: {errorPattern: "names no declared stack"}
+  - it: drops the lines a database writes its rows on, before the door stores a log
+    template: templates/collector.yaml
+    documentIndex: 0
+    set:
+      existingSecretCheck.enabled: false
+    asserts:
+      - matchRegex: {path: 'data["config.alloy"]', pattern: "Failing row contains"}
+      - matchRegex: {path: 'data["config.alloy"]', pattern: 'drop_counter_reason = "row"'}
