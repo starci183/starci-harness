@@ -4,8 +4,12 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.9.5 - 2026-12-25
 
-- Fixed: the browser's refresh and session read, and the server's session check, waited for ever on a back end that accepted the connection and never answered. A refresh now ends after 20 seconds and is sent once more at once, a session read after 10; a cut call rejects like a refused connection and signs nobody out. New: the options `refreshTimeoutMs` and `sessionTimeoutMs`, and `unanswered` on a `SessionSource`.
-  App follow-up: a `fetch` passed to `createAuthClient` hands `init.signal` to the real one; a back end that sets `reuseGraceMs` keeps it at 30 seconds or more.
+- Fixed: the browser's refresh and session read, and the server's session check, waited for ever on a back end that accepted the connection and never answered. A refresh now ends after 20 seconds and is sent once more at once, a session read after 10; a cut call rejects like a refused connection and signs nobody out. New: the options `refreshTimeoutMs` and `sessionTimeoutMs`.
+- Fixed: a refused connection, a 429, a 5xx or an answer that is no grant showed as signed out before the first answer. Only 401 and 403 sign out now. New: `unreachable` on the snapshot (optional, so no type an app reads breaks) and `unreachable()` on a `SessionStore`; `renew()` tries again.
+- Changed: a `subscribe` / `onChange` listener no longer receives `INITIAL_SESSION` with null when the back end could not be reached; it hears nothing until a grant or a refusal arrives.
+  App follow-up: whoever waits for that first event to leave a loading page reads `unreachable` as below.
+  App follow-up: an app that waits for `onChange` or for `signed-out` now stays in its first state while the back end is away. It shows that state itself: watch `getSnapshot().unreachable` (or `useAuthSession()`) and offer a retry that calls `renew()`; do not read a null `user()` as signed out while it is set.
+  Also: a `fetch` passed to `createAuthClient` hands `init.signal` to the real one; a back end that sets `reuseGraceMs` keeps it at 30 seconds or more.
 
 ## 0.9.4 - 2026-12-25
 

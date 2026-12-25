@@ -14,7 +14,8 @@ export const DEFAULT_SESSION_TIMEOUT_MS = 10_000
 /**
  * How long a refresh waits for its answer. A refresh rotates the token, so a cut one may have succeeded on the back end without this
  * browser seeing the new cookie. It is therefore sent once more at once, while the back end still takes the spent token for a racing
- * one (its `reuseGraceMs`, 30 seconds): the limit stays well under that window.
+ * one (its `reuseGraceMs`, 30 seconds). 20 seconds and no less, so that a back end needing 10 to 20 is not cut; the 10 left are what
+ * the second send has to arrive in.
  */
 export const DEFAULT_REFRESH_TIMEOUT_MS = 20_000
 
@@ -50,7 +51,7 @@ export interface AuthClientOptions {
     readonly retryAttempts?: number | undefined
     /** The base of the linear backoff between tries, in milliseconds (400). */
     readonly retryBaseMs?: number | undefined
-    /** The longest a refresh waits for its answer (20 seconds). Keep it well under the back end's `reuseGraceMs`. */
+    /** The longest a refresh waits for its answer (20 seconds). Keep it well under the back end's `reuseGraceMs`; 0 or `Infinity`: no limit. */
     readonly refreshTimeoutMs?: number | undefined
     /** The longest a session read waits for its answer (10 seconds). */
     readonly sessionTimeoutMs?: number | undefined
@@ -74,13 +75,16 @@ export interface AuthClient {
     send(name: AuthDoorName, body: object, fallbacks?: StatusCodes): Promise<AuthOutcome<unknown>>
     /** Ends the session of the cookie and forgets the token; the token is forgotten even when the door cannot be reached. */
     signOut(): Promise<void>
-    /** Refreshes through the httpOnly cookie. Overlapping calls share one refresh. `undefined` when it cannot be refreshed. */
+    /**
+     * Refreshes through the httpOnly cookie. Overlapping calls share one refresh. `undefined` when it cannot be refreshed. It is also
+     * how to try again while the snapshot says `unreachable`.
+     */
     renew(): Promise<string | undefined>
     /** The access token of the current session, refreshed when missing or about to expire; `undefined` when signed out. */
     accessToken(): Promise<string | undefined>
     /** The held access token without any request. */
     peek(): string | undefined
-    /** The signed-in person (id, email and the full name when the account has one), or null when signed out. */
+    /** The signed-in person (id, email and the full name when the account has one), or null when signed out or `unreachable`. */
     user(): Promise<SessionUser | null>
     /** The `Authorization` header of the current session (an empty object when signed out). */
     headers(): Promise<Record<string, string>>
@@ -135,6 +139,9 @@ const userOf = (grant: AccessGrant): SessionUser | null => {
 
 const MILLISECONDS = 1000
 
+/** The longest delay a timer holds; a longer one fires at once. */
+const TIMER_MAX_MS = 2_147_483_647
+
 const timerPause = (ms: number): Promise<void> =>
     new Promise((resolve) => {
         const timer = setTimeout(() => {
@@ -159,8 +166,8 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
     let expiresAt = 0
     let announced = false
     let user: SessionUser | null = null
-    // The last refresh stopped waiting and heard nothing about the session afterwards: nobody is signed out on that.
-    let unanswered = false
+    // Counts what settled the session (a grant, a refusal, a sign-out), so a refresh knows whether anything did while it ran.
+    let answers = 0
     // The snapshot, the listeners and the watchers are the session store shared with every provider's client (./session.ts); the first
     // answer of a subscription reads this client's facts at call time.
     const store = createSessionStore<SessionUser>({
@@ -172,13 +179,13 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         userId: () => user?.id ?? null,
         renew: () => renew(),
         refreshing: () => flight.running(),
-        unanswered: () => unanswered,
     })
 
     const keep = (grant: AccessGrant, event: AuthEvent = "TOKEN_REFRESHED"): void => {
         token = grant.accessToken
         expiresAt = now() + grant.expiresIn * MILLISECONDS
         announced = true
+        answers += 1
         user = userOf(grant)
         store.signedIn(user)
         store.emit(event, user?.id ?? null)
@@ -186,12 +193,15 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
 
     const drop = (): void => {
         const had = token !== undefined
+        const first = !announced
+        answers += 1
         token = undefined
         expiresAt = 0
         announced = true
         user = null
         store.signedOut()
         if (had) store.emit("SIGNED_OUT", null)
+        else if (first) store.emit("INITIAL_SESSION", null)
     }
 
     const limitOf = (name: AuthDoorName): number | undefined => {
@@ -203,7 +213,8 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         const get = name === "session" || name === "jwks"
         const limit = limitOf(name)
         const cut = new AbortController()
-        const timer = limit === undefined ? undefined : setTimeout(() => {
+        // A limit no timer can hold (0, Infinity, more than the longest delay) cuts nothing.
+        const timer = limit === undefined || !(limit > 0 && limit <= TIMER_MAX_MS) ? undefined : setTimeout(() => {
                       cut.abort(new DoorTimeout(`no answer from the ${name} door in ${String(limit)} ms`))
                   }, limit)
         try {
@@ -217,9 +228,11 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
                 ...(get ? {} : { body: JSON.stringify(body ?? {}) }),
                 ...(limit === undefined ? {} : { signal: cut.signal }),
             })
-            const parsed: unknown = await response.json().catch(() => undefined)
-            // A body cut halfway reads as unreadable above; it is the limit that ended it.
-            cut.signal.throwIfAborted()
+            const parsed: unknown = await response.json().catch(() => {
+                // A body cut halfway reads as unreadable: then it is the limit that ended it. A whole answer is kept, however late.
+                cut.signal.throwIfAborted()
+                return undefined
+            })
             return { status: response.status, body: parsed }
         } catch (error) {
             throw cut.signal.aborted ? cut.signal.reason : error
@@ -233,40 +246,39 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         return token === undefined ? "SIGNED_IN" : "TOKEN_REFRESHED"
     }
 
-    // `cuts` counts the sends the limit ended: the first is followed at once by one more, whatever `retryAttempts` says, so a rotation
-    // whose answer was lost gets its successor inside the back end's grace window.
-    const requestRefresh = async (attempt = 1, cuts = 0): Promise<string | undefined> => {
+    // A cut send is followed at once by one more, whatever `retryAttempts` says, so a rotation whose answer was lost gets its
+    // successor inside the back end's grace window.
+    const requestRefresh = async (attempt = 1, isResent = false): Promise<string | undefined> => {
         const retry = async (): Promise<string | undefined> => {
             await pause(retryBaseMs * attempt)
-            return requestRefresh(attempt + 1, cuts)
+            return requestRefresh(attempt + 1, isResent)
         }
-        const giveUp = (): string | undefined => {
-            unanswered = cuts > 0
-            return undefined
-        }
-        unanswered = false
         try {
             const answer = await door("refresh")
             if (answer.status < 200 || answer.status >= 300) {
                 if (isSignedOutStatus(answer.status)) drop()
-                else if (isTransientStatus(answer.status)) return attempt < attemptsMax ? await retry() : giveUp()
+                else if (isTransientStatus(answer.status) && attempt < attemptsMax) return await retry()
                 return undefined
             }
             if (!isGrant(answer.body)) return undefined
             keep(answer.body, refreshEvent())
             return answer.body.accessToken
         } catch (error) {
-            if (error instanceof DoorTimeout) {
-                if (cuts === 0) return requestRefresh(attempt, 1)
-                unanswered = true
-                return undefined
-            }
-            return attempt < attemptsMax ? retry() : giveUp()
+            if (error instanceof DoorTimeout) return isResent ? undefined : requestRefresh(attempt, true)
+            return attempt < attemptsMax ? retry() : undefined
         }
     }
 
+    // Only the back end signs a person out: a refresh that brought neither a grant nor a refusal leaves the session as it was.
+    const refreshOnce = async (): Promise<string | undefined> => {
+        const before = answers
+        const held = await requestRefresh()
+        if (held === undefined && answers === before) store.unreachable()
+        return held
+    }
+
     // Many requests answered 401 together refresh once: the others await the one in flight.
-    const flight = createSingleFlight(() => requestRefresh())
+    const flight = createSingleFlight(refreshOnce)
     const renew = (): Promise<string | undefined> => flight.run()
 
     const accessToken = async (): Promise<string | undefined> =>

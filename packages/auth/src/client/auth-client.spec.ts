@@ -203,12 +203,12 @@ describe("AuthClient events and snapshots", () => {
         assert.deepEqual(events, [["INITIAL_SESSION", null]])
     })
 
-    it("announces nobody when the first answer is no grant", async () => {
+    it("signs nobody out when the first answer is no grant: it is no answer about the session", async () => {
         const { client, events, listen } = harness(() => ({ status: 200, body: { nope: true } }))
         listen()
         await new Promise((resolve) => setTimeout(resolve, 5))
-        assert.deepEqual(events, [["INITIAL_SESSION", null]])
-        assert.equal(client.getSnapshot().status, "signed-out")
+        assert.deepEqual(events, [])
+        assert.deepEqual(client.getSnapshot(), { status: "loading", user: null, unreachable: true })
     })
 
     it("tells a late listener the current session at once", async () => {

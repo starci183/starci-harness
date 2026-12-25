@@ -63,7 +63,7 @@ describe("a back end that never answers", () => {
         assert.equal(await within(client.renew()), undefined)
         await later(LIMIT)
         assert.equal(sends, 2)
-        assert.equal(client.getSnapshot().status, "loading")
+        assert.equal(client.getSnapshot().unreachable, true)
         assert.deepEqual(events, [])
     })
 
@@ -111,7 +111,7 @@ describe("a back end that never answers", () => {
         )
         listen()
         assert.equal(await within(client.renew()), undefined)
-        assert.equal(client.getSnapshot().status, "loading")
+        assert.equal(client.getSnapshot().unreachable, true)
     })
 
     it("announces the person when a later refresh is answered", async () => {
@@ -138,6 +138,50 @@ describe("a back end that never answers", () => {
     it("keeps the refresh limit inside the reuse grace window, and the session limit no longer", () => {
         const [session, refresh, grace]: number[] = [DEFAULT_SESSION_TIMEOUT_MS, DEFAULT_REFRESH_TIMEOUT_MS, DEFAULT_REUSE_GRACE_MS]
         assert.deepEqual([session, refresh, grace], [10_000, 20_000, 30_000])
+    })
+})
+
+describe("what the limit must not do", () => {
+    it("keeps an answer that arrived whole but late, when the app's fetch drops the signal", async () => {
+        const { client } = clientOf(async () => {
+            await later(LIMIT * 3)
+            return new Response(JSON.stringify(grant), { status: 200 })
+        })
+        assert.equal(await within(client.renew()), "a.b.c")
+    })
+
+    for (const limit of [Number.POSITIVE_INFINITY, 2 ** 31, 0]) {
+        it(`cuts nothing when the limit is ${String(limit)}`, async () => {
+            const { client } = clientOf(
+                async (_input, init) => {
+                    await later(LIMIT)
+                    init?.signal?.throwIfAborted()
+                    return new Response(JSON.stringify(grant), { status: 200 })
+                },
+                { refreshTimeoutMs: limit },
+            )
+            assert.equal(await within(client.renew()), "a.b.c")
+        })
+    }
+
+    it("tells the listeners of a later refusal after two cuts", async () => {
+        let refuse = false
+        const { client, events, listen } = clientOf((_input, init) => (refuse ? Promise.resolve(new Response("{}", { status: 401 })) : hang(init)))
+        listen()
+        await within(client.renew())
+        refuse = true
+        await within(client.renew())
+        assert.deepEqual(events, ["INITIAL_SESSION"])
+        assert.equal(client.getSnapshot().status, "signed-out")
+    })
+
+    it("tells a listener nothing when a caller asks again at once", async () => {
+        const { client, events, listen } = clientOf((_input, init) => hang(init))
+        const again = client.renew().then(() => client.renew())
+        listen()
+        await within(again)
+        assert.deepEqual(events, [])
+        assert.equal(client.getSnapshot().status, "loading")
     })
 })
 
