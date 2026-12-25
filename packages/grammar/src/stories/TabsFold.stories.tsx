@@ -90,24 +90,29 @@ const selectionStory = (width: string | number, initial: string, scrolling: bool
 /** At 390 a strip that scrolls opens on the last tab: the strip scrolls it into view and the underline is under it. */
 export const ScrollingOpensOnLast390: Story = selectionStory(PHONE, 'finished', true, false);
 const LESSON: ReadonlyArray<G.TabItem> = [{ id: 'setup', label: 'Cài đặt' }, { id: 'plan', label: 'Kiến trúc' }, { id: 'normal', label: 'Ca bình thường' }, { id: 'broken', label: 'Ca sự cố' }, { id: 'wrap', label: 'Tổng kết' }];
-const LessonStrip = () => {
+const LESSON_ROOMS = Array.from({ length: 16 }, (_, step) => PHONE - step * 10);
+const LessonStrip = ({ room }: { readonly room: number }) => {
   const [tab, setTab] = useState('normal');
-  return <div style={{ width: PHONE }}><G.Tabs label="Bài" selectedKey={tab} onSelect={setTab} items={LESSON} scrollPreviousLabel="Cuộn sang trái" scrollNextLabel="Cuộn sang phải" /></div>;
+  return <div style={{ width: room }}><G.Tabs label={`Bài ${room}`} selectedKey={tab} onSelect={setTab} items={LESSON} scrollPreviousLabel="Cuộn sang trái" scrollNextLabel="Cuộn sang phải" /></div>;
 };
 
-/** The selected tab stands clear of the fading edges, not only inside the strip's box: none of its words fade beside a page control. */
+/** The selected tab stands clear of the fading edges, not only inside the strip's box: none of its words fade beside a page control. The rooms step by 10, so whatever the font, some of them end on it. */
 export const SelectedClearOfFades390: Story = {
-  render: () => <LessonStrip />,
+  render: () => <div style={{ display: 'grid', gap: 8 }}>{LESSON_ROOMS.map((room) => <LessonStrip key={room} room={room} />)}</div>,
   play: async ({ canvasElement }) => {
-    await waitFor(async () => {
-      const scroller = canvasElement.querySelector('.tabs__list-container__scroller') as HTMLElement;
+    const faded = () => [...canvasElement.querySelectorAll<HTMLElement>('.tabs__list-container__scroller')].flatMap((scroller) => {
       const box = scroller.getBoundingClientRect();
-      const tab = (canvasElement.querySelector("[role='tab'][aria-selected='true']") as HTMLElement).getBoundingClientRect();
+      const tab = scroller.querySelector("[role='tab'][aria-selected='true']")?.getBoundingClientRect();
+      if (tab === undefined) return ['no selected tab'];
       const fade = 16;
+      // A room too narrow for the tab between two fades: the tab stands in the middle of it.
+      if (tab.width > box.width - 2 * fade) return [];
       const isAtEnd = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 1;
-      await expect(tab.left).toBeGreaterThanOrEqual(box.left + (scroller.scrollLeft <= 1 ? 0 : fade) - 1);
-      await expect(tab.right).toBeLessThanOrEqual(box.right - (isAtEnd ? 0 : fade) + 1);
+      const under = Math.max(box.left + (scroller.scrollLeft <= 1 ? 0 : fade) - tab.left, tab.right - (box.right - (isAtEnd ? 0 : fade)));
+      return under > 1 ? [`${scroller.querySelector('[role=tablist]')?.getAttribute('aria-label') ?? ''}: ${Math.round(under)} px`] : [];
     });
+    await waitFor(() => expect(canvasElement.querySelectorAll("[role='tab'][aria-selected='true']")).toHaveLength(LESSON_ROOMS.length));
+    await waitFor(() => expect(faded()).toEqual([]));
   },
 };
 /** A programmatic change of the selected key moves the underline under the new tab and brings it into view (390, scrolling). */

@@ -663,13 +663,17 @@ const TabsInner = (props: TabsProps) => {
             const end = box.right - inset
             const at = tab.getBoundingClientRect()
             const first = frame.querySelector<HTMLElement>("[role='tab']") === tab
-            // The first tab in view a hair past the strip's own inset: back to the very start, else a "previous" control stands there with nothing before it.
-            if (first && scroller.scrollLeft !== 0 && Math.abs(at.left - scroller.getBoundingClientRect().left) <= 1) { scroller.scrollTo({ left: 0, behavior: "instant" }); return }
             const delta = at.left < start ? at.left - start : at.right > end ? at.right - end : 0
+            // The first tab is shown from the very start of the strip, in either reading direction: a scroll of 1 px opens a "previous" control with nothing before it.
+            if (first) {
+                const nudged = Math.abs(at.left - scroller.getBoundingClientRect().left) <= 1
+                if (scroller.scrollLeft !== 0 && (nudged || Math.abs(delta) >= 1)) scroller.scrollTo({ left: 0, behavior: "instant" })
+                return
+            }
             if (Math.abs(delta) < 1) return
             // A strip scrolled on stops at the start of a tab, so what is left of the one before is never a bare count at the edge.
             const starts = [...frame.querySelectorAll<HTMLElement>("[role='tab']")].map((other) => other.getBoundingClientRect().left - start)
-            const whole = delta > 0 && !first ? starts.find((from) => from >= delta && from <= at.left - start) : undefined
+            const whole = delta > 0 ? starts.find((from) => from >= delta && from <= at.left - start) : undefined
             scroller.scrollBy({ left: whole ?? delta, behavior: "instant" })
         }
         reveal()

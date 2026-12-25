@@ -7,7 +7,7 @@ Versioned history starts at beta; earlier history is in git.
 - Look: in a narrow list the mark of a row (a number, an icon, a logo) stands on the title's line whenever a description stands under the title. Since 0.64.127 it stood in the middle of the words, about 12 lower in a tall row. A number stands there on a wide row too. Both families.
 - Look: on a narrow screen the list of articles of a `DocsFrame` stands in the surface of a page's list, so its chosen row no longer runs to 4 from the edge of the screen; beside the article it stays flat. The outline stands between that list and the article it belongs to, where it stood over both.
 - Look: the contents bar of a `TableOfContents` says its title before the place ("Trong bài này · 1/3"), where "1/3" stood alone.
-- Fixed: a scrolling `Tabs` strip brings the selected tab clear of the fade at its edge: it kept 1 clear of a fade of 16.
+- Fixed: a scrolling `Tabs` strip brings the selected tab clear of the fade at its edge: it kept 1 clear of a fade of 16. The first tab is shown from the very start of the strip in a right-to-left page too, where a scroll of 1 opened a "previous" control with nothing before it (Offset Pop).
   App follow-up: none.
 
 ## 0.64.128 - 2026-12-25
