@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## NEXT - 2026-12-25
+
+- Fixed: `classifyFailure` calls a database that is away `transient` in every form it takes: the SQLSTATE classes 08 (but not 08P01), 53 and 57, a host that cannot be reached, and the sentences of the Postgres driver that come without a code ("Connection terminated unexpectedly"), also inside the query error of the ORM. A job that met one of them was parked as a fault of the code. App follow-up: none.
+
 ## 0.2.8 - 2026-12-24
 
 - Changed: the README and a comment name the truth that answers, `contexts/<folder>/<question>.yaml`; what it does is unchanged. App follow-up: none.
