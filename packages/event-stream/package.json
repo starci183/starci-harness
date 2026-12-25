@@ -60,7 +60,7 @@
   "devDependencies": {
     "@starci/common": "file:../common",
     "@types/node": "^22.13.0",
-    "typescript": "^5.9.0"
+    "typescript": "^7.1.2"
   },
   "publishConfig": {
     "access": "public"
