@@ -4,6 +4,7 @@ import { createServer } from "node:http"
 import type { AddressInfo } from "node:net"
 import { after, afterEach, before, describe, it } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
+import type { EntityManager } from "typeorm"
 import { actOf, JOBS_LOG_EVENTS, QUEUE_LOG_EVENTS } from "../src/index.ts"
 import type { ClaimedJob } from "../src/index.ts"
 import { definitionOf } from "./jobs-declarations.ts"
@@ -27,6 +28,12 @@ const within = async (ms: number, work: Promise<unknown>): Promise<boolean> => {
     const answer = await Promise.race([work.then(() => true, () => true), late])
     abort.abort()
     return answer
+}
+
+/** The connection of a store that answers with the name of another database, so that both registrations build the same keys in Redis. */
+const calledAs = (database: string, { manager }: ProofStore): EntityManager => {
+    const query = (sql: string, parameters?: unknown[]): Promise<unknown> => (sql.includes("current_database()") ? Promise.resolve([{ database }]) : manager.query(sql, parameters))
+    return Object.create(manager, { query: { value: query } }) as EntityManager
 }
 
 void describe("the faults a review of the package found, on a real Postgres and Redis", () => {
@@ -81,26 +88,36 @@ void describe("the faults a review of the package found, on a real Postgres and 
         })
     }
 
-    void it("two databases on one Redis under one prefix keep their jobs apart, and a delivery of nobody's is told of", async () => {
-        const [first, second] = [await world.store(), await world.store()]
-        const prefix = `proof-${randomUUID()}`
-        const clock = new ProofClock()
-        let broken = true
-        const work = (): Promise<void> => (broken ? Promise.reject(new TypeError("broken")) : Promise.resolve())
-        const mine = await appOf(first, { prefix, clock }).runs(definitionOf("mail"), work).start()
-        const other = await appOf(second, { prefix, clock }).runs(definitionOf("mail"), work).start()
-        await mine.write("mail", {})
-        await until("the job is set aside", async () => (await statusOf(first, "mail")) === "failed_awaiting_fix")
-        broken = false
-        const [parked] = await jobRows(first, "mail")
-        for (let index = 0; index < 10; index += 1) await mine.resumes.request(parked?.id)
-        await until("every request ran in its own database", async () => (await jobRows(first, "platform.jobs.sweep")).filter(({ status }) => status === "done").length >= 10)
-        // the relay hands the resumed job out after the request that opened it is done
-        await until("the job is done", async () => (await statusOf(first, "mail")) === "done")
-        assert.equal(other.alerts.length, 0)
-        const answer = await other.claims.claim({ kind: "mail", job: "mail", jobKey: randomUUID(), workspaceId: null, workspaceLimit: null, personOnly: false, correlationId: "proof", payload: {} })
-        assert.deepEqual([answer.state, other.logged(JOBS_LOG_EVENTS.DeliveryUnknown)], ["over", true])
-    })
+    for (const shared of [false, true]) {
+        void it(shared ? "the twin: two databases that do share their keys take each other's jobs, and the case above sees it" : "two databases on one Redis under one prefix keep their jobs apart, and a delivery of nobody's is told of", async () => {
+            const [first, second] = [await world.store(), await world.store()]
+            const input = { prefix: `proof-${randomUUID()}`, clock: new ProofClock() }
+            let broken = true
+            const work = (): Promise<void> => (broken ? Promise.reject(new TypeError("broken")) : Promise.resolve())
+            const mine = await appOf(first, input).runs(definitionOf("mail"), work).start()
+            const other = appOf(second, { ...input, ...(shared ? { manager: calledAs(first.database, second) } : {}) }).runs(definitionOf("mail"), work)
+            const requestsDone = async (): Promise<number> => (await jobRows(first, "platform.jobs.sweep")).filter(({ status }) => status === "done").length
+            await mine.write("mail", {})
+            await until("the job is set aside", async () => (await statusOf(first, "mail")) === "failed_awaiting_fix")
+            broken = false
+            const [parked] = await jobRows(first, "mail")
+            await other.start()
+            for (let index = 0; index < 10; index += 1) await mine.resumes.request(parked?.id)
+            if (shared) {
+                await until("the other one got a job of the first", () => other.logged(JOBS_LOG_EVENTS.DeliveryUnknown))
+                await handedOver(first)
+                await sleep(3000)
+                assert.ok((await requestsDone()) < 10, "a request the other one took is not done")
+                return
+            }
+            await until("every request ran in its own database", async () => (await requestsDone()) >= 10)
+            // the relay hands the resumed job out after the request that opened it is done
+            await until("the job is done", async () => (await statusOf(first, "mail")) === "done")
+            assert.deepEqual([other.alerts.length, other.logged(JOBS_LOG_EVENTS.DeliveryUnknown)], [0, false], "the other one got nothing")
+            const answer = await other.claims.claim({ kind: "mail", job: "mail", jobKey: randomUUID(), workspaceId: null, workspaceLimit: null, personOnly: false, correlationId: "proof", payload: {} })
+            assert.deepEqual([answer.state, other.logged(JOBS_LOG_EVENTS.DeliveryUnknown)], ["over", true])
+        })
+    }
 
     void it("a database that goes away in the commit of the last write: the job is done once", async () => {
         const store = await world.store()
