@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 - 2026-12-26
+
+- Require `@starci/nest-kit@0.2.9`. 0.2.0 was never published to npm: take 0.2.1, with everything under 0.2.0. App follow-up: the one of 0.2.0.
+
 ## 0.2.0 - 2026-12-25
 
 - Fixed: an event that NATS had taken and lost again, or that was sent while nothing was subscribed yet, never reached its consumer, and nobody was told. The relay now follows each event until every consumer its contract names has said that it handled it, and sends it again to the one that has not.

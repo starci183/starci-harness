@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.47 - 2026-12-26
+
+- Changed: 1.0.46 and its packages `@starci/bus` 0.2.0 and `@starci/hfs` 6.18.94 were never published: the release train refused bus 0.2.0, which still required the `@starci/nest-kit` of before 1.0.45. Everything under 1.0.46 comes with this version, with `@starci/bus` 0.2.1 (it requires `@starci/nest-kit` 0.2.9), `@starci/hfs` 6.18.95 (its canon pins name that bus) and `@starci/gallery` 0.1.80 (it pins `@starci/grammar` 0.64.135). App follow-up: the one of 1.0.46, with these versions.
+
 ## 1.0.46 - 2026-12-25
 
 - Added: `@starci/monitor` 0.1.0, one package for what an app measures, its errors and its traces, with `@starci/hfs` 6.18.94 and `@starci/eslint-canon-be` 3.28.30. App follow-up: in the changelogs of those packages.
