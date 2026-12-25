@@ -60,7 +60,7 @@ test('every record says what it is for, and every drawn part what draws it and w
   assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.\n', '')), /needs purpose.*contexts\/media\/shape\/record\.yaml/u);
   assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.', 'purpose: [a]')), /needs purpose/u);
   assert.match(said('pick: "select.choose.role:words"'), /parts\.tool has no component.*contexts\/media\/shape\/parts\.yaml/u);
-  assert.match(said('component: [Select, Button], pick: "select.choose.role:words"'), /parts\.tool has no component/u, 'the one that carries the decision');
+  assert.match(said('component: [Select, Button], pick: "select.choose.role:words"'), /parts\.tool\.component is a list: .*one name.*carries its decision.*`pick`.*parts\.yaml/u, 'the one that carries the decision');
   assert.match(said('component: Select'), /parts\.tool has no pick.*tabs\.choose\.level:region.*`pick: none`.*`why`.*contexts\/ui\/think\/cite-choice\.yaml/u);
   for (const pick of ['hai phím có logo', '[a.b:c]', '[]', '[none]', '["select.choose.role:words", 3]', '"contexts/ui/pick/choose/select.choose.role:words"']) assert.match(said(`component: Select, pick: ${pick}`), /parts\.tool\.pick is not/u, pick);
   assert.match(said('component: Select, pick: none'), /parts\.tool\.pick is none with no `why`/u);

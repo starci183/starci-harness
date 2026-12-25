@@ -1,0 +1,44 @@
+schema: 2
+kind: page
+title: Front door
+area: home
+source: fe/apps/web/src/features/pages/AppHomePage
+at: /
+purpose: The first page of the product, where a reader signs in, or sees who is signed in and signs out.
+parts:
+  band:
+    title: The title of the page
+    place: frame
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: The title tells the reader which door of the sign-in this is
+  sign-in:
+    title: Sign-in form
+    place: open
+    actions: [Sign in]
+    component: Form
+    pick: "entry-frame.choose.role:ordinary"
+    why: Signing in is the one task of a signed-out reader
+  doors:
+    title: Sign-up and forgot links
+    place: open
+    component: Link
+    pick: "button.choose.role:link"
+    why: A way out of the page is a link, so the sign-in stays the one button
+  session:
+    title: The signed-in reader and sign-out
+    place: open
+    actions: [Sign out]
+    component: Button
+    pick: "button.choose.role:text"
+    why: A signed-in reader needs to know who they are here
+shapes:
+  signed-out:
+    title: Signed out
+    has: [band, sign-in, doors]
+    loading: false
+  signed-in:
+    title: Signed in
+    has: [band, session, doors]
+considered: []
+review: null

@@ -83,12 +83,12 @@ function repo(t: TestContext, files: Record<string, string>): string {
 const codes = (root: string): string[] => shapeFindings(root, galleryParams()).map((finding) => finding.code);
 const ORDER = record(WHOLE, 'block', 'fe/apps/web/src/components/blocks/Order');
 
-test('an app with no shapes is outside the rule; with one, every block is in a record', (t) => {
-  assert.deepEqual(codes(repo(t, {})), []);
+test('an app with no shapes is under the rule; with a record, every block is in one', (t) => {
+  assert.deepEqual(codes(repo(t, {})), ['HFS_APP_GALLERY_SHAPE_MISSING']);
   const root = repo(t, { 'gallery/shapes/blocks/Order/shape.yaml': ORDER });
   const [missing, ...rest] = shapeFindings(root, galleryParams());
   assert.equal(missing?.code, 'HFS_APP_GALLERY_SHAPE_MISSING');
-  assert.match(missing?.message ?? '', /1 block in no record .*"OrderQr"/u);
+  assert.match(missing?.message ?? '', /has 1 in no record .*"OrderQr"/u);
   assert.deepEqual(rest, []);
   assert.deepEqual(codes(repo(t, { 'gallery/shapes/blocks/Order/shape.yaml': ORDER.replace('at:', 'with: [fe/apps/web/src/components/blocks/OrderQr]\nat:') })), [], 'a part goes under `with`');
 });

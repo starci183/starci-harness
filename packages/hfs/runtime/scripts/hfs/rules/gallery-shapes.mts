@@ -1,14 +1,14 @@
 // gallery-shapes.mts - R395, the gallery by shape (contexts/media/shape/record.yaml): `gallery/shapes/{blocks,pages,layouts,overlays}/<Name>/shape.yaml` lists what a
 // thing is made of in each of its shapes. Loading is the skeleton of a shape and a failed read is a mark on the page: neither is a shape. The findings:
 //   HFS_APP_GALLERY_SHAPE_INVALID    a record is not YAML or not its shape, two of its shapes have the same parts, or a path or a sample it names does not exist (an error);
-//   HFS_APP_GALLERY_SHAPE_MISSING    a folder of `components/blocks` that no block record names in `source` or `with`; judged once the app keeps `gallery/shapes`, and localOnly:
-//                                    a warning in `--env local`, an error in `--env prod`, as the coverage of contexts/media/gallery/route-coverage.yaml.
+//   HFS_APP_GALLERY_SHAPE_MISSING    a block, page, layout or overlay of the front end that no record names in `source` or `with` (gallery-units.mts), in every environment.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import type { GalleryParams } from '../gallery.mjs';
 import { DATA_DIR, isPictured, recordOf, recordProblems, SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, type RecordWorld, type ShapeKind } from '../shape-yaml.mjs';
+import { unrecorded } from './gallery-units.mjs';
 import { found, readText } from './read.mjs';
 
 export { SHAPE_FILE, SHAPE_KINDS, type ShapeKind };
@@ -33,14 +33,6 @@ const folders = (dir: string): string[] => {
   try { return fs.readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(); } catch { return []; }
 };
 
-/** The block folders of the front end, `fe/apps/<app>/src/components/blocks/<Name>`, repository relative. */
-export function blockFolders(repoRoot: string): string[] {
-  return folders(path.join(repoRoot, 'fe', 'apps')).flatMap((app) => {
-    const base = `fe/apps/${app}/src/components/blocks`;
-    return folders(path.join(repoRoot, ...base.split('/'))).map((name) => `${base}/${name}`);
-  });
-}
-
 /** One record of `gallery/shapes`: its id `<kind>s/<Name>`, its file and the map it holds (null when it is missing or no YAML). */
 export interface ShapeRecord { id: string; kind: ShapeKind; file: string; doc: Record<string, unknown> | null }
 
@@ -62,16 +54,14 @@ export function shapeWorld(repoRoot: string, params: GalleryParams): RecordWorld
 /** The first six of `items` quoted, then how many more. */
 const named = (items: readonly string[]): string => `${items.slice(0, 6).map((item) => `"${item}"`).join(', ')}${items.length > 6 ? `, and ${items.length - 6} more` : ''}`;
 
-/** Findings of the gallery by shape; an app with no `gallery/shapes` is outside the rule. */
+/** Findings of the gallery by shape. */
 export function shapeFindings(repoRoot: string, params: GalleryParams) {
   const base = `${params.dir}/${SHAPES_DIR}`;
   const root = path.join(repoRoot, ...base.split('/'));
-  const tops = folders(root);
-  if (tops.length === 0) return [];
   const world = shapeWorld(repoRoot, params);
   const findings = [];
   const drawn = new Set<string>();
-  for (const top of tops) {
+  for (const top of folders(root)) {
     const kind = SHAPE_KINDS.find((one) => `${one}s` === top);
     if (kind === undefined) {
       findings.push(found('HFS_APP_GALLERY_SHAPE_INVALID', `${base}/${top}`, `${base}/${top} is none of ${SHAPE_KINDS.map((one) => `${one}s`).join(', ')}: a shape belongs to a block, a page, a layout or an overlay (contexts/media/shape/shelves.yaml)`));
@@ -82,21 +72,17 @@ export function shapeFindings(repoRoot: string, params: GalleryParams) {
       const source = readText(repoRoot, file);
       const problems = source === null ? ['is missing: a thing is its record beside its pictures'] : shapeRecordProblems(source, kind, world, isPictured(path.join(root, top, name)));
       if (problems.length > 0) findings.push(found('HFS_APP_GALLERY_SHAPE_INVALID', file, `${file} ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? `; and ${problems.length - 6} more` : ''} (contexts/media/shape/gate.yaml)`));
-      if (kind !== 'block' || source === null) continue;
-      try {
-        const doc = parseYaml(source) as { source?: unknown; with?: unknown } | null;
-        for (const folder of [doc?.source, ...(Array.isArray(doc?.with) ? doc.with as unknown[] : [])]) if (text(folder)) drawn.add(folder.trim().replace(/\/+$/u, ''));
-      } catch { /* not YAML: reported above */ }
+      const doc = recordOf(source);
+      for (const one of [doc?.['source'], ...(Array.isArray(doc?.['with']) ? doc['with'] as unknown[] : [])]) if (text(one)) drawn.add(one.trim().replace(/\/+$/u, ''));
     }
   }
-  const byApp = new Map<string, string[]>();
-  for (const folder of blockFolders(repoRoot)) {
-    if (drawn.has(folder)) continue;
-    const parent = folder.slice(0, folder.lastIndexOf('/'));
-    byApp.set(parent, [...(byApp.get(parent) ?? []), folder.slice(parent.length + 1)]);
+  const byPlace = new Map<string, string[]>();
+  for (const unit of unrecorded(repoRoot, drawn)) {
+    const place = /^fe\/apps\/[^/]+\/src\/(?:app|[^/]+\/[^/]+)/u.exec(unit)?.[0] ?? unit;
+    byPlace.set(place, [...(byPlace.get(place) ?? []), unit.slice(place.length + 1)]);
   }
-  for (const [parent, names] of byApp) {
-    findings.push(found('HFS_APP_GALLERY_SHAPE_MISSING', parent, `${parent}/ has ${names.length} block${names.length === 1 ? '' : 's'} in no record of ${base}/blocks/: ${named(names)}. Write its shape.yaml, or name it under \`with\` of the block it is a part of; a warning in --env local, an error in --env prod (contexts/media/shape/gate.yaml)`, { local: true }));
+  for (const [place, names] of byPlace) {
+    findings.push(found('HFS_APP_GALLERY_SHAPE_MISSING', place, `${place}/ has ${String(names.length)} in no record of ${base}: ${named(names)}. Write the shape.yaml of each on its shelf, ${SHAPE_KINDS.map((one) => `${one}s/`).join(', ')}, naming it in \`source\`, or name it under \`with\` of the thing it is a part of (contexts/media/shape/what-is-recorded.yaml, contexts/media/shape/record.yaml)`));
   }
   return findings;
 }

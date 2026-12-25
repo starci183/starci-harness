@@ -3162,15 +3162,13 @@ HFS_APP_GALLERY_SHAPE_INVALID:
   kind: check-finding
 
 HFS_APP_GALLERY_SHAPE_MISSING:
-  title: "Every block is in a record of shapes once the app keeps them"
-  title_vi: "Block chưa có trong tệp shape.yaml nào"
-  meaning_vi: "App đã có gallery/shapes nhưng một thư mục của fe/apps/<app>/src/components/blocks không được tệp gallery/shapes/blocks/<Tên>/shape.yaml nào nêu ở source hoặc with."
+  title: "Every block, page, layout and overlay is in a record of shapes"
+  title_vi: "Block, trang, khung hoặc lớp phủ chưa có trong tệp shape.yaml nào"
+  meaning_vi: "Một block, hoặc một trang, khung hay lớp phủ tự vẽ ra thứ gì đó, không được tệp gallery/shapes/**/shape.yaml nào nêu ở source hoặc with."
   causes_vi:
-    - "Vi phạm R395 (contexts/media/shape/gate.yaml): mỗi block được xem riêng theo từng shape; block mới phải khai shape của nó."
-    - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
-  nextStep_vi: "Viết shape.yaml cho block, hoặc nêu thư mục của nó ở with của block chứa nó, rồi chụp bằng `starci test shoot`."
+    - "Vi phạm R395 (contexts/media/shape/what-is-recorded.yaml): thứ gì được vẽ cũng phải khai shape của nó, ở mọi môi trường, kể cả app chưa có gallery/shapes."
+  nextStep_vi: "Viết shape.yaml trong blocks/, pages/, layouts/ hoặc overlays/ (contexts/media/shape/record.yaml), hoặc nêu nó ở with của thứ chứa nó."
   kind: check-finding
-  localOnly: true
 
 HFS_APP_GALLERY_SCREEN_INVALID:
   title: "A screen.yaml is not the schema of contexts/media/screen-record/fields.yaml"

@@ -1,0 +1,28 @@
+schema: 2
+kind: page
+title: Resend confirmation
+area: auth
+source: fe/apps/web/src/features/pages/AppResendPage
+at: /auth/resend
+purpose: A reader whose confirmation mail never came asks for it again here.
+parts:
+  band:
+    title: The title of the page
+    place: frame
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: The title tells the reader which door of the sign-in this is
+  form:
+    title: The form of this door
+    place: open
+    actions: [Send]
+    component: Form
+    pick: "card.choose.role:form"
+    why: The email alone is needed to send the mail again
+shapes:
+  door:
+    title: The door
+    has: [band, form]
+    loading: false
+considered: []
+review: null

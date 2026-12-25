@@ -16,6 +16,7 @@ import { changedSince, regionLostFindings } from '../runtime/scripts/hfs/rules/g
 import { appGalleryFindings } from '../runtime/scripts/hfs/rules/gallery.mjs';
 import { auditBrief, nextCycle, nextRound, parseScreen, PLACES, SCREEN_SCHEMA, stringifyYaml } from '../runtime/scripts/hfs/screen-yaml.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
+import { recordProblems } from '../runtime/scripts/hfs/shape-yaml.mjs';
 import { uiAuditFindings } from '../cache/uiaudit-family.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { nativeOrchestrate } from './fixtures/orchestrate.mts';
@@ -126,15 +127,17 @@ test('a broken connection whose consequence is folded fails; open at the top it 
   accepted([region('consequence', 'open', { urgent: true, actions: ['Kết nối lại'] }), ...rest]);
 });
 
-test('the starter screens are schema 2 and valid; ui-audit, ui-audit-close and the brief keep the places', () => {
-  const pages = fileURLToPath(new URL('../templates/app/skeleton/gallery/pages/', import.meta.url));
-  const ids = fs.readdirSync(pages).flatMap((area) => fs.readdirSync(path.join(pages, area)).map((screen) => `${area}/${screen}`));
-  assert.ok(ids.length >= 6);
-  for (const id of ids) {
-    const parsed = parseScreen(fs.readFileSync(path.join(pages, ...id.split('/'), 'screen.yaml'), 'utf8'), id);
-    assert.equal(parsed.value?.['schema'], 2, id);
-    assert.deepEqual([parsed.parseError, ...parsed.doc, ...parsed.audit], [null], id);
+test('the starter records are valid', () => {
+  const shapes = fileURLToPath(new URL('../templates/app/skeleton/gallery/shapes/', import.meta.url));
+  const files = fs.globSync('*/*/shape.yaml', { cwd: shapes });
+  assert.ok(files.length >= 11);
+  for (const file of files) {
+    const doc = parseYaml(fs.readFileSync(path.join(shapes, file), 'utf8')) as Record<string, unknown>;
+    assert.deepEqual(recordProblems(doc, doc['kind'] as 'page', { exists: () => true, data: () => true }), [], file);
   }
+});
+
+test('ui-audit, ui-audit-close and the brief keep the places', () => {
   const value = document([region('failure', 'open', { urgent: true }), region('history', 'accordion', { answer: '5 mốc', was: ['timeline'] }), region('orders', 'page', { to: '/orders' })], { workspace: 'Bảng việc', form: 'Trang điền' });
   const round = nextRound(value, { disk: { 1440: 'a'.repeat(64), 390: 'b'.repeat(64) }, builder: 'a', auditor: 'b', now: '2026-12-22T00:00:00.000Z' }).value;
   const cycled = nextCycle(round, { reason: 'again' });
