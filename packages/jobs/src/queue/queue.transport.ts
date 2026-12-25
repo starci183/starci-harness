@@ -26,8 +26,8 @@ export type BrokerHolding = "held" | "added"
 export interface QueueTransport {
     /** Adds the job; an id the broker already holds changes nothing, so a repeated look is harmless. */
     add(job: TransportJob): Promise<void>
-    /** Resolves once Redis has written the jobs to its append-only file and still holds each of them; throws otherwise. */
-    persist(jobs: readonly Pick<TransportJob, "queue" | "jobId">[]): Promise<void>
+    /** Waits until Redis has written the jobs to its append-only file, and answers those it does not hold after that; throws when it does not write them in time. */
+    persist<Job extends Pick<TransportJob, "queue" | "jobId">>(jobs: readonly Job[]): Promise<readonly Job[]>
     /** Adds the job unless the broker still has it to do: also one it lost, gave up or holds as finished. */
     ensure(job: TransportJob): Promise<BrokerHolding>
     /** Creates or updates a schedule by its id; `registered` for one every process of the app registers at its start. */

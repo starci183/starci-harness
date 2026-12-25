@@ -19,7 +19,7 @@ JobsModule.register({
     connection: entityManagerToken("core"), // the token of an EntityManager
     schema: "public",
     redis: { host: "redis", port: 6379, db: 0, password, prefix: "queue" },
-    relay: { intervalMs: 200, batch: 200 }, // Redis writes its file once a second, so about one batch a second
+    relay: { intervalMs: 200, batch: 200 }, // how long an empty outbox is left alone, and how many rows one look hands over
     queues: { concurrency: 5 }, // also `only` or `skip`, lists of queues; the sweep of parked jobs is worked by every process
     worker: parseJobsConfig(env), // its name, its lease, the build it runs
     host: { logger: LOGGER, clock: CLOCK },

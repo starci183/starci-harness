@@ -6,6 +6,7 @@ import { outboxDeliveryOf, tickOf } from "../delivery-id.ts"
 import type { DeliveryTick } from "../delivery-id.ts"
 import type { JobsHost } from "../host.ts"
 import type { QueueDelivery, QueueHandler, QueueHandling, QueueSchedulerDefinition } from "./queue.contracts.ts"
+import { QUEUE_ERROR_CODES, QueueError } from "./queue.errors.ts"
 import { QUEUE_LOG_EVENTS } from "./queue.log-events.ts"
 import type { QueueRuntimeOptions } from "./queue.options.ts"
 import { FOREIGN_TICK_MS, FOREIGN_TICK_WAIT_MS, PARKED_JOBS_SWEEP_QUEUE } from "./queue.policy.ts"
@@ -46,7 +47,8 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
     async redeliver(job: RedeliveredJob): Promise<void> {
         const { deliveryId: jobId, ...rest } = job
         await this.#transport.ensure({ ...rest, jobId, dueAt: this.#host.clock.now().getTime() })
-        await this.#transport.persist([{ queue: job.queue, jobId }])
+        const lost = await this.#transport.persist([{ queue: job.queue, jobId }])
+        if (lost.length > 0) throw new QueueError({ code: QUEUE_ERROR_CODES.JobLost, params: { queue: job.queue, jobId } })
     }
 
     /** Registers again each schedule the broker no longer holds: it is written nowhere else, so a broker that lost its data would fire no tick until the next start. */

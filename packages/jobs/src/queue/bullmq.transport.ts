@@ -10,7 +10,7 @@ import type { QueueDelivery, QueueHandler, QueueSchedulerDefinition } from "./qu
 import { QUEUE_ERROR_CODES, QueueError } from "./queue.errors.ts"
 import { QUEUE_LOG_EVENTS } from "./queue.log-events.ts"
 import type { QueueRuntimeOptions } from "./queue.options.ts"
-import { ATTEMPTS, BACKOFF_MS, BROKER_TIMEOUT_MS, DRAIN_MS, MAX_STALLED, PERSIST_TIMEOUT_MS, isCorrelationId } from "./queue.policy.ts"
+import { ATTEMPTS, BACKOFF_MS, BROKER_TIMEOUT_MS, DRAIN_MS, MAX_STALLED, PERSIST_TIMEOUT_MS, isCorrelationId, isQueueName } from "./queue.policy.ts"
 import type {
     BrokerHolding,
     BullmqConnection,
@@ -62,11 +62,13 @@ export class BullmqTransport implements QueueTransport, OnModuleInit {
     }
 
     add(job: TransportJob): Promise<void> {
-        return this.#inTime(() => this.#add(job))
+        return this.#inTime(async () => {
+            assertSafe(job)
+            await this.#add(job)
+        })
     }
 
     async #add(job: TransportJob): Promise<void> {
-        if (!isCorrelationId(job.correlationId)) throw new QueueError({ code: QUEUE_ERROR_CODES.CorrelationInvalid })
         const { payload, correlationId, workspaceId, dueAt } = job
         await (await this.#queueOf(job.queue)).add(
             job.job,
@@ -79,19 +81,18 @@ export class BullmqTransport implements QueueTransport, OnModuleInit {
      * Waits for the append-only file of each queue's connection, then asks for every job: a Redis that restarted meanwhile answers the wait at once on its new connection, and only a job it
      * read back from the file is still there.
      */
-    persist(jobs: readonly Pick<TransportJob, "queue" | "jobId">[]): Promise<void> {
+    persist<Job extends Pick<TransportJob, "queue" | "jobId">>(jobs: readonly Job[]): Promise<readonly Job[]> {
         return this.#inTime(() => this.#persist(jobs))
     }
 
-    async #persist(jobs: readonly Pick<TransportJob, "queue" | "jobId">[]): Promise<void> {
+    async #persist<Job extends Pick<TransportJob, "queue" | "jobId">>(jobs: readonly Job[]): Promise<readonly Job[]> {
         await eachInOrder([...new Set(jobs.map((job) => job.queue))], async (queue) => {
             const client = await (await this.#queueOf(queue)).getBackend().client
             const written = sendsCommands(client) && writtenLocally(await client.call("WAITAOF", 1, 0, PERSIST_TIMEOUT_MS))
             if (!written) throw new QueueError({ code: QUEUE_ERROR_CODES.NotPersisted, params: { queue } })
         })
-        await Promise.all(jobs.map(async ({ queue, jobId }) => {
-            if ((await (await this.#queueOf(queue)).getJobState(jobId)) === "unknown") throw new QueueError({ code: QUEUE_ERROR_CODES.JobLost, params: { queue, jobId } })
-        }))
+        const states = await Promise.all(jobs.map(async ({ queue, jobId }) => (await this.#queueOf(queue)).getJobState(jobId)))
+        return jobs.filter((_, index) => states[index] === "unknown")
     }
 
     /**
@@ -103,6 +104,7 @@ export class BullmqTransport implements QueueTransport, OnModuleInit {
     }
 
     async #ensure(job: TransportJob): Promise<BrokerHolding> {
+        assertSafe(job)
         const queue = await this.#queueOf(job.queue)
         const state = await queue.getJobState(job.jobId)
         const over = state === "failed" || state === "completed"
@@ -239,6 +241,11 @@ const deliveryOf = (queue: string, { id = "", data }: BullmqJob): QueueDelivery 
         return { id: tickDeliveryId(id), queue, job, workspaceId: null, dueAt: null, registered: data.registered === true, correlationId: isCorrelationId(id) ? id : randomUUID(), payload: { tickId: id, ...payload } }
     if (kind !== "enqueued" || !isCorrelationId(correlationId)) throw malformed(queue)
     return { id, queue, job, workspaceId: typeof workspaceId === "string" ? workspaceId : null, dueAt: typeof dueAt === "number" ? dueAt : null, correlationId, payload }
+}
+
+const assertSafe = ({ queue, correlationId }: TransportJob): void => {
+    if (!isQueueName(queue)) throw new QueueError({ code: QUEUE_ERROR_CODES.NameInvalid, params: { queue } })
+    if (!isCorrelationId(correlationId)) throw new QueueError({ code: QUEUE_ERROR_CODES.CorrelationInvalid })
 }
 
 const malformed = (queue: string): QueueError => new QueueError({ code: QUEUE_ERROR_CODES.MalformedMessage, params: { queue } })

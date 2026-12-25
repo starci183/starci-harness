@@ -34,5 +34,8 @@ export const PARKED_JOBS_SWEEP_QUEUE = "platform.jobs.sweep"
 /** How long a process that stops lets its running jobs settle, while the database is still there. */
 export const DRAIN_MS = 5000
 
+/** True for a name BullMQ takes for a queue: it builds its keys with `:`. */
+export const isQueueName = (value: string): boolean => /^[^:]{1,200}$/u.test(value)
+
 /** True for a request id that is safe in a header and a log line. */
 export const isCorrelationId = (value: unknown): value is string => typeof value === "string" && /^[A-Za-z0-9._:-]{1,128}$/u.test(value)
