@@ -611,6 +611,7 @@
      */
     .starci-core-toaster {
         --_toaster-beside: 24rem;
+        --_toaster-under: 0rem;
         position: fixed;
         z-index: var(--z-index-toast);
         display: flex;
@@ -748,35 +749,65 @@
     /*
      * An open overlay's commands stand along its bottom edge, so the toasts leave that edge to them and stand at the top until it closes, newest still nearest the edge.
      * Beside a side drawer there is room for a toast from 64rem on: there they keep the bottom and stand next to it.
+     * A page pins a foot of its own the same way: the composer of a chat, a `PinnedActionBar`. The toasts leave it too, and stand under the page's top bar, whose commands
+     * are live, unlike those behind an open overlay. A `BottomNav` alone sends them nowhere: they stand over it. From 64rem on there may be panes, and the toasts keep
+     * their corner: they rise above the foot that lies under it, by the height `useToasterLift` measures, and a foot elsewhere moves them nowhere.
      */
     @media (max-width: 63.99rem) {
-        :root:has([data-grammar-overlay-backdrop] .starci-core-overlay-footer) .starci-core-toaster {
+        :root:not(:has([data-grammar-overlay-backdrop])):has(.starci-core-chat-frame-footer, .starci-core-pinned-action-bar[data-grammar-pinned-visibility="always"]) .starci-core-toaster {
+            inset-block: max(var(--grammar-page-inset) + var(--_toaster-under), env(safe-area-inset-top)) auto;
+        }
+
+        :root:not(:has([data-grammar-overlay-backdrop])):has(.starci-core-chat-frame-footer, .starci-core-pinned-action-bar[data-grammar-pinned-visibility="always"]) .starci-core-toaster > .starci-core-toaster-list {
+            flex-direction: column;
+        }
+
+        :root:has([data-grammar-overlay-backdrop] :is(.starci-core-overlay-footer, .starci-core-chat-frame-footer)) .starci-core-toaster {
             inset-block: max(var(--grammar-page-inset), env(safe-area-inset-top)) auto;
         }
 
-        :root:has([data-grammar-overlay-backdrop] .starci-core-overlay-footer) .starci-core-toaster > .starci-core-toaster-list {
+        :root:has([data-grammar-overlay-backdrop] :is(.starci-core-overlay-footer, .starci-core-chat-frame-footer)) .starci-core-toaster > .starci-core-toaster-list {
             flex-direction: column;
         }
     }
 
+    @media (max-width: 47.999rem) {
+        :root:not(:has([data-grammar-overlay-backdrop])):has(.starci-core-pinned-action-bar) .starci-core-toaster {
+            inset-block: max(var(--grammar-page-inset) + var(--_toaster-under), env(safe-area-inset-top)) auto;
+        }
+
+        :root:not(:has([data-grammar-overlay-backdrop])):has(.starci-core-pinned-action-bar) .starci-core-toaster > .starci-core-toaster-list {
+            flex-direction: column;
+        }
+    }
+
+    /* The tallest top bar is 4rem. */
+    :root:has(.starci-core-top-bar) .starci-core-toaster {
+        --_toaster-under: 4rem;
+    }
+
     @media (min-width: 64rem) {
-        :root:has([data-grammar-overlay-backdrop] .starci-core-overlay-footer:not(.starci-core-drawer-content:is([data-placement="right"], [data-placement="left"]) *)) .starci-core-toaster {
+        :root:not(:has([data-grammar-overlay-backdrop])) .starci-core-toaster:is([data-placement="bottom-start"], [data-placement="bottom"], [data-placement="bottom-end"]) {
+            inset-block-end: calc(var(--grammar-page-inset) + var(--starci-core-toaster-lift));
+        }
+
+        :root:has([data-grammar-overlay-backdrop] :is(.starci-core-overlay-footer, .starci-core-chat-frame-footer):not(.starci-core-drawer-content:is([data-placement="right"], [data-placement="left"]) *)) .starci-core-toaster {
             inset-block: max(var(--grammar-page-inset), env(safe-area-inset-top)) auto;
         }
 
-        :root:has([data-grammar-overlay-backdrop] .starci-core-overlay-footer:not(.starci-core-drawer-content:is([data-placement="right"], [data-placement="left"]) *)) .starci-core-toaster > .starci-core-toaster-list {
+        :root:has([data-grammar-overlay-backdrop] :is(.starci-core-overlay-footer, .starci-core-chat-frame-footer):not(.starci-core-drawer-content:is([data-placement="right"], [data-placement="left"]) *)) .starci-core-toaster > .starci-core-toaster-list {
             flex-direction: column;
         }
 
-        :root:has([data-grammar-overlay-backdrop] .starci-core-drawer-content[data-placement="right"] .starci-core-overlay-footer) .starci-core-toaster:is([data-placement="bottom"], [data-placement="bottom-end"]) {
+        :root:has([data-grammar-overlay-backdrop] .starci-core-drawer-content[data-placement="right"] :is(.starci-core-overlay-footer, .starci-core-chat-frame-footer)) .starci-core-toaster:is([data-placement="bottom"], [data-placement="bottom-end"]) {
             inset-inline: auto calc(var(--_toaster-beside) + var(--grammar-page-inset));
         }
 
-        :root:has([data-grammar-overlay-backdrop] .starci-core-drawer-content[data-placement="left"] .starci-core-overlay-footer) .starci-core-toaster:is([data-placement="bottom"], [data-placement="bottom-start"]) {
+        :root:has([data-grammar-overlay-backdrop] .starci-core-drawer-content[data-placement="left"] :is(.starci-core-overlay-footer, .starci-core-chat-frame-footer)) .starci-core-toaster:is([data-placement="bottom"], [data-placement="bottom-start"]) {
             inset-inline: calc(var(--_toaster-beside) + var(--grammar-page-inset)) auto;
         }
 
-        :root:has([data-grammar-overlay-backdrop] .starci-core-drawer-content[data-grammar-drawer-width="wide"] .starci-core-overlay-footer) .starci-core-toaster {
+        :root:has([data-grammar-overlay-backdrop] .starci-core-drawer-content[data-grammar-drawer-width="wide"] :is(.starci-core-overlay-footer, .starci-core-chat-frame-footer)) .starci-core-toaster {
             --_toaster-beside: 32rem;
         }
     }

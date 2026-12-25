@@ -10,6 +10,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
+import type { AddressInfo } from 'node:net';
+import { setTimeout as delay } from 'node:timers/promises';
 import type { LockResult } from '../scaffold/app.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
@@ -129,6 +132,42 @@ function linkSiblings(root: string): void {
 
 const subfolders = (folder: string): string[] => (fs.existsSync(folder) ? fs.readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => path.join(folder, entry.name)).sort() : []);
 
+/** A port nobody listens on now. */
+const freePort = (): Promise<number> => new Promise((resolve, reject) => {
+  const probe = createServer();
+  probe.on('error', reject);
+  probe.listen(0, '127.0.0.1', () => {
+    const { port } = probe.address() as AddressInfo;
+    probe.close(() => { resolve(port); });
+  });
+});
+
+/**
+ * The Grammar root of a new app stands around the chrome and the routed body with the app's router (contexts/code/fe/i18n/navigation.yaml). The built
+ * app shows it: on a page of a prefixed language every internal address, the wordmark's too, leads with that language; a root without `useHref`, or a
+ * chrome outside the root, leaves the bare path.
+ */
+async function assertRoutedLinks(app: string, next: string): Promise<void> {
+  const origin = `http://localhost:${String(await freePort())}`;
+  const server = spawn(process.execPath, [next, 'start', '-p', new URL(origin).port], { cwd: app, stdio: 'ignore', env: {
+    ...process.env, NEXT_TELEMETRY_DISABLED: '1', NEXT_PUBLIC_SITE_URL: origin, NEXT_PUBLIC_API_URL: origin, NEXT_PUBLIC_GRAPHQL_URL: `${origin}/graphql` } });
+  try {
+    let page = '';
+    for (let left = 120; page === '' && left > 0; left -= 1) {
+      const answer = await fetch(`${origin}/en/auth/forgot`).catch(() => null);
+      if (answer === null) await delay(500);
+      else {
+        page = await answer.text();
+        assert.equal(answer.status, 200, page.slice(0, 2000));
+      }
+    }
+    const hrefs = [...page.matchAll(/<a [^>]*?href="(\/[^"]*)"/gu)].map((match) => match[1] ?? '');
+    assert.ok(hrefs.length > 0, 'the English page has internal links');
+    assert.deepEqual(hrefs.filter((href) => href !== '/en' && !href.startsWith('/en/')), [], 'every internal link of an English page keeps the language');
+  } finally { server.kill(); }
+  assert.match(fs.readFileSync(path.join(app, 'src', 'components', 'providers', 'RoutedRoot', 'index.tsx'), 'utf8'), /<GrammarRoot navigate=\{[^}]+\} useHref=\{[^}]+\}>/u, 'the root takes the router, so a press does not load the document again');
+}
+
 /**
  * The checks of the app, overlapped where they are independent: the back end (type-check, then build) runs beside the front end (the
  * workspace packages build first, since the apps import their dist, then every app type-checks and builds at once). Nothing is skipped, so the coverage
@@ -163,6 +202,7 @@ async function checkApp(t: TestContext): Promise<void> {
       await Promise.all(subfolders(path.join(root, 'fe', 'apps')).map(async (folder) => {
         await runNode(folder, tsc, ['--noEmit']);
         await runNode(folder, next, ['build']);
+        if (path.basename(folder) === 'web') await assertRoutedLinks(folder, next);
       }));
     }),
   ]);

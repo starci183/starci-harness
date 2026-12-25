@@ -11,6 +11,7 @@ import { STATUS_GLYPH } from "../../leaf/Icon/statusGlyph.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { useOverlayContainer } from "../../overlayScope.js"
 import type { NoChildren } from "../../tier.js"
+import { useToasterLift } from "./lift.js"
 import { toastTimeoutFor } from "./timeout.js"
 
 export type ToastAction = {
@@ -53,6 +54,11 @@ export type ToastRegion = {
 }
 
 export type ToastQueue = {
+    /**
+     * Show a toast; answers its id. One that is still open with the same tone and the same words is renewed instead (it comes to the front, its time starts
+     * again, its action is the new one) and its id is answered, so a press that fails again adds no copy. A `pending` toast is never shared: each one is an act
+     * of its own.
+     */
     readonly add: (options: ToastOptions) => string
     /** Merge options into a toast. */
     readonly update: (id: string, options: Partial<ToastOptions>) => void
@@ -68,6 +74,20 @@ export type ToastQueue = {
     readonly getRegion: () => string | undefined
 }
 
+/** The words under the title: the description and the quiet fact, joined. */
+const detailOf = (toast: Pick<ToastOptions, "description" | "meta">): string =>
+    [toast.description, toast.meta].filter((part): part is string => part !== undefined && part !== "").join(" · ")
+
+/** Whether two toasts say the same thing to the reader. Two `pending` ones never do: each waits for the result of its own act. */
+const isSameMessage = (one: ToastOptions, other: ToastOptions): boolean =>
+    one.tone !== "pending" && (one.tone ?? "neutral") === (other.tone ?? "neutral") && one.title === other.title && detailOf(one) === detailOf(other)
+
+/** The queue without the copies of what one of its toasts says now. */
+const withoutCopies = (toasts: readonly ToastRecord[], id: string): readonly ToastRecord[] => {
+    const kept = toasts.find((toast) => toast.id === id)
+    return kept === undefined ? toasts : toasts.filter((toast) => toast === kept || !isSameMessage(toast, kept))
+}
+
 /** Create an isolated toast queue (one per app shell, or per test). Client code only: the toaster in the browser subscribes to it. */
 export const createToastQueue = (): ToastQueue => {
     let toasts: readonly ToastRecord[] = []
@@ -78,6 +98,12 @@ export const createToastQueue = (): ToastQueue => {
 
     return {
         add: (options) => {
+            const open = toasts.find((toast) => isSameMessage(toast, options))
+            if (open !== undefined) {
+                toasts = [{ ...options, id: open.id, version: open.version + 1 }, ...toasts.filter((toast) => toast !== open)]
+                emit()
+                return open.id
+            }
             sequence += 1
             const id = `grammar-toast-${sequence}`
             toasts = [{ ...options, id, version: 0 }, ...toasts]
@@ -85,11 +111,11 @@ export const createToastQueue = (): ToastQueue => {
             return id
         },
         update: (id, options) => {
-            toasts = toasts.map((toast) => toast.id === id ? { ...toast, ...options, id, version: toast.version + 1 } : toast)
+            toasts = withoutCopies(toasts.map((toast) => toast.id === id ? { ...toast, ...options, id, version: toast.version + 1 } : toast), id)
             emit()
         },
         replace: (id, options) => {
-            toasts = toasts.map((toast) => toast.id === id ? { ...options, id, version: toast.version + 1 } : toast)
+            toasts = withoutCopies(toasts.map((toast) => toast.id === id ? { ...options, id, version: toast.version + 1 } : toast), id)
             emit()
         },
         dismiss: (id) => {
@@ -146,10 +172,6 @@ export type ToastProps = NoChildren & {
     /** Timers stop while paused (the toaster is hovered or focused, or the page is hidden). */
     readonly isPaused?: boolean
 }
-
-/** The words under the title: the description and the quiet fact, joined. */
-const detailOf = (toast: Pick<ToastOptions, "description" | "meta">): string =>
-    [toast.description, toast.meta].filter((part): part is string => part !== undefined && part !== "").join(" · ")
 
 /**
  * COMPOSITE - `Toast`: one transient notification, rendered by `Toaster`.
@@ -258,9 +280,14 @@ export type ToasterProps = {
 /** The region's rank: the first attached `Toaster` of the highest rank draws the queue. */
 type RegionRank = { readonly rank: number }
 
-const announcementFor = (toast: ToastRecord) => {
+/** What a live region says, and the key of its text node: the same words said again are a new node, so they are read again. */
+type Announcement = { readonly key: string; readonly text: string }
+
+const SILENT: Announcement = { key: "", text: "" }
+
+const announcementFor = (toast: ToastRecord): Announcement => {
     const detail = detailOf(toast)
-    return detail === "" ? toast.title : `${toast.title}. ${detail}`
+    return { key: `${toast.id}-${toast.version}`, text: detail === "" ? toast.title : `${toast.title}. ${detail}` }
 }
 
 const usePageHidden = () => {
@@ -303,6 +330,7 @@ const ToastStack = ({ label, dismissLabel, moreLabel, queue, placement, visible,
         resumeAll: () => setHeld(false),
     }), [visible, queue])
     const { regionProps } = useToastRegion({ "aria-label": label }, state, ref)
+    useToasterLift(ref)
 
     return (
         <div
@@ -342,8 +370,8 @@ export const ToastRegionView = ({
     const { anchor, container } = useOverlayContainer("Toaster")
     const toasts = useSyncExternalStore(queue.subscribe, queue.getSnapshot, queue.getSnapshot)
     const isDrawing = useSyncExternalStore(queue.subscribe, () => queue.getRegion() === id, () => false)
-    const [polite, setPolite] = useState("")
-    const [assertive, setAssertive] = useState("")
+    const [polite, setPolite] = useState(SILENT)
+    const [assertive, setAssertive] = useState(SILENT)
     const announced = useRef(new Map<string, number>())
     const visible = useMemo(() => toasts.slice(0, Math.max(1, maxVisible)), [toasts, maxVisible])
 
@@ -366,8 +394,8 @@ export const ToastRegionView = ({
             {anchor}
             {isDrawing && container !== null ? createPortal(
                 <>
-                    <span role="status" aria-live="polite" aria-atomic="true" className="starci-core-visually-hidden" data-live-announcer="true" data-grammar-toaster-live="polite">{polite}</span>
-                    <HeroAlert role="alert" aria-live="assertive" aria-atomic="true" className="starci-core-visually-hidden" data-live-announcer="true" data-grammar-toaster-live="assertive">{assertive}</HeroAlert>
+                    <span role="status" aria-live="polite" aria-atomic="true" className="starci-core-visually-hidden" data-live-announcer="true" data-grammar-toaster-live="polite"><span key={polite.key}>{polite.text}</span></span>
+                    <HeroAlert role="alert" aria-live="assertive" aria-atomic="true" className="starci-core-visually-hidden" data-live-announcer="true" data-grammar-toaster-live="assertive"><span key={assertive.key}>{assertive.text}</span></HeroAlert>
                     {visible.length === 0 ? null : (
                         <ToastStack label={label} dismissLabel={dismissLabel} moreLabel={moreLabel} queue={queue} placement={placement} visible={visible} collapsed={toasts.length - visible.length} />
                     )}
@@ -385,7 +413,7 @@ export const ToastRegionView = ({
  * queue is drawn by ONE region: when several `Toaster`s attach to the same queue, the first `Toaster` draws and the rest
  * render nothing, so a toast never appears twice. At most `maxVisible` toasts are drawn, newest nearest the screen edge (at the bottom for a
  * bottom placement); the rest collapse into one `moreLabel` row. Bottom end on a desktop, the full-width bottom band on a phone; out of the way of the
- * commands of an open overlay.
+ * commands of an open overlay and of whatever a page pins at its foot.
  * Announcements go through two persistent, visually hidden live regions (polite `role="status"`, assertive `role="alert"`). They and the toasts are React
  * Aria's top layer: with a `Dialog`, an `AlertDialog` or a `Drawer` open they are announced and pressed as ever, and no press on them closes it. F6 moves
  * into the toasts from anywhere, an open dialog included; Tab goes through them, Escape dismisses the one in focus.

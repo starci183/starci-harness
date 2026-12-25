@@ -4,6 +4,6 @@
 
 - How are an alert's buttons passed? `contexts/ui/use/toast-alert/banner-actions.yaml`
 - What reports an outcome or a standing notice? `contexts/ui/use/toast-alert/job.yaml`
-- Where does a notice stand? `contexts/ui/use/toast-alert/place.yaml`
+- Where does a notice stand, once it is chosen? `contexts/ui/use/toast-alert/place.yaml`
 - Which tone does a notice take? `contexts/ui/use/toast-alert/toast-alert.choose.tone.yaml`
 - What does the app give a toast? `contexts/ui/use/toast-alert/toast.yaml`

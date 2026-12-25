@@ -2,14 +2,26 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## Unreleased
+## 6.18.90 - 2026-12-25
 
+- Pins Grammar 0.64.131 and gallery 0.1.77.
+- Changed: the front-end template gives the Grammar root the app's router (`contexts/code/fe/i18n/navigation.yaml`); it had neither `navigate` nor `useHref`, so every press on a link of a component loaded the whole app again. The new `components/providers/RoutedRoot` mounts the root with the new hook `useGrammarRouting` (`hooks/i18n`); `app/[locale]/providers.tsx` nests it, the providers stand around the chrome too, and `modules/routes` builds the `navigation`. The spec that builds a new app reads its English pages: every internal link keeps the language.
+  App follow-up, measured in a running miamia:
+  1. add `hooks/i18n/useGrammarRouting.ts` and `components/providers/RoutedRoot` as the template has them, and `navigation` where the app has none.
+  2. mount the one `GrammarRoot` in the client providers, inside next-intl's, with `navigate` and `useHref`; remove the one in the shell, and let the providers stand around the shell.
+  3. hand components the plain path of `modules/routes`; one with a locale in front gets it twice.
+  miamia `fe/apps/web` and nivoos `fe/apps/admin` need all three; nivoos `fe/apps/web`, `fe/apps/launch` and `fe/apps/landing` pass `navigate` and lack `useHref`, which an app without a locale in its addresses (`localePrefix: "never"`) does not need; starci-next `fe/apps/app` has the hook and hands it to a `RouterProvider` of its own: the root takes it instead.
+- Changed: the toast runner of the template (`modules/toast`) takes the action's own words, `errorMessage` and `hint` beside `successMessage`, and shows them as the title and the line under it. It titled every toast "Lỗi" or "Thành công" over a general sentence. The general words stay as the fallback, without `successTitle` and `errorTitle` and with `defaultHint`. A new try closes the toast of the action's last failure.
+- Fixed: a call that nobody answered carried the text of the exception as its `message`, and the toast showed it ("Failed to fetch"). The `message` is empty now, and the reader gets the action's line and what to do next.
+  App follow-up, together with the toast switch of 6.18.88, in miamia `fe/apps/web`, nivoos `fe/apps/admin` and `fe/apps/launch`:
+  1. take `modules/toast/api.ts` and `hooks.ts` of the template, and in `app.toast` drop `successTitle` and `errorTitle`, add `defaultHint`, and write `defaultError` as a line ("Chưa thực hiện được").
+  2. in `modules/api/graphql/clients/response.ts` give a transport failure an empty `message`.
+  3. give every call of the runner its `errorMessage`, in every language.
+  An app that writes to `toastQueue` itself (nivoos `fe/apps/web`) has only the words to look at.
+- Removed: `templates/fe/common/app-layout.tsx.partial`, which no template used. App follow-up: none.
 - Added: `.starcistacks/uat/` is a Work folder of an app, with one journey a file (`uat/<journey>.yaml`), tracked by git; no unit may be called `uat`. `HFS_STACKS_SHAPE` holds the shape.
 - Changed: the managed `.gitignore` lets those files through, by the line `!.starcistacks/uat/*.yaml` after the one of `writing/`.
   App follow-up: write the line into `.gitignore` with the raise of the pin; until then `HFS_MANAGED_FILE_DRIFT` is red.
-
-## 6.18.89 - 2026-12-25
-
 - Changed: the managed `.husky/pre-commit` ends at the first batch of 50 files that is red, or whose build or tool was refused. It ran every other batch first and failed only then: a commit of nivoos lost an hour to one refused batch of nine.
   App follow-up: write the new template into `.husky/pre-commit` with the raise of the pin; until then `HFS_MANAGED_FILE_DRIFT` is red.
 - Fixed: the managed `.gitignore` names `node_modules.starci-*/`, the old install that a stopped `starci npm ci` leaves until the next one.

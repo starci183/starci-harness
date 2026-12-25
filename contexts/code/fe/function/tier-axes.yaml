@@ -1,7 +1,7 @@
 ask: Which axes does each tier hold?
 rows:
   - { when: "page, layout, overlay", then: "shape: the arrangement it approves; no slot, it composes the blocks that read; error: its route's boundary and `notFound()` in the page owner" }
-  - { when: block, then: "shape; one `DataSlot<T>` per read it owns; each slot's error through `SlotView`, its writes' through the toast runner or a field" }
+  - { when: block, then: "shape; one `DataSlot<T>` per read it owns; each slot's error through `SlotView`, its writes' as `code/fe/function/axes` says" }
   - { when: composite, then: "may take `shape` beside its flat fields; no slot, it gets an item and `isLoading` from its block's `SlotView`; a resolved field error it is handed" }
   - { when: frame, then: none }
   - { when: branch, then: "no shape, only intrinsic interaction (open, expanded) in its own `useState`" }

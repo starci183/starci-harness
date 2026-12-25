@@ -2,8 +2,14 @@
 
 Earlier history is in git.
 
-## Unreleased
+## 1.0.42 - 2026-12-25
 
+- Changed: a new app gives its Grammar root the app's router, with `@starci/hfs` 6.18.90 and its pin: a press on a link of a component no longer loads the whole app again. App follow-up: in the changelog of that package.
+- Changed: `contexts/code/fe/i18n/navigation.yaml` says where a single app builds its `navigation` (`modules/routes`, since the proxy loads `modules/i18n`), and that code hands a component the plain path: one with a locale in front gets it twice. App follow-up: none.
+- Changed: `contexts/ui/pick/state/toast-alert.choose.owner.yaml` alone says who tells the reader that something happened or is wrong. Between a toast and an `Alert`, reload the page: what is still true is an `Alert`, what only answered a press is a toast. A refusal that reveals a lasting state makes the page read that state again. Five other truths said parts of this in looser words and now lead there.
+  App follow-up: a refused save or send that stands in an `Alert` becomes a toast when the screen is next touched.
+- Changed: `contexts/code/fe/error/user-words.yaml` alone says which words a toast has: every action has its own line, and the general sentence is only the fallback. App follow-up: in the changelog of `@starci/hfs` 6.18.90.
+- Changed: a toast leaves the pinned foot of a page, and one that repeats an open one renews it, with `@starci/grammar` 0.64.131. App follow-up: none.
 - Added: the flow `uat` (`flows/uat.yaml`): an agent walks the running app in a browser as its user does. A journey is one file, `.starcistacks/uat/<journey>.yaml`, committed with the app (`contexts/project/work/journey.yaml`); what came out of a walk is state, one folder a run beside the host store, `uat/<project>/<journey>/<time>/`, with `result.yaml` and the pictures (`contexts/harness/state/walk.yaml`).
 - Added: `starci test uat --journey <name>` puts the steps of the journey into the result, and drops the older runs of it but for the newest three and those on the commit of a tag.
 - Added: `test uat` opens the password that `gallery/look.json` seals for the seeded account, by the function `test look` uses, when the journey names it and the shell does not set it: for a dev unit only. The value stands in the environment of the container and nowhere else: it is taken out of what the walk prints and of the files it leaves, and the output of a walk that is handed variables does not go to the log of the run.
@@ -11,12 +17,9 @@ Earlier history is in git.
 - Breaking: `test uat --env` names the unit (`<env>/<stack>`, default `dev`), as in every other verb; the variables of the shell are handed over by `--pass-env <NAME,...>`. A walk of `prod` is refused (`UAT_PROD_REFUSED`).
 - Changed: `test look` signs in at a dev unit only (`ACCOUNT_DEV_ONLY`), and refuses with `CUSTODY_KEY_MISSING` and `CUSTODY_UNREADABLE` where it said `LOOK_SECRET_MISSING` and `LOOK_SECRET_UNREADABLE`.
   App follow-up: no app calls `starci test uat` or names a `LOOK_SECRET_*` code (read on the dev and main of miamia, nivoos and starci-next-app), so the changed flags and codes ask nothing. In `gallery/look.json` the key under `envs` is the unit: nivoos writes `dev/self-hosted` and starci-next-app `dev/app` where both say `dev`; until then `test look` refuses there and `test uat` opens no sealed account. nivoos has two dev stacks, so it always names one with `--env dev/self-hosted`. starci-next-app: `.starcistacks/dev/app/runtime/env/KEYS.md` says that `SEED_MEMBER_PASSWORD` is for `starci test look` only; `test uat` reads it too, once a journey names it. An app that wants to be walked writes its journeys. The line of `.gitignore` is in the changelog of `@starci/hfs`.
-
-## 1.0.41 - 2026-12-25
-
-- Changed: the commit hook of an app ends at the first batch of files that is red or refused, with `@starci/hfs` 6.18.89 and its pin; App follow-up: in the changelog of that package.
+- Changed: the commit hook of an app ends at the first batch of files that is red or refused, with `@starci/hfs` 6.18.90 and its pin; App follow-up: in the changelog of that package.
 - Removed: `HOST_HELD` from the codes of a step without a verdict (`contexts/lane/app-check/incomplete.yaml`): no command waits against a clock any more, so nothing gives it. App follow-up: none.
-- Fixed: git ignores `node_modules.starci-aside/` and `node_modules.starci-trash/`, which a stopped `starci npm ci` leaves until the next one; `git add` took thousands of files in. App follow-up: in the changelog of `@starci/hfs` 6.18.89.
+- Fixed: git ignores `node_modules.starci-aside/` and `node_modules.starci-trash/`, which a stopped `starci npm ci` leaves until the next one; `git add` took thousands of files in. App follow-up: in the changelog of `@starci/hfs` 6.18.90.
 - Fixed: `contexts anatomy --execute` ended with exit 0 while a finding was left, so a truth no gate accepts looked done; it exits 1 and says so first. `lane gate`, which runs it before its long steps, stops there and names the finding, not after forty minutes. App follow-up: none.
 - Added: rows in twelve choices of `contexts/ui/pick/`, for what two apps drew and found no row for: a phone bar beside a side column, the head of a pane, a run against a clock, a question with one try, a refusal that ends the task, a verdict, a long value checked whole, signed out, a lone link, a list whose items have addresses, a sign-in asked for by a press, and others.
 - Changed: six rows say more plainly what they hold (`entry`, `system-page`, `not-mine`, `page`, `card`, `short`). No row changed its name or its meaning.

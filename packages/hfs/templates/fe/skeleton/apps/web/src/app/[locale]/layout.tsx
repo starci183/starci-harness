@@ -25,11 +25,9 @@ const Layout = async (props: LayoutProps): Promise<ReactElement> => {
     return (
         <AppLayout
             locale={locale}
-            content={
-                <Providers locale={locale} messages={messages} timeZone={timeZone}>
-                    {props.children}
-                </Providers>
-            }
+            content={props.children}
+            provide={Providers}
+            settings={{ locale, messages, timeZone }}
         />
     )
 }

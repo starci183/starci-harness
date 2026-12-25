@@ -3,9 +3,9 @@ answer: Three, and none stands in for another.
 rows:
   - { when: "shape (`shape`)", then: "`XShape`, a string-literal union with product meaning (`\"prepared\" | \"sent\" | \"returned\"`); each member is one drawing and one story (`code/fe/function/shape-members`)" }
   - { when: "slot (inside `props`)", then: "one API read is one `DataSlot<T>`; its loading, error, forbidden and empty render through `SlotView` (`code/fe/status/region`)" }
-  - { when: "error", then: "a read failure is its slot's `isError` or `isForbidden`; a write failure a field error or toast (`code/fe/form/toast`); a render failure a boundary; a missing resource `notFound()`" }
+  - { when: "error", then: "a read failure is its slot's `isError` or `isForbidden`; a write failure what `ui/pick/state/toast-alert.choose.owner` names (a toast by `code/fe/form/toast`); a render failure a boundary; a missing resource `notFound()`" }
   - { when: a unit with one drawing, then: "takes no `shape`; a pure-half input named `state` is refused" }
   - { when: "a member is a word of data status (`pending`, `loading`, `failed`, `error`, `empty`, `forbidden`, `closed`, `idle`)", then: "never a shape; open or closed is a boolean atom" }
 why: A status or a failure kept out of `shape` leaves no shape nobody drew, and a slot fails and waits alone.
 held: ["no-data-status-shape: R92", "review: the shape words of a composite, which is not split"]
-see: [code/fe/status/region, code/fe/error/kept, code/fe/function/shape-members, code/fe/form/toast]
+see: [ui/pick/state/toast-alert.choose.owner, code/fe/status/region, code/fe/error/kept, code/fe/function/shape-members, code/fe/form/toast]

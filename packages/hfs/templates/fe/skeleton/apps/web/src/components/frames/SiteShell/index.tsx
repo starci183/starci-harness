@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { GrammarRoot, Link, TopBar, WorkspaceShell, type TopBarFit } from "@starci/grammar/common"
+import { Link, TopBar, WorkspaceShell, type TopBarFit } from "@starci/grammar/common"
 
 /** What the app chrome hands the shell. */
 type SiteShellProps = {
@@ -10,5 +10,5 @@ type SiteShellProps = {
     readonly children: ReactNode
 }
 
-/** The app chrome: grammar boundary, wordmark header and routed body. */
+/** The app chrome: wordmark header and routed body. It stands inside the client providers, whose Grammar root routes its links. */
 {{> fe/common/site-shell.tsx.partial}}

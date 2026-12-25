@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
@@ -18,11 +18,15 @@ type Send = (kind: 'saved' | 'refused') => void;
 const Scene = ({ placement, children }: { readonly placement?: G.ToasterPlacement; readonly children: (send: Send) => ReactNode }) => {
   const [queue] = useState(() => G.createToastQueue());
   const [undone, setUndone] = useState(0);
+  const sent = useRef(0);
+  /** Each press is an act of its own here, told apart by its number: the queue renews a toast that says the same again. */
   const send: Send = (kind) => {
+    sent.current += 1;
+    const meta = `lần ${String(sent.current)}`;
     queue.add(
       kind === 'saved'
-        ? { title: 'Đã lưu khách hàng', description: 'Danh sách đã được cập nhật.', tone: 'affirmative', timeout: 0, action: { label: 'Hoàn tác', onAction: () => setUndone((count) => count + 1) } }
-        : { title: 'Nhà cung cấp từ chối thao tác này', description: 'Kiểm tra lại quyền truy cập rồi thử lại.', tone: 'negative' },
+        ? { title: 'Đã lưu khách hàng', description: 'Danh sách đã được cập nhật.', tone: 'affirmative', meta, timeout: 0, action: { label: 'Hoàn tác', onAction: () => setUndone((count) => count + 1) } }
+        : { title: 'Nhà cung cấp từ chối thao tác này', description: 'Kiểm tra lại quyền truy cập rồi thử lại.', meta, tone: 'negative' },
     );
   };
   return (
@@ -131,7 +135,7 @@ const LateToaster = () => {
   const [isLoaded, setLoaded] = useState(false);
   return (
     <>
-      <G.Drawer title="Khách hàng" closeLabel="Đóng" isOpen onOpenChange={noop} footer={<G.Button variant="primary" onPress={() => { setLoaded(true); queue.add({ title: 'Đã lưu khách hàng', tone: 'affirmative', timeout: 0 }); }}>Lưu khách hàng</G.Button>}>
+      <G.Drawer title="Khách hàng" closeLabel="Đóng" isOpen onOpenChange={noop} footer={<G.Button variant="primary" onPress={() => { setLoaded(true); queue.add({ title: 'Đã lưu khách hàng', meta: `lần ${String(queue.getSnapshot().length + 1)}`, tone: 'affirmative', timeout: 0 }); }}>Lưu khách hàng</G.Button>}>
         <G.Input id="late-name" name="name" label="Tên khách hàng" />
       </G.Drawer>
       <div>{isLoaded ? <G.Toaster label="Thông báo hệ thống" dismissLabel="Bỏ thông báo" queue={queue} /> : null}</div>
