@@ -2,9 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.2.10 - 2026-12-26
+
+- New: `stacks: { nats: {} }` runs the stack definition's NATS with JetStream, one container per data slot, and wires it as `w.nats`. `world.infra.nats` has the outages of every service and `loseData()`, which brings the server back empty. A world that does not declare it sees no difference. App follow-up: none.
+
 ## 2.2.9 - 2026-12-25
 
-- New: `stacks: { nats: {} }` runs the stack definition's NATS with JetStream, one container per data slot, and wires it as `w.nats`. `world.infra.nats` has the outages of every service and `loseData()`, which brings the server back empty. A world that does not declare it sees no difference.
 - Changed: the Redis of the test world keeps the append-only file, written every second, as a deployment does (`contexts/code/be/queues/redis.yaml`). It ran with `--appendonly no`, so the relay's wait for the file never held and no app could test it. The arguments are part of the container's name: a shared Redis that still runs without the file is not reused.
   App follow-up: remove your own switch (`CONFIG SET appendonly yes` in `be/src/tests/world/global-setup.ts` of nivoos and starci-next).
 

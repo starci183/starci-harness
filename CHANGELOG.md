@@ -2,6 +2,14 @@
 
 Earlier history is in git.
 
+## 1.0.48 - 2026-12-26
+
+- Added: the chart `charts/monitor` carries the monitoring centre on Kubernetes (Prometheus, Alertmanager, Loki, Grafana, Tempo, blackbox, GlitchTip, the ingest door and the Telegram bot), with the image recipe `images/monitor-bot`. Alerts, boards and the bot's messages are in Vietnamese. App follow-up: none.
+- Changed: the monitor bot reads Kubernetes' series by the `stack` label instead of the Docker API, so a first-party sender puts `stack=<app>-<env>` on what it sends. App follow-up: none.
+- Breaking: the Swarm form of the monitoring is gone. `starci vps` and `host doctor` of a remote server refuse a server file or install spec under `.config` that still names it (`monitor.components`, the monitoring addons): delete those lines. App follow-up: none.
+- Added: `lane gate` refuses `RELEASE_DEPENDENCY_SKEW`, a package the next release publishes that requires a sibling at a number the sibling no longer holds.
+- Changed: the truths of the error tracker and of the monitor, with `@starci/hfs` 6.18.96; `@starci/nest-kit` 0.2.10 (a call that failed for a moment is transient), `@starci/test-world` 2.2.10 (NATS with JetStream), `@starci/bus` 0.2.2. App follow-up: in the changelog of each.
+
 ## 1.0.47 - 2026-12-26
 
 - Changed: the CLI requires @starci/hfs@6.18.95, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
@@ -35,11 +43,6 @@ Earlier history is in git.
 - Fixed: an `hfs.json` that is no JSON is refused with its path (`CLI_HFS_JSON_UNREADABLE`). The CLI reads the nearest one above the folder it runs in, and said only "Unexpected end of JSON input".
 - Breaking: the `--json` envelope says `"ok": false` when the command's own verdict is red, as its exit code does, and still holds the report in `data`; it said `true` beside an exit code of 2. A refusal is the envelope with a `code`. App follow-up: a script that reads `ok` to tell a refusal reads `code`.
 - Removed: the older query value `next` of a sign-in start, with `@starci/auth` 0.9.4 and `@starci/hfs` 6.18.92; `returnTo` is the one. App follow-up: in the changelog of `@starci/hfs`.
-## Unreleased
-
-- Added: the chart `charts/monitor` carries the monitoring centre on Kubernetes (Prometheus, Alertmanager, Loki, Grafana, Tempo, blackbox, GlitchTip, the ingest door and the Telegram bot), with the image recipe `images/monitor-bot`. Alerts, boards and the bot's messages are in Vietnamese. App follow-up: none.
-- Changed: the monitor bot reads Kubernetes' series by the `stack` label instead of the Docker API, so a first-party sender puts `stack=<app>-<env>` on what it sends. App follow-up: none.
-
 ## 1.0.43 - 2026-12-25
 
 - Changed: the CLI requires @starci/hfs@6.18.91, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
