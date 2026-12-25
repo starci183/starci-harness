@@ -199,7 +199,7 @@ services:
     summary: the optional native dashboard for host activity
     platform: any
     stack: starci
-    whenInstalled: &monitorEntry "{shared-state}/../app/src/host.mjs"
+    whenInstalled: &monitorEntry "{shared-state}/../app/src/host.ts"
     waitSeconds: 30
     check:
       argv: ["{node}", *monitorEntry, check]
