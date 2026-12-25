@@ -2,6 +2,12 @@
 
 Earlier history is in git.
 
+## 1.0.42 - 2026-12-25
+
+- Added: rows in twelve choices of `contexts/ui/pick/`, for what two apps drew and found no row for: a phone bar beside a side column, the head of a pane, a run against a clock, a refusal that ends the task, a verdict, signed out, a lone link, a list whose items have addresses, a sign-in asked for by a press, and others.
+- Changed: six rows say more plainly what they hold (`entry`, `system-page`, `not-mine`, `page`, `card`, `short`). No row changed its name or its meaning.
+  App follow-up: none.
+
 ## 1.0.38 - 2026-12-25
 
 - Changed: the harness governs coding work only. `AGENTS.md` asks first whether a task changes the code, data, server or design of an app or a package, or this harness; other work needs no index, plan or flow. Secrets and public actions are held in both cases.
