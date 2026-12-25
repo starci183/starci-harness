@@ -1,0 +1,95 @@
+// What the ops cluster gets (charts/monitor with values.k3s-ops.yaml), read as files, no cluster: nothing may push to the centre and be watched
+// by nobody. A sender with a fixed token needs the Secret that holds it, a first-party app an alert stack and a watched address, and an alert
+// with no bot must read as not delivered.
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import path from "node:path"
+import { test } from "node:test"
+import { fileURLToPath } from "node:url"
+import { parse } from "yaml"
+
+const chart = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../charts/monitor")
+
+type App = { readonly fixed?: readonly string[]; readonly machine?: boolean; readonly alertStack?: string }
+type Centre = {
+    readonly apps: Readonly<Record<string, App>>
+    readonly secret: string
+    readonly targets: readonly { readonly url: string; readonly stack?: string }[]
+    readonly botEnabled: boolean
+    readonly botStacks: readonly string[]
+    readonly silentReceiver: string
+}
+
+const yaml = <T>(file: string): T => parse(readFileSync(path.join(chart, file), "utf8")) as T
+
+type Values = {
+    door?: { apps?: Record<string, App>; existingSecret?: string }
+    blackbox?: { targets?: Centre["targets"] }
+    bot?: { enabled?: boolean; bots?: { stack: string }[] }
+}
+
+// Helm's merge: a map merges key by key, a list of the ops values replaces the default one.
+const centre = (): Centre => {
+    const registry = yaml<{ apps: Record<string, App> }>("files/ingest.yaml").apps
+    const defaults = yaml<Values>("values.yaml")
+    const ops = yaml<Values>("values.k3s-ops.yaml")
+    const apps: Record<string, App> = { ...registry }
+    for (const [id, app] of Object.entries(ops.door?.apps ?? {})) apps[id] = { ...apps[id], ...app }
+    // The receiver of an alert no bot takes: the root route's, in the chart's Alertmanager config.
+    const silentReceiver = /^ {2}receiver: (\S+)$/mu.exec(readFileSync(path.join(chart, "files/alertmanager.yml"), "utf8"))?.[1] ?? ""
+    return {
+        apps,
+        secret: ops.door?.existingSecret ?? defaults.door?.existingSecret ?? "",
+        targets: ops.blackbox?.targets ?? defaults.blackbox?.targets ?? [],
+        botEnabled: ops.bot?.enabled ?? defaults.bot?.enabled ?? false,
+        botStacks: (ops.bot?.bots ?? defaults.bot?.bots ?? []).map((bot) => bot.stack),
+        silentReceiver,
+    }
+}
+
+const unheard = (of: Centre): string[] => {
+    const problems: string[] = []
+    const stacks = new Set<string>()
+    for (const [id, app] of Object.entries(of.apps)) {
+        if ((app.fixed ?? []).length === 0) continue
+        if (of.secret === "") problems.push(`${id} pushes with a fixed token and door.existingSecret names no Secret`)
+        if (app.machine === true) continue
+        if (app.alertStack === undefined) problems.push(`${id} pushes and names no alertStack, so its alerts have no receiver`)
+        else {
+            stacks.add(app.alertStack)
+            if (!of.targets.some((target) => target.stack === app.alertStack)) problems.push(`${id} pushes and no address of ${app.alertStack} is watched`)
+        }
+    }
+    for (const target of of.targets) {
+        if (target.stack === undefined) problems.push(`the watched address ${target.url} names no stack, so its alert has no receiver`)
+        else stacks.add(target.stack)
+    }
+    if (of.botEnabled) for (const stack of stacks) if (!of.botStacks.includes(stack)) problems.push(`the bot is on and carries no alert of ${stack}`)
+    if (of.silentReceiver !== "no-receiver") problems.push(`an alert with no bot goes to "${of.silentReceiver}", which does not read as not delivered`)
+    return problems
+}
+
+void test("what the ops cluster gets hears everything that pushes to it", () => {
+    assert.deepEqual(unheard(centre()), [])
+})
+
+void test("a sender without a token, a receiver or a watched address is named", () => {
+    const silent: Centre = {
+        apps: { shop: { fixed: ["prod"] }, mail: { fixed: ["prod"], alertStack: "mail-production" }, host: { fixed: ["h1"], machine: true } },
+        secret: "",
+        targets: [{ url: "https://example.org/" }],
+        botEnabled: true,
+        botStacks: [],
+        silentReceiver: "held",
+    }
+    assert.deepEqual(unheard(silent), [
+        "shop pushes with a fixed token and door.existingSecret names no Secret",
+        "shop pushes and names no alertStack, so its alerts have no receiver",
+        "mail pushes with a fixed token and door.existingSecret names no Secret",
+        "mail pushes and no address of mail-production is watched",
+        "host pushes with a fixed token and door.existingSecret names no Secret",
+        "the watched address https://example.org/ names no stack, so its alert has no receiver",
+        "the bot is on and carries no alert of mail-production",
+        'an alert with no bot goes to "held", which does not read as not delivered',
+    ])
+})
