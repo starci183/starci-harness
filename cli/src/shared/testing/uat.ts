@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto"
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -170,6 +170,10 @@ export interface UatRunSpec {
     readonly timeoutMs: number
     readonly shmSize: string
     readonly env: readonly string[]
+    /** The values of those `env` names this process's environment does not hold: they stand in the environment of the docker client only. */
+    readonly opened: Readonly<Record<string, string>>
+    /** Takes the values handed in out of a text the run printed or left. */
+    readonly clean: (text: string) => string
     readonly args: readonly string[]
 }
 
@@ -191,7 +195,8 @@ const DOCKER_RUN_FAILED = 125
 /**
  * Runs the script in a fresh container (`--rm`) with its folder read-only at /uat and the evidence
  * folder read-write at /evidence (the working directory). Each `env` variable is passed by name only (`--env NAME`): docker
- * reads its value from its own environment, which is this process's, so a secret never reaches argv. `args` follow the image
+ * reads its value from its own environment, which is this process's with `opened`, so a secret never reaches argv; what the run prints is returned clean of
+ * them, and is kept out of the log of the run. `args` follow the image
  * and reach the script as process.argv. At the deadline the docker client is killed and the container force-removed; the
  * container is removed in every case.
  */
@@ -235,10 +240,11 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
     try {
         const ran = await runHeavy({
             kind: "uat", label: "playwright (test uat)", cwd, argv: [dockerBin(), ...args], timeoutMs: spec.timeoutMs,
+            env: spec.opened, privateOutput: spec.env.length > 0,
             onOutput: (chunk, stream) => { if (stream === "stderr") told += chunk.toString() },
             containerPeakMb: () => Promise.resolve(containerPeak(told)),
         })
-        run = { ...asToolRun(ran), stderr: ran.stderr.replace(PEAK_LINE, "") }
+        run = { ...asToolRun(ran), stdout: spec.clean(ran.stdout), stderr: spec.clean(ran.stderr.replace(PEAK_LINE, "")) }
     } finally {
         // Killing the client leaves the container running; a finished --rm container is already gone and this answers "no such container".
         await captureTool(dockerBin(), ["rm", "--force", "--volumes", container], cwd, { timeoutMs: 60_000 })
@@ -305,6 +311,8 @@ export interface WalkFacts {
     readonly journey: string | null
     readonly version: string | null
     readonly commit: string | null
+    /** The environment `--env` named, null when it named none. */
+    readonly env: string | null
     /** Whether the script reached the app through ports of this computer. */
     readonly forwarded: boolean
     readonly started: string
@@ -336,7 +344,7 @@ export const walkResult = (facts: WalkFacts, journey: Journey | undefined, files
             journey: facts.journey,
             version,
             commit,
-            env: facts.forwarded ? "dev" : null,
+            env: facts.env ?? (facts.forwarded ? "dev" : null),
             base: facts.forwarded ? "local" : null,
             account: journey?.account ?? [],
             widths: journey?.widths ?? [],
@@ -382,6 +390,24 @@ export const makeRunFolder = (folder: string): void => {
         mkdirSync(folder)
     } catch {
         throw new Refusal("UAT_RUN_EXISTS", `${folder} holds another run of this second; run the command again`)
+    }
+}
+
+/** What a run leaves that is no text; everything else in its folder is read and cleaned. */
+const PICTURE = /\.(?:png|jpe?g|webp)$/i
+
+/** Takes the values handed to a script out of the files it left (`clean`), and out of their names; a picture's own pixels are not read. */
+export const cleanRun = (folder: string, clean: (text: string) => string): void => {
+    const entries = readdirSync(folder, { recursive: true, withFileTypes: true }).map((entry) => ({ path: join(entry.parentPath, entry.name), name: entry.name, file: entry.isFile() }))
+    // The deepest first, so the path of an entry still stands when its folder is renamed.
+    for (const { path, name, file } of entries.sort((left, right) => right.path.length - left.path.length)) {
+        if (file && !PICTURE.test(name)) {
+            const text = readFileSync(path, "utf8")
+            const kept = clean(text)
+            if (kept !== text) writeFileSync(path, kept)
+        }
+        const kept = clean(name)
+        if (kept !== name) renameSync(path, join(dirname(path), kept.replaceAll(/[^\w.-]+/g, "_")))
     }
 }
 

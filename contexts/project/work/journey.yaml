@@ -5,7 +5,7 @@ answer: >-
 rows:
   - { when: "`name`", then: "what the person came for, in one line" }
   - { when: "`who`", then: "who walks it: what they are allowed, and what they have already; or somebody without an account" }
-  - { when: "`account`", then: "the names of the variables that hold the sign-in of that seeded account, never a value; left out when nobody signs in" }
+  - { when: "`account`", then: "the names of the variables that hold the secrets of that seeded account, never a value; left out when nobody signs in. The name `gallery/look.json` gives as `signIn.password.key` is opened from custody for a walk of a dev unit; any other is set in the shell of whoever walks. The address of the account is no secret and stands there too" }
   - { when: "`before`", then: "what must stand there before the first step: a record, a state, a plan of the account" }
   - { when: "`steps`", then: "in order, each with `do`, one act, and `see`, what stands on the screen once it is right; `see` is left out where nothing is to be judged" }
   - { when: "`widths`", then: "only when it is not walked at 390 and 1440" }
@@ -13,7 +13,7 @@ rows:
 data: |
   name: Change the delivery address of an order
   who: a buyer with one paid order that is not packed yet
-  account: [SHOP_UAT_EMAIL, SHOP_UAT_PASSWORD]
+  account: [SEED_BUYER_PASSWORD]
   before:
     - The order stands under "My orders" as paid.
   steps:

@@ -15,7 +15,8 @@ import { lanesRoot } from "../../shared/config/lanes.js"
 import { registerRun } from "../../shared/state/runs.js"
 import { projectOf, registeredRoots } from "../../shared/infra/alerts.js"
 import { laneIfAny, positiveInt } from "../../shared/lane/holder.js"
-import { appRootAbove, appStore } from "../../shared/hfs/hfs.js"
+import { appRootAbove } from "../../shared/hfs/hfs.js"
+import { openPassword } from "./account.js"
 
 /** The app's own declaration of how its running stack is looked at: `gallery/look.json` (contexts/media/ui-change/look-on-dev.yaml). */
 export const LOOK_CONFIG = "gallery/look.json"
@@ -281,17 +282,9 @@ const reachable = async (url: string): Promise<boolean> => {
 
 /** Signs in as the declared owner through the app's api and returns the session cookies for the web host; the password is read from custody and never printed. */
 const signIn = async (root: string, env: string, settings: LookEnv): Promise<LookCookie[]> => {
-    const file = join(root, ".starcistacks", env, "secrets", `${settings.signIn.password.member}.enc.yaml`)
-    if (!existsSync(file)) throw new Refusal("LOOK_SECRET_MISSING", `${file} is not sealed: the look signs in with ${settings.signIn.password.key} of it`)
-    let password: string | undefined
-    try {
-        password = (await appStore(root)).open(file)[settings.signIn.password.key]
-    } catch (error: unknown) {
-        throw new Refusal("LOOK_SECRET_UNREADABLE", `${file} does not open on this machine: ${error instanceof Error ? (error.message.split("\n")[0] ?? "") : "sops refused"}`)
-    }
-    if (password === undefined || password === "") throw new Refusal("LOOK_SECRET_MISSING", `${file} holds no ${settings.signIn.password.key}`)
+    const password = await openPassword(root, env, settings.signIn.password)
     const origin = new URL(settings.origin ?? settings.web).origin
-    const response = await fetch(`${settings.api.replace(/\/+$/u, "")}${settings.signIn.path}`, { method: "POST", headers: { "content-type": "application/json", origin }, body: JSON.stringify({ email: settings.signIn.email, password: password.trim() }), signal: AbortSignal.timeout(30_000) })
+    const response = await fetch(`${settings.api.replace(/\/+$/u, "")}${settings.signIn.path}`, { method: "POST", headers: { "content-type": "application/json", origin }, body: JSON.stringify({ email: settings.signIn.email, password }), signal: AbortSignal.timeout(30_000) })
     if (response.status < 200 || response.status > 299) throw new Refusal("LOOK_SIGN_IN_REFUSED", `the sign-in of ${settings.signIn.email} at ${settings.api}${settings.signIn.path} answered ${String(response.status)}`)
     const cookies = sessionCookies(response.headers.getSetCookie(), settings.web, new Date(), settings.api)
     if (cookies.length === 0) throw new Refusal("LOOK_SIGN_IN_NO_COOKIE", `the sign-in at ${settings.api}${settings.signIn.path} set no cookie the web host ${new URL(settings.web).hostname} receives`)
@@ -312,7 +305,7 @@ export const devShaOf = async (root: string): Promise<string | null> => {
 }
 
 /** The unit `--env` names over the app's declaration (a bare environment resolves when it holds one stack). */
-const unitOf = (root: string, env: string): string => {
+export const unitOf = (root: string, env: string): string => {
     try {
         return resolveUnit(declaredUnits(parse(readFileSync(join(root, ".starcistacks", "application-stacks.yaml"), "utf8"))), env)
     } catch (error: unknown) {

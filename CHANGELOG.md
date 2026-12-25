@@ -2,6 +2,16 @@
 
 Earlier history is in git.
 
+## Unreleased
+
+- Added: the flow `uat` (`flows/uat.yaml`): an agent walks the running app in a browser as its user does. A journey is one file, `.starcistacks/uat/<journey>.yaml`, committed with the app (`contexts/project/work/journey.yaml`); what came out of a walk is state, one folder a run beside the host store, `uat/<project>/<journey>/<time>/`, with `result.yaml` and the pictures (`contexts/harness/state/walk.yaml`).
+- Added: `starci test uat --journey <name>` puts the steps of the journey into the result, and drops the older runs of it but for the newest three and those on the commit of a tag.
+- Added: `test uat` opens the password that `gallery/look.json` seals for the seeded account, by the function `test look` uses, when the journey names it and the shell does not set it: for a dev unit only. The value stands in the environment of the container and nowhere else: it is taken out of what the walk prints and of the files it leaves, and the output of a walk that is handed variables does not go to the log of the run.
+- Breaking: `test uat --out` is gone, and with it `uat-evidence/`, the receipts and the blobs of a walk; the verb says where the folder of the run lies.
+- Breaking: `test uat --env` names the unit (`<env>/<stack>`, default `dev`), as in every other verb; the variables of the shell are handed over by `--pass-env <NAME,...>`. A walk of `prod` is refused (`UAT_PROD_REFUSED`).
+- Changed: `test look` signs in at a dev unit only (`ACCOUNT_DEV_ONLY`), and refuses with `CUSTODY_KEY_MISSING` and `CUSTODY_UNREADABLE` where it said `LOOK_SECRET_MISSING` and `LOOK_SECRET_UNREADABLE`.
+  App follow-up: none for the commands, no app names them; the line of `.gitignore` is in the changelog of `@starci/hfs`. An app that wants to be walked writes its journeys.
+
 ## 1.0.41 - 2026-12-25
 
 - Changed: the commit hook of an app ends at the first batch of files that is red or refused, with `@starci/hfs` 6.18.89 and its pin; App follow-up: in the changelog of that package.

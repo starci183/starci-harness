@@ -15,6 +15,7 @@ const FACTS: WalkFacts = {
     journey: "sign-in",
     version: "1.2.0",
     commit: COMMIT,
+    env: null,
     forwarded: true,
     started: "2026-12-25T01:02:03.000Z",
     ended: "2026-12-25T01:02:33.000Z",

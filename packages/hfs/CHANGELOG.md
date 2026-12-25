@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## Unreleased
+
+- Added: `.starcistacks/uat/` is a Work folder of an app, with one journey a file (`uat/<journey>.yaml`), tracked by git; no unit may be called `uat`. `HFS_STACKS_SHAPE` holds the shape.
+- Changed: the managed `.gitignore` lets those files through, by the line `!.starcistacks/uat/*.yaml` after the one of `writing/`.
+  App follow-up: write the line into `.gitignore` with the raise of the pin; until then `HFS_MANAGED_FILE_DRIFT` is red.
+
 ## 6.18.89 - 2026-12-25
 
 - Changed: the managed `.husky/pre-commit` ends at the first batch of 50 files that is red, or whose build or tool was refused. It ran every other batch first and failed only then: a commit of nivoos lost an hour to one refused batch of nine.

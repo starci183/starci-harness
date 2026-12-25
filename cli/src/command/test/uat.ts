@@ -1,14 +1,18 @@
 import { existsSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
 import { z } from "zod"
-import { appUnserved, commitOfRun, containerName, dockerServer, filesIn, loadUat, makeRunFolder, pagesOf, prepareImage, readJourney, RESERVED_ENV_PREFIX, runContainer, runsToDrop, tailOf, UAT_APP_UNSERVED, walkResult, withoutPages, writeResult } from "../../shared/testing/uat.js"
+import { appUnserved, cleanRun, commitOfRun, containerName, dockerServer, filesIn, loadUat, makeRunFolder, pagesOf, prepareImage, readJourney, RESERVED_ENV_PREFIX, runContainer, runsToDrop, tailOf, UAT_APP_UNSERVED, walkResult, withoutPages, writeResult } from "../../shared/testing/uat.js"
 import type { Prepared, UatRun, UatRunSpec, WalkPages } from "../../shared/testing/uat.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { git, mainCheckout, repositoryRoot } from "../../shared/git.js"
 import { projectOf } from "../../shared/infra/alerts.js"
+import { levelOf } from "../../shared/stack-units.js"
 import { walksPath } from "../../shared/state/ledger.js"
 import { defineVerb } from "../../shared/verb.js"
-import { devShaOf, lookStamp } from "./look.js"
+import { openPassword } from "./account.js"
+import type { OpenMember, SealedPassword } from "./account.js"
+import { scrubbed } from "./custody.js"
+import { devShaOf, LOOK_CONFIG, lookEnvOf, lookStamp, unitOf } from "./look.js"
 import { prepareWorkspace } from "./workspace-deps.js"
 import type { StepResult } from "./workspace-deps.js"
 
@@ -51,19 +55,59 @@ const portsOf = (value: string | undefined): number[] => {
 
 const ENV_NAME = /^[A-Za-z_]\w*$/
 
-/**
- * The names of --env and those of the journey's account: each a variable name, none the harness's own, each set in this process's environment (else
- * UAT_ENV_MISSING, naming only the names). The values are never read here: docker takes them from the environment it inherits.
- */
-const envOf = (value: string | undefined, account: readonly string[]): string[] => {
+/** What a walk is handed: the names of its variables, the values of those opened from custody, and what takes every value out of a text. */
+export interface Handed {
+    readonly names: readonly string[]
+    readonly opened: Readonly<Record<string, string>>
+    readonly clean: (text: string) => string
+}
+
+/** The names of --pass-env and those of the journey's account: each a variable name, none the harness's own. */
+const namesOf = (value: string | undefined, account: readonly string[]): string[] => {
     const names = [...new Set([...account, ...(value ?? "").split(",").map((entry) => entry.trim()).filter((entry) => entry !== "")])]
     for (const name of names) {
-        if (!ENV_NAME.test(name)) throw new UsageError(`--env takes variable names as NAME,NAME,...; "${name}" is not one`)
-        if (name.startsWith(RESERVED_ENV_PREFIX)) throw new UsageError(`--env ${name}: ${RESERVED_ENV_PREFIX}* variables are the harness's own in the container`)
+        if (!ENV_NAME.test(name)) throw new UsageError(`--pass-env takes variable names as NAME,NAME,...; "${name}" is not one`)
+        if (name.startsWith(RESERVED_ENV_PREFIX)) throw new UsageError(`${name}: ${RESERVED_ENV_PREFIX}* variables are the harness's own in the container`)
     }
-    const missing = names.filter((name) => process.env[name] === undefined)
-    if (missing.length > 0) throw new Refusal("UAT_ENV_MISSING", `the walk needs ${missing.join(", ")}, which ${missing.length === 1 ? "is" : "are"} not set in this process's environment; set ${missing.length === 1 ? "it" : "them"} in the shell that runs starci`)
     return names
+}
+
+/** Where the app seals the password of its seeded account in `unit`; undefined when it declares none there. */
+const sealedOf = (root: string, unit: string): SealedPassword | undefined => {
+    const file = join(root, LOOK_CONFIG)
+    try {
+        return lookEnvOf(existsSync(file) ? readFileSync(file, "utf8") : null, unit).signIn.password
+    } catch (error: unknown) {
+        if (error instanceof Refusal && error.code === "LOOK_NOT_DECLARED") return undefined
+        throw error
+    }
+}
+
+/** The forms a value takes in what a page or a script prints: as it is, in JSON and in a URL; the longest first, so that none leaves a rest of another. */
+const formsOf = (value: string): string[] =>
+    [...new Set([value, value.trim(), JSON.stringify(value).slice(1, -1), encodeURIComponent(value), new URLSearchParams({ v: value }).toString().slice(2)])]
+
+/**
+ * What a walk gets of the variables `names`: each from this process's environment, or, for one of the journey's `account` that is not set there, the password the
+ * app seals under that name for its seeded account, opened as `test look` does (command/test/account.ts). One that is neither refuses UAT_ENV_MISSING by its name.
+ */
+export const handedOf = async (root: string, unit: () => string, account: readonly string[], names: readonly string[], open?: OpenMember): Promise<Handed> => {
+    const opened: Record<string, string> = {}
+    let missing = names.filter((name) => process.env[name] === undefined)
+    if (missing.some((name) => account.includes(name)) && existsSync(join(root, LOOK_CONFIG))) {
+        const sealed = sealedOf(root, unit())
+        if (sealed !== undefined && account.includes(sealed.key) && missing.includes(sealed.key)) {
+            opened[sealed.key] = await openPassword(root, unit(), sealed, open)
+            missing = missing.filter((name) => name !== sealed.key)
+        }
+    }
+    if (missing.length > 0) {
+        const [is, them] = missing.length === 1 ? ["is", "it"] : ["are", "them"]
+        throw new Refusal("UAT_ENV_MISSING", `the walk needs ${missing.join(", ")}, which ${is} not set in this process's environment and ${is} not the password ${LOOK_CONFIG} seals for a dev unit; set ${them} in the shell that runs starci`)
+    }
+    const values = names.map((name) => opened[name] ?? process.env[name] ?? "")
+    const forms = values.flatMap(formsOf).sort((left, right) => right.length - left.length)
+    return { names, opened, clean: (text) => scrubbed(text, forms) }
 }
 
 const timeoutOf = (value: string | undefined, fallback: number): number => {
@@ -123,12 +167,13 @@ const dropOlder = async (root: string, runs: string, keep: number): Promise<stri
     return gone
 }
 
-/** Runs the script into a new folder; a run that could not start, or that met no app, leaves none. */
+/** Runs the script into a new folder, and takes the values it was handed out of what it left there; a run that could not start, or that met no app, leaves none. */
 const runInto = async (spec: UatRunSpec, cwd: string): Promise<UatRun & { readonly pages: WalkPages | undefined }> => {
     makeRunFolder(spec.outDir)
     let judged = false
     try {
         const run = await runContainer(spec, cwd)
+        cleanRun(spec.outDir, spec.clean)
         const pages = pagesOf(run.stderr)
         judged = !appUnserved(pages)
         return { ...run, pages }
@@ -208,17 +253,18 @@ const prepareApp = async (root: string, timeoutMs: number, progress: (line: stri
 /** `starci test uat <script>`: runs a Playwright script in the pinned Playwright image, with host ports forwarded on 127.0.0.1, into a run folder of its own. */
 export const testUatVerb = defineVerb({
     path: ["test", "uat"],
-    summary: "run a Playwright ESM script in the pinned Playwright image (contexts/lane/data/uat.yaml), after giving the checkout its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it. The run gets a folder of its own in the harness state, at /evidence in the container, and leaves its pictures and result.yaml there (contexts/harness/state/walk.yaml), with --journey every step of it to be judged; older runs of the journey go. Exit 0 is a script that ran through; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED and leaves no run",
+    summary: "run a Playwright ESM script in the pinned Playwright image (contexts/lane/data/uat.yaml), after giving the checkout its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, whose values are taken out of all it prints and leaves. The run gets a folder of its own in the harness state, at /evidence in the container, and leaves its pictures and result.yaml there (contexts/harness/state/walk.yaml), with --journey every step of it to be judged; older runs of the journey go. Exit 0 is a script that ran through; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED and leaves no run",
     effect: "host",
     roles: ["worker", "agent", "owner"],
     schema: "starci/test-uat",
     flags: {
         script: { kind: "string", summary: "the script (.mjs): `import { chromium } from \"playwright\"`, work at top level, relative paths land in the run folder", required: true, positional: true },
-        journey: { kind: "string", summary: "the journey the script walks, by the name of its file in .starcistacks/uat/; the variables of its account are handed over as --env does" },
+        journey: { kind: "string", summary: "the journey the script walks, by the name of its file in .starcistacks/uat/; the variables of its account are handed over as --pass-env does, and the password gallery/look.json seals for the seeded account of a dev unit is opened when the shell does not set it" },
         forward: { kind: "string", summary: "host ports the browser reaches on 127.0.0.1 inside the container (port,port,...)" },
         timeout: { kind: "string", summary: "seconds to the deadline of the run; the container is killed and removed at it (default contexts/lane/data/uat.yaml timeoutMs)" },
         image: { kind: "string", summary: "another official Playwright image (<repo>:v<x.y.z>-<distro>) instead of the pinned one" },
-        env: { kind: "string", summary: "variables of this process's environment handed to the script by name only (NAME,NAME,...); the values never reach argv or the output" },
+        env: { kind: "string", summary: "the unit (<env>/<stack>) that is walked; a bare environment holding one stack names it (default dev). The sealed account is opened for a dev unit only, and prod is not walked" },
+        "pass-env": { kind: "string", summary: "variables of this process's environment handed to the script by name only (NAME,NAME,...); the values never reach argv or the output" },
         args: { kind: "rest", summary: "after --: arguments handed to the script as process.argv" },
     },
     run: async (context, flags) => {
@@ -226,7 +272,10 @@ export const testUatVerb = defineVerb({
         const root = await repositoryOrCwd(context.cwd)
         const journey = flags.journey === undefined ? undefined : readJourney(root, flags.journey)
         const forwards = portsOf(flags.forward)
-        const env = envOf(flags.env, journey?.account ?? [])
+        const level = flags.env === undefined ? null : levelOf(unitOf(root, flags.env))
+        if (level === "prod") throw new Refusal("UAT_PROD_REFUSED", `${String(flags.env)} is production, which no journey touches (contexts/project/work/journey.yaml); walk a dev or a staging unit`)
+        const account = journey?.account ?? []
+        const handed = await handedOf(root, () => unitOf(root, flags.env ?? "dev"), account, namesOf(flags["pass-env"], account))
         const timeoutMs = timeoutOf(flags.timeout, config.timeoutMs)
         const image = flags.image ?? config.image
         const script = resolve(context.cwd, flags.script)
@@ -241,7 +290,7 @@ export const testUatVerb = defineVerb({
         context.progress(`running ${basename(script)} as ${container} in ${prepared.runImage}${forwardNote(forwards)}`)
         const startedAt = new Date()
         const out = join(runs, lookStamp(startedAt))
-        const run = await runInto({ container, runImage: prepared.runImage, scriptDir, scriptName: basename(script), outDir: out, forwards, timeoutMs, shmSize: config.shmSize, env, args: flags.args }, context.cwd)
+        const run = await runInto({ container, runImage: prepared.runImage, scriptDir, scriptName: basename(script), outDir: out, forwards, timeoutMs, shmSize: config.shmSize, env: handed.names, opened: handed.opened, clean: handed.clean, args: flags.args }, context.cwd)
         const stderrTail = tailOf(withoutPages(run.stderr), config.tailLines)
         if (appUnserved(run.pages)) {
             throw new Refusal(
@@ -251,7 +300,7 @@ export const testUatVerb = defineVerb({
         }
         const files = filesIn(out)
         const receipt = { script: script.replaceAll("\\", "/"), container, exitCode: run.exitCode, timedOut: run.timedOut, pages: run.pages ?? null }
-        const result = writeResult(out, walkResult({ ...app, journey: flags.journey ?? null, forwarded: forwards.length > 0, started: startedAt.toISOString(), ended: new Date().toISOString(), receipt }, journey, files))
+        const result = writeResult(out, walkResult({ ...app, journey: flags.journey ?? null, env: level, forwarded: forwards.length > 0, started: startedAt.toISOString(), ended: new Date().toISOString(), receipt }, journey, files))
         const data: UatRunData = {
             workspace,
             pages: receipt.pages,
@@ -261,8 +310,8 @@ export const testUatVerb = defineVerb({
             container,
             script,
             forwards,
-            env,
-            args: flags.args,
+            env: handed.names,
+            args: flags.args.map(handed.clean),
             out: out.replaceAll("\\", "/"),
             files,
             result: result.replaceAll("\\", "/"),

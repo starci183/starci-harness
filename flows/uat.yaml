@@ -14,10 +14,11 @@ steps:
       mistake is no reason to change it. A stage that only walks changes no file and has no hook"
   - do: "see that the stack runs the commit you mean: `starci app stack status --env <dev unit>`, and `starci lane pull-runner --status --dir <dev checkout>` says `synced`. It does not run: the flow
       `stack`, when it is yours to start"
-  - do: "see that what `before` asks for stands there, with seeded data only. The variables of `account` are set in the shell by whoever holds them; one is missing: ask for it by its name, never for its value in the chat"
+  - do: "see that what `before` asks for stands there, with seeded data only. The password of the seeded account of a dev unit is
+      opened by the command itself; every other variable of `account` is set in the shell by whoever holds it. One is missing: ask for it by its name, never for its value in the chat"
   - do: "write the walk as a script in your scratch folder, never in the app: each step in order, at each width, found by the words a person reads. It takes `<nn>-<width>.png` after each step with a
       `see`, and goes on after a fault as far as a person could. When a step fails it writes `<nn>-error.txt`; a request in it without header, query or body"
-  - do: "walk it, in the root of the app: `starci test uat <script.mjs> --journey <journey> --forward <port>,<port>`, with every port the page itself calls. It makes the folder of the run and says where it lies"
+  - do: "walk it, in the root of the app: `starci test uat <script.mjs> --journey <journey> --forward <port>,<port> --env <dev unit>`, with every port the page itself calls. It makes the folder of the run and says where it lies"
   - do: "you walk with a browser tool of your own instead: the same steps, widths, pictures and folder, and `result.yaml` written by hand with `receipt: null`"
   - do: "open every picture yourself, 390 before 1440, and write into `result.yaml` what stands there, the verdict of each step, then `by` and the verdict of the run. A script that ended green has only proved
       that it ended. A step nobody saw is `skipped`"
