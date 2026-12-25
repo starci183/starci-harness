@@ -1,7 +1,8 @@
 ask: Where does the Toaster stand?
 answer: >-
   Once, anywhere inside the root. It renders into the root itself, over every open overlay, with one polite and one assertive live region. A toast covers no
-  command: it stands over a phone's bottom bar, goes to the top while an open overlay has a footer, and stands beside a side drawer from 1024 wide.
+  command: it stands over a phone's bottom bar, goes to the top while an open overlay has a footer, and stands beside a side drawer from 1024 wide. Below that width a page's own pinned
+  foot, the composer of a chat or a `PinnedActionBar`, sends it up too, under the top bar.
 why: >-
   A second one would announce everything twice. An open `Dialog`, `AlertDialog` or `Drawer` makes the page inert, and the answer to what was pressed in it is a toast: so the toaster is
   React Aria's top layer, still announced and pressed, and no press or Escape on a toast closes what is under it.
