@@ -260,6 +260,20 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
         assert.deepEqual((await writer.claims.resume({ sweep: "build-2" })).map(({ kind }) => kind), ["old"])
     })
 
+    void it("a job an old process sets aside while the new build already runs is handed back by the sweep, and done", async () => {
+        const newer = await app({ queues: { skip: ["orders"] }, worker: { build: "build-2" } }).start()
+        let fixed = false
+        const work = (): Promise<void> => (fixed ? Promise.resolve() : Promise.reject(new Error("a defect")))
+        const older = await app({ queues: { skip: ["platform.jobs.sweep"] } }).runs(definitionOf("orders"), work).start()
+        await older.write("orders", {})
+        await until("the old process set it aside", async () => (await jobRows(store, "orders"))[0]?.status === "failed_awaiting_fix" && (await openRows(store)) === 0)
+        fixed = true
+        clock.pass(301_000)
+        await newer.resumes.request()
+        await until("it is done", async () => (await jobRows(store, "orders"))[0]?.status === "done")
+        assert.equal((await jobRows(store, "orders"))[0]?.resumes, 1)
+    })
+
     void it("a new build hands back what an earlier one set aside, but not a job only a person hands back; so does it with a tick, which has no row in the outbox", async () => {
         const schedulers = [{ queue: "nightly", id: "nightly", everyMs: 3_600_000 }]
         const broken = (): Promise<void> => Promise.reject(new Error("a defect"))
