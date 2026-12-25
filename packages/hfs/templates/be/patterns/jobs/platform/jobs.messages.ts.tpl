@@ -1,17 +1,60 @@
+import type { JobsErrorCode, QueueErrorCode } from "@starci/jobs"
 import type { MessageBundle } from "@modules/platform/i18n"
 
-/** Display text of the jobs codes, Vietnamese and English. */
-export const JOBS_MESSAGES: MessageBundle = {
-    vi: {
-        "errors.JOBS_FENCED_OUT": "Tác vụ {{jobId}} đã được worker khác tiếp nhận; worker này dừng lại.",
-        "errors.JOBS_RUN_KEY_INVALID": "Không tạo được khóa chạy cho tác vụ {{jobId}} ở bước {{step}}.",
-        "errors.JOBS_CONNECTION_MISSING": "Năng lực tác vụ chưa được khai báo kết nối cơ sở dữ liệu.",
-        "errors.JOBS_WORKER_LOST": "Worker đã dừng giữa chừng ở mọi lần chạy tác vụ {{jobId}}; tác vụ không được chạy lại.",
-    },
-    en: {
-        "errors.JOBS_FENCED_OUT": "Job {{jobId}} is owned by a newer worker; this worker stops.",
-        "errors.JOBS_RUN_KEY_INVALID": "No run key can be made for job {{jobId}} at step {{step}}.",
-        "errors.JOBS_CONNECTION_MISSING": "The jobs capability was registered with no database connection.",
-        "errors.JOBS_WORKER_LOST": "The worker stopped in the middle of job {{jobId}} on every attempt; the job is not run again.",
-    },
+/** One text for every code of the package, so a code a new version adds is missed by the compiler and not by a reader. */
+type JobsTexts = Readonly<Record<`errors.${JobsErrorCode | QueueErrorCode}`, string>>
+
+/** The Vietnamese texts. */
+const vi: JobsTexts = {
+    "errors.JOBS_FENCED_OUT": "Tác vụ {{jobId}} đã được worker khác tiếp nhận; worker này dừng lại.",
+    "errors.JOBS_RUN_KEY_INVALID": "Không tạo được khóa chạy cho tác vụ {{jobId}} ở bước {{step}}.",
+    "errors.JOBS_PAYLOAD_REFUSED": "Dữ liệu của tác vụ {{job}} không hợp lệ.",
+    "errors.JOBS_EFFECT_UNDECLARED": "Tác vụ {{job}} không khai báo việc bên ngoài {{effect}}.",
+    "errors.JOBS_PROCESSOR_DUPLICATE": "Tác vụ {{job}} của hàng đợi {{queue}} có hai bộ xử lý.",
+    "errors.JOBS_CONFIG_INVALID": "Thiết lập {{key}} của tác vụ không hợp lệ: {{value}}.",
+    "errors.JOBS_SCOPE_MISSING": "Lệnh ghi này chỉ chạy được bên trong một tác vụ đang được giữ.",
+    "errors.JOBS_CONFIG_SCHEMA_NAME": "Tên {{schema}}.{{name}} không phải tên hợp lệ trong cơ sở dữ liệu.",
+    "errors.JOBS_CONFIG_SCHEMA_OUTDATED": "Cơ sở dữ liệu thiếu migration mà phiên bản tác vụ này cần: {{migration}}.",
+    "errors.JOBS_CONFIG_SCHEMA_TOO_NEW": "Cơ sở dữ liệu mới hơn phiên bản tác vụ đang chạy.",
+    "errors.JOBS_EFFECT_KEY_INVALID": "Khóa của việc bên ngoài không hợp lệ: {{key}}.",
+    "errors.JOBS_EFFECT_CONFIRM_MISSING": "Việc bên ngoài {{key}} thiếu cách đọc lại để biết nó đã xảy ra chưa.",
+    "errors.JOBS_EFFECT_OUTCOME_UNKNOWN": "Chưa biết việc bên ngoài {{key}} đã xảy ra chưa; cần một người quyết định.",
+    "errors.JOBS_CONFIG_SEALING_KEY": "Thiếu khóa niêm phong kết quả bí mật, hoặc khóa không hợp lệ.",
+    "errors.QUEUE_NOT_PERSISTED":
+        "Redis chưa ghi các tác vụ của {{queue}} vào tệp append-only kịp thời; các dòng outbox vẫn chờ gửi lại.",
+    "errors.QUEUE_JOB_LOST":
+        "Redis không còn giữ tác vụ {{jobId}} vừa thêm vì đã khởi động lại; dòng outbox của nó sẽ được gửi lại.",
+    "errors.QUEUE_MALFORMED_MESSAGE": "Thông điệp đã lưu của hàng đợi {{queue}} không hợp lệ.",
+    "errors.QUEUE_CORRELATION_INVALID": "Mã tương quan của thông điệp hàng đợi không hợp lệ.",
+    "errors.QUEUE_DEDUPE_KEY_INVALID": "Tên tác vụ hoặc khóa chống trùng của hàng đợi {{queue}} không hợp lệ.",
 }
+
+/** The English texts. */
+const en: JobsTexts = {
+    "errors.JOBS_FENCED_OUT": "Job {{jobId}} is owned by a newer worker; this worker stops.",
+    "errors.JOBS_RUN_KEY_INVALID": "No run key can be made for job {{jobId}} at step {{step}}.",
+    "errors.JOBS_PAYLOAD_REFUSED": "The payload of job {{job}} is not valid.",
+    "errors.JOBS_EFFECT_UNDECLARED": "Job {{job}} does not declare the outside effect {{effect}}.",
+    "errors.JOBS_PROCESSOR_DUPLICATE": "Job {{job}} of queue {{queue}} has two processors.",
+    "errors.JOBS_CONFIG_INVALID": "The jobs setting {{key}} is not valid: {{value}}.",
+    "errors.JOBS_SCOPE_MISSING": "This write runs only inside a job that is being held.",
+    "errors.JOBS_CONFIG_SCHEMA_NAME": "{{schema}}.{{name}} is no valid database name.",
+    "errors.JOBS_CONFIG_SCHEMA_OUTDATED":
+        "The database lacks the migration this version of the jobs needs: {{migration}}.",
+    "errors.JOBS_CONFIG_SCHEMA_TOO_NEW": "The database is newer than the version of the jobs that runs.",
+    "errors.JOBS_EFFECT_KEY_INVALID": "The key of an outside effect is not valid: {{key}}.",
+    "errors.JOBS_EFFECT_CONFIRM_MISSING": "The outside effect {{key}} has no read that tells whether it happened.",
+    "errors.JOBS_EFFECT_OUTCOME_UNKNOWN":
+        "Nobody knows yet whether the outside effect {{key}} happened; a person has to decide.",
+    "errors.JOBS_CONFIG_SEALING_KEY": "The key that seals a secret result is missing or malformed.",
+    "errors.QUEUE_NOT_PERSISTED":
+        "Redis did not write the jobs of {{queue}} to its append-only file in time; their outbox rows stay waiting.",
+    "errors.QUEUE_JOB_LOST":
+        "Redis no longer holds job {{jobId}} it was handed because it restarted; its outbox row is relayed again.",
+    "errors.QUEUE_MALFORMED_MESSAGE": "The stored message of queue {{queue}} is malformed.",
+    "errors.QUEUE_CORRELATION_INVALID": "The queue message correlation id is invalid.",
+    "errors.QUEUE_DEDUPE_KEY_INVALID": "The job name or the once key of queue {{queue}} is not valid.",
+}
+
+/** Display text of the jobs and queue codes, Vietnamese and English. */
+export const JOBS_MESSAGES: MessageBundle = { vi, en }

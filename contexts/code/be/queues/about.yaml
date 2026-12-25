@@ -1,2 +1,2 @@
 holds: how a job is enqueued, the relay, how long finished jobs stay, schedules
-slots: [be.feature.jobs, be.queues, be.platform.queue, be.domain.messages]
+slots: [be.feature.jobs, be.queues, be.platform.jobs, be.domain.messages]

@@ -5,7 +5,7 @@ data:
   lang: json
   code: |
     "coverageTiers": {
-      "A": ["domain/billing", "domain/identity", "platform/outbox"],
+      "A": ["domain/billing", "domain/identity", "platform/jobs"],
       "C": ["integrations/*", "platform/*"]
     }
 held: [ "coverage-below: R273" ]

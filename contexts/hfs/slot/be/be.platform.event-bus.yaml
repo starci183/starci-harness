@@ -10,7 +10,7 @@ data:
   tier: platform
   owner: true
   why: >-
-    the EventBus and EventConsumer ports on pgmq: publish sends the envelope to its topic in the publisher's transaction, so no outbox or relay runs; each consumer group reads its own queue bound to the event's name with a visibility timeout, archives a handled message, lets a failed one reappear and buries one past its maxDeliveries in its __dead queue (`code/be/event-bus/loop`). Jobs stay on BullMQ (platform/queue). No Kafka (contexts/code/be/event-bus/ adapter)
+    the EventBus and EventConsumer ports on pgmq: publish sends the envelope to its topic in the publisher's transaction, so no outbox or relay runs; each consumer group reads its own queue bound to the event's name with a visibility timeout, archives a handled message, lets a failed one reappear and buries one past its maxDeliveries in its __dead queue (`code/be/event-bus/loop`). Jobs stay on @starci/jobs (platform/jobs). No Kafka (contexts/code/be/event-bus/ adapter)
   requires: [index.ts, event-bus.module.ts, event-bus.port.ts, event-bus.contracts.ts, event-bus.service.ts, event-bus.service.spec.ts]
   tests: unit-beside
   coverage: required

@@ -12,13 +12,6 @@ interface Registration {
   readonly beforeSource?: string;
 }
 
-/** The correlation helpers the queue platform imports: the worker runs each job under the correlation id its envelope carries, which the outbox and the transport check. */
-const QUEUE_CORRELATION: readonly Registration[] = [
-  { file: "be/src/modules/platform/logging/index.ts", source: "./correlation.policy", names: ["isCorrelationId"] },
-  { file: "be/src/modules/platform/logging/index.ts", source: "./correlation.port", names: ["CorrelationRunner"], type: true },
-  { file: "be/src/modules/platform/logging/index.ts", source: "./logging.decorators", names: ["CORRELATION_RUNNER", "InjectCorrelationRunner"] },
-]
-
 const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.freeze({
   // The entity base a generated table entity extends (contexts/code/be/persistence/base-entity.yaml); AbstractEntity stays file-local until an
   // app's own composite-key entity imports it.
@@ -60,37 +53,10 @@ const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.
       names: ["InjectEntityManagerOf"],
     },
   ],
-  // The queue and jobs capabilities state their outbox and claim statements with the sql tag and walk rows with the in-order relay
-  // (the starter already carries the record guard the BullMQ client reads stored jobs with).
+  // platform/jobs hands @starci/jobs the app's logger and correlation, and the worker and the cli name the connection of the job tables by its token.
   queue: [
-    {
-      file: "be/src/modules/platform/primitives/index.ts",
-      source: "./sequence.policy",
-      names: ["eachInOrder"],
-      beforeSource: "./record.policy",
-    },
-    {
-      file: "be/src/modules/platform/database/index.ts",
-      source: "./database.sql",
-      names: ["sql"],
-      beforeSource: "./errors/database.error",
-    },
-    {
-      // The worker and the cli name the connection of the outbox and of the job table by it.
-      file: "be/src/modules/platform/database/index.ts",
-      source: "./database.decorators",
-      names: ["entityManagerToken"],
-    },
-    ...QUEUE_CORRELATION,
-  ],
-  // The jobs capability (add job, the fenced-job pattern): advisoryXactLock serializes fenced job execution within a transaction.
-  jobs: [
-    {
-      file: "be/src/modules/platform/database/index.ts",
-      source: "./database.client",
-      names: ["advisoryXactLock"],
-      beforeSource: "./database.decorators",
-    },
+    { file: "be/src/modules/platform/database/index.ts", source: "./database.decorators", names: ["entityManagerToken"] },
+    { file: "be/src/modules/platform/logging/index.ts", source: "./logging.decorators", names: ["CORRELATION_RUNNER"] },
   ],
   webhook: [
     {

@@ -173,6 +173,13 @@ pins:
     side: be
     source: packages/bus/package.json
     why: 'the typed event bus of a back end: in-process EventEmitter2 or NATS JetStream, reached only through platform/event-bus or integrations/bus (R90).'
+  '@starci/jobs':
+    version: 0.1.0
+    group: starci
+    install: registry
+    side: be
+    source: packages/jobs/package.json
+    why: 'the background jobs of a back end: the outbox and its relay over BullMQ, the claim and its fence, retries, parking and resuming, and the guard for outside effects; it refuses at its start a database that lacks its migrations. Reached only through platform/jobs (R90); starci app add queue|job declares it together with the Redis.'
   '@starci/hfs':
     version: 6.18.91
     group: starci
@@ -353,7 +360,7 @@ pins:
     version: 6.3.11
     group: framework
     side: be
-    why: 'the queue transport behind platform/queue (R212); starci app add queue|job declares it in an app together with its Redis, and the example app resolves this version.'
+    why: 'the queue transport of @starci/jobs, its own dependency (R212); an app pins it only while it still has a platform/queue of its own.'
   nats:
     version: 2.29.3
     group: framework
@@ -726,7 +733,7 @@ pins:
     version: 5.11.1
     group: framework
     side: be
-    why: 'the one Redis client of a back end: the cache, the optional peer bullmq loads for the queue of platform/queue, and the Redis hub and sharded socket.io adapter of platform/realtime (its docs recommend ioredis over redis); the latest 5.x on 2026-10-24, because typeorm 0.3.31 declares ioredis ^5.0.4 as a peer and ioredis 6.0.0 (the latest) does not satisfy it.'
+    why: 'the one Redis client of a back end, which @starci/jobs brings for its queues: the cache and the Redis hub and sharded socket.io adapter of platform/realtime (its docs recommend ioredis over redis); the latest 5.x on 2026-10-24, because typeorm 0.3.31 declares ioredis ^5.0.4 as a peer and ioredis 6.0.0 (the latest) does not satisfy it.'
   '@types/pg':
     version: 8.23.1
     group: framework

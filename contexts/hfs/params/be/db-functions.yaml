@@ -3,7 +3,7 @@ data:
   # The schema authority is the SQL migration tree (db/migrations/*.sql, forward-only), so a back end holds no TypeORM
   # migration or entity under be/ (R34/R35 read schemaAuthority; be.persistence allows neither). The unit roles,
   # logic roles and spec doubles are R212's. infraOwners: the owners of
-  # bullmq in platform/queue and ioredis/redis in integrations/cache and integrations/redis (R212: the queue is
+  # @starci/jobs in platform/jobs and ioredis/redis in integrations/cache and integrations/redis (R212: the queue is
   # Redis; a backing library is legal only when hfs.json sides.be.backing declares its service, which
   # HFS_BACKING_UNDECLARED checks), except Kafka, which is owned nowhere (platform/event-bus runs pgmq topics through
   # the shared EntityManager); realtime is the socket.io gateway, run inside the api process, scaled horizontally and stateless (hub redis when

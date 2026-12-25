@@ -7,6 +7,7 @@ rows:
     then: "`integrations/mail`; the domain that sends a mail owns its words and layout; `nodemailer` is the package's"
   - { when: "`@starci/auth` and its `./server`", then: "`integrations/passport`; `jose` and passport are the package's" }
   - { when: "`@starci/bus`", then: "`platform/event-bus`; `nats` and `eventemitter2` are the package's" }
+  - { when: "`@starci/jobs`", then: "`platform/jobs`; `bullmq` and the Redis client of the queues are the package's" }
   - { when: "`@starci/seed`", then: "`integrations/seed`, whose adapters read only through platform" }
 held: [ "infra-import-owner: R328", "third-party-import-owner: R279" ]
-see: [ code/be/api-auth/sign-in, code/be/event-bus/transport, project/data/store-adapters ]
+see: [ code/be/api-auth/sign-in, code/be/event-bus/transport, code/be/jobs/own-platform, project/data/store-adapters ]

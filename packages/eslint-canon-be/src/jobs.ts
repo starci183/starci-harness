@@ -17,7 +17,7 @@ import ts from "typescript"
 import { keyName, walk } from "./lib/ast.ts"
 import { writtenEntityOrigins } from "./lib/entity-writes.ts"
 import { hfsOf, inTestWorld } from "./lib/hfs.ts"
-import { baseName, isOwnedType, ownerNameOf } from "./lib/ports.ts"
+import { baseName, isCapabilityFile, isOwnedType, ownerNameOf } from "./lib/ports.ts"
 import { originsOfType, resolvedSymbol, typeOrigins, typed } from "./lib/types.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
@@ -177,7 +177,7 @@ const isEffectsHelperCall = (context: Context, call: TSESTree.CallExpression): b
     const symbol = resolvedSymbol(checker, target ? checker.getSymbolAtLocation(target) : undefined)
     return (symbol?.declarations ?? []).some((declaration) => {
         const file = String(declaration.getSourceFile().fileName).replace(/\\/g, "/")
-        return hfs.tierOf(file) === "platform" && ownerNameOf(hfs, file) === "effects"
+        return isCapabilityFile(hfs, file, "effects")
     })
 }
 
@@ -228,7 +228,7 @@ const isOutsideReadsMarker = (hfs: HfsView, property: ts.Symbol): boolean =>
         const holder = declaration.parent
         if (!ts.isInterfaceDeclaration(holder) || holder.name.text !== OUTSIDE_READS) return false
         const file = String(declaration.getSourceFile().fileName).replace(/\\/g, "/")
-        return hfs.tierOf(file) === "platform" && ownerNameOf(hfs, file) === "effects"
+        return isCapabilityFile(hfs, file, "effects")
     })
 
 /**
@@ -331,7 +331,7 @@ const isDefineJobCall = (hfs: HfsView, checker: ts.TypeChecker, call: ts.CallExp
     if (symbol && (symbol.flags & ts.SymbolFlags.Alias) !== 0) symbol = checker.getAliasedSymbol(symbol)
     return symbol?.getName() === DEFINE_JOB && (symbol.declarations ?? []).some((declaration) => {
         const owner = declaration.getSourceFile().fileName
-        return hfs.tierOf(owner) === "platform" && ownerNameOf(hfs, owner) === "jobs"
+        return isCapabilityFile(hfs, owner, "jobs")
     })
 }
 
@@ -394,7 +394,7 @@ const returnsProgressTopic = (checker: ts.TypeChecker, hfs: HfsView, type: ts.Ty
     const signatures = type.getCallSignatures()
     return signatures.length > 0 && signatures.every((signature) =>
         originsOfType(checker, checker.getReturnTypeOfSignature(signature)).some((origin) =>
-            origin.module === null && origin.name === PROGRESS_TOPIC && hfs.tierOf(origin.file) === "platform" && ownerNameOf(hfs, origin.file) === "jobs"))
+            origin.name === PROGRESS_TOPIC && isCapabilityFile(hfs, origin.file, "jobs")))
 }
 
 /** A job's progress is a view the frame publishes: its topic is built principal-first, and no domain method publishes it itself. */

@@ -1,6 +1,6 @@
 // hfs-add-queue.spec.mts - `starci app add queue|job` in an app (R212): the queue is the BullMQ adapter
 // on the declared Redis, so the verb writes its trees with a Supabase migration in place of the TypeORM schema files, declares
-// redis in sides.be.backing with its bullmq client, and renders the one persisted Redis into every docker-swarm environment of the
+// redis in sides.be.backing with @starci/jobs, and renders the one persisted Redis into every docker-swarm environment of the
 // stack while keeping the owner's comments. The scaffolded app judged after the verb gains only the scenario proofs it owes.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -45,7 +45,7 @@ function withWorkerService(root: string): string {
   return production;
 }
 
-test('add queue on a Redis an earlier capability declared still adds bullmq and renders the Redis the stack lacks', (t) => {
+test('add queue on a Redis an earlier capability declared still adds @starci/jobs and renders the Redis the stack lacks', (t) => {
   const root = liteApp(t);
   withWorkerService(root);
   const declaration = JSON.parse(read(root, 'hfs.json'));
@@ -58,7 +58,8 @@ test('add queue on a Redis an earlier capability declared still adds bullmq and 
   addKind({ repoRoot: root, noun: 'queue', name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 });
 
   const after = JSON.parse(read(root, 'package.json'));
-  assert.equal(after.dependencies.bullmq, bundledPins().bullmq!.version, 'the queue imports bullmq, so it is pinned although redis was declared');
+  assert.equal(after.dependencies['@starci/jobs'], bundledPins()['@starci/jobs']!.version, 'the queue stands on the package, so it is pinned although redis was declared');
+  assert.equal(after.dependencies.bullmq, undefined, 'BullMQ is a dependency of the package, never of the app');
   assert.equal(after.dependencies.ioredis, '5.4.1');
   assert.deepEqual(JSON.parse(read(root, 'hfs.json')).sides.be.backing, ['redis']);
   assert.equal(yamlOf(root, '.starcistacks/application-stacks.yaml').components.redis.role, 'stateful');
@@ -98,6 +99,21 @@ test('add queue refuses a stack with no service of a worker app before writing a
   assert.throws(() => addKind({ repoRoot: root, noun: 'queue', name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 }),
     (error: CodedError) => error.code === 'HFS_ADD_STACK_SHAPE' && /prod\/app\/infra\/swarm\/stack\.yaml has no service of a back-end worker app \(worker\)/.test(error.message));
   assert.equal(read(root, 'hfs.json'), hfs);
+});
+
+test('add queue refuses an app that still carries a queue platform of its own before writing anything', (t) => {
+  const root = liteApp(t);
+  withWorkerService(root);
+  const own = path.join(root, 'be', 'src', 'modules', 'platform', 'queue');
+  fs.mkdirSync(own, { recursive: true });
+  fs.writeFileSync(path.join(own, 'index.ts'), 'export {}\n');
+  const [hfs, pkg] = [read(root, 'hfs.json'), read(root, 'package.json')];
+  for (const noun of ['queue', 'job']) {
+    assert.throws(() => addKind({ repoRoot: root, noun, name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 }),
+      (error: CodedError) => error.code === 'HFS_ADD_JOBS_OWN_PLATFORM' && /Adopt the package first/.test(error.message));
+  }
+  assert.deepEqual([read(root, 'hfs.json'), read(root, 'package.json')], [hfs, pkg]);
+  assert.equal(fs.existsSync(path.join(root, 'be', 'src', 'modules', 'queues')), false);
 });
 
 test('the adapter gate refuses only the adapted topics the package carries no templates for', () => {
@@ -141,7 +157,7 @@ test('a stack edit that does not reproduce the expected document refuses before 
   assert.equal(grants.text(), 'grants:\n  - service: web\n    from: []\n  - service: api\n    from:\n      - member: a\n      - member: b\n');
 });
 
-test('add job installs JobPruneService, scaffolds the worker app and cli queues prune without @nestjs/schedule or job_tick_claim', (t) => {
+test('add job lays the glue of @starci/jobs, scaffolds the worker app and the cli queues group, and copies no platform', (t) => {
   const root = liteApp(t);
   withWorkerService(root);
   addKind({ repoRoot: root, noun: 'cli', name: 'migrate', now: () => SCAFFOLDED + 30_000 });
@@ -149,19 +165,13 @@ test('add job installs JobPruneService, scaffolds the worker app and cli queues 
   addKind({ repoRoot: root, noun: 'job', name: 'digest', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 });
 
   const jobs = 'be/src/modules/platform/jobs';
-  const pruneService = read(root, `${jobs}/job-prune.service.ts`);
-  assert.match(pruneService, /export class JobPruneService/);
-  assert.match(pruneService, /job_prune_by_kind/);
-  assert.ok(fs.existsSync(path.join(root, `${jobs}/job-prune.service.spec.ts`)));
-  assert.equal(fs.existsSync(path.join(root, `${jobs}/job-tick.service.ts`)), false);
-  assert.equal(fs.existsSync(path.join(root, `${jobs}/job-ticks.contracts.ts`)), false);
-  const jobsModule = read(root, `${jobs}/jobs.module.ts`);
-  assert.doesNotMatch(jobsModule, /ScheduleModule|JobTickService/);
-  assert.match(jobsModule, /JobPruneService/);
-  assert.match(jobsModule, /\{ provide: FLOW_ALERTS, useExisting: options\.alerts \?\? LoggedFlowAlerts \}/);
+  assert.deepEqual(fs.readdirSync(path.join(root, ...jobs.split('/')), { recursive: true }).map((file) => String(file).replaceAll('\\', '/')).sort(),
+    ['index.ts', 'jobs.config.ts', 'jobs.module-definition.ts', 'jobs.module.ts', 'jobs.options.ts', 'messages', 'messages/jobs.messages.ts'], 'the glue, and no part of the machinery');
+  assert.equal(fs.existsSync(path.join(root, 'be/src/modules/platform/queue')), false);
+  assert.match(read(root, `${jobs}/jobs.module.ts`), /PackageJobsModule\.register\(\{ \.\.\.settings, host: HOST, retention: JOB_RETENTION, isGlobal: false \}\)/);
   const migrations = fs.readdirSync(path.join(root, 'db', 'migrations', 'core')).filter((file) => file.endsWith('.sql'));
-  assert.ok(migrations.some((file) => /create function public\.job_prune_by_kind/.test(read(root, `db/migrations/core/${file}`))), 'the jobs migration carries job_prune_by_kind');
-  assert.ok(migrations.some((file) => /create function public\.job_park[\s\S]*create function public\.job_resume/.test(read(root, `db/migrations/core/${file}`))), 'the jobs migration carries the park and the resume');
+  assert.ok(migrations.some((file) => /create or replace function public\.job_prune_by_kind/.test(read(root, `db/migrations/core/${file}`))), 'the jobs migration carries job_prune_by_kind');
+  assert.ok(migrations.some((file) => /create or replace function public\.job_park[\s\S]*create or replace function public\.job_resume/.test(read(root, `db/migrations/core/${file}`))), 'the jobs migration carries the park and the resume');
   assert.equal(migrations.some((file) => /job_tick_claim|job_ticks/.test(read(root, `db/migrations/core/${file}`))), false, 'the jobs migration carries no job_tick_claim');
   const after = JSON.parse(read(root, 'package.json'));
   assert.equal(after.dependencies['@nestjs/schedule'], undefined);
@@ -172,13 +182,8 @@ test('add job installs JobPruneService, scaffolds the worker app and cli queues 
   assert.ok(hfsAfter.sides.be.apps.some((app: { name: string; kind: string }) => app.name === 'worker' && app.kind === 'worker'));
   assert.match(read(root, 'be/src/features/cli/queues/subs/prune.cli.ts'), /@SubCommand\(\{ name: "prune"/);
   assert.match(read(root, 'be/src/features/cli/queues/queues.cli.ts'), /subCommands: \[PruneCli, ResumeCli, CloseSentCli\]/);
-  // The step after a database restore: the closure service beside the prune, its command, and the SQL that follows a job until it ended.
-  assert.match(read(root, `${jobs}/job-closure.service.ts`), /queue_close_sent/);
-  assert.ok(fs.existsSync(path.join(root, `${jobs}/job-closure.service.spec.ts`)));
-  assert.match(jobsModule, /JobClosureService/);
+  // The step after a database restore has its command.
   assert.match(read(root, 'be/src/features/cli/queues/subs/close-sent.cli.ts'), /@SubCommand\(\{ name: "close-sent"/);
   assert.ok(fs.existsSync(path.join(root, 'be/src/features/cli/queues/subs/close-sent.cli.spec.ts')));
-  for (const name of ['queue_follow', 'queue_end', 'queue_close_sent']) {
-    assert.ok(migrations.some((file) => read(root, `db/migrations/core/${file}`).includes(`create function public.${name}(`)), `a migration carries ${name}`);
-  }
+  assert.equal(migrations.filter((file) => read(root, `db/migrations/core/${file}`).includes('create or replace function public.jobs_schema_version(')).length, 1, 'one copy of the migration of the package');
 });

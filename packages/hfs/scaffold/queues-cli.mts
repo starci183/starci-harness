@@ -1,5 +1,5 @@
 // `cli queues resume [--job <id>]` of an app (contexts/code/be/jobs/hand-back.yaml): the operator's resume of parked jobs. The cli process has no Redis,
-// so the command asks the running app through the outbox (ParkedJobResumeRequestsService writes one row on the sweep queue) and the app's
+// so the command asks the running app through the outbox (@starci/jobs writes one row on the sweep queue) and the app's
 // sweep resumes. The group also carries `cli queues prune` and `cli queues close-sent` (the step after a database restore). It is rendered once both
 // halves exist: by `add job` when the cli app is there, by `add cli` when platform/jobs is.
 import fs from 'node:fs';
@@ -67,7 +67,7 @@ export type QueuesOptions = Record<string, never>
 `;
 
 const RESUME_CLI = `import { CommandRunner, Option, SubCommand } from "nest-commander"
-import { ParkedJobResumeRequestsService } from "@modules/platform/jobs"
+import { InjectParkedJobResumeRequests, type ParkedJobResumeRequestsService } from "@modules/platform/jobs"
 
 /** The options of \`cli queues resume\`. */
 export interface ResumeOptions {
@@ -78,7 +78,7 @@ export interface ResumeOptions {
 @SubCommand({ name: "resume", description: "Resume a parked job, or every parked job" })
 /** \`cli queues resume [--job <id>]\`: asks the running app to resume through the jobs capability's resume requests; no decision here. */
 export class ResumeCli extends CommandRunner {
-    constructor(private readonly requests: ParkedJobResumeRequestsService) {
+    constructor(@InjectParkedJobResumeRequests() private readonly requests: ParkedJobResumeRequestsService) {
         super()
     }
 
@@ -97,13 +97,13 @@ export class ResumeCli extends CommandRunner {
 
 const RESUME_CLI_SPEC = `import { mock } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
-import { ParkedJobResumeRequestsService } from "@modules/platform/jobs"
+import { PARKED_JOB_RESUME_REQUESTS, type ParkedJobResumeRequestsService } from "@modules/platform/jobs"
 import { ResumeCli } from "./resume.cli"
 
 const build = async () => {
     const requests = mock<ParkedJobResumeRequestsService>()
     const moduleRef = await Test.createTestingModule({
-        providers: [ResumeCli, { provide: ParkedJobResumeRequestsService, useValue: requests }],
+        providers: [ResumeCli, { provide: PARKED_JOB_RESUME_REQUESTS, useValue: requests }],
     }).compile()
     return { command: moduleRef.get(ResumeCli), requests }
 }
@@ -130,12 +130,12 @@ describe("ResumeCli", () => {
 `;
 
 const PRUNE_CLI = `import { CommandRunner, SubCommand } from "nest-commander"
-import { JobPruneService } from "@modules/platform/jobs"
+import { InjectJobPrune, type JobPruneService } from "@modules/platform/jobs"
 
 @SubCommand({ name: "prune", description: "Prune completed jobs and ended outbox rows past their retention window" })
 /** \`cli queues prune\`: delegates once to the jobs capability's prune service. */
 export class PruneCli extends CommandRunner {
-    constructor(private readonly pruner: JobPruneService) {
+    constructor(@InjectJobPrune() private readonly pruner: JobPruneService) {
         super()
     }
 
@@ -148,19 +148,19 @@ export class PruneCli extends CommandRunner {
 
 const PRUNE_CLI_SPEC = `import { mock } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
-import { JobPruneService } from "@modules/platform/jobs"
+import { JOB_PRUNE, type JobPruneService } from "@modules/platform/jobs"
 import { PruneCli } from "./prune.cli"
 
 const build = async () => {
     const pruner = mock<JobPruneService>()
     const moduleRef = await Test.createTestingModule({
-        providers: [PruneCli, { provide: JobPruneService, useValue: pruner }],
+        providers: [PruneCli, { provide: JOB_PRUNE, useValue: pruner }],
     }).compile()
     return { command: moduleRef.get(PruneCli), pruner }
 }
 
 describe("PruneCli", () => {
-    it("delegates once to JobPruneService.prune", async () => {
+    it("delegates once to the prune of the jobs capability", async () => {
         const { command, pruner } = await build()
 
         await expect(command.run()).resolves.toBeUndefined()
@@ -171,12 +171,12 @@ describe("PruneCli", () => {
 `;
 
 const CLOSE_SENT_CLI = `import { CommandRunner, SubCommand } from "nest-commander"
-import { JobClosureService, type ClosedJob } from "@modules/platform/jobs"
+import { InjectJobClosure, type ClosedJob, type JobClosureService } from "@modules/platform/jobs"
 
 @SubCommand({ name: "close-sent", description: "After a database restore, with the app stopped: close the jobs that were handed over before the backup and print what each belonged to" })
 /** \`cli queues close-sent\`: delegates once to the jobs capability's closure service and prints each closed job, then how many there were. */
 export class CloseSentCli extends CommandRunner {
-    constructor(private readonly closure: JobClosureService) {
+    constructor(@InjectJobClosure() private readonly closure: JobClosureService) {
         super()
     }
 
@@ -192,15 +192,22 @@ export class CloseSentCli extends CommandRunner {
 
 const CLOSE_SENT_CLI_SPEC = `import { mock } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
-import { JobClosureService, type ClosedJob } from "@modules/platform/jobs"
+import { JOB_CLOSURE, type ClosedJob, type JobClosureService } from "@modules/platform/jobs"
 import { CloseSentCli } from "./close-sent.cli"
 
-const closed: ClosedJob = { id: "row-1", queue: "mail", createdAt: new Date("2026-02-03T04:05:06.000Z"), belongs: { orderId: "order-1" } }
+const closed: ClosedJob = {
+    id: "row-1",
+    queue: "mail",
+    job: "mail.send",
+    workspaceId: null,
+    createdAt: new Date("2026-02-03T04:05:06.000Z"),
+    belongs: { orderId: "order-1" },
+}
 
 const build = async () => {
     const closure = mock<JobClosureService>()
     const moduleRef = await Test.createTestingModule({
-        providers: [CloseSentCli, { provide: JobClosureService, useValue: closure }],
+        providers: [CloseSentCli, { provide: JOB_CLOSURE, useValue: closure }],
     }).compile()
     return { command: moduleRef.get(CloseSentCli), closure }
 }
@@ -250,15 +257,14 @@ const FILES: ReadonlyArray<readonly [string, string]> = [
   [`${GROUP}/subs/close-sent.cli.spec.ts`, CLOSE_SENT_CLI_SPEC],
 ];
 
-/** The registrations the cli app's platform group gains: the outbox writer and the jobs capability's resume requests. */
+/** The registration the cli app's platform group gains: the jobs capability as a client, which writes the outbox and touches no Redis. */
 const platformImports = ({ name: database, schema }: { readonly name: string; readonly schema: string }): ReadonlyArray<readonly [string, string]> => [
-  ['import { JobsModule } from "@modules/platform/jobs"', `JobsModule.register({ isGlobal: true, requestsOnly: true, connection: entityManagerToken("${database}"), schema: "${schema}" })`],
-  ['import { QueueModule } from "@modules/platform/queue"', `QueueModule.register({ isGlobal: true, outboxOnly: true, schema: "${schema}" })`],
+  ['import { JobsModule } from "@modules/platform/jobs"', `JobsModule.register({ isGlobal: true, mode: "client", connection: entityManagerToken("${database}"), schema: "${schema}" })`],
 ];
 
 const readText = (file: string): string => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 
-/** Adds the resume requests and the outbox writer to the cli app's platform group, once. */
+/** Adds the jobs client to the cli app's platform group, once. */
 function composeCliPlatform(root: string): string {
   const relative = 'be/apps/cli/src/compose/platform.ts';
   const file = path.join(root, ...relative.split('/'));

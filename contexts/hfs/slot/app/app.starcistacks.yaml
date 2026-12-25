@@ -10,7 +10,7 @@ data:
   tier: none
   tests: none
   # An app declares its units <env>/<stack> (a docker-swarm prod/<stack>, a k3s unit whose infra tree is <env>/<stack>/infra/k3s/: `release/target/choose`), app runtime config, sealed custody and the seed levels.
-  # The db service supplies the database; schedules are BullMQ job schedulers of platform/queue; production has no Compose or host cron.
+  # The db service supplies the database; schedules are job schedulers of @starci/jobs; production has no Compose or host cron.
   requires: [application-stacks.yaml]
   # Two axes (`project/stacks/layout`): <env> is one of dev, staging, prod; <stack> is what runs. A planned stack is a folder holding only .gitkeep.
   # master-plan.yaml (3.42.0): the project's Master Plan, nine layers of decisions, reasons and rules (R449).

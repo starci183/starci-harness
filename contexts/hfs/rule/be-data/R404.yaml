@@ -1,5 +1,5 @@
 ask: What does BE_JOB_PROGRESS_SHAPE require?
-answer: "A `defineJob` `progress.topic` is a function whose declared return type is `JobProgressTopic` of `platform/jobs` (the principal first, then the chain root), and a function that takes a `ClaimedJob` never calls the `RealtimeHub`: it reports step progress through `JobProgress`, which the jobs frame stores on the row and publishes."
+answer: "A `defineJob` `progress.topic` is a function whose declared return type is `JobProgressTopic` of `@starci/jobs` (the principal first, then the chain root), and a function that takes a `ClaimedJob` never calls the `RealtimeHub`: it reports step progress through `JobProgress`, which the jobs frame stores on the row and publishes."
 data:
   code: "BE_JOB_PROGRESS_SHAPE"
   failureCodes: ["BE_JOB_PROGRESS_SHAPE"]

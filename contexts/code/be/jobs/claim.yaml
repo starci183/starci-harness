@@ -9,8 +9,10 @@ rows:
     then: the runner calls the processor and settles with `complete`, with `fail`, which the queue tries again, or with `park`
   - when: the job runs longer than its lease
     then: "the runner renews the lease under its token three times in each lease, until the job ends or the claim is another's: a job may take as long as it needs, and `JOBS_LEASE` says only how soon a dead worker is noticed"
+  - when: the job is parked but nobody was told, because the worker died in between
+    then: "`unalerted`: the alert is raised again, and the job is not run"
   - when: the claim itself cannot be written
     then: "nothing has started: the delivery is put back and uses up no try (`code/be/jobs/start-count`)"
 why: Reading and then writing would race, and a delivery completed against the claim of a dead worker would lose the job.
-held: [ "job-write-owner: R157", "review: the rows, by the specs of `platform/jobs`" ]
+held: [ "job-write-owner: R157", "review: the rows, by the specs and proofs of `@starci/jobs`" ]
 see: [ code/be/jobs/start-count, code/be/queues/job-end ]

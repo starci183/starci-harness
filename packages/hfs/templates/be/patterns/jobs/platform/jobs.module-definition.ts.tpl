@@ -1,8 +1,5 @@
 import { defineCapabilityModule } from "@starci/nest-kit"
-import { JOBS_OPTIONS } from "./jobs.decorators"
-import type { JobsRegistrationOptions } from "./jobs.options"
+import type { JobsOptions } from "./jobs.options"
 
-/** The configurable-module base of the jobs; `isGlobal` is decided by the app root. */
-export const { ConfigurableModuleClass, OPTIONS_TYPE } = defineCapabilityModule<JobsRegistrationOptions>({
-    optionsInjectionToken: JOBS_OPTIONS,
-})
+/** The configurable-module base of the jobs glue; `isGlobal` is decided by the app root. */
+export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN, OPTIONS_TYPE } = defineCapabilityModule<JobsOptions>()

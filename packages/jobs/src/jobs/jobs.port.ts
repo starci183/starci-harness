@@ -63,6 +63,12 @@ export interface JobProgress {
     report(job: ClaimedJob, done: number, total: number, labelKey: string): Promise<void>
 }
 
+/** One step of a job. */
+export interface JobStep {
+    /** Does the step for the claimed job. */
+    run(job: ClaimedJob): Promise<void>
+}
+
 /** Whom to tell when a job was set aside: the app gives it. */
 export interface FlowAlerts {
     /**

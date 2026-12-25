@@ -45,8 +45,8 @@ const assertRendered = (root: string): void => {
   assert.match(read(root, CLI_MODULE), /QueuesModule\.register\(\{\}\)/);
   const platform = read(root, PLATFORM);
   assert.match(platform, /^import \{ DatabaseModule, entityManagerToken \} from "@modules\/platform\/database"$/m);
-  assert.match(platform, /^ {4}JobsModule\.register\(\{ isGlobal: true, requestsOnly: true, connection: entityManagerToken\("core"\), schema: "public" \}\),$/m);
-  assert.match(platform, /^ {4}QueueModule\.register\(\{ isGlobal: true, outboxOnly: true, schema: "public" \}\),$/m);
+  assert.match(platform, /^ {4}JobsModule\.register\(\{ isGlobal: true, mode: "client", connection: entityManagerToken\("core"\), schema: "public" \}\),$/m);
+  assert.doesNotMatch(platform, /QueueModule/);
   assert.doesNotMatch(platform, /HTTP_ERROR_KINDS|HTTP_MESSAGES/);
 };
 
@@ -124,5 +124,5 @@ test('a platform group that already composes a capability gains only what it lac
   ensureQueuesCli(root);
   const platform = read(root, PLATFORM);
   assert.equal(platform.split('JobsModule.register(').length, 2);
-  assert.equal(platform.split('import { QueueModule }').length, 2);
+  assert.equal(platform.split('import { JobsModule }').length, 2);
 });

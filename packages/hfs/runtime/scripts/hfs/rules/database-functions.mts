@@ -1,5 +1,5 @@
 // database-functions.mts - DB_FUNCTION_MISSING (R332): a database function the back end calls by name is created by an active migration. A capability copied without its
-// migration (platform/queue calling `public.queue_write`, the functions of queue-outbox.sql.tpl) compiles, passes its unit specs and fails at the first call.
+// migration (an app's own platform/queue calling `public.queue_write`; the functions `@starci/jobs` calls are checked by the package at its start) compiles, passes its unit specs and fails at the first call.
 // Read: every string of be/ source that is a function ruleParams.be.dbFunctions or hfs.json `sides.be.dbFunctions` lists, in `public` or a declared schema (an extension's own
 // schema is no migration's), and every template string `${schema}.<name>` whose name one of those lists carries: that name must exist in some schema an
 // active migration writes (a capability may own a schema beside the database's, such as `core_jobs`).

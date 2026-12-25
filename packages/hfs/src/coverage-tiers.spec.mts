@@ -25,7 +25,7 @@ test('the canon gate states every coverage number once: the patch bar, the per-f
 
 test('an app declares tiers by module: unknown tiers, malformed entries and a module in two tiers are refused', () => {
   assert.deepEqual(tierDeclarationProblems(undefined), []);
-  assert.deepEqual(tierDeclarationProblems({ A: ['domain/billing', 'platform/outbox', 'packages/sdk'], C: ['integrations/*', 'domain/studio*'] }), []);
+  assert.deepEqual(tierDeclarationProblems({ A: ['domain/billing', 'platform/jobs', 'packages/sdk'], C: ['integrations/*', 'domain/studio*'] }), []);
   assert.match(tierDeclarationProblems(['domain/billing']).join(), /must map a tier/);
   assert.match(tierDeclarationProblems({ D: ['domain/billing'] }).join(), /D is no tier of the canon/);
   assert.match(tierDeclarationProblems({ A: [] }).join(), /non-empty list/);
@@ -45,7 +45,7 @@ test('a module is in the tier of its most specific entry, a stricter tier on a t
   assert.equal(tierOf(null, declaration, bar), 'B');
   assert.equal(tierOf('domain/x', { C: ['domain/x*'], A: ['domain/*x'] }, bar), 'A', 'a tie of the same length goes to the stricter tier');
   assert.equal(moduleKeyOf('be/src/modules/domain/billing/billing.service.ts'), 'domain/billing');
-  assert.equal(moduleKeyOf('src/modules/platform/outbox/relay/outbox.relay.service.ts'), 'platform/outbox', 'a be-relative path');
+  assert.equal(moduleKeyOf('src/modules/platform/jobs/messages/jobs.messages.ts'), 'platform/jobs', 'a be-relative path');
   assert.equal(moduleKeyOf('packages/sdk/src/registry.ts'), 'packages/sdk');
   assert.equal(moduleKeyOf('be/src/modules/domain/index.ts'), null);
 });
@@ -53,13 +53,13 @@ test('a module is in the tier of its most specific entry, a stricter tier on a t
 test('the tiers of an app scope group its modules, each tier with the globs of its modules', () => {
   const scopes = tierScopes({
     roots: ['src/modules/domain/*/', 'src/modules/integrations/*/', 'src/modules/platform/*/'],
-    files: ['src/modules/domain/billing/billing.service.ts', 'src/modules/domain/leads/leads.service.ts', 'src/modules/integrations/stripe/stripe.client.ts', 'src/modules/platform/outbox/outbox.service.ts', 'apps/api/src/main.ts'],
+    files: ['src/modules/domain/billing/billing.service.ts', 'src/modules/domain/leads/leads.service.ts', 'src/modules/integrations/stripe/stripe.client.ts', 'src/modules/platform/jobs/jobs.config.ts', 'apps/api/src/main.ts'],
     packageFolders: ['packages/sdk'],
-    declaration: { A: ['domain/billing', 'platform/outbox'], C: ['integrations/*'] },
+    declaration: { A: ['domain/billing', 'platform/jobs'], C: ['integrations/*'] },
     bar,
   });
   assert.deepEqual(scopes.map((scope) => [scope.tier, scope.modules, scope.paths]), [
-    ['A', ['domain/billing', 'platform/outbox'], ['be/src/modules/domain/billing/**', 'be/src/modules/platform/outbox/**']],
+    ['A', ['domain/billing', 'platform/jobs'], ['be/src/modules/domain/billing/**', 'be/src/modules/platform/jobs/**']],
     ['B', ['domain/leads', 'packages/sdk'], ['be/src/modules/domain/leads/**', 'packages/sdk/src/**']],
     ['C', ['integrations/stripe'], ['be/src/modules/integrations/stripe/**']],
   ]);

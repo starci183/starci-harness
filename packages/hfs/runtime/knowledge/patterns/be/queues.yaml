@@ -1,87 +1,27 @@
 # What `starci app add` lays down for this topic, and nothing else: the path of each file, its slot and its body under templates/be/patterns/.
 # How the code is written is in contexts/code/be/queues/.
 pattern: queue
-# Its templates follow the adapter of the platform package, as ADAPTED_TOPICS of scaffold/add-queue.mts says.
+# Its templates stand on @starci/jobs, as ADAPTED_TOPICS of scaffold/add-queue.mts says: platform/jobs is the glue of the package.
 adapter: true
 files:
-  - path: src/modules/platform/outbox/index.ts
-    slot: be.platform
-    template: outbox/platform/index.ts.tpl
-  - path: src/modules/platform/outbox/outbox.log-events.ts
-    slot: be.platform
-    template: outbox/platform/outbox.log-events.ts.tpl
-  - path: src/modules/platform/outbox/outbox-relay.policy.ts
-    slot: be.platform
-    template: outbox/platform/outbox-relay.policy.ts.tpl
-  - path: src/modules/platform/outbox/outbox-relay.policy.spec.ts
-    slot: be.platform
-    template: outbox/platform/outbox-relay.policy.spec.ts.tpl
-  - path: src/modules/platform/queue/index.ts
-    slot: be.platform.queue
-    template: queues/platform/queue.index.ts.tpl
-  - path: src/modules/platform/queue/queue.module.ts
-    slot: be.platform.queue
-    template: queues/platform/queue.module.ts.tpl
-  - path: src/modules/platform/queue/queue.module-definition.ts
-    slot: be.platform.queue
-    template: queues/platform/queue.module-definition.ts.tpl
-  - path: src/modules/platform/queue/queue.options.ts
-    slot: be.platform.queue
-    template: queues/platform/queue.options.ts.tpl
-  - path: src/modules/platform/queue/queue.config.ts
-    slot: be.platform.queue
-    template: queues/platform/queue.config.ts.tpl
-  - path: src/modules/platform/queue/queue.decorators.ts
-    slot: be.platform.queue
-    template: queues/platform/queue.decorators.ts.tpl
-  - path: src/modules/platform/queue/queue.contracts.ts
-    slot: be.platform.queue
-    template: queues/platform/queue.contracts.ts.tpl
-  - path: src/modules/platform/queue/queue.port.ts
-    slot: be.platform.queue
-    template: queues/platform/queue.port.ts.tpl
-  - path: src/modules/platform/queue/queue-transport.port.ts
-    slot: be.platform.queue
-    template: queues/platform/queue-transport.port.ts.tpl
-  - path: src/modules/platform/queue/queue.policy.ts
-    slot: be.platform.queue
-    template: queues/platform/queue.policy.ts.tpl
-  - path: src/modules/platform/queue/queue.policy.spec.ts
-    slot: be.platform.queue
-    template: queues/platform/queue.policy.spec.ts.tpl
-  - path: src/modules/platform/queue/queue.log-events.ts
-    slot: be.platform.queue
-    template: queues/platform/queue.log-events.ts.tpl
-  - path: src/modules/platform/queue/errors/queue.error.ts
-    slot: be.platform.queue
-    template: queues/platform/errors/queue.error.ts.tpl
-  - path: src/modules/platform/queue/messages/queue.messages.ts
+  - path: src/modules/platform/jobs/index.ts
+    slot: be.platform.jobs
+    template: jobs/platform/jobs.index.ts.tpl
+  - path: src/modules/platform/jobs/jobs.module.ts
+    slot: be.platform.jobs
+    template: jobs/platform/jobs.module.ts.tpl
+  - path: src/modules/platform/jobs/jobs.module-definition.ts
+    slot: be.platform.jobs
+    template: jobs/platform/jobs.module-definition.ts.tpl
+  - path: src/modules/platform/jobs/jobs.options.ts
+    slot: be.platform.jobs
+    template: jobs/platform/jobs.options.ts.tpl
+  - path: src/modules/platform/jobs/jobs.config.ts
+    slot: be.platform.jobs
+    template: jobs/platform/jobs.config.ts.tpl
+  - path: src/modules/platform/jobs/messages/jobs.messages.ts
     slot: be.domain.messages
-    template: queues/platform/messages/queue.messages.ts.tpl
-  - path: src/modules/platform/queue/bullmq-queue-transport.client.ts
-    slot: be.platform.queue
-    template: queues/platform/bullmq-queue-transport.client.ts.tpl
-  - path: src/modules/platform/queue/bullmq-queue-transport.client.spec.ts
-    slot: be.platform.queue
-    template: queues/platform/bullmq-queue-transport.client.spec.ts.tpl
-  - path: src/modules/platform/queue/queue-outbox.service.ts
-    slot: be.platform.queue
-    template: queues/platform/queue-outbox.service.ts.tpl
-  - path: src/modules/platform/queue/queue-outbox.service.spec.ts
-    slot: be.platform.queue
-    template: queues/platform/queue-outbox.service.spec.ts.tpl
-  - path: src/modules/platform/queue/queue-relay.service.ts
-    slot: be.platform.queue
-    template: queues/platform/queue-relay.service.ts.tpl
-  - path: src/modules/platform/queue/queue-relay.service.spec.ts
-    slot: be.platform.queue
-    template: queues/platform/queue-relay.service.spec.ts.tpl
-  - path: src/modules/platform/queue/queue-worker.service.ts
-    slot: be.platform.queue
-    template: queues/platform/queue-worker.service.ts.tpl
-  - path: src/modules/platform/queue/queue-worker.service.spec.ts
-    slot: be.platform.queue
-    template: queues/platform/queue-worker.service.spec.ts.tpl
+    template: jobs/platform/jobs.messages.ts.tpl
   - path: src/modules/queues/<queue>/index.ts
     slot: be.queues
     template: queues/queue.index.ts.tpl
@@ -99,6 +39,9 @@ files:
     template: queues/queue.queue.ts.tpl
   - path: src/modules/queues/<queue>/<queue>.contracts.ts
     slot: be.queues
-    optional: true
+    template: queues/queue.contracts.ts.tpl
+  - path: src/modules/queues/<queue>/<queue>.jobs.ts
+    slot: be.queues
+    template: queues/queue.jobs.ts.tpl
   - path: src/tests/e2e/<area>/<queue>.e2e-spec.ts
     slot: be.tests.e2e

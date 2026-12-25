@@ -1,4 +1,4 @@
--- @starci/jobs, schema version 1. Copy this file into the migrations of the database that holds the jobs, with @@schema@@ replaced by its schema and @@appRole@@ by the role the app connects as.
+-- @starci/jobs, schema version 1: a copy belongs in the migrations of the database that holds the jobs, with its two placeholders filled in, the schema and the role the app connects as.
 -- It needs the function @@schema@@.set_updated_at(), the trigger that writes updated_at. A later version is a file of its own with only what changed.
 -- The package reads the version when it starts and refuses a database that lacks it, so a copy is never edited: what an app may write itself are the two hooks below.
 

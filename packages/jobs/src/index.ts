@@ -24,7 +24,7 @@ export type { JobDefinition, JobProgressDeclaration, JobProgressTopic, JobTickPa
 export { JOB_LADDERS } from "./jobs/jobs.ladders.ts"
 export type { JobLadder, JobLadderName } from "./jobs/jobs.ladders.ts"
 export { JOBS_LOG_EVENTS } from "./jobs/jobs.log-events.ts"
-export type { FencedWork, FlowAlerts, JobClaims, JobProcessorRegistry, JobProgress, JobStates } from "./jobs/jobs.port.ts"
+export type { FencedWork, FlowAlerts, JobClaims, JobProcessorRegistry, JobProgress, JobStates, JobStep } from "./jobs/jobs.port.ts"
 export type { JobPruneCounts, JobPruneService } from "./jobs/jobs.prune.ts"
 export { PARKED_JOBS_SWEEP_JOB, PARKED_JOBS_SWEEP_QUEUE, ParkedJobResumerService } from "./jobs/jobs.resume.ts"
 export type { ParkedJobResumeRequestsService } from "./jobs/jobs.resume.ts"

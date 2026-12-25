@@ -4,12 +4,12 @@ data:
   profiles: [be]
   path: "src/modules/platform/jobs/"
   presence: opt-in
-  pattern: fenced-job # the ONE fencing primitive: the job entity, the claim that bumps the token, guarded writes (contexts/code/be/jobs/)
+  pattern: queue # the ONE glue of @starci/jobs, which carries the outbox, its relay, BullMQ, the claim and its fence, retries, parking and outside effects (contexts/code/be/jobs/, contexts/code/be/queues/)
   tracked: tracked
   tier: platform
   owner: true
-  requires: [index.ts, jobs.module.ts, jobs.port.ts, jobs.contracts.ts, job-claim.service.ts, job-claim.service.spec.ts, fenced.processor.ts]
+  requires: [index.ts, jobs.module.ts]
   tests: unit-beside
   coverage: required
   budget: {indexExports: 60}
-  rules: [BE_TIER_DIRECTION, ARCH_OWNER_CYCLE, BE_MODULE_SHAPE, BE_JOB_WRITE_OUTSIDE_OWNER, BE_JOB_FENCE_REQUIRED]
+  rules: [BE_TIER_DIRECTION, ARCH_OWNER_CYCLE, BE_MODULE_SHAPE, BE_JOB_WRITE_OUTSIDE_OWNER, BE_JOB_FENCE_REQUIRED, BE_INFRA_OWNER]
