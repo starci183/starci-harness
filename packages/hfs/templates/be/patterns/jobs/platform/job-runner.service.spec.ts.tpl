@@ -4,6 +4,8 @@ import { CLOCK } from "@modules/platform/clock"
 import { entityManagerToken } from "@modules/platform/database"
 import { LOGGER } from "@modules/platform/logging"
 import type { Logger } from "@modules/platform/logging"
+import { TIMER } from "@modules/platform/retry"
+import type { Timer } from "@modules/platform/retry"
 import { QUEUE_WORKER_REGISTRY } from "@modules/platform/queue"
 import type { QueueDelivery, QueueWorkerRegistry } from "@modules/platform/queue"
 import { JobsError, JobsErrorCode } from "./errors/jobs.error"
@@ -25,12 +27,16 @@ const fenced = (): JobsError => new JobsError({ code: JobsErrorCode.FencedOut, p
 const build = async () => {
     const claims = mock<JobClaims>()
     claims.heldUntil.mockResolvedValue(null)
+    claims.heartbeat.mockResolvedValue(true)
     claims.fail.mockResolvedValue(undefined)
     claims.park.mockResolvedValue({ alertDue: true })
     const alerts = mock<FlowAlerts>()
     alerts.raise.mockResolvedValue(undefined)
     const queues = mock<QueueWorkerRegistry>()
     const logger = mock<Logger>()
+    const cancel = jest.fn()
+    const timer = mock<Timer>()
+    timer.schedule.mockReturnValue(cancel)
     const moduleRef = await Test.createTestingModule({
         providers: [
             JobRunnerService,
@@ -39,6 +45,7 @@ const build = async () => {
             { provide: QUEUE_WORKER_REGISTRY, useValue: queues },
             { provide: FLOW_ALERTS, useValue: alerts },
             { provide: CLOCK, useValue: new FakeClock(AT) },
+            { provide: TIMER, useValue: timer },
             { provide: LOGGER, useValue: logger },
         ],
     }).compile()
@@ -48,9 +55,51 @@ const build = async () => {
         alerts,
         queues,
         logger,
+        timer,
+        cancel,
         processor: mock<FencedProcessor>({ queue: "mail" }),
     }
 }
+
+describe("JobRunnerService jobs that run longer than their lease", () => {
+    /** Runs a job that lets `beats` beats pass before it ends. */
+    const runThrough = async (built: Awaited<ReturnType<typeof build>>, beats: number): Promise<void> => {
+        built.claims.claim.mockResolvedValue(job)
+        built.processor.process.mockImplementation(async () => {
+            for (let beat = 0; beat < beats; beat += 1) {
+                built.timer.schedule.mock.calls.at(-1)?.[0]()
+                await new Promise((resolve) => setImmediate(resolve))
+            }
+        })
+        await built.runner.run(built.processor, delivery)
+    }
+
+    it("renews the claim every third of the lease while the job runs, and stops with the job", async () => {
+        const built = await build()
+
+        await runThrough(built, 2)
+
+        expect(built.claims.heartbeat.mock.calls).toEqual([
+            [{ jobId: "j-1", expectedFencingToken: 2 }, 60000],
+            [{ jobId: "j-1", expectedFencingToken: 2 }, 60000],
+        ])
+        expect(built.timer.schedule.mock.calls.map(([, delay]) => delay)).toEqual([20000, 20000, 20000])
+        expect(built.cancel).toHaveBeenCalledTimes(1)
+    })
+
+    it("beats on after a beat that could not be written, and no more once the claim is another's", async () => {
+        const unwritten = await build()
+        unwritten.claims.heartbeat.mockRejectedValue(transient())
+        await runThrough(unwritten, 1)
+        expect(unwritten.logger.error).toHaveBeenCalledWith(JobsLogEvent.HeartbeatFailed, expect.any(Error), { jobId: "j-1" })
+        expect(unwritten.timer.schedule).toHaveBeenCalledTimes(2)
+
+        const lost = await build()
+        lost.claims.heartbeat.mockResolvedValue(false)
+        await runThrough(lost, 1)
+        expect(lost.timer.schedule).toHaveBeenCalledTimes(1)
+    })
+})
 
 describe("JobRunnerService deliveries whose worker may have died", () => {
     it("puts a delivery back until the live claim of another worker ends, and does not run it", async () => {

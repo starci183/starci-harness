@@ -4,6 +4,7 @@ import { classifyFailure, type FailureClass } from "@starci/nest-kit"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { DomainError } from "@modules/platform/errors"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
+import { InjectTimer, type CancelTimer, type Timer } from "@modules/platform/retry"
 import {
     ATTEMPTS,
     InjectQueueWorkerRegistry,
@@ -26,6 +27,9 @@ const HELD_MARGIN_MS = 1000
 const UNRECORDED_WAIT_MS = 5000
 const UNRECORDED_JITTER_MS = 10_000
 
+/** How many beats fall in one lease, so that a beat may fail twice before the claim ends. */
+const BEATS_PER_LEASE = 3
+
 const isFencedOut = (cause: unknown): boolean => cause instanceof JobsError && cause.code === JobsErrorCode.FencedOut
 
 const reasonOf = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause))
@@ -38,7 +42,7 @@ const reasonOf = (cause: unknown): string => (cause instanceof Error ? cause.mes
  * failed and is rethrown, so BullMQ retries it with backoff; any other failure, or a transient one on the last start, parks the job
  * as `failed_awaiting_fix` with its one alert and acknowledges the delivery, so no failure ends as a silent dead letter
  * (contexts/code/be/resilience/after-failure.yaml). A delivery that meets a live claim is not finished, for the worker that holds the claim may have died: it is put
- * back until the claim ends. The row alone counts the starts (contexts/code/be/jobs/start-count.yaml): a job whose worker stopped in the middle of it on every start is parked and
+ * back until the claim ends; the claim of a job that still runs is renewed, so it ends only with its worker. The row alone counts the starts (contexts/code/be/jobs/start-count.yaml): a job whose worker stopped in the middle of it on every start is parked and
  * not run again, and a claim or a park that could not be written puts the delivery back and spends nothing. A resumed delivery
  * (`<jobKey>.r<n>`) claims the same row, which keeps its recorded steps and counts its starts anew.
  */
@@ -49,6 +53,7 @@ export class JobRunnerService implements JobProcessorRegistry {
         @InjectQueueWorkerRegistry() private readonly queues: QueueWorkerRegistry,
         @InjectFlowAlerts() private readonly alerts: FlowAlerts,
         @InjectClock() private readonly clock: Clock,
+        @InjectTimer() private readonly timer: Timer,
         @InjectLogger() private readonly logger: Logger,
     ) {}
 
@@ -77,6 +82,7 @@ export class JobRunnerService implements JobProcessorRegistry {
         if (job.starts > ATTEMPTS) {
             return this.park(job, jobKey, "code", new JobsError({ code: JobsErrorCode.WorkerLost, params: { jobId: job.jobId } }))
         }
+        const stopBeats = this.keepClaim(job)
         try {
             await processor.process(job)
             await this.claims.complete({ jobId: job.jobId, expectedFencingToken: job.fencingToken })
@@ -92,6 +98,31 @@ export class JobRunnerService implements JobProcessorRegistry {
                 throw cause
             }
             return this.park(job, jobKey, failureClass, cause)
+        } finally {
+            stopBeats()
+        }
+    }
+
+    /** Renews the lease while the job runs, so a job longer than its lease is never handed to a second worker; the beats end with the job or with the claim. */
+    private keepClaim(job: ClaimedJob): CancelTimer {
+        let running = true
+        let cancel: CancelTimer | undefined
+        const renew = async (): Promise<void> => {
+            const held = await this.claims
+                .heartbeat({ jobId: job.jobId, expectedFencingToken: job.fencingToken }, this.options.leaseMs)
+                .catch((cause: unknown) => {
+                    this.logger.error(JobsLogEvent.HeartbeatFailed, cause, { jobId: job.jobId })
+                    return true
+                })
+            if (held && running) beat()
+        }
+        const beat = (): void => {
+            cancel = this.timer.schedule(() => void renew(), Math.floor(this.options.leaseMs / BEATS_PER_LEASE))
+        }
+        beat()
+        return () => {
+            running = false
+            cancel?.()
         }
     }
 

@@ -145,6 +145,16 @@ export class JobClaimService implements JobClaims {
         return rows[0]?.lease_expires_at ?? null
     }
 
+    /** Renews the lease of a running job from now; false when a newer worker owns the job or the job is over. */
+    async heartbeat(write: GuardedWrite, leaseMs: number): Promise<boolean> {
+        const rows = await callDbFunction<object>(this.writer(), `${this.location.schema}.job_heartbeat`, [
+            write.jobId,
+            write.expectedFencingToken,
+            new Date(this.clock.now().getTime() + leaseMs),
+        ])
+        return rows.length === 1
+    }
+
     /** Records a finished step under the token the caller holds. */
     advance(write: AdvanceWrite): Promise<void> {
         return this.guarded(`${this.location.schema}.job_advance`, [write.jobId, write.expectedFencingToken, write.step, this.clock.now()], write)

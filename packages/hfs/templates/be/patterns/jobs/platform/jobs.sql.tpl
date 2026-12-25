@@ -89,6 +89,15 @@ as $$
     select coalesce(j.lease_expires_at, j.updated_at) from @@schema@@.jobs as j where j.job_key = p_job_key and j.status in ('running', 'failed') and not @@schema@@.job_row_over(p_job_key)
 $$;
 
+create function @@schema@@.job_heartbeat(p_id uuid, p_token bigint, p_lease_end timestamptz)
+returns table (id uuid)
+language sql
+as $$
+    update @@schema@@.jobs as j set lease_expires_at = p_lease_end
+     where j.id = p_id and j.fencing_token = p_token and j.status = 'running'
+    returning j.id
+$$;
+
 create function @@schema@@.job_advance(p_id uuid, p_token bigint, p_step varchar, p_now timestamptz)
 returns table (id uuid)
 language sql
@@ -122,6 +131,8 @@ revoke all on function @@schema@@.job_claim(varchar, varchar, varchar, timestamp
 grant execute on function @@schema@@.job_claim(varchar, varchar, varchar, timestamptz, jsonb, timestamptz) to @@appRole@@;
 revoke all on function @@schema@@.job_held_until(varchar) from public;
 grant execute on function @@schema@@.job_held_until(varchar) to @@appRole@@;
+revoke all on function @@schema@@.job_heartbeat(uuid, bigint, timestamptz) from public;
+grant execute on function @@schema@@.job_heartbeat(uuid, bigint, timestamptz) to @@appRole@@;
 revoke all on function @@schema@@.job_advance(uuid, bigint, varchar, timestamptz) from public;
 grant execute on function @@schema@@.job_advance(uuid, bigint, varchar, timestamptz) to @@appRole@@;
 revoke all on function @@schema@@.job_complete(uuid, bigint, timestamptz) from public;

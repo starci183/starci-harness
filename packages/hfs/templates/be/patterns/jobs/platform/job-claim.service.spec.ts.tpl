@@ -11,6 +11,7 @@ import { JobClaimService } from "./job-claim.service"
 // The statements callDbFunction of platform/database sends for each job function.
 const CLAIM_JOB = 'SELECT * FROM "shop_jobs"."job_claim"($1, $2, $3, $4, $5, $6)'
 const ADVANCE_JOB = 'SELECT * FROM "shop_jobs"."job_advance"($1, $2, $3, $4)'
+const HEARTBEAT_JOB = 'SELECT * FROM "shop_jobs"."job_heartbeat"($1, $2, $3)'
 const COMPLETE_JOB = 'SELECT * FROM "shop_jobs"."job_complete"($1, $2, $3)'
 const FAIL_JOB = 'SELECT * FROM "shop_jobs"."job_fail"($1, $2, $3, $4)'
 const PARK_JOB = 'SELECT * FROM "shop_jobs"."job_park"($1, $2, $3, $4, $5, $6)'
@@ -97,6 +98,18 @@ describe("JobClaimService", () => {
 
             const over = mockEntityManager({ query: [HELD_UNTIL, []] })
             await expect((await build(over)).claims.heldUntil("k-1")).resolves.toBeNull()
+        })
+    })
+
+    describe("heartbeat", () => {
+        it("renews the lease from now under the token, and answers false once the claim is another's", async () => {
+            const held = mockEntityManager({ query: [HEARTBEAT_JOB, [{ id: "j-1" }]] })
+            const lost = mockEntityManager({ query: [HEARTBEAT_JOB, []] })
+
+            await expect((await build(held)).claims.heartbeat({ jobId: "j-1", expectedFencingToken: 3 }, 60000)).resolves.toBe(true)
+            await expect((await build(lost)).claims.heartbeat({ jobId: "j-1", expectedFencingToken: 3 }, 60000)).resolves.toBe(false)
+
+            expect(held.query).toHaveBeenCalledWith(HEARTBEAT_JOB, ["j-1", 3, new Date("2026-02-03T04:06:06.000Z")])
         })
     })
 

@@ -6,6 +6,8 @@ export enum JobsLogEvent {
     Held = "jobs.delivery.held",
     /** A claim, its question or a park could not be written: the delivery waits in the queue and spends no try. */
     DeliveryWaits = "jobs.delivery.waits",
+    /** The lease of a running job could not be renewed; the next beat tries again. */
+    HeartbeatFailed = "jobs.heartbeat.failed",
     /** A delivery failed and the job was marked failed for BullMQ to retry. */
     DeliveryFailed = "jobs.delivery.failed",
     /** A failed delivery could not even be recorded as failed; the lease will expire and the job will be claimed again. */

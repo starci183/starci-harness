@@ -23,6 +23,8 @@ export interface JobClaims {
     claim(params: ClaimParams): Promise<ClaimResult>
     /** When a delivery without a claim may come again: as the live claim ends, or at once for a job that failed; null once the job is over. */
     heldUntil(jobKey: string): Promise<ClaimEnd>
+    /** Renews the lease of a running job from now; false when the claim is no longer the caller's. */
+    heartbeat(write: GuardedWrite, leaseMs: number): Promise<boolean>
     /** Records a finished step; throws `JobFencedOut` when the token is stale. */
     advance(write: AdvanceWrite): Promise<void>
     /** Completes the job; throws `JobFencedOut` when the token is stale. */
