@@ -7,6 +7,7 @@
 {{- if .Values.grafana.enabled }}{{ $targets = append $targets (list "grafana" "grafana" 3000) }}{{ end }}
 {{- if .Values.tempo.enabled }}{{ $targets = append $targets (list "tempo" "tempo" 3200) }}{{ end }}
 {{- if .Values.door.enabled }}{{ $targets = append $targets (list "ingest-metrics" "vmagent" 8429) }}{{ $targets = append $targets (list "ingest-logs" "collector" 12345) }}{{ end }}
+{{- if .Values.bot.enabled }}{{ $targets = append $targets (list "monitor-bot" "bot" 9095) }}{{ end }}
 {{- range $targets }}
 {{- $scrape = append $scrape (dict "job_name" (index . 0) "static_configs" (list (dict "targets" (list (printf "%s:%d" (include "monitor.name" (dict "ctx" $ "part" (index . 1))) (int (index . 2))))))) }}
 {{- end }}

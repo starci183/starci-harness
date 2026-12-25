@@ -8,7 +8,7 @@ A part's policy names who may reach it and where it may connect.
 {{- $ingressController := dict "namespaceSelector" .Values.networkPolicy.ingressController.namespaceSelector "podSelector" .Values.networkPolicy.ingressController.podSelector }}
 {{- $outside := dict "to" (list (dict "ipBlock" (dict "cidr" "0.0.0.0/0" "except" (list "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "169.254.0.0/16")))) "ports" (list (dict "port" 443 "protocol" "TCP")) }}
 {{- $parts := dict
-  "prometheus" (dict "from" (list "grafana" "vmagent" "bot") "to" (list "alertmanager" "loki" "grafana" "tempo" "vmagent" "collector" "blackbox") "port" 9090)
+  "prometheus" (dict "from" (list "grafana" "vmagent" "bot") "to" (list "alertmanager" "loki" "grafana" "tempo" "vmagent" "collector" "blackbox" "bot") "port" 9090)
   "alertmanager" (dict "from" (list "prometheus" "grafana" "bot") "to" (list "bot") "port" 9093)
   "loki" (dict "from" (list "prometheus" "grafana" "collector" "bot") "to" (list) "port" 3100)
   "grafana" (dict "from" (list "prometheus") "to" (list "prometheus" "alertmanager" "loki" "tempo") "port" 3000)
@@ -19,7 +19,7 @@ A part's policy names who may reach it and where it may connect.
   "collector" (dict "from" (list "door" "prometheus") "to" (list "loki" "tempo") "port" 12345)
   "glitchtip" (dict "from" (list "door") "to" (list) "port" 8000)
   "glitchtip-worker" (dict "from" (list) "to" (list) "port" 0)
-  "bot" (dict "from" (list "alertmanager") "to" (list "prometheus" "alertmanager" "loki") "port" 9095)
+  "bot" (dict "from" (list "alertmanager" "prometheus") "to" (list "prometheus" "alertmanager" "loki") "port" 9095)
 }}
 {{- $ports := dict "prometheus" (list 9090) "alertmanager" (list 9093) "loki" (list 3100) "grafana" (list 3000) "tempo" (list 3200 4317) "blackbox" (list 9115) "door" (list 8080) "vmagent" (list 8429) "collector" (list 12345 3500 4318) "glitchtip" (list 8000) "bot" (list 9095) }}
 apiVersion: networking.k8s.io/v1

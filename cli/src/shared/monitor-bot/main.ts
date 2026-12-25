@@ -18,7 +18,7 @@ import { parseConfig } from "./config.js"
 import type { BotConfig, BotEntry } from "./config.js"
 import type { Sources } from "./handlers.js"
 import { everyDay, localDate } from "./schedule.js"
-import { alertQueue, fileStore } from "./owners.js"
+import { fileStore, ownerKey } from "./owners.js"
 import { TelegramError, telegram } from "./telegram.js"
 
 const log = (line: string): void => {
@@ -57,18 +57,20 @@ const readBody = async (request: IncomingMessage, limit: number): Promise<string
     return Buffer.concat(chunks).toString("utf8")
 }
 
-const poll = async (bot: MonitorBot, client: ReturnType<typeof telegram>, name: string, stopped: () => boolean): Promise<void> => {
+const poll = async (bot: MonitorBot, client: ReturnType<typeof telegram>, name: string, stopped: () => boolean, listening: (now: boolean) => void): Promise<void> => {
     let offset = 0
     let backoff = 1000
     while (!stopped()) {
         try {
             const updates = await client.updates(offset, 50)
             backoff = 1000
+            listening(true)
             for (const update of updates) {
                 offset = Math.max(offset, update.update_id + 1)
                 await bot.handle(update)
             }
         } catch (error: unknown) {
+            listening(false)
             const conflict = error instanceof TelegramError && error.code === 409
             log(`${name}: ${conflict ? "another poller holds this bot (409); waiting" : error instanceof Error ? error.message : String(error)}`)
             await new Promise((resolve) => setTimeout(resolve, conflict ? 30_000 : backoff))
@@ -106,32 +108,45 @@ export const start = async (config: BotConfig, fetcher: Fetch): Promise<() => vo
     }
     const tokens = new Map(config.bots.map((entry) => [entry.slot, readFileSync(entry.tokenFile, "utf8").trim()]))
     const groups = groupByToken(config.bots, (entry) => tokens.get(entry.slot) ?? "", log)
-    // One store of learned owner chats for every bot, on the container's volume (config.state), and one queue of the alerts that wait for them.
+    // One store of learned owner chats for every bot, on the container's volume (config.state).
     const store = fileStore(config.state, log)
-    const queue = alertQueue()
     const bySlot = new Map<number, MonitorBot>()
+    /** The slots whose bot polls Telegram and was answered at its last try. */
+    const hearing = new Set<number>()
     let stopped = false
     const bots: MonitorBot[] = []
     for (const group of groups) {
         const client = telegram(config.telegram, group.token, fetcher)
         const name = group.entries.map((entry) => `${entry.project}/${entry.env}`).join(", ")
         let username = ""
-        const bot = createBot(group.entries, { telegram: client, get username() { return username }, sources, id: () => randomBytes(6).toString("base64url"), log, store, queue })
+        const bot = createBot(group.entries, { telegram: client, get username() { return username }, sources, id: () => randomBytes(6).toString("base64url"), log, store })
         bots.push(bot)
         for (const entry of group.entries) bySlot.set(entry.slot, bot)
         // Not awaited: one bot that Telegram does not answer holds up neither the others nor the webhooks.
         if (group.poll) void usernameOf(client, name, () => stopped).then(async (answered) => {
             if (answered === null) return
             username = answered
-            await poll(bot, client, name, () => stopped)
+            const listening = (now: boolean): void => {
+                for (const entry of group.entries) if (now) hearing.add(entry.slot); else hearing.delete(entry.slot)
+            }
+            listening(true)
+            await poll(bot, client, name, () => stopped, listening)
         })
     }
     const server = createServer((request: IncomingMessage, response: ServerResponse) => {
         const done = (status: number, text: string): void => {
             response.writeHead(status, { "content-type": "text/plain" }).end(text)
         }
+        // 200 also while a bot does not listen: a restart mends no unreachable Telegram and no missing /start. The words and /metrics say it.
+        const states = bots.flatMap((one) => one.known()).map(({ entry, chat }) => ({ entry, chat, listening: hearing.has(entry.slot) }))
         if (request.method === "GET" && request.url === "/healthz") {
-            done(200, "ok")
+            const wrong = states.filter((one) => !one.listening || !one.chat).map((one) => `${ownerKey(one.entry)}: ${one.listening ? "no /start from the owner yet" : "not listening"}`)
+            done(200, wrong.length === 0 ? "ok" : `ok, but ${wrong.join("; ")}`)
+            return
+        }
+        if (request.method === "GET" && request.url === "/metrics") {
+            const series = (name: string, value: (one: (typeof states)[number]) => boolean): string[] => [`# TYPE ${name} gauge`, ...states.map((one) => `${name}{project="${one.entry.project}",env="${one.entry.env}"} ${value(one) ? "1" : "0"}`)]
+            done(200, `${[...series("monitor_bot_listening", (one) => one.listening), ...series("monitor_bot_chat_known", (one) => one.chat)].join("\n")}\n`)
             return
         }
         const match = /^\/alert\/(\d{1,2})$/.exec(request.url ?? "")

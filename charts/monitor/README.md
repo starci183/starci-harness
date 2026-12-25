@@ -50,7 +50,11 @@ A values file that holds `prometheus.appRules.<stack>.groups` and is given with 
 rule. `door.apps.<app>.twins` names shared rules not messaged twice for that app's own instances. An upgrade without the file drops the rules.
 
 ## What reaches nobody
-Without a bot for its stack an alert goes to the receiver `no-receiver`: nothing is sent. The home board's first panel counts them.
+Without a bot for its stack an alert goes to the receiver `no-receiver`: nothing is sent. Until an owner has sent `/start`, and whenever
+Telegram refuses a message, the bot answers Alertmanager with 500: the alert stays firing, is sent again, and nothing is kept in the bot's
+memory, so a restart loses none. The learned chats are a file on the bot's volume. A bot that cannot reach Telegram or knows no chat stays
+alive (a restart mends neither); `/healthz` says so in words and `/metrics` as `monitor_bot_listening` and `monitor_bot_chat_known`. The
+home board's first panel counts all three: no bot, failed sends, bots that do not listen.
 
 ## The door
 

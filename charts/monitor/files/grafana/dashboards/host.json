@@ -23,8 +23,8 @@
     {
       "id": 10,
       "type": "stat",
-      "title": "Cảnh báo đang bắn mà chưa ai được báo (no-receiver)",
-      "description": "Số cảnh báo đang bắn đi vào no-receiver: chưa có bot cho stack đó, hoặc là bản cài của khách. Khác 0 thì vào Alerting để đọc.",
+      "title": "Cảnh báo chưa đến được người trực",
+      "description": "Ba số, khác 0 là có cảnh báo không đến tay ai. Chưa có bot: đi vào no-receiver (chưa có bot cho stack đó, hoặc bản cài của khách). Gửi hỏng: bot từ chối trong 15 phút qua (chủ chưa gửi /start, hoặc Telegram từ chối); Alertmanager thử lại. Bot chưa nghe: không gọi được Telegram hoặc chưa biết chat của chủ.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -69,7 +69,20 @@
         {
           "refId": "A",
           "expr": "monitor:alerts_no_receiver",
-          "instant": true
+          "instant": true,
+          "legendFormat": "chưa có bot"
+        },
+        {
+          "refId": "B",
+          "expr": "round(sum(increase(alertmanager_notification_requests_failed_total{integration=\"webhook\"}[15m]))) or vector(0)",
+          "instant": true,
+          "legendFormat": "gửi hỏng (15 phút)"
+        },
+        {
+          "refId": "C",
+          "expr": "count(monitor_bot_listening == 0 or monitor_bot_chat_known == 0) or vector(0)",
+          "instant": true,
+          "legendFormat": "bot chưa nghe / chưa /start"
         }
       ]
     },

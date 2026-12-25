@@ -26,7 +26,7 @@ import { bar, escapeHtml, fitMessage, formatBytes, formatDuration, formatNumber,
 import { everyDay, localDate, nextDaily } from "./schedule.js"
 import type { Keyboard, Telegram, Update } from "./telegram.js"
 import { replyMarkup } from "./telegram.js"
-import { alertQueue, memoryStore, ownerKey, parseStore, storeText } from "./owners.js"
+import { memoryStore, ownerKey, parseStore, storeText } from "./owners.js"
 
 const here = dirname(fileURLToPath(import.meta.url))
 
@@ -358,27 +358,26 @@ void test("the bot's code imports Node's built-ins and its own folder only: the 
 /** A private message of a Telegram user with a username. */
 const fromUser = (id: number, username: string, text: string, date = NOW / 1000): Update => ({ update_id: 3, message: { message_id: 11, date, text, chat: { id, type: "private" }, from: { id, username } } })
 
-void test("an owner username: alerts wait until that user (any case) writes in private; the chat is learned, confirmed, persisted and the queue flushed", async () => {
+void test("an owner username: an alert is refused until that user (any case) writes in private; the chat is learned, confirmed, persisted, and the retry arrives", async () => {
     const { sources } = fakeSources()
     const telegram = fakeTelegram()
     const persisted: string[] = []
     const store = memoryStore(new Map(), (text) => persisted.push(text))
-    const queue = alertQueue(2)
-    const deps: BotDeps = { telegram: telegram.client, username: "nivo_monitor_bot", sources, id: () => "k", log: () => undefined, store, queue }
+    const deps: BotDeps = { telegram: telegram.client, username: "nivo_monitor_bot", sources, id: () => "k", log: () => undefined, store }
     const owned = [entry(), entry({ slot: 1, env: "staging", stack: "nivo-staging" })]
     const bot = createBot(owned, deps)
     const firing = (name: string): WebhookPayload => parsePayload(payload([{ status: "firing", labels: { alertname: name, stack: "nivo-production" }, annotations: { summary: name }, startsAt: "2026-11-21T00:58:00Z", endsAt: "" }]))
-    for (const name of ["A1", "A2", "A3"]) await bot.notify(0, firing(name))
-    assert.equal(telegram.sent.length, 0, "nobody to post to yet: accepted and queued")
-    assert.equal(bot.state().queued, 2, "the queue is bounded")
+    await assert.rejects(bot.notify(0, firing("A1")), /not delivered.*\/start/, "nobody to tell: refused, so Alertmanager counts it and tries again")
+    assert.equal(telegram.sent.length, 0)
     assert.deepEqual(bot.chats(), [])
     await bot.handle(fromUser(77, "mallory_x", "/start"))
     await bot.handle({ update_id: 4, message: { message_id: 12, date: NOW / 1000, text: "/start", chat: { id: -500, type: "group" }, from: { id: 78, username: "StarCi183" } } })
     assert.equal(telegram.sent.length, 0, "another user, or the owner in a group, learns nothing and gets nothing")
     await bot.handle(fromUser(42, "StarCi183", "/start", (NOW - 3_600_000) / 1000))
     assert.match(telegram.sent[0]?.html ?? "", /^✅ Đã kết nối cảnh báo cho <b>nivo production, nivo staging<\/b>/, "a backlog /start still connects")
-    assert.deepEqual(telegram.sent.slice(1, 3).map((sent) => /<b>Cảnh báo: (A\d)<\/b>/.exec(sent.html)?.[1]), ["A2", "A3"], "the queued alerts follow, oldest first")
-    assert.match(telegram.sent[3]?.html ?? "", /1 cảnh báo cũ hơn của nivo\/production đã bị bỏ/)
+    assert.equal(telegram.sent.length, 1, "nothing was kept in memory")
+    await bot.notify(0, firing("A1"))
+    assert.match(telegram.sent[1]?.html ?? "", /<b>Cảnh báo: A1<\/b>/, "Alertmanager's next try arrives")
     assert.ok(telegram.sent.every((sent) => sent.chat === 42))
     assert.deepEqual(bot.chats(), [42])
     assert.deepEqual([...parseStore(persisted.at(-1) ?? "")].map(([key, found]) => [key, found.username, found.chat]), [["nivo/production", "starci183", 42], ["nivo/staging", "starci183", 42]])
@@ -389,6 +388,15 @@ void test("an owner username: alerts wait until that user (any case) writes in p
     assert.equal(telegram.sent.at(-1)?.chat, 42, "from now on the alerts go to the learned chat")
     await bot.handle(fromUser(42, "starci183", "/help"))
     assert.match(telegram.sent.at(-1)?.html ?? "", /\/status/, "the owner chat is answered")
+})
+
+void test("an alert Telegram refuses for good is a failure of the webhook, not swallowed", async () => {
+    const { sources } = fakeSources()
+    const blocked: Telegram = { ...fakeTelegram().client, send: () => Promise.reject(new Error("sendMessage failed (403): Forbidden: bot was blocked by the user")) }
+    const store = memoryStore(new Map([["nivo/production", { username: "starci183", chat: 42, at: "" }]]), null)
+    const bot = createBot([entry()], { telegram: blocked, username: "nivo_monitor_bot", sources, id: () => "k", log: () => undefined, store })
+    const firing = parsePayload(payload([{ status: "firing", labels: { alertname: "A1", stack: "nivo-production" }, annotations: { summary: "A1" }, startsAt: "2026-11-21T00:58:00Z", endsAt: "" }]))
+    await assert.rejects(bot.notify(0, firing), /403/)
 })
 
 void test("the learned chats survive a restart; a changed owner drops the old chat; the config names an owner", () => {
@@ -434,6 +442,29 @@ test("a bot whose Telegram is unreachable when it starts still polls once it ans
     try {
         for (let wait = 0; wait < 100 && polled.length === 0; wait++) await new Promise((resolve) => setTimeout(resolve, 50))
         assert.deepEqual(polled, ["late"])
+    } finally {
+        stop()
+    }
+})
+
+test("a bot that does not listen or knows no chat is named by its health page and its metrics, which stay 200", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "monitor-bot-"))
+    writeFileSync(join(folder, "token"), "t")
+    const fetcher = (async () => { throw new Error("connect ECONNREFUSED") }) as Fetch
+    const port = 39000 + Math.floor(Math.random() * 1000)
+    const stop = await start({
+        server: "s", telegram: "http://telegram", prometheus: "http://p", loki: null, alertmanager: "http://a", grafana: null, renderer: false,
+        listen: port, memoryAlertPercent: 90, diskAlertPercent: 85, reportHour: 8, reportOffsetMinutes: 420, state: null,
+        bots: [{ slot: 0, project: "first", env: "prod", stack: "first-prod", tokenFile: join(folder, "token"), owner: "proofowner", admins: [] }],
+    }, fetcher)
+    try {
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        const health = await fetch(`http://127.0.0.1:${String(port)}/healthz`)
+        assert.equal(health.status, 200)
+        assert.match(await health.text(), /first\/prod: not listening/)
+        const metrics = await (await fetch(`http://127.0.0.1:${String(port)}/metrics`)).text()
+        assert.match(metrics, /monitor_bot_listening\{project="first",env="prod"\} 0/)
+        assert.match(metrics, /monitor_bot_chat_known\{project="first",env="prod"\} 0/)
     } finally {
         stop()
     }
