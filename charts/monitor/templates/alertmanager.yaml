@@ -16,7 +16,11 @@
 {{- if .Values.door.enabled }}
 {{- range $app, $spec := fromYaml (include "monitor.apps" .) }}
 {{- if not $spec.machine }}{{ $labels = append $labels $spec.label }}{{ end }}
-{{/* What a first-party app's own instances raise goes to its bot; what any other sender's series raise is held. */}}
+{{/* What a first-party app's own instances raise goes to its bot; what any other sender's series raise is not delivered (no-receiver). */}}
+{{/* `twins`: shared rules that the app's own rules (prometheus.appRules) replace for its fixed instances; muted only when those rules are given. */}}
+{{- if and $spec.alertStack $spec.fixed $spec.twins (hasKey ($.Values.prometheus.appRules | default dict) ($spec.alertStack | default "")) }}
+{{- $routes = append $routes (printf "    - matchers: ['%s=~\"%s\"', 'alertname=~\"%s\"']\n      receiver: no-receiver" $spec.label (join "|" $spec.fixed) (join "|" $spec.twins)) }}
+{{- end }}
 {{- if and $spec.alertStack $spec.fixed }}
 {{- range $bot := $bots }}
 {{- if eq $bot.stack $spec.alertStack }}
@@ -27,7 +31,7 @@
 {{- end }}
 {{- end }}
 {{- range $label := $labels }}
-{{- $routes = append $routes (printf "    - matchers: ['%s!=\"\"', 'alertname!~\"Ingest.*\"']\n      receiver: held" $label) }}
+{{- $routes = append $routes (printf "    - matchers: ['%s!=\"\"', 'alertname!~\"Ingest.*\"']\n      receiver: no-receiver" $label) }}
 {{- end }}
 {{- $seen := dict }}
 {{- range $bot := $bots }}
@@ -40,7 +44,7 @@
 {{- $routes = append $routes (printf "    - matchers: ['stack=\"%s\"']\n      receiver: %s-%s" $bot.stack $bot.project $bot.env) }}
 {{- end }}
 {{- else }}
-{{- $routes = list "  # no bot is configured: every alert is held" }}
+{{- $routes = list "  # no bot is configured: no alert is delivered (no-receiver)" }}
 {{- end }}
 {{- $config := include "monitor.file" (dict "ctx" . "path" "alertmanager.yml") | replace "__ROUTES__" (join "\n" $routes) | replace "__RECEIVERS__" (join "\n" $receivers) }}
 apiVersion: v1

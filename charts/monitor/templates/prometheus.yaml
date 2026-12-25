@@ -43,7 +43,42 @@
 {{- $groups = append $groups (fromYaml $group) }}
 {{- end }}
 {{- end }}
-{{- $groups = concat $groups (.Values.prometheus.extraRuleGroups | default list) }}
+{{/*
+An app's own rules come at install, never from this chart: prometheus.appRules.<stack> is its rule file (a `groups:` map from -f, or the file's
+text from --set-file). The chart writes `stack: <stack>` on every rule, so no handed rule is without the receiver of its stack.
+*/}}
+{{- $apps := dict }}
+{{- if .Values.door.enabled }}{{ $apps = fromYaml (include "monitor.apps" .) }}{{ end }}
+{{- $declared := list }}
+{{- range $app, $spec := $apps }}{{ with $spec.alertStack }}{{ $declared = append $declared . }}{{ end }}{{ end }}
+{{- range .Values.bot.bots }}{{ $declared = append $declared .stack }}{{ end }}
+{{- range $stack, $given := .Values.prometheus.appRules }}
+{{- if not (has $stack $declared) }}{{ fail (printf "monitor: prometheus.appRules.%s names no declared stack (an alertStack of door.apps or a stack of bot.bots)." $stack) }}{{ end }}
+{{- $file := dict }}
+{{- if kindIs "string" $given }}{{ $file = fromYaml $given }}{{ else }}{{ $file = deepCopy $given }}{{ end }}
+{{- if not $file.groups }}{{ fail (printf "monitor: prometheus.appRules.%s is no Prometheus rule file (no `groups`). %s" $stack (get $file "Error" | default "")) }}{{ end }}
+{{- range $group := $file.groups }}
+{{- range $rule := $group.rules }}{{ if $rule.alert }}{{ $_ := set $rule "labels" (merge (dict "stack" $stack) ($rule.labels | default dict)) }}{{ end }}{{ end }}
+{{- $groups = append $groups $group }}
+{{- end }}
+{{- end }}
+{{/* What fires and reaches nobody, as templates/alertmanager.yaml routes it: the home board shows the count. */}}
+{{- $bots := list }}
+{{- if and .Values.alertmanager.enabled .Values.bot.enabled }}{{ $bots = .Values.bot.bots | default list }}{{ end }}
+{{- $unheard := list `ALERTS{alertstate="firing"}` }}
+{{- if $bots }}
+{{- $stacks := list "" }}
+{{- range $bots }}{{ $stacks = append $stacks .stack }}{{ end }}
+{{- $unheard = list (printf `ALERTS{alertstate="firing",stack!~"%s"}` (join "|" $stacks)) }}
+{{- range $app, $spec := $apps }}
+{{- if not $spec.machine }}
+{{- $heard := "" }}
+{{- if and $spec.fixed (has ($spec.alertStack | default "-") $stacks) }}{{ $heard = printf `,%s!~"%s"` $spec.label (join "|" $spec.fixed) }}{{ end }}
+{{- $unheard = append $unheard (printf `ALERTS{alertstate="firing",%s!=""%s,alertname!~"Ingest.*"}` $spec.label $heard) }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- $groups = append $groups (dict "name" "delivery" "rules" (list (dict "record" "monitor:alerts_no_receiver" "expr" (printf "count(%s) or vector(0)" (join " or " $unheard))))) }}
 {{- $files := dict "prometheus.yml" (toYaml $config) "alerts.yml" (toYaml (dict "groups" $groups)) }}
 apiVersion: v1
 kind: ConfigMap

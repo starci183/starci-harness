@@ -37,6 +37,21 @@ The bot reads an app by the `stack` label of its series and log streams (`bot.bo
 puts on what it sends; its log streams also carry `service`. An alert reaches the bot of its stack, in Vietnamese, with a button to the
 Grafana board (when Grafana has a public name) and one to the related command. Its image is `images/monitor-bot`, published by CI.
 
+## An app's own alert rules
+The chart holds the shared rules only. An app keeps its rules, and their promtool cases, in its own repository as a plain Prometheus rule file
+(`groups:`), and hands it over at install and at every upgrade, under the stack it alerts (an `alertStack` of `door.apps` or a `stack` of
+`bot.bots`):
+
+```sh
+helm upgrade --install monitor charts/monitor -n monitor -f charts/monitor/values.k3s-ops.yaml --set-file prometheus.appRules.<stack>=<rule file>
+```
+
+A values file that holds `prometheus.appRules.<stack>.groups` and is given with `-f` does the same. The chart writes `stack: <stack>` on every
+rule. `door.apps.<app>.twins` names shared rules not messaged twice for that app's own instances. An upgrade without the file drops the rules.
+
+## What reaches nobody
+Without a bot for its stack an alert goes to the receiver `no-receiver`: nothing is sent. The home board's first panel counts them.
+
 ## The door
 
 One name for every signal. Who sends is the `Authorization: Bearer` token: a fixed token of `door.existingSecret`, or the answer of the one
@@ -149,21 +164,21 @@ helm upgrade monitor . -n monitor -f <values>
 
 ### Prometheus
 
-| Name                                  | Description                                                                                                    | Value                                                                     |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `prometheus.enabled`                  | Run Prometheus (the metrics store and the alert rules)                                                         | `true`                                                                    |
-| `prometheus.replicaCount`             | 0 or 1                                                                                                         | `1`                                                                       |
-| `prometheus.image.registry`           | Image registry                                                                                                 | `docker.io`                                                               |
-| `prometheus.image.repository`         | Image repository                                                                                               | `prom/prometheus`                                                         |
-| `prometheus.image.tag`                | Image tag                                                                                                      | `v3.15.1`                                                                 |
-| `prometheus.image.digest`             | Image digest                                                                                                   | `sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2` |
-| `prometheus.image.pullPolicy`         | Image pull policy                                                                                              | `IfNotPresent`                                                            |
-| `prometheus.resources`                | Requests and limits                                                                                            | `{}`                                                                      |
-| `prometheus.persistence.size`         | Volume of the time series                                                                                      | `20Gi`                                                                    |
-| `prometheus.persistence.storageClass` | StorageClass of the volume                                                                                     | `""`                                                                      |
-| `prometheus.retention.time`           | How long a series is kept                                                                                      | `30d`                                                                     |
-| `prometheus.extraRuleGroups`          | Rule groups of an app, in Prometheus' own form, beside the chart's; their `stack` label sends them to that bot | `[]`                                                                      |
-| `prometheus.retention.size`           | The most the blocks may take, the oldest dropped first                                                         | `16GB`                                                                    |
+| Name                                  | Description                                                                                                                     | Value                                                                     |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `prometheus.enabled`                  | Run Prometheus (the metrics store and the alert rules)                                                                          | `true`                                                                    |
+| `prometheus.replicaCount`             | 0 or 1                                                                                                                          | `1`                                                                       |
+| `prometheus.image.registry`           | Image registry                                                                                                                  | `docker.io`                                                               |
+| `prometheus.image.repository`         | Image repository                                                                                                                | `prom/prometheus`                                                         |
+| `prometheus.image.tag`                | Image tag                                                                                                                       | `v3.15.1`                                                                 |
+| `prometheus.image.digest`             | Image digest                                                                                                                    | `sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2` |
+| `prometheus.image.pullPolicy`         | Image pull policy                                                                                                               | `IfNotPresent`                                                            |
+| `prometheus.resources`                | Requests and limits                                                                                                             | `{}`                                                                      |
+| `prometheus.persistence.size`         | Volume of the time series                                                                                                       | `20Gi`                                                                    |
+| `prometheus.persistence.storageClass` | StorageClass of the volume                                                                                                      | `""`                                                                      |
+| `prometheus.retention.time`           | How long a series is kept                                                                                                       | `30d`                                                                     |
+| `prometheus.appRules`                 | An app's own rule files by the stack they alert: `<stack>: {groups: [...]}`, or `--set-file prometheus.appRules.<stack>=<file>` | `{}`                                                                      |
+| `prometheus.retention.size`           | The most the blocks may take, the oldest dropped first                                                                          | `16GB`                                                                    |
 
 ### Alertmanager
 

@@ -78,3 +78,26 @@ tests:
           value: [Ingress, Egress]
       - notExists:
           path: spec.ingress
+  - it: loads an app's own rule file given at install and writes its stack on every rule
+    template: templates/prometheus.yaml
+    documentIndex: 0
+    set:
+      existingSecretCheck.enabled: false
+      door.apps.demo: {label: demo_instance, fixed: [one], alertStack: demo-stack}
+      prometheus.appRules.demo-stack: |
+        groups:
+          - name: demo
+            rules:
+              - alert: DemoMadeUpRule
+                expr: demo_made_up_metric > 0
+                labels: {severity: warning}
+    asserts:
+      - matchRegex: {path: 'data["alerts.yml"]', pattern: "alert: DemoMadeUpRule"}
+      - matchRegex: {path: 'data["alerts.yml"]', pattern: "stack: demo-stack"}
+  - it: refuses rules for a stack nothing declares
+    set:
+      existingSecretCheck.enabled: false
+      prometheus.appRules.nobody.groups: [{name: x, rules: [{alert: X, expr: vector(1)}]}]
+    template: templates/prometheus.yaml
+    asserts:
+      - failedTemplate: {errorPattern: "names no declared stack"}

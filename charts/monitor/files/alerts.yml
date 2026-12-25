@@ -85,7 +85,7 @@ groups:
           summary: "Postgres của {{ $labels.stack }} ({{ $labels.service }}) không trả lời."
           threshold: "mất hơn 2 phút"
       - alert: PostgresConnectionsNearMax
-        expr: sum by (stack, service) (pg_stat_activity_count) / max by (stack, service) (pg_settings_max_connections) > 0.80
+        expr: sum by (stack, service, nivo_instance) (pg_stat_activity_count) / max by (stack, service, nivo_instance) (pg_settings_max_connections) > 0.80
         for: 10m
         labels: {severity: warning}
         annotations:
@@ -122,7 +122,7 @@ groups:
     rules:
       # Over 2% of the answers of one edge service are 5xx for 5 minutes, once it serves more than 3 requests a minute.
       - alert: EdgeErrorRate
-        expr: sum by (service) (rate(traefik_service_requests_total{code=~"5.."}[5m])) / (sum by (service) (rate(traefik_service_requests_total[5m])) > 0.05) > 0.02
+        expr: sum by (service, nivo_instance) (rate(traefik_service_requests_total{code=~"5.."}[5m])) / (sum by (service, nivo_instance) (rate(traefik_service_requests_total[5m])) > 0.05) > 0.02
         for: 5m
         labels: {severity: critical}
         annotations:
