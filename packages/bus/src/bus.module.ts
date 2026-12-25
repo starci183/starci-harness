@@ -26,6 +26,10 @@ const logFailing = (error: unknown): void => {
     logger.error(`the outbox relay failed and tries again; events wait in the outbox: ${describe(error)}`)
 }
 
+const logTransport = (error: unknown): void => {
+    logger.error(`the message transport reported a failure: ${describe(error)}`)
+}
+
 const logRecovered = (): void => {
     logger.log("the outbox relay works again")
 }
@@ -40,6 +44,9 @@ const resolveTransportAdapter = (config: BusAdapterConfig | undefined): MessageT
                 servers: selected.servers,
                 stream: selected.stream,
                 onClosed: selected.onClosed,
+                onError: logTransport,
+                alerts: selected.alerts,
+                build: selected.build,
                 onConnection: logConnection,
             })
         case "custom":

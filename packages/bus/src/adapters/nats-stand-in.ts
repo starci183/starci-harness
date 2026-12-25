@@ -136,7 +136,9 @@ export class NatsStandIn {
         const [, , , name = "", , sequence = ""] = subject.split(".")
         const consumer = this.#consumers.get(name)
         if (consumer === undefined) return
-        if (body === "-NAK") consumer.unacknowledged.set(Number(sequence), 0)
+        const delay = /^-NAK \{"delay":(\d+)\}$/u.exec(body)?.[1]
+        if (delay !== undefined) consumer.unacknowledged.set(Number(sequence), Date.now() - ACK_WAIT_MS + Number(delay) / 1_000_000)
+        else if (body === "-NAK") consumer.unacknowledged.set(Number(sequence), 0)
         else consumer.unacknowledged.delete(Number(sequence))
     }
 

@@ -19,6 +19,16 @@ npm install @starci/bus
 - `EventEmitterTransportAdapter` — in-process transport over `eventemitter2`.
 - `NatsJetStreamTransportAdapter` — distributed transport over `nats` JetStream with an injectable connector for unit testing. A consumer name NATS refuses as a durable name (such as `reactor.orders.paid`) is mapped to a stable accepted one; an accepted name is used as it is. It reconnects without limit after an outage, waiting 0.5 seconds at first and 15 at most. A transport lost for good (`BUS_TRANSPORT_CLOSED`) calls `onClosed`; without one, whether `BusModule` or the app builds the adapter, it logs the reason and ends the process.
 
+## When a consumer fails (NATS)
+
+- **A pause that grows.** The event comes back to that consumer after 1 second, 10 seconds, 1 minute and 10 minutes (`EVENT_LADDER`). The events behind it go on meanwhile, so a consumer that holds a state compares a time or a version, never the order.
+- **A failure that passes by itself** (`classifyFailure` of `@starci/nest-kit` says `transient`: a database that is away, a lock conflict) uses up no try. Its pause doubles from 1 second to 10 minutes.
+- **After the fifth try the event is set aside**, with one alert: `alerts.raise({ eventId, topic, consumer, reason, ... })`, or one error line `bus.parked {...}` in the Nest log when the app gives no `alerts`. Setting it aside and "nobody was told yet" are one write; the message ends only once the alert is out, so a process that dies in between tells it later. The alert may then come twice, with the same `eventId`, `consumer` and `resumeCount`.
+- **It is handed back** to that consumer alone, from its first try on: by the next process of another `build` when it subscribes (without `build`, every new process counts as one), or by `adapter.resume({ eventId, consumer? })`. `adapter.awaitingFix()` lists what waits.
+- **`delivery.nack(false)`** still drops the event for good, without an alert.
+- **Where it is kept.** A key-value bucket `<stream>_deliveries` of the same NATS, made at the first start. It holds one entry for each event that failed and is not over, with the envelope once it was set aside. A NATS that loses its data loses it too.
+- **The in-process transport** has none of this: the relay hands a failed event out again on each round, and those behind it wait.
+
 ## When NATS is away
 
 - **The relay** sends nothing while the connection is down. Committed events wait in the outbox and go out within a poll interval of the return, a batch per poll.

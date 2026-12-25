@@ -9,11 +9,14 @@ export type {
     BusOutboxRow,
     BusStorePort,
     DomainEventEnvelope,
+    EventAlerts,
     MessageBus,
     MessageConsumer,
     MessageDelivery,
     MessageSubscription,
     MessageTransportAdapter,
+    ParkedEvent,
+    ParkedEventAlert,
     TypedDomainEvent,
 } from "./types.ts"
 export { OutboxMessageBus } from "./outbox-bus.ts"
@@ -24,14 +27,19 @@ export { EventEmitterTransportAdapter } from "./adapters/event-emitter.adapter.t
 export type { EventEmitterAdapterOptions } from "./adapters/event-emitter.adapter.ts"
 export { NatsJetStreamTransportAdapter } from "./adapters/nats-jetstream.adapter.ts"
 export type {
+    EventResumeFilter,
     NatsConnectFn,
     NatsConnectionLike,
     NatsConsumerLike,
     NatsJetStreamAdapterOptions,
     NatsJetStreamLike,
-    NatsMessageLike,
+    NatsPublishOptions,
     NatsSubscriptionLike,
 } from "./adapters/nats-jetstream.adapter.ts"
+export type { NatsMessageLike } from "./adapters/nats-delivery.ts"
+export type { DeliveryLedger, LedgerText } from "./adapters/delivery-ledger.ts"
+export { EVENT_LADDER } from "./adapters/redelivery.policy.ts"
+export type { EventLadder } from "./adapters/redelivery.policy.ts"
 export { DEFAULT_BATCH_SIZE, DEFAULT_POLL_INTERVAL_MS, OutboxRelayService } from "./outbox-relay.service.ts"
 export type { OutboxRelayOptions } from "./outbox-relay.service.ts"
 export { BusConsumerRegistry, runManagedDelivery } from "./consumer-registry.ts"

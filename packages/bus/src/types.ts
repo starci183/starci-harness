@@ -1,3 +1,5 @@
+import type { FailureClass } from "@starci/nest-kit"
+
 /** A typed domain event ready to be written into the transactional outbox. */
 export interface TypedDomainEvent<TPayload extends object = Record<string, unknown>> {
     readonly topic: string
@@ -50,6 +52,52 @@ export interface MessageTransportAdapter {
     ): Promise<MessageSubscription>
 }
 
+/** The one alert of an event that was set aside. */
+export interface ParkedEventAlert {
+    readonly kind: "event-parked"
+    readonly eventId: string
+    readonly topic: string
+    readonly consumer: string
+    readonly failureClass: FailureClass
+    /** Why it failed. */
+    readonly reason: string
+    readonly correlationId: string
+    /** The payload, for the ids an app shows. */
+    readonly payload: object
+    /** The try it failed on. */
+    readonly attempt: number
+    /** How many times it was handed back before. */
+    readonly resumeCount: number
+    /** The build it failed under. */
+    readonly build: string
+    /** What a person may do. */
+    readonly action: "resume"
+}
+
+/** Whom to tell when an event was set aside: the app gives it. */
+export interface EventAlerts {
+    /**
+     * Tells of an event that was set aside. It is called until it has returned once, so a process that dies in between makes it come twice: the same `eventId`, `consumer` and `resumeCount`
+     * are one alert, and the second call must do no harm.
+     */
+    raise(alert: ParkedEventAlert): Promise<void>
+}
+
+/** An event set aside until somebody, or a new build, hands it back. */
+export interface ParkedEvent {
+    readonly eventId: string
+    readonly topic: string
+    readonly consumer: string
+    readonly failureClass: FailureClass
+    /** Why it failed. */
+    readonly reason: string
+    readonly parkedAt: Date
+    /** The build it failed under. */
+    readonly parkedBuild: string
+    /** How many times it was handed back before. */
+    readonly resumeCount: number
+}
+
 /** Persistence row stored in the transactional outbox table. */
 export interface BusOutboxRow {
     readonly id: string
@@ -79,6 +127,10 @@ export type BusAdapterConfig =
         readonly stream?: string
         /** Replaces the default for a transport lost for good, which logs the reason and ends the process; the app must then stop reporting itself ready. */
         readonly onClosed?: (error: Error) => void
+        /** Whom to tell of an event that was set aside; without it the log. */
+        readonly alerts?: EventAlerts
+        /** The build this process runs: an event another build set aside is handed back at the start. Without it every new process counts as another build. */
+        readonly build?: string
     }
     | { readonly kind: "custom"; readonly transport: MessageTransportAdapter }
 

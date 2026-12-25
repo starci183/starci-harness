@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.6 - 2026-12-25
+
+- Fixed: over NATS an event a consumer failed on came back at once and without a limit, thousands of times in a few seconds while a database was away. It now comes back after a growing pause (1 second, 10 seconds, 1 minute, 10 minutes), and the events behind it go on.
+- New: after its fifth try an event is set aside with one alert, by `alerts` of the NATS adapter or its config, else by one error line `bus.parked {...}` in the Nest log. Before, it was tried for ever and nobody was told. A failure that passes by itself (`classifyFailure` says `transient`) uses up no try and is never set aside.
+- New: an event that was set aside is handed back to its consumer alone, by the next process of another `build` when it subscribes (without `build`, by every new process) or by `NatsJetStreamTransportAdapter.resume({ eventId, consumer? })`; `awaitingFix()` lists what waits.
+- New: a key-value bucket `<stream>_deliveries` in the same NATS, made at the first start, holds the events that failed and are not over. When it cannot be opened, `onError` is called and a failed event waits 5 to 15 seconds for each next try, without a limit.
+- Changed: `delivery.nack(true)` takes effect when the handler has ended, since only what it throws says whether the failure passes. `BusModule` logs every delivery that failed over NATS.
+- Changed: an event that failed can arrive minutes, and one that was set aside days after a newer one. A consumer that holds a state compares a time or a version.
+- App follow-up: none in code. Read each consumer that holds a state for the last point, and give the NATS user of the app the right to make the bucket when its rights are narrowed.
+
 ## 0.1.5 - 2026-12-24
 
 - Require `@starci/nest-kit@0.2.8`.
