@@ -2,6 +2,12 @@
 
 Earlier history is in git.
 
+## 1.0.38 - 2026-12-25
+
+- Changed: the harness governs coding work only. `AGENTS.md` asks first whether a task changes the code, data, server or design of an app or a package, or this harness; other work needs no index, plan or flow. Secrets and public actions are held in both cases.
+- Breaking: the flow `film`, the truths of `contexts/media/film/` and `contexts/creative/film.yaml` are gone, and the flow `image` no longer makes a social image or puts a picture together for a post. The film know-how lives in the repository `nivo-videos` (`.claude/skills/nivo-film/references/filming.md`).
+- Changed: a video file an app plays (mp4, webm, vtt under `statics/` or `fe/`) belongs to the flow `fe-ui`, and the flow `flex` takes coding work only. App follow-up: none.
+
 ## 1.0.35 - 2026-12-25
 
 - Fixed: `lane gate --push` said only that `app push` had failed: under `--json` the lines of the push, the findings of its hook among them, were dropped. The gate names the finding and keeps the output of the push (`contexts/lane/land/refused.yaml`). App follow-up: none.
