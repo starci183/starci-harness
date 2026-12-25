@@ -30,6 +30,7 @@ updates:
       - /packages/hfs
       - /packages/jest-preset
       - /packages/mail
+      - /packages/monitor
       - /packages/nest-kit
       - /packages/next-data
       - /packages/next-i18n

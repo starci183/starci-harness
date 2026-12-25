@@ -9,6 +9,7 @@ import { BUS_ERROR_CODES } from "../errors.ts"
 import type { BusError } from "../errors.ts"
 import { InboxDeduplicator } from "../inbox-deduplicator.ts"
 import { OutboxRelayService } from "../outbox-relay.service.ts"
+import { MemoryOwedEvents } from "../testing/index.ts"
 import type { BusOutboxRow, BusStorePort } from "../types.ts"
 import { NatsJetStreamTransportAdapter } from "./nats-jetstream.adapter.ts"
 
@@ -45,6 +46,7 @@ const until = async (done: () => boolean, ms: number): Promise<void> => {
 /** The outbox and the inbox of an app, in memory. */
 class MemoryStore implements BusStorePort {
     readonly rows: BusOutboxRow[] = []
+    readonly owed = new MemoryOwedEvents()
     readonly #claimed = new Set<string>()
     writeOutbox(_tx: unknown, row: BusOutboxRow): Promise<void> { this.rows.push(row); return Promise.resolve() }
     readPending(limit: number): Promise<readonly BusOutboxRow[]> { return Promise.resolve(this.rows.slice(0, limit)) }
@@ -66,7 +68,7 @@ describe("a NATS outage", { skip }, () => {
         const lost: BusError[] = []
         const adapter = new NatsJetStreamTransportAdapter({ servers: [server], stream: "SPEC", onClosed: (error) => lost.push(error) })
         const store = new MemoryStore()
-        const relay = new OutboxRelayService(store, adapter, { pollIntervalMs: 500 })
+        const relay = new OutboxRelayService(store, adapter, { sender: "orders", pollIntervalMs: 500 })
         const inbox = new InboxDeduplicator(store)
         const handled: string[] = []
         let next = 0
@@ -74,7 +76,7 @@ describe("a NATS outage", { skip }, () => {
             for (let index = 0; index < count; index += 1) {
                 next += 1
                 const id = `e${String(next)}`
-                await store.writeOutbox(undefined, { id, topic: "orders.paid", version: 1, payload: { id }, dedupeKey: id, correlationId: "c", occurredAt: new Date().toISOString() })
+                await store.writeOutbox(undefined, { id, topic: "orders.paid", version: 1, payload: { id }, dedupeKey: id, correlationId: "c", occurredAt: new Date().toISOString(), consumers: ["reactor.orders.paid"] })
             }
         }
         await relay.onModuleInit()
@@ -103,6 +105,7 @@ describe("a NATS outage", { skip }, () => {
         await sleep(35_000)
         assert.deepEqual([...handled].sort(), Array.from({ length: next }, (_, index) => `e${String(index + 1)}`).sort())
         assert.equal(store.rows.length, 0, "the outbox is empty")
+        assert.deepEqual(await store.owed.close(), [], "every report arrived")
         assert.deepEqual(lost, [])
     })
 

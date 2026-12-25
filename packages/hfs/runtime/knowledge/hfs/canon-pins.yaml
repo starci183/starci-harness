@@ -45,8 +45,8 @@ pins:
     source: packages/next-data/package.json
     why: 'the SWR data helpers of every front end (fe-stack data): pollingRestart, the viewer and tenant key helpers, viewerSwrConfig and the viewer cache; each operation hook stays in the app and the package holds no component.'
   '@starci/grammar':
-    version: 0.64.133
-    range: '~0.64.133'
+    version: 0.64.135
+    range: '~0.64.135'
     group: starci
     install: registry
     side: fe
@@ -167,14 +167,14 @@ pins:
     source: packages/gallery/package.json
     why: 'the screenshot gallery of an app as one Vite config over the Grammar (contexts/media/gallery/app.yaml): the managed gallery/ is a vite.config.js that calls defineGallery from @starci/gallery/vite, a devDependency of gallery/ only (outside the workspaces); it reads gallery/pages, flows.json and the design canvas and draws each screen with its approved frame, shot, status dot, states and explanation.'
   '@starci/bus':
-    version: 0.1.5
+    version: 0.2.0
     group: starci
     install: registry
     side: be
     source: packages/bus/package.json
     why: 'the typed event bus of a back end: in-process EventEmitter2 or NATS JetStream, reached only through platform/event-bus or integrations/bus (R90).'
   '@starci/hfs':
-    version: 6.18.93
+    version: 6.18.94
     group: starci
     install: registry
     side: both

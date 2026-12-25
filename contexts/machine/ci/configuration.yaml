@@ -2,5 +2,6 @@ ask: Where is Jenkins configured?
 answer: >-
   As code: `infra/vps/ci/jenkins/jenkins.yaml` is read at every start, so it wins over the UI (wizard off, one local `admin`, no sign-up or anonymous
   read, TCP agent port closed, a `node` tool). Plugins are pinned with their closure in `plugins.txt`, raised with the image pin and installed only
-  when the list changed.
+  when the list changed. A key the pinned core does not know ends every start
+  (exit code 5), so a new pin is started locally with this file until `/login` answers, and the file's `Started on` line then names it.
 held: [infra/vps/ci]

@@ -7,11 +7,13 @@
 //   Whose code reads it: `deploy.images.<image>.app` names the app behind an image. A back-end app is what its sources import, followed file by
 //   file, plus the other files of its folder (its Dockerfile); a front end is every source of `fe/`; a template's own entry has every source.
 //   Read means named: a string, a constant, a property or a template literal the key fits (`${prefix}_WEBHOOK_SECRET`), never a comment.
+//   A setting a package of ours reads is read where its function is called (package-env.mts).
 //   Not judged, since a missing reader cannot be known: a container whose image is no app of the repository, an app one of whose
 //   imports does not resolve, and the keys a runtime or a library reads by itself (RUNTIME_KEYS).
 import path from 'node:path';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import type { StacksDocument } from '../secret-standard.mjs';
+import { PACKAGE_ENV_READERS } from './package-env.mjs';
 import { found, readText } from './read.mjs';
 import type { Finding, Parsed, Ts } from './rule-types.mjs';
 
@@ -164,11 +166,13 @@ class Sources {
     return /\.(?:json|css|svg|png|sql|ya?ml)$/u.test(base) ? [] : null;
   }
 
-  /** True when one of `files` names `key`. */
+  /** True when one of `files` names `key`, or calls the function of a package that reads it. */
   names(files: readonly string[], key: string): boolean {
     const word = wholeWord(key);
+    const readers = Object.entries(PACKAGE_ENV_READERS).filter(([, keys]) => keys.includes(key)).map(([reader]) => reader);
     return files.some((file) => {
       const text = this.text(file);
+      if (CODE_FILE.test(file) && readers.some((reader) => text.includes(reader) && this.#namesOf(file).words.has(reader))) return true;
       const named = text.includes(key) && word.test(text);
       if (!CODE_FILE.test(file)) return named && text.split('\n').some((line) => !/^\s*#/u.test(line) && word.test(line));
       if (!named && !this.#computes(file)) return false;

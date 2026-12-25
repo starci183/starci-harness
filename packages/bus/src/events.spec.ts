@@ -24,6 +24,7 @@ describe("defineEvent and BusError", () => {
         const orderPlaced = defineEvent({
             topic: "orders.placed",
             version: 1,
+            consumers: ["ledger"],
             parse: parseOrderPlaced,
         })
 
@@ -34,6 +35,7 @@ describe("defineEvent and BusError", () => {
         assert.deepEqual(event, {
             topic: "orders.placed",
             version: 1,
+            consumers: ["ledger"],
             payload: { orderId: "ord-1", totalCents: 2500 },
             dedupeKey: "order:ord-1",
         })
@@ -44,23 +46,24 @@ describe("defineEvent and BusError", () => {
 
     it("rejects invalid topic, version, dedupeKey, correlationId, and payload", () => {
         assert.throws(
-            () => defineEvent({ topic: "   ", version: 1, parse: parseOrderPlaced }),
+            () => defineEvent({ topic: "   ", version: 1, consumers: ["ledger"], parse: parseOrderPlaced }),
             (err: unknown) => err instanceof BusError && err.code === BUS_ERROR_CODES.InvalidTopic && err.kind === "invalid",
         )
 
         assert.throws(
-            () => defineEvent({ topic: "bad topic", version: 1, parse: parseOrderPlaced }),
+            () => defineEvent({ topic: "bad topic", version: 1, consumers: ["ledger"], parse: parseOrderPlaced }),
             (err: unknown) => err instanceof BusError && err.code === BUS_ERROR_CODES.InvalidTopic,
         )
 
         assert.throws(
-            () => defineEvent({ topic: "orders.placed", version: 0, parse: parseOrderPlaced }),
+            () => defineEvent({ topic: "orders.placed", version: 0, consumers: ["ledger"], parse: parseOrderPlaced }),
             (err: unknown) => err instanceof BusError && err.code === BUS_ERROR_CODES.InvalidVersion,
         )
 
         const orderPlaced = defineEvent({
             topic: "orders.placed",
             version: 2,
+            consumers: ["ledger"],
             parse: parseOrderPlaced,
         })
 
@@ -87,10 +90,20 @@ describe("defineEvent and BusError", () => {
         assert.equal(assertValidCorrelationId("corr-123"), "corr-123")
     })
 
+    it("refuses a contract without a consumer, with a blank one or with the same one twice", () => {
+        for (const consumers of [[], [" "], ["ledger", "ledger"]]) {
+            assert.throws(
+                () => defineEvent({ topic: "orders.placed", version: 1, consumers, parse: parseOrderPlaced }),
+                (err: unknown) => err instanceof BusError && err.code === BUS_ERROR_CODES.NoConsumer && err.params.topic === "orders.placed",
+            )
+        }
+    })
+
     it("preserves a BusError thrown directly by a custom parser", () => {
         const custom = defineEvent({
             topic: "custom.event",
             version: 1,
+            consumers: ["ledger"],
             parse: (): { readonly ok: true } => {
                 throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { reason: "custom" } })
             },

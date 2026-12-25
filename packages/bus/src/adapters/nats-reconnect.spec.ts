@@ -6,6 +6,7 @@ import { Test } from "@nestjs/testing"
 import { BUS_ERROR_CODES, BusConsumerRegistry, BusError, BusModule, InboxDeduplicator, OutboxRelayService } from "../index.ts"
 import type { BusOutboxRow, BusStorePort } from "../index.ts"
 import { NatsJetStreamTransportAdapter, RECONNECT_FIRST_WAIT_MS, RECONNECT_LONGEST_WAIT_MS, reconnectWaitMs } from "./nats-jetstream.adapter.ts"
+import { MemoryOwedEvents } from "../testing/index.ts"
 import { NatsStandIn } from "./nats-stand-in.ts"
 
 /** Longer than the 20 seconds after which the client gives up by its own defaults. */
@@ -22,6 +23,7 @@ const until = async (what: string, done: () => boolean, ms: number): Promise<voi
 /** The outbox and the inbox of an app, in memory. */
 class MemoryStore implements BusStorePort {
     readonly rows: BusOutboxRow[] = []
+    readonly owed = new MemoryOwedEvents()
     #written = 0
     readonly #claimed = new Set<string>()
 
@@ -29,7 +31,7 @@ class MemoryStore implements BusStorePort {
     add(): string {
         this.#written += 1
         const id = `e${String(this.#written)}`
-        this.rows.push({ id, topic: "orders.paid", version: 1, payload: { id }, dedupeKey: id, correlationId: "c", occurredAt: "2026-12-24T00:00:00.000Z" })
+        this.rows.push({ id, topic: "orders.paid", version: 1, payload: { id }, dedupeKey: id, correlationId: "c", occurredAt: "2026-12-24T00:00:00.000Z", consumers: ["reactor.orders.paid"] })
         return id
     }
 
@@ -64,7 +66,7 @@ describe("a NATS outage, on a stand-in server", () => {
         const lost: BusError[] = []
         const relayed: string[] = []
         const adapter = new NatsJetStreamTransportAdapter({ servers: [server.url], stream: "SPEC", onClosed: (error) => lost.push(error), onConnection: (up) => connection.push(up) })
-        const relay = new OutboxRelayService(store, adapter, { pollIntervalMs: 100, onFailing: () => relayed.push("failing"), onRecovered: () => relayed.push("recovered") })
+        const relay = new OutboxRelayService(store, adapter, { sender: "orders", pollIntervalMs: 100, onFailing: () => relayed.push("failing"), onRecovered: () => relayed.push("recovered") })
         const inbox = new InboxDeduplicator(store)
         const handled: string[] = []
         await assert.rejects(relay.probe(), isCode(BUS_ERROR_CODES.TransportNotConnected))
@@ -93,6 +95,8 @@ describe("a NATS outage, on a stand-in server", () => {
         written.push(store.add())
         await until("an event after the outage", () => handled.length === written.length, 5_000)
         await until("the outbox is empty", () => store.rows.length === 0, 5_000)
+        await sleep(500)
+        assert.deepEqual(await store.owed.close(), [], "every report arrived")
 
         assert.ok(waited >= 10, `only ${String(waited)} events waited`)
         assert.deepEqual(server.published, written)
@@ -112,7 +116,7 @@ describe("a NATS outage, on a stand-in server", () => {
         t.after(() => { Logger.overrideLogger(["error", "warn", "log"]) })
         const store = new MemoryStore()
         const app = await Test.createTestingModule({
-            imports: [BusModule.register({ store, adapter: { kind: "nats", servers: [server.url], stream: "SPEC" }, pollIntervalMs: 50 })],
+            imports: [BusModule.register({ store, sender: "orders", adapter: { kind: "nats", servers: [server.url], stream: "SPEC" }, pollIntervalMs: 50 })],
         }).setLogger({ log: note("log"), warn: note("warn"), error: note("error") }).compile()
         t.after(() => app.close())
         await app.init()

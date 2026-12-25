@@ -118,3 +118,12 @@ test('a service whose keys a template hands to another container is judged by ev
     'charts/shop/templates/seed.yaml': '{{- $api := .Values.services.api }}\n{{- range $k, $v := $api.env }}\n{{- end }}\n',
   })), [`${VALUES} GONE_URL`]);
 });
+
+test('a setting a package reads is read where its function is called, and nowhere else', (t) => {
+  const env = 'services:\n  api:\n    env: {APP_ENV: prod, METRICS_PORT: "9464"}\n';
+  assert.deepEqual(named(plain(t, { [VALUES]: env })), [`${VALUES} APP_ENV`, `${VALUES} METRICS_PORT`]);
+  const read = 'import { parseMonitorConfig } from "@starci/monitor"\nexport const readApiEnv = (env: EnvSource) => ({ monitor: parseMonitorConfig(env, { app: "shop" }) })\n';
+  assert.deepEqual(plain(t, { [VALUES]: env, 'be/apps/api/src/api.env.ts': read }), []);
+  assert.deepEqual(named(plain(t, { [VALUES]: env, 'be/apps/worker/src/worker.env.ts': read })), [`${VALUES} APP_ENV`, `${VALUES} METRICS_PORT`]);
+  assert.equal(plain(t, { [VALUES]: env, 'be/apps/api/src/api.env.ts': '// parseMonitorConfig(env)\nexport const readApiEnv = () => 1\n' }).length, 2);
+});

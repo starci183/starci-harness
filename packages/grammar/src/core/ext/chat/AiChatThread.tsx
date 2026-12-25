@@ -131,6 +131,8 @@ export const AiChatThread = ({ messages, isRunning, draft, onDraftChange, onSend
     const send = () => {
         const text = sendableText(draft, isRunning, disabled)
         if (text === null) return
+        // A press on the key takes the focus, and the key then goes disabled or becomes stop: the reader stays in the field.
+        document.getElementById(composerId)?.focus({ preventScroll: true })
         runtime.thread.append({ role: "user", content: [{ type: "text", text }] })
     }
     const stop = () => { runtime.thread.cancelRun() }

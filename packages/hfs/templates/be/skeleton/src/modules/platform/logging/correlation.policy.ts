@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks"
 import type { Ids } from "@modules/platform/ids"
-import type { CorrelationHeaders, CorrelationWork } from "./correlation.contracts"
+import type { CorrelationHeaders, CorrelationWork, CurrentCorrelationId } from "./correlation.contracts"
 import type { LogFields } from "./logging.port"
 
 // Logging owns the process's sole ambient correlation store; envelopes carry identities across every other boundary.
@@ -9,6 +9,9 @@ const correlation = new AsyncLocalStorage<string>()
 /** Enters a logging scope without making ambient reads part of the public logging port. */
 export const runWithCorrelation = <T>(correlationId: string, work: CorrelationWork<T>): T =>
     correlation.run(correlationId, work)
+
+/** The correlation id of the running request, message or job; undefined outside any. For whoever has to name the same work as the log does, as the monitor's `correlationId`. */
+export const currentCorrelationId = (): CurrentCorrelationId => correlation.getStore()
 
 /** Stamps the logger's fields last so caller-supplied fields cannot replace the active identity; outside any scope the logger's own root identity stands. */
 export const stampLogFields = (fields: LogFields | undefined, rootId: string): LogFields => ({

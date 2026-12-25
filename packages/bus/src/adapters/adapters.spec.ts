@@ -255,6 +255,7 @@ describe("NatsJetStreamTransportAdapter", () => {
 
         await verifyTransportAdapterContract(() => {
             const queues = new Map<string, NatsMessageLike[]>()
+            const filters = new Map<string, string>()
             const waiters = new Map<string, (() => void)[]>()
             const notify = (subject: string): void => {
                 const list = waiters.get(subject)
@@ -267,26 +268,19 @@ describe("NatsJetStreamTransportAdapter", () => {
                 Promise.resolve({
                     jetstream: () => ({
                         ensureStream: () => Promise.resolve(),
-                        ensureConsumer: () => Promise.resolve(),
-                        publish: (subject, payload) => {
+                        ensureConsumer: (_stream, consumerName, filter) => { filters.set(consumerName, filter); return Promise.resolve() },
+                        publish: (subject, payload, { onlyFor, reportTo } = {}) => {
                             const data = payload ?? new Uint8Array()
-                            const list = queues.get(subject) ?? []
-                            list.push({
-                                data,
-                                ack: () => undefined,
-                                nak: () => undefined,
-                                term: () => undefined,
-                            })
-                            queues.set(subject, list)
-                            notify(subject)
+                            for (const [consumerName, filter] of filters) {
+                                if (filter !== subject) continue
+                                const list = queues.get(consumerName) ?? []
+                                list.push({ data, onlyFor, reportTo, ack: () => undefined, nak: () => undefined, term: () => undefined })
+                                queues.set(consumerName, list)
+                                notify(consumerName)
+                            }
                             return Promise.resolve()
                         },
-                        getConsumer: (_stream, consumerName) => {
-                            const subject = consumerName === "contract-happy"
-                                ? "contract.happy"
-                                : consumerName === "contract-throw"
-                                    ? "contract.throw"
-                                    : "contract.nack"
+                        getConsumer: (_stream, subject) => {
                             let stopped = false
                             const sub: NatsSubscriptionLike = {
                                 stop: () => {

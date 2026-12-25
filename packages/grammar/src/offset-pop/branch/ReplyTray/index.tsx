@@ -154,7 +154,10 @@ const Compose = ({ placeholder, value, onValueChange, onSend, isPending = false,
     const send = (event: FormEvent) => {
         event.preventDefault()
         const text = value.trim()
-        if (text !== "" && !isPending) onSend(text)
+        if (text === "" || isPending) return
+        // A press on the key takes the focus, and a pending key loses it to the page: the reader stays in the field.
+        document.getElementById(id)?.focus({ preventScroll: true })
+        onSend(text)
     }
     return (
         <div className="starci-offset-pop-tray-group">

@@ -1,5 +1,7 @@
 # The configuration of the jenkins component of the CI stack (the CI stack's components file, entry jenkins), read by the
-# configuration-as-code plugin at every start (CASC_JENKINS_CONFIG): what is written here wins over a change made in the UI.
+# configuration-as-code plugin at every start (CASC_JENKINS_CONFIG): what is written here wins over a change made in the UI. A key the pinned core does
+# not know stops Jenkins at every start, so a new image pin is started with this file before it lands (cli/src/shared/infra/ci.test.ts holds the line below).
+# Started on: jenkins/jenkins:2.580.3-lts-jdk21
 jenkins:
   systemMessage: "Jenkins of {{server}}, shared by every app of the server. Configured as code by starci vps up; a setting changed here is overwritten at the next start."
   # One build at a time, inside this container and within its memory limit; a heavier build runs on an inbound agent (contexts/machine/ci/stack.yaml).
@@ -17,9 +19,8 @@ jenkins:
   authorizationStrategy:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
-  crumbIssuer:
-    standard:
-      excludeClientIPFromCrumb: true
+  # CSRF protection. The issuer takes no setting: it binds a crumb to the session, not to the client address, so it holds behind the door.
+  crumbIssuer: "standard"
 tool:
   nodejs:
     installations:
