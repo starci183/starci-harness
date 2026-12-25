@@ -3,6 +3,7 @@ rows:
   - { when: how often a job is tried, then: "its ladder: `code/be/resilience/ladder`" }
   - when: how many jobs of a queue a process runs at once, and how many of one workspace
     then: "`queues.concurrency` and `workspaceConcurrency` of the registration in the worker; neither ends a job: `code/be/jobs/start-count`"
+  - { when: "one workspace writes thousands of jobs", then: "about 200 of one queue stand at the broker, the rest waits in the outbox; the package does it" }
   - { when: the numbers handed to the broker, then: "`@starci/jobs`; the app sets none" }
   - { when: how long finished jobs stay, then: "`JOB_RETENTION`: `code/be/queues/retention`" }
 held: [ "worker-stall-limit: R466, that the broker gets no limit on stopped workers", review ]

@@ -7,26 +7,27 @@ import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import type { JobRun, JobsHost, JobsMetrics, JobStart } from "../host.ts"
 import type { QueueDelivery, QueueHandler } from "../queue/index.ts"
 import { JobClaimService } from "./jobs.claims.ts"
-import type { ParkedFlowAlert } from "./jobs.contracts.ts"
+import type { FlowAlert, ParkedFlowAlert } from "./jobs.contracts.ts"
 import { JOBS_LOG_EVENTS } from "./jobs.log-events.ts"
 import { JobRunnerService } from "./jobs.runner.ts"
 import type { JobRunnerOptions } from "./jobs.runner.ts"
 
 const DELIVERY: QueueDelivery = { id: `${JOB_ID}.r1`, queue: "mail", job: "mail", workspaceId: "w-1", correlationId: "req-1", payload: { n: 1 }, dueAt: null }
 const PASSING = Object.assign(new Error("the provider is away"), { code: "ECONNRESET" })
+const parkedOf = (alerts: readonly FlowAlert[]): readonly ParkedFlowAlert[] => alerts.filter((alert) => alert.kind !== "flow-long")
 const settle = (): Promise<void> => new Promise((resolve) => { setImmediate(resolve) })
 
 const world = (answers: Readonly<Record<string, () => unknown[]>> = {}, options: Partial<JobRunnerOptions> = {}) => {
     const host = new RecordingHost()
     const picked: (readonly [string, number])[] = []
     const measured = { logger: host.logger, clock: host.clock, timer: host.timer, correlation: host.correlation, metrics: { backlog: host.metrics.backlog, pickedUp: (queue: string, seconds: number): void => { picked.push([queue, seconds]) } } }
-    const database = new RecordingDatabase({ job_claim: () => [claimRow()], job_complete: () => [{}], job_fail: () => [{}], job_park: () => [{ alert_due: true }], job_heartbeat: () => [{}], ...answers })
+    const database = new RecordingDatabase({ job_claim: () => [claimRow()], job_complete: () => [{}], job_fail: () => [{}], job_park: () => [{ alert_due: true, given_up: true, told: false }], job_long_alert_due: () => [{}], job_heartbeat: () => [{}], ...answers })
     const claims = new JobClaimService({ manager: database.manager, schema: "app_jobs" }, measured, { id: "worker-1", leaseMs: 60_000 })
-    const alerts: ParkedFlowAlert[] = []
+    const alerts: FlowAlert[] = []
     const ears = { deaf: false }
     const handlers: QueueHandler[] = []
     const queues = { add: (handler: QueueHandler): void => { handlers.push(handler) }, addScheduler: (): void => undefined }
-    const raise = (alert: ParkedFlowAlert): Promise<void> => {
+    const raise = (alert: FlowAlert): Promise<void> => {
         if (ears.deaf) return Promise.reject(new Error("nobody answers"))
         alerts.push(alert)
         return Promise.resolve()
@@ -111,17 +112,17 @@ test("a defect, the last start, a job whose every worker died, a refused payload
         const { runner, alerts, database, host } = world({ job_claim: () => [claimRow({ starts })] })
         runner.add(new SpecProcessor(work))
         assert.equal(await runner.run(DELIVERY), undefined)
-        assert.deepEqual(alerts.map(({ failureClass, reason }) => [failureClass, reason]), [expected])
+        assert.deepEqual(parkedOf(alerts).map(({ failureClass, reason }) => [failureClass, reason]), [expected])
         assert.deepEqual(database.argsOf("job_alerted"), [[JOB_ID, 0, host.at]])
     }
     const refusing = world()
     refusing.runner.add(new SpecProcessor(undefined, definitionOf("mail", { guard: (payload): payload is object => payload === null })))
     assert.equal(await refusing.runner.run(DELIVERY), undefined)
-    assert.deepEqual(refusing.alerts.map(({ failureClass }) => failureClass), ["input"])
+    assert.deepEqual(parkedOf(refusing.alerts).map(({ failureClass }) => failureClass), ["input"])
     assert.equal(refusing.database.argsOf("job_claim")[0]?.[8], null, "it takes no place of its workspace")
     const unknown = world()
     assert.equal(await unknown.runner.run(DELIVERY), undefined)
-    assert.deepEqual(unknown.alerts.map(({ failureClass, reason }) => [failureClass, reason]), [["config", "no processor runs mail of mail"]])
+    assert.deepEqual(parkedOf(unknown.alerts).map(({ failureClass, reason }) => [failureClass, reason]), [["config", "no processor runs mail of mail"]])
 })
 
 test("an alert is written as raised only after it was: until then the delivery comes back, and finds the parked job", async () => {
@@ -137,7 +138,7 @@ test("an alert is written as raised only after it was: until then the delivery c
     const again = world({ job_claim: () => [claimRow({ outcome: "unalerted", failure_class: "code", error: "a defect", parked_build: "b0", resume_count: 2 })] })
     again.runner.add(new SpecProcessor(() => Promise.reject(new Error("it ran"))))
     assert.equal(await again.runner.run(DELIVERY), undefined)
-    assert.deepEqual(again.alerts.map(({ reason, build, resumeCount }) => [reason, build, resumeCount]), [["a defect", "b0", 2]])
+    assert.deepEqual(parkedOf(again.alerts).map(({ reason, build, resumeCount }) => [reason, build, resumeCount]), [["a defect", "b0", 2]])
     assert.deepEqual(again.calls(), ["job_claim", "job_alerted"])
     assert.equal(alerts.length, 0)
 })
@@ -148,7 +149,7 @@ test("a park that raised its alert before raises none; one that could not be wri
         runner.add(new SpecProcessor(() => Promise.reject(new Error("a defect"))))
         return [(await runner.run(DELIVERY))?.reason, alerts.length]
     }
-    assert.deepEqual(await parkedWith(() => [{ alert_due: false }]), [undefined, 0])
+    assert.deepEqual(await parkedWith(() => [{ alert_due: false, given_up: false, told: true }]), [undefined, 0])
     assert.deepEqual(await parkedWith(() => { throw new Error("away") }), ["unrecorded", 0])
     assert.deepEqual(await parkedWith(() => []), ["held", 0])
 })
@@ -159,6 +160,19 @@ test("a worker that lost its claim neither fails nor parks the job", async () =>
     assert.deepEqual(await runner.run(DELIVERY), { afterMs: 5000, reason: "held" })
     assert.deepEqual(calls(), ["job_claim", "job_complete"])
     assert.deepEqual(events(), [JOBS_LOG_EVENTS.FencedOut])
+})
+
+test("the alert says whether the job is tried again by itself, and a second one that it no longer is", async () => {
+    const told = async (park: object, claim: Readonly<Record<string, unknown>> = {}): Promise<unknown> => {
+        const { runner, alerts } = world({ job_park: () => [park], job_claim: () => [claimRow(claim)] })
+        runner.add(new SpecProcessor(() => Promise.reject(new Error("a defect"))))
+        await runner.run(DELIVERY)
+        return alerts.map((alert) => [alert.kind, "triedAgain" in alert && alert.triedAgain, alert.action])
+    }
+    assert.deepEqual(await told({ alert_due: true, given_up: false, told: false }), [["flow-parked", true, "resume"]])
+    assert.deepEqual(await told({ alert_due: true, given_up: true, told: false }), [["flow-parked", false, "resume"]])
+    assert.deepEqual(await told({ alert_due: true, given_up: true, told: true }), [["flow-given-up", false, "resume"]])
+    assert.deepEqual(await told({}, { outcome: "unalerted", given_up: true, told: true }), [["flow-given-up", false, "resume"]], "a worker died before it told")
 })
 
 test("the claim is renewed every third of its time, after a failed renewal too, and no longer once it is lost", async () => {
@@ -199,7 +213,7 @@ const measuring = (metrics: Partial<JobsMetrics>, answers: Readonly<Record<strin
     const host = new RecordingHost()
     const runs: JobRun[] = []
     const full: JobsHost = { logger: host.logger, clock: host.clock, timer: host.timer, correlation: host.correlation, metrics: { ...host.metrics, settled: (run) => { runs.push(run) }, ...metrics } }
-    const database = new RecordingDatabase({ job_claim: () => [claimRow()], job_complete: () => [{}], job_fail: () => [{}], job_park: () => [{ alert_due: false }], ...answers })
+    const database = new RecordingDatabase({ job_claim: () => [claimRow()], job_complete: () => [{}], job_fail: () => [{}], job_park: () => [{ alert_due: false, given_up: false, told: true }], ...answers })
     const claims = new JobClaimService({ manager: database.manager, schema: "app_jobs" }, full, { id: "worker-1", leaseMs: 60_000 })
     const queues = { add: (): void => undefined, addScheduler: (): void => undefined }
     const runner = new JobRunnerService({ worker: { leaseMs: 60_000, build: "b1" } }, claims, queues, { raise: () => Promise.resolve() }, full)
@@ -258,25 +272,48 @@ test("a job without a processor waits for a process that has one, and is set asi
     assert.equal(alerts.length, 1)
 })
 
-test("a job that runs on and on is told of after twenty leases, and again after as many more", async () => {
-    const { host, runner, events } = world()
+/** A job that never ends, and its renewals. */
+const endless = async (answers: Readonly<Record<string, () => unknown[]>> = {}) => {
+    const made = world(answers)
     let end = (): void => undefined
-    runner.add(new SpecProcessor(() => new Promise((resolve) => { end = resolve })))
-    const running = runner.run(DELIVERY)
+    made.runner.add(new SpecProcessor(() => new Promise((resolve) => { end = resolve })))
+    const running = made.runner.run(DELIVERY)
     await settle()
     const beat = async (times: number): Promise<void> => {
         for (let index = 0; index < times; index += 1) {
-            host.pass(20_000)
-            host.waits.at(-1)?.callback()
+            made.host.pass(20_000)
+            made.host.waits.at(-1)?.callback()
             await settle()
         }
     }
+    return { ...made, beat, stop: async (): Promise<unknown> => { end(); return running } }
+}
+
+test("a job that runs on and on is told of after twenty leases, and is a line in the log after as many more", async () => {
+    let due = true
+    const { host, events, alerts, database, beat, stop } = await endless({ job_long_alert_due: () => (due ? [{}] : []) })
     await beat(59)
     assert.deepEqual(events(), [])
     await beat(1)
     assert.deepEqual(host.lines, [{ level: "error", event: JOBS_LOG_EVENTS.StillRunning, fields: { jobId: JOB_ID, queue: "mail", job: "mail", seconds: 1200 } }])
+    assert.deepEqual(alerts, [{ kind: "flow-long", jobId: JOB_ID, flowKind: "mail", job: "mail", workspaceId: "w-1", correlationId: "req-1", payload: { n: 1 }, attempt: 1, resumeCount: 0, build: "b1", seconds: 1200, action: "look" }])
+    assert.equal(database.argsOf("job_long_alerted").length, 1)
+    due = false
     await beat(60)
     assert.equal(events().length, 2)
-    end()
-    assert.equal(await running, undefined)
+    assert.equal(alerts.length, 1)
+    assert.equal(await stop(), undefined)
+})
+
+test("a long run that could not be told of is told of later, and its claim is renewed meanwhile", async () => {
+    const { alerts, ears, events, database, beat, stop } = await endless()
+    ears.deaf = true
+    await beat(60)
+    assert.deepEqual(events(), [JOBS_LOG_EVENTS.StillRunning, JOBS_LOG_EVENTS.AlertFailed])
+    assert.equal(database.argsOf("job_long_alerted").length, 0)
+    ears.deaf = false
+    await beat(60)
+    assert.equal(alerts.length, 1)
+    assert.equal(database.argsOf("job_heartbeat").length, 120)
+    await stop()
 })

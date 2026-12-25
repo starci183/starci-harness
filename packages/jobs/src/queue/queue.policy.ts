@@ -13,6 +13,12 @@ export const MAX_STALLED: number = Number.MAX_SAFE_INTEGER
 /** How long a row that was handed over stays open before the relay asks the broker for its job again: longer than most jobs run, short enough for whoever waits on a lost one. */
 export const FOLLOW_AFTER_MS = 120_000
 
+/**
+ * How many jobs of one queue a workspace has at the broker before its further ones wait in the outbox. The workers refuse those over the limit of the workspace, and each comes back a few
+ * seconds later: of ten thousand the refusals alone would fill the workers, and every other workspace would stand behind them.
+ */
+export const WORKSPACE_ROOM = 200
+
 /** The pause between two looks at the open rows and the schedules; a look that found a whole batch is followed by the next at once. */
 export const FOLLOW_EVERY_MS = 10_000
 

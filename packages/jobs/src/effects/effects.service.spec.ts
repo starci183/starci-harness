@@ -49,15 +49,18 @@ test("a lost outcome is settled as declared: act again, ask, or leave it to a pe
     assert.equal(isActLostError(new Error("other")), false)
 })
 
-test("an act takes its intent back only when its failure proves that it was not made", async () => {
+test("only an act a person settles takes its intent back, and only when its failure proves that it was not made", async () => {
     const refused = (): Promise<never> => Promise.reject(Object.assign(new Error("refused"), { status: 422 }))
     const failed = world()
     await assert.rejects(failed.effects.once(KEY, effect("person"), { act: refused }), /refused/u)
     assert.deepEqual(failed.database.argsOf("job_effect_release"), [[KEY]])
+    // the next start repeats the one and asks for the other: a refusal may be that of a later call than the one that got through
     for (const settle of ["repeatable", "confirm"] as const) {
-        const lost = world()
-        await assert.rejects(lost.effects.once(KEY, effect(settle), { act: () => Promise.reject(new Error("timeout")), confirm: () => Promise.resolve(null) }), /timeout/u)
-        assert.deepEqual(lost.calls(), ["job_effect_begin"])
+        for (const act of [refused, (): Promise<never> => Promise.reject(new Error("timeout"))]) {
+            const lost = world()
+            await assert.rejects(lost.effects.once(KEY, effect(settle), { act, confirm: () => Promise.resolve(null) }), /refused|timeout/u)
+            assert.deepEqual(lost.calls(), ["job_effect_begin"])
+        }
     }
 })
 

@@ -61,16 +61,17 @@ export class EffectsService implements Effects {
     }
 
     /**
-     * A failure takes the intent back only when it proves that the act was not made; else the intent stays, and the next start settles it as declared. Where only a person may settle it, no next
-     * start can: the job is told so at once.
+     * A failure leaves the intent, and the next start settles it as declared: an act that may be repeated is, one that can be looked up is asked for first. Where only a person may settle it no
+     * next start can, so a failure that proves that the act was not made takes the intent back, and any other tells the job at once.
      */
     async #act<T>(key: string, effect: JobEffectDeclaration, call: EffectCall<T>): Promise<T> {
         let result: T
         try {
             result = await call.act()
         } catch (cause) {
-            if (isNotMade(cause)) await callFunction(this.#store.manager, this.#store.schema, "job_effect_release", [key])
-            else if (effect.settle === "person") throw new JobsError({ code: JOBS_ERROR_CODES.EffectOutcomeUnknown, params: { key }, cause })
+            if (effect.settle !== "person") throw cause
+            if (!isNotMade(cause)) throw new JobsError({ code: JOBS_ERROR_CODES.EffectOutcomeUnknown, params: { key }, cause })
+            await callFunction(this.#store.manager, this.#store.schema, "job_effect_release", [key])
             throw cause
         }
         return this.#settle(key, result, call)

@@ -46,28 +46,33 @@ test("a job that cannot be claimed is over, or waits a time that fits the reason
 })
 
 test("a parked job nobody was told of is answered with why it was set aside", async () => {
-    const { claims } = world({ job_claim: () => [claimRow({ outcome: "unalerted", failure_class: "config", error: "no key", parked_build: "b1" })] })
-    assert.deepEqual(await claims.claim(PARAMS), { state: "unalerted", job: claimedJob(), park: { failureClass: "config", reason: "no key", build: "b1" } })
+    const { claims } = world({ job_claim: () => [claimRow({ outcome: "unalerted", failure_class: "config", error: "no key", parked_build: "b1", given_up: true, told: true })] })
+    assert.deepEqual(await claims.claim(PARAMS), { state: "unalerted", job: claimedJob(), park: { failureClass: "config", reason: "no key", build: "b1" }, standing: { givenUp: true, told: true } })
 })
 
 test("every write names the token, and is refused when the token is no longer the job's", async () => {
-    const answers = { job_advance: () => [{}], job_complete: () => [{}], job_fail: () => [{}], job_park: () => [{ alert_due: true }], job_heartbeat: () => [{}] }
+    const answers = { job_advance: () => [{}], job_complete: () => [{}], job_fail: () => [{}], job_park: () => [{ alert_due: true, given_up: true, told: false }], job_heartbeat: () => [{}], job_long_alert_due: () => [{}] }
     const { claims, database, host } = world(answers)
     await claims.advance({ ...WRITE, step: "paid" })
     await claims.complete(WRITE)
     await claims.fail({ ...WRITE, reason: "late" })
-    assert.deepEqual(await claims.park({ ...WRITE, failureClass: "code", reason: "broken", build: "b1" }), { alertDue: true })
+    assert.deepEqual(await claims.park({ ...WRITE, failureClass: "code", reason: "broken", build: "b1" }), { alertDue: true, givenUp: true, told: false })
     assert.equal(await claims.heartbeat(WRITE), true)
     await claims.alerted(JOB_ID, 2)
+    assert.equal(await claims.longAlertDue(WRITE), true)
+    await claims.longAlerted(JOB_ID)
     assert.deepEqual(database.calls, [
         { name: "job_advance", args: [JOB_ID, 3, "paid", host.at] },
         { name: "job_complete", args: [JOB_ID, 3, host.at] },
         { name: "job_fail", args: [JOB_ID, 3, "late", host.at] },
-        { name: "job_park", args: [JOB_ID, 3, "code", "broken", "b1", host.at] },
+        { name: "job_park", args: [JOB_ID, 3, "code", "broken", "b1", host.at, RESUME_SWEEP_MAX] },
         { name: "job_heartbeat", args: [JOB_ID, 3, new Date(host.at.getTime() + 60_000)] },
         { name: "job_alerted", args: [JOB_ID, 2, host.at] },
+        { name: "job_long_alert_due", args: [JOB_ID, 3] },
+        { name: "job_long_alerted", args: [JOB_ID, host.at] },
     ])
     const lost = world().claims
+    assert.equal(await lost.longAlertDue(WRITE), false)
     await assert.rejects(lost.advance({ ...WRITE, step: "paid" }), refusedWith(JOBS_ERROR_CODES.FencedOut))
     await assert.rejects(lost.complete(WRITE), refusedWith(JOBS_ERROR_CODES.FencedOut))
     assert.equal(await lost.heartbeat(WRITE), false)

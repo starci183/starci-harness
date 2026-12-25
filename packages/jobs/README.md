@@ -6,7 +6,7 @@ Background jobs of a StarCi NestJS back end, on the app's own Postgres and BullM
 |---|---|
 | the outbox and the relay that follows a job until it is **done**, not only handed over | its jobs: a declaration (`defineJob`) and a processor each |
 | the claim, the renewed lease and the fence: a worker that lost its job can no longer write | its tables and functions, as copies of the files in `migrations/` |
-| the retries, setting a job aside, handing it back after a new build, by the sweep or by a person | whom to tell when a job is set aside (`FlowAlerts`) |
+| the retries, setting a job aside, handing it back after a new build, by the sweep or by a person | whom to tell when a job is set aside, is given up or runs very long (`FlowAlerts`) |
 | the ledger of outside acts, so that a mail is not sent twice because a worker died after sending it | its logger, clock, timer, correlation and metrics, each with a default |
 | the order inside a serial key, the limit and the fair turn of a workspace, the prune, the closing after a restore | how long finished jobs are kept |
 
@@ -30,7 +30,7 @@ JobsModule.register({
 JobsModule.register({ isGlobal: true, mode: "client", connection: entityManagerToken("core"), schema: "public" })
 ```
 
-`JobsPruneModule.register({ stores })` is the prune alone, over several databases.
+The one command that prunes an app with jobs in several databases names the further ones in its client: `alsoPrunes: [{ connection, schema }]`. There is one door to the prune in a process, and it covers them all.
 
 Every key in Redis starts with the prefix, the name of the database and the schema, so registrations over several databases may share a Redis and a prefix. Only two servers whose databases have the same name and schema need a prefix each.
 
@@ -70,7 +70,7 @@ export class ReceiptProcessor extends FencedProcessor {
 }
 ```
 
-`write` also takes `notBefore`, `serialKey` (its jobs run one after the other, in the order they were written) and `workspaceId` (one busy workspace does not hold up the others). The order of a serial key is strict: a job of it with a later `notBefore` holds back those written after it.
+`write` also takes `notBefore`, `serialKey` (its jobs run one after the other, in the order they were written) and `workspaceId` (one busy workspace does not hold up the others: of one queue it has about 200 jobs at the broker, the rest waits in the outbox until these end). The order of a serial key is strict: a job of it with a later `notBefore` holds back those written after it.
 
 ## What happens when something fails
 
@@ -78,10 +78,10 @@ export class ReceiptProcessor extends FencedProcessor {
 - **The database lost its last commits, Redis did not.** Whether a job is over is read in the database only. A job Redis calls finished and the database calls open runs again.
 - **A worker dies.** Its lease runs out and another worker starts the job again. The row counts the starts, so a job that kills its worker ends set aside instead of coming back for ever.
 - **A job runs longer than its lease.** The lease is renewed while it runs. If it is lost all the same, every guarded write of that worker answers `JOBS_FENCED_OUT` and changes nothing. A `withFence` inside the fence of the same job is a savepoint of the open transaction: call several of them one after the other, never side by side.
-- **A job never ends.** Its lease is renewed for as long as it runs. After twenty leases, and again after as many more, `jobs.still-running` is an error in the log: how long is too long only the app knows.
+- **A job never ends.** Its lease is renewed for as long as it runs. After twenty leases (twenty minutes with the usual one) `FlowAlerts` is told `flow-long`, once in the life of the job, and `jobs.still-running` is an error in the log then and after as many more: how long is too long only the app knows.
 - **A worker dies between an outside act and its result.** The intent is in the ledger. The effect's `settle` says what comes next: `repeatable` acts again under the same key, `confirm` reads whether it happened (`Effects.once` takes the read), `person` sets the job aside until a person decides. For an act that has neither a key nor a read, no package can tell; `person` says so instead of guessing.
-- **The answer of an outside act is lost.** A timeout or a broken connection does not say whether the request was taken, so the intent stays and is settled the same way. It is taken back only when the failure proves that nothing was made: no connection was opened, the other side answered that it refuses (4xx, or a mail server's refusal), or the error says `notMade: true` (`ActFailure`). An error of an integration that wraps the client's keeps it as its `cause`, so that the proof can be read. Two cases are the app's to mark with `notMade: true`: a read or a check of its own that fails inside the act, before the call (better: do it before the act), and an error of its own that says "try again later" after a refusal. A class such as "the mail server cannot be reached" is no proof by itself, for it may stand for a connection that broke after the mail was taken.
-- **A job cannot go on.** It is set aside with the class and the text of its failure, and `FlowAlerts` is told. If the worker dies before that, or the alert fails, the next delivery tells it. A new build takes up what another build set aside, and a sweep every 15 minutes takes up failures that pass, a bounded number of times.
+- **The answer of an outside act is lost.** A timeout or a broken connection does not say whether the request was taken, so the intent stays and is settled the same way. Of a `person` act it is taken back when the failure proves that nothing was made, and the job goes on by its ladder: no connection was opened, the other side answered that it refuses (4xx, or a mail server's refusal), or the error says `notMade: true` (`ActFailure`). An error of an integration that wraps the client's keeps it as its `cause`, so that the proof can be read. Two cases are the app's to mark: a read or a check of its own that fails inside the act, before the call (`beforeActing(() => read())`, or better: do it before the act), and an error of its own that says "try again later" after a refusal (`throw notMade(error)`). A `person` act is ONE outside call: when a second one is refused, the first has been made all the same. An act that must do more says `notMade: false` once something has left. A class such as "the mail server cannot be reached" is no proof by itself, for it may stand for a connection that broke after the mail was taken.
+- **A job cannot go on.** It is set aside with the class and the text of its failure, and `FlowAlerts` is told. If the worker dies before that, or the alert fails, the next delivery tells it. A new build takes up what another build set aside, and a sweep every 15 minutes takes up failures that pass, three times at most. The alert says whether that will happen (`triedAgain`), and when the last of these tries has failed too, a second one, `flow-given-up`, says that nothing tries the job any more. `FlowAlerts.raise` may be called twice for one alert: `kind`, `jobId` and `resumeCount` name it, for `flow-long` `kind` and `jobId`.
 - **Nobody works a queue.** While its jobs wait, `queue.follow.no-worker` is an error in the log.
 - **Two builds run side by side.** A job without a processor, and the tick of a schedule this process did not register, wait up to 15 minutes for a process that has it. After that the job is set aside; one that is resumed has the 15 minutes again. The schedule is removed from Redis, for the app no longer has it.
 - **The database was restored from a backup.** `JobClosureService.closeSent` ends the rows that were handed over before it and says whose they were; `closeSentInto(process.stdout)` is the same with one line a job, for a command. A person who names one of them for a resume, by the id in that line, has it run again.

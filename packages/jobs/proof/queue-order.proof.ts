@@ -22,8 +22,8 @@ void describe("the order of jobs, on a real Postgres and Redis", () => {
         apps.push(made)
         return made
     }
-    const waiting = (batch: number): Promise<readonly { readonly id: string; readonly payload: object }[]> =>
-        store.manager.transaction((tx) => callFunction(tx, store.schema, "queue_waiting", [batch, clock.now()]))
+    const waiting = (batch: number, room = 200): Promise<readonly { readonly id: string; readonly payload: object }[]> =>
+        store.manager.transaction((tx) => callFunction(tx, store.schema, "queue_waiting", [batch, clock.now(), room]))
 
     before(async () => { world = await startWorld() })
     after(async () => { await world.stop() })
@@ -56,6 +56,36 @@ void describe("the order of jobs, on a real Postgres and Redis", () => {
             },
         }
     }
+
+    void it("of one queue a workspace has only so many jobs at the broker, those that failed beside them, and the rest follows as they end", async () => {
+        const [busy, other] = ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"]
+        const write = (queue: string, workspace: string | null, count: number): Promise<unknown> =>
+            store.admin(
+                `insert into ${store.schema}.queue (queue, job, payload, created_at, correlation_id, not_before, workspace_id) select $1, $1, '{}', $4, 'proof', $4, $2 from generate_series(1, $3::int)`,
+                [queue, workspace, count, clock.now()],
+            )
+        const hand = (): Promise<readonly string[]> =>
+            store.manager.transaction(async (tx) => {
+                const rows = await callFunction<{ readonly id: string; readonly queue: string; readonly workspaceId: string | null }>(tx, store.schema, "queue_waiting", [100, clock.now(), 5])
+                await callFunction(tx, store.schema, "queue_mark_sent", [rows.map(({ id }) => id), clock.now()])
+                return rows.map(({ queue, workspaceId }) => `${queue} ${workspaceId === busy ? "busy" : workspaceId === other ? "other" : "nobody"}`)
+            })
+        const count = (handed: readonly string[], name: string): number => handed.filter((one) => one === name).length
+        await write("mail", busy, 40)
+        await write("sms", busy, 2)
+        await write("mail", other, 3)
+        await write("mail", null, 20)
+        const first = await hand()
+        assert.deepEqual(["mail busy", "sms busy", "mail other", "mail nobody"].map((name) => count(first, name)), [5, 2, 3, 20])
+        assert.deepEqual(await hand(), [], "the room is full")
+        await store.admin(`update ${store.schema}.queue set ended_at = now() where id in (select id from ${store.schema}.queue where queue = 'mail' and workspace_id = $1 and sent_at is not null limit 2)`, [busy])
+        assert.deepEqual(await hand(), ["mail busy", "mail busy"])
+        await store.admin(
+            `insert into ${store.schema}.jobs (kind, job, job_key, workspace_id, status, fencing_token, payload) select queue, job, id::text, workspace_id, 'failed', 1, payload from ${store.schema}.queue where queue = 'mail' and workspace_id = $1 and sent_at is not null and ended_at is null`,
+            [busy],
+        )
+        assert.equal((await hand()).length, 5, "jobs that wait for their next try keep no other from its first")
+    })
 
     void it("the jobs of one serial key run one at a time in the order they were written, over two processes, and other keys go on beside them", async () => {
         const { order, most, work } = recording()
@@ -102,7 +132,7 @@ void describe("the order of jobs, on a real Postgres and Redis", () => {
             await writer.write("orders", { key, n: 2 }, { serialKey: key })
             const hand = (): Promise<number> =>
                 store.manager.transaction(async (tx) => {
-                    const rows = await callFunction<{ readonly id: string }>(tx, store.schema, "queue_waiting", [10, clock.now()])
+                    const rows = await callFunction<{ readonly id: string }>(tx, store.schema, "queue_waiting", [10, clock.now(), 200])
                     await sleep(5)
                     await callFunction(tx, store.schema, "queue_mark_sent", [rows.map((row) => row.id), clock.now()])
                     return rows.length

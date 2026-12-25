@@ -49,6 +49,8 @@ type ClaimRow =
           readonly failure_class: FailureClass | null
           readonly error: string | null
           readonly parked_build: string | null
+          readonly given_up: boolean | null
+          readonly told: boolean | null
       }
 
 /** What `job_resume` answers. */
@@ -171,7 +173,7 @@ export class JobClaimService implements JobClaims {
             case "claimed":
                 return { state: "claimed", job: claimedOf(params, row) }
             case "unalerted":
-                return { state: "unalerted", job: claimedOf(params, row), park: { failureClass: row.failure_class ?? "code", reason: row.error ?? "", build: row.parked_build ?? "" } }
+                return { state: "unalerted", job: claimedOf(params, row), park: { failureClass: row.failure_class ?? "code", reason: row.error ?? "", build: row.parked_build ?? "" }, standing: { givenUp: row.given_up ?? false, told: row.told ?? false } }
         }
     }
 
@@ -188,12 +190,22 @@ export class JobClaimService implements JobClaims {
     }
 
     async park(write: ParkWrite): Promise<ParkResult> {
-        const row = await this.#guarded<{ readonly alert_due: boolean }>(this.#store.manager, "job_park", write, [write.failureClass, write.reason, write.build, this.#now()])
-        return { alertDue: row.alert_due }
+        const row = await this.#guarded<{ readonly alert_due: boolean; readonly given_up: boolean; readonly told: boolean }>(this.#store.manager, "job_park", write, [
+            write.failureClass, write.reason, write.build, this.#now(), RESUME_SWEEP_MAX,
+        ])
+        return { alertDue: row.alert_due, givenUp: row.given_up, told: row.told }
     }
 
     async alerted(jobId: string, resumeCount: number): Promise<void> {
         await this.#call("job_alerted", [jobId, resumeCount, this.#now()])
+    }
+
+    async longAlertDue({ jobId, expectedFencingToken }: GuardedWrite): Promise<boolean> {
+        return (await this.#call("job_long_alert_due", [jobId, expectedFencingToken])).length > 0
+    }
+
+    async longAlerted(jobId: string): Promise<void> {
+        await this.#call("job_long_alerted", [jobId, this.#now()])
     }
 
     async heartbeat(write: GuardedWrite): Promise<boolean> {

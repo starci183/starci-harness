@@ -110,7 +110,7 @@ export class ProofApp {
         if (claim === undefined || claim.outcome === "done" || claim.outcome === "unknown") return undefined
         if (claim.outcome !== "claimed") return { afterMs: 100, reason: claim.outcome }
         const end = await work(delivery)
-        if (end === "park") await callFunction(manager, schema, "job_park", [claim.id, claim.fencing_token, "input", "proof", "build-1", this.#clock.now()])
+        if (end === "park") await callFunction(manager, schema, "job_park", [claim.id, claim.fencing_token, "input", "proof", "build-1", this.#clock.now(), 3])
         else await callFunction(manager, schema, "job_complete", [claim.id, claim.fencing_token, this.#clock.now()])
         return undefined
     }

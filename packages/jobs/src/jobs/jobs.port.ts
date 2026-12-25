@@ -1,7 +1,7 @@
 import type { EntityManager } from "typeorm"
 import type { EffectKey } from "../effects/effect-key.ts"
 import type { FencedProcessor } from "./fenced.processor.ts"
-import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, FailWrite, GuardedWrite, JobStateRow, ParkedFlowAlert, ParkedJob, ParkResult, ParkWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
+import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, FailWrite, FlowAlert, GuardedWrite, JobStateRow, ParkedJob, ParkResult, ParkWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
 
 /** The work of a fenced transaction. */
 export type FencedWork<T> = (tx: EntityManager) => Promise<T>
@@ -23,6 +23,10 @@ export interface JobClaims {
     park(write: ParkWrite): Promise<ParkResult>
     /** Writes that the alert of the job, parked at this resume count, was raised; until then every delivery of it raises it again. */
     alerted(jobId: string, resumeCount: number): Promise<void>
+    /** True while nobody was told that this job, still running under its token, runs very long. */
+    longAlertDue(write: GuardedWrite): Promise<boolean>
+    /** Writes that somebody was told of it; nobody is told of this job a second time. */
+    longAlerted(jobId: string): Promise<void>
     /** Renews the claim of a running job; false when the token is no longer the job's. */
     heartbeat(write: GuardedWrite): Promise<boolean>
     /** Runs `work` in one transaction that holds the job row under the token, so that no other worker can take the job before the commit. */
@@ -71,13 +75,13 @@ export interface JobStep {
     run(job: ClaimedJob): Promise<void>
 }
 
-/** Whom to tell when a job was set aside: the app gives it. */
+/** Whom to tell when a job was set aside, was given up, or runs very long: the app gives it. */
 export interface FlowAlerts {
     /**
-     * Tells of a job that was set aside. It is called until it has returned once, so a worker that dies in between makes it come twice: the same `jobId` and `resumeCount` are one alert, and the
-     * second call must do no harm.
+     * Tells of a job. It is called until it has returned once, so a worker that dies in between makes it come twice, and the second call must do no harm: the same `kind`, `jobId` and
+     * `resumeCount` are one alert, and of `flow-long` the same `jobId`.
      */
-    raise(alert: ParkedFlowAlert): Promise<void>
+    raise(alert: FlowAlert): Promise<void>
 }
 
 /** Where a module registers its processor, before the app has started. */

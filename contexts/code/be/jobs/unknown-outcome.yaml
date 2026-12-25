@@ -1,9 +1,11 @@
 ask: What happens to an effect whose outcome nobody knows?
-answer: "An intent without a result is settled as the effect declares. An act that threw has one too, unless its failure proves that nothing was made: `notMade: true` on the error or one of
+answer: "An intent without a result is settled as the effect declares. An act that threw has one too. Only a `person` act takes its intent back, when its failure proves that nothing was made: `notMade: true` on the error or one of
   its causes, a connection that was never opened, or an answer that refuses (HTTP 4xx but 408, 409 and 425, or the refusal of a mail server)."
 rows:
   - { when: acting again does no harm, then: "`repeatable`: act again under the same key" }
   - { when: a read can tell, then: "`confirm`: a declared read says whether the act happened" }
-  - { when: neither, then: "`person`: a dead letter at once; only a person decides to act again, no new build and no sweep" }
+  - { when: neither, then: "`person`: a dead letter at once; only a person decides to act again, no new build and no sweep. Such an act is one outside call" }
+  - { when: "something of it fails before the call, such as a read", then: "`beforeActing(() => ...)` marks that failure as `notMade`; `notMade(error)` marks one the app knows" }
+  - { when: a `person` act needs more than one call, then: "its errors say `notMade: false` once something has left" }
   - { when: an integration knows that it did not act, or that it may have, then: "its error implements `ActFailure`: `notMade` as true or false; it keeps the error of the client as `cause`" }
 held: [ "job-effect-piece: R159" ]

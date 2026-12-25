@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { isNotMade } from "./not-made.ts"
+import { beforeActing, isNotMade, notMade } from "./not-made.ts"
 
 const failure = (fields: object, cause?: unknown): Error => Object.assign(new Error("failed", { cause }), fields)
 
@@ -29,4 +29,18 @@ test("the word of the owner counts before the error, and a chain of causes has a
     const round = failure({})
     round.cause = round
     assert.equal(isNotMade(round), false)
+})
+
+test("an integration says it with the error it has, and what fails before the act says it by itself", async () => {
+    const error = new TypeError("no template")
+    assert.equal(notMade(error), error)
+    assert.equal(isNotMade(error), true)
+    assert.equal(await beforeActing(() => Promise.resolve(7)), 7)
+    const late = failure({ code: "ECONNRESET" })
+    await assert.rejects(beforeActing(() => Promise.reject(late)), (cause: unknown) => cause === late && isNotMade(cause))
+    const sent = failure({ notMade: false })
+    await assert.rejects(beforeActing(() => Promise.reject(sent)), (cause: unknown) => cause === sent && !isNotMade(cause))
+    // a library may throw what is no error
+    const foreign = (): Promise<void> => Promise.resolve().then(() => { AbortSignal.abort("gone").throwIfAborted() })
+    await assert.rejects(beforeActing(foreign), (cause: unknown) => cause instanceof Error && isNotMade(cause))
 })

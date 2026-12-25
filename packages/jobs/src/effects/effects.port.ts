@@ -27,8 +27,9 @@ export interface ActFailure {
 export interface Effects {
     /**
      * Commits an intent under `key` (`JobClaims.effectKey`), acts, and keeps the result. A key that has its result answers it without acting. An intent with no result is an act whose outcome
-     * was lost: it is settled as the declaration says. An act that throws has lost its outcome as well, unless its error proves that the act was not made: `notMade: true` on it or on one of its
-     * causes, a connection that was never opened, or an answer that refuses (4xx, or the refusal of a mail server). Only then the intent is taken back.
+     * was lost: it is settled as the declaration says. An act that throws has lost its outcome as well. Only for `person` it matters whether its error proves that nothing was made: `notMade: true`
+     * on it or on one of its causes, a connection that was never opened, or an answer that refuses (4xx, or the refusal of a mail server). Then the intent is taken back and the job goes on by its
+     * ladder. A `person` act is therefore ONE call: a second call that is refused says nothing of the first. One that must do more says `notMade: false` once something has left.
      */
     once<T>(key: string, effect: JobEffectDeclaration, call: EffectCall<T>): Promise<T>
     /** Keeps the result of `key` in the transaction of the write that stores it. */

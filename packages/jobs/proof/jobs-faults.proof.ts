@@ -154,12 +154,46 @@ void describe("the faults a review of the package found, on a real Postgres and 
         assert.deepEqual(app.events.find(({ event }) => event === QUEUE_LOG_EVENTS.NoWorker)?.fields, { queue: "receipts" })
     })
 
-    void it("a job whose work never ends is an error in the log", async () => {
+    void it("a job whose work never ends is an alert, once: not again from the worker that takes it over", async () => {
         const store = await world.store()
         const app = await appOf(store, { worker: { leaseMs: 300 } }).runs(definitionOf("hangs"), () => new Promise(() => undefined)).start()
         await app.write("hangs", {})
-        await until("it is told", () => app.logged(JOBS_LOG_EVENTS.StillRunning), 30_000)
+        await until("somebody is told", async () => (await store.admin(`select 1 from ${store.schema}.jobs where long_alerted_at is not null`)).length === 1, 30_000)
         assert.equal(await statusOf(store, "hangs"), "running")
+        assert.deepEqual(app.alerts.map(({ kind, action }) => [kind, action]), [["flow-long", "look"]])
+        await until("the log tells it again", () => app.events.filter(({ event }) => event === JOBS_LOG_EVENTS.StillRunning).length > 1, 30_000)
+        assert.equal(app.alerts.length, 1)
+        // its worker is gone, as far as the database can tell
+        await store.admin(`update ${store.schema}.jobs set claimed_by = 'gone', fencing_token = fencing_token + 1, lease_expires_at = now() - interval '1 minute'`)
+        const taken = await claimOf(app, store, "hangs")
+        assert.equal(await app.claims.longAlertDue({ jobId: taken.jobId, expectedFencingToken: taken.fencingToken }), false)
+    })
+
+    void it("a job the sweep tries in vain is told of twice: when it is set aside, and when nothing tries it any more", async () => {
+        const store = await world.store()
+        const clock = new ProofClock()
+        const away = Object.assign(new Error("the provider is away"), { code: "ECONNRESET" })
+        const app = await appOf(store, { clock }).runs(definitionOf("mail"), () => Promise.reject(away)).start()
+        await app.write("mail", {})
+        for (let resumes = 0; resumes <= 3; resumes += 1) {
+            // its next start is the last one of the ladder, so that the proof does not wait for all of them
+            await until("it failed once", async () => (await store.admin(`update ${store.schema}.jobs set starts = 3 where status = 'failed' and starts = 1 returning id`)).length > 0, 30_000)
+            await until(`it is set aside after ${String(resumes)} resumes`, async () => {
+                const [row] = await jobRows(store, "mail")
+                return row?.status === "failed_awaiting_fix" && row.resumes === resumes
+            }, 30_000)
+            if (resumes === 0) await until("somebody is told", () => app.alerts.length === 1)
+            if (resumes === 3) break
+            assert.equal(app.alerts.length, 1, "while the sweep still tries, nobody is told again")
+            // past the pause of the sweep, which doubles with every resume
+            clock.pass(301_000 * 2 ** resumes)
+            await app.resumes.request()
+        }
+        await until("somebody is told that it is given up", () => app.alerts.length === 2)
+        assert.deepEqual(app.alerts.map((alert) => [alert.kind, "triedAgain" in alert && alert.triedAgain, alert.resumeCount]), [["flow-parked", true, 0], ["flow-given-up", false, 3]])
+        clock.pass(86_400_000)
+        assert.equal((await app.claims.resume({ sweep: "build-1" })).length, 0)
+        assert.equal(app.alerts.length, 2)
     })
 
     void it("a guarded write inside the fenced transaction of its job does not wait for itself", async () => {

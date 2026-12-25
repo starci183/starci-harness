@@ -7,7 +7,7 @@ import type { JobsHost } from "../host.ts"
 import { isRefusedJob } from "./queue.errors.ts"
 import { QUEUE_LOG_EVENTS } from "./queue.log-events.ts"
 import type { QueueRuntimeOptions } from "./queue.options.ts"
-import { FOLLOW_AFTER_MS, FOLLOW_EVERY_MS } from "./queue.policy.ts"
+import { FOLLOW_AFTER_MS, FOLLOW_EVERY_MS, WORKSPACE_ROOM } from "./queue.policy.ts"
 import type { BrokerHolding, QueueTransport, TransportJob } from "./queue.transport.ts"
 import type { QueueWorkers } from "./queue.workers.ts"
 
@@ -96,7 +96,7 @@ export class QueueRelay implements OnApplicationBootstrap, BeforeApplicationShut
         await this.#transport.answers()
         const handed = await this.#manager.transaction(async (tx) => {
             const now = this.#host.clock.now()
-            const rows = await callFunction<OutboxRow>(tx, this.#options.schema, "queue_waiting", [this.#options.relay.batch, now])
+            const rows = await callFunction<OutboxRow>(tx, this.#options.schema, "queue_waiting", [this.#options.relay.batch, now, WORKSPACE_ROOM])
             if (rows.length === 0) return []
             const jobs = rows.map((row) => jobOf(row, now))
             const holdings = await Promise.all(jobs.map((job) => this.#ensure(job)))

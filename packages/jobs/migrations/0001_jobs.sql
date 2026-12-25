@@ -25,7 +25,8 @@ create table @@schema@@.queue (
     constraint queue_dedupe_key_check check (position(':' in dedupe_key) > 0)
 );
 
-create index queue_unsent_idx on @@schema@@.queue (coalesce(workspace_id, '00000000-0000-0000-0000-000000000000'::uuid), seq) where sent_at is null and ended_at is null;
+create index queue_unsent_idx on @@schema@@.queue (coalesce(workspace_id, '00000000-0000-0000-0000-000000000000'::uuid), queue, seq) where sent_at is null and ended_at is null;
+create index queue_handed_idx on @@schema@@.queue (workspace_id, queue) where workspace_id is not null and sent_at is not null and ended_at is null;
 create index queue_serial_idx on @@schema@@.queue (queue, serial_key, seq) where serial_key is not null and ended_at is null;
 create index queue_workspace_idx on @@schema@@.queue (workspace_id) where workspace_id is not null;
 create index queue_open_idx on @@schema@@.queue (sent_at, id) where sent_at is not null and ended_at is null;
@@ -63,6 +64,9 @@ create table @@schema@@.jobs (
     parked_build varchar(200),
     parked_at timestamptz,
     alerted_at timestamptz,
+    given_up boolean not null default false,
+    told_given_up boolean not null default false,
+    long_alerted_at timestamptz,
     resume_count integer not null default 0,
     person_only boolean not null default false,
     progress jsonb,
@@ -173,9 +177,12 @@ $$;
 
 -- The rows to hand over, locked for the caller's transaction; a row another relay holds is skipped. Workspaces take turns: the first waiting row of each goes before the second of any, so
 -- one with ten thousand rows does not keep the others waiting; the jobs of nobody take turns as one more workspace. A look reads a few rows of each workspace and never the whole backlog.
+-- Of one queue a workspace has at most about p_room jobs at the broker, and those that wait for their next try beside them, up to ten times as many; the rest waits here. The broker has one line for each queue: a job
+-- over the limit of its workspace is refused and comes back a moment later, and thousands of them ask faster than the workers can answer, so the line in front of everybody else would grow.
+-- Relays that look at the same instant may each fill the room once.
 -- Of a serial key one relay at a time hands out, and it looks again under the lock whether the key is free: a row that was written earlier may become visible later, and must not go out
 -- beside the one that overtook it.
-create or replace function @@schema@@.queue_waiting(p_batch integer, p_now timestamptz)
+create or replace function @@schema@@.queue_waiting(p_batch integer, p_now timestamptz, p_room integer)
 returns table (id uuid, queue varchar, job varchar, payload jsonb, "correlationId" varchar, "workspaceId" uuid, "notBefore" timestamptz, "createdAt" timestamptz, "resumeCount" integer)
 language plpgsql
 as $$
@@ -183,32 +190,49 @@ as $$
 declare
     c_nobody constant uuid := '00000000-0000-0000-0000-000000000000';
     c_relays constant integer := 4; -- how many relays side by side find rows of their own when one workspace has all of them
+    c_retrying constant integer := 10; -- how many times the room a workspace fills at most when its jobs fail and wait for their next try
     v_owner uuid;
+    v_queue varchar;
+    v_room integer;
     v_owners uuid[] := '{}';
+    v_queues varchar[] := '{}';
+    v_rooms integer[] := '{}';
     v_found uuid[];
     v_ids uuid[];
     v_keys bigint[];
 begin
-    select coalesce(q.workspace_id, c_nobody) into v_owner from @@schema@@.queue as q
-     where q.sent_at is null and q.ended_at is null order by coalesce(q.workspace_id, c_nobody) limit 1;
+    select coalesce(q.workspace_id, c_nobody), q.queue into v_owner, v_queue from @@schema@@.queue as q
+     where q.sent_at is null and q.ended_at is null order by coalesce(q.workspace_id, c_nobody), q.queue limit 1;
     while found loop
-        if v_owner = c_nobody or not @@schema@@.job_workspace_inert(v_owner) then
-            v_owners := v_owners || v_owner;
+        if v_owner = c_nobody then
+            v_room := p_batch * c_relays;
+        elsif @@schema@@.job_workspace_inert(v_owner) then
+            v_room := 0;
+        else
+            select least(p_room - count(*) filter (where not exists (select 1 from @@schema@@.jobs as j where j.job_key = q.id::text and j.status = 'failed')), p_room * c_retrying - count(*))
+              into v_room from @@schema@@.queue as q
+             where q.workspace_id = v_owner and q.queue = v_queue and q.sent_at is not null and q.ended_at is null;
         end if;
-        select coalesce(q.workspace_id, c_nobody) into v_owner from @@schema@@.queue as q
-         where q.sent_at is null and q.ended_at is null and coalesce(q.workspace_id, c_nobody) > v_owner order by coalesce(q.workspace_id, c_nobody) limit 1;
+        if v_room > 0 then
+            v_owners := v_owners || v_owner;
+            v_queues := v_queues || v_queue;
+            v_rooms := v_rooms || least(v_room, p_batch * c_relays);
+        end if;
+        select coalesce(q.workspace_id, c_nobody), q.queue into v_owner, v_queue from @@schema@@.queue as q
+         where q.sent_at is null and q.ended_at is null and (coalesce(q.workspace_id, c_nobody), q.queue) > (v_owner, v_queue)
+         order by coalesce(q.workspace_id, c_nobody), q.queue limit 1;
     end loop;
     select array_agg(f.id order by f.turn, f.seq) into v_found
       from (
         select w.id, w.seq, row_number() over (partition by o.owner order by w.seq) as turn
-          from unnest(v_owners) as o(owner)
+          from unnest(v_owners, v_queues, v_rooms) as o(owner, queue, room)
           cross join lateral (
             select q.id, q.seq
               from @@schema@@.queue as q
-             where q.sent_at is null and q.ended_at is null and coalesce(q.workspace_id, c_nobody) = o.owner and q.not_before <= p_now
+             where q.sent_at is null and q.ended_at is null and coalesce(q.workspace_id, c_nobody) = o.owner and q.queue = o.queue and q.not_before <= p_now
                and (q.serial_key is null or not @@schema@@.queue_serial_taken(q.id, q.queue, q.serial_key, q.seq))
              order by q.seq
-             limit p_batch * c_relays
+             limit o.room
           ) as w
          order by turn, w.seq
          limit p_batch * c_relays
@@ -293,8 +317,8 @@ revoke all on function @@schema@@.queue_write(varchar, varchar, jsonb, timestamp
 grant execute on function @@schema@@.queue_write(varchar, varchar, jsonb, timestamptz, varchar, varchar, timestamptz, varchar, uuid) to @@appRole@@;
 revoke all on function @@schema@@.queue_serial_taken(uuid, varchar, varchar, bigint) from public, anon, authenticated;
 grant execute on function @@schema@@.queue_serial_taken(uuid, varchar, varchar, bigint) to @@appRole@@;
-revoke all on function @@schema@@.queue_waiting(integer, timestamptz) from public, anon, authenticated;
-grant execute on function @@schema@@.queue_waiting(integer, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.queue_waiting(integer, timestamptz, integer) from public, anon, authenticated;
+grant execute on function @@schema@@.queue_waiting(integer, timestamptz, integer) to @@appRole@@;
 revoke all on function @@schema@@.queue_mark_sent(uuid[], timestamptz) from public, anon, authenticated;
 grant execute on function @@schema@@.queue_mark_sent(uuid[], timestamptz) to @@appRole@@;
 revoke all on function @@schema@@.queue_follow(integer, timestamptz, timestamptz) from public, anon, authenticated;
@@ -361,7 +385,7 @@ create or replace function @@schema@@.job_claim(
 )
 returns table (
     outcome varchar, id uuid, fencing_token bigint, current_step varchar, payload jsonb, starts integer, resume_count integer, workspace_id uuid, lease_expires_at timestamptz,
-    failure_class varchar, error text, parked_build varchar
+    failure_class varchar, error text, parked_build varchar, given_up boolean, told boolean
 )
 language plpgsql
 as $$
@@ -376,12 +400,12 @@ begin
     end if;
     -- `unknown`: the delivery names a row this database does not have
     if v_open is not true then
-        return query select (case when v_open is null then 'unknown' else 'done' end)::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz, null::varchar, null::text, null::varchar;
+        return query select (case when v_open is null then 'unknown' else 'done' end)::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz, null::varchar, null::text, null::varchar, null::boolean, null::boolean;
         return;
     end if;
     if p_workspace_id is not null then
         if @@schema@@.job_workspace_inert(p_workspace_id) then
-            return query select 'inert'::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz, null::varchar, null::text, null::varchar;
+            return query select 'inert'::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz, null::varchar, null::text, null::varchar, null::boolean, null::boolean;
             return;
         end if;
         if p_limit is not null then
@@ -389,7 +413,7 @@ begin
             select count(*) into v_busy from @@schema@@.jobs as b
              where b.kind = p_kind and b.workspace_id = p_workspace_id and b.status = 'running' and b.lease_expires_at >= p_now and b.job_key <> p_job_key;
             if v_busy >= p_limit then
-                return query select 'busy'::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz, null::varchar, null::text, null::varchar;
+                return query select 'busy'::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz, null::varchar, null::text, null::varchar, null::boolean, null::boolean;
                 return;
             end if;
         end if;
@@ -402,13 +426,13 @@ begin
     returning * into v_row;
     if v_row.id is not null then
         return query select 'claimed'::varchar, v_row.id, v_row.fencing_token, v_row.current_step, v_row.payload, v_row.starts, v_row.resume_count, v_row.workspace_id, v_row.lease_expires_at,
-               v_row.failure_class, v_row.error, v_row.parked_build;
+               v_row.failure_class, v_row.error, v_row.parked_build, v_row.given_up, v_row.alerted_at is not null;
         return;
     end if;
     select * into v_row from @@schema@@.jobs as j where j.job_key = p_job_key;
-    return query select (case when v_row.status = 'failed_awaiting_fix' and v_row.alerted_at is null then 'unalerted'
+    return query select (case when v_row.status = 'failed_awaiting_fix' and (v_row.alerted_at is null or (v_row.given_up and not v_row.told_given_up)) then 'unalerted'
                          when v_row.status in ('done', 'failed_awaiting_fix') then 'done' else 'held' end)::varchar, v_row.id, v_row.fencing_token, v_row.current_step, v_row.payload, v_row.starts, v_row.resume_count, v_row.workspace_id, v_row.lease_expires_at,
-               v_row.failure_class, v_row.error, v_row.parked_build;
+               v_row.failure_class, v_row.error, v_row.parked_build, v_row.given_up, v_row.alerted_at is not null;
 end;
 $$;
 
@@ -471,27 +495,28 @@ as $$
     returning j.id
 $$;
 
--- Park, resume and list: job_park answers whether the one alert of the episode is still due, and job_alerted writes that it was raised, after it was. job_resume marks the parked jobs it selects and
+-- Park, resume and list: job_park answers whether an alert is due, and job_alerted writes that it was raised, after it was. One is due when a job is set aside, and one more when the sweep
+-- took it up since and will not again (`given_up`): whoever read the first one believes that the machine still tries. job_resume marks the parked jobs it selects and
 -- answers each with its next resume number, so the caller hands it back under `<job_key>.r<n>`; the start count begins again. One job by id is a person's resume (any class, any
 -- job); `parkedBefore` is a new build (every class, except the jobs only a person puts back); the sweep hands back, of the jobs that resume on
 -- their own, those whose failure passes and those another build set aside (while two builds run side by side, the old one may take a job after the new one has started), at most p_max times
 -- each, after a pause that doubles with every resume.
-create or replace function @@schema@@.job_park(p_id uuid, p_token bigint, p_class varchar, p_reason text, p_build varchar, p_now timestamptz)
-returns table (alert_due boolean)
+create or replace function @@schema@@.job_park(p_id uuid, p_token bigint, p_class varchar, p_reason text, p_build varchar, p_now timestamptz, p_max integer)
+returns table (alert_due boolean, given_up boolean, told boolean)
 language sql
 as $$
     update @@schema@@.jobs as j
        set status = 'failed_awaiting_fix', failure_class = p_class, error = p_reason, parked_build = p_build, parked_at = p_now,
-           lease_expires_at = null, finished_at = p_now, updated_at = p_now
+           given_up = j.person_only or p_class <> 'transient' or j.resume_count >= p_max, lease_expires_at = null, finished_at = p_now, updated_at = p_now
      where j.id = p_id and j.fencing_token = p_token and j.status = 'running'
-    returning j.alerted_at is null
+    returning j.alerted_at is null or (j.given_up and not j.told_given_up), j.given_up, j.alerted_at is not null
 $$;
 
 create or replace function @@schema@@.job_alerted(p_id uuid, p_resume_count integer, p_now timestamptz)
 returns void
 language sql
 as $$
-    update @@schema@@.jobs as j set alerted_at = p_now, updated_at = p_now
+    update @@schema@@.jobs as j set alerted_at = p_now, told_given_up = j.given_up, updated_at = p_now
      where j.id = p_id and j.resume_count = p_resume_count and j.status = 'failed_awaiting_fix'
 $$;
 
@@ -507,7 +532,8 @@ as $$
     with resumed as (
     update @@schema@@.jobs as j
        set status = 'failed_awaiting_fix', resume_count = j.resume_count + 1, starts = 0, finished_at = null, lease_expires_at = null,
-           failure_class = coalesce(j.failure_class, 'transient'), parked_at = coalesce(j.parked_at, p_now), alerted_at = case when p_sweep then j.alerted_at end, updated_at = p_now
+           failure_class = coalesce(j.failure_class, 'transient'), parked_at = coalesce(j.parked_at, p_now), alerted_at = case when p_sweep then j.alerted_at end,
+           given_up = false, told_given_up = p_sweep and j.told_given_up, updated_at = p_now
      where (
             (j.id = p_id or j.job_key = p_id::text)
             and (j.status = 'failed_awaiting_fix'
@@ -549,10 +575,26 @@ stable
 as $$
     select j.id, j.kind, j.job, j.job_key, j.payload, j.resume_count, j.workspace_id, j.correlation_id, false
       from @@schema@@.jobs as j
-     where j.status = 'failed_awaiting_fix' and j.alerted_at is null and j.starts > 0 and j.parked_at <= p_now - interval '5 minutes'
+     where j.status = 'failed_awaiting_fix' and (j.alerted_at is null or (j.given_up and not j.told_given_up)) and j.starts > 0 and j.parked_at <= p_now - interval '5 minutes'
        and j.job_key !~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
      order by j.parked_at, j.id
      limit 100
+$$;
+
+-- A job that has run for very long is told of once in its life: due until job_long_alerted wrote that somebody was told.
+create or replace function @@schema@@.job_long_alert_due(p_id uuid, p_token bigint)
+returns table (id uuid)
+language sql
+stable
+as $$
+    select j.id from @@schema@@.jobs as j where j.id = p_id and j.fencing_token = p_token and j.status = 'running' and j.long_alerted_at is null
+$$;
+
+create or replace function @@schema@@.job_long_alerted(p_id uuid, p_now timestamptz)
+returns void
+language sql
+as $$
+    update @@schema@@.jobs set long_alerted_at = p_now where id = p_id
 $$;
 
 create or replace function @@schema@@.job_awaiting_fix()
@@ -663,14 +705,18 @@ revoke all on function @@schema@@.job_fence(uuid, bigint) from public, anon, aut
 grant execute on function @@schema@@.job_fence(uuid, bigint) to @@appRole@@;
 revoke all on function @@schema@@.job_progress(uuid, bigint, jsonb, timestamptz) from public, anon, authenticated;
 grant execute on function @@schema@@.job_progress(uuid, bigint, jsonb, timestamptz) to @@appRole@@;
-revoke all on function @@schema@@.job_park(uuid, bigint, varchar, text, varchar, timestamptz) from public, anon, authenticated;
-grant execute on function @@schema@@.job_park(uuid, bigint, varchar, text, varchar, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.job_park(uuid, bigint, varchar, text, varchar, timestamptz, integer) from public, anon, authenticated;
+grant execute on function @@schema@@.job_park(uuid, bigint, varchar, text, varchar, timestamptz, integer) to @@appRole@@;
 revoke all on function @@schema@@.job_alerted(uuid, integer, timestamptz) from public, anon, authenticated;
 grant execute on function @@schema@@.job_alerted(uuid, integer, timestamptz) to @@appRole@@;
 revoke all on function @@schema@@.job_resume(uuid, varchar, boolean, timestamptz, integer, integer) from public, anon, authenticated;
 grant execute on function @@schema@@.job_resume(uuid, varchar, boolean, timestamptz, integer, integer) to @@appRole@@;
 revoke all on function @@schema@@.job_unalerted_ticks(timestamptz) from public, anon, authenticated;
 grant execute on function @@schema@@.job_unalerted_ticks(timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.job_long_alert_due(uuid, bigint) from public, anon, authenticated;
+grant execute on function @@schema@@.job_long_alert_due(uuid, bigint) to @@appRole@@;
+revoke all on function @@schema@@.job_long_alerted(uuid, timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.job_long_alerted(uuid, timestamptz) to @@appRole@@;
 revoke all on function @@schema@@.job_awaiting_fix() from public, anon, authenticated;
 grant execute on function @@schema@@.job_awaiting_fix() to @@appRole@@;
 revoke all on function @@schema@@.job_effect_begin(varchar, varchar, varchar, timestamptz) from public, anon, authenticated;

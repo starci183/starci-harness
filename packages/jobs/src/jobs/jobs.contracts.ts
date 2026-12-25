@@ -55,10 +55,18 @@ export interface JobPark {
     readonly build: string
 }
 
+/** Who still acts on a job that was set aside. */
+export interface ParkStanding {
+    /** True when the sweep does not take it up by itself: a person or a new build does. */
+    readonly givenUp: boolean
+    /** True when somebody was told since the last time a person or a new build handed it back. */
+    readonly told: boolean
+}
+
 /** What a claim answers: the job; that it is over; that it was set aside and nobody was told yet; or that it waits, and how long. */
 export type ClaimAnswer =
     | { readonly state: "claimed"; readonly job: ClaimedJob }
-    | { readonly state: "unalerted"; readonly job: ClaimedJob; readonly park: JobPark }
+    | { readonly state: "unalerted"; readonly job: ClaimedJob; readonly park: JobPark; readonly standing: ParkStanding }
     | { readonly state: "over" }
     | { readonly state: "waits"; readonly deferral: QueueDeferral }
 
@@ -86,8 +94,8 @@ export interface FailWrite extends GuardedWrite {
 export interface ParkWrite extends GuardedWrite, JobPark {}
 
 /** What a park answers. */
-export interface ParkResult {
-    /** True when no alert was raised yet since the job was last handed back. */
+export interface ParkResult extends ParkStanding {
+    /** True when somebody is to be told: of the first park since the job was handed back, and once more when the sweep has given the job up since. */
     readonly alertDue: boolean
 }
 
@@ -136,10 +144,8 @@ export interface ParkedJob {
     readonly resumeCount: number
 }
 
-/** The one alert of a job that was set aside. */
-export interface ParkedFlowAlert {
-    /** The kind of the alert. */
-    readonly kind: "flow-parked"
+/** What every alert says of its job. */
+interface FlowAlertJob {
     /** The id of the job row, which `ParkedJobResumeRequests.request` takes. */
     readonly jobId: string
     /** The queue. */
@@ -148,23 +154,44 @@ export interface ParkedFlowAlert {
     readonly job: string
     /** The workspace, or null. */
     readonly workspaceId: string | null
-    /** The class of the failure. */
-    readonly failureClass: FailureClass
-    /** Why it failed. */
-    readonly reason: string
     /** The id of the request that caused the job. */
     readonly correlationId: string
     /** The payload, for the ids an app shows. */
     readonly payload: object
-    /** The start it failed on. */
+    /** The start it is on, or failed on. */
     readonly attempt: number
     /** How many times it was handed back before. */
     readonly resumeCount: number
-    /** The build it failed under. */
+    /** The build it runs or failed under. */
     readonly build: string
+}
+
+/** A job was set aside; the same `kind`, `jobId` and `resumeCount` are one alert. */
+export interface ParkedFlowAlert extends FlowAlertJob {
+    /** `flow-given-up`: somebody was told that it was set aside, the sweep has tried it again since, and does so no more. */
+    readonly kind: "flow-parked" | "flow-given-up"
+    /** The class of the failure. */
+    readonly failureClass: FailureClass
+    /** Why it failed. */
+    readonly reason: string
+    /** True when the sweep takes the job up again by itself; false when it waits for a person or a new build. */
+    readonly triedAgain: boolean
     /** What a person may do. */
     readonly action: "resume"
 }
+
+/** A job has run for twenty of its leases and goes on: its work may never end, and until then it holds its place. The same `kind` and `jobId` are one alert, once in the life of the job. */
+export interface LongFlowAlert extends FlowAlertJob {
+    /** The kind of the alert. */
+    readonly kind: "flow-long"
+    /** How long this start has run, in seconds. */
+    readonly seconds: number
+    /** What a person may do: look whether the work still moves. */
+    readonly action: "look"
+}
+
+/** What `FlowAlerts` is told. */
+export type FlowAlert = ParkedFlowAlert | LongFlowAlert
 
 /** The key of one act of one claim, `<jobId>:<step>:<fencingToken>`: another claim has another. Only `JobClaims.runKey` makes one. */
 export type RunKey = string & {

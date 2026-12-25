@@ -23,7 +23,7 @@ const world = (answers: Readonly<Record<string, () => unknown[]>> = {}, batch = 
 test("the waiting rows are added under their row id and marked as sent, and Redis is asked for its file after that, outside the transaction", async () => {
     const { host, database, transport, relay } = world({ queue_waiting: () => [row(), row("00000000-0000-4000-8000-000000000002", 2)] })
     assert.equal(await relay.relay(), 2)
-    assert.deepEqual(database.argsOf("queue_waiting"), [[10, host.at]])
+    assert.deepEqual(database.argsOf("queue_waiting"), [[10, host.at, 200]])
     assert.deepEqual(transport.steps, [`ensure ${ID}`, "ensure 00000000-0000-4000-8000-000000000002.r2", `persist ${ID},00000000-0000-4000-8000-000000000002.r2`])
     assert.deepEqual(transport.added[0], { queue: "orders", job: "ship", payload: { n: 1 }, correlationId: "req-1", workspaceId: "w", jobId: ID, dueAt: due.getTime() })
     assert.deepEqual(database.argsOf("queue_mark_sent"), [[[ID, "00000000-0000-4000-8000-000000000002"], host.at]])

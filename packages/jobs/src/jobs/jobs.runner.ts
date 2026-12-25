@@ -7,7 +7,7 @@ import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import type { JobRun, JobsHost, JobStart } from "../host.ts"
 import type { QueueDelivery, QueueHandling, QueueWorkerRegistry } from "../queue/index.ts"
 import type { FencedProcessor } from "./fenced.processor.ts"
-import type { ClaimAnswer, ClaimedJob, GuardedWrite, JobPark } from "./jobs.contracts.ts"
+import type { ClaimAnswer, ClaimedJob, GuardedWrite, JobPark, ParkedFlowAlert, ParkStanding } from "./jobs.contracts.ts"
 import { failureTextOf } from "./jobs.failure.ts"
 import type { JobsConfig } from "./jobs.config.ts"
 import { JOB_LADDERS, pauseAfter } from "./jobs.ladders.ts"
@@ -65,11 +65,16 @@ const keyOf = (queue: string, job: string): string => JSON.stringify([queue, job
 
 const startOf = ({ kind, job, correlationId }: ClaimedJob): JobStart => ({ queue: kind, job, correlationId })
 
+/** What an alert says of the job, whatever happened to it. */
+const alertOf = ({ jobId, kind, job, workspaceId, correlationId, payload, attempt, resumeCount }: ClaimedJob): Omit<ParkedFlowAlert, "kind" | "action" | "triedAgain" | keyof JobPark> => ({
+    jobId, flowKind: kind, job, workspaceId, correlationId, payload, attempt, resumeCount,
+})
+
 const writeOf = (job: ClaimedJob): GuardedWrite => ({ jobId: job.jobId, expectedFencingToken: job.fencingToken })
 
 /**
  * Runs the jobs, and is the one place that judges a failure. It claims each delivery, calls the processor while it renews the claim, and writes the end. A failure that passes waits for its
- * next start as the ladder says; any other one, one on the last start, a payload the guard refuses and a job nobody runs are set aside with one alert, so that no job ends in silence. What
+ * next start as the ladder says; any other one, one on the last start, a payload the guard refuses and a job nobody runs are set aside with an alert, and one more when the sweep has given the job up, so that no job ends in silence. What
  * could not be written has not ended: the delivery waits and comes again.
  */
 export class JobRunnerService implements JobProcessorRegistry {
@@ -108,7 +113,7 @@ export class JobRunnerService implements JobProcessorRegistry {
         if (answer.state === "over") return undefined
         if (answer.state === "waits") return answer.deferral
         const { job } = answer
-        if (answer.state === "unalerted") return this.#alert(job, answer.park)
+        if (answer.state === "unalerted") return this.#alert(job, answer.park, answer.standing)
         if (processor === undefined || refusal !== undefined) return this.#park(job, refusal?.failureClass ?? "config", refusal?.reason ?? "")
         this.#measure(job, delivery)
         const ladder = JOB_LADDERS[processor.definition.ladder]
@@ -239,21 +244,23 @@ export class JobRunnerService implements JobProcessorRegistry {
         const { jobId, kind, job: name } = job
         const park: JobPark = { failureClass, reason, build: this.#options.worker.build }
         this.#host.logger.error(JOBS_LOG_EVENTS.Parked, cause, { jobId, queue: kind, job: name, failureClass })
+        let standing: ParkStanding
         try {
-            const { alertDue } = await this.#claims.park({ ...writeOf(job), ...park })
+            const { alertDue, ...answer } = await this.#claims.park({ ...writeOf(job), ...park })
             this.#tell({ ...startOf(job), outcome: "parked", seconds, failureClass, cause })
             if (!alertDue) return undefined
+            standing = answer
         } catch (error) {
             return isFencedOut(error) ? this.#fencedOut(job) : this.#unrecorded(error, { queue: kind, job: name, id: jobId })
         }
-        return this.#alert(job, park)
+        return this.#alert(job, park, standing)
     }
 
     /** Raises the alert of a parked job, and only then writes that it was raised: whatever breaks in between, the delivery comes again and finds a parked job nobody was told of. */
-    async #alert(job: ClaimedJob, park: JobPark): Promise<QueueHandling> {
-        const { jobId, kind, job: name, workspaceId, correlationId, payload, attempt, resumeCount } = job
+    async #alert(job: ClaimedJob, park: JobPark, { givenUp, told }: ParkStanding): Promise<QueueHandling> {
+        const { jobId, resumeCount } = job
         try {
-            await this.#alerts.raise({ kind: "flow-parked", jobId, flowKind: kind, job: name, workspaceId, ...park, correlationId, payload, attempt, resumeCount, action: "resume" })
+            await this.#alerts.raise({ ...alertOf(job), ...park, kind: told ? "flow-given-up" : "flow-parked", triedAgain: !givenUp, action: "resume" })
             await this.#claims.alerted(jobId, resumeCount)
             return undefined
         } catch (error) {
@@ -262,16 +269,30 @@ export class JobRunnerService implements JobProcessorRegistry {
         }
     }
 
+    /** Tells once in the life of a job that it runs very long. One that could not be told is told after as many renewals more. */
+    async #alertLong(job: ClaimedJob, seconds: number): Promise<void> {
+        try {
+            if (!(await this.#claims.longAlertDue(writeOf(job)))) return
+            await this.#alerts.raise({ ...alertOf(job), kind: "flow-long", build: this.#options.worker.build, seconds, action: "look" })
+            await this.#claims.longAlerted(job.jobId)
+        } catch (error) {
+            this.#host.logger.error(JOBS_LOG_EVENTS.AlertFailed, error, { jobId: job.jobId })
+        }
+    }
+
     /** Renews the claim every third of its time, so that a job which runs longer than its claim is not claimed a second time. Answers what stops it. */
     #keepClaim(job: ClaimedJob): () => void {
         const started = this.#host.clock.now().getTime()
-        const beat: { cancel: () => void; running: boolean; renewals: number } = { cancel: () => undefined, running: true, renewals: 0 }
+        const beat: { cancel: () => void; running: boolean; renewals: number; telling: Promise<void> | undefined } = { cancel: () => undefined, running: true, renewals: 0, telling: undefined }
         const renew = async (): Promise<void> => {
             try {
                 beat.running = (await this.#claims.heartbeat(writeOf(job))) && beat.running
                 beat.renewals += 1
-                if (beat.running && beat.renewals % LONG_AFTER_RENEWALS === 0)
+                if (beat.running && beat.renewals % LONG_AFTER_RENEWALS === 0) {
+                    // beside the renewals: an alert that takes long must not let the claim run out
+                    beat.telling ??= this.#alertLong(job, this.#secondsSince(started)).finally(() => { beat.telling = undefined })
                     this.#host.logger.error(JOBS_LOG_EVENTS.StillRunning, undefined, { jobId: job.jobId, queue: job.kind, job: job.job, seconds: this.#secondsSince(started) })
+                }
             } catch (cause) {
                 this.#host.logger.error(JOBS_LOG_EVENTS.HeartbeatFailed, cause, { jobId: job.jobId })
             }

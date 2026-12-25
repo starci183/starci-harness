@@ -10,9 +10,11 @@ export const JOBS_LOG_EVENTS = {
     DeliveryWaits: "jobs.delivery.waits",
     /** A failure could not be written on its row; the claim runs out and the job is claimed again. */
     FailureNotRecorded: "jobs.delivery.failure-not-recorded",
-    /** A job was set aside for a person or a new build, with its one alert. */
+    /** A job was set aside: for the sweep, a person or a new build. */
     Parked: "jobs.parked",
-    /** The alert of a parked job could not be raised; its delivery comes again and raises it. */
+    /** The sweep has tried a job again, it was set aside once more, and the machine tries it no more: a person or a new build has to. */
+    GivenUp: "jobs.given-up",
+    /** An alert could not be raised: of a parked job its delivery comes again and raises it, of a job that runs very long the worker tries again. */
     AlertFailed: "jobs.parked.alert-failed",
     /** Parked jobs were handed back. */
     Resumed: "jobs.resumed",
@@ -20,7 +22,7 @@ export const JOBS_LOG_EVENTS = {
     ResumeFailed: "jobs.resume.failed",
     /** The claim of a running job could not be renewed. */
     HeartbeatFailed: "jobs.heartbeat.failed",
-    /** A job has run for twenty of its leases and goes on: it may be long, or its work may never end, and then it holds its place for ever. */
+    /** A job has run for twenty of its leases and goes on: it may be long, or its work may never end, and then it holds its place for ever. The first time of a job is an alert as well. */
     StillRunning: "jobs.still-running",
     /** What the app measures with failed; the job went on. */
     MetricsFailed: "jobs.metrics.failed",

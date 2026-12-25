@@ -123,7 +123,7 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
         await until("the job is set aside", async () => (await jobRows(store, "mail"))[0]?.status === "failed_awaiting_fix", 90_000)
         const [parked] = await jobRows(store, "mail")
         assert.equal(parked?.error, JOBS_ERROR_CODES.EffectOutcomeUnknown)
-        assert.deepEqual(second.alerts.map(({ jobId, reason }) => ({ jobId, reason })), [{ jobId: parked.id, reason: JOBS_ERROR_CODES.EffectOutcomeUnknown }])
+        assert.deepEqual(second.parked.map(({ jobId, reason }) => ({ jobId, reason })), [{ jobId: parked.id, reason: JOBS_ERROR_CODES.EffectOutcomeUnknown }])
         assert.equal((await actsOf()).length, 1, "it did not act")
 
         assert.equal((await second.claims.resume({ parkedBefore: "build-2" })).length, 1)
@@ -235,13 +235,13 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
         const claimed = await writer.claims.claim({ kind: "orders", job: "orders", jobKey: row?.id ?? "", workspaceId: null, workspaceLimit: null, personOnly: false, correlationId: "proof", payload: {} })
         assert.ok(claimed.state === "claimed")
         // the worker sets the job aside and dies
-        assert.deepEqual(await writer.claims.park({ ...writeOf(claimed.job), failureClass: "code", reason: "a defect", build: "build-1" }), { alertDue: true })
+        assert.deepEqual(await writer.claims.park({ ...writeOf(claimed.job), failureClass: "code", reason: "a defect", build: "build-1" }), { alertDue: true, givenUp: true, told: false })
         const worker = await app({ alertFailures: 1 }).runs(definitionOf("orders"), broken).start()
         await until("raising it failed", () => worker.logged(JOBS_LOG_EVENTS.AlertFailed))
         assert.equal(await openRows(store), 1, "the delivery is not over while nobody was told")
         await until("the alert is raised", () => worker.alerts.length > 0, 90_000)
         await until("the row is over", async () => (await openRows(store)) === 0)
-        assert.deepEqual(worker.alerts.map(({ jobId, reason, build }) => ({ jobId, reason, build })), [{ jobId: claimed.job.jobId, reason: "a defect", build: "build-1" }])
+        assert.deepEqual(worker.parked.map(({ jobId, reason, build }) => ({ jobId, reason, build })), [{ jobId: claimed.job.jobId, reason: "a defect", build: "build-1" }])
     })
 
     void it("the sweep hands back what an older process set aside after the new build had started, and leaves a defect of its own build", async () => {

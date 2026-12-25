@@ -38,6 +38,8 @@ interface JobsCommonOptions extends QueueStoreOptions {
 /** A process that writes jobs, reads how they stand, asks for a resume, prunes, and closes after a restore. It touches no Redis. */
 export interface JobsClientOptions extends JobsCommonOptions {
     readonly mode: "client"
+    /** Further databases of the app its prune cleans beside this one: for the one command that prunes all. Each is checked at start as this one is. */
+    readonly alsoPrunes?: readonly QueueStoreOptions[]
 }
 
 /** A process that also relays and runs them. */
@@ -67,14 +69,24 @@ const storeProvider = ({ connection, schema }: QueueStoreOptions, provide: Injec
 const sharedProviders = (options: JobsModuleOptions, claims: Pick<JobsConfig, "id" | "leaseMs">): Provider[] => [
     hostProvider(options.host),
     storeProvider(options),
-    { provide: JobsSchemaCheck, useFactory: (store: JobsStore, host: JobsHost) => new JobsSchemaCheck([store], host), inject: [STORE, JOBS_HOST] },
+    ...storesProviders(options),
     { provide: JOB_CLAIMS, useFactory: (store: JobsStore, host: JobsHost) => new JobClaimService(store, host, claims), inject: [STORE, JOBS_HOST] },
     { provide: JOB_STATES, useFactory: (store: JobsStore) => new JobStatesService(store), inject: [STORE] },
-    { provide: JOB_PRUNE, useFactory: (store: JobsStore, host: JobsHost) => new JobPruneService([store], host, options.retention), inject: [STORE, JOBS_HOST] },
     { provide: JOB_CLOSURE, useFactory: (store: JobsStore, host: JobsHost) => new JobClosureService(store, host), inject: [STORE, JOBS_HOST] },
     { provide: EFFECTS, useFactory: (store: JobsStore, host: JobsHost) => new EffectsService(store, host, options.effectsSealingKey), inject: [STORE, JOBS_HOST] },
     { provide: PARKED_JOB_RESUME_REQUESTS, useFactory: (store: JobsStore, outbox: QueueOutbox) => new ParkedJobResumeRequestsService(store, outbox), inject: [STORE, QUEUE_OUTBOX] },
 ]
+
+/** The check at start and the prune, over every database of the registration. There is one door to the prune in a process: two would each clean a part, and whoever asks gets one of them. */
+const storesProviders = (options: JobsModuleOptions): Provider[] => {
+    const further = (options.mode === "client" ? (options.alsoPrunes ?? []) : []).map((store, index) => ({ store, token: Symbol(`@starci/jobs/store/${String(index)}`) }))
+    const inject = [JOBS_HOST, STORE, ...further.map(({ token }) => token)]
+    return [
+        ...further.map(({ store, token }) => storeProvider(store, token)),
+        { provide: JobsSchemaCheck, useFactory: (host: JobsHost, ...stores: JobsStore[]) => new JobsSchemaCheck(stores, host), inject },
+        { provide: JOB_PRUNE, useFactory: (host: JobsHost, ...stores: JobsStore[]) => new JobPruneService(stores, host, options.retention), inject },
+    ]
+}
 
 const SHARED_EXPORTS = [QUEUE_OUTBOX, JOB_CLAIMS, JOB_STATES, JOB_PRUNE, JOB_CLOSURE, EFFECTS, PARKED_JOB_RESUME_REQUESTS]
 
@@ -125,33 +137,3 @@ export class JobsModule {
 }
 
 Module({})(JobsModule)
-
-/** The options of `JobsPruneModule.register`. */
-export interface JobsPruneOptions extends Pick<JobsCommonOptions, "isGlobal" | "host" | "retention"> {
-    /** The databases it cleans. */
-    readonly stores: readonly QueueStoreOptions[]
-}
-
-/** The prune alone, over every database an app has jobs in. */
-export class JobsPruneModule {
-    readonly kind = "jobs-prune"
-
-    /** Registers `JobPruneService` under `JOB_PRUNE`. */
-    static register(options: JobsPruneOptions): DynamicModule {
-        const tokens = options.stores.map((store, index) => ({ store, token: Symbol(`@starci/jobs/store/${String(index)}`) }))
-        const inject = [JOBS_HOST, ...tokens.map(({ token }) => token)]
-        return {
-            module: JobsPruneModule,
-            global: options.isGlobal ?? false,
-            providers: [
-                hostProvider(options.host),
-                ...tokens.map(({ store, token }) => storeProvider(store, token)),
-                { provide: JobsSchemaCheck, useFactory: (host: JobsHost, ...stores: JobsStore[]) => new JobsSchemaCheck(stores, host), inject },
-                { provide: JOB_PRUNE, useFactory: (host: JobsHost, ...stores: JobsStore[]) => new JobPruneService(stores, host, options.retention), inject },
-            ],
-            exports: [JOB_PRUNE],
-        }
-    }
-}
-
-Module({})(JobsPruneModule)

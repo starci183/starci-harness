@@ -1,3 +1,5 @@
+import type { ActFailure } from "./effects.port.ts"
+
 /** The system codes of a connection that was never opened: no request left. */
 const NEVER_OPENED: ReadonlySet<string> = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "UND_ERR_CONNECT_TIMEOUT"])
 
@@ -45,4 +47,17 @@ export const isNotMade = (cause: unknown): boolean => {
     const statuses = chain.flatMap(statusesOf)
     // an error of the app may give the answer of the other side a status of its own: one that does not refuse outweighs the others
     return statuses.length > 0 ? statuses.every(isRefusal) : chain.some((link) => isNeverOpened(link) || isMailRefusal(link))
+}
+
+/** The same error, which now says that the act was not made: for an integration that knows it better than the error shows. */
+export const notMade = <E extends Error>(error: E): E & ActFailure => Object.assign(error, { notMade: true })
+
+/** Does what an act needs before it leaves, a read of the database or a rendering: a failure of it says that the act was not made. One that has its own word, true or false, keeps it. */
+export const beforeActing = async <T>(work: () => Promise<T>): Promise<T> => {
+    try {
+        return await work()
+    } catch (cause) {
+        if (chainOf(cause).some((link) => typeof fieldOf(link, "notMade") === "boolean")) throw cause
+        throw notMade(cause instanceof Error ? cause : new Error(String(cause), { cause }))
+    }
 }

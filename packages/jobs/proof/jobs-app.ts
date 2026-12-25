@@ -15,6 +15,7 @@ import type {
     JobStates,
     JobsLogFields,
     JobsWorkerOptions,
+    FlowAlert,
     ParkedFlowAlert,
     ParkedJobResumeRequestsService,
     QueueOutbox,
@@ -76,7 +77,7 @@ export interface JobsAppInput {
 
 /** One process of an app that runs `JobsModule` through Nest. */
 export class JobsApp {
-    readonly alerts: ParkedFlowAlert[] = []
+    readonly alerts: FlowAlert[] = []
     readonly events: { readonly event: string; readonly cause?: unknown; readonly fields?: JobsLogFields | undefined }[] = []
     readonly #input: JobsAppInput
     readonly #processors: ProofProcessor[] = []
@@ -154,6 +155,9 @@ export class JobsApp {
     write(queue: string, payload: object, options: Partial<QueueWriteOptions> = {}): Promise<boolean> {
         return this.#input.manager.transaction((tx) => this.outbox.write(tx, queue, payload, { correlationId: "proof", ...options }))
     }
+
+    /** The alerts of jobs that were set aside or given up. */
+    get parked(): readonly ParkedFlowAlert[] { return this.alerts.filter((alert) => alert.kind !== "flow-long") }
 
     /** True when the log has the event. */
     logged(event: string): boolean {

@@ -6,7 +6,7 @@ rows:
   - when: "`platform/jobs`, the glue"
     then: "the settings, one registration with the app's logger, clock and correlation, the `Inject...()` decorators, and the names the app uses, passed on from the package"
   - { when: "the tables and functions, in its own database", then: "a copy of the package's migrations: `code/be/jobs/schema-version`" }
-  - { when: whom to tell when a job is set aside, then: "a `FlowAlerts`, named as `alerts` in the registration of the worker; without one it is a line in the log" }
+  - { when: "whom to tell when a job is set aside, is given up or runs very long", then: "a `FlowAlerts`, named as `alerts` in the registration of the worker; without one it is a line in the log" }
 why: A mend of the machinery is then one release, not one edit in every app.
 held: [ "infra-import-owner: R90", review ]
 see: [ code/be/infra/package-glue, code/be/resilience/ladder, code/be/jobs/effect ]

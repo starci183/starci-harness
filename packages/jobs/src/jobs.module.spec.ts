@@ -9,7 +9,7 @@ import { DEFAULT_HOST, hostProvider, JOBS_HOST } from "./host.ts"
 import { EFFECTS, FLOW_ALERTS, JOB_CLAIMS, JOB_PROCESSOR_REGISTRY, JOB_PROGRESS, JOB_PRUNE } from "./jobs/jobs.tokens.ts"
 import { LoggedFlowAlerts } from "./jobs/jobs.alerts.ts"
 import { JobPruneService } from "./jobs/jobs.prune.ts"
-import { JobsModule, JobsPruneModule } from "./jobs.module.ts"
+import { JobsModule } from "./jobs.module.ts"
 import type { JobsWorkerOptions } from "./jobs.module.ts"
 import { QUEUE_FACTORY } from "./queue/queue.tokens.ts"
 import { QUEUE_OUTBOX, QUEUE_TRANSPORT } from "./queue/index.ts"
@@ -67,10 +67,9 @@ test("a client has no worker, no relay and no broker", async () => {
     await module.close()
 })
 
-test("the prune alone cleans every store it is given, after it has checked each", async () => {
+test("a client that names further databases checks and prunes each, its own first, behind the one door", async () => {
     asked.length = 0
-    const stores = [{ connection: "MANAGER", schema: "a_jobs" }, { connection: "MANAGER", schema: "b_jobs" }]
-    const module = await Test.createTestingModule({ imports: [database, JobsPruneModule.register({ stores })] }).compile()
+    const module = await Test.createTestingModule({ imports: [database, JobsModule.register({ mode: "client", connection: "MANAGER", schema: "a_jobs", alsoPrunes: [{ connection: "MANAGER", schema: "b_jobs" }] })] }).compile()
     await module.init()
     const prune = module.get<JobPruneService>(JOB_PRUNE, { strict: false })
     assert.ok(prune instanceof JobPruneService)
