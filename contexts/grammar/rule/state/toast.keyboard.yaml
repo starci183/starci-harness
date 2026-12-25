@@ -1,0 +1,7 @@
+ask: How does the keyboard reach a toast?
+answer: >-
+  A toast never takes the focus. F6 moves into the toasts from anywhere, an open dialog included, Tab goes through them, Escape dismisses the one in focus. When it goes by the keyboard
+  the focus is on the next toast, and after the last one, or after a press by mouse or touch, back where it was.
+why: Tab stays inside an open dialog, and a toast that took the focus would stop whoever is typing.
+held: [review]
+see: [grammar/rule/root/root.toaster, grammar/rule/state/toast.stays]

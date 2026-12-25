@@ -49,8 +49,6 @@ test("contexts/code/fe/ui/glyphs.yaml: the icon leaf owns the library, and a sub
       { filename: BLOCK, code: "import { Link as HeroLink } from \"@heroui/react\"" },
       // tooling is out of scope
       { filename: SCRIPT, code: "import { X } from \"lucide-react\"" },
-      // the toast region draws the status glyph of each toast; the modules tier cannot ask the icon leaf
-      { filename: at("apps/web/src/modules/toast/toast.tsx"), code: "import { CheckCircleIcon, XCircleIcon } from \"@heroicons/react/24/outline\"" },
       // the icon leaf of the shared package owns the map there too
       { filename: PACKAGE_ICON_LEAF, code: "import { FireIcon } from \"@heroicons/react/24/outline\"" },
     ],
@@ -58,6 +56,8 @@ test("contexts/code/fe/ui/glyphs.yaml: the icon leaf owns the library, and a sub
       // a file called like the icon leaf that no leaf slot owns is not the icon leaf, and neither is a block called Icon
       { filename: NOT_A_LEAF, code: "import { Star } from \"lucide-react\"", errors: [{ messageId: "vendor" }] },
       { filename: ICON_BLOCK, code: "import { Star } from \"lucide-react\"", errors: [{ messageId: "vendor" }] },
+      // the Grammar draws the mark of a toast, so the toast module owns no glyph
+      { filename: at("apps/web/src/modules/toast/api.ts"), code: "import { CheckCircleIcon } from \"@heroicons/react/24/outline\"", errors: [{ messageId: "vendor" }] },
       // another module is not the toast module
       { filename: at("apps/web/src/modules/utils/glyphs.ts"), code: "import { StarIcon } from \"@heroicons/react/24/outline\"", errors: [{ messageId: "vendor" }] },
       {
@@ -101,7 +101,6 @@ test("contexts/grammar/rule/icon/icon.set.yaml: the heroicons family on its two 
       { filename: ICON_LEAF, code: "import { MindMapIcon } from \"@starci/heroicons/24/outline\"" },
       { filename: ICON_LEAF, code: "import { MindMapIcon } from \"@starci/heroicons/16/solid\"" },
       { filename: PACKAGE_ICON_LEAF, code: "import { FireIcon } from \"@heroicons/react/24/outline\"" },
-      { filename: at("apps/web/src/modules/toast/toast.tsx"), code: "import { CheckCircleIcon } from \"@heroicons/react/24/outline\"" },
       { filename: ICON_LEAF_BRANDS, code: "import type { SVGProps } from \"react\"" },
       // tooling is out of scope
       { filename: SCRIPT, code: "import { Fire } from \"@phosphor-icons/react\"" },

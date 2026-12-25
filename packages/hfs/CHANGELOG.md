@@ -10,6 +10,14 @@ Versioned history starts at beta; earlier history is in git.
   App follow-up: write the line into `.gitignore` with the raise of the pin; until then `HFS_MANAGED_FILE_DRIFT` is red.
 - Removed: the handling of `HOST_HELD` and its exit 75. The queue of the host has no limit to the wait, so nothing gives that code; `HEAVY_DEFERRED` is the one refusal of the queue, and it ends a check before any other failure. App follow-up: none.
 
+## 6.18.88 - 2026-12-25
+
+- Changed: the front-end template takes the toast of the Grammar, where it took HeroUI's against `contexts/code/fe/form/toast.yaml`. HeroUI's toast covered the bottom bar of a phone, was out of reach behind an open dialog and had a look of its own. `modules/toast/api.ts` writes to `toastQueue`, and `AppProviders` mounts the one `Toaster`, so every page has it, a sign-in or a public page too. The slot `fe.modules.toast` holds `index.ts`, `api.ts` and `hooks.ts`; `toast.tsx` is refused.
+- Pins Grammar 0.64.130, gallery 0.1.76 and eslint-grammar 0.64.20.
+  App follow-up: miamia `fe/apps/web`, nivoos `fe/apps/admin` and `fe/apps/launch`, starci-next `fe/apps/app`:
+  1. delete `modules/toast/toast.tsx`; in `modules/toast/api.ts` replace `toast.success(title, { description })` by `toastQueue.add({ title, description, tone: "affirmative" })` and `toast.danger(...)` by the same with `tone: "negative"`, with `toastQueue` from `@starci/grammar/common`. `useGraphQLWithToast` and the runners keep their signatures.
+  2. in `components/providers/AppProviders` replace `<ToastProvider />` by the template's `<AppToaster />`, beside the SWR scope and inside the Grammar root, and remove any other `Toaster` of the app, as the one in `features/layouts/AppLayout` of starci-next.
+  3. add `region`, `dismiss` and `more` to `app.toast` in every language, as the template has them.
 ## 6.18.87 - 2026-12-25
 
 - Removed: the reading of a `shape.yaml` of `schema: 1`. A record of any other number than 2 is told that it needs `schema: 2`. App follow-up: none, every record on the apps' dev is schema 2.

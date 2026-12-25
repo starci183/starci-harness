@@ -2,7 +2,7 @@
 
 import { useRegionOwnsBusy, withRegionLoading } from "../../regionScope.js"
 import { Alert as HeroAlert, Spinner as HeroSpinner } from "@heroui/react"
-import { useState, type ComponentType, type ReactNode, type SVGProps } from "react"
+import { useState, type ReactNode } from "react"
 import { isPresentationState, PRESENTATION_STATES, type PresentationState } from "../../../common/state.js"
 import type { CustomTone } from "../../../common/tones.js"
 import { useCustomTone } from "../../useCustomTone.js"
@@ -12,7 +12,8 @@ import { Button } from "../../leaf/Button/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import type { NoChildren } from "../../tier.js"
-import { HeroCheckCircle, HeroChevronRight, HeroExclamationCircle, HeroExclamationTriangle, HeroInformationCircle } from "../../leaf/Icon/heroicons.js"
+import { HeroChevronRight } from "../../leaf/Icon/heroicons.js"
+import { STATUS_GLYPH } from "../../leaf/Icon/statusGlyph.js"
 import { keepUnit } from "../../textMeasure.js"
 
 export type AlertUrgency = "polite" | "assertive"
@@ -149,17 +150,9 @@ const pressOf = (item: AlertPress): { readonly href: string } | { readonly onPre
  * none is primary, `isDestructive` is `danger`. Several equal actions go in `actions`.
  * Below 30rem a `button` action stacks under the text, full width, in that same look; a dismiss stays beside the text.
  */
-/**
- * The status mark of each meaning: the original Heroicons 24
- * outline glyph at its native 24px and stroke, in the banner's soft foreground on the soft box, with NO tile and no plate; pending's spinner is 24px.
- */
-const ALERT_GLYPH: Readonly<Record<Exclude<PresentationState, "pending">, ComponentType<SVGProps<SVGSVGElement>>>> = {
-    informative: HeroInformationCircle, affirmative: HeroCheckCircle, cautionary: HeroExclamationTriangle, negative: HeroExclamationCircle, neutral: HeroInformationCircle, unavailable: HeroInformationCircle,
-}
-
 /** The mark of a meaning, drawn as Heroicons ships it: 24 by 24, its own outline stroke, in the banner's ink. */
 const AlertGlyph = ({ meaning }: { readonly meaning: Exclude<PresentationState, "pending"> }) => {
-    const Glyph = ALERT_GLYPH[meaning]
+    const Glyph = STATUS_GLYPH[meaning]
     return <Glyph aria-hidden="true" focusable="false" width={24} height={24} className="starci-core-alert-glyph" data-grammar-alert-glyph={meaning} />
 }
 

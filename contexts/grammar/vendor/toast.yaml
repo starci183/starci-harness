@@ -2,4 +2,6 @@ ask: Why does the Grammar not use HeroUI's Toast?
 data:
   component: Toast
   ships: >-
-    The Grammar does not use HeroUI's Toast. Its own queue holds the time, what persists and the pause on hover and focus, and draws the Alert.
+    The Grammar does not use HeroUI's Toast. Its own queue holds the time and what persists,
+    and it draws the mark, the words and the buttons. The region is React Aria's `useToastRegion`, the one HeroUI builds on: the top layer over an open overlay, the pause
+    on hover and focus, F6 and the way of the focus.

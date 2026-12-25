@@ -30,7 +30,10 @@
       "unauthorizedTitle": "Not signed in",
       "unauthorizedDescription": "Sign in to continue.",
       "defaultSuccess": "The change was saved.",
-      "defaultError": "Something went wrong."
+      "defaultError": "Something went wrong.",
+      "region": "Notifications",
+      "dismiss": "Close the notification",
+      "more": "{count, plural, one {+# more notification} other {+# more notifications}}"
     },
     "loading": {
       "message": "Loading"

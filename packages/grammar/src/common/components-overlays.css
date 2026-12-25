@@ -606,10 +606,11 @@
      * One toast look for Toaster and toastQueue. Four kinds: an error, a success and a warning stand on their tone's soft pair (ground
      * `--<tone>-soft`, words and mark `--<tone>-soft-foreground`, the border a 24% film of that ink); an info toast (informative, neutral,
      * unavailable, pending) is the white surface with the hairline border and the muted mark. The mark is the bare 24px Heroicon, never a dot.
-     * Title 14/20 at 500, one description line 14/20 at 400 cut with an ellipsis, at most one bordered action on white, the close button.
+     * Title 14/20 at 500, at most two description lines 14/20 at 400, the close button level with the title, at most one action under the words.
      * At most three toasts, newest nearest the edge; the rest are one "+N" row. Bottom end on a desktop; the full-width bottom band on a phone.
      */
     .starci-core-toaster {
+        --_toaster-beside: 24rem;
         position: fixed;
         z-index: var(--z-index-toast);
         display: flex;
@@ -623,8 +624,8 @@
     }
 
     .starci-core-toaster:is([data-placement="bottom-start"], [data-placement="bottom"], [data-placement="bottom-end"]) {
-        /* over a phone's bottom bar where the family gives its size */
-        bottom: max(var(--grammar-page-inset) + var(--starci-core-bottom-bar-room), env(safe-area-inset-bottom));
+        /* over a phone's bottom bar where the family gives its size; an open overlay may send the toasts to the top (below) */
+        inset-block: auto max(var(--grammar-page-inset) + var(--starci-core-bottom-bar-room), env(safe-area-inset-bottom));
     }
 
     .starci-core-toaster:is([data-placement="top-start"], [data-placement="bottom-start"]) {
@@ -665,10 +666,13 @@
     }
     /* @grammar-owner: Toast */
 
+    /* Mark, words, close button. The first line is as tall as the close button is pressed; the mark and the title's first line stand in its middle. */
     .starci-core-toast {
+        --_toast-line: var(--grammar-touch-size);
+        --_toast-mark: 1.5rem;
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto auto;
-        align-items: center;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: start;
         animation: starci-core-overlay-rise var(--starci-core-motion-duration) var(--starci-core-motion-easing);
     }
 
@@ -677,9 +681,15 @@
     .starci-core-toast[data-grammar-toast-ground="soft"][data-grammar-tone="affirmative"] { --_toast-edge: var(--success-border); }
     .starci-core-toast[data-grammar-toast-ground="soft"][data-grammar-tone="cautionary"] { --_toast-edge: var(--warning-border); }
 
-    /* The mark: the bare 24px glyph (or pending's 24px spinner); a result's in its soft foreground, an info toast's muted. */
+    .starci-core-toast:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    /* The mark: the bare 24px glyph (or pending's 24px spinner), at its native size and stroke, never restyled. */
     .starci-core-toast-indicator {
         display: inline-flex;
+        margin-block: calc((var(--_toast-line) - var(--_toast-mark)) / 2);
     }
 
     .starci-core-toast-glyph {
@@ -695,13 +705,33 @@
     }
 
     .starci-core-toast-title {
-        margin: 0;
+        margin: calc((var(--_toast-line) - 1lh) / 2) 0 0;
     }
 
-    /* One line: the reason or the next step, cut with an ellipsis. */
+    /* The reason or the next step: at most two lines, then an ellipsis. */
     .starci-core-toast-description {
+        display: -webkit-box;
         overflow: hidden;
-        margin: 0;
+        margin: 2px 0 0;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+
+    /* As much room under the last line as over the first. */
+    .starci-core-toast-copy > :last-child {
+        margin-block-end: calc((var(--_toast-line) - 1lh) / 2);
+    }
+
+    .starci-core-toast > .starci-core-icon-button {
+        grid-area: 1 / 3;
+    }
+
+    .starci-core-toast-action {
+        min-width: 0;
+        grid-area: 2 / 2 / auto / -1;
+        justify-self: start;
+        margin-block-end: var(--grammar-inline-gap);
     }
 
     /* Toast action button look is owned by Button (`[data-grammar-host-ground="toast"]`) via GroundContext (A10-02). */
@@ -713,14 +743,41 @@
             margin-inline: 0;
         }
 
-        /* An open overlay's commands stand at the bottom of a phone, so the toasts leave that edge to them and stand at the top until it closes, newest still nearest the edge. */
+    }
+
+    /*
+     * An open overlay's commands stand along its bottom edge, so the toasts leave that edge to them and stand at the top until it closes, newest still nearest the edge.
+     * Beside a side drawer there is room for a toast from 64rem on: there they keep the bottom and stand next to it.
+     */
+    @media (max-width: 63.99rem) {
         :root:has([data-grammar-overlay-backdrop] .starci-core-overlay-footer) .starci-core-toaster {
-            top: max(var(--grammar-page-inset), env(safe-area-inset-top));
-            bottom: auto;
+            inset-block: max(var(--grammar-page-inset), env(safe-area-inset-top)) auto;
         }
 
         :root:has([data-grammar-overlay-backdrop] .starci-core-overlay-footer) .starci-core-toaster > .starci-core-toaster-list {
             flex-direction: column;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        :root:has([data-grammar-overlay-backdrop] .starci-core-overlay-footer:not(.starci-core-drawer-content:is([data-placement="right"], [data-placement="left"]) *)) .starci-core-toaster {
+            inset-block: max(var(--grammar-page-inset), env(safe-area-inset-top)) auto;
+        }
+
+        :root:has([data-grammar-overlay-backdrop] .starci-core-overlay-footer:not(.starci-core-drawer-content:is([data-placement="right"], [data-placement="left"]) *)) .starci-core-toaster > .starci-core-toaster-list {
+            flex-direction: column;
+        }
+
+        :root:has([data-grammar-overlay-backdrop] .starci-core-drawer-content[data-placement="right"] .starci-core-overlay-footer) .starci-core-toaster:is([data-placement="bottom"], [data-placement="bottom-end"]) {
+            inset-inline: auto calc(var(--_toaster-beside) + var(--grammar-page-inset));
+        }
+
+        :root:has([data-grammar-overlay-backdrop] .starci-core-drawer-content[data-placement="left"] .starci-core-overlay-footer) .starci-core-toaster:is([data-placement="bottom"], [data-placement="bottom-start"]) {
+            inset-inline: calc(var(--_toaster-beside) + var(--grammar-page-inset)) auto;
+        }
+
+        :root:has([data-grammar-overlay-backdrop] .starci-core-drawer-content[data-grammar-drawer-width="wide"] .starci-core-overlay-footer) .starci-core-toaster {
+            --_toaster-beside: 32rem;
         }
     }
 
@@ -1373,8 +1430,7 @@
         font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-regular) !important;
         line-height: var(--grammar-leading-snug) !important;
-        text-overflow: ellipsis !important;
-        white-space: nowrap !important;
+        overflow-wrap: anywhere !important;
     }
     .starci-core-toast[data-grammar-toast-ground="soft"] .starci-core-toast-description {
         color: var(--_overlay-soft-foreground) !important;

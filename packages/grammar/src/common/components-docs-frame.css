@@ -31,8 +31,8 @@
     }
 
     /*
-     * Below 64rem an outline in the aside is the contents bar (TableOfContents draws it): the aside leads the column and sticks under the
-     * site header. A grid item sticks only inside its own area, so the collapsed column is a flex column.
+     * Below 64rem an outline in the aside is the contents bar (TableOfContents draws it): it stands between the list of articles and the
+     * article it belongs to, and sticks under the site header. A grid item sticks only inside its own area, so the collapsed column is a flex column.
      */
     @container grammar-docs (max-width: 63.99rem) {
         .starci-core-docs-frame-grid:has(> .starci-core-docs-frame-aside [data-grammar-toc-collapses="true"]) {
@@ -45,8 +45,9 @@
             position: sticky;
             inset-block-start: var(--starci-core-rail-offset, var(--starci-core-band-offset));
             z-index: 1;
-            order: -1;
         }
+
+        .starci-core-docs-frame-article:has(+ .starci-core-docs-frame-aside [data-grammar-toc-collapses="true"]) { order: 1; }
     }
 
     @container grammar-docs (min-width: 64rem) {

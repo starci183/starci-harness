@@ -30,7 +30,10 @@
       "unauthorizedTitle": "Chưa đăng nhập",
       "unauthorizedDescription": "Hãy đăng nhập để tiếp tục.",
       "defaultSuccess": "Đã hoàn tất.",
-      "defaultError": "Đã xảy ra lỗi."
+      "defaultError": "Đã xảy ra lỗi.",
+      "region": "Thông báo",
+      "dismiss": "Đóng thông báo",
+      "more": "+{count} thông báo"
     },
     "loading": {
       "message": "Đang tải"

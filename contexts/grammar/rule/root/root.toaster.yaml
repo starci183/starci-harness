@@ -1,4 +1,9 @@
 ask: Where does the Toaster stand?
-answer: Inside the root, last, and once. It renders in place with one polite and one assertive live region.
-why: A second one would announce everything twice.
-held: [DNA-COMMON-ONE-TOASTER]
+answer: >-
+  Once, anywhere inside the root. It renders into the root itself, over every open overlay, with one polite and one assertive live region. A toast covers no
+  command: it stands over a phone's bottom bar, goes to the top while an open overlay has a footer, and stands beside a side drawer from 1024 wide.
+why: >-
+  A second one would announce everything twice. An open `Dialog`, `AlertDialog` or `Drawer` makes the page inert, and the answer to what was pressed in it is a toast: so the toaster is
+  React Aria's top layer, still announced and pressed, and no press or Escape on a toast closes what is under it.
+held: [DNA-COMMON-ONE-TOASTER, review]
+see: [grammar/rule/root/root.overlay, grammar/rule/state/toast.keyboard]
