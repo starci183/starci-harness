@@ -14,6 +14,8 @@ The Nest packages are optional peers: a back end has them, a front end does not 
 
 ## A back end
 
+`currentCorrelationId` below is the app's own: the skeleton has it in `platform/logging/correlation.policy.ts`, and the app exports it from that entry (`export { currentCorrelationId } from "./correlation.policy"`) when it wires it here.
+
 ```ts
 // where the app is put together, once for each process
 MonitorModule.register({
