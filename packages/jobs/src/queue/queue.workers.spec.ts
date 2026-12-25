@@ -11,11 +11,11 @@ const every = (id: string, queue: string) => ({ id, queue, everyMs: 1000 })
 const delivery = (id: string, queue = "orders"): QueueDelivery => ({ id, queue, job: queue, workspaceId: null, correlationId: "req-1", payload: {}, dueAt: null })
 const handler = (queue: string, handle: () => Promise<QueueHandling> = () => Promise.resolve(undefined)): QueueHandler => ({ queue, handle })
 
-const world = (options: Partial<QueueWorkersOptions> = {}, answers: Readonly<Record<string, () => unknown[]>> = {}) => {
+const world = (queues: Partial<QueueWorkersOptions["queues"]> = {}, answers: Readonly<Record<string, () => unknown[]>> = {}) => {
     const host = new RecordingHost()
     const database = new RecordingDatabase(answers)
     const transport = new RecordingTransport()
-    const workers = new QueueWorkers({ schema: "app_jobs", concurrency: 5, schedulers: [], ...options }, database.manager, transport, host)
+    const workers = new QueueWorkers({ schema: "app_jobs", queues: { concurrency: 5, ...queues } }, database.manager, transport, host)
     const running = async (handle: () => Promise<QueueHandling>): Promise<QueueHandler> => {
         workers.add(handler("orders", handle))
         await workers.onApplicationBootstrap()
@@ -43,7 +43,7 @@ test("one worker a queue starts with the app, with its own concurrency, the last
 })
 
 test("a process works and schedules only the queues that are its own", async () => {
-    for (const [options, expected] of [[{ onlyQueues: ["mail"] }, ["mail"]], [{ skipQueues: ["mail"] }, ["orders"]]] as const) {
+    for (const [options, expected] of [[{ only: ["mail"] }, ["mail"]], [{ skip: ["mail"] }, ["orders"]]] as const) {
         const { transport, workers } = world({ ...options, schedulers: [every("orders", "orders"), every("mail", "mail")] })
         workers.add(handler("orders"))
         workers.add(handler("mail"))

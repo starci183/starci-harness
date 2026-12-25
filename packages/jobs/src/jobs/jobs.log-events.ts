@@ -10,7 +10,7 @@ export const JOBS_LOG_EVENTS = {
     FailureNotRecorded: "jobs.delivery.failure-not-recorded",
     /** A job was set aside for a person or a new build, with its one alert. */
     Parked: "jobs.parked",
-    /** The alert of a parked job could not be raised; the job stays parked and the list of parked jobs shows it. */
+    /** The alert of a parked job could not be raised; its delivery comes again and raises it. */
     AlertFailed: "jobs.parked.alert-failed",
     /** Parked jobs were handed back. */
     Resumed: "jobs.resumed",

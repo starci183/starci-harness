@@ -7,7 +7,7 @@ import type { JobsHost } from "../src/host.ts"
 import { bullmqFactory } from "../src/queue/bullmq.factory.ts"
 import { BullmqTransport } from "../src/queue/bullmq.transport.ts"
 import type { QueueDelivery, QueueHandling } from "../src/queue/queue.contracts.ts"
-import type { QueueRuntimeOptions } from "../src/queue/queue.options.ts"
+import type { JobsQueuesOptions, QueueRuntimeOptions } from "../src/queue/queue.options.ts"
 import { QueueOutboxWriter } from "../src/queue/queue.outbox.ts"
 import type { QueueWriteOptions } from "../src/queue/queue.port.ts"
 import { QueueRelay } from "../src/queue/queue.relay.ts"
@@ -48,7 +48,7 @@ export class ProofApp {
     readonly #clock: ProofClock
     #started = false
 
-    constructor(world: ProofWorld, store: ProofStore, prefix: string, clock: ProofClock, options: Partial<QueueRuntimeOptions> = {}) {
+    constructor(world: ProofWorld, store: ProofStore, prefix: string, clock: ProofClock, queues: Partial<JobsQueuesOptions> = {}) {
         this.#store = store
         this.#clock = clock
         const quiet = (event: string): void => { this.events.push(event) }
@@ -56,15 +56,9 @@ export class ProofApp {
         const all: QueueRuntimeOptions = {
             connection: "unused",
             schema: store.schema,
-            redisHost: world.redis.host,
-            redisPort: world.redis.port,
-            redisDb: 0,
-            prefix,
-            relayIntervalMs: 50,
-            relayBatch: 50,
-            concurrency: 5,
-            schedulers: [],
-            ...options,
+            redis: { host: world.redis.host, port: world.redis.port, db: 0, prefix },
+            relay: { intervalMs: 50, batch: 50 },
+            queues: { concurrency: 5, ...queues },
         }
         this.transport = new BullmqTransport(all, bullmqFactory, host)
         this.workers = new QueueWorkers(all, store.manager, this.transport, host)

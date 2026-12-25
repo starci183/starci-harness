@@ -66,7 +66,11 @@ export interface JobsAppInput {
     readonly redis: Pick<ProofRedis, "host" | "port">
     readonly prefix: string
     readonly clock?: ProofClock
-    readonly options?: Partial<JobsWorkerOptions>
+    readonly worker?: Partial<JobsWorkerOptions["worker"]>
+    readonly queues?: Partial<JobsWorkerOptions["queues"]>
+    readonly workspaceConcurrency?: JobsWorkerOptions["workspaceConcurrency"]
+    /** How often raising an alert fails before it works. */
+    readonly alertFailures?: number
 }
 
 /** One process of an app that runs `JobsModule` through Nest. */
@@ -89,13 +93,23 @@ export class JobsApp {
 
     /** Starts as an app does; `client` starts one that only writes and asks. */
     async start(mode: "worker" | "client" = "worker"): Promise<this> {
-        const { manager, schema, redis, prefix, clock = new ProofClock(), options = {} } = this.#input
+        const { manager, schema, redis, prefix, clock = new ProofClock(), worker = {}, queues = {}, workspaceConcurrency, alertFailures = 0 } = this.#input
         const logger = {
             info: (event: string, fields?: JobsLogFields): void => { this.events.push({ event, fields }) },
             warn: (event: string, fields?: JobsLogFields): void => { this.events.push({ event, fields }) },
             error: (event: string, cause: unknown, fields?: JobsLogFields): void => { this.events.push({ event, cause, fields }) },
         }
-        const alerts: FlowAlerts = { raise: (alert) => { this.alerts.push(alert); return Promise.resolve() } }
+        let failures = alertFailures
+        const alerts: FlowAlerts = {
+            raise: (alert) => {
+                if (failures > 0) {
+                    failures -= 1
+                    return Promise.reject(new Error("nobody answers"))
+                }
+                this.alerts.push(alert)
+                return Promise.resolve()
+            },
+        }
         const host: DynamicModule = {
             module: ProofHostModule,
             global: true,
@@ -108,18 +122,11 @@ export class JobsApp {
             : JobsModule.register({
                   ...common,
                   alerts: ALERTS,
-                  redisHost: redis.host,
-                  redisPort: redis.port,
-                  redisDb: 0,
-                  prefix,
-                  relayIntervalMs: 50,
-                  relayBatch: 50,
-                  concurrency: 5,
-                  schedulers: [],
-                  workerId: `worker-${randomUUID()}`,
-                  leaseMs: 60_000,
-                  build: "build-1",
-                  ...options,
+                  redis: { host: redis.host, port: redis.port, db: 0, prefix },
+                  relay: { intervalMs: 50, batch: 50 },
+                  queues: { concurrency: 5, ...queues },
+                  worker: { id: `worker-${randomUUID()}`, leaseMs: 60_000, build: "build-1", ...worker },
+                  ...(workspaceConcurrency === undefined ? {} : { workspaceConcurrency }),
               })
         const register = {
             provide: Symbol("proof.register"),
@@ -136,11 +143,11 @@ export class JobsApp {
         this.#context = undefined
     }
 
-    get claims(): JobClaims { return this.#get(JOB_CLAIMS) }
-    get states(): JobStates { return this.#get(JOB_STATES) }
-    get effects(): Effects { return this.#get(EFFECTS) }
-    get outbox(): QueueOutbox { return this.#get(QUEUE_OUTBOX) }
-    get resumes(): ParkedJobResumeRequestsService { return this.#get(PARKED_JOB_RESUME_REQUESTS) }
+    get claims(): JobClaims { return this.#running.get(JOB_CLAIMS, { strict: false }) }
+    get states(): JobStates { return this.#running.get(JOB_STATES, { strict: false }) }
+    get effects(): Effects { return this.#running.get(EFFECTS, { strict: false }) }
+    get outbox(): QueueOutbox { return this.#running.get(QUEUE_OUTBOX, { strict: false }) }
+    get resumes(): ParkedJobResumeRequestsService { return this.#running.get(PARKED_JOB_RESUME_REQUESTS, { strict: false }) }
 
     /** Writes one job in a transaction of its own. */
     write(queue: string, payload: object, options: Partial<QueueWriteOptions> = {}): Promise<boolean> {
@@ -152,9 +159,9 @@ export class JobsApp {
         return this.events.some((line) => line.event === event)
     }
 
-    #get<T>(token: symbol): T {
+    get #running(): INestApplicationContext {
         if (this.#context === undefined) throw new Error("the app is not started")
-        return this.#context.get<T>(token, { strict: false })
+        return this.#context
     }
 }
 

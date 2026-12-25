@@ -37,6 +37,7 @@ export const JOBS_FUNCTIONS: readonly string[] = [
     "job_fence(uuid, bigint)",
     "job_progress(uuid, bigint, jsonb, timestamptz)",
     "job_park(uuid, bigint, varchar, text, varchar, timestamptz)",
+    "job_alerted(uuid, integer, timestamptz)",
     "job_resume(uuid, varchar, boolean, timestamptz, integer, integer)",
     "job_awaiting_fix()",
     "job_effect_begin(varchar, varchar, varchar, timestamptz)",

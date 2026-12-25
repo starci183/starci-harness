@@ -16,7 +16,7 @@ const refusedWith = (code: string) => (cause: unknown): boolean => cause instanc
 const world = (options: Partial<BullmqTransportOptions> = {}) => {
     const host = new RecordingHost()
     const factory = new RecordingFactory()
-    const transport = new BullmqTransport({ redisHost: "redis", redisPort: 6379, redisDb: 2, prefix: "app", ...options }, factory, host)
+    const transport = new BullmqTransport({ redis: { host: "redis", port: 6379, db: 2, prefix: "app" }, ...options }, factory, host)
     const working = (answer: () => Promise<QueueHandling> = () => Promise.resolve(undefined)): { readonly worker: RecordingWorker; readonly deliveries: QueueDelivery[] } => {
         const deliveries: QueueDelivery[] = []
         transport.work({ queue: "orders", handle: (delivery) => { deliveries.push(delivery); return answer() } }, 3)
@@ -28,7 +28,7 @@ const world = (options: Partial<BullmqTransportOptions> = {}) => {
 }
 
 test("queues and workers connect to the Redis of the options, with the password only when there is one", async () => {
-    const { factory, transport, working } = world({ redisPassword: { reveal: () => "p" } })
+    const { factory, transport, working } = world({ redis: { host: "redis", port: 6379, db: 2, prefix: "app", password: { reveal: () => "p" } } })
     await transport.add(job)
     const connection = { host: "redis", port: 6379, db: 2, password: "p", maxRetriesPerRequest: null }
     assert.deepEqual(factory.queueNamed("orders").options, { prefix: "app", connection })

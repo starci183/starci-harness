@@ -36,7 +36,7 @@ type ClaimRow =
     | { readonly outcome: "done" | "busy" | "inert" }
     | { readonly outcome: "held"; readonly lease_expires_at: Date | null }
     | {
-          readonly outcome: "claimed"
+          readonly outcome: "claimed" | "unalerted"
           readonly id: string
           readonly fencing_token: string
           readonly current_step: string | null
@@ -44,6 +44,9 @@ type ClaimRow =
           readonly starts: number
           readonly resume_count: number
           readonly workspace_id: string | null
+          readonly failure_class: FailureClass | null
+          readonly error: string | null
+          readonly parked_build: string | null
       }
 
 /** What `job_resume` answers. */
@@ -83,6 +86,11 @@ const resumedOf = (row: ResumedRow): ResumedJob => ({
     byRelay: row.by_relay,
 })
 
+const buildOf = (filter: ResumeFilter): string | null => {
+    if ("parkedBefore" in filter) return filter.parkedBefore
+    return "sweep" in filter ? filter.sweep : null
+}
+
 const parkedOf = (row: ParkedRow): ParkedJob => ({
     jobId: row.id,
     kind: row.kind,
@@ -95,6 +103,19 @@ const parkedOf = (row: ParkedRow): ParkedJob => ({
     resumeCount: row.resume_count,
 })
 
+const claimedOf = ({ kind, job, correlationId }: ClaimParams, row: Extract<ClaimRow, { readonly outcome: "claimed" | "unalerted" }>): ClaimedJob => ({
+    jobId: row.id,
+    kind,
+    job,
+    workspaceId: row.workspace_id,
+    correlationId,
+    attempt: row.starts,
+    resumeCount: row.resume_count,
+    fencingToken: Number(row.fencing_token),
+    currentStep: row.current_step,
+    payload: row.payload,
+})
+
 /** The wait for a job another worker holds: until its claim runs out, and a second more. */
 const heldWait = (leaseExpiresAt: Date | null, now: Date): number => {
     const left = leaseExpiresAt === null ? 0 : leaseExpiresAt.getTime() - now.getTime()
@@ -104,7 +125,7 @@ const heldWait = (leaseExpiresAt: Date | null, now: Date): number => {
 /** Who claims, and for how long. */
 export interface JobClaimsOptions {
     /** The name of this worker, kept on the row for whoever looks; the fence never reads it. */
-    readonly workerId: string
+    readonly id: string
     /** How long a claim lasts unless it is renewed, in milliseconds. */
     readonly leaseMs: number
 }
@@ -130,7 +151,7 @@ export class JobClaimService implements JobClaims {
         const { kind, job, jobKey, workspaceId, workspaceLimit, correlationId, payload, personOnly } = params
         const now = this.#now()
         const [row] = await this.#call<ClaimRow>("job_claim", [
-            kind, job, jobKey, this.#options.workerId, this.#leaseEnd(now), JSON.stringify(payload), now, workspaceId, workspaceLimit, correlationId, personOnly,
+            kind, job, jobKey, this.#options.id, this.#leaseEnd(now), JSON.stringify(payload), now, workspaceId, workspaceLimit, correlationId, personOnly,
         ])
         switch (row?.outcome) {
             case undefined:
@@ -143,21 +164,9 @@ export class JobClaimService implements JobClaims {
             case "held":
                 return { state: "waits", deferral: { afterMs: heldWait(row.lease_expires_at, now), reason: "held" } }
             case "claimed":
-                return {
-                    state: "claimed",
-                    job: {
-                        jobId: row.id,
-                        kind,
-                        job,
-                        workspaceId: row.workspace_id,
-                        correlationId,
-                        attempt: row.starts,
-                        resumeCount: row.resume_count,
-                        fencingToken: Number(row.fencing_token),
-                        currentStep: row.current_step,
-                        payload: row.payload,
-                    },
-                }
+                return { state: "claimed", job: claimedOf(params, row) }
+            case "unalerted":
+                return { state: "unalerted", job: claimedOf(params, row), park: { failureClass: row.failure_class ?? "code", reason: row.error ?? "", build: row.parked_build ?? "" } }
         }
     }
 
@@ -176,6 +185,10 @@ export class JobClaimService implements JobClaims {
     async park(write: ParkWrite): Promise<ParkResult> {
         const row = await this.#guarded<{ readonly alert_due: boolean }>(this.#store.manager, "job_park", write, [write.failureClass, write.reason, write.build, this.#now()])
         return { alertDue: row.alert_due }
+    }
+
+    async alerted(jobId: string, resumeCount: number): Promise<void> {
+        await this.#call("job_alerted", [jobId, resumeCount, this.#now()])
     }
 
     async heartbeat(write: GuardedWrite): Promise<boolean> {
@@ -218,7 +231,7 @@ export class JobClaimService implements JobClaims {
     async resume(filter: ResumeFilter): Promise<readonly ResumedJob[]> {
         const rows = await this.#call<ResumedRow>("job_resume", [
             "jobId" in filter ? filter.jobId : null,
-            "parkedBefore" in filter ? filter.parkedBefore : null,
+            buildOf(filter),
             "sweep" in filter,
             this.#now(),
             RESUME_SWEEP_MAX,

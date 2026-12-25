@@ -7,8 +7,9 @@ import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import type { JobsHost } from "../host.ts"
 import type { QueueDelivery, QueueHandling, QueueWorkerRegistry } from "../queue/index.ts"
 import type { FencedProcessor } from "./fenced.processor.ts"
-import type { ClaimAnswer, ClaimedJob, GuardedWrite } from "./jobs.contracts.ts"
+import type { ClaimAnswer, ClaimedJob, GuardedWrite, JobPark } from "./jobs.contracts.ts"
 import { failureTextOf } from "./jobs.failure.ts"
+import type { JobsConfig } from "./jobs.config.ts"
 import { JOB_LADDERS, pauseAfter } from "./jobs.ladders.ts"
 import type { JobLadder } from "./jobs.ladders.ts"
 import { JOBS_LOG_EVENTS } from "./jobs.log-events.ts"
@@ -24,10 +25,8 @@ export interface WorkspaceConcurrency {
 
 /** What the runner reads of the options. */
 export interface JobRunnerOptions {
-    /** The build this process runs, kept on a job that was set aside. */
-    readonly build: string
-    /** How long a claim lasts unless it is renewed, in milliseconds. */
-    readonly leaseMs: number
+    /** The build kept on a job that was set aside, and the lease its claim is renewed within. */
+    readonly worker: Pick<JobsConfig, "build" | "leaseMs">
     /** The most jobs of one queue a workspace runs at once; absent: 4. */
     readonly workspaceConcurrency?: WorkspaceConcurrency
 }
@@ -40,6 +39,10 @@ const UNRECORDED_SPREAD_MS = 10_000
 
 /** How long a delivery waits whose job a newer worker owns, in milliseconds. */
 const FENCED_WAIT_MS = 5000
+
+/** How long the delivery of a parked job waits whose alert could not be raised, in milliseconds, and its spread. */
+const ALERT_WAIT_MS = 30_000
+const ALERT_SPREAD_MS = 30_000
 
 /** Why a delivery cannot run in this process. */
 interface Refusal {
@@ -93,6 +96,7 @@ export class JobRunnerService implements JobProcessorRegistry {
         if (answer.state === "over") return undefined
         if (answer.state === "waits") return answer.deferral
         const { job } = answer
+        if (answer.state === "unalerted") return this.#alert(job, answer.park)
         if (processor === undefined || refusal !== undefined) return this.#park(job, refusal?.failureClass ?? "config", refusal?.reason ?? "")
         this.#measure(job, delivery)
         const ladder = JOB_LADDERS[processor.definition.ladder]
@@ -174,24 +178,29 @@ export class JobRunnerService implements JobProcessorRegistry {
     }
 
     async #park(job: ClaimedJob, failureClass: FailureClass, reason: string, cause: unknown = new Error(reason)): Promise<QueueHandling> {
-        const { jobId, kind, job: name, workspaceId, correlationId, payload, attempt, resumeCount } = job
-        const { build } = this.#options
+        const { jobId, kind, job: name } = job
+        const park: JobPark = { failureClass, reason, build: this.#options.worker.build }
         this.#host.logger.error(JOBS_LOG_EVENTS.Parked, cause, { jobId, queue: kind, job: name, failureClass })
-        let alertDue: boolean
         try {
-            ;({ alertDue } = await this.#claims.park({ ...writeOf(job), failureClass, reason, build }))
+            const { alertDue } = await this.#claims.park({ ...writeOf(job), ...park })
+            if (!alertDue) return undefined
         } catch (error) {
             return isFencedOut(error) ? this.#fencedOut(job) : this.#unrecorded(error, { queue: kind, job: name, id: jobId })
         }
-        if (!alertDue) return undefined
+        return this.#alert(job, park)
+    }
+
+    /** Raises the alert of a parked job, and only then writes that it was raised: whatever breaks in between, the delivery comes again and finds a parked job nobody was told of. */
+    async #alert(job: ClaimedJob, park: JobPark): Promise<QueueHandling> {
+        const { jobId, kind, job: name, workspaceId, correlationId, payload, attempt, resumeCount } = job
         try {
-            await this.#alerts.raise({
-                kind: "flow-parked", jobId, flowKind: kind, job: name, workspaceId, failureClass, reason, correlationId, payload, attempt, resumeCount, build, action: "resume",
-            })
+            await this.#alerts.raise({ kind: "flow-parked", jobId, flowKind: kind, job: name, workspaceId, ...park, correlationId, payload, attempt, resumeCount, action: "resume" })
+            await this.#claims.alerted(jobId, resumeCount)
+            return undefined
         } catch (error) {
             this.#host.logger.error(JOBS_LOG_EVENTS.AlertFailed, error, { jobId })
+            return { afterMs: ALERT_WAIT_MS + randomInt(ALERT_SPREAD_MS), reason: "alert" }
         }
-        return undefined
     }
 
     /** Renews the claim every third of its time, so that a job which runs longer than its claim is not claimed a second time. Answers what stops it. */
@@ -206,7 +215,7 @@ export class JobRunnerService implements JobProcessorRegistry {
             next()
         }
         const next = (): void => {
-            if (beat.running) beat.cancel = this.#host.timer.schedule(() => { void renew() }, Math.max(1, Math.floor(this.#options.leaseMs / 3)))
+            if (beat.running) beat.cancel = this.#host.timer.schedule(() => { void renew() }, Math.max(1, Math.floor(this.#options.worker.leaseMs / 3)))
         }
         next()
         return () => {

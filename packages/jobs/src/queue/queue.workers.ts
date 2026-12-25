@@ -11,7 +11,7 @@ import type { QueueRedelivery, QueueWorkerRegistry, RedeliveredJob } from "./que
 import type { QueueTransport } from "./queue.transport.ts"
 
 /** What the workers read of the options. */
-export type QueueWorkersOptions = Pick<QueueRuntimeOptions, "schema" | "concurrency" | "concurrencyByQueue" | "onlyQueues" | "skipQueues" | "schedulers">
+export type QueueWorkersOptions = Pick<QueueRuntimeOptions, "schema" | "queues">
 
 /** The consuming side: the handlers and schedules the app registers, one worker a queue once it has started, and the end of a job on its outbox row. */
 export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApplicationBootstrap, BeforeApplicationShutdown {
@@ -28,7 +28,7 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
         this.#manager = manager
         this.#transport = transport
         this.#host = host
-        this.#schedulers = [...options.schedulers]
+        this.#schedulers = [...(options.queues.schedulers ?? [])]
     }
 
     add(handler: QueueHandler): void {
@@ -56,7 +56,7 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
     }
 
     async onApplicationBootstrap(): Promise<void> {
-        const { concurrency, concurrencyByQueue } = this.#options
+        const { concurrency, concurrencyByQueue } = this.#options.queues
         const handlers = [...this.#handlers.values()].filter(({ queue }) => this.#works(queue))
         for (const handler of handlers) this.#transport.work(handler, concurrencyByQueue?.[handler.queue] ?? concurrency)
         await eachInOrder(this.#ownSchedulers(), async (scheduler) => { await this.#register(scheduler) })
@@ -97,7 +97,7 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
     }
 
     #works(queue: string): boolean {
-        const { onlyQueues, skipQueues } = this.#options
-        return onlyQueues === undefined ? skipQueues?.includes(queue) !== true : onlyQueues.includes(queue)
+        const { only, skip } = this.#options.queues
+        return only === undefined ? skip?.includes(queue) !== true : only.includes(queue)
     }
 }

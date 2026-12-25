@@ -7,7 +7,7 @@ export { assertJobsSchema, JOBS_MIGRATIONS, JOBS_SCHEMA_VERSION } from "./schema
 export { DEFAULT_RETENTION } from "./retention.ts"
 export type { JobRetention, JobRetentionPolicy } from "./retention.ts"
 export { QUEUE_ERROR_CODES, QUEUE_ERROR_KINDS, QUEUE_LOG_EVENTS, QUEUE_OUTBOX, QUEUE_TRANSPORT, QUEUE_WORKER_REGISTRY, QueueError, QueueRelay } from "./queue/index.ts"
-export type { QueueDelivery, QueueErrorCode, QueueOutbox, QueueSchedulerDefinition, QueueTransport, QueueWorkerRegistry, QueueWriteOptions, RevealedSecret } from "./queue/index.ts"
+export type { JobsQueuesOptions, JobsRedisOptions, JobsRelayOptions, QueueDelivery, QueueErrorCode, QueueOutbox, QueueSchedulerDefinition, QueueTransport, QueueWorkerRegistry, QueueWriteOptions, RevealedSecret } from "./queue/index.ts"
 export { isEffectKey } from "./effects/effect-key.ts"
 export type { EffectKey } from "./effects/effect-key.ts"
 export type { EffectCall, Effects, JobEffectDeclaration, OutsideReads } from "./effects/effects.port.ts"

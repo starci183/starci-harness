@@ -21,6 +21,8 @@ export interface JobClaims {
     fail(write: FailWrite): Promise<void>
     /** Sets the job aside. */
     park(write: ParkWrite): Promise<ParkResult>
+    /** Writes that the alert of the job, parked at this resume count, was raised; until then every delivery of it raises it again. */
+    alerted(jobId: string, resumeCount: number): Promise<void>
     /** Renews the claim of a running job; false when the token is no longer the job's. */
     heartbeat(write: GuardedWrite): Promise<boolean>
     /** Runs `work` in one transaction that holds the job row under the token, so that no other worker can take the job before the commit. */
@@ -63,7 +65,10 @@ export interface JobProgress {
 
 /** Whom to tell when a job was set aside: the app gives it. */
 export interface FlowAlerts {
-    /** Called once for each time a job was set aside. */
+    /**
+     * Tells of a job that was set aside. It is called until it has returned once, so a worker that dies in between makes it come twice: the same `jobId` and `resumeCount` are one alert, and the
+     * second call must do no harm.
+     */
     raise(alert: ParkedFlowAlert): Promise<void>
 }
 

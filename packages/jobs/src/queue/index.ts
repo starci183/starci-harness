@@ -2,7 +2,7 @@ export type { QueueDeferral, QueueDelivery, QueueHandler, QueueHandling, QueueSc
 export { QUEUE_ERROR_CODES, QUEUE_ERROR_KINDS, QueueError } from "./queue.errors.ts"
 export type { QueueErrorCode } from "./queue.errors.ts"
 export { QUEUE_LOG_EVENTS } from "./queue.log-events.ts"
-export type { QueueRuntimeOptions, QueueStoreOptions, RevealedSecret } from "./queue.options.ts"
+export type { JobsQueuesOptions, JobsRedisOptions, JobsRelayOptions, QueueRuntimeOptions, QueueStoreOptions, RevealedSecret } from "./queue.options.ts"
 export type { QueueOutbox, QueueRedelivery, QueueWorkerRegistry, QueueWriteOptions, RedeliveredJob } from "./queue.port.ts"
 export { queueRuntimeProviders, queueWriterProviders } from "./queue.providers.ts"
 export { QueueRelay } from "./queue.relay.ts"

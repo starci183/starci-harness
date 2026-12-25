@@ -11,7 +11,7 @@ import type { BrokerHolding, QueueTransport, TransportJob } from "./queue.transp
 import type { QueueWorkers } from "./queue.workers.ts"
 
 /** What the relay reads of the options. */
-export type QueueRelayOptions = Pick<QueueRuntimeOptions, "schema" | "relayBatch" | "relayIntervalMs">
+export type QueueRelayOptions = Pick<QueueRuntimeOptions, "schema" | "relay">
 
 /** One row `queue_waiting` or `queue_follow` answers. */
 interface OutboxRow {
@@ -80,7 +80,7 @@ export class QueueRelay implements OnApplicationBootstrap, BeforeApplicationShut
 
     #handOver(): Promise<number> {
         return this.#manager.transaction(async (tx) => {
-            const rows = await callFunction<OutboxRow>(tx, this.#options.schema, "queue_waiting", [this.#options.relayBatch, this.#host.clock.now()])
+            const rows = await callFunction<OutboxRow>(tx, this.#options.schema, "queue_waiting", [this.#options.relay.batch, this.#host.clock.now()])
             if (rows.length === 0) return 0
             const jobs = rows.map(jobOf)
             await eachInOrder(jobs, (job) => this.#transport.add(job))
@@ -94,10 +94,10 @@ export class QueueRelay implements OnApplicationBootstrap, BeforeApplicationShut
         const now = this.#host.clock.now()
         if (now.getTime() < this.#nextFollowAt) return 0
         this.#nextFollowAt = now.getTime() + FOLLOW_EVERY_MS
-        const { schema, relayBatch } = this.#options
-        const rows = await callFunction<OutboxRow>(this.#manager, schema, "queue_follow", [relayBatch, now, new Date(now.getTime() - FOLLOW_AFTER_MS)])
+        const { schema, relay } = this.#options
+        const rows = await callFunction<OutboxRow>(this.#manager, schema, "queue_follow", [relay.batch, now, new Date(now.getTime() - FOLLOW_AFTER_MS)])
         // a whole batch: more may wait behind it
-        if (rows.length >= relayBatch) this.#nextFollowAt = 0
+        if (rows.length >= relay.batch) this.#nextFollowAt = 0
         const added: TransportJob[] = []
         await eachInOrder(rows, async (row) => {
             const job = jobOf(row)
@@ -131,7 +131,7 @@ export class QueueRelay implements OnApplicationBootstrap, BeforeApplicationShut
 
     #pause(): Promise<void> {
         return new Promise((resolve) => {
-            const cancel = this.#host.timer.schedule(resolve, this.#options.relayIntervalMs)
+            const cancel = this.#host.timer.schedule(resolve, this.#options.relay.intervalMs)
             this.#wake = () => {
                 cancel()
                 resolve()

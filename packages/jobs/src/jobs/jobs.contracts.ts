@@ -45,9 +45,20 @@ export interface ClaimParams {
     readonly payload: object
 }
 
-/** What a claim answers: the job; that it is over; or that it waits, and how long. */
+/** Why a job was set aside, and under which build. */
+export interface JobPark {
+    /** The class of the failure. */
+    readonly failureClass: FailureClass
+    /** Why it failed. */
+    readonly reason: string
+    /** The build it failed under; another build hands it back. */
+    readonly build: string
+}
+
+/** What a claim answers: the job; that it is over; that it was set aside and nobody was told yet; or that it waits, and how long. */
 export type ClaimAnswer =
     | { readonly state: "claimed"; readonly job: ClaimedJob }
+    | { readonly state: "unalerted"; readonly job: ClaimedJob; readonly park: JobPark }
     | { readonly state: "over" }
     | { readonly state: "waits"; readonly deferral: QueueDeferral }
 
@@ -72,12 +83,7 @@ export interface FailWrite extends GuardedWrite {
 }
 
 /** A guarded write that sets the job aside. */
-export interface ParkWrite extends FailWrite {
-    /** The class of the failure. */
-    readonly failureClass: FailureClass
-    /** The build it failed under; another build hands it back. */
-    readonly build: string
-}
+export interface ParkWrite extends GuardedWrite, JobPark {}
 
 /** What a park answers. */
 export interface ParkResult {
@@ -85,8 +91,8 @@ export interface ParkResult {
     readonly alertDue: boolean
 }
 
-/** Which parked jobs to hand back: one, at a person's word; those another build than this one set aside; or those the sweep may take. */
-export type ResumeFilter = { readonly jobId: string } | { readonly parkedBefore: string } | { readonly sweep: true }
+/** Which parked jobs to hand back: one, at a person's word; those another build than `parkedBefore` set aside; or those the sweep of the build `sweep` may take. */
+export type ResumeFilter = { readonly jobId: string } | { readonly parkedBefore: string } | { readonly sweep: string }
 
 /** A parked job that is open again. */
 export interface ResumedJob {

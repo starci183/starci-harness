@@ -40,8 +40,10 @@ export interface JobsClientOptions extends JobsCommonOptions {
 }
 
 /** A process that also relays and runs them. */
-export interface JobsWorkerOptions extends JobsCommonOptions, QueueRuntimeOptions, JobsConfig {
+export interface JobsWorkerOptions extends JobsCommonOptions, QueueRuntimeOptions {
     readonly mode?: "worker"
+    /** Who it is and how long it holds a job; `parseJobsConfig` reads it. */
+    readonly worker: JobsConfig
     /** The token of the app's `FlowAlerts`; absent: a parked job is a line in the log. */
     readonly alerts?: InjectionToken
     /** The most jobs of one queue a workspace runs at once; absent: 4. */
@@ -61,7 +63,7 @@ const storeProvider = ({ connection, schema }: QueueStoreOptions, provide: Injec
 })
 
 /** What a client and a worker both have. */
-const sharedProviders = (options: JobsModuleOptions, claims: Pick<JobsConfig, "workerId" | "leaseMs">): Provider[] => [
+const sharedProviders = (options: JobsModuleOptions, claims: Pick<JobsConfig, "id" | "leaseMs">): Provider[] => [
     hostProvider(options.host),
     storeProvider(options),
     { provide: JobsSchemaCheck, useFactory: (store: JobsStore, host: JobsHost) => new JobsSchemaCheck([store], host.logger), inject: [STORE, JOBS_HOST] },
@@ -88,7 +90,7 @@ const workerProviders = (options: JobsWorkerOptions): Provider[] => [
     },
     {
         provide: ParkedJobResumerService,
-        useFactory: (claims: JobClaims, redelivery: QueueRedelivery, host: JobsHost) => new ParkedJobResumerService(options.build, claims, redelivery, host),
+        useFactory: (claims: JobClaims, redelivery: QueueRedelivery, host: JobsHost) => new ParkedJobResumerService(options.worker.build, claims, redelivery, host),
         inject: [JOB_CLAIMS, QUEUE_REDELIVERY, JOBS_HOST],
     },
     {
@@ -108,13 +110,13 @@ export class JobsModule {
         if (options.mode === "client") {
             return {
                 ...common,
-                providers: [...queueWriterProviders(options), ...sharedProviders(options, { workerId: "client", leaseMs: 60_000 })],
+                providers: [...queueWriterProviders(options), ...sharedProviders(options, { id: "client", leaseMs: 60_000 })],
                 exports: SHARED_EXPORTS,
             }
         }
         return {
             ...common,
-            providers: [...queueRuntimeProviders(options), ...sharedProviders(options, options), ...workerProviders(options)],
+            providers: [...queueRuntimeProviders(options), ...sharedProviders(options, options.worker), ...workerProviders(options)],
             exports: [...SHARED_EXPORTS, JOB_PROGRESS, JOB_PROCESSOR_REGISTRY, ParkedJobResumerService, QUEUE_WORKER_REGISTRY, QUEUE_TRANSPORT, QueueRelay],
         }
     }

@@ -32,7 +32,7 @@ test("a process that works gets the relay, the workers under both their tokens, 
     const providers = [
         hostProvider(),
         { provide: "MANAGER", useValue: new RecordingDatabase().manager },
-        ...queueRuntimeProviders({ ...STORE, redisHost: "redis", redisPort: 1, redisDb: 0, prefix: "app", relayIntervalMs: 60_000, relayBatch: 10, concurrency: 1, schedulers: [] }),
+        ...queueRuntimeProviders({ ...STORE, redis: { host: "redis", port: 1, db: 0, prefix: "app" }, relay: { intervalMs: 60_000, batch: 10 }, queues: { concurrency: 1 } }),
     ]
     const module = await Test.createTestingModule({ providers }).overrideProvider(QUEUE_FACTORY).useValue(new RecordingFactory()).compile()
     assert.ok(module.get(QUEUE_TRANSPORT) instanceof BullmqTransport)

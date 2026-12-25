@@ -20,7 +20,7 @@ export const PARKED_JOBS_SWEEP_JOB = "parked-jobs-sweep"
 /** The pause between two sweeps, in milliseconds. */
 const SWEEP_EVERY_MS = 900_000
 
-/** Hands parked jobs back: at start those another build set aside, on the sweep those whose failure may have passed, and one at a person's word. Each keeps its row and its recorded steps. */
+/** Hands parked jobs back: at start those another build set aside, on the sweep those whose failure may have passed or that an older process set aside since, and one at a person's word. Each keeps its row and its recorded steps. */
 export class ParkedJobResumerService implements OnApplicationBootstrap {
     readonly #build: string
     readonly #claims: JobClaims
@@ -36,6 +36,11 @@ export class ParkedJobResumerService implements OnApplicationBootstrap {
 
     async onApplicationBootstrap(): Promise<void> {
         await this.resume({ parkedBefore: this.#build })
+    }
+
+    /** Hands back what the sweep of this build may take. */
+    sweep(): Promise<number> {
+        return this.resume({ sweep: this.#build })
     }
 
     /**
@@ -115,6 +120,6 @@ export class ParkedJobsSweepProcessor extends FencedProcessor implements OnModul
 
     async process({ payload }: ClaimedJob): Promise<void> {
         const jobId: unknown = Reflect.get(payload, "jobId")
-        await this.#resumer.resume(typeof jobId === "string" && jobId !== "" ? { jobId } : { sweep: true })
+        await (typeof jobId === "string" && jobId !== "" ? this.#resumer.resume({ jobId }) : this.#resumer.sweep())
     }
 }

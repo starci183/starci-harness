@@ -11,12 +11,12 @@ const due = new Date("2026-01-01T00:00:00.000Z")
 
 const row = (id = ID, resumeCount = 0): object => ({ id, queue: "orders", job: "ship", payload: { n: 1 }, correlationId: "req-1", workspaceId: "w", notBefore: due, createdAt: due, resumeCount })
 
-const world = (answers: Readonly<Record<string, () => unknown[]>> = {}, relayBatch = 10) => {
+const world = (answers: Readonly<Record<string, () => unknown[]>> = {}, batch = 10) => {
     const host = new RecordingHost()
     const database = new RecordingDatabase(answers)
     const transport = new RecordingTransport()
     const kept: number[] = []
-    const relay = new QueueRelay({ schema: "app_jobs", relayBatch, relayIntervalMs: 500 }, database.manager, transport, { keepSchedulers: () => Promise.resolve(void kept.push(1)) }, host)
+    const relay = new QueueRelay({ schema: "app_jobs", relay: { batch, intervalMs: 500 } }, database.manager, transport, { keepSchedulers: () => Promise.resolve(void kept.push(1)) }, host)
     return { host, database, transport, kept, relay }
 }
 

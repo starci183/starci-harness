@@ -22,7 +22,7 @@ import type {
 } from "./queue.transport.ts"
 
 /** What the transport reads of the options. */
-export type BullmqTransportOptions = Pick<QueueRuntimeOptions, "redisHost" | "redisPort" | "redisDb" | "redisPassword" | "prefix" | "retention">
+export type BullmqTransportOptions = Pick<QueueRuntimeOptions, "redis" | "retention">
 
 /** A Redis client that sends a raw command. */
 interface RedisCommands {
@@ -145,8 +145,8 @@ export class BullmqTransport implements QueueTransport {
     }
 
     #connection(): BullmqConnection {
-        const { prefix, redisHost: host, redisPort: port, redisDb: db, redisPassword } = this.#options
-        return { prefix, connection: { host, port, db, ...(redisPassword === undefined ? {} : { password: redisPassword.reveal() }), maxRetriesPerRequest: null } }
+        const { prefix, host, port, db, password } = this.#options.redis
+        return { prefix, connection: { host, port, db, ...(password === undefined ? {} : { password: password.reveal() }), maxRetriesPerRequest: null } }
     }
 
     #queueOf(name: string): BullmqQueue {

@@ -16,32 +16,50 @@ export interface RevealedSecret {
     reveal(): string
 }
 
-/** How a process relays and works jobs. */
-export interface QueueRuntimeOptions extends QueueStoreOptions {
-    /** The Redis host. */
-    readonly redisHost: string
-    /** The Redis port. */
-    readonly redisPort: number
-    /** The Redis database that holds the queues of the app. */
-    readonly redisDb: number
-    /** The Redis password; absent for a local Redis without one. */
-    readonly redisPassword?: RevealedSecret
+/** The Redis that holds the queues of an app. */
+export interface JobsRedisOptions {
+    /** The host. */
+    readonly host: string
+    /** The port. */
+    readonly port: number
+    /** The number of the database. */
+    readonly db: number
+    /** The password; absent for a local Redis without one. */
+    readonly password?: RevealedSecret
     /** What every key of BullMQ starts with. */
     readonly prefix: string
+}
+
+/** How a process looks at the outbox. */
+export interface JobsRelayOptions {
     /** The pause between two looks at an empty outbox, in milliseconds. */
-    readonly relayIntervalMs: number
+    readonly intervalMs: number
     /** The most rows one look hands over. */
-    readonly relayBatch: number
+    readonly batch: number
+}
+
+/** Which queues a process works, and how many jobs at once. */
+export interface JobsQueuesOptions {
     /** How many jobs of a queue this process runs at once. */
     readonly concurrency: number
     /** The same for a queue that differs. */
     readonly concurrencyByQueue?: Readonly<Record<string, number>>
     /** The queues this process works and no other; absent: every one it has a handler for. */
-    readonly onlyQueues?: readonly string[]
+    readonly only?: readonly string[]
     /** The queues this process leaves to another; absent: none. */
-    readonly skipQueues?: readonly string[]
+    readonly skip?: readonly string[]
     /** The schedules of the app; a processor may register more. */
-    readonly schedulers: readonly QueueSchedulerDefinition[]
+    readonly schedulers?: readonly QueueSchedulerDefinition[]
+}
+
+/** How a process relays and works jobs. */
+export interface QueueRuntimeOptions extends QueueStoreOptions {
+    /** The Redis it works with. */
+    readonly redis: JobsRedisOptions
+    /** How it looks at the outbox. */
+    readonly relay: JobsRelayOptions
+    /** Which queues it works. */
+    readonly queues: JobsQueuesOptions
     /** How long finished jobs are kept; absent: `DEFAULT_RETENTION`. */
     readonly retention?: JobRetentionPolicy
 }

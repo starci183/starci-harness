@@ -7,10 +7,11 @@ import { after, afterEach, before, beforeEach, describe, it } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
 import { DataSource } from "typeorm"
 import { actOf, completedIn, JOBS_ERROR_CODES, JOBS_LOG_EVENTS, JobsError } from "../src/index.ts"
-import type { ClaimedJob, ClaimParams, JobsWorkerOptions } from "../src/index.ts"
+import type { ClaimedJob, ClaimParams } from "../src/index.ts"
 import { FOLLOW_AFTER_MS, FOLLOW_EVERY_MS } from "../src/queue/queue.policy.ts"
 import { definitionOf } from "./jobs-declarations.ts"
 import { JobsApp, jobRows } from "./jobs-app.ts"
+import type { JobsAppInput } from "./jobs-app.ts"
 import { openRows, ProofClock } from "./queue-app.ts"
 import { startWorld, until } from "./world.ts"
 import type { ProofStore, ProofWorld } from "./world.ts"
@@ -30,8 +31,8 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
     const apps: JobsApp[] = []
     const children: ChildProcess[] = []
 
-    const app = (options: Partial<JobsWorkerOptions> = {}): JobsApp => {
-        const made = new JobsApp({ manager: store.manager, schema: store.schema, redis: world.redis, prefix, clock, options })
+    const app = (settings: Partial<JobsAppInput> = {}): JobsApp => {
+        const made = new JobsApp({ manager: store.manager, schema: store.schema, redis: world.redis, prefix, clock, ...settings })
         apps.push(made)
         return made
     }
@@ -81,7 +82,7 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
 
     void it("a broker that loses everything loses no job", async () => {
         const seen: unknown[] = []
-        const writer = await app({ skipQueues: ["orders"] }).start()
+        const writer = await app({ queues: { skip: ["orders"] } }).start()
         for (const n of [1, 2, 3]) await writer.write("orders", { n })
         await until("the rows are handed over", async () => (await store.admin("select 1 from app_jobs.queue where sent_at is null")).length === 0)
         await world.loseBroker()
@@ -92,7 +93,7 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
     })
 
     void it("a worker that dies in the middle of a job: another one takes the job, and acts again when the act may be repeated", async () => {
-        const writer = await app({ skipQueues: ["mail"] }).start()
+        const writer = await app({ queues: { skip: ["mail"] } }).start()
         await writer.write("mail", {})
         await killWhileActing("repeatable")
         const definition = definitionOf("mail", { effects: [{ name: "send", settle: "repeatable" }] })
@@ -115,7 +116,7 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
         second.runs(definition, async (job) => {
             await actOf(second.claims, second.effects, job, "send", definition, "send")("1", async () => { await store.admin("insert into app_jobs.acts (worker) values ('second')") })
         })
-        const writer = await app({ skipQueues: ["mail"] }).start()
+        const writer = await app({ queues: { skip: ["mail"] } }).start()
         await writer.write("mail", {})
         await killWhileActing("person")
         await second.start()
@@ -140,8 +141,8 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
             runs.push(job.fencingToken)
             await sleep(5000)
         }
-        const first = await app({ leaseMs: 1500 }).runs(definitionOf("video"), slow).start()
-        await app({ leaseMs: 1500 }).runs(definitionOf("video"), slow).start()
+        const first = await app({ worker: { leaseMs: 1500 } }).runs(definitionOf("video"), slow).start()
+        await app({ worker: { leaseMs: 1500 } }).runs(definitionOf("video"), slow).start()
         await first.write("video", {})
         await until("it runs", () => runs.length === 1)
         // a second delivery of the same job, as a broker makes it that thinks the first worker dead
@@ -178,7 +179,7 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
     })
 
     void it("a worker that lost its claim can write nothing more", async () => {
-        const writer = await app({ skipQueues: ["orders"] }).start()
+        const writer = await app({ queues: { skip: ["orders"] } }).start()
         await writer.write("orders", {})
         const [row] = await store.admin<{ readonly id: string }>("select id from app_jobs.queue")
         const params: ClaimParams = { kind: "orders", job: "orders", jobKey: row?.id ?? "", workspaceId: null, workspaceLimit: null, personOnly: false, correlationId: "proof", payload: {} }
@@ -215,7 +216,7 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
         const [parked] = await worker.claims.awaitingFix()
         assert.equal(parked?.failureClass, "code")
         assert.equal(parked.reason, "Error: a defect")
-        assert.equal(await openRows(store), 0)
+        await until("its row is over", async () => (await openRows(store)) === 0)
 
         fixed = true
         const cli = await app().start("client")
@@ -226,10 +227,43 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
         assert.equal((await jobRows(store, "export"))[0]?.resumes, 1)
     })
 
+    void it("an alert that was not raised comes again, from a worker that failed to raise it and from one that died before it did", async () => {
+        const broken = (): Promise<void> => Promise.reject(new Error("a defect"))
+        const writer = await app({ queues: { skip: ["orders"] } }).start()
+        await writer.write("orders", {})
+        const [row] = await store.admin<{ readonly id: string }>("select id from app_jobs.queue")
+        const claimed = await writer.claims.claim({ kind: "orders", job: "orders", jobKey: row?.id ?? "", workspaceId: null, workspaceLimit: null, personOnly: false, correlationId: "proof", payload: {} })
+        assert.ok(claimed.state === "claimed")
+        // the worker sets the job aside and dies
+        assert.deepEqual(await writer.claims.park({ ...writeOf(claimed.job), failureClass: "code", reason: "a defect", build: "build-1" }), { alertDue: true })
+        const worker = await app({ alertFailures: 1 }).runs(definitionOf("orders"), broken).start()
+        await until("raising it failed", () => worker.logged(JOBS_LOG_EVENTS.AlertFailed))
+        assert.equal(await openRows(store), 1, "the delivery is not over while nobody was told")
+        await until("the alert is raised", () => worker.alerts.length > 0, 90_000)
+        await until("the row is over", async () => (await openRows(store)) === 0)
+        assert.deepEqual(worker.alerts.map(({ jobId, reason, build }) => ({ jobId, reason, build })), [{ jobId: claimed.job.jobId, reason: "a defect", build: "build-1" }])
+    })
+
+    void it("the sweep hands back what an older process set aside after the new build had started, and leaves a defect of its own build", async () => {
+        const writer = await app({ queues: { skip: ["old", "own"] }, worker: { build: "build-2" } }).start()
+        const parkUnder = async (queue: string, build: string): Promise<void> => {
+            await writer.write(queue, {})
+            const [row] = await store.admin<{ readonly id: string }>("select id from app_jobs.queue where queue = $1", [queue])
+            const claimed = await writer.claims.claim({ kind: queue, job: queue, jobKey: row?.id ?? "", workspaceId: null, workspaceLimit: null, personOnly: false, correlationId: "proof", payload: {} })
+            assert.ok(claimed.state === "claimed")
+            await writer.claims.park({ ...writeOf(claimed.job), failureClass: "code", reason: "a defect", build })
+        }
+        await parkUnder("old", "build-1")
+        await parkUnder("own", "build-2")
+        assert.equal((await writer.claims.resume({ sweep: "build-2" })).length, 0, "not before its rest")
+        clock.pass(301_000)
+        assert.deepEqual((await writer.claims.resume({ sweep: "build-2" })).map(({ kind }) => kind), ["old"])
+    })
+
     void it("a new build hands back what an earlier one set aside, but not a job only a person hands back; so does it with a tick, which has no row in the outbox", async () => {
         const schedulers = [{ queue: "nightly", id: "nightly", everyMs: 3_600_000 }]
         const broken = (): Promise<void> => Promise.reject(new Error("a defect"))
-        const old = await app({ schedulers }).runs(definitionOf("orders"), broken).runs(definitionOf("refund", { resume: "person" }), broken).runs(definitionOf("nightly"), broken).start()
+        const old = await app({ queues: { schedulers } }).runs(definitionOf("orders"), broken).runs(definitionOf("refund", { resume: "person" }), broken).runs(definitionOf("nightly"), broken).start()
         await old.write("orders", {})
         await old.write("refund", {})
         await until("all three are set aside", async () => (await old.claims.awaitingFix()).length === 3)
@@ -237,7 +271,7 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
 
         const ran: string[] = []
         const work = (job: ClaimedJob): Promise<void> => { ran.push(job.kind); return Promise.resolve() }
-        const next = await app({ schedulers, build: "build-2" }).runs(definitionOf("orders"), work).runs(definitionOf("refund"), work).runs(definitionOf("nightly"), work).start()
+        const next = await app({ queues: { schedulers }, worker: { build: "build-2" } }).runs(definitionOf("orders"), work).runs(definitionOf("refund"), work).runs(definitionOf("nightly"), work).start()
         await until("the two are done", () => ran.length === 2)
         await sleep(500)
         assert.deepEqual(ran.sort(), ["nightly", "orders"])
@@ -268,7 +302,7 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
     void it("a database that is away while a job ends does not lose the job", async () => {
         const source = new DataSource({ ...store.manager.connection.options })
         await source.initialize()
-        const worker = new JobsApp({ manager: source.manager, schema: store.schema, redis: world.redis, prefix, clock, options: { leaseMs: 3000 } })
+        const worker = new JobsApp({ manager: source.manager, schema: store.schema, redis: world.redis, prefix, clock, worker: { leaseMs: 3000 } })
         apps.push(worker)
         let runs = 0
         await worker

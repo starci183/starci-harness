@@ -355,12 +355,15 @@ as $$
 $$;
 
 -- A delivery of the outbox runs only while its row is open: a broker that outlived a restore may still hold a job whose row was ended or is gone. The tick of a scheduler has no row and no uuid.
--- A parked job is over until somebody resumes it: a late delivery is answered `done`. A resume sets `starts` to 0 and every claim raises it, so a parked row with no start is a resumed one.
+-- A parked job is over until somebody resumes it: a late delivery is answered `done`, or `unalerted` when nobody was told of it yet, because the worker that set it aside died first. A resume sets `starts` to 0 and every claim raises it, so a parked row with no start is a resumed one.
 create or replace function @@schema@@.job_claim(
     p_kind varchar, p_job varchar, p_job_key varchar, p_worker varchar, p_lease_end timestamptz, p_payload jsonb, p_now timestamptz,
     p_workspace_id uuid, p_limit integer, p_correlation_id varchar, p_person_only boolean
 )
-returns table (outcome varchar, id uuid, fencing_token bigint, current_step varchar, payload jsonb, starts integer, resume_count integer, workspace_id uuid, lease_expires_at timestamptz)
+returns table (
+    outcome varchar, id uuid, fencing_token bigint, current_step varchar, payload jsonb, starts integer, resume_count integer, workspace_id uuid, lease_expires_at timestamptz,
+    failure_class varchar, error text, parked_build varchar
+)
 language plpgsql
 as $$
 #variable_conflict use_column
@@ -370,12 +373,12 @@ declare
 begin
     if p_job_key ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
        and not exists (select 1 from @@schema@@.queue as q where q.id = p_job_key::uuid and q.ended_at is null) then
-        return query select 'done'::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz;
+        return query select 'done'::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz, null::varchar, null::text, null::varchar;
         return;
     end if;
     if p_workspace_id is not null then
         if @@schema@@.job_workspace_inert(p_workspace_id) then
-            return query select 'inert'::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz;
+            return query select 'inert'::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz, null::varchar, null::text, null::varchar;
             return;
         end if;
         if p_limit is not null then
@@ -383,7 +386,7 @@ begin
             select count(*) into v_busy from @@schema@@.jobs as b
              where b.kind = p_kind and b.workspace_id = p_workspace_id and b.status = 'running' and b.lease_expires_at >= p_now and b.job_key <> p_job_key;
             if v_busy >= p_limit then
-                return query select 'busy'::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz;
+                return query select 'busy'::varchar, null::uuid, null::bigint, null::varchar, null::jsonb, null::integer, null::integer, p_workspace_id, null::timestamptz, null::varchar, null::text, null::varchar;
                 return;
             end if;
         end if;
@@ -395,11 +398,14 @@ begin
      where j.status = 'failed' or (j.status = 'failed_awaiting_fix' and j.starts = 0) or (j.status = 'running' and j.lease_expires_at < p_now)
     returning * into v_row;
     if v_row.id is not null then
-        return query select 'claimed'::varchar, v_row.id, v_row.fencing_token, v_row.current_step, v_row.payload, v_row.starts, v_row.resume_count, v_row.workspace_id, v_row.lease_expires_at;
+        return query select 'claimed'::varchar, v_row.id, v_row.fencing_token, v_row.current_step, v_row.payload, v_row.starts, v_row.resume_count, v_row.workspace_id, v_row.lease_expires_at,
+               v_row.failure_class, v_row.error, v_row.parked_build;
         return;
     end if;
     select * into v_row from @@schema@@.jobs as j where j.job_key = p_job_key;
-    return query select (case when v_row.status in ('done', 'failed_awaiting_fix') then 'done' else 'held' end)::varchar, v_row.id, v_row.fencing_token, v_row.current_step, v_row.payload, v_row.starts, v_row.resume_count, v_row.workspace_id, v_row.lease_expires_at;
+    return query select (case when v_row.status = 'failed_awaiting_fix' and v_row.alerted_at is null then 'unalerted'
+                         when v_row.status in ('done', 'failed_awaiting_fix') then 'done' else 'held' end)::varchar, v_row.id, v_row.fencing_token, v_row.current_step, v_row.payload, v_row.starts, v_row.resume_count, v_row.workspace_id, v_row.lease_expires_at,
+               v_row.failure_class, v_row.error, v_row.parked_build;
 end;
 $$;
 
@@ -462,23 +468,28 @@ as $$
     returning j.id
 $$;
 
--- Park, resume and list: job_park answers whether the one alert of the episode is still due. job_resume marks the parked jobs it selects and
+-- Park, resume and list: job_park answers whether the one alert of the episode is still due, and job_alerted writes that it was raised, after it was. job_resume marks the parked jobs it selects and
 -- answers each with its next resume number, so the caller hands it back under `<job_key>.r<n>`; the start count begins again. One job by id is a person's resume (any class, any
--- job); `parkedBefore` is a new build (every class, except the jobs only a person puts back); the sweep hands back only transient dead letters of the jobs that resume on
--- their own, at most p_max times each, after a pause that doubles with every resume.
+-- job); `parkedBefore` is a new build (every class, except the jobs only a person puts back); the sweep hands back, of the jobs that resume on
+-- their own, those whose failure passes and those another build set aside (while two builds run side by side, the old one may take a job after the new one has started), at most p_max times
+-- each, after a pause that doubles with every resume.
 create or replace function @@schema@@.job_park(p_id uuid, p_token bigint, p_class varchar, p_reason text, p_build varchar, p_now timestamptz)
 returns table (alert_due boolean)
 language sql
 as $$
-    with before as (select j.alerted_at from @@schema@@.jobs as j where j.id = p_id),
-    parked as (
-        update @@schema@@.jobs as j
-           set status = 'failed_awaiting_fix', failure_class = p_class, error = p_reason, parked_build = p_build, parked_at = p_now,
-               alerted_at = coalesce(j.alerted_at, p_now), lease_expires_at = null, finished_at = p_now, updated_at = p_now
-         where j.id = p_id and j.fencing_token = p_token and j.status = 'running'
-        returning j.id
-    )
-    select (select b.alerted_at from before as b) is null from parked
+    update @@schema@@.jobs as j
+       set status = 'failed_awaiting_fix', failure_class = p_class, error = p_reason, parked_build = p_build, parked_at = p_now,
+           lease_expires_at = null, finished_at = p_now, updated_at = p_now
+     where j.id = p_id and j.fencing_token = p_token and j.status = 'running'
+    returning j.alerted_at is null
+$$;
+
+create or replace function @@schema@@.job_alerted(p_id uuid, p_resume_count integer, p_now timestamptz)
+returns void
+language sql
+as $$
+    update @@schema@@.jobs as j set alerted_at = p_now, updated_at = p_now
+     where j.id = p_id and j.resume_count = p_resume_count and j.status = 'failed_awaiting_fix'
 $$;
 
 -- A resumed job is open again and not handed over yet: the relay hands it out in its turn, as `<id>.r<n>`, so it keeps its place among the jobs of its serial key. The tick of a scheduler has
@@ -494,8 +505,8 @@ as $$
      where j.status = 'failed_awaiting_fix'
        and (
             j.id = p_id
-            or (p_build is not null and j.parked_build is distinct from p_build and not j.person_only)
-            or (p_sweep and j.failure_class = 'transient' and not j.person_only and j.resume_count < p_max
+            or (not p_sweep and p_build is not null and j.parked_build is distinct from p_build and not j.person_only)
+            or (p_sweep and (j.failure_class = 'transient' or j.parked_build is distinct from p_build) and not j.person_only and j.resume_count < p_max
                 and j.parked_at <= p_now - make_interval(secs => p_pause_seconds * power(2, j.resume_count)))
        )
     returning j.id, j.kind, j.job, j.job_key, j.payload, j.resume_count, j.workspace_id, j.correlation_id, j.error
@@ -618,6 +629,8 @@ revoke all on function @@schema@@.job_progress(uuid, bigint, jsonb, timestamptz)
 grant execute on function @@schema@@.job_progress(uuid, bigint, jsonb, timestamptz) to @@appRole@@;
 revoke all on function @@schema@@.job_park(uuid, bigint, varchar, text, varchar, timestamptz) from public, anon, authenticated;
 grant execute on function @@schema@@.job_park(uuid, bigint, varchar, text, varchar, timestamptz) to @@appRole@@;
+revoke all on function @@schema@@.job_alerted(uuid, integer, timestamptz) from public, anon, authenticated;
+grant execute on function @@schema@@.job_alerted(uuid, integer, timestamptz) to @@appRole@@;
 revoke all on function @@schema@@.job_resume(uuid, varchar, boolean, timestamptz, integer, integer) from public, anon, authenticated;
 grant execute on function @@schema@@.job_resume(uuid, varchar, boolean, timestamptz, integer, integer) to @@appRole@@;
 revoke all on function @@schema@@.job_awaiting_fix() from public, anon, authenticated;

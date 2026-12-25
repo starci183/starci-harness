@@ -18,7 +18,7 @@ const { url, schema, host, port, prefix, settle } = JSON.parse(settings) as {
 const source = new DataSource({ type: "postgres", url, entities: [] })
 await source.initialize()
 const definition = definitionOf("mail", { effects: [{ name: "send", settle }] })
-const app = new JobsApp({ manager: source.manager, schema, redis: { host, port }, prefix, options: { leaseMs: 3000 } })
+const app = new JobsApp({ manager: source.manager, schema, redis: { host, port }, prefix, worker: { leaseMs: 3000 } })
 await app
     .runs(definition, async (job) => {
         const act = actOf(app.claims, app.effects, job, "send", definition, "send")
