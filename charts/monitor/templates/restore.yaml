@@ -30,7 +30,13 @@ spec:
         {{- if .Values.glitchtip.enabled }}
         - name: glitchtip-restore
           {{- include "monitor.backup.postgres" . | nindent 10 }}
-          command: ["/bin/sh", "-ec", "pg_restore --clean --if-exists --no-owner --exit-on-error --single-transaction --dbname=\"$PGDATABASE\" /work/glitchtip.dump"]
+          {{- /* pg_restore --clean cannot drop the constraints GlitchTip's partitioned tables inherit. The schema is replaced in one
+               transaction, and the SQL is written out first: a dump that cannot be read changes nothing. */}}
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              pg_restore --no-owner --file=/work/restore.sql /work/glitchtip.dump
+              psql --quiet --output=/dev/null --single-transaction --set=ON_ERROR_STOP=1 --command="DROP SCHEMA public CASCADE" --command="CREATE SCHEMA public" --file=/work/restore.sql
         {{- end }}
       containers:
         - name: grafana-restore

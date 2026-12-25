@@ -121,3 +121,25 @@ tests:
     asserts:
       - matchRegex: {path: 'data["alertmanager.yml"]', pattern: "receiver: a-prod"}
       - notMatchRegex: {path: 'data["alertmanager.yml"]', pattern: "(?m)^#.*routes:"}
+
+  - it: keeps the backup pod small enough to be made beside the running parts
+    template: templates/backup.yaml
+    documentIndex: 0
+    set:
+      existingSecretCheck.enabled: false
+      backup.enabled: true
+      backup.s3: {endpoint: "http://s3:9000", bucket: b, existingSecret: x}
+    asserts:
+      - equal: {path: "spec.jobTemplate.spec.template.spec.containers[0].resources.limits.cpu", value: 250m}
+
+  - it: restores GlitchTip by replacing its schema in one transaction, never with pg_restore --clean
+    template: templates/restore.yaml
+    set:
+      existingSecretCheck.enabled: false
+      backup.enabled: true
+      backup.s3: {endpoint: "http://s3:9000", bucket: b, existingSecret: x}
+      restore.enabled: true
+      restore.stamp: s
+    asserts:
+      - matchRegex: {path: "spec.template.spec.initContainers[1].args[0]", pattern: "single-transaction .*DROP SCHEMA public CASCADE"}
+      - notMatchRegex: {path: "spec.template.spec.initContainers[1].args[0]", pattern: "--clean"}
