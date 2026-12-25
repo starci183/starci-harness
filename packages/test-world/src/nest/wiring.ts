@@ -12,6 +12,7 @@ import type {
     WiredKafka,
     WiredKeycloak,
     WiredMail,
+    WiredNats,
     WiredMinio,
     WiredQdrant,
     WiredRedis,
@@ -174,6 +175,18 @@ export const buildWiring = (context: RunContext, options: WiringOptions = {}): W
                   url: `smtp://${swapHost(infra.mail.host, host)}:${infra.mail.port}`,
                   apiUrl: `http://${swapHost(infra.mail.host, host)}:${infra.mail.apiPort}`,
               } satisfies WiredMail),
+    )
+
+    lazy(
+        "nats",
+        "nats",
+        infra.nats === undefined
+            ? undefined
+            : ({
+                  host: swapHost(infra.nats.host, host),
+                  port: infra.nats.port,
+                  url: `nats://${swapHost(infra.nats.host, host)}:${infra.nats.port}`,
+              } satisfies WiredNats),
     )
 
     lazy(

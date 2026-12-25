@@ -7,6 +7,7 @@ import type { PgClient, PgConfig } from "../pg"
 import { kafkaService, ownedBy, partitionsOf } from "./kafka"
 import { debeziumEnv, debeziumPlanOf, debeziumProperties, debeziumService, drainDebezium, messageStreamOf } from "./debezium"
 import { mailService } from "./mail"
+import { natsService } from "./nats"
 import { DEBEZIUM_IMAGE, KAFKA_IMAGE, POSTGRES_LOGICAL_ARGS } from "../naming"
 import { prepareRealm } from "./keycloak"
 import { postgresService, truncateStatements } from "./postgresql"
@@ -430,6 +431,62 @@ describe("postgresql logical replication", () => {
 describe("redis service", () => {
     it("keeps the append-only file, written every second, as a deployment does", () => {
         assert.deepEqual(redisService.spec("redis:7", {}, { kafkaListenerPorts: null }).command, ["redis-server", "--save", "", "--appendonly", "yes", "--appendfsync", "everysec"])
+    })
+})
+
+describe("nats service", () => {
+    const natsTarget = (calls: Array<string>, health: Array<number>, extraPorts: Record<number, number> = { 8222: 6622 }, streams = 1): ServiceTarget => {
+        const docker = new Docker(async (_command, args) => {
+            calls.push(args.join(" "))
+            return { code: 0, stdout: args[0] === "port" ? "127.0.0.1:7722" : "", stderr: "" }
+        })
+        const fetchFake = (async (url: string | URL | Request) => {
+            calls.push(`GET ${new URL(String(url)).port}${new URL(String(url)).pathname}`)
+            return String(url).endsWith("/jsz") ? Response.json({ streams }) : new Response("{}", { status: health.shift() ?? 200 })
+        }) as typeof fetch
+        const base = targetWith({ fetch: fetchFake })
+        return { ...base, container: "starci-ts-nats-44444444", image: "nats:2.15.3-alpine", extraPorts, net: { ...base.net, docker, pause: async () => undefined } }
+    }
+    const run = { host: "127.0.0.1", port: 30106, directPort: 5556, proxy: "p", image: "nats:2.15.3-alpine", container: "starci-ts-nats-44444444" }
+
+    it("is a container per data slot with JetStream on files a restart empties", () => {
+        assert.equal(natsService.port, 4222)
+        assert.equal(natsService.scope, "namespace")
+        assert.deepEqual(natsService.newSecrets(), {})
+        assert.deepEqual(natsService.spec("nats:2.15.3-alpine", {}, { kafkaListenerPorts: null }), {
+            env: {},
+            command: ["nats-server", "--jetstream", "--store_dir", "/dev/shm/jetstream", "--http_port", "8222"],
+        })
+    })
+
+    it("is ready when JetStream says so on the monitoring port, and not before that port is published", async () => {
+        const calls: Array<string> = []
+        assert.equal(await natsService.ready(natsTarget(calls, [])), true)
+        assert.deepEqual(calls, ["GET 6622/healthz"])
+        assert.equal(await natsService.ready(natsTarget([], [503])), false)
+        assert.equal(await natsService.ready(natsTarget([], [], {})), false)
+    })
+
+    it("starts every run and every spec file empty: a server that holds a stream restarts, its new port is read, and it waits until that answers", async () => {
+        const again = ["port starci-ts-nats-44444444 8222/tcp", "GET 7722/jsz", "restart --time 2 starci-ts-nats-44444444", "port starci-ts-nats-44444444 8222/tcp", "GET 7722/healthz", "port starci-ts-nats-44444444 8222/tcp", "GET 7722/healthz"]
+        const provisioned: Array<string> = []
+        assert.deepEqual(await natsService.provision(natsTarget(provisioned, [503]), input({})), { run: {} })
+        assert.deepEqual(provisioned, again)
+        const reset: Array<string> = []
+        await natsService.reset(natsTarget(reset, [503]), run, { namespace, keepTables: {}, notes: {}, infra: {} })
+        assert.deepEqual(reset, again)
+    })
+
+    it("leaves a server nobody wrote to as it is", async () => {
+        const calls: Array<string> = []
+        await natsService.reset(natsTarget(calls, [], undefined, 0), run, { namespace, keepTables: {}, notes: {}, infra: {} })
+        assert.deepEqual(calls, ["port starci-ts-nats-44444444 8222/tcp", "GET 7722/jsz"])
+    })
+
+    it("goes with its slot", async () => {
+        const calls: Array<string> = []
+        await natsService.deprovision(natsTarget(calls, []), run, { namespace, releaseRedisDb: async () => undefined, infra: {} })
+        assert.deepEqual(calls, ["rm -f -v starci-ts-nats-44444444"])
     })
 })
 

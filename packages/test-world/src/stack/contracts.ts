@@ -170,6 +170,9 @@ export interface RunMail extends ProxiedEndpoint {
     readonly apiPort: number
 }
 
+/** The provisioned NATS of a data slot: the client port behind the slot's toxiproxy proxy. */
+export type RunNats = ProxiedEndpoint
+
 /**
  * The provisioned Debezium Server of a data slot: one container per slot reading the slot's database through its own
  * replication slot and publication and writing to the slot's Redis DB. Nothing goes through toxiproxy (the app never talks to
@@ -232,6 +235,7 @@ export interface RunInfra {
     readonly kafka?: RunKafka
     readonly keycloak?: RunKeycloak
     readonly mail?: RunMail
+    readonly nats?: RunNats
     readonly debezium?: RunDebezium
     readonly cluster?: RunCluster
 }
@@ -263,7 +267,7 @@ export interface StackStatus {
 
 /** The behaviors the rest of the library needs from layer (a). Implemented by `stack/index.ts`. */
 export interface StackApi {
-    /** Starts every missing shared container the images name (idempotent, serialised across processes by a lock), waits until healthy, and answers the status. A service of a data slot's own (mail, debezium) is started by that slot's attach, never here. The CLI `up`. */
+    /** Starts every missing shared container the images name (idempotent, serialised across processes by a lock), waits until healthy, and answers the status. A service of a data slot's own (mail, nats, debezium) is started by that slot's attach, never here. The CLI `up`. */
     up(services: ReadonlyArray<StackImageRequest>, k3d?: K3dRequest & { readonly root: string }): Promise<StackStatus>
     /** Stops and removes the shared containers that no live lease uses; with `force`, all of them. The CLI `down`. */
     down(options?: { readonly force?: boolean }): Promise<StackStatus>

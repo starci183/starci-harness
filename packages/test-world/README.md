@@ -33,6 +33,7 @@ const world: TestWorldApi = defineTestWorld({
         qdrant: {},
         kafka: { topics: ["events"] },
         mail: {},                                          // the stack's mailpit (compose service `mail`): the real mail sink, one container per data slot
+        nats: {},                                          // the stack's NATS (compose service `nats`) with JetStream, one container per data slot
         debezium: { connections: ["primary"] },            // Debezium Server (the pinned image): the slot's WAL to the slot's Redis streams, one container per data slot
         vllm: { fakedBy: "llm", reason: "needs a GPU" },   // selection only: no container, the protocol fake answers
     },
@@ -54,7 +55,7 @@ export const useTestWorld: TestWorldApi["useTestWorld"] = world.useTestWorld
 export const useSandbox: TestWorldApi["useSandbox"] = world.useSandbox
 ```
 
-`w` (the wiring) carries every URL of the run, built before any app boots: `w.apps.<name>.{url,port}` (ports are reserved first, so apps that call each other know each other), `w.db.<conn>.{url,host,port,user,password,database,schema}`, `w.redis`, `w.minio`, `w.qdrant`, `w.kafka.{brokers,topic(name),group(name),clientId(name)}` (every topic, consumer group and client id of an app under test comes from here, so it is the slot's), `w.keycloak.{baseUrl,realm,issuer,tokenUrl,jwksUrl,clientId,clientSecret(client)}` (every confidential client of the realm file gets a secret generated per run; the file never carries one), `w.mail.{host,port,url,apiUrl}` (SMTP host and port the app sends to, through toxiproxy; `url` is `smtp://host:port`; `apiUrl` is the sink's HTTP API base, published directly), `w.debezium.{url,slotName,publicationName,streamPrefix,stream(table)}` (the slot's change-data-capture server: its management URL, its replication slot and publication, and the Redis stream a table's changes are written to), `w.fake.<name>.{url,port,values,endpoints,ca}`, `w.services`, `w.cluster`, `w.directory(name)`, `w.secret(label)`. A service the declaration does not run throws `TEST_WORLD_NOT_DECLARED` when read.
+`w` (the wiring) carries every URL of the run, built before any app boots: `w.apps.<name>.{url,port}` (ports are reserved first, so apps that call each other know each other), `w.db.<conn>.{url,host,port,user,password,database,schema}`, `w.redis`, `w.minio`, `w.qdrant`, `w.kafka.{brokers,topic(name),group(name),clientId(name)}` (every topic, consumer group and client id of an app under test comes from here, so it is the slot's), `w.keycloak.{baseUrl,realm,issuer,tokenUrl,jwksUrl,clientId,clientSecret(client)}` (every confidential client of the realm file gets a secret generated per run; the file never carries one), `w.mail.{host,port,url,apiUrl}` (SMTP host and port the app sends to, through toxiproxy; `url` is `smtp://host:port`; `apiUrl` is the sink's HTTP API base, published directly), `w.nats.{host,port,url}` (`url` is `nats://host:port`, through toxiproxy), `w.debezium.{url,slotName,publicationName,streamPrefix,stream(table)}` (the slot's change-data-capture server: its management URL, its replication slot and publication, and the Redis stream a table's changes are written to), `w.fake.<name>.{url,port,values,endpoints,ca}`, `w.services`, `w.cluster`, `w.directory(name)`, `w.secret(label)`. A service the declaration does not run throws `TEST_WORLD_NOT_DECLARED` when read.
 
 ## The spec-facing API (frozen)
 
@@ -92,7 +93,7 @@ GraphQL subscriptions: `world.apps.<name>.api.as(token).subscribe(operation, { v
 
 `starci test world up|down|status`. The globalSetup attaches to the stack or starts it. Containers are keyed by image (`starci-ts-<service>-<hash of image>`): two repositories on the same Postgres image share one container, another version gets its own, and a Postgres started with `logicalReplication` (image plus its arguments) is a container of its own beside the default one. Machine state lives in `~/.starci/test-stack` (registry with leases, cross-process lock).
 
-Per-repository and per-slot isolation is enforced by the library from the namespace `<package>_<6 hex of the checkout path>_w<slot>`: Postgres databases `<ns>_<connection>` (or, for contexts that start as schemas of one database, `<ns>_<database>` with a schema and a login role `<ns>_<connection>` per context), a Keycloak realm `<ns>-<realm>`, a Redis DB index leased per namespace, MinIO buckets `<ns>-<name>`, Qdrant collection prefixes, a mail sink container and a Debezium Server container per slot (its replication slot and publication `<ns>_cdc`, its stream prefix `<ns.kebab>`), Kafka topic, consumer-group and client-id prefixes `<ns>.` and a Kafka broker listener per slot, k3d namespaces `<ns>-<name>`, toxiproxy proxies per run. Two repositories (or two checkouts of one) run e2e concurrently; two runs of the same checkout collide with `TEST_WORLD_NAMESPACE_BUSY`. Kafka is the ONE pinned image `apache/kafka:4.2.2@sha256:1213eb39...` (KRaft, no ZooKeeper; Redpanda, cp-kafka and undigested tags are refused) and always runs real; the broker has 8 slot listeners, each advertising its own toxiproxy port, so a slot's Kafka traffic flows only through its own proxy (8 concurrent slots machine-wide).
+Per-repository and per-slot isolation is enforced by the library from the namespace `<package>_<6 hex of the checkout path>_w<slot>`: Postgres databases `<ns>_<connection>` (or, for contexts that start as schemas of one database, `<ns>_<database>` with a schema and a login role `<ns>_<connection>` per context), a Keycloak realm `<ns>-<realm>`, a Redis DB index leased per namespace, MinIO buckets `<ns>-<name>`, Qdrant collection prefixes, a mail sink container, a NATS container and a Debezium Server container per slot (its replication slot and publication `<ns>_cdc`, its stream prefix `<ns.kebab>`), Kafka topic, consumer-group and client-id prefixes `<ns>.` and a Kafka broker listener per slot, k3d namespaces `<ns>-<name>`, toxiproxy proxies per run. Two repositories (or two checkouts of one) run e2e concurrently; two runs of the same checkout collide with `TEST_WORLD_NAMESPACE_BUSY`. Kafka is the ONE pinned image `apache/kafka:4.2.2@sha256:1213eb39...` (KRaft, no ZooKeeper; Redpanda, cp-kafka and undigested tags are refused) and always runs real; the broker has 8 slot listeners, each advertising its own toxiproxy port, so a slot's Kafka traffic flows only through its own proxy (8 concurrent slots machine-wide).
 
 k3d: one cluster per k3s image plus a local registry with pull-through mirrors for vendor images; own images are built by content hash (Dockerfile + lockfile + COPY'd sources), reused when the tag exists, and garbage-collected keeping the last 3 `src-*` tags.
 
@@ -132,6 +133,20 @@ await world.mail.acceptAll()
 await world.infra.mail.stall()
 await world.infra.mail.restore()
 ```
+
+## NATS
+
+`stacks: { nats: {} }` runs the stack definition's NATS with JetStream (the compose service named `nats`, or any service on the `nats` image) as the real event transport; the app connects to `w.nats.url`. It is never declared faked. Subjects, streams and a loss of data belong to a whole server, so it is one container per data slot, and every spec file starts on an empty one.
+
+```ts
+// it is away, and comes back with what it had
+await world.infra.nats.cut()
+await world.infra.nats.restore()
+// it comes back empty: no stream, no consumer, no message
+await world.infra.nats.loseData()
+```
+
+`loseData()` restarts the server, so every client also loses its connection. Called between `cut()` and `restore()`, it empties a server nobody can reach yet.
 
 ## Change data capture (Debezium)
 

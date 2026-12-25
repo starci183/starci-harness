@@ -153,6 +153,13 @@ test("redis is leased its own db index and minio and qdrant carry their prefixes
     assert.equal(wiring.qdrant.collection("docs"), "shop_a1b2c3_docs")
 })
 
+test("nats is wired as its proxied client port, on the host the caller names", () => {
+    const nats = { host: "127.0.0.1", port: 30106, directPort: 55006, proxy: "ab12-nats", image: "nats:2.15.3-alpine", container: "starci-ts-nats-2" }
+    assert.deepEqual({ ...buildWiring(context({ nats })).nats }, { host: "127.0.0.1", port: 30106, url: "nats://127.0.0.1:30106" })
+    assert.equal(buildWiring(context({ nats }), { host: "host.docker.internal" }).nats.url, "nats://host.docker.internal:30106")
+    assert.throws(() => buildWiring(context()).nats, /TEST_WORLD_NOT_DECLARED.*nats is not declared/)
+})
+
 test("mail is wired as the proxied SMTP endpoint and the directly published API, on the host the caller names", () => {
     const wiring = buildWiring(context({ mail: { host: "127.0.0.1", port: 30105, apiPort: 55105, directPort: 55005, proxy: "ab12-mail", image: "axllent/mailpit:v1", container: "starci-ts-mail-x" } }))
     assert.deepEqual({ ...wiring.mail }, { host: "127.0.0.1", port: 30105, url: "smtp://127.0.0.1:30105", apiUrl: "http://127.0.0.1:55105" })

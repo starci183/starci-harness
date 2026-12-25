@@ -546,6 +546,45 @@ test("the mail sink is read through its own API port and its SMTP side takes the
     }
 })
 
+test("the NATS of the slot loses its data by a restart, also while it is cut off, and a world without stacks.nats is not declared", async () => {
+    const context = await publish()
+    const toxiproxy = await fakeToxiproxy()
+    const monitor = createServer((_request, response) => response.end("{}"))
+    await new Promise<void>((resolve) => monitor.listen(0, "127.0.0.1", resolve))
+    started.push(() => new Promise<void>((resolve) => monitor.close(() => resolve())))
+    const port = String((monitor.address() as AddressInfo).port)
+    const commands: Array<string> = []
+    const docker = new Docker(async (_command, args) => {
+        commands.push(args.join(" "))
+        return { code: 0, stdout: args[0] === "port" ? `127.0.0.1:${port}` : "", stderr: "" }
+    })
+    const nats = { host: "127.0.0.1", port: 1, directPort: 2, proxy: "nats-proxy", image: "nats:2.15.3-alpine", container: "the-nats" }
+    removeRunState()
+    publishSlot({ ...context, infra: { toxiproxyApi: toxiproxy.url, nats } } as RunContext)
+    const world = new World(declaration([]), { apps: ["worker"] } as WorldSpec, { resetRun: async () => undefined, lockIntervalMs: 5, docker })
+    await world.start()
+    try {
+        await world.infra.nats.cut()
+        const cut = toxiproxy.calls.length
+        await world.infra.nats.loseData()
+        assert.deepEqual(commands, ["restart --time 2 the-nats", "port the-nats 8222/tcp"])
+        assert.equal(toxiproxy.calls.length, cut, "it is still cut off")
+        await world.infra.nats.restore()
+        assert.equal(toxiproxy.calls.length > cut, true)
+    } finally {
+        await world.stop()
+    }
+    removeRunState()
+    publishSlot(context)
+    const bare = new World(declaration([]), { apps: ["worker"] } as WorldSpec, { resetRun: async () => undefined })
+    await bare.start()
+    try {
+        assert.throws(() => bare.infra.nats, /TEST_WORLD_NOT_DECLARED.*infra\.nats/)
+    } finally {
+        await bare.stop()
+    }
+})
+
 test("one connection's database outage takes the outage lock like any outage, touches only that database, and a world that stops with it down restores it", async () => {
     const context = await publish()
     const queries: Array<string> = []
