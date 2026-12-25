@@ -4,8 +4,9 @@ data:
   renderers: [ Input, Textarea, SearchField, NumberField, DateField, TimeField, Field, OtpInput, Grid ]
   variants:
     composer: { chosenBy: "context: inside a chat's box a Textarea drops its own frame" }
+    kind: { chosenBy: "app, from the fact that the value is a secret, an email, a phone number, a code or plain text" }
     columns: { chosenBy: "app: rows of two once the form's own width holds them" }
     layout: { chosenBy: "app on a Form: a column, or one row of a field and its submit" }
-  states: [ rest, focus-visible, invalid, disabled, read-only, loading ]
+  states: [ rest, focus-visible, invalid, disabled, read-only, loading, secret hidden, secret shown ]
   grammarMayChange: [ fill, border, the drawing of focus ]
 see: [ui/use/text-field]

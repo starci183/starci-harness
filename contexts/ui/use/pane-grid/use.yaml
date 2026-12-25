@@ -8,6 +8,7 @@ rows:
 - {when: height, then: the host gives a definite one or `Page chrome="panes"` measures it; a page writes no scroll or height CSS}
 - {when: a fixed action bar, then: '`Pane footer={<PaneSection as="footer">}`'}
 - {when: a title at the top of a side pane, then: '`PaneHeader` or `Pane head={{ title, ... tabs }}`, never a `Section` title'}
+- {when: "the way back to the list, on a phone", then: '`PaneHeader back` with the `href` of the list, so the arrow is a link; `onPress` only when the list has no address'}
 - {when: a filter, then: 'one narrowing one pane lives in its head, one narrowing all panes in the page header'}
 - {when: fixed heads and own scroll per column, then: a `PaneGrid`; one page scroll => `Grid kind="main-rail"` with `Section` heads}
 held: [story Surfaces/Pane grid stacked]

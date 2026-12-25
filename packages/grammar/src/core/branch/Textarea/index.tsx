@@ -18,6 +18,7 @@ import {
     type FieldControlProps,
 } from "../../leaf/Field/index.js"
 import type { NoChildren } from "../../tier.js"
+import { SecretTextarea } from "./SecretTextarea.js"
 
 /** One person or agent the reader can mention. `label` is what is inserted after the trigger. */
 export type TextareaMentionOption = {
@@ -78,11 +79,9 @@ export const COMPOSER_MAX_ROWS = 6
 /** The share of `maxLength` from which the `count / max` shows (unless `isCountShown`): 80%, the point where the budget starts to matter. */
 export const COUNT_NEAR_LIMIT = 0.8
 
-export type TextareaProps = NoChildren & FieldControlProps & {
+type TextareaBaseProps = NoChildren & {
     readonly id?: string
     readonly placeholder?: string
-    readonly value?: string
-    readonly defaultValue?: string
     /**
      * Initial visible lines (default 4). A chat composer (a Textarea with `onSubmitShortcut`) ignores it: it always starts at
      * `COMPOSER_MIN_ROWS` line (1, the control height), grows with its text up to `COMPOSER_MAX_ROWS` (6), then scrolls,
@@ -95,6 +94,20 @@ export type TextareaProps = NoChildren & FieldControlProps & {
      * value or mark not drawn, so the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
     readonly isLoading?: boolean
+    /** Focus left the textarea. */
+    readonly onBlur?: () => void
+    /** The native paste event of the textarea. */
+    readonly onPaste?: (event: ClipboardEvent<HTMLTextAreaElement>) => void
+    /** Focuses the textarea when it mounts. */
+    readonly autoFocus?: boolean
+}
+
+type TextTextareaProps = TextareaBaseProps & FieldControlProps & {
+    readonly kind?: "text"
+    readonly value?: string
+    readonly defaultValue?: string
+    readonly revealLabel?: never
+    readonly hideLabel?: never
     /**
      * The longest value. A live `count / max` shows beside the guidance only near the limit, from `COUNT_NEAR_LIMIT` (80%) of it, and
      * past it as invalid; below that nothing is drawn, so a chat composer does not carry "0/4000" while the reader types a line.
@@ -122,13 +135,34 @@ export type TextareaProps = NoChildren & FieldControlProps & {
     /** One action inside the box at its start (attach, emoji). The text starts after it; the mention list is unaffected. */
     readonly startAction?: TextareaStartAction
     readonly mentions?: TextareaMentions
-    /** Focus left the textarea. */
-    readonly onBlur?: () => void
-    /** The native paste event of the textarea. */
-    readonly onPaste?: (event: ClipboardEvent<HTMLTextAreaElement>) => void
-    /** Focuses the textarea when it mounts. */
-    readonly autoFocus?: boolean
 }
+
+/**
+ * A secret of several lines the reader pastes (a private key). It is hidden at once, behind the same eye as a password's: twelve dots stand in the box whatever the
+ * length, and the value is in the app's state alone until the reader shows it. So the app holds it (`value`, `onValueChange`), and there is no `name`: a native submit
+ * would send the dots. A secret the product holds is a `CopyField`.
+ */
+export type SecretTextareaProps = TextareaBaseProps & Omit<FieldControlProps, "name" | "isReadOnly"> & {
+    readonly kind: "secret"
+    readonly value: string
+    readonly onValueChange: (value: string) => void
+    /** The accessible names of the eye, as on `Input`: what a press does while the value is hidden, and while it shows. */
+    readonly revealLabel: string
+    readonly hideLabel: string
+    readonly name?: never
+    readonly isReadOnly?: never
+    readonly defaultValue?: never
+    readonly maxLength?: never
+    readonly minLength?: never
+    readonly isCountShown?: never
+    readonly isCode?: never
+    readonly onSubmitShortcut?: never
+    readonly send?: never
+    readonly startAction?: never
+    readonly mentions?: never
+}
+
+export type TextareaProps = TextTextareaProps | SecretTextareaProps
 
 type MentionQuery = { readonly start: number; readonly end: number; readonly text: string }
 
@@ -163,10 +197,13 @@ export const filterMentionOptions = (options: ReadonlyArray<TextareaMentionOptio
  */
 const TextareaInner = ({ isLoading = false, ...props }: TextareaProps) => isLoading
     ? <FieldSkeletonScope component="Textarea" field={props} control={{ kind: "field", rows: props.rows ?? 3 }} />
-    : <TextareaControl {...props} />
+    : props.kind === "secret" ? <SecretTextarea {...props} /> : <TextareaControl {...props} />
 
 /** Multi-line text with the shared field anatomy, an optional Enter-to-submit shortcut and optional mention suggestions. */
 const TextareaControl = ({
+    kind: _kind,
+    revealLabel: _revealLabel,
+    hideLabel: _hideLabel,
     isCode = false,
     id,
     placeholder,
@@ -185,7 +222,7 @@ const TextareaControl = ({
     onPaste,
     autoFocus = false,
     ...field
-}: Omit<TextareaProps, "isLoading">) => {
+}: Omit<TextTextareaProps, "isLoading">) => {
     const [uncontrolledLength, setUncontrolledLength] = useState((defaultValue ?? "").length)
     const length = value === undefined ? uncontrolledLength : value.length
     const showsCount = maxLength !== undefined && (isCountShown || length >= Math.ceil(maxLength * COUNT_NEAR_LIMIT))

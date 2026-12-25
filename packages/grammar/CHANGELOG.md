@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## Next (after 0.64.132)
+
+- Added: `Textarea kind="secret"`, for a secret of several lines the reader pastes (a private key). It is hidden at once behind the eye of a password field: twelve dots whatever the length, and the value nowhere in the page, so it cannot be copied out, read aloud or kept by the browser. A new paste replaces it, deleting empties it. It needs `value`, `onValueChange`, `revealLabel` and `hideLabel`, and takes no `name`. Both families.
+- Added: `PaneHeader back` takes an `href` in place of `onPress`: the arrow is a link then, opened by the app's router, in a new tab too. The look is the same.
+- Changed: a `ListBox` that selects refuses a row with an `href` in its type; it dropped the address without a word. A row with an address is the new type `ListBoxLink`; `ListBoxItem` has none.
+  App follow-up: nivoos `fe/apps/launch` (the wizard's `StepTarget`, `DomainChange`) and `fe/packages/app-ui` (`LaunchVpsRunDrawer`) give the field of the private key `kind="secret"`, `revealLabel` and `hideLabel`, and take its `name` off. A list of links typed `ListBoxItem` is typed `ListBoxLink`; no app has one.
+
 ## Unreleased
 
 - New: `GradedChoice` takes `isDisabled`: no answer can be taken now, as while the connection is gone. The open answers wait; a pick under grading and the verdicts stay as they are.
