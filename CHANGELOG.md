@@ -2,12 +2,20 @@
 
 Earlier history is in git.
 
+## 1.0.38 - 2026-12-25
+
+- Added: `contexts/grammar/rule/scan/list.mark.yaml` says where the leading mark and the number of a row stand: on the line of the title at every width.
+- Changed: `contexts/grammar/rule/frame/docs-frame.tracks.yaml` says how the list and the outline of a documentation page stand on a phone, and `DNA-COMMON-TOC-COLLAPSED-BAR` that the folded outline says its title. The pins follow: `@starci/grammar` 0.64.129, `@starci/gallery` 0.1.75, `@starci/hfs` 6.18.87. App follow-up: none.
+- Fixed: `contexts/ui/use/pane-grid/docs-frame.yaml` said that the outline is not drawn on a narrow page; it is.
+
 ## 1.0.36 - 2026-12-25
 
 - Changed: the truths of the Grammar say that a control is 40 tall on a desk and 44 on a phone (`contexts/grammar/token/size`), with the pins of the packages that draw and check it: `@starci/grammar` 0.64.128, `@starci/eslint-grammar` 0.64.19, `@starci/eslint-canon-fe` 9.22.29, `@starci/gallery` 0.1.74, `@starci/hfs` 6.18.85. App follow-up: none here; the entry of `@starci/grammar` names the edits.
 - Fixed: `contexts/grammar/token/control-height` named three tokens that no sheet sets; it names the two that hold the height. `token/spacing` named three more, the item of a menu was said to be 36 at every width and a row of a `ListBox` as tall as one (`vendor/dropdown`, `vendor/list-box`), and `ui/judge/accessibility/targets` says now what a day of an open month is on a phone 320 wide.
 
 ## 1.0.35 - 2026-12-25
+
+- Changed: the CLI requires @starci/hfs@6.18.84, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
 
 - Fixed: `lane gate --push` said only that `app push` had failed: under `--json` the lines of the push, the findings of its hook among them, were dropped. The gate names the finding and keeps the output of the push (`contexts/lane/land/refused.yaml`). App follow-up: none.
 - Fixed: a command that a git hook started took the folder it stood in for the root of the repository, because git exports `GIT_DIR` to a hook; the reminder to arm the hooks then named a subfolder. A git call of the CLI names its repository by its folder alone. App follow-up: none.

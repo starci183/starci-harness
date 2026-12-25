@@ -14,6 +14,7 @@
 - How does a figure lead somewhere? `contexts/grammar/rule/scan/figure.destination.yaml`
 - How does a demo draw a row's commands as a picture? `contexts/grammar/rule/scan/item.actions-inert.yaml`
 - When is a row's description cut? `contexts/grammar/rule/scan/list.description.yaml`
+- Where does the mark at the head of a row stand? `contexts/grammar/rule/scan/list.mark.yaml`
 - How many targets does a list row have? `contexts/grammar/rule/scan/list.row-press.yaml`
 - How does a row or a navigation place show that it is selected? `contexts/grammar/rule/scan/list.selected.yaml`
 - What does a DataTable become on a narrow screen? `contexts/grammar/rule/scan/table.narrow.yaml`

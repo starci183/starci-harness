@@ -127,6 +127,7 @@ export const NarrativeMediaSplit: Story = {
   ),
 };
 
+/** On a phone: the list of articles in its card, then the outline of this one, named, then the article. The chosen row keeps the card's inset. */
 export const OutlineAsideOnPhone: Story = {
   ...at('phone375'),
   // The story has no site header for the bar to stick under.
