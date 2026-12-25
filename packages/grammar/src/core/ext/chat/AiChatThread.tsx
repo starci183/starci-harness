@@ -11,7 +11,7 @@ import {
     type TextMessagePartProps,
     type ToolCallMessagePartProps,
 } from "@assistant-ui/react"
-import { createContext, useContext, useId, useMemo, useState, type ReactNode } from "react"
+import { createContext, useContext, useId, useMemo, type ReactNode } from "react"
 import { ComposerScope } from "../../composerContext.js"
 import { Textarea } from "../../branch/Textarea/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
@@ -109,8 +109,7 @@ const appendedText = (message: AppendMessage): string =>
  * the composer is one bordered box (the core Textarea, Enter sends, Shift+Enter breaks the line, 1 to 6 lines, and a foot row with the hint and the send), the send turning into stop while an
  * answer runs. The frame is the chat frame: head, thread and composer on the one white ground, hairlines between them, only the thread scrolls.
  */
-export const AiChatThread = ({ messages, isRunning, onSend, onStop, onRetry, preview, onApprove, onRevise, labels, header, assistantAvatar, afterMessages, composerHint, disabled = false }: AiChatThreadProps) => {
-    const [draft, setDraft] = useState("")
+export const AiChatThread = ({ messages, isRunning, draft, onDraftChange, onSend, onStop, onRetry, preview, onApprove, onRevise, labels, header, assistantAvatar, afterMessages, composerHint, disabled = false }: AiChatThreadProps) => {
     const composerId = `ai-chat-composer-${useId()}`
     const byId = useMemo(() => new Map(messages.map((message) => [message.id, message])), [messages])
     const tools = useMemo(() => toolCallsById(messages), [messages])
@@ -132,7 +131,6 @@ export const AiChatThread = ({ messages, isRunning, onSend, onStop, onRetry, pre
     const send = () => {
         const text = sendableText(draft, isRunning, disabled)
         if (text === null) return
-        setDraft("")
         runtime.thread.append({ role: "user", content: [{ type: "text", text }] })
     }
     const stop = () => { runtime.thread.cancelRun() }
@@ -175,7 +173,7 @@ export const AiChatThread = ({ messages, isRunning, onSend, onStop, onRetry, pre
                                         isLabelHidden
                                         placeholder={labels.placeholder}
                                         value={draft}
-                                        onValueChange={setDraft}
+                                        onValueChange={onDraftChange}
                                         onSubmitShortcut={send}
                                         isReadOnly={disabled}
                                     />

@@ -256,9 +256,9 @@ export const realBatchGate = (given: { readonly dir: string; readonly into: stri
     } catch {
         return { verdict: "unjudged", detail: `lane gate printed no json (exit ${String(run.exitCode)}): ${`${run.stdout}\n${run.stderr}`.trim().split("\n").slice(-3).join(" ").slice(0, 400)}` }
     }
-    if (envelope.ok !== true) return { verdict: envelope.code === "LANE_GATE_CONFLICT" ? "red" : "unjudged", detail: `${envelope.code ?? "refused"}: ${(envelope.message ?? "").slice(0, 400)}` }
-    const verdict = envelope.data?.verdict
-    const findings = (envelope.data?.findings ?? []).slice(0, 5).map((finding) => `${finding.code}${finding.path === "" ? "" : ` ${finding.path}`}`).join(", ")
+    if (envelope.data === undefined) return { verdict: envelope.code === "LANE_GATE_CONFLICT" ? "red" : "unjudged", detail: `${envelope.code ?? "refused"}: ${(envelope.message ?? "").slice(0, 400)}` }
+    const verdict = envelope.data.verdict
+    const findings = (envelope.data.findings ?? []).slice(0, 5).map((finding) => `${finding.code}${finding.path === "" ? "" : ` ${finding.path}`}`).join(", ")
     if (verdict === "green") return { verdict: "green", detail: "green" }
     if (verdict === "red") return { verdict: "red", detail: `red: ${findings}` }
     return { verdict: "unjudged", detail: `${verdict ?? "no verdict"}${findings === "" ? "" : `: ${findings}`}` }

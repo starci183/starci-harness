@@ -17,9 +17,13 @@ import type { HeavyRules } from "./rules.js"
 /** The shipped rules with some of them replaced. */
 export const rulesOf = (over: Partial<HeavyRules> = {}): HeavyRules => ({ ...parseHeavyRules(heavyDefaults), ...over })
 
+/** How long an install a spec starts may go without working: it has a few files of the spec's own to place, so one that says nothing for this long hangs, and the run names it. */
+const SPEC_INSTALL_MINUTES = 2
+
 /**
  * A host store of the spec's own in a temporary folder, and no trace of the run, its heap flags or the CI job the spec itself may be under. What it runs through the
- * live door waits for no floor either: how full the disk of the machine is that runs the spec is no question of it.
+ * live door waits for no floor either: how full the disk of the machine is that runs the spec is no question of it. Nor does its npm look for a newer npm, which it
+ * does over the network as soon as no CI job is named.
  */
 export const ownStore = (prefix: string): { readonly dir: string; readonly remove: () => void } => {
     const dir = mkdtempSync(join(tmpdir(), prefix))
@@ -27,7 +31,8 @@ export const ownStore = (prefix: string): { readonly dir: string; readonly remov
     Reflect.deleteProperty(process.env, parentKey)
     delete process.env.CI
     delete process.env.NODE_OPTIONS
-    connectHeavy({ rules: () => rulesOf({ diskFloorMb: 0, commitFloorMb: 0 }) })
+    process.env.npm_config_update_notifier = "false"
+    connectHeavy({ rules: () => rulesOf({ diskFloorMb: 0, commitFloorMb: 0, timeoutMinutes: { ...heavyDefaults.timeoutMinutes, install: SPEC_INSTALL_MINUTES } }) })
     return { dir, remove: () => { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }) } }
 }
 

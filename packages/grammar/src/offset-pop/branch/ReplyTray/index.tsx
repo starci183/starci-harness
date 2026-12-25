@@ -64,7 +64,13 @@ type ReplyTrayMode =
     | {
         readonly mode: "compose"
         readonly placeholder?: string
+        /** The draft, kept by the app. A press never empties it: the app takes the words away when the send is answered, and leaves them when it failed. */
+        readonly value: string
+        readonly onValueChange: (value: string) => void
+        /** The draft without the space round it. */
         readonly onSend: (text: string) => void
+        /** A send runs: its key is pending and Enter sends nothing; the field keeps its words. */
+        readonly isPending?: boolean
         /** Given, a key leads back to the ready lines. */
         readonly onSuggestions?: () => void
     }
@@ -75,7 +81,11 @@ type ReplyTrayMode =
         readonly onStop: () => void
     }
 
-export type ReplyTrayProps = NoChildren & { readonly labels?: ReplyTrayLabels; readonly isLoading?: boolean } & ReplyTrayMode
+export type ReplyTrayProps = NoChildren & {
+    readonly labels?: ReplyTrayLabels
+    /** What the tray holds is not known yet; never a send that runs. */
+    readonly isLoading?: boolean
+} & ReplyTrayMode
 
 const Replies = ({ label, replies, onReply, onCompose, labels }: Extract<ReplyTrayProps, { mode: "replies" }>) => {
     const title = useId()
@@ -139,15 +149,12 @@ const Choices = ({ label, progress, choices, onChoose, labels }: Extract<ReplyTr
     )
 }
 
-const Compose = ({ placeholder, onSend, onSuggestions, labels }: Extract<ReplyTrayProps, { mode: "compose" }>) => {
-    const [draft, setDraft] = useState("")
+const Compose = ({ placeholder, value, onValueChange, onSend, isPending = false, onSuggestions, labels }: Extract<ReplyTrayProps, { mode: "compose" }>) => {
     const id = useId()
     const send = (event: FormEvent) => {
         event.preventDefault()
-        const text = draft.trim()
-        if (text === "") return
-        setDraft("")
-        onSend(text)
+        const text = value.trim()
+        if (text !== "" && !isPending) onSend(text)
     }
     return (
         <div className="starci-offset-pop-tray-group">
@@ -157,8 +164,8 @@ const Compose = ({ placeholder, onSend, onSuggestions, labels }: Extract<ReplyTr
                 </div>
             )}
             <form className="starci-offset-pop-tray-compose" onSubmit={send}>
-                <Input id={id} name="message" label={labels?.message ?? "Message"} isLabelHidden autoComplete="off" value={draft} onValueChange={setDraft} {...(placeholder === undefined ? {} : { placeholder })} />
-                <Button variant="primary" type="submit">{labels?.send ?? "Send"}</Button>
+                <Input id={id} name="message" label={labels?.message ?? "Message"} isLabelHidden autoComplete="off" value={value} onValueChange={onValueChange} {...(placeholder === undefined ? {} : { placeholder })} />
+                <Button variant="primary" type="submit" isPending={isPending}>{labels?.send ?? "Send"}</Button>
             </form>
         </div>
     )

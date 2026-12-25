@@ -45,8 +45,8 @@ pins:
     source: packages/next-data/package.json
     why: 'the SWR data helpers of every front end (fe-stack data): pollingRestart, the viewer and tenant key helpers, viewerSwrConfig and the viewer cache; each operation hook stays in the app and the package holds no component.'
   '@starci/grammar':
-    version: 0.64.132
-    range: '~0.64.132'
+    version: 0.64.133
+    range: '~0.64.133'
     group: starci
     install: registry
     side: fe
@@ -110,7 +110,7 @@ pins:
     source: packages/jest-preset/package.json
     why: 'the Jest preset of a back end: the world runner runs the integration and e2e files on the workers the app declares (`tests.<kind>.workers` of .starcistacks/application-stacks.yaml, one when absent; an exclusive spec runs alone after the parallel batch), each in its own process bound to one data slot of the test world (STARCI_TEST_WORLD_SLOT), and skips a file whose inputs (the spec and its import closure, the be source tree, the world declaration, the lockfile, the stack definition, the test-world and preset versions) are unchanged since its last green run, reporting it cached (records in .starcistacks/cache/test/<kind>/); an app has the same sequence and cache on cache-runner.js, and reads test-world state protocol 2 only: it pairs exactly with @starci/test-world, and any other state file is JEST_PRESET_WORLD_PAIR_MISMATCH. The unit run writes the lcov Sonar and Codecov import (services only); the integration, e2e and contract projects run every spec file in a worker process of its own (world-runner.cjs), so a process-global framework registry (@nestjs/graphql type metadata) never leaks between e2e files; it ships the unit kit (mockEntityManager, fakeTransaction, fakeQueryBuilder, queueQueryBuilders, fakeIds, FakeClock, Outcome matchers) and the recordingOutbox claim side.'
   '@starci/test-world':
-    version: 2.2.8
+    version: 2.2.9
     group: starci
     install: registry
     side: be
@@ -124,14 +124,14 @@ pins:
     source: packages/ai-router/package.json
     why: 'the AI pool router of a back end: a NestJS module and a gateway that route chat, stream and embeddings calls across keys, models and providers in the OpenAI and the Anthropic Messages protocols, LangChain clients over it (@starci/ai-router/langchain, whose optional peers are the @langchain pins below), with @starci/ai-router/testing for its specs; @starci/jest-preset compiles it as an ESM-only dependency.'
   '@starci/nest-kit':
-    version: 0.2.8
+    version: 0.2.9
     group: starci
     install: registry
     side: be
     source: packages/nest-kit/package.json
     why: 'the module definition of every back-end module: defineConfigurableModule and defineCapabilityModule return the module base class, the options token and the options types with their types stated, so a <x>.module-definition.ts is one call that the lint on stated export types (R368) and the duplicate-code check (R21) both accept; LazyRef<T> with @InjectLazy(token) and lazyProvider(token), the one legal break of a constructor cycle (R85: never ModuleRef, a static, a module let or a forwarder); @starci/jest-preset compiles it as an ESM-only dependency.'
   '@starci/auth':
-    version: 0.9.3
+    version: 0.9.4
     group: starci
     install: registry
     side: both
@@ -160,7 +160,7 @@ pins:
     source: packages/seed/package.json
     why: 'the data standard of a project: the StoreAdapter and DriverAdapter ports, one export written to several copies, the copy contract and the line protocol, with the store and driver contract suites (./testing) and the git driver (./git, with renderStandard and runStandardAdapter, the adapter of a standard that keeps raw/: R434); the starter back end implements StoreAdapter for its database in integrations/seed, the one importer of the package (R426, R90), and imports only its types.'
   '@starci/gallery':
-    version: 0.1.78
+    version: 0.1.79
     group: starci
     install: registry
     side: fe
@@ -181,7 +181,7 @@ pins:
     source: packages/jobs/package.json
     why: 'the background jobs of a back end: the outbox and its relay over BullMQ, the claim and its fence, retries, parking and resuming, and the guard for outside effects; it refuses at its start a database that lacks its migrations. Reached only through platform/jobs (R90); starci app add queue|job declares it together with the Redis.'
   '@starci/hfs':
-    version: 6.18.91
+    version: 6.18.93
     group: starci
     install: registry
     side: both

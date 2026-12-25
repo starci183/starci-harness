@@ -8,5 +8,5 @@
 - Where does a create action live? `contexts/ui/structure/shell/create-action.yaml`
 - Where does a `Footer` stand? `contexts/ui/structure/shell/footer.yaml`
 - What frames an app? `contexts/ui/structure/shell/frame.yaml`
-- What is left of the app bar on a phone? `contexts/ui/structure/shell/phone-bar.yaml`
+- What is left of the app bar on a phone, and where do language and theme go? `contexts/ui/structure/shell/phone-bar.yaml`
 - How does sign-out stand in a menu? `contexts/ui/structure/shell/sign-out.yaml`

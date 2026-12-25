@@ -13,6 +13,7 @@ Versioned history starts at beta; earlier history is in git.
   App follow-up, for nivoos and starci-next: adopt the package in one change of its own, by the changelog of `@starci/jobs`. Until then the copies in the app go on working and stay judged. miamia: none.
 
 ## NEXT - 2026-12-25
+## 6.18.93 - 2026-12-25
 
 - Changed: the database alone counts the starts of a job and ends it (`contexts/code/be/jobs/start-count.yaml`). In the templates of `platform/queue` and `platform/jobs` the row counts `starts`, the worker names no stall limit of its own, and a delivery that cannot write its claim or its park waits and uses up no try. A job whose worker kept dying was given up by the broker and its row stayed `running` for good; a database that was away for five tries lost the job.
 - Changed: the outbox follows a job until it ended (`contexts/code/be/queues/job-end.yaml`). A row is open until its job is done or parked; the relay asks the broker for every open row again and hands over what it lost. Added with it: `queue_follow`, `queue_end`, `queue_close_sent`, `job_row_over`, and `cli queues close-sent`, the step after a restore of the database.
@@ -24,6 +25,15 @@ Versioned history starts at beta; earlier history is in git.
   2. migrate every schema that holds a `queue` and a `jobs` table to the columns and functions of `queue-outbox.sql.tpl` and `jobs.sql.tpl`; a row whose job is done or parked is set as ended there, every other sent row stays open.
   3. write one integration spec for each of the four scenarios, on the real broker and database.
   4. run `cli queues close-sent` in the restore road, before anything starts.
+## 6.18.92 - 2026-12-25
+
+- Pins Grammar 0.64.133 and gallery 0.1.79. App follow-up: in the changelog of `@starci/grammar`.
+- Fixed: a step of `app check` that throws is one error finding of its family, `HFS_STEP_FAILED`, which names the step and the error, and the findings of all other families are printed and stored. The run ended with exit 2 and the bare error, and every finding made until then was lost. The four parts of the `checks` step (project checks, nivoos packages, boot entries, distribution) keep theirs in the same way. No report profile lets the finding pass. Only a refusal of the queue, or a child that was only measured, still ends the run without a report.
+  App follow-up: none; such a run now exits 1 with a report, where it exited 2 without one.
+- Removed: the field `next` of the sign-in start in the back-end template (`dto/google-start.request.ts`, `dto/provider-start.request.ts`); `returnTo` is the one field (`@starci/auth` 0.9.4).
+  App follow-up: take both files as the template has them (they are managed copies), with `@starci/auth` 0.9.4 in the same change. A request that still sends `next` is refused by the app's validation.
+- Pins `@starci/auth` 0.9.4.
+
 ## 6.18.91 - 2026-12-25
 
 - Pins Grammar 0.64.132 and gallery 0.1.78.

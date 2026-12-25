@@ -25,7 +25,7 @@ rows:
   - row: compose
     when: free talk
     use: ReplyTray
-    how: "`mode=\"compose\"`; Enter sends; `onSuggestions` leads back to the ready lines"
+    how: "`mode=\"compose\"`; the app keeps the draft (`value`), `isPending` while a send runs; Enter sends; `onSuggestions` leads back to the ready lines"
     not: { Textarea: "a field alone has no way back to the ready lines" }
     story: offset-pop-replytray--compose
-    check: "type: `onSend` required"
+    check: "type: `value`, `onValueChange` and `onSend` required"

@@ -27,7 +27,23 @@ const Question = () => {
 /** The answers of a question; a wrong one stays, dashed and struck through. */
 export const Choices: Story = { render: () => <Question /> };
 
-export const Compose: Story = { render: () => <G.ReplyTray mode="compose" placeholder="Nhắn gì đó…" onSend={noop} onSuggestions={noop} labels={{ message: 'Tin nhắn', send: 'Gửi', suggestions: 'Câu gợi ý' }} /> };
+const Writing = () => {
+  const [draft, setDraft] = useState('');
+  const [isSending, setSending] = useState(false);
+  const [tries, setTries] = useState(0);
+  const send = (text: string) => {
+    setSending(true);
+    setTimeout(() => {
+      setSending(false);
+      setTries(tries + 1);
+      if (tries > 0) setDraft((now) => (now.trim() === text ? '' : now));
+    }, 700);
+  };
+  return <G.ReplyTray mode="compose" placeholder="Nhắn gì đó…" value={draft} onValueChange={setDraft} onSend={send} isPending={isSending} onSuggestions={noop} labels={{ message: 'Tin nhắn', send: 'Gửi', suggestions: 'Câu gợi ý' }} />;
+};
+
+/** The words stay while the send runs, with only its key pending. The first send here fails and leaves them; the second arrives and takes them away. */
+export const Compose: Story = { render: () => <Writing /> };
 export const Stop: Story = { render: () => <G.ReplyTray mode="stop" label="Bước 3 trên 4" onStop={noop} labels={{ stop: 'Dừng lại' }} /> };
 export const Loading: Story = { render: () => <G.ReplyTray mode="replies" label="" replies={[]} onReply={noop} isLoading /> };
 

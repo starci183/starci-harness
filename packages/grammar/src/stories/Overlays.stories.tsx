@@ -158,7 +158,7 @@ export const AlertDialog: Story = {
       description="Its documents and history are removed for everyone. This cannot be undone."
       confirmLabel="Delete project"
       cancelLabel="Keep project"
-      onConfirm={noop}
+      onConfirm={async () => 'done'}
       trigger={<G.Button variant="border">Delete project</G.Button>}
     />
   ),
@@ -177,7 +177,7 @@ const ControlledAlertDialogDemo = () => {
         description="App state owns this confirmation; it mounts no trigger child and no trigger root."
         confirmLabel="Delete project"
         cancelLabel="Keep project"
-        onConfirm={noop}
+        onConfirm={async () => 'done'}
       />
     </>
   );
@@ -190,7 +190,7 @@ export const AlertDialogControlled: Story = {
 };
 
 export const AlertDialogPending: Story = {
-  name: 'AlertDialog (confirm pending)',
+  name: 'AlertDialog (pending once confirmed)',
   parameters: openParameters,
   render: () => (
     <G.AlertDialog
@@ -200,8 +200,7 @@ export const AlertDialogPending: Story = {
       description="You will lose access to shared projects."
       confirmLabel="Leave"
       cancelLabel="Stay"
-      isConfirmPending
-      onConfirm={noop}
+      onConfirm={() => new Promise<G.ActOutcome>(() => undefined)}
       trigger={<G.Button variant="border">Leave team</G.Button>}
     />
   ),

@@ -4,7 +4,8 @@ rows:
   - { when: "app-wide identity (the viewer id, the active tenant id)", then: "a slice of `redux/slices`, read with `useAppSelector`, written by a `hooks/effects` side effect" }
   - when: "what a person typed and has not sent, in a box that serves several records (one message box for every chat room)"
     then: "the record it was typed for: a draft by the record's id in a store as the next row names it, with all that belongs to it (mentions, the message replied to). Another record shows its own
-      draft or an empty box, and coming back brings the words back. A send names the record it left from, and its late answer empties that draft alone"
+      draft or an empty box, and coming back brings the words back. A send names the record it left from, and its late answer takes those words out of that draft alone. What was typed since
+      stays, and so do the words of a send that failed"
   - { when: "one feature's UI, wizard or editor state shared by several of its units", then: "one store `hooks/zustand/<store>/store.ts`" }
   - { when: one unit's own state, then: "`useState` in that unit" }
 never: [React context as a store, "server data or app-wide state in zustand", feature-local state in redux,

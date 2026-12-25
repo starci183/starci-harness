@@ -79,9 +79,10 @@ export const FileTree: Story = {
               setLog(`${action} ${id}`);
             }}
             renamingId={renaming}
-            onRename={(id, name) => {
+            onRename={async (id, name) => {
               setNodes((now) => rename(now, id, name));
               setRenaming(undefined);
+              return 'done';
             }}
             onRenameCancel={() => setRenaming(undefined)}
           />
