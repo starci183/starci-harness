@@ -89,6 +89,10 @@ At its start the package reads the version of the schema. It does not start on a
 
 `JobsError` and `QueueError` carry a code of `JOBS_ERROR_CODES` or `QUEUE_ERROR_CODES`; `JOBS_ERROR_KINDS` and `QUEUE_ERROR_KINDS` map them for the transport of the app, and `JOBS_MESSAGES` has a text for every code in Vietnamese and English for its message catalog.
 
+## What it measures
+
+`host.metrics` takes the token of a `JobsMetrics`. `pickedUp` is the wait of a job before its first start and `backlog` the read of what stands at the broker. Three more are optional: `settled` hears how each start ended (done, retried, parked, or lost to another worker) with its seconds and its cause, never its payload; `running` runs the work of a start, as inside a span of a trace; `state` hands over the read of how the queues and schedules stand in the database. A measure that fails is a line in the log and nothing to the job.
+
 ## Proofs
 
 `npm run proof` starts a real Postgres and Redis in Docker and proves the cases above on them, among them a lost broker, a killed worker, a job longer than its lease, two workers at once, a job set aside and run again, and a database without the migration.

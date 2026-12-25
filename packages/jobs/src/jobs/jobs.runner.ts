@@ -158,25 +158,21 @@ export class JobRunnerService implements JobProcessorRegistry {
         return Math.max(0, this.#host.clock.now().getTime() - at) / 1000
     }
 
-    /** Runs the work inside what the app measures with; when that fails before the work began, the work runs without it. */
+    /** Runs the work once, inside what the app measures with. Only the work says how it ended: a measure that fails, before it or after it, or that hides a failure of the work, changes nothing. */
     async #runInside(start: JobStart, work: () => Promise<void>): Promise<void> {
-        const { metrics } = this.#host
-        if (metrics.running === undefined) {
-            await work()
-            return
+        const { metrics, logger } = this.#host
+        const seen: { work?: Promise<void> } = {}
+        const once = (): Promise<void> => {
+            seen.work ??= work()
+            return seen.work
         }
-        const seen = { begun: false }
         try {
-            await metrics.running(start, () => {
-                seen.begun = true
-                return work()
-            })
-            return
+            await metrics.running?.(start, once)
         } catch (cause) {
-            if (seen.begun) throw cause
-            this.#host.logger.warn(JOBS_LOG_EVENTS.MetricsFailed, { error: failureTextOf(cause) })
+            const failed = await seen.work?.then(() => undefined, (error: unknown) => ({ error }))
+            if (failed?.error !== cause) logger.warn(JOBS_LOG_EVENTS.MetricsFailed, { error: failureTextOf(cause) })
         }
-        await work()
+        await once()
     }
 
     #tell(run: JobRun): void {

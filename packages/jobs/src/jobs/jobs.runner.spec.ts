@@ -235,3 +235,15 @@ test("the work runs inside what the app measures with, and a fault of that never
     assert.equal(ran, 1)
     assert.deepEqual(deaf.runs.map(({ outcome }) => outcome), ["done"])
 })
+
+test("a measure that breaks after the work was done does not run it again, and one that hides a failure does not make it done", async () => {
+    let ran = 0
+    const late = measuring({ running: async (_start, work) => { await work(); throw new Error("no collector") } }, {}, () => { ran += 1; return Promise.resolve() })
+    assert.equal(await late.run(), undefined)
+    assert.equal(ran, 1)
+    assert.deepEqual(late.runs.map(({ outcome }) => outcome), ["done"])
+    assert.deepEqual(late.host.lines.map(({ event }) => event), [JOBS_LOG_EVENTS.MetricsFailed])
+    const hiding = measuring({ running: async <T>(_start: JobStart, work: () => Promise<T>): Promise<T> => work().catch(() => undefined as T) }, {}, () => Promise.reject(new TypeError("no such field")))
+    await hiding.run()
+    assert.deepEqual(hiding.runs.map(({ outcome }) => outcome), ["parked"])
+})
