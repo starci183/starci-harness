@@ -1,4 +1,4 @@
 ask: How do the controls of a page stand on a phone?
-answer: At their one height, 44, at 320, 360 and 390, and the label of a button or a header link stays on one line.
+answer: At the one height of `grammar/token/size`, at 320, 360 and 390, and the label of a button or a header link stays on one line.
 held: [review]
 see: [grammar/token/size]

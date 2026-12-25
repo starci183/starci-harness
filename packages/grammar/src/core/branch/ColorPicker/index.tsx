@@ -135,7 +135,7 @@ const ColorPickerControl = ({
                         {...(listName === undefined ? {} : { "aria-label": listName })}
                     >
                         {swatches.map((swatch) => (
-                            <HeroColorSwatchPicker.Item key={swatch.hex} color={swatch.hex} aria-label={swatch.label}>
+                            <HeroColorSwatchPicker.Item className="starci-core-color-preset" key={swatch.hex} color={swatch.hex} aria-label={swatch.label}>
                                 <HeroColorSwatchPicker.Swatch />
                             </HeroColorSwatchPicker.Item>
                         ))}

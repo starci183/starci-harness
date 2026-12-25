@@ -309,6 +309,15 @@
         block-size: 0.625rem !important;
         background: var(--foreground) !important;
         mask: var(--offset-pop-mask-tear-line) repeat-x left top !important;
+        /* Drawn, never pressed: the field's own marks answer up to its edge. */
+        pointer-events: none !important;
+    }
+    /* On a phone a mark in a field is pressed over the whole height of the box, its line too; the vendor cut what stands on the line. The typed part cuts its own words. */
+    /* @grammar-owner: SearchField, DatePicker, DateRangePicker, ColorPicker */
+    @media (pointer: coarse), (max-width: 40rem) {
+        .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-search-field-group, .starci-core-date-group, .starci-core-color-group) {
+            overflow: visible !important;
+        }
     }
     /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"]) :is(.starci-core-input-error, .starci-core-field-error)::before {

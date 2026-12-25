@@ -4,7 +4,6 @@ data:
   keep:
     - 'Item, ItemIndicator and Section'
     - 'the variants `default` and `danger`'
-    - 'a row as tall as a menu item'
   mayChange:
     - 'the paint of a row in each state'
     - 'the side of the indicator'

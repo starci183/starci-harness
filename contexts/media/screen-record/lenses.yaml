@@ -2,7 +2,7 @@ ask: What does each audit lens of a screen ask?
 answer: Seven core lenses and three content lenses; an auditor agent other than the builder judges the shots through them.
 rows:
   - { when: "order", then: "what the user needs first comes first" }
-  - { when: "layout", then: "grouping, hierarchy, the place of each region and the Grammar rules, read on the full-resolution crops of first viewport and header: one control height everywhere, 40 on a desk and 44 on a phone (`grammar/token/size`), no wrapped label, overflow goes to the menu (`TopBar fit`, `ui/structure/width/phone-controls`)" }
+  - { when: "layout", then: "grouping, hierarchy, the place of each region and the Grammar rules, read on the full-resolution crops of first viewport and header: the one control height of `grammar/token/size` everywhere, no wrapped label, overflow goes to the menu (`TopBar fit`, `ui/structure/width/phone-controls`)" }
   - { when: "actionable", then: "every value shows how to change it" }
   - { when: "live", then: "running, done, waiting and failed are visible with icon and motion" }
   - { when: "words", then: "no mixed English or raw ids, one term per concept" }

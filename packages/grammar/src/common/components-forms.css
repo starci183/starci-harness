@@ -1070,7 +1070,8 @@
 
         /*
          * A part drawn smaller than a finger keeps its own small look; the finger's room is laid round its middle and is not seen. It is the `::before`:
-         * a thumb's `::after` is its knob, a chip's is the vendor's own room.
+         * a thumb's `::after` is its knob, a chip's is the vendor's own room. The room takes empty space alone: where a neighbour stands nearer than the
+         * room reaches, the neighbour is moved away or the room ends at it, so the neighbour's own drawing always answers.
          */
         .starci-core-search-field-clear,
         .starci-core-tag-remove,
@@ -1093,6 +1094,7 @@
         .starci-core-step-control::before,
         .starci-core-text-action::before,
         .starci-core-color-trigger::before,
+        .starci-core-color-preset::before,
         .starci-core-expandable-trigger::before,
         .starci-core-media-grid-open::before,
         .starci-core-code-block-fold::before,
@@ -1113,6 +1115,48 @@
         .starci-core-note-tab-close::before {
             inset-inline: calc(100% + var(--grammar-identity-gap) - var(--starci-core-control-min-size)) calc(-1 * var(--grammar-identity-gap));
         }
+
+        /* The typed words end where that room begins. */
+        .starci-core-search-field:not([data-empty="true"]) .starci-core-search-field-clear {
+            margin-inline-start: calc(var(--starci-core-control-min-size) - var(--grammar-tile-item-size) - var(--grammar-inline-gap));
+        }
+
+        /* So does the title of a tab: the tab's own gap is a part of the room. */
+        .starci-core-note-tab-end {
+            margin-inline-start: calc(var(--starci-core-control-min-size) - 1.5rem - var(--grammar-identity-gap) - var(--grammar-inline-gap));
+        }
+
+        /* A chip's cross has the chip's own edge and the gap to the next chip behind it, and the chip's words before it. */
+        .starci-core-tag-remove::before {
+            inset-inline: calc(-1 * var(--grammar-identity-gap)) calc(100% + var(--grammar-identity-gap) - var(--starci-core-control-min-size));
+        }
+
+        /* A swatch has the typed value one gap behind it, and the edge of its field before it. */
+        .starci-core-color-trigger::before {
+            inset-inline: calc(100% + var(--grammar-inline-gap) - var(--starci-core-control-min-size)) calc(-1 * var(--grammar-inline-gap));
+        }
+
+        /* A pressed reply strip keeps the author above it and the words under it clear of its room. */
+        button.starci-core-reply-strip { margin-block: calc((var(--starci-core-control-min-size) - 1.5rem) / 2 - var(--grammar-identity-gap)); }
+
+        /* The steps of a bar share its width, so a step's room is as wide as the step. */
+        .starci-core-stepper[data-grammar-stepper-kind="bar"] .starci-core-step-control::before { inset-inline: 0; }
+
+        /* A reaction hangs on the bubble's edge over words or keys, so its room begins at that edge and goes down alone, and the next message stands clear of it. */
+        .starci-core-reaction-pill::before { inset-block: 50% calc(100% - var(--starci-core-control-min-size)); }
+
+        .starci-core-message-bubble[data-grammar-bubble-reactions="true"] > .starci-core-message-bubble-stack,
+        .starci-core-message-bubble[data-grammar-bubble-avatar="true"][data-grammar-bubble-reactions="true"] > .starci-core-message-bubble-avatar {
+            margin-block-end: calc(var(--starci-core-control-min-size) - 1.5rem);
+        }
+
+        /* A file's facts and its source stand under the room of its name. */
+        .starci-core-media-grid-open:not(:last-child) {
+            margin-block-end: calc((var(--starci-core-control-min-size) - var(--grammar-leading-sm)) / 2 - var(--grammar-identity-gap));
+        }
+
+        /* The colours to pick stand apart by the room of each. */
+        .starci-core-color-presets { gap: calc(var(--starci-core-control-min-size) - 2rem); }
     }
 
     /*

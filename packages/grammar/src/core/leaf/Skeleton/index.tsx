@@ -11,7 +11,7 @@ import { useStanding } from "../../standingContext.js"
  * `text` lines of copy, `rect` media of an aspect, `circle` a round mark (an avatar). The box shapes take the exact box of what they stand for (0.53.0,
  * StarCi Next GRAMMAR-GAPS #16: `isLoading ? <Skeleton /> : <Real />`, HeroUI's Skeleton as shipped, sized only by width, height and radius):
  * `box` any box (`width`, `height`, `radius`), `field` a field, `button` a Button (`md` the one control size; the deprecated `sm` is the same), `switch` a Switch track (`kind` compact 32x18 /
- * toggle 72x40). Every shape is the same fill and shimmer, with no border or ring.
+ * toggle 72 wide and the control size tall). Every shape is the same fill and shimmer, with no border or ring.
  */
 export type SkeletonShape = "text" | "rect" | "circle" | "box" | "field" | "button" | "switch"
 /** A box shape's corner: `none` square, `md` the control radius, `full` a pill or a circle. */
@@ -33,7 +33,7 @@ export type SkeletonProps = NoChildren & {
     readonly height?: string
     /** `box` only: the corner. Default `md`. */
     readonly radius?: SkeletonRadius
-    /** `switch` only: the Switch kind it stands for, `compact` 32x18 (default) or `toggle` 72x40. */
+    /** `switch` only: the Switch kind it stands for, `compact` 32x18 (default) or `toggle`, 72 wide and the control size tall. */
     readonly kind?: "compact" | "toggle"
 }
 

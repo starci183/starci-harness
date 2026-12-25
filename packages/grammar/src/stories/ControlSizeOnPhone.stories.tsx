@@ -5,9 +5,14 @@ import { BellGlyph, FilterGlyph, SettingsGlyph, UploadGlyph, noop } from "./fixt
 
 /**
  * THE CONTROL SIZE ON A PHONE (contexts/grammar/token/size.yaml): on a touch screen, or at most 40rem wide, every control is 44 tall, and an icon button 44
- * square; on a desk it is 40. Each story is one place where controls stand together: look at it at 390 and at 1280, in both families, light and dark.
+ * square; on a desk it is 40. Each story is one place where controls stand together, opened on a phone of 390. The last ones hold the parts whose drawing
+ * stays small and whose room grows: that room takes empty space alone, so a neighbour's own drawing always answers.
  */
-const meta: Meta = { title: "Leaves/Control size on a phone" }
+const meta: Meta = {
+    title: "Leaves/Control size on a phone",
+    parameters: { viewport: { options: { phone390: { name: "Phone 390 x 844", styles: { width: "390px", height: "844px" }, type: "mobile" } } } },
+    globals: { viewport: { value: "phone390", isRotated: false } },
+}
 export default meta
 type Story = StoryObj
 
@@ -121,3 +126,98 @@ const Strips = () => {
 
 /** Tabs with a line under them, and the tabs that filter. */
 export const TabStrips: Story = { render: () => <Strips /> }
+
+const ACTION_LABELS: G.MessageActionsLabels = {
+    react: "Thả cảm xúc",
+    reply: "Trả lời",
+    more: "Thêm",
+    picker: "Cảm xúc",
+    reactWith: (emoji) => `Thả ${emoji}`,
+    allEmoji: "Tất cả cảm xúc",
+}
+
+const MarksRow = () => {
+    const [tab, setTab] = useState("order")
+    const [when, setWhen] = useState("morning")
+    return (
+        <G.Stack gap="section">
+            <G.TagGroup
+                label="Đang lọc"
+                items={[{ id: "farm", label: "Trại Tấn Dũng" }, { id: "waiting", label: "Chờ giao" }, { id: "today", label: "Hôm nay" }, { id: "order", label: "DH0123" }]}
+                onRemove={noop}
+                removeLabel={(label) => `Bỏ ${label}`}
+            />
+            <G.SearchField label="Tìm đơn" defaultValue="DH0123 giao cho anh Bảy ở trại Tấn Dũng sáng mai" clearLabel="Xoá chữ" />
+            <G.NoteTabs
+                label="Ghi chú đang mở"
+                tabs={[{ id: "order", title: "Đơn DH0123 giao trại Tấn Dũng" }, { id: "price", title: "Giá cá tháng này" }]}
+                activeId={tab}
+                onSelect={setTab}
+                onClose={noop}
+                closeLabel={(title) => `Đóng ${title}`}
+            />
+            <G.RadioGroup
+                label="Giao lúc"
+                orientation="horizontal"
+                options={[{ value: "morning", label: "Sáng" }, { value: "noon", label: "Trưa" }, { value: "evening", label: "Chiều" }]}
+                value={when}
+                onValueChange={setWhen}
+            />
+            <G.ColorPicker
+                label="Màu của trại"
+                defaultValue="#2563EB"
+                openLabel="Chọn màu của trại"
+                presetsLabel="Màu gợi ý"
+                presets={[{ value: "#2563EB", label: "Xanh dương" }, { value: "#0F766E", label: "Xanh ngọc" }, { value: "#15803D", label: "Xanh lá" }, { value: "#DC2626", label: "Đỏ" }, { value: "#3F3F46", label: "Xám" }]}
+            />
+            <G.Stack gap="identity">
+                <G.Cluster gap="inline" justify="between">
+                    <G.Text role="label.field">Mật khẩu</G.Text>
+                    <G.TextAction onPress={noop}>Quên mật khẩu?</G.TextAction>
+                </G.Cluster>
+                <G.Input id="phone-size-password" name="password" label="Mật khẩu" isLabelHidden kind="password" />
+            </G.Stack>
+        </G.Stack>
+    )
+}
+
+/** The small marks: a chip's cross, the clear mark behind a long search, a tab's close mark, short choices, a colour, the action beside a field's label. */
+export const SmallMarks: Story = { render: () => <MarksRow /> }
+
+const TWELVE_STEPS: ReadonlyArray<G.StepperStep> = Array.from({ length: 12 }, (_, index) => ({ id: `step-${String(index + 1)}`, label: `Bước ${String(index + 1)}` }))
+
+/** A bar of twelve steps: each is narrower than a finger, and a press opens the step under it, never the next one. */
+export const BarOfTwelveSteps: Story = { render: () => <G.Stepper kind="bar" label="Nhận trại mới" steps={TWELVE_STEPS} currentStepId="step-4" onStepSelect={noop} /> }
+
+/** Reactions beside a message's words and beside a key: the words and the key keep their own area. */
+export const ReactionBesideReplyKey: Story = {
+    render: () => (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <G.MessageBubble
+                author="Anh Bảy"
+                content="card"
+                body={<G.Text role="body">Đơn DH0123: 40 kg cá, giao trại Tấn Dũng.</G.Text>}
+                replyKeyboard={{ kind: "rows", label: "Trả lời nhanh", rows: [[{ id: "yes", label: "Giao luôn", kind: "primary", onPress: noop }, { id: "no", label: "Để sau", onPress: noop }]] }}
+                reactions={[{ emoji: "👍", count: 2, mine: false }]}
+                messageActions={{ labels: ACTION_LABELS, onReact: noop }}
+            />
+            <G.MessageBubble side="outgoing" body="Mai em giao cho anh Bảy lúc 7 giờ." reactions={[{ emoji: "👍", count: 1, mine: false }]} messageActions={{ labels: ACTION_LABELS, onReact: noop }} />
+            <G.MessageBubble author="Anh Bảy" body="Ừ, giao sớm nhé." />
+        </div>
+    ),
+}
+
+/** Files that say no facts: the source link stands right under the name, and each answers on its own. */
+export const FilesWithoutFacts: Story = {
+    render: () => (
+        <G.MediaGrid
+            label="Tệp của trại"
+            onOpen={noop}
+            empty="Chưa có tệp"
+            items={[
+                { id: "a", kind: "document", name: "bang-gia-ca.pdf", src: null, source: { label: "Đơn DH0123", href: "#a" } },
+                { id: "b", kind: "audio", name: "loi-nhan-anh-bay.mp3", src: null, source: { label: "Trại Tấn Dũng", href: "#b" } },
+            ]}
+        />
+    ),
+}

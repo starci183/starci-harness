@@ -21,7 +21,7 @@ const sizesRender = () => (
   </div>
 );
 
-/** The two kinds side by side: `toggle` 72x40 (thumb 32), `compact` 32x18 (thumb 14, inset 2). A labelled switch with no kind is the toggle (the default is unchanged). */
+/** The two kinds side by side: `toggle` 72 wide and the control size tall (thumb 8 less), `compact` 32x18 (thumb 14, inset 2). A labelled switch with no kind is the toggle (the default is unchanged). */
 export const TwoKinds: Story = { render: sizesRender, };
 export const TwoKindsAt390: Story = { parameters: PHONE, render: sizesRender, };
 

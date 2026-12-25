@@ -1251,15 +1251,15 @@
     /* @grammar-owner: HorizontalScrollRegion, MarkdownArticle, WorkspaceShell */
 
     /* OtpInput with a drawn label: the label stacks above the slot strip, which keeps its own scroll. */
-    /* A cell of a code is a field: the one control height. */
-    .starci-core-otp-field .input-otp__slot { block-size: var(--starci-core-field-min-height); }
-
     .starci-core-otp-field {
         display: flex;
         min-width: 0;
         flex-direction: column;
         gap: 0.5rem;
     }
+
+    /* A cell of a code is a field: the one control height. */
+    .starci-core-otp-field .input-otp__slot { block-size: var(--starci-core-field-min-height); }
 
     /* The drawn label is one block in that stack; a long name wraps instead of widening the field. */
     .starci-core-otp-label {
@@ -6659,6 +6659,18 @@
      */
     [data-component="Stack"] > [data-component="Cluster"]:has(+ :is(.starci-core-field, .starci-core-input, .starci-core-select) > .starci-core-form-label--screen-reader) > .starci-core-text-action {
         margin-block: calc((var(--grammar-leading-md) - var(--starci-core-control-min-size)) / 2);
+    }
+
+    /* On a phone the action ends at the field, 8 under its words, and the rest of its room stands above them: the field answers over its whole box. */
+    @media (pointer: coarse), (max-width: 40rem) {
+        [data-component="Stack"] > [data-component="Cluster"]:has(+ :is(.starci-core-field, .starci-core-input, .starci-core-select) > .starci-core-form-label--screen-reader) > .starci-core-text-action {
+            min-block-size: calc(var(--grammar-leading-md) + 2 * var(--grammar-inline-gap));
+            margin-block: calc(-1 * var(--grammar-inline-gap));
+        }
+
+        [data-component="Stack"] > [data-component="Cluster"]:has(+ :is(.starci-core-field, .starci-core-input, .starci-core-select) > .starci-core-form-label--screen-reader) > .starci-core-text-action::before {
+            inset-block: calc(100% - var(--starci-core-control-min-size)) 0;
+        }
     }
 
     [data-component="Stack"][data-grammar-gap="identity"] > [data-component="Cluster"]:has(> .starci-core-text-action) + :is(.starci-core-field, .starci-core-input, .starci-core-select):has(> .starci-core-form-label--screen-reader) {

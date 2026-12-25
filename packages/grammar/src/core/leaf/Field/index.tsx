@@ -275,7 +275,7 @@ const FieldControl = ({
 export type FieldSkeletonControl =
     /** A field box of the control size: an input, a select, a date, a number, a search, a combo box, a copy field, a pressable field. `rows` > 1: a text area of that many lines. */
     | { readonly kind: "field"; readonly rows?: number; /** The words the ready box holds, laid out unseen: a box sized by its words (a picker in a toolbar) keeps its width. */ readonly words?: string }
-    /** A Switch track at the end of its row: `compact` 32x18 or `toggle` 72x40. */
+    /** A Switch track at the end of its row: `compact` 32x18 or `toggle`, 72 wide and the control size tall. */
     | { readonly kind: "switch"; readonly size: "compact" | "toggle" }
     /** A Checkbox: its box beside its label line. */
     | { readonly kind: "check" }
