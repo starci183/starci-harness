@@ -4,7 +4,7 @@ import { definitionOf } from "../../proof/jobs-declarations.ts"
 import { claimRow, JOB_ID, SpecProcessor } from "../../proof/jobs-doubles.ts"
 import { RecordingDatabase, RecordingHost } from "../../proof/queue-doubles.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
-import type { JobRun, JobsHost, JobsMetrics, JobStart } from "../host.ts"
+import type { JobRun, JobsHost, JobsMetrics, JobStart, LongRunningJobs } from "../host.ts"
 import type { QueueDelivery, QueueHandler } from "../queue/index.ts"
 import { JobClaimService } from "./jobs.claims.ts"
 import type { FlowAlert, ParkedFlowAlert } from "./jobs.contracts.ts"
@@ -209,6 +209,18 @@ test("only the first start of a job that was never resumed is measured, from the
     assert.deepEqual(await measured(claimRow(), null), [])
 })
 
+/** A runner whose app reads what runs very long. */
+const measuringLong = (longRunning: (read: () => readonly LongRunningJobs[]) => void) => {
+    const host = new RecordingHost()
+    const full: JobsHost = { logger: host.logger, clock: host.clock, timer: host.timer, correlation: host.correlation, metrics: { ...host.metrics, longRunning } }
+    const database = new RecordingDatabase({ job_claim: () => [claimRow()], job_complete: () => [{}], job_heartbeat: () => [{}] })
+    const claims = new JobClaimService({ manager: database.manager, schema: "app_jobs" }, full, { id: "worker-1", leaseMs: 60_000 })
+    const handlers: QueueHandler[] = []
+    const queues = { add: (handler: QueueHandler): void => { handlers.push(handler) }, addScheduler: (): void => undefined }
+    const runner = new JobRunnerService({ worker: { leaseMs: 60_000, build: "b1" } }, claims, queues, { raise: () => Promise.resolve() }, full)
+    return { host, handlers, runner }
+}
+
 const measuring = (metrics: Partial<JobsMetrics>, answers: Readonly<Record<string, () => unknown[]>> = {}, work: () => Promise<void> = () => Promise.resolve()) => {
     const host = new RecordingHost()
     const runs: JobRun[] = []
@@ -316,4 +328,28 @@ test("a long run that could not be told of is told of later, and its claim is re
     assert.equal(alerts.length, 1)
     assert.equal(database.argsOf("job_heartbeat").length, 120)
     await stop()
+})
+
+test("what runs very long in this process is read as the oldest of each kind, and is gone once it ended", async () => {
+    let read: () => readonly LongRunningJobs[] = () => []
+    const { host, runner, handlers } = measuringLong((given) => { read = given })
+    const ends: (() => void)[] = []
+    runner.add(new SpecProcessor(() => new Promise((resolve) => { ends.push(resolve) })))
+    runner.onModuleInit()
+    const first = handlers[0]?.handle(DELIVERY)
+    await settle()
+    const beat = async (): Promise<void> => {
+        host.pass(20_000)
+        const due = host.waits.filter(({ cancelled }) => !cancelled).at(-1)
+        due?.callback()
+        await settle()
+    }
+    for (let beats = 0; beats < 59; beats += 1) await beat()
+    assert.deepEqual(read(), [])
+    await beat()
+    host.pass(5000)
+    assert.deepEqual(read(), [{ queue: "mail", job: "mail", seconds: 1205 }])
+    ends.forEach((end) => { end() })
+    await first
+    assert.deepEqual(read(), [])
 })

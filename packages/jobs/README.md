@@ -100,7 +100,7 @@ Leases are instants on the clock of the process that gives them, so the clocks o
 
 ## What it measures
 
-`host.metrics` takes the token of a `JobsMetrics`. `pickedUp` is the wait of a job before its first start and `backlog` the read of what stands at the broker. Three more are optional: `settled` hears how each start ended (done, retried, parked, or lost to another worker) with its seconds and its cause, never its payload; `running` runs the work of a start, as inside a span of a trace; `state` hands over the read of how the queues and schedules stand in the database. A measure that fails is a line in the log and nothing to the job.
+`host.metrics` takes the token of a `JobsMetrics`. `pickedUp` is the wait of a job before its first start and `backlog` the read of what stands at the broker. Four more are optional: `settled` hears how each start ended (done, retried, parked, or lost to another worker) with its seconds and its cause, never its payload; `running` runs the work of a start, as inside a span of a trace; `state` hands over the read of how the queues and schedules stand in the database. `longRunning` hands over the read of the jobs of this process that have run for twenty leases, the oldest of each kind. A measure that fails is a line in the log and nothing to the job.
 
 ## Proofs
 

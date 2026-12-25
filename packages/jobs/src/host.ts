@@ -95,6 +95,16 @@ export interface JobsState {
     readonly schedules: readonly JobsScheduleState[]
 }
 
+/** The jobs of one kind that run very long in this process. */
+export interface LongRunningJobs {
+    /** The queue. */
+    readonly queue: string
+    /** The job inside the queue. */
+    readonly job: string
+    /** How long the oldest of them has run. */
+    readonly seconds: number
+}
+
 /** What an app measures of its jobs. A failure of it never reaches a job. */
 export interface JobsMetrics {
     /** A job was started for the first time this many seconds after it was due. */
@@ -107,6 +117,8 @@ export interface JobsMetrics {
     running?<T>(start: JobStart, work: () => Promise<T>): Promise<T>
     /** Hands over the read of how the jobs stand in the database, once, when the workers start. */
     state?(read: () => Promise<JobsState>): void
+    /** Hands over the read of the jobs of this process that have run for twenty of their leases, once, before the workers start; empty while there is none. */
+    longRunning?(read: () => readonly LongRunningJobs[]): void
 }
 
 /** What the app gives the package to work with. */

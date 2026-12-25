@@ -1,10 +1,11 @@
 import { randomInt } from "node:crypto"
+import type { OnModuleInit } from "@nestjs/common"
 import { DomainError } from "@starci/common"
 import { classifyFailure } from "@starci/nest-kit"
 import type { FailureClass } from "@starci/nest-kit"
 import { jobKeyOf } from "../delivery-id.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
-import type { JobRun, JobsHost, JobStart } from "../host.ts"
+import type { JobRun, JobsHost, JobStart, LongRunningJobs } from "../host.ts"
 import type { QueueDelivery, QueueHandling, QueueWorkerRegistry } from "../queue/index.ts"
 import type { FencedProcessor } from "./fenced.processor.ts"
 import type { ClaimAnswer, ClaimedJob, GuardedWrite, JobPark, ParkedFlowAlert, ParkStanding } from "./jobs.contracts.ts"
@@ -77,13 +78,15 @@ const writeOf = (job: ClaimedJob): GuardedWrite => ({ jobId: job.jobId, expected
  * next start as the ladder says; any other one, one on the last start, a payload the guard refuses and a job nobody runs are set aside with an alert, and one more when the sweep has given the job up, so that no job ends in silence. What
  * could not be written has not ended: the delivery waits and comes again.
  */
-export class JobRunnerService implements JobProcessorRegistry {
+export class JobRunnerService implements JobProcessorRegistry, OnModuleInit {
     readonly #options: JobRunnerOptions
     readonly #claims: JobClaims
     readonly #queues: QueueWorkerRegistry
     readonly #alerts: FlowAlerts
     readonly #host: JobsHost
     readonly #processors = new Map<string, FencedProcessor>()
+    /** The jobs that have run for twenty of their leases, and since when. */
+    readonly #long = new Map<string, { readonly job: ClaimedJob; readonly started: number }>()
 
     constructor(options: JobRunnerOptions, claims: JobClaims, queues: QueueWorkerRegistry, alerts: FlowAlerts, host: JobsHost) {
         this.#options = options
@@ -91,6 +94,10 @@ export class JobRunnerService implements JobProcessorRegistry {
         this.#queues = queues
         this.#alerts = alerts
         this.#host = host
+    }
+
+    onModuleInit(): void {
+        this.#guard(() => { this.#host.metrics.longRunning?.(() => this.#longRunning()) })
     }
 
     add(processor: FencedProcessor): void {
@@ -269,6 +276,15 @@ export class JobRunnerService implements JobProcessorRegistry {
         }
     }
 
+    #longRunning(): readonly LongRunningJobs[] {
+        const oldest = new Map<string, LongRunningJobs>()
+        for (const { job: { kind: queue, job }, started } of this.#long.values()) {
+            const seconds = this.#secondsSince(started)
+            if (seconds > (oldest.get(keyOf(queue, job))?.seconds ?? -1)) oldest.set(keyOf(queue, job), { queue, job, seconds })
+        }
+        return [...oldest.values()]
+    }
+
     /** Tells once in the life of a job that it runs very long. One that could not be told is told after as many renewals more. */
     async #alertLong(job: ClaimedJob, seconds: number): Promise<void> {
         try {
@@ -289,6 +305,7 @@ export class JobRunnerService implements JobProcessorRegistry {
                 beat.running = (await this.#claims.heartbeat(writeOf(job))) && beat.running
                 beat.renewals += 1
                 if (beat.running && beat.renewals % LONG_AFTER_RENEWALS === 0) {
+                    this.#long.set(job.jobId, { job, started })
                     // beside the renewals: an alert that takes long must not let the claim run out
                     beat.telling ??= this.#alertLong(job, this.#secondsSince(started)).finally(() => { beat.telling = undefined })
                     this.#host.logger.error(JOBS_LOG_EVENTS.StillRunning, undefined, { jobId: job.jobId, queue: job.kind, job: job.job, seconds: this.#secondsSince(started) })
@@ -305,6 +322,7 @@ export class JobRunnerService implements JobProcessorRegistry {
         return () => {
             beat.running = false
             beat.cancel()
+            this.#long.delete(job.jobId)
         }
     }
 }
