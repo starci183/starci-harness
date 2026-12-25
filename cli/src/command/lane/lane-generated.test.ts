@@ -4,18 +4,30 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
-import { fileURLToPath } from "node:url"
 import { Refusal } from "../../shared/errors.js"
 import { putHfs } from "../../shared/hfs-fixture.js"
 import { GENERATED_COMMIT_MESSAGE, assertCleanAfterGate, commitCacheRecords, commitGenerated, settleCacheRecords } from "./lane-generated.js"
 import type { StepRunner } from "../../shared/release/check-steps.js"
 
-/** The CLI these specs run in: its generator is the "running" one. */
-const RUNNING_CLI = fileURLToPath(new URL("../../main.js", import.meta.url))
+/** The generator of the CLI these specs run in, the "running" one. */
+const RUNNING_GENERATOR = new URL("../contexts/anatomy.js", import.meta.url).href
 
-/** The build of a lane whose generator is the running one: its dist hands over to it. */
+/**
+ * The build of a lane whose generator is the running one: its dist writes with it and answers as `contexts anatomy --execute --json` does, with the gaps that
+ * `cli/dist/gaps.json` holds. A fixture has no flow that names the commands of the real CLI, so the real judge would find a gap for each of them.
+ */
 const sameCli: StepRunner = (root, step) => {
-    if (step.kind === "build") put(root, "cli/dist/main.js", `import { spawnSync } from "node:child_process"\nconst run = spawnSync(process.execPath, [${JSON.stringify(RUNNING_CLI)}, ...process.argv.slice(2)], { stdio: "inherit" })\nprocess.exit(run.status ?? 1)\n`)
+    if (step.kind === "build") {
+        put(root, "cli/dist/main.js", `import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+import { regenerateContexts } from ${JSON.stringify(RUNNING_GENERATOR)}
+const given = join(import.meta.dirname, "gaps.json")
+const gaps = existsSync(given) ? JSON.parse(readFileSync(given, "utf8")) : []
+const files = regenerateContexts(join(process.cwd(), "contexts")).map((file) => ({ file: join(process.cwd(), file) }))
+console.log(JSON.stringify({ data: { files, gaps } }))
+process.exitCode = gaps.length === 0 ? 0 : 1
+`)
+    }
     return Promise.resolve({ ok: true, output: "" })
 }
 
@@ -112,6 +124,27 @@ void test("a lane whose own CLI does not build is refused with the build's outpu
         const head = git(root, "rev-parse", "HEAD")
         const broken: StepRunner = (_tree, step) => Promise.resolve(step.kind === "build" ? { ok: false, output: "src/main.ts(1,1): error TS1005" } : { ok: true, output: "" })
         await assert.rejects(commitGenerated(root, undefined, broken), (error: unknown) => error instanceof Refusal && error.code === "LANE_GATE_GENERATED" && error.message.includes("TS1005"))
+        assert.equal(git(root, "rev-parse", "HEAD"), head)
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
+})
+
+void test("a lane with a gap the gate would end red on is refused before the gate's long steps: five findings named, the others counted, nothing committed", async () => {
+    const root = lane()
+    try {
+        const head = git(root, "rev-parse", "HEAD")
+        const refusedWith = async (gaps: number): Promise<string> => {
+            put(root, "cli/dist/gaps.json", JSON.stringify(Array.from({ length: gaps }, (_, at) => ({ code: "ANATOMY_TRUTH_FORM", subject: "code/be", detail: `truth ${String(at + 1)} answers nothing` }))))
+            let said = ""
+            await assert.rejects(commitGenerated(root, undefined, sameCli), (error: unknown) => {
+                said = error instanceof Refusal && error.code === "LANE_GATE_GENERATED" ? error.message : ""
+                return said !== ""
+            })
+            return said
+        }
+        assert.match(await refusedWith(1), /red on 1 finding\(s\) of contexts anatomy: ANATOMY_TRUTH_FORM: truth 1 answers nothing\. Mend them/u)
+        assert.match(await refusedWith(7), /red on 7 finding\(s\) [^]*truth 5 answers nothing; and 2 more\. Mend them/u)
         assert.equal(git(root, "rev-parse", "HEAD"), head)
     } finally {
         rmSync(root, { recursive: true, force: true })
