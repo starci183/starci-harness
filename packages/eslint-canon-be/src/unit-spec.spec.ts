@@ -171,6 +171,9 @@ test("spec-infra-double-from-kit: a provider takes its value from the kit double
             { filename: SPEC, code: provide("EVENT_BUS", "recordingEventBus<Placed>()", "interface Placed { eventId: string }") },
             { filename: SPEC, code: provide("INBOX", "fakeInbox()") },
             { filename: SPEC, code: provide("QUEUE_OUTBOX", "recordingQueueOutbox()") },
+            // the port of a package takes the double the package brings
+            { filename: SPEC, code: provide("MONITOR", "createTestMonitor()", 'import { MONITOR } from "@starci/monitor"\nimport { createTestMonitor } from "@starci/monitor/testing"') },
+            { filename: SPEC, code: provide("MONITOR", "monitor", 'import { createTestMonitor } from "@starci/monitor/testing"\nconst monitor = createTestMonitor()') },
             { filename: SPEC, code: provide("REDIS_CACHE_MANAGER", "fakeCache(new FakeClock(0))") },
             { filename: SPEC, code: provide("CACHE", "cache", "const cache = fakeCache(new FakeClock(0))") },
             { filename: SPEC, code: provide("INSTANCE_WRITER_FENCE", "fakeLock(new FakeClock(0))") },
@@ -207,6 +210,8 @@ test("spec-infra-double-from-kit: a provider takes its value from the kit double
             { filename: SPEC, code: provide("CLOCK", "mock<Clock>()", "interface Clock { now(): Date }"), errors: [{ messageId: "wrong" }] },
             { filename: SPEC, code: provide("EVENT_BUS", "mock<EventBus>()", "interface EventBus { publish(): void }"), errors: [{ messageId: "wrong" }] },
             { filename: SPEC, code: provide("QUEUE_OUTBOX", "{ write: () => undefined }"), errors: [{ messageId: "wrong" }] },
+            { filename: SPEC, code: provide("MONITOR", "mock<Monitor>()", "interface Monitor { count(): void }"), errors: [{ messageId: "wrong" }] },
+            { filename: SPEC, code: provide("MONITOR", "createTestMonitor()", 'import { createTestMonitor } from "@starci/jest-preset"'), errors: [{ messageId: "notKit" }] },
             { filename: SPEC, code: provide("INBOX", "mock<Inbox>()", "interface Inbox { claim(): void }"), errors: [{ messageId: "wrong" }] },
             { filename: SPEC, code: provide("REDIS_CACHE_MANAGER", "new Map()"), errors: [{ messageId: "wrong" }] },
             { filename: SPEC, code: provide("CACHE", "mock<Cache>()", "interface Cache { get(): void }"), errors: [{ messageId: "wrong" }] },
@@ -235,7 +240,7 @@ test("spec-infra-double-from-kit: a provider takes its value from the kit double
 test("the token table is the manifest's, not the rule's", () => {
     const table = fixtureHfs().ruleParams.specDoubles
     assert.equal(table.kit, "@starci/jest-preset")
-    assert.deepEqual(table.doubles.map((entry) => entry.double).sort((left, right) => left < right ? -1 : Number(left > right)), ["FakeClock", "builder", "fakeCache", "fakeIds", "fakeInbox", "fakeLock", "fakeTransaction", "mockEntityManager", "recordingEventBus", "recordingQueueOutbox"])
+    assert.deepEqual(table.doubles.map((entry) => entry.double).sort((left, right) => left < right ? -1 : Number(left > right)), ["FakeClock", "builder", "createTestMonitor", "fakeCache", "fakeIds", "fakeInbox", "fakeLock", "fakeTransaction", "mockEntityManager", "recordingEventBus", "recordingQueueOutbox"])
     // `fallback` is manifest data the shared `specDoubles` type does not name
     const fallback: unknown = Reflect.get(table, "fallback")
     assert.ok(typeof fallback === "object" && fallback !== null && "double" in fallback, "the manifest declares a fallback double")

@@ -14,6 +14,13 @@ Versioned history starts at beta; earlier history is in git.
   2. migrate every schema that holds a `queue` and a `jobs` table to the columns and functions of `queue-outbox.sql.tpl` and `jobs.sql.tpl`; a row whose job is done or parked is set as ended there, every other sent row stays open.
   3. write one integration spec for each of the four scenarios, on the real broker and database.
   4. run `cli queues close-sent` in the restore road, before anything starts.
+## NEXT - 2026-12-25
+
+- Added: the logger of the skeleton (`platform/logging`) takes the option `fields`, read for every line as it is written, and exports `currentCorrelationId`. `LoggingModule.register({ ...options.logging, fields: traceFields })` stamps `traceId` and `spanId` of `@starci/monitor`; the caller's own fields win and the redaction covers both.
+  App follow-up, for an app that takes `@starci/monitor`: copy the five files (`logging.options.ts`, `json-logger.service.ts`, `correlation.contracts.ts`, `correlation.policy.ts`, `index.ts`) with their specs, for the slot is the app's own.
+- Fixed: `ENV_PLAIN_UNREAD` and `ENV_SEALED_UNREAD` (R248) reported `APP_ENV`, `METRICS_PORT` or `GLITCHTIP_DSN` where the app hands its environment to `parseMonitorConfig` of `@starci/monitor`, which reads them. App follow-up: none.
+- Added: an entry of `ruleParams.be.specDoubles` may name the `kit` its double comes from. `MONITOR` is answered by `createTestMonitor()` of `@starci/monitor/testing`.
+
 ## 6.18.92 - 2026-12-25
 
 - Pins Grammar 0.64.133 and gallery 0.1.79. App follow-up: in the changelog of `@starci/grammar`.

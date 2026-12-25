@@ -130,6 +130,13 @@ test(`every env code accepts its passing fixture through checkRepo`, (t) => {
   assert.deepEqual(envFindingsOf(tree(t, files), files), []);
 });
 
+test(`a sealed key a package reads is read where the app hands its environment over`, (t) => {
+  const sealed = { ...BASE, '.starcistacks/dev/app/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET', 'GLITCHTIP_DSN']), '.starcistacks/dev/app/infra/compose/api.yaml': 'services:\n  api:\n    environment:\n      - API_PORT=3000\n' };
+  assert.deepEqual(envFindingsOf(tree(t, sealed), sealed).map(({ code, key }) => [code, key]), [[ENV_SEALED_UNREAD, 'GLITCHTIP_DSN']]);
+  const files = { ...sealed, 'be/apps/api/src/api.env.ts': API_ENV.replace('port:', 'monitor: parseMonitorConfig(env, { app: "shop" }),\n    port:') };
+  assert.deepEqual(envFindingsOf(tree(t, files), files), []);
+});
+
 test(`required keys sealed in dev and production are valid`, (t) => {
   const member = sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']);
   const files = {

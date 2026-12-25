@@ -424,6 +424,8 @@ const tokenName = (node: Node | null | undefined): string | null => {
 /** The double a token calls for: its kit name and the forms a provided value may take. */
 interface KitDouble {
     readonly double: string
+    /** The package the double comes from, when it is not the kit of the table: a package that brings the port brings its double. */
+    readonly kit?: string
     readonly forms: readonly string[]
 }
 
@@ -444,6 +446,7 @@ interface DoubleTable {
 /** Whether a manifest value is a double entry (`{ double, forms }`). */
 const isKitDouble = (value: unknown): value is KitDouble =>
     typeof value === "object" && value !== null && "double" in value && typeof value.double === "string"
+    && (!("kit" in value) || typeof value.kit === "string")
     && "forms" in value && Array.isArray(value.forms) && value.forms.every((form) => typeof form === "string")
 
 /** A manifest key the shared `specDoubles` type does not name (`fallback`, an entry's `from`), read as data. */
@@ -459,7 +462,8 @@ const tableOf = (specDoubles: HfsRuleParams["specDoubles"]) => {
             kit: specDoubles.kit,
             entries: specDoubles.doubles.map((entry) => {
                 const from = keyOf(entry, "from")
-                return { ...entry, pattern: new RegExp(entry.token), from: from === undefined ? undefined : new RegExp(String(from)) }
+                const kit = keyOf(entry, "kit")
+                return { ...entry, ...(typeof kit === "string" ? { kit } : {}), pattern: new RegExp(entry.token), from: from === undefined ? undefined : new RegExp(String(from)) }
             }),
             fallback: isKitDouble(fallback) ? fallback : undefined,
         }
@@ -630,7 +634,8 @@ export const specInfraDoubleFromKit: RuleModule = {
                 if (entry === undefined) throw new TypeError(`ruleParams.be.specDoubles has no double for ${spelled} and no fallback`)
                 const found = formOf(context, node.value)
                 const want = describe(entry)
-                const data = { token: spelled, want, kit: table.kit }
+                const kit = entry.kit ?? table.kit
+                const data = { token: spelled, want, kit }
                 if (found === null) {
                     // not a call, a literal or a traceable const: the declared type of the value decides (a helper parameter, `tx.em`)
                     return checkTypedDouble(context, node, table, entry, data)
@@ -642,7 +647,7 @@ export const specInfraDoubleFromKit: RuleModule = {
                 if (found.name === undefined) return undefined
                 const imported = importOf(context, found.node)
                 if (found.name !== entry.double) return context.report({ node: node.value, messageId: "wrong", data: { ...data, got: describeDoubleValue(found) } })
-                if (!imported || !(imported.source === table.kit || imported.source.startsWith(`${table.kit}/`)) || imported.imported !== entry.double) return context.report({ node: node.value, messageId: "notKit", data: { ...data, name: found.name } })
+                if (!imported || !(imported.source === kit || imported.source.startsWith(`${kit}/`)) || imported.imported !== entry.double) return context.report({ node: node.value, messageId: "notKit", data: { ...data, name: found.name } })
                 return undefined
             },
         }

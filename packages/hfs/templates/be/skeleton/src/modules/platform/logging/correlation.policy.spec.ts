@@ -1,7 +1,13 @@
 import { Test } from "@nestjs/testing"
 import { fakeIds } from "@starci/jest-preset"
 import { DomainError } from "@modules/platform/errors"
-import { correlationFromHeaders, isCorrelationId, runWithCorrelation, stampLogFields } from "./correlation.policy"
+import {
+    correlationFromHeaders,
+    currentCorrelationId,
+    isCorrelationId,
+    runWithCorrelation,
+    stampLogFields,
+} from "./correlation.policy"
 
 type LoggingScopeErrorCode = "LOGGING_SCOPE_FAILED"
 class LoggingScopeError extends DomainError<LoggingScopeErrorCode> {}
@@ -16,7 +22,13 @@ const build = async () => {
         providers: [
             {
                 provide: SUBJECT,
-                useValue: { correlationFromHeaders, isCorrelationId, runWithCorrelation, stampLogFields },
+                useValue: {
+                    correlationFromHeaders,
+                    currentCorrelationId,
+                    isCorrelationId,
+                    runWithCorrelation,
+                    stampLogFields,
+                },
             },
         ],
     }).compile()
@@ -96,6 +108,12 @@ describe("logging correlation scopes", () => {
     it("stamps the logger root identity outside a scope", async () => {
         const { subject } = await build()
         expect(subject.stampLogFields(undefined, FIRST_ID)).toEqual({ correlationId: FIRST_ID })
+    })
+
+    it("names the active identity, and none outside a scope", async () => {
+        const { subject } = await build()
+        expect(subject.runWithCorrelation("outer", () => subject.currentCorrelationId())).toBe("outer")
+        expect(subject.currentCorrelationId()).toBeUndefined()
     })
 
     it("returns the work's result and restores a nested scope", async () => {

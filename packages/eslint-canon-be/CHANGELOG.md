@@ -6,6 +6,11 @@ Versioned history starts at beta; earlier history is in git.
 
 - Added: `worker-stall-limit` (R466, `BE_WORKER_STALL_LIMIT`). A BullMQ `Worker` names `maxStalledCount: Number.MAX_SAFE_INTEGER`, so that only the database ends a job (`contexts/code/be/jobs/start-count.yaml`). A type cannot hold it: BullMQ types the option as an optional number and gives up after one stall by itself.
   App follow-up: name it on every `new Worker(...)`. It is red in starci-next (`be/src/modules/platform/queue/bullmq-queue-transport.client.ts`) and green in nivoos v1.0.0.
+## NEXT - 2026-12-25
+
+- Changed: `third-party-import-owner` counts `@starci/monitor` among the shared words of a back end, as `@starci/common`: a metric is declared beside the code it measures.
+- Changed: `spec-infra-double-from-kit` honours the `kit` of an entry. A spec answers `MONITOR` with `createTestMonitor()` of `@starci/monitor/testing`, not with `mock<Monitor>()`.
+  App follow-up: none for an app without `@starci/monitor`; one that takes it writes that double in every spec that provides `MONITOR`.
 
 ## 3.28.28 - 2026-12-24
 

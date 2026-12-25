@@ -12,5 +12,8 @@ export interface CorrelationRequest {
     readonly correlationId: string
 }
 
+/** The identity of the running work, or none outside any scope. */
+export type CurrentCorrelationId = string | undefined
+
 /** Work entered by infrastructure with an explicit identity; its result and failure pass through unchanged. */
 export type CorrelationWork<T> = () => T
