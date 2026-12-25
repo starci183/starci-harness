@@ -1,0 +1,131 @@
+{
+  "name": "@starci/monitor",
+  "version": "0.1.0",
+  "description": "Monitoring from inside a StarCi app: Prometheus metrics measured without work of the app and its own metrics with closed labels, errors to a Sentry-compatible tracker, OpenTelemetry traces, and a browser entry for errors and web vitals.",
+  "keywords": [
+    "monitoring",
+    "metrics",
+    "prometheus",
+    "errors",
+    "tracing",
+    "opentelemetry",
+    "nestjs",
+    "web-vitals"
+  ],
+  "license": "MIT",
+  "author": "starci183",
+  "homepage": "https://github.com/starci183/starci-harness/tree/main/packages/monitor#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/starci183/starci-harness.git",
+    "directory": "packages/monitor"
+  },
+  "bugs": {
+    "url": "https://github.com/starci183/starci-harness/issues"
+  },
+  "private": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./jobs": {
+      "types": "./dist/jobs.d.ts",
+      "default": "./dist/jobs.js"
+    },
+    "./bus": {
+      "types": "./dist/bus.d.ts",
+      "default": "./dist/bus.js"
+    },
+    "./browser": {
+      "types": "./dist/browser/index.d.ts",
+      "default": "./dist/browser/index.js"
+    },
+    "./next": {
+      "types": "./dist/next/index.d.ts",
+      "default": "./dist/next/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.spec.*",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.15"
+  },
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', {recursive: true, force: true})\" && tsc -p tsconfig.build.json && node -e \"const fs = require('node:fs'); for (const f of fs.readdirSync('dist', {recursive: true}).filter((n) => n.endsWith('.d.ts'))) fs.writeFileSync('dist/' + f, fs.readFileSync('dist/' + f, 'utf8').replace(/((?:from |import\\()['\\x22]\\.\\.?\\/[^'\\x22]+)\\.ts(['\\x22])/g, (all, head, quote) => head + '.js' + quote))\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "npm run typecheck && npm run lint && node --import ../../.github/scripts/spec-temp.mts --test --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/**/*.spec.ts\" --test-coverage-lines=90 \"src/**/*.spec.ts\"",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm test && npm run build",
+    "proof": "node --import ../../.github/scripts/spec-temp.mts --test --test-concurrency=1 \"proof/*.proof.ts\""
+  },
+  "dependencies": {
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/exporter-trace-otlp-http": "0.303.0",
+    "@opentelemetry/resources": "3.2.0",
+    "@opentelemetry/sdk-trace": "3.2.0",
+    "@prometheus-io/client": "0.16.1",
+    "@sentry/browser": "11.7.0",
+    "@sentry/core": "11.7.0",
+    "@starci/common": "1.0.4",
+    "web-vitals": "6.2.3"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "reflect-metadata": "^0.1.12 || ^0.2.0",
+    "rxjs": "^7.8.0"
+  },
+  "peerDependenciesMeta": {
+    "@nestjs/common": {
+      "optional": true
+    },
+    "@nestjs/core": {
+      "optional": true
+    },
+    "reflect-metadata": {
+      "optional": true
+    },
+    "rxjs": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@nestjs/common": "11.2.5",
+    "@nestjs/core": "11.2.5",
+    "@nestjs/platform-express": "11.2.7",
+    "@nestjs/testing": "11.2.5",
+    "@starci/common": "file:../common",
+    "@types/express": "4.17.25",
+    "@types/node": "22.20.4",
+    "@types/pg": "8.23.1",
+    "eslint": "10.17.0",
+    "jiti": "2.7.0",
+    "pg": "8.23.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "typeorm": "0.3.31",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

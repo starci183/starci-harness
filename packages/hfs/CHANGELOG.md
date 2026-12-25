@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## NEXT - 2026-12-25
+
+- Added: the logger of the skeleton (`platform/logging`) takes the option `fields`, read for every line as it is written, and exports `currentCorrelationId`. `LoggingModule.register({ ...options.logging, fields: traceFields })` stamps `traceId` and `spanId` of `@starci/monitor`; the caller's own fields win and the redaction covers both.
+  App follow-up, for an app that takes `@starci/monitor`: copy the five files (`logging.options.ts`, `json-logger.service.ts`, `correlation.contracts.ts`, `correlation.policy.ts`, `index.ts`) with their specs, for the slot is the app's own.
+- Added: an entry of `ruleParams.be.specDoubles` may name the `kit` its double comes from. `MONITOR` is answered by `createTestMonitor()` of `@starci/monitor/testing`.
+
 ## 6.18.92 - 2026-12-25
 
 - Pins Grammar 0.64.133 and gallery 0.1.79. App follow-up: in the changelog of `@starci/grammar`.

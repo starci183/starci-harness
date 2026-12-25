@@ -60,6 +60,19 @@ describe("JsonLoggerService", () => {
     })
 })
 
+describe("JsonLoggerService shared fields", () => {
+    it("reads the fields every line carries as it is written, and lets the caller's own win", () => {
+        let traceId = "t-1"
+        const { logger, written } = build({ fields: () => ({ traceId, spanId: "s-1", token: "secret" }) })
+        logger.info("cart.opened")
+        traceId = "t-2"
+        logger.warn("cart.slow", { spanId: "own" })
+        const lines = written.map(({ line }) => readJsonLine(line))
+        expect(lines[0]).toMatchObject({ traceId: "t-1", spanId: "s-1", token: REDACTED })
+        expect(lines[1]).toMatchObject({ traceId: "t-2", spanId: "own" })
+    })
+})
+
 describe("JsonLoggerService error details", () => {
     it("retains the error name, message and stack without dumping the Error object", () => {
         const { logger, written } = build()

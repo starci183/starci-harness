@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## NEXT - 2026-12-25
+
+- Changed: `third-party-import-owner` counts `@starci/monitor` among the shared words of a back end, as `@starci/common`: a metric is declared beside the code it measures.
+- Changed: `spec-infra-double-from-kit` honours the `kit` of an entry. A spec answers `MONITOR` with `createTestMonitor()` of `@starci/monitor/testing`, not with `mock<Monitor>()`.
+  App follow-up: none for an app without `@starci/monitor`; one that takes it writes that double in every spec that provides `MONITOR`.
+
 ## 3.28.28 - 2026-12-24
 
 - Changed: the messages and comments name the truth that answers, `contexts/<folder>/<question>.yaml`. App follow-up: none.
