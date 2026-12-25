@@ -79,10 +79,15 @@ void test("the CI stack renders Jenkins alone: its service, config as code, pinn
     assert.ok(labels.some((label) => label.endsWith(`.rule=Host(\`${host}\`)`)), "an edge server routes its door")
     assert.ok(labels.some((label) => label.endsWith(".loadbalancer.server.port=8080")))
 
-    const casc = parse(rendered.files["jenkins/jenkins.yaml"] ?? "") as { jenkins: { slaveAgentPort: number; securityRealm: { local: { allowsSignup: boolean; users: { id: string; password: string }[] } }; authorizationStrategy: { loggedInUsersCanDoAnything: { allowAnonymousRead: boolean } } }; unclassified: { location: { url: string } } }
+    const casc = parse(rendered.files["jenkins/jenkins.yaml"] ?? "") as { jenkins: { slaveAgentPort: number; securityRealm: { local: { allowsSignup: boolean; users: { id: string; password: string }[] } }; authorizationStrategy: { loggedInUsersCanDoAnything: { allowAnonymousRead: boolean } }; crumbIssuer: unknown }; unclassified: { location: { url: string } } }
     assert.deepEqual(casc.jenkins.securityRealm.local, { allowsSignup: false, users: [{ id: "admin", password: "${jenkins_admin_password}" }] }, "the password is read from the mounted secret, never written")
     assert.equal(casc.jenkins.authorizationStrategy.loggedInUsersCanDoAnything.allowAnonymousRead, false)
     assert.equal(casc.jenkins.slaveAgentPort, -1)
+    // The plugin refuses a key the core no longer has and Jenkins then exits at every start: 2.555 removed every setting of the crumb issuer.
+    assert.equal(casc.jenkins.crumbIssuer, "standard", "CSRF protection on, by the issuer that takes no setting")
+    // Only a start of the image judges the file, so it names the core it was started on: a new pin fails here until it has been started again.
+    const proven = /^# Started on: jenkins\/jenkins:(\S+)$/m.exec(rendered.files["jenkins/jenkins.yaml"] ?? "")?.[1]
+    assert.equal(service.image.replace(/^jenkins\/jenkins:|@sha256:.*$/g, ""), proven, "start the pinned image with jenkins.yaml until /login answers, then name it in the file's 'Started on' line")
     assert.equal(casc.unclassified.location.url, `https://${host}/`)
     const plugins = (rendered.files["jenkins/plugins.txt"] ?? "").split("\n").filter((line) => line !== "" && !line.startsWith("#"))
     for (const line of plugins) assert.match(line, /^[a-z0-9-]+:\d[\w.-]*$/, `${line} is pinned to a version`)
