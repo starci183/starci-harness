@@ -2,9 +2,15 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.91 - 2026-12-25
+
+- Pins Grammar 0.64.132 and gallery 0.1.78.
+- Fixed: the GraphQL clients of the front-end template sent a mutation up to three times when no answer came (the network, a timeout of 15 seconds, a broken gateway), so a slow answer could send a customer the same message again or buy twice. Only a query is asked again now; a mutation, and whatever is neither, is sent once and its failure is told. A call refused because the session is over still goes again once with a fresh token (`contexts/code/fe/transport/sent-once.yaml`).
+  App follow-up: in every front end, `modules/api/graphql/clients/links/retry.ts` as the template has it: `retryIf` answers true for `operation.operationType === OperationTypeNode.QUERY` alone (from `graphql`, a dependency of the app). A button whose write ends without an answer says so and is pressed by the person again; one that charges, sends or creates carries its idempotency key.
+
 ## 6.18.90 - 2026-12-25
 
-- Pins Grammar 0.64.131 and gallery 0.1.77.
+- Pins Grammar 0.64.131, gallery 0.1.77, eslint-grammar 0.64.20 and stylelint-canon 2.10.5.
 - Changed: the front-end template gives the Grammar root the app's router (`contexts/code/fe/i18n/navigation.yaml`); it had neither `navigate` nor `useHref`, so every press on a link of a component loaded the whole app again. The new `components/providers/RoutedRoot` mounts the root with the new hook `useGrammarRouting` (`hooks/i18n`); `app/[locale]/providers.tsx` nests it, the providers stand around the chrome too, and `modules/routes` builds the `navigation`. The spec that builds a new app reads its English pages: every internal link keeps the language.
   App follow-up, measured in a running miamia:
   1. add `hooks/i18n/useGrammarRouting.ts` and `components/providers/RoutedRoot` as the template has them, and `navigation` where the app has none.
@@ -13,15 +19,15 @@ Versioned history starts at beta; earlier history is in git.
   miamia `fe/apps/web` and nivoos `fe/apps/admin` need all three; nivoos `fe/apps/web`, `fe/apps/launch` and `fe/apps/landing` pass `navigate` and lack `useHref`, which an app without a locale in its addresses (`localePrefix: "never"`) does not need; starci-next `fe/apps/app` has the hook and hands it to a `RouterProvider` of its own: the root takes it instead.
 - Changed: the toast runner of the template (`modules/toast`) takes the action's own words, `errorMessage` and `hint` beside `successMessage`, and shows them as the title and the line under it. It titled every toast "Lỗi" or "Thành công" over a general sentence. The general words stay as the fallback, without `successTitle` and `errorTitle` and with `defaultHint`. A new try closes the toast of the action's last failure.
 - Fixed: a call that nobody answered carried the text of the exception as its `message`, and the toast showed it ("Failed to fetch"). The `message` is empty now, and the reader gets the action's line and what to do next.
-  App follow-up, together with the toast switch of 6.18.88, in miamia `fe/apps/web`, nivoos `fe/apps/admin` and `fe/apps/launch`:
+  App follow-up, together with the toast switch below, in miamia `fe/apps/web`, nivoos `fe/apps/admin` and `fe/apps/launch`:
   1. take `modules/toast/api.ts` and `hooks.ts` of the template, and in `app.toast` drop `successTitle` and `errorTitle`, add `defaultHint`, and write `defaultError` as a line ("Chưa thực hiện được").
   2. in `modules/api/graphql/clients/response.ts` give a transport failure an empty `message`.
   3. give every call of the runner its `errorMessage`, in every language.
   An app that writes to `toastQueue` itself (nivoos `fe/apps/web`) has only the words to look at.
 - Removed: `templates/fe/common/app-layout.tsx.partial`, which no template used. App follow-up: none.
-
-## 6.18.89 - 2026-12-25
-
+- Added: `.starcistacks/uat/` is a Work folder of an app, with one journey a file (`uat/<journey>.yaml`), tracked by git; no unit may be called `uat`. `HFS_STACKS_SHAPE` holds the shape.
+- Changed: the managed `.gitignore` lets those files through, by the line `!.starcistacks/uat/*.yaml` after the one of `writing/`.
+  App follow-up: write the line into `.gitignore` with the raise of the pin; until then `HFS_MANAGED_FILE_DRIFT` is red.
 - Changed: the managed `.husky/pre-commit` ends at the first batch of 50 files that is red, or whose build or tool was refused. It ran every other batch first and failed only then: a commit of nivoos lost an hour to one refused batch of nine.
   App follow-up: write the new template into `.husky/pre-commit` with the raise of the pin; until then `HFS_MANAGED_FILE_DRIFT` is red.
 - Fixed: the managed `.gitignore` names `node_modules.starci-*/`, the old install that a stopped `starci npm ci` leaves until the next one.
@@ -29,15 +35,12 @@ Versioned history starts at beta; earlier history is in git.
 - Removed: the handling of `HOST_HELD` and its exit 75. The queue of the host has no limit to the wait, so nothing gives that code; `HEAVY_DEFERRED` is the one refusal of the queue, and it ends a check before any other failure. App follow-up: none.
 - Changed: the front-end stack no longer says that app code never imports the vendor packages; it leads to `contexts/code/fe/imports/vendor-owner.yaml`, which says what may be imported and where. No check changed.
   App follow-up: none.
-
-## 6.18.88 - 2026-12-25
-
 - Changed: the front-end template takes the toast of the Grammar, where it took HeroUI's against `contexts/code/fe/form/toast.yaml`. HeroUI's toast covered the bottom bar of a phone, was out of reach behind an open dialog and had a look of its own. `modules/toast/api.ts` writes to `toastQueue`, and `AppProviders` mounts the one `Toaster`, so every page has it, a sign-in or a public page too. The slot `fe.modules.toast` holds `index.ts`, `api.ts` and `hooks.ts`; `toast.tsx` is refused.
-- Pins Grammar 0.64.130, gallery 0.1.76 and eslint-grammar 0.64.20.
   App follow-up: miamia `fe/apps/web`, nivoos `fe/apps/admin` and `fe/apps/launch`, starci-next `fe/apps/app`:
   1. delete `modules/toast/toast.tsx`; in `modules/toast/api.ts` replace `toast.success(title, { description })` by `toastQueue.add({ title, description, tone: "affirmative" })` and `toast.danger(...)` by the same with `tone: "negative"`, with `toastQueue` from `@starci/grammar/common`. `useGraphQLWithToast` and the runners keep their signatures.
   2. in `components/providers/AppProviders` replace `<ToastProvider />` by the template's `<AppToaster />`, beside the SWR scope and inside the Grammar root, and remove any other `Toaster` of the app, as the one in `features/layouts/AppLayout` of starci-next.
   3. add `region`, `dismiss` and `more` to `app.toast` in every language, as the template has them.
+
 ## 6.18.87 - 2026-12-25
 
 - Removed: the reading of a `shape.yaml` of `schema: 1`. A record of any other number than 2 is told that it needs `schema: 2`. App follow-up: none, every record on the apps' dev is schema 2.

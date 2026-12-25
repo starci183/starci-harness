@@ -1,6 +1,6 @@
 {
   "name": "@starci/hfs",
-  "version": "6.18.90",
+  "version": "6.18.91",
   "description": "The StarCi app command implementation for scaffolding, linting, checking and synchronizing one product repository.",
   "type": "module",
   "license": "MIT",
@@ -44,6 +44,7 @@
     "smol-toml": "1.9.0"
   },
   "devDependencies": {
+    "@apollo/client": "4.1.6",
     "@eslint/js": "10.0.1",
     "@graphql-codegen/cli": "7.4.6",
     "@graphql-codegen/client-preset": "6.2.3",

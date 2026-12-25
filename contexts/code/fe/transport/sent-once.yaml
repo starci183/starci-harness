@@ -1,0 +1,9 @@
+ask: No answer came. May the client send the call again by itself?
+rows:
+  - { when: "a query, or a read of a REST contract", then: "yes, a few times with a growing pause" }
+  - when: "a write (a mutation, a REST call that changes something), or a call whose kind the client cannot tell"
+    then: "no: it is sent once and its failure is told. The person decides; a write that would charge, send or create twice carries one key for every try (`code/be/idempotency/client-command`)"
+  - { when: "the back end answered that the session is over", then: "once more with a fresh token, a write too: it was refused before anything happened" }
+why: A write without an answer may have been done. Sent again it is done twice, and the customer gets the message or the bill twice.
+held: ["fe-graphql-write-once.spec.mts: the template's clients", "review: a client of an app"]
+see: [code/fe/transport/graphql-operation, code/fe/transport/rest]

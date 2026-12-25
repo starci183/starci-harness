@@ -1,0 +1,20 @@
+ask: What does one walk of a journey leave behind, and where?
+answer: >-
+  One folder, `uat/<project>/<journey>/<time>/`, beside the host store (`harness/state/base`), where it outlives the worktree of the lane. `<project>` is `project` of
+  `hfs.json`, `<time>` the start in UTC as `20261225T010203Z`; a script that walks no journey has `_look` for its journey. It holds the files below and nothing else.
+rows:
+  - { when: "`result.yaml`, what was walked", then: "`project`, `journey`, `version` and `commit` of the app, `env` (`dev` or `staging`), `base` (`local`: a port of this computer; `tunnel`: the public name of a dev stack; `public`: a server), `account` (the names of its variables), `widths`, `by` (who walked), `started`, `ended`" }
+  - { when: "`result.yaml`, `steps`", then: "for each step `do` and `see`, copied from the journey as they stood, and `at`: for each width `width`, `verdict` (`passed`, `failed` or `skipped`), `seen` (what stood there, in a sentence) and `picture`" }
+  - { when: "`result.yaml`, `verdict`", then: "`failed` when one step failed at one width, else `skipped` when one was skipped, else `passed`" }
+  - { when: "`result.yaml`, `receipt`", then: "what the harness saw of the script it ran: `script`, `container`, `exitCode`, `timedOut`, `pages`; `null` when a person or an agent walked by hand" }
+  - { when: "`<nn>-<width>.png`", then: "one for each step with a `see`, at each width; `<nn>` is the number of the step, `01` the first" }
+  - { when: "`<nn>-error.txt`, only for a step that failed", then: "the errors of the page, the requests that failed (method, path without its query, status) and the last lines of the console" }
+  - { when: "who writes `result.yaml`", then: "the harness what it knows, with every step `skipped`; whoever walked opens every picture and writes `by`, `seen` and `verdict`. A `null` that is left means nobody said" }
+  - { when: "how long it stays", then: "the newest runs of a journey, as many as `keepRuns` of `lane/data/uat` says, and each run on the commit of a tag; the next run of that journey drops the others" }
+never:
+  - "a password, a token, a cookie, a header or a body of a request, a video, a trace, the source of a page"
+  - "a second copy of it in the repository, in `.starcistacks/` or in a report: the report names the folder"
+  - "another key, or another meaning for one: the Monitor reads them"
+why: The journey changes with the app; a result that only pointed at it would say later that something else was seen.
+held: ["cli/src/shared/testing/uat.ts, uat.test.ts beside it", "review: that what is written was seen"]
+see: [project/work/journey, project/work/screenshots, harness/state/place]

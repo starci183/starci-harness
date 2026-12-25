@@ -1,0 +1,13 @@
+ask: What does slot app.starcistacks.uat hold?
+data:
+  order: 765
+  profiles: [app]
+  # What an agent walks in the running app as its user does (`project/work/journey`): one file a journey, in plain words. Written by hand, read by the walk;
+  # what came out of a walk is state of the harness (`harness/state/walk`) and never lies here.
+  path: ".starcistacks/uat/"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  allows: ["<journey>.yaml"]
+  rules: [HFS_STACKS_SHAPE]

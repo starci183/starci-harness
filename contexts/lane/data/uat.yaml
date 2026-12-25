@@ -13,3 +13,5 @@ data:
   shmSize: 1g
   # How many trailing lines of the script's stdout and stderr the result keeps.
   tailLines: 40
+  # How many runs of one journey are kept, beside those made on the commit of a release (`harness/state/walk`).
+  keepRuns: 3

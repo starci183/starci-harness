@@ -12,8 +12,8 @@ import type { Finding, Parsed } from './rule-types.mjs';
 
 const CODE = 'HFS_STACKS_SHAPE';
 const DECLARATION = '.starcistacks/application-stacks.yaml';
-// The Work beside the stacks (concepts, writing, the Master Plan) is prose no machine runs, so it may name what it forbids.
-const HOST_CRON_PATH = /^(?:\.github\/workflows|deploy|scripts|\.starcistacks(?!\/(?:concepts\/|writing\/|master-plan\.yaml$)))\//;
+// The Work beside the stacks (concepts, writing, the journeys, the Master Plan) is prose no machine runs, so it may name what it forbids.
+const HOST_CRON_PATH = /^(?:\.github\/workflows|deploy|scripts|\.starcistacks(?!\/(?:concepts\/|uat\/|writing\/|master-plan\.yaml$)))\//;
 const HOST_CRON = /\bcrontab\s+(?:-l\b|-(?=\s|[;|&)]|$))|(?:\/etc\/)?\bcron\.d(?:\/|\b)|@reboot\b/i;
 const mapping = (value: Parsed) => plain(value) ? value : {};
 /** The units of `environments:` (keys `<env>/<stack>`); a key that is no unit id is the one-level layout, refused by the shape rule, and judged by nothing here. */

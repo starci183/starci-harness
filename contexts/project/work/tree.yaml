@@ -3,6 +3,7 @@ rows:
   - { when: "`concepts/`", then: "what the owner ruled, one page a topic, with its catalog `README.md`" }
   - { when: "`master-plan.yaml`", then: what the project decided and why }
   - { when: "`brand/`", then: how the app looks and sounds }
+  - { when: "`uat/`", then: "what somebody walks in the running app as its user does, one file a journey (`project/work/journey`)" }
   - { when: "`writing/`", then: how the app's agents write its content; only in an app that writes content }
 why: >-
   It is product content and is committed with the app. The state of the harness never lies there, and the name and sides of the project stand in

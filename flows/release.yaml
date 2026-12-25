@@ -1,4 +1,5 @@
 when: "you release, deploy or roll back an app or the harness, restore its data, run a one-off job on it, bring an integration branch to `dev`, or a pipeline is red"
+after: [uat]
 guideline:
   - { know: "what your role may do, and what waits for the owner", where: every-task, missing: stop }
   - { know: "which commit and version may go out, what has to be green, and which release waits for a person; how the harness and its packages reach npm stands in `harness/publish`", where: release/train, missing: stop }
