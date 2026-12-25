@@ -234,7 +234,8 @@ export const recordDemand = (db: DatabaseSync, demand: Demand, observation: Obse
 }
 
 /**
- * Records the figure of a smoke stopped part way (smoke.ts), or of a run read too seldom: its peak so far with the smoke's margin, `mb`. Marked partial, it is the
+ * Records the figure of a smoke stopped part way (smoke.ts), or of a run read too seldom: its peak so far with the smoke's margin, or of one that ended before
+ * anything read it: what a short run is given, `mb`. Marked partial, it is the
  * command's first estimate only: no sample of the average (its window stays empty, so the first complete run replaces it, `recordDemand`), no evidence for
  * another command (`coldJudgement`) and never published as a budget (`syncBudgets`). Over a row that exists it may raise the estimate, never lower it.
  * Called inside the same immediate transaction as the memory sample; returns the estimate the row holds now.
@@ -405,6 +406,10 @@ export const recordSample = (db: DatabaseSync, rules: HeavyRules, demand: Demand
         // same margin it is the command's first figure until a run is read well, or the command would be smoked again every time.
         const sparse = command && !observed.outside && !short && observed.success && sample.peakMb !== null && sample.samples < 3
         if (sparse) return demand.source === "history" ? undefined : recordPartial(db, demand, Math.ceil(sample.peakMb * rules.smoke.margin))
+        // It ended before anything read it, within the first whole interval: no peak at all, and without a figure it would book its kind's cap at every run. A run that
+        // went on longer unread met a host that gives no reading, which says nothing of what it took.
+        const unread = command && !observed.outside && !short && observed.success && sample.samples === 0 && sample.elapsedMs <= rules.sampleSeconds * 1000
+        if (unread) return demand.source === "history" ? undefined : recordPartial(db, demand, Math.min(rules.shortRun.mb, sample.estimateMb))
         const success = observed.success && (observed.outside || short || sample.samples >= 3) && sample.scope !== "shared"
         const peakMb = short ? Math.max(sample.peakMb ?? 0, Math.min(rules.shortRun.mb, sample.estimateMb)) : sample.peakMb
         return recordDemand(db, demand, { success, oom: sample.oom, peakMb, heapMb: observed.heapMb }, rules.safetyFactor, rules.historySize)

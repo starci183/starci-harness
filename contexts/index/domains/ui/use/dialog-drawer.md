@@ -10,6 +10,6 @@
 - What stands in the footer of an overlay? `contexts/ui/use/dialog-drawer/footer.yaml`
 - What is the view while an overlay is open? `contexts/ui/use/dialog-drawer/job.yaml`
 - Which layer is on top when one opens over another? `contexts/ui/use/dialog-drawer/layer-on-layer.yaml`
-- How does a demo, a film or a design board show a dialog? `contexts/ui/use/dialog-drawer/picture-of.yaml`
+- How does a demo or a design board show a dialog? `contexts/ui/use/dialog-drawer/picture-of.yaml`
 - Who scrolls inside a sheet? `contexts/ui/use/dialog-drawer/scroll.yaml`
 - How does an app point at one thing of the page? `contexts/ui/use/dialog-drawer/spotlight.yaml`

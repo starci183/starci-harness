@@ -2793,7 +2793,7 @@ FE_SOURCE_LAYOUT_INVALID:
 FE_STACK_CORE_MISSING:
   title: "A product front end lacks a core stack package"
   title_vi: "Ứng dụng front end thiếu thư viện cốt lõi"
-  meaning_vi: "Ứng dụng Next phục vụ sản phẩm thiếu một thư viện tier core trong knowledge/hfs/fe-stack.yaml; công cụ dùng chung có thể đặt tại gốc ứng dụng."
+  meaning_vi: "Ứng dụng Next phục vụ sản phẩm thiếu một thư viện tier core trong contexts/package/stack/fe.yaml; công cụ dùng chung có thể đặt tại gốc ứng dụng."
   causes_vi:
     - "Manifest của workspace sản phẩm chưa khai báo đủ thư viện cốt lõi của cùng chuẩn."
   nextStep_vi: "Khai báo thư viện còn thiếu trong workspace sản phẩm; đặt công cụ codegen, lint, TypeScript và Tailwind tại gốc nếu dùng chung."
@@ -2802,7 +2802,7 @@ FE_STACK_CORE_MISSING:
 FE_STACK_FORBIDDEN:
   title: "A front end declares or imports a package or scoped package family forbidden by the stack"
   title_vi: "Front end dùng thư viện hoặc họ package bị fe-stack cấm"
-  meaning_vi: "`<path>` khai báo hoặc import `<package>` thuộc `forbids` của concern `<concern>` trong knowledge/hfs/fe-stack.yaml; danh sách có thể cấm cả họ package theo scope."
+  meaning_vi: "`<path>` khai báo hoặc import `<package>` thuộc `forbids` của concern `<concern>` trong contexts/package/stack/fe.yaml; danh sách có thể cấm cả họ package theo scope."
   causes_vi:
     - "Vi phạm R244: app dùng thư viện thay thế hoặc tự import phụ thuộc do Grammar sở hữu, như @dicebear/*."
   nextStep_vi: "Gỡ dependency và import bị cấm, dùng thư viện chuẩn của concern. Với @dicebear/*, truyền id định danh qua prop seed trên Grammar Avatar, AvatarButton hoặc từng thành viên AvatarGroup; Grammar tự vẽ avatar."
@@ -2811,7 +2811,7 @@ FE_STACK_FORBIDDEN:
 FE_STACK_UNLISTED:
   title: "A direct front-end dependency is absent from the stack catalog"
   title_vi: "Phụ thuộc trực tiếp của front end chưa có trong danh mục"
-  meaning_vi: "Manifest của workspace front end khai báo trực tiếp thư viện không có trong knowledge/hfs/fe-stack.yaml và không có fe.extraPackages kèm lý do trong hfs.json. Phụ thuộc runtime được package Grammar đã có trong danh mục mang theo không phải khai báo của app và không gây mã lỗi này."
+  meaning_vi: "Manifest của workspace front end khai báo trực tiếp thư viện không có trong contexts/package/stack/fe.yaml và không có fe.extraPackages kèm lý do trong hfs.json. Phụ thuộc runtime được package Grammar đã có trong danh mục mang theo không phải khai báo của app và không gây mã lỗi này."
   causes_vi:
     - "Thêm phụ thuộc trực tiếp ngoài danh mục mà chưa ghi rõ tên và lý do sử dụng."
   nextStep_vi: "Dùng thư viện chuẩn hoặc khai báo tên và lý do trong fe.extraPackages. Dependency bị cấm vẫn gây FE_STACK_FORBIDDEN; với @dicebear/*, dùng prop seed trên Grammar Avatar, AvatarButton hoặc thành viên AvatarGroup và gỡ dependency trực tiếp."

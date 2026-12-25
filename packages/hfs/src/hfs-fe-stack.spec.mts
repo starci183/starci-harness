@@ -11,7 +11,7 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { feStackAllowlistFindings } from '../runtime/scripts/hfs/rules/fe-stack.mjs';
 import { byCodeUnit } from '../runtime/scripts/lib/list.mjs';
 
-// FE_STACK_FORBIDDEN (rules/fe-stack.mts): a front-end manifest never declares a package knowledge/hfs/fe-stack.yaml lists under a
+// FE_STACK_FORBIDDEN (rules/fe-stack.mts): a front-end manifest never declares a package contexts/package/stack/fe.yaml lists under a
 // concern's `forbids`. The fe side judges every package.json it holds; the app root's one
 // package.json carries both sides, so a library the back end owns (be infraOwners, e.g. graphql-ws, moment) is not a fe finding there.
 const BE = { apps: [{ name: 'core', kind: 'api' }, { name: 'cli', kind: 'cli' }], connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'core', isolation: 'database' }] };
@@ -55,7 +55,7 @@ test('FE_STACK_FORBIDDEN: a forbidden alternative in an app or a package manifes
     'fe/packages/demo-ui/package.json|optionalDependencies|sonner|toast',
     'fe/packages/demo-ui/package.json|peerDependencies|lucide-react|icons',
   ]);
-  assert.ok(found.every((f) => f.level === 'error' && /fe-stack\.yaml/.test(f.message!)), JSON.stringify(found, null, 1));
+  assert.ok(found.every((f) => f.level === 'error' && /contexts\/package\/stack\/fe\.yaml/.test(f.message!)), JSON.stringify(found, null, 1));
   assert.match(found.find((f) => f.dependency === 'urql')!.message!, /@apollo\/client/, 'the finding names the canonical package');
 });
 
@@ -83,6 +83,14 @@ const product = (extra: Record<string, unknown> = {}) => ({ name: '@demo/web', d
 const allowlist = (repoRoot: string, files: Record<string, unknown>, extra: object = {}) => feStackAllowlistFindings({
   repoRoot: path.join(repoRoot, 'fe'), files: Object.keys(files).filter(file => file.startsWith('fe/')).map(file => file.slice(3)),
   repo: { profile: 'fe', kind: 'app', ...FE, ...extra },
+});
+
+test('the shipped catalog is the truth contexts/package/stack/fe.yaml, each concern naming the truth that teaches it', () => {
+  const root = new URL('../../../', import.meta.url);
+  const owner: { data: { concerns: (Concern & { pattern?: string })[] } } = parseYaml(fs.readFileSync(new URL('contexts/package/stack/fe.yaml', root), 'utf8'));
+  const shipped = catalog.concerns as (Concern & { pattern: string })[];
+  assert.deepEqual(shipped.map(({ pattern: _, ...row }) => row), owner.data.concerns.map(({ pattern: _, ...row }) => row));
+  assert.deepEqual(shipped.filter(({ pattern }) => !fs.existsSync(new URL(pattern, root))).map(({ id, pattern }) => `${id}: ${pattern}`), []);
 });
 
 test(`Grammar owns DiceBear dependencies, with Avatar seed guidance in every manifest section`, t => {

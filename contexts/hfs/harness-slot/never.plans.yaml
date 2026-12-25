@@ -7,7 +7,7 @@ data:
     - "**/plans/"
   except:
     # a page of the generated index, named after its folder of contexts/ (project/plan)
-    - "contexts/index/part/**"
+    - "contexts/index/domains/**"
   presence: forbidden
   holds: a plan, roadmap or master file; a decided plan is stated as rules, each fact in its owner
   rule: update/rule/one-home; update/rule/present-tense

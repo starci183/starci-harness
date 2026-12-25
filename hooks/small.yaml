@@ -3,7 +3,7 @@ start:
   - do: "in this hook `starci` is `node <lanes>/_cli-current/cli/dist/main.js`, never the one of the checkout you edit; `<lanes>` is `root` of `.config/lanes.yaml` in the harness checkout"
   - do: "your plan is five lines: the prompt; what holds today, with its place; this hook with each file; the truth of what you change, read to its end, and what it asks here; `zone: none`. Something is left to
       choose: it is not small"
-  - do: "that truth stands on the index page of the folder its subject has (`contexts/index/part/`): for a text on a screen `ui/words` and `code/fe/i18n`, both"
+  - do: "that truth stands on the index page of the folder its subject has (`contexts/index/domains/`): for a text on a screen `ui/words` and `code/fe/i18n`, both"
   - do: "stand in the dev checkout of the repository (`checkout` of its entry under `devSync` in `.config/settings.yaml`). `git status` shows no change of somebody else in those files, and `starci lane pull-runner --status
       --dir <checkout>` no sync at work"
   - do: "it grows past the limits or needs thinking while you work: it becomes a lane, in the order of `contexts/lane/worktree/move-edit.yaml`, and `hooks/worktree.yaml` takes over"

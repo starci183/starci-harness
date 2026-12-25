@@ -12,6 +12,11 @@ Versioned history starts at beta; earlier history is in git.
 - Removed: the reading of a `screen.yaml` of `schema: 1`, and the code `UI_PLACE_MISSING` that listed such a file. A file of any other number than 2 is `HFS_APP_GALLERY_SCREEN_INVALID` and is told it needs `schema: 2`, with the place of each region.
   App follow-up: miamia rewrites its 20 files of `schema: 1` before raising the pin; nivoos and starci-next-app keep no `screen.yaml`.
 
+## 6.18.86 - 2026-12-25
+
+- Changed: the front-end stack that `FE_STACK_FORBIDDEN`, `FE_STACK_UNLISTED`, `FE_STACK_CORE_MISSING`, the scaffold and the lint read is built from `contexts/package/stack/fe.yaml`; `runtime/knowledge/hfs/fe-stack.yaml` was a second list kept by hand, and differed in six concerns. The file keeps its name in the package. Each message names the truth that teaches the library, where it named a rule that is gone.
+  New in the list: `rich-text` (the `@tiptap/*` packages) and `visual-effects` (`@starci/visual-effects`), which forbids `canvas-confetti`, `react-confetti`, `js-confetti`, `party-js`, `tsparticles`, `@tsparticles/react` and `react-rewards`. Gone: `pdf` with the pin of `pdfjs-dist`, since the Grammar has no PDF part any more; an app that shows a PDF declares its library in `extraPackages`.
+  App follow-up: no app turns red (judged on the dev of nivoos, miamia and starci-next-app: 0 findings each). In `hfs.json` `sides.fe.extraPackages`, nivoos may delete its ten `@tiptap/*` entries and starci-next-app its `@starci/visual-effects` entry: the list holds them.
 ## 6.18.85 - 2026-12-25
 
 - Changed: the layout lens of the UI audit and `FE_CONTROL_HEIGHT` ask for controls 40 tall on a desk and 44 on a phone, where they said 40 everywhere. App follow-up: none.

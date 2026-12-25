@@ -44,7 +44,7 @@ data:
     # the locally managed tunnel starci-host-services. An app receives the bearer token as its own sealed copy, taken from this host.
     - EMBEDDINGS_API_KEY
     - HOST_SERVICES_TUNNEL_TOKEN
-    # The owner's ElevenLabs key (text to speech, demo-video voice): an app receives it as its own
+    # The owner's ElevenLabs key (text to speech): an app receives it as its own
     # sealed copy, as `SHOP_MEDIA_ELEVENLABS_API_KEY` of the member `platform-media`.
     - ELEVENLABS_API_KEY
   # Paths refused whatever they hold, beside the built-in path rules of cli/src/shared/secrets.ts: private `.config/` files and

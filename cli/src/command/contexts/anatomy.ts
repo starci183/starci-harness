@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { runtimeRoot } from "../../shared/state/ledger.js"
@@ -77,6 +77,12 @@ const staleIndex = (knowledge: string, whole: ReturnType<typeof wholeFiles>): st
     return readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name)).filter((file) => !written.has(file))
 }
 
+/** Deletes a page and each folder this leaves empty, up to `index`: an empty folder would let a path that names it pass for one that is there. */
+const removePage = (file: string, index: string): void => {
+    rmSync(file)
+    for (let at = dirname(file); at !== index && readdirSync(at).length === 0; at = dirname(at)) rmdirSync(at)
+}
+
 /** Compares (or, with `write`, rewrites) one whole generated file. */
 const settleWhole = (target: { readonly file: string; readonly text: string }, write: boolean): GeneratedFile => {
     if (write) {
@@ -105,7 +111,7 @@ const checkAnatomy = (file: string, whole: ReturnType<typeof wholeFiles>, stale:
 
 /**
  * Rewrites the generated files of the knowledge tree at `knowledge` that differ from the generator (contexts/index/), deletes the
- * pages of the index that list nothing any more and leaves the others untouched, so a lane's gate commits only real changes: what `--execute`
+ * pages of the index that list nothing any more, with the folders they leave empty, and leaves the others untouched, so a lane's gate commits only real changes: what `--execute`
  * does. Returns the changed files, relative to the harness root with forward slashes.
  */
 export const regenerateContexts = (knowledge: string): string[] => {
@@ -114,7 +120,7 @@ export const regenerateContexts = (knowledge: string): string[] => {
     const drifted = whole.filter((target) => settleWhole(target, false).verdict !== "green")
     const stale = staleIndex(knowledge, whole)
     for (const target of drifted) settleWhole(target, true)
-    for (const file of stale) rmSync(file)
+    for (const file of stale) removePage(file, join(knowledge, "index"))
     return [...drifted.map((target) => target.file), ...stale].map((file) => relative(root, file).replaceAll("\\", "/"))
 }
 
