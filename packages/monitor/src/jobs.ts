@@ -55,10 +55,10 @@ export interface JobsState {
     readonly schedules?: readonly JobsScheduleState[] | undefined
 }
 
-/** The jobs of one kind that run very long in this process: how long the oldest of them has run. */
+/** The jobs of one kind that run very long in this process: how long the oldest of them has run; without `job` and with 0, a queue in which none does. */
 export interface LongRunningJobs {
     readonly queue: string
-    readonly job: string
+    readonly job?: string | undefined
     readonly seconds: number
 }
 
@@ -138,7 +138,7 @@ export class MonitorJobs implements JobsMetrics {
     }
 
     longRunning(read: () => readonly LongRunningJobs[]): void {
-        this.#registry.read(JOBS_CATALOG.longRunning.definition.name, () => Promise.resolve(read().map(({ queue, job, seconds }) => ({ labels: { queue, job_type: job }, value: seconds }))))
+        this.#registry.read(JOBS_CATALOG.longRunning.definition.name, () => Promise.resolve(read().map(({ queue, job, seconds }) => ({ labels: { queue, job_type: job ?? "none" }, value: seconds }))))
     }
 
     state(read: () => Promise<JobsState>): void {
