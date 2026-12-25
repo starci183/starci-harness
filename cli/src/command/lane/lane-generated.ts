@@ -27,8 +27,20 @@ export interface GeneratedCommit {
 /** The message of the commit: names the verb that wrote it, so a reader of the lane's history knows no person edited those files. */
 export const GENERATED_COMMIT_MESSAGE = "regenerate the generated contexts files (lane gate)"
 
-/** What `contexts anatomy --execute --json` answers of the files it wrote. */
-const writtenSchema = z.looseObject({ data: z.looseObject({ files: z.array(z.looseObject({ file: z.string().min(1) })) }) })
+/** What `contexts anatomy --execute --json` answers of the files it wrote, and of the gaps no writing mends. */
+const writtenSchema = z.looseObject({ data: z.looseObject({ files: z.array(z.looseObject({ file: z.string().min(1) })), gaps: z.array(z.looseObject({ code: z.string(), detail: z.string() })).optional() }) })
+
+/** How many findings a refusal names; the command lists them all. */
+const NAMED = 5
+
+/** The gaps an answer of that command names; none when it is no such answer. */
+const gapsOf = (stdout: string): readonly string[] => {
+    try {
+        return (writtenSchema.parse(JSON.parse(stdout)).data.gaps ?? []).map((gap) => `${gap.code}: ${gap.detail}`)
+    } catch {
+        return []
+    }
+}
 
 /** Builds the CLI of the worktree `root` (`run`: the gate's own install and build steps) and lets it write the generated files. Returns those it changed, relative to `root`. */
 const regenerateWithOwnCli = async (root: string, run: StepRunner): Promise<string[]> => {
@@ -38,6 +50,8 @@ const regenerateWithOwnCli = async (root: string, run: StepRunner): Promise<stri
     }
     const written = await captureTool(process.execPath, [join(root, "cli", "dist", "main.js"), "contexts", "anatomy", "--execute", "--json"], root)
     if (written.exitCode !== 0) {
+        const gaps = gapsOf(written.stdout)
+        if (gaps.length > 0) throw new Refusal("LANE_GATE_GENERATED", `the gate would end red on ${String(gaps.length)} finding(s) of contexts anatomy: ${gaps.slice(0, NAMED).join("; ")}${gaps.length > NAMED ? `; and ${String(gaps.length - NAMED)} more` : ""}. Mend them, run starci contexts anatomy --execute and commit`)
         const said = [written.stdout, written.stderr].join("\n").trim().split("\n").slice(-3).join(" ")
         throw new Refusal("LANE_GATE_GENERATED", `contexts anatomy --execute of the lane's own CLI failed: ${said}`)
     }
@@ -47,7 +61,7 @@ const regenerateWithOwnCli = async (root: string, run: StepRunner): Promise<stri
 /**
  * Regenerates the generated contexts files of the harness worktree `root` with its own CLI and commits those that changed (only them: nothing else in the tree is staged).
  * A tree that is no harness (no contexts/hfs/slot) is left alone. Refuses LANE_GATE_GENERATED when that CLI
- * does not build or write, or the commit fails.
+ * does not build or write, finds a gap in contexts/, flows/ or hooks/ (named, before the gate's long steps), or the commit fails.
  */
 export const commitGenerated = async (root: string, say: (line: string) => void = () => undefined, run: StepRunner = runStep): Promise<GeneratedCommit> => {
     if (!existsSync(join(root, "contexts", "hfs", "slot"))) return { files: [] }

@@ -19,6 +19,7 @@ const harness = (): string => {
     put(root, "hfs.json", '{ "kind": "runtime" }')
     putHfs(root, { rules: "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n" })
     put(root, "contexts/ui/about.yaml", "holds: what a screen holds\n")
+    put(root, "contexts/grammar/about.yaml", "holds: how a component looks\nfamilies: [plain]\n")
     put(root, "contexts/ui/order.yaml", "ask: What stands first?\nanswer: The title.\n")
     put(root, "contexts/index/domains/gone.md", "a page of a domain that is gone\n")
     return root
@@ -34,6 +35,21 @@ void test("contexts anatomy --execute writes into the harness of --cwd, never in
         assert.match(readFileSync(join(root, "contexts/index/domains/ui.md"), "utf8"), /- What stands first\? `contexts\/ui\/order\.yaml`/)
         assert.ok(!existsSync(join(root, "contexts/index/domains/gone.md")), "a page the generator does not write any more is deleted")
         assert.ok(!(result as { message: string }).message.includes("starci-harness"), "no path of another checkout")
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
+})
+
+void test("contexts anatomy --execute writes the index and is red all the same while a gap is left, which it names", async () => {
+    const root = harness()
+    try {
+        put(root, "contexts/ui/order.yaml", "ask: What stands first?\n")
+        const left = await contextsAnatomyVerb.run(contextAt(root), { execute: true } as never)
+        assert.equal(left.exitCode, 1)
+        assert.match((left as { message: string }).message, /^red: \d+ completeness gap\(s\); wrote [^]*\nANATOMY_[A-Z_]+: [^\n]*ui\/order/u)
+        assert.ok(existsSync(join(root, "contexts/index/domains/ui.md")), "the index is written all the same")
+        put(root, "contexts/ui/order.yaml", "ask: What stands first?\nanswer: The title.\n")
+        assert.equal((await contextsAnatomyVerb.run(contextAt(root), { execute: true } as never)).exitCode, 0)
     } finally {
         rmSync(root, { recursive: true, force: true })
     }

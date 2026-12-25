@@ -13,9 +13,23 @@ import type { StepRunner } from "../../shared/release/check-steps.js"
 /** The CLI these specs run in: its generator is the "running" one. */
 const RUNNING_CLI = fileURLToPath(new URL("../../main.js", import.meta.url))
 
-/** The build of a lane whose generator is the running one: its dist hands over to it. */
+/**
+ * The build of a lane whose generator is the running one: its dist hands over to it, and answers the gaps that `cli/dist/gaps.json` holds in place of the real ones.
+ * A fixture has no flow that names the commands of the real CLI, so the real judge finds a gap there for each of them.
+ */
 const sameCli: StepRunner = (root, step) => {
-    if (step.kind === "build") put(root, "cli/dist/main.js", `import { spawnSync } from "node:child_process"\nconst run = spawnSync(process.execPath, [${JSON.stringify(RUNNING_CLI)}, ...process.argv.slice(2)], { stdio: "inherit" })\nprocess.exit(run.status ?? 1)\n`)
+    if (step.kind === "build") {
+        put(root, "cli/dist/main.js", `import { spawnSync } from "node:child_process"
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+const run = spawnSync(process.execPath, [${JSON.stringify(RUNNING_CLI)}, ...process.argv.slice(2)], { encoding: "utf8", maxBuffer: 1e8 })
+const answer = JSON.parse(run.stdout)
+const given = join(import.meta.dirname, "gaps.json")
+answer.data.gaps = existsSync(given) ? JSON.parse(readFileSync(given, "utf8")) : []
+console.log(JSON.stringify(answer))
+process.exitCode = answer.data.gaps.length === 0 ? 0 : 1
+`)
+    }
     return Promise.resolve({ ok: true, output: "" })
 }
 
@@ -112,6 +126,27 @@ void test("a lane whose own CLI does not build is refused with the build's outpu
         const head = git(root, "rev-parse", "HEAD")
         const broken: StepRunner = (_tree, step) => Promise.resolve(step.kind === "build" ? { ok: false, output: "src/main.ts(1,1): error TS1005" } : { ok: true, output: "" })
         await assert.rejects(commitGenerated(root, undefined, broken), (error: unknown) => error instanceof Refusal && error.code === "LANE_GATE_GENERATED" && error.message.includes("TS1005"))
+        assert.equal(git(root, "rev-parse", "HEAD"), head)
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
+})
+
+void test("a lane with a gap the gate would end red on is refused before the gate's long steps: five findings named, the others counted, nothing committed", async () => {
+    const root = lane()
+    try {
+        const head = git(root, "rev-parse", "HEAD")
+        const refusedWith = async (gaps: number): Promise<string> => {
+            put(root, "cli/dist/gaps.json", JSON.stringify(Array.from({ length: gaps }, (_, at) => ({ code: "ANATOMY_TRUTH_FORM", subject: "code/be", detail: `truth ${String(at + 1)} answers nothing` }))))
+            let said = ""
+            await assert.rejects(commitGenerated(root, undefined, sameCli), (error: unknown) => {
+                said = error instanceof Refusal && error.code === "LANE_GATE_GENERATED" ? error.message : ""
+                return said !== ""
+            })
+            return said
+        }
+        assert.match(await refusedWith(1), /red on 1 finding\(s\) of contexts anatomy: ANATOMY_TRUTH_FORM: truth 1 answers nothing\. Mend them/u)
+        assert.match(await refusedWith(7), /red on 7 finding\(s\) [^]*truth 5 answers nothing; and 2 more\. Mend them/u)
         assert.equal(git(root, "rev-parse", "HEAD"), head)
     } finally {
         rmSync(root, { recursive: true, force: true })
