@@ -2,6 +2,11 @@
 
 Earlier history is in git.
 
+## 1.0.37 - 2026-12-25
+
+- Fixed: `check secrets` stayed green when `contexts/lane/data/security.yaml` missed or misspelt `refusedPaths` or `refusedKeys`: the list counted as empty. Such a file is refused now (`POLICY_INVALID`, which names the key), with and without `--all`. App follow-up: none, an app carries no such file.
+- Changed: `contexts/package/stack/fe.yaml` is the one list of the front-end stack; `@starci/hfs` 6.18.86, with its pin, is built from it. The lint of the Grammar is `opt` in it, since it is installed once at the root of the app, `markdown` no longer names three libraries that only the Grammar installs, and `rich-text` asks for no `extraPackages`. App follow-up: in the changelog of that package.
+
 ## 1.0.34 - 2026-12-25
 
 - Changed: a plan that asks the owner something, or touches money, a right, personal data, safety or a promise, is read once by another agent before anyone acts on it (`contexts/every-task/plan-check.yaml`, step 7 of `AGENTS.md`), and a message to the owner passes a list of its own (`contexts/every-task/owner-message.yaml`).

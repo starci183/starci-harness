@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.86 - 2026-12-25
+
+- Changed: the front-end stack that `FE_STACK_FORBIDDEN`, `FE_STACK_UNLISTED`, `FE_STACK_CORE_MISSING`, the scaffold and the lint read is built from `contexts/package/stack/fe.yaml`; `runtime/knowledge/hfs/fe-stack.yaml` was a second list kept by hand, and differed in six concerns. The file keeps its name in the package. Each message names the truth that teaches the library, where it named a rule that is gone.
+  New in the list: `rich-text` (the `@tiptap/*` packages) and `visual-effects` (`@starci/visual-effects`), which forbids `canvas-confetti`, `react-confetti`, `js-confetti`, `party-js`, `tsparticles`, `@tsparticles/react` and `react-rewards`. Gone: `pdf` with the pin of `pdfjs-dist`, since the Grammar has no PDF part any more; an app that shows a PDF declares its library in `extraPackages`.
+  App follow-up: no app turns red (judged on the dev of nivoos, miamia and starci-next-app: 0 findings each). In `hfs.json` `sides.fe.extraPackages`, nivoos may delete its ten `@tiptap/*` entries and starci-next-app its `@starci/visual-effects` entry: the list holds them.
+
 ## 6.18.83 - 2026-12-25
 
 - Fixed: `FE_STATE_PAGE_NOT_SHARED` did not know the page of a failure, whose notice draws no picture, and compared every file the boundaries reached instead: boundaries that share one notice through different pages were red. The page scope of the notice alone decides now. Read on the dev of the apps, nivoos and miamia have no finding before or after.

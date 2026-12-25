@@ -18,5 +18,6 @@
 /runtime/knowledge/hfs/rules.json
 /runtime/knowledge/hfs/slots.json
 /runtime/knowledge/hfs/framework-pinned.json
+/runtime/knowledge/hfs/fe-stack.yaml
 !runtime/packages/cli/src/catalog.generated.mjs
 !runtime/packages/cli/src/catalog.generated.d.mts

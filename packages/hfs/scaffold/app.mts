@@ -125,14 +125,8 @@ const APP_DIR = '__app__';
 /** The path variable of the project name: `packages/__project__-ui` is written as `packages/<project>-ui`. */
 const PROJECT_DIR = '__project__';
 const TIMESTAMP = '__timestamp__';
-/**
- * The front-end stack catalog (knowledge/hfs/fe-stack.yaml): the bundled runtime copy, else the runtime checkout's own file (the
- * package inside the StarCi repository before the runtime copy carries it).
- */
-const FE_STACK_FILES = [
-  path.join(import.meta.dirname, '..', 'runtime', 'knowledge', 'hfs', 'fe-stack.yaml'),
-  path.join(import.meta.dirname, '..', '..', '..', 'knowledge', 'hfs', 'fe-stack.yaml'),
-];
+/** The front-end stack (contexts/package/stack/fe.yaml) as the build of this package bundles it. */
+const FE_STACK_FILE = path.join(import.meta.dirname, '..', 'runtime', 'knowledge', 'hfs', 'fe-stack.yaml');
 const SONAR_GATE_FILE = path.join(import.meta.dirname, '..', 'runtime', 'knowledge', 'sonar-gate.yaml');
 /** The runtime-peer catalog (knowledge/hfs/peer-integrations.yaml) the package carries. */
 const PEERS_FILE = path.join(import.meta.dirname, '..', 'runtime', 'knowledge', 'hfs', 'peer-integrations.yaml');
@@ -140,9 +134,8 @@ const pascal = (name: string) => name.split('-').map(part => part.charAt(0).toUp
 
 /** The parsed front-end stack catalog; a package without it cannot know what every front end installs. */
 function bundledFeStack(): FeStack {
-  const file = FE_STACK_FILES.find(candidate => fs.existsSync(candidate));
-  if (!file) throw new ScaffoldError('HFS_SCAFFOLD_STACK_MISSING', 'knowledge/hfs/fe-stack.yaml is not carried by this package; regenerate the runtime copy');
-  return parseYaml(fs.readFileSync(file, 'utf8'));
+  if (!fs.existsSync(FE_STACK_FILE)) throw new ScaffoldError('HFS_SCAFFOLD_STACK_MISSING', 'this package carries no knowledge/hfs/fe-stack.yaml, which its build writes; in the harness run its build, elsewhere reinstall it');
+  return parseYaml(fs.readFileSync(FE_STACK_FILE, 'utf8'));
 }
 
 /**
