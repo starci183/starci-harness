@@ -1,0 +1,136 @@
+{{/*
+Nothing goes in or out of the namespace's pods but what is named here (and in the database and Redis charts for their own port).
+A part's policy names who may reach it and where it may connect.
+*/}}
+{{- if .Values.networkPolicy.enabled }}
+{{- $ctx := . }}
+{{- $ns := include "common.names.namespace" . }}
+{{- $ingressController := dict "namespaceSelector" .Values.networkPolicy.ingressController.namespaceSelector "podSelector" .Values.networkPolicy.ingressController.podSelector }}
+{{- $outside := dict "to" (list (dict "ipBlock" (dict "cidr" "0.0.0.0/0" "except" (list "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "169.254.0.0/16")))) "ports" (list (dict "port" 443 "protocol" "TCP")) }}
+{{- $parts := dict
+  "prometheus" (dict "from" (list "grafana" "vmagent" "bot") "to" (list "alertmanager" "loki" "grafana" "tempo" "vmagent" "collector" "blackbox") "port" 9090)
+  "alertmanager" (dict "from" (list "prometheus" "grafana" "bot") "to" (list "bot") "port" 9093)
+  "loki" (dict "from" (list "prometheus" "grafana" "collector" "bot") "to" (list) "port" 3100)
+  "grafana" (dict "from" (list "prometheus") "to" (list "prometheus" "alertmanager" "loki" "tempo") "port" 3000)
+  "tempo" (dict "from" (list "prometheus" "grafana" "collector") "to" (list) "port" 3200)
+  "blackbox" (dict "from" (list "prometheus") "to" (list) "port" 9115)
+  "door" (dict "from" (list) "to" (list "vmagent" "collector" "glitchtip") "port" 8080)
+  "vmagent" (dict "from" (list "door" "prometheus") "to" (list "prometheus") "port" 8429)
+  "collector" (dict "from" (list "door" "prometheus") "to" (list "loki" "tempo") "port" 12345)
+  "glitchtip" (dict "from" (list "door") "to" (list) "port" 8000)
+  "glitchtip-worker" (dict "from" (list) "to" (list) "port" 0)
+  "bot" (dict "from" (list "alertmanager") "to" (list "prometheus" "alertmanager" "loki") "port" 9095)
+}}
+{{- $ports := dict "prometheus" (list 9090) "alertmanager" (list 9093) "loki" (list 3100) "grafana" (list 3000) "tempo" (list 3200 4317) "blackbox" (list 9115) "door" (list 8080) "vmagent" (list 8429) "collector" (list 12345 3500 4318) "glitchtip" (list 8000) "bot" (list 9095) }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "common.names.fullname" . }}-deny
+  namespace: {{ $ns | quote }}
+  labels: {{- include "common.labels.standard" (dict "customLabels" .Values.commonLabels "context" $) | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "common.names.fullname" . }}-dns
+  namespace: {{ $ns | quote }}
+  labels: {{- include "common.labels.standard" (dict "customLabels" .Values.commonLabels "context" $) | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+          podSelector:
+            matchLabels: {k8s-app: kube-dns}
+      ports:
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}
+{{- range $part, $rule := $parts }}
+{{- $ref := dict "ctx" $ctx "part" $part }}
+{{- $from := list }}
+{{- range $peer := $rule.from }}
+{{- $from = append $from (dict "podSelector" (dict "matchLabels" (dict "app.kubernetes.io/instance" $ctx.Release.Name "app.kubernetes.io/component" $peer))) }}
+{{- end }}
+{{- if or (eq $part "door") (eq $part "grafana") }}
+{{- $from = append $from $ingressController }}
+{{- $from = concat $from $ctx.Values.networkPolicy.ingressFrom }}
+{{- end }}
+{{- $egress := list }}
+{{- range $peer := $rule.to }}
+{{- $egress = append $egress (dict "to" (list (dict "podSelector" (dict "matchLabels" (dict "app.kubernetes.io/instance" $ctx.Release.Name "app.kubernetes.io/component" $peer)))) "ports" (list)) }}
+{{- end }}
+{{- $clean := list }}
+{{- range $egress }}{{ $clean = append $clean (dict "to" .to) }}{{ end }}
+{{- if has $part (list "door" "blackbox" "bot") }}{{ $clean = append $clean $outside }}{{ end }}
+{{- if eq $part "bot" }}{{ $clean = concat $clean $ctx.Values.networkPolicy.botEgress }}{{ end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "monitor.name" $ref }}
+  namespace: {{ $ns | quote }}
+  labels: {{- include "monitor.labels" $ref | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/instance: {{ $ctx.Release.Name }}, app.kubernetes.io/component: {{ $part }}}
+  policyTypes: [Ingress, Egress]
+  {{- if $from }}
+  ingress:
+    - from: {{- toYaml $from | nindent 8 }}
+      {{- if get $ports $part }}
+      ports:
+        {{- range get $ports $part }}
+        - {port: {{ . }}, protocol: TCP}
+        {{- end }}
+      {{- end }}
+  {{- end }}
+  {{- if $clean }}
+  egress: {{- toYaml $clean | nindent 4 }}
+  {{- end }}
+{{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "common.names.fullname" . }}-glitchtip-stores
+  namespace: {{ $ns | quote }}
+  labels: {{- include "common.labels.standard" (dict "customLabels" .Values.commonLabels "context" $) | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{ include "common.names.fullname" . }}-glitchtip: "true"
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/name: postgresql}
+      ports: [{port: 5432, protocol: TCP}]
+    - to:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/name: redis}
+      ports: [{port: 6379, protocol: TCP}]
+{{- if .Values.backup.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "common.names.fullname" . }}-backup
+  namespace: {{ $ns | quote }}
+  labels: {{- include "common.labels.standard" (dict "customLabels" .Values.commonLabels "context" $) | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: backup}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/name: postgresql}
+      ports: [{port: 5432, protocol: TCP}]
+    {{- toYaml (concat (list $outside) .Values.networkPolicy.backupEgress) | nindent 4 }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,13 @@
+# Alertmanager's routes. An alert reaches the bot of the app and environment its `stack` label names, a machine alert (no stack label)
+# the machine's bots; everything else, and everything while no bot is configured, goes to the null receiver `held`. The chart writes
+# __ROUTES__ and __RECEIVERS__ from bot.bots and the door's apps.
+route:
+  receiver: held
+  group_by: [alertname, stack, service]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+__ROUTES__
+receivers:
+  - name: held
+__RECEIVERS__

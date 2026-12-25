@@ -27,7 +27,8 @@ export interface BotConfig {
     readonly prometheus: string
     readonly loki: string | null
     readonly alertmanager: string
-    readonly docker: string
+    /** The read-only Docker API of the Swarm stack, or null where there is none (the Kubernetes chart). */
+    readonly docker: string | null
     readonly grafana: string | null
     /** Whether Grafana's image renderer runs in the stack (no component ships it yet: /chart draws text). */
     readonly renderer: boolean
@@ -102,7 +103,7 @@ export const parseConfig = (text: string): BotConfig => {
         prometheus: url(raw, "prometheus"),
         loki: optionalUrl(raw, "loki"),
         alertmanager: url(raw, "alertmanager"),
-        docker: url(raw, "docker"),
+        docker: optionalUrl(raw, "docker"),
         grafana: optionalUrl(raw, "grafana"),
         renderer: at(raw, "renderer") === true,
         listen: int(raw, "listen", 1, 65_535),

@@ -1,0 +1,80 @@
+suite: the refusals, the switches and the restricted pods
+release:
+  name: monitor
+  namespace: monitor
+set:
+  existingSecretCheck.enabled: false
+  grafana.existingSecret: g
+  glitchtip.existingSecret: gt
+  postgresql.auth.existingSecret: pg
+  redis.auth.existingSecret: rd
+  door.existingSecret: tokens
+  door.apps:
+    probe: {label: probe_instance, fixed: [one]}
+tests:
+  - it: refuses an install without Grafana's Secret, in one sentence
+    template: quota.yaml
+    set:
+      grafana.existingSecret: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: grafana.existingSecret is required; this chart never generates credentials
+  - it: refuses a second app that sets verify
+    template: quota.yaml
+    set:
+      door.apps:
+        other: {label: other_instance, header: X-Other, verify: "https://other.example.org/verify"}
+    asserts:
+      - failedTemplate:
+          errorPattern: only one app may set verify
+  - it: renders no Prometheus when it is off
+    template: prometheus.yaml
+    set:
+      prometheus.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: renders no door when it is off
+    template: door.yaml
+    set:
+      door.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: runs the door restricted, its tokens only from the Secret
+    template: door.yaml
+    documentIndex: 2
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsNonRoot
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - contains:
+          path: spec.template.spec.initContainers[0].env
+          content:
+            name: TOKEN_0
+            valueFrom:
+              secretKeyRef: {name: tokens, key: probe.one}
+  - it: keeps every claim after an uninstall
+    template: loki.yaml
+    documentIndex: 1
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/resource-policy"]
+          value: keep
+  - it: publishes only the door and Grafana, and neither by default
+    template: ingress.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: denies all traffic of the namespace first
+    template: networkpolicy.yaml
+    documentIndex: 0
+    asserts:
+      - equal:
+          path: spec.policyTypes
+          value: [Ingress, Egress]
+      - notExists:
+          path: spec.ingress

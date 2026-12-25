@@ -12,7 +12,7 @@ import { pathToFileURL } from "node:url"
 import { parsePayload } from "./alerting.js"
 import { createBot } from "./bot.js"
 import type { MonitorBot } from "./bot.js"
-import { alertmanager, docker, loki, prometheus } from "./clients.js"
+import { alertmanager, docker, loki, noDocker, prometheus } from "./clients.js"
 import type { Fetch } from "./clients.js"
 import { parseConfig } from "./config.js"
 import type { BotConfig, BotEntry } from "./config.js"
@@ -83,7 +83,7 @@ export const start = async (config: BotConfig, fetcher: Fetch): Promise<() => vo
         prometheus: prometheus(config.prometheus, fetcher),
         loki: config.loki === null ? null : loki(config.loki, fetcher),
         alertmanager: alertmanager(config.alertmanager, fetcher),
-        docker: docker(config.docker, fetcher),
+        docker: config.docker === null ? noDocker : docker(config.docker, fetcher),
         grafana: config.grafana,
         renderer: config.renderer,
         memoryAlertPercent: config.memoryAlertPercent,

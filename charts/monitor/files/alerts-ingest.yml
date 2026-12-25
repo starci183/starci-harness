@@ -1,0 +1,26 @@
+# The alerts of one app's pushing installs, one group per app of the registry (ingest.yaml): __APP__ its id, __LABEL__ the label its series carry,
+# __ALERT_STACK__ its alertStack (or ingest-<app>, which no bot routes, so Grafana only).
+name: ingest-__APP__
+rules:
+  # seen in the last day, no `up` sample in the last 10 minutes: its install stopped pushing (or lost its token)
+  - alert: IngestInstanceSilent
+    expr: group by (__LABEL__) (max_over_time(up{__LABEL__!=""}[1d])) unless group by (__LABEL__) (max_over_time(up{__LABEL__!=""}[10m]))
+    for: 1m
+    labels: {severity: warning, app: __APP__, stack: "__ALERT_STACK__"}
+    annotations:
+      summary: "__APP__ instance {{ $labels.__LABEL__ }} has pushed no metric for 10 minutes"
+      threshold: no up sample for 10m
+  - alert: IngestPodCrashLooping
+    expr: max by (__LABEL__, namespace, pod) (kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff", __LABEL__!=""}) > 0 or sum by (__LABEL__, namespace, pod) (increase(kube_pod_container_status_restarts_total{__LABEL__!=""}[15m])) > 3
+    for: 5m
+    labels: {severity: warning, app: __APP__, stack: "__ALERT_STACK__"}
+    annotations:
+      summary: "__APP__ instance {{ $labels.__LABEL__ }}: pod {{ $labels.namespace }}/{{ $labels.pod }} is crash-looping"
+      threshold: CrashLoopBackOff or 3 restarts in 15m, for 5m
+  - alert: IngestDiskFull
+    expr: max by (__LABEL__, mountpoint) (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs", __LABEL__!=""} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs", __LABEL__!=""}) > 0.85
+    for: 10m
+    labels: {severity: warning, app: __APP__, stack: "__ALERT_STACK__"}
+    annotations:
+      summary: "__APP__ instance {{ $labels.__LABEL__ }}: {{ $labels.mountpoint }} is {{ $value | humanizePercentage }} full"
+      threshold: 85% used for 10m

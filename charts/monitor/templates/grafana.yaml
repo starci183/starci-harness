@@ -1,0 +1,109 @@
+{{- if .Values.grafana.enabled }}
+{{- $part := dict "ctx" . "part" "grafana" }}
+{{- $sources := fromYaml (include "monitor.file" (dict "ctx" . "path" "grafana/datasources.yaml")) }}
+{{- $running := dict "prometheus" .Values.prometheus.enabled "alertmanager" .Values.alertmanager.enabled "loki" .Values.loki.enabled "tempo" .Values.tempo.enabled }}
+{{- $kept := list }}
+{{- range $sources.datasources }}{{ if get $running .uid }}{{ $kept = append $kept . }}{{ end }}{{ end }}
+{{- $_ := set $sources "datasources" $kept }}
+{{- $boards := dict }}
+{{- range $name := list "app" "deployments" "host" "services" }}
+{{- $_ := set $boards (printf "%s.json" $name) ($.Files.Get (printf "files/grafana/dashboards/%s.json" $name)) }}
+{{- end }}
+{{- if .Values.loki.enabled }}{{ $_ := set $boards "logs.json" (.Files.Get "files/grafana/dashboards/logs.json") }}{{ end }}
+{{- if .Values.door.enabled }}
+{{- range $app, $spec := fromYaml (include "monitor.apps" .) }}
+{{- $board := $.Files.Get "files/grafana/dashboards/ingest-instance.json" | replace "__INGEST_LABEL__" $spec.label | replace "__INGEST_APP__" $app }}
+{{- $_ := set $boards (printf "%s-instance.json" $app) $board }}
+{{- end }}
+{{- end }}
+{{- $provisioning := dict "datasources.yaml" (toYaml $sources) "dashboards.yaml" (.Files.Get "files/grafana/dashboards.yaml") }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+data: {{- toYaml $provisioning | nindent 2 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "monitor.name" $part }}-dashboards
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+data: {{- toYaml $boards | nindent 2 }}
+---
+{{ include "monitor.pvc" (merge (dict "persistence" .Values.grafana.persistence) $part) }}
+---
+{{ include "monitor.service" (merge (dict "ports" (dict "http" 3000)) $part) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  replicas: {{ .Values.grafana.replicaCount }}
+  revisionHistoryLimit: 3
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {{- include "monitor.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "monitor.labels" $part | nindent 8 }}
+      annotations:
+        checksum/config: {{ printf "%s%s" (toYaml $provisioning) (toYaml $boards) | sha256sum }}
+    spec:
+      {{- include "monitor.podSpec" (dict "ctx" . "uid" 472 "image" .Values.grafana.image) | nindent 6 }}
+      containers:
+        - name: grafana
+          image: {{ include "monitor.image" (dict "ctx" . "image" .Values.grafana.image) }}
+          imagePullPolicy: {{ .Values.grafana.image.pullPolicy }}
+          {{- include "monitor.containerSecurity" . | nindent 10 }}
+          env:
+            - name: GF_SECURITY_ADMIN_USER
+              value: admin
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ .Values.grafana.existingSecret | quote }}, key: admin-password}}
+            - name: GF_SECURITY_SECRET_KEY
+              valueFrom: {secretKeyRef: {name: {{ .Values.grafana.existingSecret | quote }}, key: secret-key}}
+            {{- $url := .Values.grafana.rootUrl | default (ternary (printf "https://%s" .Values.grafana.ingress.hostname) "http://localhost:3000" .Values.grafana.ingress.enabled) }}
+            - {name: GF_SERVER_ROOT_URL, value: {{ $url | quote }}}
+            - {name: GF_SECURITY_COOKIE_SECURE, value: {{ hasPrefix "https://" $url | quote }}}
+            - {name: GF_SECURITY_COOKIE_SAMESITE, value: lax}
+            - {name: GF_SECURITY_DISABLE_GRAVATAR, value: "true"}
+            - {name: GF_AUTH_ANONYMOUS_ENABLED, value: "false"}
+            - {name: GF_AUTH_BASIC_ENABLED, value: "false"}
+            - {name: GF_USERS_ALLOW_SIGN_UP, value: "false"}
+            - {name: GF_USERS_ALLOW_ORG_CREATE, value: "false"}
+            - {name: GF_ANALYTICS_REPORTING_ENABLED, value: "false"}
+            - {name: GF_ANALYTICS_CHECK_FOR_UPDATES, value: "false"}
+            - {name: GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES, value: "false"}
+            - {name: GF_NEWS_NEWS_FEED_ENABLED, value: "false"}
+            - {name: GF_PLUGINS_PREINSTALL_DISABLED, value: "true"}
+            - {name: GF_LOG_LEVEL, value: warn}
+          ports:
+            - {name: http, containerPort: 3000}
+          startupProbe: {httpGet: {path: /api/health, port: http}, periodSeconds: 5, failureThreshold: 60}
+          readinessProbe: {httpGet: {path: /api/health, port: http}, periodSeconds: 10}
+          resources: {{- toYaml .Values.grafana.resources | nindent 12 }}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/grafana}
+            - {name: provisioning, mountPath: /etc/grafana/provisioning/datasources/datasources.yaml, subPath: datasources.yaml, readOnly: true}
+            - {name: provisioning, mountPath: /etc/grafana/provisioning/dashboards/dashboards.yaml, subPath: dashboards.yaml, readOnly: true}
+            - {name: dashboards, mountPath: /etc/grafana/dashboards, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+            - {name: log, mountPath: /var/log/grafana}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: {{ include "monitor.name" $part }}}
+        - name: provisioning
+          configMap: {name: {{ include "monitor.name" $part }}}
+        - name: dashboards
+          configMap: {name: {{ include "monitor.name" $part }}-dashboards}
+        - name: tmp
+          emptyDir: {sizeLimit: 128Mi}
+        - name: log
+          emptyDir: {sizeLimit: 64Mi}
+{{- end }}

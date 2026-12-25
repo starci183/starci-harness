@@ -1,5 +1,4 @@
-# Written by `starci vps up`: Loki as one process, chunks and index on its volume, the compactor
-# deleting what is older than the retention (components.yaml loki.retention.hours).
+# Loki as one process, chunks and index on its volume, the compactor deleting what is older than the retention (loki.retentionHours).
 auth_enabled: false
 server:
   http_listen_port: 3100
@@ -26,8 +25,8 @@ schema_config:
         prefix: index_
         period: 24h
 limits_config:
-  retention_period: {{retention.hours}}h
-  # the one tenant holds the server's own logs and the ingest's installs (each capped per instance before it, by the ingest registry)
+  retention_period: __RETENTION_HOURS__h
+  # one tenant holds every stream (the door's collector caps the lines of each instance); the chart sets the ingestion rate
   ingestion_rate_mb: 16
   ingestion_burst_size_mb: 32
   max_global_streams_per_user: 20000

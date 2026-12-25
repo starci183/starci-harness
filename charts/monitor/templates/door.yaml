@@ -1,0 +1,93 @@
+{{- if .Values.door.enabled }}
+{{- $part := dict "ctx" . "part" "door" }}
+{{- $apps := fromYaml (include "monitor.apps" .) }}
+{{- $keys := fromJsonArray (include "monitor.tokenKeys" .) }}
+{{- $verifyApp := "" }}{{- $verifyURL := "" }}{{- $verifyHeader := "" }}
+{{- range $app, $spec := $apps }}{{ if $spec.verify }}{{ $verifyApp = $app }}{{ $verifyURL = $spec.verify }}{{ $verifyHeader = $spec.header }}{{ end }}{{ end }}
+{{- $limits := .Values.door.limits }}
+{{- $conf := include "monitor.door.conf" (dict "ctx" . "apps" $apps "verifyApp" $verifyApp "verifyURL" $verifyURL "verifyHeader" $verifyHeader) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+data: {{- toYaml (dict "nginx.conf" $conf) | nindent 2 }}
+---
+{{ include "monitor.service" (merge (dict "ports" (dict "http" 8080)) $part) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  replicas: {{ .Values.door.replicaCount }}
+  revisionHistoryLimit: 3
+  strategy: {type: RollingUpdate, rollingUpdate: {maxSurge: 1, maxUnavailable: 0}}
+  selector:
+    matchLabels: {{- include "monitor.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "monitor.labels" $part | nindent 8 }}
+      annotations:
+        checksum/config: {{ $conf | sha256sum }}
+    spec:
+      {{- include "monitor.podSpec" (dict "ctx" . "uid" 101 "image" .Values.door.image) | nindent 6 }}
+      initContainers:
+        {{/* The token map is written into memory from the Secret, so no token stands in a ConfigMap or a manifest. */}}
+        - name: tokens
+          image: {{ include "monitor.image" (dict "ctx" . "image" .Values.door.image) }}
+          imagePullPolicy: {{ .Values.door.image.pullPolicy }}
+          {{- include "monitor.containerSecurity" . | nindent 10 }}
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              server=$(awk '/^nameserver/{print $2; exit}' /etc/resolv.conf)
+              case "$server" in *:*) server="[$server]";; esac
+              printf 'resolver %s valid=10s ipv6=off;\n' "$server" > /run/door/resolver.conf
+              add() {
+                case "$1" in ""|*[!A-Za-z0-9._~+/=-]*) echo "monitor: the token $2 of door.existingSecret is empty or holds a character a Bearer token cannot" >&2; exit 1;; esac
+                printf '"Bearer %s" "%s";\n' "$1" "$2"
+              }
+              {
+                echo 'map $http_authorization $door_fixed { default "";'
+                {{- range $index, $key := $keys }}
+                add "$TOKEN_{{ $index }}" "{{ $key | replace "." ":" }}"
+                {{- end }}
+                echo '}'
+              } > /run/door/tokens.conf
+          {{- if $keys }}
+          env:
+            {{- range $index, $key := $keys }}
+            - name: TOKEN_{{ $index }}
+              valueFrom: {secretKeyRef: {name: {{ $.Values.door.existingSecret | quote }}, key: {{ $key | quote }}}}
+            {{- end }}
+          {{- end }}
+          resources: {{- toYaml .Values.door.resources | nindent 12 }}
+          volumeMounts:
+            - {name: run, mountPath: /run/door}
+      containers:
+        - name: door
+          image: {{ include "monitor.image" (dict "ctx" . "image" .Values.door.image) }}
+          imagePullPolicy: {{ .Values.door.image.pullPolicy }}
+          {{- include "monitor.containerSecurity" . | nindent 10 }}
+          command: ["nginx", "-e", "/dev/stderr", "-c", "/etc/nginx/door/nginx.conf", "-g", "daemon off;"]
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 5}
+          livenessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 20, failureThreshold: 4}
+          resources: {{- toYaml .Values.door.resources | nindent 12 }}
+          volumeMounts:
+            - {name: config, mountPath: /etc/nginx/door, readOnly: true}
+            - {name: run, mountPath: /run/door, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: config
+          configMap: {name: {{ include "monitor.name" $part }}}
+        - name: run
+          emptyDir: {medium: Memory, sizeLimit: 1Mi}
+        - name: tmp
+          emptyDir: {sizeLimit: 128Mi}
+{{- end }}

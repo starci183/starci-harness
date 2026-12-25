@@ -1,0 +1,100 @@
+{{- if .Values.alertmanager.enabled }}
+{{- $part := dict "ctx" . "part" "alertmanager" }}
+{{- $bots := list }}
+{{- if .Values.bot.enabled }}{{ $bots = .Values.bot.bots | default list }}{{ end }}
+{{- $receiver := dict }}
+{{- $routes := list }}
+{{- $receivers := list }}
+{{- $botURL := printf "http://%s:9095/alert" (include "monitor.name" (dict "ctx" . "part" "bot")) }}
+{{- range $slot, $bot := $bots }}
+{{- $name := printf "%s-%s" $bot.project $bot.env | lower | replace "/" "-" }}
+{{- $receivers = append $receivers (printf "  - name: %s\n    webhook_configs:\n      - url: %s/%d\n        send_resolved: true\n        max_alerts: 20" $name $botURL $slot) }}
+{{- end }}
+{{- if $bots }}
+{{- $routes = append $routes "  routes:" }}
+{{- $labels := list }}
+{{- if .Values.door.enabled }}
+{{- range $app, $spec := fromYaml (include "monitor.apps" .) }}
+{{- if not $spec.machine }}{{ $labels = append $labels $spec.label }}{{ end }}
+{{/* What a first-party app's own instances raise goes to its bot; what any other sender's series raise is held. */}}
+{{- if and $spec.alertStack $spec.fixed }}
+{{- range $bot := $bots }}
+{{- if eq $bot.stack $spec.alertStack }}
+{{- $routes = append $routes (printf "    - matchers: ['%s=~\"%s\"']\n      receiver: %s-%s" $spec.label (join "|" $spec.fixed) $bot.project $bot.env) }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- range $label := $labels }}
+{{- $routes = append $routes (printf "    - matchers: ['%s!=\"\"', 'alertname!~\"Ingest.*\"']\n      receiver: held" $label) }}
+{{- end }}
+{{- $seen := dict }}
+{{- range $bot := $bots }}
+{{- if not (hasKey $seen $bot.project) }}
+{{- $_ := set $seen $bot.project true }}
+{{- $routes = append $routes (printf "    - matchers: ['stack=\"\"']\n      receiver: %s-%s\n      continue: true" $bot.project $bot.env) }}
+{{- end }}
+{{- end }}
+{{- range $bot := $bots }}
+{{- $routes = append $routes (printf "    - matchers: ['stack=\"%s\"']\n      receiver: %s-%s" $bot.stack $bot.project $bot.env) }}
+{{- end }}
+{{- else }}
+{{- $routes = list "  # no bot is configured: every alert is held" }}
+{{- end }}
+{{- $config := include "monitor.file" (dict "ctx" . "path" "alertmanager.yml") | replace "__ROUTES__" (join "\n" $routes) | replace "__RECEIVERS__" (join "\n" $receivers) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+data: {{- toYaml (dict "alertmanager.yml" $config) | nindent 2 }}
+---
+{{ include "monitor.pvc" (merge (dict "persistence" .Values.alertmanager.persistence) $part) }}
+---
+{{ include "monitor.service" (merge (dict "ports" (dict "http" 9093)) $part) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  replicas: {{ .Values.alertmanager.replicaCount }}
+  revisionHistoryLimit: 3
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {{- include "monitor.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "monitor.labels" $part | nindent 8 }}
+      annotations:
+        checksum/config: {{ $config | sha256sum }}
+    spec:
+      {{- include "monitor.podSpec" (dict "ctx" . "uid" 65534 "image" .Values.alertmanager.image) | nindent 6 }}
+      containers:
+        - name: alertmanager
+          image: {{ include "monitor.image" (dict "ctx" . "image" .Values.alertmanager.image) }}
+          imagePullPolicy: {{ .Values.alertmanager.image.pullPolicy }}
+          {{- include "monitor.containerSecurity" . | nindent 10 }}
+          args:
+            - --config.file=/etc/alertmanager/alertmanager.yml
+            - --storage.path=/alertmanager
+            - --data.retention={{ .Values.alertmanager.retention }}
+            - --cluster.listen-address=
+          ports:
+            - {name: http, containerPort: 9093}
+          readinessProbe: {httpGet: {path: /-/ready, port: http}, periodSeconds: 10}
+          livenessProbe: {httpGet: {path: /-/healthy, port: http}, periodSeconds: 30, failureThreshold: 4}
+          resources: {{- toYaml .Values.alertmanager.resources | nindent 12 }}
+          volumeMounts:
+            - {name: config, mountPath: /etc/alertmanager, readOnly: true}
+            - {name: data, mountPath: /alertmanager}
+      volumes:
+        - name: config
+          configMap: {name: {{ include "monitor.name" $part }}}
+        - name: data
+          persistentVolumeClaim: {claimName: {{ include "monitor.name" $part }}}
+{{- end }}

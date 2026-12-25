@@ -136,8 +136,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (stack) (up{job=\"apps\"})",
-          "legendFormat": "{{stack}}"
+          "expr": "sum by (namespace) (up{namespace!=\"\"})",
+          "legendFormat": "{{namespace}}"
         }
       ]
     },
@@ -177,8 +177,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (stack) (container_memory_working_set_bytes{stack!=\"\"}) / sum by (stack) (container_spec_memory_limit_bytes{stack!=\"\"} > 0)",
-          "legendFormat": "{{stack}}"
+          "expr": "sum by (namespace) (container_memory_working_set_bytes{container!=\"\"}) / sum by (namespace) (container_spec_memory_limit_bytes{container!=\"\"} > 0)",
+          "legendFormat": "{{namespace}}"
         }
       ]
     },

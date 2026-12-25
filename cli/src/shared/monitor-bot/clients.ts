@@ -194,3 +194,6 @@ export const docker = (base: string, fetcher: Fetch): Docker => ({
         return (body as unknown[]).map((task) => ({ serviceId: asString(at(task, "ServiceID")), state: asString(at(task, "Status", "State"), "unknown") }))
     },
 })
+
+/** Where no Docker API is in reach (a centre on Kubernetes): no service and no task, so the service views say none is seen. */
+export const noDocker: Docker = { services: () => Promise.resolve([]), tasks: () => Promise.resolve([]) }

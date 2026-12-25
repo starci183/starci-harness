@@ -122,5 +122,9 @@
   "nats": {
     "reference": "oci://ghcr.io/starci183/charts/nats",
     "published": []
+  },
+  "monitor": {
+    "reference": "oci://ghcr.io/starci183/charts/monitor",
+    "published": []
   }
 }

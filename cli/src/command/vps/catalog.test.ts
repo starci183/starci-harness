@@ -33,8 +33,7 @@ void test("every alert an entry names is a rule of the monitoring stack (alerts.
             Object.values(record).forEach(collect)
         }
     }
-    collect(parse(readFileSync(join(infraDir, "vps", "monitor", "alerts.yml"), "utf8")))
-    collect(parse(readFileSync(join(infraDir, "vps", "monitor", "components.yaml"), "utf8")))
+    collect(parse(readFileSync(join(infraDir, "..", "charts", "monitor", "files", "alerts.yml"), "utf8")))
     for (const entryValue of Object.values(catalog.entries)) for (const alert of entryValue.monitor.alerts) assert.ok(rules.has(alert), `${entryValue.id} names ${alert}`)
     const dashboards = parse(readFileSync(join(infraDir, "vps", "monitor", "components.yaml"), "utf8")) as { components: Record<string, { dashboards?: string[] }> }
     assert.ok(dashboards.components.grafana?.dashboards?.includes("grafana/dashboards/deployments.json"))

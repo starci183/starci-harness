@@ -1,0 +1,31 @@
+# The install test of the chart: every switch on, the Secrets made by the release with throwaway values, nothing published.
+existingSecretCheck: {enabled: false}
+grafana: {existingSecret: monitor-grafana}
+glitchtip: {existingSecret: monitor-glitchtip}
+postgresql: {auth: {existingSecret: monitor-postgresql}}
+redis: {auth: {existingSecret: monitor-redis}}
+door:
+  existingSecret: monitor-door-tokens
+  apps:
+    probe: {label: probe_instance, fixed: [one]}
+extraDeploy:
+  - apiVersion: v1
+    kind: Secret
+    metadata: {name: monitor-grafana}
+    stringData: {admin-password: ci-only-password, secret-key: ci-only-secret-key}
+  - apiVersion: v1
+    kind: Secret
+    metadata: {name: monitor-glitchtip}
+    stringData: {secret-key: ci-only-secret-key}
+  - apiVersion: v1
+    kind: Secret
+    metadata: {name: monitor-postgresql}
+    stringData: {postgres-password: ci-only-password, password: ci-only-password}
+  - apiVersion: v1
+    kind: Secret
+    metadata: {name: monitor-redis}
+    stringData: {redis-password: ci-only-password}
+  - apiVersion: v1
+    kind: Secret
+    metadata: {name: monitor-door-tokens}
+    stringData: {probe.one: ci-only-token}

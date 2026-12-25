@@ -9,7 +9,7 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
-import { gatewayConfig, INSTANCE_ID, loadIngestApps, logsPipeline, PII_PATTERN } from "./monitor-ingest.js"
+import { gatewayConfig, INSTANCE_ID, loadIngestApps, logsPipeline, piiPattern } from "./monitor-ingest.js"
 import { loadMonitorComponents, monitorDir, monitorImages, renderMonitor, selectComponents, SWARM_NAME_MAX, swarmConfigName } from "./monitor.js"
 import { loadVpsPolicy, parseServer } from "./policy.js"
 
@@ -72,7 +72,7 @@ void test("the logs pipeline drops the client's own label, sets it from the tena
     assert.match(alloy, /regex {9}= "nivo\[\.\]\(\[A-Za-z0-9_-\]\{1,64\}\)"\n {4}target_label {2}= "nivo_instance"/)
     assert.match(alloy, /by_label_name {7}= "nivo_instance"/)
     assert.match(alloy, /rate {16}= 500/)
-    assert.ok(alloy.includes(PII_PATTERN))
+    assert.ok(alloy.includes(piiPattern(monitorDir(policy, infraDir))))
     assert.match(alloy, /url = "http:\/\/starci-monitor_loki:3100\/loki\/api\/v1\/push"/)
     const loki = parse(files["loki.yaml"] ?? "") as { limits_config: { retention_period: string; retention_stream: { selector: string; period: string }[] } }
     assert.equal(loki.limits_config.retention_period, "168h", "the server's own logs keep 7 days")
@@ -101,7 +101,7 @@ void test("each app gets its instance dashboard and its silent, crash-loop and d
 })
 
 void test("the PII safety net drops an e-mail, a Bearer token, a JWT, a secret and a Vietnamese phone, and keeps an ordinary line", () => {
-    const pattern = new RegExp(PII_PATTERN.replace("(?i)", ""), "i")
+    const pattern = new RegExp(piiPattern(monitorDir(policy, infraDir)).replace("(?i)", ""), "i")
     for (const line of ["user me@example.com signed in", "Authorization: Bearer abcdefghijklmnop123", "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.x", 'api_key="sk_live_1234567890"', "call 0912345678", "zalo +84912345678"])
         assert.match(line, pattern, line)
     for (const line of ["GET /api/orders/12345678901 200 12ms", "order 0.912345678 total", "worker started in 0123ms", "retry 3 of 5"]) assert.doesNotMatch(line, pattern, line)

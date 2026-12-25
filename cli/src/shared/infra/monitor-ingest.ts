@@ -6,7 +6,7 @@ import { Refusal } from "../errors.js"
 
 /**
  * The ingest of the shared monitor (contexts/machine/monitoring/ingest.yaml): the installs of a registered app
- * (infra/vps/monitor/ingest.yaml) push their own metrics (Prometheus remote write) and logs (Loki push) to one public name, and every series and
+ * (charts/monitor/files/ingest.yaml) push their own metrics (Prometheus remote write) and logs (Loki push) to one public name, and every series and
  * stream they push is stored under the instance id the app's own verify URL answered for the push's Bearer token, never a value the client sent.
  *
  * Three components of the monitoring stack (components.yaml), each its own toggle:
@@ -40,11 +40,20 @@ export const LOGS_MAX_AGE = "24h"
 /** Loki's chunk age with the ingest: out-of-order lines are taken up to half of it (30m) behind a stream's newest line. */
 export const LOGS_CHUNK_AGE = "1h"
 
+/** The folder of the files the two forms of the centre share, beside the components folder of the Swarm one (`infra/vps/monitor`). */
+const SHARED_FILES = ["..", "..", "..", "charts", "monitor", "files"]
+
+/** A file of the monitoring: the components folder's own, else the shared one of the chart (rules, boards, datasources, configs, registry). */
+export const monitorFile = (dir: string, rel: string): string => {
+    const own = join(dir, rel)
+    return existsSync(own) ? own : join(dir, ...SHARED_FILES, rel)
+}
+
 /**
- * The lines the logs pipeline drops as a safety net, case-insensitive (RE2): an e-mail address, a Bearer token, a JWT, a `key: value` secret,
- * a Vietnamese phone number (+84 / 84 / 0 then 9 digits of a mobile range). The install's own scrub runs first, on the customer's server.
+ * The lines the logs pipeline drops as a safety net, case-insensitive (RE2), from ingest-pii.regex: an e-mail address, a Bearer token, a JWT,
+ * a `key: value` secret, a Vietnamese phone number (+84 / 84 / 0 then 9 digits of a mobile range). The install's own scrub runs first.
  */
-export const PII_PATTERN = String.raw`(?i)([a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}|bearer\s+[a-z0-9._~+/=-]{12,}|eyJ[a-z0-9_-]{8,}\.[a-z0-9_-]{8,}|(api[_-]?key|secret|passw(or)?d|token)["']?\s*[:=]\s*["']?[^\s"']{8,}|(^|[^0-9])(\+?84|0)[35789][0-9]{8}([^0-9]|$))`
+export const piiPattern = (dir: string): string => readFileSync(monitorFile(dir, "ingest-pii.regex"), "utf8").trim()
 
 const SIZE = /^[1-9][0-9]*[km]$/
 const signal = z.strictObject({ rate: z.number().int().min(1).max(1000), burst: z.number().int().min(0).max(10_000), body: z.string().regex(SIZE, "a size in k or m (4m)") })
@@ -63,9 +72,9 @@ const fileSchema = z.strictObject({ schema: z.literal("starci/monitor-ingest"), 
 /** One registered app of the ingest. */
 export type IngestApp = z.infer<typeof appSchema> & { readonly id: string }
 
-/** Reads and checks infra/vps/monitor/ingest.yaml (beside components.yaml): every app, a host and a label used once. */
+/** Reads and checks the registry ingest.yaml (charts/monitor/files): every app, a host and a label used once. */
 export const loadIngestApps = (dir: string): IngestApp[] => {
-    const file = join(dir, "ingest.yaml")
+    const file = monitorFile(dir, "ingest.yaml")
     if (!existsSync(file)) throw new Refusal("INFRA_INVALID", `the ingest runs but ${file} registers no app`)
     const parsed = fileSchema.safeParse(parse(readFileSync(file, "utf8")))
     if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
@@ -203,7 +212,7 @@ export const gatewayConfig = (apps: readonly IngestApp[], stack: string, pipelin
 }
 
 /** The logs pipeline: the gateway's Loki pushes, one pipeline per app (its tenant made its label, its lines capped and scrubbed), to Loki. */
-export const logsPipeline = (apps: readonly IngestApp[], stack: string): string => {
+export const logsPipeline = (apps: readonly IngestApp[], stack: string, pii: string): string => {
     const lines = [
         "// Written by `starci vps up`: the logs of the",
         "// installs, pushed through the ingest gateway with X-Scope-OrgID <app>.<instance>, one pipeline per app, to the stack's Loki.",
@@ -250,7 +259,7 @@ export const logsPipeline = (apps: readonly IngestApp[], stack: string): string 
             "    drop                = true",
             "  }",
             "  stage.drop {",
-            `    expression          = \`${PII_PATTERN}\``,
+            `    expression          = \`${pii}\``,
             '    drop_counter_reason = "pii"',
             "  }",
             "}",
@@ -280,39 +289,11 @@ export const lokiWithIngest = (text: string, apps: readonly IngestApp[]): string
     return `${header}\n${stringify(config, { lineWidth: 0 })}`
 }
 
-/** The alert rules of each app's instances: silent for 10 minutes, a pod in a crash loop, a disk over 85% full. */
-export const ingestAlerts = (apps: readonly IngestApp[]): unknown[] =>
-    apps.map((app) => {
-        const label = app.label
-        const labels = { severity: "warning", app: app.id, ...(app.alertStack === undefined ? { stack: `ingest-${app.id}` } : { stack: app.alertStack }) }
-        return {
-            name: `ingest-${app.id}`,
-            rules: [
-                {
-                    alert: "IngestInstanceSilent",
-                    // seen in the last day, no `up` sample in the last 10 minutes: its install stopped pushing (or lost its token)
-                    expr: `group by (${label}) (max_over_time(up{${label}!=""}[1d])) unless group by (${label}) (max_over_time(up{${label}!=""}[10m]))`,
-                    for: "1m",
-                    labels,
-                    annotations: { summary: `${app.id} instance {{ $labels.${label} }} has pushed no metric for 10 minutes`, threshold: "no up sample for 10m" },
-                },
-                {
-                    alert: "IngestPodCrashLooping",
-                    expr: `max by (${label}, namespace, pod) (kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff", ${label}!=""}) > 0 or sum by (${label}, namespace, pod) (increase(kube_pod_container_status_restarts_total{${label}!=""}[15m])) > 3`,
-                    for: "5m",
-                    labels,
-                    annotations: { summary: `${app.id} instance {{ $labels.${label} }}: pod {{ $labels.namespace }}/{{ $labels.pod }} is crash-looping`, threshold: "CrashLoopBackOff or 3 restarts in 15m, for 5m" },
-                },
-                {
-                    alert: "IngestDiskFull",
-                    expr: `max by (${label}, mountpoint) (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs", ${label}!=""} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs", ${label}!=""}) > 0.85`,
-                    for: "10m",
-                    labels,
-                    annotations: { summary: `${app.id} instance {{ $labels.${label} }}: {{ $labels.mountpoint }} is {{ $value | humanizePercentage }} full`, threshold: "85% used for 10m" },
-                },
-            ],
-        }
-    })
+/** The alert rules of each app's instances (alerts-ingest.yml): silent for 10 minutes, a pod in a crash loop, a disk over 85% full. */
+export const ingestAlerts = (dir: string, apps: readonly IngestApp[]): unknown[] => {
+    const template = readFileSync(monitorFile(dir, "alerts-ingest.yml"), "utf8")
+    return apps.map((app) => parse(template.replaceAll("__APP__", app.id).replaceAll("__LABEL__", app.label).replaceAll("__STACK__", app.alertStack ?? `ingest-${app.id}`)) as unknown)
+}
 
 /** The token of the instance dashboard template the app's label replaces (the template's other `{{...}}` are Grafana's own legends). */
 const LABEL_TOKEN = /__INGEST_LABEL__/g
@@ -328,15 +309,15 @@ export const renderIngest = (dir: string, stack: string, on: (name: string) => b
     const metrics = on("ingest-metrics")
     const logs = on("ingest-logs")
     const files: Record<string, string> = { "ingest/nginx.conf": gatewayConfig(apps, stack, { metrics, logs }) }
-    if (logs) files["ingest/logs.alloy"] = logsPipeline(apps, stack)
+    if (logs) files["ingest/logs.alloy"] = logsPipeline(apps, stack, piiPattern(dir))
     const dashboards: string[] = []
     if (metrics && on("grafana")) {
-        const template = readFileSync(join(dir, "grafana", "dashboards", "ingest-instance.json"), "utf8")
+        const template = readFileSync(monitorFile(dir, "grafana/dashboards/ingest-instance.json"), "utf8")
         for (const app of apps) {
             const rel = `grafana/dashboards/${app.id}-instance.json`
             files[rel] = instanceDashboard(template, app)
             dashboards.push(rel)
         }
     }
-    return { apps, files, dashboards, alerts: metrics ? ingestAlerts(apps) : [] }
+    return { apps, files, dashboards, alerts: metrics ? ingestAlerts(dir, apps) : [] }
 }

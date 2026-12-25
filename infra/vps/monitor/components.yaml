@@ -79,8 +79,6 @@ components:
       healthcheck: {test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9093/-/healthy"], interval: 30s, timeout: 5s, retries: 3, start_period: 20s}
     scrape:
       - {job_name: alertmanager, dns_sd_configs: [{names: ["tasks.{{stack}}_alertmanager"], type: A, port: 9093}]}
-    datasources:
-      - {name: Alertmanager, uid: alertmanager, type: alertmanager, access: proxy, url: "http://{{stack}}_alertmanager:9093", editable: false, jsonData: {implementation: prometheus, handleGrafanaManagedAlerts: false}}
   monitor-bot:
     default: alert-bots
     purpose: "the two-way Telegram bot of each app (contexts/machine/monitoring/bot-runtime.yaml): long-polls every app's own alert bot, learns each owner's chat from the owner username when he first writes to it, answers only that owner chat (/status /cpu /ram /disk /svc /logs /alerts /silence /deploys /chart /help) from Prometheus, Loki, Alertmanager and the read-only socket proxy, and posts Alertmanager's notifications with buttons and a daily report; one Node process for every app bot of the server, its code the CLI's own compiled files shipped as configs"
@@ -166,34 +164,6 @@ components:
       - job_name: node
         dns_sd_configs: [{names: ["tasks.{{stack}}_node-exporter"], type: A, port: 9100}]
     dashboards: [grafana/dashboards/host.json]
-    alerts:
-      - name: host
-        rules:
-          - alert: HostMemoryLow
-            expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < (100 - {{health.memoryAlertPercent}}) / 100
-            for: 10m
-            labels: {severity: warning}
-            annotations: {summary: "{{ $labels.instance }} has {{ $value | humanizePercentage }} of its memory available", threshold: "{{health.memoryAlertPercent}}% used for 10m"}
-          - alert: HostDiskFull
-            expr: node_filesystem_avail_bytes{mountpoint="/rootfs",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/rootfs",fstype!~"tmpfs|overlay"} < (100 - {{health.diskAlertPercent}}) / 100
-            for: 10m
-            labels: {severity: warning}
-            annotations: {summary: "{{ $labels.instance }} has {{ $value | humanizePercentage }} of its root disk free", threshold: "{{health.diskAlertPercent}}% used for 10m"}
-          - alert: HostSwapFull
-            expr: node_memory_SwapFree_bytes / (node_memory_SwapTotal_bytes > 0) < 0.10
-            for: 30m
-            labels: {severity: warning}
-            annotations: {summary: "{{ $labels.instance }} has {{ $value | humanizePercentage }} of its swap free", threshold: "90% used for 30m"}
-          - alert: HostDiskFillsSoon
-            expr: predict_linear(node_filesystem_avail_bytes{mountpoint="/rootfs",fstype!~"tmpfs|overlay"}[6h], 86400) < 0
-            for: 1h
-            labels: {severity: critical}
-            annotations: {summary: "{{ $labels.instance }} fills its root disk within a day at the rate of the last 6 hours", threshold: "full within 24h"}
-          - alert: HostCpuBusy
-            expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.90
-            for: 15m
-            labels: {severity: warning}
-            annotations: {summary: "{{ $labels.instance }} CPU is {{ $value | humanizePercentage }} busy", threshold: "90% for 15m"}
   cadvisor:
     default: true
     purpose: "the container metrics (CPU, memory against its limit, restarts, network) by stack and service"
@@ -226,14 +196,6 @@ components:
           - {source_labels: [container_label_com_docker_swarm_task_name], regex: "[^.]+[.]([^.]+)[.].*", target_label: slot}
           - {regex: container_label_com_docker_(stack_namespace|swarm_service_name|swarm_task_name)|id|name|image, action: labeldrop}
     dashboards: [grafana/dashboards/services.json]
-    alerts:
-      - name: services
-        rules:
-          - alert: ServiceMemoryNearLimit
-            expr: max by (stack, service) (container_memory_working_set_bytes / (container_spec_memory_limit_bytes > 0)) > 0.90
-            for: 10m
-            labels: {severity: warning}
-            annotations: {summary: "{{ $labels.service }} uses {{ $value | humanizePercentage }} of its memory limit", threshold: "90% of its limit for 10m"}
   loki:
     default: true
     purpose: "the log store: one process, filesystem storage, the compactor deleting past the retention; it takes Alloy's pushes on the internal network and the pushes of an app's logPush services (their Winston adapter) on the monitoring network"
@@ -252,8 +214,6 @@ components:
       environment: {GOMEMLIMIT: 920MiB}
     scrape:
       - {job_name: loki, dns_sd_configs: [{names: ["tasks.{{stack}}_loki"], type: A, port: 3100}]}
-    datasources:
-      - {name: Loki, uid: loki, type: loki, access: proxy, url: "http://{{stack}}_loki:3100", editable: false, jsonData: {maxLines: 2000}}
     dashboards: [grafana/dashboards/logs.json]
   alloy:
     default: true
@@ -352,19 +312,6 @@ components:
     configs: {blackbox.yml: /etc/blackbox_exporter/config.yml}
     service:
       command: [--config.file=/etc/blackbox_exporter/config.yml]
-    alerts:
-      - name: probes
-        rules:
-          - alert: ProbeFailed
-            expr: probe_success == 0
-            for: 2m
-            labels: {severity: critical}
-            annotations: {summary: "{{ $labels.instance }} does not answer ({{ $labels.stack }})"}
-          - alert: CertificateExpiresSoon
-            expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 14
-            for: 1h
-            labels: {severity: warning}
-            annotations: {summary: "the certificate of {{ $labels.instance }} expires in {{ $value | humanize }} days"}
   tempo:
     default: false
     purpose: "the trace store; Alloy receives OTLP from the services of an environment with `monitoring.traces` and forwards it here"
@@ -381,8 +328,6 @@ components:
     service:
       command: [-config.file=/etc/tempo/tempo.yaml]
       environment: {GOMEMLIMIT: 340MiB}
-    datasources:
-      - {name: Tempo, uid: tempo, type: tempo, access: proxy, url: "http://{{stack}}_tempo:3200", editable: false, jsonData: {tracesToLogsV2: {datasourceUid: loki}, serviceMap: {datasourceUid: prometheus}}}
     alloy: alloy-otlp.alloy
     scrape:
       - {job_name: tempo, dns_sd_configs: [{names: ["tasks.{{stack}}_tempo"], type: A, port: 3200}]}
@@ -401,8 +346,6 @@ components:
     configs: {pyroscope.yaml: /etc/pyroscope/config.yaml}
     service:
       command: [-config.file=/etc/pyroscope/config.yaml]
-    datasources:
-      - {name: Pyroscope, uid: pyroscope, type: grafana-pyroscope-datasource, access: proxy, url: "http://{{stack}}_pyroscope:4040", editable: false}
     scrape:
       - {job_name: pyroscope, dns_sd_configs: [{names: ["tasks.{{stack}}_pyroscope"], type: A, port: 4040}]}
   consul:

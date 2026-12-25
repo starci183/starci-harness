@@ -12,7 +12,7 @@ import { fqdnOf, routerOf, SWARM_DNS_SEARCH } from "./plan.js"
 import type { StepSecret, VpsPlan } from "./plan.js"
 import { adminsPlaceholder, alertBotLines, alertRouting, BOT_CONFIG_ENV, BOT_CONFIG_FILE, BOT_WEBHOOK_PORT, tokenEnvOf, tokenFile } from "./alerts.js"
 import type { AlertBot } from "./alerts.js"
-import { lokiWithIngest, renderIngest } from "./monitor-ingest.js"
+import { lokiWithIngest, monitorFile, renderIngest } from "./monitor-ingest.js"
 import { shellQuote } from "./ssh.js"
 
 /**
@@ -73,8 +73,6 @@ const componentSchema = z.strictObject({
     door: z.strictObject({ subdomain: z.string().regex(/^(?:[a-z0-9-]|\{id\})+$/), port: z.number().int(), localPort: z.number().int() }).optional(),
     service: loose.optional(),
     scrape: z.array(loose).optional(),
-    alerts: z.array(loose).optional(),
-    datasources: z.array(loose).optional(),
     dashboards: z.array(z.string()).optional(),
     alloy: z.string().optional(),
     /** Flags appended to another component's service command while this one runs (ingest-metrics turns on Prometheus's remote-write receiver). */
@@ -256,7 +254,7 @@ export const swarmConfigName = (base: string, digest: string): string => `${base
 
 const readText = (dir: string, rel: string): string => {
     try {
-        return readFileSync(join(dir, rel), "utf8")
+        return readFileSync(monitorFile(dir, rel), "utf8")
     } catch {
         throw new Refusal("INFRA_INVALID", `the monitoring file ${rel} is not in ${dir}`)
     }
@@ -349,7 +347,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         const assembled = { ...prometheus, ...(on("alertmanager") ? { alerting: { alertmanagers: [{ static_configs: [{ targets: [`${swarmName(self.stack, "alertmanager")}:9093`] }] }] } } : {}), scrape_configs: scrape }
         files["prometheus.yml"] = header + stringify(assembled, { lineWidth: 0 })
         const alerts = parse(readText(dir, "alerts.yml")) as { groups: unknown[] }
-        const groups = [...(fillDeep(alerts.groups, base, "alerts.yml") as unknown[]), ...selected.flatMap((name) => fillDeep(components[name]?.alerts ?? [], tokensOf(name), `components.yaml ${name}.alerts`) as unknown[]), ...ingest.alerts]
+        const groups = [...(fillDeep(alerts.groups, base, "alerts.yml") as unknown[]), ...ingest.alerts]
         files["alerts.yml"] = header + stringify({ groups }, { lineWidth: 0 })
     }
     // Alertmanager's receivers are webhooks to the monitor bot, which holds the tokens and learns the chats; the admin ids of its config are
@@ -364,9 +362,9 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
     }
     if (on("grafana")) {
         const datasources = parse(readText(dir, "grafana/datasources.yaml")) as { apiVersion: number; datasources: unknown[] }
-        const own = fillDeep(datasources.datasources, tokensOf("grafana"), "grafana/datasources.yaml") as unknown[]
-        const added = selected.flatMap((name) => fillDeep(components[name]?.datasources ?? [], tokensOf(name), `components.yaml ${name}.datasources`) as unknown[])
-        files["grafana/datasources.yaml"] = header + stringify({ ...datasources, datasources: [...own, ...added] }, { lineWidth: 0 })
+        // One file lists every datasource; its uid is the component that serves it, and only a running component's is kept.
+        const running = (datasources.datasources as { uid: string }[]).filter((source) => on(source.uid))
+        files["grafana/datasources.yaml"] = header + stringify({ ...datasources, datasources: fillDeep(running, tokensOf("grafana"), "grafana/datasources.yaml") }, { lineWidth: 0 })
         files["grafana/dashboards.yaml"] = readText(dir, "grafana/dashboards.yaml")
         for (const name of selected) for (const board of components[name]?.dashboards ?? []) files[board] = readText(dir, board)
     }

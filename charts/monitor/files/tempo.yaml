@@ -1,5 +1,5 @@
-# Written by `starci vps up`: Tempo as one process, blocks on its volume, receiving OTLP from
-# Alloy only (no port is published), the compactor deleting blocks older than the retention (components.yaml tempo.retention.hours).
+# Tempo as one process, blocks on its volume, receiving OTLP from the collector only, the compactor deleting blocks older than the
+# retention (tempo.retentionHours).
 stream_over_http_enabled: true
 server:
   http_listen_port: 3200
@@ -14,7 +14,7 @@ ingester:
   max_block_duration: 5m
 compactor:
   compaction:
-    block_retention: {{retention.hours}}h
+    block_retention: __RETENTION_HOURS__h
 storage:
   trace:
     backend: local
