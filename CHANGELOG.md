@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## 1.0.50 - 2026-12-26
 
+- Changed: the CLI requires @starci/hfs@6.18.98, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - Added: `starci app add job-progress` writes the one job-progress door, with `@starci/hfs` 6.18.98 and `@starci/eslint-canon-be` 3.28.32. App follow-up: in the changelog of each.
 - Fixed: `@starci/auth` 0.9.5, a back end that cannot be reached no longer reads as signed out, and a late answer no longer replaces a newer sign-in. App follow-up: in the changelog of `@starci/hfs` 6.18.98.
 - Fixed: `@starci/ai-router` 0.11.1, a request that may be paid does not follow a redirect. App follow-up: in its changelog.
