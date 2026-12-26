@@ -105,7 +105,7 @@ same. Only `not_made` lets the call go on by itself, for a second request after 
 | `not_made` | `unknown` |
 |---|---|
 | 429, Groq's 498; a 503 or 529 in the provider's own words | any other 5xx, 408, 409, 424, 425, 499 |
-| any 5xx in the words of a provider whose page says that it is not billed (`unbilledServerErrors` in its preset) | a 5xx with `x-should-retry: false`, or without the provider's own JSON error object |
+| a 5xx in the words of a provider whose page says that this status is not billed (`unbilledServerErrors` in its preset) | a 5xx with `x-should-retry: false`, or without the provider's own JSON error object |
 | any other 4xx | an attempt timeout, a deadline or a cancellation while the request is on its way |
 | a connection that was never opened: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, undici's connect timeout, any failure of `connect`; of several addresses, all of them | a connection that broke, a stream that broke |
 | what fails before the request is sent: no secret, a request the wire cannot shape | whatever follows a 200: no JSON, no answer in it, an error object, a vector of the wrong length |
@@ -125,10 +125,12 @@ What the providers' pages say, read on 2026-12-26:
 No page documents an idempotency key for these calls, so the `idempotency-key` header is no reason to ask again. A
 page that is silent on a 503 is read as its words: a server that says it has no room has not begun.
 
-Gemini and Groq say in general words, without a list of endpoints or codes, that a 5xx is not billed. A model call changes
-nothing but the bill, so their 5xx is `not_made` even if they had begun. It holds for an answer from the vendor's own
+Groq says that requests which return a server error code are not charged, and lists 500, 502 and 503; a 504 or a 52x is not
+among them and stays `unknown`. Gemini says that a 4xx or 5xx is billed neither
+for its input tokens nor for its output and thinking tokens, and names no endpoints. A model call changes nothing but the bill, so these are `not_made` even if they had begun. It holds for an answer from the vendor's own
 address; one through a proxy (`baseUrl` elsewhere) is read like that of any other provider. A timeout or a lost connection
-is `unknown` for them too: nothing says what became of it.
+is `unknown` for them too: nothing says what became of it. Pictures and video have another price than tokens, and no page
+says what a failed one costs, so a 5xx to `createMedia` is `unknown` for Google as well.
 
 A 5xx counts only with the provider's own JSON error object. A proxy on the way writes its own: Envoy answers 503 also when
 the connection to the server behind it broke, after that server may have taken the request. The price is a call that ends

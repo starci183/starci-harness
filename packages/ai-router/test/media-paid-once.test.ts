@@ -59,6 +59,12 @@ void describe("a picture the provider may have made is asked for once", () => {
         await assert.rejects(media.synthesizeSpeech({ text: "x", provider: "elevenlabs" }), ends("unknown", false))
     })
 
+    void test("Google's page on a 5xx speaks of tokens, not of pictures", async () => {
+        const { media, asked } = world(() => json(own, 500))
+        await assert.rejects(media.generateImage({ prompt: "x", provider: "google" }), ends("unknown", false))
+        assert.equal(asked.length, 1)
+    })
+
     void test("the second picture of a call is refused after the first was made", async () => {
         const { media, asked } = world(picture, {}, () => json(own, 429))
         await assert.rejects(media.generateImage({ prompt: "x", n: 2, provider: "google" }), ends("unknown", false))
@@ -66,7 +72,7 @@ void describe("a picture the provider may have made is asked for once", () => {
     })
 })
 
-void describe("a picture the provider surely did not make, or does not bill, is asked for elsewhere", () => {
+void describe("a picture the provider surely did not make is asked for elsewhere", () => {
     const refused: readonly (readonly [string, () => Response])[] = [
         ...[429, 503, 401, 403].map((status) => [`HTTP ${String(status)}`, () => json(own, status)] as const),
         ["a connection that was refused", breaks(system("ECONNREFUSED", "connect"))],
@@ -84,19 +90,10 @@ void describe("a picture the provider surely did not make, or does not bill, is 
         await assert.rejects(media.synthesizeSpeech({ text: "x", provider: "elevenlabs" }), ends("not_made", true))
     })
 
-    void test("a 5xx answer of Google", async () => {
-        const { media, asked } = world(() => json(own, 500))
+    void test("Google at capacity", async () => {
+        const { media, asked } = world(() => json(own, 503))
         assert.equal((await media.generateImage({ prompt: "x", provider: "google" })).images.length, 1)
         assert.equal(asked.length, 2)
-        await assert.rejects(world(() => json(own, 500), {}, () => json(own, 500)).media.generateImage({ prompt: "x", provider: "google" }), ends("not_made", true))
-    })
-
-    void test("but not of a proxy in Google's place, nor a timeout of Google", async () => {
-        for (const [first, extra] of [[(): Response => json(own, 500), { baseUrls: { google: "https://proxy.test/v1beta" } }], [breaks(new DOMException("timed out", "TimeoutError")), {}]] as const) {
-            const { media, asked } = world(first, extra)
-            await assert.rejects(media.generateImage({ prompt: "x", provider: "google" }), ends("unknown", false))
-            assert.equal(asked.length, 1)
-        }
     })
 })
 
@@ -105,7 +102,8 @@ void describe("a video that failed says whether it may be paid", () => {
         ["a timeout", breaks(new DOMException("timed out", "TimeoutError")), "unknown"],
         ["an answer that broke off", cut, "unknown"],
         ["an answer without a video", () => json({ steps: [] }), "unknown"],
-        ["a 500, which Google does not bill", () => json(own, 500), "not_made"],
+        ["a 500", () => json(own, 500), "unknown"],
+        ["Google at capacity", () => json(own, 503), "not_made"],
         ["a refused prompt", () => json({ error: { message: "blocked by safety policy" } }, 400), "not_made"],
     ]
     for (const [name, first, outcome] of failed) {

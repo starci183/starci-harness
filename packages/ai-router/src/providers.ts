@@ -21,10 +21,10 @@ export interface ProviderPreset {
     /** The official docs this preset was read from (docs/design.md lists the date). */
     readonly docs: string
     /**
-     * The vendor's page that says a request it answers with a 5xx is not billed; null: its page is silent, and such a request
-     * may be paid. It speaks of an answer only, never of a timeout, a broken connection or a broken stream.
+     * The vendor's page that says a chat or embeddings request it answers with a 5xx is not billed, and the statuses it names;
+     * null: its page is silent, and such a request may be paid. It speaks of an answer only, never of a timeout, a broken connection or a broken stream.
      */
-    readonly unbilledServerErrors: string | null
+    readonly unbilledServerErrors: { readonly page: string; readonly statuses: "5xx" | readonly number[] } | null
     /** True for a self-hosted endpoint: keys are optional (none declared, or one that may be unset), its calls cost nothing and its model files load on first use. */
     readonly local: boolean
     /** How long an attempt may wait for the first answer or token, beyond the policy's `timeoutMs`; null: no extra wait. */
@@ -47,8 +47,8 @@ export const PROVIDER_PRESETS: Readonly<Record<ProviderKind, ProviderPreset>> = 
     openrouter: { kind: "openrouter", protocol: "openai", baseUrl: "https://openrouter.ai/api/v1", auth: "bearer", embeddings: true, envPrefix: "OPENROUTER", docs: "https://openrouter.ai/docs/api/reference/errors-and-debugging", unbilledServerErrors: null, local: false, firstTokenTimeoutMs: null },
     qwen: { kind: "qwen", protocol: "openai", baseUrl: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", auth: "bearer", embeddings: true, envPrefix: "DASHSCOPE", docs: "https://www.alibabacloud.com/help/en/model-studio/error-code", unbilledServerErrors: null, local: false, firstTokenTimeoutMs: null },
     deepseek: { kind: "deepseek", protocol: "openai", baseUrl: "https://api.deepseek.com", auth: "bearer", embeddings: false, envPrefix: "DEEPSEEK", docs: "https://api-docs.deepseek.com/quick_start/error_codes", unbilledServerErrors: null, local: false, firstTokenTimeoutMs: null },
-    gemini: { kind: "gemini", protocol: "openai", baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", auth: "bearer", embeddings: true, envPrefix: "GEMINI", docs: "https://ai.google.dev/gemini-api/docs/api-errors", unbilledServerErrors: "https://aistudio.google.com/docs/billing", local: false, firstTokenTimeoutMs: null },
-    groq: { kind: "groq", protocol: "openai", baseUrl: "https://api.groq.com/openai/v1", auth: "bearer", embeddings: false, envPrefix: "GROQ", docs: "https://console.groq.com/docs/errors", unbilledServerErrors: "https://console.groq.com/docs/errors", local: false, firstTokenTimeoutMs: null },
+    gemini: { kind: "gemini", protocol: "openai", baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", auth: "bearer", embeddings: true, envPrefix: "GEMINI", docs: "https://ai.google.dev/gemini-api/docs/api-errors", unbilledServerErrors: { page: "https://aistudio.google.com/docs/billing", statuses: "5xx" }, local: false, firstTokenTimeoutMs: null },
+    groq: { kind: "groq", protocol: "openai", baseUrl: "https://api.groq.com/openai/v1", auth: "bearer", embeddings: false, envPrefix: "GROQ", docs: "https://console.groq.com/docs/errors", unbilledServerErrors: { page: "https://console.groq.com/docs/errors", statuses: [500, 502, 503] }, local: false, firstTokenTimeoutMs: null },
     // A self-hosted endpoint (Ollama, vLLM, llama.cpp server): the OpenAI protocol, the default base is Ollama's.
     local: { kind: "local", protocol: "openai", baseUrl: "http://localhost:11434/v1", auth: "bearer", embeddings: true, envPrefix: "LOCAL_AI", docs: "https://docs.ollama.com/api/openai-compatibility", unbilledServerErrors: null, local: true, firstTokenTimeoutMs: LOCAL_FIRST_TOKEN_TIMEOUT_MS },
     "openai-compatible": { kind: "openai-compatible", protocol: "openai", baseUrl: null, auth: "bearer", embeddings: true, envPrefix: null, docs: "https://docs.vllm.ai/en/latest/serving/online_serving/", unbilledServerErrors: null, local: false, firstTokenTimeoutMs: null },
@@ -64,8 +64,10 @@ export function baseUrlOf(provider: ProviderConfig): string {
     return (provider.baseUrl ?? presetOf(provider).baseUrl ?? "").replace(/\/+$/, "")
 }
 
-/** True when a 5xx answer from this address is one the vendor does not bill: its page says so, and the address is the vendor's own, for nobody vouches for a proxy in its place. */
-export function serverErrorsAreFree(kind: ProviderKind, baseUrl: string): boolean {
+/** True when a 5xx answer with this status from this address is one the vendor does not bill: its page says so of the status, and the address is the vendor's own, for nobody vouches for a proxy in its place. */
+export function isUnbilledServerError(kind: ProviderKind, baseUrl: string, status: number): boolean {
     const preset = PROVIDER_PRESETS[kind]
-    return preset.unbilledServerErrors !== null && preset.baseUrl !== null && baseUrl.startsWith(`${new URL(preset.baseUrl).origin}/`)
+    if (preset.unbilledServerErrors === null || preset.baseUrl === null) return false
+    const { statuses } = preset.unbilledServerErrors
+    return (statuses === "5xx" ? status >= 500 && status < 600 : statuses.includes(status)) && baseUrl.startsWith(`${new URL(preset.baseUrl).origin}/`)
 }

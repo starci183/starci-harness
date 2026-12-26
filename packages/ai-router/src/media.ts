@@ -3,8 +3,6 @@ import { keysFromEnv } from "./env.ts"
 import type { EnvSource } from "./env.ts"
 import { scrub } from "./errors.ts"
 import { outcomeOfFailure, outcomeOfStatus } from "./outcome.ts"
-import type { Answerer } from "./outcome.ts"
-import { serverErrorsAreFree } from "./providers.ts"
 import type { FetchLike, RequestOutcome, ResolverKeyConfig } from "./types.ts"
 
 /**
@@ -302,11 +300,6 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
         }
     }
 
-    const answerer = (entry: CatalogueEntry): Answerer => {
-        if (entry.provider !== "google") return { serverErrorsAreFree: false }
-        return { kind: "gemini", serverErrorsAreFree: serverErrorsAreFree("gemini", providers.get("google")?.baseUrl ?? "") }
-    }
-
     /** Reads the body of a 200; one that breaks off is lost, and the provider had done its work. */
     async function read<T>(entry: CatalogueEntry, key: string, body: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
         try {
@@ -328,7 +321,9 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
         }
         const failureClass = classifyMediaStatus(response.status, body)
         const detail = scrub(errorText(body) || raw.slice(0, 300), [key])
-        throw new MediaError({ failureClass, message: `${entry.provider} answered ${String(response.status)}${detail === "" ? "" : `: ${detail}`}`, status: response.status, outcome: outcomeOfStatus(response.status, { body, shouldRetry: response.headers.get("x-should-retry") }, answerer(entry)), provider: entry.provider, model: entry.id })
+        // No vendor says that media it answers with a 5xx are free: Google's billing page speaks of tokens.
+        const outcome = outcomeOfStatus(response.status, { body, shouldRetry: response.headers.get("x-should-retry") }, { unbilled: false })
+        throw new MediaError({ failureClass, message: `${entry.provider} answered ${String(response.status)}${detail === "" ? "" : `: ${detail}`}`, status: response.status, outcome, provider: entry.provider, model: entry.id })
     }
 
     /** Tries each candidate with each of its keys: `skip` marks a candidate that cannot serve the request. */

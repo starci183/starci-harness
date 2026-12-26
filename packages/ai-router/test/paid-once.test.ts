@@ -192,9 +192,9 @@ void describe("a request the provider surely did not do goes to the next key or 
         return world
     }
 
-    for (const kind of ["gemini", "groq"] as const) {
+    for (const [kind, free] of [["gemini", [500, 502, 504]], ["groq", [500, 502]]] as const) {
         void test(`a 5xx answer of ${kind}, whose page says that it is not billed`, async () => {
-            for (const status of [500, 502, 504]) {
+            for (const status of free) {
                 const { router, fake } = vendor(kind, { status })
                 assert.equal((await router.chat(ask())).routing.key, "k2")
                 assert.equal(fake.calls.length, 2)
@@ -224,6 +224,14 @@ void describe("a request the provider surely did not do goes to the next key or 
             assert.equal(fake.calls.length, 1)
         })
     }
+
+    void test("a 504 and a 524 of Groq, which its page does not name", async () => {
+        for (const status of [504, 524]) {
+            const { router, fake } = vendor("groq", { status })
+            await assert.rejects(router.chat(ask()), ends("unknown", "transient"))
+            assert.equal(fake.calls.length, 1)
+        }
+    })
 
     void test("no other vendor: a 500 ends the call where the page is silent on what it costs", async () => {
         const silent = Object.values(PROVIDER_PRESETS).filter(({ kind }) => kind !== "gemini" && kind !== "groq")

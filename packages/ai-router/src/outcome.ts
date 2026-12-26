@@ -36,8 +36,8 @@ export function outcomeOfFailure(cause: unknown): RequestOutcome {
 export interface Answerer {
     /** Absent for a vendor that is no provider of the router. */
     readonly kind?: ProviderKind
-    /** True when the vendor does not bill a request it answers with a 5xx (`serverErrorsAreFree`). */
-    readonly serverErrorsAreFree: boolean
+    /** True when the vendor does not bill a request it answers with this 5xx (`isUnbilledServerError`). */
+    readonly unbilled: boolean
 }
 
 /** True for an error the provider wrote itself. A proxy before it answers a 502 or 503 in words of its own, also when the connection broke after the provider had taken the request. */
@@ -54,7 +54,7 @@ function isOwnError(body: unknown): boolean {
  * second request.
  */
 export function outcomeOfStatus(status: number, answer: { readonly body: unknown; readonly shouldRetry: string | null }, from: Answerer): RequestOutcome {
-    if (status >= 500) return (NO_ROOM.has(status) || from.serverErrorsAreFree) && answer.shouldRetry !== "false" && isOwnError(answer.body) ? "not_made" : "unknown"
+    if (status >= 500) return (NO_ROOM.has(status) || from.unbilled) && answer.shouldRetry !== "false" && isOwnError(answer.body) ? "not_made" : "unknown"
     // Groq's own 498: its flex tier is at capacity and the request is not processed.
     if (status === 498 && from.kind === "groq") return "not_made"
     return status >= 400 && !UNDECIDED.has(status) ? "not_made" : "unknown"

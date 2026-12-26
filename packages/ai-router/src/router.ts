@@ -13,7 +13,7 @@ import type { RateLimitInfo } from "./headers.ts"
 import { PoolState } from "./pool.ts"
 import type { Blacklisted, Lane, Need, Pick } from "./pool.ts"
 import { truncateVector } from "./vectors.ts"
-import { baseUrlOf, presetOf, serverErrorsAreFree } from "./providers.ts"
+import { baseUrlOf, isUnbilledServerError, presetOf } from "./providers.ts"
 import { resolveSecret } from "./secrets.ts"
 import { readChunk, readCompletion, readEmbeddings, readUsage, vectorLength } from "./shapes.ts"
 import { parseSse } from "./sse.ts"
@@ -236,7 +236,7 @@ function failureOf(lane: Lane, status: number | undefined, body: unknown, info: 
     const detail = isPlainRecord(error) && typeof error.message === "string" ? error.message : typeof body === "string" && body !== "" ? body : fallback
     const message = status === undefined ? detail : `HTTP ${String(status)}: ${detail}`
     return new AttemptError(classified.errorClass, message, {
-        ...(status === undefined ? {} : { status, outcome: outcomeOfStatus(status, { body, shouldRetry }, { kind, serverErrorsAreFree: serverErrorsAreFree(kind, baseUrlOf(lane.provider)) }) }),
+        ...(status === undefined ? {} : { status, outcome: outcomeOfStatus(status, { body, shouldRetry }, { kind, unbilled: isUnbilledServerError(kind, baseUrlOf(lane.provider), status) }) }),
         info,
         ...(classified.code === undefined ? {} : { code: classified.code }),
         ...(classified.window === undefined ? {} : { window: classified.window }),

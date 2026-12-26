@@ -136,7 +136,7 @@ const state = await media.getVideo(jobId) // { status: "running" } | { status: "
 | speech | ElevenLabs (`ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` for the default voice) | `eleven_multilingual_v2` | elevenlabs.io/docs/api-reference/text-to-speech/convert |
 | video | Google | `gemini-omni-1.2-flash`, 3 to 15 seconds | aistudio.google.com/docs/omni |
 
-A call without `model` tries the available models of its kind in the order above and each model's keys in order; a 401 or 403 moves to the next key, a 429, a provider at capacity (503, 529), a connection that was never opened or a 5xx of Google, which does not bill it, to the next model or key. A content-policy refusal or an invalid request stops at once, and so does a failure after which the picture may be paid all the same: any other 5xx, a timeout, a connection or an answer that broke off ([a request is paid once](#a-request-is-paid-once)). `model` and `provider` pin a call. `OPENAI_BASE_URL` and `createMedia({ baseUrls })` move a base URL; `fetch` replaces the HTTP client (the specs use fakes).
+A call without `model` tries the available models of its kind in the order above and each model's keys in order; a 401 or 403 moves to the next key, a 429, a provider at capacity (503, 529) or a connection that was never opened to the next model or key. A content-policy refusal or an invalid request stops at once, and so does a failure after which the picture may be paid all the same: any other 5xx, a timeout, a connection or an answer that broke off ([a request is paid once](#a-request-is-paid-once)). `model` and `provider` pin a call. `OPENAI_BASE_URL` and `createMedia({ baseUrls })` move a base URL; `fetch` replaces the HTTP client (the specs use fakes).
 
 Usage is what the vendor pages state: images report `units` (the images returned, plus OpenAI's token counts), speech reports `characters` (neither page documents a duration). `size` is `<width>x<height>` for OpenAI and read as an aspect ratio by Google (`16:9` is also accepted); video reads only its orientation.
 
@@ -902,7 +902,7 @@ waits for it rather than failing. When none will be, it fails at once with the c
 | 402, or a quota, credit or billing code or message (`insufficient_quota`, `billing_error`, `Arrearage`, ...; per provider in [the classification table](docs/design.md#error-classification)) | `quota` | the key is blacklisted until the provider's window ends (a monthly cap, a daily free tier), else `quotaBlacklistMs`, or until its secret changes; `key-disabled` event with the provider's `code` | yes, at once, on another key |
 | 401, 403, an auth error object | `auth` | the key is blacklisted until its secret changes (or `authDisableMs`); `key-disabled` event | yes, at once, on another key |
 | a resolver that returns nothing or throws, an unset env var | `auth` | the key is blacklisted with reason `missing` until a secret is set; nothing is sent | yes |
-| 503 or 529 with an error of the provider's own, Groq's 498, any 5xx of Gemini or Groq, which do not bill it | `transient` | counts toward the key's and the provider's breakers; a `retry-after` also cools the lane | yes, after backoff |
+| 503 or 529 with an error of the provider's own, Groq's 498, any 5xx of Gemini and a 500 or 502 of Groq, which do not bill them | `transient` | counts toward the key's and the provider's breakers; a `retry-after` also cools the lane | yes, after backoff |
 | a connection that was never opened (refused, no such host) | `network` | as transient | yes, after backoff |
 | any other 5xx, 408, 409, 425, a 5xx with `x-should-retry: false` or without the provider's own JSON error (a proxy's), a 200 whose body is no answer | `transient` | as transient | no: outcome `unknown` |
 | an error object inside a 200 | the class of the error | the effect of that class | no: outcome `unknown` |
@@ -918,7 +918,8 @@ waits for it rather than failing. When none will be, it fails at once with the c
 
 A provider that did not answer may still have done the work and billed it. So a call goes on to another key, provider or
 model by itself only when the one before surely did not do it: it refused (429, 503, 529, 401, 402, 403), or the
-connection was never opened. A 5xx of Gemini or Groq goes on too, for their pages say that it is not billed. After anything else the call ends, and the error says so:
+connection was never opened. A 5xx of Gemini and a 500 or 502 of Groq go on too, for their pages say that
+they are not billed. After anything else the call ends, and the error says so:
 
 ```ts
 try {
