@@ -144,6 +144,7 @@ test('a list of resets declares one baseline for each database, and each is judg
   assert.ok((await codes({ ...PAIR_HEAD, [early]: 'select 1;\n' }, PAIR_BASE, PAIR)).includes(`DB_MIGRATION_SHAPE ${early}`), 'a stamp before its own database baseline');
   const stray = 'db/migrations/log/20261107000000_other.sql';
   assert.ok((await codes({ ...PAIR_HEAD, [stray]: LOG_SQL }, PAIR_BASE, PAIR)).includes(`DB_BASELINE_SHAPE ${stray}`), 'a marker no entry declares');
+  assert.equal((await codes({ ...PAIR_HEAD, [stray]: LOG_SQL }, PAIR_BASE, PAIR)).filter((entry) => entry === `DB_BASELINE_SHAPE ${stray}`).length, 1, 'reported once, however many resets are declared');
   assert.ok((await codes({ [CORE_BASELINE]: CORE_SQL }, PAIR_BASE, PAIR)).includes(`DB_BASELINE_SHAPE ${LOG_BASELINE}`), 'a declared baseline absent');
 });
 

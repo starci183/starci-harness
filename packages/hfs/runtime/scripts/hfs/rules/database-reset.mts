@@ -86,7 +86,9 @@ export function baselineResetFindings({ migrations, read, reset, baseFiles, decl
   if (!resetMarkers(read(reset.baseline) ?? '').includes(reset.ruling)) {
     findings.push(found(DB_BASELINE_SHAPE, reset.baseline, `the baseline must carry a header line "-- starci:baseline-reset ${reset.ruling}" naming the id hfs.json db.baselineReset declares`));
   }
-  for (const file of migrations.filter((entry) => !declared.some((other) => other.baseline === entry))) {
+  // A marker no entry declares is judged over all the migrations, so once: with the first declared reset.
+  const strays = reset === declared[0] ? migrations.filter((entry) => !declared.some((other) => other.baseline === entry)) : [];
+  for (const file of strays) {
     if (resetMarkers(read(file) ?? '').length > 0) findings.push(found(DB_BASELINE_SHAPE, file, `${file} claims to be a baseline reset, but it is no declared baseline (hfs.json db.baselineReset); each database is reset by exactly one baseline file`));
   }
   if (!resetPending(reset, baseFiles)) return findings;
