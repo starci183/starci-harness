@@ -8,6 +8,7 @@
 - Added: the frame and the alert of a stopped job say `waitsFor` (`person` or `outcome`) when nobody but a person starts it again.
 - Added: `resume: { sweep: "unlimited", longestPauseMinutes }` for a job that no outage may end. The sweep hands it back without a limit while its failure may pass, and people are told once. A pause that is not whole minutes from 5 to 10080 is refused at the start (`JOBS_CONFIG_INVALID`).
 - Fixed: `outsideCall` took a name that is not found for a request that may have been made when the client gives it a code of its own, as `nodemailer` does (`EDNS`). It counts as not made.
+- Changed: `bullmq` 6.9.0 instead of 6.3.11, whose `semver` 7.8.5 has a known fault (moderate); 6.9.0 takes 7.8.6. Nothing of the package's own code changes, and what stands in Redis keeps its form.
 - Documented: the request in `outsideCall` must not follow a redirect (`redirect: "error"` or `"manual"`). One that was taken and redirected to a side that is away fails with the very error of one that never left.
 - Fixed: the sweep counted every resume of a job, so three presses of a person used up its three tries. It counts its own since a person last started the job.
 - Fixed: a stop gave no start back once a job had been claimed twenty times in its life, so after a few presses a deploy cost the job a try. It counts from the last time the job was handed back.

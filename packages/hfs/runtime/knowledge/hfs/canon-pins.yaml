@@ -364,7 +364,7 @@ pins:
     side: be
     why: 'the Postgres driver behind TypeORM; the reference app declares ^8.12.0 and resolves 8.23.1.'
   bullmq:
-    version: 6.3.11
+    version: 6.9.0
     group: framework
     side: be
     why: 'the queue transport of @starci/jobs, its own dependency (R212); an app pins it only while it still has a platform/queue of its own.'

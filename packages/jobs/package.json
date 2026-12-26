@@ -58,7 +58,7 @@
   "dependencies": {
     "@starci/common": "1.0.4",
     "@starci/nest-kit": "0.2.10",
-    "bullmq": "6.3.11",
+    "bullmq": "6.9.0",
     "ioredis": "5.11.1"
   },
   "peerDependencies": {

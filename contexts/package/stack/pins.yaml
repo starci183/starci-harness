@@ -70,7 +70,7 @@ pins:
   '@nestjs/typeorm': {version: 11.0.3, group: framework, side: be, why: "the Nest bridge of TypeORM"}
   typeorm: {version: 0.3.31, group: framework, side: be, why: "the one ORM of a back end"}
   pg: {version: 8.23.1, group: framework, side: be, why: "the Postgres driver behind TypeORM and the realtime Postgres hub"}
-  bullmq: {version: 6.3.11, group: framework, side: be, why: "the queue transport of @starci/jobs, its dependency; an app pins it only while it has a platform/queue of its own"}
+  bullmq: {version: 6.9.0, group: framework, side: be, why: "the queue transport of @starci/jobs, its dependency; an app pins it only while it has a platform/queue of its own"}
   reflect-metadata: {version: 0.2.2, group: framework, side: be}
   rxjs: {version: 7.8.2, group: framework, side: be}
   tslib: {version: 2.9.1, group: framework, side: be, why: "the helper runtime the TypeScript emit references (importHelpers); one copy for the whole install, held by a root override over the exact 2.8.1 that @nestjs 11 declares"}
