@@ -32,13 +32,13 @@ export class RecordingFrames implements JobFrames {
 export class MemoryHub implements JobFrameHub {
     readonly published: { readonly topic: string; readonly frame: JobFrame }[] = []
     /** What a publish does before it is taken; absent: nothing. */
-    before: (() => Promise<void>) | undefined
+    before: ((frame: JobFrame) => Promise<void>) | undefined
     /** The names of the topics somebody listens to, once for each subscription. */
     readonly open: string[] = []
     readonly #ears = new Set<{ readonly name: string; put(frame: JobFrame): void; end(cause?: Error): void }>()
 
     async publish(topic: JobFrameTopic, frame: JobFrame): Promise<void> {
-        await this.before?.()
+        await this.before?.(frame)
         this.published.push({ topic: topic.name, frame })
         for (const ear of this.#ears) if (ear.name === topic.name) ear.put(frame)
     }

@@ -1,4 +1,4 @@
-/** What an outside request answered. Only `outsideCall` makes one, so an act that must answer it cannot leave `outsideCall` out: it does not compile. */
+/** What an outside request answered. Only `outsideCall` and `outsideWork` make one, so an act that must answer it cannot leave both out: it does not compile. */
 export class OutsideAnswer<T> {
     readonly #value: T
 

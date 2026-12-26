@@ -73,16 +73,25 @@ export const beforeActing = async <T>(work: () => Promise<T>): Promise<T> => {
     }
 }
 
+/** Runs what an act does outside; a failure without a word gets the one `judge` finds. */
+const answerOf = async <T>(work: () => Promise<T>, judge: (cause: unknown) => boolean): Promise<OutsideAnswer<T>> => {
+    try {
+        return new OutsideAnswer(await work())
+    } catch (cause) {
+        throw wordOf(cause) === undefined ? saying(errorOf(cause), judge(cause)) : cause
+    }
+}
+
 /**
  * Makes the one request of an act, and lets its failure say whether it was made: not when no connection was opened or the other side answered that it refuses (4xx, or the refusal of a mail server);
  * perhaps after anything else, a timeout and a broken connection above all. Only the request stands inside: a database of the app that is away in here would be taken for the other side.
  * A client that tries again or follows a redirect by itself makes more than one: switch that off (`redirect: "error"` of `fetch`), for its last error says nothing of the first request. An integration
- * that knows more than the status, such as a 503 that is a refusal, says `notMade` on the error itself, and that word counts.
+ * that knows more than the status, such as a 503 that is a refusal, says `notMade` on the error itself, and that word counts. Work that does more than the request goes into `outsideWork`.
  */
-export const outsideCall = async <T>(request: () => Promise<T>): Promise<OutsideAnswer<T>> => {
-    try {
-        return new OutsideAnswer(await request())
-    } catch (cause) {
-        throw wordOf(cause) === undefined ? saying(errorOf(cause), isRefusedOrUnsent(cause)) : cause
-    }
-}
+export const outsideCall = <T>(request: () => Promise<T>): Promise<OutsideAnswer<T>> => answerOf(request, isRefusedOrUnsent)
+
+/**
+ * Runs an operation of the app that makes the request somewhere in its layers and does work of its own around it, such as a line in its database. What its error shows is never read, for it may be that
+ * of the app: without a word the act was perhaps made. The layer that makes the request puts it in `outsideCall`, whose word comes up with the error.
+ */
+export const outsideWork = <T>(work: () => Promise<T>): Promise<OutsideAnswer<T>> => answerOf(work, () => false)

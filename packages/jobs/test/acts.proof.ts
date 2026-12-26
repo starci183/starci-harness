@@ -6,7 +6,7 @@ import type { AddressInfo } from "node:net"
 import { after, afterEach, before, beforeEach, describe, it } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
 import { DataSource } from "typeorm"
-import { notMade, outsideCall } from "../src/index.ts"
+import { notMade, outsideCall, outsideWork } from "../src/index.ts"
 import type { OutsideAnswer } from "../src/index.ts"
 import { definitionOf } from "./jobs-declarations.ts"
 import { jobRows, JobsApp } from "./jobs-app.ts"
@@ -83,6 +83,17 @@ void describe("an act the other side has answered, on a real Postgres and Redis"
             await new DataSource({ type: "postgres", host: "127.0.0.1", port, username: "app", password: "app", database: "app" }).initialize()
             return answer
         })
+    })
+
+    void it("an operation that sends in one of its layers and then loses the app's database is not run again", async () => {
+        const taken = createServer()
+        const port = await listening(taken)
+        taken.close()
+        await paidOnce(() => outsideWork(async () => {
+            const { value } = await charge()
+            await new DataSource({ type: "postgres", host: "127.0.0.1", port, username: "app", password: "app", database: "app" }).initialize().catch((cause: unknown) => { throw new Error("the attempt is not in the book", { cause }) })
+            return value
+        }))
     })
 
     void it("an error of the app with a status of its own is none either", async () => {

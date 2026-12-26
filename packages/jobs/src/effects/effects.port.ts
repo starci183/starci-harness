@@ -11,7 +11,7 @@ export interface JobEffectDeclaration {
 
 /** The act, and the read that confirms a lost one. */
 export interface EffectCall<T> {
-    /** Acts outside the database and answers what `outsideCall` gave for the one request. */
+    /** Acts outside the database and answers what `outsideCall` gave for the one request, or `outsideWork` for an operation with layers of its own. */
     readonly act: () => Promise<OutsideAnswer<T>>
     /** For `confirm`: answers the result when the act happened, or null when it did not, so it is made. */
     readonly confirm?: () => Promise<T | null>
@@ -35,7 +35,7 @@ export interface Effects {
     /**
      * Commits an intent under `key` (`JobClaims.effectKey`), acts, and keeps the result. A key that has its result answers it without acting. An intent with no result is an act whose outcome
      * was lost: it is settled as the declaration says. An act that throws has lost its outcome as well, and so has one whose result could not be written. Only when its error SAYS that nothing was
-     * made, by `notMade: true` on it or on one of its causes, is the intent of a `repeatable` and of a `person` act taken back: `outsideCall` says it for the request, `beforeActing` for what comes before it,
+     * made, by `notMade: true` on it or on one of its causes, is the intent of a `repeatable` and of a `person` act taken back: `outsideCall` says it for the request (inside `outsideWork` as well), `beforeActing` for what comes before it,
      * `notMade` for what the integration knows. A `confirm` act is looked up by the next start in any case. A `person` act is therefore ONE call: a second call that is refused says nothing of the first. One that must do more says `notMade: false` once something has left.
      */
     once<T>(key: string, effect: JobEffectDeclaration, call: EffectCall<T>): Promise<T>

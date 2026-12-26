@@ -36,7 +36,10 @@ export interface JobFrameTopic {
 export interface JobFrameHub {
     /** Hands one frame on, after the commit of what it says. */
     publish(topic: JobFrameTopic, frame: JobFrame): Promise<void>
-    /** The frames of the topic from now on, until the iterator is returned. */
+    /**
+     * The frames of the topic from now on, until the iterator is returned. `return` has to end the subscription while a `next` is still waiting, for that is how a client leaves. An `async function*`
+     * does not: its `return` waits for the `next` before it, and the subscription stays until the next frame. Write the iterator by hand, or on a queue that can be closed.
+     */
     subscribe(topic: JobFrameTopic): AsyncIterable<JobFrame>
 }
 

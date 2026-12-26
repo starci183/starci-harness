@@ -84,6 +84,49 @@ test("a hub that fails is one line in the log and one when it is back; the last 
     assert.deepEqual(events(), [JOBS_LOG_EVENTS.HubAway, JOBS_LOG_EVENTS.HubBack])
 })
 
+test("a last state the hub always refuses is tried on and holds up neither the states that pass nor the end of another job", async () => {
+    const { host, hub, line, ids, events } = world()
+    let refused = 0
+    hub.before = ({ jobId }) => {
+        if (jobId !== "bad") return Promise.resolve()
+        refused += 1
+        return Promise.reject(new Error("value too long"))
+    }
+    line.offer([framed({ jobId: "bad", state: "done" })])
+    await settled()
+    for (let rev = 1; rev <= 5; rev += 1) {
+        line.offer([framed({ jobId: "a", rev }), framed({ jobId: "b", rev })])
+        await elapse(host, 1000)
+    }
+    assert.deepEqual(ids(), [1, 2, 3, 4, 5].flatMap((rev) => [`a:${String(rev)}`, `b:${String(rev)}`]))
+    line.offer([framed({ jobId: "c", state: "done" }), framed({ jobId: "d" })])
+    await elapse(host, 1000)
+    assert.deepEqual(ids().slice(-2), ["c:1", "d:1"])
+    assert.equal(refused, 7, "it is tried once a second")
+    assert.deepEqual(events(), [JOBS_LOG_EVENTS.HubAway], "one line, not one for each try")
+    hub.before = undefined
+    await elapse(host, 1000)
+    assert.equal(ids().at(-1), "bad:1")
+    assert.deepEqual(events(), [JOBS_LOG_EVENTS.HubAway, JOBS_LOG_EVENTS.HubBack])
+})
+
+test("states that pass without end do not hold up a last state that was refused once", async () => {
+    const { host, hub, line, ids } = world()
+    let refusals = 1
+    let rev = 0
+    hub.before = ({ jobId }) => {
+        if (jobId === "ended" && refusals > 0) { refusals -= 1; return Promise.reject(new Error("away")) }
+        // whatever is sent, a newer state is there at once
+        if (jobId === "busy" && rev < 50) line.offer([framed({ jobId, rev: (rev += 1) + 1 })])
+        return Promise.resolve()
+    }
+    line.offer([framed({ jobId: "ended", state: "done" }), framed({ jobId: "busy" })])
+    await settled()
+    await elapse(host, 1000)
+    assert.ok(ids().includes("ended:1"))
+    assert.ok(ids().indexOf("ended:1") <= 1, "after the states that waited when its turn came, and no later ones")
+})
+
 test("a hub that never answers has two publishes open at most, however long it lasts", async () => {
     const { host, hub, line } = world()
     let asked = 0

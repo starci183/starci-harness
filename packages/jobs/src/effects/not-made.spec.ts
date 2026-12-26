@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { beforeActing, isNotMade, notMade, outsideCall } from "./not-made.ts"
+import { beforeActing, isNotMade, notMade, outsideCall, outsideWork } from "./not-made.ts"
 
 const failure = (fields: object, cause?: unknown): Error => Object.assign(new Error("failed", { cause }), fields)
 /** Whether a request that fails so is one that was not made. */
@@ -35,6 +35,18 @@ test("nothing else says it: the request may have been taken", async () => {
     for (const cause of [undefined, null, "refused", new DOMException("late", "TimeoutError")]) assert.equal(await isUnmade(cause), false)
     const lost = failure({ code: "ECONNRESET" })
     await assert.rejects(outsideCall(() => Promise.reject(lost)), (cause: unknown) => cause === lost && Reflect.get(lost, "notMade") === false)
+})
+
+test("of an operation with layers of its own only a word counts: the refused connection may be that of the app", async () => {
+    const isUnmadeWork = async (work: () => Promise<unknown>): Promise<boolean> => outsideWork(work).then(() => false, isNotMade)
+    for (const fields of PROVEN) {
+        const cause = failure({}, failure(fields))
+        assert.equal(await isUnmade(cause), true, "the same error of a bare request")
+        assert.equal(await isUnmadeWork(() => Promise.reject(failure({}, failure(fields)))), false, JSON.stringify(fields))
+    }
+    assert.equal(await isUnmadeWork(() => outsideCall(() => Promise.reject(failure({ code: "ECONNREFUSED" })))), true, "the word of the layer that makes the request")
+    assert.equal(await isUnmadeWork(() => Promise.reject(notMade(new Error("no address")))), true)
+    assert.equal((await outsideWork(() => Promise.resolve(7))).value, 7)
 })
 
 test("an answer that does not decide is not covered by the status of the error around it", async () => {

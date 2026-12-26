@@ -38,16 +38,20 @@ const isEnded = ({ frame }: AddressedFrame): boolean => ENDED.has(frame.state)
 
 /**
  * The one line of a process to the hub. Whoever puts a frame in never waits and never fails. It holds the newest state of each job only, so a hub that is slower than the jobs gets fewer frames and
- * not later ones. The last state of a job that has ended goes first, is not given up for that of another job and is tried until the hub has taken it.
+ * not later ones. The last state of a job that has ended goes first, is not given up for that of another job and is tried until the hub has taken it. Between two tries of one the hub has refused, the
+ * others go out: the refusal may be about that frame alone.
  */
 export class JobFramePublisher {
     readonly #hub: JobFrameHub
     readonly #host: Pick<JobsHost, "logger" | "timer">
-    /** By job: the states that are the last of theirs, and the others. A job is in one of them. */
+    /** By job: the states that are the last of theirs, those of them the hub has refused, and the others. A job is in one of them. */
     readonly #ended = new Map<string, AddressedFrame>()
+    readonly #refused = new Map<string, AddressedFrame>()
     readonly #passing = new Map<string, AddressedFrame>()
     /** The line runs in the context it was made in and not in that of the job that woke it: a hub must not take the transaction of that job for its own. */
     readonly #context = new AsyncResource("JobFramePublisher")
+    /** How many passing states go out before a refused one is tried again. */
+    #turns = 0
     #hung = 0
     #away = false
     #running: Promise<void> | undefined
@@ -71,16 +75,21 @@ export class JobFramePublisher {
         if (this.#running !== undefined) await this.#within(this.#running, FLUSH_MS)
         this.#stopped = true
         this.#ended.clear()
+        this.#refused.clear()
         this.#passing.clear()
         this.#wake?.()
     }
 
     #put(next: AddressedFrame): void {
+        if (isEnded(next)) this.#into(this.#ended, next, WAITING_ENDED_MAX)
+        else this.#into(this.#passing, next, WAITING_MAX)
+    }
+
+    #into(mine: Map<string, AddressedFrame>, next: AddressedFrame, most: number): void {
         const { jobId, rev } = next.frame
-        const older = this.#ended.get(jobId) ?? this.#passing.get(jobId)
-        if (older !== undefined && older.frame.rev >= rev) return
-        const [mine, other, most] = isEnded(next) ? [this.#ended, this.#passing, WAITING_ENDED_MAX] : [this.#passing, this.#ended, WAITING_MAX]
-        other.delete(jobId)
+        const lines = [this.#ended, this.#refused, this.#passing]
+        if (lines.some((line) => (line.get(jobId)?.frame.rev ?? -1) >= rev)) return
+        for (const line of lines) if (line !== mine) line.delete(jobId)
         // a job keeps its place: one that changes all the time would never have its turn
         mine.set(jobId, next)
         const [oldest] = mine.keys()
@@ -91,7 +100,7 @@ export class JobFramePublisher {
         this.#running ??= this.#context.runInAsyncScope(() => this.#run()).finally(() => {
             this.#running = undefined
             // a frame may have come between the last look and this
-            if (this.#ended.size + this.#passing.size > 0 && !this.#stopped) this.#start()
+            if (this.#ended.size + this.#refused.size + this.#passing.size > 0 && !this.#stopped) this.#start()
         })
     }
 
@@ -100,17 +109,27 @@ export class JobFramePublisher {
         for (let next = this.#first(); next !== undefined; next = this.#first()) {
             const taken = next
             if (await this.#publish(taken)) continue
-            if (isEnded(taken) && !this.#stopped) this.#put(taken)
+            const ended = isEnded(taken)
+            if (ended && !this.#stopped) this.#into(this.#refused, taken, WAITING_ENDED_MAX)
             await (this.#hung > 0 ? this.#hungRest() : this.#rest(FAILED_WAIT_MS))
+            // those that wait now and no later ones, or a busy process would never try the refused one again; none when the hub takes no other either
+            this.#turns = ended ? this.#passing.size : 0
         }
     }
 
     #first(): AddressedFrame | undefined {
-        const line = this.#ended.size > 0 ? this.#ended : this.#passing
+        const line = this.#next()
         const [entry] = line
         if (entry === undefined || this.#stopped) return undefined
+        if (line === this.#passing && this.#turns > 0) this.#turns -= 1
         line.delete(entry[0])
         return entry[1]
+    }
+
+    /** The line whose turn it is. */
+    #next(): Map<string, AddressedFrame> {
+        if (this.#ended.size > 0) return this.#ended
+        return this.#refused.size === 0 || (this.#turns > 0 && this.#passing.size > 0) ? this.#passing : this.#refused
     }
 
     /** False when the hub did not take the frame in time. */
@@ -130,8 +149,10 @@ export class JobFramePublisher {
         }
         const taken = ended === true
         if (!taken && !this.#away) this.#host.logger.error(JOBS_LOG_EVENTS.HubAway, failure.cause ?? new Error(`no answer in ${String(PUBLISH_WITHIN_MS)} ms`), { topic: frameTopic(topic).name })
-        if (taken && this.#away) this.#host.logger.info(JOBS_LOG_EVENTS.HubBack)
-        this.#away = !taken
+        // while one is still refused the hub is not well, whatever else it takes: a line for each try would fill the log
+        const isBack = taken && this.#refused.size === 0
+        if (isBack && this.#away) this.#host.logger.info(JOBS_LOG_EVENTS.HubBack)
+        this.#away = !taken || (this.#away && !isBack)
         return taken
     }
 
