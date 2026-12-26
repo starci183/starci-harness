@@ -11,6 +11,9 @@ Earlier history is in git.
 - Changed: `@starci/grammar` 0.64.137 (a running Timeline step is amber, the graph node size works). App follow-up: none.
 - Added: `@starci/jobs` 0.1.1, a person starts a stopped job again, fenced blocks nest, `bullmq` 6.9.0. App follow-up: add `migrations/0002_retry.sql`; in its changelog.
 - Security: `mermaid` 11.16.1 in the Grammar; new app roots override `ws` 8.23.1. App follow-up, for an existing app: add `"ws": "8.23.1"` to its root `overrides`.
+## Unreleased
+
+- Added back: the package `@starci/kubernetes` (0.3.0), which an app needs again. App follow-up: none.
 
 ## 1.0.49 - 2026-12-26
 
