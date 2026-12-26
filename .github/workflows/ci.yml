@@ -36,10 +36,10 @@ jobs:
       packages: ${{ steps.plan.outputs.packages }}
       harness: ${{ steps.plan.outputs.harness }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -104,7 +104,7 @@ jobs:
             require("fs").writeFileSync("ci-plan.json", JSON.stringify(plan))
           '
       - name: Hand the plan to publish.yml
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-plan
           path: ci-plan.json
@@ -146,8 +146,8 @@ jobs:
     # publish.yml reads the `repo` gates by this name's prefix.
     name: gate (${{ matrix.scope }}) ${{ matrix.gate }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -178,8 +178,8 @@ jobs:
     # publish.yml reads each leg by this name.
     name: package (${{ matrix.name }})
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -225,7 +225,7 @@ jobs:
       # Named by package, version and commit (the tarball's own name is package-version).
       - name: Keep the tarball for publish.yml
         if: steps.pack.outputs.name != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tarball-${{ steps.pack.outputs.name }}-${{ github.sha }}
           path: ${{ runner.temp }}/tarballs/${{ steps.pack.outputs.name }}.tgz
@@ -238,8 +238,8 @@ jobs:
     if: needs.plan.outputs.harness == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -272,12 +272,12 @@ jobs:
     if: needs.plan.outputs.level == 'full'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Sonar reads the history to find new code.
           fetch-depth: 0
       - name: Sonar (new-code gate, contexts/lane/data/quality.yaml sonarNewCode)
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v9
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: https://sonarcloud.io
