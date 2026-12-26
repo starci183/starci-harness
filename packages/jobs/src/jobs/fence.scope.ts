@@ -50,14 +50,17 @@ const insideFence = async <T>(job: GuardedWrite, tx: EntityManager, work: () => 
     }
 }
 
-/** Runs `work` in the fenced block of this job it is called from, as a savepoint, else in a transaction of `manager`. `hold` takes the row. */
+/**
+ * Runs `work` in the fenced block of this job it is called from, as a savepoint, else in a transaction of `manager`. `hold` takes the row. Inside a block it asks before the savepoint: where a
+ * statement of the outer work has failed the savepoint would fail too, and TypeORM would then end the outer transaction, so that what the outer work writes next stands outside of any.
+ */
 export const inFence = async <T>(job: GuardedWrite, manager: EntityManager, hold: (tx: EntityManager) => Promise<unknown>, work: (tx: EntityManager) => Promise<T>): Promise<T> => {
     const outer = fenceOf(job)
-    const block = (outer?.tx ?? manager).transaction(async (tx) => {
+    if (outer === undefined) return manager.transaction(async (tx) => {
         await hold(tx)
         return insideFence(job, tx, () => work(tx))
     })
-    if (outer === undefined) return block
+    const block = hold(outer.tx).then(() => outer.tx.transaction((tx) => insideFence(job, tx, () => work(tx))))
     outer.joined = block.catch(() => undefined)
     try {
         return await block

@@ -600,6 +600,18 @@ void describe("the faults a review of the package found, on a real Postgres and 
             assert.deepEqual(await written(), ["again"], "the end of the job was undone with the block")
         })
 
+        void it("opened after a failed statement it leaves the outer transaction in place, so nothing is written outside of one", async () => {
+            const { app: { claims }, fences: [one], write, written, open } = await ground()
+            assert.ok(one !== undefined)
+            await assert.rejects(claims.withFence(one, async (tx) => {
+                await write(tx, "outer")
+                await tx.query("select 1 / 0").catch(() => undefined)
+                await claims.withFence(one, (inner) => write(inner, "inner")).catch(() => undefined)
+                await write(tx, "after")
+            }), /aborted/u)
+            assert.deepEqual([await written(), await open()], [[], 0])
+        })
+
         void it("is refused beside another one, whose writes stay", async () => {
             const { app: { claims }, fences: [one], write, written } = await ground()
             assert.ok(one !== undefined)

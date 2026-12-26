@@ -25,18 +25,34 @@ class HoldingDatabase {
         const lines: string[] = []
         const savepoints = new Map<number, number>()
         let depth = 0
+        let aborted = false
         const ends = (commits: boolean): void => {
             depth -= 1
             if (depth > 0) {
                 if (!savepoints.has(depth)) throw new Error("no such savepoint")
-                if (!commits) lines.length = savepoints.get(depth) ?? 0
+                if (!commits) {
+                    lines.length = savepoints.get(depth) ?? 0
+                    aborted = false
+                }
                 for (const at of [...savepoints.keys()]) if (at >= depth) savepoints.delete(at)
                 return
             }
             if (commits) this.written.push(...lines)
             for (const [row, holder] of this.#holders) if (holder === connection) this.#holders.delete(row)
         }
+        const ask = async (sql: string, args: readonly unknown[]): Promise<unknown[]> => {
+            if (sql === "fails") aborted = true
+            if (aborted) throw new Error("the transaction is aborted")
+            // without a transaction a statement commits by itself
+            return this.#ask(connection, depth > 0 ? lines : this.written, sql, args)
+        }
         const transaction = async <R>(inner: (tx: EntityManager) => Promise<R>): Promise<R> => {
+            if (aborted) {
+                // the savepoint fails, and TypeORM, which has not counted it yet, sends the ROLLBACK of the outer transaction
+                aborted = false
+                ends(false)
+                throw new Error("the transaction is aborted")
+            }
             if (depth > 0) savepoints.set(depth, lines.length)
             depth += 1
             try {
@@ -48,7 +64,7 @@ class HoldingDatabase {
                 throw cause
             }
         }
-        const tx = { query: (sql: string, args: readonly unknown[]) => this.#ask(connection, lines, sql, args), transaction } as unknown as EntityManager
+        const tx = { query: ask, transaction } as unknown as EntityManager
         try {
             return await transaction(work)
         } finally {
@@ -178,4 +194,15 @@ test("the end of a job inside another block of it is one commit with that block"
     assert.deepEqual(database.written, [])
     await end(false)
     assert.deepEqual(database.written, ["next job", "job_complete a", "outer"])
+})
+
+test("a block opened after a failed statement does not end the outer transaction: nothing is written outside of one", async () => {
+    const { claims, database } = world()
+    await assert.rejects(claims.withFence(A, async (tx) => {
+        await tx.query("outer")
+        await tx.query("fails").catch(() => undefined)
+        await claims.withFence(A, (inner) => inner.query("inner")).catch(() => undefined)
+        await tx.query("after")
+    }), /aborted/u)
+    assert.deepEqual([database.written, database.leaked], [[], 0])
 })
