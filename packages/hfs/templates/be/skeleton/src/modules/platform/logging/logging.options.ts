@@ -43,7 +43,7 @@ export type LogFieldsReader = () => LogFields
 export interface LoggingOptions {
     /** The stream info lines go to: "stdout" (default) for servers, "stderr" for a CLI whose stdout carries only command output. Warn and error always go to stderr. */
     readonly info?: "stdout" | "stderr"
-    /** Push every line to Loki as well (`winston-loki`), when the environment declares LOKI_URL. */
+    /** Push every line to Loki as well (`winston-loki`), cut to the fields that name no one, when the environment declares LOKI_URL. */
     readonly loki?: LokiOptions
     /** Fields every line carries, read as it is written: `fields: traceFields` of the monitor stamps the trace a line belongs to. The caller's own fields win. */
     readonly fields?: LogFieldsReader

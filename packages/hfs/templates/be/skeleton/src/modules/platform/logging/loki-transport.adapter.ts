@@ -14,11 +14,14 @@ const RECORD = Symbol.for("platform.logging.record")
 /** The fields of a line that leave with a push: when, what, which request and which error. Every other field may hold what a person typed. */
 const PUSHED_FIELDS = ["level", "event", "time", "correlationId", "errorName", "errorCode"] as const
 
-/** A value of the code's own shape: a name, a code, an id, an instant. No sentence and no address fits it. */
+/**
+ * A value of the code's own shape: a name, a code, an id, an instant. No sentence and no e-mail address fits it. It is a shape, not a
+ * proof: a caller who chooses a request id can still put something short and code-shaped there.
+ */
 const PUSHED_VALUE = /^[A-Za-z0-9_.:-]{1,128}$/
 
-/** Eight digits or more and nothing else but dashes: a phone number would pass for an id. */
-const NUMBER_ONLY = /^[\d-]{8,}$/
+/** Seven or more digits, dots, colons and dashes and nothing else: a phone number or an IPv4 address would pass for an id. */
+const NUMBER_ONLY = /^[\d.:-]{7,}$/
 
 /** True for a field value a push may carry: a short code-shaped string or number. */
 const isPushed = (value: unknown): boolean =>

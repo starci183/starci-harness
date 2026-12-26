@@ -8,6 +8,7 @@ import { LoggingLogEvent } from "./logging.log-events"
 import type { LoggingOptions } from "./logging.options"
 import type { LogFields, Logger } from "./logging.port"
 import { BoundedLokiTransport } from "./loki-transport.adapter"
+import { backlogGate } from "./process-output.adapter"
 
 type Level = "info" | "warn" | "error"
 
@@ -33,13 +34,17 @@ const lineFormat = format((info) => {
     return info
 })
 
-/** Keeps a line only on the transport its level belongs to (info on `out`, warn and error on `err`). */
-const levelsFormat = (levels: ReadonlyArray<string>) => format((info) => (levels.includes(info.level) ? info : false))()
+/**
+ * Keeps a line only on the transport its level belongs to (info on `out`, warn and error on `err`), and only while the gate of that
+ * stream lets it through (process-output.adapter.ts: a reader that stopped must not fill the memory).
+ */
+const levelsFormat = (levels: ReadonlyArray<string>, open: () => boolean) =>
+    format((info) => (levels.includes(info.level) && open() ? info : false))()
 
 /** The two console transports: stdout and stderr keep every line, so `docker logs` reads them whatever Loki does. */
-const consoleTransports = (out: Writable, err: Writable): Array<Transport> => [
-    new transports.Stream({ stream: out, eol: "\n", format: levelsFormat(["info"]) }),
-    new transports.Stream({ stream: err, eol: "\n", format: levelsFormat(["warn", "error"]) }),
+const consoleTransports = (out: Writable, err: Writable, onLost: (lost: number) => void): Array<Transport> => [
+    new transports.Stream({ stream: out, eol: "\n", format: levelsFormat(["info"], backlogGate(out, onLost)) }),
+    new transports.Stream({ stream: err, eol: "\n", format: levelsFormat(["warn", "error"], backlogGate(err, onLost)) }),
 ]
 
 /**
@@ -71,7 +76,10 @@ export class JsonLoggerService implements Logger {
             levels: LEVELS,
             level: "info",
             format: lineFormat(),
-            transports: [...consoleTransports(out, err), ...(this.loki === undefined ? [] : [this.loki])],
+            transports: [
+                ...consoleTransports(out, err, (lost) => this.warn(LoggingLogEvent.OutputLinesLost, { lost })),
+                ...(this.loki === undefined ? [] : [this.loki]),
+            ],
             exitOnError: false,
         })
     }
@@ -137,23 +145,10 @@ export class JsonLoggerService implements Logger {
 }
 
 /**
- * A pipe is written asynchronously on Linux, and what still waits there when the process ends is lost: the last lines of a stop or a crash.
- * Made blocking, a line is out once it is written. A file or a terminal is written synchronously already; its handle may have no such method.
- */
-const blockOnWrite = (stream: NodeJS.WriteStream): void => {
-    const handle: unknown = Reflect.get(stream, "_handle")
-    if (typeof handle !== "object" || handle === null) return
-    const setBlocking: unknown = Reflect.get(handle, "setBlocking")
-    if (typeof setBlocking === "function") Reflect.apply(setBlocking, handle, [true])
-}
-
-/**
  * Builds the logger stamping lines with `clock`: info on stdout (or stderr when `options.info` says so), warn and error on stderr,
  * and Loki as well when `options.loki` is given; main.ts uses it before the DI container exists.
  */
 export const createJsonLogger = (clock: Clock, ids: Ids, options: LoggingOptions = {}): JsonLoggerService => {
-    blockOnWrite(process.stdout)
-    blockOnWrite(process.stderr)
     return new JsonLoggerService(
         clock,
         ids,

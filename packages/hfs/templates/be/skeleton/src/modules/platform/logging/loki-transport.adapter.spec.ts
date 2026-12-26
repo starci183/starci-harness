@@ -82,9 +82,10 @@ describe("BoundedLokiTransport, what a push carries", () => {
         // a value without the shape of a code is left out too: a phone number for an id, a sentence for a name
         const shaped = { correlationId: "0912345678", errorName: "a name with spaces" }
         transport.log({ ...given, [RECORD]: shaped }, () => undefined)
+        transport.log({ ...given, [RECORD]: { correlationId: "203.0.113.9", errorName: "0912.345.678" } }, () => undefined)
         const batch: unknown = Reflect.get(Reflect.get(transport, "batcher"), "batch")
         expect(batch).toMatchObject({
-            streams: [{ entries: [{ line: JSON.stringify(kept) }, { line: "{}" }, { line: "{}" }] }],
+            streams: [{ entries: [{ line: JSON.stringify(kept) }, { line: "{}" }, { line: "{}" }, { line: "{}" }] }],
         })
         expect(given[MESSAGE]).toBe(JSON.stringify(whole))
         await transport.close()
