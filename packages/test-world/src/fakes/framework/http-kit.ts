@@ -31,9 +31,14 @@ export const parseJson = (text: string): unknown => {
 /** Reads an `application/x-www-form-urlencoded` body. */
 export const parseForm = (text: string): URLSearchParams => new URLSearchParams(text)
 
-/** Binds the server on `127.0.0.1` at a port the OS picks and answers the port. */
+/**
+ * Binds the server on `127.0.0.1` at a port the OS picks and answers the port. The server never closes an idle connection
+ * itself: a client whose process was busy for a few seconds (a spec that builds synchronously) sends on the connection it
+ * had before it has read the close, and gets a reset. `closeServer` destroys what is still open.
+ */
 export const listenLoopback = (server: Server): Promise<number> =>
     new Promise((resolve, reject) => {
+        Object.assign(server, { keepAliveTimeout: 0 })
         server.once("error", reject)
         server.listen(0, "127.0.0.1", () => {
             const address = server.address()
