@@ -26,7 +26,8 @@ export const SignInForm = () => {
     const { failure, pending, signIn, reject } = useSignIn()
     const { pending: retrying, retry } = useRetrySession()
     const isUnreachable = session.unreachable === true
-    if (session.status === "signed-in" || (session.status === "unknown" && !isUnreachable && session.isLate !== true)) return null
+    if (session.status === "signed-in" || (session.status === "unknown" && !isUnreachable && session.isLate !== true))
+        return null
     const failureMessages = {
         refused: t("refused"),
         invalid: t("invalid"),
@@ -46,7 +47,9 @@ export const SignInForm = () => {
                 submitLabel: pending ? t("working") : t("submit"),
                 pending,
                 errorMessage: failure === undefined ? undefined : failureMessages[failure],
-                ...(isUnreachable ? { unreachable: { message: t("unreachable"), retryLabel: t("retry"), pending: retrying } } : {}),
+                ...(isUnreachable
+                    ? { unreachable: { message: t("unreachable"), retryLabel: t("retry"), pending: retrying } }
+                    : {}),
             }}
             on={{ submit, retry }}
         />
